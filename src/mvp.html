@@ -268,7 +268,7 @@ epoch end:
 
 <ol>
   <li><p>The client finds candidate entries for the agent's intent by semantic search and ranks them (§4). Search is free.</p></li>
-  <li><p>It fetches the top entry's body, checks its hash against Arc, adds the detail fee to its running voucher to collect the key shares (§3, §5), and makes the call from the user's machine, under the user's session. Running the route is free unless the site has opted in to an execute price, which the client adds to the voucher before the call. Within the same task it reuses the details without paying again.</p></li>
+  <li><p>It fetches the top entry's body, checks its hash against Arc, adds the detail fee to its running voucher to collect the key shares (§3, §5), and makes the call from the user's machine, under the user's session. Running the route is free unless the site has opted in to an execute price, which the client adds to the voucher before the call. It caches the details and reuses them across tasks without paying again, for as long as that route version works.</p></li>
   <li><p>If the call fails its mechanical check, the client automatically tries the next-best entry for the same intent, then the one after. The browser is the last resort.</p></li>
   <li><p>The agent never pays for details whose call failed: the next voucher marks a failed attempt as failed, only the attempt that passed is charged, and each failure lowers that entry's rank for the next caller.</p></li>
   <li><p>When the agent has to drive the browser, the node learns the route from the requests behind the pages it uses, scrubs it and publishes it as a new entry. There is one way to map: index as you work. There is no separate task for mapping or for fixing a route.</p></li>
