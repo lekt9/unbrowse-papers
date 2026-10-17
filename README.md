@@ -588,14 +588,16 @@ A verifier can replay on its own machine, or rent a sandbox. A sandbox fit for r
 - 1% of calls are sampled;
 - panels of 3.
 
-That gives about **$0.00017 per verifier per replay**. Subtract the Jev check ($0.00004–0.00013) and **about $0.00005–0.0001 per replay is left for compute**.
+That gives about **$0.00017 per verifier per replay** before conversion. Under the current tokenomics (§11–§12), payouts settle in UNB through the routed default pool, which charges its proposed 4% LP fee. An operator who cashes out to USDC pays it again, so they net about **$0.000154**. Subtract the Jev check ($0.00004–0.00013) and **about $0.00002–0.0001 per replay is left for compute**.
+
+Early on, the **10% protocol rewards reserve** (100M UNB, for early contributor and node incentives, not new issuance) can top up replay pay while fee volume is small. Slashed stake is **burned**, so it never adds to verifier pay.
 
 | Replay | Typical time | At $0.04/h | At $0.067/h (E2B/Daytona list) | At $0.10/h (browser services) |
 |---|---|---|---|---|
 | HTTP | ~2 s | $0.00002 | $0.00004 | $0.00006 |
 | In-browser (protected) | ~10 s | $0.00011 | $0.00019 | $0.00028 |
 
-So an operator renting compute breaks even on HTTP replays at any of these rates. In-browser replays pay only at about $0.04 per hour or less, or with a lower sample rate for protected routes. **A one-minute minimum (≈$0.0007 at $0.04/h) makes every replay a loss.**
+So an operator renting compute breaks even on HTTP replays at up to about $0.067/h; at $0.10/h it breaks even only when the Jev check is lean. In-browser replays pay only at about $0.04 per hour or less, or with a lower sample rate for protected routes. **A one-minute minimum (≈$0.0007 at $0.04/h) makes every replay a loss.**
 
 The same logic applies to running a whole node in a rented box: it pays when the node's earnings from its roles (60% of its routes' detail fees, 90% of its skills' fees, and service pay) exceed the box's hourly cost. That is the operator's decision, not the protocol's.
 
