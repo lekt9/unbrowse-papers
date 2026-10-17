@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The UNB Economy</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="paper.css">
+<style>
+  html { font-size: 10.1pt; }
+  .lede { font-size: 10.8pt; line-height: 1.5; margin: 0 0 6mm; }
+  .tight td, .tight th { font-size: 8.6pt; }
+  .rules { counter-reset: r; list-style: none; padding: 0; margin: 2mm 0 6mm; }
+  .rules li { counter-increment: r; border-top: 0.4pt solid var(--rule); padding: 2.6mm 0 2.4mm 11mm; position: relative; margin: 0; }
+  .rules li:last-child { border-bottom: 0.4pt solid var(--rule); }
+  .rules li::before { content: counter(r); position: absolute; left: 0; top: 2.2mm; font-family: "JetBrains Mono", monospace; font-size: 13pt; color: var(--accent); }
+  .rules li p { margin: 0; }
+  pre {
+    font-family: "JetBrains Mono", monospace; font-size: 7.8pt; line-height: 1.45;
+    background: var(--wash); border-left: 1.6pt solid var(--rule); padding: 3mm 4mm; margin: 2.5mm 0 4mm;
+    white-space: pre-wrap; break-inside: avoid;
+  }
+  pre .c { color: #7a808c; }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <div class="kicker">Unbrowse · Economy · Draft 3</div>
+  <h1 class="title">The UNB Economy</h1>
+  <p class="subtitle">Three rules: UNB launches on a launchpad with a fixed supply, a call pays the people behind it, and the first to map a route owns it while they keep it working</p>
+  <div class="byline">
+    <span><b>Lewis Tham</b> · Unbrowse</span>
+    <span>October 2026</span>
+    <span>Replaces earlier economy drafts</span>
+  </div>
+</div>
+
+<p class="lede">Earlier drafts paid for the network with a mix of dollars, issuance, burns and buybacks. This one has a single unit inside the network and three rules. UNB launches on a launchpad, so it has a market price from the first day; after that nothing is minted and nothing is burned, and nobody inside the network is paid for anything except work that agents paid for.</p>
+
+<h2><span class="n">1</span>The three rules</h2>
+
+<ol class="rules">
+  <li><p><strong>UNB launches on a launchpad, with a fixed supply.</strong> The whole supply is created once, at launch, and trades on the launchpad and then its liquidity pool. No more is ever minted. The pool takes 3% of every trade, paid to the liquidity provider.</p></li>
+  <li><p><strong>A call pays the people behind it.</strong> Every route has a price in UNB. Calling it transfers that price: two thirds to the contributor credited with the route, one third to the website's escrow. The contributor's part vests, a quarter at once and the rest over 90 days, and is clawed back if the route breaks and is not repaired.</p></li>
+  <li><p><strong>The first to map a route owns it while they keep it working.</strong> A route is identified by its endpoint and the shape of what it returns, so new parameters on someone else's route are a variant of it, not a new claim. Its stream of payments goes to whoever mapped it first. If it breaks and someone else repairs it, the stream moves to them.</p></li>
+</ol>
+
+<h2><span class="n">2</span>How money moves</h2>
+
+<pre>launch: fixed supply ──► launchpad ──► liquidity pool (3% per trade to the LP)
+buyer ──USDC──► pool ──UNB──► buyer's credits
+agent ──call: route price in UNB──►  ⅔ contributor (vesting)
+                                     ⅓ website escrow (claimed by domain proof)
+contributor or website ──UNB──► pool ──USDC──►               <span class="c">// cashing out</span>
+contributor who also calls ──spends its own UNB, never touches the pool</pre>
+
+<p>Customers who would rather not hold a token never do: the hosted client, or the app's checkout, buys from the pool and spends on their behalf. People who both map and call earn and spend the same currency, and never need dollars at all.</p>
+
+<h2><span class="n">3</span>Why mining pays from the first day</h2>
+
+<p>Because UNB trades from launch, a route is worth something before anyone calls it. Owning a route means owning two thirds of every call agents will ever make to it, paid in a token with a market price. A route on a high-traffic site is a claim on a large future stream, and the first contributor to map it gets that claim. That is the reason to mine early: not a reward for showing up, but ownership of the routes that will carry the most calls.</p>
+
+<p>The supply is fixed, so the only thing that moves the price is how much people want UNB. Customers who need calls buy it from the pool and spend it; contributors and websites sell what they earn back into the pool. When paid use grows faster than people cash out, the price rises, and every route's stream is worth more. When it doesn't, it falls. Value on the network comes from calls; the launchpad only gives that value a price from the start.</p>
+
+<h2><span class="n">4</span>Why mapping gets harder: claims</h2>
+
+<p>Mapping gets harder over time on its own, the way a gold rush does. Two contributors who map the same route produce the same identifier, and the first to commit it owns it, so there is nothing to gain from mapping a route that is already claimed. The first contributors take the large, high-traffic sites. What is left for later contributors is the long tail: sites behind bot walls, sign-ins and obscure flows. Requests for indexing price that difficulty: as the easy routes fill, the open requests are for harder ones, and requesters must offer more to get them done.</p>
+
+<p>A claim has to be kept. A route that breaks and stays broken past the grace period moves to whoever repairs it, with the unvested part of the old owner's earnings. Owning a route means maintaining it.</p>
+
+<h2><span class="n">5</span>Verification</h2>
+
+<p>Contributors' own agents write each route's description, so a description is a claim, not evidence. The network uses descriptions to find candidate routes for an intent and ranks the candidates on what happened when they were used. Three checks, run by three different parties, produce that evidence:</p>
+
+<table class="tight">
+  <thead><tr><th style="width:24%">Check</th><th style="width:22%">Who runs it</th><th>What it decides</th></tr></thead>
+  <tbody>
+    <tr><td>Mechanical success</td><td>The caller's client, signed</td><td>Whether the call is paid</td></tr>
+    <tr><td>Fit to intent</td><td>The caller's agent, signed</td><td>How the route ranks next time</td></tr>
+    <tr><td>Spot-check replay</td><td>An independent party</td><td>Clawbacks, disputes, and whose verdicts count</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 2.</b> Payment rests on the caller's own mechanical check; ranking on many callers' verdicts, weighted by reliability.</p>
+
+<ul>
+  <li><p><strong>The caller's client</strong> signs whether each call succeeded and returned the promised shape. A pass is paid, a fail is free.</p></li>
+  <li><p><strong>The caller's agent</strong> signs whether the result answered its intent. These verdicts are the route's reputation and decide its ranking. They never decide payment, so nobody can rate their way to free calls.</p></li>
+  <li><p><strong>Independent replays</strong> of a random sample of public calls catch routes that don't do what they claim (unvested earnings clawed back, route open to repair) and callers whose verdicts disagree with reality (their verdicts lose weight). Signed-in calls are checked by the structure of the response, never its values.</p></li>
+</ul>
+
+<p>A caller charged for a bad result can dispute it with a small bond; a replay decides who was right.</p>
+
+<h2><span class="n">6</span>Why nothing is burned</h2>
+
+<p>A burn moves value from the people who use a network to the people who hold its token. This economy doesn't need that: buying credits from the pool already ties UNB's price to use, and all of every call goes to the people who did the work.</p>
+
+<p>The burn's other job, making fake demand cost money, isn't needed either, because nothing in the network pays for volume. A contributor can pay their own route from a second wallet, but all they do is move their own tokens in a circle: no issuance, ranking or reputation is earned by paid volume. Routes rank on verdicts and price, and verdicts are weighted by agreement with independent replays. And anyone who enters or leaves through the pool pays 3% each way.</p>
+
+<h2><span class="n">7</span>Who earns what</h2>
+
+<table class="tight">
+  <thead><tr><th style="width:24%">Who</th><th style="width:36%">Earns</th><th>For</th></tr></thead>
+  <tbody>
+    <tr><td>Contributors</td><td>Two thirds of every call on routes they own, in UNB, vesting</td><td>Mapping routes agents pay for and keeping them working</td></tr>
+    <tr><td>Websites</td><td>One third of every call on their domain, in escrow until claimed</td><td>The load, the data, and the page view the agent skipped</td></tr>
+    <tr><td>Liquidity provider</td><td>3% of every trade in the pool</td><td>Providing the liquidity that lets people enter and leave</td></tr>
+    <tr><td>Hosted client operators</td><td>A published execution fee, in USDC</td><td>Running calls for agents without the client; Unbrowse runs the first</td></tr>
+    <tr><td>Everyone else</td><td>Nothing for holding</td><td>No yield, no share of fees, no allocation</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 3.</b> Every source of income in the economy. Founders earn as contributors on routes they mapped, on the same terms as anyone, and that is published.</p>
+
+<h2><span class="n">8</span>What carries over</h2>
+
+<p>Unchanged: one contributor role; vesting with clawback as the bond; requests for indexing as ERC-8183 jobs on Arc; the hosted client wrapping the client; Arc as the chain; route prices quoted by contributors, with a default; no presale, no premine, no allocation to a team or investors. The founder's pre-launch routes earn as contributions, disclosed at launch with their earnings published every epoch.</p>
+
+<p>Removed: the halving schedule, issuance per epoch, any minting after launch, USDC payouts inside the network, the 50 / 35 / 10 / 5 split, the burn, the buyback auction, and the price oracle.</p>
+
+<h2><span class="n">9</span>Open decisions</h2>
+
+<ul>
+  <li><p><strong>Which launchpad.</strong> Argus, on Arc, is the natural fit. Check its fee split, its protection against bots buying the first block, and whether supply can be locked or vested at launch.</p></li>
+  <li><p><strong>The founder's position at launch.</strong> No dev buy, or a small one that is disclosed. A large founder wallet on day one is the first thing buyers check, and the founder already earns on the 703 pre-launch routes.</p></li>
+  <li><p><strong>Promotion.</strong> Announcements and listings are fine; coordinated buying, insider wallets or paid volume are not, and they are what turns a launch into a memecoin.</p></li>
+  <li><p><strong>The split.</strong> Proposed: two thirds contributor, one third website.</p></li>
+  <li><p><strong>The vesting period.</strong> 90 days: a strong bond, but a lean first quarter.</p></li>
+  <li><p><strong>Legal.</strong> A launchpad launch is a public token sale. It needs a Singapore legal opinion before launch, covering the 3% fee.</p></li>
+</ul>
+
+<p class="notice">A design for discussion, not an offer to buy or sell any token or security. All parameters are proposals; regulatory advice is required before launch.</p>
+
+</body>
+</html>

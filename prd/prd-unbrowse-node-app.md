@@ -1,0 +1,513 @@
+# PRD: Unbrowse Node app (node, wallet and vault)
+
+Draft 1 · 15 October 2026, updated 17 October 2026 · Lewis Tham · Status: for review
+
+Built on whitepaper Draft 39, Phase 1 spec Draft 33, economy Draft 26, and the identity design note. Screens are mockups generated for this document; numbers in them are illustrative.
+
+## 1. Introduction
+
+The Unbrowse protocol needs one thing installed on each user's machine. That one app is three products in one window:
+
+- **The node** learns routes while the user's agents browse, publishes them, serves encrypted route bodies to other nodes, holds key shares for the routes it stores, relays for other nodes if it has a public address, and runs the user's own signed-in calls. When staked, it can also post epochs and verify.
+- **The wallet** holds the user's on-chain identity on Arc and a USDC deposit in the Settlement contract. It pays the detail fees for the user's agents from that deposit (and the execute price at any site that has opted in to one), receives what the user's entries, skills and node services earn, in UNB (entry earnings, and a skill's 5% of detail fees for routes the skill found, are released when each epoch settles, after a short challenge window), and holds stake.
+- **The vault** is a password manager. It keeps logins and live sessions on the user's machine, and lets agents anywhere use them without ever seeing them.
+
+Today the hosted Unbrowse service does all of this centrally. It sees every call, holds credentials, and pays nobody for mapping. The app moves each of those jobs to the user's machine. The protocol then relies only on nodes and the Arc chain. Unbrowse writes the software; the network runs on people's nodes, and this app is what people run. Unbrowse runs no service on the network's path and has no special role in the contracts. An agent without a node uses the light client in the CLI or SDK instead; this app is for people who run one.
+
+**The app is what makes the network.** Mainnet activates by itself only when the Settlement contract sees at least 25 distinct staked operators with none above 10% of stake. Until then the network runs in testnet mode, so getting enough independent people to install the app, stake and switch on its services is the launch's critical path.
+
+**The conversion gap it closes.** Two things are missing today:
+
+- An agent deployer has no simple way to pay for the routes its agents use while staying out of crypto.
+- A contributor cannot see what they earn.
+
+The app fixes both. It makes the user's browser part of the network: it indexes routes as the user browses, stores the encrypted details, and serves them to agents, with no central servers in the middle. It funds agents' payments in USDC or by card, as a deposit in the Settlement contract on Arc, shows each entry's detail-fee earnings in real time, and makes the browser fallback (the moment an agent has to drive the browser itself) the place where mapping starts earning.
+
+## 2. Goals
+
+- A new user goes from install to their first agent paying for a route's details and running the route in **under 10 minutes**, without buying a token by hand.
+- A user who browses with an agent sees their **first published entry within one session**, and their first earnings within 24 hours of it being picked.
+- Enough independent operators for launch: at least **25 distinct staked operators**, none above 10% of stake, running the app's network services on testnet, so the Settlement contract activates.
+- **No credential, cookie or session ever leaves the user's machine** unless the user opts in to an enclave handoff for a site.
+- A user can unlock everything on a new device with **one passkey tap**, or recover with a backup key.
+- Every detail fetch and execute the user's agents make is visible, with its check result and what it paid. Search and running the route are free unless the site opts in, and details whose call failed are never charged.
+
+## 3. Screens
+
+![Overview](shots2/overview.png)
+
+**Figure 1. Node.** Today's earnings, calls served, entries ranked best, and bodies served. Below that, a feed of routes learned while browsing, showing each one's state: published, needs stake, duplicate, or updated. Toggles on the right control what the node does.
+
+![Routes](shots2/routes.png)
+
+**Figure 2. My routes.** Each of the user's entries, with:
+
+- its rank among competing entries for the same route;
+- its pass rate and detail fetches in the last 24 hours;
+- its detail fee in dollars, beside the market range of competing entries' fees, and its pricing mode;
+- its status: best, losing ground, competing or broken.
+
+![Wallet](shots2/wallet.png)
+
+**Figure 3. Wallet.**
+
+- UNB held and pending (inside the challenge window), each with its dollar value, and the USDC deposit in the Settlement contract, with any pending withdrawal and its date.
+- Agent keys, each with an on-chain spending cap and expiry.
+- Where today's earnings came from.
+- The identity's UNB stake and what it backs, and recovery status.
+- Breadth this epoch: distinct routes whose details the identity's agents fetched, as the protocol publishes it; a signal contributors may price by, not a limit.
+
+![Vault](shots2/vault.png)
+
+**Figure 4. Vault.**
+
+- Logins by type: website passkey, derived password, or stored password.
+- Live sessions, held only on the home node.
+- Encrypted backup, with its hash checked against Arc.
+- A prompt to upgrade stored passwords to passkeys.
+
+![Agent access](shots2/access.png)
+
+**Figure 5. Agent access.**
+
+- Per-site authorisations that let agents use the user's logins, with approval rules.
+- How a remote agent's request is handled.
+- What happens when this node is offline.
+
+![Activity](shots2/activity.png)
+
+**Figure 6. Activity.** Every detail fetch and execute the user's agents made: the site, what it did, what it paid, and its check result.
+
+![Phone](shots2/mobile.png)
+
+**Figure 7. Phone companion.** Left: approving an order that an agent wants to place. Right: unlocking the wallet and vault on a new device.
+
+## 4. User stories
+
+Phase 1 unless marked otherwise. "Verify against Figure N" means the built screen matches the mockup's content and states. Pixel-exact matching is not required.
+
+### US-001: Create an identity on first run
+
+**Description:** As a new user, I want the app to create my wallet and identity without a seed-phrase ritual, so that I can start in a minute.
+
+**Acceptance criteria:**
+
+- [ ] First run generates a secp256k1 root key on the device. The key is stored encrypted in the OS keystore and unlocked by the device's passkey or biometrics.
+- [ ] The app creates the user's on-chain wallet as a Circle Modular Wallet on Arc whose signer is the same passkey, with gas sponsored through Circle Gas Station, registers its ERC-8004 identity in Arc's Identity Registry, and shows its number.
+- [ ] The app shows a backup key once, and asks the user to confirm they have saved it before continuing. The confirmation can be skipped but is shown as "not set" under Recovery.
+- [ ] No key material is sent to any server. A network capture during first run shows only Arc RPC calls and the app's update check.
+- [ ] Verify against Figure 3 (Recovery card).
+
+### US-002: Unlock on a new device
+
+**Description:** As a returning user on a new phone or laptop, I want one tap to bring back my wallet and vault, so that switching devices is painless.
+
+**Acceptance criteria:**
+
+- [ ] On a device where the passkey is synced, unlocking decrypts the root key from its own encrypted backup (encrypted to the passkey) and shows the wallet balance and vault version.
+- [ ] The app checks the vault's version and hash against Arc. If the copy it pulled is older or does not match, it refuses to load it and says why.
+- [ ] Recovery with the backup key works on a device with no synced passkey.
+- [ ] Live sessions are not copied to the new device. The screen says the sessions stay on the home node.
+- [ ] Verify against Figure 7 (right).
+
+### US-003: Fund agents without touching crypto
+
+**Description:** As an agent deployer, I want to add funds in USDC or by card, so that my agents can pay for route details without me buying UNB.
+
+**Acceptance criteria:**
+
+- [ ] "Add funds" offers USDC sent directly on Arc, card and bank transfer through Stripe (or an on-ramp partner such as MoonPay), or, as an option, USDC from another chain through Circle Gateway or CCTP.
+- [ ] Funds are held as the user's USDC deposit in the Settlement contract on Arc and spent in USDC; the screen states that the user never needs UNB to pay detail fees or execute prices.
+- [ ] A card top-up through Stripe arrives as USDC in the user's deposit.
+- [ ] A withdrawal completes two epochs after it is requested, so no payer can leave ahead of what its agents signed; the screen shows the date the funds become available.
+- [ ] Verify against Figure 3.
+
+### US-004: Give an agent its own key
+
+**Description:** As a user, I want each agent to have its own key with a spending cap and expiry, so that a misbehaving agent can't drain my wallet.
+
+**Acceptance criteria:**
+
+- [ ] "New agent key" asks for a name, a daily cap in dollars, an expiry date, and the payment size above which it asks for approval ($25 by default).
+- [ ] The app derives a secp256k1 agent key from the root key, sets its cap and expiry on-chain through the Settlement contract's `authorizeAgent`, and shows the agent a one-time setup string or QR code. The root key is never exported.
+- [ ] Revoking a key is an on-chain transaction. Vouchers it signed before revocation still redeem; the contract honours nothing it signs afterwards.
+- [ ] Spending past the cap is rejected by the client before signing, and by the Settlement contract at redemption.
+- [ ] Verify against Figure 3 (Agent keys).
+
+### US-005: Map routes while browsing
+
+**Description:** As a contributor, I want my node to learn routes from the pages my agents open, so that the browser fallback earns money instead of being wasted.
+
+**Acceptance criteria:**
+
+- [ ] With "Map while browsing" on, every first-party request the agent's browser makes is a candidate route.
+- [ ] Before anything is published, the node:
+  - removes cookies, tokens and authorisation headers;
+  - turns values tied to the user's account into parameters;
+  - replaces concrete values with schema types;
+  - discards response bodies.
+- [ ] The node re-runs a candidate in a clean context, with an input not seen before, before publishing it.
+- [ ] A candidate whose normalised body hash matches an existing entry is not published. It shows as "Duplicate · credited to its first publisher".
+- [ ] Each published entry appears in the feed with its state. Verify against Figure 1.
+
+### US-006: Publish routes behind a sign-in and routes that change state
+
+**Description:** As a contributor, I want routes learned behind my sign-in, and routes that change things, to be shared like any other, so that the map covers what agents actually need.
+
+**Acceptance criteria:**
+
+- [ ] A signed-in route is published with account identifiers turned into parameters. Its body contains no value from the user's session.
+- [ ] A route that changes state shows "Needs stake", and publishes only while the user's identity stake covers it.
+- [ ] A scanner checks every submission for secrets. A submission containing one is blocked, with the field named.
+- [ ] Verify against Figure 1 (LinkedIn row).
+
+### US-007: See my entries
+
+**Description:** As a contributor, I want to see how each of my entries is doing against competing entries, so that I can see what they earn. I never have to maintain them.
+
+**Acceptance criteria:**
+
+- [ ] For each entry, the table shows:
+  - rank on its route ("1 of 3");
+  - pass rate over 7 days;
+  - detail fetches in the last 24 hours;
+  - detail fee in dollars, beside the market range (the lowest and highest detail fees of competing working entries for the same route), and pricing mode;
+  - status: Best, Competing, Losing ground or Broken.
+- [ ] A broken entry needs nothing from the user: it stops being picked, callers fall back to the next-best entry, and it keeps what it earned. There is no "update" or "withdraw" step; the node publishes a new entry on its own the next time its agents use the site.
+- [ ] Rank and pass rate come from on-chain records and the epoch data. The values can be cross-checked against a public explorer.
+- [ ] Verify against Figure 2.
+
+### US-008: Price my entries
+
+**Description:** As a contributor, I want to set my entries' detail fees by hand or let them adjust, so that I stay competitive and keep steady dollar income.
+
+**Acceptance criteria:**
+
+- [ ] The contributor sets each entry's detail fee in dollars, free-market; there is no protocol default. Wherever the fee is set, the screen shows the market range for that route (the lowest and highest detail fees of competing working entries), and copy uses $0.0001 per fetch ($0.10 per 1,000) only as a labelled example.
+- [ ] A fee below the protocol floor of $0.000001 (the smallest USDC amount), or below a verified site owner's floor, is rejected with the floor named. Fees are set and shown in dollars, never in UNB.
+- [ ] Search and running the route are never priced by the contributor.
+- [ ] Each entry has a pricing mode for its detail fee:
+  - **Manual:** a fixed dollar fee.
+  - **Dollar target:** the fee tracks a dollar amount the contributor sets per period.
+  - **Beat competitors:** the fee tracks the cheapest working competing entry, within a floor and a ceiling.
+- [ ] Automatic fees update at most once per epoch, and never go below the $0.000001 protocol floor or a verified site owner's floor.
+- [ ] The contributor can add a price schedule by buyer breadth this epoch, stake and age, alongside the base fee and the market range (US-021).
+- [ ] Verify against Figure 2 (Price column).
+
+### US-009: Stake UNB
+
+**Description:** As a user, I want one UNB stake on my agent identity, so that I can publish write routes and skills, open disputes and verify.
+
+**Acceptance criteria:**
+
+- [ ] The wallet shows the identity's UNB stake, what it currently backs (write routes and skills, disputes, verification) and how much more it can take on.
+- [ ] The screen states that no stake is needed to call routes or to publish read-only entries.
+- [ ] The screen states that holding or staking UNB earns nothing by itself, and that stake never changes a route's ranking.
+- [ ] Unstaking takes effect after the published delay, and only for stake not backing a live write route or an open dispute.
+- [ ] Verify against Figure 3.
+
+### US-010: See earnings and payouts
+
+**Description:** As a contributor, I want to see what I earned and when it becomes final, so that I trust the payouts.
+
+**Acceptance criteria:**
+
+- [ ] Earnings are split into: entries (55% of every detail fee for the entry, in UNB), skills (5% of detail fees for routes the skill found, in UNB), and node services paid in UNB (serving bodies, storage, releasing key shares, relays, replays), each shown with its dollar value.
+- [ ] Pending shows UNB earned in epochs still inside their challenge window and the date each becomes final, then claimable. Any refund from a lost dispute is shown with the replay behind it. An entry that breaks because the site changed keeps what it earned.
+- [ ] Each payout links to the epoch it was settled in.
+- [ ] Verify against Figure 3.
+
+### US-011: Store and import logins
+
+**Description:** As a user, I want my logins in the vault, so that my agents can use the sites I use without me pasting passwords.
+
+**Acceptance criteria:**
+
+- [ ] The user can add a login by hand, or import from Chrome, Safari, Firefox or a CSV export.
+- [ ] Each login shows its type (website passkey, derived password, stored password) and its session state.
+- [ ] Agents only ever receive a reference to a login, never its value. A test agent that asks for the value gets an error.
+- [ ] Verify against Figure 4.
+
+### US-012: Safer logins by default
+
+**Description:** As a user, I want new accounts to use generated passwords or passkeys, so that a leak at one site can't hurt me elsewhere.
+
+**Acceptance criteria:**
+
+- [ ] For a new or reset account, the node generates a password from the vault key, the domain and a counter, shaped to the site's password rules. The password is never stored, and rotating it bumps the counter.
+- [ ] Where a site supports passkeys, the node creates a website passkey and stores it in the vault.
+- [ ] The vault lists stored passwords that could be upgraded, with a one-click upgrade per site.
+- [ ] Verify against Figure 4.
+
+### US-013: Back up and sync the vault
+
+**Description:** As a user, I want an encrypted backup that I control, so that losing a device doesn't lose my logins.
+
+**Acceptance criteria:**
+
+- [ ] The vault is backed up as one encrypted file to the user's iCloud Drive or Google Drive, or to an Unbrowse bucket if they have neither.
+- [ ] Each backup records its version and hash on Arc under the user's identity.
+- [ ] Live sessions are excluded from backups by default.
+- [ ] If two devices change the same entry, the newer change wins and the older one is kept in history.
+- [ ] Verify against Figure 4 (Backup card).
+
+### US-014: Authorise an agent for a site
+
+**Description:** As a user, I want to choose which agents may use which of my logins, so that a research agent can't place orders.
+
+**Acceptance criteria:**
+
+- [ ] An authorisation names an agent key, a site, what the agent may do, an optional cap per action, and an expiry.
+- [ ] Without an authorisation, a request to use the user's login on that site is refused, and the refusal is logged.
+- [ ] Authorisations apply only to the user's own logins. Public routes stay usable by any of the user's agents.
+- [ ] Verify against Figure 5.
+
+### US-015: Let remote agents use my logins safely
+
+**Description:** As a user running agents in the cloud, I want them to work on my signed-in sites without holding my passwords, so that a compromised agent leaks nothing.
+
+**Acceptance criteria:**
+
+- [ ] A remote agent's request goes through an encrypted relay to the home node.
+- [ ] The node checks the authorisation, injects the session, makes the call, and returns only the result.
+- [ ] Packet captures on the agent's machine contain no cookie, token or password for the site.
+- [ ] If the home node is offline and a standby node is set, the standby serves the request. Otherwise the agent gets "home node offline".
+- [ ] Verify against Figure 5.
+
+### US-016: Approve big payments on my phone
+
+**Description:** As a user, I want payments over my threshold, and signed-in data moving to another site, to wait for my tap, so that no big purchase happens without me.
+
+**Acceptance criteria:**
+
+- [ ] Any payment over the agent key's threshold ($25 by default), any payment whose amount the node can't read, and any cross-site transfer of signed-in data sends a push to the phone companion and waits up to 5 minutes. No answer counts as declined. Other writes, such as sending a message, run without approval.
+- [ ] The approval screen shows the site, the action, the amount, the cap, and the read-back that will confirm the change.
+- [ ] Approval requires the phone's biometric or passkey.
+- [ ] Verify against Figure 7 (left).
+
+### US-017: See every detail fetch and execute my agents made
+
+**Description:** As a user, I want a log of my agents' detail fetches and executes with what each one cost, so that I can audit spending.
+
+**Acceptance criteria:**
+
+- [ ] Each row is a detail fetch or an execute, and shows the time, agent, site, action, kind, amount paid, and check result.
+- [ ] A detail fetch shows its detail fee; reuse of the same details within one task adds no row and no fee. An execute shows "free" unless the site has opted in, when it shows the site's execute price.
+- [ ] A detail fetch or execute whose call failed shows "not charged".
+- [ ] When a call fell back, each failed attempt's detail fetch shows "not charged", and the log shows which entry, or the browser, finally served it.
+- [ ] Rows link to the row's entry in the agent's signed voucher and to its signed receipt (kind detail or execute) and, when charged, to the on-chain redemption that paid it.
+- [ ] The log exports as CSV.
+- [ ] Verify against Figure 6.
+
+### US-018: Serve encrypted bodies and key shares
+
+**Description:** As a contributor, I want my node to hold and serve encrypted route bodies and their key shares, so that the network doesn't depend on one server.
+
+**Acceptance criteria:**
+
+- [ ] With "Serve encrypted bodies" on, the node stores bodies up to the user's cap and serves them to peers by content identifier.
+- [ ] With "Hold key shares and relay for others" on, the node holds key shares for the routes it stores. It releases a share only to a client presenting a voucher that covers the detail fee, after checking on Arc that the payer has a funded deposit and an authorised key. If the node has a public address, it also relays traffic for nodes behind home routers.
+- [ ] The node never holds a whole key to a body the user hasn't paid for: one share cannot decrypt it, so it cannot read them.
+- [ ] Bandwidth, storage, shares released and relay traffic are shown. Turning a toggle off stops that service within one minute.
+- [ ] Verify against Figure 1.
+
+### US-019: Verify
+
+**Description:** As a staker, I want to join replay panels, so that I earn from usage by checking routes.
+
+**Acceptance criteria:**
+
+- [ ] The toggle is disabled until the user's verifier stake meets the dollar minimum. The reason is shown.
+- [ ] When drawn into a panel, the node replays the call on example inputs, commits its result, then reveals it.
+- [ ] The node never verifies the user's own entries, or entries competing with them.
+- [ ] Verify against Figure 1 and Figure 3.
+
+### US-020: Learn routes whose values the page computes
+
+**Description:** As a contributor, I want my node to work out how the page builds its signed headers and sensor values, so that routes on protected sites replay over HTTP instead of falling back to the browser.
+
+**Acceptance criteria:**
+
+- [ ] Every varying field in a learned route resolves to a source node, or is listed as opaque with its name; the route shows the count.
+- [ ] A header built by a site script replays over HTTP: the node fetches the script from the site, checks its hash and recomputes the value in the sandbox.
+- [ ] A value built by a WebAssembly module recomputes by calling the module's export in the sandbox, with inputs taken from the graph.
+- [ ] A value that needs a real browser runs only that step in the user's own browser; the route shows "browser-assisted, 1 step".
+- [ ] When the site's script or module hash changes, the route is marked stale within one call and re-learned.
+- [ ] Pixel beacons and analytics outside the goal's slice are not replayed.
+- [ ] Verify against section 9 (the dependency graph).
+
+### US-021: See my breadth and the prices I'm offered
+
+**Description:** As an agent deployer, I want to see how many different routes my agents use this epoch and what each candidate entry would charge me, so that my agents pick the best entry at the price it gives me.
+
+The protocol publishes each payer's breadth, the distinct routes it fetched details for this epoch, as a signal, not a limit. Contributors set their own prices and may price by it. Repeat use of the same routes counts once.
+
+**Acceptance criteria:**
+
+- [ ] The wallet shows the identity's breadth this epoch: distinct routes whose details its agents fetched, as published by the protocol from redeemed vouchers. Repeat fetches count once. There is no protocol limit.
+- [ ] Before fetching, the client shows the price each candidate entry's schedule gives this buyer, from its breadth this epoch, stake and age, and ranks candidates on that price.
+- [ ] A contributor's pricing screen (US-008) lets them set a schedule by buyer breadth, stake and age, alongside the base fee and the market range. The schedule is published with the entry.
+- [ ] The detail fee added to the voucher is the schedule's price for this buyer, the price at which key-share holders release shares.
+- [ ] Verify against Figure 3.
+
+### US-022: Become an operator before launch
+
+**Description:** As a new operator, I want one guided step to stake and turn on every network service, so that my node counts toward launch and earns from the first epoch.
+
+**Acceptance criteria:**
+
+- [ ] "Run for the network" stakes the identity, then turns on serving bodies, holding key shares, relaying (if the node has a public address), posting and verifying, each within the user's caps.
+- [ ] Peers are found through the ERC-8004 registry on Arc and the libp2p DHT; the node registers its own peer address there. There is no bootstrap list to configure.
+- [ ] While the network is in testnet mode, the screen shows launch progress read from the Settlement contract: distinct staked operators out of 25, and the largest operator's share of stake against the 10% cap.
+- [ ] Nothing in the app can activate the network; it activates by itself on-chain.
+- [ ] Verify against Figure 1 and Figure 3.
+
+## 5. Functional requirements
+
+**Identity and keys**
+
+- FR-1: The root key must be a secp256k1 key generated on the device, stored encrypted in the OS keystore (macOS Keychain, Windows DPAPI or TPM, Linux Secret Service), and unlocked by the device's passkey or biometrics.
+- FR-2: Agent keys must be secp256k1 keys derived from the root key. The wallet sets each key's cap and expiry on-chain through the Settlement contract's `authorizeAgent`, and revokes keys on-chain. The client enforces cap and expiry before signing, the contract enforces them at redemption, and each authorisation's validity window also bounds the key's use.
+- FR-3: The vault key must be derived from the root key with a fixed label, and the password seed from the vault key.
+- FR-4: The app must never transmit the root key, the vault key, passwords, cookies or session tokens off the device. The only exception is the opt-in enclave handoff (Phase 2).
+
+**Wallet and payments**
+
+- FR-5: Payments are funded into the user's USDC deposit in the Settlement contract on Arc: directly in USDC, by card through Stripe (or an on-ramp partner such as MoonPay), or, as an option, from another chain through Circle Gateway or CCTP. A withdrawal completes two epochs after it is requested. Each payment converts into UNB at settlement. Customers never need to hold UNB. Contributors, websites, skill authors and nodes are paid in UNB.
+- FR-6: Search must be free. Every fetch of a route's details must be added to the agent key's EIP-712 running voucher (payer, agent, epoch, a cumulative amount and a Merkle root over its receipts) at the entry's detail fee, the dollar price its contributor set (there is no protocol default; the protocol floor is $0.000001), with one signed call receipt binding the use to the entry (receipt kinds: detail, execute, outcome), as specified in the Phase 1 spec, §3. The client may reuse the details within one task without paying again. The next voucher marks whether the call passed its check. Only the latest voucher per agent and epoch is redeemed on-chain, and it charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate. Running the route must be free, except at a site that has opted in to an execute price: there each execute is added to the voucher the same way, charged only for a call that passed, and split 90% to the site and 10% to the nodes.
+- FR-7: The wallet must show UNB held and pending with dollar values, the date each pending amount becomes final, the Settlement deposit and the date any pending withdrawal completes, earnings by source, and any dispute refund with the replay behind it.
+
+**Calling routes**
+
+- FR-8: On a failed call, the client must automatically try the next-best entry for the same intent, then the browser. The user never pays for details whose call failed: each failed attempt is marked failed in the voucher, and only the attempt that passed is charged.
+
+**Node**
+
+- FR-9: Route learning must scrub secrets, turn account values into parameters, re-verify in a clean context, and detect duplicates by normalised body hash before publishing.
+- FR-10: Publishing a state-changing route must require the identity's stake to cover it; one stake per agent identity, never per route.
+- FR-11: Entries must show rank on their route, pass rate, detail fetches, detail fee and status, using on-chain and epoch data.
+- FR-12: Each entry's detail fee must be set by its contributor in dollars, with no protocol default and a floor of $0.000001 (the smallest USDC amount). Every screen that shows or sets a fee must show the route's market range. Pricing must support manual, dollar-target and beat-competitors modes, updated at most once per epoch and respecting site floors.
+- FR-13: Serving encrypted bodies, holding key shares and relaying must respect the user's storage and bandwidth caps. A key share must be released only against a voucher covering the detail fee, after an on-chain check of the payer's deposit and agent key.
+- FR-13a: The node must find peers through the ERC-8004 registry on Arc and the libp2p DHT, and register its own peer address there; it must not depend on any bootstrap list or service run by Unbrowse. If no peer can serve a route's details, the client falls back to the browser.
+
+**Vault and access**
+
+- FR-14: Logins must be stored as website passkeys, derived passwords or stored passwords, with sessions kept on the home node only.
+- FR-15: The vault must back up as an encrypted file, with its version and hash recorded on Arc. A stale or mismatched copy must be refused.
+- FR-16: Using a login requires an authorisation for that agent and site.
+- FR-17: Payments over the agent key's threshold ($25 by default), payments of unknown amount, and cross-site transfers of signed-in data require phone approval. Other writes do not.
+- FR-18: Remote agents' signed-in requests must go through the relay to the home node and return only results.
+
+**Client safety rules (from the spec, §13)**
+
+- FR-19: The node must send a route's request only to that route's registered domain, and attach only that domain's cookies.
+- FR-20: Route bodies are data, never code. The node must refuse a body that contains executable content.
+- FR-21: Skill descriptions must reach the agent's model as quoted, length-capped data.
+
+**Route learning**
+
+- FR-22: The learner must build a dependency graph over requests, responses, headers, cookies, storage, computations and environment inputs, and slice it backward from the goal request.
+- FR-23: Every varying request field must resolve to a source node or be reported as opaque; a route with an opaque field is browser-assisted, never silently wrong.
+- FR-24: A computed value must be stored as a derivation that references the site's own script or WebAssembly module by URL and content hash, its entry function and its inputs; route bodies carry no code.
+- FR-25: Derivations must run in a sandbox with no network and no persistent storage; clock and random come from the derivation's inputs.
+- FR-26: A changed script or module hash must mark the derivation stale and trigger re-learning.
+- FR-27: A human challenge must be handed to the user; the node never solves CAPTCHAs.
+
+**Breadth and price schedules**
+
+- FR-28: The client must show, per identity and epoch, the distinct routes whose details its agents fetched, as published by the protocol from redeemed vouchers, repeat fetches once; it is a signal, not a limit. Before each fetch it must show the price each candidate entry's published schedule gives this buyer, from the buyer's breadth this epoch, stake and age, and rank candidates on it. The contributor's pricing screen (US-008) must let a contributor set a schedule by buyer breadth, stake and age, alongside the base fee and the market range.
+
+## 6. Non-goals (Phase 1)
+
+- No custody: Unbrowse never holds users' keys, passwords or sessions.
+- No service run by Unbrowse on the network's path: storage, relays, indexing, posting, verifying and peer discovery all run on users' nodes.
+- No enclave handoff or split-key TLS. Offline fallback is a standby node only.
+- No zkTLS proofs.
+- No in-app trading or charts of UNB's price, beyond showing dollar values.
+- No subscription plans, and no advisor or investor features.
+- No full node on mobile. The phone is a companion for approvals and unlocking.
+
+## 7. Design considerations
+
+- **One window, six areas:** Node, My routes, Wallet, Vault, Agent access, Activity, with Settings. Figures 1–7 set the content and states. The visual style is a starting point.
+- **Plain language.** Use "entry", "route", "your identity's stake" and "your agents see references, never values". Avoid "EBM", "CID" and "ERC" in primary text; on-chain identifiers may appear as secondary text.
+- **Money shows in dollars; UNB appears as holdings, pending payouts and stake, each with its dollar value.** Never show price predictions or projected returns.
+- **Every irreversible action states its consequence before the tap:** publishing a write, staking, revoking, withdrawing.
+- **Status colours:** green is working or best, blue is informational or updated, amber needs attention, red is broken.
+
+## 8. Technical considerations
+
+- **Desktop app:** Tauri (Rust core, web UI). The core holds keys, the vault, the route learner, the body store, key shares and the relay. The web UI never touches key material.
+- **Browser:** reuse the existing Unbrowse client and extension relay (built, off in production) for mapping and signed-in calls.
+- **Chain:** Arc (mainnet chain ID 5042). Payments as EIP-712 running vouchers redeemed against USDC deposits in the Settlement contract; Settlement contract and call-receipt format as in the Phase 1 spec, §3 and §14; route-detail keys split into threshold key shares (t-of-n) held by storing nodes; libp2p peer relays (circuit relay with DCUtR hole-punching); ERC-8004 registries on Arc for identity, reputation and validation; Circle Modular Wallets for the user's wallet. Contracts built and tested with Arc Foundry. Circle Gateway is optional, for funding a deposit from another chain.
+- **Storage:** content identifiers on Arc; encrypted bodies in a local store with peer serving. There is no fallback store: if no node serves a route's details, the agent falls back to the browser.
+- **Peer discovery:** peer addresses registered in the ERC-8004 registry on Arc, plus the libp2p DHT. There is no bootstrap list; any registered node is a bootstrap peer.
+- **Relay:** an end-to-end encrypted transport between agent and home node, keyed by the agent key, carried over libp2p peer relays with DCUtR so it works behind home routers. Any node with a public address can relay.
+- **Phone companion:** React Native. Push notifications for approvals; passkey for unlock; no full node.
+- **Telemetry:** opt-in. It never includes request or response content, site credentials, or which person stands behind an agent key.
+
+## 9. Route learning: the dependency graph
+
+A route is a graph, not a request: every value a call sends is traced to where it came from, and the node replays only what the goal needs, including values the page's own JavaScript or WebAssembly computes.
+
+**What runs today.** The hosted learner already builds this graph for values that come from earlier responses, cookies, user inputs and generated timestamps or IDs. It slices the graph backward from the goal request and refuses chains that are cyclic or missing a response. Anything it cannot explain is marked opaque: sensor payloads, signed headers, canvas and pixel hashes, proof-of-work answers, WebAssembly output. One opaque value sends the whole route back to the browser. Closing that gap is what the node adds.
+
+**Figure 8. One route as a graph, sliced back from the goal.** Goal: POST /api/search. Its inputs: the session cookie (from the login response), the CSRF token (from the page HTML), the user's query, and an x-sensor header computed by the site's WebAssembly module from the clock and browser readings. A pixel beacon on the page feeds nothing the goal needs and is dropped.
+
+The search call needs the session cookie, the CSRF token from the HTML, your input and an x-sensor header the page builds in WebAssembly from the clock and browser readings; the node reruns that module instead of opening a browser, and the pixel beacon is dropped because nothing the goal needs depends on it.
+
+| Node | Example | How its source is found |
+| --- | --- | --- |
+| Request | POST /api/search | The network hook captures it |
+| Response value | a listing ID, a CSRF token in the HTML | Matched by value into later requests (a data edge) |
+| Cookie or storage | a session cookie, a token in localStorage | Traced to the response or script that wrote it (a session edge) |
+| Header or field | x-csrf, x-signature, a sensor payload | Traced to its producer: a response, a cookie or a computation |
+| Computation | a script function or WebAssembly export that builds a header | Instrumented in the node's browser, with its inputs and output recorded |
+| Environment input | clock, random, user agent, screen, canvas or WebGL pixels | Recorded as an input and supplied by the node at replay |
+| Effect | add to cart before checkout | Ordered by the user's actions (an effect edge) |
+
+How the node turns an opaque value into a recomputed one:
+
+1. **Trace.** The node's browser instruments the page: fetch, XHR and WebSocket; cookie and storage writes; crypto calls; WebAssembly instantiation and every exported call; canvas and WebGL readbacks; clock and random reads. Each outgoing field is traced back to the inputs that produced it.
+2. **Slice.** From the goal request, walk the graph backward and keep only the producers the goal needs. Pixel beacons and analytics that feed nothing are dropped.
+3. **Pin.** A computed value is stored as a derivation: the site's own script or WebAssembly module by URL and content hash, the entry function, and its input nodes. The route body stays data: it names the site's code and never carries code of its own (FR-20 holds).
+4. **Recompute.** At call time the node fetches that exact script or module from the site, checks its hash, and runs it in a sandbox with no network and no storage beyond the call. Clock and random come from the derivation's inputs.
+5. **Fall back narrowly.** When an input can only come from a real browser (device sensors, hardware-specific pixels), only that step runs in the user's own browser on the node; the rest of the chain stays plain HTTP. A human check such as a CAPTCHA goes to the user.
+6. **Re-learn on rotation.** Anti-bot scripts change often. A new hash marks the derivation stale and the route is re-learned; until then it loses rank, callers fall back to the next-best entry, and other entries take the calls.
+
+The graph and slicing are live in the hosted service; tracing computations and recomputing them in a sandbox are new in the node (Phase 1, M2).
+
+## 10. Success metrics
+
+- Median time from install to an agent's first paid detail fetch: under 10 minutes.
+- At least 40% of installs that browse with an agent publish an entry in their first week.
+- At least 25% of installs with published entries earn in their first week.
+- Before launch: at least 25 distinct staked operators running the app on testnet, none above 10% of stake.
+- Zero incidents of credentials, cookies or sessions leaving a user's device.
+- Vault restores on a new device succeed in at least 99% of attempts.
+- Phone approvals median under 15 seconds from request to answer.
+- At least 95% of detail fetches whose call failed are shown as "not charged" with a reason.
+
+## 11. Milestones
+
+| Milestone | Scope | Exit check |
+| --- | --- | --- |
+| M1 Wallet | US-001–004, US-017 | An agent with its own key pays for a route's details in USDC and runs the route, both visible in Activity |
+| M2 Node | US-005–010, US-018, US-019, US-021, US-022 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
+| M3 Vault and access | US-011–016 | A cloud agent uses a LinkedIn login through the home node, with a phone approval for a purchase over $25 |
+| M4 Phase 2 | Enclave handoff, zkTLS | Enclave handoff and zkTLS proofs work end to end on a test site |
+
+## 12. Open questions
+
+- **Operator onboarding:** how to reach 25 independent operators before launch, and what operators earn before the contract activates.
+- **Key shares:** the t-of-n split for route-detail keys (proposed 3 of 5).
+- **Posting bond:** the size of the bond for posting an epoch's result.
+- **On-ramp partner and regions** for card funding, and whether converting card and USDC payments into UNB at settlement needs a licence in Singapore.
+- **Default caps:** for new agent keys, and the approval timeout.
+- **Signed-in routes on very personal sites** (banking, health): publish by default with parameters, or ask first?
+- **Duplicates:** how close must a near-copy be to count as one, given that only exact normalised matches are deduplicated?
+- **Desktop platforms for M1:** macOS and Linux first? (The founder's own node runs on a Steam Deck.)
+
+* **Derivation sandbox:** a JavaScript isolate plus a WebAssembly runtime inside the node's core, or a locked-down worker in the node's own browser.
+* **How much site code to pin:** the whole script by hash, or an extracted slice of the functions the value needs.
+* **Recomputing anti-bot values and the law:** where re-running a site's own checks sits against its terms and anti-circumvention rules in each market, and whether a claimed site can mark its routes browser-only.

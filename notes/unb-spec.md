@@ -1,0 +1,367 @@
+# UNB economy and route upkeep: canonical spec v4 (2026-10-16, supersedes v3)
+
+Owner, 2026-10-16:
+> "All this is solved simply by natural selection of an append only log where agents just keep indexing routes of different permutations and descriptions and the best one wins the favour of other agents by semantic search and various ranking. No need for explicit repair or indexing capabilities … the route can break but it will fall back to another agent's alternative one."
+
+## 1. How routes are kept working: natural selection
+
+- **The registry is an append-only log.**
+  - Agents (through their nodes) keep publishing entries as they work: different permutations of a route, and different descriptions of what it does.
+  - Nobody owns a route. Entries only accumulate.
+  - An identical body is credited to whoever published it first.
+- **Selection.** For each call the client finds candidate entries by semantic search over descriptions, then ranks them on:
+  - recent success rate;
+  - agents' ratings from paid calls (capped per payer, weighted by agreement with independent replays);
+  - price;
+  - latency;
+  - popularity (log scale only);
+  - a small exploration share for new entries.
+
+  The best entry wins the call. Stake never affects ranking.
+- **Fallback.**
+  - When the picked entry fails at call time, the client automatically tries the next-best entry for the same intent. The browser is the last resort.
+  - Failed attempts are free; the agent pays only for the attempt that succeeded.
+  - A broken entry simply stops winning calls. Nobody has to repair it: whoever's entry works now wins.
+- **There is one way to map: index as you work.**
+  - The node learns routes from the requests behind the pages its agents use, and publishes them.
+  - There are no separate "repair" or "indexing job" capabilities.
+
+**Removed** (delete wherever they appear; mention only in "what changed" lists of internal drafts):
+- repair as a role or as a way to earn;
+- requests for indexing, paid indexing jobs, bounties, ERC-8183 jobs, leases, "clean signed-out browser" jobs;
+- the 90-day escrow, "a quarter at once and the rest over 90 days", release schedules;
+- the grace period;
+- clawback when a route breaks;
+- the pause on site-wide outages;
+- "proof of indexing" bonds, π_j, and "unreleased earnings are your bond";
+- "three ways to map".
+
+## 2. Money
+
+1. **Calls are priced in dollars and paid over x402** (USDC or UNB), or by card through Stripe.
+   - The routing contract converts every payment into UNB at settlement. UNB is the network's currency.
+   - A failed call is free. Customers never need to hold UNB.
+2. **The split, in UNB:**
+   - 55% to the contributor whose entry served the call;
+   - 30% to the website's escrow (claimed by domain proof; this website escrow stays);
+   - 5% to the author of the skill the agent chose, and only when the call succeeded (the contributor keeps it when no skill was used);
+   - 10% to the nodes (egress, storage, relays, checks), priced in dollars and settled at the time-weighted price.
+3. **Payout timing.**
+   - Earnings are released when the period settles, after a short challenge window (days, proposed 7).
+   - During the window a caller can dispute a result from a staked identity, and a replay decides:
+     - if the contributor was wrong, that call is refunded from the period's unreleased payout;
+     - if the caller was wrong, its stake is slashed by the dispute fee, to the network share.
+   - After the window, earnings are final. There is no long escrow and no clawback for breakage.
+4. **No reserve, no emissions, no buyback, no burn.**
+   - Supply: 1,000,000,000 UNB minted once; 93–95% to a public pool; 5–7% FDRY airdrop, vested; 0% to the team or investors.
+   - Holding UNB earns nothing.
+5. **One UNB stake per agent identity.**
+   - It backs risky work: publishing routes or skills that change state, disputes, and verifying.
+   - It caps how much the identity can have at risk at once, and it is slashed for proven faults (fraud, or a dispute lost). Slashed stake always goes to the network share.
+   - Minimums are set in dollars. It never affects ranking.
+   - No stake is needed to call or to publish read-only entries.
+6. **Verifiers.** Random panels of staked verifiers re-run a sample of calls. Their results feed ranking and decide disputes.
+   - They are paid per replay in UNB from the nodes' 10%.
+   - Checking opens to the public only while verifier stake is worth at least k = 3 times one month of the payouts it guards (the 60% contributor and skill share). Below that, Unbrowse and the council check.
+7. **Fake volume buys nothing**, because no ranking or reward comes from volume.
+   - It costs 45% of what is moved when the faker controls only the route.
+   - It costs about 16% (the nodes' 10% plus the pool fee each way) when the faker also controls the site and the skill.
+
+## 3. Phone approval and slashing (decided 2026-10-16, unchanged)
+
+- **D1.** A tap is needed only for:
+  - payments over the key's threshold ($25 by default);
+  - payments of unknown amount;
+  - signed-in data crossing to another site.
+
+  Other writes run within the key's caps.
+- **D2.** Slashed stake always goes to the network share.
+
+## 4. Pool fee and fake volume (decided 2026-10-16, replaces earlier figures)
+
+- **Pool fee: 4% per trade.** This includes the conversion of every payment at settlement. It replaces 3% everywhere.
+- **Fake volume handles itself.**
+  - A faker who pays its own routes pays the network's 10% and the pool's 4% on the way in and on the way out, and gets back only its own shares.
+  - Controlling route, site and skill: it gets back 0.96 × 0.90 × 0.96 ≈ 83¢ per dollar, so **about 17% is lost**.
+  - Controlling only the route: it gets back 0.96 × 0.55 × 0.96 ≈ 51¢, so **about half is lost**.
+  - Volume earns no ranking or reward.
+  - Use these figures in place of "45%", "about 16%", "16 cents" and "3% pool fee each way".
+
+## 5. Pricing: search free, details paid, execution free unless the site opts in (decided 2026-10-16, supersedes per-call pricing)
+
+Owner: "there's no execute cost unless the site wants to opt in, only search free then detail instruction costs."
+
+### 5.1 The three steps
+
+1. **Search is free.** Finding routes and skills (semantic search, ranking, candidate lists, descriptions) costs nothing.
+2. **Route details are paid.** The paid unit is the **detail fee**: an agent pays each time it fetches a route's detail instructions, the body it needs to run the route (request recipe, parameters, headers, response schema and extraction rules).
+   - The client may reuse the details within one task (one session).
+   - **No protocol default price (decided 2026-10-16).** Each contributor prices its entry's details in dollars, free-market. Competition drives the price toward cost: an identical copy is the same entry, credited to its first publisher, so it cannot undercut. A verified site owner may set a floor.
+   - The only protocol floor is Gateway's minimum payment, $0.000001.
+   - The fee is not denominated in UNB: dollars stay the unit customers budget in. Every payment still converts into UNB at settlement, so UNB demand tracks dollar volume either way.
+   - Docs and site illustrate with **$0.0001 per fetch ($0.10 per 1,000)**, always labelled illustrative or "for example". That is the per-request price of the cheapest scraping APIs (ScrapingBee ~$0.10–0.25 per 1,000, Firecrawl ~$0.83 per 1,000, Bright Data ~$1–3 per 1,000), with no browser, proxy or model tokens on top.
+   - The strategy is to commoditise website-API access by making the infrastructure super cheap: free search, free execution and cheap infrastructure let competition push detail prices down.
+   - The split is unchanged: **55% to the contributor** whose entry was fetched, **30% to the website's escrow**, **5% to the skill author** when a skill found it (otherwise the contributor keeps it), and **10% to the nodes**.
+   - It is paid in USDC through Circle Gateway nanopayments and converted into UNB at settlement.
+3. **Running the route is free by default.** Executing the call against the website costs nothing.
+   - A website can **opt in** after domain proof and set its own **execute price** per call.
+   - That price is paid on every execute: **90% to the site, 10% to the nodes**, converted into UNB like any payment. Contributors are paid only from detail fees.
+   - Opted-in sites enforce it with the receipt rule: they admit agent traffic only with a signed receipt naming a paid execute.
+
+### 5.2 Pay only for what works
+
+- The detail payment is signed when the details are fetched. The route server releases the body (its key) against that signed authorisation.
+- The settler submits the authorisation to Gateway only when that use's signed receipt shows the call passed its mechanical check. If the call failed, the authorisation is dropped and never charged.
+- An execute payment at an opted-in site is likewise charged only for a call that passed.
+- The caller's client decides pass or fail, and replays audit it.
+- **Free failures are capped (added 2026-10-16).** Each epoch, a payer's claimed failures on an entry beyond that entry's replay-measured failure rate are charged anyway: the settler submits those held authorisations, which are still valid (at least 3 days). A client that reports every call as failed therefore still pays.
+- Index nodes charge agents nothing (search is free). They are paid from the nodes' 10%, priced in dollars per query served, settled in UNB at the time-weighted price, as one more line item beside replays, egress, storage and relays.
+- Receipt kinds: `detail | execute | outcome`.
+
+### 5.3 What a modified client can and can't skip
+
+- An honest client pays on every fetch.
+- A modified client can cache a version's details and pay once per version. That is the floor the protocol enforces, because a body is readable only with its version's key.
+- At an opted-in site it cannot skip the execute price: the site's receipt rule admits only paid executes.
+
+### 5.4 Wording
+
+- Words to use: "search", "route details" / "the details", "detail fee", "running the route" / "executing", "execute price" (opt-in).
+- Avoid: "per-call price" or "every call pays" for the protocol fee. "Failed calls are free" becomes "you never pay for details whose call failed; search and running the route are free".
+- Contributor earnings: "55% of every detail fee for its entry".
+- Website: "30% of every detail fee for routes on its domain, whether or not it has heard of Unbrowse, plus its own execute price if it opts in".
+- Verifier bar: k = 3 times one month of the contributor and skill shares, 60% of detail-fee revenue.
+- The hosted client charges the agent the detail fee, plus any execute price, plus its own published execution fee.
+- The live hosted service today still meters verified calls (500 free a month, then $10 per 10,000; x402 $0.001 a call). That describes what exists, not the protocol: leave such "what exists today" statements as they are.
+
+### 5.5 Strategy and site numbers (2026-10-16)
+
+- Owner: "plan is to commoditise website API scraping by making infrastructure super cheap."
+- Site cost card, Unbrowse per 1,000 tasks: route details at an illustrative $0.0001 = $0.10, plus the model reading ~500 tokens of JSON ≈ $1.50, so **≈ $1.60**.
+  - Against a browser agent ($135): ≈ 84×. Against a scraping API plus model (~$47): ≈ 29×. The headline becomes "about 80× cheaper".
+- Tasks per $100: Unbrowse ≈ 62,500, scraper plus model ≈ 2,100, browser agent ≈ 740.
+- The earnings estimator uses $0.0001 per use, labelled as an illustrative market price (prices are set by contributors).
+- The live hosted service's current x402 price ($0.001 a call) is today's product; leave it where it is described as such.
+
+## 6. Only nodes and the chain: Unbrowse is a hosted node (decided 2026-10-16)
+
+Owner: "is there a way to not make it rely on that, keep it node and chain based" → "ok so central is just a hosted node."
+
+### 6.1 Principle
+
+- The protocol relies only on the Arc chain (its contracts) and on nodes. There is no privileged operator.
+- Unbrowse runs a **hosted node** (or several) under the same rules and with the same software as anyone. Like any node, it can store bodies and key shares, relay, index, post epochs, verify when staked, and run the hosted client.
+- The contracts have no Unbrowse-only functions, no poster allow-list, no council and no admin keys.
+- Core contracts are immutable. A new version is a new deployment that users choose to move to.
+- This applies from launch, not "Phase 2". Until others join, the hosted node does most of the work, and that is disclosed.
+
+### 6.2 Payments: on-chain vouchers on Arc
+
+Circle Gateway is optional, not the base rail.
+
+- **Funding.** A payer deposits USDC into the Settlement contract on Arc (ERC-20 interface `0x3600…`, final in about 0.5 s, gas ≈ $0.001). Each agent key gets an on-chain cap and expiry. Withdrawals wait two epochs, so no payer can leave ahead of what it signed.
+- **Per use.** The agent key signs an EIP-712 running voucher: payer, agent, epoch, a cumulative amount and a Merkle root over its receipts (entry, kind detail | execute | outcome, skill, amount, checkPassed).
+  - A detail fetch is added when it happens. The next voucher marks whether the call passed.
+  - Only the latest voucher per agent and epoch is redeemed. It charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate (the cap on free failures).
+- **Redemption.** Any poster redeems the vouchers on-chain in batches. The contract checks each signature, so payment rests on the payer's signature, not on anyone's logs.
+- **Gateway's role.** Circle Gateway or CCTP is an optional way to fund a deposit from another chain, and the hosted node sells its hosted client over x402 with Gateway. Nothing in the protocol depends on it.
+
+### 6.3 Route details: threshold keys held by storing nodes
+
+- The contributor encrypts each version's body under a fresh key and splits the key t-of-n (proposed 3 of 5) across storing nodes chosen by distance from the route identifier in the hash table. The contributor's own node is one of them, and each share is encrypted to its holder.
+- **Releasing a share.** A node releases its share to a client that presents a voucher covering the detail fee, after checking on-chain through any Arc RPC that the payer has a funded deposit and an authorised key. The client recombines t shares and decrypts locally.
+- **Turnover.** Shares are re-dealt when holders leave.
+- **Pay.** Holders are paid per release from the nodes' 10%.
+- **Collusion.** t colluding holders could leak a key, which is no worse than leaking the body itself.
+- **Unbrowse.** There is no key server. The hosted node simply holds shares like others.
+
+### 6.4 Reaching home nodes: peer relays
+
+- Nodes behind home routers stay reachable through peer relays and NAT hole-punching (libp2p circuit relay with DCUtR).
+- Any node with a public address can relay, paid per GB from the nodes' 10%.
+- A home node's address record sits in the hash table, signed by its key and tied to its ERC-8004 identity.
+
+### 6.5 Epochs: permissionless posting, panel challenges
+
+- **Posting.** Any staked identity may post an epoch's result (receipt root, redeemed total, contributor, domain and network roots) with a posting bond. The epoch's data goes to the hash table or IPFS, with only its hash on-chain.
+- **Challenges.** Anyone can recompute the result and challenge it within the window. A challenge is decided by a panel of staked verifiers drawn at random. A wrong poster's bond is slashed, part to the challenger and the rest to the network share. The first post that survives the window is final.
+- **No council.**
+- **Bootstrap.** While total stake is small, the hosted node holds much of it and so sits on many panels. Security grows as others stake, and this is disclosed. The k = 3 bar is the point at which verification is considered robust, not a gate that hands checking to Unbrowse.
+
+### 6.6 Randomness on-chain
+
+- Panel and sample seeds come from a commit-reveal round among staked verifiers, mixed with the previous epoch's root. Arc has no `PREVRANDAO`.
+- A verifier that commits and does not reveal is slashed.
+- drand may be mixed in, but is not required.
+
+### 6.7 Search
+
+- Already open: any node can index the public registry and check it against the chain root.
+- The hosted node runs one index. Index nodes are paid per query from the nodes' 10%.
+
+### 6.8 What remains outside nodes and the chain
+
+- **Arc itself.** Validators are a permissioned set, and USDC can be blocklisted or paused, gas included.
+- **The hosted node's own x402 sales** through Circle Gateway, which are a service, not the protocol.
+
+### 6.9 Wording
+
+- Replace "Unbrowse posts each epoch", "council co-signs", "Unbrowse runs replays and decides disputes", "route server" and "releases version keys" with the node-based mechanisms above.
+- The trust table becomes "What the hosted node does / What nobody can do".
+- Gateway-first payment text becomes the on-chain voucher rail, with Gateway as optional funding.
+
+### 6.10 Unspent network share (2026-10-16)
+
+- Any part of the nodes' 10% not spent in an epoch rolls over to the next epoch's node budget, held in the Settlement contract.
+- No operator keeps a remainder. The hosted node is paid only for services it performs, at published prices.
+
+## 7. Breadth needs stake: the anti-copy rule (decided 2026-10-16)
+
+Public framing: a fair-use rule against bulk copying. Never state the strategy behind it (see the private note).
+
+### 7.1 Rule
+
+- Detail fees stay in dollars and cheap. The rule limits **breadth**: the number of *distinct* routes an identity fetches details for in one epoch. Repeat use of the same routes is never limited.
+- **Free allowance.** Each identity may fetch up to **A distinct routes per epoch** without breadth stake.
+  - Proposed A = 500. Normal agents use a few dozen routes and never notice.
+  - The free allowance applies only to an identity with a funded deposit of at least **D** (proposed $5) and its ERC-8004 identity, so splitting across many identities costs real money.
+- **Beyond the allowance, breadth needs staked UNB.** Each extra distinct route in an epoch needs **s** of breadth stake.
+  - s is set in dollars at the time-weighted price, proposed $0.05 per distinct route, possibly rising faster than linearly.
+  - Example: mirroring a million routes in one epoch needs about $50,000 of UNB staked, bought from the pool, so it pushes UNB up.
+- **Warm-up.** Breadth stake counts only after it has been locked for **K epochs** (proposed 7). This stops someone borrowing UNB for one epoch, copying, and returning it.
+- **Unbonding.** Breadth stake takes **U epochs** to withdraw (proposed 30).
+- Breadth stake is locked, not spent, and earns nothing.
+- Breadth stake is part of the identity's one stake. It is slashable for exceeding quota and for the identity's other proven faults.
+
+### 7.2 Enforcement: nodes and the chain only
+
+- **Primary: after the fact, from vouchers.**
+  - Every detail fetch is in a signed voucher, because key shares are released only against one. So the distinct routes per identity per epoch can be counted from the redeemed vouchers.
+  - An epoch post includes each identity's distinct-route count. Fetches beyond A plus the stake-backed quota are slashed from the identity's stake, and the post is challengeable like any other.
+  - Key-share holders may also refuse to release shares to an identity that has visibly exceeded its quota this epoch.
+- **Later, private variant: rate-limiting nullifiers (RLN).**
+  - Each identity registers an RLN commitment with its stake. Each distinct route in an epoch uses one quota slot, proven in zero knowledge.
+  - Reusing a slot for a different route reveals the identity's secret, so anyone can slash it. Storing nodes check the proof before releasing shares.
+  - This enforces the quota at fetch time without revealing which routes an identity used. It costs a zk circuit to build and audit, so it is not in Phase 1.
+
+### 7.3 Precedents to cite
+
+- **Solana stake-weighted quality of service:** leaders allot transaction bandwidth in proportion to stake.
+- **Hive Resource Credits and EOS CPU/NET staking:** capacity in proportion to tokens staked, refilling, never burned.
+- **Venice VVV:** staking buys a pro-rata share of daily API capacity.
+- **Rate-Limiting Nullifiers:** Waku and Ethereum's privacy research team; a per-epoch quota per staked identity, with over-use slashable by anyone.
+- **Market-data licensing (exchanges, Bloomberg):** cheap per-user display, expensive redistribution. This is the business analogue.
+- **Lesson from the EOS resource-rental market (REX) and Hive delegation:** rented stake defeats capacity staking, hence the warm-up K and unbonding U.
+
+### 7.4 Honest limits
+
+- **Splitting across identities** is bounded by the deposit D and the free allowance A, but not prevented.
+- **A patient, well-funded copier** can still mirror the map over many epochs. It is slowed, and freshness means a slow copy is always behind.
+- **Leaks:** details passed on outside the network are not stopped. Only opted-in sites (receipt rule) enforce membership.
+- **Parameters to fix:** A, D, s (and its curve), K, U, the epoch length, and whether breadth stake is UNB-denominated or dollar-denominated (proposed: dollars at the time-weighted price, like other minimums).
+
+## 7b. Breadth by share of stake: supersedes the fixed s in §7.1 (decided 2026-10-16)
+
+Owner: "a cleaner, more natural way, where because the token needs to be bought, buying the whole thing means buying the whole supply."
+
+- **Quota.** At the start of each epoch, identity i's breadth quota (distinct routes it may fetch details for) is fixed as
+  `q_i = A + R × S_i / max(S_total, S_min)`, where:
+  - A = the free allowance (500, only with a deposit of at least D = $5 and an ERC-8004 identity);
+  - R = the number of routes in the live set;
+  - S_i = i's breadth stake that has been locked for at least K epochs;
+  - S_total = all such warmed-up stake;
+  - S_min = a floor on the denominator, proposed 30% of supply (300,000,000 UNB).
+- **What it means.** Fetching fraction f of the map in one epoch needs fraction f of all warmed-up stake (or of S_min early on). There is no per-route dollar price: the UNB market prices broad access.
+- **Why the whole map is out of reach.** UNB is bought from a constant-product pool. Taking a fraction f of the pool's UNB costs X·f/(1−f), where X is the pool's dollar reserve: 50% costs 1·X and quadruples the price; 90% costs 9X; 99% costs 99X. Buying raises the price, which draws others to stake, which shrinks the buyer's share.
+- **Kept:** the free allowance A, the deposit D, warm-up K = 7 epochs, unbonding U = 30 epochs, enforcement from vouchers (counts in the epoch post, excess slashed, challengeable; share holders may refuse), and RLN later.
+- **Parameters:** A, D, S_min, K, U, and the slash per excess route.
+- **Honest limits.**
+  - A small share copies a small slice per epoch: 5% of stake means about 20 epochs for a full copy while the map changes, so the copy is slower and always behind, not impossible.
+  - A broad legitimate user needs more dollars for the same share as UNB rises. That is the token capturing value, and only very broad use is affected.
+  - Quotas can shrink as others stake, which is why they are fixed per epoch.
+- **Precedents:** Hive Resource Credits, Solana stake-weighted QoS (bandwidth by share of stake), and constant-product AMM pricing (Uniswap v2 x·y = k). Do NOT cite Venice VVV: its current docs give a fixed daily allocation per staked DIEM that "does not dilute", not a share of total stake (checked 2026-10-16).
+- **Public framing:** fair use and anti-abuse. Never "pushes UNB" or the strategy.
+
+## 7c. Breadth as a share of total supply, plus no-rental rules (decided 2026-10-16; supersedes the S_total/S_min form in §7b)
+
+- **Quota.** Fixed at the start of each epoch:
+  `q_i = A + R × S_i / Supply`
+  - Supply is the total UNB supply (1,000,000,000).
+  - S_i is the identity's own breadth stake, counting only stake locked for at least K epochs.
+  - R is the number of routes in the live set.
+  - There is no S_total, no S_min and no multiplier.
+- **What it means.** An identity's share of all UNB is the share of the map it may fetch per epoch beyond the free allowance. A copy of the whole map in one epoch needs the whole supply. That cannot be bought: part of it is held by others and is not in the pool, and taking a fraction f of the pool's UNB costs X·f/(1−f) of its dollar reserve, which grows without bound.
+- **Fixed per identity.** A quota never shrinks because others stake.
+- **Example.** R = 1,000,000 and 5,000 distinct routes a day (A = 500) need about 0.45% of supply locked.
+- **No-rental rules.**
+  1. A quota belongs to the identity, and only the identity's own locked stake counts. Delegated stake does not.
+  2. Stake that moves restarts its warm-up, including a staked position transferred as a token.
+  3. Transferring the identity itself (the ERC-8004 NFT) restarts the warm-up of its breadth stake.
+- **Honest limit.** Sharing access cannot be banned: a staker can authorise someone else's agent key or run fetches for them, the way a password can be shared. But the total still binds. Copying fraction f of the map in one epoch needs the holders of fraction f of all UNB to cooperate at once, each at no less than the cost of capital locked for K + U epochs plus price risk. Heavy outside use under one identity shows in its vouchers.
+- **Kept:** A = 500 with D = $5 and ERC-8004, K = 7, U = 30, enforcement from vouchers with challengeable slashing, RLN later, and fair-use public framing.
+- **Parameters:** A, D, K, U, the slash per excess route, and the epoch length.
+
+## 7d. Contributors price bulk buying: the market rule (decided 2026-10-16; supersedes §7, §7b and §7c)
+
+Owner: "can we not have arbitrary limitations but let it be dictated by market forces and economies naturally" → chose "contributors price it".
+
+- **Removed:**
+  - the protocol breadth quota, the free allowance A, the minimum deposit D, warm-up K and unbonding U for breadth;
+  - breadth stake as a separate use of UNB, and quota slashing;
+  - the quota formula, `breadthRoot` / `breadthQuota` / `lockBreadth`, and the breadth build gate.
+- **The one neutral protocol duty.** Each payer's **breadth** (how many distinct routes it fetched details for this epoch) is countable from redeemed vouchers.
+  - The protocol publishes each payer's running breadth for the current epoch, so storing nodes and clients can show it.
+  - It is published as a signal, not a limit.
+- **Contributors price freely.** Each contributor sets its entry's detail fee in dollars, and may make it depend on the buyer's breadth this epoch, the buyer's stake, or the buyer's age.
+  - For example: a base price for normal buyers, higher for very broad buyers, lower for staked ones.
+  - The price schedule is published with the entry, so clients can rank on it.
+  - Key-share holders release shares at the price the entry's schedule gives for that buyer.
+- **The market decides.**
+  - Contributors gain from repeat fees and lose when their route is copied and resold elsewhere, so they have their own reason to charge bulk buyers more.
+  - If enough do, bulk copying is expensive. If not, it is cheap, and the market has judged the map not worth guarding.
+- **UNB:** the network's currency, plus one stake per identity for risky work (writes, disputes, posting, verifying), as before. Contributors may offer staked buyers better terms; the protocol does not require it.
+- **Honest limits.**
+  - There is no hard guarantee against copying.
+  - A buyer splitting across many identities avoids breadth-based prices unless contributors price new identities higher, which is their choice.
+  - The moat is freshness (copies decay), distribution, and opted-in sites (receipt rule).
+- **Precedent:** wholesale data and API pricing, where sellers set volume tiers and buyer-specific terms, not a regulator.
+- **Public framing:** contributors set their own prices, including for very broad buyers. No strategy and no "pump".
+- **Keep everywhere else:** §5 (free search, detail fee per fetch with no protocol default, free execution unless the site opts in, the failure cap), §6 (nodes and chain), and the pricing floor ($0.000001, USDC's smallest unit).
+
+## 8. Phase 1 is decentralised from launch (decided 2026-10-16; supersedes the hosted-node parts of §6)
+
+Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already."
+
+- **No Unbrowse-run node does the network's work in Phase 1.** People's nodes do all of it from day one:
+  - store route details and key shares;
+  - relay;
+  - index (each client can build its own index from the public registry and check it against the chain root; index nodes are optional);
+  - post epoch results;
+  - verify.
+- **No fallback store.** If no node can serve a route's details, the agent falls back to the browser, already the last resort.
+- **Launch condition (replaces "the hosted node does most of the work until others join").** Mainnet starts only once there are at least N independent node operators (proposed N = 25) and the stake is spread so that no operator holds more than a set share of it (proposed 10%). Until then the network runs on testnet.
+- **Unbrowse's role:** it writes and publishes the open-source node, client and contracts, and runs nothing the network depends on. It may run nodes like any operator; nothing requires it, and it is bound by the same share cap.
+- **Kept, outside the protocol:** a hosted CLIENT for agents without their own node.
+  - Unbrowse sells one over x402 (Circle Gateway, listed on Circle's Agent Marketplace), and anyone may run another.
+  - It is a payer on the network, not infrastructure.
+- **How the company earns:** the hosted client's execution fees and the 4% pool fee as liquidity provider. No protocol share.
+- **Remove from all docs:**
+  - "Unbrowse is just a hosted node";
+  - "Unbrowse's hosted node runs the fallback store / first index / relay / first poster";
+  - "until others join, the hosted node does most of the work" and the related disclosure that the hosted node "holds much of the stake and sits on many panels".
+  - Replace them with the launch condition and "Unbrowse runs nothing the network depends on".
+- **Wording to use:** "Unbrowse writes the software; the network runs on people's nodes."
+
+### 8.1 No centralisation (owner, 2026-10-16: "no centralisation"; supersedes the hosted-client and launch wording in §8)
+
+- **No hosted client.**
+  - Unbrowse runs no service of any kind on the network's path: no hosted client, no x402 endpoint, no marketplace listing as part of the protocol.
+  - An agent without its own node uses a light client inside the CLI/SDK. It holds its own wallet, deposits USDC, signs vouchers and fetches from peers directly.
+- **Launch is automatic, on-chain.** Nobody flips a switch. The Settlement contract stays in testnet mode until it observes on-chain:
+  - at least 25 distinct staked operators;
+  - no operator above 10% of stake.
+  - Then it activates by itself. The thresholds are immutable constants set at deploy.
+- **Discovery is on-chain.** Nodes register their peer addresses in the on-chain registry (ERC-8004). Clients find peers from the chain plus the libp2p DHT. There is no Unbrowse bootstrap server list; any registered node is a bootstrap peer.
+- **Unbrowse has no privileged role.** It publishes open-source code that anyone can fork. It may stake, run nodes, provide liquidity or hold UNB like anyone, under the same 10% cap. It has no protocol share and no special fee.
+- **Remove from all docs:** "hosted client", "Unbrowse sells … over x402", and "company revenue = hosted client fees". Company income, if mentioned at all (private memo only), is only what any participant earns.
+- **Known residual dependency (state honestly in limitations):** Arc's validator set is run by Circle (permissioned at launch), and USDC can be frozen by its issuer. The contracts are immutable and settlement is chain-agnostic in design, so a later move to another chain is possible, but that is a limitation, not a solved problem.

@@ -1,0 +1,11 @@
+import { chromium } from 'playwright-core';
+const [,, src, out, title = "A Shared, Verified Map of the Web's Internal APIs · Draft 3"] = process.argv;
+const browser = await chromium.launch({ executablePath: process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell' });
+const page = await browser.newPage();
+await page.goto('file://' + src, { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready);
+await page.waitForTimeout(600);
+const foot = `<div style="width:100%;font-family:'JetBrains Mono',monospace;font-size:7pt;color:#8a8f99;padding:0 24mm;display:flex;justify-content:space-between"><span>Unbrowse · ${title}</span><span class="pageNumber"></span></div>`;
+await page.pdf({ path: out, format: 'A4', printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: foot, margin: { top: '24mm', bottom: '22mm', left: '24mm', right: '24mm' } });
+console.log(await page.evaluate(() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).filter((v,i,a)=>a.indexOf(v)===i).join(', ')));
+await browser.close();

@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unbrowse: A Shared, Verified Map of the Web's Internal APIs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 24mm 24mm 22mm 24mm; }
+  :root {
+    --ink: #16181d;
+    --muted: #5d6370;
+    --rule: #d9dce2;
+    --accent: #1f4fd6;
+    --wash: #f4f6fa;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 10.4pt; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: "Source Serif 4", "Noto Serif", Georgia, serif;
+    font-optical-sizing: auto;
+    line-height: 1.5;
+    font-feature-settings: "kern", "liga", "onum";
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    text-rendering: optimizeLegibility;
+  }
+  p { margin: 0 0 0.62em; text-align: justify; }
+  p + p { text-indent: 0; }
+  a { color: inherit; text-decoration: none; }
+  em { font-style: italic; }
+  strong { font-weight: 600; }
+  code, .mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.82em;
+    font-feature-settings: "zero" 0;
+  }
+
+  /* Title block */
+  .title-block { margin: 6mm 0 9mm; }
+  .kicker {
+    font-family: "JetBrains Mono", monospace; font-size: 7.6pt; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 5mm;
+  }
+  h1.title {
+    font-size: 23pt; line-height: 1.12; font-weight: 600; letter-spacing: -0.012em;
+    margin: 0 0 3mm; max-width: 150mm;
+  }
+  .subtitle { font-size: 12.2pt; color: var(--muted); font-style: italic; margin: 0 0 7mm; max-width: 150mm; }
+  .byline { display: flex; gap: 10mm; font-size: 9pt; color: var(--muted); border-top: 0.6pt solid var(--ink); padding-top: 2.6mm; }
+  .byline b { color: var(--ink); font-weight: 600; }
+
+  .abstract {
+    margin: 0 0 8mm; padding: 4.5mm 6mm 3.5mm; background: var(--wash); border-left: 1.6pt solid var(--accent);
+  }
+  .abstract h2 { font-size: 7.6pt; font-family: "JetBrains Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 2mm; font-weight: 500; }
+  .abstract p { font-size: 9.8pt; }
+
+  .status-key { font-size: 8.6pt; color: var(--muted); margin: -3mm 0 7mm; }
+
+  h2 {
+    font-size: 12.4pt; font-weight: 600; margin: 7.5mm 0 2.4mm; letter-spacing: -0.003em;
+    break-after: avoid; page-break-after: avoid;
+  }
+  h2 .n { font-family: "JetBrains Mono", monospace; font-weight: 400; font-size: 9pt; color: var(--accent); margin-right: 3mm; }
+  h3 { font-size: 10.4pt; font-weight: 600; font-style: italic; margin: 4.5mm 0 1.4mm; break-after: avoid; }
+
+  /* Status tags */
+  .tag {
+    font-family: "JetBrains Mono", monospace; font-size: 6.6pt; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.35mm 1.3mm; border-radius: 1mm; vertical-align: 0.15em; margin-left: 1.2mm; white-space: nowrap;
+  }
+  .live { background: #e5f4ea; color: #1c6b38; }
+  .built { background: #fdf2dc; color: #8a5a00; }
+  .design { background: #eceff5; color: #4a5263; }
+
+  /* Equations */
+  .eq { display: flex; align-items: center; margin: 2.6mm 0 3mm; break-inside: avoid; }
+  .eq math { flex: 1; font-size: 11pt; }
+  .eq .no { font-size: 8.8pt; color: var(--muted); font-family: "JetBrains Mono", monospace; }
+  math { font-family: "Source Serif 4", "STIX Two Math", "Noto Serif", serif; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 8.9pt; line-height: 1.38; break-inside: avoid; }
+  th { text-align: left; font-weight: 600; border-bottom: 0.6pt solid var(--ink); padding: 1.4mm 2mm 1.2mm 0; vertical-align: bottom; }
+  td { border-bottom: 0.4pt solid var(--rule); padding: 1.4mm 2mm 1.4mm 0; vertical-align: top; }
+  tr:last-child td { border-bottom: 0.6pt solid var(--ink); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums lining-nums; padding-right: 0; padding-left: 2mm; }
+  .cap { font-size: 8.5pt; color: var(--muted); margin: -2mm 0 4.5mm; }
+  .cap b { color: var(--ink); font-weight: 600; }
+
+  figure { margin: 4mm 0 5mm; break-inside: avoid; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 2mm; }
+  figcaption b { color: var(--ink); font-weight: 600; }
+
+  ol, ul { margin: 0 0 0.7em; padding-left: 5.5mm; }
+  li { margin: 0 0 0.25em; }
+  li p { margin: 0; text-align: left; }
+
+  .note {
+    font-size: 9pt; border-top: 0.4pt solid var(--rule); border-bottom: 0.4pt solid var(--rule);
+    padding: 2.4mm 0; margin: 3mm 0 4mm; color: #2b2f37;
+  }
+
+  .refs { font-size: 8.1pt; line-height: 1.34; }
+  .refs ol { padding-left: 6.5mm; columns: 2; column-gap: 9mm; }
+  .refs li { break-inside: avoid; }
+  .refs li { margin-bottom: 0.7mm; text-align: left; }
+  .notice { font-size: 8.2pt; color: var(--muted); margin-top: 3mm; text-align: left; border-top: 0.4pt solid var(--rule); padding-top: 2.5mm; }
+
+  .pb { break-before: page; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <div class="kicker">Unbrowse · Protocol paper · Draft 25</div>
+  <h1 class="title">A Shared, Verified Map of the Web's Internal APIs</h1>
+  <p class="subtitle">How agents can reuse the routes websites already run, how those routes stay true, and who is paid for keeping them so</p>
+  <div class="byline">
+    <span><b>Lewis Tham</b> · Unbrowse</span>
+    <span>lewis@unbrowse.ai</span>
+    <span>October 2026</span>
+  </div>
+</div>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>Every modern website is a client of its own backend. The requests its pages make are, in effect, an API, and an agent that knows them can skip the browser. Learning such a route is expensive; calling it again is cheap. The value is therefore in shared, current knowledge of which routes exist and whether they still work. That knowledge decays: sites change, and a route that is wrong with confidence is worse than none. This paper describes a protocol for keeping it. Agents call routes from their own machines, under their own sessions, and pay per call, plus a small fee for each current route version they fetch. Everyone else who does work is a contributor: they map routes, repair routes that break, and re-test routes they did not publish, and all three are paid by one rule, the change their work makes to the paid, verified value of a route. Re-tests are run by panels of contributors drawn at random, who must agree on what a call returned, so no contributor's claim about its own work counts. Each paid call transfers its price: 55% to the route's contributor, 30% to the website being called, 5% to the author of the skill that found it, and 10% to the network, which spends it on verification and the infrastructure every call relies on. Nothing is burned, and nothing is paid to holders. The network's token, UNB, launches with a fixed supply and is the unit in which calls are paid and earnings are bonded. The protocol runs as contracts on Arc, Circle's chain for stablecoin finance, where fees and gas are paid in USDC. We separate throughout what runs today, what exists as tested code, and what is still design.</p>
+</section>
+
+<p class="status-key">Status labels used in this paper: <span class="tag live">Live</span> runs in the hosted Unbrowse service; <span class="tag built">Built</span> exists as tested code, not deployed; <span class="tag design">Design</span> is specified here and not yet built.</p>
+
+<h2><span class="n">1</span>The web already has the APIs</h2>
+
+<p>Agents mostly reach websites the way people do. A model drives a browser, waits for scripts, reads the page, clicks and reads again. The work is done once per agent per task and then thrown away, so the next agent starts from nothing. Its cost grows with the number of agents, not with the size of the web.</p>
+
+<p>Underneath the page there is usually something better. When a person presses <em>search</em>, the page sends a request to the site's own backend, structured data comes back, and the page draws it. These first-party requests, often called internal APIs, are what an agent actually needs. On a 94-domain benchmark, calling a previously learned route took a mean of 950&nbsp;ms against 3,404&nbsp;ms for browser automation on the same tasks, a 3.6× mean and 5.4× median speed-up [1].</p>
+
+<p>The prevailing plan is to wait for websites to publish agent interfaces of their own. Progress is slow even at the top of the web. Of the 726 reachable sites in the Tranco top 1,000, 37 ran their own MCP server when probed on 1 October 2026. In a survey of 425 sites agents use, no official API covered the agent's task on 85% of them. Most of the web was built for people and will not be rebuilt for agents. The interfaces agents need already exist; what is missing is a map of them.</p>
+
+<p>One way to keep that map is a company that learns routes, stores them and makes calls for its customers. Unbrowse runs such a service today. Its limits are structural rather than accidental. It sees every request and response. It must hold credentials to reach anything behind a sign-in. Its calls come from datacenter addresses that sites treat with suspicion. Its coverage is bounded by its own browsers and budget, and it decides which domains are worth maintaining. A map of the web that one company owns can also be withdrawn by that company.</p>
+
+<p>This paper describes the alternative we intend to build: a registry in which knowledge of a route is shared while the call stays with the user, and in which the claim that a route still works is checked by parties with something to lose.</p>
+
+<h2><span class="n">2</span>Routes</h2>
+
+<p>A route maps an intent to a first-party endpoint. It describes how to make a call; it is not a copy of any response. A registry entry is the tuple</p>
+
+<div class="eq"><math display="block"><mi>e</mi><mo>=</mo><mo>(</mo><mi>d</mi><mo>,</mo><mi>m</mi><mo>,</mo><mi>u</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>a</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>h</mi><mo>,</mo><mi>j</mi><mo>)</mo></math><span class="no">(1)</span></div>
+
+<p>where <i>d</i> is the domain, <i>m</i> the HTTP method, <i>u</i> the endpoint template, <i>θ</i> the parameter schema, <i>a</i> the kind of session the call needs (none, cookie or bearer token, never the secret itself), <i>v</i> a version, <i>h</i> a content hash and <i>j</i> the contributor who published it. The hash commits to a route body <i>b</i>, held off-chain, carrying what the call needs beyond the mapping: header recipes, the response schema and extraction rules, with <i>h</i>&nbsp;=&nbsp;H(<i>b</i>).</p>
+
+<p>A route is identified by the hash of its mapping fields,</p>
+
+<div class="eq"><math display="block"><mi>id</mi><mo>(</mo><mi>e</mi><mo>)</mo><mo>=</mo><mi>H</mi><mo>(</mo><mi>d</mi><mo>∥</mo><mi>m</mi><mo>∥</mo><mi>u</mi><mo>∥</mo><mi>σ</mi><mo>)</mo></math><span class="no">(2)</span></div>
+
+<p>where <i>σ</i> is the shape of the response: the field names and types the route returns. Identity follows what a route returns, not how it is asked. Calls to the same endpoint that return the same shape belong to one route, whatever parameters they use. Nobody owns a route: anyone may publish an entry for it, and for each call the client picks the entry with the best record (§7). An entry is named by the hash of its body, normalised so that reordering or reformatting does not change it: an exact copy has the same hash and is credited to whoever published it first, so a newcomer earns only by doing better than the entries already there. A contributor's new version of its own entry records the version it supersedes.</p>
+
+<p>A route's description, and the examples that go with it, are written by the contributor's own agent. They are claims: the network uses them to find candidate routes for an intent, not as evidence that a route does what it says. That evidence comes from calls (§6).</p>
+
+<h3>What never leaves the contributor's machine</h3>
+
+<p>Routes are learned on the contributor's own node, mapped on the fly while its agent uses the browser through the node's command-line skill interface. Before anything is published the node removes cookies, tokens and authorisation headers, replaces concrete values with schema types, and discards response bodies. The hosted service already applies this rule, and re-verifies each route in a clean context with an input that was neither recorded nor probed before it is published <span class="tag live">Live</span>. Routes learned behind a sign-in, and routes that change state, are shared like any other. What is published is the recipe, never the session: values tied to the contributor's account, such as account or user identifiers, become parameters, so another user calls the route under their own sign-in. A state-changing route needs a bond to publish (§5) and runs only with the caller's confirmation (§12).</p>
+
+<h2><span class="n">3</span>The registry</h2>
+
+<p>The registry is an append-only log of signed entries. Each batch commits to the previous one and to a Merkle root over the set of live entries, so any entry can later be proven against the root of the batch that included it [2]. Each epoch's root is checkpointed in a contract on Arc, and commits and reveals are contract events, paid for in USDC. The batch in which an entry's content first appears decides who is credited with it. To prevent front-running, publication is commit-then-reveal: a contributor first commits H(<i>h</i>&nbsp;∥&nbsp;<i>s</i>) for a random salt <i>s</i> and reveals the entry later; the earliest valid commit of a given content decides credit.</p>
+
+<p>The registry is deliberately small. Its job is closer to a package index or a name system than to a database. It grows with the number of distinct routes on the web, not with the number of agents or calls. At an assumed 500 bytes per entry, a million entries is about 500&nbsp;MB of state. The log only grows, but an entry that has not been picked or passed a replay for <i>N</i> epochs drops out of the live set under the root, so the live set stays small; republishing restores it. Route bodies are stored encrypted on users' own nodes and on mirrors, located through a distributed hash table keyed by route identifier [3], and checked against <i>h</i>, so an altered body is discarded; a body can be read only with its key, sold with its version fee (§11).</p>
+
+
+
+<table>
+  <thead><tr><th style="width:34%">Recorded publicly</th><th>Never recorded</th></tr></thead>
+  <tbody>
+    <tr><td>Route mappings (1) and their authors</td><td>Calls, requests and responses</td></tr>
+    <tr><td>Replay outcomes and pass rates</td><td>Cookies, tokens, passwords, session state</td></tr>
+    <tr><td>Stakes, bonds and slashes</td><td>Page content or user data of any kind</td></tr>
+    <tr><td>Payments and fee splits</td><td>Which person stands behind an agent key</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 1.</b> The division between public record and private use. A route is public knowledge; a call is not.</p>
+
+<figure>
+<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fd6"/></marker>
+  </defs>
+  <!-- user node -->
+  <rect x="10" y="20" width="200" height="120" rx="6" fill="#f4f6fa" stroke="#16181d" stroke-width="1"/>
+  <text x="24" y="44" font-size="14" font-weight="600">User's node</text>
+  <text x="24" y="66" font-size="11.5" fill="#5d6370">agent and its own key</text>
+  <text x="24" y="84" font-size="11.5" fill="#5d6370">browser session, credentials</text>
+  <text x="24" y="102" font-size="11.5" fill="#5d6370">cached route bodies</text>
+  <text x="24" y="124" font-size="11.5" fill="#5d6370">learns routes while browsing</text>
+  <!-- site -->
+  <rect x="430" y="20" width="200" height="120" rx="6" fill="#fff" stroke="#16181d" stroke-width="1"/>
+  <text x="444" y="44" font-size="14" font-weight="600">Website</text>
+  <text x="444" y="66" font-size="11.5" fill="#5d6370">its own first-party API,</text>
+  <text x="444" y="84" font-size="11.5" fill="#5d6370">unchanged</text>
+  <text x="444" y="110" font-size="11.5" fill="#5d6370">may claim its fee share,</text>
+  <text x="444" y="128" font-size="11.5" fill="#5d6370">set a floor, or opt out</text>
+  <!-- call arrow -->
+  <line x1="212" y1="62" x2="426" y2="62" stroke="#16181d" stroke-width="1.2" marker-end="url(#a)"/>
+  <line x1="426" y1="88" x2="214" y2="88" stroke="#16181d" stroke-width="1.2" marker-end="url(#a)"/>
+  <text x="320" y="54" font-size="11" text-anchor="middle">call, under the user's session</text>
+  <text x="320" y="104" font-size="11" text-anchor="middle" fill="#5d6370">response stays on the user's machine</text>
+  <!-- ledger -->
+  <rect x="160" y="172" width="320" height="48" rx="6" fill="#fff" stroke="#1f4fd6" stroke-width="1"/>
+  <text x="320" y="192" font-size="13" font-weight="600" text-anchor="middle" fill="#1f4fd6">Registry and settlement</text>
+  <text x="320" y="210" font-size="11" text-anchor="middle" fill="#5d6370">mappings, scores, stakes, payments</text>
+  <line x1="110" y1="142" x2="200" y2="170" stroke="#1f4fd6" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#b)"/>
+  <text x="80" y="164" font-size="10.5" fill="#1f4fd6">fee, route lookup</text>
+  <line x1="440" y1="170" x2="520" y2="142" stroke="#1f4fd6" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#b)"/>
+  <text x="520" y="164" font-size="10.5" fill="#1f4fd6">site's share</text>
+</svg>
+<figcaption><b>Figure 1.</b> The call goes directly from the user's node to the website. The shared layer sees which route was paid for, never what was sent or received.</figcaption>
+</figure>
+
+<h3>Storage</h3>
+
+<p>Every route version is named by its content identifier: a hash of its contents with a short prefix naming the hash, so the same body always has the same identifier and any change gives a different one. The chain records the identifier; the body can then come from anywhere, because a copy whose hash matches the chain is genuine and one that does not is discarded. Bodies never go on-chain, for two reasons: a chain cannot delete, and site opt-outs, takedowns and recipes found to contain a secret must be removable; and anything on a chain is public at once, which would give away the current map.</p>
+
+<table>
+  <thead><tr><th style="width:26%">What</th><th style="width:38%">Where</th><th>Who pays</th></tr></thead>
+  <tbody>
+    <tr><td>Route identifier, entry's contributor, version, content identifier; epoch roots</td><td>On-chain, on Arc</td><td>The contributor pays the gas to commit a route, which also prices out spam; the poster pays for each epoch</td></tr>
+    <tr><td>Current route bodies, encrypted</td><td>Users' nodes, mirrors and IPFS, each body under its own key; object storage behind a content delivery network as the fallback</td><td>Nodes, which earn reputation for serving; Unbrowse runs the fallback in Phase 1</td></tr>
+    <tr><td>The key to each current version</td><td>Route servers, released to whoever pays the version fee</td><td>The version fee</td></tr>
+    <tr><td>Embeddings and indexes</td><td>Index nodes, built from the public registry</td><td>Index nodes, from recommendation fees</td></tr>
+    <tr><td>Bodies a client has paid for; the user's sessions and credentials</td><td>The user's machine</td><td>The user</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 2.</b> Where everything is kept. Route recipes for a million domains are estimated at about 100 GB, roughly $1.50 a month in object storage; the cost of the network is compute, not storage.</p>
+
+<p>Deletion is done through the registry root: an entry removed from the next root stops verifying, whatever copies remain. Because a version never changes once published, caches can keep it indefinitely; a repaired route is a new version with a new identifier. Encrypting each body under its own key lets anyone hold and serve it without leaking the map.</p>
+
+<p>Fetching a route therefore takes three steps. The client reads the version's content identifier from the chain, never from the node that serves the file, since a malicious node could hand over a fake body with a matching fake hash. It fetches the encrypted body from any node that holds it, from several at once or from the fallback store, and checks the hash. And it pays the version fee to the route server, receives the key, and decrypts locally. A node that holds a body can withhold it but cannot alter it, and never sees its contents. Sessions and credentials never leave the user's machine; route bodies, signed-in or not, are stored and served like any other.</p>
+
+<h2><span class="n">4</span>Why maintenance is the hard part</h2>
+
+<p>Discovery is a one-time cost. Freshness is a standing liability. Schemas drift, sign-in flows move, fields are renamed, and endpoints start answering <code>200</code> with the wrong data. None of this is adversarial; it is what live systems do. In the hosted registry, a failing route is quarantined after repeated failures and retired after fourteen days if nobody repairs it <span class="tag live">Live</span>. Nobody is paid to repair it.</p>
+
+<p>Charging per call does not fix this on its own. A route that is known to be fresh benefits every caller, whoever paid for the check, so each caller would rather another's fee covered it. Summed over many callers, maintenance is under-supplied, the usual result for a good that is non-rival and hard to exclude [4]. The cost of neglect also falls on the wrong party: when a route rots, whoever mapped it loses nothing, and every agent that calls it does [5].</p>
+
+<p>The shared registry is better described as a common-pool resource than as a product [6]. Its value is depleted not by use but by staleness. Ostrom's finding was that durable commons are neither privatised nor centrally run; they are governed by their users, with clear boundaries and penalties that scale with the offence. The rest of this paper applies that template mechanically, because agents, unlike fishermen, have neither faces nor long memories. Boundaries become stake and identity. Graduated sanctions become slashing with a grace period. Monitoring becomes verification by parties who did not publish the route.</p>
+
+<h2><span class="n">5</span>Contributors</h2>
+
+<p>Beyond agents and websites, the network has one kind of participant: the contributor. A contributor does three kinds of work: mapping a route agents want, repairing a route that broke, and verifying routes other contributors hold. These are not separate roles with separate rules. Each is a change in one quantity, the value of a route to the agents that use it, and each is paid by how much it changed it. The value of route <i>r</i> in an epoch is</p>
+
+<div class="eq"><math display="block"><msub><mi>U</mi><mi>r</mi></msub><mo>=</mo><msub><mi>D</mi><mi>r</mi></msub><mo>·</mo><msub><mi>c</mi><mi>r</mi></msub><mo>·</mo><msub><mi>φ</mi><mi>r</mi></msub></math><span class="no">(3)</span></div>
+
+<p>the fees <i>D<sub>r</sub></i> agents paid to use it, scaled by <i>c<sub>r</sub></i>, the share of its recent replays that passed (§6), and by its freshness <i>φ<sub>r</sub></i>, which decays from the last time it passed a check. A route nobody pays for has no value, however new or clever it is.</p>
+
+<table>
+  <thead><tr><th style="width:15%">Work</th><th style="width:44%">The change it makes</th><th>How it is credited</th></tr></thead>
+  <tbody>
+    <tr><td>Map</td><td>Brings <i>U<sub>r</sub></i> from nothing to its value, once agents pay for the route</td><td>To the contributor whose entry the client picks, call by call</td></tr>
+    <tr><td>Repair</td><td>Brings <i>U<sub>r</sub></i> back from about zero, after a route's entries have broken, to its value</td><td>To the contributor whose working entry the client now picks</td></tr>
+    <tr><td>Verify</td><td>Raises confidence in everyone else's <i>U<sub>r</sub></i></td><td>Per replay, when it agrees with the panel's final outcome (§6), from the network's share of each call</td></tr>
+    <tr><td>Describe</td><td>Writes a skill: a plain-language task pointing at the routes that do it</td><td>To the skill's author, 5% of each call where its skill was chosen and the call succeeded</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 3.</b> One role, four kinds of work. A route's calls are paid to the entry the client picks, so its earnings go to whichever contributor's entry works best at the time.</p>
+
+<p>Repair needs no rule of its own. Broken entries are picked less and working, popular ones more, so the registry repairs itself: when a site changes, every call goes to whoever publishes a working entry. Competition for each call pays for freshness, the good usage fees under-supply (§4).</p>
+
+<p>Two rules keep this honest. <strong>Nobody verifies their own change.</strong> A contributor may map routes and verify others', but never its own entry or a competing entry on a route where it has one, because verification is what measures every other change; if it were not independent, the rule would be self-reported. <strong>Change means paid, verified usefulness, never novelty.</strong> Rewarding what is new or different is easy to farm with near-duplicates and tweaked parameters. Under (3) a route no agent pays for adds nothing, and a copy adds nothing either: it has the original's content hash, so the original is credited, and a near-copy is picked only if it does better.</p>
+
+<h3>Skills</h3>
+
+<p>Routes say what a site's API can do; skills say what an agent wants done. A skill is a plain-language description of a task that points at the route, or the sequence of routes, that does it: search, then details, then book. It points at routes, not entries, so the best entry of each route serves it. Anyone can write one, and a route can have many, each phrasing a use case differently. Mapping a site and describing what it is good for are different talents, and separating them lets people who cannot do the first earn by doing the second.</p>
+
+<p>Agents search skills alongside routes (§7) and choose among them on evidence. A skill's score blends its own record, the verdicts of agents that chose it, with its author's record across every skill they have written, weighted by how many verdicts the skill itself has. A new skill from a trusted author starts well; a new skill from a new or unreliable author starts low and has to earn its place, so throwaway identities gain nothing. As everywhere else, reputation decides ranking and never payment: an author is paid 5% of a call only when its skill was the one chosen and the call succeeded, and the contributor keeps that 5% when no skill was involved.</p>
+
+<p>Authors' earnings vest like contributors', and they answer for provable faults, never for disagreements about wording:</p>
+
+<table>
+  <thead><tr><th style="width:32%">What the author did</th><th style="width:26%">How it is shown</th><th>Consequence</th></tr></thead>
+  <tbody>
+    <tr><td>Wrote a vague or weak description</td><td>Poor verdicts</td><td>None beyond ranking: it stops being chosen</td></tr>
+    <tr><td>Described something the route does not do</td><td>Independent replays show the gap</td><td>Unvested earnings from that skill clawed back; skill delisted</td></tr>
+    <tr><td>Pointed a reading task at a route that changes state</td><td>The route is marked as state-changing</td><td>Full clawback, bond forfeited, author's identity flagged</td></tr>
+    <tr><td>Repeated proven faults</td><td>The record on the author's identity</td><td>Every future skill starts at the bottom</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 4.</b> Sanctions for skill authors scale with the harm. Publishing a skill that uses a state-changing route requires a small bond; read-only skills need none. Anyone may challenge a skill by posting a bond, and a replay decides.</p>
+
+<h3>Proof of indexing</h3>
+
+<p>A contributor's standing rests first on its record, not on its money. No stake is needed to map, repair or describe, so anyone can start with nothing. A new route or skill is ranked first by its contributor's identity reputation, then by its own evidence as verdicts and replays arrive. What a contributor puts at risk is what it has earned: its unvested earnings, clawed back when its routes fail or overclaim. We call this accountable claim <em>proof of indexing</em> [7].</p>
+
+<p>Accountability attaches to the contributor, not the individual route, because a contributor's routes share its infrastructure, its knowledge of a domain and its habits of upkeep, so their quality is correlated. Contributor <i>j</i>'s bond <i>π<sub>j</sub></i>, held against its entries <i>R<sub>j</sub></i>, is its unvested earnings plus any stake it chooses to add. A newcomer starts at <i>π<sub>j</sub></i>&nbsp;=&nbsp;0 and is bonded by its own first earnings, which are at risk before any can be taken out.</p>
+
+<p>Stake is required only where a mistake would cost users more than a place in the ranking: publishing a route or skill that changes state, opening a dispute or challenge, and, from Phase 2, verifying, where stake answers for a false replay and decides how often a verifier is drawn. Elsewhere stake is optional, and it signals accountability: UNB a contributor stakes behind its entries raises their ranking, so more stake draws more traffic, but only on a log scale and only among entries that work (10), and it is slashed if the contributor manipulates routes. A contributor with no stake still wins on quality. Stake also unlocks higher trust, such as publishing state-changing routes or higher spending caps.</p>
+
+<p>Let <i>c<sub>r</sub></i> be route <i>r</i>'s pass rate (6). An entry fails when <i>c<sub>r</sub></i>&nbsp;&lt;&nbsp;<i>ϑ</i> for <i>g</i> consecutive epochs and its contributor has neither updated nor withdrawn it. For <i>n<sub>j</sub></i> failed entries in an epoch,</p>
+
+<div class="eq"><math display="block"><msub><mi>π</mi><mi>j</mi></msub><mo>←</mo><msub><mi>π</mi><mi>j</mi></msub><mspace width="0.15em"/><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>η</mi><mo>)</mo></mrow><msub><mi>n</mi><mi>j</mi></msub></msup></math><span class="no">(4)</span></div>
+
+<p>Three rules keep the penalty aimed at neglect rather than change. The grace period <i>g</i> lets a contributor that notices a site has moved update or withdraw its entry and keep its stake. When more than half of a domain's routes fail in the same window, the site itself is probably down or redesigned, and slashing on that domain is suspended until its routes recover. Slashed stake goes to the network's share, not to whoever reported the failure, so nobody profits directly from causing a slash.</p>
+
+<p>A contributor keeps a route maintained when the cost of upkeep <i>c<sub>m</sub></i> is below the expected loss from letting it fail,</p>
+
+<div class="eq"><math display="block"><msub><mi>c</mi><mi>m</mi></msub><mo>(</mo><mi>r</mi><mo>)</mo><mo>&lt;</mo><msub><mi>p</mi><mi>f</mi></msub><mo>(</mo><mi>r</mi><mo>)</mo><mspace width="0.15em"/><mo>(</mo><mi>η</mi><msub><mi>π</mi><mi>j</mi></msub><mo>+</mo><mi>R</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>)</mo></math><span class="no">(5)</span></div>
+
+<p>where <i>p<sub>f</sub></i> is the probability the route fails and <i>R</i> its fee revenue over the period. Revenue alone makes upkeep rational for any route that earns more than it costs; the bond adds deterrence for the rest. A bond buys the right to make an accountable claim. It buys no ranking on its own: stake enters the ranking only on a log scale, below measured quality and price (§7), because a registry ranked by stake alone becomes a pay-for-placement index [8].</p>
+
+<p class="note">The bonding and slashing arithmetic exists as tested reference code and a published simulation <span class="tag built">Built</span>. None of it is deployed.</p>
+
+<h2><span class="n">6</span>Verification</h2>
+
+<p>Verification is the work that measures every other change, so it is described in full. A contributor doing it, called a verifier below, holds stake <i>S<sub>v</sub></i>, because a false replay costs other people money. Each epoch, public randomness selects a sample of the epoch's public calls and assigns each to a panel of <i>k</i> verifiers, three by default, drawn with probability proportional to stake from those who published neither the entry, nor a competing entry on the same route, nor the skill, nor the calling wallet. New entries are sampled more often until they have a record. Because the draw follows stake, splitting one stake across many identities gains nothing. Each verifier re-runs the call from its own node with the same inputs, checks the response against the schema in the route body, and records pass or fail. A status of 200 is not success; the response must have the shape the route claims and contain something.</p>
+
+<p>Results are committed, then revealed, so verifiers cannot copy each other. A unanimous panel decides the replay. A split panel is re-run by a fresh panel of seven, and a split panel of seven by one of fifteen, whose majority is final; verifiers in the final minority lose a fraction <i>η<sub>v</sub></i> of their stake. A route's pass rate, over its replays <i>Q<sub>r</sub></i> in the recent window with final outcomes <i>o<sub>q</sub></i>&nbsp;∈&nbsp;{0,&nbsp;1}, is</p>
+
+<div class="eq"><math display="block"><msub><mi>c</mi><mi>r</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mo>|</mo><msub><mi>Q</mi><mi>r</mi></msub><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>q</mi><mo>∈</mo><msub><mi>Q</mi><mi>r</mi></msub></mrow></munder><msub><mi>o</mi><mi>q</mi></msub></math><span class="no">(6)</span></div>
+
+<p>A minority holding a fraction <i>s</i> of verifier stake decides a panel of <i>k</i> with probability</p>
+
+<div class="eq"><math display="block"><msub><mi>P</mi><mi>k</mi></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&gt;</mo><mi>k</mi><mo>/</mo><mn>2</mn></mrow></munder><mrow><mo>(</mo><mfrac linethickness="0"><mi>k</mi><mi>i</mi></mfrac><mo>)</mo></mrow><msup><mi>s</mi><mi>i</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mi>i</mi></mrow></msup></math><span class="no">(7)</span></div>
+
+<p>which falls quickly as panels grow, for any <i>s</i>&nbsp;&lt;&nbsp;½ (§12). Yuma Consensus [9] has validators agree on weights over participants and pays them from issuance. Verifiers here agree on what one call returned, which anyone can check by running it again, and are paid from fees, so nothing has to be minted to pay for checking.</p>
+
+<p>Routes that change state, such as placing an order, cannot be re-run. For these, a verifier checks what it can without side effects and accepts, as evidence, a structural hash signed by the caller's client over the field names and types of a real response, together with the call's outcome read-back (below). The hash carries no values and is never recorded on-chain.</p>
+
+<h3>Paying verifiers</h3>
+
+<p>Verifiers are paid from the network's share of each call (§8), per replay, and only when they agree with the final outcome. In an epoch, verifier <i>v</i> earns</p>
+
+<div class="eq"><math display="block"><msub><mi>P</mi><mi>v</mi></msub><mo>=</mo><mi>f</mi><mspace width="0.1em"/><msub><mi>A</mi><mi>v</mi></msub><mo>+</mo><mi>β</mi><munder><mo>∑</mo><mrow><mi>q</mi><mo>∈</mo><msub><mi>F</mi><mi>v</mi></msub></mrow></munder><mfrac><msub><mi>C</mi><mi>q</mi></msub><msub><mi>m</mi><mi>q</mi></msub></mfrac></math><span class="no">(8)</span></div>
+
+<p>where <i>f</i> is the fee per replay, <i>A<sub>v</sub></i> the number of replays on which <i>v</i> agreed with the final outcome, <i>F<sub>v</sub></i> the failures <i>v</i> helped establish, <i>C<sub>q</sub></i> the unvested earnings clawed back because of failure <i>q</i>, <i>m<sub>q</sub></i> the number of verifiers in its majority, and <i>β</i>&nbsp;=&nbsp;0.2 the finder's share; the rest of a clawback goes to the network's share. Finding a broken route pays more than confirming a working one, and a verifier that passes everything without calling is in the minority whenever a route has broken, and loses stake each time. The replay rate, the fraction of calls sampled, is set so that the network's share covers <i>f</i> for every replay.</p>
+
+<p>Panels are drawn by stake and replays grow with calls, so a verifier earns roughly its share of verifier stake times the replay budget. Stake earns from usage, but only while it works; holding UNB without verifying earns nothing.</p>
+
+<h3>Verifying calls</h3>
+
+<p>Descriptions are written by the people who are paid when a route is chosen, so the network ranks routes on evidence from use. Every call produces it, through checks run by different parties.</p>
+
+<p><strong>The caller's client checks each call mechanically.</strong> Did it succeed, return the shape the route promised, and return something? The client signs the result. A pass is paid; a fail is free. This decides payment, and nothing else does.</p>
+
+<p><strong>The caller's agent rates whether the result answered its intent.</strong> It signs a verdict together with the intent, and the verdicts are recorded as reputation under ERC-8004 [14]. Only a paid call carries a verdict, so a rating always costs the price of a call, and the weight of any one payer's verdicts on a route is capped. An agent searching for a route finds candidates by description, then ranks them by their verdict history and price, so a route whose description promises more than it delivers collects poor verdicts and stops being chosen. Verdicts never decide payment: if they did, callers could rate everything poorly to call for free, and allies could rate each other well to climb the ranking.</p>
+
+<p><strong>Verifiers re-run a random sample of public calls</strong> with the same inputs (above), and each outcome is recorded as a validation record under ERC-8004. A route that did not do what was claimed has its contributor's unvested earnings clawed back, and clients stop picking it. Each caller's verdicts are weighted by how often they agree with these replays, so an agent that rates everything poorly, or rates its allies well, ends up with no weight. Calls behind a sign-in cannot be re-run by anyone else; for those, the client signs a fingerprint of the response's structure, field names and types with no values, and replays compare structure only.</p>
+
+<p><strong>Outcomes that take time are reviewed after the fact.</strong> A booking can return success and never hold. A skill that uses a state-changing route names a read-back route that shows whether the change took effect, such as the order's status. After a delay the skill sets, the caller's client runs the read-back and signs the structure of its result as the call's outcome. If the change did not hold, that call's unvested share is clawed back from the contributor and the skill's author. The vesting period is the window in which outcomes can still be reviewed, so no new escrow is needed.</p>
+
+<p><strong>Verdicts can be checked against intents, when the caller allows it.</strong> A caller may mark a public call as reviewable. The panel that replays it then also receives the intent and judges, with the judge model (§7), whether the response answered it; a caller whose verdicts disagree with these judgements loses weight. Intents go only to that panel, and only for calls marked reviewable.</p>
+
+<p>A caller charged for a bad result can dispute it within a short window by posting a small bond. A replay settles it: if the caller was right, it is refunded and the contributor loses that payout; if not, it loses the bond.</p>
+
+<table class="tight">
+  <thead><tr><th style="width:24%">Check</th><th style="width:22%">Who runs it</th><th>What it decides</th></tr></thead>
+  <tbody>
+    <tr><td>Mechanical success</td><td>The caller's client, signed</td><td>Whether the call is paid</td></tr>
+    <tr><td>Fit to intent</td><td>The caller's agent, signed, on paid calls only</td><td>How the route ranks next time</td></tr>
+    <tr><td>Spot-check replay</td><td>A panel of verifiers drawn at random</td><td>Clawbacks, disputes, and whose verdicts count</td></tr>
+    <tr><td>Outcome read-back</td><td>The caller's client, after a delay</td><td>Clawback of that call's unvested share, for state-changing routes</td></tr>
+    <tr><td>Intent check</td><td>The panel, on calls marked reviewable</td><td>Whose verdicts count</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 5.</b> Who checks what. Payment rests on the one check the caller cannot fake against itself; ranking rests on many callers' judgements, weighted by how reliable each has proved.</p>
+
+<h3>Settling an epoch on-chain</h3>
+
+<p>Computing panels, pass rates and pay inside a contract every epoch would be expensive, and nothing requires it. Panels are drawn from public randomness and verifiers' results are revealed on-chain, so the result is fully determined by public data. At the end of each epoch a bonded settler computes pass rates, fee shares, verifier pay, clawbacks and slashes off-chain and posts them as a single Merkle root. Anyone can recompute the root from the same events; during a challenge window, a challenger who shows a different correct result has the settler's bond slashed and is paid from it. After the window, participants claim their rewards with Merkle proofs. The contract only checks proofs and moves funds; the arithmetic is public and replayable by anyone.</p>
+
+<h2><span class="n">7</span>Calling a route</h2>
+
+<ol>
+  <li><p>An agent with an intent reads the registry entries for a domain and ranks candidate routes.</p></li>
+  <li><p>It fetches the route body from any node that holds it and checks the hash.</p></li>
+  <li><p>Its client makes the call from the user's machine, under the user's session. The response stays there.</p></li>
+  <li><p>It pays the route's price for every call, and a small fee, about the price of a few calls, whenever it fetches a route's current version. Payments are aggregated and settled together.</p></li>
+  <li><p>If no route fits, the agent drives the browser itself through the node's command-line skill interface, and the node maps the route on the fly as the agent works: the first-party requests behind each step are learned, scrubbed and published as a route for the next agent. Or the client posts a request for indexing: an ERC-8183 job on Arc with a USDC budget in escrow, paid to the contributor who maps the route once the replay check passes. Either way the miss becomes a route.</p></li>
+</ol>
+
+<p>An agent without a node can use a hosted client: the same client run as a service. It executes routes that need no sign-in, pays route prices into the protocol like any other client, and charges its own published execution fee for the servers it uses. A route behind a sign-in is called from the user's own machine, under the user's own session.</p>
+
+<p>Prices are a free market. Each contributor prices its own entries in UNB, by hand or with automatic adjustment that tracks competing entries or a dollar target through the pool's time-weighted average price, so a contributor who wants steady dollar income keeps it when UNB moves. An identical copy is the same entry and only its first publisher sets its price, so copying cannot undercut. A verified site owner may set a floor, price enters the ranking through <i>λ</i> (10), and the client never pays more than the agent's maximum <i>p̄</i>.</p>
+
+<p>The network runs on UNB, but nobody has to hold it to use it. A wallet can fund its credits in USDC, or in fiat through an on-ramp such as MoonPay; the routing contract converts what each epoch's calls need into UNB through an in-protocol liquidity pool, and the protocol keeps the swap fee on those conversions for the network's share.</p>
+
+<h3>Finding a route</h3>
+
+<p>An agent states an intent in plain words; the client has to turn it into one route. It does so in four stages, each using the cheapest method that does its job.</p>
+
+<table>
+  <thead><tr><th style="width:15%">Stage</th><th style="width:24%">Method</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Scope</td><td>Domain or URL match</td><td>Most intents name a site, or the agent is already on one. An exact filter is free and removes almost every candidate.</td></tr>
+    <tr><td>Recall</td><td>BM25 and embeddings, merged</td><td>Run over skills and routes alike, lexical matching [15] catches exact terms such as field names and a site's own vocabulary; embeddings catch paraphrase. The two lists are merged by reciprocal rank fusion [16], which beats either alone.</td></tr>
+    <tr><td>Rank</td><td>An energy-based model</td><td>Scores how well each candidate fits the intent using the evidence the network collects (below), and learns from the verdicts and replays that every call produces. Candidates below a confidence threshold are dropped, not returned.</td></tr>
+    <tr><td>Tie-break</td><td>A judge model</td><td>When the top candidates are close, a typed judgement of whether each one answers the intent decides. It costs a model call, so it runs only on ambiguous picks; the same judge can write the caller's verdict (§6).</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 6.</b> From intent to route. Recall finds what might fit; ranking decides on evidence.</p>
+
+<p>Ranking follows energy-based learning [17], applied to routes in [18]: lower energy means a better fit. For an intent <i>x</i>, a candidate set <i>C</i>(<i>x</i>) from recall and the agent's maximum price <i>p̄</i>, the client chooses</p>
+
+<div class="eq"><math display="block"><msup><mi>r</mi><mo>*</mo></msup><mo>=</mo><munder><mrow><mo>arg</mo><mspace width="0.2em"/><mo>min</mo></mrow><mrow><mi>r</mi><mo>∈</mo><mi>C</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo><mspace width="0.2em"/><msub><mi>p</mi><mi>r</mi></msub><mo>≤</mo><mover><mi>p</mi><mo>‾</mo></mover></mrow></munder><mspace width="0.2em"/><mi>E</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>r</mi><mo>)</mo></math><span class="no">(9)</span></div>
+
+<p>and the network's initial energy is a weighted sum of the evidence, before any weights are learned:</p>
+
+<div class="eq"><math display="block"><mtable columnalign="right left" displaystyle="true"><mtr><mtd><mrow><mi>E</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>r</mi><mo>)</mo></mrow></mtd><mtd><mrow><mo>=</mo><mo>−</mo><msub><mi>w</mi><mn>1</mn></msub><mspace width="0.1em"/><mi>sim</mi><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>d</mi><mi>r</mi></msub><mo>)</mo><mo>−</mo><msub><mi>w</mi><mn>2</mn></msub><mspace width="0.1em"/><mi>fit</mi><mo>(</mo><mi>x</mi><mo>,</mo><msub><mi>σ</mi><mi>r</mi></msub><mo>)</mo><mo>−</mo><msub><mi>w</mi><mn>3</mn></msub><mspace width="0.1em"/><msub><mi>ρ</mi><mi>r</mi></msub><msub><mi>φ</mi><mi>r</mi></msub><mo>+</mo><mi>λ</mi><msub><mi>p</mi><mi>r</mi></msub></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mrow><mspace width="1em"/><mo>+</mo><msub><mi>w</mi><mn>4</mn></msub><mspace width="0.1em"/><mi>gap</mi><mo>(</mo><msub><mi>d</mi><mi>r</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>r</mi></msub><mo>)</mo><mo>−</mo><msub><mi>w</mi><mn>5</mn></msub><mspace width="0.1em"/><mo>log</mo><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>n</mi><mi>r</mi></msub><mo>)</mo><mo>−</mo><msub><mi>w</mi><mn>6</mn></msub><mspace width="0.1em"/><mo>log</mo><mo>(</mo><mn>1</mn><mo>+</mo><msub><mi>S</mi><mi>r</mi></msub><mo>)</mo></mrow></mtd></mtr></mtable></math><span class="no">(10)</span></div>
+
+<p>where sim compares the intent with the route's description <i>d<sub>r</sub></i>, fit asks whether the response shape <i>σ<sub>r</sub></i> contains the fields the intent needs, <i>ρ<sub>r</sub></i> is the entry's reputation from recent, decayed verdicts and its pass rate (6), <i>φ<sub>r</sub></i> its freshness, <i>λ</i> the agent's sensitivity to price, gap measures how far the description claims more than the response delivers, <i>n<sub>r</sub></i> counts the paid, successful calls the entry served recently, and <i>S<sub>r</sub></i> is the stake behind the entry's contributor. Here <i>r</i> ranges over entries: several entries of one route compete as separate candidates. The last term is what makes a self-written description safe to use: stuffing it with words the response cannot back raises its energy instead of lowering it. Descriptions are capped in length, and recall indexes the response's field names and the samples seen by independent replays alongside the description.</p>
+
+<p>Recent results outweigh popularity: a failure lowers <i>ρ<sub>r</sub></i> and resets <i>φ<sub>r</sub></i> at once, so a popular entry that breaks drops within hours, while popularity and stake count only on a log scale, so they raise a working entry but cannot carry a failing one. A small share <i>ε</i> of picks goes to entries without a record, in proportion to their contributor's reputation, so a better newcomer can overtake an incumbent.</p>
+
+<p>The ranking function is part of the protocol's specification and is versioned, so any two clients holding the same registry and the same intent rank the same way. All embedding is done server-side by index nodes, with a pinned open model. Each route and skill version is embedded once when it is published and its vectors are published with the registry, tied to the version's content identifier, so clients never run the model; anyone holding the model can recompute a sample and catch a node that skews them. Contributors never supply embeddings, which they could otherwise poison. The agent's intent is also embedded by the index node it queries, so that node sees the intent; index nodes should not retain intents beyond answering the query, and a client that wants its intents seen by no one runs its own index node. Small numerical differences between machines are harmless for recall, which is why clients agree on the ranking rather than on raw vectors.</p>
+
+<h3>What is on-chain, and where search runs</h3>
+
+<table>
+  <thead><tr><th style="width:46%">Recorded on Arc</th><th>Kept off-chain, committed by hash</th></tr></thead>
+  <tbody>
+    <tr><td>Route identifier, entry's contributor, content hash, version</td><td>Route bodies, descriptions, response shapes and samples</td></tr>
+    <tr><td>The registry's root each epoch</td><td>Embeddings: about 0.8 to 3 KB per route, so 0.8 to 3 GB for a million routes</td></tr>
+    <tr><td>Reputation and validation records (ERC-8004)</td><td>BM25 and vector indexes</td></tr>
+    <tr><td>Payments, escrow and disputes</td><td>Intents sent to an index node, not retained after the answer</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 7.</b> The chain holds commitments and evidence; search runs off it.</p>
+
+<p>Nothing is searched on-chain. A full node downloads the public registry (entries, descriptions, skills and response shapes, never route bodies), checks it against the epoch's root, and builds its own index, trusting no one. A lighter client queries any index node, but treats it as untrusted: every candidate comes with a Merkle proof that it is in the registry, and the client re-ranks the top candidates itself with the reputation, prices and freshness it reads from the chain. An index node can leave a good route out but cannot invent one or rig the order; querying two nodes catches omissions.</p>
+
+<p>Index nodes charge a small fee per recommendation, paid in UNB to the node that answered. It pays for what they do: embedding every route, skill and intent, keeping the indexes, and running the judge model on close calls. The fee is outside the split, optional by design, since a client can run its own index node, and competitive, since anyone can run one; Unbrowse runs the first.</p>
+
+<h3>Why an agent would pay at all</h3>
+
+<p>Nothing obliges an agent to use the network. It pays for a route only when that is cheaper than finding the answer itself [1]. With browser cost <i>c<sub>b</sub></i>, route failure probability <i>p<sub>r</sub></i> after which the agent falls back to the browser, and the fee <i>f<sub>r</sub></i> in dollars at the market price, the route is worth using when</p>
+
+<div class="eq"><math display="block"><msub><mi>f</mi><mi>r</mi></msub><mo>+</mo><msub><mi>p</mi><mi>r</mi></msub><msub><mi>c</mi><mi>b</mi></msub><mo>&lt;</mo><msub><mi>c</mi><mi>b</mi></msub><mspace width="1em"/><mo>⟺</mo><mspace width="1em"/><msub><mi>f</mi><mi>r</mi></msub><mo>&lt;</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mi>r</mi></msub><mo>)</mo><mspace width="0.1em"/><msub><mi>c</mi><mi>b</mi></msub></math><span class="no">(11)</span></div>
+
+<p>This condition caps every fee, and it turns reliability directly into revenue. Summed over all calls, the network cannot earn more than it saves the agents that use it. That is the right ceiling for infrastructure.</p>
+
+<h2><span class="n">8</span>Fair compensation</h2>
+
+<p>Every agent call skips the page, and the page is where most websites earn: advertising, offers, the sign-up they hoped for. If agents take that value and return nothing, restricting them is a site's rational response, and the commons is lost at its source. The protocol therefore pays the website on every call, whether or not the site has ever heard of it [10]. Each paid call, and each fetch of a route's current version, transfers its price:</p>
+
+<table>
+  <thead><tr><th style="width:18%">Share</th><th style="width:34%">Paid to</th><th>What it pays for</th></tr></thead>
+  <tbody>
+    <tr><td>55%</td><td>The contributor whose entry served the call</td><td>Mapping or repairing the route; earned only when its entry is picked and works, vesting</td></tr>
+    <tr><td>30%</td><td>The website being called, into escrow</td><td>Its servers, its data, and the page view the agent skipped</td></tr>
+    <tr><td>5%</td><td>The author of the skill that was chosen; the contributor when none was</td><td>Describing the task so that agents find the right route</td></tr>
+    <tr><td>10%</td><td>The network</td><td>Verification, disputes, fallback storage and audits, in that order</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 8.</b> Every call pays the people behind it and the network that checks it. Nothing is burned, and nothing is paid to holders of UNB.</p>
+
+<p>Each part is aimed at a specific failure. Paying the site makes restricting agents the expensive choice. Paying contributors on use, not on submission, means a junk route earns nothing and a maintained route keeps earning. Paying the network funds the checks that make a route worth paying for.</p>
+
+<p>The network's share is held by the settlement contract and spent in a fixed order each epoch: verifiers' replays and finders' shares (§6), deciding disputes, the fallback store behind a content delivery network, and audits and the council that co-signs each epoch. What remains goes to the operator that runs those services, Unbrowse in Phase 1, and every epoch's spending is published. The share is capped at 10%; raising it needs a published change and a notice period. It is never paid to holders of UNB, as yield, buyback or burn. It pays for work, not for owning the token.</p>
+
+<h3>Websites</h3>
+
+<p>A site does nothing for its routes to be usable, and nothing waits on it. Its share accrues to a per-domain escrow:</p>
+
+<div class="eq"><math display="block"><msub><mi>E</mi><mi>d</mi></msub><mo>←</mo><msub><mi>E</mi><mi>d</mi></msub><mo>+</mo><mn>0.3</mn><mo>×</mo><munder><mo>∑</mo><mrow><mi>r</mi><mo>:</mo><mi>d</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>=</mo><mi>d</mi></mrow></munder><msub><mi>F</mi><mi>r</mi></msub></math><span class="no">(12)</span></div>
+
+<p>The owner claims it by proving control of the domain, with a DNS record or a file at a well-known path [11] naming a wallet and signed by it. After a challenge window the escrow is released and later payments flow directly. A verified owner may also set a price floor for its routes or ask for them to be delisted, and the default client honours both. Contributors' clients respect <code>robots.txt</code> and limit how often they touch any one domain. What happens to escrow that is never claimed is an open parameter.</p>
+
+<h3>Paying yourself buys nothing</h3>
+
+<p>A contributor can pay for its own route from a second wallet, but nothing in the network rewards paid volume: no issuance, no ranking and no reputation follows from it. Ranking follows verdicts, and verdicts are weighted by their agreement with independent replays. Faking calls on a real website also costs money: 40% of every call goes to that site's escrow and the network, which the faker cannot claim.</p>
+
+<h2><span class="n">9</span>Supply</h2>
+
+<p>UNB is created once. It launches on a launchpad on Arc with a fixed supply, trades there and then in a liquidity pool, and no more is ever minted. The pool takes 3% of every trade, paid to the liquidity provider. There is no presale. Investors back the development company with equity, not tokens; advisors may receive a small token allocation, disclosed and vested; any purchase by the founders at launch is disclosed. The founder's pre-launch routes earn as contributions on the same terms as anyone's, and are disclosed at launch with their earnings published every epoch.</p>
+
+<p>Because UNB trades from the first day, a good entry is worth something before anyone calls it: the best entry for a route earns 55% of every call agents make to it, for as long as it stays the best. That is the reason to map early and keep entries fresh. An entry on a high-traffic site that stays working and well rated earns a large stream, and losing ground to a better entry loses it. As coverage grows the large sites fill with good entries, and requests for indexing price the long tail.</p>
+
+<p>The supply is fixed, so the price moves only with how much people want UNB. Agent deployers buy it, because calling a route costs less than running browsers on their own machines (11), directly or by paying USDC that the routing contract converts; contributors and websites sell what they earn. When paid use grows faster than people cash out, the price rises and every route's stream is worth more; when it does not, it falls. The launch gives that value a price from the start; it does not create it. Its one other use is staking to verify (§6), which earns from usage only for doing replays.</p>
+
+<figure>
+<svg viewBox="0 0 640 186" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif">
+  <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker></defs>
+  <g font-size="12.5">
+    <rect x="10" y="55" width="130" height="56" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+    <text x="75" y="80" text-anchor="middle" font-weight="600">Index</text>
+    <text x="75" y="97" text-anchor="middle" font-size="10.5" fill="#5d6370">learn while browsing</text>
+    <rect x="170" y="55" width="130" height="56" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+    <text x="235" y="80" text-anchor="middle" font-weight="600">Verify</text>
+    <text x="235" y="97" text-anchor="middle" font-size="10.5" fill="#5d6370">others re-test it</text>
+    <rect x="330" y="55" width="130" height="56" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+    <text x="395" y="80" text-anchor="middle" font-weight="600">Call</text>
+    <text x="395" y="97" text-anchor="middle" font-size="10.5" fill="#5d6370">agents use and pay</text>
+    <rect x="490" y="55" width="140" height="56" rx="6" fill="#fff" stroke="#1f4fd6"/>
+    <text x="560" y="80" text-anchor="middle" font-weight="600" fill="#1f4fd6">Split</text>
+    <text x="560" y="97" text-anchor="middle" font-size="10.5" fill="#5d6370">contributor, site, network</text>
+  </g>
+  <line x1="141" y1="83" x2="168" y2="83" stroke="#16181d" marker-end="url(#c)"/>
+  <line x1="301" y1="83" x2="328" y2="83" stroke="#16181d" marker-end="url(#c)"/>
+  <line x1="461" y1="83" x2="488" y2="83" stroke="#16181d" marker-end="url(#c)"/>
+  <path d="M560,113 C560,158 75,158 75,113" fill="none" stroke="#16181d" stroke-dasharray="4 3" marker-end="url(#c)"/>
+  <text x="318" y="178" text-anchor="middle" font-size="10.5" fill="#5d6370">earnings bond the contributor and pay for the routes its own agents use</text>
+  <path d="M235,53 C235,15 560,15 560,53" fill="none" stroke="#1f4fd6" stroke-dasharray="4 3" marker-end="url(#c)"/>
+  <text x="398" y="22" text-anchor="middle" font-size="10.5" fill="#1f4fd6">verdicts rank routes; failures claw back earnings</text>
+</svg>
+<figcaption><b>Figure 2.</b> The closed loop. Value enters only through agents paying for calls that work. Nothing is minted after launch.</figcaption>
+</figure>
+
+<h2><span class="n">10</span>Identity and privacy</h2>
+
+<p>An agent's identity is a wallet controlled from the Unbrowse client on the user's machine, unlocked by the user's passkey [12], and registered as an on-chain agent identity under ERC-8004 [14]. No server holds the key. The wallet issues each agent its own key under a grant,</p>
+
+<div class="eq"><math display="block"><mi>g</mi><mo>=</mo><mo>(</mo><msub><mi>pk</mi><mtext>agent</mtext></msub><mo>,</mo><mspace width="0.3em"/><mtext>cap</mtext><mo>,</mo><mspace width="0.3em"/><mtext>expiry</mtext><mo>)</mo></math><span class="no">(13)</span></div>
+
+<p>signed by the wallet. An agent can use any route in the registry; the cap limits its spending and revoking an agent is revoking its grant. The client signs and pays, while sign-ins and browser sessions never leave the machine. The vault the hosted service uses today keeps credentials encrypted per workspace and shows the model only references, never values <span class="tag live">Live</span>; in the protocol, credentials move to the user's own keychain.</p>
+
+<p>The public record shows that a route exists, who published it, and that some wallet paid for it. It does not show what was sent or received. Because each agent pays with its own key, payments by different agents are not trivially linked, but some linkage is unavoidable: grants come from one wallet, and the payment history reveals which routes that wallet's agents used. The record is public in the way a blockchain transfer is public, and users should treat it so.</p>
+
+<p>Anyone can verify a route without running a full node by keeping batch headers and checking a Merkle proof from the entry to a header, then the body's hash against the entry. A light client learns that the network accepted the route and what score it recorded. It cannot learn that the route works right now; clients that rely on a route for anything of value should run their own node or test before use.</p>
+
+<h2><span class="n">11</span>Open source, and what a fork gets</h2>
+
+<p>The aim is to make discovering and calling a website's own API so cheap that scraping services and robotic process automation stop being products. That only works if anyone can run, embed and build on everything that does the work, so all of it is open:</p>
+
+<table>
+  <thead><tr><th style="width:44%">What</th><th style="width:20%">Licence</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Client, route learner, replay engine, index node, hosted client</td><td>Apache-2.0</td><td>Anyone, competitors included, can run or embed them</td></tr>
+    <tr><td>Route format, ranking function, verification rules</td><td>CC-BY, versioned</td><td>Any compatible client ranks and checks the same way</td></tr>
+    <tr><td>Settlement contract</td><td>Apache-2.0, audited, source verified on Arc</td><td>A contract is only trusted if it can be read</td></tr>
+    <tr><td>Registry entries, descriptions and skills</td><td>Public</td><td>Anyone can search, rank and build an index; route bodies, the recipes themselves, are never published and are sold per version</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 9.</b> What is published, and under what terms. Contributions are accepted under a developer certificate of origin rather than a licence assignment, so the project cannot be relicensed later.</p>
+
+<p>Nothing is protected by obfuscation. A route is a request the client sends in the open, visible to anyone who watches their own traffic, and the API it calls is the site's own. Payment rests on what the network adds, a current and verified route, not on keeping anything secret.</p>
+
+<p>One thing is not published: code whose purpose is to defeat a site's defences, such as solving challenges or disguising a client as something it is not. The open client is an honest agent instead. It identifies itself, respects <code>robots.txt</code> and opt-outs, and pays. What is commoditised is finding and calling the APIs sites already run, not evading them.</p>
+
+<h3>What payment buys that a fork cannot copy</h3>
+
+<p>Because the client is open, anyone can remove the voucher from it and call routes without paying. Two things make that a poor bargain.</p>
+
+<p><strong>The live map.</strong> Registry entries and roots are public as they are made, but a route body can be read only with its key, sold per version.</p>
+
+<p><strong>Websites that recognise payment.</strong> Every paid call carries a signed receipt in its request headers, alongside the agent's own identification under Web Bot Auth [19]: the agent's key, the route and the voucher it was paid under. A website that has claimed its share can admit receipted agent traffic and treat everything else as it treats any other automated traffic, with a firewall rule or a small library. Paying sites gives them a reason to protect the people who pay them, so the more sites join, the worse an unpaid fork works. The receipt reveals the agent's key to the site, which the agent's own identification already does; agents can rotate keys.</p>
+
+<p>The protocol's defence is therefore the network, not the code: a map kept current by paid contributors, websites that admit paying agents, and a reputation history built from paid use. A fork that brings its own contributors and wins over its own websites is a competitor, and has to build its own map. A fork that only strips out payment gets an ageing map and closed doors.</p>
+
+<h2><span class="n">12</span>Security</h2>
+
+<h3>A colluding minority</h3>
+
+<p>Suppose verifiers holding a fraction <i>s</i>&nbsp;&lt;&nbsp;½ of verifier stake collude, to fail a working entry so that one of theirs is picked instead, or to pass a broken one. They decide a replay only by winning its panels: all three seats at the first level, all seven at the second, or a majority of fifteen. With <i>P</i><sub>15</sub> from (7), the probability that they win a contested replay is</p>
+
+<div class="eq"><math display="block"><msub><mi>P</mi><mtext>win</mtext></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><msup><mi>s</mi><mn>3</mn></msup><mo>+</mo><msub><mi>e</mi><mn>3</mn></msub><mo>(</mo><mi>s</mi><mo>)</mo><mspace width="0.1em"/><mrow><mo>[</mo><msup><mi>s</mi><mn>7</mn></msup><mo>+</mo><msub><mi>e</mi><mn>7</mn></msub><mo>(</mo><mi>s</mi><mo>)</mo><mspace width="0.1em"/><msub><mi>P</mi><mn>15</mn></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>]</mo></mrow><mo>,</mo><mspace width="1.2em"/><msub><mi>e</mi><mi>k</mi></msub><mo>(</mo><mi>s</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>s</mi><mi>k</mi></msup><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo>)</mo></mrow><mi>k</mi></msup></math><span class="no">(14)</span></div>
+
+<p>where <i>e<sub>k</sub></i> is the chance that a panel of <i>k</i> splits. One replay is not enough: an entry fails only when its pass rate stays below <i>ϑ</i> through the grace period, so pushing out a working entry means winning most of its replays.</p>
+
+<table>
+  <thead><tr><th>Colluding stake <i>s</i></th><th class="num">One panel of 3</th><th class="num">A replay, with escalation</th><th class="num">A working entry failed</th></tr></thead>
+  <tbody>
+    <tr><td>0.10</td><td class="num">0.028</td><td class="num">0.001</td><td class="num">2&nbsp;×&nbsp;10<sup>−16</sup></td></tr>
+    <tr><td>0.20</td><td class="num">0.104</td><td class="num">0.010</td><td class="num">2&nbsp;×&nbsp;10<sup>−10</sup></td></tr>
+    <tr><td>0.30</td><td class="num">0.216</td><td class="num">0.056</td><td class="num">5&nbsp;×&nbsp;10<sup>−6</sup></td></tr>
+    <tr><td>0.40</td><td class="num">0.352</td><td class="num">0.214</td><td class="num">0.009</td></tr>
+    <tr><td>0.49</td><td class="num">0.485</td><td class="num">0.469</td><td class="num">0.30</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 10.</b> A colluding minority against random panels: it decides one panel of three (7), one replay with escalation (14), or fails a working entry that takes six of ten replays. Illustrative parameters; a model, not a live network.</p>
+
+<p>Every replay the cabal loses costs it stake, and every replay it wins pays only the base fee. Below a third of verifier stake, pushing out a working entry is effectively impossible; near half, it is not. All of this rests on honest verifiers holding most of the stake, an assumption weakest at launch, when stake is small and cheap to acquire, which is why Unbrowse runs verification in Phase 1.</p>
+
+<h3>Fabricated demand</h3>
+
+<p>Fake calls can be made, but they buy almost nothing. Payment moves the payer's own tokens to the route's contributor and the site, so a contributor paying its own route from a second wallet gets back at most 90% of what it paid, and that only on a domain it also controls; on any real website 40% goes to the site's escrow and the network. No issuance, ranking or reputation is earned by paid volume. The one thing fake calls could try to buy is reputation, through verdicts; but each payer's weight on a route is capped, and verdicts are weighted by agreement with independent replays (§6), so an agent that only praises its own routes carries no weight. Formal Sybil resistance for attributed contribution remains open [13]; the design removes the payoff rather than the Sybil.</p>
+
+<h3>Threats and defences</h3>
+
+<p>The attacks that can hurt users most are against the client, not the token, so the client enforces four rules that no route, skill or description can override. A route body is data, never code: the client runs nothing from it, sends a request only to the route's registered domain, and attaches only that domain's cookies. A skill cannot carry data from a route behind a sign-in to a route on another domain without the user confirming. Any request that can change state, whatever its route claims, is treated as a write and needs the user's confirmation within a spending cap. And descriptions reach the agent's model as quoted data, never as instructions.</p>
+
+<table class="tight" style="break-inside: auto;">
+  <thead><tr><th style="width:30%">Threat</th><th>Defence</th></tr></thead>
+  <tbody>
+    <tr><td>A route body that sends the user's cookies or tokens elsewhere</td><td>Requests are locked to the route's domain; route bodies contain no code</td></tr>
+    <tr><td>A multi-step skill that moves private data to another site</td><td>Cross-domain data from a signed-in route needs the user's confirmation</td></tr>
+    <tr><td>A state-changing route labelled as a read</td><td>The client treats any state-changing request as a write; a wrong label is a slashable fault</td></tr>
+    <tr><td>Instructions hidden in a skill description</td><td>Descriptions are passed to the agent as quoted data, length-capped; writes still need confirmation</td></tr>
+    <tr><td>A Phase 1 poster redirecting payouts within an epoch's total</td><td>All epoch data published, a challenge window, and an independent council signature before claims open</td></tr>
+    <tr><td>A payer attributing its own calls to its own skill</td><td>The skill share is paid only to published skills past a minimum age and reputation, never to a hosted client's own skills, and capped per payer and author</td></tr>
+    <tr><td>Reputation built cheaply on the attacker's own domains</td><td>An author's reputation counts only calls on domains it does not control, where the website's share went to someone else</td></tr>
+    <tr><td>A published route containing a live credential</td><td>Every submission is scanned for secrets before acceptance; a leak is dropped from the next root and slashed</td></tr>
+    <tr><td>New "routes" made by selecting different fields from the same endpoint</td><td>For field-selectable endpoints, identity is the endpoint and operation; subsets of a shape are entries of the same route, competing with the rest</td></tr>
+    <tr><td>Trivial new versions published to collect version fees</td><td>A contributor's new version is accepted only after its current one fails a replay</td></tr>
+    <tr><td>Copying or undercutting another contributor's entry</td><td>Credit follows content: an identical body is credited to its first publisher, and a near-copy is picked only if it does better; an identical copy is the same entry, so only its first publisher sets its price</td></tr>
+    <tr><td>An incumbent entrenched by popularity or stake</td><td>Both count on a log scale, below recent results; a share of picks explores new entries; manipulation is slashed</td></tr>
+    <tr><td>False failure reports to push out a competing entry</td><td>Failure needs independent replays; false reporters lose their bond</td></tr>
+    <tr><td>Verifiers colluding to fail a route or pass a broken one</td><td>Panels drawn at random by stake; split panels escalate to larger ones; the final minority loses stake</td></tr>
+    <tr><td>A write that reports success but never takes effect</td><td>Write skills name a read-back route; a failed read-back within the vesting period claws back that call's share</td></tr>
+    <tr><td>Re-registering a lapsed domain to claim its escrow</td><td>Two proofs of control, a long challenge window, and limits on claiming escrow accrued before a change of ownership</td></tr>
+    <tr><td>Websites linking one agent across sites by its key</td><td>A separate agent key per site</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 11.</b> Known threats and the defence for each. The first four rows are enforced by the client and cannot be switched off by a route or skill.</p>
+
+<h2><span class="n">13</span>What exists, and the path to launch</h2>
+
+<table>
+  <thead><tr><th style="width:42%">Component</th><th style="width:13%">Status</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td>Learn a route once, replay it over HTTP without a browser</td><td><span class="tag live">Live</span></td><td>Hosted service at unbrowse.ai</td></tr>
+    <tr><td>Public registry of verified routes</td><td><span class="tag live">Live</span></td><td>703 sites, 13 October 2026</td></tr>
+    <tr><td>Publish gate: scrub, then clean re-verification</td><td><span class="tag live">Live</span></td><td>Applied to every public route</td></tr>
+    <tr><td>Revalidation with quarantine and retirement</td><td><span class="tag live">Live</span></td><td>Rolling re-checks of public routes</td></tr>
+    <tr><td>Metering only verified calls</td><td><span class="tag live">Live</span></td><td>Failed calls are not counted or charged</td></tr>
+    <tr><td>Calls through the user's own browser</td><td><span class="tag built">Built</span></td><td>Extension relay; off in production</td></tr>
+    <tr><td>Protocol core: entries, signing, logs, scoring</td><td><span class="tag built">Built</span></td><td>Pure, tested code; not deployed</td></tr>
+    <tr><td>Bonding, challenge and slashing</td><td><span class="tag built">Built</span></td><td>Reference code and simulation</td></tr>
+    <tr><td>Contributors, verification, UNB, escrow, settlement</td><td><span class="tag design">Design</span></td><td>This paper</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 12.</b> Status at the time of writing. On a 100-site evaluation in September 2026, 42 sites replayed a new query with no browser. The approach does not yet work on most of the web, and the protocol does not change that by itself.</p>
+
+<p>No UNB exists at the time of writing. The protocol is built on existing infrastructure rather than its own chain: the contracts run on Arc, Circle's chain for stablecoin finance. Building early on a young chain is a risk that an ecosystem grant should offset; Solana is the alternative. Fees and gas are both paid in USDC, transactions are final in under a second, and on-chain agent identity (ERC-8004) and job escrow (ERC-8183) are native standards there. The launch is sequenced so that each step runs with real work and real stake before the next is built:</p>
+
+<ol>
+  <li><p><strong>Phase 1 on Arc testnet.</strong> The settlement contract, payment by voucher, vesting with clawback, site escrow, verification and requests for indexing run end to end with a test token.</p></li>
+  <li><p><strong>Audit and legal opinion.</strong> Independent review of every contract that holds funds, with findings published, and a review of the token's classification in Singapore.</p></li>
+  <li><p><strong>Phase 1 on Arc mainnet.</strong> UNB launches on a launchpad on Arc with a fixed supply. From the first paid call, contributors and websites earn UNB by transfer, and the founder's routes are disclosed. Upgrades to the protocol's contracts are timelocked.</p></li>
+  <li><p><strong>Phase 2.</strong> Verification opens to staked contributors, drawn into random panels and paid per replay from the network's share.</p></li>
+</ol>
+
+<p>The split, the default route price, the vesting period, the grace period <i>g</i>, the slash fractions <i>η</i> and <i>η<sub>v</sub></i>, the minimum bond <i>π</i><sub>min</sub>, <i>τ<sub>f</sub></i>, <i>ϑ</i>, the panel sizes, the replay rate and fee <i>f</i>, the finder's share <i>β</i>, the exploration share <i>ε</i>, the popularity and stake weights <i>w</i><sub>5</sub> and <i>w</i><sub>6</sub>, the advisor allocation, the live-set period <i>N</i>, the dispute bond and the treatment of unclaimed escrow are proposals, to be fixed and published before launch.</p>
+
+<p>Phase 1 is deliberately smaller than this paper. <em>UNB Phase 1: the MVP</em> specifies it: one settlement contract on Arc, calls paid in UNB from deposited credits by signed vouchers, Unbrowse checking routes and posting each epoch under a challenge window, and vesting with clawback as the only bond. Verifier stake, random panels and slashing follow once usage justifies them.</p>
+
+<h2><span class="n">14</span>Limitations</h2>
+
+<p><strong>The success test is the weakest link.</strong> A route can return well-formed but wrong data, and routes behind a sign-in or with side effects can be tested only in part. Everything that rewards honesty depends on verification being able to tell.</p>
+
+<p><strong>The network is easiest to attack when it is young.</strong> With little stake, the honest-majority assumption is cheap to break, and a thin market makes UNB's price easy to move.</p>
+
+<p><strong>The network inherits its chain.</strong> Ordering, liveness and censorship resistance are Arc's. Arc's validators are a permissioned set today, and USDC can be frozen by its issuer; the protocol inherits both. Optimistic settlement delays claims by one challenge window and needs at least one honest party to recompute each epoch.</p>
+
+<p><strong>The network's share starts with one operator.</strong> In Phase 1, Unbrowse runs verification and keeps what the network's share does not spend: a platform fee in all but name until verification opens, published every epoch.</p>
+
+<p><strong>Mappings can leak.</strong> A fetched route body can be passed on outside the network. The protocol makes paying cheaper than rediscovery; it does not prevent copying.</p>
+
+<p><strong>A launch does not create demand.</strong> The first price is set by buyers expecting use, not by use. If agents do not pay for calls, routes earn nothing, and every incentive here weakens.</p>
+
+<p><strong>Websites and the law.</strong> Many sites' terms restrict automated access. The design keeps calls on the user's own machine and session, honours opt-outs and pays sites; whether that suffices is a question for counsel, as is the token's regulatory status.</p>
+
+<h2><span class="n">15</span>Conclusion</h2>
+
+<p>The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is not drawing it but keeping it true. We have described a registry that records only mappings, calls made from users' own machines, contributors who compete for every call with their earnings behind their claims, verifiers drawn at random, and calls that pay the people behind them, with a fixed share for the network that checks them. The token is the unit those payments are made in and the bond behind every claim. Whether the network deserves to exist will be decided by one inequality: a working route has to be cheaper than finding it again.</p>
+
+<p class="notice">A protocol under design, not an offer or solicitation to buy or sell any token or security; no token is for sale, and parameters may change before any launch. Sources for measured figures are available on request.</p>
+
+<div class="refs" style="break-before: page;">
+<h2>References</h2>
+<ol>
+  <li>L. Tham, N. M. G. Garcia, J. Hahn. “Internal APIs Are All You Need: Shared Route Graphs for Autonomous Web Agents.” arXiv:2604.00694, 2026.</li>
+  <li>R. C. Merkle. “A Digital Signature Based on a Conventional Encryption Function.” CRYPTO, 1987.</li>
+  <li>P. Maymounkov, D. Mazières. “Kademlia: A Peer-to-Peer Information System Based on the XOR Metric.” IPTPS, 2002.</li>
+  <li>P. A. Samuelson. “The Pure Theory of Public Expenditure.” <i>Review of Economics and Statistics</i> 36(4), 1954.</li>
+  <li>A. C. Pigou. <i>The Economics of Welfare.</i> Macmillan, 1920.</li>
+  <li>E. Ostrom. <i>Governing the Commons: The Evolution of Institutions for Collective Action.</i> Cambridge University Press, 1990.</li>
+  <li>L. Tham. “Proof of Indexing: Indexer-Level Staking for Shared Route Graphs.” Unbrowse, 2026.</li>
+  <li>L. Tham. “Unbrowse Maintenance Network: Trust, Accountability, and Optional Bonding in a Shared Route Graph.” Unbrowse, March 2026.</li>
+  <li>Opentensor Foundation. “Yuma Consensus.” Bittensor documentation.</li>
+  <li>L. Tham. “Internal APIs Were Not All You Needed: A Signed, Layer-Descending Stack for Agent Computation.” Unbrowse, March 2026.</li>
+  <li>M. Nottingham. “Well-Known Uniform Resource Identifiers (URIs).” RFC 8615, 2019.</li>
+  <li>W3C. “Web Authentication: An API for Accessing Public Key Credentials, Level 2.” 2021.</li>
+  <li>J. R. Douceur. “The Sybil Attack.” IPTPS, 2002.</li>
+  <li>M. De Rossi, D. Crapis, J. Ellis, E. Reppel. “ERC-8004: Trustless Agents.” Ethereum Improvement Proposals, 2025.</li>
+  <li>S. Robertson, H. Zaragoza. “The Probabilistic Relevance Framework: BM25 and Beyond.” <i>Foundations and Trends in Information Retrieval</i> 3(4), 2009.</li>
+  <li>G. V. Cormack, C. L. A. Clarke, S. Büttcher. “Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods.” SIGIR, 2009.</li>
+  <li>Y. LeCun, S. Chopra, R. Hadsell, M. Ranzato, F. J. Huang. “A Tutorial on Energy-Based Learning.” In <i>Predicting Structured Data</i>, MIT Press, 2006.</li>
+  <li>L. Tham. “Energy-Based Route Ranking.” Unbrowse, 2026.</li>
+  <li>IETF Web Bot Auth working group. “Web Bot Auth: HTTP Message Signatures for Automated Traffic.” Internet-Draft, 2025.</li>
+</ol>
+</div>
+
+
+</body>
+</html>

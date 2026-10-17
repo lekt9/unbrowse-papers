@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UNB Phase 1: MVP Specification</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="paper.css">
+<style>
+  .lede { font-size: 11pt; line-height: 1.5; margin: 0 0 6mm; }
+  .tight td, .tight th { font-size: 8.5pt; }
+  pre {
+    font-family: "JetBrains Mono", monospace; font-size: 7.7pt; line-height: 1.45;
+    background: var(--wash); border-left: 1.6pt solid var(--rule); padding: 3mm 4mm; margin: 2.5mm 0 4mm;
+    white-space: pre-wrap; break-inside: avoid;
+  }
+  pre .c { color: #7a808c; }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <div class="kicker">Unbrowse · Phase 1 specification · Draft 2</div>
+  <h1 class="title">UNB Phase 1: the MVP</h1>
+  <p class="subtitle">The smallest system in which agents pay, contributors earn, websites accrue, and UNB burns with use</p>
+  <div class="byline">
+    <span><b>Lewis Tham</b> · Unbrowse</span>
+    <span>October 2026</span>
+    <span>Companion to protocol paper Draft 4</span>
+  </div>
+</div>
+
+<p class="lede">Phase 1 is two contracts on Base and one job that runs once an epoch. Agents fund a deposit once and sign a running voucher as they use routes; nothing goes on-chain per call. Each epoch the vouchers are redeemed in a single batch, the fees are split, contributors are paid in USDC and UNB according to one rule, and part of every fee buys UNB back and burns it. There is no sale, no launchpad and no seeded pool. Everything else in the protocol paper waits until there is usage to justify it.</p>
+
+<h2><span class="n">1</span>What is in, and what waits</h2>
+
+<table class="tight">
+  <thead><tr><th style="width:50%">In Phase 1</th><th>Later, once usage justifies it</th></tr></thead>
+  <tbody>
+    <tr><td>UNB token: ERC-20, zero supply at deploy, 21M cap, halving</td><td>Validator stake and stake-weighted, clipped consensus</td></tr>
+    <tr><td>Settlement contract: deposits, vouchers, fee split, site escrow, burn, issuance claims</td><td>Delegation and contributor vaults</td></tr>
+    <tr><td>One contributor rule, paid by credited paid calls</td><td>Work-bonded stake, bonds and slashing</td></tr>
+    <tr><td>Vesting with clawback as the only bond</td><td>On-chain registry checkpoints</td></tr>
+    <tr><td>Unbrowse checks routes and posts each epoch, with public data and a challenge window</td><td>Decentralised posting and validation</td></tr>
+    <tr><td>An x402 door for agents that do not run the client</td><td>Further payment rails</td></tr>
+    <tr><td>A daily buyback that gives UNB its price</td><td>Market pools, opened by anyone who wants one</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 1.</b> Phase 1 scope. The rules that matter on day one stay: contributors are paid only for routes agents pay for, abandoning a route costs the abandoner, websites are paid, there is no platform share, and part of every fee burns UNB.</p>
+
+<h2><span class="n">2</span>How money moves</h2>
+
+<pre>wallet ──deposit USDC──► Settlement
+agent  ──signs voucher per call (off-chain)──► gateway   <span class="c">// route body released after signing</span>
+epoch end:
+  poster ──postEpoch(vouchers, roots)──► Settlement
+            ├─ debits each payer's deposit by its latest voucher
+            ├─ 50%  website escrow, per domain       <span class="c">// claim by domain proof</span>
+            ├─ 35%  contributors credited with routes  <span class="c">// Merkle claim, USDC</span>
+            ├─ 10%  buys UNB back from sellers, burned
+            └─  5%  treasury
+  issuance e(t) ──► contributors, same rule          <span class="c">// 25% now, 75% over 90 days</span></pre>
+
+<p>The split has no validator share in Phase 1 because Unbrowse does the checking. When validation opens, the split moves to the incentive paper's 40 / 30 / 15 / 10 / 5, adding the validators' share.</p>
+
+<h2><span class="n">3</span>Deposits and vouchers</h2>
+
+<p>A user's wallet deposits USDC into the settlement contract and authorises each agent key with a spending cap and an expiry. On every call the agent's client signs an updated voucher before it receives the route body:</p>
+
+<pre>struct Voucher {
+  address agent;       <span class="c">// key authorised by the wallet</span>
+  address wallet;      <span class="c">// whose deposit pays</span>
+  uint64  epoch;
+  uint128 cumulative;  <span class="c">// total owed this epoch, USDC (6 dp); only ever increases</span>
+  bytes32 tallyRoot;   <span class="c">// Merkle root of (routeId, amount) pairs summing to cumulative</span>
+}                      <span class="c">// signed by the agent key, EIP-712</span></pre>
+
+<p>Only the latest voucher for each agent and epoch is redeemed, so signing a new one replaces the last rather than adding to it. A voucher is honoured up to the smaller of the agent's remaining cap and the wallet's deposit. Withdrawals from a deposit wait two epochs, so a payer cannot withdraw ahead of vouchers it has already signed. The route tally is the payer's own signed statement of which routes it used; attribution does not rest on Unbrowse's logs.</p>
+
+<p>On-chain cost is one transaction per deposit and one per epoch. A call itself is a signature.</p>
+
+<h2><span class="n">4</span>The contributor rule</h2>
+
+<p>Each epoch, a contributor's credit is the paid demand on routes credited to it that passed their checks, weighted by the kind of work that made each route work:</p>
+
+<div class="eq"><math display="block"><msub><mi>C</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>r</mi><mo>∈</mo><msub><mi>R</mi><mi>j</mi></msub><mo>,</mo><mspace width="0.2em"/><mtext>passed</mtext></mrow></munder><msub><mi>w</mi><mrow><mi>k</mi><mo>(</mo><mi>r</mi><mo>)</mo></mrow></msub><mspace width="0.1em"/><msub><mi>D</mi><mi>r</mi></msub><mo>,</mo><mspace width="1.4em"/><msub><mi>w</mi><mtext>map</mtext></msub><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.6em"/><msub><mi>w</mi><mtext>fix</mtext></msub><mo>=</mo><mn>2</mn><mtext>&nbsp;for 90 days</mtext></math><span class="no">(1)</span></div>
+
+<p>where <i>D<sub>r</sub></i> is the USDC redeemed for route <i>r</i> in the epoch. A contributor's share of the epoch's issuance is <i>C<sub>j</sub></i>&nbsp;/&nbsp;∑<i>C</i>, and its USDC share is the contributor part of the fees on its own routes. Three exclusions apply:</p>
+
+<ul>
+  <li><p><strong>No paying yourself.</strong> Demand from a wallet on routes credited to the same wallet counts for nothing.</p></li>
+  <li><p><strong>No novelty.</strong> A route nobody paid for has <i>D<sub>r</sub></i>&nbsp;=&nbsp;0 however new it is, and a duplicate shares the original's identifier.</p></li>
+  <li><p><strong>A cap on issuance per fee.</strong> Issuance per dollar of demand is capped at 0.12, below the 15% that burn and treasury take, so fabricated demand through a second wallet always loses money.</p></li>
+</ul>
+
+<p>A repaired route is re-credited to the repairer while its repair holds. Issuance vests 25% at once and 75% linearly over 90 days; if a route fails and is not repaired within the grace period, the unvested issuance attributable to it is forfeit and added to the next epoch's issuance, where repairs count double.</p>
+
+<h2><span class="n">5</span>Websites</h2>
+
+<p>Each domain's share accrues in USDC in the settlement contract. In Phase 1, Unbrowse verifies a claim off-chain, through a DNS TXT record or a file at a well-known path naming the owner's wallet, and posts the binding in the next epoch's root, where it can be challenged like any other entry. Moving to on-chain DNSSEC proofs is a later step. Escrow that is never claimed stays in place; what eventually happens to it is an open parameter.</p>
+
+<h2><span class="n">6</span>Issuance</h2>
+
+<p>Phase 1 uses one-day epochs. An era lasts four years, or 1,461 epochs, so</p>
+
+<div class="eq"><math display="block"><mi>e</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><msub><mi>e</mi><mn>0</mn></msub><mo>·</mo><msup><mn>2</mn><mrow><mo>−</mo><mo>⌊</mo><mi>t</mi><mo>/</mo><mn>1461</mn><mo>⌋</mo></mrow></msup><mo>,</mo><mspace width="1.4em"/><msub><mi>e</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>10,500,000</mn><mn>1461</mn></mfrac><mo>≈</mo><mn>7,187</mn><mtext>&nbsp;UNB per day</mtext></math><span class="no">(2)</span></div>
+
+<p>Only the settlement contract can mint, only against a posted epoch, and never above the cap. An epoch with no paid demand mints nothing; its issuance is not carried forward, so the schedule cannot be front-loaded by a quiet launch.</p>
+
+<h2><span class="n">7</span>How UNB gets a price</h2>
+
+<p>There is no sale, presale, launchpad or seeded pool, and Unbrowse never sets a price. Each epoch, the 10% buyback share of fees buys UNB from whoever offers it cheapest, at first contributors whose rewards have vested, and burns it. Everyone filled in an epoch gets the same price, and that price is published: it is UNB's price. If nobody offers, the budget carries over to the next epoch.</p>
+
+<p>The first buyer of UNB is therefore the network itself, spending what agents paid, and the budget grows with paid calls. Anyone may open a market pool later; the protocol does not need one.</p>
+
+<h2><span class="n">8</span>Contract interfaces</h2>
+
+<pre><span class="c">// UNB: no owner, no admin mint</span>
+contract UNB is ERC20, ERC20Burnable {
+  uint256 public constant CAP = 21_000_000e18;
+  address public immutable minter;                     <span class="c">// the Settlement contract</span>
+  function mint(address to, uint256 amount) external;  <span class="c">// onlyMinter, totalMinted + amount ≤ CAP</span>
+}
+
+contract Settlement {
+  <span class="c">// payers</span>
+  function deposit(uint256 usdc) external;
+  function requestWithdraw(uint256 usdc) external;     <span class="c">// executes after 2 epochs</span>
+  function authorizeAgent(address agent, uint128 cap, uint64 expiry) external;
+  function revokeAgent(address agent) external;
+
+  <span class="c">// epoch posting (Phase 1: Unbrowse, bonded)</span>
+  function postEpoch(
+    uint64 epoch,
+    Voucher[] calldata vouchers, bytes[] calldata sigs,  <span class="c">// latest voucher per agent</span>
+    bytes32 contributorRoot,   <span class="c">// (account, usdc, unb) per contributor</span>
+    bytes32 domainRoot,        <span class="c">// (domainHash, usdc) and new owner bindings</span>
+    bytes32 dataHash           <span class="c">// hash of the published epoch data, for recomputation</span>
+  ) external;
+  function challenge(uint64 epoch, bytes calldata evidence) external;  <span class="c">// within the window</span>
+
+  <span class="c">// after the challenge window</span>
+  function claim(uint64 epoch, uint256 usdc, uint256 unb, bytes32[] calldata proof) external;
+  function release(uint64 epoch) external;             <span class="c">// vested UNB</span>
+  function claimEscrow(bytes32 domainHash, bytes32[] calldata proof) external;
+  function offer(uint256 unb, uint256 minUsdcPerUnb) external;  <span class="c">// sell into this epoch's buyback</span>
+  function settleBuyback(uint64 epoch) external;             <span class="c">// anyone; fill cheapest offers, burn</span>
+}</pre>
+
+<p>The split, the cap, the issuance schedule, the issuance-per-fee cap and the buyback rule are constants. The poster address and the challenge window can change only through a timelock.</p>
+
+<h2><span class="n">9</span>The x402 door</h2>
+
+<p>Agents that do not run the Unbrowse client can still pay per call over x402 at the gateway, through any facilitator on Base. The gateway's own wallet deposits what it receives into the settlement contract and signs vouchers on those agents' behalf, with the same route tallies. Outside agents get a way in with no account; the core rail stays deposits and vouchers.</p>
+
+<h2><span class="n">10</span>What Phase 1 asks you to trust</h2>
+
+<table class="tight">
+  <thead><tr><th style="width:50%">Unbrowse does in Phase 1</th><th>Unbrowse cannot do, by construction</th></tr></thead>
+  <tbody>
+    <tr><td>Checks routes, using the revalidation it runs today</td><td>Mint beyond the schedule, or mint at all outside a posted epoch</td></tr>
+    <tr><td>Publishes each epoch's buyback price</td><td>Set UNB's price, sell UNB, or hold any UNB it did not earn as a contributor</td></tr>
+    <tr><td>Computes and posts each epoch's roots, publishing the data behind them</td><td>Take a platform share; the split is a constant</td></tr>
+    <tr><td>Verifies website claims off-chain</td><td>Move a deposit except against a voucher the payer's agent signed</td></tr>
+    <tr><td>Runs the gateway that collects vouchers and serves the x402 door</td><td>Change the split, the cap or the vesting rules</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 2.</b> The trust boundary. Every posted epoch can be recomputed by anyone from its published data and challenged within the window. Moving the left-hand column to contributors is Phase 2.</p>
+
+<p>How a challenge is decided in Phase 1 is the main open question: the simplest honest answer is a small council, including at least one party independent of Unbrowse, that can void an epoch before claims open, with every decision published.</p>
+
+<h2><span class="n">11</span>Build order and gates</h2>
+
+<table class="tight">
+  <thead><tr><th style="width:40%">Step</th><th>Done when</th></tr></thead>
+  <tbody>
+    <tr><td>1. Contracts and tests on Base Sepolia</td><td>Over a full test epoch, payouts plus burn plus treasury equal redeemed vouchers to the unit, and no path mints above the schedule</td></tr>
+    <tr><td>2. Voucher signing in the client; collection at the gateway</td><td>The client will not receive a route body without a valid voucher; a replayed or decreasing voucher is rejected</td></tr>
+    <tr><td>3. The epoch job, from the existing ledger and revalidation</td><td>Anyone can recompute a posted epoch's roots from its published data</td></tr>
+    <tr><td>4. The x402 door</td><td>An outside agent pays over x402 and its calls appear in the epoch like any other</td></tr>
+    <tr><td>5. The buyback</td><td>An epoch fills the cheapest offers, burns every UNB bought, and carries over any unspent budget</td></tr>
+    <tr><td>6. Independent audit and legal opinion</td><td>Audit findings published and resolved; token classification reviewed for Singapore</td></tr>
+    <tr><td>7. Base mainnet</td><td>First epoch with real paid demand posted, challenged by nobody, claimed</td></tr>
+  </tbody>
+</table>
+
+<p class="notice">This is a design specification for discussion. It is not an offer or solicitation to buy or sell any token or security, and no token is for sale. All parameters are proposals. Regulatory advice is required before any launch.</p>
+
+</body>
+</html>

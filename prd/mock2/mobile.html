@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="app.css"><style>
+.stage{display:flex;gap:56px;justify-content:center;align-items:center;width:1100px;height:900px;background:radial-gradient(800px 500px at 50% 40%,#16161a,#050506)}
+.phone{width:380px;height:800px;background:#0a0a0b;border-radius:52px;border:1px solid #2a2a2f;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 8px #111114;position:relative;overflow:hidden}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:110px;height:32px;background:#000;border-radius:20px}
+.ph{padding:76px 22px 26px;height:100%;display:flex;flex-direction:column;font-size:14px}
+.sheet{margin-top:auto;background:#141416;border:1px solid var(--line2);border-radius:28px;padding:22px}
+.amt{font-size:46px;font-weight:500;letter-spacing:-.04em}
+.kv{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);color:var(--mute)}
+.kv b{color:var(--ink);font-weight:500}
+.cta{background:var(--ink);color:#0a0a0b;text-align:center;border-radius:16px;padding:15px;font-weight:600;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px}
+.ghost{text-align:center;padding:13px;color:var(--mute);font-weight:500}
+.tile{background:#141416;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:10px}
+</style></head><body><div class="stage">
+<div class="phone"><div class="island"></div><div class="ph">
+ <div class="lab" style="text-align:center">Unbrowse</div>
+ <div style="text-align:center;margin-top:34px"><div class="glyph" style="width:52px;height:52px;border-radius:14px;margin:0 auto;font-size:16px">a</div>
+  <div style="margin-top:16px;color:var(--mute)">Shopping assistant wants to</div><div style="font-size:19px;font-weight:500;margin-top:4px">Place an order on amazon.sg</div></div>
+ <div class="sheet">
+  <div class="amt num">$42.10</div><div class="sub" style="margin-top:2px">Anker 65W USB-C charger</div>
+  <div style="margin-top:16px"><div class="kv"><span>Deliver to</span><b>Home</b></div><div class="kv"><span>Cap</span><b>$80 per order</b></div><div class="kv"><span>Check</span><b>Order status in 10 min</b></div></div>
+  <div class="cta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0b" stroke-width="1.8"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.5 1 3.5 1 5 0"/></svg>Approve with Face ID</div>
+  <div class="ghost">Decline</div>
+ </div>
+</div></div>
+<div class="phone"><div class="island"></div><div class="ph">
+ <div class="lab" style="text-align:center">New device</div>
+ <div style="margin-top:40px"><div style="font-size:26px;font-weight:500;letter-spacing:-.02em">Welcome back, Lewis</div><div class="sub" style="font-size:14px">Unlock your wallet and vault on this phone.</div></div>
+ <div class="tile" style="margin-top:22px"><div class="lab">Available</div><div class="mid num">$1,284.50</div></div>
+ <div class="tile"><div class="row"><div><div class="lab">Vault</div><div style="margin-top:4px">64 logins · v42</div></div><span class="chip"><span class="dot"></span>Verified</span></div></div>
+ <div class="tile"><div class="row"><div><div class="lab">Home node</div><div style="margin-top:4px">deck-node</div></div><span class="chip"><span class="dot"></span>Online</span></div><div class="t2" style="margin-top:8px">Sessions stay there. Nothing is copied to this phone.</div></div>
+ <div style="margin-top:auto"><div class="cta">Unlock with passkey</div><div class="ghost">Use backup key</div></div>
+</div></div>
+</div></body></html>
