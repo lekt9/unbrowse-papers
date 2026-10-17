@@ -597,7 +597,7 @@ That gives about **$0.00017 per verifier per replay**. Subtract the Jev check ($
 
 So an operator renting compute breaks even on HTTP replays at any of these rates. In-browser replays pay only at about $0.04 per hour or less, or with a lower sample rate for protected routes. **A one-minute minimum (≈$0.0007 at $0.04/h) makes every replay a loss.**
 
-The same logic applies to running a whole node in a rented box: it pays when the node's earnings from its roles (55/60% of its routes' detail fees, its skills, and service pay) exceed the box's hourly cost. That is the operator's decision, not the protocol's.
+The same logic applies to running a whole node in a rented box: it pays when the node's earnings from its roles (60% of its routes' detail fees, 90% of its skills' fees, and service pay) exceed the box's hourly cost. That is the operator's decision, not the protocol's.
 
 ## 14. Identity, sign-in and the vault
 
