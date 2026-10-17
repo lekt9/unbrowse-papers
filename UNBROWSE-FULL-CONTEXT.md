@@ -803,6 +803,22 @@ archive/        every earlier version
 - Markdown for the shared Claude Doc: `python3 tools/wpmath.py src/whitepaper.html /tmp/wp_m.html && python3 tools/wp2md.py /tmp/wp_m.html /tmp/wp.md`. Run wpmath first.
 - PRD HTML: `python3 tools/md2html.py prd/prd-unbrowse-node-app.md prd/prd-unbrowse-node-app.html`.
 
+`archive/`: every earlier version (old PDFs, draft HTML, superseded splits, reviews, first PRD and memo drafts, old mockups). Current files stay at the top level.
+
+### Reference implementation
+
+The papers describe the protocol; the [monorepo](https://github.com/lekt9/unbrowse) is what runs today, and this table is kept in step with it:
+
+| Piece | Where | Status |
+|---|---|---|
+| Route learning (capture → trace → graph, zero per-site code) | `unbrowse-node/crates/learn` | Runs: mechanical graphs over passive captures; values classified Constant / Derived / Minted / Computed / Input; asset exchanges (CSS/JS/fonts/images) are never value origins |
+| Passive capture sidecar | `unbrowse-browser` (fork of vercel-labs/agent-browser) | Runs: JSON-lines log of finished requests + agent actions with `UNBROWSE_CAPTURE_DIR`; POST bodies fetched back from Chrome; card/OTP/password fields flagged secret |
+| Calling harness (`RouteClient`) | `unbrowse-node/crates/learn/src/client.rs` | Runs: plain HTTP first, browser only where the site insists; minted-session jar persists per host; **self-healing routes** — on drift, the browser re-walks the root, the chain is recomputed from that sighting, and the call retries |
+| End-to-end purchase proof | SISTIC (Queue-it + Cloudflare Turnstile + Stripe 3DS) | Done 2026-10-17: full chain replayed browserless (rolling `x-csrf-token`, derived seat id, guest mint), order paid SGD 94.00; the bank 3DS OTP was accepted by the issuer's ACS as a plain HTTP form POST |
+| Settlement (Phase 1) | `unbrowse-settlement` (Foundry) | 45 tests green incl. the payouts-equal-redeemed-vouchers gate |
+
+Bot protection, as implemented and proven: a protected site is learned in the owner's own browser, where the check has already been passed; the route is marked protected. The node's browser uses a persistent per-site profile (reputation accumulates across mints) and Chrome's own `--disable-blink-features=AutomationControlled`. Calls go out plain-HTTP first with the minted session; if the site challenges, the call runs inside the node's browser and a human challenge goes to the person. The node never solves CAPTCHAs (a paid solver is allowed only when no human is present; spec §12 amendment).
+
 ---
 
 # Appendix A. Whitepaper, Draft 40
@@ -2578,8 +2594,12 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - FR-25: Derivations must run in a sandbox with no network and no persistent storage; clock and random come from the derivation's inputs.
 - FR-26: A changed script or module hash must mark the derivation stale and trigger re-learning.
 - FR-27: A human challenge must be handed to the user; the node never solves CAPTCHAs.
-- FR-27a: Calls to a route marked "protected" must go out from the calling node's own browser context with only that domain's cookies; if the site challenges, the call must run inside the node's browser, and a human challenge must go to the user.
+- FR-27a: Calls to a route marked "protected" must go out from the calling node's own browser context with only that domain's cookies; if the site challenges, the call must run inside the node's browser, and a human challenge must go to the user. As implemented: the node's browser keeps a persistent per-site profile and uses Chrome's own `--disable-blink-features=AutomationControlled` (a browser setting, not a spoof); plain-HTTP first with the minted session, browser only when the site insists; a paid solver may back a challenge only when no human is present (spec §12 amendment).
 - FR-27b: Judgments in calling, browsing, learning and verifying (route choice among candidates, filling inputs from the task's own words, the next browser action, goal done or stuck, the goal request, parameter or constant, duplicate entries, real content or block page) must go through one decision-model interface (System One: Noul, Choice, Score with probabilities). The node must answer by rule first where a rule is exact, use a local Jev-family model (Jev, Clef, Clef Flash) on the device when one is installed, a hosted endpoint otherwise, batch all questions about one state into one request, and fall back to rules or a language model if no decision model is available.
+- FR-29: Route learning is mechanical: a passive capture (JSON-lines of finished requests plus the agent's actions) becomes a trace and then the dependency graph with no per-site code. Asset exchanges (stylesheets, scripts, fonts, images, media) are never value origins; a `Document` or API response is.
+- FR-30: A rolling response-header token (such as `x-csrf-token`, refreshed by every response) is classified as a derived value that must be re-read after each step; replay rotates it the way the jar rotates cookies.
+- FR-31: A failed call self-heals: the node's browser walks the route's root page once more with capture on, the graph is recomputed from that fresh sighting, the fresh session values join the jar, and the call is retried once. A route keeps working across site changes by tracing to the root, not by going stale.
+- FR-32: Steps whose only downstream product is a session value (a cookie later steps derive from) are served from the session store and never touch the network.
 
 **Breadth and price schedules**
 
@@ -2640,6 +2660,7 @@ How the node turns an opaque value into a recomputed one:
 1. **Trace.** The node's browser instruments the page: fetch, XHR and WebSocket; cookie and storage writes; crypto calls; WebAssembly instantiation and every exported call; canvas and WebGL readbacks; clock and random reads. Each outgoing field is traced back to the inputs that produced it.
 2. **Slice.** From the goal request, walk the graph backward and keep only the producers the goal needs. Pixel beacons and analytics that feed nothing are dropped.
 3. **Pin.** A computed value is stored as a derivation: the site's own script or WebAssembly module by URL and content hash, the entry function, and its input nodes. The route body stays data: it names the site's code and never carries code of its own (FR-20 holds).
+6. **Classify.** The implemented learner sorts every varying slot into exactly one of: Constant (seen unchanged, or traced to an earlier response), Derived (traced to a response value, a Set-Cookie, or a response header, including rolling tokens), Minted (a session value the node's own browsing created — cookies and header tokens with no response origin), Computed (page code must run it; the step runs in the browser), Input (the caller supplies it), or Unconfirmed (one sighting only; a second settles it). The dependency closure walks Derived origins transitively from the goal request, so only exchanges that feed the target become steps.
 4. **Recompute.** At call time the node fetches that exact script or module from the site, checks its hash, and runs it in a sandbox with no network and no storage beyond the call. Clock and random come from the derivation's inputs.
 5. **Fall back narrowly.** When an input can only come from a real browser (device sensors, hardware-specific pixels), only that step runs in the user's own browser on the node; the rest of the chain stays plain HTTP. A human check such as a CAPTCHA goes to the user.
 6. **Re-learn on rotation.** Anti-bot scripts change often. A new hash marks the derivation stale and the route is re-learned; until then it loses rank, callers fall back to the next-best entry, and other entries take the calls.
