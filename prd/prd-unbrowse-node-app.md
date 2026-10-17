@@ -2,14 +2,14 @@
 
 Draft 1 · 15 October 2026, updated 17 October 2026 · Lewis Tham · Status: for review
 
-Built on whitepaper Draft 39, Phase 1 spec Draft 33, economy Draft 26, and the identity design note. Screens are mockups generated for this document; numbers in them are illustrative.
+Built on whitepaper Draft 40, Phase 1 spec Draft 33, economy Draft 26, and the identity design note. Screens are mockups generated for this document; numbers in them are illustrative.
 
 ## 1. Introduction
 
 The Unbrowse protocol needs one thing installed on each user's machine. That one app is three products in one window:
 
 - **The node** learns routes while the user's agents browse, publishes them, serves encrypted route bodies to other nodes, holds key shares for the routes it stores, relays for other nodes if it has a public address, and runs the user's own signed-in calls. When staked, it can also post epochs and verify.
-- **The wallet** holds the user's on-chain identity on Arc and a USDC deposit in the Settlement contract. It pays the detail fees for the user's agents from that deposit (and the execute price at any site that has opted in to one), receives what the user's entries, skills and node services earn, in UNB (entry earnings, and a skill's 5% of detail fees for routes the skill found, are released when each epoch settles, after a short challenge window), and holds stake.
+- **The wallet** holds the user's on-chain identity on Arc and a USDC deposit in the Settlement contract. It pays the detail fees for the user's agents from that deposit (and the execute price at any site that has opted in to one), receives what the user's entries, skills and node services earn, in UNB (entry earnings, and a workflow skill author's 90% of its separate skill fetch fee, are released when each epoch settles, after a short challenge window), and holds stake.
 - **The vault** is a password manager. It keeps logins and live sessions on the user's machine, and lets agents anywhere use them without ever seeing them.
 
 Today the hosted Unbrowse service does all of this centrally. It sees every call, holds credentials, and pays nobody for mapping. The app moves each of those jobs to the user's machine. The protocol then relies only on nodes and the Arc chain. Unbrowse writes the software; the network runs on people's nodes, and this app is what people run. Unbrowse runs no service on the network's path and has no special role in the contracts. An agent without a node uses the light client in the CLI or SDK instead; this app is for people who run one.
@@ -212,7 +212,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 **Acceptance criteria:**
 
-- [ ] Earnings are split into: entries (55% of every detail fee for the entry, in UNB), skills (5% of detail fees for routes the skill found, in UNB), and node services paid in UNB (serving bodies, storage, releasing key shares, relays, replays), each shown with its dollar value.
+- [ ] Earnings are split into: entries (60% of every detail fee for the entry, in UNB), skills (90% of the separate workflow skill fetch fee, in UNB; no skill fetch means no skill fee), and node services paid in UNB (serving bodies, storage, releasing key shares, relays, replays), each shown with its dollar value.
 - [ ] Pending shows UNB earned in epochs still inside their challenge window and the date each becomes final, then claimable. Any refund from a lost dispute is shown with the replay behind it. An entry that breaks because the site changed keeps what it earned.
 - [ ] Each payout links to the epoch it was settled in.
 - [ ] Verify against Figure 3.
@@ -292,7 +292,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 **Acceptance criteria:**
 
 - [ ] Each row is a detail fetch or an execute, and shows the time, agent, site, action, kind, amount paid, and check result.
-- [ ] A detail fetch shows its detail fee; reuse of the same details within one task adds no row and no fee. An execute shows "free" unless the site has opted in, when it shows the site's execute price.
+- [ ] A detail fetch shows its detail fee; reuse of the same details across tasks while that version works adds no row and no fee. An execute shows "free" unless the site has opted in, when it shows the site's execute price.
 - [ ] A detail fetch or execute whose call failed shows "not charged".
 - [ ] When a call fell back, each failed attempt's detail fetch shows "not charged", and the log shows which entry, or the browser, finally served it.
 - [ ] Rows link to the row's entry in the agent's signed voucher and to its signed receipt (kind detail or execute) and, when charged, to the on-chain redemption that paid it.
@@ -374,7 +374,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 **Wallet and payments**
 
 - FR-5: Payments are funded into the user's USDC deposit in the Settlement contract on Arc: directly in USDC, by card through Stripe (or an on-ramp partner such as MoonPay), or, as an option, from another chain through Circle Gateway or CCTP. A withdrawal completes two epochs after it is requested. Each payment converts into UNB at settlement. Customers never need to hold UNB. Contributors, websites, skill authors and nodes are paid in UNB.
-- FR-6: Search must be free. Every fetch of a route's details must be added to the agent key's EIP-712 running voucher (payer, agent, epoch, a cumulative amount and a Merkle root over its receipts) at the entry's detail fee, the dollar price its contributor set (there is no protocol default; the protocol floor is $0.000001), with one signed call receipt binding the use to the entry (receipt kinds: detail, execute, outcome), as specified in the Phase 1 spec, §3. The client may reuse the details within one task without paying again. The next voucher marks whether the call passed its check. Only the latest voucher per agent and epoch is redeemed on-chain, and it charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate. Running the route must be free, except at a site that has opted in to an execute price: there each execute is added to the voucher the same way, charged only for a call that passed, and split 90% to the site and 10% to the nodes.
+- FR-6: Search must be free. Every fetch of a route's details must be added to the agent key's EIP-712 running voucher (payer, agent, epoch, a cumulative amount and a Merkle root over its receipts) at the entry's detail fee, the dollar price its contributor set (there is no protocol default; the protocol floor is $0.000001), with one signed call receipt binding the use to the entry (receipt kinds: detail, execute, outcome), as specified in the Phase 1 spec, §3. The client may reuse the details across tasks while that version works without paying again. The next voucher marks whether the call passed its check. Only the latest voucher per agent and epoch is redeemed on-chain, and it charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate. Running the route must be free, except at a site that has opted in to an execute price: there each execute is added to the voucher the same way, charged only for a call that passed, and split 90% to the site and 10% to the nodes.
 - FR-7: The wallet must show UNB held and pending with dollar values, the date each pending amount becomes final, the Settlement deposit and the date any pending withdrawal completes, earnings by source, and any dispute refund with the replay behind it.
 
 **Calling routes**

@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core';
 const [,, src, out, title = "A Shared, Verified Map of the Web's Internal APIs · Draft 3"] = process.argv;
-const browser = await chromium.launch({ executablePath: process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell' });
+const browser = await chromium.launch(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {});
 const page = await browser.newPage();
 await page.goto('file://' + src, { waitUntil: 'networkidle' });
 await page.evaluate(() => document.fonts.ready);

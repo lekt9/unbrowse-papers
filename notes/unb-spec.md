@@ -401,3 +401,28 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
   4. call the website's API directly;
   5. each period the contract settles: 70% to nodes by role, 30% to the website.
 - **Wording:** "Every agent runs a node. Nodes pay each other for routes and are paid when theirs are used." Replace "agent without a node / light client" with "a node in light mode".
+
+## 9. Review updates (2026-10-17: Jon + Nick reviews)
+
+### 9.1 Route details are cached locally (drops "within one task")
+- Once an agent fetches a route's details, its node caches the decrypted body locally and reuses it for as long as that route works. There is no "within one task" restriction.
+- Repeat demand comes naturally: an agent cannot know in advance which routes across the web it will need next, and websites' internal APIs drift over time. When a cached route breaks, the client falls back and fetches the current working entry from the index.
+
+### 9.2 Skills are derived workflow layers with a separate fee
+- **What a skill is:** a derived workflow layer indexed on top of routes (multi-step workflows learned and published by nodes as they work, not an external skills marketplace).
+- **Separate fee:** fetching a skill's workflow definition carries its own **skill fee** set in dollars by the skill's author, paid only when an agent fetches that skill and split **90% to the skill author, 10% to the nodes**.
+- **Detail fee split (60 / 30 / 10):** because skills have their own fee, each route detail fee splits cleanly **60% to the contributor** whose route entry was fetched, **30% to the website** (held in domain escrow for the relying party to claim per transaction later), and **10% to the nodes and verifiers**.
+
+### 9.3 Token allocation (50 / 30 / 10 / 10), routed default AMM LP, and burned slashes
+- **Supply (1,000,000,000 UNB minted once at launch):**
+  - **50% public pool** at launch;
+  - **30% Treasury** (covering team and investors, vested);
+  - **10% FDRY migration airdrop** (vested over 6–12 months);
+  - **10% protocol rewards reserve** (for early contributor and node incentives).
+- **Slashed stakes are burned:** proven faults (a verifier caught lying, a wrong dispute by a caller, a malicious state-changing route, or a bad epoch post after the challenger's bounty) **burn** the slashed UNB, permanently removing it from supply.
+- **Market maker / LP revenue:** the Settlement contract converts every USDC payment into UNB through the **routed default AMM pool**. As the launch liquidity provider (market maker), Unbrowse earns the pool's trading fee on every settlement conversion and cash-out, alongside the 30% Treasury allocation and any nodes or routes it operates.
+
+### 9.4 Diagrams and paper structure
+- **Figure 1 (Proposition diagram):** shows **Supply side** vs **Demand side**, the three angles (**Issuing/contributing** routes & skills, **Operating the agent** node with local cache and session, **Receiving as the relying party** where the website serves the call and claims its per-transaction payout from the Settlement contract), and **Verifiers + UNB staking** (random staked panels re-test routes; honest checks earn from the 10% node share, faults burn stake).
+- **Figure 2 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
+- **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.
