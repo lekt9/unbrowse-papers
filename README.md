@@ -573,13 +573,15 @@ Calibration: label at least 200 real replays (good / soft-failure) from the host
 
 ### 13.13 Sandboxes for replays (for operators who rent compute)
 
+**Unbrowse buys no sandboxes.** The network is decentralised: the protocol pays verifiers per agreed replay from the nodes' 10%, and each operator chooses its own compute. A sandbox provider sells to operators, not to Unbrowse, and the price that works is whatever leaves the operator a margin under that per-replay pay.
+
 A verifier can replay on its own machine, or rent a sandbox. A sandbox fit for replays needs:
 - **Size:** 1 vCPU and 1 GB is enough for HTTP replays. Protected routes (§8) need Chromium.
 - **Network:** clean egress, with private and loopback addresses blocked.
 - **Isolation:** no shared cookies between leases, and nothing persisted after the lease ends.
 - **Billing:** **per-second, with no minimum.**
 
-**What the network can afford.** All of these are assumptions to tune:
+**What a replay pays the verifier, which caps what it can spend on compute.** All of these are assumptions to tune:
 - detail fee $0.0001;
 - the nodes' 10% is $0.00001 per paid fetch;
 - half of that goes to verification;
@@ -593,7 +595,9 @@ That gives about **$0.00017 per verifier per replay**. Subtract the Jev check ($
 | HTTP | ~2 s | $0.00002 | $0.00004 | $0.00006 |
 | In-browser (protected) | ~10 s | $0.00011 | $0.00019 | $0.00028 |
 
-So HTTP replays fit at any of these rates. In-browser replays fit only at about $0.04 per hour or less, or with a lower sample rate for protected routes. **A one-minute minimum (≈$0.0007 at $0.04/h) breaks the budget.**
+So an operator renting compute breaks even on HTTP replays at any of these rates. In-browser replays pay only at about $0.04 per hour or less, or with a lower sample rate for protected routes. **A one-minute minimum (≈$0.0007 at $0.04/h) makes every replay a loss.**
+
+The same logic applies to running a whole node in a rented box: it pays when the node's earnings from its roles (55/60% of its routes' detail fees, its skills, and service pay) exceed the box's hourly cost. That is the operator's decision, not the protocol's.
 
 ## 14. Identity, sign-in and the vault
 
