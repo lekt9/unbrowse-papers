@@ -617,11 +617,26 @@ Source: notes §10; whitepaper §7 and §13; PRD FR-1–FR-4 and FR-14–FR-18.
   | Password seed | Derived from the vault key | Generates per-site passwords |
 
 - **The vault** lives on the user's device: logins (passkeys, derived passwords, stored passwords), 2FA seeds and **sessions**.
-  - **Sessions stay on the home node** and are never backed up.
+  - **Sessions stay on the node where you signed in** and are never backed up or copied to your other nodes.
   - There is one encrypted backup to storage the user chooses. Only its version and hash go on Arc, so an old or altered copy is refused.
   - Nothing from the vault ever goes on a chain or IPFS, not even encrypted.
   - Agents see references, never values.
-- **Remote agents** reach the home node through the relay. The node signs in, makes the call and returns only results.
+**Peer to peer, one wallet, all your nodes** (whitepaper §7; PRD FR-18e–g):
+- **The network is libp2p:**
+  - Noise-encrypted, key-authenticated connections;
+  - QUIC or TCP on desktop, WebRTC or WebTransport for a node inside a browser;
+  - the Kademlia DHT;
+  - circuit relay v2 with DCUtR hole-punching.
+
+  No Unbrowse server sits in any path.
+- **One wallet owns several nodes:** laptop, desktop, home server, browser. The wallet signs a certificate binding each node's peer ID to its on-chain identity, so agents and nodes know which nodes are the owner's.
+- **Logins** sync between the owner's nodes as encrypted vault replicas, peer to peer. **Sessions** stay on the node where the person signed in.
+- **Session records:** each node tells the owner's *other* nodes which sites it holds a live session for. These records are encrypted to the owner's node keys and never published to the public DHT.
+- **An agent anywhere** signs with a wallet-authorised key and connects to the owner's nodes. Its request goes, in order:
+  1. to the node holding a live session for the site;
+  2. else to a node holding the login, which signs in and keeps the session;
+  3. else the agent is told "owner offline".
+- **What leaves the node:** only results. Authorisations and caps apply on every node.
 - **Approvals happen in the desktop node app, with the device's passkey or biometric. There is no phone app.** Approval is needed for:
   - payments over the key's threshold ($25 by default);
   - payments whose amount the node can't read;
@@ -701,7 +716,7 @@ Source: `prd/prd-unbrowse-node-app.md`.
 | Network work | US-018 serve bodies and key shares · US-019 verify · US-022 become an operator before launch |
 | Vault and access | US-011 store and import logins · US-012 safer logins · **US-012a programmatic sign-up and sign-in** · US-013 backup and sync · US-014 per-site authorisation · US-015 remote agents use my logins safely |
 
-**Functional requirements:** FR-1–FR-28, plus FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-27a (protected sites) and FR-27b (decision models, local first).
+**Functional requirements:** FR-1–FR-28, plus FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-18e–g (libp2p, one wallet with many nodes, session routing), FR-27a (protected sites) and FR-27b (decision models, local first).
 
 **Non-goals for Phase 1:**
 - no custody of keys, passwords or sessions;
@@ -717,7 +732,7 @@ Source: `prd/prd-unbrowse-node-app.md`.
 |---|---|
 | M1 Wallet | An agent with its own key pays for details in USDC and runs the route |
 | M2 Node | A browsed page becomes a published entry that earns; panels pay replays; 25+ operators, none over 10% |
-| M3 Vault and access | A cloud agent uses a LinkedIn login through the home node, with an in-app approval over $25; an agent registers with a passkey and signs back in, no typing |
+| M3 Vault and access | A cloud agent uses a LinkedIn login through whichever of your nodes holds the session, with an in-app approval over $25; an agent registers with a passkey and signs back in, no typing |
 | M4 (Phase 2) | Enclave handoff and zkTLS |
 
 **Metrics:**

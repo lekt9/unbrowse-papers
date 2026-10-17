@@ -69,7 +69,7 @@ The app fixes both. It makes the user's browser part of the network: it indexes 
 **Figure 4. Vault.**
 
 - Logins by type: website passkey, derived password, or stored password.
-- Live sessions, held only on the home node.
+- Live sessions, held only on the node where you signed in.
 - Encrypted backup, with its hash checked against Arc.
 - A prompt to upgrade stored passwords to passkeys.
 
@@ -113,7 +113,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 - [ ] On a device where the passkey is synced, unlocking decrypts the root key from its own encrypted backup (encrypted to the passkey) and shows the wallet balance and vault version.
 - [ ] The app checks the vault's version and hash against Arc. If the copy it pulled is older or does not match, it refuses to load it and says why.
 - [ ] Recovery with the backup key works on a device with no synced passkey.
-- [ ] Live sessions are not copied to the new device. The screen says the sessions stay on the home node.
+- [ ] Live sessions are not copied to the new device. The screen says sessions stay on the node where you signed in.
 - [ ] Unlocking on a new computer uses that computer's passkey or biometric prompt; there is no phone step.
 
 ### US-003: Fund agents without touching crypto
@@ -289,10 +289,10 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 **Acceptance criteria:**
 
-- [ ] A remote agent's request goes through an encrypted relay to the home node.
+- [ ] A remote agent's request reaches the owner's nodes peer to peer (libp2p, encrypted, relayed or hole-punched as needed) and goes to the node holding a live session for that site; if none, to a node holding the login, which signs in.
 - [ ] The node checks the authorisation, injects the session, makes the call, and returns only the result.
 - [ ] Packet captures on the agent's machine contain no cookie, token or password for the site.
-- [ ] If the home node is offline and a standby node is set, the standby serves the request. Otherwise the agent gets "home node offline".
+- [ ] If no node holding a session is online, another of the owner's nodes with the login serves the request. Otherwise the agent gets "home node offline".
 - [ ] Verify against Figure 5.
 
 ### US-016: Approve big payments in the node app
@@ -414,15 +414,18 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 
 **Vault and access**
 
-- FR-14: Logins must be stored as website passkeys, derived passwords or stored passwords, with sessions kept on the home node only.
+- FR-14: Logins must be stored as website passkeys, derived passwords or stored passwords, with sessions kept on the node where the owner signed in (never copied to other nodes) only.
 - FR-15: The vault must back up as an encrypted file, with its version and hash recorded on Arc. A stale or mismatched copy must be refused.
 - FR-16: Using a login requires an authorisation for that agent and site.
 - FR-17: Payments over the agent key's threshold ($25 by default), payments of unknown amount, and cross-site transfers of signed-in data require the owner's confirmation in the node app with the device's passkey or biometric. Other writes do not.
-- FR-18: Remote agents' signed-in requests must go through the relay to the home node and return only results.
+- FR-18: Remote agents' signed-in requests must reach the owner's nodes peer to peer (relayed where needed) and return only results.
 - FR-18a: The node must act as a WebAuthn authenticator for its owner: answer `navigator.credentials.create()` and `get()` in its browser (for example through the Chrome DevTools Protocol WebAuthn domain's virtual authenticator, backed by the vault rather than memory), and be able to build a registration or assertion directly for a learned sign-up or sign-in route, binding the site's origin into the client data.
 - FR-18b: Passkeys must be stored as vault records of kind `passkey` (relying-party ID, credential ID, user handle, sealed private key, sign count, created and last-used time). The sign count must increase on every use, and export must produce a standard credential format the owner can move to another authenticator.
 - FR-18c: Password accounts must use a password derived from the password seed, the domain and a counter, shaped to the site's rules, unless the owner imports an existing one. A TOTP seed captured at sign-up must be stored in the same record.
 - FR-18d: Registration must be limited to the owner's own identities, need the owner's confirmation for the first account on each site, and be rate-limited per site. Verification codes and human challenges go to the owner.
+- FR-18e: The node must speak libp2p: Noise-encrypted, peer-authenticated connections; QUIC or TCP on desktop, WebRTC or WebTransport for a browser node; Kademlia DHT; circuit relay v2 with DCUtR hole-punching. It must not depend on any Unbrowse server.
+- FR-18f: One wallet must be able to own several nodes. The wallet signs a certificate binding each node's peer ID to its on-chain identity; the owner's nodes sync vault replicas peer to peer and tell each other, in records encrypted to the owner's node keys and never published to the public DHT, which sites each holds a live session for.
+- FR-18g: An authorised agent's signed request must be routed to the owner's node holding a live session for the site, else to a node holding the login (which signs in and keeps the session), else answered "owner offline". Authorisations and caps apply on every node the owner runs; cookies, tokens and passwords never leave the owner's nodes.
 
 **Client safety rules (from the spec, §13)**
 
@@ -472,7 +475,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - **Chain:** Arc (mainnet chain ID 5042). Payments as EIP-712 running vouchers redeemed against USDC deposits in the Settlement contract; Settlement contract and call-receipt format as in the Phase 1 spec, §3 and §14; route-detail keys split into threshold key shares (t-of-n) held by storing nodes; libp2p peer relays (circuit relay with DCUtR hole-punching); ERC-8004 registries on Arc for identity, reputation and validation; Circle Modular Wallets for the user's wallet. Contracts built and tested with Arc Foundry. Circle Gateway is optional, for funding a deposit from another chain.
 - **Storage:** content identifiers on Arc; encrypted bodies in a local store with peer serving. There is no fallback store: if no node serves a route's details, the agent falls back to the browser.
 - **Peer discovery:** peer addresses registered in the ERC-8004 registry on Arc, plus the libp2p DHT. There is no bootstrap list; any registered node is a bootstrap peer.
-- **Relay:** an end-to-end encrypted transport between agent and home node, keyed by the agent key, carried over libp2p peer relays with DCUtR so it works behind home routers. Any node with a public address can relay.
+- **Relay:** an end-to-end encrypted transport between the agent and the owner's nodes, keyed by the agent key, carried over libp2p peer relays with DCUtR so it works behind home routers. Any node with a public address can relay.
 - **Telemetry:** opt-in. It never includes request or response content, site credentials, or which person stands behind an agent key.
 
 ## 9. Route learning: the dependency graph
@@ -524,7 +527,7 @@ The graph and slicing are live in the hosted service; tracing computations and r
 | --- | --- | --- |
 | M1 Wallet | US-001–004, US-017 | An agent with its own key pays for a route's details in USDC and runs the route, both visible in Activity |
 | M2 Node | US-005–010, US-018, US-019, US-021, US-022 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
-| M3 Vault and access | US-011–016, US-012a | A cloud agent uses a LinkedIn login through the home node, with an in-app approval for a purchase over $25; an agent registers a new account with a passkey and signs back in without the owner typing anything |
+| M3 Vault and access | US-011–016, US-012a | A cloud agent uses a LinkedIn login through whichever of the owner's nodes holds the session, with an in-app approval for a purchase over $25; an agent registers a new account with a passkey and signs back in without the owner typing anything |
 | M4 Phase 2 | Enclave handoff, zkTLS | Enclave handoff and zkTLS proofs work end to end on a test site |
 
 ## 12. Open questions
