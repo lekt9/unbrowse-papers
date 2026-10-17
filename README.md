@@ -55,6 +55,7 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
+| **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD + check pack. Rebuild: `sh tools/build_full_context.sh` |
 | Whitepaper, Draft 40 | `src/whitepaper.html` | `unbrowse-whitepaper-v40.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
 | Phase 1 spec, Draft 34 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
