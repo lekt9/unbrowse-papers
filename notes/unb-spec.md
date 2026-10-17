@@ -460,8 +460,7 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - **Figure 5 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
 - **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.
 
-
-## 12. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
+## 13. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
 
 A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
 
@@ -474,3 +473,25 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
 - Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
 - The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
 - Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
+
+## 12. Chain → node storage, passive indexing, protected sites (2026-10-17)
+
+- **Chain → node storage.** The chain holds only pointers:
+  - each entry's route id and content id, plus the epoch root;
+  - each node's peer address and stake (ERC-8004).
+
+  The nodes' DHT holds two signed, per-epoch records:
+  - content id → the nodes holding the encrypted body;
+  - route id → the 5 nodes holding its key shares.
+
+  Rules:
+  - Records from unregistered or unstaked nodes are ignored.
+  - A holder that fails to serve drops out.
+  - The client reads the content id from the chain, never from the serving node.
+  - After paying, a node keeps the encrypted copy and announces itself as a holder, so popular routes spread.
+- **Passive indexing.** Every page a node's browser loads is indexed, whether the owner is browsing or the agent is working. Each first-party request becomes a candidate route: scrubbed, parameterised, re-checked in a clean context, then published. The owner can pause indexing or exclude sites.
+- **Protected sites (e.g. Cloudflare).**
+  - They are learned in the owner's own browser, where the check is already passed. The route is marked "protected".
+  - Calls go out from the calling node's own browser context, carrying only that domain's cookies.
+  - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs.
+  - A site can opt out; its routes then leave the next root.

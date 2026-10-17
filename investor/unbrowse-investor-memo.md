@@ -100,7 +100,8 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
 
 - **No servers, no site changes.** Unbrowse is client-side middleware: it calls the endpoints a site's own pages already call, from the agent's own machine. Agents need no VMs, cloud browsers or proxies, and websites install nothing, publish no API and adopt no protocol.
 
-- **Signed-in sites without sharing a login.** A vault on the user's machine holds passwords, two-factor codes and website passkeys. Agents see references only; the home node signs in, makes the call and returns the result, and a payment over the agent key's threshold ($25 by default), a payment whose amount it can't read, or signed-in data crossing to another site waits for a tap on the user's phone.
+- **The map grows from ordinary use.** Every page a node's browser loads, whether its owner is browsing or its agent is working, is indexed passively into callable routes, including sites behind bot protection such as Cloudflare's, learned in the owner's own browser. The node never solves CAPTCHAs.
+- **Signed-in sites without sharing a login.** A vault on the user's machine holds passwords, two-factor codes and website passkeys. Agents see references only; the home node signs in, makes the call and returns the result, and a payment over the agent key's threshold ($25 by default), a payment whose amount it can't read, or signed-in data crossing to another site waits for the user's confirmation in the node app.
 
 <figure class="sm">
 <!--FIG:a-->
