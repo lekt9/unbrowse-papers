@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96" fill="none">
+  <defs>
+    <linearGradient id="unb-grad-dark" x1="18" y1="16" x2="78" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a9b6ff"/>
+      <stop offset="100%" stop-color="#5b6cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="96" rx="16" fill="#0a0a0b"/>
+  <!-- Mark -->
+  <g transform="translate(20, 18)">
+    <rect x="0" y="0" width="60" height="60" rx="16.5" fill="url(#unb-grad-dark)"/>
+    <rect x="0.75" y="0.75" width="58.5" height="58.5" rx="15.75" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+    <circle cx="19" cy="19" r="4.5" stroke="#ffffff" stroke-width="3.2"/>
+    <circle cx="41" cy="41" r="4.5" stroke="#ffffff" stroke-width="3.2"/>
+    <path d="M19 23.5V28.5C19 33.4706 23.0294 37.5 28 37.5H32C36.9706 37.5 41 41.5294 41 46.5V36.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="41" cy="19" r="2.8" fill="#ffffff" fill-opacity="0.55"/>
+    <circle cx="19" cy="41" r="2.8" fill="#ffffff" fill-opacity="0.55"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="102" y="61" fill="#ededef" font-family="Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif" font-size="40" font-weight="600" letter-spacing="-0.025em">Unbrowse</text>
+</svg>

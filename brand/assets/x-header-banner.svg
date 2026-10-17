@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500" fill="none">
+  <defs>
+    <linearGradient id="xh-bg" x1="0" y1="0" x2="1500" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0a0b"/>
+      <stop offset="60%" stop-color="#0d0d12"/>
+      <stop offset="100%" stop-color="#131629"/>
+    </linearGradient>
+    <linearGradient id="xh-mark" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a9b6ff"/>
+      <stop offset="100%" stop-color="#5b6cff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1500" height="500" fill="url(#xh-bg)"/>
+
+  <!-- Left Copy -->
+  <g transform="translate(96, 86)">
+    <rect width="52" height="52" rx="14" fill="url(#xh-mark)"/>
+    <circle cx="16.5" cy="16.5" r="4" stroke="#ffffff" stroke-width="2.8"/>
+    <circle cx="35.5" cy="35.5" r="4" stroke="#ffffff" stroke-width="2.8"/>
+    <path d="M16.5 20.5V25C16.5 29.4183 20.0817 33 24.5 33H27.5C31.9183 33 35.5 36.5817 35.5 41V31.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+    <text x="72" y="36" fill="#ededef" font-family="Inter, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.025em">Unbrowse</text>
+
+    <text x="0" y="138" fill="#ededef" font-family="Inter, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.035em">Don’t spin up a browser</text>
+    <text x="0" y="200" fill="#8b9cff" font-family="Inter, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.035em">when the site has an API.</text>
+    <text x="0" y="256" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="16">Search free · Detail fee ~$0.0001 · Run free · ~67 ms cached</text>
+  </g>
+
+  <!-- Right Live Feed Card Mock -->
+  <g transform="translate(880, 78)">
+    <rect width="530" height="344" rx="16" fill="#131315" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="28" y="42" fill="#8b8b93" font-family="Inter, sans-serif" font-size="14" font-weight="500">Learned while browsing</text>
+    <rect x="448" y="22" width="54" height="26" rx="6" fill="#18181b" stroke="#ffffff" stroke-opacity="0.12"/>
+    <text x="475" y="40" text-anchor="middle" fill="#8b9cff" font-family="JetBrains Mono, monospace" font-size="12">live</text>
+
+    <line x1="28" y1="64" x2="502" y2="64" stroke="#ffffff" stroke-opacity="0.07"/>
+    <rect x="28" y="82" width="34" height="34" rx="8" fill="#18181b" stroke="#ffffff" stroke-opacity="0.11"/>
+    <text x="45" y="104" text-anchor="middle" fill="#c9c9d1" font-family="Inter, sans-serif" font-size="13" font-weight="600">A</text>
+    <text x="76" y="96" fill="#ededef" font-family="Inter, sans-serif" font-size="15" font-weight="500">airbnb.com <tspan fill="#5c5c64">· search stays</tspan></text>
+    <text x="76" y="116" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="12.5">GET /api/v3/StaysSearch</text>
+    <rect x="392" y="86" width="110" height="28" rx="14" fill="#131315" stroke="#ffffff" stroke-opacity="0.12"/>
+    <circle cx="410" cy="100" r="4" fill="#4ade80"/>
+    <text x="422" y="105" fill="#cfcfd6" font-family="Inter, sans-serif" font-size="12.5">Published</text>
+
+    <line x1="28" y1="138" x2="502" y2="138" stroke="#ffffff" stroke-opacity="0.07"/>
+    <rect x="28" y="156" width="34" height="34" rx="8" fill="#18181b" stroke="#ffffff" stroke-opacity="0.11"/>
+    <text x="45" y="178" text-anchor="middle" fill="#c9c9d1" font-family="Inter, sans-serif" font-size="13" font-weight="600">S</text>
+    <text x="76" y="170" fill="#ededef" font-family="Inter, sans-serif" font-size="15" font-weight="500">skyscanner.net <tspan fill="#5c5c64">· flight prices</tspan></text>
+    <text x="76" y="190" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="12.5">GET /g/conductor/v1/fps3/search</text>
+    <rect x="366" y="160" width="136" height="28" rx="14" fill="#8b9cff" fill-opacity="0.12" stroke="#8b9cff" stroke-opacity="0.35"/>
+    <text x="434" y="179" text-anchor="middle" fill="#8b9cff" font-family="Inter, sans-serif" font-size="12.5">Ranked #1 · 64 ms</text>
+
+    <line x1="28" y1="212" x2="502" y2="212" stroke="#ffffff" stroke-opacity="0.07"/>
+    <rect x="28" y="230" width="34" height="34" rx="8" fill="#18181b" stroke="#ffffff" stroke-opacity="0.11"/>
+    <text x="45" y="252" text-anchor="middle" fill="#c9c9d1" font-family="Inter, sans-serif" font-size="13" font-weight="600">gh</text>
+    <text x="76" y="244" fill="#ededef" font-family="Inter, sans-serif" font-size="15" font-weight="500">github.com <tspan fill="#5c5c64">· search issues</tspan></text>
+    <text x="76" y="264" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="12.5">GET /search/issues</text>
+    <rect x="386" y="234" width="116" height="28" rx="14" fill="#131315" stroke="#ffffff" stroke-opacity="0.12"/>
+    <circle cx="404" cy="248" r="4" fill="#4ade80"/>
+    <text x="416" y="253" fill="#cfcfd6" font-family="Inter, sans-serif" font-size="12.5">99.4% pass</text>
+
+    <line x1="28" y1="286" x2="502" y2="286" stroke="#ffffff" stroke-opacity="0.07"/>
+    <text x="28" y="316" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="12.5">55% contributor · 30% website · 5% skill · 10% nodes</text>
+  </g>
+</svg>

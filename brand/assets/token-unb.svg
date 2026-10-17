@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="unb-coin-ring" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a9b6ff"/>
+      <stop offset="100%" stop-color="#5b6cff"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="58" fill="#0d0d0f" stroke="url(#unb-coin-ring)" stroke-width="6"/>
+  <circle cx="64" cy="64" r="48" stroke="#8b9cff" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="64" y="73" text-anchor="middle" fill="#ededef" font-family="JetBrains Mono, ui-monospace, monospace" font-size="28" font-weight="600" letter-spacing="0.06em">UNB</text>
+</svg>
