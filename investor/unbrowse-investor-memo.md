@@ -2,11 +2,11 @@ Unbrowse · Investor memo · 17 October 2026
 
 # Unbrowse and UNB
 
-A shared, verified map of the web's internal APIs, free to search, paid for per fetch of a route's details from a USDC deposit on Arc, and settled in a fixed-supply token, UNB, that every payment converts into and that every agent identity stakes once. Lewis Tham · lewis@unbrowse.ai
+The agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run, with no central server and no owner. Free to search, paid for per fetch of a route's details from a USDC deposit on Arc, and settled in a fixed-supply token, UNB, that every payment converts into and that every agent identity stakes once. Lewis Tham · lewis@unbrowse.ai
 
 **~100×** faster when the result is cached (67 ms vs 7.1 s); 3.6× mean over 94 domains
 
-**703** sites in the live public registry, 13 Oct 2026
+**703** sites in the live public registry, 13 Oct 2026: a start
 
 **1,000,000,000** UNB, all minted at launch; nothing minted after
 
@@ -14,7 +14,7 @@ A shared, verified map of the web's internal APIs, free to search, paid for per 
 
 ## 1. Summary
 
-Every AI agent that uses a website opens a browser, renders the page and reads it with a model, and then the next agent does it all again. But every modern site already has an API: the one its own front end calls. Unbrowse learns that route once and lets any agent call it directly: about 100 times faster than browser automation when the result is cached (67 ms against 7.1 s on the same task), and 3.6 times faster on average across 94 domains when the route calls the site live. The hosted product is live.
+Unbrowse is the agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run. The whole web is the design's scope; today's public registry, 703 sites, is a start. Every AI agent that uses a website opens a browser, renders the page and reads it with a model, and then the next agent does it all again. But every modern site already has an API: the one its own front end calls. Unbrowse learns that route once and lets any agent call it directly: about 100 times faster than browser automation when the result is cached (67 ms against 7.1 s on the same task), and 3.6 times faster on average across 94 domains when the route calls the site live. The hosted product is live.
 
 Finding routes is the easy part. Keeping thousands of them working, and paying the people who do, is the hard part, and it needs an economy. Searching for routes is free. Agents pay a small detail fee each time they fetch a route's details, priced in dollars by the route's contributor (for example $0.0001), in USDC or by card, and running the route is free unless the website opts in to charging for it. Every payment converts into UNB, the network's fixed-supply currency, at settlement. Each detail fee is split between the person who mapped the route (60%, the contributor share), the website the route calls (30%) and the nodes that run the network (10%), all in UNB. Routes are kept working by natural selection: anyone's node can publish a route, the best one wins each call, and when it fails the client falls back to the next best. Earnings are paid when each period settles, after a short challenge window for disputes, and each agent identity stakes UNB once as collateral for everything risky it does. Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes are burned: its demand is the conversion of every payment.
 
@@ -32,8 +32,8 @@ The proposed launch allocation is 50% public pool, 30% vested treasury covering 
 | --- | --- |
 | Request → route → call; learning routes by browser capture; route caching | Everything on-chain: settlement, identity, site escrow |
 | Public registry with a publish gate and revalidation (703 sites) | UNB: the network's currency, every payment converted at settlement; one stake per agent identity |
-| Metering only verified calls: 500 a month free, then $10 per 10,000 | The node: key, vault and browser on each user's machine |
-| Signed admission; x402 settlement built but not live in production (calls need an account; card payments off during the beta) | Contributor and website payouts; selection with automatic fallback |
+| Metering only verified calls: 500 a month free, then $10 per 10,000 | The node every agent runs: key, vault and browser |
+| Signed admission; x402 settlement built but not live in production (calls need an account; card payments off during the beta) | Node and website payouts; selection with automatic fallback |
 
 Status at the time of writing. On 100 real sites, 42 replayed a new query with no browser (September 2026); a sample of the public registry answered unseen inputs 83% of the time against an 85% target. Real, and not yet universal.
 
@@ -65,21 +65,24 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
 
 ### What the new design changes, and what it does not
 
-- **Changes the cost structure.** Indexing moves onto users' own nodes as they browse, and calls run on the user's machine. The operator no longer pays for cloud indexers or browsers. That is what makes commodity pricing possible: search free, running the route free, details at an illustrative $0.0001.
+- **Changes the cost structure.** Indexing moves onto the nodes agents run, as they work, and calls run on the agent's own machine. The operator no longer pays for cloud indexers or browsers. That is what makes commodity pricing possible: search free, running the route free, details at an illustrative $0.0001.
 
 - **Pays the supply side.** Contributors earn 60% of every detail fee and websites 30%, so mapping and upkeep no longer depend on one company's payroll.
 
 - **Pays on-chain.** Agents sign vouchers against USDC deposits in a Settlement contract on Arc, so being paid no longer waits on a billing system one company runs. The contract still has to be shipped, audited and tested end to end.
 
-- **Does not create demand.** At an illustrative $0.0001, today's real usage (a few hundred calls a month) is worth about $0.03 a month to the whole network, and $1,000 a month of network revenue needs about 10 million detail fetches a month. The plan therefore has to win volume: agent frameworks, and the light client in the CLI and SDK, where agents already look for tools. A launch does not do that by itself.
+- **Does not create demand.** At an illustrative $0.0001, today's real usage (a few hundred calls a month) is worth about $0.03 a month to the whole network, and $1,000 a month of network revenue needs about 10 million detail fetches a month. The plan therefore has to win volume: agent frameworks, and the node in the CLI and SDK that every agent runs, where agents already look for tools. A launch does not do that by itself.
 
 - **Does not fix reliability on walled sites**, which remains the product's weakest point.
 
 ## 4. How the network works
 
-- **Browsers are the network.** Each user's node indexes routes as they browse, stores the encrypted details and serves them to agents, and nodes relay for one another so that those behind home routers stay reachable. There is no central server: the protocol relies only on nodes and the Arc chain, and the chain holds only hashes. Unbrowse writes the software; the network runs on people's nodes. Unbrowse runs no service on the network's path and has no privileged role. Peers are found through the on-chain registry and the libp2p DHT, with no Unbrowse bootstrap list, and an agent without a node uses the light client in the CLI or SDK, with its own wallet and deposit, fetching from peers directly.
+- **Every agent runs a node.** The CLI or SDK an agent uses is its node, and a person's browser can run one too. Each node learns routes as its agent works, stores the encrypted details and serves them to agents (a node in light mode, on a small machine, searches, pays and learns, but does not store or serve), and nodes relay for one another so that those behind home routers stay reachable. There is no central server: the protocol relies only on nodes and the Arc chain, and the chain holds only hashes. Unbrowse writes the software and is not a party; the network runs on nodes. Unbrowse runs no service on the network's path and has no privileged role. Peers are found through the on-chain registry and the libp2p DHT, with no Unbrowse bootstrap list. A node in light mode still holds its own wallet and deposit and fetches from peers directly.
+
+- **One party, many roles.** Three parties: nodes, websites and the Settlement contract; Unbrowse writes the code and is not a party. Contributor, skill author, storer, relay, indexer, poster and verifier are roles a node plays under one identity and one stake. A node pays detail fees for routes other nodes learned, and earns 60% when a route it learned is used, 90% of a separate workflow skill fetch fee when its skill is fetched, and a share of 10% for storing, serving, posting and, if staked, checking; the website earns 30%. When no node has a route, the agent's node uses a normal browser, learns it and publishes it, so agents' own work builds the map. That is what owned by everyone means: anyone can run a node; nodes earn 60% for contributing routes and 10% for network services from each detail fee; websites take 30%; workflow skill fetches are separate, split 90% to the author and 10% to service nodes; the contracts have no owner and no admin keys; the code is open and forkable. It does not mean equal holdings of UNB.
 
 - **Launch is automatic.** The Settlement contract stays in testnet mode until it observes on-chain at least 25 distinct staked operators with none above 10% of stake, then activates by itself. Both thresholds are immutable constants, so nobody, Unbrowse included, flips a switch.
+- **Sign-in is wallet-based.** One wallet owns a node, its keys, stake and earnings. On the website, email or social sign-in through Privy is optional and creates an exportable wallet; the protocol never depends on it.
 
 - **One key per agent.** Every action is signed by the agent's own key, whose spending cap and expiry are set on-chain and can be revoked there. Identity and reputation live on-chain, in the ERC-8004 registries deployed on Arc mainnet.
 
@@ -91,13 +94,76 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
 
 - **The best route wins each call.** Agents' nodes publish routes as they work, into a log that only grows. For each call the client finds candidates by semantic search, which is free, and picks the one with the best recent record, price and speed. If it fails, the client tries the next best, then the browser, and nothing is charged for details whose call failed. A broken route simply stops winning calls. Copies earn nothing: an identical route is credited to whoever published it first.
 
-- **Contributors price bulk buying.** The protocol publishes each buyer's breadth; contributors may charge very broad buyers more, since a copied route earns them nothing later. The market sets how costly mirroring the map is; there is no protocol quota.
+- **Nodes price bulk buying.** The protocol publishes each buyer's breadth; the node that learned a route may charge very broad buyers more, since a copied route earns them nothing later. The market sets how costly mirroring the map is; there is no protocol quota.
 
-- **Checking is independent.** Random panels of verifiers, drawn by their identity's stake, re-run a sample of calls. Their results rank routes and settle disputes: a caller who disputes a bad result within the challenge window is refunded if the replay agrees, and a verifier that lies is slashed.
+- **Checking is independent.** Random panels of staked nodes, drawn by their identity's stake, re-run a sample of calls. Their results rank routes and settle disputes: a caller who disputes a bad result within the challenge window is refunded if the replay agrees, and a verifier that lies is slashed.
 
 - **No servers, no site changes.** Unbrowse is client-side middleware: it calls the endpoints a site's own pages already call, from the agent's own machine. Agents need no VMs, cloud browsers or proxies, and websites install nothing, publish no API and adopt no protocol.
 
 - **Signed-in sites without sharing a login.** A vault on the user's machine holds passwords, two-factor codes and website passkeys. Agents see references only; the home node signs in, makes the call and returns the result, and a payment over the agent key's threshold ($25 by default), a payment whose amount it can't read, or signed-in data crossing to another site waits for a tap on the user's phone.
+
+<figure class="sm">
+<!--FIG:a-->
+<svg viewBox="0 0 640 336" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="The whole system: an agent and its node, other nodes, the website, the Settlement contract">
+  <defs>
+    <marker id="fa-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fd6"/></marker>
+    <marker id="fa-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
+  </defs>
+  <!-- other nodes -->
+  <rect x="10" y="80" width="130" height="76" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="75" y="108" text-anchor="middle" font-size="13" font-weight="600">Other nodes</text>
+  <text x="75" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">store and serve</text>
+  <text x="75" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">route key pieces</text>
+  <!-- agent + its node -->
+  <rect x="255" y="80" width="130" height="76" rx="6" fill="#fff" stroke="#16181d" stroke-width="1.6"/>
+  <text x="320" y="108" text-anchor="middle" font-size="13" font-weight="600">Agent + its node</text>
+  <text x="320" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">searches, pays,</text>
+  <text x="320" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">learns, earns</text>
+  <!-- website -->
+  <rect x="500" y="80" width="130" height="76" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="565" y="108" text-anchor="middle" font-size="13" font-weight="600">Website</text>
+  <text x="565" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">its own API,</text>
+  <text x="565" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">unchanged</text>
+  <!-- loop: learn by browsing -->
+  <path d="M292,80 C292,46 348,46 348,78" fill="none" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="320" y="38" text-anchor="middle" font-size="10.5" fill="#1f4fd6">no route? browse, learn, publish</text>
+  <!-- 1 search, 2 voucher, 3 key pieces -->
+  <line x1="253" y1="97" x2="143" y2="97" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="198" y="92" text-anchor="middle" font-size="10" fill="#1f4fd6">1 search (free)</text>
+  <line x1="253" y1="119" x2="143" y2="119" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="198" y="114" text-anchor="middle" font-size="10" fill="#1c7a43">2 voucher</text>
+  <line x1="143" y1="141" x2="253" y2="141" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="198" y="136" text-anchor="middle" font-size="9.5" fill="#1f4fd6">3 key pieces (3 of 5)</text>
+  <!-- 4 call -->
+  <line x1="387" y1="118" x2="497" y2="118" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="442" y="111" text-anchor="middle" font-size="10" fill="#1f4fd6">4 calls its API</text>
+  <text x="442" y="133" text-anchor="middle" font-size="10" fill="#1f4fd6">directly, ~67 ms</text>
+  <!-- deposit -->
+  <line x1="320" y1="158" x2="320" y2="210" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="328" y="188" font-size="10" fill="#1c7a43">USDC deposit</text>
+  <!-- settlement -->
+  <rect x="215" y="212" width="210" height="58" rx="6" fill="#fff" stroke="#16181d"/>
+  <text x="320" y="236" text-anchor="middle" font-size="13" font-weight="600">Settlement contract</text>
+  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, UNB via the pool</text>
+  <!-- 5 payouts -->
+  <path d="M215,241 H75 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 60% route + 10% services</text>
+  <path d="M425,241 H565 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="495" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">30% to the website</text>
+  <!-- Unbrowse, no role -->
+  <line x1="320" y1="270" x2="320" y2="298" stroke="#8a8f99" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="328" y="289" font-size="10" font-style="italic" fill="#5d6370">writes the code, no role</text>
+  <rect x="268" y="298" width="104" height="28" rx="5" fill="#fff" stroke="#8a8f99" stroke-dasharray="4 3"/>
+  <text x="320" y="317" text-anchor="middle" font-size="11.5" fill="#5d6370">Unbrowse</text>
+  <!-- legend -->
+  <line x1="12" y1="318" x2="36" y2="318" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="42" y="322" font-size="10" fill="#5d6370">data</text>
+  <line x1="80" y1="318" x2="104" y2="318" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="110" y="322" font-size="10" fill="#5d6370">money</text>
+</svg>
+<!--/FIG:a-->
+<figcaption><b>Figure 1.</b> The whole system. An agent's node searches for free, pays the nodes holding a route with a voucher, gets back three of five key pieces, and calls the website's API directly. Each period the Settlement contract pays the contributor node 60%, service nodes 10% and the website 30% of each detail fee, in UNB through the pool. With no route, the node browses, learns and publishes one. Unbrowse writes the code and plays no role.</figcaption>
+</figure>
 
 ## 5. Where the money goes
 
@@ -107,11 +173,28 @@ Searching for routes is free. What agents pay for is a route's details, the inst
 | --- | --- | --- |
 | 60% | The route's contributor | Publishing the route whose details were fetched: the contributor share. Paid in UNB, claimed when the period settles, after a short challenge window for disputes; final after it, and never taken back because the site later changed. |
 | 30% | The website | The data and the load: 30% of every detail fee for routes on its domain, whether or not it has heard of Unbrowse. Held in escrow per domain until the owner claims it with a DNS record. |
-| 10% | The network | Paid in UNB to the nodes that run the network: egress serving route bodies, storage, key shares, relays, checks and dispute settlement, each priced in dollars and settled at the time-weighted price. Capped at 10%, published every period, and never paid to token holders. No buyback, no burn. |
+| 10% | The network | Paid in UNB to the nodes that run the network: egress serving route bodies, storage, key shares, relays, checks and dispute settlement, each priced in dollars and settled at the time-weighted price. Capped at 10%, published every period, and never paid to token holders. No fee buybacks; proven-fault slashes are burned, except that a bad epoch bond pays the challenger bounty first and burns the remainder. |
 
-A website that proves its domain can also opt in to its own execute price, charged on each run of its routes: 90% goes to the site and 10% to the nodes, converted into UNB like any payment. Opted-in sites admit agent traffic only with a signed receipt naming a paid execute. Contributors are paid only from detail fees.
+<figure class="sm">
+<!--FIG:c-->
+<svg viewBox="0 0 640 118" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="One dollar of detail fees: 60 cents contributor node, 10 cents service nodes, 30 cents website">
+  <rect x="20" y="30" width="360" height="36" fill="#1f4fd6"/>
+  <rect x="380" y="30" width="60" height="36" fill="#9db3ef"/>
+  <rect x="440" y="30" width="180" height="36" fill="#5d6370"/>
+  <text x="200" y="54" text-anchor="middle" font-size="13" fill="#fff">60¢</text>
+  <text x="410" y="54" text-anchor="middle" font-size="13" fill="#16181d">10¢</text>
+  <text x="530" y="54" text-anchor="middle" font-size="13" fill="#fff">30¢</text>
+  <text x="200" y="85" text-anchor="middle" font-size="11" fill="#5d6370">contributor node</text>
+  <text x="410" y="102" text-anchor="middle" font-size="10" fill="#5d6370">service nodes</text>
+  <text x="530" y="85" text-anchor="middle" font-size="11" fill="#5d6370">website</text>
+</svg>
+<!--/FIG:c-->
+<figcaption><b>Figure 2.</b> Where $1 of detail fees goes: 60¢ to the contributor node, 10¢ to service nodes, 30¢ to the website, all in UNB. Workflow skill fetches have a separate fee: 90% author, 10% service nodes, with no automatic carveout from route fees.</figcaption>
+</figure>
 
-The development company earns only as a participant, on the same terms as anyone: from the UNB it holds, from nodes it runs (paid from the nodes' 10% for work done, at published prices), and from liquidity it provides (the pool's 4% trading fee goes to liquidity providers; the founder provides the launch liquidity, and that is disclosed). It has no protocol share, no special fee and no service of its own on the network's path, and its stake counts under the same 10% cap as anyone's. The proposed 30% vested treasury covers team and investors, but is not itself a recurring revenue line. Operating income depends on actual routed-pool trading volume, the company's share of liquidity and services it performs; whether that supports the equity raise remains open (§11).
+A website that proves its domain can also opt in to its own execute price, charged on each run of its routes: 90% goes to the site and 10% to the nodes, converted into UNB like any payment. Opted-in sites admit agent traffic only with a signed receipt naming a paid execute. Nodes are paid for learned routes only from detail fees.
+
+The development company earns only as a participant, on the same terms as anyone: from the UNB it holds, from nodes it runs (paid from the nodes' 10% for work done, at published prices), and from liquidity it provides (the routed default AMM pool's 4% trading fee goes to liquidity providers; the founder provides the launch liquidity, and that is disclosed). It has no protocol share, no special fee and no service of its own on the network's path, and its stake counts under the same 10% cap as anyone's. The proposed 30% vested treasury covers team and investors, but is not itself a recurring revenue line. Operating income depends on actual routed-pool trading volume, the company's share of liquidity and services it performs; whether that supports the equity raise remains open (§11).
 
 ## 6. The token: UNB is the network's currency and every identity's stake
 
@@ -119,7 +202,7 @@ The development company earns only as a participant, on the same terms as anyone
 | --- | --- | --- |
 | The network's currency | Every payment, made in USDC or by card, converts into UNB at settlement. Contributors, websites, skill authors and nodes are all paid in UNB, and can hold it or cash out through the routed default AMM pool. | Every detail fee, and every execute price a site opts in to, converts in full into UNB. |
 | Route upkeep | Not a token mechanism. Routes are kept working by selection and fallback: when a route breaks, the client falls back to the next-best route and then the browser, the broken route stops winning calls, and whoever's route works now earns them. A route that worked and later breaks keeps what it earned. | More detail fetches for working routes mean more UNB paid to the contributors behind them. |
-| Identity stake | Each agent identity stakes once. The stake backs everything risky that identity does: routes that change things, disputes and checking others' work. It caps how much the identity can have at risk at once and sets how often it is drawn to check. Proven faults, fraud or a lost dispute, are slashed and permanently burned, with minimums and slashes set in dollars. | The stake bar is set in dollars, so more value at risk locks more UNB. |
+| Identity stake | Each agent identity stakes once. The stake backs everything risky that identity does: routes that change things, disputes and checking others' work. It caps how much the identity can have at risk at once and sets how often it is drawn to check. Proven faults, fraud or a lost dispute, are slashed and permanently burned, except that a bad epoch bond pays the challenger bounty first and burns the remainder; minimums and slashes are set in dollars. | The stake bar is set in dollars, so more value at risk locks more UNB. |
 
 Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes are burned: demand comes from every payment being converted into it. Stake never buys a route's ranking: routes rank on whether they work, their price and their record. No stake is needed to call or to publish read-only routes. Customers pay in dollars and never need to hold UNB.
 
@@ -129,14 +212,14 @@ Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes a
 | --- | --- |
 | Total supply | **1,000,000,000 UNB**, minted once at launch |
 | Minting after launch | None, ever. No emissions, no inflation rewards |
-| Burns and buybacks | Proven-fault slashes are burned; a bad epoch bond pays the challenger bounty first. No fee buybacks |
+| Burns and buybacks | Proven-fault slashes are burned; a bad epoch bond pays the challenger bounty first and burns the remainder. No fee buybacks |
 | Public pool | **50%**, 500,000,000 UNB, through a launchpad and liquidity pool |
 | Treasury | **30%**, 300,000,000 UNB, covering team and investors; vesting and beneficiaries disclosed before launch |
 | Migration airdrop | **10%**, 100,000,000 UNB to existing FDRY holders, vested over a proposed 6–12 months |
 | Protocol rewards reserve | **10%**, 100,000,000 UNB minted at launch; incentive eligibility and release controls published before distribution |
 | Promotion | No token allocations to promoters or KOLs. Ecosystem partners are paid in cash, and any paid promotion is disclosed |
 | Founder purchases | Any purchase at launch is disclosed with its wallet and lock-up |
-| Liquidity | Provided by the founder and locked for a published period; the pool's 4% trading fee goes to the liquidity provider and is disclosed |
+| Liquidity | Provided by the founder and locked for a published period; the routed default AMM pool's 4% trading fee goes to the liquidity provider and is disclosed |
 | Unlocks | Treasury and FDRY vesting, plus rewards-reserve releases; schedules must be disclosed before launch |
 
 There is no minting after launch, but treasury, FDRY and reserve releases create circulating-supply and sell-pressure risks. What moves UNB's price is how much of it paid use converts into, how much is locked as stake, and how much people sell. The launch gives the token a price from the first day; it does not create the value behind it. That value is paid use.
@@ -168,19 +251,19 @@ Two properties matter more than the numbers. Every detail fee, and every opted-i
 
 ## 9. Why this design
 
-- **Customers pay in what they already hold.** Search is free; route details cost USDC on each fetch, at the dollar price the contributor sets (for example $0.0001), and running the route is free unless the site opts in. Payments convert into UNB at settlement, with no sign-up: an agent key and a deposit are all an agent needs, with no account.
+- **Customers pay in what they already hold.** Search is free; route details cost USDC on each fetch, at the dollar price set by the node that learned the route (for example $0.0001), and running the route is free unless the site opts in. Payments convert into UNB at settlement, with no sign-up: an agent key and a deposit are all an agent needs, with no account.
 
 - **Nothing is paid for activity.** Earnings come only from fees agents paid for calls that passed checks, and no ranking or reward is earned by volume. Fake volume handles itself: a faker paying its own routes pays the network's 10% and the pool's 4% each way and gets back only its own shares, so it loses about 17% of every dollar even if it controls the website, and about half if it controls only the route.
 
 - **Websites are paid.** They earn 30% of every detail fee for routes on their domain, plus their own execute price if they opt in. Blocking agents becomes the expensive choice for a site, and admitting paying agents the profitable one.
 
-- **Open source.** The client, node and contracts are Apache-2.0, and anyone can fork them. The moat is the network: a current, verified map, websites that admit paying agents, and a reputation history built from paid use.
+- **Open source.** The node and contracts are Apache-2.0, and anyone can fork them. The moat is the network: a current, verified map, websites that admit paying agents, and a reputation history built from paid use.
 
 ## 10. Risks
 
-- **Demand.** A launch does not create paid usage. If agents do not pay for route details, routes earn nothing and every incentive weakens. At an illustrative $0.0001 a fetch, contributors and sites earn only on very large volume.
+- **Demand.** A launch does not create paid usage. If agents do not pay for route details, routes earn nothing and every incentive weakens. At an illustrative $0.0001 a fetch, nodes and sites earn only on very large volume.
 
-- **Coverage.** The approach replays a new query with no browser on 42% of sites tested; most of the web is not yet covered.
+- **Coverage.** The approach replays a new query with no browser on 42% of sites tested; most of the web is not yet covered. The public registry holds 703 sites (13 October 2026), a start against a design whose scope is the whole web.
 
 - **Launch waits on enough independent operators.** The Settlement contract activates only once it observes on-chain at least 25 distinct staked operators with none above 10% of stake. Until then there is no live network and no paid use, so recruiting independent operators is the critical path. The contract counts staked identities and cannot prove they are run by different people.
 
@@ -190,7 +273,7 @@ Two properties matter more than the numbers. Every detail fee, and every opted-i
 
 - **Chain.** Arc is young (mainnet since September 2026); its validators are run by Circle, a permissioned set at launch; USDC can be frozen, blocklisted or paused by its issuer, which on Arc reaches gas too; and Arc's privacy is not live, so payments are public. The contracts are immutable and settlement is chain-agnostic in design, so a later move to another chain is possible, but that is a limitation, not a solved problem. Solana is the fallback if Argus does not commit, at the cost of rebuilding the payment rail.
 
-- **Copying.** A copier can still mirror the map if contributors don't price breadth; copies go stale, and bigger players with more agent traffic could build their own map.
+- **Copying.** A copier can still mirror the map if nodes don't price breadth; copies go stale, and bigger players with more agent traffic could build their own map.
 
 - **Websites and the law.** Many sites' terms restrict automated access; calls run on users' own machines and sessions, honour opt-outs and pay sites, but sufficiency differs by country.
 

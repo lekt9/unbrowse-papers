@@ -402,18 +402,51 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
   5. each period the contract settles: 70% to nodes by role, 30% to the website.
 - **Wording:** "Every agent runs a node. Nodes pay each other for routes and are paid when theirs are used." Replace "agent without a node / light client" with "a node in light mode".
 
-## 9. Review updates (2026-10-17: Jon + Nick reviews)
+## 9. Positioning (owner, 2026-10-17: "position this as the entire machine callable internet, decentralised")
 
-### 9.1 Route details are cached locally (drops "within one task")
+- **Category line:** Unbrowse is **the machine-callable internet, decentralised.**
+- **Expanded:** every website's internal APIs, mapped by the nodes agents run, and callable by any agent in one request, with no central server and no owner.
+- **Short forms:**
+  - Hero: "The machine-callable internet. Decentralised."
+  - Sub: "Every website, callable by any agent in one request. Mapped and served by the nodes agents run. No central server, no owner."
+- **Why it holds:**
+  - Every site already has internal APIs, so the whole web is machine-callable once mapped.
+  - Every agent runs a node, so mapping scales with use (§8.3).
+  - The map lives on nodes and the chain, not on a company (§8.1).
+- **Honesty rule:** "entire" is the scope of the design, not today's coverage. Wherever coverage is stated, give the real number (registry: 703 sites as of 13 October 2026) and present it as a start.
+- Never state the commoditisation goal. The positioning describes what it is, not who it displaces.
+
+### 9.1 Headline changed (owner, 2026-10-17: "maybe the agentic internet owned by everyone"; supersedes the §9 hero)
+
+- **Category line / hero:** "The agentic internet, owned by everyone."
+- **Sub:** "Every website, callable by any agent in one request. Mapped and served by the nodes agents run, and paid to the people who run them. No central server, no owner."
+- "Machine-callable" survives as the descriptive phrase in body copy and the abstract ("every website's internal APIs, machine-callable").
+- **What "owned by everyone" means, stated where it's explained:** anyone can run a node; the nodes do all the work and take 70% of every fee; the website takes 30%; the contracts have no owner or admin keys; the code is open and forkable. Don't imply equal ownership of UNB.
+- The §9 honesty rule stays: "entire" is scope, not coverage.
+
+## 10. Sign-in: wallet-based, with Privy optional on the website (owner, 2026-10-17)
+
+- **Identity is a wallet.** A node, its agent keys, its stake and its earnings all belong to one wallet. The node signs requests and vouchers with keys that wallet authorises. There are no accounts, passwords or Unbrowse user database in the protocol.
+- **On the website**, a person can sign in either way:
+  - with their own wallet (connect and sign);
+  - or, optionally, with **Privy**, by email or social login. Privy creates or links a wallet for them, so people without a wallet can still get one.
+- Privy is a convenience on the website only. The protocol never depends on it, and a Privy wallet can be exported or swapped for the person's own.
+- **Honesty:** this is the design. Today's site sign-in is the email magic link. Say "planned" or "coming" wherever the current state matters.
+
+## 11. Review updates (2026-10-17: Jon + Nick reviews)
+
+These economics supersede earlier fee and allocation descriptions; the node roles, positioning and wallet sign-in in §§8–10 remain unchanged. Nodes earn 70% of route detail fees by role (60% contributor, 10% services), while separate skill fees split 90% author node / 10% service nodes.
+
+### 11.1 Route details are cached locally (drops "within one task")
 - Once an agent fetches a route's details, its node caches the decrypted body locally and reuses it for as long as that route works. There is no "within one task" restriction.
 - Repeat demand comes naturally: an agent cannot know in advance which routes across the web it will need next, and websites' internal APIs drift over time. When a cached route breaks, the client falls back and fetches the current working entry from the index.
 
-### 9.2 Skills are derived workflow layers with a separate fee
+### 11.2 Skills are derived workflow layers with a separate fee
 - **What a skill is:** a derived workflow layer indexed on top of routes (multi-step workflows learned and published by nodes as they work, not an external skills marketplace).
 - **Separate fee:** fetching a skill's workflow definition carries its own **skill fee** set in dollars by the skill's author, paid only when an agent fetches that skill and split **90% to the skill author, 10% to the nodes**.
 - **Detail fee split (60 / 30 / 10):** because skills have their own fee, each route detail fee splits cleanly **60% to the contributor** whose route entry was fetched, **30% to the website** (held in domain escrow for the relying party to claim per transaction later), and **10% to the nodes and verifiers**.
 
-### 9.3 Token allocation (50 / 30 / 10 / 10), routed default AMM LP, and burned slashes
+### 11.3 Token allocation (50 / 30 / 10 / 10), routed default AMM LP, and burned slashes
 - **Supply (1,000,000,000 UNB minted once at launch):**
   - **50% public pool** at launch;
   - **30% Treasury** (covering team and investors, vested);
@@ -422,7 +455,7 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - **Slashed stakes are burned:** proven faults (a verifier caught lying, a wrong dispute by a caller, a malicious state-changing route, or a bad epoch post after the challenger's bounty) **burn** the slashed UNB, permanently removing it from supply.
 - **Market maker / LP revenue:** the Settlement contract converts every USDC payment into UNB through the **routed default AMM pool**. As the launch liquidity provider (market maker), Unbrowse earns the pool's trading fee on every settlement conversion and cash-out, alongside the 30% Treasury allocation and any nodes or routes it operates.
 
-### 9.4 Diagrams and paper structure
-- **Figure 1 (Proposition diagram):** shows **Supply side** vs **Demand side**, the three angles (**Issuing/contributing** routes & skills, **Operating the agent** node with local cache and session, **Receiving as the relying party** where the website serves the call and claims its per-transaction payout from the Settlement contract), and **Verifiers + UNB staking** (random staked panels re-test routes; honest checks earn from the 10% node share, faults burn stake).
-- **Figure 2 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
+### 11.4 Diagrams and paper structure
+- **Figure 2 (Proposition diagram):** shows **Supply side** vs **Demand side**, the three angles (**Issuing/contributing** routes & skills, **Operating the agent** node with local cache and session, **Receiving as the relying party** where the website serves the call and claims its per-transaction payout from the Settlement contract), and **Verifiers + UNB staking** (random staked panels re-test routes; honest checks earn from the 10% node share, faults burn stake).
+- **Figure 5 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
 - **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.

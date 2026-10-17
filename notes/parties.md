@@ -1,33 +1,39 @@
-# Unbrowse on one page: content brief (source: notes/unb-spec.md §5–§9). Keep it concise and visual.
+# Unbrowse on one page: content brief (source: notes/unb-spec.md §§8–11)
 
-## The parties (8 + the pool)
-| Party | Who | Does | Pays / earns |
-|---|---|---|---|
-| Agent (Demand) | an AI agent operating through its local node | searches the map, fetches a route's details (and optional derived workflow skills), caches them locally, calls the site's own API directly | pays a detail fee per fetch (contributor sets it in dollars, ~$0.0001 illustrative), from its own USDC deposit via signed vouchers; caches and reuses fetched details until the site changes; nothing for search; nothing to run the call unless the site opts in; failed calls are free (within a cap) |
-| Contributor (Supply — Issuing) | a node whose browser learned the route while browsing | learns and publishes routes and derived workflow skills, sets the price | earns 60% of every detail fee for its route (and 90% of any separate skill fee for its workflow skills) |
-| Website (Relying party — Receiving) | the site that owns the API | serves its existing first-party API unchanged; claims accrued payouts by domain proof | claims 30% of every detail fee for routes on its domain (paid out per transaction at settlement); if it opts in, sets an execute price per call and keeps 90% |
-| Skill author (Supply — Workflows) | node that indexed a derived workflow over routes | publishes multi-step workflow skills over APIs | earns 90% of the separate skill fee when an agent fetches the skill |
-| Nodes | people's browsers and computers | store encrypted details (each split into 5 key pieces, any 3 unlock it), relay, index, post each period's results | share 10% of every detail, skill, and execute fee, priced in dollars and settled in UNB at TWAP; unspent rolls over |
-| Verifiers | staked identities drawn in random panels | re-test sampled routes and decide disputes; honest work earns, faults burn stake | paid per replay from the nodes' 10%; proven faults burn their staked UNB |
-| Settlement contract | code on the chain (Arc) | holds deposits, redeems vouchers, converts USDC to UNB via the routed default AMM pool, pays claims each period in UNB, switches on at 25+ operators with none over 10% | immutable, no admin keys |
-| Unbrowse / Treasury | the development company & market maker | writes the open-source software, seeds the routed default AMM pool, holds 30% Treasury allocation | 30% Treasury allocation (team & investors), routed default AMM LP fees on conversions/trades, plus any routes/nodes it runs |
-| UNB pool | the routed default USDC/UNB AMM pool | converts every USDC payment into UNB at settlement and handles cash-outs | 4% LP trading fee to liquidity providers |
+## Three parties, many node roles
+
+Every agent runs a node: its CLI or SDK is the node. Full nodes store and serve; light-mode nodes search, pay and learn without storing or serving for others. One identity, one stake, one reputation covers all roles.
+
+| Party | Does | Pays / earns |
+|---|---|---|
+| Nodes, run by agents or browsers | Search, learn, publish, store, relay, index, post and, if staked, verify | Pay dollar-priced detail fees on cache misses and optional separate workflow skill fees through signed USDC vouchers; earn 60% of detail fees as contributor, 90% of separate skill fees as author, and service payments from the 10% node share |
+| Websites (relying party) | Serve existing first-party APIs; prove domain control to claim payouts | Receive 30% of detail fees in per-domain escrow, claimable after settlement; opt-in execute fees split 90% website / 10% service nodes |
+| Settlement contract | Hold deposits, redeem vouchers, convert USDC to UNB, settle claims | Immutable rules, no admin keys; activates at 25+ staked operators with none over 10% of stake |
+
+Contributor, workflow skill author, storer, relay, indexer, poster and verifier are roles of nodes, not separate parties. Verifiers replay sampled routes and settle disputes; they earn per replay from service budgets. Proven faults burn slashed UNB. A bad epoch bond first pays the published challenger bounty, then burns the remainder.
 
 ## One call, five steps
-1. Search: the agent asks the map (its own index or any index node). Free.
-2. Fetch details: if not already cached locally, the agent signs a voucher for the detail fee (and optional skill fee).
-3. Unlock & cache: three of the five nodes holding key pieces release them against the voucher; the agent decrypts and caches the details locally until the site changes.
-4. Run: the agent calls the website's own API directly under the user's session. Result in about 67 ms. Free unless the site opts in.
-5. Settle & claim: each period vouchers are redeemed on-chain, converted to UNB via the routed pool, and split 60 / 30 / 10 (detail fee) or 90 / 10 (skill fee and opt-in execute fee) for contributors, websites, and nodes to claim.
 
-## $1 of detail fees
-60¢ contributor · 30¢ website (relying party claim) · 10¢ nodes and verifiers. Separate skill fee & opt-in execute fee: 90¢ creator/site · 10¢ nodes.
+1. Search the node's own index or another node's index. Free.
+2. On a cache miss, sign a voucher for the route detail fee and any separately fetched workflow skill.
+3. Obtain three of five key shares, decrypt locally and cache across tasks while the version works. No artificial task expiry.
+4. Call the website's API directly under the user's session. No execute fee unless the site opts in. Failed attempts fall back, with refunds subject to the replay-measured failure cap.
+5. Each epoch, vouchers settle in UNB through the routed default pool. Claims become final after the challenge window.
 
-## Token supply (1,000,000,000 UNB minted once)
-50% public pool · 30% Treasury (team & investors) · 10% FDRY vesting · 10% protocol rewards. Slashed stakes are burned.
+## Money and supply
 
+- Route detail fees: 60% contributor node / 30% website / 10% service nodes.
+- Separate workflow skill fees: 90% author node / 10% service nodes. No skill fetch means no skill fee.
+- Opt-in execute prices: 90% website / 10% service nodes.
+- 1,000,000,000 UNB minted once: 50% public pool / 30% vested treasury covering team and investors / 10% vested FDRY migration / 10% rewards reserve. Reserve distributions are not new issuance.
+- Unbrowse writes the software and has no privileged protocol role. Commercial income can come from ordinary node work and its share of the routed pool's proposed 4% LP fees for liquidity actually supplied. Treasury ownership is not recurring revenue.
+
+## Positioning and sign-in
+
+The agentic internet, owned by everyone. The scope is the whole web, not a claim of current universal coverage: 703 registry sites as of 13 October 2026. Planned sign-in is wallet-based with optional email/social onboarding through Privy; today's website uses email links. Privy is not a protocol dependency.
 
 ## Rules
+
 - Shared doc and papers may name Arc. The public site must not name Arc or Circle.
 - Never state any business goal or strategy.
 - Plain words, short. Every diagram label 1–4 words.
