@@ -44,6 +44,7 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
 - **Launch spike, then decay.** GitHub stars per month: Feb 393, Mar 198, Apr 46, then 13–47 a month; 767 in total by September 2026. About three quarters came in the first two months. npm `unbrowse` downloads peaked at 17.6k in June 2026 and fell to 3.8k in September. Between releases there are only 10–30 a day; the release-day spikes look like mirrors and scanners. Anonymous API keys: 2,054 created in July, 84 in August.
 
 - **People activated, nobody paid.** In the 14 days to 12 October 2026, real people only: 8,291 visitors → 90 sign-ups (1.1%) → 60 connected a key or MCP → 44 first successful call → 0 paid, 0 checkouts started. MAU 107, DAU 8.
+- **The hard sites work (17 October 2026).** The reference node bought a ticket end to end on SISTIC, behind a Queue-it waiting room, Cloudflare Turnstile and card 3-D Secure: the whole chain replayed over plain HTTP and a real order was paid (SGD 94.00). No CAPTCHA-solving service was used. Routes now heal themselves when a site changes, and the Phase 1 settlement contract passes 45 tests, including payouts equal to redeemed vouchers.
 
 - **They did not come back.** As of 15 October, of 37 real accounts, 28 used it on one day only, 9 returned a second day, and 2 used it on three or more days. 15% of "successful" scrapes returned under 2 KB (likely empty or walled), so the success rate overstated value.
 

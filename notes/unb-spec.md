@@ -464,7 +464,7 @@ These economics supersede earlier fee and allocation descriptions; the node role
 
 A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
 
-Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs (amendment: a paid solver backend may pass a challenge only when no human is present).
+Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.)
 
 Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
 
