@@ -263,7 +263,7 @@
 
 <p>The registry is an append-only log of signed entries. Entries only accumulate: agents' nodes keep publishing as they work, and nothing is overwritten, assigned an owner or taken down for failing. Each batch commits to the previous one and to a Merkle root over the set of live entries, so any entry can later be proven against the root of the batch that included it [2]. Each epoch's root is checkpointed in a contract on Arc, and commits and reveals are contract events, paid for in USDC. The batch in which an entry's content first appears decides who is credited with it. To prevent front-running, publication is commit-then-reveal: a contributor first commits H(<i>h</i>&nbsp;∥&nbsp;<i>s</i>) for a random salt <i>s</i> and reveals the entry later; the earliest valid commit of a given content decides credit.</p>
 
-<p>The registry is deliberately small. Its job is closer to a package index or a name system than to a database. It grows with the number of distinct routes on the web, not with the number of agents or calls. At an assumed 500 bytes per entry, a million entries is about 500&nbsp;MB of state. The log only grows, but an entry that has not been picked or passed a replay for <i>N</i> epochs drops out of the live set under the root, so the live set stays small; republishing restores it. Route bodies are stored encrypted on users' own nodes and on mirrors, located through a distributed hash table keyed by route identifier [3], and checked against <i>h</i>, so an altered body is discarded; a body can be read only with its version's key, whose shares storing nodes release against a detail payment (below, and §14).</p>
+<p>The registry is deliberately small. Its job is closer to a package index or a name system than to a database. It grows with the number of distinct routes on the web, not with the number of agents or calls. At an assumed 500 bytes per entry, a million entries is about 500&nbsp;MB of state. The log only grows, but an entry that has not been picked or passed a replay for <i>N</i> epochs drops out of the live set under the root, so the live set stays small; republishing restores it. Route bodies are stored encrypted on users' own nodes, located through a distributed hash table keyed by route identifier [3], and checked against <i>h</i>, so an altered body is discarded; a body can be read only with its version's key, whose shares storing nodes release against a detail payment (below, and §14).</p>
 
 
 
@@ -365,7 +365,7 @@
   <thead><tr><th style="width:26%">What</th><th style="width:38%">Where</th><th>Who pays</th></tr></thead>
   <tbody>
     <tr><td>Route identifier, entry's contributor, version, content identifier; epoch roots</td><td>On-chain, on Arc</td><td>The contributor pays the gas to commit a route, which also prices out spam; the poster pays for each epoch</td></tr>
-    <tr><td>Current route bodies, encrypted</td><td>Users' nodes, mirrors and IPFS, each body under its own key; there is no fallback store, and if no node serves a body the agent uses the browser</td><td>Nodes, paid in UNB from the 10% for storage and egress</td></tr>
+    <tr><td>Current route bodies, encrypted</td><td>Users' nodes (and IPFS, for anyone who pins them), each body under its own key; there is no fallback store, and if no node serves a body the agent uses the browser</td><td>Nodes, paid in UNB from the 10% for storage and egress</td></tr>
     <tr><td>The key to each current version</td><td>Split 3 of 5 among storing nodes chosen by distance from the route identifier in the hash table [3, 35], the contributor's own node among them; each share released against a voucher covering the detail fee</td><td>The detail fee, converted at settlement and split 60/30/10; share holders are paid per release from the nodes' 10%</td></tr>
     <tr><td>Embeddings and indexes</td><td>The client's own index, built from the public registry and checkable against the chain root; or optional index nodes</td><td>Search is free to agents; index nodes are optional and paid from the nodes' 10%, priced in dollars per query served and settled in UNB at the time-weighted price, like storage, egress and relays</td></tr>
     <tr><td>Bodies a client has paid for (cached locally); the user's sessions and credentials</td><td>The user's machine</td><td>The user</td></tr>
@@ -376,6 +376,34 @@
 <p>Deletion is done through the registry root: an entry removed from the next root stops verifying, whatever copies remain. Because a version never changes once published, caches can keep it indefinitely; a fixed route is a new entry with a new identifier. Encrypting each body under its own key lets anyone hold and serve it without leaking the map.</p>
 
 <p>Fetching a route therefore takes three steps. The client reads the version's content identifier from the chain, never from the node that serves the file, since a malicious node could hand over a fake body with a matching fake hash. It fetches the encrypted body from any node that holds it, or from several at once, and checks the hash; if no node can serve it, the agent falls back to the browser. And it signs a voucher covering the detail fee, presents it to the nodes holding the version's key shares, recombines the key from three of them, and decrypts locally; the fee is charged only if the call it is used for passes its check, within a cap on claimed failures (§9, §10). A node that holds a body can withhold it but cannot alter it, and never sees its contents. Sessions and credentials never leave the user's machine; route bodies, signed-in or not, are stored and served like any other.</p>
+<p><strong>From the chain to the node.</strong> The chain never stores a route, only where to look and how to check it (Figure 3). Each entry on Arc carries the route identifier and the content identifier of its current version, and the node registry (ERC-8004) carries every node's peer address and stake. The nodes run a distributed hash table [3] with two kinds of record, each signed by a registered node and refreshed every epoch: under a content identifier, the nodes that hold that encrypted body; under a route identifier, the five nodes closest to it that hold its key shares. A record from a node that is not registered and staked is ignored, and a holder that fails to serve drops out of the table. Every node that pays for a body keeps the encrypted copy and announces itself as a holder, so a route that many agents call is served by many nodes, and the network's cache of the web's APIs grows with use rather than with anyone's servers.</p>
+<figure>
+<!--FIG:lookup-->
+<svg viewBox="0 0 640 214" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="From the chain to the node that holds a route: the chain records the route's content identifier and the nodes' addresses; the hash table says which nodes hold the encrypted body and the key shares; the agent's node fetches the body, pays a voucher for three of five key shares, decrypts, caches and then serves the encrypted body itself.">
+  <defs>
+    <marker id="lk-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fd6"/></marker>
+    <marker id="lk-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f7a3d"/></marker>
+  </defs>
+  <rect x="6" y="30" width="138" height="104" rx="8" fill="#f6f7f9" stroke="#9aa1ad" stroke-width="1"/><text x="75.0" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b1f27">Chain (Arc)</text><text x="75.0" y="66" text-anchor="middle" font-size="9.6" fill="#5d6370">entry: route id,</text><text x="75.0" y="80" text-anchor="middle" font-size="9.6" fill="#5d6370">content id, contributor</text><text x="75.0" y="94" text-anchor="middle" font-size="9.6" fill="#5d6370">epoch root (Merkle)</text><text x="75.0" y="108" text-anchor="middle" font-size="9.6" fill="#5d6370">node registry: peer</text><text x="75.0" y="122" text-anchor="middle" font-size="9.6" fill="#5d6370">address and stake</text>
+  <rect x="170" y="30" width="138" height="104" rx="8" fill="#f6f7f9" stroke="#9aa1ad" stroke-width="1"/><text x="239.0" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b1f27">Hash table (DHT)</text><text x="239.0" y="66" text-anchor="middle" font-size="9.6" fill="#5d6370">content id →</text><text x="239.0" y="80" text-anchor="middle" font-size="9.6" fill="#5d6370">nodes holding the body</text><text x="239.0" y="94" text-anchor="middle" font-size="9.6" fill="#5d6370">route id →</text><text x="239.0" y="108" text-anchor="middle" font-size="9.6" fill="#5d6370">the 5 key-share holders</text><text x="239.0" y="122" text-anchor="middle" font-size="9.6" fill="#5d6370">records signed by nodes</text>
+  <rect x="334" y="30" width="138" height="104" rx="8" fill="#f6f7f9" stroke="#9aa1ad" stroke-width="1"/><text x="403.0" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b1f27">Storing nodes</text><text x="403.0" y="66" text-anchor="middle" font-size="9.6" fill="#5d6370">the encrypted body</text><text x="403.0" y="80" text-anchor="middle" font-size="9.6" fill="#5d6370">(any holder serves it)</text><text x="403.0" y="94" text-anchor="middle" font-size="9.6" fill="#5d6370">one key share each</text><text x="403.0" y="108" text-anchor="middle" font-size="9.6" fill="#5d6370">released only against</text><text x="403.0" y="122" text-anchor="middle" font-size="9.6" fill="#5d6370">a voucher</text>
+  <rect x="498" y="30" width="136" height="104" rx="8" fill="#f6f7f9" stroke="#1b1f27" stroke-width="1.4"/><text x="566.0" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b1f27">Agent's node</text><text x="566.0" y="66" text-anchor="middle" font-size="9.6" fill="#5d6370">checks the body's hash</text><text x="566.0" y="80" text-anchor="middle" font-size="9.6" fill="#5d6370">against the chain</text><text x="566.0" y="94" text-anchor="middle" font-size="9.6" fill="#5d6370">3 of 5 shares → key</text><text x="566.0" y="108" text-anchor="middle" font-size="9.6" fill="#5d6370">decrypts, caches, and</text><text x="566.0" y="122" text-anchor="middle" font-size="9.6" fill="#5d6370">then serves it too</text>
+  <line x1="144" y1="62" x2="168" y2="62" stroke="#1f4fd6" stroke-width="1.4" marker-end="url(#lk-d)"/>
+  <text x="156" y="55" text-anchor="middle" font-size="9" fill="#1f4fd6">1</text>
+  <line x1="308" y1="62" x2="332" y2="62" stroke="#1f4fd6" stroke-width="1.4" marker-end="url(#lk-d)"/>
+  <text x="320" y="55" text-anchor="middle" font-size="9" fill="#1f4fd6">2</text>
+  <line x1="472" y1="62" x2="496" y2="62" stroke="#1f4fd6" stroke-width="1.4" marker-end="url(#lk-d)"/>
+  <text x="484" y="55" text-anchor="middle" font-size="9" fill="#1f4fd6">3</text>
+  <path d="M566,134 L566,170 L403,170 L403,136" fill="none" stroke="#0f7a3d" stroke-width="1.4" marker-end="url(#lk-m)"/>
+  <text x="484" y="164" text-anchor="middle" font-size="9.4" fill="#0f7a3d">4 voucher for the detail fee</text>
+  <path d="M520,134 L520,188 L75,188 L75,136" fill="none" stroke="#1f4fd6" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#lk-d)"/>
+  <text x="300" y="203" text-anchor="middle" font-size="9.4" fill="#1f4fd6">5 the content id is read from the chain, never from the node that serves the body</text>
+  <text x="75" y="18" text-anchor="middle" font-size="9" letter-spacing="1.5" fill="#5d6370">PUBLIC, PERMANENT</text>
+  <text x="403" y="18" text-anchor="middle" font-size="9" letter-spacing="1.5" fill="#5d6370">ON PEOPLE'S NODES</text>
+</svg>
+<figcaption><b>Figure 3.</b> From the chain to the node that holds a route. The chain holds only pointers: each entry's content identifier, the epoch's root and every node's address. The hash table, run by the nodes themselves, says which nodes hold the encrypted body and which five hold its key shares. The agent's node fetches the body from any holder, checks it against the chain, pays a voucher for three key shares and decrypts locally. It then caches the encrypted body and serves it to others, so a popular route spreads to more nodes.</figcaption>
+</figure>
+
 
 <h2><span class="n">6</span>Why maintenance is the hard part</h2>
 
@@ -407,22 +435,23 @@
 
 <p>An agent running anywhere signs its request with its own key and sends it through an encrypted peer relay to the user's home node. The node checks that the agent is authorised for that site, injects the session, makes the call, and returns only the result. An authorisation names an agent, a site, what the agent may do, a cap and an expiry; it governs only the user's own logins, and public routes need none. A tap on the user's phone is needed only for a payment over the key's threshold ($25 by default), a payment whose amount the node can't read, or signed-in data moving to another site; other writes run within the key's caps. If the home node is offline, a standby node holding a replica can take over; handing one site's session to a secure enclave for minutes at a time is an opt-in for later. A signed-in call can carry a proof of origin [24, 25] that it came from the site, under a session the user authorised, with the promised shape, revealing no cookie, user or data. Proving that a credential belongs to an identity without revealing it [30] remains research.</p>
 
-<h3>Indexing as you work</h3>
+<h3>Indexing as you browse and work</h3>
 
-<p>There is one way to map: index as you work. The node learns routes from the requests behind the pages its agents use, and publishes them. There is no separate task for mapping a site or for fixing a route, and nothing to apply for: an agent that has to browse a site leaves a route behind for the next one. Three rules keep this safe for users and for sites.</p>
+<p>There is one way to map: index as you browse and work. Indexing is passive. Every page the node's browser loads, whether its owner is browsing or its agents are working, is watched for the requests the page makes to its own site: each one is compiled into a callable route, with its account values turned into parameters, re-checked in a clean context and published. Browsing a site once maps every API that page used, not only the one a task needed, so the map grows as a side effect of ordinary use. There is no separate task for mapping a site or for fixing a route, and nothing to apply for: an agent that has to browse a site leaves its routes behind for the next one. The owner can pause indexing or exclude a site at any time. Three rules keep this safe for users and for sites.</p>
 
 <ol>
-  <li><p><strong>Learn only from the owner's own work.</strong> The node learns while its agents act for its owner, under the owner's own sign-in. Nothing runs on another person's credentials.</p></li>
+  <li><p><strong>Learn only from the owner's own browsing and work.</strong> The node learns while its owner browses and while its agents act for its owner, under the owner's own sign-in. Nothing runs on another person's credentials.</p></li>
   <li><p><strong>Publish a recording, compiled by open code.</strong> The node records traffic. A deterministic, open-source compiler turns it into a route body, so a node cannot inject a tool definition and anyone can recompile the recording and check the result. A recording that contains a credential is rejected and the node flagged.</p></li>
   <li><p><strong>Respect the site.</strong> Replays a node runs for the network use the cookieless context and public hosts only, with private and loopback addresses refused; robots rules are checked before and during a run; and a per-site rate limit applies, so that many contributors never become a load on the sites the network pays.</p></li>
 </ol>
 
 <p>Routes behind a sign-in are mapped the same way, by someone with an account who uses the site. Only the scrubbed recipe leaves; anyone who later calls it uses their own sign-in, and it is verified by a different account holder or by a proof of origin. Nothing ever runs through another person's logged-in account: a node fills only credentials its own owner holds, because sites ban the owner, not the agent, and many parties acting through one account is what fraud detection exists to catch.</p>
+<p><strong>Sites behind bot protection.</strong> Many sites sit behind bot protection such as Cloudflare's. Learning meets it the ordinary way: the node learns inside its owner's own browser, where any check has already been passed by the person. A route records that its site is protected. When an agent's node calls such a route, the request goes out from that node's own browser context, with that browser's network profile and only that domain's cookies (§15), as the page itself would send it. If the site still challenges, the call runs inside the node's browser instead of as a bare request, and a challenge meant for a human is handed to the person; the node never solves CAPTCHAs. A site that does not want agents can opt out and its routes leave the next registry root; a site that does can claim its 30% and set a price for running calls (§11).</p>
 
 <table class="tight">
   <thead><tr><th style="width:24%">Work</th><th style="width:22%">Who does it</th><th style="width:24%">Whose credentials</th><th>Paid</th></tr></thead>
   <tbody>
-    <tr><td>Learn and publish a public route</td><td>Any node, while its agents work</td><td>None</td><td>60% of each detail fee for its entry, while its entry is the one picked</td></tr>
+    <tr><td>Learn and publish a public route</td><td>Any node, while its owner browses or its agents work</td><td>None</td><td>60% of each detail fee for its entry, while its entry is the one picked</td></tr>
     <tr><td>Learn and publish a signed-in route</td><td>Someone with an account, while using the site</td><td>Their own; only the scrubbed recipe leaves</td><td>The same</td></tr>
     <tr><td>Learn and publish a derived workflow skill</td><td>Any node, over the routes its agents chain together</td><td>None</td><td>90% of the separate skill fee when an agent fetches the skill</td></tr>
     <tr><td>Verify</td><td>A panel of verifiers; for signed-in routes, another account holder</td><td>Their own</td><td>Per replay, from the nodes' 10% share (§9)</td></tr>
@@ -491,7 +520,7 @@
   <text x="50" y="240" font-size="10" fill="#5d6370">money</text>
 </svg>
 <!--/FIG:b-->
-<figcaption><b>Figure 3.</b> One node, many roles. The same node, under one identity and one stake, earns 60% for routes it learned, 90% of separate skill fees and a share of the 10% for storing, serving, posting and, if staked, checking; and it pays detail fees for routes other nodes learned.</figcaption>
+<figcaption><b>Figure 4.</b> One node, many roles. The same node, under one identity and one stake, earns 60% for routes it learned, 90% of separate skill fees and a share of the 10% for storing, serving, posting and, if staked, checking; and it pays detail fees for routes other nodes learned.</figcaption>
 </figure>
 
 <h3>Upkeep by selection and fallback</h3>
@@ -676,7 +705,7 @@
 <text x="530.0" y="94" text-anchor="middle" font-size="10.5" fill="#5d6370">its domain</text>
 </svg>
 <!--/FIG:c-->
-<figcaption><b>Figure 4.</b> Where $1 of route detail fees goes: 60¢ to the node that learned the route, 10¢ to service nodes and 30¢ to the website. A separately fetched workflow skill pays 90% of its own fee to the author node and 10% to service nodes. All settled in UNB.</figcaption>
+<figcaption><b>Figure 5.</b> Where $1 of route detail fees goes: 60¢ to the node that learned the route, 10¢ to service nodes and 30¢ to the website. A separately fetched workflow skill pays 90% of its own fee to the author node and 10% to service nodes. All settled in UNB.</figcaption>
 </figure>
 
 <p>Each part is aimed at a specific failure. Paying the site makes restricting agents the expensive choice. Paying contributors on use, not on submission, means a junk route earns nothing and a maintained route keeps earning. Making workflow skills a separate fee means route contributors keep their full 60% whether or not a skill was used. Paying the network funds the checks that make a route worth paying for.</p>
@@ -774,7 +803,7 @@
   <path d="M148,228 C132,228 123,212 123,173" fill="none" stroke="#1f4fd6" stroke-width="1.2" marker-end="url(#cb)"/>
   <path d="M123,94 C123,64 140,42 192,42" fill="none" stroke="#1f4fd6" stroke-width="1.2" marker-end="url(#cb)"/>
 </svg>
-<figcaption><b>Figure 5.</b> The supply, demand and monetisation flywheel. Supply grows as browsing nodes publish routes and workflow skills and staked verifiers check them; demand grows as agents reuse cached routes that save more than browser discovery; monetisation occurs at four touch points (route detail fetches, workflow skill fetches, opt-in site executes, and settlement conversion through the routed default AMM pool); and per-transaction UNB payouts reward contributors, websites and verifiers to keep the map current.</figcaption>
+<figcaption><b>Figure 6.</b> The supply, demand and monetisation flywheel. Supply grows as browsing nodes publish routes and workflow skills and staked verifiers check them; demand grows as agents reuse cached routes that save more than browser discovery; monetisation occurs at four touch points (route detail fetches, workflow skill fetches, opt-in site executes, and settlement conversion through the routed default AMM pool); and per-transaction UNB payouts reward contributors, websites and verifiers to keep the map current.</figcaption>
 </figure>
 
 <h2><span class="n">13</span>Identity and privacy</h2>
@@ -940,7 +969,7 @@
   <text x="630" y="122" text-anchor="end" font-size="11.5" font-style="italic" font-weight="600">No one flips a switch.</text>
 </svg>
 <!--/FIG:d-->
-<figcaption><b>Figure 6.</b> Launch switches itself on. The Settlement contract stays on testnet until it sees at least 25 distinct staked operators with none above 10% of stake, then activates by itself. Both thresholds are constants set at deploy.</figcaption>
+<figcaption><b>Figure 7.</b> Launch switches itself on. The Settlement contract stays on testnet until it sees at least 25 distinct staked operators with none above 10% of stake, then activates by itself. Both thresholds are constants set at deploy.</figcaption>
 </figure>
 
 <table class="tight" style="break-inside: auto;">

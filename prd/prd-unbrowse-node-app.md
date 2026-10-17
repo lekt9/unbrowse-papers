@@ -145,11 +145,13 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-005: Map routes while browsing
 
-**Description:** As a node owner, in the contributor role, I want my node to learn routes from the pages my agents open, so that the browser fallback earns money instead of being wasted.
+**Description:** As a node owner, in the contributor role, I want my node to learn routes passively from every page my browser loads, whether I am browsing or my agents are working, so that ordinary browsing and the browser fallback earn money instead of being wasted.
 
 **Acceptance criteria:**
 
-- [ ] With "Map while browsing" on, every first-party request the agent's browser makes is a candidate route.
+- [ ] With "Map while browsing" on, every first-party request the node's browser makes, from my own browsing or my agents' work, is a candidate route.
+- [ ] I can pause mapping, or exclude a site, in one tap.
+- [ ] A site behind bot protection (such as Cloudflare) is learned in my own browser, where the check is already passed, and its routes are marked "protected".
 - [ ] Before anything is published, the node:
   - removes cookies, tokens and authorisation headers;
   - turns values tied to the user's account into parameters;
@@ -398,6 +400,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - FR-12: Each entry's detail fee must be set by its contributor in dollars, with no protocol default and a floor of $0.000001 (the smallest USDC amount). Every screen that shows or sets a fee must show the route's market range. Pricing must support manual, dollar-target and beat-competitors modes, updated at most once per epoch and respecting site floors.
 - FR-13: Serving encrypted bodies, holding key shares and relaying must respect the user's storage and bandwidth caps. A key share must be released only against a voucher covering the detail fee, after an on-chain check of the payer's deposit and agent key.
 - FR-13a: The node must find peers through the ERC-8004 registry on Arc and the libp2p DHT, and register its own peer address there; it must not depend on any bootstrap list or service run by Unbrowse. If no peer can serve a route's details, the client falls back to the browser.
+- FR-13b: The node must publish signed hash-table records for the encrypted bodies it holds (keyed by content identifier) and the key shares it holds (keyed by route identifier), refresh them every epoch, read every content identifier from the chain rather than from the serving node, and, after paying for a body, keep the encrypted copy and announce itself as a holder.
 
 **Vault and access**
 
@@ -421,6 +424,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - FR-25: Derivations must run in a sandbox with no network and no persistent storage; clock and random come from the derivation's inputs.
 - FR-26: A changed script or module hash must mark the derivation stale and trigger re-learning.
 - FR-27: A human challenge must be handed to the user; the node never solves CAPTCHAs.
+- FR-27a: Calls to a route marked "protected" must go out from the calling node's own browser context with only that domain's cookies; if the site challenges, the call must run inside the node's browser, and a human challenge must go to the user.
 
 **Breadth and price schedules**
 

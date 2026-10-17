@@ -459,3 +459,25 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - **Figure 2 (Proposition diagram):** shows **Supply side** vs **Demand side**, the three angles (**Issuing/contributing** routes & skills, **Operating the agent** node with local cache and session, **Receiving as the relying party** where the website serves the call and claims its per-transaction payout from the Settlement contract), and **Verifiers + UNB staking** (random staked panels re-test routes; honest checks earn from the 10% node share, faults burn stake).
 - **Figure 5 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
 - **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.
+
+## 12. Chain → node storage, passive indexing, protected sites (2026-10-17)
+
+- **Chain → node storage.** The chain holds only pointers:
+  - each entry's route id and content id, plus the epoch root;
+  - each node's peer address and stake (ERC-8004).
+
+  The nodes' DHT holds two signed, per-epoch records:
+  - content id → the nodes holding the encrypted body;
+  - route id → the 5 nodes holding its key shares.
+
+  Rules:
+  - Records from unregistered or unstaked nodes are ignored.
+  - A holder that fails to serve drops out.
+  - The client reads the content id from the chain, never from the serving node.
+  - After paying, a node keeps the encrypted copy and announces itself as a holder, so popular routes spread.
+- **Passive indexing.** Every page a node's browser loads is indexed, whether the owner is browsing or the agent is working. Each first-party request becomes a candidate route: scrubbed, parameterised, re-checked in a clean context, then published. The owner can pause indexing or exclude sites.
+- **Protected sites (e.g. Cloudflare).**
+  - They are learned in the owner's own browser, where the check is already passed. The route is marked "protected".
+  - Calls go out from the calling node's own browser context, carrying only that domain's cookies.
+  - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs.
+  - A site can opt out; its routes then leave the next root.
