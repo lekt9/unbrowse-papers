@@ -140,6 +140,38 @@ peer address + stake                   refreshed every epoch                    
 - **Key per version:** each body is encrypted under its own key, split 3 of 5 among storing nodes chosen by DHT distance from the route id, with the contributor's own node among them.
 - **Discovery:** nodes register their peer address in ERC-8004 and find each other through the DHT. Any registered node is a bootstrap peer. Home nodes are reached through libp2p circuit relay plus DCUtR hole-punching.
 
+### 6.1 Finding the nodes that hold a route (proposed, open for implementer input)
+
+> **Status: proposed.** This is how we think the lookup should work. **Rach, as the builder, is invited to change it.** Anything marked L-Qn below is open. The papers say only that key holders are "chosen by distance from the route identifier in the hash table" (whitepaper §5); this section makes that concrete.
+
+The chain never lists who holds a route. It anchors two things you can trust:
+- **what** the route is: the entry with its `routeId`, `contentId` and contributor, provable against the epoch root;
+- **who counts as a node:** the ERC-8004 registry of staked nodes, each with its peer ID, address and stake.
+
+The nodes' DHT says **where** a body is right now.
+
+1. **Find the route.** Search your own index (built from the registry) or any index node. Verify the entry against the epoch root with a Merkle proof. Result: `routeId`, `contentId`.
+2. **Compute the key-share holders from chain data alone.** They are the 5 registered, staked nodes whose peer IDs are XOR-closest to `routeId` in **that epoch's registry snapshot**. The contributor's node is one of them, for the version it publishes. No lookup is needed, and the set can't be faked by any peer.
+3. **Find body holders.** Query the DHT for providers of `contentId`. Keep only signed provider records whose signer is registered and staked on-chain. **Proposed rule: the 5 key-share holders must also store the body**, so steps 2 and 5 work even when the DHT returns nothing.
+4. **Connect.** Use libp2p with peer addresses from the registry or the DHT, through a circuit relay plus DCUtR if the node is behind a home router.
+5. **Fetch and check.** Get the encrypted body from any holder, or from several in parallel. Check the hash against the `contentId` **read from the chain**, never against the server's claim.
+6. **Unlock.** Send the voucher to the share holders, combine 3 of 5 shares, and decrypt locally.
+7. **Cache and announce.** Keep the encrypted copy, publish your own provider record, and refresh it every epoch.
+8. **If nothing answers,** use the browser and relearn the route.
+
+**Why holders aren't on-chain:**
+- every cache would be a write;
+- holder lists reveal which routes are popular;
+- holders churn faster than a chain should record.
+
+**Open for Rach (L-Q):**
+- **L-Q1. Re-sharing on churn.** When a share holder leaves mid-epoch, is the key re-split at the next epoch, with the remaining 4 still covering 3-of-5 in the meantime? Or should it be re-split immediately by the contributor's node?
+- **L-Q2. Holder set stability.** Should step 2 use the epoch snapshot (stable, but stale for up to one epoch) or the live registry? Should there be a minimum stake or uptime to be eligible?
+- **L-Q3. Must share holders store bodies?** Is the proposed rule worth the extra storage it imposes on them?
+- **L-Q4. DHT records.** What TTL and refresh interval for provider records, how many providers to return, and do we rate-limit `GET_PROVIDERS` per peer?
+- **L-Q5. Holder selection.** Pick by latency, by stake, or at random among the holders found? And how do we penalise a holder that advertises a body but fails to serve it (drop it from the table, or count it against reputation)?
+- **L-Q6. Discovery privacy.** Querying the DHT for a `contentId` reveals interest in that route. Accept that, or route lookups through relays?
+
 ## 7. Indexing as you browse and work
 
 Source: whitepaper §7; PRD US-005 and FR-9 and FR-22–FR-27.
@@ -764,9 +796,10 @@ All proposed unless marked.
 3. **Operators falling below 25.** Does the network deactivate?
 4. **Sybil operators.** The contract counts wallets, not people.
 5. **Verifier access.** How verifiers get route bodies without paying, and how sampled inputs reach a panel (§13, open questions Q1–Q3).
-6. **Unbrowse-run services outside the protocol.** Card/Stripe funding, and the vault-backup bucket (to be removed).
+6. **Unbrowse-run services outside the protocol.** Card/Stripe funding (the vault-backup bucket is removed).
 7. **Very personal sites** (banking, health): publish by default, or ask first?
-8. **Smaller items:** epoch length, posting bond, desktop platforms for M1, derivation sandbox choice.
+8. **Route lookup (§6.1, L-Q1–6).** Re-sharing on churn, holder-set snapshot, whether share holders must store bodies, DHT record TTLs, holder selection and lookup privacy. Open for Rach's input.
+9. **Smaller items:** epoch length, posting bond, desktop platforms for M1, derivation sandbox choice.
 
 ## 23. Writing rules
 
