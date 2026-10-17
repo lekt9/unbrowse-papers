@@ -102,7 +102,12 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 - [ ] No key material is sent to any server. A network capture during first run shows only Arc RPC calls and the app's update check.
 - [ ] Verify against Figure 3 (Recovery card).
 
-**Sign-in (wallet-based):** the identity is the wallet. On the website the owner signs in by connecting that wallet, or optionally with email or Google through Privy, which creates or links a wallet they can export later. The protocol never depends on Privy. Today's site uses an email link; Privy is planned.
+**Sign-in (wallet-based, any wallet):** the identity is the wallet, and it can come three ways, treated alike by the protocol:
+1. **Default:** the passkey smart wallet the app creates on first run (above).
+2. **Bring your own:** a browser or hardware wallet connected with WalletConnect; the app then runs under that wallet.
+3. **Privy (website, optional):** email or a Google, Apple or X account creates an embedded wallet. Privy manages that key for recovery; the owner can export it or switch to their own wallet at any time.
+
+The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it is signs each node's certificate, authorises agent keys on-chain and stakes. The protocol never depends on Privy. Today's site uses an email link; wallet and Privy sign-in are planned.
 
 ### US-002: Unlock on a new device
 
@@ -388,6 +393,8 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 **Identity and keys**
 
 - FR-1: The root key must be a secp256k1 key generated on the device, stored encrypted in the OS keystore (macOS Keychain, Windows DPAPI or TPM, Linux Secret Service), and unlocked by the device's passkey or biometrics.
+- FR-1a: The app must accept three kinds of owner wallet and treat them alike: the default passkey smart wallet it creates, a wallet the owner brings through WalletConnect, or a Privy embedded wallet from the website. The owner wallet must sign an EIP-712 node certificate (node peer ID, device key, wallet, expiry) before a node joins the owner's other nodes, after which the vault key is delivered to the new node encrypted to its device key, peer to peer. Revoking a certificate removes the node from the owner's nodes.
+- FR-1b: Website sign-in must use Sign-In with Ethereum (EIP-4361) for any of these wallets; Privy's email or social login is optional, its wallet must be exportable, and no protocol function may require Privy.
 - FR-2: Agent keys must be secp256k1 keys derived from the root key. The wallet sets each key's cap and expiry on-chain through the Settlement contract's `authorizeAgent`, and revokes keys on-chain. The client enforces cap and expiry before signing, the contract enforces them at redemption, and each authorisation's validity window also bounds the key's use.
 - FR-3: The vault key must be derived from the root key with a fixed label, and the password seed from the vault key.
 - FR-4: The app must never transmit the root key, the vault key, passwords, cookies or session tokens off the device. The only exception is the opt-in enclave handoff (Phase 2).

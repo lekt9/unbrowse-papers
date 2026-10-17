@@ -606,7 +606,18 @@ The same logic applies to running a whole node in a rented box: it pays when the
 Source: notes §10; whitepaper §7 and §13; PRD FR-1–FR-4 and FR-14–FR-18.
 
 - **The identity is a wallet.** One wallet owns a node, its agent keys, its stake and its earnings. The protocol has no accounts, passwords or user database.
-- **Website sign-in:** connect your wallet or, optionally, sign in with email or social login through **Privy**, which creates or links an exportable wallet. Privy is a website convenience, never a protocol dependency. *Today's site still uses an email magic link, so Privy is "planned".*
+- **Any wallet, three ways** (the protocol treats them alike):
+  1. **Default:** the node app creates a passkey smart wallet on first run (a Circle Modular Wallet on Arc), with no seed phrase.
+  2. **Bring your own:** a browser or hardware wallet via WalletConnect.
+  3. **Privy, on the website (optional):** email or a Google, Apple or X account creates an embedded wallet. Privy manages that key for recovery, and it can be exported or swapped for your own wallet at any time.
+- **Website sign-in** uses Sign-In with Ethereum (EIP-4361) for any of the three. *Today's site still uses an email magic link, so wallet and Privy sign-in are "planned".*
+- **What the wallet does:**
+  - signs an EIP-712 **node certificate** for each node it owns (peer ID, device key, wallet, expiry), after which the vault key reaches that node encrypted to it, peer to peer;
+  - authorises **agent keys** on-chain with caps and expiry;
+  - **stakes**.
+
+  Revoking a certificate removes a node.
+- **Privy is a convenience,** never a protocol dependency: no contract, node or route needs it.
 - **Keys:**
 
   | Key | How it's made | What it does |
@@ -716,7 +727,7 @@ Source: `prd/prd-unbrowse-node-app.md`.
 | Network work | US-018 serve bodies and key shares · US-019 verify · US-022 become an operator before launch |
 | Vault and access | US-011 store and import logins · US-012 safer logins · **US-012a programmatic sign-up and sign-in** · US-013 backup and sync · US-014 per-site authorisation · US-015 remote agents use my logins safely |
 
-**Functional requirements:** FR-1–FR-28, plus FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-18e–g (libp2p, one wallet with many nodes, session routing), FR-27a (protected sites) and FR-27b (decision models, local first).
+**Functional requirements:** FR-1–FR-28, plus FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-18e–g (libp2p, one wallet with many nodes, session routing), FR-1a–b (any wallet, node certificates, SIWE, optional Privy), FR-27a (protected sites) and FR-27b (decision models, local first).
 
 **Non-goals for Phase 1:**
 - no custody of keys, passwords or sessions;
