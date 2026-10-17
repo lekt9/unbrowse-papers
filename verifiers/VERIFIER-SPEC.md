@@ -75,7 +75,9 @@ Authorization: Bearer $TYPESAFE_API_KEY
 Content-Type: application/json
 ```
 
-Alternative gateway with the same request body: `https://gateway.codegraff.com/v1/systemone` (bearer = Codegraff key).
+Alternative gateway with the same request body: `https://gateway.codegraff.com/v1/systemone` (bearer = Codegraff key), which also serves the faster Jev-family models `clef` and `clef-flash`.
+
+**Local first.** If a Jev-family model runs locally on the verifier's machine, call it with the same request shape: no network round trip and nothing leaves the machine. The pack still pins one model id, so a panel's members must run the same model whether local or hosted. Local availability is a design goal, not yet confirmed.
 
 - **SDK:** `npm install @typesafe-ai/sdk` (Node 22+). Use `new TypeSafeClient().systemOne({ state, questions })` with the `noul()`, `choice()` and `score()` helpers.
 - **Model:** pin `"jev-1.14.0"` (or whatever the check pack names). **Never `jev-latest`**: every member of a panel must ask the same model the same questions.

@@ -160,6 +160,14 @@ Source: whitepaper §7; PRD US-005 and FR-9 and FR-22–FR-27.
 - **Signed-in routes** are mapped by someone with an account while using the site. Only the scrubbed recipe leaves, and anyone calling it uses their own sign-in.
 - **Values the page computes** (signatures, hashes, nonces) are learned through a dependency graph sliced back from the goal request. A computed value is stored as a derivation that references the site's own script or WASM by URL and content hash, and runs in a sandbox with no network. If the script changes, the route is relearned. A field that can't be traced is marked opaque, and the route becomes browser-assisted, never silently wrong.
 
+**Decision models, local first.** Calling, browsing, learning and verifying are mostly small typed judgments, not text to write: route choice, filling inputs from the task, the next browser action, goal done or stuck, the goal request, parameter or constant, duplicates, real content or a block page. The node asks a Jev-family System One model (Jev, Clef, Clef Flash):
+- **Batching:** all questions about one state go in one request.
+- **Rule first:** a deterministic rule answers wherever it is exact.
+- **Model order:** a **local model on the device** where available (no round trip, nothing leaves the machine), else a hosted endpoint (TypeSafe, or the Codegraff gateway, which serves `clef` and `clef-flash`).
+- **Fallback:** rules or a language model. The protocol never requires a model.
+- **Measured on the hosted service:** input filling 16/16 exact (vs 1/16 for the old pattern readers), tool choice 10/10 (vs 5/10 for keywords), about 0.4 s per browser decision (page load now dominates), clef-flash 0.3–0.8 s.
+- **On device:** running these models locally is a goal, not yet measured.
+
 ## 8. Sites behind bot protection
 
 Source: whitepaper §7; PRD FR-27 and FR-27a.
@@ -321,7 +329,7 @@ Source: notes §8 and §8.1; whitepaper §17–§18 and Figure 7.
 - **Residual dependencies, disclosed in the papers:**
   - Arc's validators are run by Circle (permissioned at launch).
   - USDC can be frozen by its issuer.
-  - Jev and Privy are optional third-party tools, not protocol dependencies.
+  - Jev, Clef and Privy are optional third-party tools, not protocol dependencies.
   - The contract counts staked identities, not people, so Sybil operators are possible.
 
 ## 18. What is on-chain and what is not
@@ -350,7 +358,7 @@ Source: `prd/prd-unbrowse-node-app.md`.
 | Network work | US-018 serve bodies and key shares · US-019 verify · US-022 become an operator before launch |
 | Vault and access | US-011 store and import logins · US-012 safer logins · **US-012a programmatic sign-up and sign-in** · US-013 backup and sync · US-014 per-site authorisation · US-015 remote agents use my logins safely |
 
-**Functional requirements:** FR-1–FR-28, plus FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords) and FR-27a (protected sites).
+**Functional requirements:** FR-1–FR-28, plus FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-27a (protected sites) and FR-27b (decision models, local first).
 
 **Non-goals for Phase 1:**
 - no custody of keys, passwords or sessions;

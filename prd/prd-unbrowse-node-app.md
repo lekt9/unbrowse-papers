@@ -439,6 +439,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - FR-26: A changed script or module hash must mark the derivation stale and trigger re-learning.
 - FR-27: A human challenge must be handed to the user; the node never solves CAPTCHAs.
 - FR-27a: Calls to a route marked "protected" must go out from the calling node's own browser context with only that domain's cookies; if the site challenges, the call must run inside the node's browser, and a human challenge must go to the user.
+- FR-27b: Judgments in calling, browsing, learning and verifying (route choice among candidates, filling inputs from the task's own words, the next browser action, goal done or stuck, the goal request, parameter or constant, duplicate entries, real content or block page) must go through one decision-model interface (System One: Noul, Choice, Score with probabilities). The node must answer by rule first where a rule is exact, use a local Jev-family model (Jev, Clef, Clef Flash) on the device when one is installed, a hosted endpoint otherwise, batch all questions about one state into one request, and fall back to rules or a language model if no decision model is available.
 
 **Breadth and price schedules**
 
@@ -463,6 +464,8 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - **Status colours:** green is working or best, blue is informational or updated, amber needs attention, red is broken.
 
 ## 8. Technical considerations
+
+- **Decision models:** a local Jev-family model (Jev, Clef, Clef Flash) when installed, else the hosted System One endpoint (TypeSafe or the Codegraff gateway), pinned by model id; targets under 0.5 s per decision and one request per state. Measured on the hosted service: input filling 16/16 exact, tool choice 10/10, about 0.4 s per browser step. Local speed is a goal, not yet measured.
 
 - **Desktop app:** Tauri (Rust core, web UI). The core holds keys, the vault, the route learner, the body store, key shares and the relay. The web UI never touches key material.
 - **Browser:** reuse the existing Unbrowse client and extension relay (built, off in production) for mapping and signed-in calls.
