@@ -266,7 +266,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 **Acceptance criteria:**
 
-- [ ] The vault is backed up as one encrypted file to the user's iCloud Drive or Google Drive, or to an Unbrowse bucket if they have neither.
+- [ ] The vault is backed up as one encrypted file to the user's iCloud Drive or Google Drive, or any storage they choose (another of their own nodes counts). Unbrowse offers no backup storage.
 - [ ] Each backup records its version and hash on Arc under the user's identity.
 - [ ] Live sessions are excluded from backups by default.
 - [ ] If two devices change the same entry, the newer change wins and the older one is kept in history.
