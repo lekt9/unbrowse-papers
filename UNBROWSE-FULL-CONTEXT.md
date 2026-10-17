@@ -582,36 +582,6 @@ Calibration: label at least 200 real replays (good / soft-failure) from the host
 - **Q4. Replay fee size and sample rate:** set from the nodes' 10% budget and §13.8 costs.
 - **Q5. Should J1's uncertain band (0.15–0.5) trigger a second, cheaper re-check**, e.g. a second Jev request with reordered options?
 
-#### 13.13 Sandboxes for replays (for operators who rent compute)
-
-**Unbrowse buys no sandboxes.** The network is decentralised: the protocol pays verifiers per agreed replay from the nodes' 10%, and each operator chooses its own compute. A sandbox provider sells to operators, not to Unbrowse, and the price that works is whatever leaves the operator a margin under that per-replay pay.
-
-A verifier can replay on its own machine, or rent a sandbox. A sandbox fit for replays needs:
-- **Size:** 1 vCPU and 1 GB is enough for HTTP replays. Protected routes (§8) need Chromium.
-- **Network:** clean egress, with private and loopback addresses blocked.
-- **Isolation:** no shared cookies between leases, and nothing persisted after the lease ends.
-- **Billing:** **per-second, with no minimum.**
-
-**What a replay pays the verifier, which caps what it can spend on compute.** All of these are assumptions to tune:
-- detail fee $0.0001;
-- the nodes' 10% is $0.00001 per paid fetch;
-- half of that goes to verification;
-- 1% of calls are sampled;
-- panels of 3.
-
-That gives about **$0.00017 per verifier per replay** before conversion. Under the current tokenomics (§11–§12), payouts settle in UNB through the routed default pool, which charges its proposed 4% LP fee. An operator who cashes out to USDC pays it again, so they net about **$0.000154**. Subtract the Jev check ($0.00004–0.00013) and **about $0.00002–0.0001 per replay is left for compute**.
-
-Early on, the **10% protocol rewards reserve** (100M UNB, for early contributor and node incentives, not new issuance) can top up replay pay while fee volume is small. Slashed stake is **burned**, so it never adds to verifier pay.
-
-| Replay | Typical time | At $0.04/h | At $0.067/h (E2B/Daytona list) | At $0.10/h (browser services) |
-|---|---|---|---|---|
-| HTTP | ~2 s | $0.00002 | $0.00004 | $0.00006 |
-| In-browser (protected) | ~10 s | $0.00011 | $0.00019 | $0.00028 |
-
-So an operator renting compute breaks even on HTTP replays at up to about $0.067/h; at $0.10/h it breaks even only when the Jev check is lean. In-browser replays pay only at about $0.04 per hour or less, or with a lower sample rate for protected routes. **A one-minute minimum (≈$0.0007 at $0.04/h) makes every replay a loss.**
-
-The same logic applies to running a whole node in a rented box: it pays when the node's earnings from its roles (60% of its routes' detail fees, 90% of its skills' fees, and service pay) exceed the box's hourly cost. That is the operator's decision, not the protocol's.
-
 ### 14. Identity, sign-in and the vault
 
 Source: notes §10; whitepaper §7 and §13; PRD FR-1–FR-4 and FR-14–FR-18.
