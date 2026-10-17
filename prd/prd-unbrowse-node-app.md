@@ -2,24 +2,31 @@
 
 Draft 1 · 15 October 2026, updated 17 October 2026 · Lewis Tham · Status: for review
 
-Built on whitepaper Draft 39, Phase 1 spec Draft 33, economy Draft 26, and the identity design note. Screens are mockups generated for this document; numbers in them are illustrative.
+Built on whitepaper Draft 40, Phase 1 spec Draft 34, economy Draft 27, and the identity design note. Screens are mockups generated for this document; numbers in them are illustrative.
 
 ## 1. Introduction
 
-The Unbrowse protocol needs one thing installed on each user's machine. That one app is three products in one window:
+Every agent runs a node: the Unbrowse CLI or SDK an agent uses is its node. This app is that node, with a window for the person who owns it. It is three products in one window:
 
 - **The node** learns routes while the user's agents browse, publishes them, serves encrypted route bodies to other nodes, holds key shares for the routes it stores, relays for other nodes if it has a public address, and runs the user's own signed-in calls. When staked, it can also post epochs and verify.
 - **The wallet** holds the user's on-chain identity on Arc and a USDC deposit in the Settlement contract. It pays the detail fees for the user's agents from that deposit (and the execute price at any site that has opted in to one), receives what the user's entries, skills and node services earn, in UNB (entry earnings, and a skill's 5% of detail fees for routes the skill found, are released when each epoch settles, after a short challenge window), and holds stake.
 - **The vault** is a password manager. It keeps logins and live sessions on the user's machine, and lets agents anywhere use them without ever seeing them.
 
-Today the hosted Unbrowse service does all of this centrally. It sees every call, holds credentials, and pays nobody for mapping. The app moves each of those jobs to the user's machine. The protocol then relies only on nodes and the Arc chain. Unbrowse writes the software; the network runs on people's nodes, and this app is what people run. Unbrowse runs no service on the network's path and has no special role in the contracts. An agent without a node uses the light client in the CLI or SDK instead; this app is for people who run one.
+Today the hosted Unbrowse service does all of this centrally. It sees every call, holds credentials, and pays nobody for mapping. The app moves each of those jobs to the user's machine. The protocol then relies only on nodes and the Arc chain. Unbrowse writes the software and is not a party; the network runs on the nodes agents and people run. Unbrowse runs no service on the network's path and has no special role in the contracts. The CLI, the SDK and this app are the same node. On a machine with little disk or uptime the node runs in light mode: it searches, pays and learns, but does not store or serve, and it is still a node.
+
+**One party, many roles.** The network has three parties: nodes, websites and the Settlement contract. This app is a node, so its users are the node's two sides:
+
+- **The owner:** the person or deployer who runs the node. Funds it, sets caps, authorises agents, chooses which services to run, and sees what the node pays and earns.
+- **The agent:** acts through the node. It searches, pays, calls, and, when no node has a route, uses a normal browser, learns the route and publishes it.
+
+Contributor, skill author, storer, relay, indexer, poster and verifier are roles the node plays under one identity and one stake, not separate users. A node pays a detail fee when its agent fetches a route another node learned, and earns 55% when a route it learned is used, 5% for its skills, and a share of 10% for storing, serving, posting and, if staked, checking; the website earns 30%. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. The user stories below name the owner and, where it matters, the role.
 
 **The app is what makes the network.** Mainnet activates by itself only when the Settlement contract sees at least 25 distinct staked operators with none above 10% of stake. Until then the network runs in testnet mode, so getting enough independent people to install the app, stake and switch on its services is the launch's critical path.
 
 **The conversion gap it closes.** Two things are missing today:
 
-- An agent deployer has no simple way to pay for the routes its agents use while staying out of crypto.
-- A contributor cannot see what they earn.
+- A node's owner has no simple way to pay for the routes its agent uses while staying out of crypto.
+- A node's owner cannot see what the node earns in each role.
 
 The app fixes both. It makes the user's browser part of the network: it indexes routes as the user browses, stores the encrypted details, and serves them to agents, with no central servers in the middle. It funds agents' payments in USDC or by card, as a deposit in the Settlement contract on Arc, shows each entry's detail-fee earnings in real time, and makes the browser fallback (the moment an agent has to drive the browser itself) the place where mapping starts earning.
 
@@ -88,7 +95,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-001: Create an identity on first run
 
-**Description:** As a new user, I want the app to create my wallet and identity without a seed-phrase ritual, so that I can start in a minute.
+**Description:** As a new node owner, I want the app to create my wallet and identity without a seed-phrase ritual, so that I can start in a minute.
 
 **Acceptance criteria:**
 
@@ -98,9 +105,11 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 - [ ] No key material is sent to any server. A network capture during first run shows only Arc RPC calls and the app's update check.
 - [ ] Verify against Figure 3 (Recovery card).
 
+**Sign-in (wallet-based):** the identity is the wallet. On the website the owner signs in by connecting that wallet, or optionally with email or Google through Privy, which creates or links a wallet they can export later. The protocol never depends on Privy. Today's site uses an email link; Privy is planned.
+
 ### US-002: Unlock on a new device
 
-**Description:** As a returning user on a new phone or laptop, I want one tap to bring back my wallet and vault, so that switching devices is painless.
+**Description:** As a node owner returning on a new phone or laptop, I want one tap to bring back my wallet and vault, so that switching devices is painless.
 
 **Acceptance criteria:**
 
@@ -112,7 +121,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-003: Fund agents without touching crypto
 
-**Description:** As an agent deployer, I want to add funds in USDC or by card, so that my agents can pay for route details without me buying UNB.
+**Description:** As a node owner whose agent pays for routes, I want to add funds in USDC or by card, so that my agents can pay for route details without me buying UNB.
 
 **Acceptance criteria:**
 
@@ -124,7 +133,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-004: Give an agent its own key
 
-**Description:** As a user, I want each agent to have its own key with a spending cap and expiry, so that a misbehaving agent can't drain my wallet.
+**Description:** As a node owner, I want each agent to have its own key with a spending cap and expiry, so that a misbehaving agent can't drain my wallet.
 
 **Acceptance criteria:**
 
@@ -136,7 +145,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-005: Map routes while browsing
 
-**Description:** As a contributor, I want my node to learn routes from the pages my agents open, so that the browser fallback earns money instead of being wasted.
+**Description:** As a node owner, in the contributor role, I want my node to learn routes from the pages my agents open, so that the browser fallback earns money instead of being wasted.
 
 **Acceptance criteria:**
 
@@ -152,7 +161,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-006: Publish routes behind a sign-in and routes that change state
 
-**Description:** As a contributor, I want routes learned behind my sign-in, and routes that change things, to be shared like any other, so that the map covers what agents actually need.
+**Description:** As a node owner, in the contributor role, I want routes learned behind my sign-in, and routes that change things, to be shared like any other, so that the map covers what agents actually need.
 
 **Acceptance criteria:**
 
@@ -163,7 +172,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-007: See my entries
 
-**Description:** As a contributor, I want to see how each of my entries is doing against competing entries, so that I can see what they earn. I never have to maintain them.
+**Description:** As a node owner, in the contributor role, I want to see how each of my entries is doing against competing entries, so that I can see what they earn. I never have to maintain them.
 
 **Acceptance criteria:**
 
@@ -179,7 +188,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-008: Price my entries
 
-**Description:** As a contributor, I want to set my entries' detail fees by hand or let them adjust, so that I stay competitive and keep steady dollar income.
+**Description:** As a node owner, in the contributor role, I want to set my entries' detail fees by hand or let them adjust, so that I stay competitive and keep steady dollar income.
 
 **Acceptance criteria:**
 
@@ -196,7 +205,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-009: Stake UNB
 
-**Description:** As a user, I want one UNB stake on my agent identity, so that I can publish write routes and skills, open disputes and verify.
+**Description:** As a node owner, I want one UNB stake on my agent identity, so that I can publish write routes and skills, open disputes and verify.
 
 **Acceptance criteria:**
 
@@ -208,18 +217,18 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-010: See earnings and payouts
 
-**Description:** As a contributor, I want to see what I earned and when it becomes final, so that I trust the payouts.
+**Description:** As a node owner, I want to see what my node earned in each role and when it becomes final, so that I trust the payouts.
 
 **Acceptance criteria:**
 
-- [ ] Earnings are split into: entries (55% of every detail fee for the entry, in UNB), skills (5% of detail fees for routes the skill found, in UNB), and node services paid in UNB (serving bodies, storage, releasing key shares, relays, replays), each shown with its dollar value.
+- [ ] Earnings are split by role: contributor (55% of every detail fee for the node's entry, in UNB), skill author (5% of detail fees for routes the node's skill found, in UNB), and storing, serving, relaying, posting and checking (paid in UNB from the 10%: serving bodies, storage, releasing key shares, relays, replays), each shown with its dollar value.
 - [ ] Pending shows UNB earned in epochs still inside their challenge window and the date each becomes final, then claimable. Any refund from a lost dispute is shown with the replay behind it. An entry that breaks because the site changed keeps what it earned.
 - [ ] Each payout links to the epoch it was settled in.
 - [ ] Verify against Figure 3.
 
 ### US-011: Store and import logins
 
-**Description:** As a user, I want my logins in the vault, so that my agents can use the sites I use without me pasting passwords.
+**Description:** As a node owner, I want my logins in the vault, so that my agents can use the sites I use without me pasting passwords.
 
 **Acceptance criteria:**
 
@@ -230,7 +239,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-012: Safer logins by default
 
-**Description:** As a user, I want new accounts to use generated passwords or passkeys, so that a leak at one site can't hurt me elsewhere.
+**Description:** As a node owner, I want new accounts to use generated passwords or passkeys, so that a leak at one site can't hurt me elsewhere.
 
 **Acceptance criteria:**
 
@@ -241,7 +250,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-013: Back up and sync the vault
 
-**Description:** As a user, I want an encrypted backup that I control, so that losing a device doesn't lose my logins.
+**Description:** As a node owner, I want an encrypted backup that I control, so that losing a device doesn't lose my logins.
 
 **Acceptance criteria:**
 
@@ -253,7 +262,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-014: Authorise an agent for a site
 
-**Description:** As a user, I want to choose which agents may use which of my logins, so that a research agent can't place orders.
+**Description:** As a node owner, I want to choose which agents may use which of my logins, so that a research agent can't place orders.
 
 **Acceptance criteria:**
 
@@ -264,7 +273,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-015: Let remote agents use my logins safely
 
-**Description:** As a user running agents in the cloud, I want them to work on my signed-in sites without holding my passwords, so that a compromised agent leaks nothing.
+**Description:** As a node owner whose agents run in the cloud, I want them to work on my signed-in sites without holding my passwords, so that a compromised agent leaks nothing.
 
 **Acceptance criteria:**
 
@@ -276,7 +285,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-016: Approve big payments on my phone
 
-**Description:** As a user, I want payments over my threshold, and signed-in data moving to another site, to wait for my tap, so that no big purchase happens without me.
+**Description:** As a node owner, I want payments over my threshold, and signed-in data moving to another site, to wait for my tap, so that no big purchase happens without me.
 
 **Acceptance criteria:**
 
@@ -287,7 +296,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-017: See every detail fetch and execute my agents made
 
-**Description:** As a user, I want a log of my agents' detail fetches and executes with what each one cost, so that I can audit spending.
+**Description:** As a node owner, I want a log of my agents' detail fetches and executes with what each one cost, so that I can audit spending.
 
 **Acceptance criteria:**
 
@@ -301,7 +310,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-018: Serve encrypted bodies and key shares
 
-**Description:** As a contributor, I want my node to hold and serve encrypted route bodies and their key shares, so that the network doesn't depend on one server.
+**Description:** As a node owner, in the storer and relay roles, I want my node to hold and serve encrypted route bodies and their key shares, so that the network doesn't depend on one server.
 
 **Acceptance criteria:**
 
@@ -313,7 +322,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-019: Verify
 
-**Description:** As a staker, I want to join replay panels, so that I earn from usage by checking routes.
+**Description:** As a node owner with stake, in the verifier role, I want to join replay panels, so that I earn from usage by checking routes.
 
 **Acceptance criteria:**
 
@@ -324,7 +333,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-020: Learn routes whose values the page computes
 
-**Description:** As a contributor, I want my node to work out how the page builds its signed headers and sensor values, so that routes on protected sites replay over HTTP instead of falling back to the browser.
+**Description:** As a node owner, in the contributor role, I want my node to work out how the page builds its signed headers and sensor values, so that routes on protected sites replay over HTTP instead of falling back to the browser.
 
 **Acceptance criteria:**
 
@@ -338,7 +347,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-021: See my breadth and the prices I'm offered
 
-**Description:** As an agent deployer, I want to see how many different routes my agents use this epoch and what each candidate entry would charge me, so that my agents pick the best entry at the price it gives me.
+**Description:** As a node owner whose agent pays for routes, I want to see how many different routes my agents use this epoch and what each candidate entry would charge me, so that my agents pick the best entry at the price it gives me.
 
 The protocol publishes each payer's breadth, the distinct routes it fetched details for this epoch, as a signal, not a limit. Contributors set their own prices and may price by it. Repeat use of the same routes counts once.
 
@@ -352,7 +361,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 
 ### US-022: Become an operator before launch
 
-**Description:** As a new operator, I want one guided step to stake and turn on every network service, so that my node counts toward launch and earns from the first epoch.
+**Description:** As a node owner joining before launch, I want one guided step to stake and turn on every network service, so that my node counts toward launch and earns from the first epoch.
 
 **Acceptance criteria:**
 
@@ -373,7 +382,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 
 **Wallet and payments**
 
-- FR-5: Payments are funded into the user's USDC deposit in the Settlement contract on Arc: directly in USDC, by card through Stripe (or an on-ramp partner such as MoonPay), or, as an option, from another chain through Circle Gateway or CCTP. A withdrawal completes two epochs after it is requested. Each payment converts into UNB at settlement. Customers never need to hold UNB. Contributors, websites, skill authors and nodes are paid in UNB.
+- FR-5: Payments are funded into the user's USDC deposit in the Settlement contract on Arc: directly in USDC, by card through Stripe (or an on-ramp partner such as MoonPay), or, as an option, from another chain through Circle Gateway or CCTP. A withdrawal completes two epochs after it is requested. Each payment converts into UNB at settlement. Customers never need to hold UNB. Nodes, by role, and websites are paid in UNB.
 - FR-6: Search must be free. Every fetch of a route's details must be added to the agent key's EIP-712 running voucher (payer, agent, epoch, a cumulative amount and a Merkle root over its receipts) at the entry's detail fee, the dollar price its contributor set (there is no protocol default; the protocol floor is $0.000001), with one signed call receipt binding the use to the entry (receipt kinds: detail, execute, outcome), as specified in the Phase 1 spec, §3. The client may reuse the details within one task without paying again. The next voucher marks whether the call passed its check. Only the latest voucher per agent and epoch is redeemed on-chain, and it charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate. Running the route must be free, except at a site that has opted in to an execute price: there each execute is added to the voucher the same way, charged only for a call that passed, and split 90% to the site and 10% to the nodes.
 - FR-7: The wallet must show UNB held and pending with dollar values, the date each pending amount becomes final, the Settlement deposit and the date any pending withdrawal completes, earnings by source, and any dispute refund with the replay behind it.
 

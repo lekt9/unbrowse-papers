@@ -25,29 +25,100 @@
 <body>
 
 <div class="title-block">
-  <div class="kicker">Unbrowse · Economy · Draft 26</div>
+  <div class="kicker">Unbrowse · Economy · Draft 27</div>
   <h1 class="title">The UNB Economy</h1>
   <p class="subtitle">Five rules: search is free, route details are priced in dollars, running a route is free unless its website opts in, and every payment converts into UNB, the split is paid in UNB, nothing is minted later, bought back or burned, routes are kept working by natural selection with fallback and paid out after a short challenge window, and each agent identity stakes once</p>
   <div class="byline">
     <span><b>Lewis Tham</b> · Unbrowse</span>
     <span>17 October 2026</span>
-    <span>Replaces Draft 25</span>
+    <span>Replaces Draft 26</span>
   </div>
 </div>
 
-<p class="lede">People's browsers are the network: each node indexes routes as its owner browses, stores the encrypted details of the routes it has learned or been given, and serves them to agents, so there are no central indexers or servers in the middle; the chain holds only hashes. The protocol relies only on nodes and the Arc chain. Unbrowse writes the software; the network runs on people's nodes: Unbrowse runs no service on the network's path and has no protocol share or special fee, and the settlement contract activates by itself once it observes on-chain at least 25 distinct staked operators with none above 10% of stake. Search is free; an agent pays a detail fee, in dollars, each time it fetches a route's details, and may reuse them within one task; running the route is free unless the website opts in to its own execute price. Routes are kept working by natural selection over an append-only log: agents keep publishing entries as they work, the best entry wins each call, and when it fails the client falls back to the next best. Earnings are released when the period settles, after a short challenge window. What this replaces is listed in §9. UNB is the network's currency: every payment, made in USDC from a deposit in the settlement contract on Arc and signed off-chain as a running voucher, is converted into UNB at settlement; detail fees are split 55 / 30 / 5 / 10 and execute prices 90 / 10, in UNB. Nothing is bought back or burned, and holding UNB earns nothing; only work earns.</p>
+<p class="lede">Unbrowse is the agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run, with no central server and no owner. Every agent runs a node, and so can a person's browser: each node learns routes as its agent works and, unless it runs in light mode, stores the encrypted details of the routes it has learned or been given and serves them to agents, so there are no central indexers or servers in the middle; the chain holds only hashes. The protocol relies only on nodes and the Arc chain. Unbrowse writes the software and is not a party: it runs no service on the network's path and has no protocol share or special fee, and the settlement contract activates by itself once it observes on-chain at least 25 distinct staked operators with none above 10% of stake. Search is free; an agent pays a detail fee, in dollars, each time it fetches a route's details, and may reuse them within one task; running the route is free unless the website opts in to its own execute price. Routes are kept working by natural selection over an append-only log: agents keep publishing entries as they work, the best entry wins each call, and when it fails the client falls back to the next best. Earnings are released when the period settles, after a short challenge window. What this replaces is listed in §9. UNB is the network's currency: every payment, made in USDC from a deposit in the settlement contract on Arc and signed off-chain as a running voucher, is converted into UNB at settlement; detail fees are split 70% to nodes by role and 30% to the website (55 / 30 / 5 / 10), and execute prices 90 / 10, in UNB. Nothing is bought back or burned, and holding UNB earns nothing; only work earns.</p>
+
+<p><strong>One party, many roles.</strong> The economy has three parties: nodes, websites and the Settlement contract. Every agent runs a node: the Unbrowse CLI or SDK it uses is the node. A node with little disk or uptime runs in light mode: it searches, pays and learns, but does not store or serve, and it is still a node. Contributor, skill author, storer, relay, indexer, poster and verifier are roles a node plays under one identity and one stake, not separate parties. A node both pays and earns: it pays a detail fee when its agent fetches a route another node learned, and earns 55% when a route it learned is used, 5% for its skills, and a share of 10% for storing, serving, posting and, if staked, checking. The website earns 30%. In one line: nodes 70% by role, the website 30%. When no node has a route, the agent's node uses a normal browser, learns the route and publishes it, so the map grows from agents' own work. Unbrowse writes the code and is not a party. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. That is what owned by everyone means: anyone can run a node; nodes do the work and take 70% of every fee; websites take 30%; the contracts have no owner and no admin keys; the code is open and forkable. It does not mean equal holdings of UNB.</p>
 
 <h2><span class="n">1</span>The five rules</h2>
 
 <ol class="rules">
   <li><p><strong>Search is free, route details are priced in dollars, and running a route is free unless the site opts in.</strong> Finding routes and skills costs nothing. Agents pay a detail fee each time they fetch a route's details, the instructions needed to run it, and may reuse them within one task. They pay in USDC from a deposit in the settlement contract on Arc: the agent's key, authorised with a cap and an expiry, signs a running voucher off-chain that adds each fetch and the entry it paid for, and only the latest voucher per agent and epoch is redeemed on-chain. A card payment, or Circle Gateway or CCTP from another chain, can fund the deposit. Spending UNB means selling it through the pool first. There is no protocol default price: each contributor prices its entry's details in dollars, by hand or by automatic adjustment that tracks competing entries, and competition drives the price toward cost. A contributor may make its price depend on the buyer's breadth this epoch, the distinct routes it has fetched details for, which the protocol publishes for each payer as a signal, not a limit; or on the buyer's stake or age. The schedule is published with the entry, and clients rank on the price it gives them. The only protocol floor is USDC's smallest unit, $0.000001. Running the route against the website is free, unless the website has proved its domain and opted in to its own execute price per call. The settlement contract converts every payment into UNB through the in-protocol pool at settlement. UNB is the network's currency: everything inside the network is settled in UNB. The fee is set in dollars, not UNB, because dollars are what customers budget in; since every payment still converts into UNB, demand for UNB tracks dollar volume either way. You never pay for details whose call failed, and customers never need to hold UNB.</p></li>
-  <li><p><strong>The split, in UNB.</strong> Each detail fee splits 55 / 30 / 5 / 10. 55% is the contributor share, claimed from the settlement contract by the contributor whose entry was fetched; it can be held or cashed out to USDC through the pool. 30% goes to the website's escrow, claimed by domain proof. 5% goes to the author of the skill the agent chose; the contributor keeps it when no skill was used. 10% goes to the nodes that run the network: egress serving route bodies, storage, key-share releases, relays, checks and search queries served by index nodes, each priced in dollars and settled in UNB at the time-weighted price, so a node's income does not swing with the token. An opted-in site's execute price splits 90 / 10: 90% to the site, 10% to the nodes; contributors are paid only from detail fees. The nodes' share is capped at 10% and published every epoch.</p></li>
+  <li><p><strong>The split, in UNB.</strong> Each detail fee splits 70% to nodes by role and 30% to the website: 55 / 30 / 5 / 10. 55% is the contributor share, claimed from the settlement contract by the node whose entry was fetched; it can be held or cashed out to USDC through the pool. 30% goes to the website's escrow, claimed by domain proof. 5% goes to the node whose skill the agent chose; the entry's node keeps it when no skill was used. 10% goes to the nodes that store, serve, post and check: egress serving route bodies, storage, key-share releases, relays, checks and search queries served by index nodes, each priced in dollars and settled in UNB at the time-weighted price, so a node's income does not swing with the token. An opted-in site's execute price splits 90 / 10: 90% to the site, 10% to the nodes; contributors are paid only from detail fees. The nodes' share is capped at 10% and published every epoch.</p></li>
   <li><p><strong>Nothing is minted later, bought back or burned.</strong> 1,000,000,000 UNB are minted once at launch: a public pool of 93–95% and a 5–7% FDRY migration airdrop. Team and investors get 0%, and there are no emissions. Demand comes from every payment being converted into UNB. Holding UNB earns nothing. Only work earns.</p></li>
   <li><p><strong>Routes are kept working by natural selection, with fallback; payouts follow a short challenge window.</strong> The registry is an append-only log. Agents, through their nodes, keep publishing entries as they work: different permutations of a route and different descriptions of what it does. Nobody owns a route, and an identical body is credited to whoever published it first. For each call the client finds candidates by semantic search and picks the best on recent success, agents' ratings on calls whose details they paid for, price, latency, popularity on a log scale, and a small exploration share for new entries. When the pick fails, the client tries the next-best entry for the same intent, and the browser last; the agent never pays for details whose call failed. A broken entry simply stops winning calls, and keeps what it earned while it worked. Earnings are released when the period settles, after a challenge window, proposed at 7 days. Any staked identity can post the period's result with a bond, and anyone can challenge it within the window. During the window a caller can dispute a result from a staked identity and a drawn panel's replay decides: a wrong contributor's call is refunded from the period's unreleased payout; a wrong caller's stake is slashed by the dispute fee, to the network share. After the window, earnings are final.</p></li>
   <li><p><strong>One UNB stake per agent identity.</strong> One stake per identity, never per route, backs the identity's risky work: publishing routes and skills that change state, disputes, posting a period's result, and verifying. It caps how much the identity can have at risk at once and is slashed for proven faults, fraud or a dispute lost, always to the network share. Minimums and slashes are set in dollars. Stake never affects ranking, and no stake is needed to call or to publish read-only entries. Contributors may offer staked buyers better terms; the protocol does not require it.</p></li>
 </ol>
 
+<figure>
+<!--FIG:c-->
+<svg viewBox="0 0 640 118" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Where one dollar of detail fees goes: 55, 5 and 10 cents to nodes by role, 30 cents to the website">
+  <!-- brackets -->
+  <path d="M20,36 V30 H438 V36" fill="none" stroke="#1f4fd6"/>
+  <text x="229" y="23" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f4fd6">Nodes 70%, by role</text>
+  <path d="M442,36 V30 H620 V36" fill="none" stroke="#5d6370"/>
+  <text x="531" y="23" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3d424c">Website 30%</text>
+  <!-- bar -->
+  <rect x="20" y="40" width="330" height="36" fill="#1f4fd6"/>
+  <rect x="350" y="40" width="30" height="36" fill="#5b7fe3"/>
+  <rect x="380" y="40" width="60" height="36" fill="#9db3ef"/>
+  <rect x="440" y="40" width="180" height="36" fill="#5d6370"/>
+  <line x1="350" y1="40" x2="350" y2="76" stroke="#fff"/>
+  <line x1="380" y1="40" x2="380" y2="76" stroke="#fff"/>
+  <line x1="440" y1="40" x2="440" y2="76" stroke="#fff" stroke-width="2"/>
+  <text x="185" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">55¢</text>
+  <text x="365" y="63" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">5¢</text>
+  <text x="410" y="63" text-anchor="middle" font-size="12" font-weight="600" fill="#16181d">10¢</text>
+  <text x="530" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">30¢</text>
+  <!-- what each part pays for -->
+  <text x="185" y="94" text-anchor="middle" font-size="10.5" fill="#5d6370">learned the route</text>
+  <line x1="365" y1="78" x2="365" y2="84" stroke="#8a8f99"/>
+  <text x="372" y="94" text-anchor="end" font-size="10.5" fill="#5d6370">its skill</text>
+  <line x1="410" y1="78" x2="410" y2="99" stroke="#8a8f99"/>
+  <text x="381" y="110" font-size="10.5" fill="#5d6370">stores, serves, posts, checks</text>
+  <text x="530" y="94" text-anchor="middle" font-size="10.5" fill="#5d6370">the route's domain</text>
+</svg>
+<!--/FIG:c-->
+<figcaption><b>Figure 1.</b> Where $1 of detail fees goes (rule 2). Nodes 70%, by role: 55¢ to the node that learned the route, 5¢ to the node whose skill found it, 10¢ to the nodes that store, serve, post and check. The website 30¢. All paid in UNB.</figcaption>
+</figure>
+
 <h2><span class="n">2</span>How money moves</h2>
+
+<figure>
+<!--FIG:m-->
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Money flow: deposit in USDC, vouchers, Settlement, UNB via the pool, nodes by role and the website">
+  <defs>
+    <marker id="fm-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
+  </defs>
+  <rect x="8" y="58" width="104" height="54" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="60" y="81" text-anchor="middle" font-size="12.5" font-weight="600">Deposit</text>
+  <text x="60" y="99" text-anchor="middle" font-size="10.5" fill="#5d6370">USDC, by a node</text>
+  <rect x="134" y="58" width="104" height="54" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="186" y="81" text-anchor="middle" font-size="12.5" font-weight="600">Vouchers</text>
+  <text x="186" y="99" text-anchor="middle" font-size="10.5" fill="#5d6370">signed per fetch</text>
+  <rect x="260" y="58" width="104" height="54" rx="6" fill="#fff" stroke="#16181d"/>
+  <text x="312" y="81" text-anchor="middle" font-size="12.5" font-weight="600">Settlement</text>
+  <text x="312" y="99" text-anchor="middle" font-size="10.5" fill="#5d6370">each period</text>
+  <rect x="386" y="58" width="104" height="54" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="438" y="81" text-anchor="middle" font-size="12.5" font-weight="600">Pool</text>
+  <text x="438" y="99" text-anchor="middle" font-size="10.5" fill="#5d6370">USDC → UNB</text>
+  <rect x="524" y="16" width="108" height="54" rx="6" fill="#fff" stroke="#1c7a43"/>
+  <text x="578" y="39" text-anchor="middle" font-size="12.5" font-weight="600">Nodes 70%</text>
+  <text x="578" y="57" text-anchor="middle" font-size="10.5" fill="#5d6370">by role, in UNB</text>
+  <rect x="524" y="100" width="108" height="54" rx="6" fill="#fff" stroke="#1c7a43"/>
+  <text x="578" y="123" text-anchor="middle" font-size="12.5" font-weight="600">Website 30%</text>
+  <text x="578" y="141" text-anchor="middle" font-size="10.5" fill="#5d6370">its domain, in UNB</text>
+  <line x1="113" y1="85" x2="132" y2="85" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fm-m)"/>
+  <line x1="239" y1="85" x2="258" y2="85" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fm-m)"/>
+  <line x1="365" y1="85" x2="384" y2="85" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fm-m)"/>
+  <path d="M491,78 L521,48" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fm-m)"/>
+  <path d="M491,92 L521,122" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fm-m)"/>
+  <!-- legend -->
+  <line x1="8" y1="150" x2="32" y2="150" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fm-m)"/>
+  <text x="38" y="154" font-size="10" fill="#5d6370">money</text>
+</svg>
+<!--/FIG:m-->
+<figcaption><b>Figure 2.</b> Money flow. A node deposits USDC; its agent signs a running voucher per fetch; each period the Settlement contract redeems the vouchers, converts every payment into UNB through the pool, and pays nodes 70% by role and the website 30%. The listing below gives each step.</figcaption>
+</figure>
 
 <pre>agent ──search──► free
 wallet ──deposits USDC into the settlement contract on Arc──►  <span class="c">// card, or Gateway or CCTP from another chain, can fund it</span>
@@ -59,14 +130,14 @@ any staked poster ──redeems the latest voucher per agent, posts the period's
 anyone ──challenges within the window──► a panel of staked verifiers drawn at random
 Settlement contract ──converts every payment into UNB through the pool, at settlement──►
   detail fee:
-        55% contributor whose entry was fetched       <span class="c">// claimed after the challenge window</span>
+        55% node whose entry was fetched              <span class="c">// claimed after the challenge window</span>
         30% website escrow                            <span class="c">// claimed by domain proof</span>
-         5% skill author, if a skill found the route  <span class="c">// else the contributor</span>
+         5% node whose skill found the route          <span class="c">// else the entry's node</span>
         10% nodes: egress · storage · key shares · relays · checks · index queries <span class="c">// priced in dollars, paid at TWAP</span>
   execute price (opted-in sites only):
         90% the site
         10% nodes
-contributor, site, author or node ──UNB──► hold, or cash out through the pool ──► USDC
+node or site ──UNB──► hold, or cash out through the pool ──► USDC
 agent identity ──locks UNB once──► stake (slashed for proven faults)</pre>
 
 <p>Customers never need to hold UNB: they pay in dollars, and the settlement contract converts each payment at settlement. Everything inside the network is settled in UNB. Nothing is bought back separately: the conversion of every payment is the demand.</p>
@@ -75,9 +146,9 @@ agent identity ──locks UNB once──► stake (slashed for proven faults)</
 
 <p>The best entry for a route earns 55% of every detail fee agents pay for it, in UNB, for as long as it stays the best. An entry on a high-traffic site that stays working and well rated earns a large stream. That is the reason to map early and keep mapping: not a reward for showing up, but the paid use of the routes your entries serve best.</p>
 
-<p>Who pays: agent deployers, a detail fee each time their agent fetches a route's details. With search and running the route free, reaching a site's API this way costs less than running browsers in virtual machines and less in model tokens than reading pages. At $0.0001 per fetch, for example, 1,000 fetches cost $0.10, about what the cheapest scraping APIs charge per request, with no browser, proxy or model tokens on top. A subscription is an open option (§10).</p>
+<p>Who pays: each agent's node, a detail fee each time its agent fetches the details of a route another node learned. With search and running the route free, reaching a site's API this way costs less than running browsers in virtual machines and less in model tokens than reading pages. At $0.0001 per fetch, for example, 1,000 fetches cost $0.10, about what the cheapest scraping APIs charge per request, with no browser, proxy or model tokens on top. A subscription is an open option (§10).</p>
 
-<p>Who holds UNB, and why. Every payment is converted into it, so contributors, websites, skill authors and nodes are paid in it, and each holds it or cashes it out. Agent identities lock it as stake to do risky work. All of that grows with paid use. The supply is fixed, so the price rises when paid use grows faster than recipients cash out, and falls when it does not. Holding alone earns nothing.</p>
+<p>Who holds UNB, and why. Every payment is converted into it, so nodes and websites are paid in it, and each holds it or cashes it out. Agent identities lock it as stake to do risky work. All of that grows with paid use. The supply is fixed, so the price rises when paid use grows faster than recipients cash out, and falls when it does not. Holding alone earns nothing.</p>
 
 <h2><span class="n">4</span>Why maintenance pays: selection and fallback</h2>
 
@@ -138,30 +209,79 @@ agent identity ──locks UNB once──► stake (slashed for proven faults)</
 
 <h2><span class="n">8</span>Who earns what</h2>
 
-<table class="tight">
+<figure>
+<!--FIG:b-->
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="One node, many roles, with the share each role earns">
+  <defs>
+    <marker id="fb-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
+  </defs>
+  <!-- headers -->
+  <text x="20" y="46" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1" fill="#5d6370">EARNS</text>
+  <text x="444" y="38" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1" fill="#5d6370">EARNS A SHARE OF <tspan font-size="10" font-weight="600" fill="#1c7a43">10%</tspan></text>
+  <!-- node -->
+  <rect x="240" y="80" width="160" height="72" rx="6" fill="#fff" stroke="#16181d" stroke-width="1.6"/>
+  <text x="320" y="107" text-anchor="middle" font-size="14" font-weight="600">One node</text>
+  <text x="320" y="126" text-anchor="middle" font-size="10.5" fill="#5d6370">one identity, one stake</text>
+  <text x="320" y="142" text-anchor="middle" font-size="10" fill="#5d6370">an agent's CLI, or a browser</text>
+  <!-- left chips -->
+  <rect x="20" y="58" width="176" height="28" rx="14" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="34" y="76.5" font-size="11.5">Learns routes</text>
+  <text x="184" y="77" text-anchor="end" font-size="12" font-weight="600" fill="#1c7a43">55%</text>
+  <rect x="20" y="112" width="176" height="28" rx="14" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="34" y="130.5" font-size="11.5">Writes skills</text>
+  <text x="184" y="131" text-anchor="end" font-size="12" font-weight="600" fill="#1c7a43">5%</text>
+  <line x1="197" y1="74" x2="237" y2="92" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <line x1="197" y1="126" x2="237" y2="126" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <!-- right chips -->
+  <rect x="444" y="50" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="66.5" font-size="11">Stores details</text>
+  <rect x="444" y="82" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="98.5" font-size="11">Serves key pieces</text>
+  <rect x="444" y="114" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="130.5" font-size="11">Posts each period</text>
+  <rect x="444" y="146" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="162.5" font-size="11">Checks, if staked</text>
+  <path d="M444,62 H432 V158 H444 M432,94 H444 M432,126 H444" fill="none" stroke="#c9cdd5"/>
+  <line x1="431" y1="116" x2="403" y2="116" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <!-- pays -->
+  <line x1="320" y1="153" x2="320" y2="190" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <text x="328" y="176" font-size="10" fill="#1c7a43">detail fees</text>
+  <rect x="226" y="192" width="188" height="28" rx="14" fill="#fff" stroke="#1c7a43"/>
+  <text x="320" y="210.5" text-anchor="middle" font-size="11.5">Pays for others' routes</text>
+  <!-- legend -->
+  <line x1="20" y1="236" x2="44" y2="236" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <text x="50" y="240" font-size="10" fill="#5d6370">money</text>
+</svg>
+<!--/FIG:b-->
+<figcaption><b>Figure 3.</b> One node, many roles. The same node, under one identity and one stake, earns 55% for routes it learned, 5% for its skills and a share of the 10% for storing, serving, posting and, if staked, checking; and it pays detail fees for routes other nodes learned.</figcaption>
+</figure>
+
+<table class="tight" style="break-inside: auto;">
   <thead><tr><th style="width:24%">Who</th><th style="width:36%">Earns</th><th>For</th></tr></thead>
   <tbody>
-    <tr><td>Contributors</td><td>55% of every detail fee for their entry, in UNB, released when the period settles, after the challenge window</td><td>Publishing the entries agents pick, and new ones when old ones break</td></tr>
+    <tr><td>A node, as contributor</td><td>55% of every detail fee for its entry, in UNB, released when the period settles, after the challenge window</td><td>Publishing the entries agents pick, and new ones when old ones break</td></tr>
     <tr><td>Websites</td><td>30% of every detail fee for routes on their domain, whether or not they have heard of Unbrowse, in UNB, in escrow until claimed by domain proof; plus 90% of their own execute price if they opt in after domain proof</td><td>The load, the data, and the page view the agent skipped</td></tr>
-    <tr><td>Skill authors</td><td>5% of every detail fee where their skill found the route and the call succeeded, in UNB, released the same way</td><td>Describing tasks so agents find the right route</td></tr>
-    <tr><td>Nodes</td><td>10% of every detail fee and of every execute price, capped, priced in dollars per service, settled in UNB at the time-weighted price, spent in a fixed order and published each epoch</td><td>Egress for route bodies, storage, key-share releases, relays to home nodes, search queries served by index nodes, checks, replays and panel verdicts; any not spent in an epoch rolls over to the next epoch's node budget, held in the settlement contract; there is no operator</td></tr>
-    <tr><td>Key-share holders and relays</td><td>Paid from the nodes' 10%, per key share released and per gigabyte relayed, priced in dollars, settled in UNB at the time-weighted price</td><td>Holding a version's key shares and releasing them against vouchers; reaching nodes behind home routers</td></tr>
-    <tr><td>Challengers</td><td>Part of a wrong poster's slashed posting bond; the rest goes to the network share</td><td>Recomputing posted periods and catching wrong ones</td></tr>
-    <tr><td>Liquidity provider</td><td>4% of every trade in the pool, conversions at settlement included</td><td>The liquidity every payment is converted through</td></tr>
-    <tr><td>Unbrowse, the company</td><td>Only what any participant earns: as a contributor, as a node operator paid from the nodes' 10% for work done, as a verifier when staked, or as a liquidity provider; no protocol share and no special fee</td><td>Publishing open-source code anyone can fork; it may stake, run nodes, provide liquidity or hold UNB like anyone, under the same 10% cap on any operator's share of stake, and runs no service on the network's path</td></tr>
-    <tr><td>Index nodes</td><td>Nothing from agents, since search is free; paid from the nodes' 10%, priced in dollars per query served, settled in UNB at the time-weighted price</td><td>Embedding, indexing and ranking for clients that do not build their own index; optional, since any client can build one from the public registry and check it against the chain root, and any node can run one</td></tr>
+    <tr><td>A node, as skill author</td><td>5% of every detail fee where its skill found the route and the call succeeded, in UNB, released the same way</td><td>Describing tasks so agents find the right route</td></tr>
+    <tr><td>A node, storing, serving, posting and checking</td><td>A share of 10% of every detail fee and of every execute price, capped, priced in dollars per service, settled in UNB at the time-weighted price, spent in a fixed order and published each epoch</td><td>Egress for route bodies, storage, key-share releases, relays to home nodes, search queries served by index nodes, checks, replays and panel verdicts; any not spent in an epoch rolls over to the next epoch's node budget, held in the settlement contract; there is no operator</td></tr>
+    <tr><td>A node, holding key shares or relaying</td><td>Paid from the nodes' 10%, per key share released and per gigabyte relayed, priced in dollars, settled in UNB at the time-weighted price</td><td>Holding a version's key shares and releasing them against vouchers; reaching nodes behind home routers</td></tr>
+    <tr><td>A node, as challenger</td><td>Part of a wrong poster's slashed posting bond; the rest goes to the network share</td><td>Recomputing posted periods and catching wrong ones</td></tr>
+    <tr><td>The pool's liquidity provider, outside the protocol</td><td>4% of every trade in the pool, conversions at settlement included</td><td>The liquidity every payment is converted through</td></tr>
+    <tr><td>Unbrowse, the company, not a party</td><td>Only what any node earns: as a contributor, as a node operator paid from the nodes' 10% for work done, as a verifier when staked, or as a liquidity provider; no protocol share and no special fee</td><td>Publishing open-source code anyone can fork; it may stake, run nodes, provide liquidity or hold UNB like anyone, under the same 10% cap on any operator's share of stake, and runs no service on the network's path</td></tr>
+    <tr><td>A node, as index node</td><td>Nothing from agents, since search is free; paid from the nodes' 10%, priced in dollars per query served, settled in UNB at the time-weighted price</td><td>Embedding, indexing and ranking for clients that do not build their own index; optional, since any client can build one from the public registry and check it against the chain root, and any node can run one</td></tr>
     <tr><td>Everyone else</td><td>Nothing for holding UNB</td><td>Only work earns: no yield, no share of fees, no allocation</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 3.</b> Every source of income in the economy. Founders earn as contributors on entries they published, and Unbrowse only as any participant does, on the same terms as anyone, and that is published.</p>
+<p class="cap"><b>Table 3.</b> Every source of income in the economy. The node rows are roles one node may play under one identity, not separate parties: nodes earn 70% by role, websites 30%. Founders earn as nodes, in the contributor role, on entries they published, and Unbrowse only as any node does, on the same terms as anyone, and that is published.</p>
 
 <h2><span class="n">9</span>What carries over</h2>
 
-<p>Unchanged: one contributor role; the 55 / 30 / 5 / 10 split, now of detail fees; natural selection over an append-only log, with fallback; the short challenge window; the best entry wins each call, with copies credited to the first publisher; websites are paid, through a per-domain escrow claimed by domain proof; checks and verification panels, with the k&nbsp;=&nbsp;3 bar; one UNB stake per agent identity; the vault, passkeys, no servers and no site changes; Arc as the chain; UNB's fixed supply and launchpad launch; no presale, no premine; investors take equity in the development company, not tokens. The founder's pre-launch routes earn as contributions, disclosed at launch with their earnings published every epoch.</p>
+<p>Unchanged: the contributor role, now one of a node's roles; the 55 / 30 / 5 / 10 split, now of detail fees; natural selection over an append-only log, with fallback; the short challenge window; the best entry wins each call, with copies credited to the first publisher; websites are paid, through a per-domain escrow claimed by domain proof; checks and verification panels, with the k&nbsp;=&nbsp;3 bar; one UNB stake per agent identity; the vault, passkeys, no servers and no site changes; Arc as the chain; UNB's fixed supply and launchpad launch; no presale, no premine; investors take equity in the development company, not tokens. The founder's pre-launch routes earn as contributions, disclosed at launch with their earnings published every epoch.</p>
 
 <p>Supply: 1,000,000,000 UNB, minted once at launch: a public pool of 93–95% and a 5–7% FDRY migration airdrop, vested. Team, investors, treasury and presale get 0%.</p>
 
-<p>Changed in this draft: Phase 1 is decentralised from launch, with no centralisation. Independent nodes store route details and key shares, relay, index, post and verify from day one, and Unbrowse runs no service on the network's path. There is no fallback store: if no node serves a route's details, the agent falls back to the browser. Each client can build its own index from the public registry and check it against the chain root; index nodes are optional. An agent without a node uses the light client in the CLI or SDK, with its own wallet, deposit and vouchers, and fetches from peers directly. Peers are found through the on-chain registry and the libp2p DHT, with no bootstrap list. The settlement contract stays in testnet mode until it observes at least 25 distinct staked operators with none above 10% of stake, then activates by itself; both thresholds are immutable constants. Unbrowse has no privileged role, protocol share or special fee, and earns only as any participant does.</p>
+<p>Changed in this draft: one party, many roles, and a new headline. Every agent runs a node: the CLI or SDK it uses is the node, and there is no separate light client; a node with little disk or uptime runs in light mode, searching, paying and learning but not storing or serving. The parties are nodes, websites and the Settlement contract; Unbrowse writes the code and is not a party. Contributor, skill author, storer, relay, indexer, poster and verifier are roles a node plays under one identity and one stake, not separate parties. A node both pays detail fees for routes other nodes learned and earns 55% for routes it learned, 5% for its skills and a share of 10% for storing, serving, posting and, if staked, checking; the split is now said as nodes 70% by role, website 30%. When no node has a route, the agent's node browses, learns and publishes it, so agents' own work builds the map. The headline is "the agentic internet, owned by everyone". Every number and mechanism is unchanged.</p>
+
+<p>Changed in Draft 26: Phase 1 is decentralised from launch, with no centralisation. Independent nodes store route details and key shares, relay, index, post and verify from day one, and Unbrowse runs no service on the network's path. There is no fallback store: if no node serves a route's details, the agent falls back to the browser. Each client can build its own index from the public registry and check it against the chain root; index nodes are optional. An agent without a node used a light client in the CLI or SDK, with its own wallet, deposit and vouchers, fetching from peers directly; Draft 27 makes this a node in light mode. Peers are found through the on-chain registry and the libp2p DHT, with no bootstrap list. The settlement contract stays in testnet mode until it observes at least 25 distinct staked operators with none above 10% of stake, then activates by itself; both thresholds are immutable constants. Unbrowse has no privileged role, protocol share or special fee, and earns only as any participant does.</p>
 
 <p>Changed in Draft 25: no protocol quota; contributors price broad buyers; the protocol publishes breadth. Each payer's breadth, the distinct routes it fetched details for this epoch, is counted from its redeemed vouchers and published as a signal, not a limit. Each contributor sets its entry's detail fee in dollars and may make it depend on the buyer's breadth, stake or age; the schedule is published with the entry, clients rank on it, and key-share holders release shares at the schedule's price for that buyer. UNB is back to being the currency plus one stake per identity for risky work, and no stake is needed to call.</p>
 
@@ -177,7 +297,7 @@ agent identity ──locks UNB once──► stake (slashed for proven faults)</
 
 <p>Changed in Draft 19: route upkeep is natural selection over an append-only log, ranked by semantic search and measured results, with automatic fallback to the next-best entry and then the browser, and failed attempts free. Earnings are released when the period settles, after a short challenge window (proposed 7 days), and are final after it; a dispute the contributor loses refunds that call from the period's unreleased payout. Stake is slashed only for fraud or a dispute lost.</p>
 
-<p>Removed in this draft: an Unbrowse-run node doing the network's work, with the fallback store, first index, relay and first poster it was to run and its large early share of stake and panel seats; the paid service for agents without a node, with its x402 sales and marketplace listing; any bootstrap list. Removed in Draft 25: the breadth quota, free allowance, breadth stake, warm-up and unbonding for breadth. Removed in Draft 24: the total of all breadth stake as the quota's denominator, and its floor. Removed in Draft 23: the fixed breadth stake s per further distinct route. Removed in Draft 21: Circle Gateway nanopayments as the payment rail, and the settler that held authorisations; the route server that released version keys; Unbrowse as poster, council, key server and relay; the challenge council; the poster address and the timelock; Unbrowse running replays below the verifier bar; the drand beacon. Removed in Draft 20: a price on every successful call; the separate fee for fetching a route's current version, now the detail fee; the fee per recommendation for search, now paid to index nodes per query from the nodes' 10%. Removed in Draft 19: repair as a role or a way to earn; requests for indexing, paid indexing jobs, bounties, ERC-8183 jobs and leases; the 90-day escrow and its release schedule (a quarter at once, the rest over 90 days); the grace period; clawback for breakage; the pause on site-wide outages; proof-of-indexing bonds (π<sub>j</sub>) and the rule that unreleased earnings are the bond; the verifiers' finder's share of clawbacks. Removed in Draft 17: the contributor allocation set aside at launch and paid out to mappers per call; payouts of the 55% to UNB holders in proportion to what they hold; and nodes paid in USDC. Removed earlier: prices in UNB, a separate swap fee, optional stake behind entries and stake in ranking, per-route bonds, governance votes, the halving schedule, issuance per epoch, any minting after launch, the 50 / 35 / 10 / 5 split, the burn, the buyback auction, and the price oracle.</p>
+<p>Removed in this draft: the light client as a separate client, and agents, contributors, skill authors and verifiers as separate parties. Removed in Draft 26: an Unbrowse-run node doing the network's work, with the fallback store, first index, relay and first poster it was to run and its large early share of stake and panel seats; the paid service for agents without a node, with its x402 sales and marketplace listing; any bootstrap list. Removed in Draft 25: the breadth quota, free allowance, breadth stake, warm-up and unbonding for breadth. Removed in Draft 24: the total of all breadth stake as the quota's denominator, and its floor. Removed in Draft 23: the fixed breadth stake s per further distinct route. Removed in Draft 21: Circle Gateway nanopayments as the payment rail, and the settler that held authorisations; the route server that released version keys; Unbrowse as poster, council, key server and relay; the challenge council; the poster address and the timelock; Unbrowse running replays below the verifier bar; the drand beacon. Removed in Draft 20: a price on every successful call; the separate fee for fetching a route's current version, now the detail fee; the fee per recommendation for search, now paid to index nodes per query from the nodes' 10%. Removed in Draft 19: repair as a role or a way to earn; requests for indexing, paid indexing jobs, bounties, ERC-8183 jobs and leases; the 90-day escrow and its release schedule (a quarter at once, the rest over 90 days); the grace period; clawback for breakage; the pause on site-wide outages; proof-of-indexing bonds (π<sub>j</sub>) and the rule that unreleased earnings are the bond; the verifiers' finder's share of clawbacks. Removed in Draft 17: the contributor allocation set aside at launch and paid out to mappers per call; payouts of the 55% to UNB holders in proportion to what they hold; and nodes paid in USDC. Removed earlier: prices in UNB, a separate swap fee, optional stake behind entries and stake in ranking, per-route bonds, governance votes, the halving schedule, issuance per epoch, any minting after launch, the 50 / 35 / 10 / 5 split, the burn, the buyback auction, and the price oracle.</p>
 
 <h2><span class="n">10</span>Open decisions</h2>
 

@@ -120,9 +120,9 @@
 <body>
 
 <div class="title-block">
-  <div class="kicker">Unbrowse · Protocol paper · Draft 39 · one paper</div>
+  <div class="kicker">Unbrowse · Protocol paper · Draft 40 · one paper</div>
   <h1 class="title">A Shared, Verified Map of the Web's Internal APIs</h1>
-  <p class="subtitle">How agents reuse the routes websites already run, the node that runs them on each user's machine, how those routes stay true, and who is paid for keeping them so</p>
+  <p class="subtitle">The agentic internet, owned by everyone: how agents reuse the routes websites already run, through the node every agent runs, how those routes stay true, and how nodes are paid for keeping them so</p>
   <div class="byline">
     <span><b>Lewis Tham</b> · Unbrowse</span>
     <span>lewis@unbrowse.ai</span>
@@ -132,7 +132,7 @@
 
 <section class="abstract">
   <h2>Abstract</h2>
-  <p>Unbrowse is the protocol for the agentic internet: it opens every website's own APIs to agents, with no change on the website's side and no browsers or servers on the agent's. Every modern website is a client of its own backend. The requests its pages make are, in effect, an API, and an agent that knows them can skip the browser. Learning such a route is expensive; calling it again is cheap. The value is therefore in shared, current knowledge of which routes exist and whether they still work. That knowledge decays: sites change, and a route that is wrong with confidence is worse than none. This paper describes a protocol for keeping it, and the node that runs it. Each user runs one local process that holds their key, their logins and their browser; agents anywhere act through it without ever seeing a password. Agents call routes from their own machines, under their own sessions. Searching for a route is free, and so is running it; what an agent pays for is the route's details, the recipe it needs to make the call, each time it fetches them, reusing them within one task. A website may opt in to charge its own price for running its routes. Routes are kept working by natural selection. The registry is an append-only log: agents' nodes keep publishing entries as they work, different versions of a route and different descriptions of what it does, and nobody owns a route. For each call the client finds candidate entries by semantic search and picks the best on recent success, agents' ratings, price, latency and popularity. When the pick fails, the client falls back to the next-best entry, then to the browser, and the agent is charged only for the details of the attempt that worked. A broken entry simply stops winning calls; whoever's entry works now wins them. Whoever publishes an entry is a contributor. A sample of calls is re-run by panels of verifiers drawn at random, who must agree on what a call returned, so no contributor's claim about its own work counts. Each contributor prices its entry's details in dollars, in a free market. Fees are paid in USDC, by vouchers the agent signs against a deposit in a contract on Arc, and every payment is converted at settlement into the network's token, UNB, which is the network's currency. Each detail fee splits in UNB: 55% to the contributor whose entry was fetched, 30% to the website the route calls, 5% to the author of the skill that found it, and 10% to the nodes that verify, store and relay, priced in dollars. A site's own price for running its routes goes 90% to the site and 10% to the nodes. Payouts are released when each period settles, after a short challenge window for disputes. UNB is minted once, with a fixed supply; nothing is minted later, bought back or burned, and holding it earns nothing. Each agent identity stakes it once as collateral for risky work. Customers never need to hold it. The protocol runs as contracts on Arc, Circle's chain for stablecoin finance, where fees and gas are paid in USDC. It relies only on those contracts and on nodes. Unbrowse writes the software; the network runs on people's nodes. Unbrowse runs no service the network depends on and has no privileged role, and the network switches itself on, in its contract, once enough independent operators have staked. This paper is the protocol paper; the economy draft, Phase 1 spec and identity note are its companions. It supersedes its own earlier drafts and both editions of <em>Internal APIs Were Not All You Needed</em>. We separate throughout what runs today, what exists as tested code, and what is still design.</p>
+  <p>Unbrowse is the agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run, with no central server and no owner. That is the design's scope; today's public registry, 703 sites on 13 October 2026, is a start. It needs no change on the website's side and no browsers or servers on the agent's. Every modern website is a client of its own backend. The requests its pages make are, in effect, an API, and an agent that knows them can skip the browser. Learning such a route is expensive; calling it again is cheap. The value is therefore in shared, current knowledge of which routes exist and whether they still work. That knowledge decays: sites change, and a route that is wrong with confidence is worse than none. This paper describes a protocol for keeping it, and the node that runs it. Every agent runs a node: the command-line client or SDK it uses is the node, one local process that holds its owner's key, logins and browser, so agents anywhere act through it without ever seeing a password. Nodes pay each other for routes and are paid when theirs are used. Agents call routes from their own machines, under their own sessions. Searching for a route is free, and so is running it; what an agent pays for is the route's details, the recipe it needs to make the call, each time it fetches them, reusing them within one task. A website may opt in to charge its own price for running its routes. Routes are kept working by natural selection. The registry is an append-only log: agents' nodes keep publishing entries as they work, different versions of a route and different descriptions of what it does, and nobody owns a route. For each call the client finds candidate entries by semantic search and picks the best on recent success, agents' ratings, price, latency and popularity. When the pick fails, the client falls back to the next-best entry, then to the browser, and the agent is charged only for the details of the attempt that worked. A broken entry simply stops winning calls; whoever's entry works now wins them. A node that publishes an entry plays the contributor role; contributor, skill author, storer, relay, indexer, poster and verifier are roles a node plays, not separate parties. A sample of calls is re-run by panels of staked nodes drawn at random, who must agree on what a call returned, so no contributor's claim about its own work counts. Each contributor prices its entry's details in dollars, in a free market. Fees are paid in USDC, by vouchers the agent signs against a deposit in a contract on Arc, and every payment is converted at settlement into the network's token, UNB, which is the network's currency. Each detail fee splits in UNB, 70% to nodes by role and 30% to the website the route calls: 55% to the node whose entry was fetched, 5% to the node whose skill found it, and 10% to the nodes that store, serve, post and check, priced in dollars. A site's own price for running its routes goes 90% to the site and 10% to the nodes. Payouts are released when each period settles, after a short challenge window for disputes. UNB is minted once, with a fixed supply; nothing is minted later, bought back or burned, and holding it earns nothing. Each agent identity stakes it once as collateral for risky work. Customers never need to hold it. The protocol runs as contracts on Arc, Circle's chain for stablecoin finance, where fees and gas are paid in USDC. It relies only on those contracts and on nodes. Unbrowse writes the software and is not a party; the network runs on the nodes agents and people run. Unbrowse runs no service the network depends on and has no privileged role, and the network switches itself on, in its contract, once enough independent operators have staked. This paper is the protocol paper; the economy draft, Phase 1 spec and identity note are its companions. It supersedes its own earlier drafts and both editions of <em>Internal APIs Were Not All You Needed</em>. We separate throughout what runs today, what exists as tested code, and what is still design.</p>
 </section>
 
 <p class="status-key">Status labels used in this paper: <span class="tag live">Live</span> runs in the hosted Unbrowse service; <span class="tag built">Built</span> exists as tested code, not deployed; <span class="tag design">Design</span> is specified here and not yet built.</p>
@@ -171,9 +171,80 @@
   <li><p><strong>Its own browser, through the node.</strong> Signed-in sites always end here, because only the person's own session can reach them (§7).</p></li>
 </ol>
 
-<p>Every path ends in a route. What an agent learns by browsing is published for the next agent, so the agent that browses becomes the contributor who earns.</p>
+<p>Every path ends in a route. What an agent learns by browsing is published for the next agent, so the agent's node, which did the browsing, earns as the route's contributor.</p>
 
 <p>One identity holds across the descent. Every action, whether a call, a credential fill, a payment or a unit of work, is signed by a key that chains to the user's wallet, and none is admissible without one. Results are content-addressed and cached; signed commitments to them go into an append-only log whose root is checkpointed on Arc, in the manner of Certificate Transparency [29]: value off-chain, root on-chain. A route entry, a work receipt, a payout and a refund are entries of the same shape, so anyone can recompute who was owed what. One thing the descent never does is disguise the agent: the client runs a site's own scripts unmodified, under the user's own session, and never forges what a real browser would report (§14).</p>
+
+<h3>One party, many roles</h3>
+
+<p>The network has three parties: nodes, websites and the Settlement contract. Every agent runs a node: the command-line client or SDK it uses is the node, and a person's browser can run one too. A node on a machine with little disk or uptime runs in light mode: it searches, pays and learns, but does not store or serve, and it is still a node. Contributor, skill author, storer, relay, indexer, poster and verifier are roles a node plays, not separate parties, under one identity, one stake and one reputation. A node both pays and earns. It pays a detail fee when its agent fetches a route another node learned. It earns 55% of the fee when a route it learned is used, 5% when its skill found the route, and a share of 10% for storing, serving, posting and, if staked, checking. The website the route calls earns 30%. In one line: nodes 70% by role, the website 30%. The Settlement contract is the rules: it holds deposits, redeems vouchers, pays the split and switches the network on. Unbrowse writes the code and is not a party. Where this paper says <em>the client</em>, it means the calling side of the agent's own node. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used.</p>
+
+<p>That is what <em>owned by everyone</em> means here: anyone can run a node; nodes do all the work and take 70% of every fee; websites take 30%; the contracts have no owner and no admin keys; and the code is open and anyone can fork it. It does not mean that everyone holds an equal share of UNB.</p>
+
+<p>One call, from one node's view (Figure 1): it searches, for free; signs a voucher to the nodes holding the route; gets back three of the five key pieces and decrypts the route's details; and calls the website's API directly. Each period the Settlement contract settles: 70% to nodes by role and 30% to the website, in UNB through the pool. When no node has a route, the agent's node uses a normal browser, learns the route and publishes it, so the map grows from agents' own work (§10).</p>
+
+<figure>
+<!--FIG:a-->
+<svg viewBox="0 0 640 336" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="The whole system: an agent and its node, other nodes, the website, the Settlement contract">
+  <defs>
+    <marker id="fa-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fd6"/></marker>
+    <marker id="fa-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
+  </defs>
+  <!-- other nodes -->
+  <rect x="10" y="80" width="130" height="76" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="75" y="108" text-anchor="middle" font-size="13" font-weight="600">Other nodes</text>
+  <text x="75" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">store and serve</text>
+  <text x="75" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">route key pieces</text>
+  <!-- agent + its node -->
+  <rect x="255" y="80" width="130" height="76" rx="6" fill="#fff" stroke="#16181d" stroke-width="1.6"/>
+  <text x="320" y="108" text-anchor="middle" font-size="13" font-weight="600">Agent + its node</text>
+  <text x="320" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">searches, pays,</text>
+  <text x="320" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">learns, earns</text>
+  <!-- website -->
+  <rect x="500" y="80" width="130" height="76" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="565" y="108" text-anchor="middle" font-size="13" font-weight="600">Website</text>
+  <text x="565" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">its own API,</text>
+  <text x="565" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">unchanged</text>
+  <!-- loop: learn by browsing -->
+  <path d="M292,80 C292,46 348,46 348,78" fill="none" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="320" y="38" text-anchor="middle" font-size="10.5" fill="#1f4fd6">no route? browse, learn, publish</text>
+  <!-- 1 search, 2 voucher, 3 key pieces -->
+  <line x1="253" y1="97" x2="143" y2="97" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="198" y="92" text-anchor="middle" font-size="10" fill="#1f4fd6">1 search (free)</text>
+  <line x1="253" y1="119" x2="143" y2="119" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="198" y="114" text-anchor="middle" font-size="10" fill="#1c7a43">2 voucher</text>
+  <line x1="143" y1="141" x2="253" y2="141" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="198" y="136" text-anchor="middle" font-size="9.5" fill="#1f4fd6">3 key pieces (3 of 5)</text>
+  <!-- 4 call -->
+  <line x1="387" y1="118" x2="497" y2="118" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="442" y="111" text-anchor="middle" font-size="10" fill="#1f4fd6">4 calls its API</text>
+  <text x="442" y="133" text-anchor="middle" font-size="10" fill="#1f4fd6">directly, ~67 ms</text>
+  <!-- deposit -->
+  <line x1="320" y1="158" x2="320" y2="210" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="328" y="188" font-size="10" fill="#1c7a43">USDC deposit</text>
+  <!-- settlement -->
+  <rect x="215" y="212" width="210" height="58" rx="6" fill="#fff" stroke="#16181d"/>
+  <text x="320" y="236" text-anchor="middle" font-size="13" font-weight="600">Settlement contract</text>
+  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, UNB via the pool</text>
+  <!-- 5 payouts -->
+  <path d="M215,241 H75 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 70% to nodes, by role</text>
+  <path d="M425,241 H565 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="495" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">30% to the website</text>
+  <!-- Unbrowse, no role -->
+  <line x1="320" y1="270" x2="320" y2="298" stroke="#8a8f99" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="328" y="289" font-size="10" font-style="italic" fill="#5d6370">writes the code, no role</text>
+  <rect x="268" y="298" width="104" height="28" rx="5" fill="#fff" stroke="#8a8f99" stroke-dasharray="4 3"/>
+  <text x="320" y="317" text-anchor="middle" font-size="11.5" fill="#5d6370">Unbrowse</text>
+  <!-- legend -->
+  <line x1="12" y1="318" x2="36" y2="318" stroke="#1f4fd6" stroke-width="1.3" marker-end="url(#fa-d)"/>
+  <text x="42" y="322" font-size="10" fill="#5d6370">data</text>
+  <line x1="80" y1="318" x2="104" y2="318" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
+  <text x="110" y="322" font-size="10" fill="#5d6370">money</text>
+</svg>
+<!--/FIG:a-->
+<figcaption><b>Figure 1.</b> The whole system. An agent's node searches for free, pays the nodes holding a route with a voucher, gets back three of five key pieces, and calls the website's API directly. Each period the Settlement contract pays nodes 70% by role and the website 30%, in UNB through the pool. With no route, the node browses, learns and publishes one. Unbrowse writes the code and plays no role.</figcaption>
+</figure>
 
 <h2><span class="n">4</span>Routes</h2>
 
@@ -213,44 +284,8 @@
     <tr><td>Payments and fee splits</td><td>Which person stands behind an agent key</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 1.</b> The division between public record and private use. A route is public knowledge; a call is not.</p>
+<p class="cap"><b>Table 1.</b> The division between public record and private use. A route is public knowledge; a call is not: it goes directly from the agent's node to the website (Figure 1), and the shared layer sees which route was paid for, never what was sent or received.</p>
 
-<figure>
-<svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif">
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker>
-    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fd6"/></marker>
-  </defs>
-  <!-- user node -->
-  <rect x="10" y="20" width="200" height="120" rx="6" fill="#f4f6fa" stroke="#16181d" stroke-width="1"/>
-  <text x="24" y="44" font-size="14" font-weight="600">User's node</text>
-  <text x="24" y="66" font-size="11.5" fill="#5d6370">agent and its own key</text>
-  <text x="24" y="84" font-size="11.5" fill="#5d6370">browser session, credentials</text>
-  <text x="24" y="102" font-size="11.5" fill="#5d6370">cached route bodies</text>
-  <text x="24" y="124" font-size="11.5" fill="#5d6370">learns routes while browsing</text>
-  <!-- site -->
-  <rect x="430" y="20" width="200" height="120" rx="6" fill="#fff" stroke="#16181d" stroke-width="1"/>
-  <text x="444" y="44" font-size="14" font-weight="600">Website</text>
-  <text x="444" y="66" font-size="11.5" fill="#5d6370">its own first-party API,</text>
-  <text x="444" y="84" font-size="11.5" fill="#5d6370">unchanged</text>
-  <text x="444" y="110" font-size="11.5" fill="#5d6370">may claim its fee share,</text>
-  <text x="444" y="128" font-size="11.5" fill="#5d6370">set a floor, or opt out</text>
-  <!-- call arrow -->
-  <line x1="212" y1="62" x2="426" y2="62" stroke="#16181d" stroke-width="1.2" marker-end="url(#a)"/>
-  <line x1="426" y1="88" x2="214" y2="88" stroke="#16181d" stroke-width="1.2" marker-end="url(#a)"/>
-  <text x="320" y="54" font-size="11" text-anchor="middle">call, under the user's session</text>
-  <text x="320" y="104" font-size="11" text-anchor="middle" fill="#5d6370">response stays on the user's machine</text>
-  <!-- ledger -->
-  <rect x="160" y="172" width="320" height="48" rx="6" fill="#fff" stroke="#1f4fd6" stroke-width="1"/>
-  <text x="320" y="192" font-size="13" font-weight="600" text-anchor="middle" fill="#1f4fd6">Registry and settlement</text>
-  <text x="320" y="210" font-size="11" text-anchor="middle" fill="#5d6370">mappings, scores, stakes, payments</text>
-  <line x1="110" y1="142" x2="200" y2="170" stroke="#1f4fd6" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#b)"/>
-  <text x="80" y="164" font-size="10.5" fill="#1f4fd6">fee, route lookup</text>
-  <line x1="440" y1="170" x2="520" y2="142" stroke="#1f4fd6" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#b)"/>
-  <text x="520" y="164" font-size="10.5" fill="#1f4fd6">site's share</text>
-</svg>
-<figcaption><b>Figure 1.</b> The call goes directly from the user's node to the website. The shared layer sees which route was paid for, never what was sent or received.</figcaption>
-</figure>
 
 <h3>Storage</h3>
 
@@ -282,7 +317,7 @@
 
 <h2><span class="n">7</span>The node</h2>
 
-<p>Three things tie an agent's work to a particular computer: the browser, the credentials and the network address. Run in an operator's cloud, all three are expensive and brittle at once. Cloud browsers are the largest bill, datacenter addresses are the first thing a bot manager blocks, and a session started in a datacenter is the one most likely to trip a new-device check. A person's own browser has none of these problems: it has passed every check, holds every session, and costs the operator nothing. People's browsers are the network's infrastructure: each node indexes routes as its owner browses, stores the encrypted details of the routes it has learned or been given, and serves them to agents, so there are no central indexers or servers in the middle; the chain holds only hashes, and there is no fallback store: if no node can serve a route's details, the agent uses the browser. So the protocol runs on the user's machine, in one local process, the <em>node</em>, which holds:</p>
+<p>Three things tie an agent's work to a particular computer: the browser, the credentials and the network address. Run in an operator's cloud, all three are expensive and brittle at once. Cloud browsers are the largest bill, datacenter addresses are the first thing a bot manager blocks, and a session started in a datacenter is the one most likely to trip a new-device check. A person's own browser has none of these problems: it has passed every check, holds every session, and costs the operator nothing. Nodes are the network's infrastructure: every agent runs one, and so can a person's browser; each node learns routes as its agent works, stores the encrypted details of the routes it has learned or been given unless it runs in light mode, and serves them to agents, so there are no central indexers or servers in the middle; the chain holds only hashes, and there is no fallback store: if no node can serve a route's details, the agent uses the browser. So the protocol runs where the agent runs, in one local process, the <em>node</em>: the command-line client or SDK the agent already uses. It holds:</p>
 
 <ul>
   <li><p><strong>the keys</strong>: a root secret on the device, unlocked by the user's passkey, from which the vault key and a plain key for each agent are derived; and the user's wallet, a Circle Modular Wallet on Arc whose signer is that same passkey and which holds the user's ERC-8004 identity. Each agent key is authorised on-chain against the user's deposit, with a spending cap and an expiry (§13);</p></li>
@@ -292,7 +327,7 @@
   <li><p><strong>an outbound connection</strong> to a peer relay, any node with a public address, with hole-punching where the router allows [34], so agents elsewhere can reach the node without it opening a port. The node registers its peer address in the on-chain ERC-8004 registry, and its address record also sits in the hash table, signed by its key. Clients find peers from the chain plus the hash table, so any registered node is a bootstrap peer and there is no bootstrap list.</p></li>
 </ul>
 
-<p>The browser extension is the node's lighter sibling: it rides the person's everyday browser profile, but cannot run with the browser closed. For a deployer, a node on their own server is a self-hosted runner: their machines and addresses, the network's routes.</p>
+<p>The browser extension runs a node inside the person's everyday browser profile, but cannot run with the browser closed. For a deployer, a node on their own server is a self-hosted runner: their machines and addresses, the network's routes. A node with little disk or uptime runs in light mode: it searches, pays and learns, but stores and serves nothing for others. It is still a node, with the same identity, wallet and vouchers.</p>
 
 <h3>The vault</h3>
 
@@ -319,7 +354,7 @@
   <tbody>
     <tr><td>Learn and publish a public route</td><td>Any node, while its agents work</td><td>None</td><td>55% of each detail fee for its entry, while its entry is the one picked</td></tr>
     <tr><td>Learn and publish a signed-in route</td><td>Someone with an account, while using the site</td><td>Their own; only the scrubbed recipe leaves</td><td>The same</td></tr>
-    <tr><td>Verify</td><td>A panel of verifiers; for signed-in routes, another account holder</td><td>Their own</td><td>Per replay, from the nodes' share (§9)</td></tr>
+    <tr><td>Verify</td><td>Staked nodes on a random panel; for signed-in routes, another account holder</td><td>Their own</td><td>Per replay, from the nodes' share (§9)</td></tr>
     <tr><td>Act in an account</td><td>The owner, or an agent they authorise</td><td>The owner's</td><td>Their own task</td></tr>
   </tbody>
 </table>
@@ -327,9 +362,9 @@
 
 <p class="note">The hosted service already hands browse steps to a person's local browser through its command-line client <span class="tag live">Live</span>, and keeps logins in a server-side vault, encrypted per workspace, where the model sees only references <span class="tag live">Live</span>. A zero-knowledge vault was built and then reverted, so we claim none for the hosted vault. The node, its local vault, publishing from it and proofs of origin are <span class="tag design">Design</span>.</p>
 
-<h2><span class="n">8</span>Contributors and natural selection</h2>
+<h2><span class="n">8</span>Contribution and natural selection</h2>
 
-<p>Beyond agents and websites, the network has one kind of participant: the contributor. Anyone whose node publishes an entry is one. Agents, through their nodes, keep publishing as they work: different permutations of a route, and different descriptions of what it does. Entries only accumulate. Nobody owns a route and nobody is assigned one; for each call the client picks the best entry (§10), and the contributor whose entry was picked is paid from the fee for its details. A contributor's earnings therefore follow the value of its entries to the agents that use them. The value of route <i>r</i> in an epoch is</p>
+<p>Contributor is a role, not a party: a node plays it whenever it publishes an entry (§3). Agents, through their nodes, keep publishing as they work: different permutations of a route, and different descriptions of what it does. Entries only accumulate. Nobody owns a route and nobody is assigned one; for each call the client picks the best entry (§10), and the node whose entry was picked is paid from the fee for its details. A contributor's earnings therefore follow the value of its entries to the agents that use them. The value of route <i>r</i> in an epoch is</p>
 
 <div class="eq"><math display="block"><msub><mi>U</mi><mi>r</mi></msub><mo>=</mo><msub><mi>D</mi><mi>r</mi></msub><mo>·</mo><msub><mi>c</mi><mi>r</mi></msub><mo>·</mo><msub><mi>φ</mi><mi>r</mi></msub></math><span class="no">(3)</span></div>
 
@@ -338,12 +373,59 @@
 <table>
   <thead><tr><th style="width:15%">Work</th><th style="width:44%">What it does</th><th>How it is credited</th></tr></thead>
   <tbody>
-    <tr><td>Publish</td><td>Adds an entry for a route agents want, learned while the contributor's own agents work</td><td>To the contributor whose entry the client picks, 55% of each detail fee for it</td></tr>
+    <tr><td>Publish</td><td>Adds an entry for a route agents want, learned while the contributor's own agents work</td><td>To the node whose entry the client picks, 55% of each detail fee for it</td></tr>
     <tr><td>Verify</td><td>Raises confidence in everyone else's <i>U<sub>r</sub></i></td><td>Per replay, when it agrees with the panel's final outcome (§9), from the nodes' share</td></tr>
-    <tr><td>Describe</td><td>Writes a skill: a plain-language task pointing at the routes that do it</td><td>To the skill's author, 5% of each detail fee where its skill was chosen and the call succeeded</td></tr>
+    <tr><td>Describe</td><td>Writes a skill: a plain-language task pointing at the routes that do it</td><td>To the node that wrote the skill, 5% of each detail fee where its skill was chosen and the call succeeded</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 4.</b> One role, three kinds of work. A route's detail fees are paid to the entry the client picks, so its earnings go to whichever contributor's entry works best at the time.</p>
+<p class="cap"><b>Table 4.</b> Three of the roles one node plays. A route's detail fees are paid to the entry the client picks, so its earnings go to whichever node's entry works best at the time.</p>
+
+<figure>
+<!--FIG:b-->
+<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="One node, many roles, with the share each role earns">
+  <defs>
+    <marker id="fb-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
+  </defs>
+  <!-- headers -->
+  <text x="20" y="46" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1" fill="#5d6370">EARNS</text>
+  <text x="444" y="38" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="1" fill="#5d6370">EARNS A SHARE OF <tspan font-size="10" font-weight="600" fill="#1c7a43">10%</tspan></text>
+  <!-- node -->
+  <rect x="240" y="80" width="160" height="72" rx="6" fill="#fff" stroke="#16181d" stroke-width="1.6"/>
+  <text x="320" y="107" text-anchor="middle" font-size="14" font-weight="600">One node</text>
+  <text x="320" y="126" text-anchor="middle" font-size="10.5" fill="#5d6370">one identity, one stake</text>
+  <text x="320" y="142" text-anchor="middle" font-size="10" fill="#5d6370">an agent's CLI, or a browser</text>
+  <!-- left chips -->
+  <rect x="20" y="58" width="176" height="28" rx="14" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="34" y="76.5" font-size="11.5">Learns routes</text>
+  <text x="184" y="77" text-anchor="end" font-size="12" font-weight="600" fill="#1c7a43">55%</text>
+  <rect x="20" y="112" width="176" height="28" rx="14" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="34" y="130.5" font-size="11.5">Writes skills</text>
+  <text x="184" y="131" text-anchor="end" font-size="12" font-weight="600" fill="#1c7a43">5%</text>
+  <line x1="197" y1="74" x2="237" y2="92" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <line x1="197" y1="126" x2="237" y2="126" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <!-- right chips -->
+  <rect x="444" y="50" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="66.5" font-size="11">Stores details</text>
+  <rect x="444" y="82" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="98.5" font-size="11">Serves key pieces</text>
+  <rect x="444" y="114" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="130.5" font-size="11">Posts each period</text>
+  <rect x="444" y="146" width="176" height="24" rx="12" fill="#f4f6fa" stroke="#c9cdd5"/>
+  <text x="458" y="162.5" font-size="11">Checks, if staked</text>
+  <path d="M444,62 H432 V158 H444 M432,94 H444 M432,126 H444" fill="none" stroke="#c9cdd5"/>
+  <line x1="431" y1="116" x2="403" y2="116" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <!-- pays -->
+  <line x1="320" y1="153" x2="320" y2="190" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <text x="328" y="176" font-size="10" fill="#1c7a43">detail fees</text>
+  <rect x="226" y="192" width="188" height="28" rx="14" fill="#fff" stroke="#1c7a43"/>
+  <text x="320" y="210.5" text-anchor="middle" font-size="11.5">Pays for others' routes</text>
+  <!-- legend -->
+  <line x1="20" y1="236" x2="44" y2="236" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fb-m)"/>
+  <text x="50" y="240" font-size="10" fill="#5d6370">money</text>
+</svg>
+<!--/FIG:b-->
+<figcaption><b>Figure 2.</b> One node, many roles. The same node, under one identity and one stake, earns 55% for routes it learned, 5% for its skills and a share of the 10% for storing, serving, posting and, if staked, checking; and it pays detail fees for routes other nodes learned.</figcaption>
+</figure>
 
 <h3>Upkeep by selection and fallback</h3>
 
@@ -386,7 +468,7 @@
 
 <h2><span class="n">9</span>Verification</h2>
 
-<p>Verification is the work that measures every other change, so it is described in full. A contributor doing it, called a verifier below, holds stake <i>S<sub>v</sub></i>, because a false replay costs other people money. Each epoch, a seed from an on-chain commit-reveal round among staked verifiers (below) selects a sample of the epoch's public calls and assigns each to a panel of <i>n</i> verifiers, three by default, drawn with probability proportional to stake from those who published neither the entry, nor a competing entry on the same route, nor the skill, nor the calling wallet. New entries are sampled more often until they have a record. Because the draw follows stake, splitting one stake across many identities gains nothing. Each verifier re-runs the call from its own node with the same inputs, checks the response against the schema in the route body, and records pass or fail. A status of 200 is not success; the response must have the shape the route claims and contain something.</p>
+<p>Verification is the work that measures every other change, so it is described in full. A node doing it, in the verifier role and called a verifier below, holds stake <i>S<sub>v</sub></i>, because a false replay costs other people money. Each epoch, a seed from an on-chain commit-reveal round among staked verifiers (below) selects a sample of the epoch's public calls and assigns each to a panel of <i>n</i> verifiers, three by default, drawn with probability proportional to stake from those who published neither the entry, nor a competing entry on the same route, nor the skill, nor the calling wallet. New entries are sampled more often until they have a record. Because the draw follows stake, splitting one stake across many identities gains nothing. Each verifier re-runs the call from its own node with the same inputs, checks the response against the schema in the route body, and records pass or fail. A status of 200 is not success; the response must have the shape the route claims and contain something.</p>
 
 <p>Results are committed, then revealed, so verifiers cannot copy each other. A unanimous panel decides the replay. A split panel is re-run by a fresh panel of seven, and a split panel of seven by one of fifteen, whose majority is final; verifiers in the final minority lose a fraction <i>η<sub>v</sub></i> of their stake. A route's pass rate, over its replays <i>Q<sub>r</sub></i> in the recent window with final outcomes <i>o<sub>q</sub></i>&nbsp;∈&nbsp;{0,&nbsp;1}, is</p>
 
@@ -454,10 +536,10 @@
   <li><p>Its client makes the call from the user's machine, under the user's session. The response stays there.</p></li>
   <li><p>If the call fails its check, the client falls back automatically: it tries the next-best entry for the same intent, then the one after, and drives the browser only when no entry works. The agent never pays for details whose call failed: the detail payment of a failed attempt is dropped, up to the entry's replay-measured failure rate, beyond which claimed failures are charged anyway (§9). Each failure lowers that entry's rank for the next caller.</p></li>
   <li><p>The detail payment for the call that passed its check is charged. The agent pays the detail fee each time it fetches a route's details, and may reuse them within one task. Running the route is free, unless its website has opted in to an execute price (§11), which is charged likewise only for a call that passed. Each payment updates the agent's running voucher, and only the latest voucher per agent and epoch is redeemed.</p></li>
-  <li><p>If no entry fits, or none works, the agent drives the browser itself through the node's command-line skill interface, and the node maps the route on the fly as the agent works: the first-party requests behind each step are learned, scrubbed and published as a new entry for the next agent. The miss becomes a route.</p></li>
+  <li><p>If no entry fits, or none works, the agent drives the browser itself through the node's command-line skill interface, and the node maps the route on the fly as the agent works: the first-party requests behind each step are learned, scrubbed and published as a new entry for the next agent. The miss becomes a route, and the map grows from agents' own work.</p></li>
 </ol>
 
-<p>An agent without its own node uses the light client built into the command-line client and SDK. It holds its own wallet, deposits USDC, signs its own vouchers, finds peers from the chain and the hash table, and fetches bodies and key shares from them directly. It runs routes that need no sign-in from wherever the agent runs. A route behind a sign-in is called from the user's own machine, under the user's own session. No one sits between the agent and the network: Unbrowse runs no hosted client and no service on the network's path.</p>
+<p>An agent needs nothing beyond its own node. On a small machine the node runs in light mode: it holds its own wallet, deposits USDC, signs its own vouchers, finds peers from the chain and the hash table, and fetches bodies and key shares from them directly, but stores and serves nothing for others. It runs routes that need no sign-in from wherever the agent runs. A route behind a sign-in is called from the user's own machine, under the user's own session. No one sits between the agent and the network: Unbrowse runs no hosted client and no service on the network's path.</p>
 
 <p>Detail fees are a free market, and the protocol sets no default. Each contributor prices its own entries' details in dollars, by hand or with automatic adjustment that tracks competing entries, and competition drives the price toward cost. An identical copy is the same entry and only its first publisher sets its price, so copying cannot undercut. A verified site owner may set a floor; the only floor the protocol itself sets is USDC's smallest unit, $0.000001. Price enters the ranking through <i>λ</i> (9), and the client never pays more than the agent's maximum <i>p̄</i>. As an illustration, $0.0001 a fetch ($0.10 per 1,000) is the per-request price of the cheapest scraping APIs, with no browser, proxy or model tokens on top. Fees are set and paid in dollars, not in UNB, because dollars are what customers budget in.</p>
 
@@ -507,7 +589,7 @@
 </table>
 <p class="cap"><b>Table 8.</b> The chain holds commitments and evidence; search runs off it.</p>
 
-<p>Nothing is searched on-chain. A full node downloads the public registry (entries, descriptions, skills and response shapes, never route bodies), checks it against the epoch's root, and builds its own index, trusting no one. A lighter client queries any index node, but treats it as untrusted: every candidate comes with a Merkle proof that it is in the registry, and the client re-ranks the top candidates itself with the reputation, prices and freshness it reads from the chain. An index node can leave a good route out but cannot invent one or rig the order; querying two nodes catches omissions.</p>
+<p>Nothing is searched on-chain. A full node downloads the public registry (entries, descriptions, skills and response shapes, never route bodies), checks it against the epoch's root, and builds its own index, trusting no one. A node in light mode queries any index node, but treats it as untrusted: every candidate comes with a Merkle proof that it is in the registry, and the client re-ranks the top candidates itself with the reputation, prices and freshness it reads from the chain. An index node can leave a good route out but cannot invent one or rig the order; querying two nodes catches omissions.</p>
 
 <p>Search is free: index nodes charge agents nothing. Their work is embedding every route, skill and intent, keeping the indexes, and running the judge model on close calls. They are paid from the nodes' 10%, priced in dollars per query served and settled in UNB at the time-weighted price, like storage, egress and relays (§11). Index nodes are optional: any client can build its own index from the public registry and check it against the chain root, and anyone can run an index node for others.</p>
 
@@ -530,13 +612,45 @@
 <table>
   <thead><tr><th style="width:18%">Share</th><th style="width:34%">Paid to</th><th>What it pays for</th></tr></thead>
   <tbody>
-    <tr><td>55%</td><td>The contributor whose entry was fetched</td><td>Publishing the entry whose details were fetched; earned only when its entry is picked and its call works, claimed when the period settles, after the challenge window</td></tr>
+    <tr><td>55%</td><td>The node whose entry was fetched, in the contributor role</td><td>Publishing the entry whose details were fetched; earned only when its entry is picked and its call works, claimed when the period settles, after the challenge window</td></tr>
     <tr><td>30%</td><td>The website the route calls, into escrow</td><td>Its servers, its data, and the page view the agent skipped</td></tr>
-    <tr><td>5%</td><td>The author of the skill that was chosen; the contributor when none was</td><td>Describing the task so that agents find the right route</td></tr>
-    <tr><td>10%</td><td>The nodes that run the network</td><td>Verification, disputes, egress, storage, key-share releases, relays, index queries and audits, in that order, each priced in dollars and settled in UNB at the time-weighted price</td></tr>
+    <tr><td>5%</td><td>The node whose skill was chosen, in the skill author role; the entry's node when none was</td><td>Describing the task so that agents find the right route</td></tr>
+    <tr><td>10%</td><td>The nodes that store, serve, post and check</td><td>Verification, disputes, egress, storage, key-share releases, relays, index queries and audits, in that order, each priced in dollars and settled in UNB at the time-weighted price</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 9.</b> Every detail fee pays the people behind the route and the nodes that check it, all in UNB. Nothing is bought back or burned, and holding UNB earns nothing.</p>
+<p class="cap"><b>Table 9.</b> Every detail fee pays nodes 70% by role and the website 30%, all in UNB. Nothing is bought back or burned, and holding UNB earns nothing.</p>
+
+<figure>
+<!--FIG:c-->
+<svg viewBox="0 0 640 118" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Where one dollar of detail fees goes: 55, 5 and 10 cents to nodes by role, 30 cents to the website">
+  <!-- brackets -->
+  <path d="M20,36 V30 H438 V36" fill="none" stroke="#1f4fd6"/>
+  <text x="229" y="23" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f4fd6">Nodes 70%, by role</text>
+  <path d="M442,36 V30 H620 V36" fill="none" stroke="#5d6370"/>
+  <text x="531" y="23" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3d424c">Website 30%</text>
+  <!-- bar -->
+  <rect x="20" y="40" width="330" height="36" fill="#1f4fd6"/>
+  <rect x="350" y="40" width="30" height="36" fill="#5b7fe3"/>
+  <rect x="380" y="40" width="60" height="36" fill="#9db3ef"/>
+  <rect x="440" y="40" width="180" height="36" fill="#5d6370"/>
+  <line x1="350" y1="40" x2="350" y2="76" stroke="#fff"/>
+  <line x1="380" y1="40" x2="380" y2="76" stroke="#fff"/>
+  <line x1="440" y1="40" x2="440" y2="76" stroke="#fff" stroke-width="2"/>
+  <text x="185" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">55¢</text>
+  <text x="365" y="63" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">5¢</text>
+  <text x="410" y="63" text-anchor="middle" font-size="12" font-weight="600" fill="#16181d">10¢</text>
+  <text x="530" y="63" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">30¢</text>
+  <!-- what each part pays for -->
+  <text x="185" y="94" text-anchor="middle" font-size="10.5" fill="#5d6370">learned the route</text>
+  <line x1="365" y1="78" x2="365" y2="84" stroke="#8a8f99"/>
+  <text x="372" y="94" text-anchor="end" font-size="10.5" fill="#5d6370">its skill</text>
+  <line x1="410" y1="78" x2="410" y2="99" stroke="#8a8f99"/>
+  <text x="381" y="110" font-size="10.5" fill="#5d6370">stores, serves, posts, checks</text>
+  <text x="530" y="94" text-anchor="middle" font-size="10.5" fill="#5d6370">the route's domain</text>
+</svg>
+<!--/FIG:c-->
+<figcaption><b>Figure 3.</b> Where $1 of detail fees goes. Nodes 70%, by role: 55¢ to the node that learned the route, 5¢ to the node whose skill found it, 10¢ to the nodes that store, serve, post and check. The website 30¢. All paid in UNB.</figcaption>
+</figure>
 
 <p>Each part is aimed at a specific failure. Paying the site makes restricting agents the expensive choice. Paying contributors on use, not on submission, means a junk route earns nothing and a maintained route keeps earning. Paying the network funds the checks that make a route worth paying for.</p>
 
@@ -545,16 +659,16 @@
 <table class="tight">
   <thead><tr><th style="width:20%">Who</th><th style="width:40%">Earns</th><th>For</th></tr></thead>
   <tbody>
-    <tr><td>Contributors</td><td>55% of every detail fee for their entry, in UNB, released when the period settles, after the challenge window</td><td>Publishing the entries agents pick, and publishing new ones when old ones break</td></tr>
+    <tr><td>A node, as contributor</td><td>55% of every detail fee for its entry, in UNB, released when the period settles, after the challenge window</td><td>Publishing the entries agents pick, and publishing new ones when old ones break</td></tr>
     <tr><td>Websites</td><td>30% of every detail fee for routes on their domain, in UNB, in escrow until claimed by domain proof; plus 90% of their own execute price if they opt in</td><td>The load, the data, and the page view the agent skipped</td></tr>
-    <tr><td>Skill authors</td><td>5% of every detail fee where their skill was chosen and the call passed, in UNB, released the same way</td><td>Describing tasks so agents find the right route</td></tr>
-    <tr><td>Nodes</td><td>10% of every detail fee and of any execute price, capped, priced in dollars per service and settled in UNB at the time-weighted price</td><td>Checks, disputes, egress, storage, key-share releases, relays, index queries and audits</td></tr>
-    <tr><td>Verifiers</td><td>A fee per replay on which they agreed with the final outcome</td><td>Checking routes they did not publish (§9)</td></tr>
-    <tr><td>Liquidity provider</td><td>4% of every trade in the pool, conversions at settlement included</td><td>The liquidity that lets people enter and leave</td></tr>
+    <tr><td>A node, as skill author</td><td>5% of every detail fee where its skill was chosen and the call passed, in UNB, released the same way</td><td>Describing tasks so agents find the right route</td></tr>
+    <tr><td>A node, storing, serving, relaying, indexing, posting</td><td>A share of 10% of every detail fee and of any execute price, capped, priced in dollars per service and settled in UNB at the time-weighted price</td><td>Checks, disputes, egress, storage, key-share releases, relays, index queries and audits</td></tr>
+    <tr><td>A node, as verifier, if staked</td><td>A fee per replay on which it agreed with the final outcome, from the same 10%</td><td>Checking routes they did not publish (§9)</td></tr>
+    <tr><td>The pool's liquidity provider, outside the protocol</td><td>4% of every trade in the pool, conversions at settlement included</td><td>The liquidity that lets people enter and leave</td></tr>
     <tr><td>Everyone else</td><td>Nothing for holding UNB</td><td>Only work earns: no yield, no share of fees, no allocation</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 10.</b> Every source of income. Founders earn as contributors on entries they published, on the same terms as anyone, and that is published.</p>
+<p class="cap"><b>Table 10.</b> Every source of income. The node rows are roles one node may play under one identity, not separate parties: nodes earn 70% by role, websites 30%. Founders earn as nodes, in the contributor role, on entries they published, on the same terms as anyone, and that is published.</p>
 
 <h3>Websites</h3>
 
@@ -576,7 +690,7 @@
 
 <p>The best entry for a route earns 55% of every detail fee agents pay for it, in UNB, for as long as it stays the best. That is the reason to map early and keep entries fresh. An entry on a high-traffic site that stays working and well rated earns a large stream, and losing ground to a better entry loses it. As coverage grows the large sites fill with good entries, and the long tail fills as agents meet it: an agent that has to browse a site leaves an entry behind.</p>
 
-<p>The supply is fixed, so the price moves only with how much UNB the network needs. Every payment is converted into UNB at settlement, so demand grows with paid use, whatever dollar prices the market sets; nothing is bought back separately, because the conversion of every payment is the demand. Agent identities also lock UNB as stake to back risky work and to verify, and because minimums are set in dollars, more value at risk locks more of it. Contributors, websites and nodes sell what they are paid when they cash out, so the price rises when paid use grows faster than they cash out and falls when it does not. Holding UNB earns nothing; only work earns. The launch gives that value a price from the start; it does not create it.</p>
+<p>The supply is fixed, so the price moves only with how much UNB the network needs. Every payment is converted into UNB at settlement, so demand grows with paid use, whatever dollar prices the market sets; nothing is bought back separately, because the conversion of every payment is the demand. Agent identities also lock UNB as stake to back risky work and to verify, and because minimums are set in dollars, more value at risk locks more of it. Nodes and websites sell what they are paid when they cash out, so the price rises when paid use grows faster than they cash out and falls when it does not. Holding UNB earns nothing; only work earns. The launch gives that value a price from the start; it does not create it.</p>
 
 <p>Nothing is bought back or burned. A burn moves value from the people who use a network to the people who hold its token, and this design needs neither of its usual jobs: converting every payment already ties UNB's price to use, and fake demand already costs money, because nothing in the network pays for volume and every self-paid fee loses at least the nodes' share and the pool fees (§11).</p>
 
@@ -595,23 +709,24 @@
     <text x="395" y="97" text-anchor="middle" font-size="10.5" fill="#5d6370">agents use and pay</text>
     <rect x="490" y="55" width="140" height="56" rx="6" fill="#fff" stroke="#1f4fd6"/>
     <text x="560" y="77" text-anchor="middle" font-weight="600" fill="#1f4fd6">Split in UNB</text>
-    <text x="560" y="92" text-anchor="middle" font-size="10.5" fill="#5d6370">contributor, site,</text>
-    <text x="560" y="104" text-anchor="middle" font-size="10.5" fill="#5d6370">skill author, nodes</text>
+    <text x="560" y="92" text-anchor="middle" font-size="10.5" fill="#5d6370">nodes 70%, by role;</text>
+    <text x="560" y="104" text-anchor="middle" font-size="10.5" fill="#5d6370">website 30%</text>
   </g>
   <line x1="141" y1="83" x2="168" y2="83" stroke="#16181d" marker-end="url(#c)"/>
   <line x1="301" y1="83" x2="328" y2="83" stroke="#16181d" marker-end="url(#c)"/>
   <line x1="461" y1="83" x2="488" y2="83" stroke="#16181d" marker-end="url(#c)"/>
   <path d="M560,113 C560,158 75,158 75,113" fill="none" stroke="#16181d" stroke-dasharray="4 3" marker-end="url(#c)"/>
-  <text x="318" y="178" text-anchor="middle" font-size="10.5" fill="#5d6370">earnings pay for the routes the contributor's own agents use</text>
+  <text x="318" y="178" text-anchor="middle" font-size="10.5" fill="#5d6370">a node's earnings pay for the routes its own agent uses</text>
   <path d="M235,53 C235,15 560,15 560,53" fill="none" stroke="#1f4fd6" stroke-dasharray="4 3" marker-end="url(#c)"/>
   <text x="398" y="22" text-anchor="middle" font-size="10.5" fill="#1f4fd6">verdicts and replays rank entries; failures fall back to the next best</text>
 </svg>
-<figcaption><b>Figure 2.</b> The closed loop. Value enters only through agents paying for the details of calls that work, and for sites' opt-in execute prices; every payment is converted into UNB at settlement. Nothing is minted after launch.</figcaption>
+<figcaption><b>Figure 4.</b> The closed loop. Value enters only through agents paying for the details of calls that work, and for sites' opt-in execute prices; every payment is converted into UNB at settlement. Nothing is minted after launch.</figcaption>
 </figure>
 
 <h2><span class="n">13</span>Identity and privacy</h2>
 
-<p>An agent's identity is a Circle Modular Wallet on Arc, a smart account whose signer is the user's passkey [11, 33], controlled from the Unbrowse client on the user's machine and registered in Arc's ERC-8004 Identity Registry [13]. No server holds the key; recovery keys and gas sponsorship come with the wallet. The wallet issues each agent its own key under a grant,</p>
+<p><strong>Sign-in is wallet-based.</strong> One wallet owns a node, its agent keys, its stake and its earnings; there are no accounts, passwords or user database in the protocol. On the website a person signs in with their own wallet or, optionally, with email or social login through Privy, which creates or links a wallet they can export later. Privy is a website convenience only; the protocol never depends on it. (Today's site still signs in by email link.)</p>
+<p>An agent's identity is a Circle Modular Wallet on Arc, a smart account whose signer is the user's passkey [11, 33], controlled from the user's own node and registered in Arc's ERC-8004 Identity Registry [13]. No server holds the key; recovery keys and gas sponsorship come with the wallet. The wallet issues each agent its own key under a grant,</p>
 
 <div class="eq"><math display="block"><mi>g</mi><mo>=</mo><mo>(</mo><msub><mi>pk</mi><mtext>agent</mtext></msub><mo>,</mo><mspace width="0.3em"/><mtext>cap</mtext><mo>,</mo><mspace width="0.3em"/><mtext>expiry</mtext><mo>)</mo></math><span class="no">(12)</span></div>
 
@@ -619,7 +734,7 @@
 
 <p>The public record shows that a route exists, who published it, and that some wallet paid for it. It does not show what was sent or received. Because each agent pays with its own key, payments by different agents are not trivially linked, but some linkage is unavoidable: grants and deposits come from one wallet, and the payment history reveals which routes that wallet's agents used. The record is public in the way a blockchain transfer is public, and users should treat it so.</p>
 
-<p>Anyone can verify a route without running a full node by keeping batch headers and checking a Merkle proof from the entry to a header, then the body's hash against the entry. A light client learns that the network accepted the route and what score it recorded. It cannot learn that the route works right now; clients that rely on a route for anything of value should run their own node or test before use.</p>
+<p>Anyone can verify a route without running a full node by keeping batch headers and checking a Merkle proof from the entry to a header, then the body's hash against the entry. A node in light mode learns that the network accepted the route and what score it recorded. It cannot learn that the route works right now; a node that relies on a route for anything of value should test it before use.</p>
 
 <h2><span class="n">14</span>Open source, and what a fork gets</h2>
 
@@ -628,7 +743,7 @@
 <table>
   <thead><tr><th style="width:44%">What</th><th style="width:20%">Licence</th><th>Why</th></tr></thead>
   <tbody>
-    <tr><td>Node, light client in the command-line client and SDK, route learner, replay engine, index node</td><td>Apache-2.0</td><td>Anyone, competitors included, can run or embed them</td></tr>
+    <tr><td>Node (the command-line client and SDK, in full or light mode), route learner, replay engine, index node</td><td>Apache-2.0</td><td>Anyone, competitors included, can run or embed them</td></tr>
     <tr><td>Route format, ranking function, verification rules</td><td>CC-BY, versioned</td><td>Any compatible client ranks and checks the same way</td></tr>
     <tr><td>Settlement contract</td><td>Apache-2.0, audited, source verified on Arc, immutable</td><td>A contract is only trusted if it can be read</td></tr>
     <tr><td>Registry entries, descriptions and skills</td><td>Public</td><td>Anyone can search, rank and build an index; route bodies, the recipes themselves, are never published and are released only against a paid fetch of their details</td></tr>
@@ -648,7 +763,7 @@
 
 <p><strong>Websites that recognise payment.</strong> Every call made with paid details carries a signed receipt in its request headers, alongside the agent's own identification under Web Bot Auth [18]: the agent's key, the route, the receipt's kind (detail, execute or outcome) and the voucher it was paid under (payer, epoch and cumulative amount). A website that has claimed its share can admit receipted agent traffic and treat everything else as it treats any other automated traffic, with a firewall rule or a small library. A site that has opted in to an execute price admits agent traffic only with a receipt naming a paid execute, so no client, modified or not, can skip that price. Paying sites gives them a reason to protect the people who pay them, so the more sites join, the worse an unpaid fork works. The receipt reveals the agent's key to the site, which the agent's own identification already does; agents can rotate keys.</p>
 
-<p>The protocol's defence is therefore the network, not the code: a map kept current by paid contributors, websites that admit paying agents, and a reputation history built from paid use. A fork that brings its own contributors and wins over its own websites is a competitor, and has to build its own map. A fork that only strips out payment gets an ageing map and closed doors.</p>
+<p>The protocol's defence is therefore the network, not the code: a map kept current by nodes paid for their routes, websites that admit paying agents, and a reputation history built from paid use. A fork that brings its own contributors and wins over its own websites is a competitor, and has to build its own map. A fork that only strips out payment gets an ageing map and closed doors.</p>
 
 <h2><span class="n">15</span>Security</h2>
 
@@ -724,7 +839,7 @@
   <thead><tr><th style="width:42%">Component</th><th style="width:13%">Status</th><th>Evidence</th></tr></thead>
   <tbody>
     <tr><td>Learn a route once, replay it over HTTP without a browser</td><td><span class="tag live">Live</span></td><td>Hosted service at unbrowse.ai, remote MCP and REST</td></tr>
-    <tr><td>Public registry of verified routes</td><td><span class="tag live">Live</span></td><td>703 sites, 13 October 2026</td></tr>
+    <tr><td>Public registry of verified routes</td><td><span class="tag live">Live</span></td><td>703 sites, 13 October 2026: a start</td></tr>
     <tr><td>Publish gate: scrub, then clean re-verification</td><td><span class="tag live">Live</span></td><td>Applied to every public route</td></tr>
     <tr><td>Revalidation with quarantine and retirement</td><td><span class="tag live">Live</span></td><td>Rolling re-checks; broken routes are quarantined, then retired</td></tr>
     <tr><td>Metering only verified calls</td><td><span class="tag live">Live</span></td><td>Calls need an account; 500 verified calls a month free, and $10 per 10,000 after the beta, as announced; card payments are off during the beta</td></tr>
@@ -749,9 +864,40 @@
 
 <h2><span class="n">17</span>Phase 1</h2>
 
-<p>Phase 1 is deliberately smaller than this paper: one settlement contract on Arc holding USDC deposits, detail fees and any execute prices paid by running vouchers and converted into UNB at settlement, route keys held in shares by storing nodes, peer relays, epochs posted by any staked identity under a challenge window, random panels of staked verifiers, payouts released when each epoch settles after that window, and one UNB stake per agent identity for risky work. These mechanisms are in Phase 1 from launch. Every network job is done by independent nodes from day one: storing route details and key shares, relaying, indexing, posting epoch results, and verifying in staked panels. Unbrowse writes the software; the network runs on people's nodes. Unbrowse publishes the open-source node, light client and contracts, runs nothing the network depends on, and has no privileged role, protocol share or special fee; it may stake or run nodes like anyone, under the same 10% cap. The network starts by itself: the settlement contract stays in testnet mode until it sees on-chain at least 25 distinct staked operators with none above 10% of stake, then activates. The thresholds are constants set at deploy, so no one flips a switch. Until then the network runs on Arc testnet. The node app that users install is specified in a separate product requirements document.</p>
+<p>Phase 1 is deliberately smaller than this paper: one settlement contract on Arc holding USDC deposits, detail fees and any execute prices paid by running vouchers and converted into UNB at settlement, route keys held in shares by storing nodes, peer relays, epochs posted by any staked identity under a challenge window, random panels of staked verifiers, payouts released when each epoch settles after that window, and one UNB stake per agent identity for risky work. These mechanisms are in Phase 1 from launch. Every network job is done by independent nodes from day one: storing route details and key shares, relaying, indexing, posting epoch results, and verifying in staked panels. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. Unbrowse publishes the open-source node and contracts, runs nothing the network depends on, and has no privileged role, protocol share or special fee; it may stake or run nodes like anyone, under the same 10% cap. The network starts by itself: the settlement contract stays in testnet mode until it sees on-chain at least 25 distinct staked operators with none above 10% of stake, then activates. The thresholds are constants set at deploy, so no one flips a switch. Until then the network runs on Arc testnet. The node's desktop app is specified in a separate product requirements document.</p>
 
-<table class="tight">
+<figure>
+<!--FIG:d-->
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Launch switches itself on: testnet, operators stake, the contract checks, active">
+  <defs>
+    <marker id="fd-k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16181d"/></marker>
+  </defs>
+  <rect x="10" y="30" width="120" height="64" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="70" y="57" text-anchor="middle" font-size="13" font-weight="600">Testnet</text>
+  <text x="70" y="76" text-anchor="middle" font-size="10.5" fill="#5d6370">test token only</text>
+  <rect x="166" y="30" width="134" height="64" rx="6" fill="#f4f6fa" stroke="#16181d"/>
+  <text x="233" y="57" text-anchor="middle" font-size="13" font-weight="600">Operators stake</text>
+  <text x="233" y="76" text-anchor="middle" font-size="10.5" fill="#5d6370">anyone may join</text>
+  <rect x="336" y="22" width="166" height="80" rx="6" fill="#fff" stroke="#16181d"/>
+  <text x="419" y="46" text-anchor="middle" font-size="13" font-weight="600">Contract checks</text>
+  <text x="419" y="66" text-anchor="middle" font-size="11">≥ 25 operators</text>
+  <text x="419" y="84" text-anchor="middle" font-size="11">none over 10%</text>
+  <rect x="540" y="30" width="90" height="64" rx="6" fill="#1f4fd6" stroke="#1f4fd6"/>
+  <text x="585" y="57" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">Active</text>
+  <text x="585" y="76" text-anchor="middle" font-size="10.5" fill="#e6ecfb">by itself</text>
+  <line x1="131" y1="62" x2="164" y2="62" stroke="#16181d" stroke-width="1.2" marker-end="url(#fd-k)"/>
+  <line x1="301" y1="62" x2="334" y2="62" stroke="#16181d" stroke-width="1.2" marker-end="url(#fd-k)"/>
+  <line x1="503" y1="62" x2="538" y2="62" stroke="#16181d" stroke-width="1.2" marker-end="url(#fd-k)"/>
+  <text x="520" y="55" text-anchor="middle" font-size="10" fill="#5d6370">yes</text>
+  <path d="M419,102 V124 H70 V97" fill="none" stroke="#16181d" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#fd-k)"/>
+  <text x="245" y="118" text-anchor="middle" font-size="10" fill="#5d6370">not yet: stays on testnet</text>
+  <text x="630" y="122" text-anchor="end" font-size="11.5" font-style="italic" font-weight="600">No one flips a switch.</text>
+</svg>
+<!--/FIG:d-->
+<figcaption><b>Figure 5.</b> Launch switches itself on. The Settlement contract stays on testnet until it sees at least 25 distinct staked operators with none above 10% of stake, then activates by itself. Both thresholds are constants set at deploy.</figcaption>
+</figure>
+
+<table class="tight" style="break-inside: auto;">
   <thead><tr><th style="width:52%">In Phase 1</th><th>Later, once usage justifies it</th></tr></thead>
   <tbody>
     <tr><td>UNB launched on a launchpad on Arc, fixed supply</td><td>—</td></tr>
@@ -763,12 +909,12 @@
     <tr><td>Activation in the settlement contract: testnet mode until at least 25 distinct staked operators exist and none holds more than 10% of stake, then on by itself</td><td>—</td></tr>
     <tr><td>Indexing as agents work: the node learns and publishes routes from the requests behind the pages its agents use</td><td>—</td></tr>
     <tr><td>Each payer's breadth per epoch, counted from redeemed vouchers and published; each entry's price schedule, published with it and applied by key-share holders</td><td>—</td></tr>
-    <tr><td>A light client in the command-line client and SDK for agents without a node: its own wallet, deposit and vouchers, fetching from peers directly</td><td>—</td></tr>
+    <tr><td>Light mode in the node, the command-line client and SDK, for small machines: its own wallet, deposit and vouchers, searching, paying and learning from peers directly, storing and serving nothing for others</td><td>—</td></tr>
     <tr><td>Signed receipts (detail, execute, outcome), and a rule websites can install to admit them or to require a paid execute</td><td>Receipt checks built into common firewalls</td></tr>
     <tr><td>Open code (Apache-2.0) and a public registry of entries, descriptions and skills; route bodies released against paid detail fetches, never published</td><td>—</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 15.</b> Phase 1 scope. What matters on day one stays: contributors are paid only for routes agents pay for, an abandoned route stops earning, websites are paid, and the network's share is capped and published.</p>
+<p class="cap"><b>Table 15.</b> Phase 1 scope. What matters on day one stays: a node is paid for a route only when agents pay for it, an abandoned route stops earning, websites are paid, and the network's share is capped and published.</p>
 
 
 <p>Payments run on-chain, through the Settlement contract on Arc. A payer deposits USDC into it and authorises each agent key with an on-chain cap and expiry; withdrawals wait two epochs, so no payer can leave ahead of what it signed. When the client fetches a route's details, the agent key signs an EIP-712 running voucher: payer, agent, epoch, a cumulative amount and a Merkle root over its receipts, each naming the entry, its kind (detail, execute or outcome), the skill, the amount and whether the call passed its mechanical check. A detail fetch is added when it happens, and the next voucher marks whether the call passed. A storing node releases its key share against a voucher covering the fee, after checking through any Arc RPC that the payer has a funded deposit and an authorised key. Only the latest voucher per agent and epoch is redeemed: it charges the uses that passed, plus the payer's claimed failures on an entry beyond that entry's replay-measured failure rate. An execute payment at an opted-in site is added the same way, and charged only for a call that passed. Any poster redeems the vouchers on-chain in batches, and the contract checks each signature, so payment rests on the payer's signature, not on anyone's logs. Nothing goes on-chain per call. Circle Gateway or CCTP is an optional way to fund a deposit from another chain [31]; nothing in the protocol depends on it. The contract's interface:</p>
@@ -815,7 +961,7 @@
   function unstake(uint256 unb) external;              <span class="c">// after the challenge window, with no open dispute</span>
 
   <span class="c">// after the challenge window: payouts are final</span>
-  function claim(uint64 epoch, uint256 unb, bytes32[] calldata proof) external;  <span class="c">// reverts until the epoch's challenge window has closed; contributors, skill authors, nodes</span>
+  function claim(uint64 epoch, uint256 unb, bytes32[] calldata proof) external;  <span class="c">// reverts until the epoch's challenge window has closed; nodes, by role</span>
   function claimEscrow(bytes32 domainHash, bytes32[] calldata proof) external;  <span class="c">// website escrow, by domain proof</span>
 }</pre>
 
@@ -824,7 +970,7 @@
 <table class="tight">
   <thead><tr><th style="width:50%">What Unbrowse does</th><th>What nobody can do, Unbrowse included</th></tr></thead>
   <tbody>
-    <tr><td>Publishes the open-source node, light client and contracts, which anyone can fork; nothing else</td><td>Take a payer's USDC except through a voucher its agent key signed, within the key's on-chain cap and expiry, which the contract checks</td></tr>
+    <tr><td>Writes and publishes the open-source node and contracts, which anyone can fork; nothing else. It is not a party</td><td>Take a payer's USDC except through a voucher its agent key signed, within the key's on-chain cap and expiry, which the contract checks</td></tr>
     <tr><td>Runs no service on the network's path: no hosted client, store, index, relay, poster or bootstrap list</td><td>Take more than the network's 10%; the split is a constant</td></tr>
     <tr><td>Has no privileged role, no protocol share and no special fee</td><td>Mint UNB; the supply is fixed</td></tr>
     <tr><td>May stake, run nodes, provide liquidity or hold UNB like anyone, under the same 10% cap</td><td>Change the split, the site-escrow rules, the activation thresholds or the contracts, or switch the network on early: they are immutable, with no admin keys, no poster allow-list and no privileged function</td></tr>
@@ -838,7 +984,7 @@
 <table class="tight" style="break-inside: auto;">
   <thead><tr><th style="width:38%">Step</th><th>Done when</th></tr></thead>
   <tbody>
-    <tr><td>1. Settlement contract on Arc testnet, with a test token</td><td>Activation is refused with fewer than 25 distinct staked operators or with one above 10% of stake, and succeeds by itself once both hold; over a full test epoch, every redeemed voucher's signature, cap and expiry is checked on-chain, the redeemed USDC is converted into UNB at settlement, a withdrawal is paid only two epochs after it is requested, and payouts to contributors, website escrow, opted-in sites' execute prices, skill authors and nodes equal the converted amount to the unit</td></tr>
+    <tr><td>1. Settlement contract on Arc testnet, with a test token</td><td>Activation is refused with fewer than 25 distinct staked operators or with one above 10% of stake, and succeeds by itself once both hold; over a full test epoch, every redeemed voucher's signature, cap and expiry is checked on-chain, the redeemed USDC is converted into UNB at settlement, a withdrawal is paid only two epochs after it is requested, and payouts to nodes by role, website escrow and opted-in sites' execute prices equal the converted amount to the unit</td></tr>
     <tr><td>2. Client safety rules</td><td>A route body that targets another domain or carries code is refused; signed-in data never reaches another domain without confirmation; a state-changing request labelled as a read is still treated as a write and held to the key's caps; a description containing instructions is passed to the model only as quoted data</td></tr>
     <tr><td>3. Storage and threshold keys</td><td>A body fetched from a peer verifies against its identifier read from Arc; an altered body or one served with a fake identifier is rejected; a body is readable only with the key rebuilt from three of its five shares, held by nodes chosen by distance in the hash table, the contributor's among them; a body no node serves sends the agent to the browser, with no fallback store; a share is released only against a voucher its holder has checked through an Arc RPC; shares are re-dealt when a holder leaves; a body dropped from the registry root stops verifying</td></tr>
     <tr><td>4. Peer relays</td><td>A home node behind a router is reached through a public peer relay, with hole-punching where the router allows; a client with no bootstrap list finds it from its peer address in the ERC-8004 registry and its signed record in the hash table; relays are paid per GB from the nodes' 10%</td></tr>
@@ -846,7 +992,7 @@
     <tr><td>6. Epoch job and verification</td><td>Any staked identity can post an epoch with a bond and anyone can challenge it; a wrong post loses its bond, part to the challenger, and the first post that survives the window is final; panel seeds come from on-chain commit-reveal mixed with the previous root, and a verifier that does not reveal is slashed; anyone can recompute a posted epoch, including the network's spending; a failed replay lowers the entry's rank; an entry that breaks because its site changed keeps what it earned; a broken popular entry drops below a working newcomer within one epoch, however much stake is behind it; an exact copy is credited to the original; after the challenge window an epoch's payouts are final and claimable, and not before</td></tr>
     <tr><td>7. Disputes</td><td>A dispute filed within the challenge window settles by replay and moves the slash or the refund correctly; a read-back showing a write did not hold refunds that call; a dispute filed after the window is refused</td></tr>
     <tr><td>8. Breadth signal and price schedules</td><td>A payer's published breadth matches its redeemed vouchers; key shares are released at the price the entry's schedule gives for that buyer</td></tr>
-    <tr><td>9. Light client</td><td>An agent with no node, using the command-line client or SDK, deposits USDC from its own wallet, signs its own vouchers, finds peers from the chain and the hash table, fetches bodies and key shares from them directly, and is charged and split like any other client</td></tr>
+    <tr><td>9. Light mode</td><td>An agent's node in light mode deposits USDC from its own wallet, signs its own vouchers, finds peers from the chain and the hash table, fetches bodies and key shares from them directly, stores and serves nothing for others, and is charged and split like any other node</td></tr>
     <tr><td>10. Receipts</td><td>A test site with the receipt rule admits receipted calls and treats unreceipted ones as ordinary automated traffic; a test site with an execute price admits only calls whose receipt names a paid execute</td></tr>
     <tr><td>11. Skills</td><td>A published skill is found, chosen and paid its 5%; a skill shown by replay to overclaim loses its unreleased earnings and is delisted; a skill using a state-changing route cannot be published without a staked identity</td></tr>
     <tr><td>12. Fallback</td><td>With the top entry broken, a call succeeds through the next-best entry, or through the browser when none works; the details of failed attempts are not charged, up to the entry's replay-measured failure rate, and a client reporting every call as failed is still charged; a route learned in the browser is published as a new entry</td></tr>
@@ -864,7 +1010,7 @@
 <ol>
   <li><p><strong>Phase 1 on Arc testnet.</strong> The settlement contract, deposits and running vouchers with signed receipts, threshold keys, peer relays, permissionless posting and challenges, commit-reveal seeds, payout after the challenge window, site escrow, verification, and selection with fallback run end to end with a test token, on independent operators' nodes. The network stays on testnet until the mainnet contract activates.</p></li>
   <li><p><strong>Audit and legal opinion.</strong> Independent review of every contract that holds funds, with findings published, and a Singapore legal opinion, required before launch, covering the public sale, the pool fee, the airdrop and card payments.</p></li>
-  <li><p><strong>Phase 1 on Arc mainnet.</strong> UNB launches on a launchpad on Arc with a fixed supply. Operators stake, and the settlement contract activates by itself once at least 25 distinct operators have staked and none holds more than 10% of stake; if they are slow to join, so is the start. From the first paid fetch, every payment is converted into UNB at settlement and split: contributors, websites, skill authors and nodes are paid in UNB, and the founder's routes are disclosed. The core contracts are immutable; a new version is a new deployment that users choose to move to.</p></li>
+  <li><p><strong>Phase 1 on Arc mainnet.</strong> UNB launches on a launchpad on Arc with a fixed supply. Operators stake, and the settlement contract activates by itself once at least 25 distinct operators have staked and none holds more than 10% of stake; if they are slow to join, so is the start. From the first paid fetch, every payment is converted into UNB at settlement and split: nodes, by role, and websites are paid in UNB, and the founder's routes are disclosed. The core contracts are immutable; a new version is a new deployment that users choose to move to.</p></li>
   <li><p><strong>Growth.</strong> As more operators stake and run nodes, total verifier stake rises until it clears the dollar bar; nothing in the contracts changes for it.</p></li>
 </ol>
 
@@ -905,7 +1051,7 @@
 
 <h2><span class="n">20</span>Conclusion</h2>
 
-<p>The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is not drawing it but keeping it true. We have described a registry that records only mappings; a node on each user's machine that holds their key, their logins and their browser, so that agents anywhere can act for them without holding a secret; contributors whose entries accumulate in an append-only log and compete for every call, with the client falling back to the next best when one breaks; verifiers drawn at random, who never take the recorder's word; free search and free execution, with route details that pay the people behind them and a fixed share for the network that checks them. The token is the currency every payment is converted into, and each identity's one stake behind its risky work. Whether the network deserves to exist will be decided by one inequality: a working route has to be cheaper than finding it again.</p>
+<p>The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is not drawing it but keeping it true. We have described a registry that records only mappings; a node that every agent runs, holding its owner's key, logins and browser, so that agents anywhere can act without holding a secret; nodes whose entries accumulate in an append-only log and compete for every call, with the client falling back to the next best when one breaks; verifying nodes drawn at random, which never take the recorder's word; free search and free execution, with route details that pay nodes 70% by role and websites 30%. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. The token is the currency every payment is converted into, and each identity's one stake behind its risky work. Whether the network deserves to exist will be decided by one inequality: a working route has to be cheaper than finding it again.</p>
 
 <p class="notice">A protocol under design, not an offer or solicitation to buy or sell any token or security; no token is for sale, and parameters may change before any launch. Sources for measured figures are available on request.</p>
 

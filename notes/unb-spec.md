@@ -401,3 +401,34 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
   4. call the website's API directly;
   5. each period the contract settles: 70% to nodes by role, 30% to the website.
 - **Wording:** "Every agent runs a node. Nodes pay each other for routes and are paid when theirs are used." Replace "agent without a node / light client" with "a node in light mode".
+
+## 9. Positioning (owner, 2026-10-17: "position this as the entire machine callable internet, decentralised")
+
+- **Category line:** Unbrowse is **the machine-callable internet, decentralised.**
+- **Expanded:** every website's internal APIs, mapped by the nodes agents run, and callable by any agent in one request, with no central server and no owner.
+- **Short forms:**
+  - Hero: "The machine-callable internet. Decentralised."
+  - Sub: "Every website, callable by any agent in one request. Mapped and served by the nodes agents run. No central server, no owner."
+- **Why it holds:**
+  - Every site already has internal APIs, so the whole web is machine-callable once mapped.
+  - Every agent runs a node, so mapping scales with use (§8.3).
+  - The map lives on nodes and the chain, not on a company (§8.1).
+- **Honesty rule:** "entire" is the scope of the design, not today's coverage. Wherever coverage is stated, give the real number (registry: 703 sites as of 13 October 2026) and present it as a start.
+- Never state the commoditisation goal. The positioning describes what it is, not who it displaces.
+
+### 9.1 Headline changed (owner, 2026-10-17: "maybe the agentic internet owned by everyone"; supersedes the §9 hero)
+
+- **Category line / hero:** "The agentic internet, owned by everyone."
+- **Sub:** "Every website, callable by any agent in one request. Mapped and served by the nodes agents run, and paid to the people who run them. No central server, no owner."
+- "Machine-callable" survives as the descriptive phrase in body copy and the abstract ("every website's internal APIs, machine-callable").
+- **What "owned by everyone" means, stated where it's explained:** anyone can run a node; the nodes do all the work and take 70% of every fee; the website takes 30%; the contracts have no owner or admin keys; the code is open and forkable. Don't imply equal ownership of UNB.
+- The §9 honesty rule stays: "entire" is scope, not coverage.
+
+## 10. Sign-in: wallet-based, with Privy optional on the website (owner, 2026-10-17)
+
+- **Identity is a wallet.** A node, its agent keys, its stake and its earnings all belong to one wallet. The node signs requests and vouchers with keys that wallet authorises. There are no accounts, passwords or Unbrowse user database in the protocol.
+- **On the website**, a person can sign in either way:
+  - with their own wallet (connect and sign);
+  - or, optionally, with **Privy**, by email or social login. Privy creates or links a wallet for them, so people without a wallet can still get one.
+- Privy is a convenience on the website only. The protocol never depends on it, and a Privy wallet can be exported or swapped for the person's own.
+- **Honesty:** this is the design. Today's site sign-in is the email magic link. Say "planned" or "coming" wherever the current state matters.
