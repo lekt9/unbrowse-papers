@@ -365,3 +365,39 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - **Unbrowse has no privileged role.** It publishes open-source code that anyone can fork. It may stake, run nodes, provide liquidity or hold UNB like anyone, under the same 10% cap. It has no protocol share and no special fee.
 - **Remove from all docs:** "hosted client", "Unbrowse sells … over x402", and "company revenue = hosted client fees". Company income, if mentioned at all (private memo only), is only what any participant earns.
 - **Known residual dependency (state honestly in limitations):** Arc's validator set is run by Circle (permissioned at launch), and USDC can be frozen by its issuer. The contracts are immutable and settlement is chain-agnostic in design, so a later move to another chain is possible, but that is a limitation, not a solved problem.
+
+### 8.2 One earning party: nodes (owner, 2026-10-17: "verifiers are contributors are skill authors are nodes")
+
+- Contributor, skill author, storer, relay, index, poster and verifier are not separate parties. They are **roles one node plays**. A node is a person's Unbrowse (a browser or a computer).
+  - It **learns** routes as its owner browses (the contributor role).
+  - It may **publish skills** (the skill author role).
+  - It **stores** encrypted details and key pieces, **relays**, **indexes** and **posts** period results.
+  - If staked, it **verifies** on random panels.
+- **The parties are just:**
+  - **Agents:** pay per detail fetch.
+  - **Nodes:** do all the work and earn.
+  - **Websites:** earn 30% for their domain; set an execution price if they opt in.
+  - **The Settlement contract:** the rules.
+  - (Unbrowse writes the code and is not a party.)
+- **The split, said this way:** of every detail fee, 70% goes to nodes by role (55% to the node whose route was used, 5% to the node whose skill found it, 10% to the nodes that stored, served and checked it) and 30% to the website. The numbers are unchanged.
+- One identity, one stake, one reputation across all roles. An agent may itself run a node.
+
+### 8.3 The agent runs the node (owner, 2026-10-17: "the agent runs the node"; refines §8.1 and §8.2)
+
+- **Every agent runs a node.** The Unbrowse CLI/SDK an agent uses *is* the node. There is no separate "light client" party: a node with little disk or uptime runs in light mode (it searches, pays and learns, but doesn't store or serve), and it is still a node.
+- **So there are three parties:**
+  - **Nodes:** each run by an agent, or by the person whose browser it is.
+  - **Websites.**
+  - **The Settlement contract.**
+  - (Unbrowse writes the code and is not a party.)
+- **A node both pays and earns.**
+  - **Pays:** a detail fee when its agent fetches a route another node learned.
+  - **Earns:** 55% when a route it learned is used; 5% for its skills; a share of 10% for storing, serving, posting and, if staked, checking.
+- **How the map grows:** when no node has a route, the agent's node uses a normal browser. That visit teaches the node the route, and it publishes the route. Agents' own work builds the map.
+- **The call, from one node's view:**
+  1. search (free);
+  2. voucher to the nodes holding the route;
+  3. 3 of 5 key pieces back;
+  4. call the website's API directly;
+  5. each period the contract settles: 70% to nodes by role, 30% to the website.
+- **Wording:** "Every agent runs a node. Nodes pay each other for routes and are paid when theirs are used." Replace "agent without a node / light client" with "a node in light mode".

@@ -15,3 +15,5 @@ Protocol paper, Phase 1 spec, economy, node app PRD and investor memo. Dated 17 
 - Render: `cd src && npm ci && node render.mjs <abs html> <abs pdf> "<footer>"`.
 - Markdown for the shared doc: `python3 tools/wpmath.py src/whitepaper.html /tmp/wp_m.html && python3 tools/wp2md.py /tmp/wp_m.html /tmp/wp.md`.
 - PRD HTML: `python3 tools/md2html.py prd/prd-unbrowse-node-app.md prd/prd-unbrowse-node-app.html`.
+
+`archive/`: every earlier version (old PDFs, draft HTML, superseded splits, reviews, first PRD and memo drafts, old mockups). Current files stay at the top level.
