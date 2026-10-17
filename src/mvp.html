@@ -288,7 +288,7 @@ epoch end:
 <ol>
   <li><p><strong>Domain lock.</strong> A route body is data, never code. The client sends its request only to the route's registered domain and attaches only that domain's cookies.</p></li>
   <li><p><strong>No silent cross-site data.</strong> A skill cannot pass data from a route behind a sign-in to a route on another domain without the user confirming.</p></li>
-  <li><p><strong>Writes stay within caps.</strong> Any request that can change state is treated as a write, whatever its route claims, and runs only within the agent key's caps and the user's authorisations. A phone tap is needed only for a payment over the key's threshold ($25 by default), a payment whose amount the node can't read, or signed-in data crossing to another site.</p></li>
+  <li><p><strong>Writes stay within caps.</strong> Any request that can change state is treated as a write, whatever its route claims, and runs only within the agent key's caps and the user's authorisations. A confirmation in the node app, with the device's passkey or biometric, is needed only for a payment over the key's threshold ($25 by default), a payment whose amount the node can't read, or signed-in data crossing to another site.</p></li>
   <li><p><strong>Descriptions are data.</strong> Skill descriptions reach the agent's model as quoted, length-capped data, never as instructions.</p></li>
 </ol>
 

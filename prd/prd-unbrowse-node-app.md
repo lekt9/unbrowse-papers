@@ -85,9 +85,6 @@ The app fixes both. It makes the user's browser part of the network: it indexes 
 
 **Figure 6. Activity.** Every detail fetch and execute the user's agents made: the site, what it did, what it paid, and its check result.
 
-![Phone](shots2/mobile.png)
-
-**Figure 7. Phone companion.** Left: approving an order that an agent wants to place. Right: unlocking the wallet and vault on a new device.
 
 ## 4. User stories
 
@@ -109,7 +106,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 
 ### US-002: Unlock on a new device
 
-**Description:** As a node owner returning on a new phone or laptop, I want one tap to bring back my wallet and vault, so that switching devices is painless.
+**Description:** As a node owner returning on a new computer, I want one tap to bring back my wallet and vault, so that switching devices is painless.
 
 **Acceptance criteria:**
 
@@ -117,7 +114,7 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 - [ ] The app checks the vault's version and hash against Arc. If the copy it pulled is older or does not match, it refuses to load it and says why.
 - [ ] Recovery with the backup key works on a device with no synced passkey.
 - [ ] Live sessions are not copied to the new device. The screen says the sessions stay on the home node.
-- [ ] Verify against Figure 7 (right).
+- [ ] Unlocking on a new computer uses that computer's passkey or biometric prompt; there is no phone step.
 
 ### US-003: Fund agents without touching crypto
 
@@ -250,6 +247,19 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 - [ ] The vault lists stored passwords that could be upgraded, with a one-click upgrade per site.
 - [ ] Verify against Figure 4.
 
+### US-012a: Register and sign in to websites programmatically
+
+**Description:** As a node owner, I want my authorised agents to create accounts and sign in on websites by themselves, with a passkey where the site supports one and a generated password otherwise, so that an agent can start using a new site without me typing anything.
+
+**Acceptance criteria:**
+
+- [ ] `account.register({ site, method: "passkey" | "password", identity })` creates an account for the owner. For a passkey, the node's browser answers the site's WebAuthn `navigator.credentials.create()` with a key pair the node generates. For a password, the node derives one shaped to the site's rules and fills the sign-up form or calls the learned sign-up route.
+- [ ] `account.login({ site })` signs in. The node answers `navigator.credentials.get()` with the stored passkey, or builds the WebAuthn assertion itself and calls the learned sign-in route; for a password, it fills or calls the sign-in route and adds a TOTP code from a stored seed when asked.
+- [ ] Passkey private keys are stored sealed in the vault under the site's relying-party ID, with credential ID, user handle and sign count. They never leave the device; agents get only a reference.
+- [ ] The first account on any site needs the owner's confirmation in the node app; later sign-ins on that site run within the agent's authorisation.
+- [ ] Email or SMS verification codes the node can't read, and any human challenge (CAPTCHA), go to the owner. The node never solves CAPTCHAs.
+- [ ] The sign-up and sign-in flows are published as routes with every value a parameter, so another node can register on that site in one call with its own owner's values.
+
 ### US-013: Back up and sync the vault
 
 **Description:** As a node owner, I want an encrypted backup that I control, so that losing a device doesn't lose my logins.
@@ -285,16 +295,16 @@ Phase 1 unless marked otherwise. "Verify against Figure N" means the built scree
 - [ ] If the home node is offline and a standby node is set, the standby serves the request. Otherwise the agent gets "home node offline".
 - [ ] Verify against Figure 5.
 
-### US-016: Approve big payments on my phone
+### US-016: Approve big payments in the node app
 
-**Description:** As a node owner, I want payments over my threshold, and signed-in data moving to another site, to wait for my tap, so that no big purchase happens without me.
+**Description:** As a node owner, I want payments over my threshold, and signed-in data moving to another site, to wait for my confirmation in the node app, so that no big purchase happens without me.
 
 **Acceptance criteria:**
 
-- [ ] Any payment over the agent key's threshold ($25 by default), any payment whose amount the node can't read, and any cross-site transfer of signed-in data sends a push to the phone companion and waits up to 5 minutes. No answer counts as declined. Other writes, such as sending a message, run without approval.
-- [ ] The approval screen shows the site, the action, the amount, the cap, and the read-back that will confirm the change.
-- [ ] Approval requires the phone's biometric or passkey.
-- [ ] Verify against Figure 7 (left).
+- [ ] Any payment over the agent key's threshold ($25 by default), any payment whose amount the node can't read, and any cross-site transfer of signed-in data shows a confirmation in the node app (and a desktop notification) and waits up to 5 minutes. No answer counts as declined. Other writes, such as sending a message, run without approval.
+- [ ] The confirmation shows the site, the action, the amount, the cap, and the read-back that will confirm the change.
+- [ ] Confirming requires the device's passkey or biometric (Touch ID, Windows Hello, or the OS keyring prompt).
+- [ ] There is no phone app; an owner away from the computer misses the window and the payment is declined.
 
 ### US-017: See every detail fetch and execute my agents made
 
@@ -407,8 +417,12 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - FR-14: Logins must be stored as website passkeys, derived passwords or stored passwords, with sessions kept on the home node only.
 - FR-15: The vault must back up as an encrypted file, with its version and hash recorded on Arc. A stale or mismatched copy must be refused.
 - FR-16: Using a login requires an authorisation for that agent and site.
-- FR-17: Payments over the agent key's threshold ($25 by default), payments of unknown amount, and cross-site transfers of signed-in data require phone approval. Other writes do not.
+- FR-17: Payments over the agent key's threshold ($25 by default), payments of unknown amount, and cross-site transfers of signed-in data require the owner's confirmation in the node app with the device's passkey or biometric. Other writes do not.
 - FR-18: Remote agents' signed-in requests must go through the relay to the home node and return only results.
+- FR-18a: The node must act as a WebAuthn authenticator for its owner: answer `navigator.credentials.create()` and `get()` in its browser (for example through the Chrome DevTools Protocol WebAuthn domain's virtual authenticator, backed by the vault rather than memory), and be able to build a registration or assertion directly for a learned sign-up or sign-in route, binding the site's origin into the client data.
+- FR-18b: Passkeys must be stored as vault records of kind `passkey` (relying-party ID, credential ID, user handle, sealed private key, sign count, created and last-used time). The sign count must increase on every use, and export must produce a standard credential format the owner can move to another authenticator.
+- FR-18c: Password accounts must use a password derived from the password seed, the domain and a counter, shaped to the site's rules, unless the owner imports an existing one. A TOTP seed captured at sign-up must be stored in the same record.
+- FR-18d: Registration must be limited to the owner's own identities, need the owner's confirmation for the first account on each site, and be rate-limited per site. Verification codes and human challenges go to the owner.
 
 **Client safety rules (from the spec, §13)**
 
@@ -438,7 +452,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - No zkTLS proofs.
 - No in-app trading or charts of UNB's price, beyond showing dollar values.
 - No subscription plans, and no advisor or investor features.
-- No full node on mobile. The phone is a companion for approvals and unlocking.
+- No mobile app in Phase 1. Approvals and unlocking happen in the desktop node app.
 
 ## 7. Design considerations
 
@@ -456,7 +470,6 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - **Storage:** content identifiers on Arc; encrypted bodies in a local store with peer serving. There is no fallback store: if no node serves a route's details, the agent falls back to the browser.
 - **Peer discovery:** peer addresses registered in the ERC-8004 registry on Arc, plus the libp2p DHT. There is no bootstrap list; any registered node is a bootstrap peer.
 - **Relay:** an end-to-end encrypted transport between agent and home node, keyed by the agent key, carried over libp2p peer relays with DCUtR so it works behind home routers. Any node with a public address can relay.
-- **Phone companion:** React Native. Push notifications for approvals; passkey for unlock; no full node.
 - **Telemetry:** opt-in. It never includes request or response content, site credentials, or which person stands behind an agent key.
 
 ## 9. Route learning: the dependency graph
@@ -465,7 +478,7 @@ A route is a graph, not a request: every value a call sends is traced to where i
 
 **What runs today.** The hosted learner already builds this graph for values that come from earlier responses, cookies, user inputs and generated timestamps or IDs. It slices the graph backward from the goal request and refuses chains that are cyclic or missing a response. Anything it cannot explain is marked opaque: sensor payloads, signed headers, canvas and pixel hashes, proof-of-work answers, WebAssembly output. One opaque value sends the whole route back to the browser. Closing that gap is what the node adds.
 
-**Figure 8. One route as a graph, sliced back from the goal.** Goal: POST /api/search. Its inputs: the session cookie (from the login response), the CSRF token (from the page HTML), the user's query, and an x-sensor header computed by the site's WebAssembly module from the clock and browser readings. A pixel beacon on the page feeds nothing the goal needs and is dropped.
+**Figure 7. One route as a graph, sliced back from the goal.** Goal: POST /api/search. Its inputs: the session cookie (from the login response), the CSRF token (from the page HTML), the user's query, and an x-sensor header computed by the site's WebAssembly module from the clock and browser readings. A pixel beacon on the page feeds nothing the goal needs and is dropped.
 
 The search call needs the session cookie, the CSRF token from the HTML, your input and an x-sensor header the page builds in WebAssembly from the clock and browser readings; the node reruns that module instead of opening a browser, and the pixel beacon is dropped because nothing the goal needs depends on it.
 
@@ -498,7 +511,8 @@ The graph and slicing are live in the hosted service; tracing computations and r
 - Before launch: at least 25 distinct staked operators running the app on testnet, none above 10% of stake.
 - Zero incidents of credentials, cookies or sessions leaving a user's device.
 - Vault restores on a new device succeed in at least 99% of attempts.
-- Phone approvals median under 15 seconds from request to answer.
+- In-app approvals median under 15 seconds from request to answer.
+- At least 90% of programmatic sign-ups and sign-ins on sites with a learned route succeed without the owner, except where the site asks for a human challenge or an unreadable code.
 - At least 95% of detail fetches whose call failed are shown as "not charged" with a reason.
 
 ## 11. Milestones
@@ -507,7 +521,7 @@ The graph and slicing are live in the hosted service; tracing computations and r
 | --- | --- | --- |
 | M1 Wallet | US-001–004, US-017 | An agent with its own key pays for a route's details in USDC and runs the route, both visible in Activity |
 | M2 Node | US-005–010, US-018, US-019, US-021, US-022 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
-| M3 Vault and access | US-011–016 | A cloud agent uses a LinkedIn login through the home node, with a phone approval for a purchase over $25 |
+| M3 Vault and access | US-011–016, US-012a | A cloud agent uses a LinkedIn login through the home node, with an in-app approval for a purchase over $25; an agent registers a new account with a passkey and signs back in without the owner typing anything |
 | M4 Phase 2 | Enclave handoff, zkTLS | Enclave handoff and zkTLS proofs work end to end on a test site |
 
 ## 12. Open questions
