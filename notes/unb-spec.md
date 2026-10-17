@@ -459,3 +459,18 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - **Figure 2 (Proposition diagram):** shows **Supply side** vs **Demand side**, the three angles (**Issuing/contributing** routes & skills, **Operating the agent** node with local cache and session, **Receiving as the relying party** where the website serves the call and claims its per-transaction payout from the Settlement contract), and **Verifiers + UNB staking** (random staked panels re-test routes; honest checks earn from the 10% node share, faults burn stake).
 - **Figure 5 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
 - **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.
+
+
+## 12. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
+
+A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
+
+Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs (amendment: a paid solver backend may pass a challenge only when no human is present).
+
+Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
+
+- The node's browser keeps a persistent per-site profile (`~/.unbrowse/profiles/<host>`), so reputation accumulates across mints: a warm profile passes doors a fresh one is challenged on.
+- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge.
+- Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
+- The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
+- Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
