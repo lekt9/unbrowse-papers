@@ -551,3 +551,94 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
 | Ponzi | No: demand comes only from stake needed to earn from paid use |
 | Insider capture | Treasury tied to usage |
 | Cold start | Reserve bounded and time-limited |
+
+## 15. Precedents: Sia, and how other networks made their token the one you need (research note, 2026-10-18; no rule changes)
+
+Owner asked: what made Sia work, why forks didn't beat it, what its business model was, and which protocols made their token the one token and stopped the network being copied.
+
+### 15.1 Sia
+
+- **What worked.**
+  - Storage contracts the chain enforces: a host locks collateral in SC, proves at the end that it still holds the data, and loses the collateral if it can't.
+  - Redundancy instead of trust: each file is erasure-coded so any 10 of 30 pieces rebuild it, and no single host matters.
+  - A free market: hosts set prices, and the renter's software scores and picks them.
+  - It outlived its company. Nebulous became Skynet Labs and wound down; the Sia Foundation (set up 2020) kept the protocol running and shipped v2 in 2025.
+- **What didn't: demand.** Supply came easily, because hosts chased SC. Paying users didn't: they had to hold a volatile token, open contracts and keep a renter online to repair files. Most real use came through wrappers that billed in dollars behind an S3 API (Filebase).
+- **Forks.** The 2018 hard fork that bricked Bitmain's and Innosilicon's ASICs (protecting Nebulous's own Obelisk miners) produced SiaClassic and Hyperspace. ScPrime forked separately and survives as a niche network. The code was MIT, so code was never the moat. The moat was the host set and the data already on it (collateral locked in Sia contracts), SC's exchange liquidity, the team that kept shipping, and being the default. A fork without the 3.9% fee could undercut Sia and still didn't win: **a protocol fee survives while it is smaller than the cost of moving the network.**
+- **Business model.**
+  - Nebulous held most of the 10,000 siafunds (about 8,600 in 2021), which take 3.9% of every storage contract, collateral included. That pays only with usage, which stayed small, so the company sold siafunds and raised venture money. In 2019 it settled with the SEC, which found siafunds were unregistered securities.
+  - Skynet Labs: hosted portals and subscriptions on venture money. It shut down.
+  - Sia Foundation: funded by the 2021 hard fork (v1.5.4) that adds 30,000 SC per block, plus about 1.57 billion SC up front. In effect, holders accepted dilution to keep the developers paid.
+- **Mapping to Unbrowse.**
+
+| Sia | Unbrowse |
+|---|---|
+| Renter pays host | Node pays a detail fee |
+| Host collateral + storage proof | Pay only for a passed check, replays, staked verifiers, burned slashes |
+| 10-of-30 erasure coding | 3-of-5 key shares; several entries per intent; fallback |
+| Renter scores hosts | Client ranks entries (§1) |
+| Hosts set prices | Contributors set detail fees (§7d) |
+| Siafund 3.9% fee | None (§8.1) |
+| Foundation inflation | 10% rewards reserve, bounded and ended within 24 months, no new issuance (§14) |
+| Paid in SC | Paid in USDC, staked in UNB (§14) |
+
+### 15.2 Other networks: what made the token required, and what a fork cannot take
+
+| Network | Token required for | What a fork cannot take | Lesson |
+|---|---|---|---|
+| Filecoin | Providers pledge FIL as collateral per sector of sealed data | The pledged FIL and the sealed data | Collateral bound to the asset |
+| Helium | Usage is priced in Data Credits at a fixed $0.00001, non-transferable, created only by burning HNT | Deployed hotspots and the carrier deals built on them | Price usage in dollars; make the token the only way in |
+| Livepeer | Orchestrators stake LPT to be assigned transcoding work; broadcasters pay in ETH | Stake-weighted work allocation and its reputation | Paid in anything, staked in the token (the §14 model) |
+| Chainlink | Node operators stake LINK; fees paid in other tokens convert into LINK | Contracts that have hard-coded its feed addresses | Being wired into users' code |
+| Arweave | One payment into an endowment that pays miners to keep the data | The stored data itself | The asset lives in the network |
+| The Graph (caution) | Indexers stake GRT | Nothing: subgraph definitions are public and portable. Since the hosted service closed in 2024, hosted providers (Goldsky, Alchemy) serve the same subgraphs for dollars, with no GRT | If the asset is public, the token is optional |
+| Storj (caution) | Operators are paid in STORJ; customers pay dollars; the company runs the satellites | The company's satellites | Commercially healthier than Sia, but the token is a payout rail, not the network |
+| SushiSwap vs Uniswap (caution, 2020) | Uniswap had no token | Nothing: Sushi copied the code and paid token rewards that pulled about $800M of liquidity within two weeks. Uniswap answered with UNI and a 2-year Business Source License on v3 | A moat that incentives can rent, a fork can rent away |
+
+**The pattern.** The token became the one token where (1) the network's asset cannot leave without the token's holders, and (2) earning needs the token locked against that asset. Being the payment currency alone (SC, STORJ) does not do it: customers route around it through wrappers.
+
+### 15.3 What it means for UNB
+
+- **(1) The asset can't leave without the network.** Route details are encrypted per version and their keys are split 3-of-5 among staked nodes (§6.3, §12), so a fork gets the code and the public listings but has to buy the details (§7d). Opted-in sites admit only this network's receipts (§5.1). This is the line between UNB and GRT: keep details encrypted and released only against a voucher.
+- **(2) Earning needs locked UNB.** The earning cap (stake ÷ k, §14) and the auto-staked service share that vests over 30 epochs make leaving costly, as Sia's collateral and Filecoin's pledge do.
+- **Gap: the vampire fork.** A contributor holds the decrypted bodies of the routes it learned, and the protocol cannot stop it republishing them on a fork that pays it more. What limits it:
+  - routes drift, so a copy has to keep being relearned, and relearning comes from agent traffic: a fork needs the demand, not just a copy;
+  - held earnings above the cap and unvested auto-stake stay behind;
+  - opted-in sites admit only this network's receipts, and websites' escrowed 30% is here.
+  State it as a limit; it is the Sushi risk.
+- **Gap: paying for development before volume.** This is what forced Sia's inflation hard fork. The first treasury unlock (§14) needs $100k a month of paid detail fees, about 1 billion fetches a month at the illustrative $0.0001, and local caching (§11.1) cuts repeat fetches. The 0.5% pool fee earns on conversions only: at $1M a month of detail fees, the 10% service share bought at settlement yields about $500 a month, plus one-off fees as stake is bought. New issuance is ruled out, so a Foundation-style fix is not available later. Open: how development is funded between launch and the first milestone.
+- **Keep "holding earns nothing".** Siafunds were found to be securities because they were a revenue share. No yield and no buyback keep UNB away from that pattern. (Not legal advice; the Singapore opinion still applies.)
+- **Onboarding grants follow paid traffic.** Sia and Pocket paid for supply before demand. Keep §14's grants tied to serving and checking paid fetches, not uptime alone.
+- **Public framing.** Cite Filecoin's pledge, Livepeer's work stake, Helium's dollar pricing and Sia's contracts as precedents for the design. Describe copy-resistance as freshness, encrypted details and paid websites; never as a strategy against forks or for the token price.
+
+## 15. Transacted in UNB; skill calls; free and open source; every site (owner, 2026-10-18, later the same day; supersedes the USDC payouts in §14)
+
+Owner: "people transact in UNB: you pay in UNB after you earn it, or you can just pay for it right off the bat", "you can make money / UNB to use it later", "it's 100% free and open source", "it works for every site", "skills should be a separate call because they're not always called with the API details", and on sign-in "it's wallet based for identity, but if Privy is used we can send to their emails".
+
+**Payments and payouts in UNB**
+- Agents pay for route calls, skill calls and opt-in execute prices in **UNB**.
+- A node gets UNB two ways: it **earns** it (its routes, its skills, its service work), or the owner **buys** it to start right away.
+- Contributors, websites and skill authors are paid in **UNB**. They can keep it to pay for their own agents' calls later, or cash it out through the pool.
+- The nodes' service share stays UNB, auto-staked (§14).
+- Splits are unchanged: route 60 / 30 / 10; skill call 90 / 10; execute 90 / 10.
+- **Supersedes** §14's "contributor, website and skill author are paid in USDC by default" and "customers never need to hold UNB". The rest of §14 stands as proposed: the earning cap, the cost floor, the reserve, the 0.5% pool fee and the milestone treasury.
+
+**Skills are a separate call**
+- Fetching a skill is its own call, paid on that call, because a skill is not always fetched with route details. Say "skill call", not "skill fee" or "separate fee". The money is unchanged: 90% to the author node, 10% to service nodes, never added to a route call.
+
+**Free and open source**
+- The client, node and contracts are 100% free and open source. "Free" means the software; using a route another node learned costs a little UNB.
+
+**Every site**
+- Public wording: "works on every website". It holds because of fallback: a site with no route is learned with a browser on first use, and every agent after skips the browser. Measured browserless replay on a fresh site is still 42 of 100 (September 2026); keep that number where coverage is discussed.
+
+**Payouts to an email (design)**
+- Identity stays a wallet. With Privy on the website, earnings and website escrow can be sent to an email address: the Privy wallet for that email holds them until the owner signs in, and can be exported or swapped for the owner's own wallet.
+
+**Public message**
+- Lead: "100× faster. 1000× cheaper." 100× = cached result, 67 ms vs 7.1 s median. 1000× = cost: a browser agent pays for a VM per agent, a browser on it and model tokens reading pages; a route call needs none of the three. Both are "up to" figures; a first visit costs about what a browser does.
+
+**Open, because of this change**
+1. Are prices still quoted in dollars (converted to UNB at the pool's TWAP at payment), or set in UNB?
+2. §14's stability argument ("earners are paid in USDC, so a price fall does not cut their dollar income") no longer holds as written. Earners now carry price risk until they cash out. Re-derive the stability and wash-trading checks for UNB payouts.
+3. Whitepaper Draft 41, Phase 1 spec Draft 35 and Economy Draft 28 still describe USDC payouts and "skill fee"; they need a pass.
