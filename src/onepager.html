@@ -17,7 +17,7 @@
   figcaption { font-size: 7.8pt; margin-top: 1mm; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: end; margin: 1mm 0 2mm; }
   .pair figure { margin: 0; }
-  figure.big svg { width: 72%; margin: 0 auto; }
+  figure.big svg { width: 68%; margin: 0 auto; }
   table { font-size: 7.9pt; line-height: 1.3; margin: 1mm 0 1mm; }
   td, th { padding: 1mm 2mm 1mm 0; }
   .party-cap { font-size: 7.8pt; color: var(--muted); margin: 0 0 2.5mm; }
@@ -35,7 +35,7 @@
   <h1 class="title">The agentic internet, owned by everyone</h1>
   <p class="subtitle">Who does what, how one call works, and where the money goes</p>
   <div class="byline">
-    <span>17 October 2026 · Companion to protocol paper Draft 40</span>
+    <span>18 October 2026 · Companion to protocol paper Draft 41</span>
   </div>
 </div>
 
@@ -83,7 +83,7 @@
   <!-- settlement -->
   <rect x="215" y="212" width="210" height="58" rx="6" fill="#fff" stroke="#16181d"/>
   <text x="320" y="236" text-anchor="middle" font-size="13" font-weight="600">Settlement contract</text>
-  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, UNB via the pool</text>
+  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period: USDC; services in UNB</text>
   <!-- 5 payouts -->
   <path d="M215,241 H75 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
   <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 70% to nodes, by role</text>
@@ -155,21 +155,21 @@
 <text x="205.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#16181d">10¢</text>
 <rect x="220.0" y="30" width="90.0" height="26" fill="#5d6370" stroke="#fff"/>
 <text x="265.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">30¢</text>
-<text x="100.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">learned route</text>
-<text x="205.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">services</text>
-<text x="265.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">its domain</text>
+<text x="100.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">learned route · USDC</text>
+<text x="205.0" y="70" text-anchor="middle" font-size="9.5" fill="#1f4fd6">UNB, staked</text>
+<text x="268.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">site · USDC</text>
 </svg>
 <!--/FIG:cs-->
-<figcaption><b>Where $1 goes.</b> Nodes 70% by role, the website 30%.</figcaption>
+<figcaption><b>Where $1 goes.</b> Nodes 70% by role, the website 30%. Earners paid in USDC; the 10¢ service share bought as UNB and auto-staked.</figcaption>
 </figure>
 </div>
 
 <table>
   <thead><tr><th style="width:17%">Party</th><th style="width:31%">Pays</th><th>Earns</th></tr></thead>
   <tbody>
-    <tr><td><b>Nodes</b>, run by agents or browsers</td><td>A detail fee when its agent fetches a route another node learned; search free</td><td>60% when a route it learned is used; 90% of separate skill fetch fees; a share of 10% for storing, serving, posting and, if staked, checking</td></tr>
-    <tr><td><b>Websites</b></td><td>Nothing; they install nothing</td><td>30% of detail fees for routes on their domain; their own execute price, 90% of it, if they opt in</td></tr>
-    <tr><td><b>Settlement contract</b></td><td>Nothing: it is code</td><td>Nothing: it holds deposits, redeems vouchers, pays the split in UNB, switches the network on</td></tr>
+    <tr><td><b>Nodes</b>, run by agents or browsers</td><td>A detail fee when its agent fetches a route another node learned; search free</td><td>60% for routes it learned, 90% of skill fees, in USDC; a share of 10% for services, as auto-staked UNB. Above $50 a month, earning needs stake (3× monthly earnings)</td></tr>
+    <tr><td><b>Websites</b></td><td>Nothing; they install nothing</td><td>30% of detail fees on their domain, in USDC, no stake; 90% of their own execute price if they opt in</td></tr>
+    <tr><td><b>Settlement contract</b></td><td>Nothing: it is code</td><td>Nothing: it holds deposits, redeems vouchers, pays USDC, buys and stakes the nodes' UNB, switches the network on</td></tr>
   </tbody>
 </table>
 
@@ -181,7 +181,7 @@
   <div><b>No route? A browser</b>The node learns and publishes it.</div>
 </div>
 
-<p class="fine">Details cache across tasks until sites change. Separate skill fetches carry their own fee. Supply: 50% public pool / 30% vested treasury / 10% vested FDRY / 10% rewards reserve. Proven-fault slashes burn UNB. A design for discussion, not an offer to buy or sell any token or security. Parameters are proposals.</p>
+<p class="fine">Supply: 50% pool / 30% treasury (unlocks at $100k, $1M, $10M a month of fees) / 10% FDRY / 10% reserve (operator grants, cost floor; ≤24 months). Pool fee 0.5%. Slashes burn UNB. A design for discussion, not an offer to buy or sell any token or security. Parameters are proposals.</p>
 
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 18 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 41 → Phase 1 spec Draft 35 → economy Draft 28 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§14). Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 50 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 41 → Phase 1 spec Draft 35 → economy Draft 28 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§14). Each section below names its source.
 
 ---
 
@@ -85,7 +85,7 @@ Source: notes §8.2–§8.3; whitepaper §3 and Figures 1 and 4.
 - **Unbrowse the company** writes the code and has no privileged protocol role. Its possible income:
   - ordinary node work;
   - its share of the routed pool's proposed 0.5% LP fee, for liquidity it actually supplies. This is down from 4%, and the pool now carries only service-share buys, opt-in UNB payouts, stake top-ups and trading, not every payment, so this income is much smaller than before;
-  - the vested treasury, which is not recurring revenue.
+  - the treasury, unlocked at paid-volume milestones, which is not recurring revenue.
 - **Unbrowse runs no service on the network's path:** no hosted node, no hosted client, no fallback store and no bootstrap list.
 
 ## 4. One call, five steps
@@ -256,7 +256,7 @@ Source: notes §11 (splits) and §14 (payouts, cost floor; owner approved 2026-1
 **Cost floor (notes §14, proposed):**
 - The nodes' service share per fetch is **max(10% of the detail fee, c_net)**.
 - **c_net** is the measured network cost per fetch: serving, key-share release, storage amortised, index, and replays at the sample rate. It is published in each epoch post and is challengeable like the rest. Proposed starting value: **$0.000005**.
-- When 10% of a contributor's price is below c_net, **the payer pays the difference on top**. Contributors may still price down to the $0.000001 floor.
+- When 10% of a contributor's price is below c_net, the rewards reserve pays the top-up while volume is low (§12). After the reserve ends, **the payer pays the difference on top**. Contributors may still price down to the $0.000001 floor.
 
 - **Skills** are workflow layers derived on top of routes (multi-step workflows learned by nodes), not an external marketplace.
 - **Website escrow:** 30% accrues per domain from the first paid fetch, before the site has done anything. The site claims it by proving the domain (DNS record or `.well-known` file naming a wallet).
@@ -287,9 +287,10 @@ Source: notes §11.3 and §14 ("Paid in dollars, staked in UNB", owner approved 
 - **Size:** locked stake ≈ k × monthly node earnings. At $1M of detail fees a month, node earnings ≈ $700k (60% contributor + 10% service), so locked stake ≈ $2.1M. At $10M, ≈ $7M earnings and ≈ $21M locked. This already exceeds the verifier bar (k × guarded payouts, $1.8M at $1M), so one stake covers both.
 
 **Rewards reserve (the 10% minted at launch; never new issuance; bootstrap only):**
-- Matches at most **30% of fees from unlinked payers**, meaning not the earner's own identity or wallets it controls.
-- Spent first on onboarding the **first 25 independent operators**.
-- Ends when fees cover c_net for **3 consecutive epochs**, or after **24 months**, whichever comes first.
+- Pays for network work only. It **never matches contributor, skill or website earnings**: a node owning both site and route already gets 90% back, so any match would make self-payment profitable.
+- (a) **Operator onboarding grants**, released per epoch to operators that meet verified uptime, serving and checking targets, first for the **first 25 independent operators**.
+- (b) **Cost-floor top-up:** it pays the c_net top-up for fetches whose 10% share is below c_net, so payers don't pay it while volume is low.
+- Ends when fees cover c_net for **3 consecutive epochs** (the plain 10% share covers c_net without top-ups), or after **24 months**, whichever comes first. After that, the payer pays the difference on top.
 
 **Pool and treasury (proposed):**
 - The routed default pool's LP fee is **0.5%** (range 0.3–1%), down from 4%. The pool carries only service-share buys, opt-in UNB payouts, stake top-ups and ordinary trading, not every payment. Unbrowse's LP income falls accordingly.
@@ -304,7 +305,7 @@ Source: notes §11.3 and §14 ("Paid in dollars, staked in UNB", owner approved 
 - Demand comes from stake needed to earn from paid use, plus steady buy pressure ≈ the nodes' service share (10%, or c_net) of all fees, bought and auto-staked.
 - Holding earns nothing.
 
-**Self-payment (wash):** a node paying its own routes gets back 60¢ of each dollar as contributor (90¢ if it also controls the claimed website). The 10% service share goes to other nodes. Linked payers get no reserve match. Earning above $50 a month needs locked stake. Paid volume still buys no ranking.
+**Self-payment (wash):** full control (contributor + site + skill) loses at least 10% of every dollar, because the service share goes to other nodes. Contributor-only control loses at least 40%. Earning above $50 a month also needs locked stake. The reserve matches no earnings, so it does not change this. Contributor and website payouts are USDC and skip the pool. Paid volume still buys no ranking.
 
 ### 12.1 Flywheel
 
@@ -314,12 +315,12 @@ fees in USDC → node earnings → stake needed → UNB bought & locked → secu
 
 | Risk | Outcome |
 |---|---|
-| Wash trading | Linked self-payment gets no reserve match and recovers at most 60¢ per dollar (90¢ with the site), plus the stake it must lock |
+| Wash trading | Full control loses at least 10% of every dollar, contributor-only at least 40%, plus the stake it must lock to earn; the reserve matches no earnings |
 | Sybil via the free allowance | Bounded at $50 a month per identity; each identity needs a deposit and an ERC-8004 identity. Leakage accepted and disclosed |
 | Price crash | Stabilising: caps tighten, nodes buy |
 | Ponzi | No: demand comes only from stake needed to earn from paid use |
 | Insider capture | Treasury tied to usage milestones |
-| Cold start | Reserve bounded and time-limited |
+| Cold start | Reserve bounded, pays only for network work (onboarding grants against verified targets, cost-floor top-ups), and time-limited |
 
 ## 13. Verification
 
@@ -346,7 +347,7 @@ Source: whitepaper §9. This section is the build spec.
 
 **The full build spec follows. Build to this.** The machine-readable check pack is `verifiers/check-pack/v1.json`.
 
-17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 41 §13.9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
+17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 41 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
 
 A verifier is a role a node plays when it has staked UNB. Each epoch it is drawn onto random panels. On a panel it re-runs a sampled public call with the same inputs, decides pass or fail, commits the verdict, reveals it, and is paid per replay when it agrees with the panel's final verdict.
 
@@ -841,12 +842,12 @@ All proposed unless marked.
 | LP fee on the routed pool | 0.5% (range 0.3–1%; was 4%) |
 | Payouts: contributor / website / skill author | USDC by default; UNB optional, bought through the pool |
 | Payouts: nodes' service share | UNB, bought at settlement and auto-staked; vests over 30 epochs |
-| Service share per fetch (cost floor) | max(10% of detail fee, c_net); payer pays any difference |
+| Service share per fetch (cost floor) | max(10% of detail fee, c_net); reserve pays any difference, then the payer once the reserve ends |
 | c_net | $0.000005 to start; posted in each epoch post, challengeable |
 | Earning cap | E_month ≤ $50 + stake · P_TWAP / k, k = 3; websites exempt; one stake per identity |
 | Free allowance | $50 a month per identity |
 | Earnings above the cap | Held 30 days, then rolled into the nodes' budget |
-| Rewards reserve match | ≤ 30% of fees from unlinked payers; first 25 operators first |
+| Rewards reserve use | Network work only: onboarding grants per epoch against verified uptime / serving / checking targets (first 25 independent operators), and cost-floor top-ups. Matches no earnings |
 | Rewards reserve end | Fees ≥ c_net for 3 consecutive epochs, or 24 months, whichever first; never minted |
 | Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid detail fees, each held 3 months; 12-month cliff |
 | Supply | 1B UNB: 50 / 30 / 10 / 10 |

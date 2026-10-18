@@ -1,8 +1,8 @@
-Unbrowse · Investor memo · 17 October 2026
+Unbrowse · Investor memo · 18 October 2026
 
 # Unbrowse and UNB
 
-The agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run, with no central server and no owner. Free to search, paid for per fetch of a route's details from a USDC deposit on Arc, and settled in a fixed-supply token, UNB, that every payment converts into and that every agent identity stakes once. Lewis Tham · lewis@unbrowse.ai
+The agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run, with no central server and no owner. Free to search, paid for per fetch of a route's details from a USDC deposit on Arc, and paid out in USDC. Earning from the network needs a stake in a fixed-supply token, UNB, that every agent identity stakes once and that the nodes' service share is paid in. Lewis Tham · lewis@unbrowse.ai
 
 **~100×** faster when the result is cached (67 ms vs 7.1 s); 3.6× mean over 94 domains
 
@@ -10,15 +10,15 @@ The agentic internet, owned by everyone: every website's internal APIs, machine-
 
 **1,000,000,000** UNB, all minted at launch; nothing minted after
 
-**50 / 30 / 10 / 10** public pool / vested treasury (team and investors) / vested FDRY migration / rewards reserve
+**50 / 30 / 10 / 10** public pool / milestone-unlocked treasury (team and investors) / vested FDRY migration / rewards reserve
 
 ## 1. Summary
 
 Unbrowse is the agentic internet, owned by everyone: every website's internal APIs, machine-callable by any agent in one request, mapped and served by the nodes agents run. The whole web is the design's scope; today's public registry, 703 sites, is a start. Every AI agent that uses a website opens a browser, renders the page and reads it with a model, and then the next agent does it all again. But every modern site already has an API: the one its own front end calls. Unbrowse learns that route once and lets any agent call it directly: about 100 times faster than browser automation when the result is cached (67 ms against 7.1 s on the same task), and 3.6 times faster on average across 94 domains when the route calls the site live. The hosted product is live.
 
-Finding routes is the easy part. Keeping thousands of them working, and paying the people who do, is the hard part, and it needs an economy. Searching for routes is free. Agents pay a small detail fee each time they fetch a route's details, priced in dollars by the route's contributor (for example $0.0001), in USDC or by card, and running the route is free unless the website opts in to charging for it. Every payment converts into UNB, the network's fixed-supply currency, at settlement. Each detail fee is split between the person who mapped the route (60%, the contributor share), the website the route calls (30%) and the nodes that run the network (10%), all in UNB. Routes are kept working by natural selection: anyone's node can publish a route, the best one wins each call, and when it fails the client falls back to the next best. Earnings are paid when each period settles, after a short challenge window for disputes, and each agent identity stakes UNB once as collateral for everything risky it does. Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes are burned: its demand is the conversion of every payment.
+Finding routes is the easy part. Keeping thousands of them working, and paying the people who do, is the hard part, and it needs an economy. Searching for routes is free. Agents pay a small detail fee each time they fetch a route's details, priced in dollars by the route's contributor (for example $0.0001), in USDC or by card, and running the route is free unless the website opts in to charging for it. Each detail fee is split between the person who mapped the route (60%, the contributor share), the website the route calls (30%) and the nodes that run the network (10%). The contributor and the website are paid in USDC; the nodes' 10% is paid in UNB, the network's fixed-supply token, bought through the pool at settlement and auto-staked. Routes are kept working by natural selection: anyone's node can publish a route, the best one wins each call, and when it fails the client falls back to the next best. Earnings are paid when each period settles, after a short challenge window for disputes, and each agent identity stakes UNB once as collateral for everything risky it does. The same stake sets how much the identity can earn: beyond a free $50 a month, node earnings are capped at the stake's dollar value ÷ 3 a month (proposed). Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes are burned: its demand comes from the stake needed to earn from paid use and from the nodes' service share bought each period.
 
-The proposed launch allocation is 50% public pool, 30% vested treasury covering team and investors, 10% vested migration to Foundry (FDRY) holders and 10% protocol rewards reserve. Treasury ownership is not operating revenue: the company proposes to earn LP fees for launch liquidity it supplies to the routed default AMM pool, plus ordinary route or node income for work performed. The product launches first and the coin second.
+The proposed launch allocation is 50% public pool, 30% treasury covering team and investors, unlocked at paid-volume milestones, 10% vested migration to Foundry (FDRY) holders and 10% protocol rewards reserve. Treasury ownership is not operating revenue: the company proposes to earn LP fees for launch liquidity it supplies to the routed default AMM pool (0.5% proposed, down from 4%, on a pool that no longer carries every payment), plus ordinary route or node income for work performed. The treasury unlocks only at paid-use milestones (§7). The product launches first and the coin second.
 
 ## 2. Problem and product
 
@@ -31,7 +31,7 @@ The proposed launch allocation is 50% public pool, 30% vested treasury covering 
 | Shipped today | Proposed |
 | --- | --- |
 | Request → route → call; learning routes by browser capture; route caching | Everything on-chain: settlement, identity, site escrow |
-| Public registry with a publish gate and revalidation (703 sites) | UNB: the network's currency, every payment converted at settlement; one stake per agent identity |
+| Public registry with a publish gate and revalidation (703 sites) | Payouts in USDC; UNB as the nodes' auto-staked service pay and one stake per agent identity, which also sets its earning cap |
 | Metering only verified calls: 500 a month free, then $10 per 10,000 | The node every agent runs: key, vault and browser |
 | Signed admission; x402 settlement built but not live in production (calls need an account; card payments off during the beta) | Node and website payouts; selection with automatic fallback |
 
@@ -68,7 +68,7 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
 
 - **Changes the cost structure.** Indexing moves onto the nodes agents run, as they work, and calls run on the agent's own machine. The operator no longer pays for cloud indexers or browsers. That is what makes commodity pricing possible: search free, running the route free, details at an illustrative $0.0001.
 
-- **Pays the supply side.** Contributors earn 60% of every detail fee and websites 30%, so mapping and upkeep no longer depend on one company's payroll.
+- **Pays the supply side.** Contributors earn 60% of every detail fee and websites 30%, paid in USDC, so mapping and upkeep no longer depend on one company's payroll.
 
 - **Pays on-chain.** Agents sign vouchers against USDC deposits in a Settlement contract on Arc, so being paid no longer waits on a billing system one company runs. The contract still has to be shipped, audited and tested end to end.
 
@@ -146,7 +146,7 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
   <!-- settlement -->
   <rect x="215" y="212" width="210" height="58" rx="6" fill="#fff" stroke="#16181d"/>
   <text x="320" y="236" text-anchor="middle" font-size="13" font-weight="600">Settlement contract</text>
-  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, UNB via the pool</text>
+  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period: USDC; services in UNB</text>
   <!-- 5 payouts -->
   <path d="M215,241 H75 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
   <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 60% route + 10% services</text>
@@ -164,18 +164,18 @@ Status at the time of writing. On 100 real sites, 42 replayed a new query with n
   <text x="110" y="322" font-size="10" fill="#5d6370">money</text>
 </svg>
 <!--/FIG:a-->
-<figcaption><b>Figure 1.</b> The whole system. An agent's node searches for free, pays the nodes holding a route with a voucher, gets back three of five key pieces, and calls the website's API directly. Each period the Settlement contract pays the contributor node 60%, service nodes 10% and the website 30% of each detail fee, in UNB through the pool. With no route, the node browses, learns and publishes one. Unbrowse writes the code and plays no role.</figcaption>
+<figcaption><b>Figure 1.</b> The whole system. An agent's node searches for free, pays the nodes holding a route with a voucher, gets back three of five key pieces, and calls the website's API directly. Each period the Settlement contract pays the contributor node 60%, service nodes 10% and the website 30% of each detail fee: the contributor and website in USDC, the service nodes in UNB bought through the pool and auto-staked. With no route, the node browses, learns and publishes one. Unbrowse writes the code and plays no role.</figcaption>
 </figure>
 
 ## 5. Where the money goes
 
-Searching for routes is free. What agents pay for is a route's details, the instructions needed to run it: each fetch costs a detail fee that the route's contributor sets in dollars, free-market, and the details can be reused across tasks while that version works. There is no protocol default: competition drives the fee toward cost, and the only protocol floor is $0.000001. The illustration used here is $0.0001 a fetch ($0.10 per 1,000). Running the route is free unless the website opts in to an execute price. The strategy, which is not stated in any public document: make agents' access to websites so cheap that API scraping, website-API wrappers and RPA stop being viable businesses, while Unbrowse owns the distribution (the open-source client and the agent integrations) and the network effects (the shared map, its contributors and its reputation data). Contributors and sites are paid on volume. Agents pay in USDC from a deposit in the Settlement contract on Arc, topped up directly or by card through Stripe, and never need to hold a token: the Settlement contract converts each payment into UNB at settlement. A detail payment is added to the agent's signed voucher when the details are fetched and charged only if the call passes its check, so details whose call failed are never charged. Vouchers are redeemed on-chain in batches and settled once per period. Each detail fee is split three ways. Skills are derived workflow layers learned and indexed over routes, not an external skills marketplace. Fetching a workflow skill incurs its own dollar-priced fee, split 90% to its author and 10% to nodes; no skill fetch means no skill fee.
+Searching for routes is free. What agents pay for is a route's details, the instructions needed to run it: each fetch costs a detail fee that the route's contributor sets in dollars, free-market, and the details can be reused across tasks while that version works. There is no protocol default: competition drives the fee toward cost, and the only protocol floor is $0.000001. The illustration used here is $0.0001 a fetch ($0.10 per 1,000). Running the route is free unless the website opts in to an execute price. The strategy, which is not stated in any public document: make agents' access to websites so cheap that API scraping, website-API wrappers and RPA stop being viable businesses, while Unbrowse owns the distribution (the open-source client and the agent integrations) and the network effects (the shared map, its contributors and its reputation data). Contributors and sites are paid on volume. Agents pay in USDC from a deposit in the Settlement contract on Arc, topped up directly or by card through Stripe, and never need to hold a token. The contributor, the website and skill authors are paid in USDC, and any of them may opt to receive UNB instead, bought through the pool at settlement; only the nodes' service share is always paid in UNB, bought at settlement and auto-staked. A detail payment is added to the agent's signed voucher when the details are fetched and charged only if the call passes its check, so details whose call failed are never charged. Vouchers are redeemed on-chain in batches and settled once per period. Each detail fee is split three ways. Skills are derived workflow layers learned and indexed over routes, not an external skills marketplace. Fetching a workflow skill incurs its own dollar-priced fee, split 90% to its author and 10% to nodes; no skill fetch means no skill fee.
 
 | Share | Who | For |
 | --- | --- | --- |
-| 60% | The route's contributor | Publishing the route whose details were fetched: the contributor share. Paid in UNB, claimed when the period settles, after a short challenge window for disputes; final after it, and never taken back because the site later changed. |
-| 30% | The website | The data and the load: 30% of every detail fee for routes on its domain, whether or not it has heard of Unbrowse. Held in escrow per domain until the owner claims it with a DNS record. |
-| 10% | The network | Paid in UNB to the nodes that run the network: egress serving route bodies, storage, key shares, relays, checks and dispute settlement, each priced in dollars and settled at the time-weighted price. Capped at 10%, published every period, and never paid to token holders. No fee buybacks; proven-fault slashes are burned, except that a bad epoch bond pays the challenger bounty first and burns the remainder. |
+| 60% | The route's contributor | Publishing the route whose details were fetched: the contributor share. Paid in USDC (or in UNB if the contributor opts in), claimed when the period settles, after a short challenge window for disputes; final after it, and never taken back because the site later changed. Counts toward the identity's earning cap. |
+| 30% | The website | The data and the load: 30% of every detail fee for routes on its domain, whether or not it has heard of Unbrowse. Paid in USDC, held in escrow per domain until the owner claims it with a DNS record. Needs no stake and is exempt from the earning cap. |
+| 10% | The network | Paid to the nodes that run the network (egress serving route bodies, storage, key shares, relays, indexing, posting, checks and dispute settlement) in UNB, bought through the pool at settlement and auto-staked, vesting into each node's stake over 30 epochs. Each service is priced in dollars. The share is 10% of the fee, or the measured network cost per fetch (c_net) if that is higher; published every period, and never paid to token holders. No fee buybacks; proven-fault slashes are burned, except that a bad epoch bond pays the challenger bounty first and burns the remainder. |
 
 <figure class="sm">
 <!--FIG:c-->
@@ -191,22 +191,26 @@ Searching for routes is free. What agents pay for is a route's details, the inst
   <text x="530" y="85" text-anchor="middle" font-size="11" fill="#5d6370">website</text>
 </svg>
 <!--/FIG:c-->
-<figcaption><b>Figure 2.</b> Where $1 of detail fees goes: 60¢ to the contributor node, 10¢ to service nodes, 30¢ to the website, all in UNB. Workflow skill fetches have a separate fee: 90% author, 10% service nodes, with no automatic carveout from route fees.</figcaption>
+<figcaption><b>Figure 2.</b> Where $1 of detail fees goes: 60¢ to the contributor node, 10¢ to service nodes, 30¢ to the website; the contributor and website in USDC, the service nodes in auto-staked UNB. Workflow skill fetches have a separate fee: 90% author, 10% service nodes, with no automatic carveout from route fees.</figcaption>
 </figure>
 
-A website that proves its domain can also opt in to its own execute price, charged on each run of its routes: 90% goes to the site and 10% to the nodes, converted into UNB like any payment. Opted-in sites admit agent traffic only with a signed receipt naming a paid execute. Nodes are paid for learned routes only from detail fees.
+A website that proves its domain can also opt in to its own execute price, charged on each run of its routes: 90% goes to the site in USDC and 10% to the nodes as auto-staked UNB. Opted-in sites admit agent traffic only with a signed receipt naming a paid execute. Nodes are paid for learned routes only from detail fees.
 
-The development company earns only as a participant, on the same terms as anyone: from the UNB it holds, from nodes it runs (paid from the nodes' 10% for work done, at published prices), and from liquidity it provides (the routed default AMM pool's 4% trading fee goes to liquidity providers; the founder provides the launch liquidity, and that is disclosed). It has no protocol share, no special fee and no service of its own on the network's path, and its stake counts under the same 10% cap as anyone's. The proposed 30% vested treasury covers team and investors, but is not itself a recurring revenue line. Operating income depends on actual routed-pool trading volume, the company's share of liquidity and services it performs; whether that supports the equity raise remains open (§11).
+**Cost floor.** The nodes' service share per fetch is max(10% of the detail fee, c_net). c_net is the measured network cost per fetch (serving, key-share release, storage amortised, index, and replays at the sample rate), published in each epoch post and challengeable like the rest; proposed starting value $0.000005. When 10% of a contributor's price is below c_net, the rewards reserve pays the difference while volume is low; after the reserve ends, the payer pays it on top. Contributors may still price down to the $0.000001 floor.
 
-## 6. The token: UNB is the network's currency and every identity's stake
+**Earning capacity needs stake.** An identity's node earnings in a month (contributor, skill author and service, in dollars) may not exceed a free allowance of $50 (proposed) plus its stake's dollar value ÷ k, with k = 3 (proposed): E_month(i) ≤ $50 + S_i·P_TWAP / k, where stake is valued at the pool's time-weighted price (TWAP). It is measured each epoch and scaled to one month. Earnings above the cap are held for 30 days, claimable once stake is topped up; after that they roll into the nodes' budget. Websites are exempt and need no stake to receive their 30%. One stake per identity covers the earning cap, the verifier requirement and write routes, so locked stake is about k × monthly node earnings. Many identities could each take the free allowance; that is bounded at $50 a month per identity, each needs a deposit and an ERC-8004 identity, and the leakage is accepted and disclosed.
+
+The development company earns only as a participant, on the same terms as anyone: from the UNB it holds, from nodes it runs (paid from the nodes' 10% for work done, at published prices), and from liquidity it provides (the routed default AMM pool's trading fee, 0.5% proposed, goes to liquidity providers; the founder provides the launch liquidity, and that is disclosed). It has no protocol share, no special fee and no service of its own on the network's path, and its stake counts under the same 10% cap as anyone's. This is a smaller line than earlier drafts showed: the company's LP income falls from 4% to 0.5% of pool volume, and the pool no longer carries every payment, only the service-share buys, opted-in UNB payouts, stake top-ups and ordinary trading. The proposed 30% treasury covers team and investors, but is not itself a recurring revenue line, and it unlocks only with usage: one third each at $100k, $1M and $10M a month of paid detail fees, each sustained for 3 consecutive months, after a 12-month minimum cliff. If paid use does not reach those levels, the matching thirds stay locked. Operating income depends on actual routed-pool trading volume, the company's share of liquidity and services it performs; whether that supports the equity raise remains open (§11).
+
+## 6. The token: UNB is every identity's stake and the nodes' service pay
 
 | Use | What it does | Why it grows with usage |
 | --- | --- | --- |
-| The network's currency | Every payment, made in USDC or by card, converts into UNB at settlement. Contributors, websites, skill authors and nodes are all paid in UNB, and can hold it or cash out through the routed default AMM pool. | Every detail fee, and every execute price a site opts in to, converts in full into UNB. |
-| Route upkeep | Not a token mechanism. Routes are kept working by selection and fallback: when a route breaks, the client falls back to the next-best route and then the browser, the broken route stops winning calls, and whoever's route works now earns them. A route that worked and later breaks keeps what it earned. | More detail fetches for working routes mean more UNB paid to the contributors behind them. |
-| Identity stake | Each agent identity stakes once. The stake backs everything risky that identity does: routes that change things, disputes and checking others' work. It caps how much the identity can have at risk at once and sets how often it is drawn to check. Proven faults, fraud or a lost dispute, are slashed and permanently burned, except that a bad epoch bond pays the challenger bounty first and burns the remainder; minimums and slashes are set in dollars. | The stake bar is set in dollars, so more value at risk locks more UNB. |
+| The nodes' service pay | The nodes' service share is paid in UNB, bought through the pool at settlement and auto-staked, vesting into the node's stake over 30 epochs. Customers pay in USDC; contributors, websites and skill authors are paid in USDC, and any of them may opt to receive UNB instead, bought through the pool at settlement. | Steady buy pressure of about the nodes' service share (10%, or c_net) of all fees, bought and staked. |
+| Route upkeep | Not a token mechanism. Routes are kept working by selection and fallback: when a route breaks, the client falls back to the next-best route and then the browser, the broken route stops winning calls, and whoever's route works now earns them. A route that worked and later breaks keeps what it earned. | More detail fetches for working routes mean more USDC paid to the contributors behind them, and more stake they must lock to keep earning it. |
+| Identity stake | Each agent identity stakes once. The stake backs everything risky that identity does: routes that change things, disputes and checking others' work. It caps how much the identity can have at risk at once, sets how often it is drawn to check, and sets its earning cap: $50 a month plus the stake's dollar value ÷ 3. Proven faults, fraud or a lost dispute, are slashed and permanently burned, except that a bad epoch bond pays the challenger bounty first and burns the remainder; minimums and slashes are set in dollars. | The stake bar and the earning cap are set in dollars: locked stake is about 3 × monthly node earnings, so more paid use locks more UNB. |
 
-Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes are burned: demand comes from every payment being converted into it. Stake never buys a route's ranking: routes rank on whether they work, their price and their record. No stake is needed to call or to publish read-only routes. Customers pay in dollars and never need to hold UNB.
+Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes are burned: demand comes from the stake needed to earn from paid use and from the service share bought each period. When the price falls, each stake's dollar value falls, caps tighten and nodes buy UNB to keep earning, so buying rises when the price is weak; when the price rises, caps loosen. Earners are paid in USDC, so a price fall does not cut their dollar income. Stake never buys a route's ranking: routes rank on whether they work, their price and their record. No stake is needed to call or to publish read-only routes. Customers pay in dollars and never need to hold UNB.
 
 ## 7. Supply and distribution
 
@@ -216,15 +220,15 @@ Holding UNB earns nothing, and there are no fee buybacks; proven-fault slashes a
 | Minting after launch | None, ever. No emissions, no inflation rewards |
 | Burns and buybacks | Proven-fault slashes are burned; a bad epoch bond pays the challenger bounty first and burns the remainder. No fee buybacks |
 | Public pool | **50%**, 500,000,000 UNB, through a launchpad and liquidity pool |
-| Treasury | **30%**, 300,000,000 UNB, covering team and investors; vesting and beneficiaries disclosed before launch |
+| Treasury | **30%**, 300,000,000 UNB, covering team and investors; unlocks one third each at $100k, $1M and $10M a month of paid detail fees, each sustained for 3 consecutive months, with a 12-month minimum cliff (proposed); beneficiaries disclosed before launch |
 | Migration airdrop | **10%**, 100,000,000 UNB to existing FDRY holders, vested over a proposed 6–12 months |
-| Protocol rewards reserve | **10%**, 100,000,000 UNB minted at launch; incentive eligibility and release controls published before distribution |
+| Protocol rewards reserve | **10%**, 100,000,000 UNB minted at launch, never new issuance, bootstrap only. Pays only for network work and never matches contributor, skill or website earnings: operator onboarding grants, released per epoch to operators that meet verified uptime, serving and checking targets, first for the first 25 independent operators; and the cost-floor top-up for fetches whose 10% share is below c_net, so payers do not pay it while volume is low. Ends when fees cover c_net for 3 consecutive epochs or after 24 months, whichever comes first (proposed) |
 | Promotion | No token allocations to promoters or KOLs. Ecosystem partners are paid in cash, and any paid promotion is disclosed |
 | Founder purchases | Any purchase at launch is disclosed with its wallet and lock-up |
-| Liquidity | Provided by the founder and locked for a published period; the routed default AMM pool's 4% trading fee goes to the liquidity provider and is disclosed |
-| Unlocks | Treasury and FDRY vesting, plus rewards-reserve releases; schedules must be disclosed before launch |
+| Liquidity | Provided by the founder and locked for a published period; the routed default AMM pool's trading fee, 0.5% proposed (range 0.3–1%, down from 4%), goes to the liquidity provider and is disclosed |
+| Unlocks | Treasury at the usage milestones above, FDRY vesting, and rewards-reserve payments within the reserve's rules; schedules must be disclosed before launch |
 
-There is no minting after launch, but treasury, FDRY and reserve releases create circulating-supply and sell-pressure risks. What moves UNB's price is how much of it paid use converts into, how much is locked as stake, and how much people sell. The launch gives the token a price from the first day; it does not create the value behind it. That value is paid use.
+There is no minting after launch, but treasury, FDRY and reserve releases create circulating-supply and sell-pressure risks. What moves UNB's price is how much stake paid use requires, how much of the service share is bought each period, and how much people sell. The launch gives the token a price from the first day; it does not create the value behind it. That value is paid use.
 
 ### Launch path
 
@@ -237,25 +241,26 @@ Either way the product goes first. The coin launches once paid calls run end to 
 
 ## 8. What usage puts into UNB
 
-The figures below illustrate how demand for UNB scales with detail fees; they are not a forecast or a price target. Assumptions: an illustrative detail fee of $0.0001 a fetch; every detail fee is paid in full, converted into UNB and split 60 / 30 / 10; no website has opted in to an execute price (each that does adds its own, 90% to the site and 10% to the nodes); and the stake bar is k = 3 times one month of the payouts it guards (60% of detail fees, plus 90% of separate skill fees). This table assumes no separately paid skill fetches.
+The figures below illustrate how demand for UNB scales with detail fees; they are not a forecast or a price target. Assumptions: an illustrative detail fee of $0.0001 a fetch; every detail fee is paid in full and split 60 / 30 / 10, the contributor and website in USDC and the nodes' 10% bought as UNB and auto-staked (no c_net top-up); no website has opted in to an execute price (each that does adds its own, 90% to the site and 10% to the nodes); the earning cap locks k = 3 times one month of node earnings (60% contributor plus 10% service), ignoring the $50 monthly allowance; and the verifier bar is k = 3 times one month of the payouts it guards (60% of detail fees, plus 90% of separate skill fees). This table assumes no separately paid skill fetches.
 
 | Detail fees per month | $100k | $1M | $10M |
 | --- | --- | --- | --- |
 | Detail fetches at an illustrative $0.0001 | 1 billion | 10 billion | 100 billion |
-| Payments converted into UNB | $100k | $1M | $10M |
-| UNB paid to contributors (60%) | $60k | $600k | $6M |
-| UNB paid to nodes (10%) | $10k | $100k | $1M |
-| Verifier stake at the bar (k = 3) | $180k | $1.8M | $18M |
+| USDC paid to contributors (60%) | $60k | $600k | $6M |
+| Service share bought as UNB and auto-staked (10%) | $10k | $100k | $1M |
+| Node earnings under the cap (60% + 10%) | $70k | $700k | $7M |
+| Stake locked by the earning cap (k = 3) | $210k | $2.1M | $21M |
+| Verifier bar (k = 3), covered by the same stake | $180k | $1.8M | $18M |
 
-Illustrative only. Stake held above the bar to back write routes and disputes adds to it. All parameters are proposals.
+Illustrative only. One stake per identity covers the earning cap, the verifier bar and write routes, so the larger figure applies, not the sum; stake held for open disputes may add to it. All parameters are proposals.
 
-Two properties matter more than the numbers. Every detail fee, and every opted-in execute price, converts in full into UNB, so demand for the token grows in proportion to paid use, with no emissions in between. And because the verifier bar is set in dollars, a falling price means more UNB is needed to reach the bar at which verification counts as robust; below it, panels still run with less at stake behind them, though no operator holds more than 10% of the stake they are drawn from. Nothing forces locking, and there are no emissions to sell.
+Two properties matter more than the numbers. Locked stake grows with node earnings, and the service share is bought every period, so demand for the token grows in proportion to paid use, with no emissions in between. And because the earning cap is set in dollars at the time-weighted price, a falling price tightens caps and nodes buy UNB to keep earning, so buying rises when the price is weak; earners are paid in USDC, so their dollar income does not fall with it. No death spiral. Holding UNB earns nothing, and there are no emissions to sell.
 
 ## 9. Why this design
 
-- **Customers pay in what they already hold.** Search is free; route details cost USDC on each fetch, at the dollar price set by the node that learned the route (for example $0.0001), and running the route is free unless the site opts in. Payments convert into UNB at settlement, with no sign-up: an agent key and a deposit are all an agent needs, with no account.
+- **Customers pay in what they already hold.** Search is free; route details cost USDC on each fetch, at the dollar price set by the node that learned the route (for example $0.0001), and running the route is free unless the site opts in. Earners are paid in USDC too; only the nodes' service share is bought as UNB. There is no sign-up: an agent key and a deposit are all an agent needs, with no account.
 
-- **Nothing is paid for activity.** Earnings come only from fees agents paid for calls that passed checks, and no ranking or reward is earned by volume. Fake volume handles itself: a faker paying its own routes pays the network's 10% and the pool's 4% each way and gets back only its own shares, so it loses about 17% of every dollar even if it controls the website, and about half if it controls only the route.
+- **Nothing is paid for activity.** Earnings come only from fees agents paid for calls that passed checks, and no ranking or reward is earned by volume. Fake volume handles itself: a node paying its own routes with full control (contributor, website and skill) loses at least 10% of every dollar, because the 10% service share goes to other nodes; with control of the route only, it loses at least 40%. Either way it must also lock stake to earn above $50 a month, and the reserve matches no earnings. Paid volume still buys no ranking.
 
 - **Websites are paid.** They earn 30% of every detail fee for routes on their domain, plus their own execute price if they opt in. Blocking agents becomes the expensive choice for a site, and admitting paying agents the profitable one.
 
@@ -269,7 +274,7 @@ Two properties matter more than the numbers. Every detail fee, and every opted-i
 
 - **Launch waits on enough independent operators.** The Settlement contract activates only once it observes on-chain at least 25 distinct staked operators with none above 10% of stake. Until then there is no live network and no paid use, so recruiting independent operators is the critical path. The contract counts staked identities and cannot prove they are run by different people.
 
-- **Business model.** The company has no privileged protocol cut. The treasury allocation funds development only to the extent releases and spending are permitted; recurring income relies on routed-pool LP fees and actual route/node work. Neither token ownership nor gross network fees guarantees company revenue.
+- **Business model.** The company has no privileged protocol cut. The treasury allocation funds development only to the extent releases and spending are permitted; recurring income relies on routed-pool LP fees and actual route/node work. LP income is now much smaller: the fee falls from 4% to 0.5% (proposed) of pool volume, and the pool carries only service-share buys, opted-in UNB payouts, stake top-ups and trading, not every payment. Treasury unlocks depend on usage milestones: if paid detail fees do not reach $100k, $1M and $10M a month, each for 3 consecutive months, the matching thirds stay locked. Neither token ownership nor gross network fees guarantees company revenue.
 
 - **Security at launch.** Stake is small and cheap to acquire early. Panels draw from at least 25 staked operators with none above 10% of stake, but total stake is still small, so security grows as stake grows, and this is disclosed.
 
@@ -285,20 +290,22 @@ Two properties matter more than the numbers. Every detail fee, and every opted-i
 
 - Whether Argus commits equity, which decides Arc (path A) or Solana (path B).
 
-- Vesting and release schedules for the 30% treasury, 10% FDRY migration and 10% rewards reserve.
+- The FDRY migration vesting schedule, and confirmation of the proposed treasury milestones and rewards-reserve rules (§7).
 
 - The equity raise for the development company: size and terms on request.
 
-- Whether LP fees on actual routed-pool volume and ordinary route/node income can support operating costs; treasury ownership alone is not recurring revenue.
+- Whether LP fees at 0.5% on actual routed-pool volume and ordinary route/node income can support operating costs; treasury ownership alone is not recurring revenue.
 
 - Advisor compensation from disclosed treasury allocations or purchases, with published vesting.
 
 - How much an identity can have at risk per dollar of stake, and the slash schedule.
 
-- The verifier dollar bar, replay rate and per-check fee, and whether the 10% covers infrastructure at scale.
+- The verifier dollar bar, replay rate and per-check fee, and whether the 10% service share, with the c_net floor, covers infrastructure at scale.
+
+- The earning-cap divisor k (3 proposed), the $50 free allowance and the starting c_net ($0.000005).
 
 - The challenge window (7 days proposed) and the dispute fee.
 
 - The length of the liquidity lock, and whether the founder buys at launch.
 
-A design for discussion, not an offer or solicitation to buy or sell any token or security. No token exists at the time of writing, and no return is promised or implied. Figures marked illustrative are not forecasts. All parameters are proposals and may change before any launch; regulatory advice is required before launch. Full technical paper: *A Shared, Verified Map of the Web's Internal APIs*, Draft 40.
+A design for discussion, not an offer or solicitation to buy or sell any token or security. No token exists at the time of writing, and no return is promised or implied. Figures marked illustrative are not forecasts. All parameters are proposals and may change before any launch; regulatory advice is required before launch. Full technical paper: *A Shared, Verified Map of the Web's Internal APIs*, Draft 41.
