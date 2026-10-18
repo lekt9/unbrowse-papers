@@ -384,7 +384,7 @@ Source: whitepaper §9. This section is the build spec.
 
 **The full build spec follows. Build to this.** The machine-readable check pack is `verifiers/check-pack/v1.json`.
 
-17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 41 §13.9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
+17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 41 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
 
 A verifier is a role a node plays when it has staked UNB. Each epoch it is drawn onto random panels. On a panel it re-runs a sampled public call with the same inputs, decides pass or fail, commits the verdict, reveals it, and is paid per replay when it agrees with the panel's final verdict.
 
@@ -2438,7 +2438,7 @@ Fetched route details are cached by the standard client and reused across tasks 
 
 Draft 1 · 15 October 2026, updated 18 October 2026 · Lewis Tham · Status: for review
 
-Built on whitepaper Draft 41, Phase 1 spec Draft 36, economy Draft 29, the identity design note, and the economics decisions in `notes/unb-spec.md` §14, §15 and §17 (transacted in UNB, prices set in UNB, the earning cap), which win where they differ. Screens are mockups generated for this document; numbers in them are illustrative. The mockups predate payments in UNB and still show dollar-first balances and a phone approval step; where a mockup and this text differ, the text wins.
+Built on whitepaper Draft 41, Phase 1 spec Draft 36, economy Draft 29, the identity design note, and the economics decisions in `notes/unb-spec.md` §14, §15 and §17 (transacted in UNB, prices set in UNB, the earning cap), which win where they differ. Screens are mockups generated for this document; numbers in them are illustrative. The wallet mockup (Figure 3) shows UNB amounts and the earning-cap meter. The other mockups predate payments in UNB and still show dollar-first amounts and a phone approval step; where a mockup and this text differ, the text wins.
 
 ### 1. Introduction
 
