@@ -1,38 +1,38 @@
 # PRD: Unbrowse Node app (node, wallet and vault)
 
-Draft 1 · 15 October 2026, updated 17 October 2026 · Lewis Tham · Status: for review
+Draft 1 · 15 October 2026, updated 18 October 2026 · Lewis Tham · Status: for review
 
-Built on whitepaper Draft 40, Phase 1 spec Draft 34, economy Draft 27, and the identity design note. Screens are mockups generated for this document; numbers in them are illustrative.
+Built on whitepaper Draft 41, Phase 1 spec Draft 36, economy Draft 29, the identity design note, and the economics decisions in `notes/unb-spec.md` §14, §15 and §17 (transacted in UNB, prices set in UNB, the earning cap), which win where they differ. Screens are mockups generated for this document; numbers in them are illustrative. The mockups predate payments in UNB and still show dollar-first balances and a phone approval step; where a mockup and this text differ, the text wins.
 
 ## 1. Introduction
 
 Every agent runs a node: the Unbrowse CLI or SDK an agent uses is its node. This app is that node, with a window for the person who owns it. It is three products in one window:
 
 - **The node** learns routes while the user's agents browse, publishes them, serves encrypted route bodies to other nodes, holds key shares for the routes it stores, relays for other nodes if it has a public address, and runs the user's own signed-in calls. When staked, it can also post epochs and verify.
-- **The wallet** holds the user's on-chain identity on Arc and a USDC deposit in the Settlement contract. It pays the detail fees for the user's agents from that deposit (and the execute price at any site that has opted in to one), receives what the user's entries, skills and node services earn, in UNB (entry earnings, and a workflow skill author's 90% of its separate skill fetch fee, are released when each epoch settles, after a short challenge window), and holds stake.
+- **The wallet** holds the user's on-chain identity on Arc and a UNB deposit in the Settlement contract. It pays, in UNB from that deposit, the detail fees and skill calls of the user's agents (and the execute price at any site that has opted in to one). The UNB is what the node earned, or what its owner bought through the pool with USDC or a card. It receives what the user's entries, skills and node services earn, in UNB (entry earnings, and a skill author's 90% of each skill call, are released when each epoch settles, after a short challenge window), and holds stake.
 - **The vault** is a password manager. It keeps logins and live sessions on the user's machine, and lets agents anywhere use them without ever seeing them.
 
-Today the hosted Unbrowse service does all of this centrally. It sees every call, holds credentials, and pays nobody for mapping. The app moves each of those jobs to the user's machine. The protocol then relies only on nodes and the Arc chain. Unbrowse writes the software and is not a party; the network runs on the nodes agents and people run. Unbrowse runs no service on the network's path and has no special role in the contracts. The CLI, the SDK and this app are the same node. On a machine with little disk or uptime the node runs in light mode: it searches, pays and learns, but does not store or serve, and it is still a node.
+Today the hosted Unbrowse service does all of this centrally. It sees every call, holds credentials, and pays nobody for mapping. The app moves each of those jobs to the user's machine. The protocol then relies only on nodes and the Arc chain. Unbrowse writes the software and is not a party; the network runs on the nodes agents and people run. Unbrowse runs no service on the network's path and has no special role in the contracts. The CLI, the SDK and this app are the same node, and the client, node and contracts are 100% free and open source: "free" means the software; using a route another node learned costs a little UNB. The node works on every website: a site with no route is learned with a browser on first use, and every agent after skips the browser (measured browserless replay on a fresh site is 42 of 100, September 2026). On a machine with little disk or uptime the node runs in light mode: it searches, pays and learns, but does not store or serve, and it is still a node.
 
 **One party, many roles.** The network has three parties: nodes, websites and the Settlement contract. This app is a node, so its users are the node's two sides:
 
 - **The owner:** the person or deployer who runs the node. Funds it, sets caps, authorises agents, chooses which services to run, and sees what the node pays and earns.
 - **The agent:** acts through the node. It searches, pays, calls, and, when no node has a route, uses a normal browser, learns the route and publishes it.
 
-Contributor, skill author, storer, relay, indexer, poster and verifier are roles the node plays under one identity and one stake, not separate users. A node pays a detail fee when its agent fetches a route another node learned, and earns 60% when a route it learned is used, 90% of a separate workflow skill fetch fee when its skill is fetched, and a share of 10% for storing, serving, posting and, if staked, checking; the website earns 30%. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. The user stories below name the owner and, where it matters, the role.
+Contributor, skill author, storer, relay, indexer, poster and verifier are roles the node plays under one identity and one stake, not separate users. A node pays, in UNB, a detail fee when its agent fetches a route another node learned and a skill call when its agent fetches a skill. It earns, in UNB, 60% of the detail fee when a route it learned is used, 90% of each skill call on its skill, and a part of the nodes' service share (10% of each payment, or the network cost floor c_net when that is larger) for storing, serving, posting and, if staked, checking; the website earns 30% of the detail fee. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. The user stories below name the owner and, where it matters, the role.
 
 **The app is what makes the network.** Mainnet activates by itself only when the Settlement contract sees at least 25 distinct staked operators with none above 10% of stake. Until then the network runs in testnet mode, so getting enough independent people to install the app, stake and switch on its services is the launch's critical path.
 
 **The conversion gap it closes.** Two things are missing today:
 
-- A node's owner has no simple way to pay for the routes its agent uses while staying out of crypto.
+- A node's owner has no simple way to get the UNB its agents pay with, other than going to an exchange.
 - A node's owner cannot see what the node earns in each role.
 
-The app fixes both. It makes the user's browser part of the network: it indexes routes as the user browses, stores the encrypted details, and serves them to agents, with no central servers in the middle. It funds agents' payments in USDC or by card, as a deposit in the Settlement contract on Arc, shows each entry's detail-fee earnings in real time, and makes the browser fallback (the moment an agent has to drive the browser itself) the place where mapping starts earning.
+The app fixes both. It makes the user's browser part of the network: it indexes routes as the user browses, stores the encrypted details, and serves them to agents, with no central servers in the middle. It funds agents' payments as a UNB deposit in the Settlement contract on Arc, from UNB the node earned or UNB bought inside the app through the pool with USDC or a card. Proposed, not decided: the node tops the deposit up automatically from a USDC or card balance, so the owner never buys the token by hand. It shows each entry's earnings in UNB in real time, with an estimated dollar value, and makes the browser fallback (the moment an agent has to drive the browser itself) the place where mapping starts earning.
 
 ## 2. Goals
 
-- A new user goes from install to their first agent paying for a route's details and running the route in **under 10 minutes**, without buying a token by hand.
+- A new user goes from install to their first agent paying for a route's details and running the route in **under 10 minutes**, funding its UNB deposit with USDC or a card inside the app, never on an exchange.
 - A user who browses with an agent sees their **first published entry within one session**, and their first earnings within 24 hours of it being picked.
 - Enough independent operators for launch: at least **25 distinct staked operators**, none above 10% of stake, running the app's network services on testnet, so the Settlement contract activates.
 - **No credential, cookie or session ever leaves the user's machine** unless the user opts in to an enclave handoff for a site.
@@ -51,16 +51,17 @@ The app fixes both. It makes the user's browser part of the network: it indexes 
 
 - its rank among competing entries for the same route;
 - its pass rate and detail fetches in the last 24 hours;
-- its detail fee in dollars, beside the market range of competing entries' fees, and its pricing mode;
+- its detail fee in UNB (with an estimated dollar value), beside the market range of competing entries' fees, and its pricing mode;
 - its status: best, losing ground, competing or broken.
 
 ![Wallet](shots2/wallet.png)
 
 **Figure 3. Wallet.**
 
-- UNB held and pending (inside the challenge window), each with its dollar value, and the USDC deposit in the Settlement contract, with any pending withdrawal and its date.
+- UNB held, pending (inside the challenge window) and held above the earning cap, and the UNB deposit in the Settlement contract with any pending withdrawal and its date. Each shows an estimated dollar value at the pool's time-weighted price, labelled as an estimate.
 - Agent keys, each with an on-chain spending cap and expiry.
 - Where today's earnings came from.
+- The earning cap this month: earnings so far, the cap ($50 a month free allowance plus own stake ÷ 3), headroom left, and earnings held above the cap with the date each lapses.
 - The identity's UNB stake and what it backs, and recovery status.
 - Breadth this epoch: distinct routes whose details the identity's agents fetched, as the protocol publishes it; a signal contributors may price by, not a limit.
 
@@ -83,7 +84,7 @@ The app fixes both. It makes the user's browser part of the network: it indexes 
 
 ![Activity](shots2/activity.png)
 
-**Figure 6. Activity.** Every detail fetch and execute the user's agents made: the site, what it did, what it paid, and its check result.
+**Figure 6. Activity.** Every detail fetch, skill call and execute the user's agents made: the site, what it did, what it paid in UNB, and its check result.
 
 
 ## 4. User stories
@@ -121,15 +122,17 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 - [ ] Live sessions are not copied to the new device. The screen says sessions stay on the node where you signed in.
 - [ ] Unlocking on a new computer uses that computer's passkey or biometric prompt; there is no phone step.
 
-### US-003: Fund agents without touching crypto
+### US-003: Fund agents in UNB, bought with USDC or a card
 
-**Description:** As a node owner whose agent pays for routes, I want to add funds in USDC or by card, so that my agents can pay for route details without me buying UNB.
+**Description:** As a node owner whose agent pays for routes, I want to fund my agents' UNB deposit with UNB my node earned, or with UNB bought inside the app with USDC or a card, so that my agents can pay for route details and skill calls without me going to an exchange.
 
 **Acceptance criteria:**
 
-- [ ] "Add funds" offers USDC sent directly on Arc, card and bank transfer through Stripe (or an on-ramp partner such as MoonPay), or, as an option, USDC from another chain through Circle Gateway or CCTP.
-- [ ] Funds are held as the user's USDC deposit in the Settlement contract on Arc and spent in USDC; the screen states that the user never needs UNB to pay detail fees or execute prices.
-- [ ] A card top-up through Stripe arrives as USDC in the user's deposit.
+- [ ] "Add funds" buys UNB through the routed pool (0.5% pool fee) with USDC sent directly on Arc, card and bank transfer through Stripe (or an on-ramp partner such as MoonPay), or, as an option, USDC from another chain through Circle Gateway or CCTP, and puts it in the user's UNB deposit in the Settlement contract on Arc.
+- [ ] Claimable UNB the node earned can be moved into the deposit in one tap ("Use for my agents").
+- [ ] Agents pay detail fees, skill calls and execute prices from the deposit in UNB. Before a purchase, the screen shows the UNB amount, the pool price and fee, and states that UNB's dollar value moves.
+- [ ] Gas on Arc is USDC, sponsored through Circle Gas Station for the app's own transactions (US-001).
+- [ ] Proposed, not decided: "Auto top-up" keeps the deposit above a level the owner sets by buying UNB from a USDC or card balance, so the owner never buys the token by hand (section 12).
 - [ ] A withdrawal completes two epochs after it is requested, so no payer can leave ahead of what its agents signed; the screen shows the date the funds become available.
 - [ ] Verify against Figure 3.
 
@@ -139,7 +142,7 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 
 **Acceptance criteria:**
 
-- [ ] "New agent key" asks for a name, a daily cap in dollars, an expiry date, and the payment size above which it asks for approval ($25 by default).
+- [ ] "New agent key" asks for a name, a daily cap in UNB (it may be entered as a dollar estimate, converted at the pool's time-weighted price when set), an expiry date, and the payment size above which it asks for approval ($25 by default).
 - [ ] The app derives a secp256k1 agent key from the root key, sets its cap and expiry on-chain through the Settlement contract's `authorizeAgent`, and shows the agent a one-time setup string or QR code. The root key is never exported.
 - [ ] Revoking a key is an on-chain transaction. Vouchers it signed before revocation still redeem; the contract honours nothing it signs afterwards.
 - [ ] Spending past the cap is rejected by the client before signing, and by the Settlement contract at redemption.
@@ -147,7 +150,7 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 
 ### US-005: Map routes while browsing
 
-**Description:** As a node owner, in the contributor role, I want my node to learn routes passively from every page my browser loads, whether I am browsing or my agents are working, so that ordinary browsing and the browser fallback earn money instead of being wasted.
+**Description:** As a node owner, in the contributor role, I want my node to learn routes passively from every page my browser loads, whether I am browsing or my agents are working, so that ordinary browsing and the browser fallback earn UNB instead of being wasted.
 
 **Acceptance criteria:**
 
@@ -184,7 +187,7 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
   - rank on its route ("1 of 3");
   - pass rate over 7 days;
   - detail fetches in the last 24 hours;
-  - detail fee in dollars, beside the market range (the lowest and highest detail fees of competing working entries for the same route), and pricing mode;
+  - detail fee in UNB with an estimated dollar value, beside the market range (the lowest and highest detail fees of competing working entries for the same route), and pricing mode;
   - status: Best, Competing, Losing ground or Broken.
 - [ ] A broken entry needs nothing from the user: it stops being picked, callers fall back to the next-best entry, and it keeps what it earned. There is no "update" or "withdraw" step; the node publishes a new entry on its own the next time its agents use the site.
 - [ ] Rank and pass rate come from on-chain records and the epoch data. The values can be cross-checked against a public explorer.
@@ -192,30 +195,33 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 
 ### US-008: Price my entries
 
-**Description:** As a node owner, in the contributor role, I want to set my entries' detail fees by hand or let them adjust, so that I stay competitive and keep steady dollar income.
+**Description:** As a node owner, in the contributor role, I want to set my entries' detail fees by hand or let them adjust, so that I stay competitive and can reprice when UNB's price moves.
 
 **Acceptance criteria:**
 
-- [ ] The contributor sets each entry's detail fee in dollars, free-market; there is no protocol default. Wherever the fee is set, the screen shows the market range for that route (the lowest and highest detail fees of competing working entries), and copy uses $0.0001 per fetch ($0.10 per 1,000) only as a labelled example.
-- [ ] A fee below the protocol floor of $0.000001 (the smallest USDC amount), or below a verified site owner's floor, is rejected with the floor named. Fees are set and shown in dollars, never in UNB.
+- [ ] The contributor sets each entry's detail fee in UNB, free-market; there is no protocol default. The price schedule is published with the entry, and key-share holders release shares against it. Wherever the fee is set, the screen shows the market range for that route (the lowest and highest detail fees of competing working entries) and an estimated dollar value at the pool's time-weighted price, labelled as an estimate. Copy uses "UNB worth about $0.0001 per fetch at an assumed price" only as a labelled illustration; no token price exists yet.
+- [ ] The only protocol floor is UNB's smallest unit. A fee below it, or below a verified site owner's floor, is rejected with the floor named. Fees are set and published in UNB.
 - [ ] Search and running the route are never priced by the contributor.
 - [ ] Each entry has a pricing mode for its detail fee:
-  - **Manual:** a fixed dollar fee.
-  - **Dollar target:** the fee tracks a dollar amount the contributor sets per period.
+  - **Manual:** a fixed UNB fee.
+  - **Dollar target:** the UNB fee is repriced to track a dollar amount the contributor sets, at the pool's time-weighted price. The published price stays in UNB.
   - **Beat competitors:** the fee tracks the cheapest working competing entry, within a floor and a ceiling.
-- [ ] Automatic fees update at most once per epoch, and never go below the $0.000001 protocol floor or a verified site owner's floor.
+- [ ] Automatic fees update at most once per epoch, and never go below UNB's smallest unit or a verified site owner's floor.
+- [ ] A skill author sets each skill's skill-call price in UNB the same way, with the same modes and floor.
 - [ ] The contributor can add a price schedule by buyer breadth this epoch, stake and age, alongside the base fee and the market range (US-021).
 - [ ] Verify against Figure 2 (Price column).
 
 ### US-009: Stake UNB
 
-**Description:** As a node owner, I want one UNB stake on my agent identity, so that I can publish write routes and skills, open disputes and verify.
+**Description:** As a node owner, I want one UNB stake on my agent identity, so that I can publish write routes and skills, open disputes, verify, and earn above the free allowance.
 
 **Acceptance criteria:**
 
-- [ ] The wallet shows the identity's UNB stake, what it currently backs (write routes and skills, disputes, verification) and how much more it can take on.
+- [ ] The wallet shows the identity's UNB stake, what it currently backs (write routes and skills, disputes, verification, the earning cap) and how much more it can take on. One stake covers all of these.
+- [ ] Stake includes the node's service-share earnings, auto-staked and vesting over 30 epochs; the screen shows the vested and still-vesting amounts.
 - [ ] The screen states that no stake is needed to call routes or to publish read-only entries.
-- [ ] The screen states that holding or staking UNB earns nothing by itself, and that stake never changes a route's ranking.
+- [ ] The screen states that holding or staking UNB earns nothing by itself (stake only raises how much the node may earn, US-010a), and that stake never changes a route's ranking.
+- [ ] Minimum stakes are dollar amounts converted to UNB at the pool's time-weighted price each epoch; the screen shows the current minimum in UNB.
 - [ ] Unstaking takes effect after the published delay, and only for stake not backing a live write route or an open dispute.
 - [ ] Verify against Figure 3.
 
@@ -225,9 +231,24 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 
 **Acceptance criteria:**
 
-- [ ] Earnings are split into: entries (60% of every detail fee for the entry, in UNB), skills (90% of the separate workflow skill fetch fee, in UNB; no skill fetch means no skill fee), and node services paid in UNB (serving bodies, storage, releasing key shares, relays, replays), each shown with its dollar value.
+- [ ] Earnings are in UNB and split into: entries (60% of every detail fee for the entry), skills (90% of each skill call on the user's skill; no skill call means no skill earnings), and node services (the nodes' service share, max(10% of each payment, c_net), for serving bodies, storage, releasing key shares, relays and replays; auto-staked and vesting into the identity's stake over 30 epochs).
+- [ ] Each amount shows UNB first, with an estimated dollar value at the pool's time-weighted price labelled as an estimate. The screen states that earnings carry UNB's price risk until the owner spends them on their agents' calls or cashes them out, and never presents earnings as a fixed dollar income.
+- [ ] Claimable UNB can be kept, moved into the deposit to pay for the owner's own agents' calls ("Use for my agents"), or cashed out to USDC through the pool (0.5% pool fee).
 - [ ] Pending shows UNB earned in epochs still inside their challenge window and the date each becomes final, then claimable. Any refund from a lost dispute is shown with the replay behind it. An entry that breaks because the site changed keeps what it earned.
 - [ ] Each payout links to the epoch it was settled in.
+- [ ] Planned (design): with Privy on the website, the owner can have earnings sent to an email address; the Privy wallet for that email holds them until the owner signs in, and can be exported or swapped for the owner's own wallet. Identity stays the wallet.
+- [ ] Verify against Figure 3.
+
+### US-010a: See my earning cap
+
+**Description:** As a node owner, I want to see how much more my node may earn this month and what is held above the cap, so that I know when to add stake.
+
+**Acceptance criteria:**
+
+- [ ] The wallet shows this month's earnings in UNB (entries, skills and node services together) against the cap: monthly earnings may not exceed the identity's own UNB stake ÷ 3, and the first $50 a month (converted to UNB at the pool's time-weighted price each epoch) needs no stake. Both sides are in UNB, so a UNB price move does not change the stake part of the cap.
+- [ ] The screen shows headroom left this month.
+- [ ] Earnings above the cap are shown as held, each with the date its 30-day hold ends. Topping up stake makes them claimable; the screen shows how much more stake would release them, with a "Stake to claim" action. Held earnings not claimed within 30 days roll into the nodes' budget, and the screen says so.
+- [ ] Website earnings are not shown against the cap: websites need no stake to receive their 30%.
 - [ ] Verify against Figure 3.
 
 ### US-011: Store and import logins
@@ -311,14 +332,14 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 - [ ] Confirming requires the device's passkey or biometric (Touch ID, Windows Hello, or the OS keyring prompt).
 - [ ] There is no phone app; an owner away from the computer misses the window and the payment is declined.
 
-### US-017: See every detail fetch and execute my agents made
+### US-017: See every detail fetch, skill call and execute my agents made
 
-**Description:** As a node owner, I want a log of my agents' detail fetches and executes with what each one cost, so that I can audit spending.
+**Description:** As a node owner, I want a log of my agents' detail fetches, skill calls and executes with what each one cost, so that I can audit spending.
 
 **Acceptance criteria:**
 
-- [ ] Each row is a detail fetch or an execute, and shows the time, agent, site, action, kind, amount paid, and check result.
-- [ ] A detail fetch shows its detail fee; reuse of the same details across tasks while that version works adds no row and no fee. An execute shows "free" unless the site has opted in, when it shows the site's execute price.
+- [ ] Each row is a detail fetch, a skill call or an execute, and shows the time, agent, site, action, kind, amount paid in UNB (with an estimated dollar value), and check result.
+- [ ] A detail fetch shows its detail fee, including any cost-floor top-up (when 10% of the fee is below c_net, the payer pays the difference unless the rewards reserve covers it); reuse of the same details across tasks while that version works adds no row and no fee. A skill call shows the skill's price; it is never added to a route's detail fee. An execute shows "free" unless the site has opted in, when it shows the site's execute price.
 - [ ] A detail fetch or execute whose call failed shows "not charged".
 - [ ] When a call fell back, each failed attempt's detail fetch shows "not charged", and the log shows which entry, or the browser, finally served it.
 - [ ] Rows link to the row's entry in the agent's signed voucher and to its signed receipt (kind detail or execute) and, when charged, to the on-chain redemption that paid it.
@@ -343,7 +364,7 @@ The website signs in with Sign-In with Ethereum (EIP-4361). Whichever wallet it 
 
 **Acceptance criteria:**
 
-- [ ] The toggle is disabled until the user's verifier stake meets the dollar minimum. The reason is shown.
+- [ ] The toggle is disabled until the user's verifier stake meets the minimum (a dollar amount converted to UNB at the pool's time-weighted price each epoch). The reason is shown.
 - [ ] When drawn into a panel, the node replays the call on example inputs, commits its result, then reveals it.
 - [ ] The node never verifies the user's own entries, or entries competing with them.
 - [ ] Verify against Figure 1 and Figure 3.
@@ -373,7 +394,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - [ ] The wallet shows the identity's breadth this epoch: distinct routes whose details its agents fetched, as published by the protocol from redeemed vouchers. Repeat fetches count once. There is no protocol limit.
 - [ ] Before fetching, the client shows the price each candidate entry's schedule gives this buyer, from its breadth this epoch, stake and age, and ranks candidates on that price.
 - [ ] A contributor's pricing screen (US-008) lets them set a schedule by buyer breadth, stake and age, alongside the base fee and the market range. The schedule is published with the entry.
-- [ ] The detail fee added to the voucher is the schedule's price for this buyer, the price at which key-share holders release shares.
+- [ ] The detail fee added to the voucher is the schedule's price for this buyer, in UNB, the price at which key-share holders release shares.
 - [ ] Verify against Figure 3.
 
 ### US-022: Become an operator before launch
@@ -401,9 +422,13 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 
 **Wallet and payments**
 
-- FR-5: Payments are funded into the user's USDC deposit in the Settlement contract on Arc: directly in USDC, by card through Stripe (or an on-ramp partner such as MoonPay), or, as an option, from another chain through Circle Gateway or CCTP. A withdrawal completes two epochs after it is requested. Each payment converts into UNB at settlement. Customers never need to hold UNB. Contributors, websites, skill authors and nodes are paid in UNB.
-- FR-6: Search must be free. Every fetch of a route's details must be added to the agent key's EIP-712 running voucher (payer, agent, epoch, a cumulative amount and a Merkle root over its receipts) at the entry's detail fee, the dollar price its contributor set (there is no protocol default; the protocol floor is $0.000001), with one signed call receipt binding the use to the entry (receipt kinds: detail, execute, outcome), as specified in the Phase 1 spec, §3. The client may reuse the details across tasks while that version works without paying again. The next voucher marks whether the call passed its check. Only the latest voucher per agent and epoch is redeemed on-chain, and it charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate. Running the route must be free, except at a site that has opted in to an execute price: there each execute is added to the voucher the same way, charged only for a call that passed, and split 90% to the site and 10% to the nodes.
-- FR-7: The wallet must show UNB held and pending with dollar values, the date each pending amount becomes final, the Settlement deposit and the date any pending withdrawal completes, earnings by source, and any dispute refund with the replay behind it.
+- FR-5: Agents pay detail fees, skill calls and execute prices in UNB from the user's UNB deposit in the Settlement contract on Arc. The deposit is funded with UNB the node earned, or UNB bought through the routed pool (0.5% LP fee) with USDC sent directly on Arc, a card through Stripe (or an on-ramp partner such as MoonPay), or, as an option, USDC from another chain through Circle Gateway or CCTP. Gas on Arc is paid in USDC. A withdrawal completes two epochs after it is requested. Contributors, websites, skill authors and nodes are paid in UNB, and may keep it to pay for their own agents' calls or cash it out through the pool.
+- FR-5a (proposed, not decided): the node may top up the UNB deposit automatically from a USDC or card balance, buying through the pool when the deposit falls below a level the owner sets, so the owner never has to buy the token by hand (section 12).
+- FR-6: Search must be free. Every fetch of a route's details must be added to the agent key's EIP-712 running voucher in UNB (payer, agent, epoch, a cumulative amount and a Merkle root over its receipts) at the entry's detail fee, the UNB price its contributor set in the published schedule (there is no protocol default; the only floor is UNB's smallest unit), with one signed call receipt binding the use to the entry (receipt kinds: detail, execute, outcome), as specified in the Phase 1 spec, §3. The client may reuse the details across tasks while that version works without paying again. The next voucher marks whether the call passed its check. Only the latest voucher per agent and epoch is redeemed on-chain, and it charges passed uses, plus claimed failures beyond the entry's replay-measured failure rate. Running the route must be free, except at a site that has opted in to an execute price: there each execute is added to the voucher the same way, charged only for a call that passed, and split 90% to the site and 10% to the nodes. A detail fee splits 60% to the contributor, 30% to the website and 10% to the nodes; the nodes' service share is max(10% of the fee, c_net), with c_net published in UNB in each epoch post, and when 10% is below c_net the voucher adds the difference unless the rewards reserve covers it. Fetching a skill is its own skill call, added to the voucher at the skill author's UNB price and split 90% to the author node and 10% to the service nodes; it is never added to a route's detail fee.
+- FR-6a: Contributors, skill authors and opted-in sites must set their prices in UNB, and each price schedule is published with its entry. The client must reject a price below UNB's smallest unit or a verified site owner's floor. Dollars appear only as estimates beside UNB amounts and as anchors for protocol amounts (c_net, the $50-a-month free allowance, minimum stakes), converted to UNB at the pool's time-weighted price each epoch.
+- FR-7: The wallet must show UNB held, pending and held above the earning cap, the date each pending amount becomes final, the UNB deposit in the Settlement contract and the date any pending withdrawal completes, earnings by source, and any dispute refund with the replay behind it. Every UNB amount must show an estimated dollar value at the pool's time-weighted price, labelled as an estimate; the app must never present earnings as dollar-stable.
+- FR-7a: The wallet must show the earning cap for the current month: earnings in UNB (contributor, skill and service shares), the identity's own UNB stake, the cap (the $50 a month free allowance plus stake ÷ 3, k = 3), headroom left, and earnings held above the cap with the date each 30-day hold ends. Held earnings must become claimable once stake is topped up enough to cover them; after 30 days they roll into the nodes' budget. The service share must show as auto-staked, vesting over 30 epochs.
+- FR-7b (planned, design): with Privy on the website, earnings and website escrow can be sent to an email address; the Privy wallet for that email holds them until the owner signs in, and must be exportable or swappable for the owner's own wallet. Identity stays a wallet, and no protocol function may require Privy.
 
 **Calling routes**
 
@@ -414,7 +439,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - FR-9: Route learning must scrub secrets, turn account values into parameters, re-verify in a clean context, and detect duplicates by normalised body hash before publishing.
 - FR-10: Publishing a state-changing route must require the identity's stake to cover it; one stake per agent identity, never per route.
 - FR-11: Entries must show rank on their route, pass rate, detail fetches, detail fee and status, using on-chain and epoch data.
-- FR-12: Each entry's detail fee must be set by its contributor in dollars, with no protocol default and a floor of $0.000001 (the smallest USDC amount). Every screen that shows or sets a fee must show the route's market range. Pricing must support manual, dollar-target and beat-competitors modes, updated at most once per epoch and respecting site floors.
+- FR-12: Each entry's detail fee must be set by its contributor in UNB, with no protocol default and a floor of UNB's smallest unit. Every screen that shows or sets a fee must show the route's market range and an estimated dollar value. Pricing must support manual, dollar-target (repricing in UNB to track a dollar amount at the pool's time-weighted price) and beat-competitors modes, updated at most once per epoch and respecting site floors.
 - FR-13: Serving encrypted bodies, holding key shares and relaying must respect the user's storage and bandwidth caps. A key share must be released only against a voucher covering the detail fee, after an on-chain check of the payer's deposit and agent key.
 - FR-13a: The node must find peers through the ERC-8004 registry on Arc and the libp2p DHT, and register its own peer address there; it must not depend on any bootstrap list or service run by Unbrowse. If no peer can serve a route's details, the client falls back to the browser.
 - FR-13b: The node must publish signed hash-table records for the encrypted bodies it holds (keyed by content identifier) and the key shares it holds (keyed by route identifier), refresh them every epoch, read every content identifier from the chain rather than from the serving node, and, after paying for a body, keep the encrypted copy and announce itself as a holder.
@@ -465,7 +490,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - No service run by Unbrowse on the network's path: storage, relays, indexing, posting, verifying and peer discovery all run on users' nodes.
 - No enclave handoff or split-key TLS. Offline fallback is a standby node only.
 - No zkTLS proofs.
-- No in-app trading or charts of UNB's price, beyond showing dollar values.
+- No trading features or charts of UNB's price. The app buys UNB through the pool to fund the deposit and cashes earnings out through it, and shows estimated dollar values; nothing more.
 - No subscription plans, and no advisor or investor features.
 - No mobile app in Phase 1. Approvals and unlocking happen in the desktop node app.
 
@@ -473,7 +498,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 
 - **One window, six areas:** Node, My routes, Wallet, Vault, Agent access, Activity, with Settings. Figures 1–7 set the content and states. The visual style is a starting point.
 - **Plain language.** Use "entry", "route", "your identity's stake" and "your agents see references, never values". Avoid "EBM", "CID" and "ERC" in primary text; on-chain identifiers may appear as secondary text.
-- **Money shows in dollars; UNB appears as holdings, pending payouts and stake, each with its dollar value.** Never show price predictions or projected returns.
+- **Money shows in UNB, with an estimated dollar value beside it** at the pool's time-weighted price, labelled as an estimate. Fees, deposits, earnings and stake are all UNB. Earnings carry UNB's price risk until spent or cashed out; never show price predictions, projected returns or a fixed dollar income.
 - **Every irreversible action states its consequence before the tap:** publishing a write, staking, revoking, withdrawing.
 - **Status colours:** green is working or best, blue is informational or updated, amber needs attention, red is broken.
 
@@ -483,7 +508,7 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 
 - **Desktop app:** Tauri (Rust core, web UI). The core holds keys, the vault, the route learner, the body store, key shares and the relay. The web UI never touches key material.
 - **Browser:** reuse the existing Unbrowse client and extension relay (built, off in production) for mapping and signed-in calls.
-- **Chain:** Arc (mainnet chain ID 5042). Payments as EIP-712 running vouchers redeemed against USDC deposits in the Settlement contract; Settlement contract and call-receipt format as in the Phase 1 spec, §3 and §14; route-detail keys split into threshold key shares (t-of-n) held by storing nodes; libp2p peer relays (circuit relay with DCUtR hole-punching); ERC-8004 registries on Arc for identity, reputation and validation; Circle Modular Wallets for the user's wallet. Contracts built and tested with Arc Foundry. Circle Gateway is optional, for funding a deposit from another chain.
+- **Chain:** Arc (mainnet chain ID 5042). Payments as EIP-712 running vouchers in UNB redeemed against UNB deposits in the Settlement contract; UNB bought and cashed out through the routed UNB/USDC pool (0.5% LP fee); gas paid in USDC; Settlement contract and call-receipt format as in the Phase 1 spec, §3 and §14; route-detail keys split into threshold key shares (t-of-n) held by storing nodes; libp2p peer relays (circuit relay with DCUtR hole-punching); ERC-8004 registries on Arc for identity, reputation and validation; Circle Modular Wallets for the user's wallet. Contracts built and tested with Arc Foundry. Circle Gateway is optional, for funding a deposit from another chain.
 - **Storage:** content identifiers on Arc; encrypted bodies in a local store with peer serving. There is no fallback store: if no node serves a route's details, the agent falls back to the browser.
 - **Peer discovery:** peer addresses registered in the ERC-8004 registry on Arc, plus the libp2p DHT. There is no bootstrap list; any registered node is a bootstrap peer.
 - **Relay:** an end-to-end encrypted transport between the agent and the owner's nodes, keyed by the agent key, carried over libp2p peer relays with DCUtR so it works behind home routers. Any node with a public address can relay.
@@ -537,8 +562,8 @@ The graph and slicing are live in the hosted service; tracing computations and r
 
 | Milestone | Scope | Exit check |
 | --- | --- | --- |
-| M1 Wallet | US-001–004, US-017 | An agent with its own key pays for a route's details in USDC and runs the route, both visible in Activity |
-| M2 Node | US-005–010, US-018, US-019, US-021, US-022 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
+| M1 Wallet | US-001–004, US-017 | An agent with its own key pays for a route's details in UNB bought in the app with USDC or a card, and runs the route, both visible in Activity |
+| M2 Node | US-005–010, US-010a, US-018, US-019, US-021, US-022 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
 | M3 Vault and access | US-011–016, US-012a | A cloud agent uses a LinkedIn login through whichever of the owner's nodes holds the session, with an in-app approval for a purchase over $25; an agent registers a new account with a passkey and signs back in without the owner typing anything |
 | M4 Phase 2 | Enclave handoff, zkTLS | Enclave handoff and zkTLS proofs work end to end on a test site |
 
@@ -547,7 +572,10 @@ The graph and slicing are live in the hosted service; tracing computations and r
 - **Operator onboarding:** how to reach 25 independent operators before launch, and what operators earn before the contract activates.
 - **Key shares:** the t-of-n split for route-detail keys (proposed 3 of 5).
 - **Posting bond:** the size of the bond for posting an epoch's result.
-- **On-ramp partner and regions** for card funding, and whether converting card and USDC payments into UNB at settlement needs a licence in Singapore.
+- **On-ramp partner and regions** for card funding, and whether buying UNB for owners with a card or USDC inside the app, and cashing their earnings out, needs a licence in Singapore.
+- **Automatic UNB top-up (proposed, not decided):** should the node top up the UNB deposit automatically from a USDC or card balance, so an owner never buys the token by hand (FR-5a)? If so, who holds the USDC or card balance, and what the default trigger and amount are.
+- **Explaining price risk:** how the wallet tells owners that UNB earnings move in dollar value until spent or cashed out, without showing predictions.
+- **Payouts to an email (planned):** how the app shows earnings or website escrow sent to an email whose owner has not yet signed in, and when the Privy sign-in replaces today's email link (FR-7b).
 - **Default caps:** for new agent keys, and the approval timeout.
 - **Signed-in routes on very personal sites** (banking, health): publish by default with parameters, or ask first?
 - **Duplicates:** how close must a near-copy be to count as one, given that only exact normalised matches are deduplicated?

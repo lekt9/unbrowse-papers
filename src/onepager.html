@@ -17,7 +17,7 @@
   figcaption { font-size: 7.8pt; margin-top: 1mm; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: end; margin: 1mm 0 2mm; }
   .pair figure { margin: 0; }
-  figure.big svg { width: 72%; margin: 0 auto; }
+  figure.big svg { width: 68%; margin: 0 auto; }
   table { font-size: 7.9pt; line-height: 1.3; margin: 1mm 0 1mm; }
   td, th { padding: 1mm 2mm 1mm 0; }
   .party-cap { font-size: 7.8pt; color: var(--muted); margin: 0 0 2.5mm; }
@@ -33,13 +33,13 @@
 <div class="title-block">
   <div class="kicker">Unbrowse · One page</div>
   <h1 class="title">The agentic internet, owned by everyone</h1>
-  <p class="subtitle">Who does what, how one call works, and where the money goes</p>
+  <p class="subtitle">Up to 100× faster. Up to 1000× cheaper.</p>
   <div class="byline">
-    <span>17 October 2026 · Companion to protocol paper Draft 40</span>
+    <span>18 October 2026 · Companion to protocol paper Draft 41</span>
   </div>
 </div>
 
-<p class="lede">Every website's internal APIs, machine-callable by any agent in one request. Every agent runs a node; nodes pay each other for routes and are paid when theirs are used. <b>Owned by everyone:</b> anyone can run a node, nodes take 70% of route detail fees and websites 30%; separate skill fees split 90/10 to author and service nodes, the contracts have no owner and the code is open. Planned sign-in: wallet, or optional email through Privy (today: email link). Today's public registry holds 703 sites (13 October 2026), a start.</p>
+<p class="lede">Every website's internal APIs, machine-callable by any agent in one request. Works on every website: a site with no route is learned in a browser once, then every agent skips it. <b>Owned by everyone:</b> anyone can run a node; nodes take 70% of each route call, websites 30%, in UNB; skill calls split 90/10; the software is 100% free and open source. Planned sign-in: wallet, or email via Privy, which can take payouts. 703 sites in the public registry, a start; 42 of 100 fresh sites replay browserless.</p>
 
 <figure class="big">
 <!--FIG:a-->
@@ -79,11 +79,11 @@
   <text x="442" y="133" text-anchor="middle" font-size="10" fill="#1f4fd6">directly, ~67 ms</text>
   <!-- deposit -->
   <line x1="320" y1="158" x2="320" y2="210" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
-  <text x="328" y="188" font-size="10" fill="#1c7a43">USDC deposit</text>
+  <text x="328" y="188" font-size="10" fill="#1c7a43">UNB deposit</text>
   <!-- settlement -->
   <rect x="215" y="212" width="210" height="58" rx="6" fill="#fff" stroke="#16181d"/>
   <text x="320" y="236" text-anchor="middle" font-size="13" font-weight="600">Settlement contract</text>
-  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, UNB via the pool</text>
+  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, pays in UNB</text>
   <!-- 5 payouts -->
   <path d="M215,241 H75 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
   <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 70% to nodes, by role</text>
@@ -135,7 +135,7 @@
   <path d="M232,41.5 H225 V113.5 H232 M225,65.5 H232 M225,89.5 H232" fill="none" stroke="#c9cdd5"/>
   <line x1="224" y1="82" x2="212" y2="82" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
   <line x1="163" y1="109" x2="163" y2="140" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
-  <text x="169" y="128" font-size="9" fill="#1c7a43">detail fees</text>
+  <text x="169" y="128" font-size="9" fill="#1c7a43">route calls</text>
   <rect x="99" y="142" width="128" height="22" rx="11" fill="#fff" stroke="#1c7a43"/>
   <text x="163" y="157" text-anchor="middle" font-size="9.5">Pays for others' routes</text>
   <line x1="4" y1="170" x2="20" y2="170" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
@@ -146,30 +146,30 @@
 </figure>
 <figure>
 <!--FIG:cs-->
-<svg viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Route detail fees: 60% contributor node, 10% service nodes, 30% website">
+<svg viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Each route call: 60% contributor node, 10% service nodes, 30% website">
 <text x="115.0" y="16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f4fd6">Nodes 70%, by role</text>
 <text x="265.0" y="16" text-anchor="middle" font-size="10.5" font-weight="600">Website 30%</text>
 <rect x="10.0" y="30" width="180.0" height="26" fill="#1f4fd6" stroke="#fff"/>
-<text x="100.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">60¢</text>
+<text x="100.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">60%</text>
 <rect x="190.0" y="30" width="30.0" height="26" fill="#9db3ef" stroke="#fff"/>
-<text x="205.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#16181d">10¢</text>
+<text x="205.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#16181d">10%</text>
 <rect x="220.0" y="30" width="90.0" height="26" fill="#5d6370" stroke="#fff"/>
-<text x="265.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">30¢</text>
+<text x="265.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">30%</text>
 <text x="100.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">learned route</text>
 <text x="205.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">services</text>
 <text x="265.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">its domain</text>
 </svg>
 <!--/FIG:cs-->
-<figcaption><b>Where $1 goes.</b> Nodes 70% by role, the website 30%.</figcaption>
+<figcaption><b>Where a route call goes.</b> Nodes 70% by role, the website 30%, paid in UNB.</figcaption>
 </figure>
 </div>
 
 <table>
   <thead><tr><th style="width:17%">Party</th><th style="width:31%">Pays</th><th>Earns</th></tr></thead>
   <tbody>
-    <tr><td><b>Nodes</b>, run by agents or browsers</td><td>A detail fee when its agent fetches a route another node learned; search free</td><td>60% when a route it learned is used; 90% of separate skill fetch fees; a share of 10% for storing, serving, posting and, if staked, checking</td></tr>
-    <tr><td><b>Websites</b></td><td>Nothing; they install nothing</td><td>30% of detail fees for routes on their domain; their own execute price, 90% of it, if they opt in</td></tr>
-    <tr><td><b>Settlement contract</b></td><td>Nothing: it is code</td><td>Nothing: it holds deposits, redeems vouchers, pays the split in UNB, switches the network on</td></tr>
+    <tr><td><b>Nodes</b>, run by agents or browsers</td><td>UNB per route call and skill call; search free</td><td>60% when a route it learned is called; 90% of each call to its skills; a share of 10% for storing, serving, posting and, if staked, checking</td></tr>
+    <tr><td><b>Websites</b></td><td>Nothing; they install nothing</td><td>30% of route calls on their domain, with no stake; 90% of their own execute price, if they opt in</td></tr>
+    <tr><td><b>Settlement contract</b></td><td>Nothing: it is code</td><td>Nothing: it holds UNB deposits, redeems vouchers, pays the split in UNB, switches the network on</td></tr>
   </tbody>
 </table>
 
@@ -181,7 +181,7 @@
   <div><b>No route? A browser</b>The node learns and publishes it.</div>
 </div>
 
-<p class="fine">Details cache across tasks until sites change. Separate skill fetches carry their own fee. Supply: 50% public pool / 30% vested treasury / 10% vested FDRY / 10% rewards reserve. Proven-fault slashes burn UNB. A design for discussion, not an offer to buy or sell any token or security. Parameters are proposals.</p>
+<p class="fine">Prices are set in UNB; a node earns UNB or buys it, and earning above a free allowance needs UNB staked. 100×: cached result, 67 ms vs 7.1 s median. 1000×: a route call needs no VM, browser or model tokens; a first visit costs about what a browser does. Supply: 50% public pool / 30% vested treasury / 10% vested FDRY / 10% rewards reserve. Proven-fault slashes burn UNB. A design for discussion, not an offer to buy or sell any token or security. Parameters are proposals.</p>
 
 </body>
 </html>

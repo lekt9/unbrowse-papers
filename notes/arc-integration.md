@@ -2,6 +2,12 @@
 
 Sources: /tmp/arc-facts.md, built from primary sources only (docs.arc.io, developers.circle.com, circlefin GitHub, Arc mainnet RPC). This file supersedes the custom deposit-and-voucher rail.
 
+> **Status (2026-10-18): §1 is superseded; §2, §3 and §5 still apply.**
+> - Payments use the Settlement contract's own deposits and on-chain vouchers (spec §6.2), now in **UNB**: deposits, vouchers, prices and payouts are all in UNB (spec §15, §17). Gateway and CCTP are at most ways to bring USDC to Arc to buy UNB.
+> - There is no hosted client and no marketplace listing (spec §8.1).
+> - The pool fee is 0.5%, not 4% (spec §14).
+> - USDC is still Arc's gas and the asset people buy UNB with, so §5's USDC controls still apply.
+
 ## 1. Payments: Circle Gateway nanopayments, not our own deposit and voucher rail
 
 - **Funding.** A payer deposits USDC once into Circle Gateway (GatewayWallet `0x7777…00eE` on Arc mainnet). An Arc deposit is credited in about one block (~0.5 s). A payer can also fund from 20+ other chains through Gateway or CCTP V2 (Arc is domain 26).
@@ -65,7 +71,7 @@ Sources: /tmp/arc-facts.md, built from primary sources only (docs.arc.io, develo
 - Arc has no native AMM. The UNB pool is a Uniswap v4 pool on Arc (Uniswap is live at Arc mainnet per Arc's blog; addresses not yet published).
 - The launch route is an open choice between Argus, Doppler and Uniswap's Liquidity Launchpad. None of their mechanics are confirmed from primary sources yet.
 - The time-weighted price comes from the pool's own observations. External oracles (Chainlink, Pyth, RedStone and others are listed on Arc) do not price UNB.
-- The 4% fee per trade stays.
+- The fee per trade is 0.5% (spec §14; was 4%).
 
 ## 5. Limitations to disclose, from Circle's own documents
 
