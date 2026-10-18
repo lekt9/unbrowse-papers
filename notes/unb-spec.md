@@ -495,3 +495,55 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
   - Calls go out from the calling node's own browser context, carrying only that domain's cookies.
   - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs.
   - A site can opt out; its routes then leave the next root.
+
+## 14. Paid in dollars, staked in UNB: self-sustaining with a token flywheel (owner approved 2026-10-18; supersedes "every payment converts into UNB")
+
+**Payouts**
+- Contributor (60% of detail fees), website (30%) and skill author (90% of skill fees) are paid in **USDC** by default. Any of them may opt to receive UNB, bought through the pool at settlement.
+- The nodes' service share (storage, serving, key shares, relays, indexing, posting, verifying) is paid in **UNB, bought at settlement and auto-staked**, vesting into the node's stake over 30 epochs.
+
+**Earning capacity needs stake (the flywheel)**
+- Unit: an identity's node earnings per epoch (contributor + skill + service, in dollars).
+- Cap: those earnings may not exceed **its stake's dollar value ÷ k**, scaled to one month of earnings; k = 3 (proposed).
+- Stake is valued at the pool's time-weighted price.
+- Free allowance: the first **$50 a month** (proposed) per identity needs no stake.
+- Earnings above the cap are held for 30 days, claimable once stake is topped up. After that they roll into the nodes' budget.
+- Websites are exempt: they need no stake to receive their 30%.
+- One stake per identity covers this cap and the verifier and write-route requirements.
+
+**Cost floor for the network**
+- The nodes' service share per fetch is **max(10% of the detail fee, c_net)**.
+- c_net is the measured network cost per fetch: serving, key-share release, storage amortised, index, and replays at the sample rate.
+- It is published in each epoch post and challengeable like the rest. Proposed starting value: $0.000005.
+- When 10% of a contributor's price is below c_net, the payer pays the difference on top. Contributors may still price down to the $0.000001 floor.
+
+**Rewards reserve (10%, minted at launch, never new issuance)**
+- Bootstrap only.
+- Matches at most **30% of fees from unlinked payers**, i.e. not the earner's own identity or wallets it controls. Self-payment loses at least 70% net, plus the stake it must lock.
+- Spent first on onboarding the first 25 independent operators.
+- Ends when fees cover c_net for 3 consecutive epochs, or after 24 months, whichever comes first.
+
+**Pool and insiders**
+- The routed pool's LP fee is cut from 4% to **0.3–1%** (proposed 0.5%).
+- The treasury (30%, team and investors) unlocks at **paid-volume milestones**, each held for 3 consecutive months: one third at $100k a month of paid detail fees, one third at $1M, one third at $10M. There is a 12-month minimum cliff.
+
+**Why it is stable**
+- When the price falls, each stake's dollar value falls, caps tighten and nodes buy UNB to keep earning. Buying rises when the price is weak.
+- When the price rises, caps loosen.
+- Earners are paid in USDC, so a price fall does not cut their dollar income. No death spiral.
+
+**Demand from work, not holding**
+- Locked UNB ≈ k × monthly node earnings, plus the verifier bar.
+- Steady buy pressure ≈ the nodes' service share of all fees.
+- Holding earns nothing: no yield, no buyback. Slashed stake is burned.
+
+**Checks**
+
+| Risk | Outcome |
+|---|---|
+| Wash trading | Loses at least 70% plus the stake it must lock |
+| Sybil via the free allowance | Bounded at $50 a month per identity, and each identity needs a deposit and an ERC-8004 identity. Leakage accepted and disclosed |
+| Price crash | Stabilising |
+| Ponzi | No: demand comes only from stake needed to earn from paid use |
+| Insider capture | Treasury tied to usage |
+| Cold start | Reserve bounded and time-limited |
