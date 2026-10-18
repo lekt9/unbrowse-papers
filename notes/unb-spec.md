@@ -518,10 +518,14 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
 - When 10% of a contributor's price is below c_net, the payer pays the difference on top. Contributors may still price down to the $0.000001 floor.
 
 **Rewards reserve (10%, minted at launch, never new issuance)**
-- Bootstrap only.
-- Matches at most **30% of fees from unlinked payers**, i.e. not the earner's own identity or wallets it controls. Self-payment loses at least 70% net, plus the stake it must lock.
-- Spent first on onboarding the first 25 independent operators.
-- Ends when fees cover c_net for 3 consecutive epochs, or after 24 months, whichever comes first.
+- Bootstrap only. It **never matches contributor, skill or website earnings**. A wash trader who owns the site and the route already gets 90% back, so any match on those shares would make paying yourself profitable.
+- It pays for network work only:
+  - (a) **operator onboarding grants**, released per epoch to operators that meet verified uptime, serving and checking targets, first for the first 25 independent operators;
+  - (b) **topping up the cost floor**: paying c_net for fetches whose fee is too small, so payers don't pay the top-up while volume is low.
+- Ends when fees cover c_net for 3 consecutive epochs, or after 24 months, whichever is first.
+- Wash-trading economics stay negative without the reserve:
+  - full control (contributor + site + skill) loses ≥10% of every dollar, plus the stake it must lock to earn;
+  - contributor-only control loses ≥40%.
 
 **Pool and insiders**
 - The routed pool's LP fee is cut from 4% to **0.3–1%** (proposed 0.5%).

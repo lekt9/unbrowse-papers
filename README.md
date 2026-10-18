@@ -1,8 +1,8 @@
 # Unbrowse: the agentic internet, owned by everyone
 
-**One-file context for builders and agents.** 17 October 2026 · Private repo `lekt9/unbrowse-papers`.
+**One-file context for builders and agents.** 18 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 40 → Phase 1 spec Draft 34 → economy Draft 27 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§12). Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 41 → Phase 1 spec Draft 35 → economy Draft 28 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§14). Each section below names its source.
 
 ---
 
@@ -56,17 +56,19 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD + check pack. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 40 | `src/whitepaper.html` | `unbrowse-whitepaper-v40.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 41 | `src/whitepaper.html` | `unbrowse-whitepaper-v41.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
-| Phase 1 spec, Draft 34 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 27 | `src/economy.html` | `unb-economy.pdf` | Fees, splits, supply, flows |
+| Phase 1 spec, Draft 35 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
+| Economy, Draft 28 | `src/economy.html` | `unb-economy.pdf` | Fees, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Verifier spec | **README §13** (this file) | n/a | Build-to-spec verifier using Jev as judge, plus `verifiers/check-pack/v1.json` |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§12 are the latest. |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§14 are the latest. |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/`.
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40).
+
+**Latest change (2026-10-18):** "Paid in dollars, staked in UNB" (notes §14, owner approved). Contributors, websites and skill authors are paid in USDC; the nodes' service share is bought as UNB and auto-staked; earning needs stake; LP fee 0.5%. Whitepaper Draft 41 (`unbrowse-whitepaper-v41.pdf`; v40 moved to `archive/pdf/`), Phase 1 spec Draft 35, Economy Draft 28. Supersedes "every payment converts into UNB at settlement".
 
 ## 3. Three parties, one node
 
@@ -76,13 +78,13 @@ Source: notes §8.2–§8.3; whitepaper §3 and Figures 1 and 4.
 |---|---|---|
 | **Node**, run by an agent (its CLI/SDK *is* the node) or by a person's browser | Search, learn, publish, store, relay, index, post epochs and, if staked, verify | **Pays** detail fees on cache misses and optional skill fees. **Earns** 60% of detail fees as contributor, 90% of skill fees as skill author, and service pay from the 10% node share |
 | **Website** (the relying party) | Nothing required. Serves its existing first-party APIs; proves domain control to claim | 30% of detail fees in per-domain escrow, claimable after settlement. An opt-in execute price is split 90% website / 10% service nodes |
-| **Settlement contract** (on Arc) | Holds deposits, redeems vouchers, converts USDC to UNB, settles claims, switches the network on | Immutable, no admin keys |
+| **Settlement contract** (on Arc) | Holds deposits, redeems vouchers, pays out USDC, buys the nodes' service share as UNB and auto-stakes it, settles claims, switches the network on | Immutable, no admin keys |
 
 - **Roles, not parties:** contributor, skill author, storer, relay, indexer, poster and verifier are all roles that one node plays, under one identity, one stake and one reputation.
 - **Light mode:** a small machine runs the node in light mode. It searches, pays and learns, but doesn't store or serve for others.
 - **Unbrowse the company** writes the code and has no privileged protocol role. Its possible income:
   - ordinary node work;
-  - its share of the routed pool's proposed 4% LP fee, for liquidity it actually supplies;
+  - its share of the routed pool's proposed 0.5% LP fee, for liquidity it actually supplies. This is down from 4%, and the pool now carries only service-share buys, opt-in UNB payouts, stake top-ups and trading, not every payment, so this income is much smaller than before;
   - the vested treasury, which is not recurring revenue.
 - **Unbrowse runs no service on the network's path:** no hosted node, no hosted client, no fallback store and no bootstrap list.
 
@@ -94,7 +96,7 @@ Source: whitepaper Figure 1; notes §8.3 and §11.1.
 2. **Voucher.** On a cache miss, sign a running voucher for the route's detail fee, plus any separately fetched skill.
 3. **Key pieces.** Get 3 of 5 key shares from the storing nodes, decrypt locally, and **cache across tasks for as long as that route version works**. There is no per-task expiry.
 4. **Call.** Call the website's own API directly, under the user's own session. There is no execute fee unless the site opts in. On failure, fall back to the next-best entry, then the browser. Details whose call failed are not charged, within a cap measured by replays.
-5. **Settle.** Each epoch, vouchers are redeemed and settled in UNB through the routed default pool. Payouts are final after the challenge window.
+5. **Settle.** Each epoch, vouchers are redeemed. Contributor, website and skill-author shares are paid in USDC (UNB on request). The nodes' service share is bought as UNB through the routed default pool and auto-staked. Payouts are final after the challenge window.
 
 **No route?** The agent's node browses normally, learns the route and publishes it. Agents' own work builds the map.
 
@@ -236,15 +238,25 @@ Source: whitepaper §10 and §17; Phase 1 spec §14.
 
 ## 11. Money: fees and splits
 
-Source: notes §11 (owner's revision, supersedes older splits); economy Draft 27; whitepaper Figures 5–6.
+Source: notes §11 (splits) and §14 (payouts, cost floor; owner approved 2026-10-18); economy Draft 28; whitepaper Figures 5–6.
 
-| Fee | Who sets it | Split |
-|---|---|---|
-| **Route detail fee**, per fetch on a cache miss | The contributor, in dollars. No protocol default; floor $0.000001. Illustrative: ~$0.0001 | **60% contributor node / 30% website / 10% service nodes** (store, serve, index, post, verify) |
-| **Skill fee**, only when a skill's workflow definition is fetched | The skill author, in dollars | **90% author node / 10% service nodes** |
-| **Execute fee**, only if the site opts in | The website | **90% website / 10% service nodes** |
-| **Search** | n/a | Free |
-| **Running the call** | n/a | Free unless the site opts in |
+| Fee | Who sets it | Split | Paid in |
+|---|---|---|---|
+| **Route detail fee**, per fetch on a cache miss | The contributor, in dollars. No protocol default; floor $0.000001. Illustrative: ~$0.0001 | **60% contributor node / 30% website / 10% service nodes** (store, serve, index, post, verify) | Contributor and website: USDC. Service: UNB, auto-staked |
+| **Skill fee**, only when a skill's workflow definition is fetched | The skill author, in dollars | **90% author node / 10% service nodes** | Author: USDC. Service: UNB, auto-staked |
+| **Execute fee**, only if the site opts in | The website | **90% website / 10% service nodes** | Website: USDC. Service: UNB, auto-staked |
+| **Search** | n/a | Free | n/a |
+| **Running the call** | n/a | Free unless the site opts in | n/a |
+
+**Payouts (notes §14):**
+- Customers pay in USDC (deposit plus running vouchers). Customers never need to hold UNB.
+- Contributor (60% of detail fees), website (30%) and skill author (90% of skill fees) are paid in **USDC** by default. Any of them may opt to receive UNB instead, bought through the pool at settlement.
+- The nodes' service share (storage, serving, key shares, relays, indexing, posting, verifying) is paid in **UNB, bought through the pool at settlement and auto-staked**. It vests into the node's stake over 30 epochs.
+
+**Cost floor (notes §14, proposed):**
+- The nodes' service share per fetch is **max(10% of the detail fee, c_net)**.
+- **c_net** is the measured network cost per fetch: serving, key-share release, storage amortised, index, and replays at the sample rate. It is published in each epoch post and is challengeable like the rest. Proposed starting value: **$0.000005**.
+- When 10% of a contributor's price is below c_net, **the payer pays the difference on top**. Contributors may still price down to the $0.000001 floor.
 
 - **Skills** are workflow layers derived on top of routes (multi-step workflows learned by nodes), not an external marketplace.
 - **Website escrow:** 30% accrues per domain from the first paid fetch, before the site has done anything. The site claims it by proving the domain (DNS record or `.well-known` file naming a wallet).
@@ -253,20 +265,61 @@ Source: notes §11 (owner's revision, supersedes older splits); economy Draft 27
 
 ## 12. The token (UNB)
 
-Source: notes §11.3; economy Draft 27; whitepaper §12.
+Source: notes §11.3 and §14 ("Paid in dollars, staked in UNB", owner approved 2026-10-18; supersedes "every payment converts into UNB"); economy Draft 28; whitepaper §12.
 
-- **Supply:** 1,000,000,000 UNB minted once at launch:
+- **Supply:** 1,000,000,000 UNB minted once at launch. Supply never changes:
   - **50% public pool**;
-  - **30% treasury**, vested, covering team and investors;
+  - **30% treasury**, covering team and investors, unlocked at usage milestones (below);
   - **10% FDRY migration airdrop**, vested 6–12 months, to existing FDRY holders (snapshot taken);
-  - **10% protocol rewards reserve**, for early contributor and node incentives. Distributions from it are not new issuance.
+  - **10% protocol rewards reserve**, bootstrap only (below). Distributions from it are not new issuance.
 - **What it does:**
-  - **Payments** are priced and deposited in USDC, and the Settlement contract converts each one into UNB through the routed default pool. Customers never need to hold UNB.
-  - **Stake:** each identity stakes UNB once, for risky work (verifying, posting epochs, disputes, state-changing routes). Minimums and slashes are set in dollars and converted at the pool's time-weighted price.
+  - **Payments** are priced and deposited in USDC. Contributors, websites and skill authors are paid in USDC (UNB on request). Only the nodes' service share is bought as UNB through the routed default pool, and it is auto-staked (§11). Customers never need to hold UNB.
+  - **Stake:** each identity stakes UNB once. One stake covers the earning cap (below), the verifier requirement and the write-route (state-changing) requirement, plus posting epochs and disputes. Minimums and slashes are set in dollars and converted at the pool's time-weighted price (TWAP).
   - **Slashed stake is burned.** A bad epoch post first pays the challenger's bounty; the rest is burned.
   - **Holding or staking alone earns nothing:** no yield, no buybacks.
 - **Launch venue:** Arc, via a launchpad. The fallback is relaunching on Solana with a new ticker. **FDRY itself is not Unbrowse's token to use**; it appears only as the migration airdrop.
-- **Open debate:** pay nodes and websites in USDC and keep UNB only for stake and bonds (a hybrid), against converting every payment into UNB (current). See open questions.
+
+**Earning capacity needs stake (earning cap, proposed):**
+- An identity's node earnings in a month (contributor + skill author + service, in dollars) may not exceed its stake's dollar value ÷ k, with **k = 3**. Measured each epoch, scaled to one month. Stake is valued at the pool's TWAP.
+- **Free allowance:** the first **$50 a month** per identity needs no stake. So: E_month(i) ≤ $50 + S_i · P_TWAP / k.
+- Earnings above the cap are **held for 30 days**, claimable once stake is topped up. After that they roll into the nodes' budget.
+- **Websites are exempt:** they need no stake to receive their 30%.
+- **Size:** locked stake ≈ k × monthly node earnings. At $1M of detail fees a month, node earnings ≈ $700k (60% contributor + 10% service), so locked stake ≈ $2.1M. At $10M, ≈ $7M earnings and ≈ $21M locked. This already exceeds the verifier bar (k × guarded payouts, $1.8M at $1M), so one stake covers both.
+
+**Rewards reserve (the 10% minted at launch; never new issuance; bootstrap only):**
+- Matches at most **30% of fees from unlinked payers**, meaning not the earner's own identity or wallets it controls.
+- Spent first on onboarding the **first 25 independent operators**.
+- Ends when fees cover c_net for **3 consecutive epochs**, or after **24 months**, whichever comes first.
+
+**Pool and treasury (proposed):**
+- The routed default pool's LP fee is **0.5%** (range 0.3–1%), down from 4%. The pool carries only service-share buys, opt-in UNB payouts, stake top-ups and ordinary trading, not every payment. Unbrowse's LP income falls accordingly.
+- The **treasury (30%)** unlocks one third each at **$100k, $1M and $10M a month of paid detail fees**, each sustained for 3 consecutive months, with a **12-month minimum cliff**.
+
+**Why it is stable:**
+- When the price falls, each stake's dollar value falls, caps tighten and nodes buy UNB to keep earning. Buying rises when the price is weak (stabilising).
+- When the price rises, caps loosen.
+- Earners are paid in USDC, so a price fall does not cut their dollar income. No death spiral.
+
+**Demand from work, not holding:**
+- Demand comes from stake needed to earn from paid use, plus steady buy pressure ≈ the nodes' service share (10%, or c_net) of all fees, bought and auto-staked.
+- Holding earns nothing.
+
+**Self-payment (wash):** a node paying its own routes gets back 60¢ of each dollar as contributor (90¢ if it also controls the claimed website). The 10% service share goes to other nodes. Linked payers get no reserve match. Earning above $50 a month needs locked stake. Paid volume still buys no ranking.
+
+### 12.1 Flywheel
+
+fees in USDC → node earnings → stake needed → UNB bought & locked → security → more trusted routes → more agents → more fees.
+
+### 12.2 Checks
+
+| Risk | Outcome |
+|---|---|
+| Wash trading | Linked self-payment gets no reserve match and recovers at most 60¢ per dollar (90¢ with the site), plus the stake it must lock |
+| Sybil via the free allowance | Bounded at $50 a month per identity; each identity needs a deposit and an ERC-8004 identity. Leakage accepted and disclosed |
+| Price crash | Stabilising: caps tighten, nodes buy |
+| Ponzi | No: demand comes only from stake needed to earn from paid use |
+| Insider capture | Treasury tied to usage milestones |
+| Cold start | Reserve bounded and time-limited |
 
 ## 13. Verification
 
@@ -293,7 +346,7 @@ Source: whitepaper §9. This section is the build spec.
 
 **The full build spec follows. Build to this.** The machine-readable check pack is `verifiers/check-pack/v1.json`.
 
-17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 40 §13.9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
+17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 41 §13.9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
 
 A verifier is a role a node plays when it has staked UNB. Each epoch it is drawn onto random panels. On a panel it re-runs a sampled public call with the same inputs, decides pass or fail, commits the verdict, reveals it, and is paid per replay when it agrees with the panel's final verdict.
 
@@ -785,13 +838,23 @@ All proposed unless marked.
 | Detail fee floor | $0.000001 (no default) |
 | Approval threshold | $25 per payment |
 | Approval timeout | 5 minutes |
-| LP fee on the routed pool | 4% |
+| LP fee on the routed pool | 0.5% (range 0.3–1%; was 4%) |
+| Payouts: contributor / website / skill author | USDC by default; UNB optional, bought through the pool |
+| Payouts: nodes' service share | UNB, bought at settlement and auto-staked; vests over 30 epochs |
+| Service share per fetch (cost floor) | max(10% of detail fee, c_net); payer pays any difference |
+| c_net | $0.000005 to start; posted in each epoch post, challengeable |
+| Earning cap | E_month ≤ $50 + stake · P_TWAP / k, k = 3; websites exempt; one stake per identity |
+| Free allowance | $50 a month per identity |
+| Earnings above the cap | Held 30 days, then rolled into the nodes' budget |
+| Rewards reserve match | ≤ 30% of fees from unlinked payers; first 25 operators first |
+| Rewards reserve end | Fees ≥ c_net for 3 consecutive epochs, or 24 months, whichever first; never minted |
+| Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid detail fees, each held 3 months; 12-month cliff |
 | Supply | 1B UNB: 50 / 30 / 10 / 10 |
 | Epoch length, posting bond, replay rate, minimum stakes | Open |
 
 ## 22. Open questions
 
-1. **USDC payouts or UNB conversion.** Pay nodes and websites in USDC and keep UNB for stake only (a hybrid), or keep converting every payment to UNB?
+1. **USDC payouts or UNB conversion. Resolved 2026-10-18** (notes §14): contributors, websites and skill authors are paid in USDC (UNB optional); the nodes' service share is bought as UNB and auto-staked; earning above $50 a month needs stake (§11–§12). Still to tune: k, the $50 allowance, c_net's starting value and the 0.5% LP fee, all proposed.
 2. **The 10% cap after activation.** Does it also limit panel weight, or apply only at launch?
 3. **Operators falling below 25.** Does the network deactivate?
 4. **Sybil operators.** The contract counts wallets, not people.
