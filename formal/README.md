@@ -16,7 +16,8 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `wash_strict`, `wash_rounds_lose` | Every fake fetch loses at least 1 unit when the price or c_net is positive; n rounds lose at least n |
 | | **`wash_free_with_service_capture`** | **Finding:** if the self-payer also controls the service nodes paid from the network share, paying itself costs nothing |
 | | **`reserve_drain`, `reserve_drain_rounds`** | **Finding:** while the reserve pays the cost-floor top-up, such a self-payer gains the whole top-up per fake fetch, n top-ups over n fetches (price 1, c_net 50: +49 per fetch) |
-| | `fix_no_profit`, `fix_loss_replay_part` | **Fix:** if top-ups pay only randomly assigned work, a self-payer never profits, and loses at least the replay part of the share |
+| | `fix_no_profit`, `fix_loss_replay_part` | **Fix (adopted, spec §19):** if top-ups pay only randomly assigned work, a self-payer never profits, and loses at least the replay part of the share |
+| | `replay_floor_half` | With the proposed replay floor (half the network share, spec §19), a self-payer controlling every node it can choose loses at least that half, about 5% of the price, on every fake fetch |
 | Misreporting | `charged_floor`, `misreport_gain_bounded` | Any report is charged at least n − allowance; misreporting gains at most allowance − true failures |
 | | `no_gain_when_measured_le_true` | If replays don't over-measure failures, misreporting gains nothing |
 | | **`honest_overcharge`** | **Finding:** if replays under-measure failures, an honest payer is charged for calls that really failed |

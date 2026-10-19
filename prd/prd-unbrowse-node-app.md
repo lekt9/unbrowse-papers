@@ -2,7 +2,7 @@
 
 Draft 1 · 15 October 2026, updated 18 October 2026 · Lewis Tham · Status: for review
 
-Built on whitepaper Draft 41, Phase 1 spec Draft 36, economy Draft 29, the identity design note, and the economics decisions in `notes/unb-spec.md` §14, §15 and §17 (transacted in UNB, prices set in UNB, the earning cap), which win where they differ. Screens are mockups generated for this document; numbers in them are illustrative. The wallet mockup (Figure 3) shows UNB amounts and the earning-cap meter. The other mockups predate payments in UNB and still show dollar-first amounts and a phone approval step; where a mockup and this text differ, the text wins.
+Built on whitepaper Draft 42, Phase 1 spec Draft 37, economy Draft 30, the identity design note, and the economics decisions in `notes/unb-spec.md` §14, §15 and §17 (transacted in UNB, prices set in UNB, the earning cap), which win where they differ. Screens are mockups generated for this document; numbers in them are illustrative. The wallet mockup (Figure 3) shows UNB amounts and the earning-cap meter. The other mockups predate payments in UNB and still show dollar-first amounts and a phone approval step; where a mockup and this text differ, the text wins.
 
 ## 1. Introduction
 

@@ -1,8 +1,8 @@
 # Unbrowse: the agentic internet, owned by everyone
 
-**One-file context for builders and agents.** 18 October 2026 · Private repo `lekt9/unbrowse-papers`.
+**One-file context for builders and agents.** 19 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 41 → Phase 1 spec Draft 36 → economy Draft 29 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§17; later sections win). Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 42 → Phase 1 spec Draft 37 → economy Draft 30 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§19; later sections win). Each section below names its source.
 
 ---
 
@@ -56,19 +56,29 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD + check pack. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 41 | `src/whitepaper.html` | `unbrowse-whitepaper-v41.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 42 | `src/whitepaper.html` | `unbrowse-whitepaper-v42.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
-| Phase 1 spec, Draft 36 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 29 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Phase 1 spec, Draft 37 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
+| Economy, Draft 30 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Verifier spec | **README §13** (this file) | n/a | Build-to-spec verifier using Jev as judge, plus `verifiers/check-pack/v1.json` |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§17 are the latest; later sections win. |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§19 are the latest; later sections win. |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 34 theorems. What they cover: `formal/README.md` and §12.3 below |
+| How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
+| Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40).
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 and v41).
 
-**Latest change (2026-10-18, evening):** transacted in UNB, prices set in UNB (notes §15 and §17, owner). In the papers as whitepaper Draft 41 (`unbrowse-whitepaper-v41.pdf`; v40 moved to `archive/pdf/`), Phase 1 spec Draft 36 and Economy Draft 29.
+**Latest change (2026-10-19):** cost-floor top-ups pay only randomly assigned work (notes §19, owner approved). In the papers as whitepaper Draft 42 (`unbrowse-whitepaper-v42.pdf`; v41 moved to `archive/pdf/`), Phase 1 spec Draft 37 and Economy Draft 30.
+- **Found by the Lean proofs** (`formal/`). The nodes' share pays two kinds of work: work the payer chooses (serving the body, key-share releases, relays, index queries) and work assigned at random (replays, panel verdicts).
+- **The hole:** a self-payer that owns the route, the site and the nodes it chooses to pay gets everything back. While the reserve paid the cost-floor top-up, it gained the top-up on every fake fetch (price 1, c_net 50: +49 per fetch). The reserve could be drained.
+- **The rule:** (1) the cost-floor top-up, whoever pays it, funds only randomly assigned work; (2) a replay floor: at least ρ of the nodes' share of every fee funds random work (proposed ρ = 50%, so 5% of each price); (3) proposed: key-share holders sit closest to H(route id ‖ epoch seed), so a node can't grind its identity next to its own routes.
+- **Corrected claims:** see §12 and §12.2. Owning everything a payer can choose now loses at least the replay floor, not 10%. Reserve top-ups can't be captured.
+- **Also found:** if replays under-measure failures, honest payers are overcharged. "Pay only for what works" holds up to that error; the pilot measures it.
+
+**Earlier change (2026-10-18, evening):** transacted in UNB, prices set in UNB (notes §15 and §17, owner). In the papers as whitepaper Draft 41, Phase 1 spec Draft 36 and Economy Draft 29.
 - Agents pay route calls, skill calls and opt-in execute prices in UNB, from a UNB deposit in the Settlement contract. A node gets UNB by earning it or by its owner buying it through the pool.
 - Contributors, websites and skill authors are paid in UNB, to keep for their own calls or cash out.
 - Prices are set in UNB; the floor is UNB's smallest unit. Dollars only anchor protocol amounts (c_net, the $50 allowance, minimum stakes, treasury milestones), converted at the pool's time-weighted price each epoch.
@@ -77,6 +87,8 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
 - Supersedes the USDC payouts in §14.
 
 **Earlier change (2026-10-18):** "Paid in dollars, staked in UNB" (notes §14, owner approved). Its USDC payouts and dollar prices are superseded by §15 and §17. What still stands: the nodes' service share is UNB and auto-staked; earning needs stake; the c_net cost floor; the reserve pays only network work; LP fee 0.5%; milestone treasury. §14 itself superseded "every payment converts into UNB at settlement".
+
+**Meeting note (2026-10-19):** notes §18, the whiteboard walkthrough (§6.0), node vs holder roles, and the advisor's launch advice: closed pilot first. No rule changes.
 
 **Research note:** notes §16 compares Sia, Filecoin, Helium, Livepeer, The Graph and others: what made each token required, and what a fork cannot take. No rule changes.
 
@@ -178,7 +190,7 @@ The chain never lists who holds a route. It anchors two things you can trust:
 The nodes' DHT says **where** a body is right now.
 
 1. **Find the route.** Search your own index (built from the registry) or any index node. Verify the entry against the epoch root with a Merkle proof. Result: `routeId`, `contentId`.
-2. **Compute the key-share holders from chain data alone.** They are the 5 registered, staked nodes whose peer IDs are XOR-closest to `routeId` in **that epoch's registry snapshot**. The contributor's node is one of them, for the version it publishes. No lookup is needed, and the set can't be faked by any peer.
+2. **Compute the key-share holders from chain data alone.** They are the 5 registered, staked nodes whose peer IDs are XOR-closest to `routeId` in **that epoch's registry snapshot**. *Proposed hardening (notes §19):* closest to `H(routeId ‖ epochSeed)` instead, so a node can't grind its peer ID next to its own routes and collect the key-share fees on its own fake fetches. The contributor's node is one of them, for the version it publishes. No lookup is needed, and the set can't be faked by any peer.
 3. **Find body holders.** Query the DHT for providers of `contentId`. Keep only signed provider records whose signer is registered and staked on-chain. **Proposed rule: the 5 key-share holders must also store the body**, so steps 2 and 5 work even when the DHT returns nothing.
 4. **Connect.** Use libp2p with peer addresses from the registry or the DHT, through a circuit relay plus DCUtR if the node is behind a home router.
 5. **Fetch and check.** Get the encrypted body from any holder, or from several in parallel. Check the hash against the `contentId` **read from the chain**, never against the server's claim.
@@ -258,13 +270,14 @@ Source: whitepaper §10 and §17; Phase 1 spec §14; notes §15 and §17.
 - **Key shares are released only against a voucher** covering the route call's price, as published with the entry.
 - **What gets charged:** the client checks each call mechanically and signs the result into the next voucher. A pass makes the price chargeable; a fail leaves it uncharged.
 - **Failures are capped:** reported failures beyond the entry's replay-measured failure rate are charged anyway, so a client that reports everything as failed still pays.
+- **Caveat (notes §19):** if replays measure fewer failures than truly happen, an honest payer is charged for calls that really failed. "Pay only for what works" holds up to the accuracy of the replay-measured rate. The pilot measures that error.
 - **Settlement:** only the latest voucher per agent per epoch is redeemed, in batches, by any staked poster with a posting bond. The poster also posts pass rates, fee shares, verifier pay, refunds and slashes as Merkle roots, with the epoch's data off-chain.
 - **Challenge window:** 7 days (proposed). During it, a dispute is decided by a replay. Then payouts are final.
 - **Unspent node share** rolls over to the next epoch.
 
 ## 11. Money: prices and splits
 
-Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 (transacted in UNB) and §17 (prices set in UNB); economy Draft 29; whitepaper Figures 5–6.
+Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 (transacted in UNB), §17 (prices set in UNB) and §19 (what the top-up pays); economy Draft 30; whitepaper Figures 5–6.
 
 | Price | Who sets it | Split | Paid in |
 |---|---|---|---|
@@ -282,10 +295,12 @@ Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 
 - The nodes' service share (storage, serving, key shares, relays, indexing, posting, verifying) is paid in **UNB and auto-staked**. It vests into the node's stake over 30 epochs.
 - **Payouts to an email (design, notes §15):** identity stays a wallet. With optional Privy on the website, earnings and website escrow can be sent to an email address. The Privy wallet for that email holds them until the owner signs in, and can be exported or swapped for the owner's own wallet.
 
-**Cost floor (notes §14 and §17, proposed):**
+**Cost floor (notes §14, §17 and §19, proposed):**
 - The nodes' service share per fetch is **max(10% of the route call's price, c_net)**.
 - **c_net** is the measured network cost per fetch: serving, key-share release, storage amortised, index, and replays at the sample rate. It is computed from measured costs in dollars, **published in UNB** in each epoch post at that epoch's TWAP, and challengeable like the rest. Proposed starting value: about **$0.000005** worth of UNB.
 - When 10% of a contributor's price is below c_net, **the payer pays the difference on top**. Contributors may still price down to UNB's smallest unit.
+- **The top-up, whoever pays it, funds only randomly assigned work** (notes §19): the epoch's replay and panel budget. It never pays serving, key-share releases, relays or index queries, because the payer chooses who does those.
+- **Replay floor:** at least **ρ** of the nodes' share of every fee funds randomly assigned work. Proposed ρ = 50%, so 5% of each price.
 
 - **Skills** are workflow layers derived on top of routes (multi-step workflows learned by nodes), not an external marketplace.
 - **Website escrow:** 30% accrues per domain from the first paid fetch, before the site has done anything. The site claims it by proving the domain (DNS record or `.well-known` file naming a wallet).
@@ -294,7 +309,7 @@ Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 
 
 ## 12. The token (UNB)
 
-Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacted in UNB, prices set in UNB, stability re-derived; these win over §14); economy Draft 29; whitepaper §12.
+Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacted in UNB, prices set in UNB, stability re-derived; these win over §14), §19 (top-ups pay only random work); economy Draft 30; whitepaper §12; `formal/UnbEconomy.lean`.
 
 - **Supply:** 1,000,000,000 UNB minted once at launch. Supply never changes:
   - **50% public pool**;
@@ -320,7 +335,7 @@ Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacte
 - It **never matches contributor, skill or website earnings**: a wash trader that owns the site and the route already gets 90% back, so any match would make paying yourself profitable.
 - It pays for network work only:
   - **operator onboarding grants**, released per epoch to operators that meet verified uptime, serving and checking targets, first for the first 25 independent operators (notes §16.3 recommends tying them to serving and checking paid fetches, not uptime alone);
-  - **topping up the cost floor**: paying c_net for fetches whose price is too small, so payers don't pay the top-up while volume is low.
+  - **topping up the cost floor**: paying the difference up to c_net for fetches whose price is too small, so payers don't pay the top-up while volume is low. **The top-up funds only randomly assigned work** (replays and panels), never the serving, key shares, relays or index queries the payer picks (notes §19). Without this rule a self-payer running the nodes it pays would collect the whole top-up on every fake fetch and could drain the reserve; the Lean proofs found it (`reserve_drain`) and prove the fix (`fix_no_profit`).
 - Ends when fees cover c_net for **3 consecutive epochs**, or after **24 months**, whichever comes first.
 
 **Pool and treasury (proposed):**
@@ -342,12 +357,13 @@ Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacte
 
 Holding earns nothing: no yield, no buyback. Slashed stake is burned.
 
-**Self-payment (wash, notes §17; corrects §14's "loses at least 70%"):** a faker paying itself in UNB gets back only its own shares.
-- Controlling route and site: it loses **≥ 10%** of each call (the service share, or c_net when larger).
+**Self-payment (wash, notes §17 and §19; corrects §14's "loses at least 70%"):** a faker paying itself in UNB gets back only its own shares.
 - Controlling only the route: it loses **≥ 40%**.
+- Controlling route and site, but not the nodes it pays: it loses **≥ 10%** of each call and at least c_net (the service share, or c_net when larger).
+- Controlling route, site and every node it can choose to pay (the holder that serves the body, key-share holders, relays, index nodes): it loses **at least the replay floor**, ρ × the network share (proposed 5% of each call). "Loses at least 10%" without this qualifier overstates it.
 - Plus **0.5% each way** if it buys and cashes out through the pool.
 
-The service share goes to other nodes, and the reserve matches nothing. Earning above the free allowance still needs locked stake. Paid volume buys no ranking and no reward.
+Randomly assigned work (replays, panels) goes to nodes the payer doesn't pick, and the reserve's top-ups fund only that work, so wash trading against the reserve gains nothing. The reserve matches nothing. Earning above the free allowance still needs locked stake. Paid volume buys no ranking and no reward.
 
 ### 12.1 Flywheel
 
@@ -357,12 +373,21 @@ route and skill calls in UNB → node earnings → stake needed to keep earning 
 
 | Risk | Outcome |
 |---|---|
-| Wash trading | Loses ≥ 10% of each call controlling route and site, ≥ 40% controlling only the route, plus 0.5% each way through the pool and the stake it must lock |
+| Wash trading | Loses ≥ 40% controlling only the route; ≥ 10% and ≥ c_net controlling route and site; ≥ the replay floor (proposed 5%) controlling route, site and every node it can pick. Plus 0.5% each way through the pool and the stake it must lock |
+| Draining the reserve | Closed (notes §19): top-ups fund only randomly assigned work, so a self-payer can't capture them. Found and the fix proved in Lean |
+| Honest payers overcharged | Open risk: if replays measure fewer failures than truly happen, an honest payer pays for calls that failed. Bounded by replay accuracy; the pilot measures it |
 | Sybil via the free allowance | Bounded at $50 a month (in UNB at the TWAP) per identity; each identity needs a deposit and an ERC-8004 identity. Leakage accepted and disclosed |
 | Price crash | Not prevented. Earners carry price risk; repricing pushes back; no forced selling. No price floor claimed |
 | Ponzi | No: demand comes only from stake needed to earn from paid use |
 | Insider capture | Treasury tied to usage milestones |
 | Cold start | Reserve bounded and time-limited |
+
+### 12.3 Machine-checked (Lean 4)
+
+`formal/UnbEconomy.lean` proves 34 theorems about notes §14, §15, §17 and §19 for **every** input, in integer units that round down as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). Details: `formal/README.md`.
+- **Proved:** the split conserves every unit; the network gets at least 10% (and at least 1 unit); the self-payment losses above; misreporting failures gains at most the replay-measured failure allowance; the earning cap conserves and is price-neutral; total supply is constant and circulating supply never grows; splitting an identity gains nothing on panels drawn with replacement.
+- **Found:** the reserve drain (fixed by notes §19) and the honest overcharge (disclosed, measured in the pilot).
+- **Not proved:** the token price (no price floor is claimed), panel capture without replacement (simulated in `arxiv/sim/panels.py`), ranking, verification quality and demand.
 
 ## 13. Verification
 
@@ -389,7 +414,7 @@ Source: whitepaper §9. This section is the build spec.
 
 **The full build spec follows. Build to this.** The machine-readable check pack is `verifiers/check-pack/v1.json`.
 
-17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 41 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
+17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 42 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
 
 A verifier is a role a node plays when it has staked UNB. Each epoch it is drawn onto random panels. On a panel it re-runs a sampled public call with the same inputs, decides pass or fail, commits the verdict, reveals it, and is paid per replay when it agrees with the panel's final verdict.
 
@@ -654,7 +679,7 @@ export async function judge(a: ReplayAssignment, route: RouteBody, res: ReplayRe
   - a lean 1,000-token one costs about $0.00004.
 - Output is free.
 - The replay fee (paid in UNB from the nodes' 10%) must cover this plus the replay's own compute and egress. These costs are in dollars, so the fee's dollar value moves with UNB's price; the measured cost feeds c_net, which is re-published in UNB each epoch. Keep J1 on every public replay, J2 on reviewable calls only, and J3 on read-backs only.
-- Route calls are priced in UNB, illustratively UNB worth about $0.0001 at an assumed price, and replays are a sampled fraction of calls. The sample rate is set so the nodes' 10% covers the replay budget (whitepaper §9). Track `inputTokens` per verdict and alert if the median goes over 3,000.
+- Route calls are priced in UNB, illustratively UNB worth about $0.0001 at an assumed price, and replays are a sampled fraction of calls. The sample rate is set so the nodes' 10% covers the replay budget (whitepaper §9). At least ρ of the nodes' share of every fee, and all of any cost-floor top-up, goes to this randomly assigned work (notes §19; proposed ρ = 50%). Track `inputTokens` per verdict and alert if the median goes over 3,000.
 
 ### 13.9 Acceptance tests (build these fixtures first)
 
@@ -890,11 +915,14 @@ All proposed unless marked.
 | Payouts: nodes' service share | UNB, auto-staked; vests over 30 epochs |
 | Splits | Route call 60 / 30 / 10; skill call 90 / 10; execute 90 / 10 |
 | Service share per fetch (cost floor) | max(10% of the route call's price, c_net); payer pays any difference |
+| What the top-up funds | Only randomly assigned work (replays, panel verdicts), whoever pays it (notes §19) |
+| Replay floor ρ | At least 50% of the nodes' share of every fee funds randomly assigned work, so 5% of each price (proposed, notes §19) |
+| Key-share placement seed | Holders closest to H(route id ‖ epoch seed), not to the route id alone (proposed hardening, notes §19) |
 | c_net | About $0.000005 to start; published in UNB in each epoch post, challengeable |
 | Earning cap | E_month ≤ A + stake / k, all in UNB, k = 3; A = the $50 allowance in UNB; price-neutral; websites exempt; one stake per identity |
 | Free allowance | $50 a month per identity, converted to UNB at the TWAP |
 | Earnings above the cap | Held 30 days, then rolled into the nodes' budget |
-| Rewards reserve use | Network work only: onboarding grants (first 25 operators first) and cost-floor top-up. Never matches earnings |
+| Rewards reserve use | Network work only: onboarding grants (first 25 operators first) and cost-floor top-up, which funds only randomly assigned work. Never matches earnings |
 | Rewards reserve end | Fees ≥ c_net for 3 consecutive epochs, or 24 months, whichever first; never minted |
 | Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff |
 | Supply | 1B UNB: 50 / 30 / 10 / 10 |
@@ -910,7 +938,8 @@ All proposed unless marked.
 6. **Unbrowse-run services outside the protocol.** Buying UNB by card through Stripe (the vault-backup bucket is removed).
 7. **Very personal sites** (banking, health): publish by default, or ask first?
 8. **Route lookup (§6.1, L-Q1–6).** Re-sharing on churn, holder-set snapshot, whether share holders must store bodies, DHT record TTLs, holder selection and lookup privacy. Open for Rach's input.
-9. **Smaller items:** epoch length, posting bond, desktop platforms for M1, derivation sandbox choice.
+9. **Replay floor and placement (notes §19).** Is ρ = 50% of the network share right, or does it starve serving and key shares? Which seed places key-share holders, and how often do they move? How accurate are replay-measured failure rates? Under-measuring overcharges honest payers; the pilot measures it.
+10. **Smaller items:** epoch length, posting bond, desktop platforms for M1, derivation sandbox choice.
 
 ## 23. Writing rules
 
@@ -927,7 +956,8 @@ src/            whitepaper.html, mvp.html, economy.html, onepager.html, paper.cs
 prd/            prd-unbrowse-node-app.md (+ .html, .pdf), shots2/ (mockups), shot2.mjs
 investor/       private memo
 verifiers/      check-pack/v1.json (the spec itself is README §13)
-notes/          unb-spec.md (decision log), parties.md, arc-facts.md, lessons.md, …
+notes/          unb-spec.md (decision log), how-to-explain.md, pilot-plan.md, parties.md, arc-facts.md, lessons.md, …
+formal/         UnbEconomy.lean (Lean 4 proofs of the economy, 34 theorems), README.md
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py
 archive/        every earlier version

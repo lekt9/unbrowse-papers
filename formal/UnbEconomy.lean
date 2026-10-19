@@ -148,6 +148,15 @@ theorem fix_loss_replay_part (p cnet v r : Nat) (hv : v + r ≤ netShare p) (rp 
   have := split_conserves p
   cases rp <;> simp [selfPayGain] <;> omega
 
+/-- The proposed replay floor, ρ = 50%: when at least half of the network share
+from the price funds random replays, a self-payer controlling every node it can
+choose loses at least that half on every fake fetch, about 5% of the price. -/
+theorem replay_floor_half (p cnet v : Nat) (hv : v + netShare p / 2 ≤ netShare p) (rp : Bool) :
+    selfPayGain p cnet true v rp ≤ -((netShare p / 2 : Nat) : Int) ∧
+      p ≤ 20 * (netShare p / 2) + 10 := by
+  refine ⟨fix_loss_replay_part p cnet v (netShare p / 2) hv rp, ?_⟩
+  have := net_at_least_tenth p; omega
+
 /-! ## 3. Misreporting failures
 
 Of `n` fetches of an entry in an epoch, a payer claims `r` failed. Claimed
@@ -345,6 +354,7 @@ open Unb in
 #print axioms Unb.wash_full_control_tenth
 #print axioms Unb.reserve_drain_rounds
 #print axioms Unb.fix_no_profit
+#print axioms Unb.replay_floor_half
 #print axioms Unb.no_gain_when_measured_le_true
 #print axioms Unb.cap_price_neutral
 #print axioms Unb.revenue_below_savings

@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-Most AI agents reach websites the way people do: a model drives a browser and the work is discarded when the task ends. Yet every modern website is a client of its own backend, and the first-party requests its pages make are an API an agent could call directly. Learning such a route is expensive and reusing it is cheap, so the value lies in shared, current knowledge of which routes exist and still work, knowledge that decays as sites change. We present Unbrowse, a protocol and reference implementation for keeping that knowledge as a commons. Every agent runs a node that learns routes passively from the pages it loads, publishes scrubbed recipes to an append-only registry, and calls routes from the user's own machine under the user's own session. Routes stay working by selection rather than assignment: entries compete for each intent, the client ranks them on replay-backed evidence and price, and falls back to the next-best entry, then the browser, paying only for the attempt that worked. Escalating panels of staked verifiers re-run a sample of calls. Route details are encrypted, their keys threshold-shared among storing nodes and released against signed vouchers settled optimistically on-chain, with each fee split between the contributor, the website the route calls, and the serving nodes. We prove that self-payment is loss-making, that capping claimed failures removes the gain from misreporting, and that a stake-based earning cap denominated in one unit is price-neutral. An exact model of panel capture shows that drawing verifier seats without replacement from a small operator set rewards stake splitting, which motivates drawing with replacement. We report a 3.6$\times$ mean latency reduction from route reuse, browserless replay on 42 of 100 fresh sites, and an end-to-end purchase replayed over HTTP behind bot protection; the economy itself is not yet evaluated.
+Most AI agents reach websites the way people do: a model drives a browser and the work is discarded when the task ends. Yet every modern website is a client of its own backend, and the first-party requests its pages make are an API an agent could call directly. Learning such a route is expensive and reusing it is cheap, so the value lies in shared, current knowledge of which routes exist and still work, knowledge that decays as sites change. We present Unbrowse, a protocol and reference implementation for keeping that knowledge as a commons. Every agent runs a node that learns routes passively from the pages it loads, publishes scrubbed recipes to an append-only registry, and calls routes from the user's own machine under the user's own session. Routes stay working by selection rather than assignment: entries compete for each intent, the client ranks them on replay-backed evidence and price, and falls back to the next-best entry, then the browser, paying only for the attempt that worked. Escalating panels of staked verifiers re-run a sample of calls. Route details are encrypted, their keys threshold-shared among storing nodes and released against signed vouchers settled optimistically on-chain, with each fee split between the contributor, the website the route calls, and the serving nodes. We prove in Lean 4 that self-payment is loss-making, that capping claimed failures removes the gain from misreporting, and that a stake-based earning cap denominated in one unit is price-neutral. An exact model of panel capture shows that drawing verifier seats without replacement from a small operator set rewards stake splitting, which motivates drawing with replacement. We report a 3.6$\times$ mean latency reduction from route reuse, browserless replay on 42 of 100 fresh sites, and an end-to-end purchase replayed over HTTP behind bot protection; the economy itself is not yet evaluated.
 \end{abstract}
 
 \section{Introduction}
@@ -61,6 +61,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
   \item A protocol in which every agent runs a node that learns, publishes, stores, serves and verifies routes, with no central server on the call path (\S\ref{sec:design}).
   \item Upkeep by selection and fallback over an append-only log, so that no party is assigned maintenance and callers are never stranded by a broken route (\S\ref{sec:selection}).
   \item An incentive design with free search, usage-priced route details, a per-domain share for the website a route calls, a measured cost floor for network services, and a stake-based earning cap, together with propositions on self-payment, failure misreporting and price-neutrality (\S\ref{sec:incentives}).
+  \item Machine-checked proofs in Lean 4 of the economy's arithmetic for every price, cost floor, stake, failure rate and sequence of operations. They found an exploit in an earlier draft: a self-payer that ran the service nodes it chose to pay got its whole fee back, and drained a reserve-funded cost-floor top-up on every fake fetch. We give the rule that closes it, a replay floor with top-ups that fund only randomly assigned work (\S\ref{sec:wash}, \S\ref{sec:lean}).
   \item An exact model of verifier-panel capture under escalation, including a finite-operator analysis showing that seat draws without replacement reward stake splitting (\S\ref{sec:security}).
   \item An account of what is built and measured, and of what is not (\S\ref{sec:eval}).
 \end{itemize}
@@ -93,7 +94,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
 \begin{enumerate}[label=\textbf{G\arabic*},leftmargin=*]
   \item \emph{Privacy of use.} Calls, responses, cookies and credentials never leave the user's machine; the shared layer learns only which route was paid for.
   \item \emph{Freshness without assignment.} A caller is not stranded when a route breaks, and working routes displace broken ones without any party being assigned upkeep.
-  \item \emph{Pay for what works.} Agents pay only for details whose call passed its check, within a bound that misreporting cannot exceed.
+  \item \emph{Pay for what works.} Agents pay only for details whose call passed its check, up to the error of the replay-measured failure rate, which bounds both what misreporting can gain and what an honest payer can be overcharged.
   \item \emph{Independent verification.} No contributor's claim about its own route decides its ranking or its pay.
   \item \emph{No privileged operator.} No party can take funds except through a payer's signed voucher, change the fee split, or switch the network on early.
   \item \emph{Compensation for sites.} The website a route calls is paid for every use of it.
@@ -153,7 +154,7 @@ Table~\ref{tab:public} shows the division between public record and private use.
   \label{tab:public}
 \end{table}
 
-\paragraph{Encrypted bodies and threshold keys.} Every route version is named by its content identifier. Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each body is encrypted under its own key, which is split 3-of-5 by Shamir sharing~\citep{shamir1979} among storing nodes chosen by distance from the route identifier in the hash table, the contributor's own node among them. Any node may hold and serve the encrypted body; a share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
+\paragraph{Encrypted bodies and threshold keys.} Every route version is named by its content identifier. Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each body is encrypted under its own key, which is split 3-of-5 by Shamir sharing~\citep{shamir1979} among storing nodes chosen in the hash table, the contributor's own node among them. We propose placing the holders closest to $H(\mathrm{id}(e) \,\|\, \text{epoch seed})$ rather than to the route identifier alone, so that a node cannot grind its identity next to its own routes and collect their key-share fees (\S\ref{sec:wash}). Any node may hold and serve the encrypted body; a share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
 
 \begin{figure}[t]
   \centering
@@ -228,7 +229,7 @@ Descriptions are written by those who are paid when a route is chosen, so the ne
   \label{tab:checks}
 \end{table}
 
-\paragraph{Replay panels.} Each epoch, a seed from an on-chain commit-reveal round among staked verifiers, mixed with the previous epoch's root, selects a sample of public calls and assigns each to a panel. A verifier may not sit on a panel for its own entry, a competing entry on the same route, its own skill or its own calls. Each verifier re-runs the call from its own node with the same inputs and checks the response against the schema; a status of 200 is not success. Results are committed and then revealed, so verifiers cannot copy each other. A unanimous panel of three decides; a split panel escalates to a fresh panel of seven, unanimity again required, and a split seven escalates to fifteen, whose majority is final. Verifiers in the final minority lose a fraction of their stake, which is burned. A verifier is paid a fixed fee per replay on which it agreed with the final verdict, from the network's service share; a verifier that passes everything without calling is in the minority whenever a route has broken. A route's pass rate is the share of its recent replays that passed.
+\paragraph{Replay panels.} Each epoch, a seed from an on-chain commit-reveal round among staked verifiers, mixed with the previous epoch's root, selects a sample of public calls and assigns each to a panel. A verifier may not sit on a panel for its own entry, a competing entry on the same route, its own skill or its own calls. Each verifier re-runs the call from its own node with the same inputs and checks the response against the schema; a status of 200 is not success. Results are committed and then revealed, so verifiers cannot copy each other. A unanimous panel of three decides; a split panel escalates to a fresh panel of seven, unanimity again required, and a split seven escalates to fifteen, whose majority is final. Verifiers in the final minority lose a fraction of their stake, which is burned. A verifier is paid a fixed fee per replay on which it agreed with the final verdict, from the random-work budget of the nodes' share (\S\ref{sec:splits}); a verifier that passes everything without calling is in the minority whenever a route has broken. A route's pass rate is the share of its recent replays that passed.
 
 \paragraph{Routes that change state} cannot be re-run. For these, the caller's client signs a structural hash (field names and types, no values) of the real response, and a skill using a write names a read-back route, such as an order's status, that the client runs after a delay. A failed read-back within the challenge window refunds that call. Calls behind a sign-in are compared on structure only, and may carry a proof of origin~\citep{deco,tlsnotary}.
 
@@ -239,7 +240,7 @@ Descriptions are written by those who are paid when a route is chosen, so the ne
 
 Payments run through the settlement contract. A payer deposits tokens and authorises each agent key with an on-chain cap and expiry; withdrawals wait two epochs, so no payer can leave ahead of what it signed. When the client fetches a route's details, the agent key signs an EIP-712 running voucher (payer, agent, epoch, cumulative amount, and a Merkle root over receipts, each naming the entry, its kind, the amount, and whether the call passed). Only the latest voucher per agent and epoch is redeemed, so nothing goes on-chain per call. A storing node releases its key share against a voucher after checking, through any RPC endpoint, that the payer has a funded deposit and an authorised key.
 
-At the end of each epoch any staked identity may post the epoch's result with a bond: it redeems the vouchers in batches, the contract checking every signature, cap and expiry, and posts the fee shares, verifier pay, refunds and slashes as Merkle roots, with the underlying data in the hash table. Anyone can recompute the roots and challenge them within a challenge window (proposed at seven days); a random staked panel decides, and a wrong poster's bond pays a bounty to the challenger, the remainder burned. The first post that survives the window is final, after which participants claim with Merkle proofs. The same window serves caller disputes. There is no council and no privileged poster. The contract activates by itself only once it observes at least 25 distinct staked operators with none above 10\% of stake; both thresholds are immutable constants. Appendix~\ref{app:contract} gives the interface.
+At the end of each epoch any staked identity may post the epoch's result with a bond: it redeems the vouchers in batches, the contract checking every signature, cap and expiry, and posts the fee shares, verifier pay, refunds and slashes as Merkle roots, with the underlying data in the hash table. The nodes' share of each fee is posted as two budgets: a random-work budget, which receives at least a fraction $\rho$ of the nodes' share of every fee and every cost-floor top-up and pays only replays and panel verdicts drawn from the epoch seed, and a service budget, which pays the serving, key-share releases, relays and index queries that payers chose. Anyone can recompute the roots and challenge them within a challenge window (proposed at seven days); a random staked panel decides, and a wrong poster's bond pays a bounty to the challenger, the remainder burned. The first post that survives the window is final, after which participants claim with Merkle proofs. The same window serves caller disputes. There is no council and no privileged poster. The contract activates by itself only once it observes at least 25 distinct staked operators with none above 10\% of stake; both thresholds are immutable constants. Appendix~\ref{app:contract} gives the interface.
 
 \subsection{The node}
 \label{sec:node}
@@ -254,6 +255,7 @@ Three things tie an agent's work to a computer: the browser, the credentials and
 \label{sec:incentives}
 
 \subsection{Prices and splits}
+\label{sec:splits}
 
 Searching is free and running a route is free. What an agent pays for is a route's \emph{details}, the body it needs to make the call, when it first fetches them; the node then caches the details and reuses them while the route works. Repeat demand arises because an agent cannot know in advance which routes it will need next, and because sites change. Prices are a free market: each contributor sets its entry's price, skill authors set skill-call prices, and a verified website may opt in to its own price for running its routes. Prices are set in the network's token, \unb; there is no protocol default, and the only floor is the token's smallest unit. Each payment is split as in Table~\ref{tab:splits}.
 
@@ -265,16 +267,16 @@ Searching is free and running a route is free. What an agent pays for is a route
     \midrule
     Route details (per fetch) & 60\% & The contributor whose entry was fetched \\
      & 30\% & The website the route calls, into a per-domain escrow claimable by domain proof~\citep{rfc8615} \\
-     & $\max(10\%,\,\cnet)$ & Nodes: replays, disputes, egress, storage, key-share releases, relays, index queries \\
+     & $\max(10\%,\,\cnet)$ & Nodes. At least $\rho$ of the 10\% (proposed half) and all of any top-up: randomly assigned replays and panels. The rest: serving, storage, key-share releases, relays, index queries \\
     Skill call (per fetch) & 90\% / 10\% & Skill author / nodes \\
     Site execute price (opt-in) & 90\% / 10\% & Website / nodes \\
     \bottomrule
   \end{tabularx}
-  \caption{Payments and splits. When 10\% of a price is below the measured network cost $\cnet$, the payer pays the difference on top. The nodes' share is paid in \unb{} and auto-staked, vesting over 30 epochs.}
+  \caption{Payments and splits. When 10\% of a price is below the measured network cost $\cnet$, the payer (or, while volume is low, a bounded reserve) pays the difference on top; that top-up funds only randomly assigned work. In every row at least $\rho$ of the nodes' share funds randomly assigned work. The nodes' share is paid in \unb{} and auto-staked, vesting over 30 epochs.}
   \label{tab:splits}
 \end{table}
 
-Paying the website makes restricting agents the expensive choice for a site whose page views agents skip. Paying contributors on use rather than submission means a junk route earns nothing. Paying the network funds the checks that make a route worth paying for. Dollar amounts appear only as anchors for protocol quantities (the cost floor, a free earning allowance and minimum stakes), converted to \unb{} at the pool's time-weighted price each epoch.
+Paying the website makes restricting agents the expensive choice for a site whose page views agents skip. Paying contributors on use rather than submission means a junk route earns nothing. Paying the network funds the checks that make a route worth paying for. The nodes' share pays two kinds of work. \emph{Payer-chosen} work is serving the body (the payer's client picks the holder), key-share releases, relays and index queries. \emph{Randomly assigned} work is replays and panel verdicts, drawn from the epoch seed. A payer that runs the nodes it chooses to pay gets the payer-chosen part of its own fee back, so two rules bound that part: the cost-floor top-up, whoever pays it, funds only randomly assigned work, and a \emph{replay floor} sends at least a fraction $\rho$ (proposed $\rho = 1/2$, so 5\% of each price) of the nodes' share of every fee to randomly assigned work (Proposition~\ref{prop:wash}). Dollar amounts appear only as anchors for protocol quantities (the cost floor, a free earning allowance and minimum stakes), converted to \unb{} at the pool's time-weighted price each epoch.
 
 \subsection{Participation}
 
@@ -314,14 +316,27 @@ A contributor whose entry is currently picked earns 60\% of every fee for it. Le
 This is an incentive hypothesis rather than a guarantee: revenue makes upkeep rational for any route that earns more than it costs, competition makes it urgent, and fallback means callers do not wait for it.
 
 \subsection{Self-payment}
+\label{sec:wash}
 
 \begin{proposition}[Self-payment is loss-making]
 \label{prop:wash}
-Let a participant pay a fee $p$ to an entry, and let $\sigma$ be the share of $p$ that returns to parties it controls. Then its loss per fee is $L = (1 - \sigma)\,p + t$, where $t = \max(0, \cnet - 0.1p) \ge 0$ is the cost-floor top-up. Controlling the route and the website, $\sigma = 0.9$ and $L \ge 0.1p$; controlling only the route, $\sigma = 0.6$ and $L \ge 0.4p$.
+Let a participant pay a fee $p$ to an entry. Let $\sigma$ be the share of $p$ that returns to it as contributor or website, $t \ge 0$ the cost-floor top-up it pays ($t = \max(0, \cnet - 0.1p)$, or $t = 0$ while a reserve pays the top-up), and $v \ge 0$ the part of the nodes' receipts from this fee that reaches service nodes it controls. Its loss per fee is
+\begin{equation}
+  L = (1 - \sigma)\,p + t - v .
+  \label{eq:wash}
+\end{equation}
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+  \item If it controls none of the nodes paid ($v = 0$): controlling the route and the website, $\sigma = 0.9$ and $L \ge 0.1p$; controlling only the route, $\sigma = 0.6$ and $L \ge 0.4p$.
+  \item If it controls every node a payer can choose, and the rules of \S\ref{sec:splits} hold (top-ups fund only randomly assigned work, and at least $\rho$ of the nodes' share does), then $L \ge 0.1\rho p + t$. This is at least $0.05p$ at $\rho = 1/2$, with or without a reserve, and at least $\rho\, s_{\mathrm{net}}$ when the participant pays the top-up itself. It never profits.
+\end{enumerate}
 \end{proposition}
 \begin{proof}
-Of $p$, the contributor and website shares (60\% and 30\%) can return to the participant; the nodes' share, $\max(0.1p, \cnet)$, is paid to other nodes for service. The top-up $t$ is paid on top of $p$. Hence $L = p - \sigma p + t$.
+The participant pays $p + t$ and gets back $\sigma p + v$, which gives~\eqref{eq:wash}; (a) is the case $v = 0$. For (b), the nodes receive $0.1p$ from the price and the top-up from the payer or the reserve. Randomly assigned work reaches the participant's nodes no more often than any other payer's fee would send it there, and only as pay for work done, so none of it counts as returned. Payer-chosen work receives at most $(1-\rho)\,0.1p$, so $v \le (1-\rho)\,0.1p$ and $L \ge 0.1\rho p + t$. With $s_{\mathrm{net}} = 0.1p + t$, this is at least $\rho\, s_{\mathrm{net}}$.
 \end{proof}
+
+\begin{remark}[Why the rule exists]
+Without it, a participant that controls route, website and every payer-chosen node receives all of the nodes' share, top-up included, so $v = 0.1p + t$ and $L = 0$: paying itself is free. While a reserve pays the top-up, $t = 0$ in~\eqref{eq:wash} but the top-up still reaches its nodes, so $L = -\max(0, \cnet - 0.1p)$: it gains one top-up per fake fetch (49 units per fetch at a price of 1 unit and $\cnet$ of 50) and can repeat until the reserve is empty. An earlier draft of this proposition assumed silently that the nodes' share went to other nodes; the machine-checked proofs of \S\ref{sec:lean} exposed the assumption.
+\end{remark}
 
 Fabricated volume also buys nothing: no ranking or reward is earned by raw volume, each payer's weight on a route's verdicts is capped, and verdicts are weighted by agreement with independent replays. Trading through the token pool adds a further fee each way. The earning cap below means fake earnings above a small allowance also tie up stake. Formal Sybil resistance for attributed contribution remains open~\citep{douceur2002}; the design removes the payoff rather than the Sybil.
 
@@ -338,7 +353,7 @@ Let a payer make $N$ fetches of an entry whose true failure rate is $\phi$ and w
 Reporting all $N$ as failed, the payer is charged for the failures in excess of $\hat\phi N$, that is $(1 - \hat\phi)N$ fetches. Subtracting the honest expectation gives the saving.
 \end{proof}
 
-With an unbiased replay estimate, misreporting gains nothing in expectation. A modified client can still pay once per version and reuse the details, but this is also the standard client's behaviour, because a version's body is readable only with its key.
+With an unbiased replay estimate, misreporting gains nothing in expectation. The bound cuts both ways. When replays measure fewer failures than truly happen ($\hat\phi < \phi$), a payer that reports honestly is charged for $(\phi - \hat\phi)N$ calls that really failed, so goal G3 holds only up to the accuracy of $\hat\phi$; measuring that error is part of the pilot. A modified client can still pay once per version and reuse the details, but this is also the standard client's behaviour, because a version's body is readable only with its key.
 
 \subsection{Earning cap and cost floor}
 
@@ -347,7 +362,7 @@ Earning beyond a small allowance requires stake. Let $E_i$ be identity $i$'s nod
   E_i \le a + S_i / k .
   \label{eq:cap}
 \end{equation}
-Earnings above the bound are held for 30 days and released once stake is topped up; after that they roll into the nodes' budget. Websites are exempt. The nodes' share per payment of price $p$ is $s_{\mathrm{net}} = \max(0.1p,\,\cnet)$, where $\cnet$ is the measured network cost of a fetch (serving, key-share release, amortised storage, indexing and replays at the sample rate), published in each epoch post and challengeable.
+Earnings above the bound are held for 30 days and released once stake is topped up; after that they roll into the nodes' budget. Websites are exempt. The nodes' share per payment of price $p$ is $s_{\mathrm{net}} = \max(0.1p,\,\cnet)$, where $\cnet$ is the measured network cost of a fetch (serving, key-share release, amortised storage, indexing and replays at the sample rate), published in each epoch post and challengeable. While volume is low, a bounded, time-limited rewards reserve may pay the top-up $\max(0, \cnet - 0.1p)$ instead of the payer; like any top-up, it funds only randomly assigned work, so a self-payer cannot capture it (Proposition~\ref{prop:wash}).
 
 \begin{proposition}[Price-neutral cap]
 \label{prop:neutral}
@@ -362,6 +377,32 @@ Proposition~\ref{prop:neutral} has a consequence we state plainly: a falling pri
 \subsection{Token demand and what is not claimed}
 
 The token is held for work: stake (about $k$ times each node's monthly earnings, which also covers the verifier stake requirement of \S\ref{sec:panels}), deposits for calls not yet made, and earnings that earners keep to pay for their own agents' calls. Dollar-anchored minimum stakes take more \unb{} when the price is low. Supply is fixed at issuance, slashed stake is burned, and holding earns nothing: there is no yield and no buyback. Earners carry the token's price risk until they spend or cash out. What pushes back on a fall is repricing: contributors compete, so when the token falls a route's dollar income falls and its contributor raises its \unb{} price, and when it rises competitors undercut; a call's dollar cost therefore tends back toward cost, but only as fast as contributors reprice. There is no price floor. If cash-outs outrun paid use the price falls, and nothing in the protocol prevents it. The design avoids forced selling (no emissions, no yield) rather than guaranteeing a price. Paying in a volatile token also burdens demand, because a paying user must acquire and hold an asset whose price moves; topping up the node's balance automatically from a stablecoin or card balance is the mitigation we propose.
+
+\subsection{Machine-checked properties}
+\label{sec:lean}
+
+The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 34 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard \texttt{propext} and \texttt{Quot.sound}; it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabularx}{\linewidth}{lL}
+    \toprule
+    Area & Proved for all inputs \\
+    \midrule
+    Splits & The three shares sum to the price exactly; the nodes get at least 10\% of any price and at least one unit of any positive price; the payer pays exactly what the receivers get \\
+    Self-payment & The bounds of Proposition~\ref{prop:wash}(a), including a loss of at least $\cnet$ and at least one unit per fetch over any sequence of fetches; the exploit of the remark (free self-payment; a gain of one top-up per fetch, $n$ top-ups over $n$ fetches); and, under the rule, no profit and a loss of at least the randomly assigned part \\
+    Misreporting & Any report is charged at least $N - \hat\phi N$ fetches; misreporting gains at most $\hat\phi N - \phi N$, and nothing when $\hat\phi \le \phi$; an honest payer is overcharged when $\hat\phi < \phi$ \\
+    Earning cap & Released plus held equals earned; releases never exceed the cap; staking $k$ times the excess suffices; the cap is price-neutral (Proposition~\ref{prop:neutral}), and a cap in dollars can tighten as the price falls \\
+    Revenue & Corollary~\ref{cor:ceiling}: expected fees are below the browser cost saved \\
+    Supply & Over any sequence of payments (payer- or reserve-funded top-ups), stakes, slashes and cash-outs, total supply is constant, burns are permanent and circulating supply never grows \\
+    Panels & With seats drawn with replacement, splitting an identity's stake changes no stake total \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 34 theorems).}
+  \label{tab:lean}
+\end{table}
+
+The proofs found the exploit described after Proposition~\ref{prop:wash}: with the nodes' share modelled as something a self-payer might receive, the claimed loss of 10\% of each fee became zero, and the reserve-funded top-up became a gain. The replay floor and the restriction on top-ups are the rule that closes it, and both are proved sufficient. Three things are not proved. Price dynamics, such as whether repricing pulls a call's dollar cost back toward cost, need a market model. Panel capture without replacement is probabilistic; it is computed exactly in \S\ref{sec:panels} but not formalised. The quality of ranking and verification, and demand, are empirical. The model also takes as given that randomly assigned work cannot be steered by a payer, which rests on the epoch seed (\S\ref{sec:verification}).
 
 \section{Security analysis}
 \label{sec:security}
@@ -453,6 +494,9 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
     Wrong epoch post & Public data, posting bond, challenge window, staked panel decides \\
     Withdrawal ahead of signed vouchers & Withdrawals wait two epochs; vouchers redeemed first \\
     Key-share collusion & Three of five holders must collude; shares re-dealt on churn \\
+    Grinding an identity next to own routes & Key-share holders placed by $H(\text{route id} \,\|\, \text{epoch seed})$ (proposed) \\
+    Self-payment through chosen nodes & Replay floor: at least $\rho$ of every nodes' share funds random work \\
+    Draining a reserve-funded top-up & Top-ups, whoever pays them, fund only randomly assigned work \\
     Seed bias by withholding a reveal & Unrevealed commitments slashed; seed mixes the previous root \\
     Copying another's entry & Identical body credited to its first publisher; near-copies must do better \\
     Trivial versions to force new fees & New version accepted only after the current one fails a replay \\
@@ -521,13 +565,13 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
 \section{Conclusion}
 \label{sec:conclusion}
 
-The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is keeping it true. We described a registry that records only mappings; a node that every agent runs, holding its owner's keys, logins and browser; entries that accumulate in an append-only log and compete for every call, with fallback when one breaks; verifiers drawn at random who never take the recorder's word; and fees that pay the nodes that learn, serve and check routes and the websites the routes call. Our analysis shows that self-payment and failure misreporting do not pay, that a same-unit earning cap is price-neutral, and that verifier seats should be drawn with replacement. Whether the network deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
+The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is keeping it true. We described a registry that records only mappings; a node that every agent runs, holding its owner's keys, logins and browser; entries that accumulate in an append-only log and compete for every call, with fallback when one breaks; verifiers drawn at random who never take the recorder's word; and fees that pay the nodes that learn, serve and check routes and the websites the routes call. Our analysis, machine-checked in Lean 4 where it is arithmetic, shows that self-payment does not pay once part of every fee and every cost-floor top-up fund only randomly assigned work, that failure misreporting gains no more than the error of replay measurements, that a same-unit earning cap is price-neutral, and that verifier seats should be drawn with replacement. Whether the network deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
 
 \section*{Competing interests}
 The author is the founder of Unbrowse, which develops the software described here and operates the hosted service whose measurements are reported. The protocol's design includes a token; the author and Unbrowse may hold it if it is issued.
 
 \section*{Reproducibility}
-The panel-capture model (Section~\ref{sec:panels}) is computed by \texttt{sim/panels.py}, included with the source of this paper; it uses only the Python standard library and a fixed random seed. Sources for the operational measurements in Section~\ref{sec:eval} are available from the author on request.
+The panel-capture model (Section~\ref{sec:panels}) is computed by \texttt{sim/panels.py}, included with the source of this paper; it uses only the Python standard library and a fixed random seed. The proofs of Section~\ref{sec:lean} are in \texttt{formal/UnbEconomy.lean}, also included with the source. Running \texttt{lean} on the file checks them with Lean~4 core alone (we used version 4.35.0), prints scenario tables computed by Lean, and lists the axioms each key theorem uses. Sources for the operational measurements in Section~\ref{sec:eval} are available from the author on request.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -549,6 +593,9 @@ The panel-capture model (Section~\ref{sec:panels}) is computed by \texttt{sim/pa
   $\rho_r$, $\phi_r$ & Replay-backed reputation; freshness \\
   $c_b$, $q_r$, $f_r$, $\tau_r$ & Browser cost; probability all candidates fail; route fee; expected cost of failed attempts \\
   $\cnet$ & Measured network cost per fetch (cost floor) \\
+  $s_{\mathrm{net}}$, $t$ & Nodes' share of a fee, $\max(0.1p, \cnet)$; cost-floor top-up \\
+  $\rho$ & Replay floor: least fraction of the nodes' share funding randomly assigned work \\
+  $\sigma$, $v$ (Prop.~\ref{prop:wash}) & Share of a fee returned to a self-payer as contributor or website; nodes' receipts reaching its own nodes \\
   $E_i$, $S_i$, $a$, $k$ & Monthly earnings, stake, free allowance and cap divisor of identity $i$ \\
   $s$ & Coalition share of verifier stake \\
   $\phi$, $\hat\phi$ & True and replay-measured failure rate of an entry \\
@@ -597,6 +644,6 @@ contract Settlement {
 \end{verbatim}
 }
 
-The fee splits, the rule for the network's share, the escrow rules, the challenge window, the withdrawal delay and the activation thresholds are constants. A new version is a new deployment that users choose to move to.
+The fee splits, the rule for the network's share (cost floor and replay floor), the escrow rules, the challenge window, the withdrawal delay and the activation thresholds are constants. A new version is a new deployment that users choose to move to.
 
 \end{document}

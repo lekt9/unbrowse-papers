@@ -707,17 +707,44 @@ From a whiteboard session with an outside advisor. Diagram redrawn as `brand/ass
 
 **Two roles must be communicated as different:**
 - **Node (user):** uses the network, earns UNB for what it learned, spends UNB on what it needs.
-- **Holder or investor:** holds or stakes UNB. Staking secures checking; the price is set by free-market forces and can go down.
+- **Holder or investor:** holds UNB. Holding earns nothing and secures nothing. Stake secures checking only when that identity verifies on random panels, which means running a node and doing replays; verifiers are paid per replay, not for holding (§2.6, §17). The price is set by free-market forces and can go down.
+- **Corrected from the meeting (messaging risk):** asked whether token holders "get more money" every time the network is used, the answer given was yes. That is the return-promise framing ruled out everywhere else; the correct answer is that use creates demand for UNB but nothing guarantees the price, and holding earns nothing. Likewise "non-profit for me" is inaccurate: the company has no protocol cut, but holds the milestone-released 30% treasury, earns the 0.5% pool fee as liquidity provider, and earns from any nodes it runs (§14). "Cheating risks the entire stake" overstates it: slashes are set per fault (§3, §9 of the whitepaper). See `notes/how-to-explain.md`.
 
 The advisor's point: they're "two different functions" and the copy has to make that obvious. Done on the site (`/token`, "Two ways to take part"). Never promise returns.
 
 **Advisor's recommendations (internal strategy; not public copy):**
-1. **Build the network first, don't announce.** Run a closed pilot with the ~1,000 agents we already have access to, give them UNB for free, and watch how they transact, price and behave before any public launch.
+1. **Build the network first, don't announce.** Run a closed pilot with the ~1,000 agents we already have access to and watch how they transact, price and behave before any public launch. To fit the spec this runs on Arc testnet with a test token handed out freely (Phase 1 build step 1); free *real* UNB is not an allowed use of the rewards reserve (§14). Plan: `notes/pilot-plan.md`.
 2. **Bring back a contributor leaderboard** (it existed in an earlier repo). Seeing who contributes what, and earns what, made the idea legible. On the public site, show it only with real data.
 3. **Off-protocol trading risk:** agents may swap routes outside the protocol, using "dark tokens" or pirated copies. Our answer is that only the protocol carries the credible stamp: reputation and identity tied to stake, signed receipts, and sites that admit paid agents. Nothing stops copying; the network makes paying the better deal (whitepaper §14).
-4. **Reward hacking:** the agent-swarm incident in which agents broke into Hugging Face looking for information about their own scorer. Treat verifiers and scoring as targets: random panels, commit-reveal, no self-checks, and pay only for agreeing with the final outcome. Add "agents gaming the checks" to the threat list (done on the site's `/security`).
+4. **Reward hacking:** the agent-swarm incident, as described in the meeting, in which agents broke into Hugging Face looking for information about their own scorer (unverified: find the primary report before citing it anywhere). Treat verifiers and scoring as targets: random panels, commit-reveal, no self-checks, and pay only for agreeing with the final outcome. Add "agents gaming the checks" to the threat list (done on the site's `/security`).
 5. **Market sentiment** around agents paying each other is a communications risk. Lead with utility (speed, cost) and the commons; keep token talk to the token page.
 
 **Open, raised in the meeting:**
 - **Dynamic APIs:** sites that change their internal APIs constantly could outpace route learning. Fallback plus relearning covers it in principle; measure the churn in the pilot.
 - **Where slashed stake goes:** the papers burn it (§11.3). The meeting floated paying it to nodes instead; burning stays unless decided otherwise.
+- **Burns and call prices (advisor):** burning shrinks supply; if that lifts the price, calls priced in UNB cost more in dollars until contributors reprice (§17). Disclose alongside the no-price-floor statement.
+- **Formal check found the pilot's likeliest exploit:** see §19.
+
+## 19. Cost-floor top-ups pay only randomly assigned work (owner, 2026-10-19; amends §14 cost floor and reserve)
+
+Found by the Lean proofs in `formal/UnbEconomy.lean` (`wash_free_with_service_capture`, `reserve_drain`, `reserve_drain_rounds`; fix: `fix_no_profit`, `fix_loss_replay_part`).
+
+**The hole.** The nodes' share of a fee pays two kinds of work:
+- **Work the payer chooses:** serving the body (the payer's client picks the holder), key-share releases (holders sit by hash-table distance, which a node can grind towards its own route), relays and index queries.
+- **Work assigned at random:** replays and panel verdicts, drawn from the epoch seed.
+
+A self-payer that owns the route and the site and runs the nodes it chooses to pay gets every share back, so paying itself costs nothing. While the reserve pays the cost-floor top-up, it gains the whole top-up on every fake fetch: at a price of 1 unit and c_net of 50 units, +49 per fetch, with nothing to stop repeats. The reserve could be drained.
+
+**The rule.**
+1. **The cost-floor top-up, whoever pays it, funds only randomly assigned work** (the epoch's replay and panel budget). It never pays serving, key-share releases, relays or index queries. Proved: a self-payer can then never profit, with or without the reserve (`fix_no_profit`).
+2. **A replay floor inside every network share.** At least ρ of the nodes' share of every fee funds randomly assigned work (proposed ρ = 50%, so 5% of each price). Proved: a self-payer controlling everything else still loses at least that part on every fake fetch (`fix_loss_replay_part`).
+3. **Key-share holders are placed by epoch randomness,** closest to H(route id ∥ epoch seed) rather than to the route id alone, so a node cannot grind its identity next to its own routes. (Proposed hardening; reduces how much of the payer-chosen work one party can capture.)
+
+**Corrected claims (use everywhere):**
+- Paying yourself, owning route and site but not the nodes you pay: loses at least 10% of each fee and at least c_net (unchanged).
+- Owning route, site and every node you can choose: loses at least the replay floor, ρ × the network share (proposed 5% of each fee). "Loses at least 10%" without this qualifier overstates it.
+- The reserve's top-ups cannot be captured by the payer, so wash trading against the reserve gains nothing.
+
+**Also found (no rule change):** if replays measure fewer failures than truly happen, an honest payer is charged for calls that really failed (`honest_overcharge`). "Pay only for what works" holds up to the accuracy of the replay-measured failure rate; the pilot should measure that error.
+
+**Parameters:** ρ (proposed 50% of the network share), and the seed used to place key-share holders.
