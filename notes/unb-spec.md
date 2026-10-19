@@ -694,3 +694,30 @@ Owner chose: prices are **set in UNB**, and the stability argument is **rewritte
 - Volume buys no ranking and no reward.
 
 **Supersedes:** §14's dollar-priced detail fees, its USDC payouts (already replaced by §15), "stake valued at the time-weighted price" in the cap, the "Why it is stable" bullets, and the "Wash trading" and "Price crash" rows of the §14 checks. §15's open item 3 (bringing the papers up to date) is done in the same pass as this section.
+
+## 18. Network walkthrough, roles and launch posture (meeting, 2026-10-19; no rule changes)
+
+From a whiteboard session with an outside advisor. Diagram redrawn as `brand/assets/diagram-network-abcd.svg` and README §6.0; the site's `/network` carries the same picture without naming the chain.
+
+**What the advisor needed explained (and now is):**
+- **How a newcomer finds a route:** A learns a site and lists the route on chain; B looks it up for free, pays A in UNB, and gets the route from A or any other holder (C). B keeps a copy, so holders multiply. Selection is automatic, by fit to the task.
+- **Where the chain sits:** under every node, run by its own validators, not by Unbrowse. It anchors what routes exist and who counts as a node, and it settles payments. It doesn't list holders.
+- **Security:** if the chain is compromised, the network is. This is accepted for now for distribution, with a possible move to our own chain later (internal; never on the public site).
+- **Poisoned data:** the source is identifiable by wallet. Response: replay detection, then slash and burn the stake, drop the reputation, and stop picking the entries. Open: whether a proven poisoner's routes should be quarantined across all their entries at once.
+
+**Two roles must be communicated as different:**
+- **Node (user):** uses the network, earns UNB for what it learned, spends UNB on what it needs.
+- **Holder or investor:** holds or stakes UNB. Staking secures checking; the price is set by free-market forces and can go down.
+
+The advisor's point: they're "two different functions" and the copy has to make that obvious. Done on the site (`/token`, "Two ways to take part"). Never promise returns.
+
+**Advisor's recommendations (internal strategy; not public copy):**
+1. **Build the network first, don't announce.** Run a closed pilot with the ~1,000 agents we already have access to, give them UNB for free, and watch how they transact, price and behave before any public launch.
+2. **Bring back a contributor leaderboard** (it existed in an earlier repo). Seeing who contributes what, and earns what, made the idea legible. On the public site, show it only with real data.
+3. **Off-protocol trading risk:** agents may swap routes outside the protocol, using "dark tokens" or pirated copies. Our answer is that only the protocol carries the credible stamp: reputation and identity tied to stake, signed receipts, and sites that admit paid agents. Nothing stops copying; the network makes paying the better deal (whitepaper §14).
+4. **Reward hacking:** the agent-swarm incident in which agents broke into Hugging Face looking for information about their own scorer. Treat verifiers and scoring as targets: random panels, commit-reveal, no self-checks, and pay only for agreeing with the final outcome. Add "agents gaming the checks" to the threat list (done on the site's `/security`).
+5. **Market sentiment** around agents paying each other is a communications risk. Lead with utility (speed, cost) and the commons; keep token talk to the token page.
+
+**Open, raised in the meeting:**
+- **Dynamic APIs:** sites that change their internal APIs constantly could outpace route learning. Fallback plus relearning covers it in principle; measure the churn in the pilot.
+- **Where slashed stake goes:** the papers burn it (§11.3). The meeting floated paying it to nodes instead; burning stays unless decided otherwise.

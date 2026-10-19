@@ -152,6 +152,21 @@ peer address + stake                   refreshed every epoch                    
 - **Key per version:** each body is encrypted under its own key, split 3 of 5 among storing nodes chosen by DHT distance from the route id, with the contributor's own node among them.
 - **Discovery:** nodes register their peer address in ERC-8004 and find each other through the DHT. Any registered node is a bootstrap peer. Home nodes are reached through libp2p circuit relay plus DCUtR hole-punching.
 
+### 6.0 One route, four nodes (the whiteboard walkthrough, 2026-10-19)
+
+![How a newcomer gets a route](brand/assets/diagram-network-abcd.svg)
+
+1. **A learns the site once.** Its agent hits airbnb.com with no route, uses a browser, and the node learns the route.
+2. **A lists it on Arc.** The route entry (what it is, who learned it) goes into the epoch registry. A is already in the node registry (ERC-8004) with its stake and reputation.
+3. **B looks it up, free.** B is new and needs airbnb.com. Search is free; B verifies the entry against the epoch root.
+4. **B pays a little UNB.** A running voucher to the holders, at the contributor's UNB price (spec §17).
+5. **The route comes back, from A or from C.** C fetched it earlier and still holds a copy. B decrypts it, keeps a copy too, and can serve it next. Popular routes gain holders, so one node going offline doesn't matter.
+
+**Which copy?** It's automatic: the client ranks entries by fit to the task (description and intent), recent success, ratings, price and speed (§9).
+**Who sets the price?** Each node, in UNB. If a route costs more than it saves, agents buy another or relearn it (spec §17).
+**What if a route is poisoned?** The entry is signed by its contributor's wallet, so the source is on chain. Random replays catch it; the contributor's stake is slashed and burned and its reputation drops, so its entries stop being picked (§12, §13).
+**What the chain is for:** what a route is, who counts as a node, and settlement. It never lists who holds a copy; that's the DHT (§6.1).
+
 ### 6.1 Finding the nodes that hold a route (proposed, open for implementer input)
 
 > **Status: proposed.** This is how we think the lookup should work. **Rach, as the builder, is invited to change it.** Anything marked L-Qn below is open. The papers say only that key holders are "chosen by distance from the route identifier in the hash table" (whitepaper §5); this section makes that concrete.
