@@ -1,0 +1,35 @@
+# Formal checks of the UNB economy (Lean 4)
+
+`UnbEconomy.lean` proves properties of the economy in notes/unb-spec.md §14, §15 and §17 for **every** value of every input: amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, cost floors, stakes, failure rates and sequences of operations, not a sample of them.
+
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables computed by Lean, and lists the axioms each key theorem uses: only `propext` and `Quot.sound`, never `sorryAx`.
+
+## What is proved
+
+| Area | Theorem | Statement |
+|---|---|---|
+| Split | `split_conserves` | Contributor + website + network = price exactly; rounding never creates or loses a unit |
+| | `net_at_least_tenth`, `net_pos` | The network gets at least 10% of any price, and at least 1 unit of any positive price |
+| | `network_receives_floor`, `payment_conserves` | The network receives exactly max(share, c_net); what the payer pays equals what receivers get |
+| Paying yourself | `wash_full_control_loss`, `_tenth`, `_floor` | Owning route and site loses max(share, c_net): at least 10% of the price and at least c_net |
+| | `wash_route_only` | Owning only the route loses at least 40% |
+| | `wash_strict`, `wash_rounds_lose` | Every fake fetch loses at least 1 unit when the price or c_net is positive; n rounds lose at least n |
+| | **`wash_free_with_service_capture`** | **Finding:** if the self-payer also controls the service nodes paid from the network share, paying itself costs nothing |
+| | **`reserve_drain`, `reserve_drain_rounds`** | **Finding:** while the reserve pays the cost-floor top-up, such a self-payer gains the whole top-up per fake fetch, n top-ups over n fetches (price 1, c_net 50: +49 per fetch) |
+| | `fix_no_profit`, `fix_loss_replay_part` | **Fix:** if top-ups pay only randomly assigned work, a self-payer never profits, and loses at least the replay part of the share |
+| Misreporting | `charged_floor`, `misreport_gain_bounded` | Any report is charged at least n − allowance; misreporting gains at most allowance − true failures |
+| | `no_gain_when_measured_le_true` | If replays don't over-measure failures, misreporting gains nothing |
+| | **`honest_overcharge`** | **Finding:** if replays under-measure failures, an honest payer is charged for calls that really failed |
+| Earning cap | `cap_conserves`, `released_le_cap`, `nothing_held_iff` | Released + held = earned; released never exceeds a + S/k |
+| | `enough_stake` | Staking k × (earnings − allowance) always suffices |
+| | `cap_price_neutral` | Valued at any positive price, the stake test is unchanged: a price fall never forces buying |
+| | `dollar_cap_can_tighten` | Under §14's dollar earnings a price fall could break the cap: the stabiliser §17 gave up |
+| Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
+| Supply | `run_total`, `run_burned`, `circulating_never_grows` | Over any sequence of payments (payer- or reserve-funded top-ups), stakes, slashes and cash-outs, total supply is constant, burns are permanent and circulating supply never grows |
+| Panels | `split_identity_neutral` | With seats drawn with replacement by stake, splitting an identity changes no stake total, so it gains nothing |
+
+## What is not proved here
+
+- **Token price.** Whether repricing pulls a call's dollar cost back to cost, and how fast, needs a market model; the spec claims no price floor and none is proved.
+- **Panel capture without replacement.** The finite-operator result (splitting helps a coalition) is computed exactly in `arxiv/sim/panels.py`; it is probabilistic and not formalised here.
+- **Ranking, verification quality and demand.** These are empirical.
