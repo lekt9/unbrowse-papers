@@ -2934,6 +2934,20 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 - [ ] Nothing in the app can activate the network; it activates by itself on-chain.
 - [ ] Verify against Figure 1 and Figure 3.
 
+#### US-023: See the contributor leaderboard
+
+**Description:** As a node owner or a newcomer, I want to see who contributes routes and what they earn from them, so that I can see the network working and know what contributing is worth. (Advisor recommendation, 19 October 2026; spec §18.)
+
+**Acceptance criteria:**
+
+- [ ] A leaderboard lists identities by routes they learned that agents paid for, with this month's and all-time detail-fee earnings in UNB, routes picked, recent pass rate and sites covered.
+- [ ] Every number is computed from on-chain epoch data and redeemed vouchers, so anyone can recompute it. It shows real data only: no seeded, sample or projected rows.
+- [ ] Ranking uses paid, verified use only. Stake and token holdings never appear in the ranking or as a column.
+- [ ] Each identity shows its wallet address or an ERC-8004 name it chose; the owner can hide a display name but not their on-chain record.
+- [ ] Earnings are shown as past amounts only, never as projected returns, with a dollar estimate labelled as an estimate.
+- [ ] The owner's own node is highlighted, with a link to its routes (Figure 2). There is no mockup yet; the board follows the routes table's style.
+- [ ] During the testnet pilot, the board shows test-token amounts and says so.
+
 ### 5. Functional requirements
 
 **Identity and keys**
@@ -3008,6 +3022,10 @@ The protocol publishes each payer's breadth, the distinct routes it fetched deta
 **Breadth and price schedules**
 
 - FR-28: The client must show, per identity and epoch, the distinct routes whose details its agents fetched, as published by the protocol from redeemed vouchers, repeat fetches once; it is a signal, not a limit. Before each fetch it must show the price each candidate entry's published schedule gives this buyer, from the buyer's breadth this epoch, stake and age, and rank candidates on it. The contributor's pricing screen (US-008) must let a contributor set a schedule by buyer breadth, stake and age, alongside the base fee and the market range.
+
+**Leaderboard**
+
+- FR-33: The leaderboard (US-023) must be derived only from on-chain epoch data and redeemed vouchers, rank identities by paid and verified use, never show or rank by stake or holdings, never show projected earnings, and label test-token data during the pilot.
 
 ### 6. Non-goals (Phase 1)
 
@@ -3088,7 +3106,7 @@ The graph and slicing are live in the hosted service; tracing computations and r
 | Milestone | Scope | Exit check |
 | --- | --- | --- |
 | M1 Wallet | US-001–004, US-017 | An agent with its own key pays for a route's details in UNB bought in the app with USDC or a card, and runs the route, both visible in Activity |
-| M2 Node | US-005–010, US-010a, US-018, US-019, US-021, US-022 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
+| M2 Node | US-005–010, US-010a, US-018, US-019, US-021, US-022, US-023 | A browsed page becomes a published entry that is picked and earns; a staked node is drawn into a panel and paid for its replay; at least 25 distinct staked operators, none above 10% of stake, run the app on testnet |
 | M3 Vault and access | US-011–016, US-012a | A cloud agent uses a LinkedIn login through whichever of the owner's nodes holds the session, with an in-app approval for a purchase over $25; an agent registers a new account with a passkey and signs back in without the owner typing anything |
 | M4 Phase 2 | Enclave handoff, zkTLS | Enclave handoff and zkTLS proofs work end to end on a test site |
 
