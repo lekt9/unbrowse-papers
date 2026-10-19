@@ -43,7 +43,7 @@ Panels are drawn at random, commit before they reveal, never check their own wor
 It's one token with two different roles, and they must be explained apart.
 - **Nodes (users)** earn UNB for routes they learned and work they do, and spend UNB on routes they need.
 - **Holders** hold UNB. Holding alone earns nothing and secures nothing.
-- **Delegators** are holders who back a specific working node with their stake (spec §20.2). That stake counts toward the node's earning cap and its verifier weight. Delegators get the share of that node's earnings the node publishes, and they are slashed with it if it cheats. They back work and share its risk; there is no guaranteed return.
+- **Delegators** are holders who back a specific working node with their stake (spec §20.2). That stake counts toward how much risky work the node can take on and its weight in verification draws. Delegators get the share of that node's earnings the node publishes, and they are slashed with it if it cheats. They back work and share its risk; there is no guaranteed return.
 
 *Drift to avoid:* "people who bet on the token secure the network." Only stake that backs working, verifying nodes secures it, and it can be slashed.
 

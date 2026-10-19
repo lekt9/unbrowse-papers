@@ -11,7 +11,7 @@ From the advisor meeting (spec §18): build the network first and don't announce
 
 - **Chain:** Arc testnet. The Phase 1 Settlement contract, with the §19 rule in place (top-ups pay only random work; replay floor ρ).
 - **Token:** a test token with no value, handed out freely. Free *real* UNB is not an allowed use of the reserve (§14), and no UNB exists yet.
-- **Agents:** the ~1,000 agents we have access to. Each runs a node: most in light mode, plus at least 25 full nodes run by independent operators, none above 10% of stake. That exercises the activation rule for real.
+- **Agents:** the ~1,000 agents we have access to. Each runs a node: most in light mode, plus as many full nodes run by independent operators as we can recruit. There is no activation rule any more (spec §23), so the pilot measures how concentrated stake ends up on its own.
 - **Registry seed:** the hosted registry's 703 sites, re-published by pilot nodes.
 - **Our own test sites:** a few sites we control, so we can change their APIs on a schedule and know the truth (churn, breakage, a state-changing endpoint).
 - **No announcement.** Participants agree not to discuss the token publicly.
@@ -36,7 +36,7 @@ The exploit bounty runs the whole time.
 | 6 | Fault detection | Planted bad, poisoned and mislabelled routes caught per 1,000 replays, and how fast | Verification |
 | 7 | Replay measurement error | Measured vs true failure rate on our test sites | `honest_overcharge` (§19): how much honest payers overpay |
 | 8 | Repricing speed | Lag between a test-pool price move and contributors' UNB prices following | §17 stability claim |
-| 9 | Earning cap in practice | Share of earners at the cap; held earnings; stake top-ups | §14 cap and k |
+| 9 | Stake for risky work | How much nodes stake for verifying and state-changing routes, own and delegated; whether stake minimums deter honest operators | §22 (earning cap removed) |
 | 10 | Copying and off-protocol trading | Canary routes on our own test sites: each is published as several entries, each sold to a single buyer, so a call arriving at the site through an entry nobody paid for names who passed it on | "Dark tokens" risk (§18, item 3) |
 | 11 | Stake concentration | Distribution across operators; any coordinated voting on panels | Panel-capture model (arXiv §6.1) |
 | 12 | Network cost vs c_net | Whether the network share covers measured cost without top-ups | Reserve end condition |
@@ -46,7 +46,7 @@ A leaderboard of contributors and earnings runs throughout (advisor's recommenda
 ## Exploit bounty
 
 - **Pay:** real money for reproducible exploits of the protocol's economics or contracts, graded by impact.
-- **Targets:** self-payment and wash trading (including through chosen service nodes), reserve drain (should now fail), misreporting failures, farming the free allowance with many identities, panel capture, grinding key-share placement, biasing the seed, copying the map in bulk.
+- **Targets:** self-payment and wash trading (including through chosen service nodes), reserve drain (should now fail), misreporting failures, many identities (the free allowance is gone, §22, so check nothing else rewards splitting), panel capture, grinding key-share placement, biasing the seed, copying the map in bulk.
 - **Rules of engagement:** attack the protocol only: our contracts, nodes, scoring and test sites. Never third-party websites, other people's accounts or outside infrastructure. Agents run with network access limited to the testnet, our test sites and an allow-list of public sites for ordinary tasks. Breaking scope ends participation.
 - **Every finding is fixed and re-tested before launch,** and added to `formal/` where it can be stated as a theorem.
 
@@ -57,14 +57,14 @@ A leaderboard of contributors and earnings runs throughout (advisor's recommenda
 - A broken popular entry loses at least 90% of its calls within one epoch of the API change.
 - Median error in the replay-measured failure rate of at most 2 percentage points.
 - Nodes learn verified routes at lower cost than the hosted indexer.
-- At least 25 independent operators, none above 10% of stake, reached without our help.
+- Stake spread across independent operators, reported as the largest operator's share. There is no contract threshold any more (§23), so this is a launch judgement for the owner.
 - Audit and the Singapore legal opinion done (Phase 1 steps 13–14).
 
 ## Outputs
 
 - A pilot report. Every number comes with the command that re-runs it, and negative results sit next to the wins.
 - Its numbers replace "unevaluated" in whitepaper §16 and arXiv §7.
-- Parameter choices (ρ, k, the free allowance, c_net, the challenge window) set from the data.
+- Parameter choices (ρ, the verifier bar k, c_net, minimum stakes, the challenge window) set from the data.
 
 ## Open decisions for the owner
 

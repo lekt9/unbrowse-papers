@@ -128,10 +128,10 @@ def fmt(p):
 
 def main():
     shares = [0.10, 0.20, 0.30, 0.40, 0.49]
-    H = 22  # honest identities: with a 3-identity coalition, 25 operators in all
+    H = 22  # honest identities (illustrative small operator set)
     rows, dat = [], []
     for s in shares:
-        m_min = math.ceil(round(s / 0.10, 9))  # fewest identities under a 10% cap
+        m_min = math.ceil(round(s / 0.10, 9))  # concentrated case: identities of at most 10% each (illustrative)
         p_bin = replay_win(lambda n: binomial_panel(n, s))
         p_few = replay_win(lambda n: finite_panel(n, s, m_min, H))
         p_syb = replay_win(lambda n: finite_panel(n, s, 40, H))

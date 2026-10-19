@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 19 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 43 → Phase 1 spec Draft 38 → economy Draft 31 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§20; later sections win). Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 44 → Phase 1 spec Draft 39 → economy Draft 32 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§22; later sections win). Each section below names its source.
 
 ---
 
@@ -56,26 +56,42 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD + check pack. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 43 | `src/whitepaper.html` | `unbrowse-whitepaper-v43.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 44 | `src/whitepaper.html` | `unbrowse-whitepaper-v44.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
-| Phase 1 spec, Draft 38 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 31 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Phase 1 spec, Draft 39 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
+| Economy, Draft 32 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Verifier spec | **README §13** (this file) | n/a | Build-to-spec verifier using Jev as judge, plus `verifiers/check-pack/v1.json` |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§20 are the latest; later sections win. |
-| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 51 theorems. What they cover: `formal/README.md` and §12.3 below |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§23 are the latest; later sections win. |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 37 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40, v41 and v42).
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40, v41, v42 and v43).
 
-**Friction review (2026-10-19, research note):** notes §21. Lean (`formal/UnbEconomy.lean` §9) finds the earning cap starves successful newcomers: a node earning $1,000 a month with no UNB loses $7,622 of its first $11,000 before it keeps everything. Proposed, not decided: lock held earnings as stake instead of letting them lapse. Also: the cost floor is a price floor for payers below about 10 × c_net; dollar costs drift with the token; a pool round trip costs about 1%; honest payers can be overcharged when replays under-measure failures.
+**Latest change (2026-10-19): four more caps removed** (notes §23, owner decided: "remove these arbitrary caps", "all of them"). In the papers as whitepaper Draft 44, Phase 1 spec Draft 39 and Economy Draft 32 (draft numbers unchanged). `formal/UnbEconomy.lean` now proves 37 theorems.
+- **Panel weight cap removed.** Verifier panels are drawn by stake alone, own plus delegated, with seats drawn with replacement, so splitting an identity is neutral (`split_identity_neutral`). The 10% per-identity cap never stopped a coalition, which can split its stake, and could raise a coalition's share when honest nodes sat above it.
+- **Own-stake minimum for delegation removed.** A node may accept delegation with any own stake, including none. Its own stake, record and slashes are public, and delegators judge. A node with no own stake risks only its delegators' UNB.
+- **Launch activation rule removed** (was: at least 25 staked operators, none above 10%). The Settlement contract is **active from deployment**: no contract-gated testnet mode, no `minOperators` or `maxOperatorShareBps`. **Consequence:** nothing in the contracts guarantees a spread-out operator set at launch. One operator, the founder included, may hold most of the stake and so most panel seats until others join. The closed testnet pilot (notes §18) still comes first, as an operational choice, not a contract rule.
+- **Per-payer cap on rating weight removed.** Ratings are still weighted by agreement with independent replays, every rating still needs a paid fetch, and an author's reputation counts only calls on domains it doesn't control. **Consequence:** a well-funded payer can move a route's rank with many paid ratings that agree with replays. Fake praise still carries no weight.
+- **Kept, not arbitrary caps:** limits a user sets on their own agents (key spending caps, expiry, approval threshold); the failed-call limit, measured from replays; time guards (challenge window, withdrawal delay, unbonding); the cost floor, measured cost; the description length limit, a client safety rule.
 
-**Latest change (2026-10-19, tokenomics meeting):** dollars on screen, delegated stake, launch guardrails (notes §20, owner decided). In the papers as whitepaper Draft 43 (`unbrowse-whitepaper-v43.pdf`; v42 moved to `archive/pdf/`), Phase 1 spec Draft 38 and Economy Draft 31.
+**Earlier change (2026-10-19): the earning cap is removed** (notes §22, owner decided: "remove earnings cap"). In the papers as whitepaper Draft 44 (`unbrowse-whitepaper-v44.pdf`; v43 moved to `archive/pdf/`), Phase 1 spec Draft 39 and Economy Draft 32.
+- **Removed:** the earning cap (E ≤ A + S/k), the $50-a-month free allowance, earnings held above the cap (the 30-day hold and the rollover into the nodes' budget), and everything that counted stake, own or delegated, toward earning. §21's "lock, don't lapse" proposal is moot. The cap's Lean theorems were deleted (in git history at 4a77925).
+- **Now:** a node is paid everything it earns, in UNB, when the period settles after the challenge window. **No stake is needed to earn.**
+- **Stake is still needed for risky work, unchanged:** publishing state-changing routes or skills, opening disputes, posting an epoch, and verifying. It caps how much an identity can have at risk, sets its panel draw weight, and is slashed and burned for proven faults. Minimums stay dollar-anchored.
+- **Delegated stake stays, with a narrower job:** it counts toward risk capacity and panel draw weight only, not earnings. Everything else in notes §20.2 is unchanged. It now matters mainly to verifiers and to nodes doing state-changing work.
+- **Collateral for read-only contributors** is the period's unreleased payout, from which disputed calls are refunded during the challenge window.
+- **Honest consequence: the structural demand from locking stake to earn is gone.** "Locked stake ≈ k × monthly node earnings" no longer holds. UNB is held for verifier stake (k = 3 remains only as the verifier bar), stake for risky work and delegated stake, deposits for calls not yet made, and earnings kept for one's own calls. Demand rests on paid use and verification.
+- **Also:** a node earning $1,000 a month keeps all of it from the first month; Sybil splitting no longer pays through an allowance; wash-trading bounds are unchanged, without "plus the stake it must lock to earn"; the cap's price-neutrality no longer applies. Still no price floor, no buyback, no yield for holding.
+
+**Friction review (2026-10-19, research note):** notes §21. Lean (`formal/UnbEconomy.lean` §9) found that the earning cap starved successful newcomers: a node earning $1,000 a month with no UNB lost $7,622 of its first $11,000 before it kept everything. **Item 1 is resolved by §22: the cap is removed**, so the "lock, don't lapse" proposal is moot. Still open: the cost floor is a price floor for payers below about 10 × c_net; dollar costs drift with the token; a pool round trip costs about 1%; honest payers can be overcharged when replays under-measure failures.
+
+**Earlier change (2026-10-19, tokenomics meeting):** dollars on screen, delegated stake, launch guardrails (notes §20, owner decided). In the papers as whitepaper Draft 43 (`unbrowse-whitepaper-v43.pdf`), Phase 1 spec Draft 38 and Economy Draft 31.
 - **Paying (decided):** prices stay set in UNB and earners stay paid in UNB. Builders fund in dollars, by card or USDC, and the node **buys the UNB it needs automatically** through the pool (was "proposed, not decided"). Apps and docs show prices and balances as **dollar estimates** at the pool's time-weighted price, labelled as estimates. Honest limit: a call's dollar cost moves with UNB until contributors reprice. Never claim stable dollar prices (§10, §11).
-- **Delegated stake (decided; parameters proposed):** any staked node may accept delegated UNB. It counts with the node's own stake toward the earning cap, E ≤ A + (S_own + S_delegated) / k, toward how much the node may have at risk, and toward its panel draw weight. It never affects ranking. A fault slashes own and delegated stake pro rata, burned. Own stake ≥ 10% of the total; panel weight capped at 10% of total stake; unbonding = challenge window + 30 epochs. Each node publishes a delegators' share of its node earnings, paid in UNB; changes take effect only after unbonding. Websites take none. Holding alone still earns nothing (§12).
+- **Delegated stake (decided; parameters proposed):** any node may accept delegated UNB (at first only staked nodes; any own stake, including none, since notes §23). It counts with the node's own stake toward how much the node may have at risk and toward its panel draw weight (it also counted toward the earning cap until §22 removed the cap). It never affects ranking. A fault slashes own and delegated stake pro rata, burned. Unbonding = challenge window + 30 epochs. Each node publishes a delegators' share of its node earnings, paid in UNB; changes take effect only after unbonding. Websites take none. Holding alone still earns nothing (§12).
 - **Launch guardrails (decided):** no buyback and no price floor. A market maker provides liquidity only (two-sided quotes, pool depth, disclosed), never volume. A 0.5% partner allocation comes from the 30% treasury, vested and disclosed. The closed testnet pilot comes before the token launch.
 - **Open:** a separate route listing fee for enterprises; if there is one, it must never buy ranking (§22).
 
@@ -89,12 +105,12 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
 **Earlier change (2026-10-18, evening):** transacted in UNB, prices set in UNB (notes §15 and §17, owner). In the papers as whitepaper Draft 41, Phase 1 spec Draft 36 and Economy Draft 29.
 - Agents pay route calls, skill calls and opt-in execute prices in UNB, from a UNB deposit in the Settlement contract. A node gets UNB by earning it or by its owner buying it through the pool.
 - Contributors, websites and skill authors are paid in UNB, to keep for their own calls or cash out.
-- Prices are set in UNB; the floor is UNB's smallest unit. Dollars only anchor protocol amounts (c_net, the $50 allowance, minimum stakes, treasury milestones), converted at the pool's time-weighted price each epoch.
-- Stability rewritten: earners carry price risk; the earning cap is price-neutral; "caps tighten and nodes buy" is withdrawn; no price floor is claimed.
+- Prices are set in UNB; the floor is UNB's smallest unit. Dollars only anchor protocol amounts (c_net, minimum stakes, treasury milestones; the $50 allowance was removed by §22), converted at the pool's time-weighted price each epoch.
+- Stability rewritten: earners carry price risk; "caps tighten and nodes buy" is withdrawn; no price floor is claimed. (The earning cap, then price-neutral, was removed by §22.)
 - Skills are fetched in their own "skill call". The software is 100% free and open source. "Works on every website" through fallback (42 of 100 measured browserless on a fresh site). Payouts can go to an email through optional Privy (design).
 - Supersedes the USDC payouts in §14.
 
-**Earlier change (2026-10-18):** "Paid in dollars, staked in UNB" (notes §14, owner approved). Its USDC payouts and dollar prices are superseded by §15 and §17. What still stands: the nodes' service share is UNB and auto-staked; earning needs stake; the c_net cost floor; the reserve pays only network work; LP fee 0.5%; milestone treasury. §14 itself superseded "every payment converts into UNB at settlement".
+**Earlier change (2026-10-18):** "Paid in dollars, staked in UNB" (notes §14, owner approved). Its USDC payouts and dollar prices are superseded by §15 and §17, and its earning cap by §22. What still stands: the nodes' service share is UNB and auto-staked; the c_net cost floor; the reserve pays only network work; LP fee 0.5%; milestone treasury. §14 itself superseded "every payment converts into UNB at settlement".
 
 **Meeting note (2026-10-19):** notes §18, the whiteboard walkthrough (§6.0), node vs holder roles, and the advisor's launch advice: closed pilot first. No rule changes.
 
@@ -108,7 +124,7 @@ Source: notes §8.2–§8.3; whitepaper §3 and Figures 1 and 4.
 |---|---|---|
 | **Node**, run by an agent (its CLI/SDK *is* the node) or by a person's browser | Search, learn, publish, store, relay, index, post epochs and, if staked, verify | **Pays**, in UNB, for route calls on cache misses and for skill calls when it fetches a skill. **Earns**, in UNB, 60% of route calls as contributor, 90% of skill calls as skill author, and service pay from the 10% node share |
 | **Website** (the relying party) | Nothing required. Serves its existing first-party APIs; proves domain control to claim | 30% of route calls, in UNB, in per-domain escrow, claimable after settlement. An opt-in execute price (in UNB) is split 90% website / 10% service nodes |
-| **Settlement contract** (on Arc) | Holds UNB deposits, redeems UNB vouchers, pays out UNB (notes §15, §17), auto-stakes the nodes' service share, settles claims, switches the network on | Immutable, no admin keys |
+| **Settlement contract** (on Arc) | Holds UNB deposits, redeems UNB vouchers, pays out UNB (notes §15, §17), auto-stakes the nodes' service share, settles claims; active from deployment | Immutable, no admin keys |
 
 - **Roles, not parties:** contributor, skill author, storer, relay, indexer, poster and verifier are all roles that one node plays, under one identity, one stake and one reputation.
 - **Light mode:** a small machine runs the node in light mode. It searches, pays and learns, but doesn't store or serve for others.
@@ -286,7 +302,7 @@ Source: whitepaper §10 and §17; Phase 1 spec §14; notes §15 and §17.
 
 ## 11. Money: prices and splits
 
-Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 (transacted in UNB), §17 (prices set in UNB), §19 (what the top-up pays) and §20 (dollar estimates, auto-buy); economy Draft 31; whitepaper Figures 5–6.
+Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 (transacted in UNB), §17 (prices set in UNB), §19 (what the top-up pays) and §20 (dollar estimates, auto-buy); economy Draft 32; whitepaper Figures 5–6.
 
 | Price | Who sets it | Split | Paid in |
 |---|---|---|---|
@@ -296,7 +312,7 @@ Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 
 | **Search** | n/a | Free | n/a |
 | **Running the call** | n/a | Free unless the site opts in | n/a |
 
-**Prices are set in UNB (notes §17).** Each price schedule is published with its entry, and key-share holders release shares against it. No token price exists yet, so every dollar figure for a price is illustrative. Apps show live prices as dollar estimates at the TWAP, labelled as estimates (notes §20.1). Dollars remain only as anchors for protocol amounts, converted to UNB at the pool's time-weighted price (TWAP) each epoch: c_net, the $50-a-month free allowance, minimum stakes, and the treasury's paid-volume milestones.
+**Prices are set in UNB (notes §17).** Each price schedule is published with its entry, and key-share holders release shares against it. No token price exists yet, so every dollar figure for a price is illustrative. Apps show live prices as dollar estimates at the TWAP, labelled as estimates (notes §20.1). Dollars remain only as anchors for protocol amounts, converted to UNB at the pool's time-weighted price (TWAP) each epoch: c_net, minimum stakes, and the treasury's paid-volume milestones.
 
 **Payouts (notes §15, superseding §14's USDC payouts):**
 - Agents pay in UNB from a UNB deposit in the Settlement contract (§10). The UNB is earned by their own node's work, or bought automatically through the pool from the owner's card or USDC balance (decided, notes §20.1).
@@ -318,7 +334,7 @@ Source: notes §11 (splits), §14 (cost floor, owner approved 2026-10-18), §15 
 
 ## 12. The token (UNB)
 
-Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacted in UNB, prices set in UNB, stability re-derived; these win over §14), §19 (top-ups pay only random work), §20 (delegated stake, launch guardrails); economy Draft 31; whitepaper §12; `formal/UnbEconomy.lean`.
+Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacted in UNB, prices set in UNB, stability re-derived; these win over §14), §19 (top-ups pay only random work), §20 (delegated stake, launch guardrails), §22 (earning cap removed); economy Draft 32; whitepaper §12; `formal/UnbEconomy.lean`.
 
 - **Supply:** 1,000,000,000 UNB minted once at launch. Supply never changes:
   - **50% public pool**;
@@ -327,28 +343,26 @@ Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacte
   - **10% protocol rewards reserve**, bootstrap only (below). Distributions from it are not new issuance.
 - **What it does:**
   - **Payments** are made in UNB (notes §15): earned by a node's own work, or bought. Prices are set in UNB (notes §17). Contributors, websites and skill authors are paid in UNB; the nodes' service share is auto-staked (§11).
-  - **Stake:** each identity stakes UNB once. One stake covers the earning cap (below), the verifier requirement and the write-route (state-changing) requirement, plus posting epochs and disputes. Minimum stakes and slashes are anchored in dollars and converted to UNB at the pool's time-weighted price (TWAP) each epoch.
-  - **Delegation:** a holder may delegate UNB to a staked node, backing that node's work (below).
+  - **Stake is for risky work, not for earning (notes §22):** each identity stakes UNB once. One stake covers the verifier requirement and the write-route (state-changing route or skill) requirement, plus posting epochs and opening disputes. It caps how much the identity can have at risk, sets its panel draw weight, and is slashed and burned for proven faults. **No stake is needed to earn.** Minimum stakes and slashes are anchored in dollars and converted to UNB at the pool's time-weighted price (TWAP) each epoch.
+  - **Delegation:** a holder may delegate UNB to a node, backing that node's work (below).
   - **Slashed stake is burned.** A bad epoch post first pays the challenger's bounty; the rest is burned.
   - **Holding alone earns nothing:** no yield, no buyback. Staking earns only through the node's own paid work; delegating earns only the node's published delegators' share of what it earns from paid use, and shares its slashing (below).
 - **Launch venue:** Arc, via a launchpad. The fallback is relaunching on Solana with a new ticker. **FDRY itself is not Unbrowse's token to use**; it appears only as the migration airdrop.
 
-**Earning capacity needs stake (earning cap, proposed):**
-- An identity's node earnings in a month, in UNB (contributor + skill author + service), may not exceed its stake (own plus delegated), in UNB, ÷ k, with **k = 3**. Measured each epoch, scaled to one month.
-- **Price-neutral:** both sides are in UNB, so a price move neither tightens nor loosens the cap (notes §17).
-- **Free allowance:** the first **$50 a month** per identity needs no stake, converted to UNB at the pool's TWAP each epoch. So: E_month(i) ≤ A + (S_own + S_delegated) / k, where A is $50 in UNB at the TWAP (delegation: notes §20.2).
-- Earnings above the cap are **held for 30 days**, claimable once stake is topped up. After that they roll into the nodes' budget.
-- **Websites are exempt:** they need no stake to receive their 30%.
-- **Size (dollar equivalents, illustrative):** locked stake (own plus delegated) ≈ k × monthly node earnings. At $1M worth of route calls a month, node earnings ≈ $700k (60% contributor + 10% service), so locked stake ≈ $2.1M worth of UNB. At $10M, ≈ $7M earnings and ≈ $21M locked. This already exceeds the verifier bar (k × guarded payouts, $1.8M at $1M), so one stake covers both.
+**No earning cap (notes §22, owner decided; removes the cap of notes §14, §17 and §20.2):**
+- A node is paid everything it earns, in UNB, when the period settles after the challenge window. No stake is needed to earn, and there is no free allowance, no held earnings and no 30-day hold.
+- **Collateral for read-only contributors** is the period's unreleased payout: disputed calls are refunded from it during the challenge window.
+- **Websites** need no stake to receive their 30%, as before.
+- Why: Lean (notes §21) showed the cap cost a new node earning $1,000 a month, with no UNB and no backers, $7,622 of its first $11,000. Now it keeps all of it from the first month.
 
-**Delegated stake (decided; parameters proposed; notes §20.2):** the answer to seeding and trust: a new contributor or verifier can be backed by others' stake.
-- **What it counts toward:** any staked node may accept delegated UNB. With the node's own stake it counts toward the earning cap (above), how much the node may have at risk, and its weight in verifier panel draws.
+**Delegated stake (decided; parameters proposed; notes §20.2, narrowed by §22):** others' stake can back a node's risky work. With no earning cap, contributors don't need backers to earn, so delegation matters mainly to verifiers and to nodes doing state-changing work.
+- **What it counts toward:** any node may accept delegated UNB. With the node's own stake it counts toward how much the node may have at risk and its weight in verifier panel draws. **Never toward earnings.**
 - **Never ranking.** Delegated stake never affects route or skill ranking, as with own stake (§9).
 - **Slashed together.** A proven fault slashes the node's own and delegated stake pro rata, and the slash is burned.
-- **Skin in the game:** a node's own stake must be at least **10%** of its total stake (proposed).
+- **No own-stake minimum (notes §23):** a node may accept delegation with any own stake, including none. Its own stake, record and slashes are public, and delegators judge from them. A node with no own stake risks only its delegators' UNB.
 - **Delegators' share:** each node publishes the share of its node earnings (contributor, skill author and service) that goes to its delegators, pro rata to their stake, paid in UNB at settlement. A change takes effect only after the unbonding period, so delegators can leave first.
 - **Unbonding:** the challenge window plus **30 epochs** (proposed). Delegated stake stays slashable for faults in the epochs it backed.
-- **Concentration:** delegated stake counts toward the node's share in the activation rule (no operator above 10% of stake). In panel draws an identity's weight is capped at **10% of total stake** (proposed), so delegation can't buy a dominant share of seats for any one identity; a coalition that splits its stake across identities is not limited by the cap.
+- **Concentration (notes §23):** there is no per-identity weight cap. Panels are drawn by stake alone, own plus delegated, so delegators piling onto one popular node raise its share of seats. Seats are drawn with replacement, so splitting an identity neither helps nor hurts (`split_identity_neutral`). The defence against a coalition is the honest-majority assumption and the panel model, not a cap.
 - **Websites** take no stake and no delegation.
 - **Holding is unchanged:** holding UNB alone earns nothing. Delegating backs a specific node's work, earns its published share of what that node earns from paid use, and shares its slashing. Nothing is guaranteed: if the node earns nothing, delegators earn nothing.
 - **Legal:** a share of earnings for delegated stake is a yield. The Singapore legal opinion must cover delegation before launch.
@@ -369,16 +383,19 @@ Source: notes §11.3, §14 (owner approved 2026-10-18), §15 and §17 (transacte
 **Stability, honestly (notes §17; replaces §14's "Why it is stable"):**
 - **Earners carry price risk.** Contributors, websites, skill authors and nodes are paid in UNB and carry its price risk until they spend it on their own calls or cash out.
 - **What pushes back on a fall: repricing.** Contributors price in UNB and compete. When UNB falls, a route's dollar income falls and its contributor raises the UNB price; when UNB rises, competitors undercut. So a call's dollar cost tends back toward cost, and agents need more UNB per call when the price is low. This works only as fast as contributors reprice.
-- **Withdrawn:** §14's "when the price falls, caps tighten and nodes buy". The cap is price-neutral.
+- **Withdrawn:** §14's "when the price falls, caps tighten and nodes buy". The earning cap itself is removed (notes §22).
 - **What is not claimed:** there is no price floor and no "no death spiral". If cash-outs outrun paid use, the price falls, and nothing in the protocol stops that.
 - **What the design avoids is forced selling:** no emissions, no protocol-paid yield, no buyback, and the reserve is bounded and time-limited. A delegators' share comes only out of a node's earnings from paid use (notes §20.2).
 - **Dollar cost on screen:** apps show dollar estimates, but a call's dollar cost moves with UNB until contributors reprice. Burns that lift the price make UNB-priced calls cost more in dollars until then. Never claim stable dollar prices (notes §20.1).
 
 **What holds UNB (demand from work, not holding):**
-- stake (own and delegated) ≈ k × monthly node earnings, plus the verifier bar;
+- verifier stake: the robustness bar, k = 3 × one month of the payouts it guards (§13);
+- stake for risky work (state-changing routes and skills, disputes, posting) and delegated stake;
 - deposits for calls not yet made;
 - earnings that earners keep to pay for their own agents' calls;
 - dollar-anchored minimum stakes, which take more UNB when the price is low.
+
+**Stated plainly (notes §22):** the structural demand from locking stake to earn is gone. "Locked stake ≈ k × monthly node earnings" no longer holds. Demand rests on paid use and verification, not on earners being forced to lock.
 
 Holding earns nothing: no yield, no buyback. Slashed stake is burned.
 
@@ -388,32 +405,33 @@ Holding earns nothing: no yield, no buyback. Slashed stake is burned.
 - Controlling route, site and every node it can choose to pay (the holder that serves the body, key-share holders, relays, index nodes): it loses **at least the replay floor**, ρ × the network share (proposed 5% of each call). "Loses at least 10%" without this qualifier overstates it.
 - Plus **0.5% each way** if it buys and cashes out through the pool.
 
-Randomly assigned work (replays, panels) goes to nodes the payer doesn't pick, and the reserve's top-ups fund only that work, so wash trading against the reserve gains nothing. The reserve matches nothing. Earning above the free allowance still needs locked stake. Paid volume buys no ranking and no reward.
+Randomly assigned work (replays, panels) goes to nodes the payer doesn't pick, and the reserve's top-ups fund only that work, so wash trading against the reserve gains nothing. The reserve matches nothing. Paid volume buys no ranking and no reward.
 
 ### 12.1 Flywheel
 
-route and skill calls in UNB → node earnings → stake needed to keep earning → UNB locked → security → more trusted routes → more agents → more calls.
+route and skill calls in UNB → node earnings, kept in UNB for the node's own calls → verifier and risky-work stake → security → more trusted routes → more agents → more calls. (No stake is needed to earn, notes §22.)
 
 ### 12.2 Checks
 
 | Risk | Outcome |
 |---|---|
-| Wash trading | Loses ≥ 40% controlling only the route; ≥ 10% and ≥ c_net controlling route and site; ≥ the replay floor (proposed 5%) controlling route, site and every node it can pick. Plus 0.5% each way through the pool and the stake it must lock |
+| Wash trading | Loses ≥ 40% controlling only the route; ≥ 10% and ≥ c_net controlling route and site; ≥ the replay floor (proposed 5%) controlling route, site and every node it can pick. Plus 0.5% each way through the pool |
 | Draining the reserve | Closed (notes §19): top-ups fund only randomly assigned work, so a self-payer can't capture them. Found and the fix proved in Lean |
 | Honest payers overcharged | Open risk: if replays measure fewer failures than truly happen, an honest payer pays for calls that failed. Bounded by replay accuracy; the pilot measures it |
-| Sybil via the free allowance | Bounded at $50 a month (in UNB at the TWAP) per identity; each identity needs a deposit and an ERC-8004 identity. Leakage accepted and disclosed |
 | Price crash | Not prevented. Earners carry price risk; repricing pushes back; no forced selling. No price floor claimed |
-| Ponzi | No: demand comes only from stake needed to earn from paid use |
+| Ponzi | No: demand comes from paid use and verification; holding earns nothing |
 | Insider capture | Treasury tied to usage milestones |
-| Delegation concentration | Own stake ≥ 10% of a node's total; panel weight capped at 10% of total stake; delegated stake counts in the 10% activation rule; never affects ranking (proposed, notes §20.2) |
+| Delegation concentration | No cap (notes §23): panels drawn by stake, own plus delegated, so a popular node gains seats; its own stake, record and slashes are public; never affects ranking. Splitting an identity is neutral |
+| Concentration at launch | Not prevented by the contracts (notes §23): active from deployment, so one operator, the founder included, may hold most stake and panel seats until others join. Disclosed; the closed pilot comes first as an operational choice |
+| Rating capture | A well-funded payer can move a route's rank with many paid ratings that agree with replays (notes §23). Every rating needs a paid fetch; ratings that disagree with replays lose weight |
 | Price support | None: no buyback, no price floor; market maker provides liquidity only, never volume (notes §20.3) |
 | Cold start | Reserve bounded and time-limited |
 
 ### 12.3 Machine-checked (Lean 4)
 
-`formal/UnbEconomy.lean` proves 51 theorems about notes §14, §15, §17, §19, §20 and §21 (friction) for **every** input, in integer units that round down as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). Details: `formal/README.md`.
-- **Proved:** the split conserves every unit; the network gets at least 10% (and at least 1 unit); the self-payment losses above; misreporting failures gains at most the replay-measured failure allowance; the earning cap conserves and is price-neutral; total supply is constant and circulating supply never grows; splitting an identity gains nothing on panels drawn with replacement.
-- **Found:** the reserve drain (fixed by notes §19) and the honest overcharge (disclosed, measured in the pilot).
+`formal/UnbEconomy.lean` proves 37 theorems about notes §14, §15, §17, §19, §20 and §21 (friction) for **every** input, in integer units that round down as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). Details: `formal/README.md`.
+- **Proved:** the split conserves every unit; the network gets at least 10% (and at least 1 unit); the self-payment losses above; misreporting failures gains at most the replay-measured failure allowance; delegated earnings and pro-rata slashes split exactly; total supply is constant and circulating supply never grows; splitting an identity gains nothing on panels drawn with replacement.
+- **Found:** the reserve drain (fixed by notes §19), the honest overcharge (disclosed, measured in the pilot), and the earning cap's cost to newcomers (the cap was removed by notes §22 and its theorems deleted; in git history at 4a77925).
 - **Not proved:** the token price (no price floor is claimed), panel capture without replacement (simulated in `arxiv/sim/panels.py`), ranking, verification quality and demand.
 
 ## 13. Verification
@@ -423,11 +441,11 @@ Source: whitepaper §9. This section is the build spec.
 | Check | Who | Decides |
 |---|---|---|
 | Mechanical success (status, schema, non-empty) | The caller's client, signed | Whether route calls, skill calls and execute prices are charged. **Only this decides payment.** |
-| Fit to intent | The caller's agent, signed, paid uses only, recorded in ERC-8004 Reputation | Ranking next time; each payer's weight is capped |
+| Fit to intent | The caller's agent, signed, paid uses only, recorded in ERC-8004 Reputation | Ranking next time; weighted by agreement with independent replays (no per-payer cap, notes §23) |
 | Spot-check replay | A random staked panel of 3; a split goes to 7, then 15, whose majority is final | Ranking, disputes, whose verdicts count |
 | Outcome read-back (state-changing) | The caller's client, after a delay set by the skill | Disputes and refunds |
 
-- **Panels** are seeded by on-chain commit-reveal mixed with the last epoch root, and drawn proportional to stake (own plus delegated; one identity's weight capped at 10% of total stake, proposed, notes §20.2). Excluded from a panel: the publisher, competing publishers, the skill author and the calling wallet.
+- **Panels** are seeded by on-chain commit-reveal mixed with the last epoch root, and drawn proportional to stake (own plus delegated, seats with replacement; no per-identity cap, notes §23). Excluded from a panel: the publisher, competing publishers, the skill author and the calling wallet.
 - **Commit, then reveal.** The final minority is slashed and the slash burned.
 - **Pay** comes from the nodes' 10%, in UNB and auto-staked, per replay, only when the verifier agrees with the final verdict.
 - **Never replayed:** state-changing routes. For those, the caller-signed structural hash and the read-back are used instead. Signed-in calls are compared by structure only.
@@ -441,7 +459,7 @@ Source: whitepaper §9. This section is the build spec.
 
 **The full build spec follows. Build to this.** The machine-readable check pack is `verifiers/check-pack/v1.json`.
 
-17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 43 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
+17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 44 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
 
 A verifier is a role a node plays when it has staked UNB. Each epoch it is drawn onto random panels. On a panel it re-runs a sampled public call with the same inputs, decides pass or fail, commits the verdict, reveals it, and is paid per replay when it agrees with the panel's final verdict.
 
@@ -480,7 +498,7 @@ record: ERC-8004 Reputation feedback tagged "replay" · paid per agreed replay f
 |---|---|---|
 | 1. Stay eligible | Holds verifier stake ≥ the dollar minimum, converted at the pool's time-weighted price | Staking alone earns nothing; pay comes only from replays |
 | 2. Seed | Takes part in the commit-reveal round that makes the epoch's seed, mixed with the previous epoch root | Arc has no `PREVRANDAO`; the seed must not be predictable before reveals close |
-| 3. Assignments | Computes from the seed and the stake snapshot which sampled calls it must replay | Panels are drawn proportional to stake, own plus delegated, with one identity's weight capped at 10% of total stake (proposed, notes §20.2). A verifier is excluded if it published the entry, a competing entry on the same route, the skill, or the calling wallet. New entries are sampled more often |
+| 3. Assignments | Computes from the seed and the stake snapshot which sampled calls it must replay | Panels are drawn proportional to stake, own plus delegated, seats with replacement; no per-identity cap (notes §23). A verifier is excluded if it published the entry, a competing entry on the same route, the skill, or the calling wallet. New entries are sampled more often |
 | 4. Fetch | Reads the version's content id **from the chain**, fetches the encrypted body from any holder, checks the hash, gets 3 of 5 key shares | Share holders release to a verifier presenting a valid panel assignment (see open question Q1) |
 | 5. Replay | Re-runs the call from its own node with the caller's inputs | Uses a cookieless context and public hosts only, refuses private and loopback addresses, checks robots rules, applies the per-site rate limit |
 | 6. Check | Runs §13.3, then §13.4 | Jev only after mechanical checks |
@@ -845,13 +863,13 @@ Source: whitepaper §15; PRD FR-19–FR-21.
 Source: notes §8 and §8.1; whitepaper §17–§18 and Figure 7.
 
 - Every network job runs on people's nodes from day one: storage, key shares, relays, indexing, posting and verification.
-- **Launch switches itself on.** The Settlement contract stays in testnet mode until it sees on-chain **at least 25 distinct staked operators, none above 10% of stake** (delegated stake counts toward a node's share, notes §20.2). Then `activate()` succeeds. These are immutable constants (`minOperators`, `maxOperatorShareBps = 1000`), and no one flips a switch.
+- **Active from deployment (notes §23).** The Settlement contract has no launch threshold and no contract-gated testnet mode. **Consequence, disclosed:** nothing in the contracts guarantees a spread-out operator set at launch. One operator, the founder included, may hold most of the stake and so most panel seats until others join. The closed testnet pilot (notes §18) comes first, as an operational choice, not a contract rule.
 - Contracts are immutable, with no admin keys and no council. Epoch posting is permissionless, with a bond. Challenges are decided by staked panels.
 - **Residual dependencies, disclosed in the papers:**
   - Arc's validators are run by Circle (permissioned at launch).
   - USDC can be frozen by its issuer. It pays gas on Arc and can buy UNB; route calls and payouts are in UNB.
   - Jev, Clef and Privy are optional third-party tools, not protocol dependencies.
-  - The contract counts staked identities, not people, so Sybil operators are possible.
+  - Staked identities are not people, so Sybil operators are possible.
 
 ## 18. What is on-chain and what is not
 
@@ -869,18 +887,18 @@ Source: `prd/prd-unbrowse-node-app.md`.
 
 **What it is:** one desktop app (Tauri, Rust core) that is the agent's node, its wallet and its vault.
 
-**User stories (27):**
+**User stories (26; US-010a, the earning cap, was removed with the cap, notes §22):**
 
 | Area | Stories |
 |---|---|
 | Identity and keys | US-001 first-run identity · US-002 unlock on a new computer · US-004 per-agent keys |
-| Wallet | US-003 fund in dollars, node buys UNB automatically · US-009 stake · US-010 earnings · US-016 approve big payments in the app · US-017 activity |
+| Wallet | US-003 fund in dollars, node buys UNB automatically · US-009 stake for risky work (none needed to earn) · US-010 earnings, all paid at settlement · US-016 approve big payments in the app · US-017 activity |
 | Mapping and earning | US-005 map while browsing (passive; pause and exclude; protected sites) · US-006 signed-in and state-changing routes · US-007 my entries · US-008 pricing · US-020 computed values · US-021 breadth and the prices I'm offered |
-| Network work | US-018 serve bodies and key shares · US-019 verify · US-022 become an operator before launch · US-023 contributor leaderboard |
+| Network work | US-018 serve bodies and key shares · US-019 verify · US-022 become an operator (pilot or after launch) · US-023 contributor leaderboard |
 | Delegated stake | US-024 delegate stake to a node · US-025 accept delegated stake |
 | Vault and access | US-011 store and import logins · US-012 safer logins · **US-012a programmatic sign-up and sign-in** · US-013 backup and sync · US-014 per-site authorisation · US-015 remote agents use my logins safely |
 
-**Functional requirements:** FR-1–FR-38, plus FR-5a–b (auto-buy, dollar estimates), FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-18e–g (libp2p, one wallet with many nodes, session routing), FR-1a–b (any wallet, node certificates, SIWE, optional Privy), FR-27a (protected sites) and FR-27b (decision models, local first). FR-33 is the leaderboard; FR-34–FR-38 are delegated stake.
+**Functional requirements:** FR-1–FR-38 (FR-7a, the earning cap, removed), plus FR-5a–b (auto-buy, dollar estimates), FR-13a (discovery), FR-13b (DHT records), FR-18a–d (passkeys and passwords), FR-18e–g (libp2p, one wallet with many nodes, session routing), FR-1a–b (any wallet, node certificates, SIWE, optional Privy), FR-27a (protected sites) and FR-27b (decision models, local first). FR-33 is the leaderboard; FR-34–FR-38 are delegated stake, which counts toward risk capacity and panel weight, never earnings, with no own-stake minimum and no weight cap (notes §23).
 
 **Non-goals for Phase 1:**
 - no custody of keys, passwords or sessions;
@@ -895,7 +913,7 @@ Source: `prd/prd-unbrowse-node-app.md`.
 | Milestone | Exit check |
 |---|---|
 | M1 Wallet | The owner funds in dollars, the node buys UNB automatically, and an agent with its own key pays for a route call in UNB and runs the route |
-| M2 Node | A browsed page becomes a published entry that earns; panels pay replays; a holder delegates, is paid the node's share, unbonds; 25+ operators, none over 10% |
+| M2 Node | A browsed page becomes a published entry that earns; panels pay replays; a holder delegates, is paid the node's share, unbonds; all of it run first in the closed testnet pilot |
 | M3 Vault and access | A cloud agent uses a LinkedIn login through whichever of your nodes holds the session, with an in-app approval over $25; an agent registers with a passkey and signs back in, no typing |
 | M4 (Phase 2) | Enclave handoff and zkTLS |
 
@@ -926,15 +944,15 @@ All proposed unless marked.
 
 | Parameter | Value |
 |---|---|
-| Launch: min operators / max share | 25 / 10% |
+| Launch | Settlement active from deployment; no operator threshold (notes §23) |
 | Key shares | 3 of 5 |
 | Panel sizes | 3 → 7 → 15 |
-| Verifier robustness bar | k = 3 × one month of guarded payouts |
+| Verifier robustness bar | k = 3 × one month of guarded payouts (k's only remaining use, notes §22) |
 | Challenge window | 7 days |
 | Withdrawal delay | 2 epochs |
 | Price unit | UNB, for route calls, skill calls and execute prices (notes §17) |
 | Price floor | UNB's smallest unit (no default). Illustrative: UNB worth about $0.0001 at an assumed price |
-| Dollar anchors | Only c_net, the free allowance, minimum stakes and treasury milestones; converted to UNB at the pool TWAP each epoch |
+| Dollar anchors | Only c_net, minimum stakes and treasury milestones; converted to UNB at the pool TWAP each epoch |
 | Paying | From a UNB deposit in Settlement, UNB vouchers; gas on Arc in USDC. Owners fund in dollars (card or USDC) and the node buys UNB automatically through the pool (decided, notes §20.1) |
 | Money on screen | Dollar estimates at the pool TWAP, labelled as estimates; settles in UNB; dollar cost moves with UNB until contributors reprice (decided, notes §20.1) |
 | Approval threshold | $25 per payment |
@@ -948,16 +966,15 @@ All proposed unless marked.
 | Replay floor ρ | At least 50% of the nodes' share of every fee funds randomly assigned work, so 5% of each price (proposed, notes §19) |
 | Key-share placement seed | Holders closest to H(route id ‖ epoch seed), not to the route id alone (proposed hardening, notes §19) |
 | c_net | About $0.000005 to start; published in UNB in each epoch post, challengeable |
-| Earning cap | E_month ≤ A + (S_own + S_delegated) / k, all in UNB, k = 3; A = the $50 allowance in UNB; price-neutral; websites exempt; one stake per identity |
-| Delegated stake | Counts toward earning cap, risk capacity, panel weight and the 10% activation share; never ranking; slashed pro rata with own stake, burned (decided, notes §20.2) |
-| Minimum own stake | 10% of a node's total stake (own plus delegated) |
-| Panel weight cap | 10% of total stake per identity |
+| Earning cap | None (removed, notes §22). A node is paid everything it earns when the period settles; no stake needed to earn |
+| Stake | For risky work only: state-changing routes and skills, disputes, posting, verifying. Caps risk, sets panel weight, slashed and burned; dollar-anchored minimums; one stake per identity; websites need none |
+| Delegated stake | Counts toward risk capacity and panel weight; never earnings, never ranking; slashed pro rata with own stake, burned; any own stake accepted, including none (decided, notes §20.2; narrowed by §22 and §23) |
+| Panel draw | Proportional to stake, own plus delegated, seats with replacement; no per-identity cap (notes §23) |
+| Rating weight | By agreement with independent replays; no per-payer cap (notes §23) |
 | Delegation unbonding | Challenge window + 30 epochs; slashable for faults in the epochs it backed |
 | Delegators' share | Set and published by each node, of its node earnings; paid in UNB at settlement, pro rata; a change takes effect only after unbonding |
 | Partner allocation | 0.5% of supply, from the 30% treasury, vested, disclosed before launch (notes §20.3) |
 | Price support | None: no buyback, no price floor; market maker provides liquidity only, never volume (decided, notes §20.3) |
-| Free allowance | $50 a month per identity, converted to UNB at the TWAP |
-| Earnings above the cap | Held 30 days, then rolled into the nodes' budget |
 | Rewards reserve use | Network work only: onboarding grants (first 25 operators first) and cost-floor top-up, which funds only randomly assigned work. Never matches earnings |
 | Rewards reserve end | Fees ≥ c_net for 3 consecutive epochs, or 24 months, whichever first; never minted |
 | Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff |
@@ -966,19 +983,17 @@ All proposed unless marked.
 
 ## 22. Open questions
 
-1. **Payment currency. Decided 2026-10-18 evening** (notes §15 and §17): everything is transacted in UNB, prices are set in UNB, and stability is re-derived (§11–§12). Auto-buy from card or USDC, with dollar estimates on screen, is decided (notes §20.1). Still open: how development is funded between launch and the first treasury milestone (notes §16.3). Still to tune: k, the $50 allowance, c_net's starting value and the 0.5% LP fee, all proposed.
-2. **The 10% cap after activation.** Partly answered (notes §20.2): an identity's panel weight is capped at 10% of total stake (proposed), and delegated stake counts toward a node's share in the activation rule. Still open: does the operator cap apply after launch beyond panels?
-3. **Operators falling below 25.** Does the network deactivate?
-4. **Sybil operators.** The contract counts wallets, not people.
-5. **Verifier access.** How verifiers get route bodies without paying, and how sampled inputs reach a panel (§13, open questions Q1–Q3).
-6. **Unbrowse-run services outside the protocol.** Buying UNB by card through Stripe (the vault-backup bucket is removed).
-7. **Very personal sites** (banking, health): publish by default, or ask first?
-8. **Route lookup (§6.1, L-Q1–6).** Re-sharing on churn, holder-set snapshot, whether share holders must store bodies, DHT record TTLs, holder selection and lookup privacy. Open for Rach's input.
-9. **Replay floor and placement (notes §19).** Is ρ = 50% of the network share right, or does it starve serving and key shares? Which seed places key-share holders, and how often do they move? How accurate are replay-measured failure rates? Under-measuring overcharges honest payers; the pilot measures it.
-10. **Route listing fee (notes §20.4).** "Enterprises pay to be discoverable": read with the spec, an enterprise publishes its own routes, pays the gas to commit them, and earns as contributor (60%) and website (30%). Any separate listing fee is unspecified and must never buy ranking.
-11. **Legal scope (notes §20.5).** A delegators' share is a yield: the Singapore legal opinion must cover delegation, market-making terms, and Singapore precedent on token buy-back guardrails before launch. No buyback is adopted.
-12. **Delegation parameters.** The 10% minimum own stake, the 10% panel weight cap and 30 epochs of unbonding are proposed.
-13. **Smaller items:** epoch length, posting bond, desktop platforms for M1, derivation sandbox choice.
+1. **Payment currency. Decided 2026-10-18 evening** (notes §15 and §17): everything is transacted in UNB, prices are set in UNB, and stability is re-derived (§11–§12). Auto-buy from card or USDC, with dollar estimates on screen, is decided (notes §20.1). Still open: how development is funded between launch and the first treasury milestone (notes §16.3). Still to tune: k (the verifier bar), c_net's starting value and the 0.5% LP fee, all proposed. The earning cap and the $50 allowance are removed (notes §22).
+2. **Sybil operators.** Stake is counted per wallet, not per person.
+3. **Verifier access.** How verifiers get route bodies without paying, and how sampled inputs reach a panel (§13, open questions Q1–Q3).
+4. **Unbrowse-run services outside the protocol.** Buying UNB by card through Stripe (the vault-backup bucket is removed).
+5. **Very personal sites** (banking, health): publish by default, or ask first?
+6. **Route lookup (§6.1, L-Q1–6).** Re-sharing on churn, holder-set snapshot, whether share holders must store bodies, DHT record TTLs, holder selection and lookup privacy. Open for Rach's input.
+7. **Replay floor and placement (notes §19).** Is ρ = 50% of the network share right, or does it starve serving and key shares? Which seed places key-share holders, and how often do they move? How accurate are replay-measured failure rates? Under-measuring overcharges honest payers; the pilot measures it.
+8. **Route listing fee (notes §20.4).** "Enterprises pay to be discoverable": read with the spec, an enterprise publishes its own routes, pays the gas to commit them, and earns as contributor (60%) and website (30%). Any separate listing fee is unspecified and must never buy ranking.
+9. **Legal scope (notes §20.5).** A delegators' share is a yield: the Singapore legal opinion must cover delegation, market-making terms, and Singapore precedent on token buy-back guardrails before launch. No buyback is adopted.
+10. **Delegation parameters.** 30 epochs of unbonding is proposed. The own-stake minimum and panel weight cap are removed (notes §23).
+11. **Smaller items:** epoch length, posting bond, desktop platforms for M1, derivation sandbox choice.
 
 ## 23. Writing rules
 
@@ -996,7 +1011,7 @@ prd/            prd-unbrowse-node-app.md (+ .html, .pdf), shots2/ (mockups), sho
 investor/       private memo
 verifiers/      check-pack/v1.json (the spec itself is README §13)
 notes/          unb-spec.md (decision log), how-to-explain.md, pilot-plan.md, parties.md, arc-facts.md, lessons.md, …
-formal/         UnbEconomy.lean (Lean 4 proofs of the economy, 51 theorems), README.md
+formal/         UnbEconomy.lean (Lean 4 proofs of the economy, 37 theorems), README.md
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py
 archive/        every earlier version
@@ -1018,6 +1033,6 @@ The papers describe the protocol; the [monorepo](https://github.com/lekt9/unbrow
 | Passive capture sidecar | `unbrowse-browser` (fork of vercel-labs/agent-browser) | Runs: JSON-lines log of finished requests + agent actions with `UNBROWSE_CAPTURE_DIR`; POST bodies fetched back from Chrome; card/OTP/password fields flagged secret |
 | Calling harness (`RouteClient`) | `unbrowse-node/crates/learn/src/client.rs` | Runs: plain HTTP first, browser only where the site insists; minted-session jar persists per host; **self-healing routes** — on drift, the browser re-walks the root, the chain is recomputed from that sighting, and the call retries |
 | End-to-end purchase proof | SISTIC (Queue-it + Cloudflare Turnstile + Stripe 3DS) | Done 2026-10-17: full chain replayed browserless (rolling `x-csrf-token`, derived seat id, guest mint), order paid SGD 94.00; the bank 3DS OTP was accepted by the issuer's ACS as a plain HTTP form POST |
-| Settlement (Phase 1) | `unbrowse-settlement` (Foundry) | 45 tests green incl. the payouts-equal-redeemed-vouchers gate. Spec now says deposits, vouchers and all payouts are in UNB, with prices set in UNB and a price-neutral earning cap (notes §15, §17), plus delegated stake (notes §20.2); contract update pending |
+| Settlement (Phase 1) | `unbrowse-settlement` (Foundry) | 45 tests green incl. the payouts-equal-redeemed-vouchers gate. Spec now says deposits, vouchers and all payouts are in UNB, with prices set in UNB (notes §15, §17), no earning cap (notes §22), and delegated stake counting toward risk capacity and panel weight (notes §20.2, §22); contract update pending |
 
 Bot protection, as implemented and proven: a protected site is learned in the owner's own browser, where the check has already been passed; the route is marked protected. The node's browser uses a persistent per-site profile (reputation accumulates across mints) and Chrome's own `--disable-blink-features=AutomationControlled`. Calls go out plain-HTTP first with the minted session; if the site challenges, the call runs inside the node's browser and a human challenge goes to the person. The node never solves CAPTCHAs, and uses no CAPTCHA-solving service: the SISTIC run passed Queue-it and Cloudflare Turnstile with a warm per-site profile and no solver, so none is needed.

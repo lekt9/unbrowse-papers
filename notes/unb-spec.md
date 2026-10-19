@@ -831,3 +831,61 @@ Where honest participants pay in money, capital or time under §§14–20, prove
 Each wait is a guard against a specific attack (§9, §19, §20). The pilot should measure whether users feel them (`notes/pilot-plan.md`).
 
 **Decide:** whether to adopt "lock, don't lapse" (item 1). If adopted, it amends §14's "after that they roll into the nodes' budget".
+
+## 22. Earning cap removed (owner, 2026-10-19; supersedes the §14 cap, §17 and §20.2 where they use it, and §21 item 1)
+
+Owner: "remove earnings cap", after the friction review (§21) showed it costs a successful newcomer most of its first year's earnings.
+
+**Removed:**
+- The earning cap (E ≤ a + S/k).
+- The $50 a month free allowance.
+- Earnings held above the cap, the 30-day hold, and the rollover into the nodes' budget.
+- Everything that counted stake toward earning, including delegated stake.
+- §21's "lock, don't lapse" proposal, which is now moot.
+- The Lean theorems about the cap (in git history at 4a77925).
+
+**Now:**
+- A node is paid everything it earns, in UNB, when the period settles after the challenge window. No stake is needed to earn.
+- **Stake is still needed for risky work, unchanged:** publishing routes or skills that change state, opening disputes, posting an epoch, and verifying. It caps how much an identity can have at risk, sets its weight in panel draws, and is slashed and burned for proven faults. Minimums stay dollar-anchored.
+- **Delegated stake stays, with a narrower job.** It counts toward a node's risk capacity and panel draw weight, not earnings. Unchanged: own stake ≥ 10% of total, the published delegators' share, unbonding, pro-rata slashing, the 10% weight cap and the activation share. With no cap, contributors no longer need backers to earn, so delegation matters mainly to verifiers and to nodes doing state-changing work.
+- **Collateral for read-only contributors** is what it was below the old allowance: the period's unreleased payout, from which disputed calls are refunded during the challenge window.
+
+**Consequences, stated honestly:**
+- **Less structural demand for UNB.** "Locked stake ≈ k × monthly node earnings" is gone. UNB is now held for:
+  - verifier stake (the k = 3 bar against one month of guarded payouts, unchanged);
+  - stake for risky work, and delegated stake;
+  - deposits for calls not yet made;
+  - earnings kept for one's own calls.
+  
+  Demand rests on paid use and verification, not on earners being forced to lock.
+- **Simpler and fairer for newcomers.** A node earning $1,000 a month keeps all of it from the first month. Lean showed the cap cost such a node $7,622 of its first $11,000.
+- **Sybil splitting no longer pays through the allowance.** The "many identities within the free allowance" threat is gone.
+- **Wash trading:** the bounds of §19 are unchanged (at least 40% route only; at least 10% with route and site; at least the replay floor with every node it can choose). Drop "plus the stake it must lock to earn".
+- **Price:** the cap's price-neutrality no longer applies. There is still no price floor, no buyback and no yield for holding.
+
+**Parameters removed:** k as the earning-cap divisor (k = 3 remains only as the verifier bar), the free allowance a, and the 30-day hold.
+
+## 23. Arbitrary caps removed (owner, 2026-10-19: "remove these arbitrary caps", "all of them")
+
+With the earning cap (§22), four more caps go. Each is listed with what changes, stated plainly.
+
+1. **10% panel-weight cap per identity (§20.2): removed.** Verifier panels are drawn by stake alone, own plus delegated, with seats drawn with replacement, which makes splitting an identity neutral (`split_identity_neutral`). The cap never stopped a coalition, which can split its stake, and it could raise a coalition's share when honest nodes sat above it (arXiv §6.1).
+2. **10% own-stake minimum for accepting delegation (§20.2): removed.** A node may accept delegation with any own stake, including none. Its own stake, record and slashes are public, and delegators judge. A node with no own stake risks only its delegators' UNB.
+3. **Launch activation rule (§8.1: at least 25 staked operators, none above 10%): removed.**
+   - The Settlement contract is **active from deployment**: no testnet mode gated by the contract, and no `minOperators` or `maxOperatorShareBps`.
+   - **Consequence:** nothing in the contracts guarantees a spread-out operator set at launch. One operator, the founder included, may hold most of the stake and so most panel seats until others join. Disclose this.
+   - The closed testnet pilot (§18) still comes first as an operational choice, not a contract rule.
+   - Drop "no one flips a switch" and "the network switches itself on", and say "active from deployment".
+4. **Per-payer cap on rating weight (ranking, §9): removed.** Ratings are still weighted by how often they agree with independent replays, every rating still needs a paid fetch, and an author's reputation still counts only calls on domains it doesn't control.
+   - **Consequence:** a well-funded payer can move a route's rank with many paid ratings that agree with replays. Fake praise still carries no weight; disagreeing ratings lose it.
+
+**Kept, because they're not arbitrary caps:**
+- limits a user sets on their own agents (key spending caps, expiry, the approval threshold);
+- the failed-call limit, which is measured from replays rather than chosen (§5.2);
+- time guards (challenge window, withdrawal delay, unbonding);
+- the cost floor, which is measured cost;
+- the description length limit, a client safety rule against prompt injection.
+
+Say if any of these should go too.
+
+**Removed parameters:** `panelWeightCapBps`, `minSelfStakeBps`, `minOperators`, `maxOperatorShareBps`, the per-payer rating cap.

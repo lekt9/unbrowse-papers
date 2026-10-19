@@ -2,7 +2,7 @@
 
 `UnbEconomy.lean` proves properties of the economy in notes/unb-spec.md §14, §15 and §17 for **every** value of every input: amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, cost floors, stakes, failure rates and sequences of operations, not a sample of them.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints scenario and friction tables computed by Lean, and lists the axioms each key theorem uses: only Lean's standard axioms (`propext`, `Quot.sound`, and `Classical.choice` for one lemma), never `sorryAx`.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints scenario and friction tables computed by Lean, and lists the axioms each key theorem uses: only Lean's standard axioms (`propext`, `Quot.sound`, and `Classical.choice` in two lemmas), never `sorryAx`.
 
 ## What is proved
 
@@ -21,20 +21,13 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | Misreporting | `charged_floor`, `misreport_gain_bounded` | Any report is charged at least n − allowance; misreporting gains at most allowance − true failures |
 | | `no_gain_when_measured_le_true` | If replays don't over-measure failures, misreporting gains nothing |
 | | **`honest_overcharge`** | **Finding:** if replays under-measure failures, an honest payer is charged for calls that really failed |
-| Earning cap | `cap_conserves`, `released_le_cap`, `nothing_held_iff` | Released + held = earned; released never exceeds a + S/k |
-| | `enough_stake` | Staking k × (earnings − allowance) always suffices |
-| | `cap_price_neutral` | Valued at any positive price, the stake test is unchanged: a price fall never forces buying |
-| | `dollar_cap_can_tighten` | Under §14's dollar earnings a price fall could break the cap: the stabiliser §17 gave up |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
+| Earning cap | (removed, spec §22) | The cap and its theorems were removed with the rule. The friction review that motivated it found a new node earning $1,000 a month with no UNB lost $7,622 of its first $11,000 to the cap |
 | Supply | `run_total`, `run_burned`, `circulating_never_grows` | Over any sequence of payments (payer- or reserve-funded top-ups), stakes, slashes and cash-outs, total supply is constant, burns are permanent and circulating supply never grows |
 | Delegated stake (§20.2) | `delegatorPayout_le`, `delegation_split_conserves` | A node's part plus its delegators' part is exactly what it earned |
 | | `slash_split` | A pro-rata slash splits exactly and never takes more from the node or its delegators than they hold |
-| | `delegation_raises_cap`, `cap_price_neutral_delegated` | Delegation only raises the earning cap, and the cap stays price-neutral with delegated stake counted |
-| | **`capped_weight_le`, `split_never_lowers_capped`** | **Finding:** a per-identity cap on panel weight bounds one identity, but splitting stake across identities never lowers total capped weight, so the cap stops accidental concentration, not a coalition |
+| | ~~`capped_weight_le`, `split_never_lowers_capped`~~ (removed with the cap, spec §23) | **Finding:** a per-identity cap on panel weight bounds one identity, but splitting stake across identities never lowers total capped weight, so the cap stops accidental concentration, not a coalition |
 | Friction (spec §21) | `paid_at_least_floor`, `floor_binds_iff`, `floor_binds_below_tenfold` | After the reserve ends, a fetch costs the payer at least c_net whatever the price; the floor binds below about 10 × c_net |
-| | **`stake_needed`, `ramp_conserves`** | **Finding:** keeping earnings E needs k × (E − a) staked; a new node earning $1,000 a month with no UNB loses $7,622 of its first $11,000 before it keeps everything |
-| | `lock_conserves` | Alternative (proposed): lock held earnings as stake instead of lapsing; nothing is lost |
-| | `own_stake_needed` | With delegation, own stake must still cover a tenth of k × (E − a) |
 | | `dollar_cost_follows_price`, `round_trip_cost`, `contrib_rounding` | Dollar cost rises with the token; a pool round trip keeps 99.0025%; rounding costs a contributor under one unit per fetch |
 | Panels | `split_identity_neutral` | With seats drawn with replacement by stake, splitting an identity changes no stake total, so it gains nothing |
 
@@ -43,3 +36,8 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 - **Token price.** Whether repricing pulls a call's dollar cost back to cost, and how fast, needs a market model; the spec claims no price floor and none is proved.
 - **Panel capture without replacement.** The finite-operator result (splitting helps a coalition) is computed exactly in `arxiv/sim/panels.py`; it is probabilistic and not formalised here.
 - **Ranking, verification quality and demand.** These are empirical.
+
+## History
+
+- **2026-10-19:** the earning cap was removed (spec §22). Its theorems (`cap_conserves`, `cap_price_neutral`, `stake_needed`, `ramp_conserves`, `lock_conserves` and others) were deleted with it; they are in git history at commit 4a77925.
+- **2026-10-19:** the 10% panel-weight cap and the 10% own-stake minimum were removed (spec §23), and the cap theorems (`capped_weight_le`, `split_never_lowers_capped`) with them. 37 theorems remain.

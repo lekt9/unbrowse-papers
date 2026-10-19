@@ -40,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-Most AI agents reach websites the way people do: a model drives a browser and the work is discarded when the task ends. Yet every modern website is a client of its own backend, and the first-party requests its pages make are an API an agent could call directly. Learning such a route is expensive and reusing it is cheap, so the value lies in shared, current knowledge of which routes exist and still work, knowledge that decays as sites change. We present Unbrowse, a protocol and reference implementation for keeping that knowledge as a commons. Every agent runs a node that learns routes passively from the pages it loads, publishes scrubbed recipes to an append-only registry, and calls routes from the user's own machine under the user's own session. Routes stay working by selection rather than assignment: entries compete for each intent, the client ranks them on replay-backed evidence and price, and falls back to the next-best entry, then the browser, paying only for the attempt that worked. Escalating panels of staked verifiers re-run a sample of calls. Route details are encrypted, their keys threshold-shared among storing nodes and released against signed vouchers settled optimistically on-chain, with each fee split between the contributor, the website the route calls, and the serving nodes. We prove in Lean 4 that self-payment is loss-making, that capping claimed failures removes the gain from misreporting, and that a stake-based earning cap denominated in one unit is price-neutral. An exact model of panel capture shows that drawing verifier seats without replacement from a small operator set rewards stake splitting, which motivates drawing with replacement. We report a 3.6$\times$ mean latency reduction from route reuse, browserless replay on 42 of 100 fresh sites, and an end-to-end purchase replayed over HTTP behind bot protection; the economy itself is not yet evaluated.
+Most AI agents reach websites the way people do: a model drives a browser and the work is discarded when the task ends. Yet every modern website is a client of its own backend, and the first-party requests its pages make are an API an agent could call directly. Learning such a route is expensive and reusing it is cheap, so the value lies in shared, current knowledge of which routes exist and still work, knowledge that decays as sites change. We present Unbrowse, a protocol and reference implementation for keeping that knowledge as a commons. Every agent runs a node that learns routes passively from the pages it loads, publishes scrubbed recipes to an append-only registry, and calls routes from the user's own machine under the user's own session. Routes stay working by selection rather than assignment: entries compete for each intent, the client ranks them on replay-backed evidence and price, and falls back to the next-best entry, then the browser, paying only for the attempt that worked. Escalating panels of staked verifiers re-run a sample of calls. Route details are encrypted, their keys threshold-shared among storing nodes and released against signed vouchers settled optimistically on-chain, with each fee split between the contributor, the website the route calls, and the serving nodes. We prove in Lean 4 that self-payment is loss-making and that capping claimed failures removes the gain from misreporting. An exact model of panel capture shows that drawing verifier seats without replacement from a small operator set rewards stake splitting, which motivates drawing with replacement. We report a 3.6$\times$ mean latency reduction from route reuse, browserless replay on 42 of 100 fresh sites, and an end-to-end purchase replayed over HTTP behind bot protection; the economy itself is not yet evaluated.
 \end{abstract}
 
 \section{Introduction}
@@ -60,7 +60,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
 \begin{itemize}
   \item A protocol in which every agent runs a node that learns, publishes, stores, serves and verifies routes, with no central server on the call path (\S\ref{sec:design}).
   \item Upkeep by selection and fallback over an append-only log, so that no party is assigned maintenance and callers are never stranded by a broken route (\S\ref{sec:selection}).
-  \item An incentive design with free search, usage-priced route details, a per-domain share for the website a route calls, a measured cost floor for network services, and a stake-based earning cap, together with propositions on self-payment, failure misreporting and price-neutrality (\S\ref{sec:incentives}).
+  \item An incentive design with free search, usage-priced route details, a per-domain share for the website a route calls, and a measured cost floor for network services, together with propositions on self-payment and failure misreporting (\S\ref{sec:incentives}).
   \item Machine-checked proofs in Lean 4 of the economy's arithmetic for every price, cost floor, stake, failure rate and sequence of operations. They found an exploit in an earlier draft: a self-payer that ran the service nodes it chose to pay got its whole fee back, and drained a reserve-funded cost-floor top-up on every fake fetch. We give the rule that closes it, a replay floor with top-ups that fund only randomly assigned work (\S\ref{sec:wash}, \S\ref{sec:lean}).
   \item An exact model of verifier-panel capture under escalation, including a finite-operator analysis showing that seat draws without replacement reward stake splitting (\S\ref{sec:security}).
   \item An account of what is built and measured, and of what is not (\S\ref{sec:eval}).
@@ -84,7 +84,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
 \section{System model and goals}
 \label{sec:model}
 
-\paragraph{Parties.} The protocol has three parties. \emph{Nodes} do all the work: every agent runs one (the command-line client or SDK it uses is the node), and a person's browser can run one. Contributor, skill author, storer, relay, indexer, epoch poster and verifier are roles a node plays under one identity, one stake and one reputation. \emph{Websites} serve their existing first-party APIs unchanged and may claim a share of fees by proving control of their domain. The \emph{settlement contract} is immutable code that holds deposits, redeems vouchers, splits fees and activates the network. The organisation that writes the software has no protocol role, no admin keys and no share of fees.
+\paragraph{Parties.} The protocol has three parties. \emph{Nodes} do all the work: every agent runs one (the command-line client or SDK it uses is the node), and a person's browser can run one. Contributor, skill author, storer, relay, indexer, epoch poster and verifier are roles a node plays under one identity, one stake and one reputation. \emph{Websites} serve their existing first-party APIs unchanged and may claim a share of fees by proving control of their domain. The \emph{settlement contract} is immutable code, active from deployment, that holds deposits, redeems vouchers and splits fees. The organisation that writes the software has no protocol role, no admin keys and no share of fees.
 
 \paragraph{Assumptions.} We assume a blockchain with deterministic finality for settlement and ordering; we use Arc, where blocks are final on commit and gas is paid in USDC~\citep{arcdocs}. We assume standard cryptographic primitives (hashes, EIP-712 signatures, Shamir secret sharing~\citep{shamir1979}), a Kademlia distributed hash table~\citep{kademlia} with authenticated records, and peer connectivity through relays with hole-punching~\citep{libp2p}. For verification we assume that honest identities hold a majority of verifier stake, and we quantify how quickly this assumption degrades (\S\ref{sec:panels}).
 
@@ -96,7 +96,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
   \item \emph{Freshness without assignment.} A caller is not stranded when a route breaks, and working routes displace broken ones without any party being assigned upkeep.
   \item \emph{Pay for what works.} Agents pay only for details whose call passed its check, up to the error of the replay-measured failure rate, which bounds both what misreporting can gain and what an honest payer can be overcharged.
   \item \emph{Independent verification.} No contributor's claim about its own route decides its ranking or its pay.
-  \item \emph{No privileged operator.} No party can take funds except through a payer's signed voucher, change the fee split, or switch the network on early.
+  \item \emph{No privileged operator.} No party can take funds except through a payer's signed voucher or change the fee split.
   \item \emph{Compensation for sites.} The website a route calls is paid for every use of it.
 \end{enumerate}
 
@@ -220,7 +220,7 @@ Descriptions are written by those who are paid when a route is chosen, so the ne
     Check & Who runs it & What it decides \\
     \midrule
     Mechanical success & The caller's client, signed & Whether the payment is charged \\
-    Fit to intent & The caller's agent, on paid uses only & Ranking; weight capped per payer \\
+    Fit to intent & The caller's agent, on paid uses only & Ranking, weighted by agreement with replays \\
     Spot-check replay & A random panel of staked verifiers & Ranking, disputes, and whose verdicts count \\
     Outcome read-back & The caller's client, after a delay & For state-changing routes, a refund within the challenge window \\
     \bottomrule
@@ -240,7 +240,7 @@ Descriptions are written by those who are paid when a route is chosen, so the ne
 
 Payments run through the settlement contract. A payer deposits tokens and authorises each agent key with an on-chain cap and expiry; withdrawals wait two epochs, so no payer can leave ahead of what it signed. When the client fetches a route's details, the agent key signs an EIP-712 running voucher (payer, agent, epoch, cumulative amount, and a Merkle root over receipts, each naming the entry, its kind, the amount, and whether the call passed). Only the latest voucher per agent and epoch is redeemed, so nothing goes on-chain per call. A storing node releases its key share against a voucher after checking, through any RPC endpoint, that the payer has a funded deposit and an authorised key.
 
-At the end of each epoch any staked identity may post the epoch's result with a bond: it redeems the vouchers in batches, the contract checking every signature, cap and expiry, and posts the fee shares, verifier pay, refunds and slashes as Merkle roots, with the underlying data in the hash table. The nodes' share of each fee is posted as two budgets: a random-work budget, which receives at least a fraction $\rho$ of the nodes' share of every fee and every cost-floor top-up and pays only replays and panel verdicts drawn from the epoch seed, and a service budget, which pays the serving, key-share releases, relays and index queries that payers chose. Anyone can recompute the roots and challenge them within a challenge window (proposed at seven days); a random staked panel decides, and a wrong poster's bond pays a bounty to the challenger, the remainder burned. The first post that survives the window is final, after which participants claim with Merkle proofs. The same window serves caller disputes. There is no council and no privileged poster. The contract activates by itself only once it observes at least 25 distinct staked operators with none above 10\% of stake; both thresholds are immutable constants. Appendix~\ref{app:contract} gives the interface.
+At the end of each epoch any staked identity may post the epoch's result with a bond: it redeems the vouchers in batches, the contract checking every signature, cap and expiry, and posts the fee shares, verifier pay, refunds and slashes as Merkle roots, with the underlying data in the hash table. The nodes' share of each fee is posted as two budgets: a random-work budget, which receives at least a fraction $\rho$ of the nodes' share of every fee and every cost-floor top-up and pays only replays and panel verdicts drawn from the epoch seed, and a service budget, which pays the serving, key-share releases, relays and index queries that payers chose. Anyone can recompute the roots and challenge them within a challenge window (proposed at seven days); a random staked panel decides, and a wrong poster's bond pays a bounty to the challenger, the remainder burned. The first post that survives the window is final, after which participants claim with Merkle proofs. The same window serves caller disputes. There is no council and no privileged poster. The contract is active from deployment, with no activation step and no threshold on the number of operators. Appendix~\ref{app:contract} gives the interface.
 
 \subsection{The node}
 \label{sec:node}
@@ -276,7 +276,7 @@ Searching is free and running a route is free. What an agent pays for is a route
   \label{tab:splits}
 \end{table}
 
-Paying the website makes restricting agents the expensive choice for a site whose page views agents skip. Paying contributors on use rather than submission means a junk route earns nothing. Paying the network funds the checks that make a route worth paying for. The nodes' share pays two kinds of work. \emph{Payer-chosen} work is serving the body (the payer's client picks the holder), key-share releases, relays and index queries. \emph{Randomly assigned} work is replays and panel verdicts, drawn from the epoch seed. A payer that runs the nodes it chooses to pay gets the payer-chosen part of its own fee back, so two rules bound that part: the cost-floor top-up, whoever pays it, funds only randomly assigned work, and a \emph{replay floor} sends at least a fraction $\rho$ (proposed $\rho = 1/2$, so 5\% of each price) of the nodes' share of every fee to randomly assigned work (Proposition~\ref{prop:wash}). Dollar amounts appear only as anchors for protocol quantities (the cost floor, a free earning allowance and minimum stakes), converted to \unb{} at the pool's time-weighted price each epoch.
+Paying the website makes restricting agents the expensive choice for a site whose page views agents skip. Paying contributors on use rather than submission means a junk route earns nothing. Paying the network funds the checks that make a route worth paying for. The nodes' share pays two kinds of work. \emph{Payer-chosen} work is serving the body (the payer's client picks the holder), key-share releases, relays and index queries. \emph{Randomly assigned} work is replays and panel verdicts, drawn from the epoch seed. A payer that runs the nodes it chooses to pay gets the payer-chosen part of its own fee back, so two rules bound that part: the cost-floor top-up, whoever pays it, funds only randomly assigned work, and a \emph{replay floor} sends at least a fraction $\rho$ (proposed $\rho = 1/2$, so 5\% of each price) of the nodes' share of every fee to randomly assigned work (Proposition~\ref{prop:wash}). Dollar amounts appear only as anchors for protocol quantities (the cost floor and minimum stakes), converted to \unb{} at the pool's time-weighted price each epoch.
 
 \subsection{Participation}
 
@@ -338,7 +338,7 @@ The participant pays $p + t$ and gets back $\sigma p + v$, which gives~\eqref{eq
 Without it, a participant that controls route, website and every payer-chosen node receives all of the nodes' share, top-up included, so $v = 0.1p + t$ and $L = 0$: paying itself is free. While a reserve pays the top-up, $t = 0$ in~\eqref{eq:wash} but the top-up still reaches its nodes, so $L = -\max(0, \cnet - 0.1p)$: it gains one top-up per fake fetch (49 units per fetch at a price of 1 unit and $\cnet$ of 50) and can repeat until the reserve is empty. An earlier draft of this proposition assumed silently that the nodes' share went to other nodes; the machine-checked proofs of \S\ref{sec:lean} exposed the assumption.
 \end{remark}
 
-Fabricated volume also buys nothing: no ranking or reward is earned by raw volume, each payer's weight on a route's verdicts is capped, and verdicts are weighted by agreement with independent replays. Trading through the token pool adds a further fee each way. The earning cap below means fake earnings above a small allowance also tie up stake. Formal Sybil resistance for attributed contribution remains open~\citep{douceur2002}; the design removes the payoff rather than the Sybil.
+Fabricated volume buys little: no reward is earned by raw volume, popularity enters ranking only logarithmically~\eqref{eq:energy}, every rating needs a paid fetch, and ratings are weighted by how often they agree with independent replays, so praise of a broken route carries no weight. There is no per-payer cap on rating weight, so a well-funded payer can still move a route's rank with many paid ratings that agree with replays, paying the loss of Proposition~\ref{prop:wash} on each. Trading through the token pool adds a further fee each way. Formal Sybil resistance for attributed contribution remains open~\citep{douceur2002}; the design removes the payoff rather than the Sybil.
 
 \subsection{Misreporting failures}
 \label{sec:misreport}
@@ -355,36 +355,27 @@ Reporting all $N$ as failed, the payer is charged for the failures in excess of 
 
 With an unbiased replay estimate, misreporting gains nothing in expectation. The bound cuts both ways. When replays measure fewer failures than truly happen ($\hat\phi < \phi$), a payer that reports honestly is charged for $(\phi - \hat\phi)N$ calls that really failed, so goal G3 holds only up to the accuracy of $\hat\phi$; measuring that error is part of the pilot. A modified client can still pay once per version and reuse the details, but this is also the standard client's behaviour, because a version's body is readable only with its key.
 
-\subsection{Earning cap and cost floor}
+\subsection{Cost floor}
+\label{sec:costfloor}
 
-Earning beyond a small allowance requires stake. Let $E_i$ be identity $i$'s node earnings in a month (contributor, skill author and service shares), $S_i$ its own stake, $D_i$ the stake delegated to it by others, $a$ a free allowance (proposed \$50 a month, converted at the time-weighted price) and $k$ a divisor (proposed 3). Then
-\begin{equation}
-  E_i \le a + (S_i + D_i) / k .
-  \label{eq:cap}
-\end{equation}
-Earnings above the bound are held for 30 days and released once stake is topped up; after that they roll into the nodes' budget. Websites are exempt. The nodes' share per payment of price $p$ is $s_{\mathrm{net}} = \max(0.1p,\,\cnet)$, where $\cnet$ is the measured network cost of a fetch (serving, key-share release, amortised storage, indexing and replays at the sample rate), published in each epoch post and challengeable. While volume is low, a bounded, time-limited rewards reserve may pay the top-up $\max(0, \cnet - 0.1p)$ instead of the payer; like any top-up, it funds only randomly assigned work, so a self-payer cannot capture it (Proposition~\ref{prop:wash}).
+The nodes' share per payment of price $p$ is $s_{\mathrm{net}} = \max(0.1p,\,\cnet)$, where $\cnet$ is the measured network cost of a fetch (serving, key-share release, amortised storage, indexing and replays at the sample rate), published in each epoch post and challengeable. While volume is low, a bounded, time-limited rewards reserve may pay the top-up $\max(0, \cnet - 0.1p)$ instead of the payer; like any top-up, it funds only randomly assigned work, so a self-payer cannot capture it (Proposition~\ref{prop:wash}).
 
-\paragraph{Delegated stake.} A new contributor or verifier has little stake of its own, so others may back it. Any staked node may accept delegated \unb{}. Delegated stake counts with the node's own toward the earning cap~\eqref{eq:cap}, toward how much the node may have at risk, and toward its weight in verifier panel draws (\S\ref{sec:panels}). Like own stake, it never enters ranking~\eqref{eq:energy}. A proven fault slashes own and delegated stake pro rata, and the slash is burned. We propose that own stake be at least 10\% of the total, $S_i \ge 0.1\,(S_i + D_i)$, so that every node has its own stake at risk. Each node publishes the share of its node earnings that goes to its delegators, paid pro rata to their stake in \unb{} at settlement; a change to that share takes effect only after the unbonding period, so delegators can leave first. Delegated stake withdraws after the challenge window plus $U$ epochs (proposed $U = 30$) and stays slashable for faults in the epochs it backed. It counts toward the node's share in the activation rule (no operator above 10\% of stake, \S\ref{sec:settlement}). Websites take no stake and accept no delegation. Holding \unb{} alone still earns nothing: a delegator backs a specific node's work, earns an agreed share of what that node earns from paid use, and shares its slashing.
+\subsection{Stake and delegated stake}
+\label{sec:stake}
 
-\begin{proposition}[Price-neutral cap]
-\label{prop:neutral}
-If $E_i$, $S_i$ and $D_i$ are all denominated in \unb{}, a change in the token's market price leaves the stake component $(S_i + D_i)/k$ of the cap in~\eqref{eq:cap} unchanged.
-\end{proposition}
-\begin{proof}
-A price change by a factor $\pi$ scales the dollar value of $E_i$, $S_i$ and $D_i$ alike by $\pi$, so the inequality $E_i \le (S_i + D_i)/k$ holds in \unb{} terms exactly when it held before. Only the allowance $a$, a dollar anchor, changes in \unb{} terms.
-\end{proof}
+No stake is needed to earn: a node is paid everything it earns, in \unb{}, when the epoch settles after the challenge window. Stake is needed for risky work: publishing routes or skills that change state, opening disputes, posting an epoch and verifying. It bounds how much an identity may have at risk, sets its weight in verifier panel draws, and is slashed and burned for proven faults; minimum stakes are dollar-anchored. A contributor of read-only routes posts no stake; its collateral is the epoch's unreleased payout, from which disputed calls are refunded during the challenge window.
 
-Proposition~\ref{prop:neutral} has a consequence we state plainly: a falling price does not, through the cap, force nodes to buy. An earlier draft of our design paid earners in a stablecoin and valued stake at market price, which made the cap tighten as the price fell and so induced buying when it was weak. With payouts in \unb{}, that stabiliser is gone.
+\paragraph{Delegated stake.} A new verifier, or a node doing state-changing work, has little stake of its own, so others may back it. Any node may accept delegated \unb{}, with any own stake, including none. Let $S_i$ be identity $i$'s own stake and $D_i$ the stake delegated to it by others. Delegated stake counts with the node's own toward how much the node may have at risk and toward its weight in verifier panel draws (\S\ref{sec:panels}), not toward earnings, which need no stake; contributors therefore need no backers to earn. Like own stake, it never enters ranking~\eqref{eq:energy}. A proven fault slashes own and delegated stake pro rata, and the slash is burned. There is no minimum ratio of own to delegated stake: a node's own stake, record and slashes are public, delegators judge from them, and a node with no own stake risks only its delegators' tokens. Each node publishes the share of its node earnings that goes to its delegators, paid pro rata to their stake in \unb{} at settlement; a change to that share takes effect only after the unbonding period, so delegators can leave first. Delegated stake withdraws after the challenge window plus $U$ epochs (proposed $U = 30$) and stays slashable for faults in the epochs it backed. Websites take no stake and accept no delegation. Holding \unb{} alone still earns nothing: a delegator backs a specific node's work, earns an agreed share of what that node earns from paid use, and shares its slashing.
 
 \subsection{Token demand and what is not claimed}
 \label{sec:demand}
 
-The token is held for work: stake, own or delegated (about $k$ times each node's monthly earnings, which also covers the verifier stake requirement of \S\ref{sec:panels}), deposits for calls not yet made, and earnings that earners keep to pay for their own agents' calls. Dollar-anchored minimum stakes take more \unb{} when the price is low. Supply is fixed at issuance, slashed stake is burned, and holding alone earns nothing: there is no yield on held tokens and no buyback. Delegated stake earns only a share of what a specific node earns from paid use, and shares that node's slashing. Earners carry the token's price risk until they spend or cash out. What pushes back on a fall is repricing: contributors compete, so when the token falls a route's dollar income falls and its contributor raises its \unb{} price, and when it rises competitors undercut; a call's dollar cost therefore tends back toward cost, but only as fast as contributors reprice. There is no price floor. If cash-outs outrun paid use the price falls, and nothing in the protocol prevents it. The design avoids forced selling (no emissions, no yield on holding) rather than guaranteeing a price. Paying in a volatile token also burdens demand, because a paying user must acquire and hold an asset whose price moves. The design therefore lets payers fund in dollars, by card or a stablecoin: the node buys the \unb{} it needs automatically through the token pool, and interfaces show prices and balances as dollar estimates at the pool's time-weighted price, labelled as estimates, with budgets and agent caps entered in dollars and converted when set. This removes the need to buy the token by hand, not the exposure to it. Because prices are set in \unb{}, a call's dollar cost moves with the token until contributors reprice, and we claim no stable dollar price.
+The token is held for work: verifier stake (worth at least three times one month of the payouts it guards, \S\ref{sec:panels}); stake for risky work, own or delegated (\S\ref{sec:stake}); deposits for calls not yet made; and earnings that earners keep to pay for their own agents' calls. No stake is needed to earn, so demand rests on paid use and verification, not on earners being forced to lock tokens. Dollar-anchored minimum stakes take more \unb{} when the price is low. Supply is fixed at issuance, slashed stake is burned, and holding alone earns nothing: there is no yield on held tokens and no buyback. Delegated stake earns only a share of what a specific node earns from paid use, and shares that node's slashing. Earners carry the token's price risk until they spend or cash out. What pushes back on a fall is repricing: contributors compete, so when the token falls a route's dollar income falls and its contributor raises its \unb{} price, and when it rises competitors undercut; a call's dollar cost therefore tends back toward cost, but only as fast as contributors reprice. There is no price floor. If cash-outs outrun paid use the price falls, and nothing in the protocol prevents it. The design avoids forced selling (no emissions, no yield on holding) rather than guaranteeing a price. Paying in a volatile token also burdens demand, because a paying user must acquire and hold an asset whose price moves. The design therefore lets payers fund in dollars, by card or a stablecoin: the node buys the \unb{} it needs automatically through the token pool, and interfaces show prices and balances as dollar estimates at the pool's time-weighted price, labelled as estimates, with budgets and agent caps entered in dollars and converted when set. This removes the need to buy the token by hand, not the exposure to it. Because prices are set in \unb{}, a call's dollar cost moves with the token until contributors reprice, and we claim no stable dollar price.
 
 \subsection{Machine-checked properties}
 \label{sec:lean}
 
-The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 51 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in one lemma); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
+The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 37 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in two of the theorems); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
 
 \begin{table}[t]
   \centering\small
@@ -395,14 +386,13 @@ The arithmetic of the economy is proved in Lean~4 for every value of every input
     Splits & The three shares sum to the price exactly; the nodes get at least 10\% of any price and at least one unit of any positive price; the payer pays exactly what the receivers get \\
     Self-payment & The bounds of Proposition~\ref{prop:wash}(a), including a loss of at least $\cnet$ and at least one unit per fetch over any sequence of fetches; the exploit of the remark (free self-payment; a gain of one top-up per fetch, $n$ top-ups over $n$ fetches); and, under the rule, no profit and a loss of at least the randomly assigned part \\
     Misreporting & Any report is charged at least $N - \hat\phi N$ fetches; misreporting gains at most $\hat\phi N - \phi N$, and nothing when $\hat\phi \le \phi$; an honest payer is overcharged when $\hat\phi < \phi$ \\
-    Earning cap & Released plus held equals earned; releases never exceed the cap; staking $k$ times the excess suffices; the cap is price-neutral (Proposition~\ref{prop:neutral}), and a cap in dollars can tighten as the price falls \\
     Revenue & Corollary~\ref{cor:ceiling}: expected fees are below the browser cost saved \\
     Supply & Over any sequence of payments (payer- or reserve-funded top-ups), stakes, slashes and cash-outs, total supply is constant, burns are permanent and circulating supply never grows \\
-    Delegation & A node's part and its delegators' part sum exactly to what it earned; a pro-rata slash splits exactly and takes no more than either side holds; delegation only raises the cap, and the cap stays price-neutral with delegated stake counted in \\
-    Panels & With seats drawn with replacement, splitting an identity's stake changes no stake total; a per-identity weight cap bounds any one identity, but splitting never lowers a coalition's total capped weight \\
+    Delegation & A node's part and its delegators' part sum exactly to what it earned; a pro-rata slash splits exactly and takes no more than either side holds \\
+    Panels & With seats drawn with replacement, splitting an identity's stake changes no stake total, so splitting gains nothing \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 51 theorems).}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 37 theorems).}
   \label{tab:lean}
 \end{table}
 
@@ -432,7 +422,7 @@ Each seat is a coalition seat independently with probability $s$. The first pane
 
 Ranking uses an entry's pass rate over recent replays, so pushing out a working entry requires winning most of them; we take six of its last ten. The first columns of Table~\ref{tab:capture} reproduce this model.
 
-\paragraph{Finite operator sets.} At launch the network may have only 25 operators. Seats are then naturally drawn without replacement: one identity cannot occupy two seats of a panel. We computed the capture probability exactly for this case by dynamic programming over (coalition seats, honest seats) under successive weighted sampling~\citep{efraimidis2006}, with honest stake spread over 22 identities and coalition stake over $m$ identities, and cross-checked it by Monte Carlo simulation (40{,}000 trials per configuration; all estimates within 1.96 standard errors of the exact value). The code is included with this paper.
+\paragraph{Finite operator sets.} At launch the network may have few operators. Seats are then naturally drawn without replacement: one identity cannot occupy two seats of a panel. We computed the capture probability exactly for this case by dynamic programming over (coalition seats, honest seats) under successive weighted sampling~\citep{efraimidis2006}, with honest stake spread over 22 identities and coalition stake over $m$ identities, and cross-checked it by Monte Carlo simulation (40{,}000 trials per configuration; all estimates within 1.96 standard errors of the exact value). The code is included with this paper.
 
 \begin{table}[t]
   \centering\footnotesize
@@ -448,7 +438,7 @@ Ranking uses an entry's pass rate over recent replays, so pushing out a working 
     \csname @@input\endcsname sim/results.tex
     \bottomrule
   \end{tabular}
-  \caption{Probability that a colluding coalition with stake share $s$ decides one panel of three by majority, one replay under escalation, or fails a working entry (wins at least 6 of 10 replays). ``Fewest identities'' places the coalition's stake on the fewest operators allowed by a 10\% per-operator cap. Model results, not measurements of a live network.}
+  \caption{Probability that a colluding coalition with stake share $s$ decides one panel of three by majority, one replay under escalation, or fails a working entry (wins at least 6 of 10 replays). ``Fewest identities'' is an illustrative concentrated case: the coalition's stake on $m = \lceil 10s \rceil$ identities of at most 10\% of stake each. Model results, not measurements of a live network.}
   \label{tab:capture}
 \end{table}
 
@@ -479,15 +469,15 @@ Ranking uses an entry's pass rate over recent replays, so pushing out a working 
 
 The results (Table~\ref{tab:capture}, Figure~\ref{fig:capture}) show two effects. A coalition concentrated on few identities is much weaker without replacement, because it cannot fill seven or fifteen seats at all. But a coalition that splits its stake over many identities does \emph{better} than the with-replacement model: each honest seat drawn depletes a small honest pool, raising the coalition's share of the remaining stake. At $s = 0.49$ the probability of failing a working entry rises from 0.30 to 0.44, and at $s = 0.40$ from 0.009 to 0.023. Splitting is cheap, since an identity needs only a deposit and an on-chain registration. We therefore propose drawing seats \emph{with} replacement by stake, an identity drawn twice casting two votes, under which Proposition~\ref{prop:capture} holds exactly and splitting gains nothing.
 
-\paragraph{Delegation and a weight cap.} Delegated stake counts toward draw weight, so delegation can concentrate stake on a few identities, including identities that own little of it. We therefore propose capping any identity's draw weight at 10\% of total stake $T$. With seats drawn with replacement, each seat then goes to identity $j$ with probability proportional to its capped weight $w_j = \min(S_j + D_j,\, 0.1\,T)$, so Proposition~\ref{prop:capture} holds exactly with $s$ replaced by the coalition's share of capped weight, $s' = \sum_{j \in \mathcal{C}} w_j / \sum_j w_j$ for coalition $\mathcal{C}$. Two consequences follow. Splitting stays neutral among identities below the cap, but splitting an identity above it recovers the weight the cap removed, so a coalition can always reach its full stake; the cap limits what one identity, and the delegators behind it, can hold, not what a coalition can hold. And capping a large honest identity removes honest weight, so for a coalition whose identities are all below the cap, $s' > s$ whenever some honest identity is above it. The cap is therefore a guard against one dominant identity, not a reduction of the coalition's share.
+\paragraph{Delegation.} Delegated stake counts toward draw weight, so delegation can concentrate stake on a few identities, including identities that own little or none of it. Panels are drawn by stake alone, own plus delegated, with replacement, so Proposition~\ref{prop:capture} holds exactly with $s$ the coalition's share of all verifier stake, and splitting an identity gains nothing. We considered capping each identity's draw weight at a fixed share of total stake and dropped it: a per-identity cap does not bound a coalition, which can split its stake across identities below the cap, and capping a large honest identity removes honest weight, which raises the share of a coalition whose identities sit below the cap. The defence against a coalition is the honest-majority assumption, not a cap.
 
-Every replay the coalition loses burns its stake, and every replay it wins pays only the base fee. Below a third of verifier stake, pushing out a working entry is effectively impossible; near half, it is not. The honest-majority assumption is weakest at launch, when stake is small and cheap to acquire. The activation rule (at least 25 operators, none above 10\%) means a cartel needs at least four operators to pass a third of stake, but the contract counts staked identities, not people. We call verification robust once total verifier stake is worth at least three times one month of the payouts it guards, and disclose the gap until then.
+Every replay the coalition loses burns its stake, and every replay it wins pays only the base fee. Below a third of verifier stake, pushing out a working entry is effectively impossible; near half, it is not. The honest-majority assumption is weakest at launch, when stake is small and cheap to acquire. The settlement contract is active from deployment, and nothing in the contracts guarantees a spread-out operator set: one operator, the founder's included, may hold most of the stake, and so most panel seats, until others join. A closed testnet pilot precedes launch, as an operational choice rather than a contract rule. We call verification robust once total verifier stake is worth at least three times one month of the payouts it guards, and disclose the gap until then.
 
 \subsection{Other threats}
 
 Table~\ref{tab:threats} lists the main threats beyond panel capture.
 
-\begin{table}[t]
+\begin{table}[tbp]
   \centering\small
   \begin{tabularx}{\linewidth}{lL}
     \toprule
@@ -507,8 +497,8 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
     Copying another's entry & Identical body credited to its first publisher; near-copies must do better \\
     Trivial versions to force new fees & New version accepted only after the current one fails a replay \\
     Reputation farmed on own domains & Author reputation counts only calls on domains it does not control \\
-    Many identities within the free allowance & Bounded per identity; deposit and registration required; disclosed \\
-    Delegation concentrating stake on few identities & Own stake at least 10\% of total; delegated stake slashed pro rata with own; draw weight capped at 10\% of total stake and counted in the activation rule's 10\% operator cap (proposed); never used in ranking \\
+    Delegation concentrating stake on few identities & Delegated stake slashed pro rata with own; own stake, record and slashes public for delegators to judge; seats drawn with replacement, so splitting gains nothing; never used in ranking. Not bounded: an identity backed by most stake holds most seats \\
+    Moving rank with many paid ratings & Each rating needs a paid fetch and is weighted by agreement with replays. Not bounded: no per-payer cap, so a well-funded payer can move rank \\
     Delegators leaving ahead of a slash & Unbonding takes the challenge window plus $U$ epochs; stake stays slashable for the epochs it backed \\
     Bulk copying of the map & Contributors may price by a buyer's published breadth; copies decay \\
     \bottomrule
@@ -517,14 +507,14 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
   \label{tab:threats}
 \end{table}
 
-\paragraph{Forks and copying.} The client and contracts are open source, so anyone may fork them or modify a client to skip payment. A fork obtains the code and the public listings but not route bodies, which are encrypted and released only against payment; it must buy or relearn the map, and a copy decays as sites change. Every call made with paid details carries a signed receipt alongside the agent's identification under Web Bot Auth~\citep{webbotauth}, and a website that opts in to an execute price admits agent traffic only with a receipt naming a paid execute. A contributor can still republish routes it learned on a fork that pays more; the protocol cannot prevent this, but relearning comes from agent traffic, so a fork needs demand, not just a copy, and held earnings and unvested stake stay behind.
+\paragraph{Forks and copying.} The client and contracts are open source, so anyone may fork them or modify a client to skip payment. A fork obtains the code and the public listings but not route bodies, which are encrypted and released only against payment; it must buy or relearn the map, and a copy decays as sites change. Every call made with paid details carries a signed receipt alongside the agent's identification under Web Bot Auth~\citep{webbotauth}, and a website that opts in to an execute price admits agent traffic only with a receipt naming a paid execute. A contributor can still republish routes it learned on a fork that pays more; the protocol cannot prevent this, but relearning comes from agent traffic, so a fork needs demand, not just a copy, and unvested stake stays behind.
 
 \section{Implementation and evaluation}
 \label{sec:eval}
 
 \paragraph{What exists.} Table~\ref{tab:status} summarises the status of each component. The hosted service learns routes, publishes them through a scrub-and-reverify gate to a public registry (703 sites on 13 October 2026), revalidates and retires broken routes, and keeps logins in a server-side vault whose values the model never sees. The reference node captures traffic passively with no per-site code, builds dependency graphs, and heals routes when a site changes by re-walking the root page and recomputing the chain. The Phase 1 settlement contract passes 45 tests, including that payouts equal redeemed vouchers.
 
-\begin{table}[t]
+\begin{table}[tbp]
   \centering\small
   \begin{tabularx}{\linewidth}{Ll}
     \toprule
@@ -560,7 +550,7 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
 
 \paragraph{The success test is the weakest link.} A route can return well-formed but wrong data, and routes behind a sign-in or with side effects can be tested only in part. Everything that rewards honesty depends on verification being able to tell.
 
-\paragraph{The network is easiest to attack when young.} With little stake the honest-majority assumption is cheap to break and a thin market makes the token's price easy to move. Any market maker at launch would provide liquidity only, as disclosed two-sided quotes and pool depth, and never volume. The activation thresholds bound this risk without removing it, and one party running several identities can pass the operator count and the cap unseen.
+\paragraph{The network is easiest to attack when young.} With little stake the honest-majority assumption is cheap to break and a thin market makes the token's price easy to move. Any market maker at launch would provide liquidity only, as disclosed two-sided quotes and pool depth, and never volume. Nothing guarantees a spread-out operator set at launch: the settlement contract is active from deployment, with no minimum number of operators and no limit on any one's share, so one operator may hold most of the stake and most panel seats until others join. The closed pilot that precedes launch is an operational choice, not a guarantee.
 
 \paragraph{The network inherits its chain.} Ordering, liveness and censorship resistance are the chain's. Arc's validators are a permissioned set at launch, and USDC, used for gas and to buy the token, can be frozen by its issuer. Settlement depends on the contracts and a token pool rather than on Arc's consensus, so a later move is possible as a new deployment users choose, but that is a limitation, not a solved problem. Payments, payers and payees are public on-chain. Optimistic settlement delays claims by one challenge window and needs at least one honest party to recompute each epoch.
 
@@ -573,7 +563,7 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
 \section{Conclusion}
 \label{sec:conclusion}
 
-The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is keeping it true. We described a registry that records only mappings; a node that every agent runs, holding its owner's keys, logins and browser; entries that accumulate in an append-only log and compete for every call, with fallback when one breaks; verifiers drawn at random who never take the recorder's word; and fees that pay the nodes that learn, serve and check routes and the websites the routes call. Our analysis, machine-checked in Lean 4 where it is arithmetic, shows that self-payment does not pay once part of every fee and every cost-floor top-up fund only randomly assigned work, that failure misreporting gains no more than the error of replay measurements, that a same-unit earning cap is price-neutral, and that verifier seats should be drawn with replacement. Whether the network deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
+The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is keeping it true. We described a registry that records only mappings; a node that every agent runs, holding its owner's keys, logins and browser; entries that accumulate in an append-only log and compete for every call, with fallback when one breaks; verifiers drawn at random who never take the recorder's word; and fees that pay the nodes that learn, serve and check routes and the websites the routes call. Our analysis, machine-checked in Lean 4 where it is arithmetic, shows that self-payment does not pay once part of every fee and every cost-floor top-up fund only randomly assigned work, that failure misreporting gains no more than the error of replay measurements, and that verifier seats should be drawn with replacement. Whether the network deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
 
 \section*{Competing interests}
 The author is the founder of Unbrowse, which develops the software described here and operates the hosted service whose measurements are reported. The protocol's design includes a token; the author and Unbrowse may hold it if it is issued.
@@ -604,10 +594,8 @@ The panel-capture model (Section~\ref{sec:panels}) is computed by \texttt{sim/pa
   $s_{\mathrm{net}}$, $t$ & Nodes' share of a fee, $\max(0.1p, \cnet)$; cost-floor top-up \\
   $\rho$ & Replay floor: least fraction of the nodes' share funding randomly assigned work \\
   $\sigma$, $v$ (Prop.~\ref{prop:wash}) & Share of a fee returned to a self-payer as contributor or website; nodes' receipts reaching its own nodes \\
-  $E_i$, $S_i$, $D_i$ & Monthly node earnings, own stake and stake delegated to identity $i$ \\
-  $a$, $k$ & Free earning allowance; cap divisor \\
+  $S_i$, $D_i$ & Own stake and stake delegated to identity $i$ \\
   $U$ & Epochs after the challenge window before delegated stake withdraws \\
-  $w_j$, $T$, $s'$ & Capped draw weight of identity $j$; total stake; coalition share of capped weight \\
   $s$ & Coalition share of verifier stake \\
   $\phi$, $\hat\phi$ & True and replay-measured failure rate of an entry \\
   \bottomrule
@@ -627,11 +615,6 @@ The Phase 1 contract is immutable, with no owner, no admin keys and no allow-lis
 {\footnotesize
 \begin{verbatim}
 contract Settlement {
-  uint32 public immutable minOperators;        // proposed 25
-  uint16 public immutable maxOperatorShareBps; // proposed 1000 (10%)
-  bool   public active;                        // false at deploy; once true, never reset
-  function activate() external;                // anyone; succeeds only if both thresholds hold
-
   function deposit(uint256 amount) external;
   function requestWithdraw(uint256 amount) external;   // paid two epochs later
   function authorizeAgent(address agent, uint256 cap, uint64 expiryBlock) external;
@@ -655,6 +638,6 @@ contract Settlement {
 \end{verbatim}
 }
 
-The fee splits, the rule for the network's share (cost floor and replay floor), the escrow rules, the challenge window, the withdrawal delay and the activation thresholds are constants. A new version is a new deployment that users choose to move to.
+The fee splits, the rule for the network's share (cost floor and replay floor), the escrow rules, the challenge window, and the withdrawal delay are constants. The contract is active from deployment; there is no activation step. A new version is a new deployment that users choose to move to.
 
 \end{document}
