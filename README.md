@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 19 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 46 → Phase 1 spec Draft 41 → economy Draft 34 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§25; later sections win). Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 47 → Phase 1 spec Draft 42 → economy Draft 35 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§26; later sections win). Each section below names its source.
 
 ---
 
@@ -56,24 +56,24 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD + check pack. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 46 | `src/whitepaper.html` | `unbrowse-whitepaper-v46.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 47 | `src/whitepaper.html` | `unbrowse-whitepaper-v47.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
-| Phase 1 spec, Draft 41 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 34 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Phase 1 spec, Draft 42 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
+| Economy, Draft 35 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Verifier spec | **README §13** (this file) | n/a | Build-to-spec verifier using Jev as judge, plus `verifiers/check-pack/v1.json` |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§25 are the latest; later sections win. |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§26 are the latest; later sections win. |
 | Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 45 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40, v41, v42, v43, v44 and v45).
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40, v41, v42, v43, v44, v45 and v46).
 
-**Proposed values (2026-10-19, notes §26):** epoch = 24 hours; onboarding values sized against the reserve (about $51k spent over 24 months at an illustrative $1M launch value, plus up to $30k lent as seed stake); route-lookup answers to L-Q4 and L-Q5, including an on-chain availability challenge for holders. These are proposals for the owner and the pilot; the papers keep the parameter names until they're confirmed.
+**Latest change (2026-10-19): values confirmed** (notes §26): epoch = 24 hours; onboarding values sized against the reserve (about $51k spent over 24 months at an illustrative $1M launch value, plus up to $30k lent as seed stake); route-lookup answers to L-Q4 and L-Q5, including an on-chain availability challenge for holders. Owner confirmed; the pilot may tune them. In the papers as whitepaper Draft 47, Phase 1 spec Draft 42 and Economy Draft 35.
 
-**Latest change (2026-10-19): onboarding, the on-chain registry and ERC-8004 in detail** (notes §25, owner decided). In the papers as whitepaper Draft 46 (`unbrowse-whitepaper-v46.pdf`; v45 moved to `archive/pdf/`), Phase 1 spec Draft 41 and Economy Draft 34. `formal/UnbEconomy.lean` now proves 45 theorems.
+**Earlier change (2026-10-19): onboarding, the on-chain registry and ERC-8004 in detail** (notes §25, owner decided). In the papers as whitepaper Draft 46 (`unbrowse-whitepaper-v46.pdf`; v45 moved to `archive/pdf/`), Phase 1 spec Draft 41 and Economy Draft 34. `formal/UnbEconomy.lean` now proves 45 theorems.
 - **Onboarding: usable, never sellable.** No random airdrops of liquid UNB: every fake identity is one more ticket and farmers sell at once (the lesson of Arbitrum and LayerZero). What a newcomer gets can be used on the network but not sold:
   - **Sponsored first writes.** A new identity's first writes (registering its node, its first deposit) are gas-sponsored: Circle Gas Station (Arc-native, already in the default passkey wallet), ERC-4337 paymasters, Cosmos-style fee grants. EIP-7702 (live on Arc) lets a plain wallet batch approve-and-deposit into one sponsored call. Sponsorship has a **total budget per epoch** (a budget, not a cap on users). Later writes go through relayers paid in UNB (§24).
   - **Seed stake by delegation, not gift.** The rewards reserve **delegates** a small stake to a new node, enough for its first listing pledges and to start verifying (precedents: Solana Foundation Delegation Program, Polkadot Thousand Validators, Lido Community Staking Module). It stays the reserve's UNB: the node can't sell or withdraw it. It is **recalled** if the node has no paid, live entries and does no verifying for a set number of epochs, **tapers** as the node gains its own or outside stake, and is **slashed with the node** for proven faults, so the reserve's loss is bounded by the seed. This is the reserve's onboarding grant (notes §14), paid as delegation.
@@ -274,8 +274,8 @@ The nodes' DHT says **where** a body is right now.
   *Proposed answer (notes §25.5):* the epoch snapshot, fixed at the start of each epoch from the previous epoch's seed (Arc has no on-chain randomness; the seed is commit-reveal), as Ethereum's epoch-snapshot committees are. Eligibility is the holding pledge P_hold (notes §24). Still open: any uptime bar.
 - **L-Q3. Must share holders store bodies?** Is the proposed rule worth the extra storage it imposes on them?
   *Proposed answer (notes §25.5):* yes. A client then reaches holders from chain data alone, without the DHT. Bodies are small (about 100 KB per domain) and holders pledge P_hold for each.
-- **L-Q4. DHT records.** What TTL and refresh interval for provider records, how many providers to return, and do we rate-limit `GET_PROVIDERS` per peer? *Proposed (notes §26.3):* provider records last 2 epochs and are refreshed every epoch (after go-libp2p Kademlia's 48-hour validity and daily re-provide); return up to 20 providers; rate-limit per peer with libp2p's resource manager. With key-share holders storing bodies, the DHT is only for extra copies.
-- **L-Q5. Holder selection.** Pick by latency, by stake, or at random among the holders found? And how do we penalise a holder that advertises a body but fails to serve it (drop it from the table, or count it against reputation)? *Proposed (notes §26.3):* ask the 3 lowest-latency holders in parallel, with a hedged request to a fourth ("The Tail at Scale"). Silence can't be proved off-chain, so a randomly drawn panel may post an **on-chain availability challenge**. A holder that doesn't answer within about 100 blocks, with the share commitment and a Merkle proof of the chunk asked for, forfeits that route's $0.10 holding pledge and drops out of the next epoch's set (as in Sia storage proofs and Filecoin WindowPoSt). Only panels can challenge, so nobody can spam challenges.
+- **L-Q4. DHT records.** What TTL and refresh interval for provider records, how many providers to return, and do we rate-limit `GET_PROVIDERS` per peer? *Decided (notes §26.3; Rach may refine):* provider records last 2 epochs and are refreshed every epoch (after go-libp2p Kademlia's 48-hour validity and daily re-provide); return up to 20 providers; rate-limit per peer with libp2p's resource manager. With key-share holders storing bodies, the DHT is only for extra copies.
+- **L-Q5. Holder selection.** Pick by latency, by stake, or at random among the holders found? And how do we penalise a holder that advertises a body but fails to serve it (drop it from the table, or count it against reputation)? *Decided (notes §26.3; Rach may refine):* ask the 3 lowest-latency holders in parallel, with a hedged request to a fourth ("The Tail at Scale"). Silence can't be proved off-chain, so a randomly drawn panel may post an **on-chain availability challenge**. A holder that doesn't answer within about 100 blocks, with the share commitment and a Merkle proof of the chunk asked for, forfeits that route's $0.10 holding pledge and drops out of the next epoch's set (as in Sia storage proofs and Filecoin WindowPoSt). Only panels can challenge, so nobody can spam challenges.
 - **L-Q6. Discovery privacy.** Querying the DHT for a `contentId` reveals interest in that route. Accept that, or route lookups through relays?
   *Proposed answer (notes §25.5):* since the 5 key-share holders also store the body, a client computes whom to contact from chain data and never queries the DHT for that route, so the lookup reveals nothing to the DHT. Future option, not planned: Arc's Privacy Sector (not live) could hold route keys instead of node shares, at the cost of trusting Circle's validator set.
 
@@ -517,7 +517,7 @@ Source: whitepaper §9. This section is the build spec.
 
 **The full build spec follows. Build to this.** The machine-readable check pack is `verifiers/check-pack/v1.json`.
 
-17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 46 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
+17 October 2026 · Status: design, Phase 1 · Source of truth: whitepaper Draft 47 §9 "Verification" and Annex A (A5–A7, A13). If this file and the whitepaper disagree, the whitepaper wins; open an issue.
 
 A verifier is a role a node plays when it has staked UNB. Each epoch it is drawn onto random panels. On a panel it re-runs a sampled public call with the same inputs, decides pass or fail, commits the verdict, reveals it, and is paid per replay when it agrees with the panel's final verdict.
 
@@ -1052,8 +1052,8 @@ All proposed unless marked.
 | Rewards reserve end | Fees ≥ c_net for 3 consecutive epochs, or 24 months, whichever first; never minted |
 | Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff |
 | Supply | 1B UNB: 50 / 30 / 10 / 10 |
-| Epoch length | 24 hours, proposed (notes §26.1) |
-| Onboarding values | Proposed (notes §26.2): sponsor the first 3 writes per identity (about $0.02), $50 a day sponsorship budget; seed stake $10 per node, at most 30% of the reserve outstanding, recalled after 14 idle epochs, tapered one-for-one as own or outside stake grows; $5 eligibility deposit; trial credits worth $0.10 (×5 with proof of personhood), $20 a day credit budget |
+| Epoch length | 24 hours (notes §26.1) |
+| Onboarding values | Confirmed (notes §26.2; the pilot may tune): sponsor the first 3 writes per identity (about $0.02), $50 a day sponsorship budget; seed stake $10 per node, at most 30% of the reserve outstanding, recalled after 14 idle epochs, tapered one-for-one as own or outside stake grows; $5 eligibility deposit; trial credits worth $0.10 (×5 with proof of personhood), $20 a day credit budget |
 | Posting bond, replay rate, minimum stakes | Open |
 
 ## 22. Open questions
