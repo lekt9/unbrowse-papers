@@ -889,3 +889,51 @@ With the earning cap (§22), four more caps go. Each is listed with what changes
 Say if any of these should go too.
 
 **Removed parameters:** `panelWeightCapBps`, `minSelfStakeBps`, `minOperators`, `maxOperatorShareBps`, the per-payer rating cap.
+
+## 24. Stake gates capacity, never earnings; on-chain writes paid in UNB (owner, 2026-10-19)
+
+Owner: nodes that earn or serve must stake; stake "scales proportionate to discovery and by proxy earnings"; on-chain writes are paid in UNB, to the relayer at cost plus a margin.
+
+### 24.1 The principle
+- **Stake buys capacity to do paid work. It never holds back earnings.** A node with too little stake cannot take on more work (list more routes, hold more routes, relay or index more), but everything it has earned is paid in full at settlement (§22 stands).
+- This is how storage networks bind the token to their asset: Filecoin pledges per sector stored, Sia locks collateral per contract (§16). It brings back §16's second condition, that earning needs the token locked against the asset, without the earning cap's newcomer losses (§21).
+
+### 24.2 Who stakes, and how much
+- **Listing a route (discovery).** Every entry a node makes discoverable in the live set needs a **listing pledge** P_list, locked while the entry is live (proposed: worth $1 per entry, dollar-anchored at the pool's TWAP).
+  - A node's stake therefore scales with how much it makes discoverable, and so, indirectly, with what it earns.
+  - The pledge is released, after unbonding, when the entry leaves the live set.
+  - It is slashed only for a proven fault of that entry (fraud, a credential leak, a write labelled as a read). Breakage is not a fault.
+  - This resolves §20.4's "route discovery fee": discoverability costs a refundable pledge, not a fee, and it never buys ranking.
+- **Skills** need the same pledge per listed skill.
+- **Holding routes.** Storing nodes and key-share holders pledge P_hold per route body or key share they hold (proposed: worth $0.10). Hash-table records from nodes without the pledge are ignored (§12).
+- **Relays and index nodes** stake in proportion to the capacity they offer (GB relayed, queries served per epoch), set as an amount of capacity per staked dollar. Proposed values come from the pilot.
+- **Verifiers:** panel weight is in proportion to stake (§23), so there is no separate requirement beyond being staked.
+- **Posting an epoch:** the posting bond, as before.
+- **Call-only nodes** (light mode, only paying for routes) need no stake.
+- **Delegated stake** counts toward all of these. Funding is by auto-buy from the dollar balance like everything else (§20.1), so a newcomer never handles UNB by hand.
+- **Unchanged:** stake for state-changing routes, skills and disputes.
+
+### 24.3 On-chain writes paid in UNB
+- Arc's gas is USDC, which our contracts can't change. So every protocol write goes through a **relayer**:
+  - registering a node;
+  - committing and revealing routes;
+  - posting an epoch;
+  - claiming;
+  - staking and unstaking.
+- The writer signs the request (EIP-712) and pays a **write fee in UNB** from its deposit. Any relayer node submits the transaction, pays the USDC gas, and is reimbursed in UNB at cost (gas at the pool's TWAP) plus a margin (proposed 10%). Writers never hold USDC.
+- No burn. Relaying is permissionless, so competing relayers can only underbid the margin.
+- The write fee also prices out spam, which committing a route's gas used to do (§5).
+
+### 24.4 Consequences
+- **What holds UNB:**
+  - listing and holding pledges, which grow with the map (a million live entries at $1 is about $1M of locked UNB, plus holdings);
+  - verifier stake and stake for risky work;
+  - relay and index stake;
+  - deposits, and write fees in flow.
+  
+  This is the structural demand §22 gave up, now tied to the asset rather than to earnings.
+- **Newcomers:** listing the first ten routes needs about $10 of UNB, auto-bought. Earnings are never held.
+- **Wash trading:** unchanged bounds (§19). Listing fake routes now costs a pledge per route plus write fees.
+- **Copying:** a copier who republishes routes elsewhere still has to pledge per entry here to list them.
+
+**Parameters (proposed, set from the pilot):** P_list ($1 a listed entry), P_hold ($0.10 a held route), relay and index capacity per staked dollar, the relayer margin (10%), and the unbonding period for released pledges (U, as for delegation).

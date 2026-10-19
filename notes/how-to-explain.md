@@ -39,6 +39,9 @@ Panels are drawn at random, commit before they reveal, never check their own wor
 
 ## The token
 
+**Do I need to stake to earn?**
+Earnings never depend on stake and are never held back. But listing a route locks a small, refundable pledge (about $1, bought for you), and storing or serving routes locks a smaller one. Stake decides how much work a node can take on, never how much of its earnings it keeps (spec §24).
+
 **Is the token for users or for investors?**
 It's one token with two different roles, and they must be explained apart.
 - **Nodes (users)** earn UNB for routes they learned and work they do, and spend UNB on routes they need.

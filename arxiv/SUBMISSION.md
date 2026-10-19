@@ -9,7 +9,7 @@ Upload `arxiv-upload.tar.gz` (built by `./build.sh`; the `.bbl` is included). Th
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.AI, cs.DC, cs.GT
 
-**Comments:** 23 pages, 3 figures, 7 tables. Includes code for the verifier-panel model and Lean 4 proofs of the economy's arithmetic (formal/UnbEconomy.lean).
+**Comments:** 23 pages, 3 figures, 7 tables. Includes code for the verifier-panel model and Lean 4 proofs of the economy's arithmetic (formal/UnbEconomy.lean, 42 theorems).
 
 **License (suggested):** CC BY 4.0
 

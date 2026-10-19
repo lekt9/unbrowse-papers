@@ -414,6 +414,34 @@ fetch to rounding down. Negligible with many decimals, real with few. -/
 theorem contrib_rounding (p : Nat) : 6 * p < 10 * contribShare p + 10 := by
   unfold contribShare; omega
 
+/-! ## 10. Stake gates capacity, never earnings (spec §24) -/
+
+/-- What a node is paid for an epoch: everything it earned. Stake is not an
+argument, so no amount of stake, or lack of it, changes the payout. -/
+def payout (earned : Nat) (_stake : Nat) : Nat := earned
+
+theorem payout_ignores_stake (e s s' : Nat) : payout e s = payout e s' := rfl
+
+/-- Listing capacity: with a pledge of `P` per listed entry, a node may list `n`
+entries exactly when its stake covers `n · P`. -/
+theorem listing_capacity (n P s : Nat) (hP : 0 < P) : n * P ≤ s ↔ n ≤ s / P :=
+  (Nat.le_div_iff_mul_le hP).symm
+
+/-- More stake never lowers capacity. -/
+theorem capacity_monotone (s s' P : Nat) (h : s ≤ s') : s / P ≤ s' / P :=
+  Nat.div_le_div_right h
+
+/-- The relayer's write fee: gas at the pool's price plus a margin (bps). -/
+def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
+
+/-- A relayer is always reimbursed at least the gas it paid ... -/
+theorem write_fee_covers_gas (gas m : Nat) : gas ≤ writeFee gas m := by
+  unfold writeFee; omega
+
+/-- ... and earns exactly the margin on top. -/
+theorem relayer_margin (gas m : Nat) : writeFee gas m - gas = gas * m / 10000 := by
+  unfold writeFee; omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -457,3 +485,5 @@ open Unb in
   s!"1000000 in, {afterFee 1000000} after buying, {afterFee (afterFee 1000000)} after cashing out"
 
 #print axioms Unb.round_trip_cost
+#print axioms Unb.listing_capacity
+#print axioms Unb.relayer_margin

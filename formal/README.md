@@ -29,6 +29,9 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | ~~`capped_weight_le`, `split_never_lowers_capped`~~ (removed with the cap, spec §23) | **Finding:** a per-identity cap on panel weight bounds one identity, but splitting stake across identities never lowers total capped weight, so the cap stops accidental concentration, not a coalition |
 | Friction (spec §21) | `paid_at_least_floor`, `floor_binds_iff`, `floor_binds_below_tenfold` | After the reserve ends, a fetch costs the payer at least c_net whatever the price; the floor binds below about 10 × c_net |
 | | `dollar_cost_follows_price`, `round_trip_cost`, `contrib_rounding` | Dollar cost rises with the token; a pool round trip keeps 99.0025%; rounding costs a contributor under one unit per fetch |
+| Capacity stake (§24) | `payout_ignores_stake` | A node's payout doesn't depend on its stake: stake never holds back earnings |
+| | `listing_capacity`, `capacity_monotone` | With pledge P per listed entry, a node can list n entries exactly when n·P ≤ stake; more stake never lowers capacity |
+| | `write_fee_covers_gas`, `relayer_margin` | The UNB write fee always covers the relayer's gas, and the relayer earns exactly the margin |
 | Panels | `split_identity_neutral` | With seats drawn with replacement by stake, splitting an identity changes no stake total, so it gains nothing |
 
 ## What is not proved here
@@ -41,3 +44,4 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 
 - **2026-10-19:** the earning cap was removed (spec §22). Its theorems (`cap_conserves`, `cap_price_neutral`, `stake_needed`, `ramp_conserves`, `lock_conserves` and others) were deleted with it; they are in git history at commit 4a77925.
 - **2026-10-19:** the 10% panel-weight cap and the 10% own-stake minimum were removed (spec §23), and the cap theorems (`capped_weight_le`, `split_never_lowers_capped`) with them. 37 theorems remain.
+- **2026-10-19:** capacity stake and UNB write fees added (spec §24). 42 theorems.

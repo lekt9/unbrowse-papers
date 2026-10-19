@@ -36,7 +36,7 @@ The exploit bounty runs the whole time.
 | 6 | Fault detection | Planted bad, poisoned and mislabelled routes caught per 1,000 replays, and how fast | Verification |
 | 7 | Replay measurement error | Measured vs true failure rate on our test sites | `honest_overcharge` (§19): how much honest payers overpay |
 | 8 | Repricing speed | Lag between a test-pool price move and contributors' UNB prices following | §17 stability claim |
-| 9 | Stake for risky work | How much nodes stake for verifying and state-changing routes, own and delegated; whether stake minimums deter honest operators | §22 (earning cap removed) |
+| 9 | Stake and pledges | Listing and holding pledges per node, relay and index stake, and stake for risky work; whether the proposed $1 and $0.10 pledges deter honest contributors; relayer margins in practice | §24 pledge sizes and relayer margin |
 | 10 | Copying and off-protocol trading | Canary routes on our own test sites: each is published as several entries, each sold to a single buyer, so a call arriving at the site through an entry nobody paid for names who passed it on | "Dark tokens" risk (§18, item 3) |
 | 11 | Stake concentration | Distribution across operators; any coordinated voting on panels | Panel-capture model (arXiv §6.1) |
 | 12 | Network cost vs c_net | Whether the network share covers measured cost without top-ups | Reserve end condition |
