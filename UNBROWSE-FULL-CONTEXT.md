@@ -81,6 +81,8 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 
 Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40, v41, v42, v43, v44 and v45).
 
+**Proposed values (2026-10-19, notes §26):** epoch = 24 hours; onboarding values sized against the reserve (about $51k spent over 24 months at an illustrative $1M launch value, plus up to $30k lent as seed stake); route-lookup answers to L-Q4 and L-Q5, including an on-chain availability challenge for holders. These are proposals for the owner and the pilot; the papers keep the parameter names until they're confirmed.
+
 **Latest change (2026-10-19): onboarding, the on-chain registry and ERC-8004 in detail** (notes §25, owner decided). In the papers as whitepaper Draft 46 (`unbrowse-whitepaper-v46.pdf`; v45 moved to `archive/pdf/`), Phase 1 spec Draft 41 and Economy Draft 34. `formal/UnbEconomy.lean` now proves 45 theorems.
 - **Onboarding: usable, never sellable.** No random airdrops of liquid UNB: every fake identity is one more ticket and farmers sell at once (the lesson of Arbitrum and LayerZero). What a newcomer gets can be used on the network but not sold:
   - **Sponsored first writes.** A new identity's first writes (registering its node, its first deposit) are gas-sponsored: Circle Gas Station (Arc-native, already in the default passkey wallet), ERC-4337 paymasters, Cosmos-style fee grants. EIP-7702 (live on Arc) lets a plain wallet batch approve-and-deposit into one sponsored call. Sponsorship has a **total budget per epoch** (a budget, not a cap on users). Later writes go through relayers paid in UNB (§24).
@@ -282,8 +284,8 @@ The nodes' DHT says **where** a body is right now.
   *Proposed answer (notes §25.5):* the epoch snapshot, fixed at the start of each epoch from the previous epoch's seed (Arc has no on-chain randomness; the seed is commit-reveal), as Ethereum's epoch-snapshot committees are. Eligibility is the holding pledge P_hold (notes §24). Still open: any uptime bar.
 - **L-Q3. Must share holders store bodies?** Is the proposed rule worth the extra storage it imposes on them?
   *Proposed answer (notes §25.5):* yes. A client then reaches holders from chain data alone, without the DHT. Bodies are small (about 100 KB per domain) and holders pledge P_hold for each.
-- **L-Q4. DHT records.** What TTL and refresh interval for provider records, how many providers to return, and do we rate-limit `GET_PROVIDERS` per peer?
-- **L-Q5. Holder selection.** Pick by latency, by stake, or at random among the holders found? And how do we penalise a holder that advertises a body but fails to serve it (drop it from the table, or count it against reputation)?
+- **L-Q4. DHT records.** What TTL and refresh interval for provider records, how many providers to return, and do we rate-limit `GET_PROVIDERS` per peer? *Proposed (notes §26.3):* provider records last 2 epochs and are refreshed every epoch (after go-libp2p Kademlia's 48-hour validity and daily re-provide); return up to 20 providers; rate-limit per peer with libp2p's resource manager. With key-share holders storing bodies, the DHT is only for extra copies.
+- **L-Q5. Holder selection.** Pick by latency, by stake, or at random among the holders found? And how do we penalise a holder that advertises a body but fails to serve it (drop it from the table, or count it against reputation)? *Proposed (notes §26.3):* ask the 3 lowest-latency holders in parallel, with a hedged request to a fourth ("The Tail at Scale"). Silence can't be proved off-chain, so a randomly drawn panel may post an **on-chain availability challenge**. A holder that doesn't answer within about 100 blocks, with the share commitment and a Merkle proof of the chunk asked for, forfeits that route's $0.10 holding pledge and drops out of the next epoch's set (as in Sia storage proofs and Filecoin WindowPoSt). Only panels can challenge, so nobody can spam challenges.
 - **L-Q6. Discovery privacy.** Querying the DHT for a `contentId` reveals interest in that route. Accept that, or route lookups through relays?
   *Proposed answer (notes §25.5):* since the 5 key-share holders also store the body, a client computes whom to contact from chain data and never queries the DHT for that route, so the lookup reveals nothing to the DHT. Future option, not planned: Arc's Privacy Sector (not live) could hold route keys instead of node shares, at the cost of trusting Circle's validator set.
 
@@ -1060,7 +1062,9 @@ All proposed unless marked.
 | Rewards reserve end | Fees ≥ c_net for 3 consecutive epochs, or 24 months, whichever first; never minted |
 | Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff |
 | Supply | 1B UNB: 50 / 30 / 10 / 10 |
-| Epoch length, posting bond, replay rate, minimum stakes | Open |
+| Epoch length | 24 hours, proposed (notes §26.1) |
+| Onboarding values | Proposed (notes §26.2): sponsor the first 3 writes per identity (about $0.02), $50 a day sponsorship budget; seed stake $10 per node, at most 30% of the reserve outstanding, recalled after 14 idle epochs, tapered one-for-one as own or outside stake grows; $5 eligibility deposit; trial credits worth $0.10 (×5 with proof of personhood), $20 a day credit budget |
+| Posting bond, replay rate, minimum stakes | Open |
 
 ### 22. Open questions
 

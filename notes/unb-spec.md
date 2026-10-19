@@ -984,3 +984,40 @@ The cap on skill-call payouts per payer and author is removed. The self-payment 
 - **Future option, not planned:** Arc's Privacy Sector (not live) keeps a master key Shamir-split across validators' secure hardware, and could later hold route keys instead of node shares, at the cost of trusting Circle's validator set.
 
 **Parameters (proposed):** sponsorship budget per epoch; seed stake per node; recall window; taper rule; trial credit per identity and budget per epoch; the size of the personhood bonus.
+
+## 26. Proposed values: epoch, onboarding, holder lookup (proposals, 2026-10-19; for the owner and the pilot to confirm)
+
+### 26.1 Epoch
+- **Epoch = 24 hours** (proposed). The 7-day challenge window is 7 epochs; unbonding and auto-stake vesting (30 epochs) are 30 days.
+
+### 26.2 Onboarding (§25), sized against the reserve
+At an illustrative $1M launch market cap, the 10% reserve is about $100k, and it also pays cost-floor top-ups for up to 24 months. So onboarding must be cheap per newcomer, and spent help must be small. Seed stake is lent, not spent.
+
+| Parameter | Proposed | Why |
+|---|---|---|
+| Sponsored first writes | The first 3 writes per identity (register, set metadata, first deposit), about $0.02 in all at the ~$0.006 per write observed on Arc | Enough to reach the point where relayed writes paid in UNB take over |
+| Sponsorship budget | $50 a day | About 2,500 new identities a day. Sponsorship is paid in USDC (Arc gas), so the reserve converts a small amount of UNB to fund it; disclose this |
+| Seed stake per node | Worth $10 | Ten $1 listing pledges, or a start on verifying |
+| Seed stake outstanding | At most 30% of the reserve at any time | It's lent, so it comes back unless slashed |
+| Eligibility deposit | $5, kept as the node's own call deposit | Makes each fake identity cost real money |
+| Recall window | 14 epochs with no paid live entry and no verifying | Two weeks to start contributing |
+| Taper | Seed = max(0, $10 − own stake − outside delegation) | One-for-one, after the Solana Foundation Delegation Program's taper as outside stake grows |
+| Trial credits | Worth $0.10 per identity, about 1,000 calls at the illustrative price; ×5 with proof of personhood | Enough to try the network; credit calls pay no contributor or website, so they can't be farmed |
+| Credit budget | $20 a day | |
+
+Rough reserve use over 24 months at these budgets: about $51k spent on sponsorship and credits, plus up to $30k lent out as seed stake at any time. The rest covers cost-floor top-ups. If the launch value is lower, scale the budgets down with it.
+
+### 26.3 Holder lookup (answers README §6.1 L-Q4 and L-Q5; proposals for Rach)
+- **L-Q4, hash-table records.**
+  - Provider records last 2 epochs and are refreshed every epoch, after the go-libp2p Kademlia defaults (48-hour validity, roughly daily re-provide).
+  - Return up to 20 providers (k = 20).
+  - Rate-limit `GET_PROVIDERS` per peer with libp2p's resource manager.
+  - Since the 5 key-share holders also store the body (§25.5), the hash table is only for extra copies.
+- **L-Q5, choosing and penalising holders.**
+  - **Choosing:** ask the 3 lowest-latency holders of the 5 in parallel, and send a hedged request to a fourth if one is slow (Dean and Barroso, "The Tail at Scale").
+  - **Penalising:** silence can't be proved off-chain, so availability is checked on-chain:
+    - A randomly drawn panel (paid random work, §19) may post an **availability challenge** for a route's share or body.
+    - The holder must answer on-chain within a window (proposed 100 blocks, about a minute) with the share commitment and a Merkle proof of the body chunk asked for.
+    - A holder that doesn't answer forfeits that route's holding pledge ($0.10) and drops out of the next epoch's holder set.
+  - Precedents: Sia storage proofs, Filecoin WindowPoSt.
+  - Only panels can challenge, so nobody can grief holders with spam challenges.
