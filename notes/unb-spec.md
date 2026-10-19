@@ -937,3 +937,50 @@ Owner: nodes that earn or serve must stake; stake "scales proportionate to disco
 - **Copying:** a copier who republishes routes elsewhere still has to pledge per entry here to list them.
 
 **Parameters (proposed, set from the pilot):** P_list ($1 a listed entry), P_hold ($0.10 a held route), relay and index capacity per staked dollar, the relayer margin (10%), and the unbonding period for released pledges (U, as for delegation).
+
+## 25. Onboarding, the on-chain registry and ERC-8004 in detail (owner, 2026-10-19)
+
+Owner: sponsored gas and delegated staking for newcomers, small seeded amounts so they can stake and call; skill calls need no cap; solve the registry gaps with precedent or Arc-native features.
+
+### 25.1 Onboarding: usable, never sellable
+Random airdrops of liquid UNB are not used. Every fake identity is one more ticket, and farmers sell at once; the large airdrops that went partly to farmers (Arbitrum, LayerZero) are the lesson. What newcomers get can be used for the network but not sold.
+
+1. **Sponsored first writes.** A new identity's first writes (registering its node, its first deposit) are gas-sponsored. Precedents: Circle Gas Station, which is Arc-native and already in the default passkey wallet; ERC-4337 paymasters; Cosmos fee grants.
+   - EIP-7702 (live on Arc) lets a plain wallet batch approve-and-deposit into one sponsored call.
+   - Sponsorship has a total budget per epoch. It is a budget, not a cap on users.
+   - Later writes go through relayers paid in UNB (§24).
+2. **Seed stake by delegation, not gift.** The rewards reserve **delegates** a small stake to new nodes, enough for their first listing pledges and to start verifying. Precedents: Solana Foundation Delegation Program, Polkadot Thousand Validators Programme, Lido Community Staking Module.
+   - It stays the reserve's UNB: the node can't sell or withdraw it.
+   - It is **recalled** if the node has no paid, live entries and does no verifying for a set number of epochs. It **tapers** as the node gains its own or outside stake.
+   - It is slashed with the node for proven faults, so the reserve's loss is bounded by the seed.
+   - It is the reserve's "onboarding grant" (§14), paid as delegation.
+3. **Trial call credits.** New identities get a small amount of **non-transferable credit**, usable only to pay route calls, funded from the reserve under a total budget per epoch. Precedents: Helium Data Credits, Filecoin DataCap.
+   - **A credit-funded call pays nothing to contributors or websites.** It funds only randomly assigned work (§19).
+   - So calling your own routes with free credits earns nothing, and farming credits is pointless. Paying contributors from credits would be the reserve matching earnings, which §14 rules out.
+   - An optional proof of personhood (Gitcoin Passport, World ID) unlocks a larger trial amount.
+4. **Who gets seeded:** a registered ERC-8004 identity plus a small deposit. Seeding can be drawn at random from a waitlist each epoch to spread the budget. Random selection adds no protection against fake identities, so it is only for spreading the budget.
+
+### 25.2 Skill calls: no cap
+The cap on skill-call payouts per payer and author is removed. The self-payment bounds (§19) already make paying for your own skill calls a loss.
+
+### 25.3 The searchable registry lives in chain logs
+- A route's commit/reveal **event carries its description and response shape** (field names and types), within the existing description length limit. At Arc's fixed ~20 gwei, about 1 KB of log data costs well under $0.001, paid as a relayed write fee (§24). Precedents: calldata as a data store before blobs; ENS text records.
+- **Embeddings are not stored.** They are computed by a pinned open model, so any index node recomputes them from the logs.
+- So the **whole searchable registry comes from the chain**: an index node cannot serve stale or missing descriptions. Only encrypted bodies stay off-chain.
+- **Snapshot sync.** Arc caps `eth_getLogs` at 10,000 blocks. A new node starts from a registry snapshot at some epoch, published by any index node and checked against that epoch's root, then reads only newer logs. Precedents: Ethereum checkpoint sync, Bitcoin assumeutxo.
+
+### 25.4 ERC-8004, used as the standard defines it
+- **Identity:** one ERC-8004 identity (an ERC-721 `agentId`) per **wallet**. Agents are not registered individually: an agent key is authorised by the wallet with a cap and expiry, so a call traces agent key → wallet → identity.
+- **On-chain metadata** (`setMetadata`) holds the node's libp2p peer ID and addresses, so finding a node needs nothing off-chain. Keys: `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`.
+- **Registration file** (`agentURI`): `services` lists each node's libp2p endpoint and, optionally, an MCP endpoint, so other ERC-8004 tools can find Unbrowse nodes. `supportedTrust: ["reputation", "crypto-economic"]`.
+- **Stake, pledges and deposits** live in Settlement, keyed by `agentId`. **Payouts go to `getAgentWallet(agentId)`**, which ERC-8004 verifies by signature and clears if the identity is transferred. This corrects "the node registry (ERC-8004) holds stake" wherever it appears.
+- **Reputation:** ERC-8004 lets anyone except the owner give feedback, with no other check. So each verdict's `feedbackHash` commits to the paid voucher receipt it rates, `tag1` = `verdict` or `replay`, and `tag2` = the route ID. Indexers ignore feedback with no redeemed receipt behind it. Precedent: "verified purchase" reviews.
+- **Validation:** each ERC-8004 request names a single validator, so the **panel contract is the named validator**. It runs commit-reveal across the 3/7/15 seats and posts the result as a score from 0 to 100, re-posting as the panel escalates. ERC-8004 allows repeated responses to one request.
+
+### 25.5 Holders and key shares
+- **Holder set:** fixed at the start of each epoch from the previous epoch's seed (Arc has no on-chain randomness; the seed is commit-reveal). Precedent: Ethereum's epoch-snapshot committees.
+- **Re-dealing:** shares are re-dealt at each epoch boundary to the newly computed set, with old and new holders overlapping for one epoch. Precedents: CHURP (proactive secret sharing for changing committees), drand resharing.
+- **The 5 key-share holders also store the body.** A client can then compute whom to contact from chain data alone and never query the hash table for that route, which also keeps its interest private. This answers README §6.1 L-Q1, L-Q2, L-Q3 and L-Q6 as proposals for Rach.
+- **Future option, not planned:** Arc's Privacy Sector (not live) keeps a master key Shamir-split across validators' secure hardware, and could later hold route keys instead of node shares, at the cost of trusting Circle's validator set.
+
+**Parameters (proposed):** sponsorship budget per epoch; seed stake per node; recall window; taper rule; trial credit per identity and budget per epoch; the size of the personhood bonus.

@@ -42,6 +42,9 @@ Panels are drawn at random, commit before they reveal, never check their own wor
 **Do I need to stake to earn?**
 Earnings never depend on stake and are never held back. But listing a route locks a small, refundable pledge (about $1, bought for you), and storing or serving routes locks a smaller one. Stake decides how much work a node can take on, never how much of its earnings it keeps (spec §24).
 
+**How does a newcomer get started without buying anything?**
+Their first setup is paid for. The network delegates a small starter stake to their node, which they can't sell and which is taken back if it goes unused. They also get a few trial credits for calls. Calls paid with credits pay no contributor or site, so farming them earns nothing. We don't airdrop tokens: free tokens just get farmed and sold (spec §25).
+
 **Is the token for users or for investors?**
 It's one token with two different roles, and they must be explained apart.
 - **Nodes (users)** earn UNB for routes they learned and work they do, and spend UNB on routes they need.

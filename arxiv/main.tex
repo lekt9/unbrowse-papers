@@ -60,7 +60,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
 \begin{itemize}
   \item A protocol in which every agent runs a node that learns, publishes, stores, serves and verifies routes, with no central server on the call path (\S\ref{sec:design}).
   \item Upkeep by selection and fallback over an append-only log, so that no party is assigned maintenance and callers are never stranded by a broken route (\S\ref{sec:selection}).
-  \item An incentive design with free search, usage-priced route details, a per-domain share for the website a route calls, a measured cost floor for network services, and stake that gates how much work a node takes on but never what it is paid, together with propositions on self-payment and failure misreporting (\S\ref{sec:incentives}).
+  \item An incentive design with free search, usage-priced route details, a per-domain share for the website a route calls, a measured cost floor for network services, and stake that gates how much work a node takes on but never what it is paid, onboarding grants that newcomers can use but not sell, together with propositions on self-payment, failure misreporting and farming (\S\ref{sec:incentives}).
   \item Machine-checked proofs in Lean 4 of the economy's arithmetic for every price, cost floor, stake, failure rate and sequence of operations. They found an exploit in an earlier draft: a self-payer that ran the service nodes it chose to pay got its whole fee back, and drained a reserve-funded cost-floor top-up on every fake fetch. We give the rule that closes it, a replay floor with top-ups that fund only randomly assigned work (\S\ref{sec:wash}, \S\ref{sec:lean}).
   \item An exact model of verifier-panel capture under escalation, including a finite-operator analysis showing that seat draws without replacement reward stake splitting (\S\ref{sec:security}).
   \item An account of what is built and measured, and of what is not (\S\ref{sec:eval}).
@@ -136,6 +136,8 @@ Identity follows what a route returns, not how it is asked, so calls to one endp
 
 The registry is an append-only log of signed entries. Nothing is overwritten, owned or taken down for failing. Each batch commits to the previous one and to a Merkle root over the live entries, and each epoch's root is checkpointed on-chain, as in Certificate Transparency~\citep{rfc6962}. The registry grows with the number of distinct routes on the web, not with agents or calls: at about 500 bytes per entry, a million entries is about 500\,MB. An entry not picked or passed in a replay for $N$ epochs leaves the live set; republishing restores it.
 
+\paragraph{The searchable registry lives in chain logs.} A route's commit and reveal events carry its description and response shape $\sigma$ (field names and types), within the description length limit. At Arc's fixed gas price, about a kilobyte of log data costs well under \$0.001, paid as a write fee (\S\ref{sec:settlement}). Embeddings are never stored: they are computed with a pinned open model, so any index node recomputes them from the logs. The whole searchable registry is therefore reconstructible from the chain alone, and an index node cannot serve a stale or missing description; only the encrypted bodies stay off-chain. Arc limits a log query to 10{,}000 blocks, so a new node starts from a registry snapshot at some epoch, published by any index node and checked against that epoch's on-chain root, and then reads only newer logs, as in checkpoint sync.
+
 Table~\ref{tab:public} shows the division between public record and private use. A route is public knowledge; a call is not.
 
 \begin{table}[t]
@@ -144,7 +146,7 @@ Table~\ref{tab:public} shows the division between public record and private use.
     \toprule
     Recorded publicly & Never recorded \\
     \midrule
-    Route identifiers, contributors, content hashes, versions & Calls, requests and responses \\
+    Route identifiers, descriptions, response shapes, contributors, content hashes, versions & Calls, requests and responses \\
     Replay outcomes and pass rates & Cookies, tokens, passwords, session state \\
     Stakes and burned slashes & Page content or user data \\
     Payments, fee splits and claims & Which person stands behind an agent key \\
@@ -154,23 +156,23 @@ Table~\ref{tab:public} shows the division between public record and private use.
   \label{tab:public}
 \end{table}
 
-\paragraph{Encrypted bodies and threshold keys.} Every route version is named by its content identifier. Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each body is encrypted under its own key, which is split 3-of-5 by Shamir sharing~\citep{shamir1979} among storing nodes chosen in the hash table, the contributor's own node among them. We propose placing the holders closest to $H(\mathrm{id}(e) \,\|\, \text{epoch seed})$ rather than to the route identifier alone, so that a node cannot grind its identity next to its own routes and collect their key-share fees (\S\ref{sec:wash}). Any node may hold and serve the encrypted body; a share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
+\paragraph{Encrypted bodies and threshold keys.} Every route version is named by its content identifier. Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each body is encrypted under its own key, which is split 3-of-5 by Shamir sharing~\citep{shamir1979} among storing nodes chosen in the hash table, the contributor's own node among them. We propose placing the holders closest to $H(\mathrm{id}(e) \,\|\, \text{epoch seed})$ rather than to the route identifier alone, so that a node cannot grind its identity next to its own routes and collect their key-share fees (\S\ref{sec:wash}). The holder set is fixed at the start of each epoch from the previous epoch's seed, which comes from a commit-reveal round because Arc has no on-chain randomness, much as Ethereum fixes its committees per epoch. Shares are re-dealt at each epoch boundary to the newly computed set, with old and new holders overlapping for one epoch, by proactive secret sharing for changing committees~\citep{churp}. The five key-share holders also store the encrypted body, so a client computes whom to contact from chain data alone (the registered nodes and the seed), never queries the hash table for that route, and so does not reveal its interest in the route. Any node may hold and serve the encrypted body; a share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/storage.pdf}
-  \caption{From the chain to the node that holds a route. The chain holds only pointers; the nodes' hash table says which nodes hold the encrypted body and which five hold its key shares. The agent's node reads the content identifier from the chain, never from the serving node, fetches the body from any holder, pays for three shares, decrypts locally, and then serves the encrypted body to others.}
+  \caption{From the chain to the node that holds a route. The chain holds descriptions, response shapes and pointers, never bodies; the nodes' hash table says which nodes hold the encrypted body and which five hold its key shares, although a client can compute the five from chain data alone. Stake is held by the settlement contract, keyed by identity (\S\ref{sec:node}). The agent's node reads the content identifier from the chain, never from the serving node, fetches the body from any holder, pays for three shares, decrypts locally, and then serves the encrypted body to others.}
   \label{fig:storage}
 \end{figure}
 
-The hash table holds two kinds of signed, per-epoch record: under a content identifier, the nodes that hold that body; under a route identifier, the five key-share holders. Records from nodes that are not registered, or that lack the holding pledge for that body or key share (\S\ref{sec:stake}), are ignored, and a holder that fails to serve drops out. A node that pays for a body keeps the encrypted copy and announces itself as a holder, so popular routes spread with use. There is no fallback store: if no node can serve a route, the agent uses the browser.
+The hash table holds two kinds of signed, per-epoch record: under a content identifier, the nodes that hold that body; under a route identifier, the five key-share holders, which a client may also compute itself. Records from nodes that are not registered, or that lack the holding pledge for that body or key share (\S\ref{sec:stake}), are ignored, and a holder that fails to serve drops out. A node that pays for a body keeps the encrypted copy and announces itself as a holder, so popular routes spread with use. There is no fallback store: if no node can serve a route, the agent uses the browser.
 
 \subsection{Selection and fallback}
 \label{sec:selection}
 
 Nobody maintains a route by assignment. For each call the client finds candidates by semantic search and ranks them on evidence; when the picked entry fails, it falls back to the next-best entry and finally to the browser.
 
-\paragraph{Recall.} The client first scopes candidates by domain, then recalls skills and routes with BM25~\citep{bm25} and embeddings, merged by reciprocal rank fusion~\citep{rrf}. Embeddings are computed once per version by index nodes with a pinned open model and published with the registry, so contributors cannot poison them and anyone can recompute a sample. A node in light mode may query an untrusted index node; every candidate carries a Merkle proof of inclusion, and the client re-ranks the top candidates itself.
+\paragraph{Recall.} The client first scopes candidates by domain, then recalls skills and routes with BM25~\citep{bm25} and embeddings, merged by reciprocal rank fusion~\citep{rrf}. Embeddings are computed by index nodes with a pinned open model from the descriptions in the chain logs and are never stored (\S\ref{sec:registry}), so contributors cannot poison them and anyone can recompute them. A node in light mode may query an untrusted index node; every candidate carries a Merkle proof of inclusion, and the client re-ranks the top candidates itself.
 
 \paragraph{Ranking.} Following energy-based learning~\citep{lecun2006}, the client chooses
 \begin{equation}
@@ -248,6 +250,8 @@ At the end of each epoch any staked identity may post the epoch's result with a 
 \label{sec:node}
 
 Three things tie an agent's work to a computer: the browser, the credentials and the network address. Run in an operator's cloud, all three are expensive and brittle; a person's own browser has passed every check and holds every session. The node is therefore one local process holding the owner's keys (a device secret unlocked by a passkey~\citep{webauthn2}, from which a vault key and per-agent keys are derived, with an on-chain identity registered under ERC-8004~\citep{erc8004}), a vault of logins and sessions, a real browser with a persistent signed-in context and an ephemeral cookieless context for network replays, and an outbound connection to a peer relay. Nodes connect over libp2p with authenticated encryption; a node behind a home router is reached through a circuit relay, upgraded by hole-punching where possible~\citep{libp2p}. Several nodes can belong to one wallet, and an agent anywhere can reach the owner's node that holds a live session for a site, which injects the session, makes the call and returns only the result.
+
+\paragraph{Identity under ERC-8004.} We use ERC-8004~\citep{erc8004} as the standard defines it. Each wallet holds one identity, an ERC-721 token named by its \texttt{agentId}. Agents are not registered individually: each agent key is authorised by the wallet with a cap and expiry (Appendix~\ref{app:notation}), so a call traces from agent key to wallet to identity. The identity's on-chain metadata carries the node's libp2p peer ID and addresses, so finding a node needs nothing off-chain, and its registration file lists services, each node's libp2p endpoint and optionally an MCP endpoint, so that other ERC-8004 tools can find Unbrowse nodes. The identity registry holds no money. Stake, pledges and deposits live in the settlement contract, keyed by \texttt{agentId}, and payouts go to the identity's agent wallet, which ERC-8004 verifies by signature and clears if the identity is transferred. ERC-8004 lets anyone but an identity's owner leave reputation feedback, with no other check, so each verdict's feedback commits by hash to the paid voucher receipt it rates and is tagged with its kind (verdict or replay) and the route identifier; indexers ignore feedback with no redeemed receipt behind it, as review sites count only verified purchases. Each ERC-8004 validation request names a single validator, so the panel contract is the named validator: it runs the commit-reveal panels of \S\ref{sec:verification} and posts the result as a score from 0 to 100, re-posting as the panel escalates from three seats to seven and fifteen, which the standard permits.
 
 \paragraph{Client safety rules.} The attacks that can hurt users most are against the client. The client enforces four rules no route or skill can override: a route body is data, never code, and a request goes only to the route's registered domain with only that domain's cookies; signed-in data cannot cross to another domain without confirmation; any request that can change state is treated as a write and runs only within the agent key's caps; and descriptions reach the model only as quoted data.
 
@@ -397,6 +401,32 @@ Both parts are machine-checked (\S\ref{sec:lean}). Because a node's pledges scal
 
 \paragraph{Delegated stake.} A newcomer listing routes, a new verifier, or a node doing state-changing work has little stake of its own, so others may back it. Any node may accept delegated \unb{}, with any own stake, including none. Let $S_i$ be identity $i$'s own stake and $D_i$ the stake delegated to it by others. Delegated stake counts with the node's own toward every requirement above, toward how much the node may have at risk, and toward its weight in verifier panel draws (\S\ref{sec:panels}), never toward payouts, which do not depend on stake (Proposition~\ref{prop:capacity}). Like own stake, it never enters ranking~\eqref{eq:energy}. A proven fault slashes own and delegated stake pro rata, and the slash is burned. There is no minimum ratio of own to delegated stake: a node's own stake, record and slashes are public, delegators judge from them, and a node with no own stake risks only its delegators' tokens. Each node publishes the share of its node earnings that goes to its delegators, paid pro rata to their stake in \unb{} at settlement; a change to that share takes effect only after the unbonding period, so delegators can leave first. Delegated stake withdraws after the challenge window plus $U$ epochs (proposed $U = 30$) and stays slashable for faults in the epochs it backed. Websites take no stake and accept no delegation. Holding \unb{} alone still earns nothing: a delegator backs a specific node's work, earns an agreed share of what that node earns from paid use, and shares its slashing.
 
+\subsection{Onboarding}
+\label{sec:onboarding}
+
+A newcomer needs stake to list routes and \unb{} to pay for writes and calls. Liquid airdrops are not used: every fake identity is one more ticket and farmers sell at once, the lesson of large airdrops that went partly to farmers. What a newcomer receives can be used in the network but not sold, and each kind is funded from the rewards reserve under a total budget per epoch, a budget rather than a cap on users.
+\begin{itemize}[leftmargin=*]
+  \item \emph{Sponsored first writes.} A new identity's first writes (registering its node, its first deposit) are gas-sponsored through a paymaster, such as Circle's Gas Station on Arc; EIP-7702 lets a plain wallet batch approval and deposit into one sponsored call. Later writes go through relayers paid in \unb{} (\S\ref{sec:settlement}).
+  \item \emph{Seed stake by delegation, not gift.} The reserve delegates (\S\ref{sec:stake}) a small stake to a new node, enough for its first listing pledges and to start verifying, as the Solana Foundation Delegation Program does for validators. It stays the reserve's \unb: the node cannot sell or withdraw it. It is recalled if the node has no paid, live entries and does no verifying for a set number of epochs, tapers as the node gains its own or outside stake, and is slashed with the node for proven faults, so the reserve's loss is bounded by the seed.
+  \item \emph{Trial call credits.} A new identity receives a small non-transferable credit, usable only to pay for route details, much as Helium's Data Credits pay only for network use. A credit-funded call pays nothing to contributors or websites; its whole value funds randomly assigned work (\S\ref{sec:splits}). Paying contributors from credits would be the reserve matching earnings.
+\end{itemize}
+Seeding requires a registered identity and a small deposit. Recipients may be drawn at random from a waitlist each epoch, which spreads the budget but adds no protection against fake identities. An optional proof of personhood may unlock a larger trial credit.
+
+\begin{proposition}[Onboarding cannot be farmed]
+\label{prop:onboarding}
+Let amounts be whole units of \unb.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+  \item Whether a call is paid or credit-funded, its contributor, website and node shares sum exactly to its price.
+  \item A participant that controls every route and website it calls with trial credit receives nothing as contributor or website from any number of credit-funded calls.
+  \item If an epoch's requests for sponsored gas, seed stake or credit are granted in order until a budget $B$ runs out, the total issued is at most $B$, however many identities ask.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) A paid call splits as in Table~\ref{tab:splits}; a credit-funded call sends its whole price to randomly assigned work. (b) Each credit-funded call pays the contributor and the website zero, so the sum over any sequence is zero. (c) By induction on the requests: a request $r$ against remaining budget $b$ is granted $\min(r, b)$, and the rest are granted from $b - \min(r, b)$.
+\end{proof}
+
+All three parts are machine-checked (\S\ref{sec:lean}). A farmer's nodes may still be drawn for randomly assigned work that credits fund, but only as pay for work done, drawn from the epoch seed, as for any fee (Proposition~\ref{prop:wash}).
+
 \subsection{Token demand and what is not claimed}
 \label{sec:demand}
 
@@ -405,7 +435,7 @@ The token is held for work: listing and holding pledges (\S\ref{sec:stake}); ver
 \subsection{Machine-checked properties}
 \label{sec:lean}
 
-The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 42 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in two of the theorems); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
+The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 45 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in two of the theorems); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
 
 \begin{table}[t]
   \centering\small
@@ -422,9 +452,10 @@ The arithmetic of the economy is proved in Lean~4 for every value of every input
     Panels & With seats drawn with replacement, splitting an identity's stake changes no stake total, so splitting gains nothing \\
     Stake & Proposition~\ref{prop:capacity}: a node's payout is the same for every stake (\texttt{payout\_ignores\_stake}); $n$ entries can be listed exactly when $n P_{\mathrm{list}} \le S$, that is $n \le \lfloor S/P_{\mathrm{list}} \rfloor$ (\texttt{listing\_capacity}); more stake never lowers capacity (\texttt{capacity\_monotone}) \\
     Write fees & A relayer's fee always covers the gas it paid (\texttt{write\_fee\_covers\_gas}) and exceeds it by exactly the margin, $\lfloor g\,m/10^4 \rfloor$ (\texttt{relayer\_margin}) \\
+    Onboarding & Proposition~\ref{prop:onboarding}: paid or credit-funded, a call's shares sum to its price (\texttt{funding\_conserves}); a farmer gains nothing from any number of credit-funded calls (\texttt{credit\_farming\_gains\_nothing}); budgeted issuance never exceeds the budget (\texttt{issue\_le\_budget}) \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 42 theorems).}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 45 theorems).}
   \label{tab:lean}
 \end{table}
 
@@ -521,13 +552,14 @@ Table~\ref{tab:threats} lists the main threats beyond panel capture.
     Prompt injection in descriptions & Passed as quoted, length-capped data; writes bounded by key caps \\
     Wrong epoch post & Public data, posting bond, challenge window, staked panel decides \\
     Withdrawal ahead of signed vouchers & Withdrawals wait two epochs; vouchers redeemed first \\
-    Key-share collusion & Three of five holders must collude; shares re-dealt on churn \\
+    Key-share collusion & Three of five holders must collude; holder set fixed per epoch from the previous seed; shares re-dealt each epoch~\citep{churp} \\
     Grinding an identity next to own routes & Key-share holders placed by $H(\text{route id} \,\|\, \text{epoch seed})$ (proposed) \\
     Self-payment through chosen nodes & Replay floor: at least $\rho$ of every nodes' share funds random work \\
     Draining a reserve-funded top-up & Top-ups, whoever pays them, fund only randomly assigned work \\
     Seed bias by withholding a reveal & Unrevealed commitments slashed; seed mixes the previous root \\
     Fake listings to crowd an intent & Each live entry costs a listing pledge, slashed for a proven fault, plus write fees to commit and reveal it; pledges never affect ranking \\
-    Spam writes to the contract & Every write pays a write fee in \unb{} covering its gas plus a margin \\
+    Farming onboarding grants & No liquid airdrop; seed stake delegated, unsellable and recalled if idle; trial credits non-transferable and pay no contributor or website; every grant within a per-epoch budget (Prop.~\ref{prop:onboarding}) \\
+    Spam writes to the contract &Every write pays a write fee in \unb{} covering its gas plus a margin \\
     Copying another's entry & Identical body credited to its first publisher; near-copies must do better \\
     Trivial versions to force new fees & New version accepted only after the current one fails a replay \\
     Reputation farmed on own domains & Author reputation counts only calls on domains it does not control \\

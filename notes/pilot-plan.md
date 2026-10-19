@@ -39,6 +39,7 @@ The exploit bounty runs the whole time.
 | 9 | Stake and pledges | Listing and holding pledges per node, relay and index stake, and stake for risky work; whether the proposed $1 and $0.10 pledges deter honest contributors; relayer margins in practice | §24 pledge sizes and relayer margin |
 | 10 | Copying and off-protocol trading | Canary routes on our own test sites: each is published as several entries, each sold to a single buyer, so a call arriving at the site through an entry nobody paid for names who passed it on | "Dark tokens" risk (§18, item 3) |
 | 11 | Stake concentration | Distribution across operators; any coordinated voting on panels | Panel-capture model (arXiv §6.1) |
+| 11b | Onboarding | Sponsored setups used, starter stakes recalled for idleness, trial credits spent, and how many newcomers go on to earn or pay | §25 budgets and recall window |
 | 12 | Network cost vs c_net | Whether the network share covers measured cost without top-ups | Reserve end condition |
 
 A leaderboard of contributors and earnings runs throughout (advisor's recommendation 2), from real pilot data.

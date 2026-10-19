@@ -442,6 +442,54 @@ theorem write_fee_covers_gas (gas m : Nat) : gas ≤ writeFee gas m := by
 theorem relayer_margin (gas m : Nat) : writeFee gas m - gas = gas * m / 10000 := by
   unfold writeFee; omega
 
+/-! ## 11. Onboarding: trial credits and budgets (spec §25) -/
+
+/-- How a call is funded: paid from the payer's own UNB, or from trial credit. -/
+inductive Funding | paid | credit
+
+/-- Contributor and website shares by funding: a credit-funded call pays them nothing. -/
+def contribPaid : Funding → Nat → Nat
+  | .paid, p => contribShare p
+  | .credit, _ => 0
+
+def sitePaid : Funding → Nat → Nat
+  | .paid, p => siteShare p
+  | .credit, _ => 0
+
+/-- Randomly assigned work receives the rest, and all of a credit. -/
+def randomWork : Funding → Nat → Nat
+  | .paid, p => netShare p
+  | .credit, p => p
+
+/-- Either way, the shares add up exactly to the price. -/
+theorem funding_conserves (f : Funding) (p : Nat) :
+    contribPaid f p + sitePaid f p + randomWork f p = p := by
+  cases f
+  · exact split_conserves p
+  · simp [contribPaid, sitePaid, randomWork]
+
+/-- A farmer who owns every route and site it calls with free credits receives
+nothing from any number of credit calls: farming credits is pointless. -/
+theorem credit_farming_gains_nothing (prices : List Nat) :
+    (prices.map fun p => contribPaid .credit p + sitePaid .credit p).sum = 0 := by
+  induction prices with
+  | nil => rfl
+  | cons p ps ih => simp only [List.map_cons, List.sum_cons, contribPaid, sitePaid] at *; omega
+
+/-- Budgeted issuance (sponsored gas, seed stake, trial credits): requests are
+granted in order until the epoch's budget runs out. -/
+def issue : Nat → List Nat → List Nat
+  | _, [] => []
+  | b, r :: rs => min r b :: issue (b - min r b) rs
+
+/-- However many identities ask, issuance never exceeds the budget. -/
+theorem issue_le_budget (b : Nat) (rs : List Nat) : (issue b rs).sum ≤ b := by
+  induction rs generalizing b with
+  | nil => simp [issue]
+  | cons r rs ih =>
+    have := ih (b - min r b)
+    simp only [issue, List.sum_cons]; omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -487,3 +535,5 @@ open Unb in
 #print axioms Unb.round_trip_cost
 #print axioms Unb.listing_capacity
 #print axioms Unb.relayer_margin
+#print axioms Unb.credit_farming_gains_nothing
+#print axioms Unb.issue_le_budget

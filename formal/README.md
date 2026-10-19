@@ -32,6 +32,9 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | Capacity stake (§24) | `payout_ignores_stake` | A node's payout doesn't depend on its stake: stake never holds back earnings |
 | | `listing_capacity`, `capacity_monotone` | With pledge P per listed entry, a node can list n entries exactly when n·P ≤ stake; more stake never lowers capacity |
 | | `write_fee_covers_gas`, `relayer_margin` | The UNB write fee always covers the relayer's gas, and the relayer earns exactly the margin |
+| Onboarding (§25) | `funding_conserves` | Paid or credit-funded, a call's shares add up exactly to its price |
+| | **`credit_farming_gains_nothing`** | A farmer who owns every route and site it calls with free trial credits receives nothing, over any number of calls |
+| | `issue_le_budget` | Budgeted issuance (sponsored gas, seed stake, trial credits) never exceeds the epoch's budget, however many identities ask. Seed stake's loss to slashing is bounded by `slash_split` |
 | Panels | `split_identity_neutral` | With seats drawn with replacement by stake, splitting an identity changes no stake total, so it gains nothing |
 
 ## What is not proved here
@@ -45,3 +48,4 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 - **2026-10-19:** the earning cap was removed (spec §22). Its theorems (`cap_conserves`, `cap_price_neutral`, `stake_needed`, `ramp_conserves`, `lock_conserves` and others) were deleted with it; they are in git history at commit 4a77925.
 - **2026-10-19:** the 10% panel-weight cap and the 10% own-stake minimum were removed (spec §23), and the cap theorems (`capped_weight_le`, `split_never_lowers_capped`) with them. 37 theorems remain.
 - **2026-10-19:** capacity stake and UNB write fees added (spec §24). 42 theorems.
+- **2026-10-19:** onboarding (spec §25): trial credits pay no contributor or site; budgeted issuance. 45 theorems.
