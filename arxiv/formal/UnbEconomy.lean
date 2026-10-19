@@ -333,6 +333,95 @@ theorem split_identity_neutral (l r : List Nat) (s s1 s2 : Nat) (h : s1 + s2 = s
     (l ++ s1 :: s2 :: r).sum = (l ++ s :: r).sum := by
   simp [List.sum_append, List.sum_cons]; omega
 
+/-! ## 8. Delegated stake (spec §20.2)
+
+A node holds its own stake `o` and delegated stake `d`. It publishes the share
+(basis points) of its earnings that goes to its delegators. -/
+
+/-- Delegators' payout from a node's earnings `e` at share `b` (bps), rounded down. -/
+def delegatorPayout (e b : Nat) : Nat := e * b / 10000
+/-- What the node keeps. -/
+def nodeKeeps (e b : Nat) : Nat := e - delegatorPayout e b
+
+theorem delegatorPayout_le (e b : Nat) (hb : b ≤ 10000) : delegatorPayout e b ≤ e := by
+  unfold delegatorPayout
+  have h1 : e * b ≤ e * 10000 := Nat.mul_le_mul_left e hb
+  have h2 : e * b / 10000 ≤ e * 10000 / 10000 := Nat.div_le_div_right h1
+  rwa [Nat.mul_div_cancel e (by decide : 0 < 10000)] at h2
+
+/-- The node's part plus its delegators' part is exactly what it earned. -/
+theorem delegation_split_conserves (e b : Nat) (hb : b ≤ 10000) :
+    nodeKeeps e b + delegatorPayout e b = e := by
+  have := delegatorPayout_le e b hb; unfold nodeKeeps; omega
+
+/-- Pro-rata slash of `x` across own stake `o` and delegated stake `d`: the
+delegated part is rounded down, the node bears the remainder. -/
+def slashDel (o d x : Nat) : Nat := x * d / (o + d)
+def slashOwn (o d x : Nat) : Nat := x - slashDel o d x
+
+private theorem sub_le_mul_div (o d x : Nat) (hx : x ≤ o + d) :
+    x - o ≤ x * d / (o + d) := by
+  by_cases h0 : o + d = 0
+  · have : x = 0 := by omega
+    subst this; simp
+  · apply (Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero h0)).2
+    by_cases hxo : x ≤ o
+    · simp [Nat.sub_eq_zero_of_le hxo]
+    · obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_le hxo)
+      have hy : y ≤ d := by omega
+      have h1 : y * o ≤ d * o := Nat.mul_le_mul_right o hy
+      have e1 : (o + y - o) * (o + d) = y * o + y * d := by
+        rw [Nat.add_sub_cancel_left, Nat.mul_add]
+      have e2 : (o + y) * d = o * d + y * d := Nat.add_mul o y d
+      have e3 : d * o = o * d := Nat.mul_comm d o
+      omega
+
+/-- A slash never exceeds the stake, splits exactly, and takes no more from
+either side than it holds. -/
+theorem slash_split (o d x : Nat) (hx : x ≤ o + d) :
+    slashOwn o d x + slashDel o d x = x ∧ slashDel o d x ≤ d ∧ slashOwn o d x ≤ o := by
+  have hd : slashDel o d x ≤ d := by
+    unfold slashDel
+    by_cases h0 : o + d = 0
+    · simp [h0]
+    · apply (Nat.div_le_iff_le_mul_add_pred (Nat.pos_of_ne_zero h0)).2
+      have : x * d ≤ (o + d) * d := Nat.mul_le_mul_right d hx
+      have : (o + d) * d = d * (o + d) := Nat.mul_comm _ _
+      omega
+  have ho : x - o ≤ slashDel o d x := sub_le_mul_div o d x hx
+  have hx2 : slashDel o d x ≤ x := by
+    unfold slashDel
+    by_cases h0 : o + d = 0
+    · simp [h0]
+    · have h1 : x * d ≤ x * (o + d) := Nat.mul_le_mul_left x (Nat.le_add_left d o)
+      have h2 := Nat.div_le_div_right (c := o + d) h1
+      rwa [Nat.mul_div_cancel x (Nat.pos_of_ne_zero h0)] at h2
+  refine ⟨?_, hd, ?_⟩ <;> unfold slashOwn <;> omega
+
+/-- Delegation can only raise a node's earning cap. -/
+theorem delegation_raises_cap (a o d k : Nat) : capOf a o k ≤ capOf a (o + d) k := by
+  unfold capOf; have := Nat.div_le_div_right (c := k) (Nat.le_add_right o d); omega
+
+/-- Price neutrality still holds with delegated stake counted in. -/
+theorem cap_price_neutral_delegated (e o d k π : Nat) (hπ : 0 < π) :
+    k * e * π ≤ (o + d) * π ↔ k * e ≤ o + d := cap_price_neutral e (o + d) k π hπ
+
+/-- FINDING. A per-identity cap on panel weight bounds one identity ... -/
+def cappedWeight (s cap : Nat) : Nat := min s cap
+
+theorem capped_weight_le (s cap : Nat) : cappedWeight s cap ≤ cap := Nat.min_le_right s cap
+
+/-- ... but splitting stake across identities defeats it: 30 units capped at 10
+weigh 10 as one identity and 30 as three. The cap limits accidental
+concentration through delegation, not a coalition that can split. -/
+example : cappedWeight 30 10 < cappedWeight 10 10 + cappedWeight 10 10 + cappedWeight 10 10 := by decide
+
+/-- Splitting never lowers total capped weight. -/
+theorem split_never_lowers_capped (s1 s2 cap : Nat) :
+    cappedWeight (s1 + s2) cap ≤ cappedWeight s1 cap + cappedWeight s2 cap := by
+  simp only [cappedWeight, Nat.min_def]
+  split <;> split <;> split <;> omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -360,3 +449,6 @@ open Unb in
 #print axioms Unb.revenue_below_savings
 #print axioms Unb.circulating_never_grows
 #print axioms Unb.split_identity_neutral
+#print axioms Unb.delegation_split_conserves
+#print axioms Unb.slash_split
+#print axioms Unb.split_never_lowers_capped

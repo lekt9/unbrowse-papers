@@ -4,6 +4,7 @@ import AppKit
 let args = CommandLine.arguments
 let doc = PDFDocument(url: URL(fileURLWithPath: args[1]))!
 let outDir = args[2]
+try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 let scale: CGFloat = 1.6
 print("pages:", doc.pageCount)
 for i in 0..<doc.pageCount {

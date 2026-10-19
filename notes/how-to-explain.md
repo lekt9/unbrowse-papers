@@ -1,6 +1,6 @@
 # How to explain Unbrowse: short, correct answers (internal)
 
-For meetings with advisors, investors and partners. Each answer matches `notes/unb-spec.md` (§§14–19). The questions are the ones actually asked on 19 October 2026. Where an answer given in that meeting drifted from the spec, the drift is noted so it isn't repeated.
+For meetings with advisors, investors and partners. Each answer matches `notes/unb-spec.md` (§§14–20). The questions are the ones actually asked on 19 October 2026. Where an answer given in that meeting drifted from the spec, the drift is noted so it isn't repeated.
 
 ## The network
 
@@ -42,13 +42,20 @@ Panels are drawn at random, commit before they reveal, never check their own wor
 **Is the token for users or for investors?**
 It's one token with two different roles, and they must be explained apart.
 - **Nodes (users)** earn UNB for routes they learned and work they do, and spend UNB on routes they need.
-- **Holders** hold UNB. Holding earns nothing and secures nothing. Stake secures checking only if that identity actually runs a node and does replays. Verifiers are paid per replay, not for holding.
+- **Holders** hold UNB. Holding alone earns nothing and secures nothing.
+- **Delegators** are holders who back a specific working node with their stake (spec §20.2). That stake counts toward the node's earning cap and its verifier weight. Delegators get the share of that node's earnings the node publishes, and they are slashed with it if it cheats. They back work and share its risk; there is no guaranteed return.
 
-*Drift to avoid:* "people who bet on the token secure the network." Only staked verifiers who do the work secure it.
+*Drift to avoid:* "people who bet on the token secure the network." Only stake that backs working, verifying nodes secures it, and it can be slashed.
 
 **Does the token go up when the network is used?**
 Use creates demand for UNB: agents need it to pay, and earning needs stake. But nothing guarantees the price. It's set by the market, there's no price floor, and it can fall.
 *Drift to avoid:* "every time this exchange happens you get more money." That's a return promise. Never say it.
+
+**Do builders have to deal with a token?**
+No. They fund with a card or USDC, the node buys the UNB it needs automatically, and prices show as dollar estimates. UNB is the settlement layer underneath. Prices are still set in UNB, so a call's dollar cost can move until contributors reprice. Don't promise stable dollar prices.
+
+**Will you buy back tokens or defend a price?**
+No. There's no buyback and no price floor. A market maker at launch only provides liquidity (quotes and depth); it never generates volume.
 
 **What if UNB's price shoots up and calls get too expensive?**
 Prices are set in UNB by each contributor, and they compete. When UNB rises, competitors undercut, so a call's dollar cost drifts back toward cost, but only as fast as they reprice.
@@ -66,12 +73,16 @@ There's no protocol cut: fees go 60% to the contributor, 30% to the website and 
 
 *Drift to avoid:* "non-profit for me" and "a split for the protocol." Neither is true.
 
+**Do partners get tokens?**
+Any partner allocation (for example the 0.5% promised to an early partner) comes out of the 30% treasury, vested, and is disclosed before launch with the partner named.
+
 **Why would anyone pay instead of copying?**
 Copies go stale as sites change. Route details are encrypted and released only against payment. Sites that opt in admit only paid agents. Copying isn't prevented, it's just the worse deal.
 
 ## Never say
 
-- That holding UNB earns anything, or that the price will rise.
+- That holding UNB earns anything, or that the price will rise. Delegation earns a share of a working node's earnings and carries its slashing risk; describe it that way, never as yield on holding.
+- Launch market cap targets, volume plans or buybacks.
 - That the network is "fully decentralised" today (it's design, Phase 1 on testnet first).
 - Coverage as universal. "Works on every website" is through fallback; 42 of 100 fresh sites replay with no browser.
 - Unverified incidents as fact (for example the Hugging Face agent story) without a source.

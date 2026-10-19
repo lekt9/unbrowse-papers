@@ -27,6 +27,10 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `dollar_cap_can_tighten` | Under §14's dollar earnings a price fall could break the cap: the stabiliser §17 gave up |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
 | Supply | `run_total`, `run_burned`, `circulating_never_grows` | Over any sequence of payments (payer- or reserve-funded top-ups), stakes, slashes and cash-outs, total supply is constant, burns are permanent and circulating supply never grows |
+| Delegated stake (§20.2) | `delegatorPayout_le`, `delegation_split_conserves` | A node's part plus its delegators' part is exactly what it earned |
+| | `slash_split` | A pro-rata slash splits exactly and never takes more from the node or its delegators than they hold |
+| | `delegation_raises_cap`, `cap_price_neutral_delegated` | Delegation only raises the earning cap, and the cap stays price-neutral with delegated stake counted |
+| | **`capped_weight_le`, `split_never_lowers_capped`** | **Finding:** a per-identity cap on panel weight bounds one identity, but splitting stake across identities never lowers total capped weight, so the cap stops accidental concentration, not a coalition |
 | Panels | `split_identity_neutral` | With seats drawn with replacement by stake, splitting an identity changes no stake total, so it gains nothing |
 
 ## What is not proved here

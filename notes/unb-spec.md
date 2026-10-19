@@ -748,3 +748,47 @@ A self-payer that owns the route and the site and runs the nodes it chooses to p
 **Also found (no rule change):** if replays measure fewer failures than truly happen, an honest payer is charged for calls that really failed (`honest_overcharge`). "Pay only for what works" holds up to the accuracy of the replay-measured failure rate; the pilot should measure that error.
 
 **Parameters:** ρ (proposed 50% of the network share), and the seed used to place key-share holders.
+
+## 20. Tokenomics meeting: dollars on screen, delegated stake, launch guardrails (owner, 2026-10-19)
+
+Source: Granola notes "Tokenomics and utility insights" (19 October 2026, AI-summarised; it writes UNB as "UMB"). Owner's decisions on the points where the notes conflicted with §§14–19 are marked **Decided**.
+
+### 20.1 Paying: dollars on screen, UNB underneath
+- **Decided:** prices stay **set in UNB** (§17 stands). Earners stay **paid in UNB** (§15 stands).
+- **Decided:** builders and enterprises fund in dollars, by card or USDC. The node **buys the UNB it needs automatically** through the pool. This was "recommended, not decided" in §17 and is now the design.
+- **Decided:** apps and docs show prices and balances as **dollar estimates** at the pool's time-weighted price, labelled as estimates. UNB is the settlement layer.
+- **Honest limit:** the notes' "builders never think about UNB fluctuations" is the aim of the interface, not a property. With prices set in UNB, a call's dollar cost moves with UNB until contributors reprice (§17). Budgets and agent caps can be entered as dollar estimates and are converted when set. Never claim stable dollar prices.
+
+### 20.2 Delegated stake (decided; parameters proposed)
+Agreed as the answer to the seeding and trust problem: a new contributor or verifier can be backed by others' stake.
+- **What delegation does:** any staked node may accept delegated UNB. Delegated stake counts, with the node's own, toward:
+  - its earning cap: E ≤ a + (S_own + S_delegated) / k;
+  - how much it may have at risk;
+  - its weight in verifier panel draws.
+- **Never ranking.** Delegated stake never affects route or skill ranking, as with own stake (§1).
+- **Slashed together.** A proven fault slashes the node's own and delegated stake pro rata, and burns it.
+- **Skin in the game.** A node's own stake must be at least 10% of its total stake (proposed).
+- **Delegators' share.** Each node publishes the share of its node earnings (contributor, skill author and service) that goes to its delegators, pro rata to their stake, paid in UNB at settlement. A change to the share takes effect only after the unbonding period, so delegators can leave first.
+- **Unbonding.** Delegated stake withdraws after the challenge window plus U epochs (proposed 30). It stays slashable for faults in the epochs it backed.
+- **Concentration.** Delegated stake counts toward the node's share in the activation rule (no operator above 10% of stake). In panel draws an identity's weight is capped at 10% of total stake (proposed), so delegators piling onto one popular node cannot hand it a dominant share of seats.
+- **What the cap does not do (proved, `split_never_lowers_capped`):** a coalition that splits its stake across identities is not limited by a per-identity cap; splitting never lowers total capped weight (30 units capped at 10 weigh 10 as one identity, 30 as three). The defence against a coalition remains the honest-majority assumption and the panel model (arXiv §6.1), not the cap.
+- **Websites** take no stake and no delegation (they are exempt from the cap).
+- **Amends §14 and §17:** "no yield" now reads "no yield for holding". A delegator's share comes from a node's earnings from paid use, never from issuance; there are still no emissions and no buyback.
+- **Holding is unchanged:** holding UNB alone earns nothing. Delegating backs a specific node's work, earns an agreed share of what that node earns from paid use, and shares its slashing.
+- **Legal:** a share of earnings for delegated stake is a yield. The Singapore legal opinion must cover delegation before launch.
+
+### 20.3 Launch guardrails
+- **Decided:** **no buyback and no price floor** (unchanged). The notes' buy-back guardrail is not adopted. It stays an idea pending the action item below. The earlier Foundry launch needed a buyback of about $1.5M, which consumed significant runway.
+- **Decided:** a market maker at launch **provides liquidity only**: two-sided quotes and pool depth, disclosed. It **never generates volume**, and there is no coordinated buying (whitepaper §18, "Promotion"). The notes' "~$20k of volume" plan is replaced by this.
+- **Internal planning figures (never public):** about $1M market cap at launch; the company holds the 30% treasury going in; VC outreach is deprioritised for now.
+- **Sequencing:** the advisor's closed testnet pilot (§18, `notes/pilot-plan.md`) comes before the token launch.
+- **Partner allocation:** 0.5% of supply was promised to a personal-agent company as an early partner. It comes from the 30% treasury, vested, and is disclosed before launch with the partner named. This replaces "ecosystem partners are paid in cash" as an absolute.
+- **Framing:** a utility token required for the protocol to work, closer to DePIN (Filecoin) than to a meme coin (consistent with §16). No minting; distribution through the initial allocation and public pool.
+
+### 20.4 Open, from the notes
+- **Route discovery fee:** "enterprises pay to be discoverable on-chain, then earn from traffic". Read consistently with the spec, an enterprise publishes its own routes, paying the gas to commit them, and earns as contributor (60%) and as the website (30%). Any separate listing fee must never buy ranking. To be specified.
+
+### 20.5 Action items
+1. **Legal:** check Singapore precedent on token buy-back guardrails, and add delegated-stake yield and market-making terms to the legal opinion's scope.
+2. **Delegated stake:** specified above. Contract functions and build gates in the Phase 1 spec; proofs in `formal/`.
+3. **Dollar-facing interface:** auto-buy UNB from a card or USDC balance, with dollar estimates throughout the node app (PRD).
