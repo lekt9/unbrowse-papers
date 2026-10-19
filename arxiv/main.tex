@@ -1,0 +1,602 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\cnet}{c_{\mathrm{net}}}
+\newcommand{\unb}{\textup{\textsc{unb}}}
+\newcommand{\status}[1]{\textsf{\small[#1]}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{Unbrowse: A Verified, Peer-to-Peer Registry of\\ Websites' Internal APIs for AI Agents}
+\author{Lewis Tham\\[2pt] \small Unbrowse\\ \small\texttt{lewis@unbrowse.ai}}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Most AI agents reach websites the way people do: a model drives a browser and the work is discarded when the task ends. Yet every modern website is a client of its own backend, and the first-party requests its pages make are an API an agent could call directly. Learning such a route is expensive and reusing it is cheap, so the value lies in shared, current knowledge of which routes exist and still work, knowledge that decays as sites change. We present Unbrowse, a protocol and reference implementation for keeping that knowledge as a commons. Every agent runs a node that learns routes passively from the pages it loads, publishes scrubbed recipes to an append-only registry, and calls routes from the user's own machine under the user's own session. Routes stay working by selection rather than assignment: entries compete for each intent, the client ranks them on replay-backed evidence and price, and falls back to the next-best entry, then the browser, paying only for the attempt that worked. Escalating panels of staked verifiers re-run a sample of calls. Route details are encrypted, their keys threshold-shared among storing nodes and released against signed vouchers settled optimistically on-chain, with each fee split between the contributor, the website the route calls, and the serving nodes. We prove that self-payment is loss-making, that capping claimed failures removes the gain from misreporting, and that a stake-based earning cap denominated in one unit is price-neutral. An exact model of panel capture shows that drawing verifier seats without replacement from a small operator set rewards stake splitting, which motivates drawing with replacement. We report a 3.6$\times$ mean latency reduction from route reuse, browserless replay on 42 of 100 fresh sites, and an end-to-end purchase replayed over HTTP behind bot protection; the economy itself is not yet evaluated.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Agents mostly reach websites the way people do. A model drives a browser, waits for scripts, reads the page, clicks and reads again~\citep{react,webarena,mind2web,webvoyager}. The work is done once per agent per task and then thrown away, so the next agent starts from nothing. Its cost grows with the number of agents, not with the size of the web.
+
+Underneath the page there is usually something better. When a person presses \emph{search}, the page sends a request to the site's own backend, structured data comes back, and the page draws it. These first-party requests, often called internal APIs, are what an agent needs. On a 94-domain benchmark, calling a previously learned route took a mean of 950\,ms against 3{,}404\,ms for browser automation on the same tasks, a 3.6$\times$ mean and 5.4$\times$ median speed-up~\citep{tham2026internal}.
+
+The prevailing alternative is to wait for websites to publish interfaces for agents, such as Model Context Protocol servers~\citep{mcp}. Progress is slow even at the top of the web: of the 726 reachable sites in the Tranco top 1{,}000, 37 ran their own MCP server when we probed them on 1~October~2026, and in a survey of 425 sites that agents use, no official API covered the agent's task on 85\% of them. The interfaces agents need already exist inside the sites; what is missing is a map of them.
+
+One way to keep that map is a company that learns routes, stores them and makes calls for its customers. We operate such a service, and its limits are structural. It sees every request and response; it must hold credentials to reach anything behind a sign-in; its calls come from datacenter addresses that sites distrust; its coverage is bounded by its own budget; and it can withdraw the map. Operating it also taught us that when one operator pays for cloud indexers, browsers and proxies, the service ends up only slightly cheaper than an agent driving a browser itself.
+
+This paper describes the alternative: a registry in which knowledge of a route is shared while the call stays with the user, and in which the claim that a route still works is checked by parties with something to lose. The hard part is not discovery but maintenance. Freshness is non-rival and hard to exclude, so usage fees alone under-supply it~\citep{samuelson1954}, and the cost of neglect falls on callers rather than on whoever mapped the route~\citep{pigou1920}. We treat the registry as a common-pool resource in Ostrom's sense~\citep{ostrom1990} and implement its institutions mechanically: boundaries become stake and identity, graduated sanctions become losing calls to better entries and slashing only for proven faults, and monitoring becomes verification by parties who did not publish the route.
+
+\paragraph{Contributions.}
+\begin{itemize}
+  \item A protocol in which every agent runs a node that learns, publishes, stores, serves and verifies routes, with no central server on the call path (\S\ref{sec:design}).
+  \item Upkeep by selection and fallback over an append-only log, so that no party is assigned maintenance and callers are never stranded by a broken route (\S\ref{sec:selection}).
+  \item An incentive design with free search, usage-priced route details, a per-domain share for the website a route calls, a measured cost floor for network services, and a stake-based earning cap, together with propositions on self-payment, failure misreporting and price-neutrality (\S\ref{sec:incentives}).
+  \item An exact model of verifier-panel capture under escalation, including a finite-operator analysis showing that seat draws without replacement reward stake splitting (\S\ref{sec:security}).
+  \item An account of what is built and measured, and of what is not (\S\ref{sec:eval}).
+\end{itemize}
+
+\paragraph{Status.} We label components \status{Live} if they run in our hosted service, \status{Built} if they exist as tested code that is not deployed, and \status{Design} if they are specified here and not yet built. The decentralised protocol is largely \status{Design}. No token exists at the time of writing.\footnote{This paper describes a protocol under design. It is not an offer or solicitation to buy or sell any token or security, and all parameters are proposals.}
+
+\section{Background and related work}
+\label{sec:related}
+
+\paragraph{Web agents.} Much work has agents drive real browsers: ReAct interleaves reasoning and acting~\citep{react}, and WebArena, Mind2Web and WebVoyager evaluate agents on live or simulated sites~\citep{webarena,mind2web,webvoyager}. That work treats the rendered page as the interface. We take the opposite stance, argued in~\citep{tham2026internal}: the browser is a fallback, and the durable interface is the first-party API the page already calls.
+
+\paragraph{Tool and API invocation.} Toolformer teaches a model when to call an API~\citep{toolformer}, Gorilla teaches it to emit correct calls across thousands of them~\citep{gorilla}, and the Model Context Protocol standardises how a model connects to tools~\citep{mcp}. These address one agent's tool use. They do not address what happens when many agents rediscover the same interface, who keeps that knowledge true as sites change, or who pays for discovery.
+
+\paragraph{Provenance and logs.} DECO~\citep{deco} and TLSNotary~\citep{tlsnotary} let a party prove that an HTTPS response came from a given server without trusting the prover, and zkLogin~\citep{zklogin} binds an existing sign-in to a chain address without revealing the link. Certificate Transparency~\citep{rfc6962} is our model for the registry: values off-chain, signed roots on-chain, inclusion proven by Merkle paths~\citep{merkle1987}.
+
+\paragraph{Decentralised work and verification markets.} Truebit separates doing computation from checking it, with a verification game backed by deposits~\citep{truebit}. Bittensor pays miners for work scored by validators under Yuma Consensus~\citep{yuma}; its scraping subnets show both that token incentives produce supply and that participants exploit every weakness in the scoring. Chainlink aggregates oracle reports from staked node operators~\citep{chainlink2}. Storage networks bind earning to collateral: Filecoin providers pledge collateral per sector of stored data~\citep{filecoin}, Sia enforces storage contracts with on-chain storage proofs~\citep{sia}, and Livepeer orchestrators stake to be assigned work~\citep{livepeer}. We keep the separation between doing and checking, reject scoring by similarity or novelty, and, unlike networks whose asset is public and portable, keep route bodies encrypted so that the network's asset cannot be served elsewhere without it.
+
+\paragraph{Paying publishers.} Brave's BAT held unclaimed shares for publishers who had not signed up~\citep{bat}; Cloudflare's pay-per-crawl answers AI crawlers with HTTP 402 and a price~\citep{paypercrawl}; x402 standardises payments over HTTP~\citep{x402}. We reserve a share of every fee for the website a route calls, claimable by domain proof, whether or not the site has heard of the protocol.
+
+\section{System model and goals}
+\label{sec:model}
+
+\paragraph{Parties.} The protocol has three parties. \emph{Nodes} do all the work: every agent runs one (the command-line client or SDK it uses is the node), and a person's browser can run one. Contributor, skill author, storer, relay, indexer, epoch poster and verifier are roles a node plays under one identity, one stake and one reputation. \emph{Websites} serve their existing first-party APIs unchanged and may claim a share of fees by proving control of their domain. The \emph{settlement contract} is immutable code that holds deposits, redeems vouchers, splits fees and activates the network. The organisation that writes the software has no protocol role, no admin keys and no share of fees.
+
+\paragraph{Assumptions.} We assume a blockchain with deterministic finality for settlement and ordering; we use Arc, where blocks are final on commit and gas is paid in USDC~\citep{arcdocs}. We assume standard cryptographic primitives (hashes, EIP-712 signatures, Shamir secret sharing~\citep{shamir1979}), a Kademlia distributed hash table~\citep{kademlia} with authenticated records, and peer connectivity through relays with hole-punching~\citep{libp2p}. For verification we assume that honest identities hold a majority of verifier stake, and we quantify how quickly this assumption degrades (\S\ref{sec:panels}).
+
+\paragraph{Threat model.} Nodes may be rational or malicious: they may publish wrong or harmful routes, copy others' routes, misreport call outcomes to avoid fees, pay themselves to manufacture volume or reputation, collude as verifiers, post false epoch results, withhold data, and create many identities~\citep{douceur2002}. Websites may change their APIs at any time, without notice. We do not defend against a site that lies in its own responses, a global observer correlating timing across the network, coercion of a key holder, or the market price of the token; we name these so that silence does not mislead.
+
+\paragraph{Goals.}
+\begin{enumerate}[label=\textbf{G\arabic*},leftmargin=*]
+  \item \emph{Privacy of use.} Calls, responses, cookies and credentials never leave the user's machine; the shared layer learns only which route was paid for.
+  \item \emph{Freshness without assignment.} A caller is not stranded when a route breaks, and working routes displace broken ones without any party being assigned upkeep.
+  \item \emph{Pay for what works.} Agents pay only for details whose call passed its check, within a bound that misreporting cannot exceed.
+  \item \emph{Independent verification.} No contributor's claim about its own route decides its ranking or its pay.
+  \item \emph{No privileged operator.} No party can take funds except through a payer's signed voucher, change the fee split, or switch the network on early.
+  \item \emph{Compensation for sites.} The website a route calls is paid for every use of it.
+\end{enumerate}
+
+\section{Protocol design}
+\label{sec:design}
+
+Figure~\ref{fig:system} gives an overview. An agent's node searches the registry for free, signs a voucher to the nodes that hold a route's encrypted details, recombines the decryption key from three of five shares, and calls the website's API directly. Each epoch the settlement contract pays the nodes 70\% of each route fee by role and the website 30\%.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/system.pdf}
+  \caption{System overview. The agent's node searches for free (1), pays the nodes holding a route with a voucher (2), receives three of five key shares (3), and calls the website's API directly (4). Each epoch the settlement contract pays nodes by role and the website its share (5). With no route, the node browses, learns and publishes one. The organisation that writes the code has no role.}
+  \label{fig:system}
+\end{figure}
+
+\subsection{Routes}
+\label{sec:routes}
+
+A route maps an intent to a first-party endpoint. It describes how to make a call; it is not a copy of any response.
+
+\begin{definition}[Route entry]
+An entry is a tuple $e = (d, m, u, \theta, a, v, h, j)$ where $d$ is the domain, $m$ the HTTP method, $u$ the endpoint template, $\theta$ the parameter schema, $a$ the session type (none, cookie or bearer; never the secret), $v$ the version, $h$ the content hash of an encrypted route body, and $j$ the contributor. The body carries header recipes, the response schema and extraction rules.
+\end{definition}
+
+\begin{definition}[Route identity]
+A route is identified by $\mathrm{id}(e) = H(d \,\|\, m \,\|\, u \,\|\, \sigma)$, where $\sigma$ is the response shape, the field names and types the route returns.
+\end{definition}
+
+Identity follows what a route returns, not how it is asked, so calls to one endpoint that return one shape are one route, and many entries may compete for it. An entry is named by the hash of its normalised body; an exact copy has the same hash and is credited to whoever published it first, so a newcomer earns only by doing better. Publication is commit-then-reveal: a contributor commits $H(h \,\|\, s)$ for a random salt $s$ and reveals later, and the earliest valid commit decides credit.
+
+\paragraph{Learning and scrubbing.} Routes are learned passively: every page a node's browser loads, whether its owner is browsing or its agent is working, is watched for requests to the site's own backend, and each is compiled into a candidate route. Before publication the node removes cookies, tokens and authorisation headers, replaces concrete values with schema types, turns account-specific identifiers into parameters, discards response bodies, and re-verifies the route in a clean context with an input that was neither recorded nor probed \status{Live}. A deterministic, open-source compiler turns the recording into the route body, so anyone can recompile a recording and check the result, and a recording containing a credential is rejected.
+
+\paragraph{Routes as dependency graphs.} A call often depends on earlier calls. The node traces every value a request sends to its source: an earlier response, a cookie, a user input, a generated identifier, or a computation the page performs. A value computed in JavaScript or WebAssembly, such as a signed header, is stored as a derivation naming the site's own script by URL and hash, its entry function and inputs, and recomputed in a sandbox at call time, so the route stays plain HTTP. The hosted learner builds this graph for responses, cookies, inputs and generated values \status{Live}; recomputing page computations is \status{Built} in the reference node.
+
+\subsection{Registry and storage}
+\label{sec:registry}
+
+The registry is an append-only log of signed entries. Nothing is overwritten, owned or taken down for failing. Each batch commits to the previous one and to a Merkle root over the live entries, and each epoch's root is checkpointed on-chain, as in Certificate Transparency~\citep{rfc6962}. The registry grows with the number of distinct routes on the web, not with agents or calls: at about 500 bytes per entry, a million entries is about 500\,MB. An entry not picked or passed in a replay for $N$ epochs leaves the live set; republishing restores it.
+
+Table~\ref{tab:public} shows the division between public record and private use. A route is public knowledge; a call is not.
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabularx}{\linewidth}{LL}
+    \toprule
+    Recorded publicly & Never recorded \\
+    \midrule
+    Route identifiers, contributors, content hashes, versions & Calls, requests and responses \\
+    Replay outcomes and pass rates & Cookies, tokens, passwords, session state \\
+    Stakes and burned slashes & Page content or user data \\
+    Payments, fee splits and claims & Which person stands behind an agent key \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Public record versus private use. The shared layer sees which route was paid for, never what was sent or received.}
+  \label{tab:public}
+\end{table}
+
+\paragraph{Encrypted bodies and threshold keys.} Every route version is named by its content identifier. Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each body is encrypted under its own key, which is split 3-of-5 by Shamir sharing~\citep{shamir1979} among storing nodes chosen by distance from the route identifier in the hash table, the contributor's own node among them. Any node may hold and serve the encrypted body; a share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/storage.pdf}
+  \caption{From the chain to the node that holds a route. The chain holds only pointers; the nodes' hash table says which nodes hold the encrypted body and which five hold its key shares. The agent's node reads the content identifier from the chain, never from the serving node, fetches the body from any holder, pays for three shares, decrypts locally, and then serves the encrypted body to others.}
+  \label{fig:storage}
+\end{figure}
+
+The hash table holds two kinds of signed, per-epoch record: under a content identifier, the nodes that hold that body; under a route identifier, the five key-share holders. Records from nodes that are not registered and staked are ignored, and a holder that fails to serve drops out. A node that pays for a body keeps the encrypted copy and announces itself as a holder, so popular routes spread with use. There is no fallback store: if no node can serve a route, the agent uses the browser.
+
+\subsection{Selection and fallback}
+\label{sec:selection}
+
+Nobody maintains a route by assignment. For each call the client finds candidates by semantic search and ranks them on evidence; when the picked entry fails, it falls back to the next-best entry and finally to the browser.
+
+\paragraph{Recall.} The client first scopes candidates by domain, then recalls skills and routes with BM25~\citep{bm25} and embeddings, merged by reciprocal rank fusion~\citep{rrf}. Embeddings are computed once per version by index nodes with a pinned open model and published with the registry, so contributors cannot poison them and anyone can recompute a sample. A node in light mode may query an untrusted index node; every candidate carries a Merkle proof of inclusion, and the client re-ranks the top candidates itself.
+
+\paragraph{Ranking.} Following energy-based learning~\citep{lecun2006}, the client chooses
+\begin{equation}
+  r^{*} = \arg\min_{r \in C(x),\; p_r \le \bar{p}} E(x, r),
+  \label{eq:select}
+\end{equation}
+\begin{equation}
+  E(x,r) = -w_1\,\mathrm{sim}(x, d_r) - w_2\,\mathrm{fit}(x, \sigma_r) - w_3\,\rho_r \phi_r + \lambda p_r + w_4\,\mathrm{gap}(d_r, \sigma_r) - w_5 \log(1 + n_r) + w_6\,\ell_r ,
+  \label{eq:energy}
+\end{equation}
+where $C(x)$ is the recalled set for intent $x$, $\bar p$ the agent's budget, $\mathrm{sim}$ the similarity between intent and description $d_r$, $\mathrm{fit}$ the match between the fields the intent needs and the response shape $\sigma_r$, $\rho_r$ replay-backed reputation, $\phi_r$ freshness since the last passing check, $p_r$ price, $\mathrm{gap}$ a penalty where the description claims more than the response shape supports, $n_r$ recent paid uses and $\ell_r$ median latency. The weights are design parameters, not fitted results. Three properties matter. Stake never enters $E$, because a registry ranked by stake becomes pay-for-placement. Popularity enters only logarithmically and below recent results, so a popular entry that breaks drops at once. The gap penalty makes self-written descriptions safe: stuffing a description with claims the response cannot back worsens its rank. A small exploration share of picks goes to entries without a record, in proportion to their contributor's reputation.
+
+\paragraph{Calling.} Algorithm~\ref{alg:call} gives the procedure. The agent never pays for details whose call failed, within a cap on claimed failures (\S\ref{sec:misreport}).
+
+\begin{algorithm}[t]
+  \caption{Calling a route from an agent's node}
+  \label{alg:call}
+  \begin{algorithmic}[1]
+    \Require intent $x$, budget $\bar p$, agent key $k$
+    \If{the local cache holds a working route for $x$} \State call it under the user's session; \Return result \EndIf
+    \State $C \gets$ candidates for $x$ by scoped BM25 and embedding recall, merged by RRF
+    \For{$r$ in $C$ ordered by $E(x, r)$, with $p_r \le \bar p$}
+      \State fetch the encrypted body of $r$ from any holder; check its hash against the chain
+      \State sign a voucher increment for $p_r$; obtain 3 of 5 key shares; decrypt and cache
+      \State call the website's API from the user's machine, under the user's session
+      \If{the response has the promised shape and is non-empty}
+        \State mark the receipt \emph{passed} (charged); \Return result
+      \Else
+        \State mark the receipt \emph{failed} (not charged, within the cap); lower $r$'s rank
+      \EndIf
+    \EndFor
+    \State drive the browser; learn, scrub and publish the routes behind each step \Comment{the miss becomes a route}
+  \end{algorithmic}
+\end{algorithm}
+
+\paragraph{Skills.} Beyond single routes, nodes index \emph{skills}: multi-step workflows that chain routes (search, then details, then checkout). A skill points at routes rather than fixed entries, so the best current entry serves each step. Fetching a skill's workflow definition is its own paid call, separate from route details, because many calls use no skill.
+
+\subsection{Verification}
+\label{sec:verification}
+
+Descriptions are written by those who are paid when a route is chosen, so the network ranks routes on evidence from use, gathered by different parties (Table~\ref{tab:checks}).
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabularx}{\linewidth}{lLL}
+    \toprule
+    Check & Who runs it & What it decides \\
+    \midrule
+    Mechanical success & The caller's client, signed & Whether the payment is charged \\
+    Fit to intent & The caller's agent, on paid uses only & Ranking; weight capped per payer \\
+    Spot-check replay & A random panel of staked verifiers & Ranking, disputes, and whose verdicts count \\
+    Outcome read-back & The caller's client, after a delay & For state-changing routes, a refund within the challenge window \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Who checks what. Payment rests on the one check the caller cannot fake to its own advantage beyond the failure cap; ranking rests on many judgements, weighted by agreement with independent replays.}
+  \label{tab:checks}
+\end{table}
+
+\paragraph{Replay panels.} Each epoch, a seed from an on-chain commit-reveal round among staked verifiers, mixed with the previous epoch's root, selects a sample of public calls and assigns each to a panel. A verifier may not sit on a panel for its own entry, a competing entry on the same route, its own skill or its own calls. Each verifier re-runs the call from its own node with the same inputs and checks the response against the schema; a status of 200 is not success. Results are committed and then revealed, so verifiers cannot copy each other. A unanimous panel of three decides; a split panel escalates to a fresh panel of seven, unanimity again required, and a split seven escalates to fifteen, whose majority is final. Verifiers in the final minority lose a fraction of their stake, which is burned. A verifier is paid a fixed fee per replay on which it agreed with the final verdict, from the network's service share; a verifier that passes everything without calling is in the minority whenever a route has broken. A route's pass rate is the share of its recent replays that passed.
+
+\paragraph{Routes that change state} cannot be re-run. For these, the caller's client signs a structural hash (field names and types, no values) of the real response, and a skill using a write names a read-back route, such as an order's status, that the client runs after a delay. A failed read-back within the challenge window refunds that call. Calls behind a sign-in are compared on structure only, and may carry a proof of origin~\citep{deco,tlsnotary}.
+
+\paragraph{Sanctions.} Stake is slashed only for proven faults: two conflicting signed attestations, a state-changing route published as a read, a recording that leaked a credential, a false replay verdict, or a lost dispute. Slashed stake is burned, so no participant profits from fabricating faults against others. Breakage is not a fault: an entry that worked and later broke because its site changed keeps what it earned and simply stops winning calls.
+
+\subsection{Settlement}
+\label{sec:settlement}
+
+Payments run through the settlement contract. A payer deposits tokens and authorises each agent key with an on-chain cap and expiry; withdrawals wait two epochs, so no payer can leave ahead of what it signed. When the client fetches a route's details, the agent key signs an EIP-712 running voucher (payer, agent, epoch, cumulative amount, and a Merkle root over receipts, each naming the entry, its kind, the amount, and whether the call passed). Only the latest voucher per agent and epoch is redeemed, so nothing goes on-chain per call. A storing node releases its key share against a voucher after checking, through any RPC endpoint, that the payer has a funded deposit and an authorised key.
+
+At the end of each epoch any staked identity may post the epoch's result with a bond: it redeems the vouchers in batches, the contract checking every signature, cap and expiry, and posts the fee shares, verifier pay, refunds and slashes as Merkle roots, with the underlying data in the hash table. Anyone can recompute the roots and challenge them within a challenge window (proposed at seven days); a random staked panel decides, and a wrong poster's bond pays a bounty to the challenger, the remainder burned. The first post that survives the window is final, after which participants claim with Merkle proofs. The same window serves caller disputes. There is no council and no privileged poster. The contract activates by itself only once it observes at least 25 distinct staked operators with none above 10\% of stake; both thresholds are immutable constants. Appendix~\ref{app:contract} gives the interface.
+
+\subsection{The node}
+\label{sec:node}
+
+Three things tie an agent's work to a computer: the browser, the credentials and the network address. Run in an operator's cloud, all three are expensive and brittle; a person's own browser has passed every check and holds every session. The node is therefore one local process holding the owner's keys (a device secret unlocked by a passkey~\citep{webauthn2}, from which a vault key and per-agent keys are derived, with an on-chain identity registered under ERC-8004~\citep{erc8004}), a vault of logins and sessions, a real browser with a persistent signed-in context and an ephemeral cookieless context for network replays, and an outbound connection to a peer relay. Nodes connect over libp2p with authenticated encryption; a node behind a home router is reached through a circuit relay, upgraded by hole-punching where possible~\citep{libp2p}. Several nodes can belong to one wallet, and an agent anywhere can reach the owner's node that holds a live session for a site, which injects the session, makes the call and returns only the result.
+
+\paragraph{Client safety rules.} The attacks that can hurt users most are against the client. The client enforces four rules no route or skill can override: a route body is data, never code, and a request goes only to the route's registered domain with only that domain's cookies; signed-in data cannot cross to another domain without confirmation; any request that can change state is treated as a write and runs only within the agent key's caps; and descriptions reach the model only as quoted data.
+
+\paragraph{Sites behind bot protection.} Routes on protected sites are learned inside the owner's own browser, where the check has already been passed. Calls go out from the calling node's own browser context with that browser's network profile and only that domain's cookies. If the site still challenges, the call runs inside the browser and any challenge meant for a human is handed to the person. The node never solves CAPTCHAs and never forges what a browser would report. A site can opt out, and its routes leave the next registry root.
+
+\section{Incentive design and analysis}
+\label{sec:incentives}
+
+\subsection{Prices and splits}
+
+Searching is free and running a route is free. What an agent pays for is a route's \emph{details}, the body it needs to make the call, when it first fetches them; the node then caches the details and reuses them while the route works. Repeat demand arises because an agent cannot know in advance which routes it will need next, and because sites change. Prices are a free market: each contributor sets its entry's price, skill authors set skill-call prices, and a verified website may opt in to its own price for running its routes. Prices are set in the network's token, \unb; there is no protocol default, and the only floor is the token's smallest unit. Each payment is split as in Table~\ref{tab:splits}.
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabularx}{\linewidth}{lcL}
+    \toprule
+    Payment & Share & Paid to \\
+    \midrule
+    Route details (per fetch) & 60\% & The contributor whose entry was fetched \\
+     & 30\% & The website the route calls, into a per-domain escrow claimable by domain proof~\citep{rfc8615} \\
+     & $\max(10\%,\,\cnet)$ & Nodes: replays, disputes, egress, storage, key-share releases, relays, index queries \\
+    Skill call (per fetch) & 90\% / 10\% & Skill author / nodes \\
+    Site execute price (opt-in) & 90\% / 10\% & Website / nodes \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Payments and splits. When 10\% of a price is below the measured network cost $\cnet$, the payer pays the difference on top. The nodes' share is paid in \unb{} and auto-staked, vesting over 30 epochs.}
+  \label{tab:splits}
+\end{table}
+
+Paying the website makes restricting agents the expensive choice for a site whose page views agents skip. Paying contributors on use rather than submission means a junk route earns nothing. Paying the network funds the checks that make a route worth paying for. Dollar amounts appear only as anchors for protocol quantities (the cost floor, a free earning allowance and minimum stakes), converted to \unb{} at the pool's time-weighted price each epoch.
+
+\subsection{Participation}
+
+\begin{proposition}[Participation constraint]
+\label{prop:participation}
+Let $c_b$ be an agent's cost to discover and complete a task in the browser, $f_r$ the fee for the route details it uses, charged only if the call passes, $q_r$ the probability that every candidate fails so that the agent falls back to the browser, and $\tau_r \ge 0$ the expected cost of the time spent on failed attempts. A cost-minimising agent tries the network first if and only if
+\begin{equation}
+  (1 - q_r)\, f_r + q_r c_b + \tau_r < c_b
+  \quad\Longleftrightarrow\quad
+  f_r < c_b - \frac{\tau_r}{1 - q_r} .
+  \label{eq:participation}
+\end{equation}
+\end{proposition}
+\begin{proof}
+With probability $1 - q_r$ some candidate passes and the agent pays $f_r$; otherwise it pays no fee and completes the task in the browser at cost $c_b$. Failed attempts add $\tau_r$ in expectation. Comparing with $c_b$ and dividing by $1 - q_r > 0$ gives the right-hand form.
+\end{proof}
+
+A conservative sufficient condition, which charges the fee even on failure, is $f_r < (1 - q_r)\,c_b$.
+
+\begin{corollary}
+\label{cor:ceiling}
+For any task on which an agent uses the network, the expected fee it pays, $(1 - q_r) f_r$, is less than the expected browser cost the network avoids, $(1 - q_r) c_b$. Summed over tasks, the network's fee revenue is less than the discovery cost it saves the agents that use it.
+\end{corollary}
+\begin{proof}
+Multiply the right-hand form of~\eqref{eq:participation} by $1 - q_r$: $(1 - q_r) f_r < (1 - q_r) c_b - \tau_r \le (1 - q_r) c_b$.
+\end{proof}
+
+The corollary is the right ceiling for infrastructure, and it ties revenue directly to reliability through $q_r$ and $\tau_r$.
+
+\subsection{Upkeep through competition}
+
+A contributor whose entry is currently picked earns 60\% of every fee for it. Let $c_m$ be its cost of publishing a working replacement when the site changes, $p_f$ the probability of a breaking change over a period, and $R$ the revenue it would lose to competing entries if its own failed. Republishing is rational whenever
+\begin{equation}
+  c_m < p_f\, R .
+  \label{eq:upkeep}
+\end{equation}
+This is an incentive hypothesis rather than a guarantee: revenue makes upkeep rational for any route that earns more than it costs, competition makes it urgent, and fallback means callers do not wait for it.
+
+\subsection{Self-payment}
+
+\begin{proposition}[Self-payment is loss-making]
+\label{prop:wash}
+Let a participant pay a fee $p$ to an entry, and let $\sigma$ be the share of $p$ that returns to parties it controls. Then its loss per fee is $L = (1 - \sigma)\,p + t$, where $t = \max(0, \cnet - 0.1p) \ge 0$ is the cost-floor top-up. Controlling the route and the website, $\sigma = 0.9$ and $L \ge 0.1p$; controlling only the route, $\sigma = 0.6$ and $L \ge 0.4p$.
+\end{proposition}
+\begin{proof}
+Of $p$, the contributor and website shares (60\% and 30\%) can return to the participant; the nodes' share, $\max(0.1p, \cnet)$, is paid to other nodes for service. The top-up $t$ is paid on top of $p$. Hence $L = p - \sigma p + t$.
+\end{proof}
+
+Fabricated volume also buys nothing: no ranking or reward is earned by raw volume, each payer's weight on a route's verdicts is capped, and verdicts are weighted by agreement with independent replays. Trading through the token pool adds a further fee each way. The earning cap below means fake earnings above a small allowance also tie up stake. Formal Sybil resistance for attributed contribution remains open~\citep{douceur2002}; the design removes the payoff rather than the Sybil.
+
+\subsection{Misreporting failures}
+\label{sec:misreport}
+
+Because failed calls are free, a modified client could report every call as failed. The protocol caps claimed failures: each epoch, a payer's claimed failures on an entry beyond that entry's replay-measured failure rate $\hat\phi$ are charged anyway, from the payer's own signed voucher.
+
+\begin{proposition}[No gain from misreporting]
+\label{prop:misreport}
+Let a payer make $N$ fetches of an entry whose true failure rate is $\phi$ and whose replay-measured rate is $\hat\phi$. An honest payer's expected payment is $(1-\phi)Np$. A payer that reports every call as failed pays $(1 - \hat\phi)Np$. Its expected saving is therefore $(\hat\phi - \phi)Np$, bounded by the measurement error of $\hat\phi$.
+\end{proposition}
+\begin{proof}
+Reporting all $N$ as failed, the payer is charged for the failures in excess of $\hat\phi N$, that is $(1 - \hat\phi)N$ fetches. Subtracting the honest expectation gives the saving.
+\end{proof}
+
+With an unbiased replay estimate, misreporting gains nothing in expectation. A modified client can still pay once per version and reuse the details, but this is also the standard client's behaviour, because a version's body is readable only with its key.
+
+\subsection{Earning cap and cost floor}
+
+Earning beyond a small allowance requires stake. Let $E_i$ be identity $i$'s node earnings in a month (contributor, skill author and service shares), $S_i$ its own stake, $a$ a free allowance (proposed \$50 a month, converted at the time-weighted price) and $k$ a divisor (proposed 3). Then
+\begin{equation}
+  E_i \le a + S_i / k .
+  \label{eq:cap}
+\end{equation}
+Earnings above the bound are held for 30 days and released once stake is topped up; after that they roll into the nodes' budget. Websites are exempt. The nodes' share per payment of price $p$ is $s_{\mathrm{net}} = \max(0.1p,\,\cnet)$, where $\cnet$ is the measured network cost of a fetch (serving, key-share release, amortised storage, indexing and replays at the sample rate), published in each epoch post and challengeable.
+
+\begin{proposition}[Price-neutral cap]
+\label{prop:neutral}
+If $E_i$ and $S_i$ are both denominated in \unb{}, a change in the token's market price leaves the stake component of the cap in~\eqref{eq:cap} unchanged.
+\end{proposition}
+\begin{proof}
+A price change by a factor $\pi$ scales the dollar value of both $E_i$ and $S_i$ by $\pi$, so the inequality $E_i \le S_i/k$ holds in \unb{} terms exactly when it held before. Only the allowance $a$, a dollar anchor, changes in \unb{} terms.
+\end{proof}
+
+Proposition~\ref{prop:neutral} has a consequence we state plainly: a falling price does not, through the cap, force nodes to buy. An earlier draft of our design paid earners in a stablecoin and valued stake at market price, which made the cap tighten as the price fell and so induced buying when it was weak. With payouts in \unb{}, that stabiliser is gone.
+
+\subsection{Token demand and what is not claimed}
+
+The token is held for work: stake (about $k$ times each node's monthly earnings, which also covers the verifier stake requirement of \S\ref{sec:panels}), deposits for calls not yet made, and earnings that earners keep to pay for their own agents' calls. Dollar-anchored minimum stakes take more \unb{} when the price is low. Supply is fixed at issuance, slashed stake is burned, and holding earns nothing: there is no yield and no buyback. Earners carry the token's price risk until they spend or cash out. What pushes back on a fall is repricing: contributors compete, so when the token falls a route's dollar income falls and its contributor raises its \unb{} price, and when it rises competitors undercut; a call's dollar cost therefore tends back toward cost, but only as fast as contributors reprice. There is no price floor. If cash-outs outrun paid use the price falls, and nothing in the protocol prevents it. The design avoids forced selling (no emissions, no yield) rather than guaranteeing a price. Paying in a volatile token also burdens demand, because a paying user must acquire and hold an asset whose price moves; topping up the node's balance automatically from a stablecoin or card balance is the mitigation we propose.
+
+\section{Security analysis}
+\label{sec:security}
+
+\subsection{Verifier-panel capture}
+\label{sec:panels}
+
+Suppose verifiers holding a fraction $s < 1/2$ of verifier stake collude to fail a working entry, so that one of theirs is picked, or to pass a broken one. Under escalation they decide a replay by filling all three seats, or all seven after a split, or a majority of fifteen after a second split.
+
+\begin{proposition}[Capture under escalation, with replacement]
+\label{prop:capture}
+If each seat is drawn independently with probability proportional to stake, the coalition decides a replay with probability
+\begin{equation}
+  P_{\mathrm{win}}(s) = s^3 + e_3(s)\left[s^7 + e_7(s)\, P_{15}(s)\right],
+  \qquad e_n(s) = 1 - s^n - (1-s)^n,
+  \label{eq:capture}
+\end{equation}
+where $P_{15}(s) = \sum_{i \ge 8} \binom{15}{i} s^i (1-s)^{15-i}$. Under this draw, splitting a stake across identities does not change $P_{\mathrm{win}}$.
+\end{proposition}
+\begin{proof}
+Each seat is a coalition seat independently with probability $s$. The first panel is captured with probability $s^3$ and splits with probability $e_3$; conditional on a split, a fresh panel of seven is captured with probability $s^7$ and splits with probability $e_7$; and a fresh panel of fifteen is captured by majority with probability $P_{15}$. Splitting stake across identities leaves the per-seat probability $s$ unchanged.
+\end{proof}
+
+Ranking uses an entry's pass rate over recent replays, so pushing out a working entry requires winning most of them; we take six of its last ten. The first columns of Table~\ref{tab:capture} reproduce this model.
+
+\paragraph{Finite operator sets.} At launch the network may have only 25 operators. Seats are then naturally drawn without replacement: one identity cannot occupy two seats of a panel. We computed the capture probability exactly for this case by dynamic programming over (coalition seats, honest seats) under successive weighted sampling~\citep{efraimidis2006}, with honest stake spread over 22 identities and coalition stake over $m$ identities, and cross-checked it by Monte Carlo simulation (40{,}000 trials per configuration; all estimates within 1.96 standard errors of the exact value). The code is included with this paper.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{c ccc c cc cc}
+    \toprule
+     & \multicolumn{3}{c}{With replacement (Prop.~\ref{prop:capture})} & \multicolumn{5}{c}{Without replacement, 22 honest identities} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-9}
+     & One panel & One & Working & \multicolumn{3}{c}{Fewest identities} & \multicolumn{2}{c}{Split over 40} \\
+    \cmidrule(lr){5-7}\cmidrule(lr){8-9}
+    $s$ & of 3 & replay & entry failed & $m$ & replay & failed & replay & failed \\
+    \midrule
+    \csname @@input\endcsname sim/results.tex
+    \bottomrule
+  \end{tabular}
+  \caption{Probability that a colluding coalition with stake share $s$ decides one panel of three by majority, one replay under escalation, or fails a working entry (wins at least 6 of 10 replays). ``Fewest identities'' places the coalition's stake on the fewest operators allowed by a 10\% per-operator cap. Model results, not measurements of a live network.}
+  \label{tab:capture}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{semilogyaxis}[
+      width=0.78\linewidth, height=5.6cm,
+      xlabel={Coalition share of verifier stake, $s$},
+      ylabel={$P(\text{coalition decides a replay})$},
+      xmin=0, xmax=0.5, ymin=1e-5, ymax=1,
+      xtick={0,0.1,0.2,0.3,0.4,0.5}, xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+      legend pos=south east, legend style={font=\footnotesize},
+      grid=major, grid style={gray!20},
+      unbounded coords=jump, filter discard warning=false,
+      tick label style={font=\footnotesize}, label style={font=\small}]
+      \addplot[thick, black] table[x=s, y=binomial] {sim/capture.dat};
+      \addlegendentry{with replacement}
+      \addplot[thick, blue!70!black, dashed] table[x=s, y=few] {sim/capture.dat};
+      \addlegendentry{without; fewest identities}
+      \addplot[thick, red!70!black, dotted] table[x=s, y=sybil] {sim/capture.dat};
+      \addlegendentry{without; split over 40}
+    \end{semilogyaxis}
+  \end{tikzpicture}
+  \caption{Replay capture probability under escalating panels. Drawing seats without replacement from a small honest set rewards a coalition that splits its stake across many identities; drawing with replacement makes splitting neutral.}
+  \label{fig:capture}
+\end{figure}
+
+The results (Table~\ref{tab:capture}, Figure~\ref{fig:capture}) show two effects. A coalition concentrated on few identities is much weaker without replacement, because it cannot fill seven or fifteen seats at all. But a coalition that splits its stake over many identities does \emph{better} than the with-replacement model: each honest seat drawn depletes a small honest pool, raising the coalition's share of the remaining stake. At $s = 0.49$ the probability of failing a working entry rises from 0.30 to 0.44, and at $s = 0.40$ from 0.009 to 0.023. Splitting is cheap, since an identity needs only a deposit and an on-chain registration. We therefore propose drawing seats \emph{with} replacement by stake, an identity drawn twice casting two votes, under which Proposition~\ref{prop:capture} holds exactly and splitting gains nothing.
+
+Every replay the coalition loses burns its stake, and every replay it wins pays only the base fee. Below a third of verifier stake, pushing out a working entry is effectively impossible; near half, it is not. The honest-majority assumption is weakest at launch, when stake is small and cheap to acquire. The activation rule (at least 25 operators, none above 10\%) means a cartel needs at least four operators to pass a third of stake, but the contract counts staked identities, not people. We call verification robust once total verifier stake is worth at least three times one month of the payouts it guards, and disclose the gap until then.
+
+\subsection{Other threats}
+
+Table~\ref{tab:threats} lists the main threats beyond panel capture.
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabularx}{\linewidth}{lL}
+    \toprule
+    Threat & Defence \\
+    \midrule
+    Route body exfiltrating cookies & Requests locked to the route's domain; bodies contain no code \\
+    Skill moving private data across sites & Cross-domain data from a signed-in route needs confirmation \\
+    Write labelled as a read & Client treats any state-changing request as a write; mislabel is slashable \\
+    Prompt injection in descriptions & Passed as quoted, length-capped data; writes bounded by key caps \\
+    Wrong epoch post & Public data, posting bond, challenge window, staked panel decides \\
+    Withdrawal ahead of signed vouchers & Withdrawals wait two epochs; vouchers redeemed first \\
+    Key-share collusion & Three of five holders must collude; shares re-dealt on churn \\
+    Seed bias by withholding a reveal & Unrevealed commitments slashed; seed mixes the previous root \\
+    Copying another's entry & Identical body credited to its first publisher; near-copies must do better \\
+    Trivial versions to force new fees & New version accepted only after the current one fails a replay \\
+    Reputation farmed on own domains & Author reputation counts only calls on domains it does not control \\
+    Many identities within the free allowance & Bounded per identity; deposit and registration required; disclosed \\
+    Bulk copying of the map & Contributors may price by a buyer's published breadth; copies decay \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Threats and defences. The first four rows are enforced by the client and cannot be overridden by a route or skill.}
+  \label{tab:threats}
+\end{table}
+
+\paragraph{Forks and copying.} The client and contracts are open source, so anyone may fork them or modify a client to skip payment. A fork obtains the code and the public listings but not route bodies, which are encrypted and released only against payment; it must buy or relearn the map, and a copy decays as sites change. Every call made with paid details carries a signed receipt alongside the agent's identification under Web Bot Auth~\citep{webbotauth}, and a website that opts in to an execute price admits agent traffic only with a receipt naming a paid execute. A contributor can still republish routes it learned on a fork that pays more; the protocol cannot prevent this, but relearning comes from agent traffic, so a fork needs demand, not just a copy, and held earnings and unvested stake stay behind.
+
+\section{Implementation and evaluation}
+\label{sec:eval}
+
+\paragraph{What exists.} Table~\ref{tab:status} summarises the status of each component. The hosted service learns routes, publishes them through a scrub-and-reverify gate to a public registry (703 sites on 13 October 2026), revalidates and retires broken routes, and keeps logins in a server-side vault whose values the model never sees. The reference node captures traffic passively with no per-site code, builds dependency graphs, and heals routes when a site changes by re-walking the root page and recomputing the chain. The Phase 1 settlement contract passes 45 tests, including that payouts equal redeemed vouchers.
+
+\begin{table}[t]
+  \centering\small
+  \begin{tabularx}{\linewidth}{Ll}
+    \toprule
+    Component & Status \\
+    \midrule
+    Learn a route once and replay it over HTTP without a browser & \status{Live} \\
+    Public registry with scrub and clean re-verification gate; revalidation & \status{Live} \\
+    Vault with references, never values, shown to the model & \status{Live} \\
+    Passive capture without per-site code; self-healing routes & \status{Built} \\
+    End-to-end purchase on a protected checkout, replayed over HTTP & \status{Built} \\
+    Settlement contract (45 tests); protocol core; challenge and slashing & \status{Built} \\
+    Node vault, selection with fallback, panels, vouchers, threshold keys, relays & \status{Design} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Status at the time of writing.}
+  \label{tab:status}
+\end{table}
+
+\paragraph{Reuse.} Over 94 domains on one host, calling a learned route took a mean of 950\,ms against 3{,}404\,ms for browser automation, 3.6$\times$ faster on the mean and 5.4$\times$ on the median, and well-cached routes answered in under 100\,ms~\citep{tham2026internal}. This supports one claim: when a route exists, reusing it is much cheaper than rediscovering it. It does not establish cold-start cost, end-to-end task success, or accuracy on hostile sites.
+
+\paragraph{Coverage.} On 100 real sites driven by a generic script, 42 replayed a new query correctly with no browser (September 2026). A 200-route sample of the public registry answered unseen inputs 83\% of the time with no false successes, against a target of 85\%. The map is real and not yet good enough to be universal. Fallback keeps the agent working on every site: a site with no working route is learned in the browser on first use and reused afterwards; the 42 of 100 measures how often reuse on a fresh site needs no browser at all.
+
+\paragraph{Protected sites.} On 17 October 2026 the reference node bought a ticket end to end on a Singapore ticketing site behind a waiting-room queue, Cloudflare Turnstile and card 3-D Secure, with every step after the first sighting replayed over plain HTTP and a real order paid. The bank's one-time code was accepted as a plain form post; only the final 3-D Secure handoff needed the live page. Checks were passed in the owner's own browser with a persistent per-site profile, and no CAPTCHA-solving service was used. One site shows that the approach can pass these defences, not how often it does.
+
+\paragraph{Decisions on the node.} Most of a node's slow steps are small judgments: which candidate fits a task, which words fill each input, which element to act on. Replacing pattern matching with a fast typed decision model on the hosted service filled tool inputs exactly on 16 of 16 tasks against 1 of 16, chose among candidate tools correctly on 10 of 10 against 5 of 10, and decided a browser step in about 0.4\,s. These are small samples.
+
+\paragraph{Verification model.} Section~\ref{sec:panels} reports the panel-capture model, which is computed rather than measured.
+
+\paragraph{What is not evaluated.} Nothing in Section~\ref{sec:incentives} has been measured. The measurements that would establish it are, in order: the cost per verified route learned by nodes against our own indexer on the same requests; first-call success for paying callers before and after nodes cover a site; how many calls fallback to the next-best entry saves; how long a broken popular entry keeps calls after its site changes; the share of calls disputed and refunded within the challenge window; and faults caught per thousand replays. The cheapest first test needs no token: replay a month of the hosted registry's revalidation history and count the failed calls a next-best entry would have answered.
+
+\section{Discussion and limitations}
+\label{sec:limits}
+
+\paragraph{The success test is the weakest link.} A route can return well-formed but wrong data, and routes behind a sign-in or with side effects can be tested only in part. Everything that rewards honesty depends on verification being able to tell.
+
+\paragraph{The network is easiest to attack when young.} With little stake the honest-majority assumption is cheap to break and a thin market makes the token's price easy to move. The activation thresholds bound this risk without removing it, and one party running several identities can pass the operator count and the cap unseen.
+
+\paragraph{The network inherits its chain.} Ordering, liveness and censorship resistance are the chain's. Arc's validators are a permissioned set at launch, and USDC, used for gas and to buy the token, can be frozen by its issuer. Settlement depends on the contracts and a token pool rather than on Arc's consensus, so a later move is possible as a new deployment users choose, but that is a limitation, not a solved problem. Payments, payers and payees are public on-chain. Optimistic settlement delays claims by one challenge window and needs at least one honest party to recompute each epoch.
+
+\paragraph{Copying is priced, not prevented.} A fetched body can be passed on outside the network. Contributors may price very broad buyers higher, but a buyer can split across identities. The protection is freshness, distribution, and sites that require receipts.
+
+\paragraph{Demand and price.} A launch does not create demand. If agents do not pay for route details, routes earn nothing and every incentive here weakens. Paying in a volatile token can keep paying users away, and there is no price floor (\S\ref{sec:incentives}).
+
+\paragraph{Websites and the law.} Many sites' terms restrict automated access. The design keeps calls on the user's own machine and session, honours robots rules and opt-outs, rate-limits learning and replays per site, never runs through another person's account, and pays sites; whether that suffices varies by jurisdiction and is a question for counsel. The token's regulatory status likewise requires legal review before any launch.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part of that map is keeping it true. We described a registry that records only mappings; a node that every agent runs, holding its owner's keys, logins and browser; entries that accumulate in an append-only log and compete for every call, with fallback when one breaks; verifiers drawn at random who never take the recorder's word; and fees that pay the nodes that learn, serve and check routes and the websites the routes call. Our analysis shows that self-payment and failure misreporting do not pay, that a same-unit earning cap is price-neutral, and that verifier seats should be drawn with replacement. Whether the network deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
+
+\section*{Competing interests}
+The author is the founder of Unbrowse, which develops the software described here and operates the hosted service whose measurements are reported. The protocol's design includes a token; the author and Unbrowse may hold it if it is issued.
+
+\section*{Reproducibility}
+The panel-capture model (Section~\ref{sec:panels}) is computed by \texttt{sim/panels.py}, included with the source of this paper; it uses only the Python standard library and a fixed random seed. Sources for the operational measurements in Section~\ref{sec:eval} are available from the author on request.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+
+\section{Notation}
+\label{app:notation}
+
+\begin{tabularx}{\linewidth}{lL}
+  \toprule
+  Symbol & Meaning \\
+  \midrule
+  $e = (d,m,u,\theta,a,v,h,j)$ & Route entry: domain, method, endpoint template, parameter schema, session type, version, body hash, contributor \\
+  $\sigma$ & Response shape (field names and types) \\
+  $x$, $C(x)$ & Intent; recalled candidate set \\
+  $E(x,r)$ & Ranking energy, Eq.~\eqref{eq:energy} \\
+  $p_r$, $\bar p$ & Price of route $r$; agent's budget \\
+  $\rho_r$, $\phi_r$ & Replay-backed reputation; freshness \\
+  $c_b$, $q_r$, $f_r$, $\tau_r$ & Browser cost; probability all candidates fail; route fee; expected cost of failed attempts \\
+  $\cnet$ & Measured network cost per fetch (cost floor) \\
+  $E_i$, $S_i$, $a$, $k$ & Monthly earnings, stake, free allowance and cap divisor of identity $i$ \\
+  $s$ & Coalition share of verifier stake \\
+  $\phi$, $\hat\phi$ & True and replay-measured failure rate of an entry \\
+  \bottomrule
+\end{tabularx}
+
+\paragraph{Pass rate.} For an entry with recent replay set $Q_r \neq \emptyset$ and final outcomes $o_q \in \{0,1\}$, the pass rate is $c_r = |Q_r|^{-1} \sum_{q \in Q_r} o_q$; an empty set uses an exploration prior.
+
+\paragraph{Domain escrow.} Each epoch, $E_d \leftarrow E_d + 0.3 \sum_{r : d(r) = d} F_r$, where $F_r$ is settled route-detail revenue for routes on domain $d$; opted-in execute proceeds accrue separately at 90\%.
+
+\paragraph{Agent grant.} A wallet authorises an agent key by a grant $g = (pk_{\mathrm{agent}}, \mathrm{cap}, \mathrm{expiry})$ against its funded deposit, revocable on-chain.
+
+\section{Settlement contract interface}
+\label{app:contract}
+
+The Phase 1 contract is immutable, with no owner, no admin keys and no allow-listed poster. Amounts are in \unb, an ERC-20; the contract accepts no native value.
+
+{\footnotesize
+\begin{verbatim}
+contract Settlement {
+  uint32 public immutable minOperators;        // proposed 25
+  uint16 public immutable maxOperatorShareBps; // proposed 1000 (10%)
+  bool   public active;                        // false at deploy; once true, never reset
+  function activate() external;                // anyone; succeeds only if both thresholds hold
+
+  function deposit(uint256 amount) external;
+  function requestWithdraw(uint256 amount) external;   // paid two epochs later
+  function authorizeAgent(address agent, uint256 cap, uint64 expiryBlock) external;
+  function revokeAgent(address agent) external;
+
+  struct Voucher { address payer; address agent; uint64 epoch;
+                   uint256 cumulative; bytes32 receiptRoot; bytes sig; }  // EIP-712
+  function postEpoch(uint64 epoch, Voucher[] calldata vouchers,
+                     uint256 redeemed, bytes32 contributorRoot,
+                     bytes32 domainRoot, bytes32 networkRoot,
+                     bytes32 dataHash) external;   // locks the poster's bond
+  function challenge(uint64 epoch, uint256 post, bytes calldata evidence) external;
+  function commit(bytes32 round, bytes32 hash) external;
+  function reveal(bytes32 round, bytes calldata value, bytes32 salt) external;
+  function dispute(uint64 epoch, bytes32 callId) external;
+  function stake(uint256 amount) external;
+  function unstake(uint256 amount) external;
+  function claim(uint64 epoch, uint256 amount, bytes32[] calldata proof) external;
+  function claimEscrow(bytes32 domainHash, bytes32[] calldata proof) external;
+}
+\end{verbatim}
+}
+
+The fee splits, the rule for the network's share, the escrow rules, the challenge window, the withdrawal delay and the activation thresholds are constants. A new version is a new deployment that users choose to move to.
+
+\end{document}

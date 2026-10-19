@@ -1,0 +1,232 @@
+\begin{thebibliography}{38}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Anthropic}(2024)]{mcp}
+{Anthropic}.
+\newblock {Model Context Protocol}.
+\newblock Specification, \url{https://modelcontextprotocol.io}, 2024.
+
+\bibitem[Baldimtsi et~al.(2024)Baldimtsi, Chalkias, et~al.]{zklogin}
+Foteini Baldimtsi, Konstantinos~Kryptos Chalkias, et~al.
+\newblock {zkLogin}: Privacy-preserving blockchain authentication with existing
+  credentials.
+\newblock In \emph{Proceedings of the {ACM} {SIGSAC} Conference on Computer and
+  Communications Security ({CCS})}, 2024.
+
+\bibitem[{Brave Software}(2017)]{bat}
+{Brave Software}.
+\newblock {Basic Attention Token (BAT)}: Blockchain based digital advertising.
+\newblock White paper, 2017.
+
+\bibitem[Breidenbach et~al.(2021)Breidenbach, Cachin, et~al.]{chainlink2}
+Lorenz Breidenbach, Christian Cachin, et~al.
+\newblock Chainlink 2.0: Next steps in the evolution of decentralized oracle
+  networks.
+\newblock White paper, 2021.
+
+\bibitem[{Circle}(2026)]{arcdocs}
+{Circle}.
+\newblock {Arc} documentation: {EVM} differences, deterministic finality,
+  stablecoin-native model.
+\newblock \url{https://docs.arc.io}, 2026.
+\newblock Accessed October 2026.
+
+\bibitem[{Cloudflare}(2025)]{paypercrawl}
+{Cloudflare}.
+\newblock Introducing pay per crawl: enabling content owners to charge {AI}
+  crawlers for access.
+\newblock Cloudflare blog, 2025.
+
+\bibitem[{Coinbase}(2025)]{x402}
+{Coinbase}.
+\newblock The x402 payment protocol.
+\newblock \url{https://x402.org}, 2025.
+
+\bibitem[Cormack et~al.(2009)Cormack, Clarke, and B{\"u}ttcher]{rrf}
+Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
+\newblock Reciprocal rank fusion outperforms {Condorcet} and individual rank
+  learning methods.
+\newblock In \emph{Proceedings of the 32nd International {ACM} {SIGIR}
+  Conference}, pages 758--759, 2009.
+
+\bibitem[Deng et~al.(2023)Deng, Gu, Zheng, Chen, Stevens, Wang, Sun, and
+  Su]{mind2web}
+Xiang Deng, Yu~Gu, Boyuan Zheng, Shijie Chen, Samuel Stevens, Boshi Wang, Huan
+  Sun, and Yu~Su.
+\newblock {Mind2Web}: Towards a generalist agent for the web.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  ({NeurIPS}), Datasets and Benchmarks Track}, 2023.
+
+\bibitem[Douceur(2002)]{douceur2002}
+John~R. Douceur.
+\newblock The {Sybil} attack.
+\newblock In \emph{Peer-to-Peer Systems: First International Workshop
+  ({IPTPS})}, volume 2429 of \emph{LNCS}, pages 251--260. Springer, 2002.
+
+\bibitem[Efraimidis and Spirakis(2006)]{efraimidis2006}
+Pavlos~S. Efraimidis and Paul~G. Spirakis.
+\newblock Weighted random sampling with a reservoir.
+\newblock \emph{Information Processing Letters}, 97\penalty0 (5):\penalty0
+  181--185, 2006.
+
+\bibitem[He et~al.(2024)He, Yao, Ma, et~al.]{webvoyager}
+Hongliang He, Wenlin Yao, Kaixin Ma, et~al.
+\newblock {WebVoyager}: Building an end-to-end web agent with large multimodal
+  models.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics ({ACL})}, 2024.
+
+\bibitem[{IETF Web Bot Auth Working Group}(2025)]{webbotauth}
+{IETF Web Bot Auth Working Group}.
+\newblock {Web Bot Auth}: {HTTP} message signatures for automated traffic.
+\newblock Internet-Draft, 2025.
+
+\bibitem[Laurie et~al.(2013)Laurie, Langley, and Kasper]{rfc6962}
+Ben Laurie, Adam Langley, and Emilia Kasper.
+\newblock {Certificate Transparency}.
+\newblock RFC 6962, 2013.
+
+\bibitem[LeCun et~al.(2006)LeCun, Chopra, Hadsell, Ranzato, and
+  Huang]{lecun2006}
+Yann LeCun, Sumit Chopra, Raia Hadsell, Marc'Aurelio Ranzato, and Fu~Jie Huang.
+\newblock A tutorial on energy-based learning.
+\newblock In \emph{Predicting Structured Data}. MIT Press, 2006.
+
+\bibitem[{libp2p}(2026)]{libp2p}
+{libp2p}.
+\newblock {Circuit Relay v2} and {Direct Connection Upgrade through Relay
+  (DCUtR)}.
+\newblock libp2p specifications, \url{https://github.com/libp2p/specs}, 2026.
+\newblock Accessed October 2026.
+
+\bibitem[Maymounkov and Mazi{\`e}res(2002)]{kademlia}
+Petar Maymounkov and David Mazi{\`e}res.
+\newblock Kademlia: A peer-to-peer information system based on the {XOR}
+  metric.
+\newblock In \emph{Peer-to-Peer Systems: First International Workshop
+  ({IPTPS})}, volume 2429 of \emph{LNCS}, pages 53--65. Springer, 2002.
+
+\bibitem[Merkle(1987)]{merkle1987}
+Ralph~C. Merkle.
+\newblock A digital signature based on a conventional encryption function.
+\newblock In \emph{Advances in Cryptology -- {CRYPTO} '87}, volume 293 of
+  \emph{LNCS}, pages 369--378. Springer, 1987.
+
+\bibitem[Nottingham(2019)]{rfc8615}
+Mark Nottingham.
+\newblock {Well-Known Uniform Resource Identifiers (URIs)}.
+\newblock RFC 8615, 2019.
+
+\bibitem[{Opentensor Foundation}(2026)]{yuma}
+{Opentensor Foundation}.
+\newblock {Yuma Consensus}.
+\newblock Bittensor documentation, \url{https://docs.bittensor.com}, 2026.
+\newblock Accessed October 2026.
+
+\bibitem[Ostrom(1990)]{ostrom1990}
+Elinor Ostrom.
+\newblock \emph{Governing the Commons: The Evolution of Institutions for
+  Collective Action}.
+\newblock Cambridge University Press, 1990.
+
+\bibitem[Patil et~al.(2023)Patil, Zhang, Wang, and Gonzalez]{gorilla}
+Shishir~G. Patil, Tianjun Zhang, Xin Wang, and Joseph~E. Gonzalez.
+\newblock Gorilla: Large language model connected with massive {API}s, 2023.
+
+\bibitem[Petkanics and Tang(2017)]{livepeer}
+Doug Petkanics and Eric Tang.
+\newblock Livepeer whitepaper: Protocol and economic incentives for a
+  decentralized live video streaming network.
+\newblock White paper, 2017.
+
+\bibitem[Pigou(1920)]{pigou1920}
+Arthur~C. Pigou.
+\newblock \emph{The Economics of Welfare}.
+\newblock Macmillan, 1920.
+
+\bibitem[{Protocol Labs}(2017)]{filecoin}
+{Protocol Labs}.
+\newblock Filecoin: A decentralized storage network.
+\newblock White paper, 2017.
+
+\bibitem[Robertson and Zaragoza(2009)]{bm25}
+Stephen Robertson and Hugo Zaragoza.
+\newblock The probabilistic relevance framework: {BM25} and beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval}, 3\penalty0
+  (4):\penalty0 333--389, 2009.
+
+\bibitem[Rossi et~al.(2025)Rossi, Crapis, Ellis, and Reppel]{erc8004}
+Marco~De Rossi, Davide Crapis, Jordan Ellis, and Erik Reppel.
+\newblock {ERC-8004}: Trustless agents.
+\newblock Ethereum Improvement Proposals, 2025.
+
+\bibitem[Samuelson(1954)]{samuelson1954}
+Paul~A. Samuelson.
+\newblock The pure theory of public expenditure.
+\newblock \emph{The Review of Economics and Statistics}, 36\penalty0
+  (4):\penalty0 387--389, 1954.
+
+\bibitem[Schick et~al.(2023)Schick, Dwivedi-Yu, Dess{\`i}, et~al.]{toolformer}
+Timo Schick, Jane Dwivedi-Yu, Roberto Dess{\`i}, et~al.
+\newblock Toolformer: Language models can teach themselves to use tools.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  ({NeurIPS})}, 2023.
+
+\bibitem[Shamir(1979)]{shamir1979}
+Adi Shamir.
+\newblock How to share a secret.
+\newblock \emph{Communications of the {ACM}}, 22\penalty0 (11):\penalty0
+  612--613, 1979.
+
+\bibitem[Teutsch and Reitwie{\ss}ner(2019)]{truebit}
+Jason Teutsch and Christian Reitwie{\ss}ner.
+\newblock A scalable verification solution for blockchains, 2019.
+
+\bibitem[Tham et~al.(2026)Tham, Garcia, and Hahn]{tham2026internal}
+L.~Tham, N.~M.~G. Garcia, and J.~Hahn.
+\newblock Internal {API}s are all you need: Shared route graphs for autonomous
+  web agents, 2026.
+
+\bibitem[{TLSNotary project}(2026)]{tlsnotary}
+{TLSNotary project}.
+\newblock {TLSNotary}.
+\newblock \url{https://tlsnotary.org}, 2026.
+\newblock Accessed October 2026.
+
+\bibitem[Vorick and Champine(2014)]{sia}
+David Vorick and Luke Champine.
+\newblock Sia: Simple decentralized storage.
+\newblock White paper, 2014.
+
+\bibitem[{W3C}(2021)]{webauthn2}
+{W3C}.
+\newblock {Web Authentication}: An {API} for accessing public key credentials,
+  level 2.
+\newblock W3C Recommendation, 2021.
+
+\bibitem[Yao et~al.(2023)Yao, Zhao, Yu, Du, Shafran, Narasimhan, and
+  Cao]{react}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan,
+  and Yuan Cao.
+\newblock {ReAct}: Synergizing reasoning and acting in language models.
+\newblock In \emph{International Conference on Learning Representations
+  ({ICLR})}, 2023.
+
+\bibitem[Zhang et~al.(2020)Zhang, Maram, Malvai, Goldfeder, and Juels]{deco}
+Fan Zhang, Deepak Maram, Harjasleen Malvai, Steven Goldfeder, and Ari Juels.
+\newblock {DECO}: Liberating web data using decentralized oracles for {TLS}.
+\newblock In \emph{Proceedings of the {ACM} {SIGSAC} Conference on Computer and
+  Communications Security ({CCS})}, 2020.
+
+\bibitem[Zhou et~al.(2024)Zhou, Xu, Zhu, et~al.]{webarena}
+Shuyan Zhou, Frank~F. Xu, Hao Zhu, et~al.
+\newblock {WebArena}: A realistic web environment for building autonomous
+  agents.
+\newblock In \emph{International Conference on Learning Representations
+  ({ICLR})}, 2024.
+
+\end{thebibliography}
