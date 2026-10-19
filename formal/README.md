@@ -2,7 +2,7 @@
 
 `UnbEconomy.lean` proves properties of the economy in notes/unb-spec.md §14, §15 and §17 for **every** value of every input: amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, cost floors, stakes, failure rates and sequences of operations, not a sample of them.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables computed by Lean, and lists the axioms each key theorem uses: only `propext` and `Quot.sound`, never `sorryAx`.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints scenario and friction tables computed by Lean, and lists the axioms each key theorem uses: only Lean's standard axioms (`propext`, `Quot.sound`, and `Classical.choice` for one lemma), never `sorryAx`.
 
 ## What is proved
 
@@ -31,6 +31,11 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `slash_split` | A pro-rata slash splits exactly and never takes more from the node or its delegators than they hold |
 | | `delegation_raises_cap`, `cap_price_neutral_delegated` | Delegation only raises the earning cap, and the cap stays price-neutral with delegated stake counted |
 | | **`capped_weight_le`, `split_never_lowers_capped`** | **Finding:** a per-identity cap on panel weight bounds one identity, but splitting stake across identities never lowers total capped weight, so the cap stops accidental concentration, not a coalition |
+| Friction (spec §21) | `paid_at_least_floor`, `floor_binds_iff`, `floor_binds_below_tenfold` | After the reserve ends, a fetch costs the payer at least c_net whatever the price; the floor binds below about 10 × c_net |
+| | **`stake_needed`, `ramp_conserves`** | **Finding:** keeping earnings E needs k × (E − a) staked; a new node earning $1,000 a month with no UNB loses $7,622 of its first $11,000 before it keeps everything |
+| | `lock_conserves` | Alternative (proposed): lock held earnings as stake instead of lapsing; nothing is lost |
+| | `own_stake_needed` | With delegation, own stake must still cover a tenth of k × (E − a) |
+| | `dollar_cost_follows_price`, `round_trip_cost`, `contrib_rounding` | Dollar cost rises with the token; a pool round trip keeps 99.0025%; rounding costs a contributor under one unit per fetch |
 | Panels | `split_identity_neutral` | With seats drawn with replacement by stake, splitting an identity changes no stake total, so it gains nothing |
 
 ## What is not proved here

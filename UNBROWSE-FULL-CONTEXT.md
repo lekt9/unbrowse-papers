@@ -74,12 +74,14 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Verifier spec | **README §13** (this file) | n/a | Build-to-spec verifier using Jev as judge, plus `verifiers/check-pack/v1.json` |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
 | Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§20 are the latest; later sections win. |
-| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 41 theorems. What they cover: `formal/README.md` and §12.3 below |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 51 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
 Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40, v41 and v42).
+
+**Friction review (2026-10-19, research note):** notes §21. Lean (`formal/UnbEconomy.lean` §9) finds the earning cap starves successful newcomers: a node earning $1,000 a month with no UNB loses $7,622 of its first $11,000 before it keeps everything. Proposed, not decided: lock held earnings as stake instead of letting them lapse. Also: the cost floor is a price floor for payers below about 10 × c_net; dollar costs drift with the token; a pool round trip costs about 1%; honest payers can be overcharged when replays under-measure failures.
 
 **Latest change (2026-10-19, tokenomics meeting):** dollars on screen, delegated stake, launch guardrails (notes §20, owner decided). In the papers as whitepaper Draft 43 (`unbrowse-whitepaper-v43.pdf`; v42 moved to `archive/pdf/`), Phase 1 spec Draft 38 and Economy Draft 31.
 - **Paying (decided):** prices stay set in UNB and earners stay paid in UNB. Builders fund in dollars, by card or USDC, and the node **buys the UNB it needs automatically** through the pool (was "proposed, not decided"). Apps and docs show prices and balances as **dollar estimates** at the pool's time-weighted price, labelled as estimates. Honest limit: a call's dollar cost moves with UNB until contributors reprice. Never claim stable dollar prices (§10, §11).
@@ -419,7 +421,7 @@ route and skill calls in UNB → node earnings → stake needed to keep earning 
 
 #### 12.3 Machine-checked (Lean 4)
 
-`formal/UnbEconomy.lean` proves 41 theorems about notes §14, §15, §17 and §19 for **every** input, in integer units that round down as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). Details: `formal/README.md`.
+`formal/UnbEconomy.lean` proves 51 theorems about notes §14, §15, §17, §19, §20 and §21 (friction) for **every** input, in integer units that round down as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). Details: `formal/README.md`.
 - **Proved:** the split conserves every unit; the network gets at least 10% (and at least 1 unit); the self-payment losses above; misreporting failures gains at most the replay-measured failure allowance; the earning cap conserves and is price-neutral; total supply is constant and circulating supply never grows; splitting an identity gains nothing on panels drawn with replacement.
 - **Found:** the reserve drain (fixed by notes §19) and the honest overcharge (disclosed, measured in the pilot).
 - **Not proved:** the token price (no price floor is claimed), panel capture without replacement (simulated in `arxiv/sim/panels.py`), ranking, verification quality and demand.
@@ -1004,7 +1006,7 @@ prd/            prd-unbrowse-node-app.md (+ .html, .pdf), shots2/ (mockups), sho
 investor/       private memo
 verifiers/      check-pack/v1.json (the spec itself is README §13)
 notes/          unb-spec.md (decision log), how-to-explain.md, pilot-plan.md, parties.md, arc-facts.md, lessons.md, …
-formal/         UnbEconomy.lean (Lean 4 proofs of the economy, 41 theorems), README.md
+formal/         UnbEconomy.lean (Lean 4 proofs of the economy, 51 theorems), README.md
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py
 archive/        every earlier version
@@ -1578,7 +1580,7 @@ What we do not defend: a site that lies in its own responses, which a route fait
 | Settlement contract for Phase 1 | Built | 45 tests passing, including payouts equal to redeemed vouchers; not deployed |
 | Protocol core: entries, signing, logs, scoring | Built | Pure, tested code; not deployed |
 | Challenge and slashing | Built | Reference code and simulation |
-| The economy's arithmetic, for every amount | Built | 41 theorems machine-checked in Lean 4 (`formal/UnbEconomy.lean`): the splits conserve, nothing mints, the earning cap holds, and paying yourself never profits; the proofs found the self-payment hole closed in §11 |
+| The economy's arithmetic, for every amount | Built | 51 theorems machine-checked in Lean 4 (`formal/UnbEconomy.lean`): the splits conserve, nothing mints, the earning cap holds, and paying yourself never profits; the proofs found the self-payment hole closed in §11 |
 | The node, its local vault, contributors, selection with fallback, verification, UNB, the challenge window, settlement with vouchers, threshold keys, peer relays, permissionless posting, delegated stake, buying UNB from a dollar balance | Design | This paper |
 
 **Table 15.** Status at the time of writing. The approach does not yet work on most of the web, and the protocol does not change that by itself.

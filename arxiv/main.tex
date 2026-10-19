@@ -384,7 +384,7 @@ The token is held for work: stake, own or delegated (about $k$ times each node's
 \subsection{Machine-checked properties}
 \label{sec:lean}
 
-The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 41 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard \texttt{propext} and \texttt{Quot.sound}; it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
+The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, cost floor, stake, failure rate and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the nodes taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, available with this paper's materials, holds 51 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in one lemma); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
 
 \begin{table}[t]
   \centering\small
@@ -402,7 +402,7 @@ The arithmetic of the economy is proved in Lean~4 for every value of every input
     Panels & With seats drawn with replacement, splitting an identity's stake changes no stake total; a per-identity weight cap bounds any one identity, but splitting never lowers a coalition's total capped weight \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 41 theorems).}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 51 theorems).}
   \label{tab:lean}
 \end{table}
 

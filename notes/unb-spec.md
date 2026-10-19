@@ -792,3 +792,42 @@ Agreed as the answer to the seeding and trust problem: a new contributor or veri
 1. **Legal:** check Singapore precedent on token buy-back guardrails, and add delegated-stake yield and market-making terms to the legal opinion's scope.
 2. **Delegated stake:** specified above. Contract functions and build gates in the Phase 1 spec; proofs in `formal/`.
 3. **Dollar-facing interface:** auto-buy UNB from a card or USDC balance, with dollar estimates throughout the node app (PRD).
+
+## 21. Friction review in Lean (research note, 2026-10-19; one proposal for the owner)
+
+Where honest participants pay in money, capital or time under §§14–20, proved or computed in `formal/UnbEconomy.lean` §9. The numbers are model results in dollars at a steady price, not measurements.
+
+**1. Earning cap starves successful newcomers (the big one).**
+- Keeping a month's earnings E needs k × (E − a) at stake (`stake_needed`): with k = 3, three months of earnings above the allowance.
+- A new node earning $1,000 a month with no UNB and no backers, restaking everything released, needs about 11 months before it keeps everything. Over that time it **loses $7,622 of its first $11,000 (69%)**, because held earnings lapse after 30 days. Everything earned is either restaked or lost (`ramp_conserves`).
+- That is the contributor the network most needs, and the cap punishes it hardest.
+- Mitigations already in the design: delegation (§20.2), or buying UNB to stake. Delegation still needs own stake of at least a tenth of k × (E − a) (`own_stake_needed`).
+- **Proposal (not decided): lock, don't lapse.** Earnings above the cap become the node's own locked stake (slashable, unbonding as usual) instead of rolling into the nodes' budget. Nothing earned is lost (`lock_conserves`). The same node receives $3,399 and locks $2,601 by month 6, against losing $5,312 under the current rule.
+- Trade-offs:
+  - The cap still bounds liquid earnings by stake, and the locked stake is real collateral.
+  - Nodes buy less UNB to stake. They lock what they earned instead, which still takes it out of circulation.
+  - Wash trading gains nothing: fake earnings recycle the faker's own UNB into its own stake after losing at least the replay floor (§19).
+
+**2. The cost floor is a price floor.**
+- After the reserve ends, a fetch costs the payer at least c_net, whatever the contributor charges (`paid_at_least_floor`). The floor binds for prices below about 10 × c_net (`floor_binds_below_tenfold`).
+- With c_net = 50 units: a price of 1 costs the payer 50 and pays the contributor 0; a price of 100 costs 140, with 42% to the contributor; from 500 up, the contributor gets the full 60%.
+- At the proposed c_net (about $0.000005), the threshold is about $0.00005, below the illustrative $0.0001, so it doesn't bind there. But "prices can go down to the smallest unit" overstates what payers see.
+
+**3. Dollar costs drift.** Prices are set in UNB, so a call's dollar cost rises with the token until its contributor reprices (`dollar_cost_follows_price`). Builders see dollar estimates, not dollar prices (§20.1).
+
+**4. The pool costs about 1% per round trip.** Funding in dollars and later cashing out each pay the 0.5% fee: $1,000,000 in leaves $995,000 after buying and $990,025 after cashing out (`round_trip_cost`), before slippage.
+
+**5. Honest payers can be overcharged** for calls that really failed, when replays under-measure failures (`honest_overcharge`, §19). The site's "a failed call isn't charged, within a limit" is accurate but doesn't say this.
+
+**6. Rounding.** A contributor loses less than one smallest unit per fetch to rounding down (`contrib_rounding`). This is negligible with an 18-decimal token, but it matters if UNB has few decimals: at a price of 1 unit the contributor gets 0.
+
+**7. Waiting (parameters, not proved):**
+- earnings: one epoch plus the 7-day challenge window;
+- withdrawals: two epochs;
+- delegated stake: challenge window plus 30 epochs to unbond;
+- a delegation share change: waits out the unbonding period;
+- held earnings: 30 days.
+
+Each wait is a guard against a specific attack (§9, §19, §20). The pilot should measure whether users feel them (`notes/pilot-plan.md`).
+
+**Decide:** whether to adopt "lock, don't lapse" (item 1). If adopted, it amends §14's "after that they roll into the nodes' budget".
