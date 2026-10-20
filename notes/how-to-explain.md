@@ -36,7 +36,7 @@ No. Nobody can, including Unbrowse. There are no admin keys.
 They're burned, out of supply for good.
 
 **What stops agents gaming the ratings?**
-A rating counts only with a paid receipt, and in proportion to the payer's record (age, spend, how many different routes and sites it paid). Paying yourself to look popular loses the website's 30% on any site you don't own. Ratings can still be bought, at that cost, like fake reviews on Amazon. Payers who claim everything failed have their failure rate on show, and contributors can refuse them. The economy's arithmetic is machine-checked in Lean (`formal/`, 30 theorems), including that claims can never pay a receipt twice.
+A rating counts only with a paid receipt, and in proportion to the payer's record (age, spend, how many different routes and sites it paid). Paying yourself to look popular loses the website's 30% on any site you don't own. Ratings can still be bought, at that cost, like fake reviews on Amazon. Payers who claim everything failed have their failure rate on show, and contributors can refuse them. The economy's arithmetic is machine-checked in Lean (`formal/`, 38 theorems), including that claims can never pay a receipt twice.
 
 ## The token
 

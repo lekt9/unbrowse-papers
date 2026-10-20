@@ -146,6 +146,122 @@ theorem failed_lines_pay_nothing (t : List Line) (a : Nat) (s : Bool) :
     claimable ((a, false, s) :: t) = claimable t := by
   simp [claimable]
 
+/-! ## 3b. Claims against a deposit, across running vouchers
+
+A payer signs running vouchers that are re-signed as calls accrue, and it may
+sign conflicting ones. A payee may present a line from any voucher the payer
+signed. A signed line is (line id, amount, passed). The contract pays it only
+if it passed, its id is not yet spent and the deposit covers it, and then
+records the id as spent. -/
+
+abbrev SignedLine := Nat × Nat × Bool
+
+structure Settle where
+  deposit : Nat
+  spent : List Nat
+  paid : Nat
+
+def claimLine (st : Settle) : SignedLine → Settle
+  | (id, a, ok) =>
+    if ok = true ∧ st.spent.contains id = false ∧ a ≤ st.deposit then
+      { deposit := st.deposit - a, spent := id :: st.spent, paid := st.paid + a }
+    else st
+
+def claimLines (st : Settle) (ls : List SignedLine) : Settle := ls.foldl claimLine st
+
+theorem claimLine_conserves (st : Settle) (l : SignedLine) :
+    (claimLine st l).deposit + (claimLine st l).paid = st.deposit + st.paid := by
+  obtain ⟨id, a, ok⟩ := l
+  simp only [claimLine]
+  split
+  · next h => obtain ⟨_, _, ha⟩ := h; simp only; omega
+  · rfl
+
+theorem claimLines_conserves (ls : List SignedLine) : ∀ st : Settle,
+    (claimLines st ls).deposit + (claimLines st ls).paid = st.deposit + st.paid := by
+  induction ls with
+  | nil => intro st; rfl
+  | cons l ls ih =>
+    intro st
+    simp only [claimLines, List.foldl_cons] at *
+    rw [ih]; exact claimLine_conserves st l
+
+/-- Whatever vouchers the payer signed, conflicting or not, and in whatever
+order and however often lines are presented, payees together never receive
+more than the deposit. -/
+theorem claims_within_deposit (ls : List SignedLine) (d : Nat) :
+    (claimLines ⟨d, [], 0⟩ ls).paid ≤ d := by
+  have := claimLines_conserves ls ⟨d, [], 0⟩
+  simp only at this; omega
+
+/-- A line id already paid is never paid again, from whichever voucher it is
+presented. -/
+theorem spent_line_pays_nothing (st : Settle) (id a : Nat) (ok : Bool)
+    (h : st.spent.contains id = true) : claimLine st (id, a, ok) = st := by
+  simp only [claimLine]
+  rw [if_neg]
+  intro hc; rw [h] at hc; exact Bool.noConfusion hc.2.1
+
+/-- A failed line pays nothing, whatever else the payer signed. -/
+theorem failed_signed_line_pays_nothing (st : Settle) (id a : Nat) :
+    claimLine st (id, a, false) = st := by
+  simp [claimLine]
+
+theorem spent_stays_spent (st : Settle) (l : SignedLine) (id : Nat)
+    (h : st.spent.contains id = true) : (claimLine st l).spent.contains id = true := by
+  obtain ⟨i, a, ok⟩ := l
+  simp only [claimLine]
+  split
+  · simp_all
+  · exact h
+
+/-- Once paid, a line id stays spent through any later claims, so it is paid at
+most once over the deposit's whole life. -/
+theorem spent_forever (ls : List SignedLine) : ∀ (st : Settle) (id : Nat),
+    st.spent.contains id = true → (claimLines st ls).spent.contains id = true := by
+  induction ls with
+  | nil => intro st id h; exact h
+  | cons l ls ih =>
+    intro st id h
+    simp only [claimLines, List.foldl_cons] at *
+    exact ih _ id (spent_stays_spent st l id h)
+
+/-- The other side: when the deposit covers what the payer signed as passed,
+every payee presenting its own line is paid in full. A wallet's live agent caps
+reserved against its deposit (caps together never above the deposit, and a
+withdrawal taking only what no live cap reserves) make the deposit cover every
+voucher a holder accepts, so a holder that checks the voucher against its key's
+cap is never left unpaid. -/
+theorem covered_lines_paid_in_full (ls : List SignedLine) : ∀ st : Settle,
+    (∀ l ∈ ls, l.2.2 = true) → (ls.map (·.1)).Nodup →
+    (∀ l ∈ ls, l.1 ∉ st.spent) → (ls.map (·.2.1)).sum ≤ st.deposit →
+    (claimLines st ls).paid = st.paid + (ls.map (·.2.1)).sum := by
+  induction ls with
+  | nil => intro st _ _ _ _; simp [claimLines]
+  | cons l t ih =>
+    intro st hok hnd hfr hcov
+    obtain ⟨id, a, ok⟩ := l
+    simp only [List.mem_cons, forall_eq_or_imp, List.map_cons, List.sum_cons,
+      List.nodup_cons, List.mem_map] at hok hnd hfr hcov
+    have step : claimLine st (id, a, ok) =
+        { deposit := st.deposit - a, spent := id :: st.spent, paid := st.paid + a } := by
+      simp only [claimLine]
+      rw [if_pos]
+      refine ⟨hok.1, ?_, by omega⟩
+      simpa using hfr.1
+    simp only [claimLines, List.foldl_cons, List.map_cons, List.sum_cons]
+    rw [step]
+    have := ih { deposit := st.deposit - a, spent := id :: st.spent, paid := st.paid + a }
+      hok.2 hnd.2
+      (by
+        intro l hl
+        simp only [List.mem_cons, not_or]
+        refine ⟨?_, hfr.2 l hl⟩
+        intro he; exact hnd.1 ⟨l, hl, he⟩)
+      (by simp only; omega)
+    simp only [claimLines] at this
+    rw [this]; omega
+
 /-! ## 4. Stake gates capacity, never earnings (§24) -/
 
 /-- A node's payout is what it earned; stake is not an input. -/
@@ -354,3 +470,6 @@ open Unb in
 #print axioms Unb.listing_capacity
 #print axioms Unb.relayer_margin
 #print axioms Unb.revenue_below_savings
+#print axioms Unb.claims_within_deposit
+#print axioms Unb.covered_lines_paid_in_full
+#print axioms Unb.spent_forever

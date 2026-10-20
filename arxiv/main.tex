@@ -61,7 +61,7 @@ This paper describes the alternative: a registry in which knowledge of a route i
   \item A protocol of six steps (list, find, buy, rate, get paid, and lose reputation for misbehaviour) in which every agent runs a node that learns, lists, holds, serves and rates routes, with no central server on the call path (\S\ref{sec:design}).
   \item Upkeep by selection and fallback over an append-only log, so that no party is assigned maintenance and callers are never stranded by a broken route (\S\ref{sec:selection}).
   \item An incentive design with free search, payment per fetch only for uses that passed, a per-domain share for the website a route calls, ratings bound to paid receipts and weighted by the payer's record, direct claims from payer-signed receipts, stake that gates how much a node lists and holds but never what it is paid, and onboarding grants that newcomers can use but not sell, with propositions on self-payment, claims and farming (\S\ref{sec:incentives}).
-  \item Machine-checked proofs in Lean 4 of the economy's arithmetic for every price, receipt, stake and sequence of operations, 30 theorems, including the limits of the self-payment and credit bounds stated as theorems rather than left implicit (\S\ref{sec:wash}, \S\ref{sec:lean}).
+  \item Machine-checked proofs in Lean 4 of the economy's arithmetic for every price, receipt, stake and sequence of operations, 38 theorems, including the limits of the self-payment and credit bounds stated as theorems rather than left implicit (\S\ref{sec:wash}, \S\ref{sec:lean}).
   \item An account of what the simplicity costs: wrong but well-formed data is caught only by callers, ratings can be bought, and holders are policed by reputation rather than proofs (\S\ref{sec:security}, \S\ref{sec:limits}); and of what is built and measured, and what is not (\S\ref{sec:eval}).
 \end{itemize}
 
@@ -499,7 +499,7 @@ Supply is fixed at 1 billion \unb, minted once; forfeited pledges are burned, wr
 \subsection{Machine-checked properties}
 \label{sec:lean}
 
-The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, receipt, stake, budget and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the holders taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, included with this paper's source, holds 30 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in one of the theorems); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
+The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, receipt, stake, budget and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the holders taking the remainder. The file \texttt{formal/UnbEconomy.lean} in the project repository, included with this paper's source, holds 38 theorems, uses only Lean's core library (no Mathlib), and depends on no axioms beyond Lean's standard ones (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice} in one of the theorems); it contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
 
 \begin{table}[t]
   \centering\footnotesize
@@ -509,6 +509,7 @@ The arithmetic of the economy is proved in Lean~4 for every value of every input
     \midrule
     Split & \lean{split\_conserves}, \lean{holder\_at\_least\_tenth}, \lean{holder\_pos}, \lean{contrib\_rounding} & The three shares sum to the price exactly; holders get at least 10\% of any price and at least one unit of any positive price; rounding costs a contributor under one unit \\
     Self-payment & \lean{wash\_route\_only}, \lean{wash\_real\_site}, \lean{wash\_own\_site}, \lean{wash\_own\_everything}, \lean{wash\_rounds\_real\_site} & Proposition~\ref{prop:wash}: route only, a loss of at least 40\%; on a site it does not own, at least the website's 30\% less under one unit, and at least one unit per fetch over any sequence of fetches priced at 4 units or more; owning the site, the holders' share; owning route, site and holders, zero (the limit) \\
+    Claims against a deposit & \lean{claimLine\_conserves}, \lean{claimLines\_conserves}, \lean{claims\_within\_deposit}, \lean{spent\_line\_pays\_nothing}, \lean{spent\_stays\_spent}, \lean{spent\_forever}, \lean{failed\_signed\_line\_pays\_nothing}, \lean{covered\_lines\_paid\_in\_full} & Across running vouchers, including conflicting ones: payees together never receive more than the deposit; a line id is paid at most once; when the deposit covers what was signed as passed, every payee is paid in full \\
     Direct claims & \lean{claimOne\_conserves}, \lean{claimAll\_conserves}, \lean{claims\_bounded}, \lean{failed\_lines\_pay\_nothing} & Proposition~\ref{prop:claims}: each claim moves exactly what it pays; over any claims, in any order and repeated, the total paid is at most what passed and was signed for; failed lines pay nothing \\
     Stake & \lean{payout\_ignores\_stake}, \lean{listing\_capacity}, \lean{capacity\_monotone} & Proposition~\ref{prop:capacity}: payout is the same for every stake; $n$ entries can be listed exactly when $n P_{\mathrm{list}} \le S$; more stake never lowers capacity \\
     Write fees & \lean{write\_fee\_covers\_gas}, \lean{relayer\_margin} & A relayer's fee always covers its gas and exceeds it by exactly $\lfloor g\,m/10^4 \rfloor$ \\
@@ -518,7 +519,7 @@ The arithmetic of the economy is proved in Lean~4 for every value of every input
     Friction & \lean{dollar\_cost\_follows\_price}, \lean{round\_trip\_cost} & A call's dollar cost moves with the token until repriced; a pool round trip keeps at most 99.0025\% \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 30 theorems).}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 38 theorems).}
   \label{tab:lean}
 \end{table}
 

@@ -2,7 +2,7 @@
 
 `UnbEconomy.lean` proves properties of the lean design (notes/unb-spec.md §27) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 30 theorems.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 38 theorems.
 
 ## What is proved
 
@@ -18,6 +18,11 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | Direct claims | `claimOne_conserves`, `claimAll_conserves` | Each claim moves exactly what it pays out of what's claimable |
 | | **`claims_bounded`** | However claims are made, in any order and repeated, total paid ≤ what passed and was signed for: no line paid twice |
 | | `failed_lines_pay_nothing` | A failed line is never claimable |
+| Claims against a deposit | `claimLine_conserves`, `claimLines_conserves` | Across running vouchers, each claim moves exactly what it pays out of the deposit |
+| | **`claims_within_deposit`** | Whatever vouchers the payer signed, conflicting or not, payees together never receive more than the deposit |
+| | `spent_line_pays_nothing`, `spent_stays_spent`, `spent_forever` | A line id once paid is never paid again, from whichever voucher it is presented |
+| | `failed_signed_line_pays_nothing` | A failed line pays nothing, whatever else the payer signed |
+| | **`covered_lines_paid_in_full`** | When the deposit covers what was signed as passed, every payee is paid in full. Caps reserved against the deposit make this hold for every voucher a holder accepts |
 | Stake | `payout_ignores_stake` | A node's payout doesn't depend on its stake |
 | | `listing_capacity`, `capacity_monotone` | With pledge P per listing, n listings exactly when n·P ≤ stake; more stake never lowers capacity |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
@@ -28,9 +33,13 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | **`credit_holder_take_le_budget`** | **Limit:** a farmer that also runs a route's holders collects what its credits pay them, but never more than the credits spent, so never more than the credit budget |
 | Friction | `dollar_cost_follows_price`, `round_trip_cost` | Dollar cost moves with the token; a pool round trip keeps 99.0025% |
 
+## Monte Carlo
+
+`sh formal/run_mc.sh` checks the proofs, then runs `UnbMonteCarlo.lean`. It draws 450,000 random scenarios (seed 2026), runs them through the exact definitions above, and compares each with an independent reference written the way a contract would be. The proofs say the definitions have these properties; this checks that the definitions mean what the contract will do. The market questions the proofs can't reach are simulated in `sim/market_mc.py`; findings are in `sim/RESULTS.md`.
+
 ## What is not proved
 
-- **Reputation.** Whether ratings weighted by each payer's record pick good routes and resist bought ratings is empirical. The pilot measures it.
+- **Reputation.** Whether ratings weighted by each payer's record pick good routes and resist bought ratings is empirical. `sim/market_mc.py` simulates it: selection works and buying good ratings loses money, but free fake failures can sink a competitor (`sim/RESULTS.md`). The pilot measures it.
 - **Token price**, and how fast contributors reprice.
 - **Data quality.** Whether a well-formed response is also correct.
 

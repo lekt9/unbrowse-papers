@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 20 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 48 → Phase 1 spec Draft 43 → economy Draft 36 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§27; later sections win). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 48 → Phase 1 spec Draft 43 → economy Draft 36 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§28; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins.** Each section below names its source.
 
 ---
 
@@ -62,15 +62,24 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Economy, Draft 36 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§27 are the latest; §27 is canonical and wins. |
-| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 30 theorems. What they cover: `formal/README.md` and §12.3 below |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§28 are the latest; §27 is canonical and wins. |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 38 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
 Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v47). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
 
-**Latest change (2026-10-20): the lean design** (notes §27, owner: "so much bloat in the design where the free market could just naturally select based on rep. Parallel the world more and remove the fluff"). In the papers as whitepaper Draft 48 (`unbrowse-whitepaper-v48.pdf`; v47 moved to `archive/pdf/`), Phase 1 spec Draft 43 and Economy Draft 36. `formal/UnbEconomy.lean` was rebuilt for it and proves 30 theorems.
+**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the 38 proofs, then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`.
+- **Holds:** selection, breakage detection within the one-epoch gate, and buying good ratings losing money.
+- **Open for the owner** (notes §28.2):
+  - free fake failures can sink a competitor;
+  - withholding holders keep their shares;
+  - agent caps can add up to more than the deposit;
+  - free-riding by marking uses failed;
+  - credit crowd-out.
+
+**Latest change (2026-10-20): the lean design** (notes §27, owner: "so much bloat in the design where the free market could just naturally select based on rep. Parallel the world more and remove the fluff"). In the papers as whitepaper Draft 48 (`unbrowse-whitepaper-v48.pdf`; v47 moved to `archive/pdf/`), Phase 1 spec Draft 43 and Economy Draft 36. `formal/UnbEconomy.lean` was rebuilt for it and proves 38 theorems.
 - **The whole protocol is six steps** (§4): list, find, buy, rate, get paid, and bad actors lose reputation. Each has a real-world parallel.
 - **Ranking is by reputation, price and speed**, with a small share of picks for newcomers. Ratings are bound to paid receipts and weighted by the payer's own record. Stake and pledges never affect ranking.
 - **A payer pays only for uses that passed.** Each receipt in its signed voucher marks the use passed or failed. Each payer's failure rate is public, and contributors and holders may price by it or refuse high-failure payers.
@@ -407,12 +416,13 @@ route and skill calls in UNB → earnings, kept in UNB for the node's own calls 
 
 ### 12.3 Machine-checked (Lean 4)
 
-`formal/UnbEconomy.lean` proves **30 theorems** about the lean design (notes §27) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
+`formal/UnbEconomy.lean` proves **38 theorems** about the lean design (notes §27) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
 
 | Area | Theorems | Statement |
 |---|---|---|
 | Split | `split_conserves`, `holder_at_least_tenth`, `holder_pos`, `contrib_rounding` | 60 + 30 + 10 = price exactly; holders get at least 10%; rounding costs a contributor under one unit |
 | Paying yourself | `wash_route_only`, `wash_real_site`, `wash_own_site`, `wash_own_everything`, `wash_rounds_real_site` | The self-payment bounds above, including the limit: owning everything, it's free and only boosts your own domain |
+| Claims against a deposit | `claimLine_conserves`, `claimLines_conserves`, `claims_within_deposit`, `spent_line_pays_nothing`, `spent_stays_spent`, `spent_forever`, `failed_signed_line_pays_nothing`, `covered_lines_paid_in_full` | Across running vouchers, conflicting ones included: payees never receive more than the deposit; a line id is paid at most once; every payee is paid in full when the deposit covers what was signed |
 | Direct claims | `claimOne_conserves`, `claimAll_conserves`, `claims_bounded`, `failed_lines_pay_nothing` | Each claim moves exactly what it pays; in any order and repeated, total paid ≤ what passed and was signed for; failed lines are never claimable |
 | Stake | `payout_ignores_stake`, `listing_capacity`, `capacity_monotone` | Payout doesn't depend on stake; n listings exactly when n·P ≤ stake; more stake never lowers capacity |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
@@ -678,7 +688,7 @@ prd/            prd-unbrowse-node-app.md (+ .html, .pdf), shots2/ (mockups), sho
 investor/       private memo
 verifiers/      check-pack/v1.json (superseded by notes §27; kept for history)
 notes/          unb-spec.md (decision log), how-to-explain.md, pilot-plan.md, parties.md, arc-facts.md, lessons.md, …
-formal/         UnbEconomy.lean (Lean 4 proofs of the lean economy, 30 theorems), README.md
+formal/         UnbEconomy.lean (Lean 4 proofs of the lean economy, 38 theorems), README.md
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py, build_full_context.sh
 archive/        every earlier version

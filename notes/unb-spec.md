@@ -1116,3 +1116,33 @@ This section is the canonical design. Where an earlier section conflicts, this o
 - **Website domain proof** uses DNSSEC proofs on chain, as ENS does. How a domain without DNSSEC proves ownership is open; its escrow waits until it can. `setSitePolicy` lets a verified owner set a floor or an execute price, or delist its routes.
 - **Credit farming limit.** Credits pay only holders, so a farmer that also runs a route's holders collects what its credits pay, never more than the credit budget. Lean: `credit_holder_take_le_budget` (30 theorems now).
 - **Still open:** who runs a re-deal when the holder set changes; whether a newly pledged node that is closer than a sitting holder displaces it; what happens to the reserve after 24 months.
+
+## 28. Verification of the lean design: proofs and Monte Carlo (2026-10-20; findings, fixes for the owner to decide)
+
+Run: `sh formal/run_mc.sh` (38 proofs, then 450,000 random scenarios through the Lean definitions) and `python3 sim/market_mc.py`. Full tables: `sim/RESULTS.md`.
+
+### 28.1 Holds
+- All 38 theorems pass on Lean's standard axioms, and the random scenarios match an independent contract-style reference with 0 mismatches.
+- **New: claims across running vouchers and a deposit.** Payees never receive more than the deposit, a line is paid at most once whichever voucher it comes from, and every payee is paid in full when the deposit covers what was signed.
+- **Selection.** About 96% of picks go to the best entry. A broken popular entry loses 90% of its picks within 2–11 hours, inside the one-epoch gate.
+- **Buying good ratings for your own route loses money** at every level simulated.
+- **Holders with random failures:** 99–100% of fetches get their key shares. The hedged fourth request cuts p99 latency by about a third.
+
+### 28.2 Breaks: open decisions
+1. **Free fake failures sink a competitor.**
+   - A failed line costs nothing and counts in reputation, and a payer's record can be built for free on its own domains. About 10% of volume in fake failures moves the best entry's income to the attacker.
+   - Users barely notice, because fallback keeps calls working.
+   - None of these closes it: failed lines paying holders 10%, one rating per payer and day, failures only from past payers, or one rating per verified person.
+   - **Options:**
+     - (a) failures count in shared reputation only with a proof of origin of the failing response;
+     - (b) rating weight only from records that can't be built for free (spend on sites the payer can't own, or personhood), plus a robust rule;
+     - (c) state it as a limit and measure it in the pilot.
+2. **Withholding holders.** As written, a holder that doesn't serve keeps its share, so 3 withholders kill a route, and the holder position is predictable.
+   - **Proposed:**
+     - the contributor re-publishes a dead route as a new version, which moves it to a new holder set;
+     - a node's position is fixed when its identity is registered (H(agentId)), never derived from a peer key that can be regenerated.
+3. **Over-signing.** Agent caps can add up to more than the deposit. **Proposed:** caps are reserved against the deposit, and a withdrawal takes only what no live cap reserves. Lean: `covered_lines_paid_in_full`.
+4. **Free-riding by marking uses failed.**
+   - A failure threshold trades wrongful refusals of honest payers against what a careful cheater avoids: at 25%, about 2% of honest payers are refused and a cheater avoids about 18% of fees.
+   - Sponsored first writes make fresh wallets free, so each gets a few free routes, limited by the sponsorship budget.
+5. **Credit crowd-out.** A farmer can take most of the $20 a day and shut out honest newcomers. **Options:** personhood for credits, a lottery, or paying holders for credit calls only after the newcomer pays for something itself.
