@@ -2,7 +2,7 @@
 
 `UnbEconomy.lean` proves properties of the lean design (notes/unb-spec.md §27) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 38 theorems.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 46 theorems.
 
 ## What is proved
 
@@ -25,6 +25,12 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | **`covered_lines_paid_in_full`** | When the deposit covers what was signed as passed, every payee is paid in full. Caps reserved against the deposit make this hold for every voucher a holder accepts |
 | Stake | `payout_ignores_stake` | A node's payout doesn't depend on its stake |
 | | `listing_capacity`, `capacity_monotone` | With pledge P per listing, n listings exactly when n·P ≤ stake; more stake never lowers capacity |
+| Pledges (§30) | `pledge_monotone_in_earnings` | The required pledge `max(floor, k·earnings)` never falls as earnings rise |
+| | `split_never_lowers_pledge`, `split_two_never_lowers_pledge` | Splitting a route into any number of entries never lowers the total pledge: the parts owe at least what the whole owes |
+| | `total_pledge_at_least_k_earnings`, `total_pledge_at_least_floor` | Locked value is at least k times total earnings, and at least the floor per entry: it grows with paid use, not only with the number of entries |
+| | `withhold_conserves` | Under-staked: paid + withheld = the claim, exactly |
+| | `withhold_pays_at_least_half` | The earner is paid at least half of every claim (2 × paid ≥ claim; the withheld half rounds down) |
+| | `withhold_within_shortfall` | Withholding never pushes the pledge past the requirement, and an entry that already meets it is paid in full |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
 | Supply | `run_total`, `run_burned`, `circulating_never_grows` | Over any sequence of payments, pledges, forfeits and cash-outs, total supply is constant, burns are permanent, circulating supply never grows |

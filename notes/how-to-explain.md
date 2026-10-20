@@ -41,10 +41,12 @@ A rating counts only with a paid receipt, and in proportion to the payer's recor
 ## The token
 
 **Do I need to stake to earn?**
-Earnings never depend on stake and are never held back. But listing a route locks a small, refundable pledge (about $1, bought for you), and holding a route for others locks $0.10. Stake decides how much work a node can take on, never how much of its earnings it keeps (spec §24).
+Everything you earn is yours. Listing a route locks a refundable pledge that scales with what the route earns: about one month of its earnings, never less than $1 (bought for you). Holding a route for others works the same way, with a $0.10 floor. You need no capital to start: while a route is under its requirement, half of each payment it earns goes into its own pledge, still yours and refundable, until it is covered. Stake is a pass/fail bar, never a ranking weight. A route short for two weeks loses the default spot only if an equally good, fully pledged rival exists, and it stays listed and keeps earning (spec §24, §30).
+*Be honest:* the bigger pledge is mainly a lock. It takes UNB out of circulation in proportion to paid use. It is not extra security, because only provable fraud forfeits a pledge.
+*Drift to avoid:* "a $1 pledge backs every route" (it did, before §30), "more stake ranks you higher", and "bigger pledges make callers safer."
 
 **How does a newcomer get started without buying anything?**
-Their first setup is paid for. The network lends their node a small starter pledge ($10), which they can't sell and which is taken back after 14 idle days. They also get a few trial credits for calls. Calls paid with credits pay no contributor or site, so farming them earns nothing. We don't airdrop tokens: free tokens just get farmed and sold (spec §25).
+Their first setup is paid for. The network lends their node a small starter pledge ($10, enough for the $1 floors of their first entries), which they can't sell and which is taken back after 14 idle days. They also get a few trial credits for calls. Calls paid with credits pay no contributor or site, so farming them earns nothing. We don't airdrop tokens: free tokens just get farmed and sold (spec §25).
 
 **Is the token for users or for investors?**
 It's one token with two different roles, and they must be explained apart.
@@ -55,7 +57,7 @@ It's one token with two different roles, and they must be explained apart.
 *Drift to avoid:* "people who bet on the token secure the network." Reputation and pledges on real listings do; holding does not.
 
 **Does the token go up when the network is used?**
-Use creates demand for UNB: agents need it to pay, and listing and holding routes lock pledges. But nothing guarantees the price. It's set by the market, there's no price floor, and it can fall.
+Use creates demand for UNB: agents need it to pay, and listing and holding routes lock pledges that grow with what they earn. But nothing guarantees the price. It's set by the market, there's no price floor, and it can fall.
 *Drift to avoid:* "every time this exchange happens you get more money." That's a return promise. Never say it.
 
 **Do builders have to deal with a token?**

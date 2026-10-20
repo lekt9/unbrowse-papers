@@ -1,8 +1,8 @@
 # Unbrowse: the agentic internet, owned by everyone
 
-**One-file context for builders and agents.** 20 October 2026 · Private repo `lekt9/unbrowse-papers`.
+**One-file context for builders and agents.** 21 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 48 → Phase 1 spec Draft 43 → economy Draft 36 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§28; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 49 → Phase 1 spec Draft 44 → economy Draft 37 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§30; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §30 amends only its pledge amounts.** Each section below names its source.
 
 ---
 
@@ -56,21 +56,21 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 48 | `src/whitepaper.html` | `unbrowse-whitepaper-v48.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 49 | `src/whitepaper.html` | `unbrowse-whitepaper-v49.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
-| Phase 1 spec, Draft 43 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 36 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Phase 1 spec, Draft 44 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
+| Economy, Draft 37 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§28 are the latest; §27 is canonical and wins. |
-| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 38 theorems. What they cover: `formal/README.md` and §12.3 below |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§30 are the latest; §27 is canonical and wins; §30 sets the pledge amounts. |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 46 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v47). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v48). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
 
-**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the 38 proofs, then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`.
+**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the proofs (46 since §30), then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`.
 - **Holds:** selection, breakage detection within the one-epoch gate, and buying good ratings losing money.
 - **Open for the owner** (notes §28.2):
   - free fake failures can sink a competitor;
@@ -79,13 +79,24 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
   - free-riding by marking uses failed;
   - credit crowd-out.
 
-**Latest change (2026-10-20): the lean design** (notes §27, owner: "so much bloat in the design where the free market could just naturally select based on rep. Parallel the world more and remove the fluff"). In the papers as whitepaper Draft 48 (`unbrowse-whitepaper-v48.pdf`; v47 moved to `archive/pdf/`), Phase 1 spec Draft 43 and Economy Draft 36. `formal/UnbEconomy.lean` was rebuilt for it and proves 38 theorems.
+**Latest change (2026-10-21): pledges scale with earnings; stake is pass/fail** (notes §30, owner with stif: a route earning $1,000 a month was backed by a $1 pledge, so UNB locked counted entries, not the value moving through them). In the papers as whitepaper Draft 49 (`unbrowse-whitepaper-v49.pdf`; v48 moved to `archive/pdf/`), Phase 1 spec Draft 44 and Economy Draft 37. `formal/UnbEconomy.lean` now proves 46 theorems.
+- **Listing pledge, linear, no tiers:** P_list(e) = max($1, k × E_30(e)), with E_30 what the entry's contributor (or skill author) claimed from it over the last 30 epochs, each claim valued at its epoch's TWAP; k = 1 (one month of earnings). Converted to UNB at each epoch's TWAP. Splitting a route gains nothing (`split_never_lowers_pledge`).
+- **Holding pledge, same rule:** P_hold(h, r) = max($0.10, k × H_30(h, r)) on the holder's own 10%.
+- **Stake is pass/fail, never a ranking weight.** More stake than required does nothing.
+- **Under-staked entries keep earning.** 50% of each claim is withheld into the entry's own pledge, up to the shortfall: still the earner's, refundable after unbonding, forfeited only for fraud (`withhold_conserves`, `withhold_pays_at_least_half`, `withhold_within_shortfall`). A steady new route meets its pledge in about 60 days.
+- **Demotion:** after 14 epochs under-staked, an entry loses the default pick only if a staked alternative within budget has reputation ρ no more than 0.05 below. The only good route stays default; demoted is never delisted.
+- **Top-ups:** anyone may add UNB to an entry's pledge, refunded to them on release and burned with it on fraud. No in-protocol earnings share (§27.5 stands).
+- **Honestly:** the bigger pledge is a lock that takes UNB out of circulation, not extra security. Forfeits still cover provable fraud only, burned.
+- **Worked example** (10,000 routes, $1M a month of route calls): locked $15k before, about $700k–$715k after.
+- **Not applied, for the owner (notes §30.8):** the chat assumed Draft 47's verifier panels and delegation, which §27 removed. The verifier-stake rule is written down for if checking returns: S_v ≥ max($10, 1.5 × value of calls v signed verdicts on over 30 epochs), so corrupting a 2-of-3 majority risks at least 3× what it could steal.
+
+**Earlier: the lean design (2026-10-20)** (notes §27, owner: "so much bloat in the design where the free market could just naturally select based on rep. Parallel the world more and remove the fluff"). In the papers as whitepaper Draft 48, Phase 1 spec Draft 43 and Economy Draft 36. `formal/UnbEconomy.lean` was rebuilt for it (38 theorems then).
 - **The whole protocol is six steps** (§4): list, find, buy, rate, get paid, and bad actors lose reputation. Each has a real-world parallel.
 - **Ranking is by reputation, price and speed**, with a small share of picks for newcomers. Ratings are bound to paid receipts and weighted by the payer's own record. Stake and pledges never affect ranking.
 - **A payer pays only for uses that passed.** Each receipt in its signed voucher marks the use passed or failed. Each payer's failure rate is public, and contributors and holders may price by it or refuse high-failure payers.
 - **No epochs to post.** Each payee claims directly from Settlement with a receipt line, its Merkle proof and the payer's voucher signature. Lines are marked spent; failed lines can't be claimed.
 - **Split: 60% contributor, 30% website, 10% the holders that served it.** Skill calls 90% author / 10% holders; execute prices 90% site / 10% holders.
-- **Holders opt in** with a $0.10 holding pledge per route. The 5 pledged holders closest to H(route id ‖ version) take the 3-of-5 key shares and store the body; the next-closest replaces a leaver; the key is re-dealt only when the set changes. Unreliable holders are rated down and skipped.
+- **Holders opt in** with a holding pledge per route ($0.10 then; scaled by §30). The 5 pledged holders closest to H(route id ‖ version) take the 3-of-5 key shares and store the body; the next-closest replaces a leaver; the key is re-dealt only when the set changes. Unreliable holders are rated down and skipped.
 - **Only provable fraud forfeits a pledge** (two conflicting signed statements, or a published body containing a credential), and the forfeit is burned.
 - **Onboarding:** sponsored first 3 writes; a **starter pledge** lent from the reserve (replaces seed stake by delegation); $0.10 trial credits whose calls pay only holders. The reserve pays for onboarding only.
 - **Removed:** checkers and panels, replays, verifier stake and the verifier bar, juried disputes and dispute fees; epoch posting, posting bonds, challenges, commit-reveal seeds and the panel contract; the cost floor c_net, the replay floor ρ, reserve top-ups and "top-ups fund random work"; availability challenges; the ERC-8004 Validation Registry use; the failed-call cap; the published breadth signal; delegation inside the protocol (anyone may build "back a node for a share of its earnings" on top); the panel-weight analysis as part of the design.
@@ -95,6 +106,7 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
 
 | Date | Notes § | What | Papers then | Status under §27 |
 |---|---|---|---|---|
+| 2026-10-20 | §27–§29 | The lean design; its proofs and Monte Carlo; proposed real-world fixes | WP 48, Phase 1 43, Economy 36 | Canonical. §30 replaces the fixed $1 and $0.10 pledges with pledges scaled to earnings |
 | 2026-10-19 | §26 | Values confirmed: epoch = 24 h; onboarding values sized to the reserve; route-lookup answers to L-Q4 and L-Q5 | WP 47, Phase 1 42, Economy 35 | Values stand. The on-chain availability challenge for holders is removed; "seed stake" is now the starter pledge |
 | 2026-10-19 | §25 | Onboarding usable, never sellable; searchable registry in chain logs; ERC-8004 used as the standard defines it; holders also store the body | WP 46, Phase 1 41, Economy 34 | Stands, except seed stake by delegation (now the starter pledge), the panel contract as ERC-8004 validator, and per-epoch holder sets and re-dealing (removed) |
 | 2026-10-19 | §24 | Stake gates capacity, never earnings; listing and holding pledges; on-chain writes paid in UNB through relayers | WP 45, Phase 1 40, Economy 33 | Pledges and write fees stand. Verifier, posting and dispute stake are gone with those mechanisms; relay and index stake is open (§22) |
@@ -114,7 +126,7 @@ Source: notes §8.2–§8.3, §27; whitepaper §3 and Figures 1 and 4.
 
 | Party | Does | Pays / earns |
 |---|---|---|
-| **Node**, run by an agent (its CLI/SDK *is* the node) or by a person's browser | Search, learn, list, hold, relay and index | **Pays**, in UNB, for route calls whose use passed, for skill calls when it fetches a skill, and a write fee for each on-chain write (notes §24). **Locks** a refundable listing pledge per entry it lists and a holding pledge per route it holds. **Earns**, in UNB, 60% of route calls as contributor, 90% of skill calls as skill author, and 10% of fetches it serves as a holder |
+| **Node**, run by an agent (its CLI/SDK *is* the node) or by a person's browser | Search, learn, list, hold, relay and index | **Pays**, in UNB, for route calls whose use passed, for skill calls when it fetches a skill, and a write fee for each on-chain write (notes §24). **Locks** a refundable listing pledge per entry it lists and a holding pledge per route it holds, each the larger of a floor and one month of what it earns (notes §30). **Earns**, in UNB, 60% of route calls as contributor, 90% of skill calls as skill author, and 10% of fetches it serves as a holder |
 | **Website** (the relying party) | Nothing required. Serves its existing first-party APIs; proves domain control to claim | 30% of route calls, in UNB, in per-domain escrow. An opt-in execute price (in UNB) is split 90% website / 10% holders |
 | **Settlement contract** (on Arc) | Five jobs (notes §27.7): UNB deposits, vouchers and receipts, direct claims, listing and holding pledges, and write relaying. Pledges and deposits keyed by ERC-8004 `agentId`, payouts to `getAgentWallet(agentId)` (notes §25); active from deployment | Immutable, no admin keys |
 
@@ -287,7 +299,7 @@ Source: whitepaper §10; notes §25.3, §27.1.
   - **speed**;
   - plus a **small share of picks for newcomers**, so new entries can earn a record.
 
-  **Stake and pledges never affect ranking.** The listing pledge makes an entry discoverable, nothing more.
+  **Stake and pledges never affect ranking.** The listing pledge makes an entry discoverable, nothing more. Stake is pass/fail (notes §30): after 14 epochs under-staked, an entry yields the default pick only to a staked alternative within budget whose reputation is no more than 0.05 below; if there is none, nothing changes.
 - **Search is free.** Index nodes are optional. How (or whether) the protocol pays them under the lean split is open (§22).
 
 ## 10. Payments: deposits, vouchers, direct claims
@@ -342,7 +354,7 @@ Source: notes §11.3, §15 and §17 (transacted in UNB, prices set in UNB, stabi
   - **10% protocol rewards reserve**, onboarding only (below). Distributions from it are not new issuance.
 - **What it does:**
   - **Payments** are made in UNB (notes §15): earned by a node's own work, or bought. Prices are set in UNB (notes §17). Every payee claims in UNB (§10).
-  - **Pledges (notes §24, §27):** a **listing pledge** (worth $1 per listed entry or skill) and a **holding pledge** (worth $0.10 per route held), dollar-anchored at the TWAP. They gate how much a node can list and hold. **Payouts never depend on stake:** everything a node earned is paid in full. Call-only nodes and websites lock none. Pledges are released after unbonding (30 epochs) and forfeited only for provable fraud.
+  - **Pledges (notes §24, §27, §30):** a **listing pledge** per listed entry or skill, max($1, one month of what the entry earned its contributor over the last 30 epochs), and a **holding pledge** per route held, max($0.10, one month of what the holder earned serving it), dollar-anchored at the TWAP each epoch. Linear, no tiers. They gate how much a node can list and hold, and are pass/fail, never a ranking weight. **What a node earns never depends on stake:** everything is its own; while an entry is under-staked, 50% of each claim is withheld into its own pledge, refundable, until it is met. Anyone may top up an entry's pledge. Call-only nodes and websites lock none. Pledges are released after unbonding (30 epochs) and forfeited only for provable fraud.
   - **Write fees (notes §24):** every on-chain write pays a UNB write fee to the relayer that submits it: gas at the TWAP plus a proposed 10% margin. No burn.
   - **Forfeits are burned.**
   - **Holding alone earns nothing:** no yield, no buyback. Delegation is not part of the protocol (removed in notes §27); anyone may build "back a node for a share of its earnings" on top.
@@ -372,12 +384,12 @@ Source: notes §11.3, §15 and §17 (transacted in UNB, prices set in UNB, stabi
 - **Dollar cost on screen:** apps show dollar estimates, but a call's dollar cost moves with UNB until contributors reprice. Never claim stable dollar prices (notes §20.1).
 
 **What holds UNB (demand from work, not holding):**
-- **listing and holding pledges**, which grow with the map: a million live entries at $1 is about $1M of locked UNB, plus $0.10 per route held by each of its holders;
+- **listing and holding pledges**, which grow with paid use (notes §30): about one month of what nodes earn, plus the floors. At 10,000 routes and $1M a month of route calls, about $700k–$715k locked, against $15k when pledges were a fixed $1 and $0.10;
 - deposits for calls not yet made, and write fees in flow to relayers;
 - earnings that earners keep to pay for their own agents' calls;
 - dollar-anchored pledges, which take more UNB when the price is low.
 
-Structural demand comes through pledges tied to the asset (what is listed and held), not to earnings: Filecoin's pledge per sector and Sia's collateral per contract are the model. Holding earns nothing: no yield, no buyback. Forfeits are burned.
+Structural demand comes through pledges tied to the asset (what is listed and held) and the paid use through it: Filecoin's pledge per sector and Sia's collateral per contract are the model. **It is a lock, not security** (notes §30.6): forfeits cover provable fraud only, never a route that merely breaks, so a bigger pledge does not protect callers more. Never market it as stronger security. Holding earns nothing: no yield, no buyback. Forfeits are burned.
 
 **Self-payment (fake volume, fake ratings; notes §27.4):** a faker paying itself in UNB gets back only its own shares.
 - Owning only the route: it loses **≥ 40%** (`wash_route_only`).
@@ -405,6 +417,8 @@ route and skill calls in UNB → earnings, kept in UNB for the node's own calls 
 | Holders who don't serve | Rated down and skipped; if fewer than 3 answer, the agent uses the browser and relearns (notes §27.2) |
 | Double claims | Each receipt line is marked spent; total paid ≤ what passed and was signed for (`claims_bounded`) |
 | Payer leaves ahead of what it signed | Deposit withdrawals wait two epochs |
+| Splitting a route to lower its pledge | Pledges are linear in earnings with a floor per entry, so the parts pledge at least the whole (`split_never_lowers_pledge`) |
+| Buying the default pick with stake | Stake is pass/fail and never ranks; an under-staked entry yields the default only to a staked one within 0.05 reputation (notes §30) |
 | Spam writes | Every on-chain write pays a UNB write fee (gas at TWAP + proposed 10%) to a relayer (notes §24) |
 | Draining the reserve | The reserve funds onboarding only, under daily budgets; credit calls pay only holders; it never matches earnings |
 | Onboarding farmed by fake identities | Bounded by budgets (`issue_le_budget`); farming credits on your own routes and site earns nothing (`credit_farming_gains_nothing`), and running the holders too collects at most the credit budget (`credit_holder_take_le_budget`); starter pledges can't be withdrawn and are recalled when idle |
@@ -416,7 +430,7 @@ route and skill calls in UNB → earnings, kept in UNB for the node's own calls 
 
 ### 12.3 Machine-checked (Lean 4)
 
-`formal/UnbEconomy.lean` proves **38 theorems** about the lean design (notes §27) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
+`formal/UnbEconomy.lean` proves **46 theorems** about the lean design (notes §27, §30) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
 
 | Area | Theorems | Statement |
 |---|---|---|
@@ -425,6 +439,7 @@ route and skill calls in UNB → earnings, kept in UNB for the node's own calls 
 | Claims against a deposit | `claimLine_conserves`, `claimLines_conserves`, `claims_within_deposit`, `spent_line_pays_nothing`, `spent_stays_spent`, `spent_forever`, `failed_signed_line_pays_nothing`, `covered_lines_paid_in_full` | Across running vouchers, conflicting ones included: payees never receive more than the deposit; a line id is paid at most once; every payee is paid in full when the deposit covers what was signed |
 | Direct claims | `claimOne_conserves`, `claimAll_conserves`, `claims_bounded`, `failed_lines_pay_nothing` | Each claim moves exactly what it pays; in any order and repeated, total paid ≤ what passed and was signed for; failed lines are never claimable |
 | Stake | `payout_ignores_stake`, `listing_capacity`, `capacity_monotone` | Payout doesn't depend on stake; n listings exactly when n·P ≤ stake; more stake never lowers capacity |
+| Pledges (notes §30) | `pledge_monotone_in_earnings`, `split_two_never_lowers_pledge`, `split_never_lowers_pledge`, `total_pledge_at_least_floor`, `total_pledge_at_least_k_earnings`, `withhold_conserves`, `withhold_pays_at_least_half`, `withhold_within_shortfall` | The required pledge rises with earnings; splitting a route never lowers the total; locked ≥ k × earnings and ≥ the floors; paid + withheld = claimed, at least half is paid, nothing is withheld beyond the shortfall or from an entry that meets its pledge |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
 | Supply | `run_total`, `run_burned`, `circulating_never_grows` | Over any sequence of payments, pledges, forfeits and cash-outs, supply is constant, burns are permanent, circulating supply never grows |
@@ -636,10 +651,13 @@ All proposed unless marked. Notes §26 values are owner-confirmed; the pilot may
 | Ranking | Fit to the task, then reputation, price, speed; small newcomer share; never stake or pledges (notes §27.1) |
 | Rating weight | In proportion to the payer's record: age, spend, number of different routes and sites paid for; ratings without a paid receipt ignored (notes §27.1) |
 | Forfeits | Provable fraud only: two conflicting signed statements, or a published body containing a credential; burned (notes §27.1) |
-| Listing pledge P_list | Worth $1 per listed entry or skill, at the TWAP; released after unbonding when delisted; never buys ranking (notes §24) |
-| Holding pledge P_hold | Worth $0.10 per route held (notes §24, §27.2) |
+| Listing pledge P_list | max($1, k × E_30(e)) per listed entry or skill: E_30 = the contributor's claims from it over the last 30 epochs, each at its epoch's TWAP; k = 1; converted at the TWAP each epoch; released after unbonding when delisted or above the requirement; never buys ranking (notes §24, §30) |
+| Holding pledge P_hold | max($0.10, k × H_30(h, r)) per route held, on the holder's own claims (notes §27.2, §30.5) |
+| Withheld share | 50% of each claim for an under-staked entry or holding, up to the shortfall; refundable, never confiscated (notes §30.3) |
+| Demotion | After a 14-epoch grace, loses the default pick only to a staked alternative within budget with reputation ≥ its own − 0.05; never delisted (notes §30.3) |
+| Top-ups | Anyone, to any entry's pledge; refunded to the funder, burned on fraud; no in-protocol earnings share (notes §30.4) |
 | Write fee | Every on-chain write, in UNB, to the relayer: gas at the pool TWAP + margin 10%; no burn; relaying permissionless (notes §24) |
-| Earning cap | None (notes §22). Payouts never depend on stake |
+| Earning cap | None (notes §22). What a node earns never depends on stake; under-staked entries have half of each claim withheld into their own pledge (notes §30) |
 | Approval threshold | $25 per payment |
 | Approval timeout | 5 minutes |
 | LP fee on the routed pool | 0.5% (range 0.3–1%; was 4%) |
@@ -671,6 +689,7 @@ All proposed unless marked. Notes §26 values are owner-confirmed; the pilot may
 9. **Very personal sites** (banking, health): publish by default, or ask first?
 10. **Legal scope (notes §20.5).** Market-making terms and Singapore precedent on token buy-back guardrails, before launch. No buyback is adopted. Delegation is out of the protocol; anything built on top is its builder's matter.
 11. **Smaller items:** desktop platforms for M1, derivation sandbox choice.
+12. **Verifier stake and delegation (notes §30.8).** The 2026-10-21 chat asked for verifier stake scaled to the value checked and for delegated top-ups sharing earnings, assuming Draft 47. §27 removed verifiers and in-protocol delegation, so neither is applied. Owner to decide whether staked checking comes back; the rule is ready (S_v ≥ max($10, 1.5 × V_30)).
 
 ## 23. Writing rules
 
@@ -688,7 +707,7 @@ prd/            prd-unbrowse-node-app.md (+ .html, .pdf), shots2/ (mockups), sho
 investor/       private memo
 verifiers/      check-pack/v1.json (superseded by notes §27; kept for history)
 notes/          unb-spec.md (decision log), how-to-explain.md, pilot-plan.md, parties.md, arc-facts.md, lessons.md, …
-formal/         UnbEconomy.lean (Lean 4 proofs of the lean economy, 38 theorems), README.md
+formal/         UnbEconomy.lean (Lean 4 proofs of the lean economy, 46 theorems), README.md
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py, build_full_context.sh
 archive/        every earlier version

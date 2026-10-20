@@ -1174,3 +1174,92 @@ Owner: "how do we solve that by paralleling irl". Each fix copies what markets a
 **Personhood** is optional and privacy-preserving (e.g. World ID, Gitcoin Passport). It is the one new primitive. Without it, a payer can still buy, earn and rate good uses.
 
 **Limit:** paid review farms of real people still work when a route's fees make them worthwhile. In the simulation that is about 30 fees per colluder per day: about $3 at a $0.10 fee. The pilot measures it.
+
+## 30. Pledges scale with earnings; stake is pass/fail (owner, 2026-10-21; amends the pledge amounts of §24 and §27)
+
+Owner (Lewis), with stif, 2026-10-21: every pledge was a fixed dollar amount, so UNB locked was the number of entries times $1, not the value moving through them. A route earning $1,000 a month was backed by $1. Agreed in chat: a linear pledge with no tiers; stake as a pass/fail bar, never a ranking weight; under-staked routes keep earning; the papers say plainly that the bigger pledge is a lock, not extra security.
+
+Where the chat assumed mechanisms that §27 removed (verifier panels, delegation in the protocol), this section applies the rule to the lean design and records the rest for the owner (§30.8).
+
+### 30.1 The listing pledge
+- **Rule:** for each listed entry or skill e, in each epoch,
+
+  `P_list(e) = max(P_floor, k × E_W(e))`
+
+  - E_W(e): what e's contributor (or skill author) claimed from e over the last W epochs, each claim valued in dollars at the pool's TWAP of the epoch it was claimed in. Settlement keeps W epoch buckets per entry, so it computes this from its own claims.
+  - The dollar amount is converted to UNB at the current epoch's TWAP.
+  - **Values:** k = 1 (one month of earnings), W = 30 epochs (30 days), P_floor = $1 (today's value).
+- **Linear, no tiers.** There is no boundary anywhere, so splitting a route into several entries gains nothing: the parts' pledges add up to at least the whole's, and each part pays the floor (Lean: `split_never_lowers_pledge`). Merging gains nothing either.
+- **Delaying claims doesn't help.** A late claim counts in full for the 30 epochs after it is made, so lumpy claiming only moves the requirement in time.
+- **Only the contributor's share counts.** The website's 30% needs no pledge (§22 stands); holders pledge on their own 10% (§30.5).
+- A fall in UNB's price raises every requirement in UNB, as dollar-anchored pledges always did; a rise frees the excess.
+
+### 30.2 Stake is pass/fail, never a ranking weight
+- An entry either **meets** its requirement or is **under-staked**. That is all the client reads.
+- Ranking stays on quality: fit to the task, reputation from receipt-bound ratings, price, speed, freshness and a log of recent paid uses (whitepaper A9). Stake does not appear in it.
+- More stake than the requirement does nothing. Capital cannot outrank a better route.
+
+### 30.3 Under-staked entries keep earning
+- **Withheld share s = 50%.** While an entry's pledge is below its requirement, half of each claim the contributor makes for it goes into that entry's own pledge, up to the shortfall. The rest is paid as usual.
+  - The withheld UNB is still the contributor's: locked, released after unbonding (30 epochs) when the entry leaves the live set or when the requirement falls below it, and never forfeited except for provable fraud like any pledge.
+  - Nobody needs capital up front. A contributor may also top up from its own balance at any time (auto-buy).
+- **Why 50%:**
+  - The contributor gets half of every claim from the first one, enough to cover its costs and keep working.
+  - It catches up fast. A route earning steadily from zero is under-staked until about day 30/s = 60, and a route whose earnings jump closes the gap within about two months. Its requirement is one month of earnings, so it fills from two months at half pay.
+  - 100% would leave a new route's contributor with nothing for its first month; 25% would leave it short for about four months.
+  - The share only applies while short and only up to the shortfall, so a route that meets its requirement is paid in full.
+  - Lean: `withhold_conserves` (paid + withheld = claimed), `withhold_pays_at_least_half`, `withhold_within_shortfall`.
+- **Grace and demotion.** After 14 consecutive epochs under-staked, an entry loses the **default** pick (the client's first choice for the intent) only if a **staked alternative of similar quality** exists for the same intent.
+  - **Similar quality:** the alternative fits the agent's budget and its reputation ρ (A5) is no more than **0.05 below** the under-staked entry's (on ρ's 0–1 scale).
+  - Why 0.05: with about 100 weighted ratings, ρ near 0.9 has a standard error of about 0.03, so a gap under 0.05 is within noise and the swap costs callers almost nothing; a larger gap is a real quality difference, and stake never overrides it.
+  - If it is the only good route, it stays the default. It is demoted, never delisted: it still ranks next, gets fallback calls and keeps earning.
+  - It self-corrects: a demoted entry's earnings fall, so its requirement falls toward its pledge, and it comes back.
+  - If a price fall leaves everyone short, nobody is demoted, because there is no staked alternative.
+  - **Honest consequence:** a fast-growing route facing a close, staked rival must lock one month of its earnings within 14 days to keep the default, from the withheld half or its own pocket.
+
+### 30.4 Top-ups
+- Anyone may add UNB to any entry's pledge (`topUpPledge`). It counts toward the requirement, is refunded to whoever added it when released, and is burned with the pledge on provable fraud.
+- Sharing the entry's earnings with whoever topped up is not in the protocol (§27.5 removed delegation); anyone may build it on top.
+
+### 30.5 Holding pledges, same rule
+- For each holder h and each route r it holds: `P_hold(h, r) = max($0.10, k × H_W(h, r))`, where H_W is what h claimed as holder of r over the last W epochs; k = 1, W = 30.
+- The same withheld share (50% of the holder's claims for r, up to the shortfall), the same 14-epoch grace, and the same demotion: past grace, the client fetches from fully pledged holders of r first, when at least 3 of them answer. An under-staked holder is never removed from the five; it is only asked last.
+
+### 30.6 Honesty: the big pledge is a lock, not extra security
+- Forfeits cover provable fraud only (§27.1 step 6). A route that merely breaks keeps its pledge.
+- So a bigger listing pledge does **not** protect callers more. Callers are protected because they pay only for uses that passed, and because bad routes stop being picked.
+- What the scaled pledge does is take UNB out of circulation in proportion to paid use: locked value grows with traffic, not with the entry count (Lean: `pledge_monotone_in_earnings`, `total_pledge_at_least_k_earnings`).
+- The papers must say this plainly and must not market the scaled pledge as stronger security.
+
+### 30.7 Slashing unchanged
+- Provable fraud only: two conflicting signed statements, or a published body containing a credential. Forfeits are burned.
+
+### 30.8 Not applied: verifier stake and in-protocol delegation (for the owner)
+The chat assumed the Draft 47 design, where staked verifiers checked calls in panels and delegated stake shared earnings. §27 removed both on 2026-10-20. So this section does not bring them back.
+- **Verifier stake, if independent checking returns** (for example as §28.2 option (a)). The rule, ready to use:
+  - Each verifier v locks `S_v ≥ max(S_floor, (σ / m) × V_W(v))`.
+    - V_W(v): the dollar value of the calls whose verdicts v signed over the last W = 30 epochs, the window in which a corrupt verdict can still be proven and slashed (equal to unbonding).
+    - m: the smallest number of verifiers that can carry a verdict (2 in a panel of 3).
+    - σ: the safety margin, the ratio of the cost of corruption to the profit from it.
+  - **Starting values:** σ = 3 (the old verifier bar's k = 3, §8), m = 2, so S_v ≥ 1.5 × V_W(v); S_floor = $10.
+  - Panel assignment enforces it: v is assigned new calls only while V_W(v) ≤ S_v / 1.5, so stake gates capacity (§24.1).
+  - **Why:** the most a panel majority can steal is the value of the calls it decides, at most V_W of each member. Corrupting it means m members, each holding at least (σ/m) × V, so it puts at least σ × V at risk of burning. At σ = 3, corruption loses money even if only one corrupt verdict in three is ever proven. This is EigenLayer's cost-of-corruption test, Chainlink's staking for oracle values and Ethereum's slashable stake at the value they secure.
+  - **Limit:** a verdict that steers ranking can move more than the fees checked; the bound covers the direct value only.
+  - **Budget:** every checked call is checked by 3 verifiers, so total verifier stake ≥ 1.5 × 3 × V_checked = 4.5 × V_checked. At $1M a month checked in full, $4.5M; checking a 5% sample, $225k.
+- **Delegation:** top-ups (§30.4) give the "anyone can back an entry" half without in-protocol earnings sharing. Bringing back shared earnings would reverse §27.5.
+- **Owner to decide:** bring back staked checking (and with it this rule), or keep the lean design, where there is no verifier stake and security rests on paying only for passed uses, reputation and fraud forfeits.
+
+### 30.9 What it changes, worked example
+10,000 live routes; $1M a month of route calls; 60% to contributors ($600k a month), 10% to holders ($100k a month), five holders per route.
+
+| | Before (§27) | After (§30) |
+|---|---|---|
+| Listing pledges | 10,000 × $1 = $10k | Σ max($1, E) ≥ $600k; up to $610k, depending on how many routes earn under $1 |
+| Holding pledges | 50,000 × $0.10 = $5k | Σ max($0.10, H) ≥ $100k; up to $105k |
+| **Total locked** | **$15k** | **about $700k–$715k, about 47× more** |
+| Grows with | the number of entries | paid traffic: about one month of what nodes earn |
+
+- Steady state only; while routes catch up, the withheld half fills the gap over about two months.
+- Verifier security budget: $0 in the lean design, because there are no verifiers (§30.8).
+
+**Parameters (proposed, set from the pilot):** k = 1, W = 30 epochs, P_floor = $1, holding floor $0.10, s = 50%, grace 14 epochs, similarity margin 0.05 of reputation. If checking returns: σ = 3, m = 2, S_floor = $10.

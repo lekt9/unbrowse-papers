@@ -277,6 +277,90 @@ theorem listing_capacity (n P s : Nat) (hP : 0 < P) : n * P ≤ s ↔ n ≤ s / 
 theorem capacity_monotone (s s' P : Nat) (h : s ≤ s') : s / P ≤ s' / P :=
   Nat.div_le_div_right h
 
+/-! ## 4b. Pledges scale with earnings; stake is pass/fail (§30)
+
+A listing's required pledge is `max floor (k · e)`, where `e` is what its
+contributor earned over the trailing window. Linear, so no boundary to game. -/
+
+/-- The pledge an entry must hold, given its trailing earnings `e`. -/
+def reqPledge (floor k e : Nat) : Nat := max floor (k * e)
+
+/-- More earnings never lower the requirement. -/
+theorem pledge_monotone_in_earnings (f k e e' : Nat) (h : e ≤ e') :
+    reqPledge f k e ≤ reqPledge f k e' := by
+  unfold reqPledge
+  have : k * e ≤ k * e' := Nat.mul_le_mul_left k h
+  omega
+
+/-- Two parts together owe at least what the whole owes. -/
+theorem split_two_never_lowers_pledge (f k a b : Nat) :
+    reqPledge f k (a + b) ≤ reqPledge f k a + reqPledge f k b := by
+  unfold reqPledge
+  rw [Nat.mul_add]
+  omega
+
+/-- Every part owes at least the floor, so n parts owe at least n · floor. -/
+theorem total_pledge_at_least_floor (f k : Nat) (es : List Nat) :
+    es.length * f ≤ (es.map (reqPledge f k)).sum := by
+  induction es with
+  | nil => simp
+  | cons a as ih =>
+    simp only [List.length_cons, List.map_cons, List.sum_cons, Nat.add_mul, Nat.one_mul]
+    have : f ≤ reqPledge f k a := Nat.le_max_left _ _
+    omega
+
+/-- Locked value grows at least linearly with earnings: the pledges of any
+set of entries add up to at least k times their combined earnings. -/
+theorem total_pledge_at_least_k_earnings (f k : Nat) (es : List Nat) :
+    k * es.sum ≤ (es.map (reqPledge f k)).sum := by
+  induction es with
+  | nil => simp
+  | cons a as ih =>
+    simp only [List.map_cons, List.sum_cons, Nat.mul_add]
+    have : k * a ≤ reqPledge f k a := Nat.le_max_right _ _
+    omega
+
+/-- Splitting a route into any number of entries never lowers the total
+pledge: the parts together owe at least what the whole would. -/
+theorem split_never_lowers_pledge (f k : Nat) (es : List Nat) (hne : es ≠ []) :
+    reqPledge f k es.sum ≤ (es.map (reqPledge f k)).sum := by
+  have h1 := total_pledge_at_least_k_earnings f k es
+  have h2 := total_pledge_at_least_floor f k es
+  have hlen : 1 ≤ es.length := by
+    cases es with
+    | nil => exact absurd rfl hne
+    | cons a as => simp
+  have h3 : f ≤ es.length * f := by
+    calc f = 1 * f := (Nat.one_mul f).symm
+      _ ≤ es.length * f := Nat.mul_le_mul_right f hlen
+  exact Nat.max_le.mpr ⟨Nat.le_trans h3 h2, h1⟩
+
+/-- What is held back from a claim `a` while the pledge `p` is below the
+requirement `r`: half the claim (5000 bps, rounded down), capped at the
+shortfall. -/
+def withheld (a p r : Nat) : Nat := min (a * 5000 / 10000) (r - p)
+
+/-- What the earner is paid now. -/
+def paidNow (a p r : Nat) : Nat := a - withheld a p r
+
+/-- Nothing is lost: paid plus withheld is the claim. -/
+theorem withhold_conserves (a p r : Nat) : paidNow a p r + withheld a p r = a := by
+  unfold paidNow withheld
+  omega
+
+/-- The earner gets at least half of every claim: twice what is paid is at
+least the claim (the withheld half rounds down, the paid half rounds up). -/
+theorem withhold_pays_at_least_half (a p r : Nat) : a ≤ 2 * paidNow a p r := by
+  unfold paidNow withheld
+  omega
+
+/-- Withholding never pushes the pledge past the requirement, and an entry
+that already meets it is paid in full. -/
+theorem withhold_within_shortfall (a p r : Nat) :
+    p + withheld a p r ≤ max p r ∧ (r ≤ p → withheld a p r = 0) := by
+  unfold withheld
+  constructor <;> omega
+
 /-! ## 5. Writes paid in UNB through relayers (§24.3) -/
 
 def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
@@ -473,3 +557,6 @@ open Unb in
 #print axioms Unb.claims_within_deposit
 #print axioms Unb.covered_lines_paid_in_full
 #print axioms Unb.spent_forever
+#print axioms Unb.split_never_lowers_pledge
+#print axioms Unb.total_pledge_at_least_k_earnings
+#print axioms Unb.withhold_pays_at_least_half
