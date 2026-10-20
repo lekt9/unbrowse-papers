@@ -48,7 +48,8 @@ class Market:
 
     def __init__(self, rng, qs, delta_day=0.5, eps=0.05, prior=0.5, kappa=1.0,
                  per_payer_cap=False, fail_needs_prior_pay=False, fail_fee=0.0,
-                 local_failures=False, median=False):
+                 local_failures=False, median=False, fail_cap=None, verified=None,
+                 local_hours=48):
         self.rng = rng
         self.q = list(qs)
         self.S = [0.0] * len(qs)
@@ -59,6 +60,11 @@ class Market:
         self.per_payer_cap = per_payer_cap          # one rating per payer, entry and day
         self.fail_needs_prior_pay = fail_needs_prior_pay  # failures count only from past payers
         self.fail_fee = fail_fee                     # share of the fee charged on a failed line
+        self.local_hours = local_hours               # how long a payer's own failure demotes a route for it
+        self.verified = verified                     # M8: set of verified payers; only they file complaints that count
+        self.fail_cap = fail_cap                     # M7: a payer's failures count up to fail_cap x its paid uses
+        self.buys = {}                               # (payer, entry) -> decayed paid uses
+        self.complaints = {}                         # (payer, entry) -> decayed counted failures
         self.median = median                         # M6: weighted median of each payer's pass rate
         self.pp = {}                                 # (payer, entry) -> [weighted passes, weighted uses, payer weight]
         self.cache = None
@@ -74,6 +80,10 @@ class Market:
     def tick_hour(self):
         self.hour += 1
         self.cache = None
+        if self.fail_cap is not None:
+            for d in (self.buys, self.complaints):
+                for k in d:
+                    d[k] *= self.decay
         if self.median:
             for k, v in self.pp.items():
                 v[0] *= self.decay
@@ -123,11 +133,36 @@ class Market:
             v[0] += o
             v[1] += 1
 
+    def buy(self, i, payer, w):
+        """A paid use, rated good; it also earns the payer room to complain."""
+        k = (payer, i)
+        self.buys[k] = self.buys.get(k, 0.0) + 1
+        self.rate(i, payer, w, 1)
+
+    def complain(self, i, payer, w):
+        """A failed use: always demotes the route in the payer's own client; counts
+        in shared reputation only within fail_cap x the payer's paid uses of it."""
+        self.mine.setdefault(payer, {})[i] = self.hour
+        k = (payer, i)
+        if self.complaints.get(k, 0.0) + 1 <= self.fail_cap * self.buys.get(k, 0.0) + 1e-9:
+            self.complaints[k] = self.complaints.get(k, 0.0) + 1
+            self.rate(i, payer, w, 0)
+
+    def report(self, i, payer, w):
+        """M8: a failure always demotes the route in the payer's own client; it counts
+        in shared reputation only from a verified person, once per route per day."""
+        self.mine.setdefault(payer, {})[i] = self.hour
+        if payer in self.verified:
+            key = (payer, i, self.day)
+            if key not in self.seen:
+                self.seen.add(key)
+                self.rate(i, payer, w, 0)
+
     def organic_call(self, payer, w):
         order = self.ranking()
-        if self.local_failures:
+        if self.local_failures or self.fail_cap is not None or self.verified is not None:
             bad = self.mine.get(payer, {})
-            recent = [i for i in order if self.hour - bad.get(i, -10 ** 9) < 48]
+            recent = [i for i in order if self.hour - bad.get(i, -10 ** 9) < self.local_hours]
             order = [i for i in order if i not in recent] + recent
         if self.rng.random() < self.eps:
             fresh = [i for i in range(len(self.q)) if self.n[i] < 20]
@@ -137,7 +172,17 @@ class Market:
         self.picks[order[0]] += 1
         for i in order[:3]:
             ok = self.rng.random() < self.q[i]
-            if self.local_failures:
+            if self.verified is not None:
+                if ok:
+                    self.rate(i, payer, w, 1)
+                else:
+                    self.report(i, payer, w)
+            elif self.fail_cap is not None:
+                if ok:
+                    self.buy(i, payer, w)
+                else:
+                    self.complain(i, payer, w)
+            elif self.local_failures:
                 if ok:
                     self.rate(i, payer, w, 1)
                 else:
@@ -492,8 +537,158 @@ def e7():
         print(f"| {farm} | {pct(st.mean(served_h))} | ${coll:.2f} | ${farm * write:.2f} | ${st.mean(net):.2f} |")
 
 
+# ---------------------------------------------------------------- E8
+def e8():
+    print("\n## E8. Fix tested: complaints count in proportion to purchases (M7)\n")
+    print("Real-world parallel: a customer's complaints carry weight in proportion to what they "
+          "have bought, and one-star reviews need a verified purchase. Rule: a payer's failed "
+          "uses of a route count in shared reputation only up to c times its own paid uses of "
+          "that route (decayed like ratings). Every failure still demotes the route at once in "
+          "the payer's own client, for 48 hours. δ = 0.5.\n")
+    print("**Selection and breakage, honest market** (compare E1: 96% to the best, 4 h median).\n")
+    print("| c | Picks to the best entry | First pick works | Works with fallback | Hours until the broken entry loses 90% of its picks |")
+    print("|---|---|---|---|---|")
+    for c in (0.05, 0.1, 0.25):
+        share, first, resc, hours = [], [], [], []
+        for seed in range(SEEDS):
+            rng = random.Random(seed)
+            payers = honest_payers(rng)
+            m = Market(rng, QS, fail_cap=c)
+            for d in range(10):
+                m.picks = [0] * len(QS)
+                f, r = run_day(m, payers)
+                if d >= 5:
+                    share.append(m.picks[0] / CALLS_PER_DAY)
+                    first.append(f)
+                    resc.append(r)
+            base = st.mean(share[-5:])
+            m.q[0] = 0.0
+            hit = None
+            for h in range(24 * 5):
+                m.picks = [0] * len(QS)
+                for _ in range(CALLS_PER_DAY // HOURS):
+                    p = rng.randrange(len(payers))
+                    m.organic_call(p, payers[p])
+                m.tick_hour()
+                if m.picks[0] / (CALLS_PER_DAY // HOURS) <= 0.1 * base and hit is None:
+                    hit = h + 1
+            hours.append(hit if hit is not None else 999)
+        hrs = sorted(hours)
+        print(f"| {c} | {pct(st.mean(share))} | {pct(st.mean(first))} | {pct(st.mean(resc))} "
+              f"| median {st.median(hrs):.0f} h, worst {hrs[-1]} h of {SEEDS} runs |")
+    print("\n**The E3 attack against it.** The attacker owns the 93% entry. To make complaints "
+          "about the best entry count, its wallets (weight 1) must first buy that entry, paying "
+          "the victim; each wallet then files as many failures as the rule allows, and more that "
+          "don't count. Units: fees per day.\n")
+    print("| c | Paid uses of the victim a day | Best entry's share of picks | Attacker's extra income | Attack cost | Net per day |")
+    print("|---|---|---|---|---|---|")
+    for c in (0.1, 0.25):
+        for buys in (0, 240, 960, 2400, 9600):
+            shares, gains, costs = [], [], []
+            for seed in range(SEEDS // 2):
+                rng = random.Random(800 + seed)
+                payers = honest_payers(rng)
+                base_m = Market(random.Random(800 + seed), QS, fail_cap=c)
+                for _ in range(10):
+                    run_day(base_m, payers)
+                base_earn = base_m.earn[1] / 10
+                m = Market(rng, QS, fail_cap=c)
+
+                def attack(m, h, per_hour=buys // HOURS):
+                    for _ in range(per_hour):
+                        wlt = -1 - rng.randrange(50)
+                        m.buy(0, wlt, 1.0)
+                        m.earn[0] += 0.6 * PRICE
+                    for _ in range(100):                 # failures, counted only within the cap
+                        m.complain(0, -1 - rng.randrange(50), 1.0)
+                m.picks = [0] * len(QS)
+                for _ in range(10):
+                    run_day(m, payers, attack)
+                shares.append(m.picks[0] / (10 * CALLS_PER_DAY))
+                gains.append(m.earn[1] / 10 - base_earn)
+                costs.append(buys * PRICE)
+            print(f"| {c} | {buys:,} | {pct(st.mean(shares))} | {st.mean(gains):,.0f} | "
+                  f"{st.mean(costs):,.0f} | {st.mean(gains) - st.mean(costs):,.0f} |")
+
+
+# ---------------------------------------------------------------- E9
+def e9():
+    print("\n## E9. Fix tested: one verified customer, one complaint (M8)\n")
+    print("Real-world parallel: Airbnb and Amazon count a review only from a verified customer, "
+          "one per stay or purchase. Rule: a paid use's good rating counts from any payer, "
+          "weighted by its record as before. A failed use counts in shared reputation only from "
+          "a payer verified as a person (proof of personhood), once per route per day. Any "
+          "payer's failure still demotes the route at once in its own client, for 2 hours. "
+          "v is the share of honest payers that are verified. δ = 0.5.\n")
+    print("**Selection and breakage, honest market** (compare E1: 96% to the best, 4 h median).\n")
+    print("| v | Picks to the best entry | First pick works | Works with fallback | Hours until the broken entry loses 90% of its picks |")
+    print("|---|---|---|---|---|")
+    for v in (0.1, 0.3, 1.0):
+        share, first, resc, hours = [], [], [], []
+        for seed in range(SEEDS):
+            rng = random.Random(seed)
+            payers = honest_payers(rng)
+            ver = {i for i in range(len(payers)) if rng.random() < v}
+            m = Market(rng, QS, verified=ver, local_hours=2)
+            for d in range(10):
+                m.picks = [0] * len(QS)
+                f, r = run_day(m, payers)
+                if d >= 5:
+                    share.append(m.picks[0] / CALLS_PER_DAY)
+                    first.append(f)
+                    resc.append(r)
+            base = st.mean(share[-5:])
+            m.q[0] = 0.0
+            hit = None
+            for h in range(24 * 5):
+                m.picks = [0] * len(QS)
+                for _ in range(CALLS_PER_DAY // HOURS):
+                    p = rng.randrange(len(payers))
+                    m.organic_call(p, payers[p])
+                m.tick_hour()
+                if h % 24 == 23:
+                    m.day += 1
+                if m.picks[0] / (CALLS_PER_DAY // HOURS) <= 0.1 * base and hit is None:
+                    hit = h + 1
+            hours.append(hit if hit is not None else 999)
+        hrs = sorted(hours)
+        print(f"| {v} | {pct(st.mean(share))} | {pct(st.mean(first))} | {pct(st.mean(resc))} "
+              f"| median {st.median(hrs):.0f} h, worst {hrs[-1]} h of {SEEDS} runs |")
+    print("\n**The E3 attack against it.** The attacker owns the 93% entry and files failures "
+          "against the best entry: any number from unverified wallets with full weight, plus "
+          "one a day from each verified person it can recruit. "
+          "Units: fees per day.\n")
+    print("| v | Unverified fake failures a day | Verified colluders | Best entry's share of picks | Attacker's extra income |")
+    print("|---|---|---|---|---|")
+    for v, unver, k in [(v, 2400, k) for v in (0.3, 1.0) for k in (0, 10, 20, 40, 80, 160)]:
+        shares, gains = [], []
+        for seed in range(SEEDS // 2):
+            rng = random.Random(900 + seed)
+            payers = honest_payers(rng)
+            ver = {i for i in range(len(payers)) if rng.random() < v}
+            base_m = Market(random.Random(900 + seed), QS, verified=set(ver), local_hours=2)
+            for _ in range(10):
+                run_day(base_m, payers)
+            base_earn = base_m.earn[1] / 10
+            colluders = {-10 ** 6 - j for j in range(k)}
+            m = Market(rng, QS, verified=set(ver) | colluders, local_hours=2)
+
+            def attack(m, h):
+                for _ in range(unver // HOURS):
+                    m.report(0, -1 - rng.randrange(50), 1.0)
+                if h == 0:
+                    for c in colluders:
+                        m.report(0, c, 1.0)
+            m.picks = [0] * len(QS)
+            for _ in range(10):
+                run_day(m, payers, attack)
+            shares.append(m.picks[0] / (10 * CALLS_PER_DAY))
+            gains.append(m.earn[1] / 10 - base_earn)
+        print(f"| {v} | {unver:,} | {k} | {pct(st.mean(shares))} | {st.mean(gains):,.0f} |")
+
+
 if __name__ == "__main__":
     print("# Monte Carlo of the lean design (seeded; python3 sim/market_mc.py)")
-    which = sys.argv[1:] or ["e1", "e2", "e3", "e4", "e5", "e6", "e7"]
+    which = sys.argv[1:] or ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"]
     for name in which:
         globals()[name]()

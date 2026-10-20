@@ -1146,3 +1146,31 @@ Run: `sh formal/run_mc.sh` (38 proofs, then 450,000 random scenarios through the
    - A failure threshold trades wrongful refusals of honest payers against what a careful cheater avoids: at 25%, about 2% of honest payers are refused and a cheater avoids about 18% of fees.
    - Sponsored first writes make fresh wallets free, so each gets a few free routes, limited by the sponsorship budget.
 5. **Credit crowd-out.** A farmer can take most of the $20 a day and shut out honest newcomers. **Options:** personhood for credits, a lottery, or paying holders for credit calls only after the newcomer pays for something itself.
+
+## 29. Fixes from the real world for the §28 findings (proposed 2026-10-20; owner to confirm)
+
+Owner: "how do we solve that by paralleling irl". Each fix copies what markets already do. Tested where possible in `sim/market_mc.py` (E8, E9); tables in `sim/RESULTS.md`.
+
+1. **One verified customer, one complaint** (Airbnb, Amazon Verified Purchase).
+   - **Rule:**
+     - A good rating on a paid use counts from any payer, weighted by its record.
+     - A failed use counts in shared reputation only from a payer verified as a person (optional proof of personhood), once per route per day.
+     - Every payer's failure still demotes the route at once in its own client, for about 2 hours.
+   - **Tested (E9):**
+     - With as few as 10% of payers verified, 95% of picks go to the best route and a broken route drops in about 4 hours.
+     - Unlimited unverified fake failures have no effect.
+     - The remaining attack is a paid review farm of real verified people, about 2–4% of the route's daily calls, every day.
+   - **Rejected (E8):** counting complaints in proportion to purchases blocks the attack, but it hides first-try failures and breaks honest selection.
+2. **Switch couriers; assigned ticket numbers.**
+   - When a route stops earning, its contributor re-publishes it as a new version, which moves it to a new holder set.
+   - A node's position is fixed at registration, H(agentId), never derived from a peer key that can be regenerated.
+3. **Authorisation holds.** Agent caps are held against the deposit, and a withdrawal takes only what no live cap holds. Lean: `covered_lines_paid_in_full`.
+4. **Refunds for known customers.** Not paying for a failed use is a right of verified payers and of payers with a record. A fresh, unverified wallet pays for every use until it has a record.
+5. **One free trial per person.**
+   - The welcome pack goes once per verified person: sponsored setup, starter pledge and trial credits.
+   - Anyone else joins by paying, which costs pennies.
+   - This replaces the first-come-first-served daily budgets.
+
+**Personhood** is optional and privacy-preserving (e.g. World ID, Gitcoin Passport). It is the one new primitive. Without it, a payer can still buy, earn and rate good uses.
+
+**Limit:** paid review farms of real people still work when a route's fees make them worthwhile. In the simulation that is about 30 fees per colluder per day: about $3 at a $0.10 fee. The pilot measures it.

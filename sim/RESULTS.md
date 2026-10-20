@@ -77,6 +77,23 @@ T5 supply           5000 random sequences of payments, pledges, forfeits and cas
 T6 onboarding       5000 days of identities asking for credits: 0 violations (issued over budget, or a farmer collecting more than the budget)
 ```
 
+## Fixes taken from the real world (proposed, 20 October 2026; spec §29)
+
+Each fix copies something markets already do. The ones that can be simulated were tested in E8 and E9.
+
+| Problem | Real-world parallel | Rule | Tested |
+|---|---|---|---|
+| Free fake failures sink a competitor | One verified customer, one review (Airbnb, Amazon Verified Purchase) | A good rating on a paid use counts from anyone, weighted by the payer's record. A failure counts in shared reputation only from a payer verified as a person, once per route per day. Any payer's failure still demotes the route in its own client for a couple of hours | E9: honest selection 95% to the best, breakage in about 4 h, with as few as 10% of payers verified. Unlimited unverified fake failures: no effect. The remaining attack needs real verified people, about 2–4% of the route's daily calls, every day |
+| (rejected) Complaints in proportion to purchases | Loyalty-weighted complaints | A payer's failures count up to c × its paid uses of the route | E8: blocks the attack but hides first-try failures, so honest selection drops to 45–72% |
+| Withholding holders | A shop that keeps losing parcels switches couriers; ticket numbers are assigned, not chosen | When a route stops earning, its contributor re-publishes it as a new version, which moves it to a new holder set. A node's position is fixed when its identity is registered (H(agentId)) | E5: replacing non-serving holders restores 100% of routes. (The simulation replaces them using true serve rates; a contributor re-publishing a route that stopped earning reaches the same holder set change.) The attacker must re-take slots for every version, at mint cost |
+| Agent caps above the deposit | A card authorisation hold (hotels, fuel pumps) | Caps are held against the deposit; a withdrawal takes only what no live cap holds | Lean: `covered_lines_paid_in_full` |
+| Fresh wallets marking uses failed to get routes free | Store credit only without a receipt; refunds for known customers (serial-returner tracking) | Not paying for a failed use is a right of verified payers and payers with a record. A fresh, unverified wallet pays for every use until it has a record | Follows from the rule, not simulated: strategy A in E4 (fresh wallets) gets nothing. Strategy B (shading under the threshold) stays as E4 shows |
+| Farmers taking the welcome credits | One free trial per person (card-on-file trials) | The welcome pack (sponsored setup, starter pledge, trial credits) goes once per verified person. Anyone else joins by paying, which costs pennies | Follows from the rule, not simulated: unverified identities draw nothing, so E7's crowd-out can't happen. A farmer gets one pack per verified person it controls |
+
+One primitive does most of the work: **proof of personhood, optional and privacy-preserving** (e.g. World ID or Gitcoin Passport). It adds weight to complaints and unlocks the welcome pack. Without it a payer can still buy, sell, earn and rate good uses.
+
+**Limit, stated plainly:** paid review farms still exist, as they do on Amazon. The attack pays when a route's fee times its share of the route's calls covers the cost of keeping verified people complaining every day. In the simulation each colluder is worth about 30 fees a day: $0.003 at a $0.0001 fee, about $3 at $0.10. Expensive routes need more (e.g. a proof of origin on complaints), and the pilot measures it.
+
 ## Market Monte Carlo output
 
 ## E1. Does reputation pick the best route, and drop it when it breaks?
@@ -214,3 +231,59 @@ Trial credits: $0.10 an identity, $20 a day in all, first come first served; ide
 | 50 | 100% | $5.00 | $0.30 | $4.70 |
 | 200 | 67% | $13.25 | $1.20 | $12.05 |
 | 1000 | 18% | $18.17 | $6.00 | $12.17 |
+
+## E8. Fix tested: complaints count in proportion to purchases (M7)
+
+Real-world parallel: a customer's complaints carry weight in proportion to what they have bought, and one-star reviews need a verified purchase. Rule: a payer's failed uses of a route count in shared reputation only up to c times its own paid uses of that route (decayed like ratings). Every failure still demotes the route at once in the payer's own client, for 48 hours. δ = 0.5.
+
+**Selection and breakage, honest market** (compare E1: 96% to the best, 4 h median).
+
+| c | Picks to the best entry | First pick works | Works with fallback | Hours until the broken entry loses 90% of its picks |
+|---|---|---|---|---|
+| 0.05 | 72% | 95% | 100% | median 16 h, worst 20 h of 12 runs |
+| 0.1 | 70% | 94% | 100% | median 14 h, worst 18 h of 12 runs |
+| 0.25 | 45% | 92% | 100% | median 2 h, worst 4 h of 12 runs |
+
+**The E3 attack against it.** The attacker owns the 93% entry. To make complaints about the best entry count, its wallets (weight 1) must first buy that entry, paying the victim; each wallet then files as many failures as the rule allows, and more that don't count. Units: fees per day.
+
+| c | Paid uses of the victim a day | Best entry's share of picks | Attacker's extra income | Attack cost | Net per day |
+|---|---|---|---|---|---|
+| 0.1 | 0 | 76% | -81 | 0 | -81 |
+| 0.1 | 240 | 30% | 288 | 240 | 48 |
+| 0.1 | 960 | 7% | 442 | 960 | -518 |
+| 0.1 | 2,400 | 5% | 261 | 2,400 | -2,139 |
+| 0.1 | 9,600 | 4% | 470 | 9,600 | -9,130 |
+| 0.25 | 0 | 46% | 11 | 0 | 11 |
+| 0.25 | 240 | 8% | 89 | 240 | -151 |
+| 0.25 | 960 | 4% | 104 | 960 | -856 |
+| 0.25 | 2,400 | 4% | 134 | 2,400 | -2,266 |
+| 0.25 | 9,600 | 3% | 130 | 9,600 | -9,470 |
+
+## E9. Fix tested: one verified customer, one complaint (M8)
+
+Real-world parallel: Airbnb and Amazon count a review only from a verified customer, one per stay or purchase. Rule: a paid use's good rating counts from any payer, weighted by its record as before. A failed use counts in shared reputation only from a payer verified as a person (proof of personhood), once per route per day. Any payer's failure still demotes the route at once in its own client, for 2 hours. v is the share of honest payers that are verified. δ = 0.5.
+
+**Selection and breakage, honest market** (compare E1: 96% to the best, 4 h median).
+
+| v | Picks to the best entry | First pick works | Works with fallback | Hours until the broken entry loses 90% of its picks |
+|---|---|---|---|---|
+| 0.1 | 95% | 96% | 100% | median 4 h, worst 6 h of 12 runs |
+| 0.3 | 95% | 96% | 100% | median 4 h, worst 7 h of 12 runs |
+| 1.0 | 95% | 96% | 100% | median 4 h, worst 5 h of 12 runs |
+
+**The E3 attack against it.** The attacker owns the 93% entry and files failures against the best entry: any number from unverified wallets with full weight, plus one a day from each verified person it can recruit. Units: fees per day.
+
+| v | Unverified fake failures a day | Verified colluders | Best entry's share of picks | Attacker's extra income |
+|---|---|---|---|---|
+| 0.3 | 2,400 | 0 | 95% | -33 |
+| 0.3 | 2,400 | 10 | 47% | 581 |
+| 0.3 | 2,400 | 20 | 1% | 1,097 |
+| 0.3 | 2,400 | 40 | 1% | 1,119 |
+| 0.3 | 2,400 | 80 | 1% | 1,119 |
+| 0.3 | 2,400 | 160 | 1% | 1,119 |
+| 1.0 | 2,400 | 0 | 95% | -8 |
+| 1.0 | 2,400 | 10 | 47% | 588 |
+| 1.0 | 2,400 | 20 | 47% | 585 |
+| 1.0 | 2,400 | 40 | 1% | 1,160 |
+| 1.0 | 2,400 | 80 | 1% | 1,183 |
+| 1.0 | 2,400 | 160 | 1% | 1,183 |
