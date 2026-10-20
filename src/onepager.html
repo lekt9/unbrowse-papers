@@ -17,7 +17,7 @@
   figcaption { font-size: 7.8pt; margin-top: 1mm; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; align-items: end; margin: 1mm 0 2mm; }
   .pair figure { margin: 0; }
-  figure.big svg { width: 65%; margin: 0 auto; }
+  figure.big svg { width: 56%; margin: 0 auto; }
   table { font-size: 7.9pt; line-height: 1.3; margin: 1mm 0 1mm; }
   td, th { padding: 1mm 2mm 1mm 0; }
   .party-cap { font-size: 7.8pt; color: var(--muted); margin: 0 0 2.5mm; }
@@ -25,6 +25,10 @@
   .strip div { background: var(--wash); border-top: 1.4pt solid var(--accent); padding: 1.6mm 2.2mm 1.8mm; font-size: 7.9pt; line-height: 1.3; }
   .strip b { display: block; font-size: 8.6pt; margin-bottom: 0.6mm; }
   .strip-h { font-family: "JetBrains Mono", monospace; font-size: 7.2pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 1.5mm; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm 3mm; margin: 0 0 3mm; }
+  .steps div { background: var(--wash); border-top: 1.4pt solid var(--accent); padding: 1.6mm 2.2mm 1.8mm; font-size: 8pt; line-height: 1.32; }
+  .steps b { display: block; font-size: 8.8pt; margin-bottom: 0.6mm; }
+  .steps i { color: var(--muted); }
   .fine { font-size: 7.2pt; color: var(--muted); margin: 2.5mm 0 0; text-align: left; }
 </style>
 </head>
@@ -35,23 +39,23 @@
   <h1 class="title">The agentic internet, owned by everyone</h1>
   <p class="subtitle">Up to 100× faster. Up to 1000× cheaper.</p>
   <div class="byline">
-    <span>19 October 2026 · Companion to protocol paper Draft 47</span>
+    <span>20 October 2026 · Companion to protocol paper Draft 48</span>
   </div>
 </div>
 
-<p class="lede">Every website's internal APIs, machine-callable by any agent in one request. Works on every website: a site with no route is learned in a browser once, then every agent skips it. <b>Owned by everyone:</b> anyone can run a node; nodes take 70% of each route call, websites 30%, in UNB; skill calls split 90/10; the software is 100% free and open source. Planned sign-in: wallet, or email via Privy, which can take payouts. 703 sites in the public registry, a start; 42 of 100 fresh sites replay browserless.</p>
+<p class="lede">Every website's internal APIs, machine-callable by any agent in one request. Works on every website: a site with no route is learned in a browser once, then every agent skips it. <b>Owned by everyone:</b> anyone can run a node; nodes take 70% of each route call (60% the contributor, 10% the holders), websites 30%, in UNB; skill calls split 90/10; the software is 100% free and open source. <b>The market selects on reputation.</b> Planned sign-in: wallet, or email via Privy, which can take payouts. 703 sites in the public registry, a start; 42 of 100 fresh sites run browserless.</p>
 
 <figure class="big">
 <!--FIG:a-->
-<svg viewBox="0 24 640 312" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="The whole system: an agent and its node, other nodes, the website, the Settlement contract">
+<svg viewBox="0 24 640 312" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="The whole system: an agent and its node, holders, the website, the Settlement contract">
   <defs>
     <marker id="fa-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fd6"/></marker>
     <marker id="fa-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
   </defs>
   <!-- other nodes -->
   <rect x="10" y="80" width="130" height="76" rx="6" fill="#f4f6fa" stroke="#16181d"/>
-  <text x="75" y="108" text-anchor="middle" font-size="13" font-weight="600">Other nodes</text>
-  <text x="75" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">store and serve</text>
+  <text x="75" y="108" text-anchor="middle" font-size="13" font-weight="600">Holders</text>
+  <text x="75" y="127" text-anchor="middle" font-size="10.5" fill="#5d6370">hold and serve</text>
   <text x="75" y="142" text-anchor="middle" font-size="10.5" fill="#5d6370">route key pieces</text>
   <!-- agent + its node -->
   <rect x="255" y="80" width="130" height="76" rx="6" fill="#fff" stroke="#16181d" stroke-width="1.6"/>
@@ -83,10 +87,10 @@
   <!-- settlement -->
   <rect x="215" y="212" width="210" height="58" rx="6" fill="#fff" stroke="#16181d"/>
   <text x="320" y="236" text-anchor="middle" font-size="13" font-weight="600">Settlement contract</text>
-  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">each period, pays in UNB</text>
+  <text x="320" y="255" text-anchor="middle" font-size="10.5" fill="#5d6370">pays each claim in UNB</text>
   <!-- 5 payouts -->
   <path d="M215,241 H75 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
-  <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 70% to nodes, by role</text>
+  <text x="147" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">5 · 60% route + 10% holders</text>
   <path d="M425,241 H565 V160" fill="none" stroke="#1c7a43" stroke-width="1.3" marker-end="url(#fa-m)"/>
   <text x="495" y="234" text-anchor="middle" font-size="10" fill="#1c7a43">30% to the website</text>
   <!-- Unbrowse, no role -->
@@ -101,75 +105,25 @@
   <text x="110" y="322" font-size="10" fill="#5d6370">money</text>
 </svg>
 <!--/FIG:a-->
-<figcaption><b>One call.</b> 1 search, free · 2 voucher · 3 three of five key pieces · 4 direct API call · 5 each period: nodes 70%, website 30%.</figcaption>
+<figcaption><b>One call.</b> 1 search, free · 2 voucher, paid only if the use passes · 3 three of five key pieces · 4 direct API call · 5 each payee claims from the signed receipt: contributor 60%, holders 10%, website 30%.</figcaption>
 </figure>
 
-<div class="pair">
-<figure>
-<!--FIG:bs-->
-<svg viewBox="0 0 320 178" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="One node, many roles">
-  <defs>
-    <marker id="fbs-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c7a43"/></marker>
-  </defs>
-  <text x="4" y="40" font-family="JetBrains Mono, monospace" font-size="7.5" letter-spacing="0.8" fill="#5d6370">EARNS</text>
-  <text x="224" y="26" font-family="JetBrains Mono, monospace" font-size="7.5" letter-spacing="0.8" fill="#5d6370">SHARE OF <tspan font-weight="600" fill="#1c7a43">10%</tspan></text>
-  <rect x="116" y="56" width="94" height="52" rx="5" fill="#fff" stroke="#16181d" stroke-width="1.4"/>
-  <text x="163" y="79" text-anchor="middle" font-size="12.5" font-weight="600">One node</text>
-  <text x="163" y="97" text-anchor="middle" font-size="9.5" fill="#5d6370">one identity, stake</text>
-  <rect x="2" y="46" width="104" height="22" rx="11" fill="#f4f6fa" stroke="#c9cdd5"/>
-  <text x="10" y="61" font-size="9.5">Learns routes</text>
-  <text x="99" y="61.5" text-anchor="end" font-size="10" font-weight="600" fill="#1c7a43">60%</text>
-  <rect x="2" y="88" width="104" height="22" rx="11" fill="#f4f6fa" stroke="#c9cdd5"/>
-  <text x="10" y="103" font-size="9.5">Writes skills</text>
-  <text x="99" y="103.5" text-anchor="end" font-size="10" font-weight="600" fill="#1c7a43">90%</text>
-  <line x1="107" y1="60" x2="114" y2="66" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
-  <line x1="107" y1="99" x2="114" y2="95" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
-  <rect x="232" y="32" width="84" height="19" rx="9.5" fill="#f4f6fa" stroke="#c9cdd5"/>
-  <text x="274" y="45" text-anchor="middle" font-size="9.5">Stores details</text>
-  <rect x="232" y="56" width="84" height="19" rx="9.5" fill="#f4f6fa" stroke="#c9cdd5"/>
-  <text x="274" y="69" text-anchor="middle" font-size="9.5">Serves pieces</text>
-  <rect x="232" y="80" width="84" height="19" rx="9.5" fill="#f4f6fa" stroke="#c9cdd5"/>
-  <text x="274" y="93" text-anchor="middle" font-size="9.5">Posts results</text>
-  <rect x="232" y="104" width="84" height="19" rx="9.5" fill="#f4f6fa" stroke="#c9cdd5"/>
-  <text x="274" y="117" text-anchor="middle" font-size="9.5">Checks, if staked</text>
-  <path d="M232,41.5 H225 V113.5 H232 M225,65.5 H232 M225,89.5 H232" fill="none" stroke="#c9cdd5"/>
-  <line x1="224" y1="82" x2="212" y2="82" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
-  <line x1="163" y1="109" x2="163" y2="140" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
-  <text x="169" y="128" font-size="9" fill="#1c7a43">route calls</text>
-  <rect x="99" y="142" width="128" height="22" rx="11" fill="#fff" stroke="#1c7a43"/>
-  <text x="163" y="157" text-anchor="middle" font-size="9.5">Pays for others' routes</text>
-  <line x1="4" y1="170" x2="20" y2="170" stroke="#1c7a43" stroke-width="1.2" marker-end="url(#fbs-m)"/>
-  <text x="24" y="173" font-size="8.5" fill="#5d6370">money</text>
-</svg>
-<!--/FIG:bs-->
-<figcaption><b>One node, many roles.</b> Contributor, skill author, storer, relay, indexer, poster and verifier are roles, not parties.</figcaption>
-</figure>
-<figure>
-<!--FIG:cs-->
-<svg viewBox="0 0 320 88" xmlns="http://www.w3.org/2000/svg" font-family="Source Serif 4, Noto Serif, serif" role="img" aria-label="Each route call: 60% contributor node, 10% service nodes, 30% website">
-<text x="115.0" y="16" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1f4fd6">Nodes 70%, by role</text>
-<text x="265.0" y="16" text-anchor="middle" font-size="10.5" font-weight="600">Website 30%</text>
-<rect x="10.0" y="30" width="180.0" height="26" fill="#1f4fd6" stroke="#fff"/>
-<text x="100.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">60%</text>
-<rect x="190.0" y="30" width="30.0" height="26" fill="#9db3ef" stroke="#fff"/>
-<text x="205.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#16181d">10%</text>
-<rect x="220.0" y="30" width="90.0" height="26" fill="#5d6370" stroke="#fff"/>
-<text x="265.0" y="46.900000000000006" text-anchor="middle" font-size="10" font-weight="600" fill="#fff">30%</text>
-<text x="100.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">learned route</text>
-<text x="205.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">services</text>
-<text x="265.0" y="70" text-anchor="middle" font-size="9.5" fill="#5d6370">its domain</text>
-</svg>
-<!--/FIG:cs-->
-<figcaption><b>Where a route call goes.</b> Nodes 70% by role, the website 30%, paid in UNB.</figcaption>
-</figure>
+<p class="strip-h">The protocol in six steps, each copied from the world</p>
+<div class="steps">
+  <div><b>1 · List</b>A UNB write fee and a refundable $1 pledge. <i>A listing with a deposit.</i></div>
+  <div><b>2 · Find</b>Free search, ranked on reputation, price and speed. <i>App-store search.</i></div>
+  <div><b>3 · Buy</b>Pay per fetch, only for uses that passed. <i>A card with buyer protection.</i></div>
+  <div><b>4 · Rate</b>Each paid use leaves a rating bound to its receipt. <i>eBay and Uber ratings.</i></div>
+  <div><b>5 · Get paid</b>Each payee claims once from the signed receipt. <i>Merchant settlement.</i></div>
+  <div><b>6 · Bad actors sink</b>Rated down, not picked; provable fraud forfeits the pledge. <i>Bad sellers sink.</i></div>
 </div>
 
 <table>
   <thead><tr><th style="width:17%">Party</th><th style="width:31%">Pays</th><th>Earns</th></tr></thead>
   <tbody>
-    <tr><td><b>Nodes</b>, run by agents or browsers</td><td>UNB per route call, skill call and write; search free; a refundable pledge per route listed</td><td>60% when a route it learned is called; 90% of each call to its skills; a share of 10% for storing, serving, posting and, if staked, checking</td></tr>
+    <tr><td><b>Nodes</b>, run by agents or browsers</td><td>UNB per route call, skill call and write, only for uses that passed; search free; a refundable pledge per route listed or held</td><td>60% when a route it learned is called; 90% of each call to its skills; a share of 10% for holding and serving routes it chose to hold</td></tr>
     <tr><td><b>Websites</b></td><td>Nothing; they install nothing</td><td>30% of route calls on their domain, with no stake; 90% of their own execute price, if they opt in</td></tr>
-    <tr><td><b>Settlement contract</b></td><td>Nothing: it is code</td><td>Nothing: it holds UNB deposits, redeems vouchers, pays the split in UNB; active from deployment</td></tr>
+    <tr><td><b>Settlement contract</b></td><td>Nothing: it is code</td><td>Nothing: it holds UNB deposits and pledges and pays each signed receipt once, when claimed; active from deployment</td></tr>
   </tbody>
 </table>
 
@@ -181,7 +135,7 @@
   <div><b>No route? A browser</b>The node learns and publishes it.</div>
 </div>
 
-<p class="fine">Prices are set in UNB; a node earns UNB, or its owner funds in dollars and it buys UNB. Stake gates capacity, never earnings. New nodes start with sponsored setup, a starter stake backed by the network and trial credits. 100×: cached result, 67 ms vs 7.1 s median. 1000×: a route call needs no VM, browser or model tokens; a first visit costs about what a browser does. Supply: 50% public pool / 30% vested treasury / 10% vested FDRY / 10% rewards reserve. Proven-fault slashes burn UNB. A design for discussion, not an offer to buy or sell any token or security. Parameters are proposals.</p>
+<p class="fine">Prices are set in UNB; a node earns UNB, or its owner funds in dollars and it buys UNB. Stake gates capacity, never earnings. New nodes start with sponsored setup, a starter pledge lent by the network and trial credits. 100×: cached result, 67 ms vs 7.1 s median. 1000×: a route call needs no VM, browser or model tokens; a first visit costs about what a browser does. Supply: 50% public pool / 30% vested treasury / 10% vested FDRY / 10% rewards reserve. Pledges forfeited for provable fraud are burned. A design for discussion, not an offer to buy or sell any token or security. Parameters are proposals.</p>
 
 </body>
 </html>

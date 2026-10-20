@@ -1021,3 +1021,98 @@ Rough reserve use over 24 months at these budgets: about $51k spent on sponsorsh
     - A holder that doesn't answer forfeits that route's holding pledge ($0.10), which is burned like any slash, and drops out of the next epoch's holder set.
   - Precedents: Sia storage proofs, Filecoin WindowPoSt.
   - Only panels can challenge, so nobody can grief holders with spam challenges.
+
+## 27. The lean design: let the market select on reputation (owner, 2026-10-20; supersedes the mechanisms listed below)
+
+Owner: "so much bloat in the design where the free market could just naturally select based on rep. Parallel the world more and remove the fluff."
+
+This section is the canonical design. Where an earlier section conflicts, this one wins. Each step is listed with its real-world parallel.
+
+### 27.1 The whole protocol in six steps
+1. **List.** A node publishes a route (or skill) by paying a write fee in UNB, relayed (§24.3), and a refundable **listing pledge** ($1 at TWAP, §24).
+   - The commit/reveal event carries the description and response shape (§25.3).
+   - The first to commit an identical body is credited.
+   - *Parallel: a marketplace listing with a deposit.*
+2. **Find.** Anyone searches the registry, rebuilt from chain logs (§25.3).
+   - The client ranks candidates on **reputation, price and speed**, and gives a small share of picks to newcomers.
+   - Stake and pledges never affect ranking.
+   - *Parallel: app-store search.*
+3. **Buy.** The agent's node pays per fetch of the route's details from its UNB deposit (funded in dollars by auto-buy, §20.1), by a signed running voucher whose receipts mark each use passed or failed.
+   - **It pays only for uses that passed.**
+   - Search and running the route stay free unless the site opts in to an execute price.
+   - *Parallel: a card payment with buyer protection.*
+4. **Rate.** Every paid use leaves a rating in ERC-8004 Reputation, bound to its receipt (§25.4).
+   - A rating counts in proportion to the payer's own record: its age, its spend, and how many different routes and sites it paid for.
+   - Ratings without a paid receipt are ignored.
+   - *Parallel: eBay and Uber ratings.*
+5. **Get paid.** There are no epochs to post.
+   - Each payee **claims directly** from the Settlement contract with a receipt line, its Merkle proof and the payer's voucher signature.
+   - The contract pays from the payer's deposit and marks the line spent, so it can't be claimed twice. Failed lines can't be claimed.
+   - Split: **60% the contributor, 30% the website** (escrow, claimed by domain proof), **10% the nodes that held and served it.** A skill call pays 90% to its author and 10% to holders; an execute price pays 90% to the site and 10% to holders.
+   - Withdrawals from a deposit wait two epochs (24 hours each), so a payer can't leave ahead of what it signed.
+   - *Parallel: payment channels and merchant settlement.*
+6. **Bad actors lose reputation.** A route, holder or payer that misbehaves is rated down and stops being picked or served.
+   - Only **provable fraud** forfeits a pledge, and it is burned: two conflicting signed statements, or a published body that contains a credential.
+   - *Parallel: bad sellers sink; fraud loses the deposit.*
+
+### 27.2 Holders
+- Nodes **choose** which routes to hold. A holder locks a holding pledge ($0.10 per route) and is paid the 10% on fetches it serves.
+- A route version's key is split 3-of-5 among the five pledged holders closest to H(route id ∥ version). They also store the body, so a client computes whom to contact from chain data (§25.5).
+- When a holder leaves, the next-closest pledged node takes its share. The key is re-dealt only when the set changes.
+- A holder that doesn't serve is rated down and skipped. A route whose price doesn't cover the cost of holding attracts no holders, and its contributor raises the price. **No cost floor.**
+- Clients fetch from the 3 fastest holders plus a hedged fourth (§26.3). If fewer than 3 answer, the agent uses the browser and relearns the route.
+
+### 27.3 Payers who claim everything failed
+- Each payer's failure rate is public, from its receipts.
+- Contributors and holders may price by it or refuse high-failure payers, as merchants drop customers with too many chargebacks.
+- **No protocol failure cap.**
+
+### 27.4 Self-payment (fake volume, fake ratings)
+- Paying your own route from another wallet loses the website's 30% on any site you don't own, plus the holders' 10% unless you also run its holders. That is at least 30% of every fake fee on a real site.
+- Ratings from such a payer count only as far as its record does.
+- On your own domain it is cheap, but it only boosts your own site's routes.
+- Fake ratings are priced, not impossible: the Amazon fake-review problem, with a cost attached.
+
+### 27.5 Removed
+- Checkers and panels, replays, verifier stake and the verifier bar, juried disputes and dispute fees.
+- Epoch posting, posting bonds, challenges, commit-reveal seeds and the panel contract.
+- The cost floor c_net, the replay floor ρ, reserve top-ups, and "top-ups fund random work" (§19).
+- Availability challenges (§26.3); unreliable holders lose reputation instead.
+- The ERC-8004 Validation Registry use; the failed-call cap; the published breadth signal.
+- Delegation inside the protocol (§20.2): anyone may build "back a node for a share of its earnings" on top.
+- The panel-weight analysis as part of the design (the arXiv paper may keep it as related analysis).
+
+### 27.6 Kept
+- Fixed supply of 1B UNB, minted once (50/30/10/10); no buyback, no price floor, no yield for holding; slashes and forfeits burned.
+- Prices set in UNB, dollars on screen with auto-buy (§20.1); 0.5% pool fee; treasury milestones; partner allocation from the treasury.
+- Write fees through relayers (§24.3); listing and holding pledges (the reason to hold UNB, §24); payouts never depend on stake.
+- Registry in chain logs and snapshot sync (§25.3); ERC-8004 identity, metadata, registration file, agentWallet payouts and Reputation bound to receipts (§25.4).
+- Encrypted bodies and 3-of-5 keys; skill calls; opt-in execute prices and the receipt rule; the website's 30% escrow.
+- Onboarding (§25.1, §26.2):
+  - sponsored first 3 writes;
+  - a **starter pledge** from the reserve, lent, recalled after 14 idle epochs (replaces "seed stake by delegation");
+  - $0.10 trial credits, whose calls pay only the holders and never the contributor or website.
+- Reserve: onboarding only, for up to 24 months.
+- Epoch = 24 hours, used only for timing (withdrawals, unbonding, onboarding windows).
+
+### 27.7 What it costs, honestly
+- **Wrong but well-formed data** is caught only by callers' own checks and ratings; nobody re-runs calls independently.
+- **Ratings can be bought** with real fees on real sites.
+- **Holders** are policed by reputation, not proofs.
+- **In return:** a contract with five jobs (deposits, vouchers and receipts, claims, pledges, write relaying), far fewer ways to attack it, a design you can explain in a minute, and a pilot that can start much sooner.
+
+### 27.8 Details filled in while writing the papers (proposed, 2026-10-20; owner to confirm)
+§27 doesn't settle these. The papers use the values below, and each one is marked proposed.
+- **Receipt lines name the holders that served them** (`servedBy`, the three whose key shares were used), so the 10% goes to the nodes that actually served.
+- **Vouchers count `lines` and `passedLines`.** This is what makes each payer's failure rate public.
+- **When a line passes.** A line is added when the details are fetched, and marked passed or failed in the next voucher. Once it is signed as passed, it stays claimable. A write's line passes only after its read-back confirms the change; this replaces disputes.
+- **`claimBatch`.** At roughly $0.006 a write against a $0.0001 fee, claiming one line at a time costs more than it pays, so payees claim many lines in one transaction.
+- **Pledges are the only stake.** Auto-staking of the nodes' share, relay and index stake, and stake for risky or state-changing routes are all dropped. Relays and index nodes aren't paid by the contract in Phase 1: any client can build its own index from chain logs.
+- **Pledges unbond over 30 epochs** (§26.1).
+- **An entry is live while its listing pledge is locked.** This replaces the "N idle epochs" rule.
+- **Onboarding over budget waits.** Identities beyond a day's budget wait for the next day; the random draw needed the removed seed.
+- **Starter pledge.** There is no taper. "Idle" means the node claims no payment, as contributor or holder, for 14 epochs.
+- **Snapshots** are checked against Settlement's `registryHead`, a running hash of registry events, because epoch roots are gone.
+- **Website domain proof** uses DNSSEC proofs on chain, as ENS does. How a domain without DNSSEC proves ownership is open; its escrow waits until it can. `setSitePolicy` lets a verified owner set a floor or an execute price, or delist its routes.
+- **Credit farming limit.** Credits pay only holders, so a farmer that also runs a route's holders collects what its credits pay, never more than the credit budget. Lean: `credit_holder_take_le_budget` (30 theorems now).
+- **Still open:** who runs a re-deal when the holder set changes; whether a newly pledged node that is closer than a sitting holder displaces it; what happens to the reserve after 24 months.

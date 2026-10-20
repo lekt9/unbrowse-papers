@@ -1,20 +1,20 @@
 # How to explain Unbrowse: short, correct answers (internal)
 
-For meetings with advisors, investors and partners. Each answer matches `notes/unb-spec.md` (§§14–20). The questions are the ones actually asked on 19 October 2026. Where an answer given in that meeting drifted from the spec, the drift is noted so it isn't repeated.
+For meetings with advisors, investors and partners. Each answer matches `notes/unb-spec.md` (§§14–27; §27, the lean design, wins where they differ). The questions are the ones actually asked on 19 October 2026. Where an answer given in that meeting drifted from the spec, the drift is noted so it isn't repeated.
 
 ## The network
 
 **How does a new agent get a route someone else already learned?**
-Agent A's node learned the site and listed the route on chain. Agent B looks it up for free, pays a little UNB, and gets the encrypted route from A or from any other node that holds a copy (C). B keeps a copy too, so popular routes gain holders. Picture: README §6.0.
+Agent A's node learned the site and listed the route on chain. Agent B looks it up for free, pays a little UNB, and gets the encrypted route from the nodes that chose to hold it (C). B pays only if the route works. Picture: README §6.0.
 
 **How does B know to go to A?**
-The chain says what routes exist and who counts as a node. The nodes' own hash table says who holds a copy. B never needs to know A personally.
+The chain says what routes exist and which nodes pledged to hold routes. B computes which five holders a route belongs to from that, the way a hash table does. B never needs to know A personally.
 
 **Who picks which copy?**
-The software, automatically. It ranks entries on fit to the task, recent success, ratings, price and speed. If the pick fails, it tries the next one, then the browser, and B pays nothing for the ones that failed.
+The software, automatically, like app-store search. It ranks entries on reputation, price and speed, and gives newcomers a small share of picks. Reputation comes from ratings left by agents that actually paid. If the pick fails, it tries the next one, then the browser, and B pays nothing for the ones that failed.
 
 **What if A or C is offline?**
-Any holder can serve it, and B becomes a holder. If nobody can serve a route, the agent just uses the browser and learns it again.
+Each route has five holders and B needs any three. A holder that doesn't serve is rated down and skipped, and the next-closest node takes its place. If nobody can serve a route, the agent just uses the browser and learns it again.
 
 **Where does the chain sit? Does Unbrowse run it?**
 Under every node, run by its own validators, not by Unbrowse. Today that's Arc. Unbrowse runs no server on the path.
@@ -25,36 +25,37 @@ Settlement, yes: ordering and payments are the chain's, and new route fetches ne
 ## Security
 
 **Can poisoned data get into a route?**
-Someone can publish a bad route. It's caught by random replays run by staked verifiers. The route is signed by its contributor's wallet, so the source is known. Proven fraud is slashed and burned, the contributor's reputation drops, and its entries stop being picked.
-*Drift to avoid:* "cheating risks the entire stake." Slashes are set per fault: a fraction for a false replay verdict, the dispute fee for a lost dispute.
+Someone can publish a bad route. Callers check what comes back, pay nothing when it fails, and rate it down, so it stops being picked, the way bad sellers sink on eBay. The route is signed by its contributor's wallet, so the source is known. Only provable fraud (two conflicting signed statements, or a route containing a credential) forfeits the contributor's pledge, which is burned.
+*Be honest:* nobody re-runs calls independently. Data that is wrong but well formed is caught only by callers' checks and ratings.
+*Drift to avoid:* "cheating risks the entire stake." Only the pledge on the entry involved is forfeited, and only for provable fraud.
 
 **Can you freeze a wallet?**
 No. Nobody can, including Unbrowse. There are no admin keys.
 
 **Where do slashed tokens go?**
-They're burned, out of supply for good. A wrong epoch post first pays a bounty to whoever challenged it.
+They're burned, out of supply for good.
 
-**What stops agents gaming the checks?**
-Panels are drawn at random, commit before they reveal, never check their own work, and are paid only for agreeing with the final outcome. The economy's arithmetic is machine-checked in Lean (`formal/`). That check found one exploit, a reserve drain, which is now fixed (spec §19).
+**What stops agents gaming the ratings?**
+A rating counts only with a paid receipt, and in proportion to the payer's record (age, spend, how many different routes and sites it paid). Paying yourself to look popular loses the website's 30% on any site you don't own. Ratings can still be bought, at that cost, like fake reviews on Amazon. Payers who claim everything failed have their failure rate on show, and contributors can refuse them. The economy's arithmetic is machine-checked in Lean (`formal/`, 30 theorems), including that claims can never pay a receipt twice.
 
 ## The token
 
 **Do I need to stake to earn?**
-Earnings never depend on stake and are never held back. But listing a route locks a small, refundable pledge (about $1, bought for you), and storing or serving routes locks a smaller one. Stake decides how much work a node can take on, never how much of its earnings it keeps (spec §24).
+Earnings never depend on stake and are never held back. But listing a route locks a small, refundable pledge (about $1, bought for you), and holding a route for others locks $0.10. Stake decides how much work a node can take on, never how much of its earnings it keeps (spec §24).
 
 **How does a newcomer get started without buying anything?**
-Their first setup is paid for. The network delegates a small starter stake to their node, which they can't sell and which is taken back if it goes unused. They also get a few trial credits for calls. Calls paid with credits pay no contributor or site, so farming them earns nothing. We don't airdrop tokens: free tokens just get farmed and sold (spec §25).
+Their first setup is paid for. The network lends their node a small starter pledge ($10), which they can't sell and which is taken back after 14 idle days. They also get a few trial credits for calls. Calls paid with credits pay no contributor or site, so farming them earns nothing. We don't airdrop tokens: free tokens just get farmed and sold (spec §25).
 
 **Is the token for users or for investors?**
 It's one token with two different roles, and they must be explained apart.
 - **Nodes (users)** earn UNB for routes they learned and work they do, and spend UNB on routes they need.
 - **Holders** hold UNB. Holding alone earns nothing and secures nothing.
-- **Delegators** are holders who back a specific working node with their stake (spec §20.2). That stake counts toward how much risky work the node can take on and its weight in verification draws. Delegators get the share of that node's earnings the node publishes, and they are slashed with it if it cheats. They back work and share its risk; there is no guaranteed return.
+- There is no delegation in the protocol (spec §27). Anyone may build "back a node for a share of its earnings" on top, at their own risk.
 
-*Drift to avoid:* "people who bet on the token secure the network." Only stake that backs working, verifying nodes secures it, and it can be slashed.
+*Drift to avoid:* "people who bet on the token secure the network." Reputation and pledges on real listings do; holding does not.
 
 **Does the token go up when the network is used?**
-Use creates demand for UNB: agents need it to pay, and earning needs stake. But nothing guarantees the price. It's set by the market, there's no price floor, and it can fall.
+Use creates demand for UNB: agents need it to pay, and listing and holding routes lock pledges. But nothing guarantees the price. It's set by the market, there's no price floor, and it can fall.
 *Drift to avoid:* "every time this exchange happens you get more money." That's a return promise. Never say it.
 
 **Do builders have to deal with a token?**
@@ -87,7 +88,7 @@ Copies go stale as sites change. Route details are encrypted and released only a
 
 ## Never say
 
-- That holding UNB earns anything, or that the price will rise. Delegation earns a share of a working node's earnings and carries its slashing risk; describe it that way, never as yield on holding.
+- That holding UNB earns anything, or that the price will rise.
 - Launch market cap targets, volume plans or buybacks.
 - That the network is "fully decentralised" today (it's design, Phase 1 on testnet first).
 - Coverage as universal. "Works on every website" is through fallback; 42 of 100 fresh sites replay with no browser.

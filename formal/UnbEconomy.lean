@@ -1,206 +1,182 @@
 /-
-  UNB economy: properties proved for every scenario.
+  UNB economy, lean design (notes/unb-spec.md §27): properties proved for
+  every scenario.
 
-  Amounts are natural numbers in UNB's smallest unit, so every price, cost
-  floor, stake, balance and sequence of operations the contracts can hold is
-  covered. Shares are basis points and round down, as integer contracts do;
-  the network takes the remainder. Source of the rules: notes/unb-spec.md
-  §14, §15 and §17.
+  Amounts are natural numbers in UNB's smallest unit, so every price, stake,
+  balance and sequence of operations the contracts can hold is covered.
+  Shares are basis points and round down, as integer contracts do; the
+  holders take the remainder.
 
   Check:  lean formal/UnbEconomy.lean   (Lean 4 core only, no Mathlib)
 -/
 
 namespace Unb
 
-/-! ## 1. The split of one route-detail payment -/
+/-! ## 1. The split of one payment: 60% contributor, 30% website, 10% holders -/
 
-/-- Contributor share: 60%, rounded down. -/
 def contribShare (p : Nat) : Nat := p * 6000 / 10000
-/-- Website share: 30%, rounded down. -/
 def siteShare (p : Nat) : Nat := p * 3000 / 10000
-/-- Network share taken from the price: the remainder (at least 10%). -/
-def netShare (p : Nat) : Nat := p - contribShare p - siteShare p
-/-- Cost-floor top-up, paid on top of the price: max(0, cnet − netShare). -/
-def topup (p cnet : Nat) : Nat := cnet - netShare p
+/-- The holders that served the fetch take the remainder (at least 10%). -/
+def holderShare (p : Nat) : Nat := p - contribShare p - siteShare p
 
-/-- The three shares add up to the price exactly: rounding never creates or
+/-- The three shares add up to the price exactly; rounding never creates or
 loses a unit. -/
 theorem split_conserves (p : Nat) :
-    contribShare p + siteShare p + netShare p = p := by
-  unfold netShare contribShare siteShare; omega
+    contribShare p + siteShare p + holderShare p = p := by
+  unfold holderShare contribShare siteShare; omega
 
-/-- The network's share is never below 10% of the price. -/
-theorem net_at_least_tenth (p : Nat) : p ≤ 10 * netShare p := by
-  unfold netShare contribShare siteShare; omega
+theorem holder_at_least_tenth (p : Nat) : p ≤ 10 * holderShare p := by
+  unfold holderShare contribShare siteShare; omega
 
-/-- Any positive price pays the network at least one unit. -/
-theorem net_pos {p : Nat} (h : 0 < p) : 0 < netShare p := by
-  have := net_at_least_tenth p; omega
+theorem holder_pos {p : Nat} (h : 0 < p) : 0 < holderShare p := by
+  have := holder_at_least_tenth p; omega
 
-/-- The network receives exactly max(its share, cnet). -/
-theorem network_receives_floor (p cnet : Nat) :
-    netShare p + topup p cnet = max (netShare p) cnet := by
-  unfold topup; omega
+/-- Rounding costs a contributor less than one smallest unit per fetch. -/
+theorem contrib_rounding (p : Nat) : 6 * p < 10 * contribShare p + 10 := by
+  unfold contribShare; omega
 
-/-- What the payer pays equals what the three receivers get. -/
-theorem payment_conserves (p cnet : Nat) :
-    p + topup p cnet = contribShare p + siteShare p + (netShare p + topup p cnet) := by
-  have := split_conserves p; omega
+/-! ## 2. Paying yourself (fake volume and fake ratings)
 
-/-! ## 2. Paying yourself
+A self-payer owns the route. It may also own the website, and it may run the
+holders that serve the fetch. -/
 
-A self-payer owns the route (it gets the contributor share back), may own the
-website, and may control service nodes that receive up to `v` of the
-network's receipts. `reservePays` is true while the rewards reserve covers
-the top-up. -/
+def selfPayGain (p : Nat) (ownsSite runsHolders : Bool) : Int :=
+  ((contribShare p : Nat) : Int) + (if ownsSite then (siteShare p : Int) else 0)
+    + (if runsHolders then (holderShare p : Int) else 0) - p
 
-/-- Net change in a self-payer's holdings from one fake fetch. -/
-def selfPayGain (p cnet : Nat) (siteOwned : Bool) (v : Nat) (reservePays : Bool) : Int :=
-  let paid : Int := (p : Int) + (if reservePays then 0 else (topup p cnet : Int))
-  let back : Int := (contribShare p : Int) + (if siteOwned then (siteShare p : Int) else 0)
-                    + (min v (netShare p + topup p cnet) : Nat)
-  back - paid
+/-- On a site it doesn't own, a self-payer loses at least the website's 30% of
+every fake fee, less under one smallest unit of rounding. -/
+theorem wash_real_site (p : Nat) (h : Bool) :
+    (3 * p : Int) < 10 * (-(selfPayGain p false h)) + 10 := by
+  have := split_conserves p
+  have : 3 * p < 10 * siteShare p + 10 := by unfold siteShare; omega
+  cases h <;> simp [selfPayGain] <;> omega
 
-/-- Owning route and site, with no service nodes: the loss is exactly the
-network's receipts, max(share, cnet). -/
-theorem wash_full_control_loss (p cnet : Nat) :
-    selfPayGain p cnet true 0 false = -((netShare p + topup p cnet : Nat) : Int) := by
+/-- Owning neither the site nor the holders, it loses at least 40%. -/
+theorem wash_route_only (p : Nat) :
+    10 * selfPayGain p false false ≤ -(4 * p : Int) := by
+  have := split_conserves p
+  have : 10 * contribShare p ≤ 6 * p := by unfold contribShare; omega
+  simp [selfPayGain]; omega
+
+/-- Owning the site but not the holders, it still loses the holders' share. -/
+theorem wash_own_site (p : Nat) :
+    selfPayGain p true false = -((holderShare p : Nat) : Int) := by
   have := split_conserves p
   simp [selfPayGain]; omega
 
-/-- ... which is at least 10% of the price ... -/
-theorem wash_full_control_tenth (p cnet : Nat) :
-    10 * selfPayGain p cnet true 0 false ≤ -(p : Int) := by
-  rw [wash_full_control_loss]; have := net_at_least_tenth p; omega
-
-/-- ... and at least the cost floor. -/
-theorem wash_full_control_floor (p cnet : Nat) :
-    selfPayGain p cnet true 0 false ≤ -(cnet : Int) := by
-  rw [wash_full_control_loss]; unfold topup; omega
-
-/-- Owning only the route: the loss is at least 40% of the price. -/
-theorem wash_route_only (p cnet : Nat) :
-    10 * selfPayGain p cnet false 0 false ≤ -(4 * p : Int) := by
+/-- LIMIT, stated plainly: owning the route, the site and its holders, paying
+yourself is free. It only boosts routes on your own domain. -/
+theorem wash_own_everything (p : Nat) : selfPayGain p true true = 0 := by
   have := split_conserves p
-  have h6 : 10 * contribShare p ≤ 6 * p := by unfold contribShare; omega
   simp [selfPayGain]; omega
 
-/-- Strictly loss-making whenever the price or the floor is positive. -/
-theorem wash_strict (p cnet : Nat) (h : 0 < p ∨ 0 < cnet) :
-    selfPayGain p cnet true 0 false ≤ -1 := by
-  rcases h with hp | hc
-  · have := wash_full_control_tenth p cnet; omega
-  · have := wash_full_control_floor p cnet; omega
-
-/-- Over any sequence of fake fetches, each round loses at least one unit. -/
-def washRounds (prices : List Nat) (cnet : Nat) : Int :=
-  (prices.map fun p => selfPayGain p cnet true 0 false).sum
-
-theorem wash_rounds_lose (prices : List Nat) (cnet : Nat) (hc : 0 < cnet) :
-    washRounds prices cnet ≤ -(prices.length : Int) := by
+/-- Repeated on a real site, every fake fetch priced at 4 units or more loses
+money. (Below 4 units the website's 30% rounds down to nothing.) -/
+theorem wash_rounds_real_site (prices : List Nat) (h : Bool) (hp : ∀ p ∈ prices, 4 ≤ p) :
+    (prices.map fun p => selfPayGain p false h).sum ≤ -(prices.length : Int) := by
   induction prices with
-  | nil => simp [washRounds]
+  | nil => simp
   | cons p ps ih =>
-    have := wash_strict p cnet (Or.inr hc)
-    simp only [washRounds, List.map_cons, List.sum_cons, List.length_cons] at *
+    have hp0 : 4 ≤ p := hp p (List.mem_cons_self ..)
+    have := wash_real_site p h
+    have ih' := ih (fun q hq => hp q (List.mem_cons_of_mem _ hq))
+    simp only [List.map_cons, List.sum_cons, List.length_cons] at *
     omega
 
-/-- FINDING. If the self-payer also controls the service nodes that receive the
-network's share (it chooses which holder serves the body, and can sit near its
-own route in the hash table), paying itself costs nothing. -/
-theorem wash_free_with_service_capture (p cnet : Nat) :
-    selfPayGain p cnet true (netShare p + topup p cnet) false = 0 := by
-  have := split_conserves p
-  simp [selfPayGain]; omega
+/-! ## 3. Claiming directly from signed receipts
 
-/-- FINDING. While the reserve pays the top-up, such a self-payer gains the
-whole top-up on every fake fetch: the reserve can be drained. -/
-theorem reserve_drain (p cnet : Nat) :
-    selfPayGain p cnet true (netShare p + topup p cnet) true = (topup p cnet : Int) := by
-  have := split_conserves p
-  simp [selfPayGain]; omega
+A voucher's receipt lines are (amount, passed, spent). A payee claims a line
+by index; the contract pays it only if it passed and isn't spent yet, then
+marks it spent. -/
 
-/-- Concretely: price 1 unit, cost floor 50 units, a gain of 49 per fetch. -/
-example : selfPayGain 1 50 true 50 true = 49 := by decide
+abbrev Line := Nat × Bool × Bool
 
-/-- Repeated n times, the drain is n top-ups: nothing in the price stops it. -/
-theorem reserve_drain_rounds (n p cnet : Nat) :
-    ((List.replicate n p).map fun q =>
-        selfPayGain q cnet true (netShare q + topup q cnet) true).sum
-      = (n * topup p cnet : Nat) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [List.replicate_succ, List.map_cons, List.sum_cons] at *
-    rw [ih, reserve_drain]; push_cast; rw [Int.add_mul, Int.one_mul]; omega
+/-- What is still claimable: passed lines not yet spent. -/
+def claimable : List Line → Nat
+  | [] => 0
+  | (a, p, s) :: t => (if p && !s then a else 0) + claimable t
 
-/-- FIX. If top-ups pay only randomly assigned work (replays), so a self-payer
-can capture at most the network share from its own price, it never profits,
-reserve or not. -/
-theorem fix_no_profit (p cnet v : Nat) (hv : v ≤ netShare p) (rp : Bool) :
-    selfPayGain p cnet true v rp ≤ 0 := by
-  have := split_conserves p
-  cases rp <;> simp [selfPayGain] <;> omega
+/-- Claim one line by index: returns (paid, updated lines). -/
+def claimOne : List Line → Nat → Nat × List Line
+  | [], _ => (0, [])
+  | (a, p, s) :: t, 0 => if p && !s then (a, (a, p, true) :: t) else (0, (a, p, s) :: t)
+  | h :: t, i + 1 => ((claimOne t i).1, h :: (claimOne t i).2)
 
-/-- ... and loses at least the part `r` of the share paid to random replays. -/
-theorem fix_loss_replay_part (p cnet v r : Nat) (hv : v + r ≤ netShare p) (rp : Bool) :
-    selfPayGain p cnet true v rp ≤ -(r : Int) := by
-  have := split_conserves p
-  cases rp <;> simp [selfPayGain] <;> omega
+/-- One claim moves exactly what it pays out of the claimable total. -/
+theorem claimOne_conserves (ls : List Line) (i : Nat) :
+    (claimOne ls i).1 + claimable (claimOne ls i).2 = claimable ls := by
+  induction ls generalizing i with
+  | nil => simp [claimOne, claimable]
+  | cons h t ih =>
+    obtain ⟨a, p, s⟩ := h
+    cases i with
+    | zero =>
+      simp only [claimOne]
+      split <;> simp_all [claimable] <;> omega
+    | succ i =>
+      have := ih i
+      simp only [claimOne, claimable]; omega
 
-/-- The proposed replay floor, ρ = 50%: when at least half of the network share
-from the price funds random replays, a self-payer controlling every node it can
-choose loses at least that half on every fake fetch, about 5% of the price. -/
-theorem replay_floor_half (p cnet v : Nat) (hv : v + netShare p / 2 ≤ netShare p) (rp : Bool) :
-    selfPayGain p cnet true v rp ≤ -((netShare p / 2 : Nat) : Int) ∧
-      p ≤ 20 * (netShare p / 2) + 10 := by
-  refine ⟨fix_loss_replay_part p cnet v (netShare p / 2) hv rp, ?_⟩
-  have := net_at_least_tenth p; omega
+/-- Claim a sequence of indices, in any order, with any repeats. -/
+def claimAll : List Line → List Nat → Nat × List Line
+  | ls, [] => (0, ls)
+  | ls, i :: is => ((claimOne ls i).1 + (claimAll (claimOne ls i).2 is).1,
+                    (claimAll (claimOne ls i).2 is).2)
 
-/-! ## 3. Misreporting failures
+theorem claimAll_conserves (is : List Nat) : ∀ ls : List Line,
+    (claimAll ls is).1 + claimable (claimAll ls is).2 = claimable ls := by
+  induction is with
+  | nil => intro ls; simp [claimAll]
+  | cons i is ih =>
+    intro ls
+    have h1 := claimOne_conserves ls i
+    have h2 := ih (claimOne ls i).2
+    simp only [claimAll]; omega
 
-Of `n` fetches of an entry in an epoch, a payer claims `r` failed. Claimed
-failures beyond the allowance `a` (the entry's replay-measured failure rate
-times `n`) are charged anyway. -/
+/-- However claims are made, in any order and repeated any number of times,
+the total paid never exceeds what passed and was signed for: no line is paid
+twice and failed lines pay nothing. -/
+theorem claims_bounded (ls : List Line) (is : List Nat) :
+    (claimAll ls is).1 ≤ claimable ls := by
+  have := claimAll_conserves is ls; omega
 
-/-- Fetches charged: passes, plus claimed failures beyond the allowance. -/
-def charged (n r a : Nat) : Nat := (n - r) + (r - a)
+/-- Lines that failed are never claimable. -/
+theorem failed_lines_pay_nothing (t : List Line) (a : Nat) (s : Bool) :
+    claimable ((a, false, s) :: t) = claimable t := by
+  simp [claimable]
 
-/-- Whatever it reports, a payer is charged for at least n − a fetches. -/
-theorem charged_floor (n r a : Nat) (hr : r ≤ n) : n - a ≤ charged n r a := by
-  unfold charged; omega
+/-! ## 4. Stake gates capacity, never earnings (§24) -/
 
-/-- Misreporting gains at most the slack between the measured allowance and
-the true failures `f`. -/
-theorem misreport_gain_bounded (n f r a : Nat) (hf : f ≤ n) (hr : r ≤ n) :
-    charged n f a ≤ charged n r a + (a - f) := by
-  unfold charged; omega
+/-- A node's payout is what it earned; stake is not an input. -/
+def payout (earned : Nat) (_stake : Nat) : Nat := earned
 
-/-- FINDING. The other side: when replays measure fewer failures than truly
-happen (a < f), an honest payer is charged for f − a calls that really failed. -/
-theorem honest_overcharge (n f a : Nat) (hf : f ≤ n) :
-    charged n f a = (n - f) + (f - a) := rfl
+theorem payout_ignores_stake (e s s' : Nat) : payout e s = payout e s' := rfl
 
-/-- If replays measure no more failures than truly happen, misreporting
-gains nothing. -/
-theorem no_gain_when_measured_le_true (n f r a : Nat) (hf : f ≤ n) (hr : r ≤ n)
-    (ha : a ≤ f) : charged n f a ≤ charged n r a := by
-  unfold charged; omega
+/-- With a pledge P per listed entry, a node may list n entries exactly when
+its stake covers n · P. -/
+theorem listing_capacity (n P s : Nat) (hP : 0 < P) : n * P ≤ s ↔ n ≤ s / P :=
+  (Nat.le_div_iff_mul_le hP).symm
 
-/-! ## 4. No earning cap (spec §22)
+theorem capacity_monotone (s s' P : Nat) (h : s ≤ s') : s / P ≤ s' / P :=
+  Nat.div_le_div_right h
 
-The earning cap (§14) is removed: a node is paid everything it earns, with no
-stake needed to earn and nothing held or lapsing. Its theorems and the friction
-results about it (ramp-up losses, lock-don't-lapse) were removed with it. -/
+/-! ## 5. Writes paid in UNB through relayers (§24.3) -/
 
-/-! ## 5. Participation, and the ceiling on network revenue
+def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
 
-Probabilities are basis points out of 10,000. `q` is the chance every
-candidate fails, `f` the route fee (charged only on success), `cb` the cost
-of the browser, `τ` the expected cost of time on failed attempts. -/
+theorem write_fee_covers_gas (gas m : Nat) : gas ≤ writeFee gas m := by
+  unfold writeFee; omega
 
-/-- If trying the network first is cheaper for the agent, the fee it expects
-to pay is below the browser cost the network saves it. -/
+theorem relayer_margin (gas m : Nat) : writeFee gas m - gas = gas * m / 10000 := by
+  unfold writeFee; omega
+
+/-! ## 6. Participation, and the ceiling on network revenue
+
+Probabilities in basis points. `q` is the chance every candidate fails, `f` the
+fee (charged only on success), `cb` the browser's cost, `τ` the expected cost
+of time on failed attempts. -/
+
 theorem revenue_below_savings (f cb τ q : Nat) (hq : q ≤ 10000)
     (h : (10000 - q) * f + q * cb + 10000 * τ < 10000 * cb) :
     (10000 - q) * f < (10000 - q) * cb := by
@@ -208,65 +184,49 @@ theorem revenue_below_savings (f cb τ q : Nat) (hq : q ≤ 10000)
     rw [← Nat.add_mul]; congr 1; omega
   omega
 
-/-! ## 6. Supply: no sequence of operations mints
-
-A ledger of the accounts a payment touches. Every operation either moves
-units between accounts or burns them; operations that would overdraw do
-nothing. -/
+/-! ## 7. Supply: no sequence of operations mints -/
 
 structure Ledger where
   payer : Nat
   contrib : Nat
   site : Nat
-  network : Nat
-  reserve : Nat
-  staked : Nat
+  holders : Nat
+  pledged : Nat
   burned : Nat
 deriving Repr
 
 def Ledger.total (l : Ledger) : Nat :=
-  l.payer + l.contrib + l.site + l.network + l.reserve + l.staked + l.burned
+  l.payer + l.contrib + l.site + l.holders + l.pledged + l.burned
 
 inductive Op
-  | pay (p cnet : Nat) (reservePays : Bool)
-  | stake (x : Nat)
-  | slash (x : Nat)
-  | cashOut (x : Nat)   -- an earner sells to the payer side through the pool
+  | pay (p : Nat)
+  | pledge (x : Nat)
+  | forfeit (x : Nat)
+  | cashOut (x : Nat)
 
 def step (l : Ledger) : Op → Ledger
-  | .pay p cnet rp =>
-    let t := topup p cnet
-    if rp then
-      if p ≤ l.payer ∧ t ≤ l.reserve then
-        { l with payer := l.payer - p, reserve := l.reserve - t,
-                 contrib := l.contrib + contribShare p, site := l.site + siteShare p,
-                 network := l.network + netShare p + t }
-      else l
-    else
-      if p + t ≤ l.payer then
-        { l with payer := l.payer - (p + t),
-                 contrib := l.contrib + contribShare p, site := l.site + siteShare p,
-                 network := l.network + netShare p + t }
-      else l
-  | .stake x => if x ≤ l.payer then { l with payer := l.payer - x, staked := l.staked + x } else l
-  | .slash x =>
-    let y := min x l.staked
-    { l with staked := l.staked - y, burned := l.burned + y }
+  | .pay p =>
+    if p ≤ l.payer then
+      { l with payer := l.payer - p, contrib := l.contrib + contribShare p,
+               site := l.site + siteShare p, holders := l.holders + holderShare p }
+    else l
+  | .pledge x => if x ≤ l.payer then { l with payer := l.payer - x, pledged := l.pledged + x } else l
+  | .forfeit x =>
+    let y := min x l.pledged
+    { l with pledged := l.pledged - y, burned := l.burned + y }
   | .cashOut x => if x ≤ l.contrib then { l with contrib := l.contrib - x, payer := l.payer + x } else l
 
 def run (l : Ledger) (ops : List Op) : Ledger := ops.foldl step l
 
 theorem step_total (l : Ledger) (op : Op) : (step l op).total = l.total := by
   cases op with
-  | pay p cnet rp =>
+  | pay p =>
     have := split_conserves p
-    simp only [step]; repeat' split
-    all_goals (simp only [Ledger.total]; try omega)
-  | stake x => simp only [step]; split <;> simp only [Ledger.total] <;> omega
-  | slash x => simp only [step, Ledger.total]; omega
+    simp only [step]; split <;> simp only [Ledger.total] <;> omega
+  | pledge x => simp only [step]; split <;> simp only [Ledger.total] <;> omega
+  | forfeit x => simp only [step, Ledger.total]; omega
   | cashOut x => simp only [step]; split <;> simp only [Ledger.total] <;> omega
 
-/-- For every sequence of operations, total supply is unchanged. -/
 theorem run_total (ops : List Op) : ∀ l : Ledger, (run l ops).total = l.total := by
   induction ops with
   | nil => intro l; rfl
@@ -274,14 +234,11 @@ theorem run_total (ops : List Op) : ∀ l : Ledger, (run l ops).total = l.total 
 
 theorem step_burned (l : Ledger) (op : Op) : l.burned ≤ (step l op).burned := by
   cases op with
-  | pay p cnet rp =>
-    simp only [step]; repeat' split
-    all_goals simp
-  | stake x => simp only [step]; split <;> simp_all
-  | slash x => simp only [step]; omega
+  | pay p => simp only [step]; split <;> simp_all
+  | pledge x => simp only [step]; split <;> simp_all
+  | forfeit x => simp only [step]; omega
   | cashOut x => simp only [step]; split <;> simp_all
 
-/-- Burned units are never un-burned ... -/
 theorem run_burned (ops : List Op) : ∀ l : Ledger, l.burned ≤ (run l ops).burned := by
   induction ops with
   | nil => intro l; exact Nat.le_refl _
@@ -289,165 +246,17 @@ theorem run_burned (ops : List Op) : ∀ l : Ledger, l.burned ≤ (run l ops).bu
     intro l; simp only [run, List.foldl_cons] at *
     exact Nat.le_trans (step_burned l op) (ih _)
 
-/-- ... so circulating supply can only stay flat or shrink. -/
+/-- Over any sequence of payments, pledges, forfeits and cash-outs, total
+supply is unchanged and circulating supply never grows. -/
 theorem circulating_never_grows (ops : List Op) (l : Ledger) :
     (run l ops).total - (run l ops).burned ≤ l.total - l.burned := by
   have := run_total ops l; have := run_burned ops l; omega
 
-/-! ## 7. Verifier panels drawn with replacement
+/-! ## 8. Onboarding (§25, §27.6): trial credits and budgets -/
 
-With seats drawn independently in proportion to stake, a coalition's chance
-on each seat is its total stake over all stake. Splitting one identity's
-stake into two leaves every total unchanged, so splitting gains nothing. -/
-
-theorem split_identity_neutral (l r : List Nat) (s s1 s2 : Nat) (h : s1 + s2 = s) :
-    (l ++ s1 :: s2 :: r).sum = (l ++ s :: r).sum := by
-  simp [List.sum_append, List.sum_cons]; omega
-
-/-! ## 8. Delegated stake (spec §20.2)
-
-A node holds its own stake `o` and delegated stake `d`. It publishes the share
-(basis points) of its earnings that goes to its delegators. -/
-
-/-- Delegators' payout from a node's earnings `e` at share `b` (bps), rounded down. -/
-def delegatorPayout (e b : Nat) : Nat := e * b / 10000
-/-- What the node keeps. -/
-def nodeKeeps (e b : Nat) : Nat := e - delegatorPayout e b
-
-theorem delegatorPayout_le (e b : Nat) (hb : b ≤ 10000) : delegatorPayout e b ≤ e := by
-  unfold delegatorPayout
-  have h1 : e * b ≤ e * 10000 := Nat.mul_le_mul_left e hb
-  have h2 : e * b / 10000 ≤ e * 10000 / 10000 := Nat.div_le_div_right h1
-  rwa [Nat.mul_div_cancel e (by decide : 0 < 10000)] at h2
-
-/-- The node's part plus its delegators' part is exactly what it earned. -/
-theorem delegation_split_conserves (e b : Nat) (hb : b ≤ 10000) :
-    nodeKeeps e b + delegatorPayout e b = e := by
-  have := delegatorPayout_le e b hb; unfold nodeKeeps; omega
-
-/-- Pro-rata slash of `x` across own stake `o` and delegated stake `d`: the
-delegated part is rounded down, the node bears the remainder. -/
-def slashDel (o d x : Nat) : Nat := x * d / (o + d)
-def slashOwn (o d x : Nat) : Nat := x - slashDel o d x
-
-private theorem sub_le_mul_div (o d x : Nat) (hx : x ≤ o + d) :
-    x - o ≤ x * d / (o + d) := by
-  by_cases h0 : o + d = 0
-  · have : x = 0 := by omega
-    subst this; simp
-  · apply (Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero h0)).2
-    by_cases hxo : x ≤ o
-    · simp [Nat.sub_eq_zero_of_le hxo]
-    · obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le (Nat.le_of_not_le hxo)
-      have hy : y ≤ d := by omega
-      have h1 : y * o ≤ d * o := Nat.mul_le_mul_right o hy
-      have e1 : (o + y - o) * (o + d) = y * o + y * d := by
-        rw [Nat.add_sub_cancel_left, Nat.mul_add]
-      have e2 : (o + y) * d = o * d + y * d := Nat.add_mul o y d
-      have e3 : d * o = o * d := Nat.mul_comm d o
-      omega
-
-/-- A slash never exceeds the stake, splits exactly, and takes no more from
-either side than it holds. -/
-theorem slash_split (o d x : Nat) (hx : x ≤ o + d) :
-    slashOwn o d x + slashDel o d x = x ∧ slashDel o d x ≤ d ∧ slashOwn o d x ≤ o := by
-  have hd : slashDel o d x ≤ d := by
-    unfold slashDel
-    by_cases h0 : o + d = 0
-    · simp [h0]
-    · apply (Nat.div_le_iff_le_mul_add_pred (Nat.pos_of_ne_zero h0)).2
-      have : x * d ≤ (o + d) * d := Nat.mul_le_mul_right d hx
-      have : (o + d) * d = d * (o + d) := Nat.mul_comm _ _
-      omega
-  have ho : x - o ≤ slashDel o d x := sub_le_mul_div o d x hx
-  have hx2 : slashDel o d x ≤ x := by
-    unfold slashDel
-    by_cases h0 : o + d = 0
-    · simp [h0]
-    · have h1 : x * d ≤ x * (o + d) := Nat.mul_le_mul_left x (Nat.le_add_left d o)
-      have h2 := Nat.div_le_div_right (c := o + d) h1
-      rwa [Nat.mul_div_cancel x (Nat.pos_of_ne_zero h0)] at h2
-  refine ⟨?_, hd, ?_⟩ <;> unfold slashOwn <;> omega
-
-/- The 10% per-identity panel-weight cap and the 10% own-stake minimum were
-removed (spec §23): panels are drawn by stake alone, with replacement, where
-splitting an identity gains nothing (`split_identity_neutral`, §7). -/
-
-/-! ## 9. Friction: what honest participants pay in money, capital and time -/
-
-/-- What a payer actually pays per fetch: the price plus any cost-floor top-up. -/
-def paid (p cnet : Nat) : Nat := p + topup p cnet
-
-/-- FRICTION 1. Once the reserve ends, the cost floor is a price floor for
-payers: whatever the contributor charges, a fetch costs at least c_net. -/
-theorem paid_at_least_floor (p cnet : Nat) : cnet ≤ paid p cnet := by
-  have := split_conserves p
-  unfold paid topup; omega
-
-/-- The floor binds exactly when the network's share of the price is below c_net,
-which happens for every price below about 10 × c_net. -/
-theorem floor_binds_iff (p cnet : Nat) : 0 < topup p cnet ↔ netShare p < cnet := by
-  unfold topup; omega
-
-theorem floor_binds_below_tenfold (p cnet : Nat) (h : 10 * (p + 1) ≤ 10 * cnet - 10) :
-    0 < topup p cnet := by
-  unfold topup netShare contribShare siteShare; omega
-
-/-- FRICTION 2. Prices are set in UNB, so a call's dollar cost rises with the
-token until its contributor reprices. -/
-def dollarCost (p π : Nat) : Nat := p * π
-
-theorem dollar_cost_follows_price (p π π' : Nat) (hp : 0 < p) (h : π < π') :
-    dollarCost p π < dollarCost p π' := Nat.mul_lt_mul_of_pos_left h hp
-
-/-- FRICTION 3. Funding in dollars and cashing out each cross the pool (0.5%
-each way): a round trip keeps at most 99.0025% of the amount. -/
-def afterFee (x : Nat) : Nat := x * 9950 / 10000
-
-theorem round_trip_cost (x : Nat) : 100000000 * afterFee (afterFee x) ≤ 99002500 * x := by
-  have h1 : 10000 * afterFee x ≤ 9950 * x := by unfold afterFee; omega
-  have h2 : 10000 * afterFee (afterFee x) ≤ 9950 * afterFee x := by unfold afterFee; omega
-  omega
-
-/-- FRICTION 4. Rounding: the contributor loses less than one smallest unit per
-fetch to rounding down. Negligible with many decimals, real with few. -/
-theorem contrib_rounding (p : Nat) : 6 * p < 10 * contribShare p + 10 := by
-  unfold contribShare; omega
-
-/-! ## 10. Stake gates capacity, never earnings (spec §24) -/
-
-/-- What a node is paid for an epoch: everything it earned. Stake is not an
-argument, so no amount of stake, or lack of it, changes the payout. -/
-def payout (earned : Nat) (_stake : Nat) : Nat := earned
-
-theorem payout_ignores_stake (e s s' : Nat) : payout e s = payout e s' := rfl
-
-/-- Listing capacity: with a pledge of `P` per listed entry, a node may list `n`
-entries exactly when its stake covers `n · P`. -/
-theorem listing_capacity (n P s : Nat) (hP : 0 < P) : n * P ≤ s ↔ n ≤ s / P :=
-  (Nat.le_div_iff_mul_le hP).symm
-
-/-- More stake never lowers capacity. -/
-theorem capacity_monotone (s s' P : Nat) (h : s ≤ s') : s / P ≤ s' / P :=
-  Nat.div_le_div_right h
-
-/-- The relayer's write fee: gas at the pool's price plus a margin (bps). -/
-def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
-
-/-- A relayer is always reimbursed at least the gas it paid ... -/
-theorem write_fee_covers_gas (gas m : Nat) : gas ≤ writeFee gas m := by
-  unfold writeFee; omega
-
-/-- ... and earns exactly the margin on top. -/
-theorem relayer_margin (gas m : Nat) : writeFee gas m - gas = gas * m / 10000 := by
-  unfold writeFee; omega
-
-/-! ## 11. Onboarding: trial credits and budgets (spec §25) -/
-
-/-- How a call is funded: paid from the payer's own UNB, or from trial credit. -/
 inductive Funding | paid | credit
 
-/-- Contributor and website shares by funding: a credit-funded call pays them nothing. -/
+/-- A credit-funded call pays only the holders: nothing to contributor or site. -/
 def contribPaid : Funding → Nat → Nat
   | .paid, p => contribShare p
   | .credit, _ => 0
@@ -456,33 +265,29 @@ def sitePaid : Funding → Nat → Nat
   | .paid, p => siteShare p
   | .credit, _ => 0
 
-/-- Randomly assigned work receives the rest, and all of a credit. -/
-def randomWork : Funding → Nat → Nat
-  | .paid, p => netShare p
+def holdersPaid : Funding → Nat → Nat
+  | .paid, p => holderShare p
   | .credit, p => p
 
-/-- Either way, the shares add up exactly to the price. -/
 theorem funding_conserves (f : Funding) (p : Nat) :
-    contribPaid f p + sitePaid f p + randomWork f p = p := by
+    contribPaid f p + sitePaid f p + holdersPaid f p = p := by
   cases f
   · exact split_conserves p
-  · simp [contribPaid, sitePaid, randomWork]
+  · simp [contribPaid, sitePaid, holdersPaid]
 
-/-- A farmer who owns every route and site it calls with free credits receives
-nothing from any number of credit calls: farming credits is pointless. -/
+/-- Calling your own routes on your own site with free credits earns nothing,
+however many calls you make. -/
 theorem credit_farming_gains_nothing (prices : List Nat) :
     (prices.map fun p => contribPaid .credit p + sitePaid .credit p).sum = 0 := by
   induction prices with
   | nil => rfl
   | cons p ps ih => simp only [List.map_cons, List.sum_cons, contribPaid, sitePaid] at *; omega
 
-/-- Budgeted issuance (sponsored gas, seed stake, trial credits): requests are
-granted in order until the epoch's budget runs out. -/
+/-- Budgeted issuance (sponsored writes, starter pledges, trial credits). -/
 def issue : Nat → List Nat → List Nat
   | _, [] => []
   | b, r :: rs => min r b :: issue (b - min r b) rs
 
-/-- However many identities ask, issuance never exceeds the budget. -/
 theorem issue_le_budget (b : Nat) (rs : List Nat) : (issue b rs).sum ≤ b := by
   induction rs generalizing b with
   | nil => simp [issue]
@@ -490,50 +295,62 @@ theorem issue_le_budget (b : Nat) (rs : List Nat) : (issue b rs).sum ≤ b := by
     have := ih (b - min r b)
     simp only [issue, List.sum_cons]; omega
 
+/-- Limit: a farmer that also runs a route's holders collects what its credits
+pay them. That is never more than the credits spent, so never more than the
+epoch's credit budget, however the credits are spread across identities. -/
+theorem credit_holder_take_le_budget (b : Nat) (rs prices : List Nat)
+    (spent : prices.sum ≤ (issue b rs).sum) :
+    (prices.map (holdersPaid .credit)).sum ≤ b := by
+  have hmap : ∀ ps : List Nat, (ps.map (holdersPaid .credit)).sum = ps.sum := by
+    intro ps
+    induction ps with
+    | nil => rfl
+    | cons p ps ih => simp only [List.map_cons, List.sum_cons, holdersPaid] at *; omega
+  have := issue_le_budget b rs
+  rw [hmap]; omega
+
+/-! ## 9. Friction that remains -/
+
+/-- Prices are set in UNB, so a call's dollar cost moves with the token until
+its contributor reprices. -/
+def dollarCost (p π : Nat) : Nat := p * π
+
+theorem dollar_cost_follows_price (p π π' : Nat) (hp : 0 < p) (h : π < π') :
+    dollarCost p π < dollarCost p π' := Nat.mul_lt_mul_of_pos_left h hp
+
+/-- Buying and later cashing out through the pool (0.5% each way) keeps at most
+99.0025%. -/
+def afterFee (x : Nat) : Nat := x * 9950 / 10000
+
+theorem round_trip_cost (x : Nat) : 100000000 * afterFee (afterFee x) ≤ 99002500 * x := by
+  have h1 : 10000 * afterFee x ≤ 9950 * x := by unfold afterFee; omega
+  have h2 : 10000 * afterFee (afterFee x) ≤ 9950 * afterFee x := by unfold afterFee; omega
+  omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
 
 open Unb in
 #eval
-  let prices := [1, 3, 10, 100, 10000, 1000000]
-  let floors := [0, 5, 50]
-  (prices.flatMap fun p => floors.map fun c =>
-    s!"p={p} cnet={c}: own route+site loses {-(selfPayGain p c true 0 false)}, route only loses {-(selfPayGain p c false 0 false)}, with service nodes {selfPayGain p c true (netShare p + topup p c) false}, with service nodes and reserve {selfPayGain p c true (netShare p + topup p c) true}")
+  [1, 10, 100, 10000, 1000000].map fun p =>
+    s!"p={p}: route only loses {-(selfPayGain p false false)}, real site with own holders loses {-(selfPayGain p false true)}, own site loses {-(selfPayGain p true false)}, own everything loses {-(selfPayGain p true true)}"
 
 open Unb in
 #eval
-  [(100, 5, 5), (100, 5, 10), (100, 5, 0), (100, 0, 5)].map fun (n, f, a) =>
-    s!"n={n} true failures={f} allowance={a}: honest pays {charged n f a}, claiming all failed pays {charged n n a}"
+  -- A voucher with three lines: 100 passed, 50 failed, 70 passed. Claims: line 0
+  -- twice, the failed line, line 2, and an index that doesn't exist.
+  let ls : List Line := [(100, true, false), (50, false, false), (70, true, false)]
+  let r := claimAll ls [0, 0, 1, 2, 7]
+  s!"claimable at start {claimable ls}, paid {r.1}, claimable after {claimable r.2}"
 
-/-! ## Axioms used (only Lean's standard ones: propext, Quot.sound, Classical.choice) -/
+/-! ## Axioms used (only Lean's standard ones) -/
 #print axioms Unb.split_conserves
-#print axioms Unb.wash_full_control_tenth
-#print axioms Unb.reserve_drain_rounds
-#print axioms Unb.fix_no_profit
-#print axioms Unb.replay_floor_half
-#print axioms Unb.no_gain_when_measured_le_true
-#print axioms Unb.revenue_below_savings
+#print axioms Unb.wash_real_site
+#print axioms Unb.claims_bounded
 #print axioms Unb.circulating_never_grows
-#print axioms Unb.split_identity_neutral
-#print axioms Unb.delegation_split_conserves
-#print axioms Unb.slash_split
-
-/-! ## Friction tables (computed by Lean) -/
-
-open Unb in
-#eval
-  -- Cost floor: c_net = 50 units. What the payer pays, and the contributor's cut of it.
-  [1, 10, 100, 400, 499, 500, 1000, 10000].map fun p =>
-    s!"price {p}: payer pays {paid p 50}, contributor gets {contribShare p} ({contribShare p * 100 / paid p 50}% of what the payer pays)"
-
-open Unb in
-#eval
-  -- Round trip through the pool on 1,000,000 units: fund in, then cash out.
-  s!"1000000 in, {afterFee 1000000} after buying, {afterFee (afterFee 1000000)} after cashing out"
-
-#print axioms Unb.round_trip_cost
-#print axioms Unb.listing_capacity
-#print axioms Unb.relayer_margin
 #print axioms Unb.credit_farming_gains_nothing
 #print axioms Unb.issue_le_budget
+#print axioms Unb.listing_capacity
+#print axioms Unb.relayer_margin
+#print axioms Unb.revenue_below_savings

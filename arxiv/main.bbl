@@ -1,4 +1,4 @@
-\begin{thebibliography}{39}
+\begin{thebibliography}{42}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -53,6 +53,12 @@ Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
 \newblock In \emph{Proceedings of the 32nd International {ACM} {SIGIR}
   Conference}, pages 758--759, 2009.
 
+\bibitem[Dean and Barroso(2013)]{tailatscale}
+Jeffrey Dean and Luiz~Andr{\'e} Barroso.
+\newblock The tail at scale.
+\newblock \emph{Communications of the {ACM}}, 56\penalty0 (2):\penalty0 74--80,
+  2013.
+
 \bibitem[Deng et~al.(2023)Deng, Gu, Zheng, Chen, Stevens, Wang, Sun, and
   Su]{mind2web}
 Xiang Deng, Yu~Gu, Boyuan Zheng, Shijie Chen, Samuel Stevens, Boshi Wang, Huan
@@ -67,12 +73,6 @@ John~R. Douceur.
 \newblock In \emph{Peer-to-Peer Systems: First International Workshop
   ({IPTPS})}, volume 2429 of \emph{LNCS}, pages 251--260. Springer, 2002.
 
-\bibitem[Efraimidis and Spirakis(2006)]{efraimidis2006}
-Pavlos~S. Efraimidis and Paul~G. Spirakis.
-\newblock Weighted random sampling with a reservoir.
-\newblock \emph{Information Processing Letters}, 97\penalty0 (5):\penalty0
-  181--185, 2006.
-
 \bibitem[He et~al.(2024)He, Yao, Ma, et~al.]{webvoyager}
 Hongliang He, Wenlin Yao, Kaixin Ma, et~al.
 \newblock {WebVoyager}: Building an end-to-end web agent with large multimodal
@@ -84,6 +84,13 @@ Hongliang He, Wenlin Yao, Kaixin Ma, et~al.
 {IETF Web Bot Auth Working Group}.
 \newblock {Web Bot Auth}: {HTTP} message signatures for automated traffic.
 \newblock Internet-Draft, 2025.
+
+\bibitem[Kamvar et~al.(2003)Kamvar, Schlosser, and Garcia-Molina]{eigentrust}
+Sepandar~D. Kamvar, Mario~T. Schlosser, and Hector Garcia-Molina.
+\newblock The {EigenTrust} algorithm for reputation management in {P2P}
+  networks.
+\newblock In \emph{Proceedings of the 12th International Conference on World
+  Wide Web ({WWW})}, pages 640--651, 2003.
 
 \bibitem[Laurie et~al.(2013)Laurie, Langley, and Kasper]{rfc6962}
 Ben Laurie, Adam Langley, and Emilia Kasper.
@@ -156,10 +163,23 @@ Arthur~C. Pigou.
 \newblock \emph{The Economics of Welfare}.
 \newblock Macmillan, 1920.
 
+\bibitem[Poon and Dryja(2016)]{lightning}
+Joseph Poon and Thaddeus Dryja.
+\newblock The {Bitcoin} {Lightning} network: Scalable off-chain instant
+  payments.
+\newblock White paper, 2016.
+
 \bibitem[{Protocol Labs}(2017)]{filecoin}
 {Protocol Labs}.
 \newblock Filecoin: A decentralized storage network.
 \newblock White paper, 2017.
+
+\bibitem[Resnick et~al.(2000)Resnick, Zeckhauser, Friedman, and
+  Kuwabara]{resnick2000}
+Paul Resnick, Richard Zeckhauser, Eric Friedman, and Ko~Kuwabara.
+\newblock Reputation systems.
+\newblock \emph{Communications of the {ACM}}, 43\penalty0 (12):\penalty0
+  45--48, 2000.
 
 \bibitem[Robertson and Zaragoza(2009)]{bm25}
 Stephen Robertson and Hugo Zaragoza.
