@@ -1361,7 +1361,7 @@ Closed testnet pilot test token, by choice Deployed on Arc active from deploymen
 | Each entry's price schedule, published with it, which may depend on the payer's age and failure rate, and applied by holders | — |
 | Light mode in the node, the command-line client and SDK, for small machines: its own wallet, deposit and vouchers, searching, paying and learning from peers directly, holding and serving nothing for others | — |
 | Signed receipts (detail, skill, execute), and a rule websites can install to admit them or to require a paid execute | Receipt checks built into common firewalls |
-| Open code (Apache-2.0) and a public registry of entries, descriptions and skills; route bodies released against paid detail fetches, never published | — |
+| Open code (command-line client MIT today; node and contracts to be released under Apache-2.0) and a public registry of entries, descriptions and skills; route bodies released against paid detail fetches, never published | — |
 
 **Table 17.** Phase 1 scope. What matters on day one stays: a node is paid for a route only when agents pay for it, an abandoned route stops earning, websites are paid, and the split is a fixed rule.
 
@@ -1430,7 +1430,7 @@ The splits (60/30/10 of detail fees, 90/10 of skill calls and execute prices), t
 
 | What Unbrowse does | What nobody can do, Unbrowse included |
 | --- | --- |
-| Writes and publishes the open-source node and contracts, which anyone can fork; nothing else. It is not a party | Take a payer's UNB except through a voucher its agent key signed, within the key's on-chain cap and expiry, which the contract checks |
+| Writes and will publish the open-source node and contracts, which anyone will be able to fork; nothing else. It is not a party | Take a payer's UNB except through a voucher its agent key signed, within the key's on-chain cap and expiry, which the contract checks |
 | Runs no service on the network's path: no hosted client, store, index, relay or bootstrap list | Claim a receipt line twice, or claim a failed line |
 | Has no privileged settlement role; treasury allocation and LP income are disclosed separately from route and holding income | Mint additional UNB; all allocations are minted once at launch |
 | May list routes, hold them, run nodes, provide liquidity or hold UNB like anyone, under the same rules | Change the split, the site-escrow rules or the contracts: they will be immutable, with no admin keys and no privileged function |
