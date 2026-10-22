@@ -30,7 +30,7 @@ Someone can publish a bad route. Callers check what comes back, pay nothing when
 *Drift to avoid:* "cheating risks the entire stake." Only the pledge on the entry involved is forfeited, and only for provable fraud.
 
 **Can you freeze a wallet?**
-No. Nobody can, including Unbrowse. There are no admin keys.
+No. Nobody can, including Unbrowse. The contracts will have no admin keys (the Settlement contract is built and tested, not yet deployed).
 
 **Where do slashed tokens go?**
 They're burned, out of supply for good.
@@ -83,7 +83,7 @@ There's no protocol cut: fees go 60% to the contributor, 30% to the website and 
 *Drift to avoid:* "non-profit for me" and "a split for the protocol." Neither is true.
 
 **Do partners get tokens?**
-Any partner allocation (for example the 0.5% promised to an early partner) comes out of the 30% treasury, vested, and is disclosed before launch with the partner named.
+Any partner allocation comes out of the 30% treasury, vested, and is disclosed before launch with the partner named. The early partner (Eden) is on a mining partnership, not a token grant: paid USDC now and UNB later, any UNB vesting against verified, paid-use routes, never granted upfront (22 Oct 2026). The earlier 0.5% (5M UNB) idea is dropped.
 
 **Why would anyone pay instead of copying?**
 Copies go stale as sites change. Route details are encrypted and released only against payment. Sites that opt in admit only paid agents. Copying isn't prevented, it's just the worse deal.

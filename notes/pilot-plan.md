@@ -10,9 +10,9 @@ From the advisor meeting (spec §18): build the network first and don't announce
 ## Setup
 
 - **Chain:** Arc testnet. The Phase 1 Settlement contract of the lean design (spec §27): deposits, vouchers and receipts, direct claims, pledges and relayed writes.
-- **Token:** a test token with no value, handed out freely. Free *real* UNB is not an allowed use of the reserve (§14), and no UNB exists yet.
+- **Token:** a test token with no value, handed out freely. Free *real* UNB is not an allowed use of the reserve (§14), and no UNB exists yet (update, 22 Oct 2026: the token launch is planned for Friday 23 October 2026 and the product launch for Monday 26 October 2026; the early-partner mining-partnership pilot with Eden comes before both, and hold or go on the token is decided on the 22 October call).
 - **Agents:** the ~1,000 agents we have access to. Each runs a node: most in light mode, plus as many full nodes run by independent operators as we can recruit. There is no activation rule any more (spec §23), so the pilot measures how concentrated listings and holdings end up on their own.
-- **Registry seed:** the hosted registry's 703 sites, re-published by pilot nodes.
+- **Registry seed:** the hosted registry's 633 sites (22 Oct 2026), re-published by pilot nodes.
 - **Our own test sites:** a few sites we control, so we can change their APIs on a schedule and know the truth (churn, breakage, a state-changing endpoint).
 - **No announcement.** Participants agree not to discuss the token publicly.
 
@@ -28,7 +28,7 @@ The exploit bounty runs the whole time.
 
 | # | Measure | How | Feeds |
 |---|---|---|---|
-| 1 | Cost per working route learned by nodes | Against the hosted indexer on the same requests | Whitepaper §16; "1000× cheaper" basis |
+| 1 | Cost per working route learned by nodes | Against the hosted indexer on the same requests | Whitepaper §16; cost claims (the sourced token figure is 889 vs 181,256 tokens, n=70) |
 | 2 | First-call success for paying callers | Before and after nodes cover a site | Coverage claims |
 | 3 | Calls rescued by fallback | Share of calls where the next-best entry answered | Selection design |
 | 4 | Decay of a broken popular entry | Time from a scheduled API change on a test site to the entry losing its calls | Build gate 6 ("within one epoch") |

@@ -37,7 +37,7 @@ Read this first. It summarises every paper in this repo so you can build to spec
 
 ## 1. What it is
 
-Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request, about 67 ms against about 7.1 s for a browser agent. Mapping and serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs and is paid when its own routes are used. There is no central server and no owner.
+Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request, 3.6× faster on mean than a browser agent (950 vs 3,404 ms, 94 domains, warm routes; arXiv 2604.00694). Mapping and serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs and is paid when its own routes are used. There is no central server and no owner.
 
 - **Headline:** "The agentic internet, owned by everyone."
 - **Sub:** "Every website, callable by any agent in one request. Mapped and served by the nodes agents run, and paid to the people who run them. No central server, no owner."
@@ -45,11 +45,11 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
   - anyone can run a node;
   - nodes do the work and take 70% of each route call (60 contributor + 10 holders), paid in UNB;
   - websites take 30%;
-  - contracts have no owner and no admin keys;
-  - the software (client, node, contracts) is 100% free and open source, and forkable. "Free" means the software; using a route another node learned costs a little UNB.
+  - contracts will have no owner and no admin keys;
+  - the software (client, node, contracts) will be free and open source, and forkable (today only the CLI is public, under MIT; the node and protocol code are to be released under Apache-2.0). "Free" means the software; using a route another node learned costs a little UNB.
 
   It does **not** mean equal token ownership.
-- **Scope and coverage:** "the whole web" is the scope of the design. Public wording: "works on every website". That holds because of fallback: a site with no route is learned with a browser on first use, and every agent after skips the browser. Measured browserless success on a fresh site is **42 of 100 (September 2026)**; keep that number wherever coverage is discussed. Today's public registry holds **703 sites (13 October 2026)**. Always present coverage as a start.
+- **Scope and coverage:** "the whole web" is the scope of the design. Public wording: "works on every website". That holds because of fallback: a site with no route is learned with a browser on first use, and every agent after skips the browser. Measured browserless success on a fresh site is **42 of 100 (September 2026)**; keep that number wherever coverage is discussed. Today's public registry holds **633 sites (22 October 2026)**. Always present coverage as a start.
 
 ## 2. The documents
 
@@ -373,8 +373,8 @@ Source: notes §11.3, §15 and §17 (transacted in UNB, prices set in UNB, stabi
 **Pool and treasury (proposed):**
 - The routed default pool's LP fee is **0.5%** (range 0.3–1%), down from 4%. The pool carries owners buying UNB to pay for calls, earners cashing out, pledge funding and ordinary trading. UNB that earners spend on their own calls never passes through it.
 - The **treasury (30%)** unlocks one third each at **$100k, $1M and $10M a month of paid route calls** (dollar anchors, valued at the TWAP), each sustained for 3 consecutive months, with a **12-month minimum cliff**.
-- **Partner allocation (notes §20.3):** 0.5% of supply to an early partner, a personal-agent company, comes out of the 30% treasury, vested, and is disclosed before launch with the partner named.
-- **Launch guardrails (decided, notes §20.3):** no buyback and no price floor. A market maker at launch provides liquidity only (two-sided quotes and pool depth, disclosed); it never generates volume, and there is no coordinated buying. The closed testnet pilot (notes §18) comes before the token launch.
+- **Partner allocation (notes §20.3):** any allocation to an early partner comes out of the 30% treasury, vested, and is disclosed before launch with the partner named. Update, 22 Oct 2026: the early partner (a personal-agent company) is on a mining partnership, paid USDC now and UNB later, with any UNB vesting against verified, paid-use routes and never granted upfront; the 0.5% (5,000,000 UNB) upfront grant is dropped.
+- **Launch guardrails (decided, notes §20.3):** no buyback and no price floor. A market maker at launch provides liquidity only (two-sided quotes and pool depth, disclosed); it never generates volume, and there is no coordinated buying. The closed testnet pilot (notes §18) comes before the token launch. Update, 22 Oct 2026: the token (UNB) launch is planned for Friday 23 October 2026 and the product launch for Monday 26 October 2026, with an early-partner pilot before both; hold or go on the token is decided on the 22 October call.
 
 **Stability, honestly (notes §17):**
 - **Earners carry price risk.** Contributors, websites, skill authors and holders are paid in UNB and carry its price risk until they spend it on their own calls or cash out.
@@ -576,7 +576,7 @@ Source: notes §8 and §8.1, §27; whitepaper §17–§18 and Figure 7.
 
 - Every network job runs on people's nodes from day one: holding bodies and key shares, relays, indexing and relaying writes.
 - **Active from deployment (notes §23).** The Settlement contract has no launch threshold and no contract-gated testnet mode. **Consequence, disclosed:** nothing in the contracts guarantees a spread-out set of contributors and holders at launch. One operator, the founder included, may hold most listings and holder slots until others join. The closed testnet pilot (notes §18) comes first, as an operational choice, not a contract rule.
-- Contracts are immutable, with no admin keys and no council. Payees claim directly; nothing is posted per epoch.
+- Contracts will be immutable, with no admin keys and no council. Payees claim directly; nothing is posted per epoch.
 - **Residual dependencies, disclosed in the papers:**
   - Arc's validators are run by Circle (permissioned at launch).
   - USDC can be frozen by its issuer. It pays gas on Arc (relayers pay it and are reimbursed in UNB, notes §24) and can buy UNB; route calls, write fees and payouts are in UNB.
@@ -619,7 +619,7 @@ Source: `prd/prd-unbrowse-node-app.md`. The PRD is being rewritten for the lean 
 
 | Live today (hosted beta) | Design (this repo) |
 |---|---|
-| Intent → route → execute over the hosted registry (703 sites, 13 Oct 2026); live browser capture; CLI and MCP | The node app, holders and key shares, vouchers and receipts, direct claims, Settlement, UNB, ratings |
+| Intent → route → execute over the hosted registry (633 sites, 22 Oct 2026); live browser capture; CLI and MCP | The node app, holders and key shares, vouchers and receipts, direct claims, Settlement, UNB, ratings |
 | API key, 500 free calls a month during the beta | Pay per route call in UNB through vouchers, only for uses that passed |
 | Server-side vault (master key on our server) with password manager and TOTP | Local vault on the device; passkey and password registration (§15) |
 | Email magic-link sign-in (fixed to need a "Continue" press, PR #677) | Wallet sign-in, optional Privy |
@@ -670,7 +670,7 @@ All proposed unless marked. Notes §26 values are owner-confirmed; the pilot may
 | Skill-call payout cap | None (notes §25) |
 | Registry on-chain | Description and response shape in each reveal event's log; embeddings recomputed by a pinned open model; snapshot sync because `eth_getLogs` is capped at 10,000 blocks (notes §25) |
 | ERC-8004 | One identity per wallet; metadata keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`; `supportedTrust: ["reputation", "crypto-economic"]`; pledges and deposits in Settlement keyed by `agentId`, payouts to `getAgentWallet(agentId)`; Reputation bound to receipts (notes §25, §27) |
-| Partner allocation | 0.5% of supply, from the 30% treasury, vested, disclosed before launch (notes §20.3) |
+| Partner allocation | Any partner allocation comes from the 30% treasury, vested against verified, paid-use routes, disclosed before launch (notes §20.3); the 0.5% upfront grant was dropped on 22 Oct 2026 |
 | Price support | None: no buyback, no price floor; market maker provides liquidity only, never volume (decided, notes §20.3) |
 | Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff |
 | Supply | 1B UNB: 50 / 30 / 10 / 10 |
