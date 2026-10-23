@@ -1263,3 +1263,46 @@ The chat assumed the Draft 47 design, where staked verifiers checked calls in pa
 - Verifier security budget: $0 in the lean design, because there are no verifiers (§30.8).
 
 **Parameters (proposed, set from the pilot):** k = 1, W = 30 epochs, P_floor = $1, holding floor $0.10, s = 50%, grace 14 epochs, similarity margin 0.05 of reputation. If checking returns: σ = 3, m = 2, S_floor = $10.
+
+## 31. Private payments: anonymous mode after the pilot, records proven in zero knowledge later (proposed 2026-10-24; owner asked for it to be written up; details for the owner to confirm)
+
+Owner, 2026-10-24, after reviewing zkAPI: "can we redesign everything to use zkapi?", then "is this the better design though", then "okay yes" to writing up the staged version below.
+
+Background: zkAPI (Ethereum Foundation with the Open Anonymity Project, Ethereum mainnet since 1 October 2026), from Crapis and Buterin's "ZK API Usage Credits" (ethresear.ch, 11 February 2026). One deposit becomes a private note; each request carries a zero-knowledge proof that the note covers it, plus a rate-limit nullifier; spending a ticket twice reveals the note's secret and the deposit is slashed; only metered use is charged. It is labelled experimental and lists no audit.
+
+### 31.1 Why
+- **Intent leaks.** Receipts, claims and ratings are public, so a wallet's history shows which sites its agents needed routes for. That is a public log of what its owner does.
+- **Reputation doesn't need identity.** Rating weight needs facts about a payer's record (age, spend, breadth, failure rate), not which wallet it is. Those facts can be proven without revealing the wallet.
+- **The §29.1 complaint rule is already a nullifier.** "One verified person, one complaint per route per day" is what privacy-preserving personhood systems implement as a nullifier over (person, action). The fix for §28.2 item 1 and private payments converge.
+
+### 31.2 Stage 1: the pilot keeps transparent vouchers
+- No change to §27. The pilot exists to measure reputation (pilot plan measures 5–7, 11), and anonymous payers would make those numbers unmeasurable.
+
+### 31.3 Stage 2: anonymous mode (proposed, after the pilot's go/no-go is met)
+A payer may choose to pay from a shielded note instead of a public deposit. Real-world parallel: paying cash. The shop serves you, but gives no refund without a receipt and no weight to your review.
+- **Deposit.** The payer deposits UNB into a shielded pool in Settlement; the note's commitment goes into an on-chain Merkle tree.
+- **Fetch.** For each detail fetch the payer's node proves, in zero knowledge: the note is in the tree; ticket i is covered, (i + 1) × price ≤ deposit; and the rate-limit share and nullifier for ticket i are computed correctly. A holder checks the proof off-chain against the current root and releases its key share. Nothing goes on-chain per fetch.
+- **Claim.** A payee claims a line with the proof instead of a voucher signature. The contract verifies it, records the nullifier, and splits 60 / 30 / 10 as usual. A second claim with the same nullifier and a different line reveals the note's secret. **Proposed:** the deposit is then slashed, the double-spent line is paid from it, and the rest is burned, so nobody profits from catching a double-spend beyond being paid what it was owed.
+- **Rules for anonymous payers** (they follow from §29.4: a payer with no record pays for every use):
+  - every anonymous fetch is a passed line: no free failed uses, so the §28.2 item 4 free-ride is closed by construction;
+  - their ratings carry newcomer weight in shared reputation, and their failures don't count there; any failure still demotes the route at once in the payer's own client;
+  - contributors may price anonymous payers as they price new wallets.
+- **Unchanged:** listings, pledges, holders, splits and direct claims. Contributors, holders and websites stay public identities, because they need records and are paid on-chain.
+- **Cost:** a circuit and an audit; proving time per fetch (seconds), paid once per route version per agent because details are cached; verifier gas per claim, so payees claim in batches.
+- **zkAPI's deployment or its design?** zkAPI's vault holds ETH and USDC on Ethereum; Settlement holds UNB on Arc. Proposed: adopt the design inside Settlement. Whether holders should also accept zkAPI notes directly needs zkAPI's contract interface read first; open.
+
+### 31.4 Stage 3: records proven in zero knowledge (proposed direction, not designed)
+- Holders sign a private receipt to the payer for every line, passed or failed.
+- The payer proves predicates over its own signed receipts without revealing them: age at least A, spend at least S, at least N distinct sites (counting only sites it doesn't control, §28.2 option b), failure rate at most F. Payees price by the band, and the band sets rating weight.
+- A rating proves that it rates a claimed line, with a nullifier per line, so each paid line is rated once, plus the payer's weight band.
+- The §29.1 complaint rule becomes a nullifier over (personhood secret, route, day).
+- **Open:** the circuit; which receipts a payer may count; linkability through timing and amounts; proving cost at volume.
+
+### 31.5 What is lost
+- **Public forensics.** Anyone can now spot rings in public receipts (fees whose payer and contributor are linked, one operator dominating). For anonymous payments that becomes unmeasurable. The papers report those metrics over transparent payments only.
+- **Simplicity.** Settlement gains a shielded pool and a verifier, beyond its five jobs as now described.
+
+### 31.6 Gates
+- Stage 2 ships only after the pilot's go/no-go is met and the circuit and pool are audited.
+- Stage 3 ships only after stage 2 has run on mainnet and its own audit.
+- Stage 1 stays available: transparent vouchers are never removed.

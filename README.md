@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 21 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 49 → Phase 1 spec Draft 44 → economy Draft 37 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§30; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §30 amends only its pledge amounts.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 49 → Phase 1 spec Draft 44 → economy Draft 37 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§31; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §30 amends only its pledge amounts. §31 (private payments) is proposed, not decided.** Each section below names its source.
 
 ---
 
@@ -62,7 +62,8 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Economy, Draft 37 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§30 are the latest; §27 is canonical and wins; §30 sets the pledge amounts. |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§31 are the latest; §27 is canonical and wins; §30 sets the pledge amounts; §31 (private payments) is proposed. |
+| arXiv paper | `arxiv/main.tex` | `arxiv/main.pdf` | "Mining the Machine Web": the protocol for researchers, with related work, the Lean proofs and the simulations. Submission sheet: `arxiv/SUBMISSION.md` |
 | Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 46 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
