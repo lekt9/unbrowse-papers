@@ -51,12 +51,13 @@ def t1 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut bad := 0
   for _ in [0:n] do
     let (p, r1) := r.price; r := r1
-    -- reference: 60% is 3/5 and 30% is 3/10, rounded down; holders take the rest
+    -- reference: 60% is 3/5, 30% is 3/10, 5% is 1/20, rounded down; the burn takes the rest
     let c := p * 3 / 5
     let s := p * 3 / 10
-    let h := p - c - s
-    if contribShare p != c || siteShare p != s || holderShare p != h
-       || c + s + h != p || 10 * h < p then bad := bad + 1
+    let q := p / 20
+    let b := p - c - s - q
+    if contribShare p != c || siteShare p != s || platformShare p != q || burnShare p != b
+       || c + s + q + b != p || 20 * b < p then bad := bad + 1
   IO.println s!"T1 split            {n} prices: {bad} mismatches"
   return r
 
@@ -65,24 +66,22 @@ def t1 (n : Nat) (r0 : Rng) : IO Rng := do
 def t2 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut r := r0
   let mut bad := 0
-  let mut freeSmall := 0
-  let mut small := 0
+  let mut free := 0
   for _ in [0:n] do
     let (p, r1) := r.price; r := r1
     let (os, r2) := r.chance 50; r := r2
-    let (rh, r3) := r.chance 50; r := r3
-    let g := selfPayGain p os rh
+    let (pf, r3) := r.chance 50; r := r3
+    let g := selfPayGain p os pf
     -- reference: what comes back to the self-payer, minus what it paid
     let back : Int := (p * 3 / 5 : Nat) + (if os then ((p * 3 / 10 : Nat) : Int) else 0)
-      + (if rh then ((p - p * 3 / 5 - p * 3 / 10 : Nat) : Int) else 0)
+      + (if pf then ((p / 20 : Nat) : Int) else 0)
     if g != back - p then bad := bad + 1
-    if !os && !rh && 10 * g > -(4 * (p : Int)) then bad := bad + 1
-    if !os && !(3 * (p : Int) < 10 * (-g) + 10) then bad := bad + 1
-    if os && rh && g != 0 then bad := bad + 1
-    if !os && rh && p < 4 then
-      small := small + 1
-      if g == 0 then freeSmall := freeSmall + 1
-  IO.println s!"T2 self-payment     {n} cases: {bad} violations; fake fetches under 4 units on a real site with own holders: {freeSmall} of {small} cost nothing (the stated rounding limit)"
+    if !os && !pf && 10 * g > -(4 * (p : Int)) then bad := bad + 1
+    if !os && 20 * (-g) < 7 * (p : Int) then bad := bad + 1
+    if os && !pf && 10 * g > -(p : Int) then bad := bad + 1
+    if os && pf && 20 * (-g) < (p : Int) then bad := bad + 1
+    if p > 0 && g >= 0 then free := free + 1
+  IO.println s!"T2 self-payment     {n} cases: {bad} violations; fake fetches of 1 unit or more that cost nothing: {free}"
   return r
 
 /-! ## T3. One voucher: `claimAll` against a contract-style reference -/
@@ -225,7 +224,7 @@ def t5 (n : Nat) (r0 : Rng) : IO Rng := do
     for _ in [0:k] do
       let (kind, r3) := r.below 4; r := r3
       let (x, r4) := r.below 200000; r := r4
-      ops := ops ++ [match kind with | 0 => .pay x | 1 => .pledge x | 2 => .forfeit x | _ => .cashOut x]
+      ops := ops ++ [match kind with | 0 => .pay x | 1 => .bond x | 2 => .forfeit x | _ => .cashOut x]
     let mut l := l0
     let mut burnedOk := true
     for op in ops do
@@ -233,7 +232,7 @@ def t5 (n : Nat) (r0 : Rng) : IO Rng := do
       if l'.burned < l.burned then burnedOk := false
       l := l'
     if l.total != l0.total || !burnedOk || (run l0 ops).total != l0.total then bad := bad + 1
-  IO.println s!"T5 supply           {n} random sequences of payments, pledges, forfeits and cash-outs: {bad} violations"
+  IO.println s!"T5 supply           {n} random sequences of payments, bonds, forfeits and cash-outs: {bad} violations"
   return r
 
 /-! ## T6. Onboarding budgets against many identities -/
@@ -249,11 +248,10 @@ def t6 (n : Nat) (r0 : Rng) : IO Rng := do
       let (x, r3) := r.below 25; r := r3
       rs := rs ++ [x]
     let issued := issue b rs
-    -- a farmer spends every credit it was issued on routes whose holders it runs
-    let take := (issued.map (holdersPaid .credit)).sum
-    let contribSite := (issued.map fun p => contribPaid .credit p + sitePaid .credit p).sum
-    if issued.sum > b || take > b || contribSite != 0 then bad := bad + 1
-  IO.println s!"T6 onboarding       {n} days of identities asking for credits: {bad} violations (issued over budget, or a farmer collecting more than the budget)"
+    -- a farmer spends every credit it was issued on its own routes and sites
+    let take := (issued.map (totalPaid .credit)).sum
+    if issued.sum > b || take != 0 then bad := bad + 1
+  IO.println s!"T6 onboarding       {n} days of identities asking for credits: {bad} violations (issued over budget, or a credit call paying anyone)"
   return r
 
 def main : IO Unit := do
