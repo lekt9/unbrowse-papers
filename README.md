@@ -64,14 +64,14 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
 | Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical except where §32 (24 Oct 2026) overrides it: split, pool fee, treasury unlock, reserve, entry bond. |
-| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 46 theorems, still for the 60/30/10 split and per-entry pledges; restating them for §32 is open. What they cover: `formal/README.md` and §12.3 below |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 50 theorems, for the 60/30/5/5 split and the entry bond (§32). What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
 Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v49). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
 
-**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the proofs (46 since §30), then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`. **Both still encode the 60/30/10 split and per-entry pledges; updating them to notes §32 is open.**
+**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the proofs (50 since §32), then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`. **The Lean model and its Monte Carlo encode §32 (24 Oct 2026); `sim/market_mc.py` still pays holders 10% and has no entry bond, so its results predate §32.**
 - **Holds:** selection, breakage detection within the one-epoch gate, and buying good ratings losing money.
 - **Open for the owner** (notes §28.2):
   - free fake failures can sink a competitor;
@@ -89,7 +89,7 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
 - **Capacity grows with a clean record:** $2 a day in fees + 0.2 × clean vested fees from unlinked payers. **Claims vest 14 epochs**; unbonding 30. **Proven fraud forfeits the bond and all unvested earnings on every route of the agent, burned.** Stake never ranks routes.
 - **Onboarding:** the starter pledge is gone; the reserve lends bonds only to named, disclosed partners. Credit-funded calls pay nobody.
 - **Dates:** token Thursday 29 October 2026; product Tuesday 3 November 2026.
-- **Open:** who pays holders now; 90/5/5 by analogy; bond re-pricing after a crash; the sim's fake-failure takeover (E3) is **not** fixed by the bond (needs notes §29.1); Lean and `sim/market_mc.py` update; whether the team's 30% is the usage-unlocked treasury or a dev-wallet buy locked at launch.
+- **Open:** who pays holders now; 90/5/5 by analogy; bond re-pricing after a crash; the sim's fake-failure takeover (E3) is **not** fixed by the bond (needs notes §29.1); `sim/market_mc.py` update (Lean done, 50 theorems); whether the team's 30% is the usage-unlocked treasury or a dev-wallet buy locked at launch.
 
 **Earlier (2026-10-21): pledges scale with earnings; stake is pass/fail** (notes §30, owner with stif: a route earning $1,000 a month was backed by a $1 pledge, so UNB locked counted entries, not the value moving through them). In the papers as whitepaper Draft 49 (`unbrowse-whitepaper-v49.pdf`; v48 moved to `archive/pdf/`), Phase 1 spec Draft 44 and Economy Draft 37. `formal/UnbEconomy.lean` now proves 46 theorems.
 - **Listing pledge, linear, no tiers:** P_list(e) = max($1, k × E_30(e)), with E_30 what the entry's contributor (or skill author) claimed from it over the last 30 epochs, each claim valued at its epoch's TWAP; k = 1 (one month of earnings). Converted to UNB at each epoch's TWAP. Splitting a route gains nothing (`split_never_lowers_pledge`).
@@ -417,7 +417,7 @@ Source: notes §11.3, §15 and §17 (transacted in UNB, prices set in UNB, stabi
 - Self-paid volume does not grow capacity: the clean record counts only unlinked payers.
 - Ratings from such a payer count only as far as its record does. Fake ratings are priced, not impossible: the Amazon fake-review problem, with a cost attached.
 - Plus **4% each way** if it buys and cashes out through the pool (a round trip keeps 92.16%).
-- The Lean theorems (`wash_*`) prove the old split's bounds; restating them for 60/30/5/5 is open (§12.3).
+- The Lean theorems (`wash_*`, `wash_never_free`) prove the 60/30/5/5 bounds (§12.3).
 
 The reserve matches nothing, and credit-funded calls pay nobody, so self-payment can't draw on the reserve.
 
@@ -454,7 +454,7 @@ route and skill calls in UNB → earnings, vesting 14 epochs, kept in UNB for th
 
 > **Status (24 Oct 2026):** these theorems were proved for the 60/30/10 split and per-entry pledges (notes §27, §30). Notes §32 changes the split to 60/30/5/5 and replaces pledges with one entry bond, so the Split, Paying yourself, Pledges and Onboarding rows below describe the old rules, and `round_trip_cost` uses the old 0.5% fee. Restating them is open (§22); `sim/market_mc.py` also still pays holders 10%.
 
-`formal/UnbEconomy.lean` proves **46 theorems** about the lean design (notes §27, §30) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
+`formal/UnbEconomy.lean` proves **50 theorems** about the design of notes §32 (24 Oct 2026) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
 
 | Area | Theorems | Statement |
 |---|---|---|
@@ -719,7 +719,7 @@ All proposed unless marked. Notes §26 values are owner-confirmed; the pilot may
 13. **Fake-failure takeover (sim E3).** Not fixed by the entry bond: payers post no bond. Needs notes §29.1 (owner to confirm).
 14. **Skill calls and execute prices at 90 / 5 / 5.** Applied by analogy with the detail-fee split (notes §32); to confirm. The settlement code on branch `feat/split-60-30-5-5` instead carves a skill's 5% out of the contributor's 60%; the papers and code must agree.
 15. **Bond after a crash.** Whether posted bonds are re-priced (topped up) after UNB falls, and how fast (notes §32).
-16. **Proofs and simulation.** `formal/UnbEconomy.lean` and `sim/market_mc.py` still encode 60/30/10 and per-entry pledges; restate for §32.
+16. **Simulation.** `sim/market_mc.py` still encodes 60/30/10 and per-entry pledges; re-run for §32. (Lean restated: 50 theorems.)
 17. **The team's 30%.** Usage-unlocked treasury, or a dev-wallet buy locked at launch (said 20 Oct)? Lewis to decide; each needs a different disclosure. Also open: what counts as an "audited" payer.
 
 ## 23. Writing rules
@@ -738,7 +738,7 @@ prd/            prd-unbrowse-node-app.md (+ .html, .pdf), shots2/ (mockups), sho
 investor/       private memo
 verifiers/      check-pack/v1.json (superseded by notes §27; kept for history)
 notes/          unb-spec.md (decision log), how-to-explain.md, pilot-plan.md, parties.md, arc-facts.md, lessons.md, …
-formal/         UnbEconomy.lean (Lean 4 proofs of the lean economy, 46 theorems), README.md
+formal/         UnbEconomy.lean (Lean 4 proofs of the economy, 50 theorems), README.md
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py, build_full_context.sh
 archive/        every earlier version
