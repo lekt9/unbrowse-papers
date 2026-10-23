@@ -1,0 +1,10 @@
+#!/bin/sh
+# Check the proofs, then run the Monte Carlo over the Lean model.
+set -e
+cd "$(dirname "$0")"
+LEAN=${LEAN:-$(command -v lean || echo "$HOME/.elan/bin/lean")}
+OUT=$(mktemp -d)
+"$LEAN" UnbEconomy.lean -o "$OUT/UnbEconomy.olean" > /dev/null
+echo "proofs: UnbEconomy.lean checks ($(grep -c '^theorem' UnbEconomy.lean) theorems)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
+rm -rf "$OUT"
