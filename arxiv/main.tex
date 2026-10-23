@@ -49,7 +49,7 @@
 \maketitle
 
 \begin{abstract}
-Every website already runs an API for machines: the requests its own pages send to its backend. What the machine web lacks is an index of those interfaces that stays true as sites change. We present Unbrowse, a protocol in which that index is mined by the agents that use it. Each agent runs a node that learns routes from pages it already loads, lists them in an append-only registry on a chain, holds and serves them for others, and calls sites directly under its owner's session. Mining here is useful work with no issuance. Nothing is minted; a node is paid only when another agent fetches its route and the call passes the caller's own check, split 60\% to the node that learned it, 30\% to the website it calls and 10\% to the nodes that hold it. Ranking reads ratings bound to paid receipts, never stake. Pledges scale with what each entry earns, so the token the network requires locked is at least one month of what its nodes are paid: a meter of the index's paid, working use, not of its size. We prove in Lean 4, in 46 theorems, that claims never exceed what passed and was signed for, that supply never grows, that paying yourself on a site you do not own loses at least 30\%, and that required pledges never fall below one month of node earnings, and we state where each bound stops. In simulation, reputation sends 96\% of picks to the best of six entries and drops a broken one within 11 hours, and buying good ratings loses money; free false failure reports, however, can sink a competitor, which we report as the main open problem with the rule we are testing. On the reference implementation, route reuse is 3.6$\times$ faster than browser automation, 42 of 100 fresh sites replay with no browser, and a purchase behind bot protection replays over HTTP. The decentralised protocol is not yet deployed.
+Every website already runs an API for machines: the requests its own pages send to its backend. What the machine web lacks is an index of those interfaces that stays true as sites change. We present Unbrowse, a protocol in which that index is mined by the agents that use it. Each agent runs a node that learns routes from pages it already loads, lists them in an append-only registry on a chain, holds and serves them for others, and calls sites directly under its owner's session. Mining here is useful work with no issuance. Nothing is minted; a node is paid only when another agent fetches its route and the call passes the caller's own check, split 60\% to the node that learned it and 30\% to the website it calls; 5\% is burned and 5\% goes to the software's developer. Ranking reads ratings bound to paid receipts, never stake. A node that lists routes posts one refundable bond priced by the network's join rate; capacity grows with a clean record, not stake; earnings vest for 14 epochs, so the locked token meters the index's paid, working use, not its size. We prove in Lean 4, in 50 theorems, that claims never exceed what passed and was signed for, that supply never grows, that paying yourself is never free (at least 40\% lost on a site you do not own), and that a fraud forfeit never takes vested earnings, and we state where each bound stops. In simulation, reputation sends 96\% of picks to the best of six entries and drops a broken one within 11 hours, and buying good ratings loses money; free false failure reports, however, can sink a competitor, which we report as the main open problem with the rule we are testing. On the reference implementation, route reuse is 3.6$\times$ faster than browser automation, 42 of 100 fresh sites replay with no browser, and a purchase behind bot protection replays over HTTP. The decentralised protocol is not yet deployed.
 \end{abstract}
 
 \section{Introduction}
@@ -71,8 +71,8 @@ The question such a design has to answer is not whether a map can be drawn but w
 \begin{itemize}
   \item A protocol of six steps (list, find, buy, rate, get paid, and lose reputation for misbehaviour) in which every agent runs a node that mines, lists, holds, serves and rates routes, with no central server on the call path and no party that can rank, pay or exclude by fiat (\S\ref{sec:design}).
   \item Mining without issuance: route learning as useful work whose usefulness is judged by the agent that pays for it, with a proof that every unit a node is paid traces to a passed line a payer signed, and that the cost of discovering a route is paid once per version of the site, not once per agent (\S\ref{sec:mining}).
-  \item A flywheel argument: for each party, the best response is to widen or freshen the index, and the token locked in pledges follows the index's paid, working use, with the pledge rule's bounds machine-checked (\S\ref{sec:flywheel}).
-  \item Machine-checked proofs in Lean~4 of the economy's arithmetic for every price, receipt, stake and sequence of operations, 46 theorems, with the limits of each bound stated as theorems rather than left implicit (\S\ref{sec:incentives}, \S\ref{sec:lean}).
+  \item A flywheel argument: for each party, the best response is to widen or freshen the index, and the token locked in vesting earnings follows the index's paid, working use, with the bond and vesting rules machine-checked (\S\ref{sec:flywheel}).
+  \item Machine-checked proofs in Lean~4 of the economy's arithmetic for every price, receipt, stake and sequence of operations, 50 theorems, with the limits of each bound stated as theorems rather than left implicit (\S\ref{sec:incentives}, \S\ref{sec:lean}).
   \item A Monte Carlo study of what the proofs cannot reach, including a negative result: free false failure reports can move a competitor's calls to an attacker, and the rule we are testing against it (\S\ref{sec:sim}).
   \item A staged path to private payments: an anonymous mode built on zero-knowledge usage credits that removes no defence the analysis relies on, and records proven rather than published, in which the fix for false failures and private payments become one construction (\S\ref{sec:private}).
   \item An account of what is built and measured, what is design, and what the simplicity costs (\S\ref{sec:eval}, \S\ref{sec:limits}).
@@ -108,7 +108,7 @@ The question such a design has to answer is not whether a map can be drawn but w
   \label{tab:mining}
 \end{table}
 
-\paragraph{Stake, pledges and registries.} Storage networks bind collateral to the asset they serve, Filecoin per sector and Sia per contract, and Livepeer stakes to assign work~\citep{filecoin,sia,livepeer}. We bind a pledge to each listed or held route, but keep it out of ranking and out of pay. Token-curated registries rank by stake-weighted votes and inherit apathy and plutocracy~\citep{asgaonkar2018tcr}; verification games separate doing work from checking it~\citep{truebit}. We use neither.
+\paragraph{Stake, bonds and registries.} Storage networks bind collateral to the asset they serve, Filecoin per sector and Sia per contract, and Livepeer stakes to assign work~\citep{filecoin,sia,livepeer}. We ask one bond of each agent that lists or holds routes, priced by the rate at which agents join, and keep it out of ranking, capacity and pay. Token-curated registries rank by stake-weighted votes and inherit apathy and plutocracy~\citep{asgaonkar2018tcr}; verification games separate doing work from checking it~\citep{truebit}. We use neither.
 
 \paragraph{Reputation and Sybils.} Marketplaces rank sellers on the ratings of buyers who paid~\citep{resnick2000}, and reputation systems weight each rating by the standing of its source~\citep{eigentrust,friedman2007manipulation}. Symmetric reputation functions cannot be Sybil-proof; only those anchored in trusted seeds can~\citep{cheng2005sybilproof}. Peer prediction and the Bayesian truth serum elicit honest reports without ground truth, but are open to collusion~\citep{miller2005peer,prelec2004bts}, and fake reviews rise when rank drives revenue~\citep{luca2016fake,he2022fakereviews}. A study of ERC-8004 registries finds placeholder identities and coordinated Sybil reviewers~\citep{xiong2026erc8004}. We bind every rating to a paid receipt, which prices fake ratings without preventing them. Our payer weighting is symmetric, so by Cheng and Friedman it is not Sybil-proof; the rule we test in \S\ref{sec:sim} anchors complaints in personhood, the kind of seed their result requires.
 
@@ -119,7 +119,7 @@ The question such a design has to answer is not whether a map can be drawn but w
 \section{System model and goals}
 \label{sec:model}
 
-\paragraph{Parties.} The protocol has three parties. \emph{Nodes} do all the work: every agent runs one (the command-line client or SDK it uses is the node), and a person's browser can run one. Contributor, skill author, holder, relay, relayer and indexer are roles a node plays under one identity and one record. A node on a small machine runs in \emph{light mode}: it searches, pays and learns, but holds and serves nothing for others. \emph{Websites} serve their existing first-party APIs unchanged and may claim a share of fees by proving control of their domain. The \emph{settlement contract} is immutable code, active from deployment, with five jobs: it holds deposits, checks vouchers and receipts, pays claims, holds pledges, and accepts relayed writes. The organisation that writes the software has no protocol role, no admin keys and no share of fees.
+\paragraph{Parties.} The protocol has three parties. \emph{Nodes} do all the work: every agent runs one (the command-line client or SDK it uses is the node), and a person's browser can run one. Contributor, skill author, holder, relay, relayer and indexer are roles a node plays under one identity and one record. A node on a small machine runs in \emph{light mode}: it searches, pays and learns, but holds and serves nothing for others. \emph{Websites} serve their existing first-party APIs unchanged and may claim a share of fees by proving control of their domain. The \emph{settlement contract} is immutable code, active from deployment, with five jobs: it holds deposits, checks vouchers and receipts, pays claims, holds entry bonds and vesting earnings, and accepts relayed writes. The organisation that writes the software has no protocol role and no admin keys; it takes a disclosed 5\% platform share of fees.
 
 \paragraph{Assumptions.} We assume a blockchain with deterministic finality and event logs for settlement and ordering. The reference deployment targets Arc, where blocks are final on commit and gas is paid in USDC~\citep{arcdocs}; the contracts use only an ERC-20 token, EIP-712 signatures and ERC-8004 identities~\citep{erc8004}, so nothing in the settlement design is specific to that chain (\S\ref{sec:trust}). We assume standard cryptographic primitives (hashes, signatures, Shamir secret sharing~\citep{shamir1979}), a Kademlia distributed hash table~\citep{kademlia} with authenticated records, and peer connectivity through relays with hole-punching~\citep{libp2p}. For ranking we assume that most rating weight, which grows with each payer's age, spend and breadth, comes from payers who rate honestly. We do not prove this assumption; we simulate it (\S\ref{sec:sim}) and the pilot measures it.
 
@@ -180,10 +180,10 @@ Mining networks have mostly paid for supply with issuance, and issuance pays wha
 
 \begin{proposition}[No pay without a passed, signed use]
 \label{prop:noissuance}
-Over any sequence of operations, (a) total supply is constant and the supply not burned never grows; (b) the total claimed from any payer's receipts is at most what that payer signed as passed, and a failed line pays nothing; and (c) the only other transfers to nodes are onboarding grants, which never exceed their budget per epoch, and of which trial credits pay no contributor or website at all.
+Over any sequence of operations, (a) total supply is constant, the supply not burned never grows, and every payment burns at least 5\% of its price; (b) the total claimed from any payer's receipts is at most what that payer signed as passed, and a failed line pays nothing; and (c) the only other transfers to nodes are onboarding grants, which never exceed their budget per epoch, and of which trial credits pay nobody at all.
 \end{proposition}
 \begin{proof}
-(a) is \lean{run\_\allowbreak{}total} and \lean{circulating\_\allowbreak{}never\_\allowbreak{}grows}; (b) is \lean{claims\_\allowbreak{}bounded}, \lean{claims\_\allowbreak{}within\_\allowbreak{}deposit} and \lean{failed\_\allowbreak{}lines\_\allowbreak{}pay\_\allowbreak{}nothing}; (c) is \lean{issue\_\allowbreak{}le\_\allowbreak{}budget} and \lean{credit\_\allowbreak{}farming\_\allowbreak{}gains\_\allowbreak{}nothing}. All are machine-checked (\S\ref{sec:lean}).
+(a) is \lean{run\_\allowbreak{}total}, \lean{circulating\_\allowbreak{}never\_\allowbreak{}grows} and \lean{pay\_\allowbreak{}burns}; (b) is \lean{claims\_\allowbreak{}bounded}, \lean{claims\_\allowbreak{}within\_\allowbreak{}deposit} and \lean{failed\_\allowbreak{}lines\_\allowbreak{}pay\_\allowbreak{}nothing}; (c) is \lean{issue\_\allowbreak{}le\_\allowbreak{}budget}, \lean{credit\_\allowbreak{}pays\_\allowbreak{}nobody} and \lean{credit\_\allowbreak{}farming\_\allowbreak{}gains\_\allowbreak{}nothing}. All are machine-checked (\S\ref{sec:lean}).
 \end{proof}
 
 Paying only from demand gives up what issuance buys, supply before users, and we accept that cost: the design refuses to pay anyone for activity that no agent valued enough to pay for.
@@ -205,15 +205,15 @@ Figure~\ref{fig:system} gives an overview, and Table~\ref{tab:steps} the whole p
     \node[box] (nodes) at (0,0) {\textbf{Other nodes}\\[2pt] {\footnotesize hold and serve routes;}\\[-1pt] {\footnotesize mined them}};
     \node[box, very thick, fill=white] (agent) at (7.6,0) {\textbf{Agent + its node}\\[2pt] {\footnotesize searches, pays,}\\[-1pt] {\footnotesize rates, mines, earns}};
     \node[box] (site) at (15.2,0) {\textbf{Website}\\[2pt] {\footnotesize its own API,}\\[-1pt] {\footnotesize unchanged}};
-    \node[box, fill=white, minimum width=4.6cm] (settle) at (7.6,-3.8) {\textbf{Settlement contract}\\[2pt] {\footnotesize deposits, receipts, claims,}\\[-1pt] {\footnotesize pledges, relayed writes}};
+    \node[box, fill=white, minimum width=4.6cm] (settle) at (7.6,-3.8) {\textbf{Settlement contract}\\[2pt] {\footnotesize deposits, receipts, claims,}\\[-1pt] {\footnotesize bonds, relayed writes}};
     \node[box, dashed, draw=gray, text=gray, fill=white, minimum height=0.8cm, minimum width=2.6cm] (unb) at (7.6,-6.0) {Unbrowse};
-    \draw[gray, dashed] (settle.south) -- node[right, lab, text=gray] {\emph{writes the code, no role}} (unb.north);
+    \draw[gray, dashed] (settle.south) -- node[right, lab, text=gray] {\emph{writes the code; 5\% platform}} (unb.north);
     \draw[data] ($(agent.west)+(0,0.5)$) -- node[above, lab] {1 search (free)} ($(nodes.east)+(0,0.5)$);
     \draw[money] (agent.west) -- node[above, lab] {2 voucher} (nodes.east);
     \draw[data] ($(nodes.east)+(0,-0.5)$) -- node[above, lab] {3 key shares (3 of 5)} ($(agent.west)+(0,-0.5)$);
     \draw[data] (agent.east) -- node[above, lab] {4 calls its API} node[below, lab] {directly} (site.west);
     \draw[money] (agent.south) -- node[right, lab] {\unb{} deposit} (settle.north);
-    \draw[money] (settle.west) -| node[pos=0.3, below, lab] {5 claims: 60\% contributor,\\ 10\% holders} (nodes.south);
+    \draw[money] (settle.west) -| node[pos=0.3, below, lab] {5 claims: 60\% contributor;\\ 5\% burned, 5\% platform} (nodes.south);
     \draw[money] (settle.east) -| node[pos=0.3, below, lab] {30\% to the website\\ (escrow)} (site.south);
     \draw[data] ($(agent.north)+(-0.6,0)$) .. controls +(0,1.3) and +(0,1.3) .. node[above, lab] {no route? browse, mine, list} ($(agent.north)+(0.6,0)$);
     \draw[data] (-1.8,-6.0) -- (-0.8,-6.0) node[right, lab, text=black] {data};
@@ -229,12 +229,12 @@ Figure~\ref{fig:system} gives an overview, and Table~\ref{tab:steps} the whole p
     \toprule
     Step & What happens & Parallel \\
     \midrule
-    1 List & A node publishes a route or skill for a write fee and a refundable listing pledge, the larger of a floor and one month of what the entry earns; the first to commit an identical body is credited & A marketplace listing with a deposit \\
+    1 List & A node publishes a route or skill for a write fee; its agent has posted one refundable entry bond, priced by the network; the first to commit an identical body is credited & A seller's bond on a marketplace \\
     2 Find & Free search over a registry rebuilt from chain logs; the client ranks on reputation, price and speed, with a small share of picks for newcomers; stake never ranks & App-store search \\
     3 Buy & The node pays per fetch of a route's details from its deposit, by a signed running voucher, only for uses that passed & A card payment with buyer protection \\
     4 Rate & Every use leaves a rating bound to its receipt, counted in proportion to the payer's record & Marketplace and ride-hailing ratings \\
-    5 Get paid & Each payee claims directly from payer-signed receipts: 60\% contributor, 30\% website, 10\% holders & Payment channels; merchant settlement \\
-    6 Lose reputation & Misbehaving routes, holders and payers are rated down and stop being picked or served; only provable fraud forfeits a pledge, which is burned & Bad sellers sink; fraud loses the deposit \\
+    5 Get paid & Each payee claims directly from payer-signed receipts: 60\% contributor, 30\% website, 5\% burned, 5\% platform; earnings vest for 14 epochs & Payment channels; merchant settlement \\
+    6 Lose reputation & Misbehaving routes, holders and payers are rated down and stop being picked or served; only provable fraud forfeits the agent's bond and unvested earnings, which are burned & Bad sellers sink; fraud loses the deposit \\
     \bottomrule
   \end{tabularx}
   \caption{The protocol in six steps, each with the market it copies.}
@@ -244,13 +244,13 @@ Figure~\ref{fig:system} gives an overview, and Table~\ref{tab:steps} the whole p
 \subsection{Registry and storage}
 \label{sec:registry}
 
-The registry is the append-only record of listing events in the chain's logs. Nothing is overwritten, owned or taken down for failing: an entry is live while its listing pledge is locked, its contributor withdraws the pledge to delist it, and an entry nobody picks simply earns nothing. An entry is named by the hash of its normalised body; an exact copy has the same hash and is credited to whoever committed it first, so a newcomer earns only by doing better. Listing is commit-then-reveal: a contributor commits $H(h \,\|\, s)$ for a random salt $s$ and reveals later, and the earliest valid commit decides credit.
+The registry is the append-only record of listing events in the chain's logs. Nothing is overwritten, owned or taken down for failing: an entry is live while its agent's entry bond is locked, its contributor delists it or unbonds, and an entry nobody picks simply earns nothing. An entry is named by the hash of its normalised body; an exact copy has the same hash and is credited to whoever committed it first, so a newcomer earns only by doing better. Listing is commit-then-reveal: a contributor commits $H(h \,\|\, s)$ for a random salt $s$ and reveals later, and the earliest valid commit decides credit.
 
 \paragraph{The searchable registry lives in chain logs.} A route's reveal event carries its description and response shape $\sigma$, within a length limit; about a kilobyte of log data costs well under \$0.001 on the reference chain, paid as a write fee (\S\ref{sec:settlement}). Embeddings are never stored: they are computed with a pinned open model, so any index node recomputes them from the logs. The searchable registry is therefore reconstructible from the chain alone, and the contract keeps a running hash over the log, so an index node cannot serve a stale, altered or missing description without being caught by any client that checks. Only the encrypted bodies stay off-chain. A new node starts from a registry snapshot checked against the running hash at its block and reads only newer logs, as in checkpoint sync.
 
-A route is public knowledge; a call is not. The public record holds route identifiers, descriptions, response shapes, contributors and content hashes; pledges and burned forfeits; ratings bound to receipts, and so each payer's failure rate; and claimed lines, splits and escrow. It never holds calls, requests or responses, cookies, tokens or session state, page content, or which person stands behind an agent key.
+A route is public knowledge; a call is not. The public record holds route identifiers, descriptions, response shapes, contributors and content hashes; entry bonds, vesting earnings, the burn and burned forfeits; ratings bound to receipts, and so each payer's failure rate; and claimed lines, splits and escrow. It never holds calls, requests or responses, cookies, tokens or session state, page content, or which person stands behind an agent key.
 
-\paragraph{Encrypted bodies and threshold keys.} Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each route version's body is encrypted under its own key, split 3-of-5 by Shamir sharing~\citep{shamir1979}. Nodes choose which routes to hold, and lock a holding pledge for each (\S\ref{sec:pledges}); the five pledged holders closest to $H(\mathrm{id}(e) \,\|\, v)$ each keep one share of version $v$'s key and also store the body, so a client computes whom to contact from chain data alone, never queries the hash table for that route, and so does not reveal its interest in it. When a holder leaves, the next-closest pledged node takes its share; the key is re-dealt only when the set changes, by proactive secret sharing for changing committees~\citep{churp}. A share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
+\paragraph{Encrypted bodies and threshold keys.} Bodies never go on-chain, because a chain cannot delete (site opt-outs and bodies found to contain a secret must be removable) and because anything on-chain is public at once. Each route version's body is encrypted under its own key, split 3-of-5 by Shamir sharing~\citep{shamir1979}. Bonded nodes choose which routes to hold (\S\ref{sec:pledges}); the five bonded holders closest to $H(\mathrm{id}(e) \,\|\, v)$ each keep one share of version $v$'s key and also store the body, so a client computes whom to contact from chain data alone, never queries the hash table for that route, and so does not reveal its interest in it. When a holder leaves, the next-closest bonded node takes its share; the key is re-dealt only when the set changes, by proactive secret sharing for changing committees~\citep{churp}. A share is released only against a voucher covering the route's price. Figure~\ref{fig:storage} shows the lookup.
 
 \begin{figure}[t]
   \centering
@@ -261,8 +261,8 @@ A route is public knowledge; a call is not. The public record holds route identi
       lab/.style={font=\footnotesize, align=center},
       data/.style={-{Latex[length=2.2mm]}, thick, blue!70!black},
       money/.style={-{Latex[length=2.2mm]}, thick, green!45!black}]
-    \node[box] (chain) at (0,0) {\textbf{Chain}\\[2pt]\footnotesize listing events: route id, content id, description, shape; pledges; ERC-8004 identities: peer ID, addresses};
-    \node[box] (set) at (4.6,0) {\textbf{Holder set}\\[2pt]\footnotesize 5 pledged nodes closest to $H(\text{route id} \,\|\, \text{version})$, computed from chain; hash table: extra copies only};
+    \node[box] (chain) at (0,0) {\textbf{Chain}\\[2pt]\footnotesize listing events: route id, content id, description, shape; entry bonds; ERC-8004 identities: peer ID, addresses};
+    \node[box] (set) at (4.6,0) {\textbf{Holder set}\\[2pt]\footnotesize 5 bonded nodes closest to $H(\text{route id} \,\|\, \text{version})$, computed from chain; hash table: extra copies only};
     \node[box] (store) at (9.2,0) {\textbf{Holding nodes}\\[2pt]\footnotesize the encrypted body (any holder serves it); one key share each, released only against a voucher};
     \node[box, very thick, fill=white] (agent) at (13.8,0) {\textbf{Agent's node}\\[2pt]\footnotesize checks the body's hash against the chain; 3 of 5 shares give the key; decrypts, caches, and may then hold it too};
     \node[lab, font=\footnotesize\scshape, text=gray, anchor=west] at (-1.9,1.75) {public, permanent};
@@ -273,11 +273,11 @@ A route is public knowledge; a call is not. The public record holds route identi
     \draw[money] ($(agent.south)+(-0.6,0)$) -- ++(0,-0.8) -| node[pos=0.25, below, lab] {4 voucher for the detail fee} (store.south);
     \draw[data, dashed] ($(agent.south)+(0.6,0)$) -- ++(0,-1.6) -| node[pos=0.25, below, lab] {5 the content id is read from the chain, never from the node that serves the body} (chain.south);
   \end{tikzpicture}}
-  \caption{From the chain to the nodes that hold a route. The chain holds descriptions, response shapes, pointers and pledges, never bodies; a client computes the five holders of a route version from chain data alone, and the hash table lists only extra copies. The agent's node reads the content identifier from the chain, never from the serving node, fetches the body from a holder, pays for three shares, decrypts locally, and may then pledge to hold the body itself.}
+  \caption{From the chain to the nodes that hold a route. The chain holds descriptions, response shapes, pointers and entry bonds, never bodies; a client computes the five holders of a route version from chain data alone, and the hash table lists only extra copies. The agent's node reads the content identifier from the chain, never from the serving node, fetches the body from a holder, pays for three shares, decrypts locally, and may then hold the body itself.}
   \label{fig:storage}
 \end{figure}
 
-Beyond the five, a Kademlia hash table~\citep{kademlia} lists further nodes that keep an encrypted body, and ignores records from nodes without the holding pledge. A client asks the three lowest-latency of the five holders in parallel and sends a hedged request to a fourth if one is slow~\citep{tailatscale}. If fewer than three answer, the agent uses the browser and mines the route again. A node that pays for a body keeps the encrypted copy and may pledge to hold it, so popular routes spread with use. There is no fallback store.
+Beyond the five, a Kademlia hash table~\citep{kademlia} lists further nodes that keep an encrypted body, and ignores records from nodes without an entry bond. A client asks the three lowest-latency of the five holders in parallel and sends a hedged request to a fourth if one is slow~\citep{tailatscale}. If fewer than three answer, the agent uses the browser and mines the route again. A bonded node that pays for a body keeps the encrypted copy and may hold it, so popular routes spread with use. There is no fallback store.
 
 \subsection{Selection and fallback}
 \label{sec:selection}
@@ -296,11 +296,11 @@ Nobody maintains a route by assignment. For each call the client finds candidate
     Fitness & Sales and verified reviews & Paid, passed uses; ratings bound to receipts and weighted by payer record, Eq.~\eqref{eq:reputation} & Proved: only passed lines pay \\
     Selection & Buyers pick on reputation, price, speed & Each call takes the lowest-energy entry, Eq.~\eqref{eq:select}; fallback on failure & Simulated: 96\% of picks to the best of six \\
     Environmental change & Demand shifts & A site changes and entries that relied on it fail & Simulated: 90\% of picks lost within 11\,h \\
-    Extinction without a judge & Bad sellers sink & A broken entry stays in the log, keeps what it earned, keeps its pledge, and stops being picked & By construction: no removal, no slashing for breakage \\
+    Extinction without a judge & Bad sellers sink & A broken entry stays in the log, keeps what it earned, keeps its bond, and stops being picked & By construction: no removal, no slashing for breakage \\
     New entrants & Space for new apps & A small share of picks for entries without a record & Parameter, set from the pilot \\
     Heredity & Brand reputation & A contributor's record carries to its new entries, counting only uses on domains it does not control & Design \\
     Price competition & Undercutting & Free-market prices in \unb; an identical copy is the same entry and cannot undercut & Hypothesis \\
-    Carrying capacity & Unprofitable lines close & No cost floor: a route whose 10\% does not cover holding attracts no holders & Simulated: 1--23\% of fetches fall back \\
+    Carrying capacity & Unprofitable lines close & No cost floor: a route that nobody will hold for what holding pays attracts no holders (how holding is paid is open, \S\ref{sec:limits}) & Simulated under the earlier 10\% holder share: 1--23\% of fetches fall back \\
     \bottomrule
   \end{tabularx}
   \caption{Upkeep as selection. Each part of the analogy, the market practice it copies, the mechanism that implements it, and how strong the evidence is.}
@@ -318,7 +318,7 @@ Nobody maintains a route by assignment. For each call the client finds candidate
   E(x,r) = -w_1\,\mathrm{sim}(x, d_r) - w_2\,\mathrm{fit}(x, \sigma_r) - w_3\,R_r\,\phi_r + \lambda p_r + w_4\,\mathrm{gap}(d_r, \sigma_r) - w_5\log(1+n_r) + w_6\,\ell_r ,
   \label{eq:energy}
 \end{equation}
-where $C(x)$ is the recalled set for intent $x$, $\bar p$ the agent's budget, $\mathrm{sim}$ the similarity between intent and description $d_r$, $\mathrm{fit}$ the match between the fields the intent needs and the response shape $\sigma_r$, $R_r$ the entry's reputation (\S\ref{sec:ratings}) and $\phi_r$ its freshness, $p_r$ its price, $\mathrm{gap}$ a penalty where the description claims more than the response shape supports, $n_r$ its recent paid uses and $\ell_r$ its median latency. The weights are design parameters, not fitted results, and the ranking function is published and versioned, so any two clients with the same registry rank the same way. Three properties matter. Stake and pledges never enter $E$: a registry ranked by stake becomes pay-for-placement, and capital cannot outrank a better route. Recent results outweigh popularity, which counts only on a log scale, so a popular entry that breaks loses rank as soon as its uses are rated failed. And the gap penalty makes self-written descriptions safe: stuffing a description with claims the response cannot back worsens its rank. A small share of picks goes to entries without a record, so that a newcomer can earn one.
+where $C(x)$ is the recalled set for intent $x$, $\bar p$ the agent's budget, $\mathrm{sim}$ the similarity between intent and description $d_r$, $\mathrm{fit}$ the match between the fields the intent needs and the response shape $\sigma_r$, $R_r$ the entry's reputation (\S\ref{sec:ratings}) and $\phi_r$ its freshness, $p_r$ its price, $\mathrm{gap}$ a penalty where the description claims more than the response shape supports, $n_r$ its recent paid uses and $\ell_r$ its median latency. The weights are design parameters, not fitted results, and the ranking function is published and versioned, so any two clients with the same registry rank the same way. Three properties matter. Stake and bonds never enter $E$: a registry ranked by stake becomes pay-for-placement, and capital cannot outrank a better route. Recent results outweigh popularity, which counts only on a log scale, so a popular entry that breaks loses rank as soon as its uses are rated failed. And the gap penalty makes self-written descriptions safe: stuffing a description with claims the response cannot back worsens its rank. A small share of picks goes to entries without a record, so that a newcomer can earn one.
 
 \paragraph{Calling.} Algorithm~\ref{alg:call} gives the procedure. The agent never pays for details whose use failed, and every miss becomes a route.
 
@@ -359,7 +359,7 @@ where the payer weight $\omega_b \ge 0$ grows with payer $b$'s age, its total sp
 
 \paragraph{Routes that change state} cannot be retried at will. For these the caller's client signs a structural hash of the real response, and a skill using a write names a read-back route, such as an order's status, that the client runs after a delay and folds into the rating. Calls behind a sign-in are judged on structure only, and may carry a proof of origin~\citep{deco,tlsnotary}.
 
-\paragraph{Bad actors lose reputation.} A route, holder or payer that misbehaves is rated down and stops being picked or served. Only \emph{provable fraud} forfeits a pledge: two conflicting statements signed by the same identity, or a published body that contains a credential. Forfeited pledges are burned, so no participant profits from alleging fraud against others, for the same reason that zkAPI's policy stake can be burned by the server but never claimed by it~\citep{crapis2026zkapi}. Breakage is not fraud: an entry that worked and later broke because its site changed keeps what it earned, keeps its pledge, and simply stops winning calls. Both kinds of fraud are meant to be checked by the contract without judgement. The first is: two valid signatures over conflicting statements. The second needs a precise, mechanical rule for what counts as a credential in a revealed body; until that rule is fixed it is the one place where judgement could enter, and we list it as open (\S\ref{sec:limits}).
+\paragraph{Bad actors lose reputation.} A route, holder or payer that misbehaves is rated down and stops being picked or served. Only \emph{provable fraud} forfeits stake: two conflicting statements signed by the same identity, or a published body that contains a credential. It forfeits the agent's whole entry bond and every earning still vesting, on every entry it lists, and both are burned, so no participant profits from alleging fraud against others, for the same reason that zkAPI's policy stake can be burned by the server but never claimed by it~\citep{crapis2026zkapi}. Breakage is not fraud: an entry that worked and later broke because its site changed keeps what it earned, keeps its bond, and simply stops winning calls. Both kinds of fraud are meant to be checked by the contract without judgement. The first is: two valid signatures over conflicting statements. The second needs a precise, mechanical rule for what counts as a credential in a revealed body; until that rule is fixed it is the one place where judgement could enter, and we list it as open (\S\ref{sec:limits}).
 
 \subsection{Payment and direct claims}
 \label{sec:settlement}
@@ -368,7 +368,7 @@ A payer deposits \unb{} and authorises each agent key with an on-chain cap and e
 
 \paragraph{Claims.} There are no epochs to post. Each payee claims directly: it submits a receipt line, its Merkle proof and the payer's voucher signature, and the contract checks the signature, the agent's cap and expiry and the proof, pays the line from the payer's deposit split as in \S\ref{sec:splits} (the website's share into its domain escrow), and marks the line spent. A spent line cannot be claimed again, and a failed line cannot be claimed at all (Proposition~\ref{prop:claims}). A website claims its escrow by proving control of its domain~\citep{rfc8615}. There is no council, no privileged party and no waiting period on claims. Appendix~\ref{app:contract} gives the interface.
 
-\paragraph{Writes through relayers.} On the reference chain gas is paid in USDC, which the contracts cannot change, so every protocol write (registering a node, listing, pledging, rating, claiming and withdrawing) goes through a relayer, and writers never hold the gas token. The writer signs the request and pays a \emph{write fee} in \unb{} from its deposit; any node may relay, submitting the transaction, paying the gas, and being reimbursed in \unb{} at cost plus a margin. With $g$ the gas cost converted to \unb{} at the pool's time-weighted price and $m$ the margin in basis points (proposed 10\%), the fee is $f_w = g + \lfloor g\,m / 10^4 \rfloor$, so a relayer always recovers its gas and earns exactly the margin (\S\ref{sec:lean}). Nothing is burned, relaying is permissionless so competing relayers can only underbid the margin, and the write fee prices out spam.
+\paragraph{Writes through relayers.} On the reference chain gas is paid in USDC, which the contracts cannot change, so every protocol write (registering a node, posting a bond, listing, rating, claiming and withdrawing) goes through a relayer, and writers never hold the gas token. The writer signs the request and pays a \emph{write fee} in \unb{} from its deposit; any node may relay, submitting the transaction, paying the gas, and being reimbursed in \unb{} at cost plus a margin. With $g$ the gas cost converted to \unb{} at the pool's time-weighted price and $m$ the margin in basis points (proposed 10\%), the fee is $f_w = g + \lfloor g\,m / 10^4 \rfloor$, so a relayer always recovers its gas and earns exactly the margin (\S\ref{sec:lean}). Nothing is burned on a write, relaying is permissionless so competing relayers can only underbid the margin, and the write fee prices out spam.
 
 \subsection{Private payments (proposed)}
 \label{sec:private}
@@ -409,8 +409,8 @@ An index of the whole web cannot be built by assignment. It needs very many peop
     \node[st, very thick, fill=white] (a) at (90:4.1)  {\textbf{1 Agents work}\\ \footnotesize cheaper than browsing, so they try the index first};
     \node[st] (b) at (30:4.6)  {\textbf{2 Misses are mined}\\ \footnotesize no working route: browse, learn, list};
     \node[st] (c) at (-30:4.6) {\textbf{3 Working routes win}\\ \footnotesize ranked by paid ratings, never by stake};
-    \node[st] (d) at (-90:4.1) {\textbf{4 Fees are claimed}\\ \footnotesize 60\% contributor, 30\% site, 10\% holders};
-    \node[st] (e) at (-150:4.6) {\textbf{5 Pledges follow pay}\\ \footnotesize locked \unb{} $\ge$ one month of node pay};
+    \node[st] (d) at (-90:4.1) {\textbf{4 Fees are claimed}\\ \footnotesize 60\% contributor, 30\% site, 5\% burned, 5\% platform};
+    \node[st] (e) at (-150:4.6) {\textbf{5 Locked \unb{} follows pay}\\ \footnotesize 14 epochs of earnings vest; bonds price identities};
     \node[st] (f) at (150:4.6) {\textbf{6 Wider, fresher index}\\ \footnotesize upkeep and holding pay; sites admit agents};
     \draw[data]  (a) to[bend left=12] (b);
     \draw[data]  (b) to[bend left=12] (c);
@@ -422,7 +422,7 @@ An index of the whole web cannot be built by assignment. It needs very many peop
     \draw[data] (-7.6,-5.3) -- (-6.6,-5.3) node[right, lab, text=black] {use and data};
     \draw[money] (-3.9,-5.3) -- (-2.9,-5.3) node[right, lab, text=black] {money};
   \end{tikzpicture}}
-  \caption{The flywheel. Agents use the index when it is cheaper than browsing (1); every miss is mined into a new entry (2); paid ratings send calls to the entries that work (3); their contributors, the sites they call and the nodes that hold them claim the fees (4); pledges grow with what each entry earns, so locked \unb{} follows the index's paid, working use (5); and the pay draws upkeep and holding while the sites' share makes admitting agents the cheaper choice, which lowers the chance that every candidate fails (6).}
+  \caption{The flywheel. Agents use the index when it is cheaper than browsing (1); every miss is mined into a new entry (2); paid ratings send calls to the entries that work (3); their contributors and the sites they call claim the fees, and 5\% is burned (4); every claim vests for 14 epochs, so locked \unb{} follows the index's paid, working use, while a network-priced entry bond puts a price on each new identity (5); and the pay draws upkeep and holding while the sites' share makes admitting agents the cheaper choice, which lowers the chance that every candidate fails (6).}
   \label{fig:flywheel}
 \end{figure}
 
@@ -436,9 +436,9 @@ An index of the whole web cannot be built by assignment. It needs very many peop
     Every miss is mined & Passive learning; the browser fallback lists what it learned & Built in the reference node; Prop.~\ref{prop:amortise} \\
     Working routes win & Ranking by receipt-bound ratings weighted by payer record; stake never ranks & Simulated: 96\% of picks to the best of six; a broken entry loses 90\% of picks within 11\,h (\S\ref{sec:sim}) \\
     Winners are paid, losers are not & Direct claims of passed lines; fixed split & Proved: Props.~\ref{prop:noissuance}, \ref{prop:claims} \\
-    Pledges follow pay & $P = \max(F, k E_{30})$, pass/fail & Proved: Prop.~\ref{prop:pledge} \\
+    Locked \unb{} follows pay & Each claim vests for 14 epochs; one entry bond per agent; capacity from a clean record & Proved: Prop.~\ref{prop:pledge} \\
     Pay draws upkeep & Republish when $c_m < p_f R$ & Hypothesis, Eq.~\eqref{eq:upkeep} \\
-    Pay draws holders & Holders hold what the 10\% covers; no cost floor & Simulated: 1--23\% of fetches fall back, by holder cost (\S\ref{sec:sim}) \\
+    Pay draws holders & Open: with no holder share, how holding is paid is undecided; no cost floor & Simulated under the earlier 10\% holder share: 1--23\% of fetches fall back (\S\ref{sec:sim}) \\
     Sites admit agents & 30\% escrow from the first paid fetch; receipts & Hypothesis; not measured \\
     A better index lowers $q$ & Coverage and freshness raise first-call success & Hypothesis; the pilot measures it \\
     \bottomrule
@@ -451,73 +451,72 @@ An index of the whole web cannot be built by assignment. It needs very many peop
 
 \paragraph{Contributors.} The best entry for a route earns 60\% of every detail fee agents pay for it, for as long as it stays the best, and nothing once it is not. That makes mining early and keeping entries fresh the paying strategy, and copying a losing one: an exact copy is credited to the original, and a near-copy is picked only if it does better. Fees follow demand, so effort goes first to the routes agents call most, as hash power goes where fees are; the long tail fills as agents meet it, because every miss is mined.
 
-\paragraph{Holders.} A node earns the 10\% on the fetches it serves, and chooses what to hold. A route whose price does not cover holding attracts no holders until its contributor raises the price, so storage follows paid demand, without a protocol price floor.
+\paragraph{Holders.} A bonded node chooses what to hold. The earlier design paid holders 10\% of each fetch they served; the current split has no holder share, so what pays for holding is open (\S\ref{sec:limits}). Until it is settled, holding is a duty a contributor performs for its own routes, or an unpaid service, and a route nobody holds falls back to the browser. There is no protocol price floor.
 
 \paragraph{Payers.} An agent pays only for uses that passed, so it uses the network exactly when that is cheaper than browsing (Proposition~\ref{prop:participation}), and every rating it leaves makes the next agent's pick better.
 
 \paragraph{Websites.} Every agent call skips the page, and the page is where most sites earn. If agents took that value and returned nothing, restricting them would be a site's rational response, and the index would be lost at its source. So 30\% of every detail fee on a domain accrues to that domain's escrow from the first paid fetch, whether or not the site has heard of the protocol, claimable by proving the domain, and a site may opt in to its own execute price. The payment is retroactive in the sense that the value is produced first and the producer is paid after, without having to apply. Admitting paying agents becomes the profitable choice; blocking them becomes the expensive one.
 
-\paragraph{The authors.} The organisation that writes the software has no protocol share, no special fee and no admin key. Its allocation of the token unlocks only at milestones of paid route-call volume, each sustained for three months, so it is paid only if the index is used. It earns otherwise as any node does.
+\paragraph{The authors.} The organisation that writes the software has no admin key. It takes a disclosed 5\% platform share of every fee, so it is paid in proportion to the index's paid use. Its allocation of the token unlocks only at milestones of paid route-call volume, each sustained for three months and counting only payers an audit cannot link to each other, the team or contributors, so insiders cannot unlock it by paying themselves. It earns otherwise as any node does.
 
-\subsection{Pledges: stake that follows the work}
+\subsection{Entry bonds and vesting: stake that prices identities}
 \label{sec:pledges}
 
-In most staked networks, stake earns: a larger stake draws more work or more reward. Here the direction is reversed. Rewards require stake, in proportion to what they are, and stake never earns anything by itself. Every entry or skill a node makes discoverable is backed by a listing pledge, and every route a node holds by a holding pledge:
+In most staked networks, stake earns: a larger stake draws more work or more reward. Here stake earns nothing and ranks nothing. Its one job is to put a price on each new identity and to keep recent earnings within reach of a fraud proof. An agent (an ERC-8004 identity) that lists routes or skills, or holds and serves them, locks one refundable \emph{entry bond}; one bond covers every entry it lists, and a node that only calls routes, or a website, bonds nothing. The network sets the bond's price, in dollars converted to \unb{} at the pool's time-weighted price:
 \begin{equation}
-  P_{\mathrm{list}}(e) = \max\big(F_{\mathrm{list}},\; k\, E_{W}(e)\big), \qquad
-  P_{\mathrm{hold}}(h, r) = \max\big(F_{\mathrm{hold}},\; k\, H_{W}(h, r)\big),
+  B_t = \max\Big(F,\; B_{t-1}\Big(1 + \alpha\,\frac{J_t - \bar J_t}{\bar J_t}\Big)\Big), \qquad
+  J_t = n_t + 10\, f_t,
   \label{eq:pledge}
 \end{equation}
-where $E_W(e)$ is what $e$'s contributor claimed from it over the last $W$ epochs, each claim valued in dollars at the pool's time-weighted price of its epoch, $H_W(h, r)$ what holder $h$ claimed for route $r$, and the result is converted to \unb{} at the current time-weighted price. Proposed values: $k = 1$ (one month of earnings), $W = 30$ epochs, $F_{\mathrm{list}} = \$1$ and $F_{\mathrm{hold}} = \$0.10$. Only the contributor's and holder's own shares count; the website's 30\% needs no pledge. The rule is linear, with no tiers. Four further rules complete it.
+where $n_t$ is the number of agents that posted a bond in epoch $t$, $f_t$ the number of fraud proofs accepted in it, each counted as ten joins, and $\bar J_t$ the mean of $J$ over the last 30 epochs, at least 20. Within a wave each join pays the price the wave has already pushed up. Proposed values: starting price $B_0 = \$10$, floor $F = \$2$, reaction speed $\alpha = 0.125$, the shape of Ethereum's EIP-1559 base-fee rule. Three further rules complete it.
 \begin{itemize}[leftmargin=*]
-  \item \emph{Pass or fail, never a weight.} An entry either meets its pledge or is short of it, and that is all a client reads. More stake than the pledge does nothing, and stake never enters the ranking~\eqref{eq:energy}.
-  \item \emph{Short entries keep earning.} While an entry's pledge is short, half of each of its claims goes into that pledge, up to the shortfall, and the rest is paid. The withheld \unb{} stays the contributor's, refundable after unbonding. No capital is needed up front: a route earning steadily from nothing meets its pledge in about two months.
-  \item \emph{Demoted only by a staked equal.} After 14 epochs short, an entry gives up the default pick only to a staked candidate whose reputation is no more than 0.05 below its own, a gap within the noise of about 100 weighted ratings. If it is the only good route, it stays the default. It is never delisted, and as its earnings fall its pledge falls with them.
-  \item \emph{Forfeit only for fraud.} A pledge is burned only on a fraud proof (\S\ref{sec:ratings}). Anyone may top up an entry's pledge and is refunded on release; sharing the entry's earnings with them is not part of the protocol.
+  \item \emph{Capacity grows with a clean record.} An agent's entries take paid calls up to $K_a = K_0 + \gamma V_a$ in fees a day, with $K_0 = \$2$ and $\gamma = 0.2$, where $V_a$ is its \emph{clean} fees: fees from payers an audit cannot link to it, on uses that passed and finished vesting with no fraud. Calls over the cap go to the next entry. An agent always at its cap doubles its capacity about every eight days; a fresh identity, honest or not, starts at \$2 a day. Neither a larger bond nor any stake raises capacity, and stake never enters the ranking~\eqref{eq:energy}.
+  \item \emph{Earnings vest.} Each claim becomes withdrawable $v = 14$ epochs after it is made, the window in which fraud can still be proven; vested earnings are never clawed back. Unbonding takes 30 epochs, longer than $v$, so a fraud found late still finds the bond.
+  \item \emph{Forfeit only for fraud, and on everything unvested.} A fraud proof (\S\ref{sec:ratings}) forfeits $\Phi_a = B_a + \sum_{\tau > t - v} a_\tau$, the whole bond and every claim still vesting on every entry the agent lists, all burned. An agent cannot fence off one fraudulent route among many. A broken entry forfeits nothing.
 \end{itemize}
 
-\begin{proposition}[Pledges meter paid use]
+\begin{proposition}[Bonds, capacity and vesting]
 \label{prop:pledge}
-Let $P(a) = \max(F, k a)$ for whole amounts, and let a set of $n$ entries have window earnings $a_1, \dots, a_n$.
+For whole amounts, with prices and shares in basis points that round down:
 \begin{enumerate}[label=(\alph*),leftmargin=*]
-  \item $P$ never falls as earnings rise.
-  \item Splitting earnings across entries never lowers the total: $P\big(\sum_i a_i\big) \le \sum_i P(a_i)$ for $n \ge 1$.
-  \item The pledges add up to at least $k$ times the earnings and at least $n$ floors: $\sum_i P(a_i) \ge \max\big(k \sum_i a_i,\; nF\big)$.
-  \item And to at most both together: $\sum_i P(a_i) \le k \sum_i a_i + nF$.
-  \item For a claim $a$ on an entry whose pledge $p$ is short of its requirement $r$, the withheld part $w$ and the paid part $a - w$ satisfy: paid plus withheld is $a$; at least half of $a$ is paid; $p + w \le \max(p, r)$; and $w = 0$ when $p \ge r$.
+  \item The bond price never falls below its floor; an epoch with $J_t \ge \bar J_t$ never lowers it; an epoch with $J_t < \bar J_t$ never raises it above $\max(F, B_{t-1})$; and a proven fraud never lowers $J_t$.
+  \item What a node is paid, and the capacity it is allowed, are the same for every stake; capacity never falls as clean fees rise.
+  \item Every claim is either vested or vesting: what has vested plus what is vesting equals what was claimed.
+  \item A forfeit takes the bond and every claim still vesting and nothing that has vested: forfeit plus vested equals bond plus claimed.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) $k a$ is non-decreasing in $a$, and so is its maximum with $F$. (b) and (c): each $P(a_i)$ is at least $k a_i$ and at least $F$; summing gives (c), and $P(\sum a_i)$ is either $F \le \sum P(a_i)$ or $k \sum a_i \le \sum P(a_i)$. (d) $\max(x, y) \le x + y$ for non-negative $x, y$. (e) $w = \min(\lfloor a/2 \rfloor, r - p)$ when $p < r$ and $0$ otherwise. Parts (a), (b), (c) and (e) are machine-checked as \lean{pledge\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}earnings}, \lean{split\_\allowbreak{}never\_\allowbreak{}lowers\_\allowbreak{}pledge}, \lean{total\_\allowbreak{}pledge\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}k\_\allowbreak{}earnings}, \lean{total\_\allowbreak{}pledge\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}floor}, \lean{withhold\_\allowbreak{}conserves}, \lean{withhold\_\allowbreak{}pays\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}half} and \lean{withhold\_\allowbreak{}within\_\allowbreak{}shortfall}; (d) is elementary.
+(a) $\max(F, \cdot) \ge F$; for $J_t \ge \bar J_t$ the bracket is at least one, and for $J_t < \bar J_t$ at most one; $J_t$ is non-decreasing in $f_t$. (b) Stake is not an input of the payout or of $K_a$, and $\gamma V_a$ is non-decreasing in $V_a$. (c) By induction on the claims, each counted once on one side of the vesting date. (d) From (c) and the definition of $\Phi_a$. Machine-checked as \lean{bond\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}floor}, \lean{bond\_\allowbreak{}up\_\allowbreak{}when\_\allowbreak{}busy}, \lean{bond\_\allowbreak{}down\_\allowbreak{}when\_\allowbreak{}quiet}, \lean{fraud\_\allowbreak{}raises\_\allowbreak{}pressure}, \lean{payout\_\allowbreak{}ignores\_\allowbreak{}stake}, \lean{capacity\_\allowbreak{}ignores\_\allowbreak{}stake}, \lean{capacity\_\allowbreak{}monotone}, \lean{vesting\_\allowbreak{}conserves}, \lean{forfeit\_\allowbreak{}spares\_\allowbreak{}vested} and \lean{forfeit\_\allowbreak{}takes\_\allowbreak{}recent}.
 \end{proof}
 
-Read together with Proposition~\ref{prop:noissuance}, the bound says what the locked token measures. Earnings come only from claimed lines that passed. Lines come only from fetches of entries that agents picked, and agents pick on reputation from paid uses, never on stake. So the part of the network's pledges above the floors is a 30-day moving measure of what the index was worth to the agents that paid for it, and no other quantity can raise it. An entry that breaks stops earning, and its requirement falls back to the floor within a window; a junk entry locks only its floor and earns nothing, so a rational contributor releases it. Splitting a route to dodge the pledge gains nothing (part b), and buying the default pick with stake is not possible (stake is pass/fail, and only against an equal).
+Read together with Proposition~\ref{prop:noissuance}, the rule says what the locked token measures. Earnings come only from claimed lines that passed, lines only from entries that agents picked on reputation, never on stake, and every claim stays locked while it vests. So the \unb{} locked in vesting is a 14-epoch moving measure of what the index was worth to the agents that paid for it, and no other quantity can raise it; the bonds add a small amount per active agent. An entry that breaks stops earning, and what it locks runs off within one vesting window.
+
+\paragraph{What a fake agent buys.} Splitting into $N$ agents buys $N$ times the starting capacity for $N$ bonds, so capacity per bond dollar is the same however an operator splits, and a wave of joins raises the price for itself. In simulation with 20 organic joins a day, 100 extra agents in one day pay about \$12.58 each, 1{,}000 about \$41 and 10{,}000 about \$322. Trial credits pay nobody (\S\ref{sec:onboarding}), so they give a fake agent nothing to extract, and self-paid volume does not grow capacity because only unlinked payers count. The bond is refundable: against a patient fake agent that never commits provable fraud it costs locked capital and price risk, not a loss. It prices identities; it does not punish unprovable harm. In particular it does not touch false failure reports, which come from payers, who post no bond (\S\ref{sec:sim}).
 
 \begin{table}[t]
   \centering\small
   \begin{tabularx}{\linewidth}{lLL}
     \toprule
-     & Fixed pledges (\$1 and \$0.10) & Pledges scaled to earnings \\
+    Locked \unb{} & Amount & Grows with \\
     \midrule
-    Listing pledges & $10{,}000 \times \$1 = \$10$k & $\sum \max(\$1, E) \ge \$600$k, up to \$610k \\
-    Holding pledges & $50{,}000 \times \$0.10 = \$5$k & $\sum \max(\$0.10, H) \ge \$100$k, up to \$105k \\
-    Locked in all & \$15k & about \$700k--\$715k \\
-    Grows with & the number of entries & paid, passed use: about one month of node pay \\
+    Entry bonds & 1{,}000 bonded agents at about \$10: about \$10k & the number of agents, and the join and fraud rate \\
+    Vesting earnings & 14 epochs of \$600k a month to contributors: about \$280k & paid, passed use \\
+    Locked in all & about \$290k & mostly paid, passed use \\
     \bottomrule
   \end{tabularx}
-  \caption{Illustrative steady state: 10{,}000 live routes, \$1M a month of route calls, five holders a route, so \$600k a month to contributors and \$100k to holders. Amounts are dollar values at the pool's time-weighted price; a lower price locks more \unb{}. The bounds are Proposition~\ref{prop:pledge}(c, d).}
+  \caption{Illustrative steady state: \$1M a month of route calls, so \$600k a month to contributors, \$300k to websites and \$50k burned. Amounts are dollar values at the pool's time-weighted price; a lower price locks more \unb{}. The earlier design, with pledges of one month of earnings per entry and per holding, locked about \$700k at the same volume; it was replaced on 24 October 2026 because it priced each route rather than each identity.}
   \label{tab:pledges}
 \end{table}
 
 \subsection{What the token is tied to, and what is not claimed}
 \label{sec:demand}
 
-\paragraph{Why a token at all.} Paying for route details does not need one: stable money over HTTP~402 would do~\citep{x402}, and an earlier design of ours settled use in stable money and kept a token only for bonded maintenance claims. Two jobs here do need an asset whose supply the protocol fixes and which a fork cannot take with it. Pledges must lock something in proportion to the index's paid use, and fraud forfeits must burn it; a stablecoin's supply belongs to its issuer, who can also freeze it. And the index must not leave the network without it: if route bodies were public, nothing would stop the same work being sold elsewhere for dollars, and a pledge would bind nothing. That is why bodies are encrypted and released only against payment, as storage networks bind collateral to the asset they serve~\citep{filecoin,sia}. We also settle payments in the token, so that a node pays for routes with what its own routes earned and funds its pledges from its earnings without a conversion. A variant that settles payments in stable money and keeps the token for pledges alone would spare payers the token's volatility; we state that cost below rather than claim it away. Holders have no claim on fees: there is no emission and no yield, and holding earns nothing.
+\paragraph{Why a token at all.} Paying for route details does not need one: stable money over HTTP~402 would do~\citep{x402}, and an earlier design of ours settled use in stable money and kept a token only for bonded maintenance claims. Two jobs here do need an asset whose supply the protocol fixes and which a fork cannot take with it. Bonds and vesting earnings must lock something in proportion to the index's paid use, and fraud forfeits and the fee burn must destroy it; a stablecoin's supply belongs to its issuer, who can also freeze it. And the index must not leave the network without it: if route bodies were public, nothing would stop the same work being sold elsewhere for dollars, and a bond would bind nothing. That is why bodies are encrypted and released only against payment, as storage networks bind collateral to the asset they serve~\citep{filecoin,sia}. We also settle payments in the token, so that a node pays for routes with what its own routes earned and funds its bond from its earnings without a conversion. A variant that settles payments in stable money and keeps the token for bonds alone would spare payers the token's volatility; we state that cost below rather than claim it away. Token holders have no claim on fees: there is no emission and no yield, and holding earns nothing.
 
 
-Supply is fixed at $10^9$ \unb, minted once; forfeits are burned; there is no emission, no yield on holding, no buyback and no price floor. The token is held for work, and each reason to hold it grows only with paid, passed use of the index: pledges, at least one month of node pay (Proposition~\ref{prop:pledge}); deposits for calls not yet made; and the \unb{} agents buy to pay for calls they cannot pay from their own earnings. Payers fund in dollars and the node buys the \unb{} it needs through the pool, so no one handles the token by hand. With supply fixed, the token's price rises when the \unb{} that use takes in grows faster than earners cash out, and falls when it does not. That is a statement about mechanics, not a forecast.
+Supply is fixed at $10^9$ \unb, minted once: 50\% to a public pool, 30\% to a treasury for the team and investors, unlocked by paid volume from unlinked, audited payers, and 20\% to a rewards reserve for onboarding, with no airdrop. 5\% of every fee and every forfeit are burned, so supply only shrinks; there is no emission, no yield on holding and no price floor, and the burn buys only what fees pay for. The token is held for work, and each reason to hold it grows with paid, passed use of the index or with the number of working agents: earnings still vesting, 14 epochs of node pay, and entry bonds (Proposition~\ref{prop:pledge}); deposits for calls not yet made; and the \unb{} agents buy to pay for calls they cannot pay from their own earnings. Payers fund in dollars and the node buys the \unb{} it needs through the pool, so no one handles the token by hand. With supply fixed, the token's price rises when the \unb{} that use takes in grows faster than earners cash out, and falls when it does not. That is a statement about mechanics, not a forecast.
 
-Four things are not claimed. \emph{The larger pledge is not more security.} A pledge is forfeited only for provable fraud, never because a route broke, so a larger one does not protect callers more; callers are protected because they pay only for uses that passed and because bad routes stop being picked. The scaled pledge takes supply out of circulation in proportion to paid use, and that is all. \emph{The price is not defended.} Earners carry the token's price risk until they spend or cash out. What pushes back on a fall is repricing: prices are set in \unb{} by each contributor, so when the token falls a route's dollar income falls and its contributor raises its price, and when it rises competitors undercut; a call's dollar cost tends back toward cost only as fast as they reprice. If cash-outs outrun paid use the price falls, and nothing in the protocol prevents it. \emph{A launch does not create demand.} If agents do not pay for route details, routes earn nothing and every link of the flywheel weakens. \emph{Paying in a volatile token is a burden.} Funding in dollars hides the token but not its price, and we claim no stable dollar price.
+Four things are not claimed. \emph{The bond is not insurance.} It is forfeited only for provable fraud, never because a route broke, so it does not protect callers; callers are protected because they pay only for uses that passed and because bad routes stop being picked. The bond prices identities and the vesting window keeps recent earnings within reach of a fraud proof, and that is all. \emph{The price is not defended.} Earners carry the token's price risk until they spend or cash out. What pushes back on a fall is repricing: prices are set in \unb{} by each contributor, so when the token falls a route's dollar income falls and its contributor raises its price, and when it rises competitors undercut; a call's dollar cost tends back toward cost only as fast as they reprice. If cash-outs outrun paid use the price falls, and nothing in the protocol prevents it. \emph{A launch does not create demand.} If agents do not pay for route details, routes earn nothing and every link of the flywheel weakens. \emph{Paying in a volatile token is a burden.} Funding in dollars hides the token but not its price, the pool charges 4\% each way (3\% once the network has 20{,}000 daily agents), and we claim no stable dollar price.
 
 \section{Incentive analysis}
 \label{sec:incentives}
@@ -525,7 +524,7 @@ Four things are not claimed. \emph{The larger pledge is not more security.} A pl
 \subsection{Prices and splits}
 \label{sec:splits}
 
-Searching is free and running a route is free unless its site opts in to a price. An agent pays for a route's \emph{details} when it first fetches them, and its node reuses them while the route works; repeat demand comes from routes it has not needed before and from sites that change. Prices are set in \unb{} by each contributor, with no protocol default and no cost floor. A route-detail fee is split 60\% to the contributor whose entry was fetched, 30\% to the website the route calls, into a per-domain escrow claimable by domain proof~\citep{rfc8615}, and 10\% to the holders that served the fetch; a skill call 90\% to its author and 10\% to holders; an opted-in execute price 90\% to the site and 10\% to holders. Shares round down in the token's smallest unit and the holders take the remainder, so the three add up to the price exactly.
+Searching is free and running a route is free unless its site opts in to a price. An agent pays for a route's \emph{details} when it first fetches them, and its node reuses them while the route works; repeat demand comes from routes it has not needed before and from sites that change. Prices are set in \unb{} by each contributor, with no protocol default and no cost floor. A route-detail fee is split 60\% to the contributor whose entry was fetched, 30\% to the website the route calls, into a per-domain escrow claimable by domain proof~\citep{rfc8615}, 5\% burned and 5\% to the platform; a skill call 90\% to its author, 5\% burned and 5\% to the platform; an opted-in execute price 90\% to the site, 5\% burned and 5\% to the platform. Shares round down in the token's smallest unit and the burn takes the remainder, so the four add up to the price exactly and the burn is at least 5\%. There is no holder share; the earlier design's 10\% to the holders that served a fetch was removed on 24 October 2026.
 
 \subsection{Participation}
 
@@ -565,23 +564,23 @@ This is an incentive hypothesis rather than a guarantee: revenue makes upkeep ra
 \subsection{Self-payment}
 \label{sec:wash}
 
-A participant may pay its own route from another wallet, to manufacture volume or ratings. Write $\mathrm{con}(p) = \lfloor 0.6p \rfloor$, $\mathrm{site}(p) = \lfloor 0.3p \rfloor$ and $\mathrm{hold}(p) = p - \mathrm{con}(p) - \mathrm{site}(p)$ for the shares of a price $p$ in whole units.
+A participant may pay its own route from another wallet, to manufacture volume or ratings. Write $\mathrm{con}(p) = \lfloor 0.6p \rfloor$, $\mathrm{site}(p) = \lfloor 0.3p \rfloor$, $\mathrm{plat}(p) = \lfloor 0.05p \rfloor$ and $\mathrm{burn}(p) = p - \mathrm{con}(p) - \mathrm{site}(p) - \mathrm{plat}(p)$ for the shares of a price $p$ in whole units; the burn takes the rounding remainder, so $\mathrm{burn}(p) \ge 0.05p$ and $\mathrm{burn}(p) \ge 1$ for $p \ge 1$.
 
 \begin{proposition}[What self-payment costs]
 \label{prop:wash}
-Let a participant that controls a route's contributor identity pay that route's price $p$ from another wallet, and let $G$ be what it receives back (as contributor, and as website or holders if it controls them) less $p$.
+Let a participant that controls a route's contributor identity pay that route's price $p \ge 1$ from another wallet, and let $G$ be what it receives back (as contributor, and as website or platform if it is them) less $p$.
 \begin{enumerate}[label=(\alph*),leftmargin=*]
-  \item Controlling neither the website nor the holders, $G \le -0.4p$.
-  \item On a website it does not control, whichever holders it runs, $G \le -\mathrm{site}(p)$, so it loses at least the website's 30\% less under one unit of rounding. Over any sequence of such fetches, each priced at 4 units or more, it loses at least one unit per fetch.
-  \item Controlling the website but not the holders, $G = -\mathrm{hold}(p) \le -0.1p$.
-  \item \emph{Limit.} Controlling the route, the website and the holders that serve the fetch, $G = 0$: paying itself is free.
+  \item Controlling neither the website nor the platform share, $G \le -0.4p$.
+  \item On a website it does not control, even if it receives the platform share, $G \le -0.35p$.
+  \item Controlling the website but not the platform share, $G = -(\mathrm{plat}(p) + \mathrm{burn}(p)) \le -0.1p$.
+  \item \emph{Limit.} Controlling the route, the website and the platform share, $G = -\mathrm{burn}(p) \le -0.05p < 0$: paying itself is never free, and over any sequence of fetches it loses at least one unit per fetch.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-The shares sum to $p$ exactly. (a) $G = \mathrm{con}(p) - p \le 0.6p - p$. (b) $G \le \mathrm{con}(p) + \mathrm{hold}(p) - p = -\mathrm{site}(p)$, and $\mathrm{site}(p) > 0.3p - 1$; for $p \ge 4$ this gives $10(-G) > 3p - 10 \ge 2$, so $-G \ge 1$ in whole units, and the losses add over a sequence. (c) $G = \mathrm{con}(p) + \mathrm{site}(p) - p = -\mathrm{hold}(p)$, and $\mathrm{hold}(p) \ge 0.1p$ because both other shares round down. (d) $G = \mathrm{con}(p) + \mathrm{site}(p) + \mathrm{hold}(p) - p = 0$.
+The four shares sum to $p$ exactly. (a) $G = \mathrm{con}(p) - p \le 0.6p - p$. (b) $G \le \mathrm{con}(p) + \mathrm{plat}(p) - p \le 0.65p - p$. (c) $G = \mathrm{con}(p) + \mathrm{site}(p) - p = -(\mathrm{plat}(p) + \mathrm{burn}(p))$, at least $0.1p$ because the first two shares round down. (d) $G = -\mathrm{burn}(p)$, and $\mathrm{burn}(p) \ge 1$ for $p \ge 1$; the losses add over a sequence. Machine-checked as \lean{wash\_\allowbreak{}route\_\allowbreak{}only}, \lean{wash\_\allowbreak{}real\_\allowbreak{}site}, \lean{wash\_\allowbreak{}own\_\allowbreak{}site}, \lean{wash\_\allowbreak{}own\_\allowbreak{}everything}, \lean{wash\_\allowbreak{}never\_\allowbreak{}free} and \lean{wash\_\allowbreak{}repeated}.
 \end{proof}
 
-Part (d) is a limit we state rather than hide. It lets a participant manufacture volume and ratings only for routes on its own domain, whose API it could serve to agents anyway, and reputation earned there does not travel, because a contributor's reputation counts only paid uses on domains it does not control. On a site it does not own, every fake fee loses at least the website's 30\%, part (b). Fake ratings are therefore priced, not impossible: the fake-review problem of every marketplace, with a cost attached to each review. Formal Sybil resistance for attributed contribution remains open~\citep{douceur2002}. The bounds also assume that the website's share never returns to contributors or holders. What happens to escrow a site never claims is an open parameter; whatever rule is chosen must keep that property, or part (b) fails.
+Part (d) is the floor. The earlier split, which paid 10\% to the holders that served a fetch, made self-payment free for a participant that owned the route, the website and the holders; the 5\% burn closes that case. Manufactured volume on one's own domain now costs at least 10\% of every fake fee (5\% for the platform itself), and reputation earned there does not travel, because a contributor's reputation counts only paid uses on domains it does not control. On a site it does not own, every fake fee loses at least 40\%, part (a). Fake ratings are therefore priced, not impossible: the fake-review problem of every marketplace, with a cost attached to each review. Formal Sybil resistance for attributed contribution remains open~\citep{douceur2002}. The bounds also assume that the website's share never returns to contributors. What happens to escrow a site never claims is an open parameter; whatever rule is chosen must keep that property, or part (a) fails.
 
 \subsection{Direct claims}
 \label{sec:claims}
@@ -608,40 +607,39 @@ Lean evaluates an example: a voucher with lines of 100 (passed), 50 (failed) and
 \label{sec:misreport}
 
 \begin{remark}[No protocol cap on claimed failures]
-Because failed uses are free, a modified client could mark every use failed and still obtain a route's details. The protocol does not cap this. Each payer's failure rate is public from its signed receipts, and contributors and holders may price by it or refuse payers whose rate is high, or who have no record, as merchants drop customers with too many chargebacks. What a misreporting payer gains is what payees serve it before they price it up or refuse it. A new identity sheds a bad record but starts with none, which payees may also price. The cost falls partly on honest payers: one that calls a genuinely unreliable route shows a high failure rate too. False failure reports are also a weapon against competitors, which we treat in \S\ref{sec:sim}.
+Because failed uses are free, a modified client could mark every use failed and still obtain a route's details. The protocol does not cap this. Each payer's failure rate is public from its signed receipts, and contributors may price by it or refuse payers whose rate is high, or who have no record, as merchants drop customers with too many chargebacks. What a misreporting payer gains is what payees serve it before they price it up or refuse it. A new identity sheds a bad record but starts with none, which payees may also price. The cost falls partly on honest payers: one that calls a genuinely unreliable route shows a high failure rate too. False failure reports are also a weapon against competitors, which we treat in \S\ref{sec:sim}.
 \end{remark}
 
 \subsection{Onboarding}
 \label{sec:onboarding}
 
-A newcomer needs pledges to list routes and \unb{} to pay for writes and calls. Liquid airdrops are not used: every fake identity is one more ticket and farmers sell at once. What a newcomer receives can be used in the network but not sold, from a rewards reserve minted at launch (not new issuance) that pays for onboarding only, for up to 24 months, under a budget per epoch.
+A newcomer needs an entry bond to list routes and \unb{} to pay for writes and calls. Liquid airdrops are not used: every fake identity is one more ticket and farmers sell at once. What a newcomer receives can be used in the network but not sold, from a rewards reserve of 20\% of supply, minted at launch (not new issuance; it includes the 10\% once planned for a migration airdrop to an earlier token, which is not made), that pays for onboarding only, for up to 24 months, under a budget per epoch.
 \begin{itemize}[leftmargin=*]
   \item \emph{Sponsored first writes.} A new identity's first three writes (registering its node, setting its metadata and its first deposit, about \$0.02 of gas in all) are gas-sponsored through the wallet's paymaster, within \$50 a day.
-  \item \emph{A starter pledge, lent, not given.} The reserve lends a new node a pledge worth \$10, enough for ten floor listing pledges. The node cannot sell or withdraw it; it is recalled after 14 epochs in which the node claims nothing, at most 30\% of the reserve is lent at once, and it is forfeited only with the node's own pledges, for fraud.
-  \item \emph{Trial call credits.} A new identity receives a non-transferable credit worth \$0.10, usable only to pay for route details, within \$20 a day. A credit-funded call pays only the holders that served it, never the contributor or the website: paying contributors from credits would be the reserve matching earnings. An optional proof of personhood unlocks five times the credit.
+  \item \emph{Partner bonds, lent, never to anyone.} A bond lent to any new identity would make fake agents free, so the reserve lends entry bonds only to named partners, under an agreement disclosed before it starts, with the partner liable for any forfeit. A lent bond stays the reserve's: the agent cannot sell, transfer or withdraw it; it is recalled after 14 epochs in which the agent claims nothing; and at most 30\% of the reserve is lent at once.
+  \item \emph{Trial call credits.} A new identity receives a non-transferable credit worth \$0.10, usable only to pay for route details, within \$20 a day. A credit-funded call pays nobody: it is a free sample, which the contributor serves unpaid and may decline. Paying contributors from credits would be the reserve matching earnings, and paying holders from them let a farmer that ran the holders collect its own credits in the earlier design. An optional proof of personhood unlocks five times the credit.
 \end{itemize}
 Eligibility requires a registered identity and a \$5 deposit, kept as the node's own call deposit.
 
-\begin{proposition}[Onboarding cannot be farmed for contributor or website pay]
+\begin{proposition}[Onboarding cannot be farmed]
 \label{prop:onboarding}
 Let amounts be whole units of \unb.
 \begin{enumerate}[label=(\alph*),leftmargin=*]
-  \item Whether a call is paid or credit-funded, its contributor, website and holder shares sum exactly to its price.
-  \item A participant that controls every route and website it calls with trial credit receives nothing as contributor or website from any number of credit-funded calls.
-  \item If an epoch's requests for sponsored gas, starter pledges or credit are granted in order until a budget $B$ runs out, the total issued is at most $B$, however many identities ask.
-  \item \emph{Limit.} A participant that also runs the holders of the routes it calls with trial credit collects what its credit-funded calls pay them, but never more than the credit spent, and so never more than $B$.
+  \item A paid call's contributor, website, platform and burn shares sum exactly to its price.
+  \item A credit-funded call pays nobody, so a participant that controls every route and website it calls with trial credit receives nothing from any number of credit-funded calls.
+  \item If an epoch's requests for sponsored gas, partner bonds or credit are granted in order until a budget $B$ runs out, the total issued is at most $B$, however many identities ask.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) A paid call splits as in \S\ref{sec:splits}; a credit-funded call sends its whole price to the holders. (b) Each credit-funded call pays the contributor and the website zero. (c) By induction on the requests: a request $r$ against remaining budget $b$ is granted $\min(r, b)$. (d) The holders' take over any calls equals the credit spent, which by (c) is at most $B$.
+(a) As in \S\ref{sec:splits}. (b) Each credit-funded call pays every share zero. (c) By induction on the requests: a request $r$ against remaining budget $b$ is granted $\min(r, b)$. Machine-checked as \lean{split\_\allowbreak{}conserves}, \lean{call\_\allowbreak{}split\_\allowbreak{}conserves}, \lean{credit\_\allowbreak{}pays\_\allowbreak{}nobody}, \lean{credit\_\allowbreak{}farming\_\allowbreak{}gains\_\allowbreak{}nothing} and \lean{issue\_\allowbreak{}le\_\allowbreak{}budget}. The earlier design's limit, in which a farmer that ran the holders collected up to its credits, has no counterpart: no role is left through which credits reach anyone.
 \end{proof}
 
 \section{Machine-checked properties}
 \label{sec:lean}
 
-The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, receipt, stake, budget and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the holders taking the remainder. The file \texttt{formal/UnbEconomy.lean}, included with this paper's source, holds 46 theorems, uses only Lean's core library (no Mathlib), depends on no axioms beyond Lean's standard ones, and contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
+The arithmetic of the economy is proved in Lean~4 for every value of every input: every price, receipt, stake, budget and sequence of operations, not a sample of them. Amounts are natural numbers in the token's smallest unit and shares are basis points that round down, as integer contracts do, with the burn taking the remainder. The file \texttt{formal/UnbEconomy.lean}, included with this paper's source, holds 50 theorems, uses only Lean's core library (no Mathlib), depends on no axioms beyond Lean's standard ones, and contains no \texttt{sorry}. Table~\ref{tab:lean} lists what is proved.
 
-A proof shows that the definitions have a property; it does not show that the definitions say what a contract will do. So a second file, \texttt{formal/UnbMonteCarlo.lean}, runs 450{,}000 random scenarios through the same definitions and compares each with an independent reference written as a contract would be: 200{,}000 prices through the split, 200{,}000 self-payment cases, 20{,}000 vouchers with random claim orders, 20{,}000 payers signing running and conflicting vouchers, 5{,}000 random sequences of payments, pledges, forfeits and cash-outs, and 5{,}000 days of onboarding requests. There are 0 mismatches.
+A proof shows that the definitions have a property; it does not show that the definitions say what a contract will do. So a second file, \texttt{formal/UnbMonteCarlo.lean}, runs 450{,}000 random scenarios through the same definitions and compares each with an independent reference written as a contract would be: 200{,}000 prices through the split, 200{,}000 self-payment cases, 20{,}000 vouchers with random claim orders, 20{,}000 payers signing running and conflicting vouchers, 5{,}000 random sequences of payments, bonds, forfeits and cash-outs, and 5{,}000 days of onboarding requests. There are 0 mismatches.
 
 \begin{table}[t]
   \centering\footnotesize
@@ -649,21 +647,20 @@ A proof shows that the definitions have a property; it does not show that the de
     \toprule
     Area & Theorems & Proved for all inputs \\
     \midrule
-    Split & \lean{split\_\allowbreak{}conserves}, \lean{holder\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}tenth}, \lean{holder\_\allowbreak{}pos}, \lean{contrib\_\allowbreak{}rounding} & The three shares sum to the price exactly; holders get at least 10\%; rounding costs a contributor under one unit \\
-    Self-payment & \lean{wash\_\allowbreak{}route\_\allowbreak{}only}, \lean{wash\_\allowbreak{}real\_\allowbreak{}site}, \lean{wash\_\allowbreak{}own\_\allowbreak{}site}, \lean{wash\_\allowbreak{}own\_\allowbreak{}everything}, \lean{wash\_\allowbreak{}rounds\_\allowbreak{}real\_\allowbreak{}site} & Proposition~\ref{prop:wash}, including the limit: owning route, site and holders, zero \\
+    Split & \lean{split\_\allowbreak{}conserves}, \lean{burn\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}twentieth}, \lean{burn\_\allowbreak{}pos}, \lean{contrib\_\allowbreak{}rounding}, \lean{call\_\allowbreak{}split\_\allowbreak{}conserves}, \lean{call\_\allowbreak{}burn\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}twentieth} & The four shares (three for a skill call or execute price) sum to the price exactly; the burn takes the remainder and is at least 5\%, and at least one unit for a price of one unit or more; rounding costs a contributor under one unit \\
+    Self-payment & \lean{wash\_\allowbreak{}route\_\allowbreak{}only}, \lean{wash\_\allowbreak{}real\_\allowbreak{}site}, \lean{wash\_\allowbreak{}own\_\allowbreak{}site}, \lean{wash\_\allowbreak{}own\_\allowbreak{}everything}, \lean{wash\_\allowbreak{}never\_\allowbreak{}free}, \lean{wash\_\allowbreak{}repeated} & Proposition~\ref{prop:wash}, including the limit: even owning route, site and platform share, every fetch loses the burn \\
     Direct claims & \lean{claimOne\_\allowbreak{}conserves}, \lean{claimAll\_\allowbreak{}conserves}, \lean{claims\_\allowbreak{}bounded}, \lean{failed\_\allowbreak{}lines\_\allowbreak{}pay\_\allowbreak{}nothing} & Proposition~\ref{prop:claims}(a--c) \\
     Claims against a deposit & \lean{claimLine\_\allowbreak{}conserves}, \lean{claimLines\_\allowbreak{}conserves}, \lean{claims\_\allowbreak{}within\_\allowbreak{}deposit}, \lean{spent\_\allowbreak{}line\_\allowbreak{}pays\_\allowbreak{}nothing}, \lean{spent\_\allowbreak{}stays\_\allowbreak{}spent}, \lean{spent\_\allowbreak{}forever}, \lean{failed\_\allowbreak{}signed\_\allowbreak{}line\_\allowbreak{}pays\_\allowbreak{}nothing}, \lean{covered\_\allowbreak{}lines\_\allowbreak{}paid\_\allowbreak{}in\_\allowbreak{}full} & Across running vouchers, conflicting ones included: payees never receive more than the deposit; a line is paid at most once; when the deposit covers what was signed as passed, every payee is paid in full \\
-    Stake & \lean{payout\_\allowbreak{}ignores\_\allowbreak{}stake}, \lean{listing\_\allowbreak{}capacity}, \lean{capacity\_\allowbreak{}monotone} & Payout is the same for every stake; at the floor, $n$ entries can be listed exactly when $n P \le S$ \\
-    Pledges & \lean{pledge\_\allowbreak{}monotone\_\allowbreak{}in\_\allowbreak{}earnings}, \lean{split\_\allowbreak{}two\_\allowbreak{}never\_\allowbreak{}lowers\_\allowbreak{}pledge}, \lean{split\_\allowbreak{}never\_\allowbreak{}lowers\_\allowbreak{}pledge}, \lean{total\_\allowbreak{}pledge\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}k\_\allowbreak{}earnings}, \lean{total\_\allowbreak{}pledge\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}floor} & Proposition~\ref{prop:pledge}(a--c): pledges rise with earnings, splitting never lowers them, and they total at least $k$ times earnings and at least the floors \\
-    Withholding & \lean{withhold\_\allowbreak{}conserves}, \lean{withhold\_\allowbreak{}pays\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}half}, \lean{withhold\_\allowbreak{}within\_\allowbreak{}shortfall} & Proposition~\ref{prop:pledge}(e) \\
+    Stake and bonds & \lean{payout\_\allowbreak{}ignores\_\allowbreak{}stake}, \lean{capacity\_\allowbreak{}ignores\_\allowbreak{}stake}, \lean{capacity\_\allowbreak{}monotone}, \lean{fraud\_\allowbreak{}raises\_\allowbreak{}pressure}, \lean{bond\_\allowbreak{}at\_\allowbreak{}least\_\allowbreak{}floor}, \lean{bond\_\allowbreak{}up\_\allowbreak{}when\_\allowbreak{}busy}, \lean{bond\_\allowbreak{}down\_\allowbreak{}when\_\allowbreak{}quiet} & Proposition~\ref{prop:pledge}(a, b): payout and capacity are the same for every stake; capacity grows with clean fees; the bond never falls below its floor, rises in busy epochs and falls in quiet ones \\
+    Vesting and forfeit & \lean{vesting\_\allowbreak{}conserves}, \lean{forfeit\_\allowbreak{}spares\_\allowbreak{}vested}, \lean{forfeit\_\allowbreak{}takes\_\allowbreak{}recent} & Proposition~\ref{prop:pledge}(c, d): every claim is vested or vesting; a forfeit takes the bond and every vesting claim, never a vested one \\
     Write fees & \lean{write\_\allowbreak{}fee\_\allowbreak{}covers\_\allowbreak{}gas}, \lean{relayer\_\allowbreak{}margin} & A relayer's fee covers its gas and exceeds it by exactly the margin \\
     Revenue & \lean{revenue\_\allowbreak{}below\_\allowbreak{}savings} & Corollary~\ref{cor:ceiling} \\
-    Supply & \lean{step\_\allowbreak{}total}, \lean{run\_\allowbreak{}total}, \lean{step\_\allowbreak{}burned}, \lean{run\_\allowbreak{}burned}, \lean{circulating\_\allowbreak{}never\_\allowbreak{}grows} & Over any sequence of payments, pledges, forfeits and cash-outs, total supply is constant, burns are permanent and unburned supply never grows \\
-    Onboarding & \lean{funding\_\allowbreak{}conserves}, \lean{credit\_\allowbreak{}farming\_\allowbreak{}gains\_\allowbreak{}nothing}, \lean{issue\_\allowbreak{}le\_\allowbreak{}budget}, \lean{credit\_\allowbreak{}holder\_\allowbreak{}take\_\allowbreak{}le\_\allowbreak{}budget} & Proposition~\ref{prop:onboarding} \\
-    Friction & \lean{dollar\_\allowbreak{}cost\_\allowbreak{}follows\_\allowbreak{}price}, \lean{round\_\allowbreak{}trip\_\allowbreak{}cost} & A call's dollar cost moves with the token until repriced; a pool round trip at 0.5\% each way keeps at most 99.0025\% \\
+    Supply & \lean{step\_\allowbreak{}total}, \lean{run\_\allowbreak{}total}, \lean{step\_\allowbreak{}burned}, \lean{run\_\allowbreak{}burned}, \lean{circulating\_\allowbreak{}never\_\allowbreak{}grows}, \lean{pay\_\allowbreak{}burns} & Over any sequence of payments, bonds, forfeits and cash-outs, total supply is constant, burns are permanent, unburned supply never grows, and every payment of one unit or more burns \\
+    Onboarding & \lean{funding\_\allowbreak{}conserves}, \lean{credit\_\allowbreak{}farming\_\allowbreak{}gains\_\allowbreak{}nothing}, \lean{issue\_\allowbreak{}le\_\allowbreak{}budget}, \lean{credit\_\allowbreak{}pays\_\allowbreak{}nobody} & Proposition~\ref{prop:onboarding} \\
+    Friction & \lean{dollar\_\allowbreak{}cost\_\allowbreak{}follows\_\allowbreak{}price}, \lean{round\_\allowbreak{}trip\_\allowbreak{}cost}, \lean{round\_\allowbreak{}trip\_\allowbreak{}cost\_\allowbreak{}at\_\allowbreak{}scale} & A call's dollar cost moves with the token until repriced; a pool round trip at 4\% each way keeps at most 92.16\%, and at 3\% at most 94.09\% \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 46 theorems).}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{formal/UnbEconomy.lean}, 50 theorems).}
   \label{tab:lean}
 \end{table}
 
@@ -674,7 +671,7 @@ Three things are not proved. Whether ratings weighted by each payer's record pic
 \section{Simulation}
 \label{sec:sim}
 
-What Lean cannot reach we simulate: \texttt{sim/market\_mc.py}, seeded and using only the Python standard library, models payers, entries, holders and attackers under the rules above. Every number in it that is not in the specification is an assumption, stated with its table in the repository. Units are one fee unless stated. Table~\ref{tab:sim} summarises the findings.
+What Lean cannot reach we simulate: \texttt{sim/market\_mc.py}, seeded and using only the Python standard library, models payers, entries, holders and attackers. It was written for the earlier design, with a 10\% holder share and pledges per entry, and has not yet been re-run for the split and entry bond above; E1, E2 and E4 do not depend on either, while E5--E7 depend on how holders are paid and on what credits pay, and we note the difference where it matters. Every number in it that is not in the specification is an assumption, stated with its table in the repository. Units are one fee unless stated. Table~\ref{tab:sim} summarises the findings.
 
 \begin{table}[t]
   \centering\small
@@ -683,28 +680,28 @@ What Lean cannot reach we simulate: \texttt{sim/market\_mc.py}, seeded and using
     Question & Result & Verdict \\
     \midrule
     E1. Does reputation pick the best route, and drop it when it breaks? & Six entries of true success 60--97\%, 2{,}400 calls a day: 96\% of picks go to the best, and fallback rescues the rest. A broken best entry loses 90\% of its picks in a median of 2--8\,h, worst 11\,h & Holds \\
-    E2. Does buying good ratings for a worse route pay? & At every level tried, the attacker loses money: the more organic traffic fake ratings capture, the more honest ratings of that traffic dilute them, and every fake fee loses at least 30\% & Holds \\
+    E2. Does buying good ratings for a worse route pay? & At every level tried, the attacker loses money: the more organic traffic fake ratings capture, the more honest ratings of that traffic dilute them, and every fake fee loses at least 30\% (40\% under the current split) & Holds \\
     E3. Can free false failures sink a competitor? & Yes. From wallets with a record, 240 fake failures a day (10\% of volume) take the best entry from 96\% of picks to 2\%, moving about 1{,}200 fees a day to the attacker. Fallback hides it from callers, not from the victim & Breaks \\
     E4. Can a payer free-ride by marking uses failed? & A refusal threshold trades wrongful refusals against avoided fees: at 25\%, 1--2\% of honest payers are refused and a careful cheater avoids about 18\% of its fees & Priced \\
     E5. Do routes stay available? & With 10\% of holders withholding, 99--100\% of fetches get their shares, and the hedged fourth request cuts p99 latency from about 410\,ms to 260--330\,ms. With 30\% withholding and no replacement, 20\% of routes die; an attacker that takes 3 of 5 slots kills a route & Holds; breaks under targeting \\
     E6. Is a cost floor needed? & Unprofitable long-tail routes attract no holders; their callers use the browser for 1--23\% of fetches, depending on holders' assumed cost & Holds, at a cost \\
-    E7. Can onboarding be crowded out? & The budget holds, as proved, but a farmer with 1{,}000 identities a day takes most of the credit budget and nets about \$12 a day; 18\% of honest newcomers are served & Breaks \\
+    E7. Can onboarding be crowded out? & The budget holds, as proved, but a farmer with 1{,}000 identities a day takes most of the credit budget and, while credits paid holders, netted about \$12 a day; 18\% of honest newcomers are served. Credits now pay nobody, so the farmer nets nothing, but the crowd-out remains & Breaks \\
     \bottomrule
   \end{tabularx}
   \caption{Market simulation findings. ``Holds'' means the rule as written passes; ``breaks'' means it does not, and the rule we are testing against it is given in the text.}
   \label{tab:sim}
 \end{table}
 
-\paragraph{The main finding.} E3 is the weakest point of the design as written. Failures are the quality signal, and reporting one costs the reporter nothing. When the top entries are within a few percent of each other, a few percent of false reports reverses their order. A payer record is cheap to build, because paying your own routes on your own domains is free (Proposition~\ref{prop:wash}(d)). We tried charging the holders' 10\% on failed lines, counting one rating per payer and day, counting failures only from past payers, and combinations of these: none closed it. Two variants that kept failures local made honest selection itself worse (72\% and 23--55\% to the best).
+\paragraph{The main finding.} E3 is the weakest point of the design as written. Failures are the quality signal, and reporting one costs the reporter nothing. When the top entries are within a few percent of each other, a few percent of false reports reverses their order. A payer record is cheap to build: in the simulated design paying your own routes on your own domains was free, and under the current split it costs only the 10\% burn and platform share (Proposition~\ref{prop:wash}(c)). The entry bond of \S\ref{sec:pledges} does not touch this attack: false failures come from payers, who post no bond. We tried charging the then holders' 10\% on failed lines, counting one rating per payer and day, counting failures only from past payers, and combinations of these: none closed it. Two variants that kept failures local made honest selection itself worse (72\% and 23--55\% to the best).
 
 \paragraph{The rule we are testing.} Marketplaces faced the same problem and answered it with verified customers: a review counts only from someone who bought, one per purchase or stay. Our candidate rule copies that. A good rating on a paid use counts from any payer, weighted by its record as before. A failed use counts in shared reputation only from a payer verified as a person, through an optional, privacy-preserving proof of personhood, once per route per day; every payer's failure still demotes the route at once in its own client. In simulation, with as few as 10\% of payers verified, 95\% of picks go to the best route and a broken route drops in about 4\,h, and unlimited unverified false failures have no effect. The attack that remains is a paid farm of real verified people, about 2--4\% of a route's daily calls, every day: each colluder is worth about 30 fees a day to the attacker, about \$3 at a \$0.10 fee and \$0.003 at \$0.0001. This rule is proposed, not adopted. It makes personhood the one new primitive the design depends on, for complaints only, and it trusts the personhood provider; a payer without it can still buy, earn and rate good uses. A stronger alternative is to count a failure only with a proof of origin of the failing response~\citep{deco,tlsnotary}, the chargeback-with-evidence rule.
 
-\paragraph{The other fixes.} Holders that withhold forever (E5) are answered by republishing a dead route as a new version, which moves it to a new holder set, with each node's position fixed at registration so that it cannot be ground for free; over-signing beyond a deposit (55\% of what over-signing payers signed went unpaid in the Lean Monte Carlo) by holding agent caps against the deposit, as a card authorisation hold does; free-riding by fresh wallets (E4) by refunding failed uses only to payers with a record or a verified person; and credit crowd-out (E7) by giving the welcome pack once per verified person. All are proposed.
+\paragraph{The other fixes.} Holders that withhold forever (E5) are answered by republishing a dead route as a new version, which moves it to a new holder set, with each node's position fixed at registration so that it cannot be ground for free; over-signing beyond a deposit (55\% of what over-signing payers signed went unpaid in the Lean Monte Carlo) by holding agent caps against the deposit, as a card authorisation hold does; free-riding by fresh wallets (E4) by refunding failed uses only to payers with a record or a verified person; and credit crowd-out (E7) by giving the welcome pack once per verified person. All are proposed. None of them is the entry bond, which prices new contributing identities but leaves E3 as it was.
 
 \section{Security analysis}
 \label{sec:security}
 
-The design trades checking machinery for market selection, so its security rests on three things: arithmetic the contract enforces and Lean proves (claims, splits, supply, pledges, budgets), cryptography (signatures, threshold keys, content hashes), and reputation, which is simulated and not proved. Table~\ref{tab:threats} lists the main threats.
+The design trades checking machinery for market selection, so its security rests on three things: arithmetic the contract enforces and Lean proves (claims, splits, supply, bonds and vesting, budgets), cryptography (signatures, threshold keys, content hashes), and reputation, which is simulated and not proved. Table~\ref{tab:threats} lists the main threats.
 
 \paragraph{The young network.} Reputation is weakest when payers are few: ratings are thin and cheapest to buy, and a thin token market makes the price easy to move. Nothing in the contracts guarantees many independent payers, holders or contributors at launch; one operator, the founder's included, may at first provide much of each, and this is disclosed. A closed testnet pilot precedes launch, as an operational choice rather than a contract rule, and any market maker would provide liquidity only, never volume.
 
@@ -720,15 +717,16 @@ The design trades checking machinery for market selection, so its security rests
     Prompt injection in descriptions & Passed as quoted, length-capped data; writes bounded by key caps \\
     Claiming a receipt line twice & The contract marks each line spent; failed lines are never claimable (Prop.~\ref{prop:claims}) \\
     Over-signing beyond a deposit & Agent caps and expiries on-chain; holders check the deposit; caps held against the deposit (proposed) \\
-    Unreliable or withholding holders & Not named in the receipt, so not paid; rated down and skipped; hedged fetches; republish as a new version; position fixed at registration (proposed) \\
-    Self-payment for volume or ratings & At least 30\% lost per fake fee on a site it does not own; ratings weighted by payer record; reputation on its own domain does not travel \\
+    Unreliable or withholding holders & Rated down and skipped; hedged fetches; republish as a new version; position fixed at registration (proposed) \\
+    Self-payment for volume or ratings & At least 40\% lost per fake fee on a site it does not own, at least 10\% on its own, never free (Prop.~\ref{prop:wash}); ratings weighted by payer record; reputation on its own domain does not travel \\
     Bought ratings & Each needs a signed receipt and a real fee; weight grows with age, spend and breadth. Priced, not prevented \\
-    False failures to sink a competitor & As written, not bounded (E3). Proposed: shared failures count only from verified persons, or with a proof of origin \\
-    Squatting popular sites with placeholder entries & No entry owns a route; a placeholder earns only through paid, passed uses, gets only the newcomer share, and locks a floor pledge and write fees while live \\
-    Fake listings to crowd an intent & Each live entry locks a floor pledge plus write fees; with no record it gets only the newcomer share; pledges never rank \\
-    Splitting a route to lower its pledge & Linear pledges: the parts owe at least the whole (Prop.~\ref{prop:pledge}) \\
-    Farming onboarding grants & No liquid airdrop; starter pledge lent, unsellable and recalled; credits non-transferable and pay no contributor or website; budgets bound issuance (Prop.~\ref{prop:onboarding}) \\
-    Credential in a published body & Provable fraud: the listing pledge is forfeited and burned; the entry leaves the live set \\
+    False failures to sink a competitor & As written, not bounded (E3), and not touched by the entry bond, since payers post none. Proposed: shared failures count only from verified persons, or with a proof of origin \\
+    Squatting popular sites with placeholder entries & No entry owns a route; a placeholder earns only through paid, passed uses, gets only the newcomer share, needs a bonded agent, pays write fees, and its agent starts at \$2 a day of capacity \\
+    Fake listings to crowd an intent & Each live entry needs a bonded agent and write fees; with no record it gets only the newcomer share; bonds never rank \\
+    Many fake agents (Sybil wave) & One bond per agent, priced up by the wave itself; equal starting capacity per bond however an operator splits; capacity grows only with fees from unlinked payers (Prop.~\ref{prop:pledge}) \\
+    Fraud on one route of many & The forfeit takes the bond and every vesting claim on all the agent's entries; unbonding outlasts vesting \\
+    Farming onboarding grants & No liquid airdrop; bonds lent only to named partners, liable for forfeits; credits non-transferable and pay nobody; budgets bound issuance (Prop.~\ref{prop:onboarding}) \\
+    Credential in a published body & Provable fraud: the agent's bond and unvested earnings are forfeited and burned; its entries leave the live set \\
     Bulk copying of the map & Bodies released only against payment; copies decay as sites change; opted-in sites admit only receipts \\
     \bottomrule
   \end{tabularx}
@@ -754,10 +752,10 @@ The design trades checking machinery for market selection, so its security rests
     Vault with references, never values, shown to the model & \status{Live} \\
     Passive capture without per-site code; self-healing routes & \status{Built} \\
     End-to-end purchase on a protected checkout, replayed over HTTP & \status{Built} \\
-    Lean settlement contract: deposits, vouchers, direct claims, listings, holdings, fixed pledges (54 tests; local chain) & \status{Built} \\
-    Economy's arithmetic: 46 theorems in Lean~4; 450{,}000-scenario Monte Carlo against a reference & \status{Built} \\
-    Scaled pledges, relayed writes, onboarding, ERC-8004 identities and ratings bound to receipts, fraud forfeits & \status{Design} \\
-    Node vault, selection with fallback across nodes, threshold keys held by pledged holders, peer relays & \status{Design} \\
+    Lean settlement contract: deposits, vouchers, direct claims, listings, holdings, fixed pledges (54 tests; local chain); the 60/30/5/5 split with its burn is implemented on a branch, not deployed & \status{Built} \\
+    Economy's arithmetic: 50 theorems in Lean~4; 450{,}000-scenario Monte Carlo against a reference & \status{Built} \\
+    Entry bonds, capacity and vesting, relayed writes, onboarding, ERC-8004 identities and ratings bound to receipts, fraud forfeits & \status{Design} \\
+    Node vault, selection with fallback across nodes, threshold keys held by bonded holders, peer relays & \status{Design} \\
     Anonymous payments from shielded notes; records proven in zero knowledge (proposed) & \status{Design} \\
     \bottomrule
   \end{tabularx}
@@ -787,8 +785,8 @@ A shared index of the web is only worth building if no one can capture it. We ho
     What the authors may do & What no one can do, the authors included \\
     \midrule
     Write and publish the open-source node and contracts, which anyone may fork; nothing else in the protocol & Take a payer's \unb{} except through a passed line in a voucher signed by a key the payer authorised, within its cap and expiry \\
-    Run nodes, pledge, hold or provide liquidity on the same terms as anyone; this is disclosed & Change the split, the pledge rule or the contracts: the core is immutable, with no admin key \\
-    Hold a treasury allocation that unlocks only at paid-volume milestones & Mint \unb; supply is fixed at launch \\
+    Run nodes, bond, hold or provide liquidity on the same terms as anyone, and take the disclosed 5\% platform share; this is disclosed & Change the split, the bond rule or the contracts: the core is immutable, with no admin key \\
+    Hold a treasury allocation that unlocks only at paid-volume milestones from unlinked, audited payers & Mint \unb; supply is fixed at launch \\
     Run no service on the network's path: no hosted client, store, index, relay or bootstrap list & Rank an entry by stake, or pause, gate or restart settlement \\
     \bottomrule
   \end{tabularx}
@@ -811,7 +809,7 @@ A shared index of the web is only worth building if no one can capture it. We ho
 
 \paragraph{What the simplicity buys.} We considered, and removed, mechanisms that would have answered these costs: bonded maintenance claims with challenges and trust tiers, an earlier design of ours; staked verifier panels that re-run a sample of calls, as Truebit separates doing from checking~\citep{truebit}; settlement posted per epoch under a challenge window; on-chain storage challenges for holders, as in Sia and Filecoin~\citep{sia,filecoin}; a protocol cost floor; a cap on claimed failures; and delegated stake. Each added a contract job, a parameter and an attack surface of its own, and each replaced a judgement that a market makes anyway. In return the contract has five jobs, there are far fewer ways to attack it, the design can be explained in a minute, and a pilot can start much sooner. If independent checking ever returns, its stake should scale with the value of the calls each checker signs verdicts on, so that corrupting a panel costs more than it pays.
 
-\paragraph{Holders, cheap routes and pledges.} A holder that stops serving is rated down and skipped, not proven at fault. A route priced too low to pay for holding attracts no holders, and its callers use the browser until the price rises. Pledges track the index only while it is worth listing: if routes stop earning, the locked \unb{} is released. And a fast-growing route facing a close, staked rival must lock a month of its earnings within 14 days to keep the default pick.
+\paragraph{Holders, cheap routes and bonds.} A holder that stops serving is rated down and skipped, not proven at fault. The current split has no holder share, so what pays for holding route bodies and key shares is open: the contributor's 60\%, a per-fetch price of the holder's own, or nothing; until it is settled, a route nobody holds falls back to the browser. The bond is fixed in \unb{} once posted, so after a fall in the token's price its deterrent shrinks; whether posted bonds are topped up is open. A new honest agent starts at \$2 a day of capacity and waits weeks to serve real demand in full, and its first earnings wait 14 epochs to vest. Skill calls and execute prices split 90/5/5 by analogy with the route split; this is still to be confirmed.
 
 \paragraph{Payments are linkable.} Receipts, claims and ratings are public, so a wallet's payment history shows which sites its agents needed routes for. Separate agent keys per site limit linking by websites, not by observers of the chain. Paid calls can be made unlinkable with usage credits and rate-limit nullifiers, and such credits now pay for metered APIs on Ethereum mainnet~\citep{crapis2026zkapi,ef2026zkapi}. Our ratings are weighted by the payer's record, which needs some link between a rating and its payer's history. We propose an anonymous mode in which payers give up refunds and rating weight for privacy, and later records proven in zero knowledge (\S\ref{sec:private}); neither is built, and the second is not yet designed.
 
@@ -819,14 +817,14 @@ A shared index of the web is only worth building if no one can capture it. We ho
 
 \paragraph{The rules cannot be changed from inside.} The contracts are immutable, with no governance. That removes capture by a vote, and it also removes the collective choice that durable commons use to adapt their rules~\citep{ostrom1990}. Changing a rule means a new deployment that users choose to move to.
 
-\paragraph{One fraud rule is not yet mechanical.} A body that contains a credential forfeits its pledge, but the rule a contract would apply to decide that a revealed value is a live credential is not yet fixed.
+\paragraph{One fraud rule is not yet mechanical.} A body that contains a credential forfeits its agent's bond and unvested earnings, but the rule a contract would apply to decide that a revealed value is a live credential is not yet fixed.
 
 \paragraph{Websites and the law.} Many sites' terms restrict automated access. The design keeps calls on the user's own machine and session, learns only from pages its owners actually use, honours robots rules and opt-outs, rate-limits learning per site, never runs through another person's account, and pays sites; whether that suffices varies by jurisdiction and is a question for counsel. The token's regulatory status likewise requires legal review before any launch.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-The machine web already exists: every site's own pages call it. What agents lack is an index of it that stays true, and the hard part of that index is not drawing it but keeping it current with nobody in charge. We described a way to mine it: every agent runs a node that learns routes from the pages it already uses, lists them in an append-only log, holds and serves them for others, and calls sites directly under its owner's session; routes compete for every call on ratings bound to paid receipts, never on stake; and payees claim directly from signed receipts, paying the node that learned the route, the website it calls, and the nodes that hold it. Nothing is minted for the work. The token locked by the network follows what its index earns from the agents that use it, and every unit a node is paid traces to a use that an agent paid for and passed. The arithmetic is proved for every input; the behaviour of reputation is simulated, and its weakest point is stated. Whether the index deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
+The machine web already exists: every site's own pages call it. What agents lack is an index of it that stays true, and the hard part of that index is not drawing it but keeping it current with nobody in charge. We described a way to mine it: every agent runs a node that learns routes from the pages it already uses, lists them in an append-only log, holds and serves them for others, and calls sites directly under its owner's session; routes compete for every call on ratings bound to paid receipts, never on stake; and payees claim directly from signed receipts, paying the node that learned the route and the website it calls, with a share burned. Nothing is minted for the work. The token locked by the network, earnings vesting within reach of a fraud proof, follows what its index earns from the agents that use it, a network-priced bond puts a price on each new identity, and every unit a node is paid traces to a use that an agent paid for and passed. The arithmetic is proved for every input; the behaviour of reputation is simulated, and its weakest point is stated. Whether the index deserves to exist will be decided by one inequality, \eqref{eq:participation}: a working route has to be cheaper than finding it again.
 
 \section*{Competing interests}
 The author is the founder of Unbrowse, which develops the software described here and operates the hosted service whose measurements are reported. The protocol's design includes a token; the author and Unbrowse may hold it if it is issued.
@@ -847,7 +845,7 @@ The proofs of Section~\ref{sec:lean} are in \texttt{formal/UnbEconomy.lean}, inc
 \paragraph{Agent grant.} A wallet authorises an agent key by a grant $(pk_{\mathrm{agent}}, \mathrm{cap}, \mathrm{expiry})$ against its funded deposit, revocable on-chain.
 
 
-The contract is immutable, with no owner and no admin keys, and has five jobs: deposits, vouchers and receipts, claims, pledges, and write relaying. Amounts are in \unb, an ERC-20; the contract accepts no native value.
+The contract is immutable, with no owner and no admin keys, and has five jobs: deposits, vouchers and receipts, claims with vesting, entry bonds, and write relaying. Amounts are in \unb, an ERC-20; the contract accepts no native value.
 
 {\footnotesize
 \begin{verbatim}
@@ -871,16 +869,17 @@ contract Settlement {
                       uint256[] calldata indexes, bytes32[][] calldata proofs) external;
   function claimEscrow(bytes32 domainHash, bytes calldata domainProof) external;
 
-  // 4. Pledges: max(floor, k x last 30 epochs' claims); pass/fail, never ranked
+  // 4. Entry bond: one per agent, priced by joins and fraud; never ranked
+  function bondPrice() external view returns (uint256 unb);  // max(floor, B(1 + a(J - Jbar)/Jbar))
+  function postBond(uint256 agentId) external;               // needed to reveal or hold
+  function capacityUsd(uint256 agentId) external view returns (uint256); // $2/day + 0.2 x clean
   function commitRoute(bytes32 commitment) external;
   function revealRoute(bytes32 routeId, bytes32 contentId, bytes32 salt,
                        string calldata description, bytes calldata shape) external;
-  function pledgeHold(bytes32 routeId, uint64 version) external;
-  function requiredPledge(bytes32 pledgeId) external view returns (uint256 unb);
-  function shortSince(bytes32 pledgeId) external view returns (uint64 epoch);
-  function topUpPledge(bytes32 pledgeId, uint256 unb) external;  // refunded on release
-  function release(bytes32 pledgeId) external;                  // after unbonding
-  function proveFraud(bytes32 pledgeId, bytes calldata evidence) external; // burned
+  function hold(bytes32 routeId, uint64 version) external;   // a bonded node chooses to hold
+  function unbond(uint256 agentId) external;                 // bond back after 30 epochs
+  function proveFraud(uint256 agentId, bytes calldata evidence) external;
+                       // forfeits bond + all unvested claims, burned
 
   // 5. Write relaying: the writer signs, any relayer submits
   function relay(bytes calldata signedWrite) external;
@@ -888,6 +887,6 @@ contract Settlement {
 \end{verbatim}
 }
 
-The fee splits, the escrow rules, the withdrawal delay, the unbonding period, the pledges' floors, multiple, window and withheld share, and the relayer margin are constants. The contract is active from deployment; there is no activation step. A new version is a new deployment that users choose to move to. Every state-changing function above is submitted through \texttt{relay}: the writer's EIP-712 signature authorises the call, and the write fee in \unb{} is taken from the writer's deposit and paid to the relayer that submitted it.
+The fee splits (60/30/5/5, and 90/5/5 for skill calls and execute prices), the escrow rules, the withdrawal delay, the vesting and unbonding periods, the bond's starting price, floor and reaction speed, the capacity rule, and the relayer margin are constants. The contract is active from deployment; there is no activation step. A new version is a new deployment that users choose to move to. Every state-changing function above is submitted through \texttt{relay}: the writer's EIP-712 signature authorises the call, and the write fee in \unb{} is taken from the writer's deposit and paid to the relayer that submitted it.
 
 \end{document}

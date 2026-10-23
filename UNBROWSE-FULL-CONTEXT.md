@@ -73,7 +73,8 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Economy, Draft 38 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical except where §32 (24 Oct 2026) overrides it: split, pool fee, treasury unlock, reserve, entry bond. |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical except where §32 (24 Oct 2026) overrides it; §31 (private payments) is proposed: split, pool fee, treasury unlock, reserve, entry bond. |
+| arXiv paper | `arxiv/main.tex` | `arxiv/main.pdf` | "Mining the Machine Web": the protocol for researchers, with related work, the Lean proofs and the simulations. Submission sheet: `arxiv/SUBMISSION.md` |
 | Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 50 theorems, for the 60/30/5/5 split and the entry bond (§32). What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
