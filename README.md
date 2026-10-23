@@ -1,8 +1,8 @@
 # Unbrowse: the agentic internet, owned by everyone
 
-**One-file context for builders and agents.** 21 October 2026 · Private repo `lekt9/unbrowse-papers`.
+**One-file context for builders and agents.** 24 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 49 → Phase 1 spec Draft 44 → economy Draft 37 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§30; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §30 amends only its pledge amounts.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 50 → Phase 1 spec Draft 45 → economy Draft 38 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§32; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §32 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** Each section below names its source.
 
 ---
 
@@ -43,8 +43,9 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 - **Sub:** "Every website, callable by any agent in one request. Mapped and served by the nodes agents run, and paid to the people who run them. No central server, no owner."
 - **"Owned by everyone" means:**
   - anyone can run a node;
-  - nodes do the work and take 70% of each route call (60 contributor + 10 holders), paid in UNB;
+  - nodes do the work, and the contributing node takes 60% of each route call, paid in UNB;
   - websites take 30%;
+  - 5% is bought and burned and 5% goes to the platform; there is no holder payout (notes §32);
   - contracts will have no owner and no admin keys;
   - the software (client, node, contracts) will be free and open source, and forkable (today only the CLI is public, under MIT; the node and protocol code are to be released under Apache-2.0). "Free" means the software; using a route another node learned costs a little UNB.
 
@@ -56,21 +57,21 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 49 | `src/whitepaper.html` | `unbrowse-whitepaper-v49.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 50 | `src/whitepaper.html` | `unbrowse-whitepaper-v50.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
-| Phase 1 spec, Draft 44 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 37 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Phase 1 spec, Draft 45 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
+| Economy, Draft 38 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§30 are the latest; §27 is canonical and wins; §30 sets the pledge amounts. |
-| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 46 theorems. What they cover: `formal/README.md` and §12.3 below |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical except where §32 (24 Oct 2026) overrides it: split, pool fee, treasury unlock, reserve, entry bond. |
+| Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 46 theorems, still for the 60/30/10 split and per-entry pledges; restating them for §32 is open. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v48). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v49). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
 
-**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the proofs (46 since §30), then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`.
+**Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the proofs (46 since §30), then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`. **Both still encode the 60/30/10 split and per-entry pledges; updating them to notes §32 is open.**
 - **Holds:** selection, breakage detection within the one-epoch gate, and buying good ratings losing money.
 - **Open for the owner** (notes §28.2):
   - free fake failures can sink a competitor;
@@ -79,7 +80,18 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
   - free-riding by marking uses failed;
   - credit crowd-out.
 
-**Latest change (2026-10-21): pledges scale with earnings; stake is pass/fail** (notes §30, owner with stif: a route earning $1,000 a month was backed by a $1 pledge, so UNB locked counted entries, not the value moving through them). In the papers as whitepaper Draft 49 (`unbrowse-whitepaper-v49.pdf`; v48 moved to `archive/pdf/`), Phase 1 spec Draft 44 and Economy Draft 37. `formal/UnbEconomy.lean` now proves 46 theorems.
+**Latest change (2026-10-24): the economy decisions** (notes §32; Steve decided, Lewis approved, 2026-10-24 02:03 SGT). In the papers as whitepaper Draft 50 (`unbrowse-whitepaper-v50.pdf`; v49 moved to `archive/pdf/`), Phase 1 spec Draft 45 and Economy Draft 38.
+- **Split 60 / 30 / 5 / 5:** contributor / site escrow / buy-and-burn / platform. **No holder payout** (the holders' 10% is gone). Skill calls and execute prices 90 / 5 / 5, applied by analogy (to confirm).
+- **Pool fee 4%**, falling to **3% at 20,000 daily agents**.
+- **Treasury (30%) unlocks on paid volume counting only unlinked, audited payers**, which closes the insider wash-unlock.
+- **FDRY's 10% moves into the rewards reserve (now 20%); no FDRY airdrop.**
+- **One entry bond per agent replaces per-route listing and holding pledges.** Priced by the network: B_t = max($2, B_{t−1} × (1 + α × (J_t − J̄)/J̄)), α = 0.125, start $10, J_t = joins + 10 × proven frauds, J̄ = 30-epoch mean joins (at least 20). Rises with join rate and fraud, falls when quiet.
+- **Capacity grows with a clean record:** $2 a day in fees + 0.2 × clean vested fees from unlinked payers. **Claims vest 14 epochs**; unbonding 30. **Proven fraud forfeits the bond and all unvested earnings on every route of the agent, burned.** Stake never ranks routes.
+- **Onboarding:** the starter pledge is gone; the reserve lends bonds only to named, disclosed partners. Credit-funded calls pay nobody.
+- **Dates:** token Thursday 29 October 2026; product Tuesday 3 November 2026.
+- **Open:** who pays holders now; 90/5/5 by analogy; bond re-pricing after a crash; the sim's fake-failure takeover (E3) is **not** fixed by the bond (needs notes §29.1); Lean and `sim/market_mc.py` update; whether the team's 30% is the usage-unlocked treasury or a dev-wallet buy locked at launch.
+
+**Earlier (2026-10-21): pledges scale with earnings; stake is pass/fail** (notes §30, owner with stif: a route earning $1,000 a month was backed by a $1 pledge, so UNB locked counted entries, not the value moving through them). In the papers as whitepaper Draft 49 (`unbrowse-whitepaper-v49.pdf`; v48 moved to `archive/pdf/`), Phase 1 spec Draft 44 and Economy Draft 37. `formal/UnbEconomy.lean` now proves 46 theorems.
 - **Listing pledge, linear, no tiers:** P_list(e) = max($1, k × E_30(e)), with E_30 what the entry's contributor (or skill author) claimed from it over the last 30 epochs, each claim valued at its epoch's TWAP; k = 1 (one month of earnings). Converted to UNB at each epoch's TWAP. Splitting a route gains nothing (`split_never_lowers_pledge`).
 - **Holding pledge, same rule:** P_hold(h, r) = max($0.10, k × H_30(h, r)) on the holder's own 10%.
 - **Stake is pass/fail, never a ranking weight.** More stake than required does nothing.
@@ -104,19 +116,21 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
 
 **Earlier changes** (in the spec in full; where §27 removed something, it says so):
 
-| Date | Notes § | What | Papers then | Status under §27 |
+| Date | Notes § | What | Papers then | Status under §27 and §32 |
 |---|---|---|---|---|
-| 2026-10-20 | §27–§29 | The lean design; its proofs and Monte Carlo; proposed real-world fixes | WP 48, Phase 1 43, Economy 36 | Canonical. §30 replaces the fixed $1 and $0.10 pledges with pledges scaled to earnings |
-| 2026-10-19 | §26 | Values confirmed: epoch = 24 h; onboarding values sized to the reserve; route-lookup answers to L-Q4 and L-Q5 | WP 47, Phase 1 42, Economy 35 | Values stand. The on-chain availability challenge for holders is removed; "seed stake" is now the starter pledge |
+| 2026-10-24 | §32 | Split 60/30/5/5, no holder payout; pool fee 4% (3% at 20K daily agents); treasury unlock counts only unlinked, audited payers; FDRY 10% into the reserve, no FDRY airdrop; one network-priced entry bond per agent; token 29 Oct, product 3 Nov | WP 50, Phase 1 45, Economy 38 | Canonical for these points |
+| 2026-10-21 | §30 | Pledges scale with earnings; stake pass/fail | WP 49, Phase 1 44, Economy 37 | Superseded by §32 (entry bond) |
+| 2026-10-20 | §27–§29 | The lean design; its proofs and Monte Carlo; proposed real-world fixes | WP 48, Phase 1 43, Economy 36 | Canonical except where §32 overrides it (split, pool fee, treasury, reserve, staking) |
+| 2026-10-19 | §26 | Values confirmed: epoch = 24 h; onboarding values sized to the reserve; route-lookup answers to L-Q4 and L-Q5 | WP 47, Phase 1 42, Economy 35 | Values stand, except the starter pledge (removed in §32). The on-chain availability challenge for holders is removed |
 | 2026-10-19 | §25 | Onboarding usable, never sellable; searchable registry in chain logs; ERC-8004 used as the standard defines it; holders also store the body | WP 46, Phase 1 41, Economy 34 | Stands, except seed stake by delegation (now the starter pledge), the panel contract as ERC-8004 validator, and per-epoch holder sets and re-dealing (removed) |
-| 2026-10-19 | §24 | Stake gates capacity, never earnings; listing and holding pledges; on-chain writes paid in UNB through relayers | WP 45, Phase 1 40, Economy 33 | Pledges and write fees stand. Verifier, posting and dispute stake are gone with those mechanisms; relay and index stake is open (§22) |
+| 2026-10-19 | §24 | Stake gates capacity, never earnings; listing and holding pledges; on-chain writes paid in UNB through relayers | WP 45, Phase 1 40, Economy 33 | Write fees stand; pledges replaced by the entry bond (§32). Verifier, posting and dispute stake are gone with those mechanisms; relay and index stake is open (§22) |
 | 2026-10-19 | §23 | Four caps removed; Settlement active from deployment | WP 44, Phase 1 39, Economy 32 | "Active from deployment" stands; the rest concerned panels, delegation and rating weight, all replaced |
 | 2026-10-19 | §22 | Earning cap removed; payouts never depend on stake | WP 44, Phase 1 39, Economy 32 | Stands |
 | 2026-10-19 | §21 | Friction review in Lean (research note) | n/a | Dollar drift and the ~1% pool round trip stand; the cost-floor finding is moot |
 | 2026-10-19 | §20 | Tokenomics meeting: dollars on screen and auto-buy; delegated stake; launch guardrails | WP 43, Phase 1 38, Economy 31 | Auto-buy, dollar estimates and guardrails stand; delegation removed from the protocol |
 | 2026-10-19 | §19 | Cost-floor top-ups pay only randomly assigned work; replay floor | WP 42, Phase 1 37, Economy 30 | Removed with the cost floor |
 | 2026-10-18 | §15, §17 | Transacted in UNB; prices set in UNB; stability re-derived; skill calls; free and open source | WP 41, Phase 1 36, Economy 29 | Stands |
-| 2026-10-18 | §14 | Paid in dollars, staked in UNB | n/a | Superseded by §15, §17, §22 and §27; the 0.5% pool fee and milestone treasury stand |
+| 2026-10-18 | §14 | Paid in dollars, staked in UNB | n/a | Superseded by §15, §17, §22 and §27; the milestone treasury stands, counting only unlinked, audited payers (§32); the pool fee is 4% (§32) |
 | 2026-10-19 | §18 | Meeting: the whiteboard walkthrough (§6.0), node vs holder, closed pilot first | n/a | No rule changes |
 | 2026-10-18 | §16 | Research: Sia, Filecoin, Helium, Livepeer, The Graph and what made each token required | n/a | No rule changes |
 
@@ -126,16 +140,17 @@ Source: notes §8.2–§8.3, §27; whitepaper §3 and Figures 1 and 4.
 
 | Party | Does | Pays / earns |
 |---|---|---|
-| **Node**, run by an agent (its CLI/SDK *is* the node) or by a person's browser | Search, learn, list, hold, relay and index | **Pays**, in UNB, for route calls whose use passed, for skill calls when it fetches a skill, and a write fee for each on-chain write (notes §24). **Locks** a refundable listing pledge per entry it lists and a holding pledge per route it holds, each the larger of a floor and one month of what it earns (notes §30). **Earns**, in UNB, 60% of route calls as contributor, 90% of skill calls as skill author, and 10% of fetches it serves as a holder |
-| **Website** (the relying party) | Nothing required. Serves its existing first-party APIs; proves domain control to claim | 30% of route calls, in UNB, in per-domain escrow. An opt-in execute price (in UNB) is split 90% website / 10% holders |
-| **Settlement contract** (on Arc) | Five jobs (notes §27.7): UNB deposits, vouchers and receipts, direct claims, listing and holding pledges, and write relaying. Pledges and deposits keyed by ERC-8004 `agentId`, payouts to `getAgentWallet(agentId)` (notes §25); active from deployment | Immutable, no admin keys |
+| **Node**, run by an agent (its CLI/SDK *is* the node) or by a person's browser | Search, learn, list, hold, relay and index | **Pays**, in UNB, for route calls whose use passed, for skill calls when it fetches a skill, and a write fee for each on-chain write (notes §24). **Locks** one refundable entry bond per agent if it lists or holds routes, priced by the network (notes §32). **Earns**, in UNB, 60% of route calls as contributor and 90% of skill calls as skill author, each claim vesting 14 epochs. Holding and serving is unpaid until holder pay is decided (open, notes §32) |
+| **Website** (the relying party) | Nothing required. Serves its existing first-party APIs; proves domain control to claim | 30% of route calls, in UNB, in per-domain escrow. An opt-in execute price (in UNB) is split 90% website / 5% burn / 5% platform |
+| **Settlement contract** (on Arc) | Five jobs (notes §27.7, §32): UNB deposits, vouchers and receipts, direct claims (with the 5% burn and 14-epoch vesting), entry bonds, and write relaying. Bonds and deposits keyed by ERC-8004 `agentId`, payouts to `getAgentWallet(agentId)` (notes §25); active from deployment | Immutable, no admin keys |
 
 - **Roles, not parties:** contributor, skill author, holder, relay and indexer are all roles that one node plays, under one identity and one reputation.
-- **Light mode:** a small machine runs the node in light mode. It searches, pays and learns, but doesn't hold or serve for others. A call-only node locks **no pledge** (notes §24).
-- **Newcomers (notes §25–§27):** the first 3 writes are gas-sponsored, the reserve lends a **starter pledge** (recalled after 14 idle epochs), and trial credits pay for first calls (non-transferable; a credit-funded call pays only the holders). No liquid airdrops.
-- **Unbrowse the company** writes the code and has no privileged protocol role. Its possible income:
+- **Light mode:** a small machine runs the node in light mode. It searches, pays and learns, but doesn't hold or serve for others. A call-only node locks **no bond** (notes §32).
+- **Newcomers (notes §25–§27, §32):** the first 3 writes are gas-sponsored for agents that post a bond; the reserve lends entry bonds only to named, disclosed partners (the starter pledge is gone); trial credits pay for first calls (non-transferable; a credit-funded call pays nobody). No liquid airdrops.
+- **Unbrowse the company** writes the code and takes the disclosed 5% platform share; it has no other privileged protocol role. Its income:
+  - the 5% platform share of every fee (notes §32);
   - ordinary node work;
-  - its share of the routed pool's proposed 0.5% LP fee, for liquidity it actually supplies (down from 4%). The pool carries owners buying UNB to pay for calls, earners cashing out, pledge funding and trading. Earners who spend their UNB on their own calls never touch it. At $1M a month of route calls, the fee yields at most about $10k a month (notes §16.3);
+  - the routed pool's 4% LP fee (3% from 20,000 daily agents; notes §32), for liquidity it actually supplies. The pool carries owners buying UNB to pay for calls, earners cashing out, bond funding and trading. Earners who spend their UNB on their own calls never touch it;
   - the vested treasury, which is not recurring revenue.
 - **Unbrowse runs no service on the network's path:** no hosted node, no hosted client, no fallback store and no bootstrap list.
 
@@ -145,12 +160,12 @@ Source: notes §27.1 (canonical); whitepaper Figure 1.
 
 | Step | What happens | Real-world parallel |
 |---|---|---|
-| **1. List** | A node publishes a route (or skill) by paying a UNB write fee, relayed (notes §24.3), and locking a refundable **listing pledge** ($1 at the TWAP). The commit/reveal event carries the description and response shape (notes §25.3). The first to commit an identical body is credited | A marketplace listing with a deposit |
-| **2. Find** | Anyone searches the registry, rebuilt from chain logs. The client ranks candidates on **reputation, price and speed**, and gives a small share of picks to newcomers. Stake and pledges never affect ranking | App-store search |
+| **1. List** | A node publishes a route (or skill) by paying a UNB write fee, relayed (notes §24.3), from an agent that has posted its refundable **entry bond**, priced by the network (notes §32). The commit/reveal event carries the description and response shape (notes §25.3). The first to commit an identical body is credited | A marketplace listing with a deposit |
+| **2. Find** | Anyone searches the registry, rebuilt from chain logs. The client ranks candidates on **reputation, price and speed**, and gives a small share of picks to newcomers. Stake and bonds never affect ranking | App-store search |
 | **3. Buy** | The agent's node pays per fetch of the route's details from its UNB deposit (funded in dollars by auto-buy, notes §20.1), by a signed running voucher whose receipts mark each use passed or failed. **It pays only for uses that passed.** Search and running the route stay free unless the site opts in to an execute price | A card payment with buyer protection |
 | **4. Rate** | Every paid use leaves a rating in ERC-8004 Reputation, bound to its receipt. A rating counts in proportion to the payer's own record: its age, its spend, and how many different routes and sites it paid for. Ratings without a paid receipt are ignored | eBay and Uber ratings |
-| **5. Get paid** | No epochs to post. Each payee **claims directly** from Settlement with a receipt line, its Merkle proof and the payer's voucher signature. The contract pays from the payer's deposit and marks the line spent; failed lines can't be claimed. Split 60% contributor / 30% website (escrow, claimed by domain proof) / 10% the holders that served it. Deposit withdrawals wait two epochs | Payment channels and merchant settlement |
-| **6. Bad actors lose reputation** | A route, holder or payer that misbehaves is rated down and stops being picked or served. Only **provable fraud** forfeits a pledge, and it is burned: two conflicting signed statements, or a published body that contains a credential | Bad sellers sink; fraud loses the deposit |
+| **5. Get paid** | No epochs to post. Each payee **claims directly** from Settlement with a receipt line, its Merkle proof and the payer's voucher signature. The contract pays from the payer's deposit and marks the line spent; failed lines can't be claimed. Split 60% contributor / 30% website (escrow, claimed by domain proof) / 5% burned / 5% platform; each earner's claim vests 14 epochs. Deposit withdrawals wait two epochs | Payment channels and merchant settlement |
+| **6. Bad actors lose reputation** | A route, holder or payer that misbehaves is rated down and stops being picked or served. Only **provable fraud** forfeits: the agent's bond and all its unvested earnings, on every route, burned: two conflicting signed statements, or a published body that contains a credential | Bad sellers sink; fraud loses the deposit |
 
 **One call, from the agent's side:**
 1. **Search** the node's own index or any index node. Free.
@@ -158,7 +173,7 @@ Source: notes §27.1 (canonical); whitepaper Figure 1.
 3. **Key pieces.** Get 3 of 5 key shares from the route's holders, decrypt locally, and **cache across tasks for as long as that route version works**. There is no per-task expiry.
 4. **Call.** Call the website's own API directly, under the user's own session. There is no execute price unless the site opts in. On failure, fall back to the next-best entry, then the browser.
 5. **Receipt and rating.** The node checks the result (§13), records passed or failed in the receipt, and rates the use. A failed use is not charged.
-6. **Claims.** The contributor, the website's escrow and the serving holders each claim their share of passed lines directly, whenever they like.
+6. **Claims.** The contributor and the website's escrow each claim their share of passed lines directly, whenever they like; the 5% burn and 5% platform shares move on the same claim, and the contributor's share vests 14 epochs.
 
 **No route?** The agent's node browses normally, learns the route and lists it. Agents' own work builds the map.
 
@@ -172,7 +187,7 @@ Source: whitepaper §4–§5; notes §25.3, §27.
 - **The registry** is the append-only log of signed commit/reveal events on Arc:
   - Publication is commit-then-reveal, `H(h ‖ s)` then reveal, to prevent front-running. The first to commit an identical body is credited with it.
   - **The reveal event carries the entry's description and response shape** (field names and types), within the description length limit, so the whole searchable registry can be rebuilt from chain logs (notes §25; about 1 KB of log data, well under $0.001). Bodies stay off-chain, encrypted.
-  - **Listing pledge (notes §24, §27):** every entry or skill in the live set locks P_list, worth $1, dollar-anchored at the pool TWAP. It is released, after unbonding, when the entry is delisted, and forfeited (burned) only for provable fraud, never for breakage. It never buys ranking. Each commit and reveal is an on-chain write, paid by a UNB write fee through a relayer (§10).
+  - **Entry bond (notes §32; replaces the listing pledge of §24, §27, §30):** an entry or skill is live only while its agent's entry bond is locked. One bond per agent, priced by the network (start $10, floor $2), dollar-anchored at the pool TWAP, released after a 30-epoch unbonding, forfeited (burned) with all unvested earnings only for provable fraud, never for breakage. It never buys ranking. Each commit and reveal is an on-chain write, paid by a UNB write fee through a relayer (§10).
   - Deletion (opt-outs, takedowns, leaked secrets): the entry is delisted and clients and index nodes drop it. How a website's opt-out is recorded without epoch roots is open (§22).
 - **Size:** about 500 B per entry, so 1M entries ≈ 500 MB of state. Route bodies for 1M domains ≈ 100 GB. The network's cost is compute, not storage.
 - **Natural selection, not repair:** nobody is assigned to fix a route. When a site changes, clients fall back to the next-best entry. Whoever's agent meets the change leaves a new entry, and the working one wins calls and ratings. Broken entries stay in the log and simply stop being picked.
@@ -183,20 +198,20 @@ Source: whitepaper §5 Storage and Figure 3; notes §12, §25.5, §26.3, §27.2;
 
 ```
 CHAIN (Arc), public and permanent        HOLDERS (5 per route version)        AGENT'S NODE
-entry: route id, content id,        ──►  pledged nodes closest to       ──►  checks hash vs chain
+entry: route id, content id,        ──►  bonded nodes closest to        ──►  checks hash vs chain
 contributor, description, shape;         H(route id ‖ version);              3 of 5 shares → key
 ERC-8004 identity: peer ID, addrs        each stores the encrypted body      decrypts, caches,
-Settlement: pledges, deposits            and one key share, released         may hold it too
+Settlement: bonds, deposits              and one key share, released         may hold it too
 by agentId                               only against a voucher
                                          NODES' DHT: extra copies only
 ```
 
-- **The chain holds pointers and the searchable registry only:** route id, content id, description and response shape (in the reveal event's log, notes §25); each node's ERC-8004 identity, with its peer ID and addresses as on-chain metadata; and, in Settlement, its listing and holding pledges and deposits keyed by `agentId`. The ERC-8004 registry holds no stake. The chain never holds bodies:
+- **The chain holds pointers and the searchable registry only:** route id, content id, description and response shape (in the reveal event's log, notes §25); each node's ERC-8004 identity, with its peer ID and addresses as on-chain metadata; and, in Settlement, its entry bond and deposits keyed by `agentId`. The ERC-8004 registry holds no stake. The chain never holds bodies:
   - a chain can't delete, and opt-outs must be removable;
   - anything on a chain is public at once, which would give away the map.
-- **Holders opt in (notes §27.2).** A node chooses which routes to hold and locks a holding pledge ($0.10 per route) for each. A route version's key is split 3-of-5 among the **five pledged holders closest to H(route id ‖ version)**, and they also store the body, so a client computes whom to contact from chain data alone.
-- **Churn:** when a holder leaves, the next-closest pledged node takes its share. The key is re-dealt only when the set changes.
-- **No cost floor.** A route whose price doesn't cover the cost of holding attracts no holders, and its contributor raises the price.
+- **Holders opt in (notes §27.2, §32).** A bonded node chooses which routes to hold; there is no per-route pledge. A route version's key is split 3-of-5 among the **five bonded holders closest to H(route id ‖ version)**, and they also store the body, so a client computes whom to contact from chain data alone.
+- **Churn:** when a holder leaves, the next-closest bonded node takes its share. The key is re-dealt only when the set changes.
+- **No cost floor, and holding is unpaid for now.** Notes §32 removed the holders' 10%; how holding and serving are paid is open. A route nobody holds falls back to the browser.
 - **The DHT** (libp2p) is only for extra copies: content id → other nodes holding the encrypted body. Records from unregistered nodes are ignored.
 - **The client always reads the content id from the chain**, never from the node serving the file.
 - **After paying,** a node caches the route for reuse and may keep the encrypted copy to serve others.
@@ -208,15 +223,15 @@ by agentId                               only against a voucher
 ![How a newcomer gets a route](brand/assets/diagram-network-abcd.svg)
 
 1. **A learns the site once.** Its agent hits airbnb.com with no route, uses a browser, and the node learns the route.
-2. **A lists it on Arc.** The route entry (what it is, who learned it) goes into the registry's chain logs, with a refundable listing pledge (about $1 of UNB, auto-bought) and a UNB write fee to the relayer that submits it. A already has an ERC-8004 identity (its peer ID and addresses as metadata, its reputation), with its pledges held in Settlement under that identity.
+2. **A lists it on Arc.** The route entry (what it is, who learned it) goes into the registry's chain logs, from A's agent, which has posted a refundable entry bond (about $10 of UNB when joining is quiet, auto-bought), and a UNB write fee to the relayer that submits it. A already has an ERC-8004 identity (its peer ID and addresses as metadata, its reputation), with its bond held in Settlement under that identity.
 3. **B looks it up, free.** B is new and needs airbnb.com. Search is free; B checks the entry against the chain.
 4. **B pays a little UNB.** A running voucher at the contributor's UNB price (notes §17). It pays only if the use passes.
-5. **The route comes back from its holders.** C pledged to hold the route and serves it. B decrypts it, keeps a copy, and may pledge to hold it too. A claims 60%, airbnb.com's escrow 30%, and the serving holders 10%.
+5. **The route comes back from its holders.** C, a bonded node, chose to hold the route and serves it. B decrypts it, keeps a copy, and may hold it too. A claims 60% (vesting 14 epochs) and airbnb.com's escrow 30%; 5% is burned and 5% goes to the platform. C is not paid under notes §32 (open).
 
 **Which copy?** It's automatic: the client ranks entries by fit to the task (description and intent), reputation, price and speed (§9).
 **Who sets the price?** Each node, in UNB. If a route costs more than it saves, agents buy another or relearn it (notes §17).
-**What if a route is poisoned?** The entry is signed by its contributor's wallet, so the source is on chain. Callers' checks fail it, its ratings drop, and it stops being picked. A body that contains a credential is provable fraud: the listing pledge is forfeited and burned (§13).
-**What the chain is for:** what a route is, who counts as a node, who pledged to hold what, and payment. Extra cached copies are on the DHT, not the chain.
+**What if a route is poisoned?** The entry is signed by its contributor's wallet, so the source is on chain. Callers' checks fail it, its ratings drop, and it stops being picked. A body that contains a credential is provable fraud: A's bond and unvested earnings are forfeited and burned (§13).
+**What the chain is for:** what a route is, who counts as a node, who is bonded and holds what, and payment. Extra cached copies are on the DHT, not the chain.
 
 ### 6.1 Finding the nodes that hold a route (proposed, open for implementer input)
 
@@ -225,21 +240,21 @@ by agentId                               only against a voucher
 The chain anchors three things you can trust:
 - **what** the route is: the entry with its `routeId`, `contentId` and contributor, from the reveal event's log;
 - **who counts as a node:** nodes with an ERC-8004 identity (one per wallet), each with its peer ID and addresses as on-chain metadata (`unbrowse.peerId`, `unbrowse.addrs`);
-- **who pledged to hold the route:** holding pledges in Settlement, keyed by `agentId`.
+- **who can hold the route:** bonded agents in Settlement, keyed by `agentId`, that chose to hold it (notes §32; formerly holding pledges).
 
 1. **Find the route.** Search your own index (built from the registry in chain logs) or any index node. Check the entry against the chain. Result: `routeId`, version, `contentId`.
-2. **Compute the holders from chain data alone.** They are the 5 nodes with a holding pledge for this route whose peer IDs are closest to `H(routeId ‖ version)` (notes §27.2). No lookup is needed, and no peer can fake the set.
+2. **Compute the holders from chain data alone.** They are the 5 bonded nodes holding this route whose peer IDs are closest to `H(routeId ‖ version)` (notes §27.2). No lookup is needed, and no peer can fake the set.
 3. **Connect.** Use libp2p with peer addresses from the ERC-8004 metadata, through a circuit relay plus DCUtR if the node is behind a home router.
 4. **Fetch and check.** Ask the 3 fastest holders in parallel, with a hedged request to a fourth if one is slow (notes §26.3). Check the body's hash against the `contentId` **read from the chain**, never against the server's claim.
 5. **Unlock.** Send the voucher to the holders, combine 3 of 5 shares, and decrypt locally.
-6. **Cache.** Keep the encrypted copy. To serve it to others for pay, pledge to hold it; otherwise you may announce it on the DHT as an extra copy.
+6. **Cache.** Keep the encrypted copy. To serve it to others, choose to hold it (needs an entry bond); otherwise you may announce it on the DHT as an extra copy.
 7. **If fewer than 3 holders answer,** use the browser and relearn the route. Rate the holders that didn't serve.
 
-**Why most holders aren't on-chain:** every cache would be a write; full holder lists reveal which routes are popular; caches churn faster than a chain should record. Only pledged holders are on-chain, because their pledge is.
+**Why most holders aren't on-chain:** every cache would be a write; full holder lists reveal which routes are popular; caches churn faster than a chain should record. Only bonded holders are on-chain, because their bond is.
 
 **Route lookup questions (L-Q):**
-- **L-Q1. Re-sharing on churn.** *Answered (notes §27.2):* when a holder leaves, the next-closest pledged node takes its share, and the key is re-dealt only when the set changes. Still open for Rach: who runs the re-deal (proposed: the remaining holders, by proactive resharing as in CHURP), and whether a newly pledged closer node displaces a sitting holder or only fills a vacancy.
-- **L-Q2. Holder set stability.** *Answered (notes §27.2):* the set comes from live holding pledges, keyed to `H(routeId ‖ version)`, not from per-epoch snapshots or seeds. Eligibility is the $0.10 holding pledge. No uptime bar: reputation does that job.
+- **L-Q1. Re-sharing on churn.** *Answered (notes §27.2):* when a holder leaves, the next-closest pledged node takes its share, and the key is re-dealt only when the set changes. Still open for Rach: who runs the re-deal (proposed: the remaining holders, by proactive resharing as in CHURP), and whether a newly bonded closer node displaces a sitting holder or only fills a vacancy.
+- **L-Q2. Holder set stability.** *Answered (notes §27.2):* the set comes from bonded nodes that chose to hold the route, keyed to `H(routeId ‖ version)`, not from per-epoch snapshots or seeds. Eligibility is the agent's entry bond (notes §32; was a $0.10 holding pledge). No uptime bar: reputation does that job.
 - **L-Q3. Must holders store bodies?** *Answered:* yes. A client reaches holders from chain data alone, without the DHT. Bodies are small (about 100 KB per domain).
 - **L-Q4. DHT records.** *Decided (notes §26.3; Rach may refine):* provider records last 2 epochs and are refreshed every epoch (after go-libp2p Kademlia's 48-hour validity and daily re-provide); return up to 20 providers; rate-limit `GET_PROVIDERS` per peer with libp2p's resource manager. The DHT is only for extra copies.
 - **L-Q5. Holder selection and penalties.** *Decided (notes §26.3, §27.2):* ask the 3 fastest holders plus a hedged fourth ("The Tail at Scale"). A holder that doesn't serve is rated down and skipped; there is no on-chain availability challenge (removed in notes §27).
@@ -261,7 +276,7 @@ Source: whitepaper §7; PRD US-005 and FR-9 and FR-22–FR-27.
 - Browsing a site once maps every API the page used. The owner can pause indexing or exclude sites.
 - **Rules:**
   1. Learn only from the owner's own browsing and work, under the owner's sign-in.
-  2. Publish a recording compiled by an open-source deterministic compiler. Anyone can recompile it and check. A recording containing a credential is rejected; publishing one is provable fraud and forfeits the listing pledge.
+  2. Publish a recording compiled by an open-source deterministic compiler. Anyone can recompile it and check. A recording containing a credential is rejected; publishing one is provable fraud and forfeits the agent's bond and unvested earnings.
   3. Respect the site. Re-runs while learning use a cookieless context and public hosts only, refuse private and loopback addresses, check robots rules, and apply per-site rate limits.
 - **Signed-in routes** are mapped by someone with an account while using the site. Only the scrubbed recipe leaves, and anyone calling it uses their own sign-in.
 - **Values the page computes** (signatures, hashes, nonces) are learned through a dependency graph sliced back from the goal request. A computed value is stored as a derivation that references the site's own script or WASM by URL and content hash, and runs in a sandbox with no network. If the script changes, the route is relearned. A field that can't be traced is marked opaque, and the route becomes browser-assisted, never silently wrong.
@@ -299,7 +314,7 @@ Source: whitepaper §10; notes §25.3, §27.1.
   - **speed**;
   - plus a **small share of picks for newcomers**, so new entries can earn a record.
 
-  **Stake and pledges never affect ranking.** The listing pledge makes an entry discoverable, nothing more. Stake is pass/fail (notes §30): after 14 epochs under-staked, an entry yields the default pick only to a staked alternative within budget whose reputation is no more than 0.05 below; if there is none, nothing changes.
+  **Stake and bonds never affect ranking** (notes §32). The entry bond makes an agent's entries live, nothing more; a larger bond buys neither rank nor capacity. An agent over its capacity is skipped for paid picks until the next epoch.
 - **Search is free.** Index nodes are optional. How (or whether) the protocol pays them under the lean split is open (§22).
 
 ## 10. Payments: deposits, vouchers, direct claims
@@ -307,36 +322,36 @@ Source: whitepaper §10; notes §25.3, §27.1.
 Source: whitepaper §10 and §17; Phase 1 spec §14; notes §15, §17, §24, §27.
 
 - **Funding:** the payer deposits **UNB** into the Settlement contract on Arc. The UNB is either earned by the node's own work or bought by the owner through the pool. USDC or a card (Stripe or an on-ramp) can buy UNB; Circle Gateway or CCTP is optional, only to bring USDC from another chain. Gas on Arc is USDC, but writers never pay it directly (below). Each agent key gets an on-chain spending cap and expiry. **Withdrawals wait 2 epochs** (48 hours), so a payer can't leave ahead of what it signed.
-- **Onboarding (notes §25–§27):** a new identity's first 3 writes (registering, setting metadata, first deposit) are **gas-sponsored** (Circle Gas Station, already in the default passkey wallet; EIP-7702 batches approve-and-deposit into one sponsored call), under a daily budget. A new identity also gets **non-transferable trial credit**, usable only for route calls and funded from the reserve under a daily budget; **a credit-funded call pays only the holders, never the contributor or website.** An optional proof of personhood (Gitcoin Passport, World ID) unlocks a larger trial amount. Eligibility: a registered ERC-8004 identity plus a $5 deposit, kept as the node's own call deposit.
-- **Auto-buy (decided, notes §20.1):** builders and enterprises fund in dollars, by card or USDC. The node **buys the UNB it needs automatically** through the pool, so a person never has to buy the token by hand (the Sia lesson, notes §16.3). Prices stay set in UNB and payment stays in UNB. Auto-buy also funds pledges and write fees.
-- **On-chain writes paid in UNB (notes §24):** every protocol write (registering a node, committing and revealing routes, claiming, locking and releasing pledges) goes through a **relayer**. The writer signs the request (EIP-712) and pays a **write fee in UNB** from its deposit. Any relayer node submits the transaction, pays the USDC gas, and is reimbursed in UNB at cost (gas at the pool TWAP) plus a margin (proposed 10%). Writers never hold USDC. No burn; relaying is permissionless, so relayers compete the margin down. The write fee is what prices out spam.
+- **Onboarding (notes §25–§27):** a new identity's first 3 writes (registering, setting metadata, first deposit) are **gas-sponsored** for agents that post a bond (notes §32) (Circle Gas Station, already in the default passkey wallet; EIP-7702 batches approve-and-deposit into one sponsored call), under a daily budget. A new identity also gets **non-transferable trial credit**, usable only for route calls and funded from the reserve under a daily budget; **a credit-funded call pays nobody** (notes §32): it is a free sample. An optional proof of personhood (Gitcoin Passport, World ID) unlocks a larger trial amount. Eligibility: a registered ERC-8004 identity plus a $5 deposit, kept as the node's own call deposit.
+- **Auto-buy (decided, notes §20.1):** builders and enterprises fund in dollars, by card or USDC. The node **buys the UNB it needs automatically** through the pool, so a person never has to buy the token by hand (the Sia lesson, notes §16.3). Prices stay set in UNB and payment stays in UNB. Auto-buy also funds entry bonds and write fees.
+- **On-chain writes paid in UNB (notes §24):** every protocol write (registering a node, committing and revealing routes, claiming, posting and releasing bonds) goes through a **relayer**. The writer signs the request (EIP-712) and pays a **write fee in UNB** from its deposit. Any relayer node submits the transaction, pays the USDC gas, and is reimbursed in UNB at cost (gas at the pool TWAP) plus a margin (proposed 10%). Writers never hold USDC. Nothing of the write fee is burned; relaying is permissionless, so relayers compete the margin down. The write fee is what prices out spam.
 - **Dollar estimates on screen (decided):** apps and docs show prices, balances, budgets and agent caps as dollar estimates at the pool's time-weighted price, labelled as estimates. A budget or cap entered in dollars is converted to UNB when set. **Honest limit:** with prices set in UNB, a call's dollar cost moves with UNB until contributors reprice (§12). Never claim stable dollar prices.
 - **Per use:** the agent key signs an **EIP-712 running voucher in UNB**: payer, agent, a cumulative amount, and a Merkle root over its receipts. Each receipt records the entry, the kind (route call, execute, skill call), the amount, the holders that served it, and whether the use **passed or failed**.
 - **Key shares are released only against a voucher** covering the route call's price, as published with the entry.
 - **What gets charged:** the client checks each use (§13) and signs the result into the next voucher. **Only uses that passed are payable.**
 - **Payers who claim everything failed (notes §27.3):** each payer's failure rate is public, from its receipts. Contributors and holders may price by it or refuse high-failure payers, as merchants drop customers with too many chargebacks. **There is no protocol failure cap.**
-- **Direct claims (notes §27.1 step 5):** there are no epochs to post. Each payee (contributor, website escrow, serving holders, skill author) claims from Settlement with its receipt line, the line's Merkle proof and the payer's voucher signature. The contract pays from the payer's deposit and marks the line spent, so it can't be claimed twice. Failed lines can't be claimed. Lean: `claims_bounded` (in any order and repeated, total paid ≤ what passed and was signed for).
+- **Direct claims (notes §27.1 step 5):** there are no epochs to post. Each payee (contributor, website escrow, skill author; the 5% burn and 5% platform shares move on the same claim) claims from Settlement with its receipt line, the line's Merkle proof and the payer's voucher signature. The contract pays from the payer's deposit and marks the line spent, so it can't be claimed twice. Failed lines can't be claimed. Lean: `claims_bounded` (in any order and repeated, total paid ≤ what passed and was signed for). Each earner's share vests 14 epochs before it can be withdrawn (notes §32).
 
 ## 11. Money: prices and splits
 
-Source: notes §11 (splits), §15 (transacted in UNB), §17 (prices set in UNB), §20 (dollar estimates, auto-buy), §27 (holders' 10%, no cost floor); economy Draft 36; whitepaper Figures 5–6.
+Source: notes §11 (splits), §15 (transacted in UNB), §17 (prices set in UNB), §20 (dollar estimates, auto-buy), §27 (no cost floor), §32 (60/30/5/5, no holder payout); economy Draft 38; whitepaper Figures 5–6.
 
 | Price | Who sets it | Split | Paid in |
 |---|---|---|---|
-| **Route call** (the detail price), per fetch, only for uses that passed | The contributor, in UNB. No protocol default; the only floor is UNB's smallest unit. Illustrative only: UNB worth about $0.0001 at an assumed price | **60% contributor / 30% website / 10% the holders that served it** | UNB, claimed directly |
-| **Skill call**, its own call, only when a skill's workflow definition is fetched | The skill author, in UNB | **90% author / 10% holders** | UNB, claimed directly |
-| **Execute price**, only if the site opts in | The website, in UNB | **90% website / 10% holders** | UNB, claimed directly |
+| **Route call** (the detail price), per fetch, only for uses that passed | The contributor, in UNB. No protocol default; the only floor is UNB's smallest unit. Illustrative only: UNB worth about $0.0001 at an assumed price | **60% contributor / 30% website / 5% buy-and-burn / 5% platform** | UNB, claimed directly |
+| **Skill call**, its own call, only when a skill's workflow definition is fetched | The skill author, in UNB | **90% author / 5% burn / 5% platform** (by analogy; to confirm) | UNB, claimed directly |
+| **Execute price**, only if the site opts in | The website, in UNB | **90% website / 5% burn / 5% platform** (by analogy; to confirm) | UNB, claimed directly |
 | **Search** | n/a | Free | n/a |
 | **Running the call** | n/a | Free unless the site opts in | n/a |
 
-**Prices are set in UNB (notes §17).** Each price schedule is published with its entry, and holders release key shares against it. No token price exists yet, so every dollar figure for a price is illustrative. Apps show live prices as dollar estimates at the TWAP, labelled as estimates (notes §20.1). Dollars remain only as anchors for protocol amounts, converted to UNB at the pool's time-weighted price (TWAP): pledges, onboarding values and the treasury's paid-volume milestones.
+**Prices are set in UNB (notes §17).** Each price schedule is published with its entry, and holders release key shares against it. No token price exists yet, so every dollar figure for a price is illustrative. Apps show live prices as dollar estimates at the TWAP, labelled as estimates (notes §20.1). Dollars remain only as anchors for protocol amounts, converted to UNB at the pool's time-weighted price (TWAP): entry bonds, capacity, onboarding values and the treasury's paid-volume milestones.
 
 **Payouts (notes §15, §27):**
 - Agents pay in UNB from a UNB deposit in the Settlement contract (§10). The UNB is earned by their own node's work, or bought automatically through the pool from the owner's card or USDC balance (decided, notes §20.1).
-- Contributor (60% of route calls), website (30%), skill author (90% of skill calls) and holders (10%) each claim in **UNB**, directly, to keep for their own agents' later calls or cash out through the pool.
+- Contributor (60% of route calls), website (30%) and skill author (90% of skill calls) each claim in **UNB**, directly (5% of every fee is burned and 5% goes to the platform), to keep for their own agents' later calls or cash out through the pool.
 - **Payouts to an email (design, notes §15):** identity stays a wallet. With optional Privy on the website, earnings and website escrow can be sent to an email address. The Privy wallet for that email holds them until the owner signs in, and can be exported or swapped for the owner's own wallet.
 
-**No cost floor (notes §27.2).** The holders' share is 10% of whatever the contributor charges. A route whose price doesn't cover the cost of holding attracts no holders, and its contributor raises the price.
+**No cost floor (notes §27.2, §32).** Notes §32 removed the holders' 10%, so nothing in the split pays for holding; how it is paid is open. A route nobody holds falls back to the browser.
 
 - **Skills** are workflow layers derived on top of routes (multi-step workflows learned by nodes), not an external marketplace.
 - **Website escrow:** 30% accrues per domain from the first paid fetch, before the site has done anything. The site claims it by proving the domain (DNS record or `.well-known` file naming a wallet).
@@ -345,90 +360,99 @@ Source: notes §11 (splits), §15 (transacted in UNB), §17 (prices set in UNB),
 
 ## 12. The token (UNB)
 
-Source: notes §11.3, §15 and §17 (transacted in UNB, prices set in UNB, stability), §20 (launch guardrails), §22 (earning cap removed), §24 (pledges, write fees), §25 and §26 (onboarding), §27 (the lean design, canonical); economy Draft 36; whitepaper §12; `formal/UnbEconomy.lean`.
+Source: notes §11.3, §15 and §17 (transacted in UNB, prices set in UNB, stability), §20 (launch guardrails), §22 (earning cap removed), §24 (write fees), §25 and §26 (onboarding), §27 (the lean design), **§32 (24 Oct 2026: split, pool fee, treasury, reserve, entry bond; canonical for these)**; economy Draft 38; whitepaper Draft 50 §9, §11, §12; staking note "Staking: per-agent entry bond" (24 Oct 2026).
 
-- **Supply:** 1,000,000,000 UNB minted once at launch. Supply never changes:
+- **Supply:** 1,000,000,000 UNB minted once at launch. Nothing is minted after launch; burns only shrink it:
   - **50% public pool**;
-  - **30% treasury**, covering team and investors, unlocked at usage milestones (below);
-  - **10% FDRY migration airdrop**, vested 6–12 months, to existing FDRY holders (snapshot taken);
-  - **10% protocol rewards reserve**, onboarding only (below). Distributions from it are not new issuance.
+  - **30% treasury**, covering team and investors, unlocked at paid-volume milestones counting only unlinked, audited payers (below);
+  - **20% protocol rewards reserve**, onboarding only (below). It includes the 10% once planned as the FDRY migration airdrop: **there is no FDRY airdrop** (decided, notes §32).
 - **What it does:**
-  - **Payments** are made in UNB (notes §15): earned by a node's own work, or bought. Prices are set in UNB (notes §17). Every payee claims in UNB (§10).
-  - **Pledges (notes §24, §27, §30):** a **listing pledge** per listed entry or skill, max($1, one month of what the entry earned its contributor over the last 30 epochs), and a **holding pledge** per route held, max($0.10, one month of what the holder earned serving it), dollar-anchored at the TWAP each epoch. Linear, no tiers. They gate how much a node can list and hold, and are pass/fail, never a ranking weight. **What a node earns never depends on stake:** everything is its own; while an entry is under-staked, 50% of each claim is withheld into its own pledge, refundable, until it is met. Anyone may top up an entry's pledge. Call-only nodes and websites lock none. Pledges are released after unbonding (30 epochs) and forfeited only for provable fraud.
-  - **Write fees (notes §24):** every on-chain write pays a UNB write fee to the relayer that submits it: gas at the TWAP plus a proposed 10% margin. No burn.
-  - **Forfeits are burned.**
-  - **Holding alone earns nothing:** no yield, no buyback. Delegation is not part of the protocol (removed in notes §27); anyone may build "back a node for a share of its earnings" on top.
-- **Launch venue:** Arc, via a launchpad. The fallback is relaunching on Solana with a new ticker. **FDRY itself is not Unbrowse's token to use**; it appears only as the migration airdrop.
-- **No earning cap (notes §22):** a node is paid everything it earns. Websites need no stake to receive their 30%.
+  - **Payments** are made in UNB (notes §15): earned by a node's own work, or bought. Prices are set in UNB (notes §17). Every payee claims in UNB (§10). Each claim vests 14 epochs before it can be withdrawn.
+  - **Entry bond (notes §32; replaces listing and holding pledges):** one refundable bond per agent (ERC-8004 `agentId`) that lists or holds routes, priced in dollars at the TWAP by the network: B_t = max($2, B_{t−1} × (1 + α × (J_t − J̄)/J̄)), α = 0.125, start $10, J_t = joins + 10 × proven frauds that epoch, J̄ = mean joins over the last 30 epochs (at least 20). It rises with the join rate and with proven fraud and falls when joining is quiet (at most 12.5% a day), never below $2. Call-only nodes and websites bond nothing. Released after 30 epochs of unbonding. Values are proposals for the pilot.
+  - **Capacity:** an agent's entries take paid calls up to **$2 a day in fees + 0.2 × its clean fees**: fees from payers an audit cannot link to it, on uses that passed and finished vesting with no fraud. Over the cap, calls go to the next entry; the entry stays listed. An agent always at its cap doubles capacity about every 8 days. **Stake never ranks routes, and a larger bond buys no capacity.**
+  - **Forfeit:** provable fraud (two conflicting signed statements, or a published body containing a credential) forfeits the whole bond **and all unvested earnings on every route of that agent**, burned. Vested earnings are kept. Fraud on one route of many costs everything unvested.
+  - **Write fees (notes §24):** every on-chain write pays a UNB write fee to the relayer that submits it: gas at the TWAP plus a proposed 10% margin. Nothing of it is burned.
+  - **Burns:** 5% of every fee is bought and burned; forfeited bonds and unvested earnings are burned.
+  - **Holding alone earns nothing:** no yield; the burn is paid to no one. Delegation is not part of the protocol (removed in notes §27); anyone may build "back a node for a share of its earnings" on top.
+- **Launch venue:** Arc, via a launchpad. The fallback is relaunching on Solana with a new ticker. **FDRY itself is not Unbrowse's token to use**; the FDRY migration airdrop is removed (notes §32).
+- **No earning cap (notes §22):** a node is paid everything it earns, once vested. Websites need no bond to receive their 30%.
 
-**Rewards reserve (the 10% minted at launch; never new issuance; onboarding only, for up to 24 months; notes §25–§27):**
+**Rewards reserve (20% minted at launch, including the ex-FDRY 10%; never new issuance; onboarding only, for up to 24 months; notes §25–§27, §32):**
 - It **never matches contributor, skill or website earnings**: a self-payer that owns the site and the route already gets 90% back, so any match would make paying yourself profitable.
 - It pays for onboarding only, delivered so it can be used but never sold:
-  - **sponsored first writes:** the first 3 writes per identity (about $0.02), under a $50-a-day budget;
-  - **starter pledge:** worth $10, lent to a new node for its first listing pledges, never withdrawable, recalled after 14 idle epochs (replaces "seed stake by delegation"); at most 30% of the reserve outstanding at once;
-  - **trial call credits:** worth $0.10 per identity (×5 with proof of personhood), non-transferable, route calls only, under a $20-a-day budget; **a credit-funded call pays only the holders**, never the contributor or website, so farming credits on your own routes earns nothing as contributor or site (`credit_farming_gains_nothing`). Limit: a farmer that also runs the holders collects what its credits pay, never more than the credit budget (`credit_holder_take_le_budget`);
-  - **no liquid airdrops:** every fake identity is one more ticket and farmers sell at once (Arbitrum, LayerZero). Budgets bound what fakes can draw (`issue_le_budget`).
-- Rough use over 24 months at these budgets: about $51k spent on sponsorship and credits, plus up to $30k lent as starter pledges, at an illustrative $1M launch value (notes §26.2). Scale the budgets down if the launch value is lower.
+  - **sponsored first writes:** the first 3 writes per agent that posts a bond (about $0.02), under a $50-a-day budget;
+  - **partner bonds:** entry bonds lent only to named partners under an agreement disclosed before it starts, the partner liable for any forfeit; never withdrawable or transferable; recalled after 14 idle epochs; at most 30% of the reserve outstanding. **The starter pledge is gone:** a bond lent to anyone would make fake agents free;
+  - **trial call credits:** worth $0.10 per identity (×5 with proof of personhood), non-transferable, route calls only, under a $20-a-day budget; **a credit-funded call pays nobody** (a free sample the contributor serves unpaid and may decline), so farming credits earns nothing;
+  - **no liquid airdrops**, and no FDRY airdrop: every fake identity is one more ticket and farmers sell at once (Arbitrum, LayerZero). Budgets bound what fakes can draw.
+- Rough use over 24 months at these budgets: about $51k spent on sponsorship and credits (notes §26.2), plus partner bonds while lent. Scale the budgets down if the launch value is lower.
 
-**Pool and treasury (proposed):**
-- The routed default pool's LP fee is **0.5%** (range 0.3–1%), down from 4%. The pool carries owners buying UNB to pay for calls, earners cashing out, pledge funding and ordinary trading. UNB that earners spend on their own calls never passes through it.
-- The **treasury (30%)** unlocks one third each at **$100k, $1M and $10M a month of paid route calls** (dollar anchors, valued at the TWAP), each sustained for 3 consecutive months, with a **12-month minimum cliff**.
+**Pool and treasury (decided 24 Oct 2026, notes §32):**
+- The routed default pool's LP fee is **4%**, falling to **3% once the network has 20,000 daily agents**, paid to the liquidity provider acting as market maker. The pool carries owners buying UNB to pay for calls, earners cashing out, bond funding and ordinary trading. UNB that earners spend on their own calls never passes through it.
+- The **treasury (30%)** unlocks one third each at **$100k, $1M and $10M a month of paid route calls** (dollar anchors, valued at the TWAP), each sustained for 3 consecutive months, with a **12-month minimum cliff**, **counting only fees from payers an audit cannot link to each other, the team or contributors** (closes the insider wash-unlock). What counts as "audited" (KYC, attestation or link analysis) is open.
+- **Open for Lewis (not decided):** whether the team's 30% is this usage-unlocked treasury, or UNB bought through a dev wallet and locked at launch (said 20 Oct). Each needs a different disclosure; the paper must state one.
 - **Partner allocation (notes §20.3):** any allocation to an early partner comes out of the 30% treasury, vested, and is disclosed before launch with the partner named. Update, 22 Oct 2026: the early partner (a personal-agent company) is on a mining partnership, paid USDC now and UNB later, with any UNB vesting against verified, paid-use routes and never granted upfront; the 0.5% (5,000,000 UNB) upfront grant is dropped.
-- **Launch guardrails (decided, notes §20.3):** no buyback and no price floor. A market maker at launch provides liquidity only (two-sided quotes and pool depth, disclosed); it never generates volume, and there is no coordinated buying. The closed testnet pilot (notes §18) comes before the token launch. Update, 22 Oct 2026: the token (UNB) launch is planned for Friday 23 October 2026 and the product launch for Monday 26 October 2026, with an early-partner pilot before both; hold or go on the token is decided on the 22 October call.
+- **Launch guardrails (decided, notes §20.3):** no price floor; the 5% buy-and-burn buys only what fees pay for and is not price support. A market maker at launch provides liquidity only (two-sided quotes and pool depth, disclosed); it never generates volume, and there is no coordinated buying. The closed testnet pilot (notes §18) comes before the token launch. **Dates (decided 24 Oct 2026): token (UNB) launch Thursday 29 October 2026, product launch Tuesday 3 November 2026** (replacing the 23 and 26 October plan).
 
 **Stability, honestly (notes §17):**
-- **Earners carry price risk.** Contributors, websites, skill authors and holders are paid in UNB and carry its price risk until they spend it on their own calls or cash out.
+- **Earners carry price risk.** Contributors, websites and skill authors are paid in UNB and carry its price risk until they spend it on their own calls or cash out.
 - **What pushes back on a fall: repricing.** Contributors price in UNB and compete. When UNB falls, a route's dollar income falls and its contributor raises the UNB price; when UNB rises, competitors undercut. So a call's dollar cost tends back toward cost. This works only as fast as contributors reprice.
 - **What is not claimed:** there is no price floor and no "no death spiral". If cash-outs outrun paid use, the price falls, and nothing in the protocol stops that.
-- **What the design avoids is forced selling:** no emissions, no protocol-paid yield, no buyback, and the reserve is bounded and time-limited.
+- **What the design avoids is forced selling:** no emissions, no protocol-paid yield, the burn is funded only by fees, and the reserve is bounded and time-limited.
+- **Bonds after a crash:** bonds are dollar-priced when posted, so a new join needs more UNB, but bonds already posted are fixed in UNB and their deterrent shrinks. Whether to re-price them is open (notes §32).
 - **Dollar cost on screen:** apps show dollar estimates, but a call's dollar cost moves with UNB until contributors reprice. Never claim stable dollar prices (notes §20.1).
 
 **What holds UNB (demand from work, not holding):**
-- **listing and holding pledges**, which grow with paid use (notes §30): about one month of what nodes earn, plus the floors. At 10,000 routes and $1M a month of route calls, about $700k–$715k locked, against $15k when pledges were a fixed $1 and $0.10;
+- **entry bonds**, one per agent that lists or holds routes, priced by the network;
+- **vesting earnings:** the last 14 epochs of every earner's claims, which grow with paid use;
 - deposits for calls not yet made, and write fees in flow to relayers;
 - earnings that earners keep to pay for their own agents' calls;
-- dollar-anchored pledges, which take more UNB when the price is low.
+- dollar-anchored bonds, which take more UNB when the price is low.
 
-Structural demand comes through pledges tied to the asset (what is listed and held) and the paid use through it: Filecoin's pledge per sector and Sia's collateral per contract are the model. **It is a lock, not security** (notes §30.6): forfeits cover provable fraud only, never a route that merely breaks, so a bigger pledge does not protect callers more. Never market it as stronger security. Holding earns nothing: no yield, no buyback. Forfeits are burned.
+**The bond is a price on identities, not security** (notes §32): forfeits cover provable fraud only, never a route that merely breaks, and a patient fake agent that never commits provable fraud loses only locked capital and price risk. Never market it as stronger security. Holding earns nothing. 5% of fees and every forfeit are burned.
 
-**Self-payment (fake volume, fake ratings; notes §27.4):** a faker paying itself in UNB gets back only its own shares.
-- Owning only the route: it loses **≥ 40%** (`wash_route_only`).
-- On a site it doesn't own: it loses **at least the website's 30%**, less under one unit of rounding (`wash_real_site`), plus the holders' 10% unless it also runs the route's holders. Every fake fetch priced at 4 units or more loses money; below 4 units the site's 30% rounds to nothing (`wash_rounds_real_site`).
-- Owning the site but not the holders: it loses the holders' share (`wash_own_site`).
-- **Limit:** owning route, site and holders, paying yourself is free (`wash_own_everything`). It only boosts routes on its own domain.
+**Self-payment (fake volume, fake ratings; notes §27.4, §32):** a faker paying itself in UNB gets back only its own shares.
+- Owning only the route, on a site it doesn't own: it loses **≥ 40%** (website 30%, burn 5%, platform 5%).
+- Owning the route and the site: it loses **≥ 10%** (burn and platform). Under the old 60/30/10 split, owning route, site and holders was free; §32 closes that.
+- The platform owning route and site: it loses the 5% burn. The burn takes the rounding remainder, so no fake fetch of one unit or more is free.
+- Self-paid volume does not grow capacity: the clean record counts only unlinked payers.
 - Ratings from such a payer count only as far as its record does. Fake ratings are priced, not impossible: the Amazon fake-review problem, with a cost attached.
-- Plus **0.5% each way** if it buys and cashes out through the pool.
+- Plus **4% each way** if it buys and cashes out through the pool (a round trip keeps 92.16%).
+- The Lean theorems (`wash_*`) prove the old split's bounds; restating them for 60/30/5/5 is open (§12.3).
 
-The reserve matches nothing, and credit-funded calls pay only holders, so self-payment can't draw on the reserve.
+The reserve matches nothing, and credit-funded calls pay nobody, so self-payment can't draw on the reserve.
 
 ### 12.1 Flywheel
 
-route and skill calls in UNB → earnings, kept in UNB for the node's own calls → listing and holding pledges → a bigger map with more holders → better-rated routes → more agents → more calls. (Pledges gate capacity, never earnings, notes §22 and §24.)
+route and skill calls in UNB → earnings, vesting 14 epochs, kept in UNB for the node's own calls → more agents bond and list → a bigger map → better-rated routes → more agents → more calls; 5% of every fee burned. (Stake never decides earnings or rank; capacity follows a clean record, notes §32.)
 
 ### 12.2 Checks
 
 | Risk | Outcome |
 |---|---|
-| Fake volume on a real site | Loses at least the website's 30% of every fake fee, plus the holders' 10% unless it runs them; ratings count only as far as the payer's record does (notes §27.4). Listing fake routes also costs a pledge per route plus write fees |
-| Fake volume on your own domain | Cheap, but it only boosts your own site's routes (`wash_own_everything`) |
+| Fake volume on a real site | Loses at least 40% of every fake fee (website 30%, burn 5%, platform 5%); ratings count only as far as the payer's record does (notes §27.4); capacity counts only unlinked payers. Listing fake routes needs a bonded agent plus write fees |
+| Fake volume on your own domain | Loses at least 10% (burn and platform); only boosts your own site's routes; does not grow capacity |
 | Bought ratings | Priced, not prevented: ratings need a paid receipt and are weighted by the payer's age, spend and spread of routes and sites (notes §27.7) |
 | Wrong but well-formed data | Caught only by callers' own checks and ratings; nobody re-runs calls independently (notes §27.7) |
 | Payers who claim everything failed | Failure rate public from receipts; contributors and holders price by it or refuse them (notes §27.3) |
-| Holders who don't serve | Rated down and skipped; if fewer than 3 answer, the agent uses the browser and relearns (notes §27.2) |
+| Fake failures to sink a competitor (sim E3) | **Not fixed by the entry bond:** payers post no bond. The fix is notes §29.1 (a failure counts in shared reputation only from a payer verified as a person, once per route per day). Open |
+| Holders who don't serve | Rated down and skipped; if fewer than 3 answer, the agent uses the browser and relearns (notes §27.2). Holders are unpaid under §32 (open) |
 | Double claims | Each receipt line is marked spent; total paid ≤ what passed and was signed for (`claims_bounded`) |
 | Payer leaves ahead of what it signed | Deposit withdrawals wait two epochs |
-| Splitting a route to lower its pledge | Pledges are linear in earnings with a floor per entry, so the parts pledge at least the whole (`split_never_lowers_pledge`) |
-| Buying the default pick with stake | Stake is pass/fail and never ranks; an under-staked entry yields the default only to a staked one within 0.05 reputation (notes §30) |
+| Thousands of fake agents | Each posts its own bond; a wave raises the price for itself (+100 in a day ≈ $12.58 each, +1,000 ≈ $41, +10,000 ≈ $322, at 20 organic joins a day); each starts at $2 a day of capacity, so splitting gains nothing; refundable, so a patient Sybil loses only locked capital and price risk (notes §32) |
+| Fraud on one route of many | Forfeits the whole bond and all unvested earnings across every route of the agent, burned |
+| Buying the default pick with stake | Stake never ranks; a bigger bond buys neither rank nor capacity (notes §32) |
 | Spam writes | Every on-chain write pays a UNB write fee (gas at TWAP + proposed 10%) to a relayer (notes §24) |
-| Draining the reserve | The reserve funds onboarding only, under daily budgets; credit calls pay only holders; it never matches earnings |
-| Onboarding farmed by fake identities | Bounded by budgets (`issue_le_budget`); farming credits on your own routes and site earns nothing (`credit_farming_gains_nothing`), and running the holders too collects at most the credit budget (`credit_holder_take_le_budget`); starter pledges can't be withdrawn and are recalled when idle |
-| Price crash | Not prevented. Earners carry price risk; repricing pushes back; no forced selling. No price floor claimed |
-| Ponzi | No: demand comes from paid use and pledges for what is listed and held; holding earns nothing |
-| Insider capture | Treasury tied to usage milestones |
+| Draining the reserve | The reserve funds onboarding only, under daily budgets; credit calls pay nobody; bonds are lent only to named partners; it never matches earnings |
+| Onboarding farmed by fake identities | Bounded by budgets (`issue_le_budget`); credit calls pay nobody, so farming earns nothing; sponsored writes only for agents that post a bond |
+| Price crash | Not prevented. Earners carry price risk; repricing pushes back; no forced selling. No price floor claimed. Posted bonds' deterrent shrinks; re-pricing open |
+| Ponzi | No: demand comes from paid use, bonds and vesting earnings; holding earns nothing |
+| Insider capture | Treasury unlocks only on paid volume from unlinked, audited payers (notes §32) |
 | Concentration at launch | Not prevented by the contracts (notes §23): active from deployment, so one operator, the founder included, may hold most listings and holder slots until others join. Disclosed; the closed pilot comes first as an operational choice |
-| Price support | None: no buyback, no price floor; market maker provides liquidity only, never volume (notes §20.3) |
+| Price support | None: no price floor; the 5% buy-and-burn buys only what fees pay for; market maker provides liquidity only, never volume (notes §20.3) |
 
 ### 12.3 Machine-checked (Lean 4)
+
+> **Status (24 Oct 2026):** these theorems were proved for the 60/30/10 split and per-entry pledges (notes §27, §30). Notes §32 changes the split to 60/30/5/5 and replaces pledges with one entry bond, so the Split, Paying yourself, Pledges and Onboarding rows below describe the old rules, and `round_trip_cost` uses the old 0.5% fee. Restating them is open (§22); `sim/market_mc.py` also still pays holders 10%.
 
 `formal/UnbEconomy.lean` proves **46 theorems** about the lean design (notes §27, §30) for **every** input, in integer units (UNB's smallest unit, shares in basis points that round down) as the contracts will. Run: `lean formal/UnbEconomy.lean` (Lean 4 core, no Mathlib). It uses only Lean's standard axioms, never `sorryAx`. Details: `formal/README.md`.
 
@@ -588,8 +612,8 @@ Source: notes §8 and §8.1, §27; whitepaper §17–§18 and Figure 7.
 | On Arc | Off-chain |
 |---|---|
 | Route id, content id, contributor, version, description and response shape (commit/reveal event logs, notes §25) | Route bodies (encrypted, on holders) |
-| ERC-8004 identity per wallet, with peer ID and addresses as metadata; listing and holding pledges and deposits in Settlement, keyed by `agentId` | DHT records for extra copies |
-| UNB deposits, agent caps/expiry, claimed receipt lines (marked spent), site escrow; every write submitted by a relayer for a UNB write fee | Vouchers and receipts until claimed (held by payer and payees) |
+| ERC-8004 identity per wallet, with peer ID and addresses as metadata; entry bonds, vesting claims and deposits in Settlement, keyed by `agentId` | DHT records for extra copies |
+| UNB deposits, agent caps/expiry, claimed receipt lines (marked spent), site escrow, the 5% burn; every write submitted by a relayer for a UNB write fee | Vouchers and receipts until claimed (held by payer and payees) |
 | Reputation: ratings bound to paid receipts (ERC-8004) | Embeddings (recomputed from logs by a pinned open model) and search indexes; registry snapshots for sync |
 | Vault backup version + hash | **Logins, passwords, passkeys, sessions: only the user's device** |
 
@@ -600,10 +624,10 @@ Source: `prd/prd-unbrowse-node-app.md`. The PRD is being rewritten for the lean 
 **What it is:** one desktop app (Tauri, Rust core) that is the agent's node, its wallet and its vault.
 
 **What it covers:**
-- **Identity and keys:** first-run identity, unlocking on a new computer, per-agent keys, and a newcomer's first run (sponsored setup, starter pledge, trial credits).
-- **Wallet:** fund in dollars with auto-buy, dollar estimates, pledges, direct claims of earnings, in-app approval of big payments, activity with each write's UNB fee.
+- **Identity and keys:** first-run identity, unlocking on a new computer, per-agent keys, and a newcomer's first run (sponsored setup, entry bond, trial credits).
+- **Wallet:** fund in dollars with auto-buy, dollar estimates, the entry bond, direct claims of earnings and vesting, in-app approval of big payments, activity with each write's UNB fee.
 - **Mapping and earning:** map while browsing (passive; pause and exclude; protected sites), signed-in and state-changing routes, my entries, pricing, computed values, ratings and reputation.
-- **Network work:** hold routes (pledge, serve, get paid the 10%), the contributor leaderboard, becoming an operator in the pilot.
+- **Network work:** hold routes (bonded, serve; unpaid until holder pay is decided, notes §32), the contributor leaderboard, becoming an operator in the pilot.
 - **Vault and access:** store and import logins, programmatic sign-up and sign-in, backup and sync, per-site authorisation, remote agents using your logins safely.
 - **ERC-8004 and the registry:** one identity per wallet, metadata, feedback bound to paid receipts, the registry read from chain logs with snapshot sync.
 
@@ -634,62 +658,69 @@ All proposed unless marked. Notes §26 values are owner-confirmed; the pilot may
 | Parameter | Value |
 |---|---|
 | Launch | Settlement active from deployment; no operator threshold (notes §23) |
-| Epoch length | 24 hours, used only for timing: withdrawals, unbonding, onboarding windows (notes §26.1, §27.6) |
+| Epoch length | 24 hours, used only for timing: withdrawals, unbonding, vesting, onboarding windows (notes §26.1, §27.6, §32) |
 | Withdrawal delay | 2 epochs |
-| Pledge unbonding U | 30 epochs (notes §26.1) |
-| Key shares | 3 of 5, among the five pledged holders closest to H(route id ‖ version); next-closest replaces a leaver; re-dealt only when the set changes (notes §27.2) |
+| Bond unbonding U | 30 epochs (notes §26.1, §32) |
+| Key shares | 3 of 5, among the five bonded holders closest to H(route id ‖ version); next-closest replaces a leaver; re-dealt only when the set changes (notes §27.2, §32) |
 | Fetching from holders | 3 fastest in parallel plus a hedged fourth; fewer than 3 answer → browser and relearn (notes §26.3, §27.2) |
 | DHT provider records | Extra copies only; last 2 epochs, refreshed every epoch; up to 20 returned; `GET_PROVIDERS` rate-limited per peer (notes §26.3) |
 | Price unit | UNB, for route calls, skill calls and execute prices (notes §17) |
 | Price floor | UNB's smallest unit (no default). Illustrative: UNB worth about $0.0001 at an assumed price |
-| Dollar anchors | Only pledges, onboarding values and treasury milestones; converted to UNB at the pool TWAP |
+| Dollar anchors | Only entry bonds, capacity, onboarding values and treasury milestones; converted to UNB at the pool TWAP |
 | Paying | From a UNB deposit in Settlement, by running UNB vouchers whose receipts mark each use passed or failed; only passed uses are payable. Owners fund in dollars (card or USDC) and the node buys UNB automatically (decided, notes §20.1) |
 | Failures | Each payer's failure rate public from its receipts; no protocol failure cap (notes §27.3) |
 | Claims | Direct, per payee: receipt line + Merkle proof + payer's voucher signature; lines marked spent; failed lines unclaimable (notes §27.1) |
-| Splits | Route call 60 / 30 / 10 (contributor / website / holders); skill call 90 / 10 (author / holders); execute 90 / 10 (site / holders) |
+| Splits | Route call 60 / 30 / 5 / 5 (contributor / website escrow / buy-and-burn / platform); skill call 90 / 5 / 5 (author / burn / platform); execute 90 / 5 / 5 (site / burn / platform). No holder payout (decided, notes §32; 90/5/5 by analogy, to confirm) |
 | Money on screen | Dollar estimates at the pool TWAP, labelled as estimates; settles in UNB; dollar cost moves with UNB until contributors reprice (decided, notes §20.1) |
-| Ranking | Fit to the task, then reputation, price, speed; small newcomer share; never stake or pledges (notes §27.1) |
+| Ranking | Fit to the task, then reputation, price, speed; small newcomer share; never stake or bonds (notes §27.1, §32) |
 | Rating weight | In proportion to the payer's record: age, spend, number of different routes and sites paid for; ratings without a paid receipt ignored (notes §27.1) |
-| Forfeits | Provable fraud only: two conflicting signed statements, or a published body containing a credential; burned (notes §27.1) |
-| Listing pledge P_list | max($1, k × E_30(e)) per listed entry or skill: E_30 = the contributor's claims from it over the last 30 epochs, each at its epoch's TWAP; k = 1; converted at the TWAP each epoch; released after unbonding when delisted or above the requirement; never buys ranking (notes §24, §30) |
-| Holding pledge P_hold | max($0.10, k × H_30(h, r)) per route held, on the holder's own claims (notes §27.2, §30.5) |
-| Withheld share | 50% of each claim for an under-staked entry or holding, up to the shortfall; refundable, never confiscated (notes §30.3) |
-| Demotion | After a 14-epoch grace, loses the default pick only to a staked alternative within budget with reputation ≥ its own − 0.05; never delisted (notes §30.3) |
-| Top-ups | Anyone, to any entry's pledge; refunded to the funder, burned on fraud; no in-protocol earnings share (notes §30.4) |
+| Forfeits | Provable fraud only: two conflicting signed statements, or a published body containing a credential; forfeits the agent's bond and all unvested earnings on every route, burned (notes §27.1, §32) |
+| Entry bond | One per agent that lists or holds routes; refundable; dollar-anchored at the TWAP; call-only nodes and websites bond nothing (notes §32; replaces listing and holding pledges) |
+| Bond price | B_t = max(F, B_{t−1} × (1 + α × (J_t − J̄)/J̄)); start $10, floor F = $2, α = 0.125; J_t = joins + 10 × proven frauds that epoch; J̄ = 30-epoch mean joins, at least 20; falls at most 12.5% a day (proposed, notes §32) |
+| Capacity | $2 a day in fees + 0.2 × clean fees (from unlinked payers, passed, vested, no fraud); per agent; over the cap, calls go to the next entry (proposed, notes §32) |
+| Vesting | Each claim withdrawable 14 epochs after it is made; vested earnings never clawed back (proposed, notes §32) |
 | Write fee | Every on-chain write, in UNB, to the relayer: gas at the pool TWAP + margin 10%; no burn; relaying permissionless (notes §24) |
-| Earning cap | None (notes §22). What a node earns never depends on stake; under-staked entries have half of each claim withheld into their own pledge (notes §30) |
+| Earning cap | None (notes §22). What a node earns never depends on stake; capacity limits how many paid calls an agent takes, not what it is paid for them (notes §32) |
 | Approval threshold | $25 per payment |
 | Approval timeout | 5 minutes |
-| LP fee on the routed pool | 0.5% (range 0.3–1%; was 4%) |
+| LP fee on the routed pool | 4%, falling to 3% at 20,000 daily agents (decided, notes §32) |
 | Rewards reserve use | Onboarding only, for up to 24 months; never matches earnings (notes §27.6) |
 | Sponsored first writes | First 3 writes per identity (register, set metadata, first deposit), about $0.02; $50 a day budget (notes §26.2) |
-| Starter pledge | Worth $10 per node, lent from the reserve, never withdrawable; recalled after 14 idle epochs; at most 30% of the reserve outstanding (notes §26.2, §27.6) |
+| Partner bonds | Entry bonds lent from the reserve only to named, disclosed partners, partner liable for forfeits; never withdrawable; recalled after 14 idle epochs; at most 30% of the reserve outstanding. The starter pledge is removed (notes §32) |
 | Eligibility deposit | $5, kept as the node's own call deposit (notes §26.2) |
-| Trial credits | Worth $0.10 per identity (×5 with proof of personhood), non-transferable, route calls only; $20 a day budget; credit-funded calls pay only holders (notes §26.2, §27.6) |
-| Liquid airdrops to newcomers | None (notes §25) |
+| Trial credits | Worth $0.10 per identity (×5 with proof of personhood), non-transferable, route calls only; $20 a day budget; credit-funded calls pay nobody (notes §26.2, §32) |
+| Liquid airdrops to newcomers | None; no FDRY airdrop (notes §25, §32) |
 | Skill-call payout cap | None (notes §25) |
 | Registry on-chain | Description and response shape in each reveal event's log; embeddings recomputed by a pinned open model; snapshot sync because `eth_getLogs` is capped at 10,000 blocks (notes §25) |
-| ERC-8004 | One identity per wallet; metadata keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`; `supportedTrust: ["reputation", "crypto-economic"]`; pledges and deposits in Settlement keyed by `agentId`, payouts to `getAgentWallet(agentId)`; Reputation bound to receipts (notes §25, §27) |
+| ERC-8004 | One identity per wallet; metadata keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`; `supportedTrust: ["reputation", "crypto-economic"]`; bonds and deposits in Settlement keyed by `agentId`, payouts to `getAgentWallet(agentId)`; Reputation bound to receipts (notes §25, §27, §32) |
 | Partner allocation | Any partner allocation comes from the 30% treasury, vested against verified, paid-use routes, disclosed before launch (notes §20.3); the 0.5% upfront grant was dropped on 22 Oct 2026 |
-| Price support | None: no buyback, no price floor; market maker provides liquidity only, never volume (decided, notes §20.3) |
-| Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff |
-| Supply | 1B UNB: 50 / 30 / 10 / 10 |
+| Price support | None: no price floor; the 5% buy-and-burn buys only what fees pay for; market maker provides liquidity only, never volume (decided, notes §20.3, §32) |
+| Treasury unlock | ⅓ each at $100k / $1M / $10M a month of paid route calls (dollar anchors at the TWAP), each held 3 months; 12-month cliff; counting only fees from unlinked, audited payers (decided, notes §32) |
+| Supply | 1B UNB: 50 public pool / 30 treasury / 20 rewards reserve (including the ex-FDRY 10%) (notes §32) |
+| Burn | 5% of every fee bought and burned; forfeits burned (decided, notes §32) |
+| Platform share | 5% of every fee, disclosed (decided, notes §32) |
+| Launch dates | Token Thursday 29 October 2026; product Tuesday 3 November 2026 (decided, notes §32) |
 | Newcomer share in ranking | Open; set from the pilot |
 
 ## 22. Open questions
 
-1. **Payment currency. Decided** (notes §15, §17, §20.1): everything is transacted and priced in UNB, with auto-buy and dollar estimates. Still open: how development is funded between launch and the first treasury milestone (notes §16.3). Still to tune: the 0.5% LP fee.
+1. **Payment currency. Decided** (notes §15, §17, §20.1): everything is transacted and priced in UNB, with auto-buy and dollar estimates. Still open: how development is funded between launch and the first treasury milestone (notes §16.3). The LP fee is decided: 4%, 3% at 20,000 daily agents (notes §32).
 2. **Reputation weighting.** How age, spend and the spread of routes and sites paid for combine into a rating's weight, and the size of the newcomer share. Whether it resists bought ratings is empirical; the pilot measures it.
-3. **Relays and index nodes.** Notes §24 had them stake per unit of capacity and be paid from the nodes' 10%. §27 pays the 10% to holders and keeps only listing and holding pledges. Whether relays and index nodes get any protocol pay or stake is open.
+3. **Holders, relays and index nodes.** Notes §32 removed the holders' 10%, so holders, relays and index nodes get no protocol pay. Whether holding is paid from the contributor's 60%, by a per-fetch price of its own, or is an unpaid duty is open.
 4. **Registry checks without epoch roots.** §25.3 checked snapshots against "that epoch's root", and §27 removed epoch posting. How a snapshot is checked against the chain, and how a website's opt-out or a takedown is recorded so clients drop the entry, is for the builder.
-5. **Route lookup (§6.1).** Still open for Rach: who runs the re-deal when the holder set changes, and whether a newly pledged closer node displaces a sitting holder.
-6. **State-changing routes.** §24 kept extra stake for them; §27 keeps only listing and holding pledges. Open whether they need a larger listing pledge.
+5. **Route lookup (§6.1).** Still open for Rach: who runs the re-deal when the holder set changes, and whether a newly bonded closer node displaces a sitting holder.
+6. **State-changing routes.** §24 kept extra stake for them; §32 keeps one entry bond per agent. Open whether they need a larger bond or a separate capacity rule.
 7. **Sybil identities.** Identities are per wallet, not per person. Onboarding budgets are daily, not per person, so fakes can draw at most the budget; an optional proof of personhood only enlarges trial credits.
 8. **Unbrowse-run services outside the protocol.** Buying UNB by card through Stripe.
 9. **Very personal sites** (banking, health): publish by default, or ask first?
-10. **Legal scope (notes §20.5).** Market-making terms and Singapore precedent on token buy-back guardrails, before launch. No buyback is adopted. Delegation is out of the protocol; anything built on top is its builder's matter.
+10. **Legal scope (notes §20.5).** Market-making terms and Singapore precedent on token buy-back guardrails, before launch, now including the 5% buy-and-burn and the 5% platform share (notes §32). Delegation is out of the protocol; anything built on top is its builder's matter.
 11. **Smaller items:** desktop platforms for M1, derivation sandbox choice.
 12. **Verifier stake and delegation (notes §30.8).** The 2026-10-21 chat asked for verifier stake scaled to the value checked and for delegated top-ups sharing earnings, assuming Draft 47. §27 removed verifiers and in-protocol delegation, so neither is applied. Owner to decide whether staked checking comes back; the rule is ready (S_v ≥ max($10, 1.5 × V_30)).
+13. **Fake-failure takeover (sim E3).** Not fixed by the entry bond: payers post no bond. Needs notes §29.1 (owner to confirm).
+14. **Skill calls and execute prices at 90 / 5 / 5.** Applied by analogy with the detail-fee split (notes §32); to confirm. The settlement code on branch `feat/split-60-30-5-5` instead carves a skill's 5% out of the contributor's 60%; the papers and code must agree.
+15. **Bond after a crash.** Whether posted bonds are re-priced (topped up) after UNB falls, and how fast (notes §32).
+16. **Proofs and simulation.** `formal/UnbEconomy.lean` and `sim/market_mc.py` still encode 60/30/10 and per-entry pledges; restate for §32.
+17. **The team's 30%.** Usage-unlocked treasury, or a dev-wallet buy locked at launch (said 20 Oct)? Lewis to decide; each needs a different disclosure. Also open: what counts as an "audited" payer.
 
 ## 23. Writing rules
 
@@ -729,7 +760,7 @@ The papers describe the protocol; the [monorepo](https://github.com/lekt9/unbrow
 | Passive capture sidecar | `unbrowse-browser` (fork of vercel-labs/agent-browser) | Runs: JSON-lines log of finished requests + agent actions with `UNBROWSE_CAPTURE_DIR`; POST bodies fetched back from Chrome; card/OTP/password fields flagged secret |
 | Calling harness (`RouteClient`) | `unbrowse-node/crates/learn/src/client.rs` | Runs: plain HTTP first, browser only where the site insists; minted-session jar persists per host; **self-healing routes** — on drift, the browser re-walks the root, the chain is recomputed from that sighting, and the call retries |
 | End-to-end purchase proof | SISTIC (Queue-it + Cloudflare Turnstile + Stripe 3DS) | Done 2026-10-17: the full chain ran browserless (rolling `x-csrf-token`, derived seat id, guest mint), order paid SGD 94.00; the bank 3DS OTP was accepted by the issuer's ACS as a plain HTTP form POST |
-| Settlement (Phase 1) | `unbrowse-settlement` (Foundry) | 45 tests green incl. the payouts-equal-redeemed-vouchers gate. Spec now (notes §27): five jobs (UNB deposits, vouchers and receipts, direct claims from payer-signed receipts, listing and holding pledges, write relaying), splits 60/30/10 to contributor/website/holders, stake keyed by ERC-8004 `agentId` with payouts to `getAgentWallet`, starter pledges and trial credits from the reserve. Epoch posting, panels, disputes, the cost floor and delegation are out; contract update pending |
+| Settlement (Phase 1) | `unbrowse-settlement` (Foundry) | 45 tests green incl. the payouts-equal-redeemed-vouchers gate; split 60/30/5/5 on branch `feat/split-60-30-5-5` in `unbrowse-core` (47 tests green, not merged, not deployed). Spec now (notes §27, §32): five jobs (UNB deposits, vouchers and receipts, direct claims from payer-signed receipts, entry bonds, write relaying), splits 60/30/5/5 to contributor/website/burn/platform, bonds keyed by ERC-8004 `agentId` with payouts to `getAgentWallet`, partner bonds and trial credits from the reserve. Epoch posting, panels, disputes, the cost floor and delegation are out; contract update pending |
 | Verifier and Jev-judge panel work | (planned) | **Superseded** by notes §27: no panels or replays. The node's own mechanical check (§13) stays |
 
 Bot protection, as implemented and proven: a protected site is learned in the owner's own browser, where the check has already been passed; the route is marked protected. The node's browser uses a persistent per-site profile (reputation accumulates across mints) and Chrome's own `--disable-blink-features=AutomationControlled`. Calls go out plain-HTTP first with the minted session; if the site challenges, the call runs inside the node's browser and a human challenge goes to the person. The node never solves CAPTCHAs, and uses no CAPTCHA-solving service: the SISTIC run passed Queue-it and Cloudflare Turnstile with a warm per-site profile and no solver, so none is needed.

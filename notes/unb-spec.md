@@ -442,11 +442,15 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - Repeat demand comes naturally: an agent cannot know in advance which routes across the web it will need next, and websites' internal APIs drift over time. When a cached route breaks, the client falls back and fetches the current working entry from the index.
 
 ### 11.2 Skills are derived workflow layers with a separate fee
+
+> **Superseded by §32 (2026-10-24)** for the 60 / 30 / 10 split and 90 / 10 skill split (now 60 / 30 / 5 / 5 and 90 / 5 / 5, no holder payout).
 - **What a skill is:** a derived workflow layer indexed on top of routes (multi-step workflows learned and published by nodes as they work, not an external skills marketplace).
 - **Separate fee:** fetching a skill's workflow definition carries its own **skill fee** set in dollars by the skill's author, paid only when an agent fetches that skill and split **90% to the skill author, 10% to the nodes**.
 - **Detail fee split (60 / 30 / 10):** because skills have their own fee, each route detail fee splits cleanly **60% to the contributor** whose route entry was fetched, **30% to the website** (held in domain escrow for the relying party to claim per transaction later), and **10% to the nodes and verifiers**.
 
 ### 11.3 Token allocation (50 / 30 / 10 / 10), routed default AMM LP, and burned slashes
+
+> **Superseded by §32 (2026-10-24)** for the 10% FDRY migration airdrop (moved into a 20% rewards reserve; no FDRY airdrop) and the treasury milestones (now counting only unlinked, audited payers).
 - **Supply (1,000,000,000 UNB minted once at launch):**
   - **50% public pool** at launch;
   - **30% Treasury** (covering team and investors, vested);
@@ -497,6 +501,8 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
   - A site can opt out; its routes then leave the next root.
 
 ## 14. Paid in dollars, staked in UNB: self-sustaining with a token flywheel (owner approved 2026-10-18; supersedes "every payment converts into UNB")
+
+> **Superseded by §32 (2026-10-24)** for the 0.5% pool fee (now 4%, 3% at 20,000 daily agents).
 
 **Payouts**
 - Contributor (60% of detail fees), website (30%) and skill author (90% of skill fees) are paid in **USDC** by default. Any of them may opt to receive UNB, bought through the pool at settlement.
@@ -899,6 +905,8 @@ Owner: nodes that earn or serve must stake; stake "scales proportionate to disco
 - This is how storage networks bind the token to their asset: Filecoin pledges per sector stored, Sia locks collateral per contract (§16). It brings back §16's second condition, that earning needs the token locked against the asset, without the earning cap's newcomer losses (§21).
 
 ### 24.2 Who stakes, and how much
+
+> **Superseded by §32 (2026-10-24)** for listing and holding pledges (now one network-priced entry bond per agent).
 - **Listing a route (discovery).** Every entry a node makes discoverable in the live set needs a **listing pledge** P_list, locked while the entry is live (proposed: worth $1 per entry, dollar-anchored at the pool's TWAP).
   - A node's stake therefore scales with how much it makes discoverable, and so, indirectly, with what it earns.
   - The pledge is released, after unbonding, when the entry leaves the live set.
@@ -943,6 +951,8 @@ Owner: nodes that earn or serve must stake; stake "scales proportionate to disco
 Owner: sponsored gas and delegated staking for newcomers, small seeded amounts so they can stake and call; skill calls need no cap; solve the registry gaps with precedent or Arc-native features.
 
 ### 25.1 Onboarding: usable, never sellable
+
+> **Superseded by §32 (2026-10-24)** for trial credits paying holders (credit calls now pay nobody) and reserve-lent stake for any newcomer (bonds now lent only to named partners).
 Random airdrops of liquid UNB are not used. Every fake identity is one more ticket, and farmers sell at once; the large airdrops that went partly to farmers (Arbitrum, LayerZero) are the lesson. What newcomers get can be used for the network but not sold.
 
 1. **Sponsored first writes.** A new identity's first writes (registering its node, its first deposit) are gas-sponsored. Precedents: Circle Gas Station, which is Arc-native and already in the default passkey wallet; ERC-4337 paymasters; Cosmos fee grants.
@@ -991,6 +1001,8 @@ The cap on skill-call payouts per payer and author is removed. The self-payment 
 - **Epoch = 24 hours.** The 7-day challenge window is 7 epochs; unbonding and auto-stake vesting (30 epochs) are 30 days.
 
 ### 26.2 Onboarding (§25), sized against the reserve
+
+> **Superseded by §32 (2026-10-24)** for the starter pledge (removed; bonds lent only to named partners).
 At an illustrative $1M launch market cap, the 10% reserve is about $100k, and it also pays cost-floor top-ups for up to 24 months. So onboarding must be cheap per newcomer, and spent help must be small. Seed stake is lent, not spent.
 
 | Parameter | Value | Why |
@@ -1056,6 +1068,8 @@ This section is the canonical design. Where an earlier section conflicts, this o
    - *Parallel: bad sellers sink; fraud loses the deposit.*
 
 ### 27.2 Holders
+
+> **Superseded by §32 (2026-10-24)** for the holders' 10% and the per-route holding pledge (holders are now bonded agents, unpaid until decided).
 - Nodes **choose** which routes to hold. A holder locks a holding pledge ($0.10 per route) and is paid the 10% on fetches it serves.
 - A route version's key is split 3-of-5 among the five pledged holders closest to H(route id ∥ version). They also store the body, so a client computes whom to contact from chain data (§25.5).
 - When a holder leaves, the next-closest pledged node takes its share. The key is re-dealt only when the set changes.
@@ -1068,6 +1082,8 @@ This section is the canonical design. Where an earlier section conflicts, this o
 - **No protocol failure cap.**
 
 ### 27.4 Self-payment (fake volume, fake ratings)
+
+> **Superseded by §32 (2026-10-24)** for the 60 / 30 / 10 bounds (now ≥ 40% / ≥ 10% / the 5% burn; never free).
 - Paying your own route from another wallet loses the website's 30% on any site you don't own, plus the holders' 10% unless you also run its holders. That is at least 30% of every fake fee on a real site.
 - Ratings from such a payer count only as far as its record does.
 - On your own domain it is cheap, but it only boosts your own site's routes.
@@ -1083,6 +1099,8 @@ This section is the canonical design. Where an earlier section conflicts, this o
 - The panel-weight analysis as part of the design (the arXiv paper may keep it as related analysis).
 
 ### 27.6 Kept
+
+> **Superseded by §32 (2026-10-24)** for the starter pledge, credit calls paying holders and the 0.5% pool fee.
 - Fixed supply of 1B UNB, minted once (50/30/10/10); no buyback, no price floor, no yield for holding; slashes and forfeits burned.
 - Prices set in UNB, dollars on screen with auto-buy (§20.1); 0.5% pool fee; treasury milestones; partner allocation from the treasury.
 - Write fees through relayers (§24.3); listing and holding pledges (the reason to hold UNB, §24); payouts never depend on stake.
@@ -1177,6 +1195,8 @@ Owner: "how do we solve that by paralleling irl". Each fix copies what markets a
 
 ## 30. Pledges scale with earnings; stake is pass/fail (owner, 2026-10-21; amends the pledge amounts of §24 and §27)
 
+> **Superseded by §32 (2026-10-24)** for all of it: listing and holding pledges, withholding, demotion and top-ups are replaced by the entry bond.
+
 Owner (Lewis), with stif, 2026-10-21: every pledge was a fixed dollar amount, so UNB locked was the number of entries times $1, not the value moving through them. A route earning $1,000 a month was backed by $1. Agreed in chat: a linear pledge with no tiers; stake as a pass/fail bar, never a ranking weight; under-staked routes keep earning; the papers say plainly that the bigger pledge is a lock, not extra security.
 
 Where the chat assumed mechanisms that §27 removed (verifier panels, delegation in the protocol), this section applies the rule to the lean design and records the rest for the owner (§30.8).
@@ -1263,3 +1283,68 @@ The chat assumed the Draft 47 design, where staked verifiers checked calls in pa
 - Verifier security budget: $0 in the lean design, because there are no verifiers (§30.8).
 
 **Parameters (proposed, set from the pilot):** k = 1, W = 30 epochs, P_floor = $1, holding floor $0.10, s = 50%, grace 14 epochs, similarity margin 0.05 of reputation. If checking returns: σ = 3, m = 2, S_floor = $10.
+
+## 32. Economy decisions of 24 October 2026 (Steve decided, Lewis approved; supersedes the parts of §11, §14, §24–§27 and §30 marked "Superseded by §32")
+
+Steve (stif), who owns economy decisions, made these calls on 2026-10-24 at 02:03 SGT; Lewis approved ("go ham"). In the papers as whitepaper Draft 50, Phase 1 spec Draft 45 and economy Draft 38. Values marked *proposed* are for the pilot to tune. Worked numbers and fake-agent checks: "Staking: per-agent entry bond, with fake-agent checks" (24 Oct 2026).
+
+### 32.1 The decisions
+
+1. **Fee split 60 / 30 / 5 / 5:** contributor / site escrow / buy-and-burn / platform. **No holder payout**: the holders' 10% of §27 is removed. Skill calls and execute prices become 90 / 5 / 5 by analogy (to confirm).
+2. **Pool fee 4%**, dropping to **3% at 20,000 daily active agents** (supersedes the 0.5% of §14 and §27.6).
+3. **The 30% treasury unlocks on paid volume counting only unlinked, audited payers**: fees from payers an audit cannot link to each other, the team or contributors. This fixes the insider wash-unlock, where insiders could pay themselves to reach a milestone.
+4. **FDRY's 10% moves into the rewards reserve** (now 20%); **the FDRY airdrop promise is removed**. Supply: 50% public pool / 30% treasury / 20% rewards reserve.
+5. **Staking:** per-route listing and holding pledges (§24, §27, §30) are replaced by **one entry bond per agent, priced by the network**. Route capacity grows with a clean record; recent earnings vest over the fraud-detection window; proven fraud forfeits the bond and unvested earnings, burned. **Stake never ranks routes.** Rules in §32.2.
+6. **Dates:** token launch **Thursday 29 October 2026**; product launch **Tuesday 3 November 2026** (replacing 23 and 26 October).
+
+### 32.2 The entry bond (proposed values)
+
+- **Who bonds:** an agent (ERC-8004 `agentId`) that lists routes or skills, or holds and serves them. Call-only nodes and websites bond nothing. One bond covers every entry the agent lists.
+- **Price rule, one reaction parameter:**
+  - B_t = max(F, B_{t−1} × (1 + α × (J_t − J̄_t) / J̄_t)), with **start B_0 = $10, floor F = $2, α = 0.125**.
+  - J_t = joins in epoch t + 10 × proven frauds in epoch t (one fraud counts as ten joins).
+  - J̄_t = mean of J over the last 30 epochs, at least 20.
+  - Within a wave, each join pays the price the wave has already pushed up, never less than the epoch's opening price. A quiet epoch lowers the price by at most 12.5% (the EIP-1559 base-fee shape), never below $2.
+  - Dollar-anchored, converted to UNB at the pool TWAP when posted.
+- **Capacity:** an agent's entries take paid calls up to **$2 a day in fees + 0.2 × clean fees**, where clean fees are fees from payers an audit cannot link to the agent, on uses that passed and finished vesting with no fraud. Over the cap, calls go to the next entry; the entry stays listed. Capacity is per agent across its entries. An agent always at its cap: $2/day for 14 days, about $8 by day 30, $73 by day 60, $619 by day 90 (doubles about every 8 days once vesting starts). A larger bond buys no capacity.
+- **Vesting:** each claim is withdrawable **14 epochs** after it is made. Vested earnings are never clawed back.
+- **Unbonding:** **30 epochs** after the agent leaves, longer than vesting, so fraud found late still finds the bond.
+- **Forfeit:** provable fraud (unchanged definition: two conflicting statements signed by the same key, or a published body containing a credential) forfeits the **whole bond and all unvested earnings on every entry of that agent**, burned. All its entries stop being live. **Fraud on one route of many costs the agent everything unvested**, so no route is disposable. An accidental credential leak counts as fraud, so the node must scan bodies before publishing.
+- **Ranking:** stake and bonds never enter ranking (§27.1 stands).
+
+### 32.3 Sybil economics (simulation, 20 organic joins a day)
+
+| Event | Result |
+|---|---|
+| +100 agents in one day | about $12.58 each ($1.3k locked); next day's price about $16 |
+| +1,000 in one day | about $41 each ($41k locked); next day about $73 |
+| +10,000 in one day | about $322 each ($3.2M locked); next day about $635 |
+| 3 proven frauds in a day | +18.75%, to about $11.88 |
+| Quiet, 5 joins a day | $10 → $5 in 7 days → $2 floor by about day 16 |
+
+- Splitting into N agents buys N × $2 a day of fresh capacity for N bonds: capacity per bond dollar is constant, so splitting gains nothing.
+- Credit calls pay nobody, so trial credits give a fake agent nothing to extract. Sponsored first writes go only to agents that post a bond. Self-paid volume does not grow capacity (unlinked payers only).
+- **Honest limit:** the bond is refundable, so a patient fake agent that never commits provable fraud loses only locked capital and price risk. It prices identities; it does not punish unprovable harm.
+
+**Partner onboarding (Eden, 4,000–5,000 agents; 4,500 used):** at launch J̄ is small, so a partner's agents are a Sybil wave to the rule. All 4,500 on day 1 lock about $675k (about $150 each); 500 a day for 9 days about $177k (about $39); **150 a day over 30 days about $86k, about $19 an agent**. Organic joiners also pay up to about $19 during such a ramp. The reserve may instead lend bonds to a named partner under a disclosed agreement, the partner liable for forfeits, recalled after 14 idle epochs, at most 30% of the reserve lent.
+
+### 32.4 What it supersedes
+
+- §30 in full (listing and holding pledges scaled to earnings, withholding, demotion, top-ups) and the pledge amounts of §24 and §27.
+- The holders' 10% (§11.2, §27.2, §27.4) and credit calls paying holders (§25.1, §27.6): **credit-funded calls pay nobody**.
+- The starter pledge (§26.2, §27.6): bonds are lent only to named, disclosed partners.
+- The 0.5% pool fee (§14, §27.6): now 4%, 3% at 20,000 daily agents.
+- The FDRY migration airdrop (§11.3): removed; its 10% is in the rewards reserve.
+- Self-payment bounds (§27.4): on a site it does not own a faker loses ≥ 40%; owning route and site ≥ 10%; the platform owning both loses the 5% burn, which takes the rounding remainder, so paying yourself is never free.
+
+### 32.5 Open
+
+1. **Holder pay.** With the holders' 10% gone, nothing pays for holding and serving bodies and key shares. Unpaid duty of the contributor, paid from its 60%, or a per-fetch price of its own?
+2. **90 / 5 / 5 for skill calls and execute prices** is by analogy; confirm. The settlement branch `feat/split-60-30-5-5` carves a skill's 5% out of the contributor's 60% instead; papers and code must agree.
+3. **Bond after a crash.** Posted bonds are fixed in UNB, so their deterrent shrinks when UNB falls. Re-price on top-up, or accept?
+4. **Fake-failure takeover (sim E3) is not fixed by the bond.** Fake failures come from payers, who post no bond (E3: 240 fake failures a day take the best entry from 96% to 2% of picks). The fix is §29.1: a failure counts in shared reputation only from a payer verified as a person, once per route per day. Still owner to confirm.
+5. **Proofs and simulation.** `formal/UnbEconomy.lean` (split, `wash_*`, pledges, `credit_holder_take_le_budget`, `round_trip_cost` at 0.5%) and `sim/market_mc.py` still encode 60/30/10 and per-entry pledges; restate them for §32.
+6. **The team's 30% (Lewis to decide, not decided here).** Version A: the treasury unlocks with paid usage from unlinked, audited payers; disclose milestones, beneficiaries and audit method; counsel to say whether unlock-on-revenue is profit from others' efforts. Version B: the team buys through the dev wallet at launch and locks (said 20 Oct); disclose wallet, amount, price, lock and timing; it leaves the 30% treasury unowned and creates insider-buying exposure. Both cannot be true; the paper must state one.
+7. **What counts as an audited payer:** KYC, an attestation, or link analysis.
+8. **Vesting length:** 14 epochs vs 30; the fraud-detection window is not measured.
+9. **Counsel:** the Singapore opinion must cover the 5% buy-and-burn and the 5% platform share.
