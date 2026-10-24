@@ -501,12 +501,12 @@ These economics supersede earlier fee and allocation descriptions; the node role
 
 A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
 
-Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.)
+Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.) *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
 
 Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
 
 - The node's browser keeps a persistent per-site profile (`~/.unbrowse/profiles/<host>`), so reputation accumulates across mints: a warm profile passes doors a fresh one is challenged on.
-- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge.
+- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
 - Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
 - The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
 - Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
@@ -530,7 +530,7 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
 - **Protected sites (e.g. Cloudflare).**
   - They are learned in the owner's own browser, where the check is already passed. The route is marked "protected".
   - Calls go out from the calling node's own browser context, carrying only that domain's cookies.
-  - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs.
+  - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
   - A site can opt out; its routes then leave the next root.
 
 ## 14. Paid in dollars, staked in UNB: self-sustaining with a token flywheel (owner approved 2026-10-18; supersedes "every payment converts into UNB")
@@ -1417,6 +1417,18 @@ A payer may choose to pay from a shielded note instead of a public deposit. Real
 - Stage 2 ships only after the pilot's go/no-go is met and the circuit and pool are audited.
 - Stage 3 ships only after stage 2 has run on mainnet and its own audit.
 - Stage 1 stays available: transparent vouchers are never removed.
+
+## 32. Bot challenges: disclosed, not denied (owner, 2026-10-24; supersedes the "never solves CAPTCHAs" and "never forges what a browser would report" lines of §12, §13 and the papers)
+
+Owner chose to disclose rather than change the implementation: "2" (disclose), then "it solves captchas", then "yes" to removing the false claims.
+
+- **What changed.** The papers said the node never solves CAPTCHAs, never forges what a browser would report, and hands every human check to the person. The reference implementation now can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Those claims are removed everywhere.
+- **Disclosure wording** (use it as is): the reference implementation can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls, and whether that is lawful is a question for counsel.
+- **Where it is disclosed:** whitepaper §3, §5 (sign-up), §8, §14, §16, §19; Phase 1 spec; README §8, §15 and the bot-protection note; PRD US-012a and FR-27/27a; investor memo; arXiv paper (node section and limitations).
+- **Carried into the 24 October papers** (staging merged into the Draft 54 branch, 2026-10-24): whitepaper Draft 54 §3, §8 (including sign-up; the list above says §5, but sign-up sits in §8), §14, §16, §19; the arXiv source, regenerated from it; Phase 1 spec Draft 46; README; PRD US-012a, FR-18d, FR-27/27a and the fallback rule in §9; investor memo §1, §4 and a new risk in §10. Economy Draft 42 and the one-pager make neither claim. The economy decisions that were §32–§35 on the Draft 54 branch are now §33–§36.
+- **Kept as history:** the 17 October SISTIC run used no solving service. That statement describes that run only.
+- **Legal review.** Added to the pre-launch legal scope alongside the token: passing bot protection without a person may breach site terms, and some jurisdictions restrict circumvention of access controls.
+- **Still the owner's to weigh:** this sits against paying sites 30%, identifying agents under Web Bot Auth, and credible neutrality. The alternative, keeping challenge passing off the protocol path so that challenges go to a person, would let the earlier claims stand again.
 
 ## 33. Economy decisions of 24 October 2026 (Steve decided, Lewis approved; supersedes the parts of §11, §14, §24–§27 and §30 marked "Superseded by §33")
 

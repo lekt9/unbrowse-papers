@@ -8,3 +8,7 @@ It predates or only partly carries the 24 Oct calls (the 03:18 build Lewis saw s
 holders and per-route pledges). Current calls: launch-2026-10-26/CANON-2026-10-24.md.
 
 Files: main.tex, main.pdf (37 pp, built 24 Oct 19:49), main.bbl, references.bib, arxiv-upload.tar.gz.
+
+It also predates spec §32 (Lewis, 24 Oct 2026, commit 63bd468): its "never solves CAPTCHAs" and "never forges what
+a real browser would report" lines are false today and withdrawn. The reference implementation can pass bot
+challenges without a person, including through a third-party solving service; the current paper discloses it.
