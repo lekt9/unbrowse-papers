@@ -121,7 +121,7 @@
 
 
 <div class="title-block">
-  <div class="kicker">Unbrowse · Protocol paper · Draft 51 · one paper</div>
+  <div class="kicker">Unbrowse · Protocol paper · Draft 52 · one paper</div>
   <h1 class="title">A Shared, Verified Map of the Web's Internal APIs</h1>
   <p class="subtitle">The agentic internet, owned by everyone: how agents reuse the routes websites already run, through the node every agent runs, how the routes that work win, and how nodes are paid for keeping them so</p>
   <div class="byline">
@@ -1332,6 +1332,38 @@
 <h3>No single company in the middle</h3>
 
 <p>Because the company's cost per call is about zero, the fee can go to the parties doing the work: 60% to the node that mapped the route and 30% to the site it calls. Unbrowse writes the code, takes the disclosed 5% platform share, holds no admin keys and runs no service on the network's path (§3, §10). The contracts are immutable. No company sits between an agent and the sites it uses, sees its requests or holds its logins, and none can withdraw the map. (The source note for this point is cut off after "operate without a single co"; we read it as "company", <code>notes/lewis-points-2026-10-24.md</code>.)</p>
+
+<h3>Price and market</h3>
+
+<p class="note">Added in Draft 52 (24 October 2026). Comparables, charts and scripts: <code>sim/price_market/</code>; economy Draft 40 §16 has the same material. The figures use the v4.1 company model there, which revises this section's "about 9%" to a 10.6% take with no own routes and 100% of the liquidity, break-even about $260,000 of fees a month, and finds the treasury unlocks too late to fund the burn before break-even, so that burn needs equity, not the treasury.</p>
+
+<p>Each contributor prices its route details in dollars; the protocol sets no price (decided 16 October 2026). The client will suggest <b>$0.01 per detail fetch</b>. Reused an assumed 5 times, that is $0.002 a use: inside the $0.0006 to $0.016 a page that scraping and browser services charge, and equal to the median x402 listing and to Cloudflare's pay-per-crawl documentation example. Open supply will push it down, as it did The Graph's query price.</p>
+
+<table class="tight">
+  <thead><tr><th style="width:36%">Comparable</th><th>$ per request or page</th></tr></thead>
+  <tbody>
+    <tr><td>The Graph, query</td><td>0.00002</td></tr>
+    <tr><td>Firecrawl, page</td><td>0.0006 to 0.0038</td></tr>
+    <tr><td>Browserbase, 30 s of browser</td><td>0.0008 to 0.001</td></tr>
+    <tr><td>Bright Data Web Unlocker</td><td>0.0013 to 0.0015</td></tr>
+    <tr><td>Exa, contents to deep search</td><td>0.001 to 0.015</td></tr>
+    <tr><td>x402 listings, median (27,803 listings, 21 October 2026)</td><td>0.01</td></tr>
+    <tr><td>Cloudflare pay-per-crawl, documentation example</td><td>0.01</td></tr>
+    <tr><td><b>Unbrowse, suggested: fetch / per use at 5 reuses</b></td><td><b>0.01 / 0.002</b></td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 24.</b> Public list prices, October 2026; all 16 comparables and their sources are in <code>sim/price_market/benchmarks.md</code>.</p>
+
+<p>At $0.01 the network company breaks even at about 26M paid fetches a month (21M once its own routes dilute to 10% and its liquidity share to 30%), against 260M and 209M at $0.001; on a +25% monthly path it takes 36 months and $0.87M, against 46 months and $1.15M. Anchored on the top x402 seller's volume and Exa's growth, break-even comes in month 8 with $0.10M to raise; on mid or low anchors it does not come within 10 years. Against a $1.17B-a-year scraping market growing 18% a year, where rivals charge about $0.0015 a request, year-3 profit at 1%, 5% and 20% share is $4.3M, $22.8M and $92.1M at $0.01; $0.1M, $2.0M and $8.9M at $0.001; −$0.3M, −$0.1M and $0.6M at $0.0001 (Figure 9). Each tenfold cut needs about tenfold the share. A near-zero cost per fetch is a moat, not a reason to price low: the network should win on access, at the same price as rivals, on sites they cannot reach.</p>
+
+<figure>
+<img src="../sim/price_market/share-vs-price.png" alt="Year-3 company profit by price per fetch and market share" style="width:100%; display:block;">
+<figcaption><b>Figure 9.</b> Year-3 company profit by price per fetch and market share. Fetch reused 5 times; company keeps about 23% of fees (5% platform, its own routes diluting from 90% to 10%, 3% of trading); $28,000 a month of costs.</figcaption>
+</figure>
+
+<p><strong>Trading fees.</strong> For the company-income model, Lewis Tham decided on 24 October 2026 that the company takes 3% of all UNB trading volume, flat, staking buys included. How that squares with the pool fee earned in proportion to the liquidity supplied (§12, §18) is open. For scale, FDRY/SOL on Meteora traded $891,000 from April to October 2026: $27,000 at 3%, which cuts the cash to raise at $0.01 from $0.77M to $0.75M; ten times that volume, to $0.50M; a hundred times, to $0. FDRY's first twelve months are pending. Staking fees are about $200 a month (20 joins a day at $10); covering $28,000 a month from them alone needs about $930,000 a month of staking buys. The relayer margin is open and counted as $0.</p>
+
+<p><strong>The failure mode, and where demand comes from.</strong> The Graph paid supply with tokens before paid demand: GRT fell 64% in a year, query fees run about $446,000 a year against about $8M of indexing rewards, and monthly fees fell from $66,000 to $19,000. A 24 October 2026 simulation of five token levers found the token cannot create demand alone; a 10% integrator grant on unrelated paid volume plus site opt-in with escrow in USDC did best. Customers exist: Browserbase reported over $3M of revenue (June 2025), Exa about $10M a year (estimate, September 2025), Apify $13.3M in 2024. Unbrowse has none paying because card payments are off ("Free while we're in beta").</p>
 
 <h3>What this does not show</h3>
 

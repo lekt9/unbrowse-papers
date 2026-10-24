@@ -25,13 +25,13 @@
 <body>
 
 <div class="title-block">
-  <div class="kicker">Unbrowse · Economy · Draft 39</div>
+  <div class="kicker">Unbrowse · Economy · Draft 40</div>
   <h1 class="title">The UNB Economy</h1>
   <p class="subtitle">Transacted in UNB, and run like a marketplace. Six steps: join with one refundable entry bond priced by the network and list routes; find it by reputation, price and speed; buy its details per fetch and pay only for uses that passed; rate it on the paid receipt; get paid by claiming directly from the payer's signed receipts; and lose reputation for bad behaviour, or the bond and unvested earnings only for provable fraud. Nothing is minted later, 5% of every fee buys and burns UNB, and holding UNB pays nothing</p>
   <div class="byline">
     <span><b>Lewis Tham</b> · Unbrowse</span>
     <span>24 October 2026</span>
-    <span>Replaces Draft 38</span>
+    <span>Replaces Draft 39</span>
   </div>
 </div>
 
@@ -448,7 +448,8 @@ rewards reserve ──trial credit worth $0.10, non-transferable──► the ne
   <li><p><strong>The reserve and onboarding.</strong> Decided: no liquid airdrops; the reserve pays only onboarding, for up to 24 months: the first 3 writes sponsored for bonded agents, $50 a day; entry bonds lent only to named, disclosed partners, at most 30% of the reserve outstanding, recalled after 14 idle epochs; a $5 eligibility deposit kept as the node's call deposit; trial credit worth $0.10, 5 times that with proof of personhood, $20 a day, paying nobody. The reserve is 20% (the FDRY 10% moved into it). The pilot may tune these values. Open: what happens to any part of the reserve unspent when it ends.</p></li>
   <li><p><strong>Entry bond.</strong> Decided 24 October 2026: one entry bond per agent, priced by the network, replacing per-route listing and holding pledges; capacity grows with a clean record; recent earnings vest over the fraud-detection window; provable fraud forfeits the bond and all unvested earnings, burned; stake never ranks routes. Proposed, to be set from the pilot: starting price $10, floor $2, reaction &alpha;&nbsp;=&nbsp;0.125 a day against the 30-epoch average join rate, each proven fraud counting as ten joins; capacity $2 a day of fees plus 0.2 times clean fees from unlinked payers; vesting 14 epochs; unbonding 30 epochs. Open: whether bonds are re-priced after a large fall in UNB's price, and how long the fraud-detection window really is.</p></li>
   <li><p><strong>Rating weights.</strong> How a payer's age, spend and the number of different routes and sites it paid for weigh its ratings, and the share of picks given to newcomers. Set from the pilot, which measures how well weighted ratings pick good routes and resist bought ones.</p></li>
-  <li><p><strong>Relayer margin.</strong> Proposed 10% over the gas cost at the pool's TWAP. Relaying is permissionless, so competing relayers can only underbid it.</p></li>
+  <li><p><strong>Relayer margin.</strong> Relayers are repaid gas plus a margin; its size is not decided (10% over gas at the pool's TWAP was proposed, never set). Relaying is permissionless, so competing relayers can only underbid it. The company-income model counts it as $0 (24 October 2026).</p></li>
+  <li><p><strong>Trading fee to the company.</strong> Lewis Tham, 24 October 2026: the company takes 3% of all UNB trading volume, flat, staking buys included (§16). Open: how that squares with the pool fee above, earned only in proportion to the liquidity supplied; whether it is collected as liquidity provider or as a protocol fee; and counsel's view.</p></li>
   <li><p><strong>A subscription.</strong> A monthly plan, paid in UNB, for a daily allowance of detail fetches, settled like any payment. Decide how allowance fetches are split before adopting it.</p></li>
   <li><p><strong>Which launchpad.</strong> Arc has no native exchange; the pool is a Uniswap v4 pool. Candidates for the launch are Argus, Doppler and Uniswap's own launch tooling, none of whose mechanics are yet confirmed from their own documents. Check each one's fee split, its protection against bots buying the first block, and whether supply can be locked at launch.</p></li>
   <li><p><strong>Lock the liquidity.</strong> The routed default AMM pool charges a 4% fee, falling to 3% once the network has 20,000 daily agents (decided 24 October 2026), and it carries agents' UNB purchases, earners' cash-outs, bonds and trading; Unbrowse earns only in proportion to the liquidity it supplies, plus ordinary income for work it performs. Treasury ownership is not recurring revenue; the liquidity itself should be locked for a published period, so it cannot be withdrawn. An unlocked pool owned by the founder is the first thing buyers check.</p></li>
@@ -510,6 +511,47 @@ rewards reserve ──trial credit worth $0.10, non-transferable──► the ne
 <p><strong>No single company in the middle.</strong> Because the company's cost per call is about zero, fees go to the parties doing the work: 60% to the mapper and 30% to the site. Unbrowse takes the disclosed 5%, holds no admin keys and runs no service on the network's path; the contracts are immutable. (The source note ends "operate without a single co"; read as "company".)</p>
 
 <p><strong>Honestly.</strong> The 22 October 2026 simulations (2,700, 57,600 and 172,800 settings; not in this repository) found that the token does not create demand: paid usage grew 11 to 12 times in every token setting, and the biggest lever was how much paying use each mapped site unlocks. Hosted breaks even sooner on the head. Early operator income is near zero, so the company's zero cost per call holds only if operators show up anyway; the reserve bridges joining costs, not income, and if too few nodes serve, the drop-in promise fails as it would for a hosted company. Network break-even comes later than hosted on the head, and the team's burn before it is moved onto the treasury, not removed. Today revenue is $0 and the contract is not deployed.</p>
+
+<h2><span class="n">16</span>Price and market</h2>
+
+<p class="note">Added in Draft 40 (24 October 2026). Comparables, charts and scripts are in <code>sim/price_market/</code> (sources in its <code>benchmarks.md</code>, accessed 24 October 2026); company figures come from the v4.1 model there (<code>unit_econ_v41.py</code>), which supersedes §15's "about 9%, 311M calls": the take is 10.6% of fees with no own routes and 100% of the liquidity, and the treasury unlocks too late to fund the burn before break-even, so that burn needs equity. No rule changes. Nothing here forecasts UNB's price or any return.</p>
+
+<p><strong>The price stays free-market; the default is a suggestion.</strong> Each contributor prices its route details in dollars (decided 16 October 2026). The client suggests <b>$0.01 per detail fetch</b> as a default. A fetch is cached and reused, assumed 5 times (range 1 to 20, not measured), so an agent pays about <b>$0.002 a use</b>. That sits inside the $0.0006 to $0.016 a page that scraping and browser services charge, and equals the median x402 listing ($0.01, 27,803 listings, 21 October 2026) and Cloudflare's pay-per-crawl documentation example ($0.01). Open supply pushes prices toward cost, as it did on The Graph ($4 to $2 per 100,000 queries), so the default is a ceiling to plan down from, not a floor.</p>
+
+<table class="tight">
+  <thead><tr><th style="width:34%">Comparable</th><th style="width:28%">Unit priced</th><th>$ per request or page</th></tr></thead>
+  <tbody>
+    <tr><td>The Graph (open network)</td><td>query</td><td>0.00002</td></tr>
+    <tr><td>Firecrawl</td><td>page, yearly Scale to monthly Hobby</td><td>0.0006 to 0.0038</td></tr>
+    <tr><td>Browserbase</td><td>30 s of browser, $0.10 to $0.12 an hour</td><td>0.0008 to 0.001</td></tr>
+    <tr><td>Bright Data Web Unlocker</td><td>successful request</td><td>0.0013 to 0.0015</td></tr>
+    <tr><td>Exa</td><td>contents / search with contents / deep</td><td>0.001 / 0.007 / 0.012 to 0.015</td></tr>
+    <tr><td>x402 listings</td><td>median / mean listing price</td><td>0.01 / 0.139</td></tr>
+    <tr><td>Cloudflare pay-per-crawl</td><td>publisher's per-request price, documentation example</td><td>0.01</td></tr>
+    <tr><td><b>Unbrowse, suggested</b></td><td>detail fetch / per use at 5 reuses</td><td><b>0.01 / 0.002</b></td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 9.</b> What a web request costs an agent, from public list prices (16 comparables and sources in <code>sim/price_market/benchmarks.md</code>; the chart is <code>pricing-benchmarks.png</code>). Browserbase per page is our normalisation. Hosted Unbrowse charges $0.001 a call today.</p>
+
+<p><strong>What the default does to the company.</strong> At $0.01 a fetch, with no own routes and 100% of the liquidity, break-even is about $260,000 of fees a month, <b>26M paid fetches</b> (130M uses); once own routes dilute to 10% and the liquidity share to 30%, about $209,000, <b>21M fetches</b>. At $0.001 the same fees need 260M and 209M fetches. From 10,000 fetches a month growing 25% a month, the company breaks even in 36 months having burned $0.87M at $0.01, against 46 months and $1.15M at $0.001. Anchored on real paid volumes (<code>benchmarks.md</code> §2), the fast case starts at the top x402 seller's volume and grows at Exa's 22% a month: break-even in month 8, $0.10M to raise; at $0.001, month 22 and $0.46M. Starting at the volume of a mid-ranked x402 data seller or of the top-50 median and growing at the Apify Store's 9% or Apify's 6.4% a month, the company does not break even within 10 years at $0.01.</p>
+
+<p><strong>Price against share.</strong> Web-scraping spend is about $1.17B a year in 2026, growing 18% a year; rivals charge about $0.0015 a request. If Unbrowse takes 1%, 5% or 20% of that market by year 3, its year-3 profit is $4.3M, $22.8M or $92.1M at $0.01 a fetch; $0.1M, $2.0M or $8.9M at $0.001; and −$0.3M, −$0.1M or $0.6M at $0.0001 (Figure 5). Every tenfold price cut needs about tenfold the share for the same profit, and the model assumes no extra market from lower prices. A cost per fetch near zero is a moat: it lets the network survive any price war. It is not a reason to start low. The pitch is access, not price: the same price as rivals, working on the sites where they don't, behind sign-ins and bot walls.</p>
+
+<figure>
+<img src="../sim/price_market/share-vs-price.png" alt="Year-3 company profit by price per fetch and market share" style="width:100%; display:block;">
+<figcaption><b>Figure 5.</b> Year-3 company profit, by price per fetch and share of the web-scraping market. Fetch reused 5 times; the company keeps about 23% of fees (5% platform, 60% on its own routes falling from 90% to 10% of fetches, 3% of trading); costs $28,000 a month; share ramps from zero over 3 years.</figcaption>
+</figure>
+
+<p><strong>Trading fees to the company</strong> (Lewis Tham, 24 October 2026). For the company-income model, Unbrowse takes 3% of all UNB trading volume, flat, staking buys included. §14 still states the 4% pool fee, falling to 3% at 20,000 daily agents, earned only in proportion to the liquidity Unbrowse supplies; how the flat 3% is collected (supplying all the liquidity, or a protocol fee to the company) is open and needs counsel (§14). As a reference, the FDRY/SOL pool on Meteora traded $891,000 from April to October 2026, $27,000 at 3%. At $0.01 a fetch and 25% monthly growth that cuts the cash to raise from $0.77M to $0.75M; ten times FDRY's volume, to $0.50M; a hundred times, to $0 (Figure 6). FDRY's first twelve months of volume are pending and not used here. Staking adds little: 20 joins a day at a $10 bond is about $200 a month to the company, and covering the $28,000 a month of costs from staking fees alone would take about $930,000 a month of staking buys.</p>
+
+<figure>
+<img src="../sim/price_market/trading-fees.png" alt="Company cash position over 48 months with 3% of trading volume at 0, 1, 10 and 100 times FDRY's volume" style="width:100%; display:block;">
+<figcaption><b>Figure 6.</b> Cash position with 3% of all trading volume, at $0.01 a fetch and 25% monthly growth, own routes and liquidity share diluting. Trading fees matter only at ten times FDRY's volume or more.</figcaption>
+</figure>
+
+<p><strong>The failure mode to avoid.</strong> The Graph funds supply with tokens before paid demand exists: GRT fell 64% in a year, query fees run about $446,000 a year against about $8M a year of indexing rewards, and monthly fees fell from $66,000 to $19,000. A 24 October 2026 simulation of five token levers found the token cannot create demand alone; the best design is a 10% integrator grant on paid volume from unrelated accounts plus site opt-in with escrow paid in USDC (lasting lift of 1.5 times in 13.6% of simulated worlds, 1.1 times in 69.7%). The relayer margin stays open and is counted as $0 of company income.</p>
+
+<p><strong>Customers are not the scarce part.</strong> Browserbase reported over $3M of revenue at its Series B (June 2025), Exa about $10M a year of revenue (September 2025, estimate) and Apify $13.3M in 2024. Unbrowse has no paying customer because card payments are off: the pricing page says "Free while we're in beta". Turning payment on comes before any price question.</p>
 
 <p class="notice">A design for discussion, not an offer to buy or sell any token or security. All parameters are proposals; regulatory advice is required before launch.</p>
 

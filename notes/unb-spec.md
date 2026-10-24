@@ -1391,3 +1391,46 @@ Steve (stif), who owns economy decisions, made these calls on 2026-10-24 at 02:0
 7. **What counts as an audited payer:** KYC, an attestation, or link analysis.
 8. **Vesting length:** 14 epochs vs 30; the fraud-detection window is not measured.
 9. **Counsel:** the Singapore opinion must cover the 5% buy-and-burn and the 5% platform share.
+
+## 33. Price and market (2026-10-24; Lewis: "write it down in all docs")
+
+In the papers as whitepaper Draft 52 (§20, "Price and market") and economy Draft 40 (§16, §14). Comparables, charts and scripts: `sim/price_market/` (sources in `benchmarks.md`, accessed 2026-10-24). Company figures use the why-the-token v4.1 model (`sim/price_market/unit_econ_v41.py`: take 10.6% of fees with no own routes and 100% LP; relayer margin $0). No protocol rule changes.
+
+### 33.1 Decided or kept
+
+1. **Detail fee stays free-market, in dollars** (Lewis, 2026-10-16). No protocol default; the only floor is the protocol minimum.
+2. **Suggested client default: $0.01 per detail fetch.** At 5 uses per fetch (assumption, range 1–20) that is $0.002 a use: inside the $0.0006–$0.016/page band for scraping and browser services, equal to the median x402 listing ($0.01, n = 27,803, 21 Oct 2026) and Cloudflare pay-per-crawl's docs example ($0.01). Treat it as a ceiling: open supply drifts price to cost (The Graph $4 → $2 per 100k queries).
+3. **Company takes 3% of all UNB trading volume, flat, staking buys included** (Lewis, 2026-10-24), for the company-income model.
+4. **Relayer margin: open, counted as $0** of company income (Lewis's 19 Oct "a margin" has no number; the 10% was an agent proposal).
+
+### 33.2 Numbers
+
+| | $0.01 / fetch | $0.001 / fetch |
+|---|---|---|
+| Break-even, no own routes, 100% LP ($260k fees/mo) | 26M fetches (130M uses) | 260M (1.3B uses) |
+| Break-even, own routes 10%, LP 30% ($209k fees/mo) | 21M fetches | 209M |
+| From 10k fetches/mo, +25%/mo | 36 months, $0.87M burned | 46 months, $1.15M |
+| Benchmarked High (x402 #1 seller start, Exa 22%/mo) | month 8, raise $0.10M | month 22, $0.46M |
+| Benchmarked Mid (StableEnrich, 9%/mo) / Low (top-50 median, 6.4%/mo) | never in 10 yrs ($1.5M / $1.7M by m60) | never |
+
+- **Share vs price** (year-3 profit; market $1.17B/yr 2026, +18%/yr; rivals ~$0.0015/request; company keeps ~23% of fees incl. own routes diluting and 3% of trading): 1c $4.3M / $22.8M / $92.1M at 1 / 5 / 20% share; 0.1c $0.1M / $2.0M / $8.9M; 0.01c −$0.3M / −$0.1M / $0.6M. Every 10x price cut needs ~10x share. Near-zero cost per fetch is a moat, not a reason to price low. Win on access: same price as rivals, works where they can't.
+- **Trading fees, FDRY reference:** FDRY/SOL on Meteora, last 180 days (Apr–Oct 2026) $891k → $27k at 3%. Cash to raise at 1c, 25%/mo growth, own routes and LP diluting: $0.77M → $0.75M (×1 FDRY volume), $0.50M (×10), $0 (×100). **FDRY's first 12 months: pending** (separate fetch; not used).
+- **Staking:** 20 joins/day × $10 bond ≈ $200/mo to the company. Covering $28k/mo from staking fees alone needs ~$930k/mo of staking buys.
+- **Customers are not scarce:** Browserbase >$3M revenue (Jun 2025), Exa ~$10M ARR (Sep 2025, Sacra est.), Apify $13.3M (2024). Unbrowse: 0 payers, because card payments are off ("Free while we're in beta" on the pricing page).
+
+### 33.3 Failure mode and demand
+
+- **The Graph:** GRT −64% in a year; query fees ~$446k/yr against ~$8M/yr of indexing rewards; fees fell from $66k to $19k a month. Token-funded supply without paid demand.
+- **Demand-mechanism sim (24 Oct 2026, `launch-2026-10-26/sim/demand-mechanisms-2026-10-24.md`, not in this repo):** the token cannot create demand alone. Best: 10% integrator grant on paid volume from unrelated accounts + site opt-in with escrow in USDC (P(lift ≥1.5x) 13.6%, ≥1.1x 69.7%). Bounties, caller rebates and hold-to-discount do not create lasting demand.
+
+### 33.4 Corrections to Draft 51 §20 and Economy Draft 39 §15
+
+- Take is 10.6% of fees (no own routes, 100% LP), not ~9%; break-even ~$260k fees/mo, not $311k.
+- The treasury's first third unlocks after the 12-month cliff and 3 months at $100k/mo of fees, about when break-even arrives anyway; the burn before break-even needs equity, not the treasury.
+
+### 33.5 Open
+
+1. **3% flat vs the pool fee.** §32.1 #2 keeps a 4% pool fee (3% at 20K daily agents) that Unbrowse earns only in proportion to the liquidity it supplies. Lewis's rule takes 3% of all volume. Supplying all liquidity, a protocol fee routed to the company, or both? Counsel to review either.
+2. **Relayer margin** size (keep, lower, zero): Lewis.
+3. **FDRY first-12-month volume:** fill in when the fetch lands.
+4. **Turn card payments on.** Pricing does not matter while no one can pay.
