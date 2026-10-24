@@ -3,25 +3,555 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unbrowse — Brand &amp; Marketing Kit</title>
+<title>Unbrowse Brand Guide</title>
+<link rel="icon" href="assets/app-icon.svg">
 <link rel="stylesheet" href="tokens.css">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--unb-bg-window);color:var(--unb-ink-primary);font:16px/1.65 var(--unb-font-sans)}a{color:var(--unb-accent);text-underline-offset:4px}a:focus-visible,button:focus-visible{outline:3px solid #a9b6ff;outline-offset:5px}header{border-bottom:1px solid #29292e;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}header img{width:165px;height:44px;object-fit:contain}nav{display:flex;gap:22px;flex-wrap:wrap}nav a{font-size:13px;text-decoration:none;color:#c9c9d1}main{max-width:1180px;margin:auto;padding:0 32px}section{padding:72px 0;border-bottom:1px solid #29292e}.kicker{font:11px var(--unb-font-mono);letter-spacing:.14em;text-transform:uppercase;color:#a9b6ff}h1{font-size:clamp(44px,7vw,84px);line-height:1.04;letter-spacing:-.055em;font-weight:500;max-width:900px;margin:28px 0}h2{font-size:32px;letter-spacing:-.035em;font-weight:500;margin:12px 0 24px}h3{font-size:19px;font-weight:500;margin:0 0 12px}p{max-width:780px;color:#b0b0ba}.intro{font-size:21px;max-width:700px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.button,button{display:inline-block;border:1px solid #454550;background:#18181b;color:#ededef;border-radius:7px;padding:10px 16px;text-decoration:none;font:inherit;font-size:13px;cursor:pointer}.button.primary{background:#a9b6ff;color:#0a0a0b;border-color:#a9b6ff}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.card{border:1px solid #303037;border-radius:14px;padding:26px;background:#131315;min-width:0}.preview{display:flex;align-items:center;justify-content:center;min-height:175px;margin:-26px -26px 22px;padding:32px;border-radius:14px 14px 0 0;background:#0a0a0b}.preview.light{background:#f4f6fa}.preview img{max-width:100%;max-height:120px}.meta{font:12px var(--unb-font-mono);color:#b0b0ba}.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.swatch{border:1px solid #34343b;border-radius:8px;overflow:hidden}.color{height:95px;background:var(--color)}.swatch div:last-child{padding:14px;font-size:13px}.swatch code{display:block;color:#b0b0ba;font-size:12px}.serif{font-family:var(--unb-font-serif);font-size:32px;line-height:1.25}.mono{font-family:var(--unb-font-mono);font-size:15px}.asset{width:100%;display:block;border:1px solid #303037;border-radius:10px;margin-bottom:14px}.wide{grid-column:1/-1}.copy{font-size:24px;line-height:1.35;letter-spacing:-.02em;color:#ededef}.note{border-left:2px solid #8b9cff;padding:8px 18px;font-size:14px;background:#131315}li{margin:10px 0;color:#b0b0ba}footer{padding:40px 32px;max-width:1180px;margin:auto;color:#b0b0ba;font-size:13px}#copy-status{min-height:24px;font-size:13px;color:#a9b6ff}.shots img{aspect-ratio:16/10;object-fit:contain;background:#050506} @media(max-width:700px){main{padding:0 20px}.grid{grid-template-columns:1fr}.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:48px 0}nav{gap:14px}.intro{font-size:18px}}@media print{@page{size:A4;margin:16mm}body{background:#fff;color:#16181d;font-size:10pt}header,nav,.actions,button,#copy-status{display:none}main{padding:0}section{padding:24px 0;border-color:#d9dce2;break-inside:auto}h1{font-size:42pt}h2{font-size:24pt}p,li,.meta,footer{color:#5d6370}.card,.note{background:#fff;border-color:#d9dce2;break-inside:avoid}.copy{color:#16181d}.kicker,a{color:#1f4fd6}.grid{gap:12px}.swatches{grid-template-columns:repeat(4,1fr)}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 56px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--unb-night); color: var(--unb-paper); font: 16px/1.55 var(--unb-font-sans); }
+a { color: var(--unb-field); text-underline-offset: 3px; }
+.band { padding-block: 88px; }
+.band.paper { background: var(--unb-paper); color: var(--unb-ink); }
+.band.white { background: var(--unb-white); color: var(--unb-ink); }
+.band.blue { background: var(--unb-blue); color: var(--unb-white); }
+.paper a, .white a { color: var(--unb-blue); }
+.blue a { color: var(--unb-white); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+.kicker { display: flex; align-items: center; gap: 12px; font: 500 12px/1 var(--unb-font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--unb-muted-dark); margin: 0 0 20px; }
+.kicker::before { content: ""; width: 18px; height: 8px; background: var(--unb-blue); flex: none; }
+.paper .kicker, .white .kicker { color: var(--unb-fg-2-light); }
+.blue .kicker { color: #ffffffcc; } .blue .kicker::before { background: var(--unb-white); }
+h1, h2, h3 { font-family: var(--unb-font-display); font-weight: 500; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(48px, 8vw, 100px); line-height: .95; letter-spacing: -.04em; }
+h1 em { font-style: normal; color: var(--unb-field); }
+h2 { font-size: clamp(32px, 5vw, 52px); line-height: 1.04; letter-spacing: -.03em; max-width: 20ch; }
+h3 { font-size: 22px; line-height: 1.2; letter-spacing: -.015em; }
+p { margin: 0; max-width: 62ch; }
+.lede { font: 400 20px/1.45 var(--unb-font-serif); color: var(--unb-fg-2-dark); margin-top: 18px; max-width: 54ch; }
+.paper .lede, .white .lede { color: var(--unb-fg-2-light); }
+.head { margin-bottom: 44px; }
+.sub { margin: 64px 0 24px; display: grid; gap: 8px; }
+.sub p, .muted { color: var(--unb-muted-dark); }
+.paper .sub p, .white .sub p, .paper .muted, .white .muted { color: var(--unb-fg-2-light); }
+.mono { font: 12.5px/1.6 var(--unb-font-mono); }
+
+/* chapter bar */
+.bar { position: sticky; top: 0; z-index: 5; background: #04060eeb; backdrop-filter: blur(8px); border-bottom: 1px solid var(--unb-line); }
+.bar .wrap { display: flex; align-items: center; gap: 20px; }
+.bar img { height: 22px; width: auto; flex: none; }
+.bar nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-block: 10px; min-width: 0; }
+.bar nav::-webkit-scrollbar { display: none; }
+.bar nav a { font: 500 12px/1 var(--unb-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--unb-muted-dark); text-decoration: none; padding: 9px 10px; border-radius: 4px; white-space: nowrap; }
+.bar nav a:hover { color: var(--unb-paper); background: var(--unb-surface-2); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--unb-field); outline-offset: 2px; }
+
+/* hero */
+.hero { padding-block: 72px 96px; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.hero-grid > * { min-width: 0; }
+.stage svg { width: 100%; max-width: 440px; display: block; margin-inline: auto; }
+.field path { fill: none; stroke: var(--unb-field); stroke-width: .35; stroke-dasharray: 1.2 1.6; animation: pull 6s linear infinite; }
+.field path:nth-child(1) { opacity: .55; } .field path:nth-child(2) { opacity: .4; animation-duration: 8s; }
+.field path:nth-child(3) { opacity: .28; animation-duration: 10s; } .field path:nth-child(4) { opacity: .18; animation-duration: 12s; }
+@keyframes pull { to { stroke-dashoffset: -28; } }
+.bit { animation: fall 4.8s cubic-bezier(.5, 0, .75, 0) infinite; }
+@keyframes fall { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .field path, .bit { animation: none; } }
+.status { margin-top: 28px; font-size: 14px; color: var(--unb-fg-2-dark); border-left: 2px solid var(--unb-blue); padding: 6px 14px; max-width: 58ch; }
+
+/* shared */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.split > *, .grid2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.specs { display: grid; border-top: 1px solid var(--unb-line-light-strong); margin: 28px 0 0; }
+.specs div { display: grid; grid-template-columns: 10ch 1fr; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--unb-line-light-strong); }
+.specs dt { font: 500 13px/1.5 var(--unb-font-mono); color: var(--unb-blue); }
+.specs dd { margin: 0; color: var(--unb-fg-2-light); }
+.specs dd b { color: var(--unb-ink); font-weight: 600; }
+.plate { background: var(--unb-white); border: 1px solid var(--unb-line-light); border-radius: 8px; padding: 24px; }
+.plate svg { width: 100%; height: auto; display: block; }
+.card { border: 1px solid var(--unb-line); background: var(--unb-surface); border-radius: 8px; padding: 24px; display: grid; gap: 10px; align-content: start; }
+.card p { color: var(--unb-fg-2-dark); font-size: 15px; }
+.paper .card, .white .card { background: var(--unb-white); border-color: var(--unb-line-light); }
+.paper .card p, .white .card p { color: var(--unb-fg-2-light); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { text-align: left; font: 500 11.5px var(--unb-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--unb-muted-dark); padding: 0 16px 12px 0; border-bottom: 1px solid var(--unb-line); }
+td { padding: 13px 16px 13px 0; border-bottom: 1px solid var(--unb-line); vertical-align: top; color: var(--unb-fg-2-dark); }
+td:first-child { color: var(--unb-paper); }
+.paper th, .white th { color: var(--unb-fg-2-light); border-color: var(--unb-line-light-strong); }
+.paper td, .white td { border-color: var(--unb-line-light-strong); color: var(--unb-fg-2-light); }
+.paper td:first-child, .white td:first-child { color: var(--unb-ink); }
+.scroll { overflow-x: auto; }
+.num { font: 13.5px var(--unb-font-mono); font-variant-numeric: tabular-nums; }
+.rules { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--unb-line-light-strong); }
+.rules li { padding: 13px 0 13px 24px; border-bottom: 1px solid var(--unb-line-light-strong); position: relative; color: var(--unb-fg-2-light); }
+.rules li::before { content: ""; position: absolute; left: 0; top: 21px; width: 8px; height: 8px; background: var(--unb-blue); }
+.rules li b { color: var(--unb-ink); font-weight: 600; }
+.night .rules, .rules.dark { border-color: var(--unb-line); }
+.rules.dark li { border-color: var(--unb-line); color: var(--unb-fg-2-dark); }
+.rules.dark li b { color: var(--unb-paper); }
+
+/* logo */
+.tile { border-radius: 8px; overflow: hidden; border: 1px solid var(--unb-line); display: grid; }
+.tile .art { aspect-ratio: 4 / 3; display: grid; place-items: center; }
+.tile .art img { width: 34%; }
+.tile .cap { padding: 14px 16px; background: var(--unb-surface); display: grid; gap: 4px; }
+.tile .cap b { font-weight: 600; }
+.tile .cap span { color: var(--unb-muted-dark); font-size: 14px; }
+.tile .cap a { font: 12px var(--unb-font-mono); overflow-wrap: anywhere; }
+.lock { border-radius: 8px; padding: 36px 28px; display: grid; place-items: center; }
+.lock img { width: min(100%, 360px); }
+.dont { display: grid; gap: 10px; align-content: start; }
+.dont .art { aspect-ratio: 1; background: var(--unb-white); border: 1px solid var(--unb-line-light); border-radius: 8px; display: grid; place-items: center; position: relative; overflow: hidden; }
+.dont .art::after { content: ""; position: absolute; inset: 14px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--unb-danger) calc(50% - 1px), var(--unb-danger) calc(50% + 1px), transparent calc(50% + 1px)); opacity: .55; }
+.dont .art svg { width: 44%; overflow: visible; }
+.dont p { font-size: 14px; color: var(--unb-fg-2-light); }
+.dont p b { display: block; color: var(--unb-ink); }
+
+/* colour */
+.swatches { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; border-radius: 8px; overflow: hidden; border: 1px solid var(--unb-line); }
+.sw { min-height: 200px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; }
+.sw b { font: 500 19px/1.2 var(--unb-font-display); }
+.ramp { display: grid; grid-template-columns: repeat(10, 1fr); border-radius: 8px; overflow: hidden; border: 1px solid var(--unb-line); }
+.ramp div { aspect-ratio: 1 / 1.3; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; font: 11px/1.3 var(--unb-font-mono); min-width: 0; }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.chip { border: 1px solid var(--unb-line); border-radius: 8px; overflow: hidden; background: var(--unb-surface); }
+.chip i { display: block; height: 64px; }
+.chip div { padding: 12px 14px; display: grid; gap: 2px; font-size: 14px; color: var(--unb-muted-dark); }
+.chip b { color: var(--unb-paper); font-weight: 600; }
+.ratio { display: flex; height: 14px; border-radius: 3px; overflow: hidden; }
+.pair { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 32px; border-radius: 4px; font: 600 15px var(--unb-font-display); box-shadow: inset 0 0 0 1px #ffffff1a; }
+
+/* type */
+.row { display: grid; grid-template-columns: 220px 1fr; gap: 32px; padding: 30px 0; border-bottom: 1px solid var(--unb-line-light); align-items: baseline; }
+.row:first-child { border-top: 1px solid var(--unb-line-light); }
+.row > * { min-width: 0; }
+.row .meta { display: grid; gap: 4px; }
+.row .meta span { color: var(--unb-fg-2-light); font-size: 14px; }
+.s-display { font: 500 clamp(36px, 6vw, 72px)/1 var(--unb-font-display); letter-spacing: -.035em; }
+.s-serif { font: 400 clamp(21px, 2.3vw, 28px)/1.35 var(--unb-font-serif); max-width: 36ch; }
+.s-mono { font: 400 15px/1.7 var(--unb-font-mono); color: var(--unb-fg-2-light); overflow-wrap: anywhere; }
+.s-mono b { color: var(--unb-blue); font-weight: 500; }
+
+/* graphics, uni, film */
+.figure { margin: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--unb-line-light); background: var(--unb-white); display: grid; }
+.figure img { width: 100%; height: auto; display: block; }
+.figure figcaption { padding: 12px 14px; border-top: 1px solid var(--unb-line-light); font-size: 14px; color: var(--unb-fg-2-light); }
+.figure figcaption b { display: block; margin-bottom: 2px; color: var(--unb-ink); font-weight: 600; }
+.figure figcaption a { font: 12px var(--unb-font-mono); }
+.uni img { aspect-ratio: 1; object-fit: contain; padding: 12px; }
+.moods { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.moods img { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--unb-white); border: 1px solid var(--unb-line-light); border-radius: 8px; padding: 6px; }
+.night-fig { border-color: var(--unb-line); background: var(--unb-surface); }
+.night-fig figcaption { border-color: var(--unb-line); color: var(--unb-fg-2-dark); }
+.night-fig figcaption b { color: var(--unb-paper); }
+
+/* voice */
+.say { border: 1px solid var(--unb-line); border-radius: 8px; padding: 24px; display: grid; gap: 12px; align-content: start; background: var(--unb-surface); }
+.say .tag { font: 500 12px var(--unb-font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--unb-field); }
+.say.no .tag { color: var(--unb-danger); }
+.say ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.say li { font: 500 19px/1.35 var(--unb-font-display); letter-spacing: -.01em; }
+.say.no li { color: var(--unb-muted-dark); text-decoration: line-through; text-decoration-color: #ff5c5c88; }
+.pill { display: inline-block; font: 500 11px/1 var(--unb-font-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 7px; border-radius: 3px; }
+.pill.live { background: #4ade801f; color: #1c7a40; }
+.pill.design { background: #1f5eff14; color: var(--unb-blue); }
+
+/* files */
+.files { display: grid; border-top: 1px solid #ffffff40; }
+.file { display: grid; grid-template-columns: 48px 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #ffffff40; }
+.file > * { min-width: 0; }
+.file img { width: 40px; height: 40px; object-fit: contain; }
+.file code { font: 13px var(--unb-font-mono); overflow-wrap: anywhere; }
+.file span { font-size: 14px; opacity: .85; display: block; }
+.file a { font: 500 12px var(--unb-font-mono); background: var(--unb-white); color: var(--unb-blue); border-radius: 4px; padding: 9px 12px; text-decoration: none; white-space: nowrap; }
+footer { padding-block: 32px; color: var(--unb-muted-dark); font-size: 13px; }
+
+@media (max-width: 960px) {
+  .grid4, .chips { grid-template-columns: repeat(2, 1fr); }
+  .moods { grid-template-columns: repeat(5, 1fr); }
+}
+@media (max-width: 860px) {
+  .hero-grid, .split { grid-template-columns: 1fr; }
+  .stage svg { max-width: 320px; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .swatches { grid-template-columns: 1fr 1fr; }
+  .sw:first-child { grid-column: 1 / -1; }
+  .ramp { grid-template-columns: repeat(5, 1fr); }
+  .row { grid-template-columns: 1fr; gap: 10px; }
+  .band { padding-block: 64px; }
+}
+@media (max-width: 520px) {
+  .grid2, .grid3, .grid4, .chips { grid-template-columns: 1fr; }
+  .file { grid-template-columns: 40px 1fr; }
+  .file a { grid-column: 2; justify-self: start; }
+  .bar img { display: none; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .bar { display: none; }
+  .band { padding-block: 28px; break-inside: auto; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; animation: none !important; }
+}
 </style>
 </head>
 <body>
-<header><a href="#top" aria-label="Unbrowse brand kit home"><img src="assets/logo-lockup-dark.svg" alt="Unbrowse"></a><nav aria-label="Brand guide"><a href="#identity">Identity</a><a href="#system">Visual system</a><a href="#campaign">Assets</a><a href="#voice">Voice</a><a href="#product">Product</a></nav></header>
-<main>
-<section id="top"><div class="kicker">Brand &amp; Marketing Kit / 01</div><h1>Learn the route.<br>Skip the browser.</h1><p class="intro">A shared, verified map of the web’s internal APIs. A precise visual language for a more direct way to work with the web.</p><div class="actions"><a class="button primary" href="brand-guide.md" download>Download full guide</a><a class="button" href="tokens.json" download>Design tokens · JSON</a><button type="button" id="print">Print / save as PDF</button></div><p class="note">Working marketing kit, not a release announcement. Protocol designs and dated benchmark claims need a status and evidence check before publication. The route glyph is a proposed extension of the existing app identity.</p></section>
-<section id="identity"><div class="kicker">01 / Identity</div><h2>A direct path, made visible.</h2><p>The periwinkle mark connects two endpoints. Pair the compact symbol with a quiet, sentence-case wordmark; let the product story carry the emphasis.</p><div class="grid"><article class="card"><div class="preview"><img src="assets/logo-lockup-dark.svg" alt="Unbrowse logo for dark backgrounds"></div><h3>Primary lockup · dark</h3><p class="meta">Digital / product / developer marketing</p><a href="assets/logo-lockup-dark.svg" download>Download SVG</a></article><article class="card"><div class="preview light"><img src="assets/logo-lockup-light.svg" alt="Unbrowse logo for light backgrounds"></div><h3>Editorial lockup · light</h3><p class="meta">Papers / documents / light surfaces</p><a href="assets/logo-lockup-light.svg" download>Download SVG</a></article><article class="card"><div class="preview"><img src="assets/logo-mark.svg" alt="Unbrowse standalone route mark"></div><h3>Standalone mark</h3><a href="assets/logo-mark.svg" download>Download SVG</a></article><article class="card"><h3>Usage rules</h3><ul><li>Leave at least half a mark’s height clear on every side.</li><li>Keep the original proportions, colors, and orientation.</li><li>Use a background with strong contrast. Avoid busy photography.</li><li>Use “Unbrowse” for the product; “UNB” is the token ticker.</li></ul><a href="assets/logo-monochrome.svg" download>Monochrome SVG</a> · <a href="assets/token-unb.svg" download>UNB badge SVG</a></article></div><p class="note">SVG wordmarks use live text. Install Inter or convert text to outlines in your design tool before final production handoff.</p></section>
-<section id="system"><div class="kicker">02 / Visual system</div><h2>Carbon for product. Paper for ideas.</h2><div class="swatches"><div class="swatch"><div class="color" style="--color:#0a0a0b"></div><div>Window<code>#0A0A0B</code></div></div><div class="swatch"><div class="color" style="--color:#131315"></div><div>Card<code>#131315</code></div></div><div class="swatch"><div class="color" style="--color:#8b9cff"></div><div>Periwinkle<code>#8B9CFF</code></div></div><div class="swatch"><div class="color" style="--color:#ededef"></div><div>Primary ink<code>#EDEDEF</code></div></div><div class="swatch"><div class="color" style="--color:#ffffff"></div><div>Paper<code>#FFFFFF</code></div></div><div class="swatch"><div class="color" style="--color:#f4f6fa"></div><div>Editorial wash<code>#F4F6FA</code></div></div><div class="swatch"><div class="color" style="--color:#16181d"></div><div>Editorial ink<code>#16181D</code></div></div><div class="swatch"><div class="color" style="--color:#1f4fd6"></div><div>Cobalt<code>#1F4FD6</code></div></div></div><div class="grid" style="margin-top:24px"><article class="card"><h3>Inter / Product &amp; marketing</h3><p class="copy">The web already has an API.</p><p>Use medium-weight headlines, tight tracking, generous space, and tabular numbers for metrics.</p><p class="serif">Source Serif 4 / Editorial</p><p>Research, papers, and longer-form explanations.</p><p class="mono">GET /api/routes<br>JetBrains Mono / Technical</p></article><article class="card"><h3>Composition &amp; accessibility</h3><ul><li>One clear message per asset. Keep diagram labels short.</li><li>Use restrained hairlines and small radii, not decorative clutter.</li><li>Reserve green for live status; label status in words too.</li><li>Dim tokens are not suitable for essential small text. Check contrast at final size.</li><li>Keep body copy readable on mobile; never shrink a desktop layout into a poster.</li></ul><a href="tokens.css" download>CSS tokens</a> · <a href="tokens.json" download>JSON tokens</a></article></div></section>
-<section id="campaign"><div class="kicker">03 / Campaign assets</div><h2>Ready to compose. Review before publishing.</h2><p>Editable SVG originals for social sharing, headers, and explanatory content. Benchmark numbers are dated source claims, not evergreen promises. Do not imply that designed protocol features are live.</p><div class="grid"><article><img class="asset" src="assets/og-banner-dark.svg" alt="Dark Unbrowse social sharing card" loading="lazy"><a href="assets/og-banner-dark.svg" download>Dark social card · 1200 × 630</a></article><article><img class="asset" src="assets/og-banner-light.svg" alt="Light editorial Unbrowse social sharing card" loading="lazy"><a href="assets/og-banner-light.svg" download>Light social card · 1200 × 630</a></article><article class="wide"><img class="asset" src="assets/x-header-banner.svg" alt="Unbrowse social profile header" loading="lazy"><a href="assets/x-header-banner.svg" download>Profile header · 1500 × 500</a></article><article class="wide"><img class="asset" src="assets/diagram-five-step-call.svg" alt="Protocol design: search, fetch details, unlock, run, and settle" loading="lazy"><a href="assets/diagram-five-step-call.svg" download>Five-step call · SVG</a><p class="meta">Protocol design illustration; not a production availability claim.</p></article><article><img class="asset" src="assets/diagram-fee-split.svg" alt="Designed fee allocation to contributors, websites, skill authors, and nodes" loading="lazy"><a href="assets/diagram-fee-split.svg" download>Fee split · SVG</a></article><article><img class="asset" src="assets/card-cost-speed-benchmark.svg" alt="Illustrative benchmark comparison; see full guide for assumptions and sources" loading="lazy"><a href="assets/card-cost-speed-benchmark.svg" download>Benchmark comparison · SVG</a></article></div></section>
-<section id="voice"><div class="kicker">04 / Voice &amp; messaging</div><h2>Say what it does. Show how it works.</h2><div class="grid"><article class="card"><h3>Positioning</h3><p class="copy" id="positioning">A shared, verified map of the web’s internal APIs.</p><button type="button" data-copy="positioning">Copy positioning</button></article><article class="card"><h3>Developer hook</h3><p class="copy" id="hook">Don’t spin up a browser when the site already has an API.</p><button type="button" data-copy="hook">Copy developer hook</button></article><article class="card wide"><h3>Short introduction</h3><p id="pitch">Every modern website already has an API: the one its own pages call. Unbrowse learns those internal routes and lets agents call them directly, rather than repeating the same browser work.</p><button type="button" data-copy="pitch">Copy introduction</button></article></div><div id="copy-status" role="status" aria-live="polite"></div><div class="grid"><article class="card"><h3>Use</h3><ul><li>Concrete verbs: learn, search, fetch, run, verify.</li><li>“Route details” and “detail fee.”</li><li>“Cached” and “live” next to speed claims.</li><li>Explicit Live / Built / Design labels.</li><li>Illustrative pricing with its assumptions.</li></ul></article><article class="card"><h3>Avoid</h3><ul><li>“Every call pays” or an unconditional “free to run.”</li><li>Guaranteed earnings or token appreciation promises.</li><li>Presenting protocol design as a shipped feature.</li><li>Unqualified “100× faster” without benchmark context.</li><li>Internal strategy or partner names excluded by the channel rules.</li></ul></article></div><p>Refer to the <a href="brand-guide.md">full written guide</a> for source references, dated proof points, channel-specific restrictions, and longer-form copy. Keep source assumptions attached when adapting a claim.</p></section>
-<section id="product"><div class="kicker">05 / Product imagery</div><h2>Show the work, not a promise.</h2><p>Existing Node app mockups provide the visual reference. Label these as concept UI, not production screenshots.</p><div class="grid shots"><article><img class="asset" src="../prd/shots2/overview.png" alt="Concept UI: Unbrowse Node overview" loading="lazy"><a href="../prd/shots2/overview.png" download>Overview mockup · PNG</a></article><article><img class="asset" src="../prd/shots2/routes.png" alt="Concept UI: route management" loading="lazy"><a href="../prd/shots2/routes.png" download>Routes mockup · PNG</a></article><article><img class="asset" src="../prd/shots2/vault.png" alt="Concept UI: local credential vault" loading="lazy"><a href="../prd/shots2/vault.png" download>Vault mockup · PNG</a></article><article><img class="asset" src="../prd/shots2/wallet.png" alt="Concept UI: wallet and balances" loading="lazy"><a href="../prd/shots2/wallet.png" download>Wallet mockup · PNG</a></article></div></section>
-</main><footer>Unbrowse / Brand &amp; Marketing Kit v1.0 · Based on the existing product and editorial design language.<br>Fonts load from Google Fonts when online; system fallbacks apply offline. Print this page to create a PDF.</footer>
-<script>
-document.getElementById('print').addEventListener('click',()=>window.print());
-for(const button of document.querySelectorAll('[data-copy]'))button.addEventListener('click',async()=>{const text=document.getElementById(button.dataset.copy).textContent;const status=document.getElementById('copy-status');try{await navigator.clipboard.writeText(text);status.textContent='Copied to clipboard.';}catch{status.textContent='Clipboard unavailable here. Select and copy the text above.';}});
-</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="body" d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z"/>
+    <path id="tips" d="M12 7h12v10H12zM40 7h12v10H40z"/>
+  </defs>
+</svg>
+
+<div class="bar">
+  <div class="wrap">
+    <img src="assets/logo-lockup-dark.svg" alt="Unbrowse">
+    <nav aria-label="Chapters">
+      <a href="#core">Core</a><a href="#logo">Logo</a><a href="#color">Colour</a><a href="#type">Type</a><a href="#layout">Layout</a><a href="#uni">Uni and film</a><a href="#voice">Voice</a><a href="#claims">Claims</a><a href="#files">Files</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">Brand guide · v2 · October 2026</p>
+      <h1>A magnet that pulls the data <em>out.</em></h1>
+      <p class="lede">How Unbrowse looks, sounds and shows up. Built on the mark, colours and type of the landing site and the film <i>Don't Browse, Unbrowse</i>.</p>
+      <p class="status">The written rules live in <a href="brand-guide.md">brand-guide.md</a>. Numbers and status come from <code>notes/unb-spec.md</code>; where they disagree, the spec wins.</p>
+    </div>
+    <div class="stage">
+      <svg viewBox="-8 -30 80 96" role="img" aria-label="The Unbrowse magnet with field lines and data bits pulled toward its poles">
+        <g class="field"><path d="M18 7 A14 14 0 0 1 46 7"/><path d="M14 7 A18 22 0 0 1 50 7"/><path d="M10 7 A22 30 0 0 1 54 7"/><path d="M5 7 A27 36 0 0 1 59 7"/></g>
+        <rect class="bit" fill="#7aa2ff" x="2" y="-24" width="2" height="2" style="--dx:14px;--dy:28px"/>
+        <rect class="bit" fill="#22d3ee" x="58" y="-20" width="2" height="2" style="--dx:-12px;--dy:24px;animation-delay:1.2s"/>
+        <rect class="bit" fill="#7aa2ff" x="30" y="-28" width="2" height="2" style="--dx:-12px;--dy:32px;animation-delay:2.1s"/>
+        <rect class="bit" fill="#ffffff" x="36" y="-16" width="1.5" height="1.5" style="--dx:9px;--dy:20px;animation-delay:3s"/>
+        <use href="#body" fill="#1f5eff"/><use href="#tips" fill="#f4f6fb"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- 01 CORE -->
+<section id="core" class="band white">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">01 · Brand core</p>
+      <h2>Every site, as an API your agent can call.</h2>
+      <p class="lede">Unbrowse lets an agent use a website without a browser. It talks to the site directly, the way the site's own app does, to find things and get things done.</p>
+    </div>
+    <dl class="specs">
+      <div><dt>Promise</dt><dd><b>100× faster. 1000× cheaper.</b> Always with its condition.</dd></div>
+      <div><dt>Why true</dt><dd>A browser agent pays for <b>a computer, a browser and a model</b> to read every page. A route call needs none of them.</dd></div>
+      <div><dt>For</dt><dd><b>People who build and run AI agents</b>, and the agents. Second: site owners and node runners.</dd></div>
+      <div><dt>Is</dt><dd>An open network of nodes and a shared map of site routes. <b>Free and open source.</b></dd></div>
+      <div><dt>Isn't</dt><dd>A scraper, a browser automation tool or a data reseller. Agents read <b>and act</b>.</dd></div>
+      <div><dt>The mark</dt><dd>A site has a front door for people and a back door for its own app. <b>A magnet pulls what you need through the back door.</b> That's the U.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 02 LOGO -->
+<section id="logo" class="band paper">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">02 · Logo · construction</p>
+      <h2>Built on a 64-unit grid.</h2>
+      <p class="lede">Every edge lands on a whole unit, so the mark stays sharp from a 16 px favicon to a stage banner. Use the files. Never redraw it by eye.</p>
+      <dl class="specs">
+        <div><dt>Legs</dt><dd><b>12u wide</b>, 16u apart inside.</dd></div>
+        <div><dt>Bend</dt><dd><b>r20 outside, r8 inside</b>, one centre at (32, 37).</dd></div>
+        <div><dt>Poles</dt><dd><b>12 × 10u tips</b>, the bare metal.</dd></div>
+        <div><dt>Gap</dt><dd><b>2u</b> between tip and body. It keeps the poles readable in one colour.</dd></div>
+        <div><dt>Bounds</dt><dd><b>40 × 50u</b> inside the 64u square.</dd></div>
+      </dl>
+    </div>
+    <div class="plate">
+      <svg viewBox="-4 -4 72 72" role="img" aria-label="Construction drawing of the mark on a 4-unit grid">
+        <g stroke="#e1e4ea" stroke-width=".2">
+          <path d="M0 0V64M4 0V64M8 0V64M12 0V64M16 0V64M20 0V64M24 0V64M28 0V64M32 0V64M36 0V64M40 0V64M44 0V64M48 0V64M52 0V64M56 0V64M60 0V64M64 0V64"/>
+          <path d="M0 0H64M0 4H64M0 8H64M0 12H64M0 16H64M0 20H64M0 24H64M0 28H64M0 32H64M0 36H64M0 40H64M0 44H64M0 48H64M0 52H64M0 56H64M0 60H64M0 64H64"/>
+        </g>
+        <use href="#body" fill="#1f5eff" fill-opacity=".14" stroke="#1f5eff" stroke-width=".35"/>
+        <use href="#tips" fill="#04060e" fill-opacity=".08" stroke="#04060e" stroke-width=".35"/>
+        <g fill="none" stroke="#1f5eff" stroke-width=".25" stroke-dasharray=".8 .8"><circle cx="32" cy="37" r="20"/><circle cx="32" cy="37" r="8"/></g>
+        <circle cx="32" cy="37" r=".8" fill="#1f5eff"/>
+        <g font-family="Geist Mono, monospace" font-size="2.6" fill="#4a5163">
+          <path d="M12 3.5H24M40 3.5H52M24 26H40" stroke="#4a5163" stroke-width=".25"/>
+          <text x="18" y="2.4" text-anchor="middle">12</text><text x="46" y="2.4" text-anchor="middle">12</text>
+          <text x="32" y="25" text-anchor="middle">16</text>
+          <text x="53.5" y="18.9" fill="#1f5eff">2u gap</text><text x="46.5" y="55.5" fill="#1f5eff">r20</text><text x="34" y="41.5" fill="#1f5eff">r8</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">02 · Logo · versions</p>
+      <h2>Two colours when you can. One when you must.</h2>
+    </div>
+    <div class="grid3">
+      <div class="tile"><div class="art" style="background:#04060e"><img src="assets/logo-magnet.svg" alt=""></div><div class="cap"><b>Primary, on night</b><span>The default. Paper tips.</span><a href="assets/logo-magnet.svg" download>logo-magnet.svg</a></div></div>
+      <div class="tile"><div class="art" style="background:#fff"><img src="assets/logo-magnet-light.svg" alt=""></div><div class="cap"><b>Primary, on paper</b><span>Ink tips on light grounds.</span><a href="assets/logo-magnet-light.svg" download>logo-magnet-light.svg</a></div></div>
+      <div class="tile"><div class="art" style="background:#04060e"><img src="assets/app-icon.svg" alt="" style="width:30%"></div><div class="cap"><b>App icon</b><span>Mark at 80% on a night tile, 14u radius.</span><a href="assets/app-icon.svg" download>app-icon.svg</a></div></div>
+      <div class="tile"><div class="art" style="background:#f4f6fb"><img src="assets/logo-magnet-mono.svg" alt=""></div><div class="cap"><b>Mono blue</b><span>Single ink on light grounds.</span><a href="assets/logo-magnet-mono.svg" download>logo-magnet-mono.svg</a></div></div>
+      <div class="tile"><div class="art" style="background:#1f5eff"><svg viewBox="0 0 64 64" style="width:34%" aria-hidden="true"><use href="#body" fill="#fff"/><use href="#tips" fill="#fff"/></svg></div><div class="cap"><b>Mono white</b><span>On blue and dark colour.</span><span class="mono">logo-magnet-mono.svg, fill #FFF</span></div></div>
+      <div class="tile"><div class="art" style="background:#fff"><svg viewBox="0 0 64 64" style="width:34%" aria-hidden="true"><use href="#body" fill="#04060e"/><use href="#tips" fill="#04060e"/></svg></div><div class="cap"><b>Mono ink</b><span>Stamps, engraving, one-colour print.</span><span class="mono">logo-magnet-mono.svg, fill #04060E</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band white">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">02 · Logo · lockup</p>
+      <h2>Mark and name, set together.</h2>
+      <p class="lede">"Unbrowse" in Funnel Display Medium at −2.5% tracking. The mark is 1.45× the font size and sits 0.36em from the U. Keep one leg width (12u) clear on every side.</p>
+      <ul class="rules" style="margin-top:28px">
+        <li><b>Mark alone</b> for avatars, favicons, app icons, and anywhere the name is already nearby.</li>
+        <li><b>Lockup</b> for the site header, decks, documents and first mentions.</li>
+        <li><b>Minimum:</b> 16 px mark, 14 px lockup name.</li>
+        <li><b>Placement:</b> top left on pages and slides; centred only on stickers, avatars and splash screens.</li>
+        <li><b>Co-branding:</b> our lockup left, a 1 px rule, the partner at equal visual height. Never fuse the marks.</li>
+      </ul>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="lock" style="background:#e8eeff;border:1px dashed #1f5eff"><img src="assets/logo-lockup-light.svg" alt="Unbrowse lockup for light grounds"></div>
+      <div class="lock" style="background:#04060e"><img src="assets/logo-lockup-dark.svg" alt="Unbrowse lockup for night grounds"></div>
+      <p class="mono muted">Lockup files have the name outlined: <a href="assets/logo-lockup-dark.svg" download>dark</a> · <a href="assets/logo-lockup-light.svg" download>light</a> · <a href="assets/logo-lockup-mono.svg" download>mono</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="band paper">
+  <div class="wrap">
+    <div class="head"><p class="kicker">02 · Logo · misuse</p><h2>Leave the magnet alone.</h2></div>
+    <div class="grid4">
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#body" fill="#1f5eff"/><use href="#tips" fill="#ff3b30"/></svg></div><p><b>No red tips</b>It's our magnet, not a cartoon one.</p></div>
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(180 32 32)"><use href="#body" fill="#1f5eff"/><use href="#tips" fill="#04060e"/></g></svg></div><p><b>No rotating</b>Poles point up. Always.</p></div>
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="gx" x1="0" x2="1"><stop offset="0" stop-color="#a9b6ff"/><stop offset="1" stop-color="#5b6cff"/></linearGradient></defs><use href="#body" fill="url(#gx)"/><use href="#tips" fill="#04060e"/></svg></div><p><b>No gradients</b>Flat Unbrowse Blue only. (The v1 periwinkle gradient is retired.)</p></div>
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 32) scale(1.45 .75) translate(-32 -32)"><use href="#body" fill="#1f5eff"/><use href="#tips" fill="#04060e"/></g></svg></div><p><b>No stretching</b>Scale it evenly or not at all.</p></div>
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#body" fill="none" stroke="#1f5eff" stroke-width="2"/><use href="#tips" fill="none" stroke="#04060e" stroke-width="2"/></svg></div><p><b>No outlines</b>The mark is solid.</p></div>
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 7V37a20 20 0 0 0 40 0V7H40v30a8 8 0 0 1-16 0V7Z" fill="#1f5eff"/></svg></div><p><b>Keep the gap</b>Without it the U loses its poles.</p></div>
+      <div class="dont"><div class="art" style="background:#7aa2ff"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#body" fill="#1f5eff"/><use href="#tips" fill="#f4f6fb"/></svg></div><p><b>No mid-tone grounds</b>Night, paper, white or blue.</p></div>
+      <div class="dont"><div class="art"><svg viewBox="0 0 64 64" aria-hidden="true" style="filter:drop-shadow(0 0 6px #22d3ee)"><use href="#body" fill="#1f5eff"/><use href="#tips" fill="#04060e"/></svg></div><p><b>No glows or shadows</b>Uni's magnet glows in the film. The flat mark never does.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 COLOUR -->
+<section id="color" class="band">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">03 · Colour</p>
+      <h2>Night ground. One blue.</h2>
+      <p class="lede">Blue is the only accent: the logo, the primary button, the one number that matters in a section. Everything else is night, paper and the greys between.</p>
+    </div>
+    <div class="swatches">
+      <div class="sw" style="background:#1f5eff;color:#fff"><b>Unbrowse Blue</b><div class="mono">#1F5EFF<br>RGB 31 94 255</div></div>
+      <div class="sw" style="background:#04060e;color:#f4f6fb"><b>Night</b><div class="mono">#04060E<br>Page ground</div></div>
+      <div class="sw" style="background:#7aa2ff;color:#04060e"><b>Field</b><div class="mono">#7AA2FF<br>Blue text on night</div></div>
+      <div class="sw" style="background:#f4f6fb;color:#0a0d16"><b>Paper</b><div class="mono">#F4F6FB<br>Light bands, tips</div></div>
+      <div class="sw" style="background:#0a0d16;color:#f4f6fb;box-shadow:inset 1px 0 0 #1c2438"><b>Ink</b><div class="mono">#0A0D16<br>Text on paper</div></div>
+    </div>
+    <div class="sub"><h3>Neutrals</h3><p>Blue-tinted, so nothing on the page reads as plain grey.</p></div>
+    <div class="ramp">
+      <div style="background:#04060e;color:#8a90a2;box-shadow:inset 0 0 0 1px #1c2438">night<br>#04060E</div>
+      <div style="background:#0a0e1a;color:#8a90a2">surface<br>#0A0E1A</div>
+      <div style="background:#1c2438;color:#a3abbd">line<br>#1C2438</div>
+      <div style="background:#232b44;color:#a3abbd">line+<br>#232B44</div>
+      <div style="background:#4a5163;color:#f4f6fb">fg-2 light<br>#4A5163</div>
+      <div style="background:#6b7389;color:#f4f6fb">fg-3<br>#6B7389</div>
+      <div style="background:#a3abbd;color:#04060e">fg-2 dark<br>#A3ABBD</div>
+      <div style="background:#e1e4ea;color:#4a5163">line light<br>#E1E4EA</div>
+      <div style="background:#f4f6fb;color:#4a5163">paper<br>#F4F6FB</div>
+      <div style="background:#fff;color:#4a5163">white<br>#FFFFFF</div>
+    </div>
+    <div class="sub"><h3>Support colours</h3><p>Small doses. Signal is the cyan of Uni's eyes and the pixel bits. Green and amber mean status, never decoration.</p></div>
+    <div class="chips">
+      <div class="chip"><i style="background:#22d3ee"></i><div><b>Signal</b>#22D3EE · pixel bits, Uni's eyes</div></div>
+      <div class="chip"><i style="background:#e8eeff"></i><div><b>Wash</b>#E8EEFF · blue tint on paper</div></div>
+      <div class="chip"><i style="background:#4ade80"></i><div><b>Live</b>#4ADE80 · status only</div></div>
+      <div class="chip"><i style="background:#fbbf24"></i><div><b>Caution</b>#FBBF24 · status only</div></div>
+    </div>
+    <div class="sub"><h3>Proportion</h3></div>
+    <div class="ratio" aria-label="60% night, 30% paper and white, 10% blue"><span style="flex:60;background:#04060e;box-shadow:inset 0 0 0 1px #1c2438"></span><span style="flex:30;background:#f4f6fb"></span><span style="flex:10;background:#1f5eff"></span></div>
+    <p class="muted" style="margin-top:12px;font-size:14px">60% night · 30% paper and white · 10% blue</p>
+    <div class="sub"><h3>Contrast pairs</h3><p>WCAG 2.2. Blue on night is too dark for body text; use Field for blue words on dark grounds.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Pair</th><th>Text on ground</th><th>Ratio</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pair" style="background:#04060e;color:#f4f6fb">Aa</span></td><td>Paper on night</td><td class="num">18.7:1</td><td>Body</td></tr>
+        <tr><td><span class="pair" style="background:#04060e;color:#7aa2ff">Aa</span></td><td>Field on night</td><td class="num">8.1:1</td><td>Body, links</td></tr>
+        <tr><td><span class="pair" style="background:#04060e;color:#1f5eff">Aa</span></td><td>Blue on night</td><td class="num">4.0:1</td><td>Large only: logo, display type, fills</td></tr>
+        <tr><td><span class="pair" style="background:#1f5eff;color:#fff">Aa</span></td><td>White on blue</td><td class="num">5.1:1</td><td>Buttons, blue bands</td></tr>
+        <tr><td><span class="pair" style="background:#f4f6fb;color:#0a0d16">Aa</span></td><td>Ink on paper</td><td class="num">17.9:1</td><td>Body</td></tr>
+        <tr><td><span class="pair" style="background:#f4f6fb;color:#1f5eff">Aa</span></td><td>Blue on paper</td><td class="num">4.7:1</td><td>Links on light</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- 04 TYPE -->
+<section id="type" class="band white">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">04 · Type</p>
+      <h2>Four faces, four jobs.</h2>
+      <p class="lede">All free on Google Fonts. Fallbacks: Helvetica Neue and Arial for the sans faces, Georgia for the serif, the system mono for code. Sentence case everywhere.</p>
+    </div>
+    <div>
+      <div class="row"><div class="meta"><b>Funnel Display</b><span>Headlines, big numbers, the wordmark. Medium, tight tracking.</span></div><div class="s-display">100× faster. <span style="color:#8a90a2">1000× cheaper.</span></div></div>
+      <div class="row"><div class="meta"><b>Newsreader</b><span>Lead paragraph under a headline, pull quotes.</span></div><p class="s-serif">Your agent uses websites without a browser. It talks to the site directly, the way the site's own app does.</p></div>
+      <div class="row"><div class="meta"><b>Funnel Sans</b><span>Body, buttons, UI.</span></div><p style="font:400 17px/1.55 var(--unb-font-sans);max-width:58ch">A browser agent needs its own computer, running the whole time it works. Unbrowse needs none. One request goes straight to the site.</p></div>
+      <div class="row"><div class="meta"><b>Geist Mono</b><span>Kickers, data, code. Caps kickers get +12% tracking and an 18 × 8 blue block.</span></div><p class="s-mono"><b>GET</b> airbnb.com/api/v3/StaysSearch · 67 ms · cached</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 LAYOUT -->
+<section id="layout" class="band paper">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">05 · Layout and graphics</p>
+      <h2>Bands, field lines, pixel bits.</h2>
+      <p class="lede">Full-width bands alternate night, paper and white. The hero is night with the field lines. Close on a blue band. One column of about 1120 px; 16 px gutters on phones.</p>
+    </div>
+    <div class="grid2">
+      <figure class="figure night-fig"><img src="assets/og-banner-dark.svg" alt="Social card on night: Every site, as an API your agent can call"><figcaption><b>Social card · night</b>1200 × 630 · <a href="assets/og-banner-dark.svg" download>SVG</a> · <a href="assets/png/og-banner-dark.png" download>PNG</a></figcaption></figure>
+      <figure class="figure"><img src="assets/og-banner-light.svg" alt="Research card on paper: Mining the machine web"><figcaption><b>Research card · paper</b>1200 × 630 · <a href="assets/og-banner-light.svg" download>SVG</a> · <a href="assets/png/og-banner-light.png" download>PNG</a></figcaption></figure>
+      <figure class="figure" style="grid-column:1/-1"><img src="assets/x-header-banner.svg" alt="Profile header on blue: Don't browse. Unbrowse."><figcaption><b>Profile header · blue band</b>1500 × 500; bottom left kept clear for the avatar · <a href="assets/x-header-banner.svg" download>SVG</a> · <a href="assets/png/x-header-banner.png" download>PNG</a></figcaption></figure>
+      <figure class="figure"><img src="assets/diagram-five-step-call.svg" alt="How one call works in five steps"><figcaption><b>One call, five steps</b>Protocol design · <a href="assets/diagram-five-step-call.svg" download>SVG</a></figcaption></figure>
+      <figure class="figure"><img src="assets/diagram-fee-split.svg" alt="Route call split: 60% contributor, 30% website, 10% holders"><figcaption><b>Route call split</b>Protocol design · <a href="assets/diagram-fee-split.svg" download>SVG</a></figcaption></figure>
+      <figure class="figure night-fig"><img src="assets/card-cost-speed-benchmark.svg" alt="Measured speed: 67 ms cached, 950 ms live"><figcaption><b>Speed card</b>Measured, with sources · <a href="assets/card-cost-speed-benchmark.svg" download>SVG</a> · <a href="assets/png/card-cost-speed-benchmark.png" download>PNG</a></figcaption></figure>
+      <figure class="figure"><img src="assets/diagram-network-abcd.svg" alt="How a newcomer gets a route"><figcaption><b>How a newcomer gets a route</b>Protocol design · <a href="assets/diagram-network-abcd.svg" download>SVG</a></figcaption></figure>
+    </div>
+    <div class="sub"><h3>Rules</h3></div>
+    <ul class="rules">
+      <li><b>Shape:</b> 4 px radius on controls, 8 px on cards. No pill shapes. 4 px spacing base.</li>
+      <li><b>Field lines:</b> dashed arcs rising from the poles, Field on night, Blue on paper, fading outward.</li>
+      <li><b>Pixel bits:</b> small squares in Field, Signal and white, drifting toward the poles.</li>
+      <li><b>Icons:</b> 5 × 5 pixel icons in brand graphics; Phosphor Bold in UI.</li>
+      <li><b>Never:</b> stock photos, AI-generated robots or circuit boards. Use real product, Uni or the pixel graphics.</li>
+      <li><b>Unshipped architecture</b> carries "protocol design" or "proposed" on the graphic itself.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 06 UNI AND THE FILM -->
+<section id="uni" class="band white">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">06 · Uni and the film</p>
+      <h2>Uni wears the logo. It never replaces it.</h2>
+      <p class="lede">A rounded blue robot with a dark screen face, cyan pixel eyes, the U-magnet on its head, white sneakers and a backpack with a folded paper map.</p>
+    </div>
+    <div class="grid4 uni">
+      <figure class="figure"><img src="assets/uni/uni-front.png" alt="Uni, front"><figcaption><b>Front</b><a href="assets/uni/uni-front.png" download>uni-front.png</a></figcaption></figure>
+      <figure class="figure"><img src="assets/uni/uni-happy.png" alt="Uni, happy"><figcaption><b>Happy</b><a href="assets/uni/uni-happy.png" download>uni-happy.png</a></figcaption></figure>
+      <figure class="figure"><img src="assets/uni/uni-action.png" alt="Uni in action"><figcaption><b>Action</b><a href="assets/uni/uni-action.png" download>uni-action.png</a></figcaption></figure>
+      <figure class="figure"><img src="assets/uni/mark-painted.png" alt="The painted mark from the film"><figcaption><b>Painted mark</b>Film and Uni only · <a href="assets/uni/mark-painted.png" download>mark-painted.png</a></figcaption></figure>
+    </div>
+    <div class="sub"><h3>Moods</h3><p>Ten, in <code>assets/uni/moods/</code>. Keep Uni whole, uncropped and unrecoloured, on white or paper.</p></div>
+    <div class="moods">
+      <img src="assets/uni/moods/uni-neutral.png" alt="Neutral"><img src="assets/uni/moods/uni-happy.png" alt="Happy"><img src="assets/uni/moods/uni-proud.png" alt="Proud"><img src="assets/uni/moods/uni-determined.png" alt="Determined"><img src="assets/uni/moods/uni-idea.png" alt="Idea"><img src="assets/uni/moods/uni-thinking.png" alt="Thinking"><img src="assets/uni/moods/uni-q.png" alt="Three-quarter view"><img src="assets/uni/moods/uni-surprised.png" alt="Surprised"><img src="assets/uni/moods/uni-nervous.png" alt="Nervous"><img src="assets/uni/moods/uni-sleepy.png" alt="Sleepy">
+    </div>
+    <div class="sub"><h3>The film: <i>Don't Browse, Unbrowse</i></h3><p>96 s, hand-painted, 108 BPM. It sets the story every piece follows.</p></div>
+    <div class="grid2">
+      <figure class="figure"><img src="assets/film/jar.jpg" alt="The browser window slams down over Uni like a bell jar"><figcaption><b>The enemy is the browser</b>And its spinner. Never people, never websites.</figcaption></figure>
+      <figure class="figure"><img src="assets/film/rooftop.jpg" alt="Uni and other agents dance on a night rooftop with cyan route lines"><figcaption><b>Night city, cyan routes</b>Other-coloured Unis appear only as Uni's crowd.</figcaption></figure>
+      <figure class="figure"><img src="assets/film/dawn.jpg" alt="Uni on a route line at dawn, the magnet on its screen"><figcaption><b>Logo eyes</b>Uni's screen may show the mark in pixels as a brand beat.</figcaption></figure>
+      <figure class="figure"><img src="assets/film/endcard.jpg" alt="End card: the Unbrowse lockup and the line Every site, as an API your agent can call"><figcaption><b>The end card</b>The magnet flattens back into the mark: the ending rhymes with the opening.</figcaption></figure>
+    </div>
+    <ul class="rules" style="margin-top:28px">
+      <li><b>Sites are friendly shops.</b> People reading pages are happy; Uni waves to them and never mocks them.</li>
+      <li><b>Uni never breaks in, picks a lock or sneaks.</b> It uses the site's own app hatch, openly, next to the site's phone app.</li>
+      <li><b>The film's warm paper (#F3EBDC) and ink (#2B2233)</b> are for painted work. Flat brand work uses the palette above.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 07 VOICE -->
+<section id="voice" class="band">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">07 · Voice</p>
+      <h2>Calm rebel.</h2>
+      <p class="lede">Rebel: we picked a side, and it's against the browser. Speed: short lines, verbs first. Aura: numbers instead of adjectives. Say less. Move faster. Pick a fight with the browser.</p>
+    </div>
+    <div class="grid2">
+      <div class="say"><span class="tag">Say</span><ul><li>Pages are for people. Your agent isn't one.</li><li>Stop renting a computer to read a website.</li><li>67 ms. (cached; 7.1 s with a browser)</li><li>Every site already has a back door for its own app. Your agent uses that one.</li></ul></div>
+      <div class="say no"><span class="tag">Don't</span><ul><li>Revolutionary AI-native web access layer!</li><li>Websites can't stop us.</li><li>Bypass any bot detection.</li><li>Earn passive income with UNB.</li></ul></div>
+    </div>
+    <div class="sub"><h3>Volume by surface</h3><p>Same voice everywhere; the rebel volume changes.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Surface</th><th>Volume</th><th>What changes</th></tr></thead>
+      <tbody>
+        <tr><td>Social, launch threads, video, merch</td><td class="num">4–5</td><td>Name the enemy, two-beat lines, a dry joke</td></tr>
+        <tr><td>Homepage, landing heroes, decks</td><td class="num">3</td><td>One sharp promise, then plain proof</td></tr>
+        <tr><td>Docs, READMEs, product UI, errors</td><td class="num">1</td><td>Exact; what happens and what to do next</td></tr>
+        <tr><td>Token, payments, legal, network rules, papers</td><td class="num">0</td><td>Careful, literal, no swagger</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="rules dark" style="margin-top:28px">
+      <li><b>Unbrowse</b>, capital U, one word. <b>UNB</b> for the token. <b>×</b> in multipliers; a space before units.</li>
+      <li><b>Route call, skill call, execute price, holders.</b> Never "skill fee".</li>
+      <li><b>Never:</b> hype words, exclamation marks, rocket or fire emoji, "hack", "bypass", "evade bot detection", "scrape anything".</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 08 CLAIMS -->
+<section id="claims" class="band paper">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">08 · Claims</p>
+      <h2>Every number keeps its condition.</h2>
+      <p class="lede">Check <code>notes/unb-spec.md</code> before copying a number. Label anything unshipped "proposed" or "coming".</p>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Claim</th><th>Status</th><th>Say it like</th></tr></thead>
+      <tbody>
+        <tr><td>100× faster</td><td><span class="pill live">Live</span></td><td>Learned, cached routes: 67 ms vs 7.1 s. Live: 950 ms vs 3,404 ms over 94 domains, 3.6×.</td></tr>
+        <tr><td>1000× cheaper</td><td><span class="pill live">Live</span></td><td>No VM, no browser, no page tokens. Show the three costs.</td></tr>
+        <tr><td>Sites mapped</td><td><span class="pill live">Live</span></td><td>703 sites, 13 October 2026. Always give the date.</td></tr>
+        <tr><td>Fresh sites</td><td><span class="pill live">Live</span></td><td>42 of 100 fresh sites replay with no browser.</td></tr>
+        <tr><td>Peer-to-peer network</td><td><span class="pill design">Design</span></td><td>Proposed. Never "fully decentralised" today.</td></tr>
+        <tr><td>Route call split</td><td><span class="pill design">Design</span></td><td>60% contributor, 30% website, 10% holders. Skill call and execute price 90 / 10.</td></tr>
+        <tr><td>UNB</td><td><span class="pill design">Design</span></td><td>Prices set in UNB; pay in dollars and the node buys it. Holding UNB earns nothing. No buybacks, no price floor.</td></tr>
+      </tbody>
+    </table></div>
+    <ul class="rules" style="margin-top:28px">
+      <li><b>Public site and social never name Arc or Circle.</b> Papers and shared docs may.</li>
+      <li><b>No business strategy in public copy.</b> Public framing is always user value.</li>
+      <li><b>Don't claim the node never passes a bot check.</b> It can (spec §32). Public copy says "learned in your own browser"; the papers carry the full disclosure.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 09 FILES -->
+<section id="files" class="band blue">
+  <div class="wrap">
+    <div class="head"><p class="kicker">09 · Files</p><h2>Take the originals.</h2></div>
+    <div class="files">
+      <div class="file"><img src="assets/logo-magnet-mono.svg" alt="" style="filter:brightness(0) invert(1)"><div><code>logo-magnet.svg · -light · -mono · app-icon.svg</code><span>The mark, 64-unit grid</span></div><a href="assets/logo-magnet.svg" download>Download</a></div>
+      <div class="file"><img src="assets/logo-magnet-mono.svg" alt="" style="filter:brightness(0) invert(1)"><div><code>logo-lockup-dark.svg · -light · -mono</code><span>Lockups, name outlined</span></div><a href="assets/logo-lockup-dark.svg" download>Download</a></div>
+      <div class="file"><img src="assets/token-unb.svg" alt=""><div><code>token-unb.svg</code><span>UNB badge</span></div><a href="assets/token-unb.svg" download>Download</a></div>
+      <div class="file"><img src="assets/uni/uni-front.png" alt=""><div><code>uni/ · uni/moods/</code><span>Uni poses, ten moods, the painted mark</span></div><a href="assets/uni/uni-front.png" download>Download</a></div>
+      <div class="file"><img src="assets/film/endcard.jpg" alt="" style="object-fit:cover;border-radius:4px"><div><code>film/</code><span>Four stills from the film</span></div><a href="assets/film/endcard.jpg" download>Download</a></div>
+      <div class="file"><img src="assets/app-icon.svg" alt=""><div><code>tokens.css · tokens.json</code><span>Design tokens</span></div><a href="tokens.css" download>Download</a></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">Unbrowse brand guide v2 · 24 October 2026 · supersedes v1 (periwinkle route glyph, Inter, Source Serif) · fonts load from Google Fonts when online.</div></footer>
 </body>
 </html>

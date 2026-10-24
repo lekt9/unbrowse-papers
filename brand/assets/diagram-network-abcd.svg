@@ -2,55 +2,55 @@
 <title id="t">How a newcomer gets a route</title>
 <desc id="d">Node A learns airbnb.com and lists the route on Arc. Newcomer node B looks it up for free, pays A a little UNB, and gets the route from A or from node C, which also holds a copy. B keeps a copy too. Arc records the route registry (with descriptions in its logs), each node's ERC-8004 identity and reputation, stake and pledges in the settlement contract, and UNB settlement.</desc>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<defs><marker id="cd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M2 1.5 L7 5 L2 8.5" fill="none" stroke="#16181d" stroke-width="1.8"/></marker><marker id="cm" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M2 1.5 L7 5 L2 8.5" fill="none" stroke="#1f4fd6" stroke-width="1.8"/></marker></defs>
-<text x="30" y="44" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#16181d">How a newcomer gets a route</text>
-<text x="30" y="74" font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#5d6370">Proposed design · every agent runs a node · route data in black, UNB in blue</text>
+<defs><marker id="cd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M2 1.5 L7 5 L2 8.5" fill="none" stroke="#0A0D16" stroke-width="1.8"/></marker><marker id="cm" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M2 1.5 L7 5 L2 8.5" fill="none" stroke="#1F5EFF" stroke-width="1.8"/></marker></defs>
+<text x="30" y="44" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#0A0D16">How a newcomer gets a route</text>
+<text x="30" y="74" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#4A5163">Proposed design · every agent runs a node · route data in black, UNB in blue</text>
 <g transform="translate(0 96)">
-<rect x="40" y="30" width="240" height="130" fill="#1f4fd6"/>
-<text x="62" y="74" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node A</text>
-<text x="62" y="114" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffffd0">learned airbnb.com</text>
-<rect x="820" y="30" width="240" height="140" fill="#16181d"/>
-<text x="842" y="74" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node B</text>
-<text x="842" y="114" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffffd0">new here,</text>
-<text x="842" y="134" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffffd0">needs airbnb.com</text>
-<rect x="300" y="300" width="240" height="130" fill="#16181d"/>
-<text x="322" y="344" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node C</text>
-<text x="322" y="384" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffffd0">holds a copy too</text>
-<rect x="620" y="300" width="240" height="130" fill="#16181d"/>
-<text x="642" y="344" font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node D</text>
-<text x="642" y="384" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#ffffffd0">learned ikea.com</text>
-<rect x="330" y="196" width="150" height="38" fill="#ffffff" stroke="#16181d" stroke-width="2"/><text x="405" y="220" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="13.5" fill="#16181d">airbnb.com</text>
-<rect x="665" y="474" width="150" height="38" fill="#ffffff" stroke="#16181d" stroke-width="2"/><text x="740" y="498" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="13.5" fill="#16181d">ikea.com</text>
-<path d="M540 365 L620 365" fill="none" stroke="#16181d" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 5"/>
-<path d="M860 300 L930 170" fill="none" stroke="#16181d" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 5"/>
-<path d="M280 150 L326 196" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<path d="M420 300 L410 238" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<path d="M740 430 L740 470" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<rect x="92" y="196" width="24" height="24" fill="#16181d"/><text x="104" y="212.5" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="12" fill="#fff">1</text>
-<text x="126" y="205" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">learns the site</text>
-<text x="126" y="221" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">once, in a browser</text>
-<path d="M70 160 L70 582" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<rect x="92" y="360" width="24" height="24" fill="#16181d"/><text x="104" y="376.5" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="12" fill="#fff">2</text>
-<text x="126" y="369" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">lists the route</text>
-<text x="126" y="385" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">on Arc</text>
-<path d="M900 170 L900 582" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<rect x="914" y="360" width="24" height="24" fill="#16181d"/><text x="926" y="376.5" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="12" fill="#fff">3</text>
-<text x="948" y="369" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">looks it up:</text>
-<text x="948" y="385" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">free</text>
-<path d="M820 72 L290 72" fill="none" stroke="#1f4fd6" stroke-width="3" stroke-dasharray="10 6" marker-end="url(#cm)"/>
-<rect x="460" y="34" width="24" height="24" fill="#16181d"/><text x="472" y="50.5" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="12" fill="#fff">4</text>
-<text x="494" y="43" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">pays A a little UNB</text>
-<path d="M280 128 L810 128" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<rect x="460" y="142" width="24" height="24" fill="#16181d"/><text x="472" y="158.5" text-anchor="middle" font-family="JetBrains Mono, Menlo, monospace" font-size="12" fill="#fff">5</text>
-<text x="494" y="151" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">the route comes back;</text>
-<text x="494" y="167" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#16181d">B keeps a copy too</text>
-<path d="M540 300 L812 172" fill="none" stroke="#16181d" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
-<text x="652" y="286" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13.5" fill="#5d6370">or from C</text>
-<rect x="30" y="592" width="1040" height="108" fill="none" stroke="#1f4fd6" stroke-width="6"/>
-<text x="52" y="630" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#16181d">Arc</text><text x="52" y="656" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5d6370">the chain under</text><text x="52" y="676" font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5d6370">every node</text>
-<rect x="300" y="606" width="245" height="80" fill="#f4f6fa" stroke="#16181d" stroke-width="2"/><text x="316" y="638" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#16181d">routes</text><text x="316" y="664" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5d6370">entries, contributors, epoch roots</text>
-<rect x="555" y="606" width="245" height="80" fill="#f4f6fa" stroke="#16181d" stroke-width="2"/><text x="571" y="638" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#16181d">nodes</text><text x="571" y="664" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5d6370">ERC-8004 identity · stake in Settlement</text>
-<rect x="810" y="606" width="245" height="80" fill="#f4f6fa" stroke="#16181d" stroke-width="2"/><text x="826" y="638" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#16181d">UNB</text><text x="826" y="664" font-family="Inter, Helvetica, Arial, sans-serif" font-size="12.5" fill="#5d6370">vouchers, settlement, slashes</text>
+<rect x="40" y="30" width="240" height="130" fill="#1F5EFF"/>
+<text x="62" y="74" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node A</text>
+<text x="62" y="114" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ffffffd0">learned airbnb.com</text>
+<rect x="820" y="30" width="240" height="140" fill="#0A0D16"/>
+<text x="842" y="74" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node B</text>
+<text x="842" y="114" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ffffffd0">new here,</text>
+<text x="842" y="134" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ffffffd0">needs airbnb.com</text>
+<rect x="300" y="300" width="240" height="130" fill="#0A0D16"/>
+<text x="322" y="344" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node C</text>
+<text x="322" y="384" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ffffffd0">holds a copy too</text>
+<rect x="620" y="300" width="240" height="130" fill="#0A0D16"/>
+<text x="642" y="344" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">node D</text>
+<text x="642" y="384" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ffffffd0">learned ikea.com</text>
+<rect x="330" y="196" width="150" height="38" fill="#ffffff" stroke="#0A0D16" stroke-width="2"/><text x="405" y="220" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="13.5" fill="#0A0D16">airbnb.com</text>
+<rect x="665" y="474" width="150" height="38" fill="#ffffff" stroke="#0A0D16" stroke-width="2"/><text x="740" y="498" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="13.5" fill="#0A0D16">ikea.com</text>
+<path d="M540 365 L620 365" fill="none" stroke="#0A0D16" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 5"/>
+<path d="M860 300 L930 170" fill="none" stroke="#0A0D16" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="2 5"/>
+<path d="M280 150 L326 196" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<path d="M420 300 L410 238" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<path d="M740 430 L740 470" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<rect x="92" y="196" width="24" height="24" fill="#0A0D16"/><text x="104" y="212.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="12" fill="#fff">1</text>
+<text x="126" y="205" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">learns the site</text>
+<text x="126" y="221" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">once, in a browser</text>
+<path d="M70 160 L70 582" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<rect x="92" y="360" width="24" height="24" fill="#0A0D16"/><text x="104" y="376.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="12" fill="#fff">2</text>
+<text x="126" y="369" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">lists the route</text>
+<text x="126" y="385" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">on Arc</text>
+<path d="M900 170 L900 582" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<rect x="914" y="360" width="24" height="24" fill="#0A0D16"/><text x="926" y="376.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="12" fill="#fff">3</text>
+<text x="948" y="369" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">looks it up:</text>
+<text x="948" y="385" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">free</text>
+<path d="M820 72 L290 72" fill="none" stroke="#1F5EFF" stroke-width="3" stroke-dasharray="10 6" marker-end="url(#cm)"/>
+<rect x="460" y="34" width="24" height="24" fill="#0A0D16"/><text x="472" y="50.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="12" fill="#fff">4</text>
+<text x="494" y="43" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">pays A a little UNB</text>
+<path d="M280 128 L810 128" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<rect x="460" y="142" width="24" height="24" fill="#0A0D16"/><text x="472" y="158.5" text-anchor="middle" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="12" fill="#fff">5</text>
+<text x="494" y="151" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">the route comes back;</text>
+<text x="494" y="167" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#0A0D16">B keeps a copy too</text>
+<path d="M540 300 L812 172" fill="none" stroke="#0A0D16" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#cd)"/>
+<text x="652" y="286" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#4A5163">or from C</text>
+<rect x="30" y="592" width="1040" height="108" fill="none" stroke="#1F5EFF" stroke-width="6"/>
+<text x="52" y="630" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#0A0D16">Arc</text><text x="52" y="656" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#4A5163">the chain under</text><text x="52" y="676" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#4A5163">every node</text>
+<rect x="300" y="606" width="245" height="80" fill="#F4F6FB" stroke="#0A0D16" stroke-width="2"/><text x="316" y="638" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#0A0D16">routes</text><text x="316" y="664" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#4A5163">entries, contributors, epoch roots</text>
+<rect x="555" y="606" width="245" height="80" fill="#F4F6FB" stroke="#0A0D16" stroke-width="2"/><text x="571" y="638" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#0A0D16">nodes</text><text x="571" y="664" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#4A5163">ERC-8004 identity · stake in Settlement</text>
+<rect x="810" y="606" width="245" height="80" fill="#F4F6FB" stroke="#0A0D16" stroke-width="2"/><text x="826" y="638" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#0A0D16">UNB</text><text x="826" y="664" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#4A5163">vouchers, settlement, slashes</text>
 </g>
-<text x="30" y="830" font-family="Inter, Helvetica, Arial, sans-serif" font-size="13" fill="#5d6370">Holders are not listed on chain: the chain anchors what a route is and who counts as a node; the DHT says where copies are now (README §6.1).</text>
+<text x="30" y="830" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#4A5163">Holders are not listed on chain: the chain anchors what a route is and who counts as a node; the DHT says where copies are now (README §6.1).</text>
 </svg>

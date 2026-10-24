@@ -1,226 +1,293 @@
-# Unbrowse — Brand & Marketing Guide
+# Unbrowse brand guide
 
-**Version 1.0 · Aligned with Whitepaper Draft 39, Phase 1 Spec Draft 33, Economy Draft 26, Identity Design Note, and Node App PRD**
+**Version 2.0 · 24 October 2026.** Built on the U-magnet, palette and type of the landing site and the film *Don't Browse, Unbrowse*. Supersedes v1 (the periwinkle route-glyph squircle, Inter and Source Serif), which is retired.
 
----
-
-## 1. Brand Foundation
-
-### The Core Insight
-Every AI agent that uses a website opens a browser, renders the page, and reads it with a model—and then the next agent does it all over again. Yet every modern website already has an API: the internal HTTP routes its own front end calls. **Unbrowse learns that route once and lets any agent call it directly.**
-
-### What Unbrowse Is
-**A shared, verified map of the web's internal APIs.**
-- **Every agent runs a node.** A person's browser or an agent's CLI/SDK is a node. Nodes learn routes while browsing, publish them to an append-only log, store encrypted route details and threshold key shares (3-of-5), relay for home nodes, and verify routes on random panels.
-- **One app, three jobs on the user's machine:**
-  1. **The Node** — maps routes while browsing, serves encrypted bodies, and runs the user's signed-in calls locally.
-  2. **The Wallet** — passkey-rooted smart wallet holding a USDC deposit for agent vouchers and receiving UNB earnings.
-  3. **The Vault** — local password, passkey, and session manager where agents see credential references only, never secrets.
-- **Unbrowse writes the open-source software; the network runs on people's nodes.** There is no central server on the network's path, no admin keys, and no manual launch switch.
+Sources, newest wins: `notes/unb-spec.md` for numbers and status, this guide for look and voice. The landing site's `public/` folder holds the master logo files; copies live in `brand/assets/`.
 
 ---
 
-## 2. Positioning & Messaging Hierarchy
+## 1. Brand core
 
-### One-Line Taglines
-- **Primary (Descriptive):** A shared, verified map of the web's internal APIs.
-- **Developer / Action:** Don't spin up a browser when the site already has an API.
-- **Speed & Cost Hook:** ~100× faster when cached. ~80× cheaper than browser agents.
-- **Network Principle:** Browsers are the network. Search is free, route details cost pennies per thousand, and calls run directly from your machine.
-- **Identity & Privacy:** Secrets never travel; only signed requests and their results do.
+- **What it is.** Unbrowse lets an agent use a website without a browser. It talks to the site directly, the way the site's own app does, to find things and get things done.
+- **Promise.** 100× faster. 1000× cheaper. Always with its condition (§8).
+- **Why it's true.** A browser agent pays for a computer, a browser and a model to read every page. A route call needs none of them.
+- **For.** People who build and run AI agents, and the agents themselves. Second: site owners and node runners.
+- **Is.** An open network of nodes and a shared map of site routes. Free and open source.
+- **Isn't.** A scraper, a browser automation tool or a data reseller. Agents read *and act*: post, book, buy.
+- **End line (from the film).** Every site, as an API your agent can call.
 
-### Elevator Pitches by Audience
+### The idea behind the mark
+A website has a front door for people (the page) and a back door for its own app (the API). A magnet pulls what you need straight through the back door. That's the U.
 
-#### 10-Second Pitch (All Audiences)
-Every modern website already has an API—the one its own pages call. Unbrowse is an open protocol and local node where agents learn those internal routes once and call them directly in milliseconds instead of driving a headless browser for seconds.
-
-#### 30-Second Pitch (Agent Developers & Builders)
-85% of the sites agents need have no official API, and fewer than 5% of top sites run an MCP server. Driving a headless browser takes ~7.1 seconds and costs ~$135 per 1,000 tasks. Unbrowse lets your agent search a shared map of internal web routes for free, fetch a verified route recipe for an illustrative $0.0001, and call the site's API directly in ~67 ms when cached (or 950 ms live—3.6× faster across 94 domains). If a route breaks, the client automatically falls back to the next-best entry, and you never pay for details whose call failed.
-
-#### 30-Second Pitch (Node Operators & Contributors)
-Install the Unbrowse app and your browser becomes part of the network. As you or your agents browse, your node indexes internal API routes, encrypts their details into 3-of-5 threshold key shares, and publishes them. Whenever an agent anywhere fetches your route's details, you earn **55%** of the detail fee in UNB, the website earns **30%** (held in escrow for its domain), the skill author earns **5%**, and the nodes storing, relaying, and checking earn **10%**.
-
-#### 30-Second Pitch (Security & Privacy-Conscious Users)
-Your root identity is a single hardware-backed passkey—no seed phrase. It derives separate keys for your wallet and your encrypted vault via WebAuthn PRF. Live cookies and website passkeys stay on your home node; remote agents receive only credential references and send signed requests through an encrypted relay. Payments over $25, unknown amounts, or cross-site signed-in data wait for a passkey tap on your phone.
+### Personality
+| Trait | Not | In practice |
+|---|---|---|
+| Direct | Blunt | One promise per page. Say what it does before how. |
+| Proven | Braggy | Every big number has its condition and a "how we measure" link. |
+| Open | Loose | Free, open source, anyone can run a node. Rules written down and checked. |
+| Playful | Silly | Uni and the pixel bits carry the fun. The copy stays plain. |
 
 ---
 
-## 3. Canonical Numbers & Proof Points
+## 2. Logo: the U-magnet
 
-Always use these exact figures from the canonical specification (`notes/unb-spec.md` and Whitepaper Draft 39). Always label `$0.0001` as **illustrative** or **"for example"** (contributors set their own detail fees in dollars).
+### Construction (64-unit grid)
+- **Legs:** 12u wide, 16u apart inside.
+- **Bend:** r20 outside, r8 inside, one centre at (32, 37).
+- **Poles:** two 12 × 10u tips, the bare metal.
+- **Gap:** 2u between tip and body. It keeps the poles readable in one colour.
+- **Bounds:** 40 × 50u inside the 64u square.
+- **Paths:** body `M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z`, tips `M12 7h12v10H12zM40 7h12v10H40z`.
 
-| Metric | Canonical Value | Context / How to Cite |
-| :--- | :--- | :--- |
-| **Speed (cached)** | **~100× faster** (`67 ms` vs `7.1 s`) | Unbrowse cached median (`67 ms`) vs. browser automation (`7.1 s`) on the same task (GitHub trending repos). |
-| **Speed (live mean)** | **3.6× faster** (`950 ms` vs `3,404 ms`) | Mean live route execution across 94 domains vs. browser automation [Tham, Garcia, Hahn, arXiv:2604.00694]. |
-| **Cost per 1,000 tasks** | **~$1.60** (**~80× cheaper**) | $0.10 route details (at an illustrative $0.0001/fetch) + ~$1.50 model reading ~500 tokens of JSON. Compare against **$135** for a browser agent (~84×) and **~$47** for a scraping API + model (~29×). |
-| **Tasks per $100** | **~62,500 tasks** | Compare against ~2,100 tasks for scraping API + model, and ~740 tasks for a browser agent. |
-| **Web API coverage gap** | **85%** have no official API | Survey of 425 sites agents use; only 37 of 726 reachable sites in the Tranco top 1,000 ran an MCP server (1 Oct 2026). |
-| **Live public registry** | **703 sites** | Live public registry count as of 13 October 2026; 83% pass rate on unseen inputs in registry sampling. |
-| **Pricing steps** | **Search: Free** · **Details: Paid** · **Run: Free*** | Contributors price route details in USD (protocol floor `$0.000001`, illustrative `$0.0001` / `$0.10 per 1,000`). *Running the route is free unless the website opts in to an execute price. |
-| **Detail fee split** | **55% / 30% / 5% / 10%** | **55%** route contributor · **30%** website escrow (claimed via DNS) · **5%** skill author (contributor keeps if no skill used) · **10%** network nodes (storage, 3-of-5 key shares, relays, search, verifiers). |
-| **Opt-in execute split** | **90% / 10%** | When a verified website sets an execute price per call: **90%** website · **10%** network nodes. |
-| **UNB supply** | **1,000,000,000 UNB** | Minted once at launch; nothing minted after. No reserve, no emissions, no buyback, no burn. Holding UNB earns nothing. |
-| **UNB allocation** | **0% team / investors** | **93–95%** to public liquidity pool; **5–7%** vested migration airdrop to existing Foundry (FDRY) holders. |
-| **Pool fee & wash cost** | **4% per trade** | Every payment converts to UNB at settlement. Self-paying fake volume loses ~49% (route only) or ~17% (controlling route, site, and skill) and buys zero ranking. |
-| **Decentralised launch gate** | **25+ staked operators, none >10%** | Immutable on-chain threshold. The Settlement contract switches from testnet to mainnet automatically when met. |
-| **Client safety threshold** | **$25 default cap** | Payments over $25, unknown payment amounts, or signed-in data crossing to another site require a passkey tap on the user's phone. |
+Use the files. Never redraw it by eye.
 
----
+### Versions
+| Version | Ground | File |
+|---|---|---|
+| Primary: blue body, paper tips | Night | `assets/logo-magnet.svg` |
+| Primary: blue body, ink tips | Paper, white | `assets/logo-magnet-light.svg` |
+| App icon: mark at 80% on a night tile, 14u radius | Any | `assets/app-icon.svg` |
+| Mono (blue, white or ink) | Single-ink print, blue grounds, stamps | `assets/logo-magnet-mono.svg` |
 
-## 4. Voice, Tone & Strict Terminology Guardrails
+Two colours when you can, one when you must.
 
-### Voice Principles
-1. **Plain, concrete, and mechanical.** Explain *how* a mechanism works in short, active sentences. Avoid hype words ("revolutionary", "supercharge", "next-gen Web3 AI", "autonomous economy").
-2. **Honest about status and limits.** Distinguish what is **Live** today (hosted registry with 703 sites, browser capture, credential reference vault) from what is **Built** (extension relay, x402 admission) and what is **Design** (on-chain settlement, threshold shares, passkey PRF vault). State limitations plainly (e.g., walled sites remain hard; slow copying over many epochs is slowed, not impossible).
-3. **Diagram labels stay 1–4 words.** Keep visual callouts immediate and scannable.
+### Lockup
+- Mark + "Unbrowse" in Funnel Display Medium, −2.5% tracking.
+- Mark 1.45× the font size; gap 0.36em.
+- Files: `assets/logo-lockup-dark.svg` (night), `assets/logo-lockup-light.svg` (paper), `assets/logo-lockup-mono.svg`. The name is outlined, so no font is needed.
+- Clear space: one leg width (12u) on every side.
+- Minimum: 16 px mark, 14 px lockup name.
+- Mark alone: avatars, favicons, app icons, anywhere the name is already nearby. Lockup: site header, decks, documents, first mentions.
+- Placement: top left on pages and slides. Centred only on stickers, avatars and splash screens.
+- Co-branding: our lockup left, a 1 px rule, the partner's logo at equal visual height. Never fuse the marks.
 
-### Strict Terminology Rules (`notes/unb-spec.md` & `notes/parties.md`)
+### Misuse
+- No red tips. It's our magnet, not a cartoon one.
+- No rotating. Poles point up.
+- No gradients. Flat Unbrowse Blue only.
+- No stretching, no outlines, no shadows, glows or bevels.
+- Keep the gap.
+- No mid-tone grounds. Use night, paper, white or blue.
 
-| Always Use | Never Use | Why |
-| :--- | :--- | :--- |
-| **"search"** (free), **"route details"** / **"the details"**, **"detail fee"**, **"running the route"** / **"executing"**, **"execute price"** (site opt-in) | "per-call protocol fee", "every call pays" | Agents pay when fetching route details (reusable within a task), not on every execution unless the site opts in. |
-| **"You never pay for details whose call failed; search and running the route are free."** | Unqualified "failed calls are free" without noting the detail-fee mechanism or replay failure-rate cap | Vouchers only charge passed uses (plus claimed failures above the entry's replay-measured failure rate). |
-| **"Illustrative $0.0001 per fetch ($0.10 per 1,000)"** | "$0.0001 protocol default price" | There is no protocol default price. Contributors price freely in dollars (floor `$0.000001`). |
-| **"Natural selection of an append-only log"** / **"index as you work"** | "Repair role", "repair bounties", "paid indexing jobs", "ERC-8183 jobs", "leases", "90-day escrow", "clawbacks" | Broken routes simply stop winning calls; the client falls back to the next-best entry, then the browser. |
-| **"Contributors price bulk buying (buyer breadth signal)"** | "Protocol breadth quota", "breadth stake `q_i`", "rate-limiting nullifier quota in Phase 1" | The protocol publishes each buyer's running breadth (`distinct routes fetched this epoch`); contributors set their own price schedules. |
-| **"Unbrowse writes the software; the network runs on people's nodes."** / **"Every agent runs a node (or a node in light mode)."** | "Unbrowse runs a hosted node / fallback store / key server / council / first poster" | Phase 1 is decentralised from launch with 3-of-5 threshold key shares and automatic on-chain activation at 25+ operators. |
-
-### Channel-Specific Disclosure Rules (`notes/parties.md`)
-1. **Public Website & Public Social Marketing:** Do **not** name Arc or Circle on the public marketing site. Refer to "the chain", "the Settlement contract", "on-chain USDC deposit", and "smart wallet".
-2. **Whitepaper, Technical Specs & Shared Docs:** May name **Arc**, **Circle Modular Wallet**, **Circle Gas Station**, **Circle Gateway**, and **ERC-8004**.
-3. **Never State Internal Business Strategy Publicly:** Never write in public materials that the goal is to "commoditise/kill scraping APIs or RPA" or that a mechanism exists to "push UNB up". Public framing is always user value: fast, cheap, verified direct API calls, fair market pricing by contributors, and open-source nodes.
+In the film the mark is painted (ink outline, watercolour wash) and Uni's magnet glows. Those belong to the film and to Uni. The flat mark never glows.
 
 ---
 
-## 5. Visual Identity System
+## 3. Colour
 
-Unbrowse operates across two deliberate visual surfaces:
-1. **Dark Product Surface (`prd/mock2/app.css`)** — Used for the Node desktop/mobile app, developer documentation, marketing website, and dark social cards. Precision dark carbon (`#0a0a0b` / `#131315`) paired with periwinkle-indigo (`#8b9cff`) and live emerald (`#4ade80`).
-2. **Light Editorial Surface (`src/paper.css`)** — Used for the Whitepaper, Phase 1 Spec, Economy Paper, Investor Memo, and formal research PDFs. Crisp archival paper (`#ffffff` / `#f4f6fa`) paired with deep ink (`#16181d`) and cobalt (`#1f4fd6`).
+**60% night · 30% paper and white · 10% blue.** Blue is the only accent: the logo, the primary button, the one number that matters in a section.
 
-### 5.1 Logo & Brand Mark
-- **The Mark (`brand/assets/logo-mark.svg`):** A rounded squircle (`rx: 6px` at `22px`, or `27.3%` corner radius) filled with a `140deg` linear gradient from `#a9b6ff` to `#5b6cff` and a `1px` inner highlight (`rgba(255,255,255,0.15)`). Inside sits the route-bypass glyph: two endpoint nodes connected by a direct orthogonal path, bypassing the outer corner dots.
-- **Wordmark:** Set in **Inter SemiBold (600)** with `-0.025em` tracking, sentence case (`Unbrowse`). Never set in all-caps (`UNBROWSE` is reserved for monospace kickers only; `UNB` is the token ticker).
-- **Clear Space:** Minimum clear space around the lockup equals `0.5×` the height of the mark on all sides.
+| Name | Hex | Use |
+|---|---|---|
+| Unbrowse Blue | `#1F5EFF` | Logo, primary button, key number, blue bands |
+| Night | `#04060E` | Page ground |
+| Field | `#7AA2FF` | Blue text and links on night |
+| Paper | `#F4F6FB` | Light bands, logo tips on night |
+| White | `#FFFFFF` | Light bands |
+| Ink | `#0A0D16` | Text on paper |
 
-### 5.2 Color Palette
+**Neutrals** (blue-tinted, so nothing reads as plain grey): surface `#0A0E1A`, surface 2 `#101524`, line `#1C2438`, line+ `#232B44`, fg-2 on night `#A3ABBD`, fg-3 `#6B7389`, fg-2 on paper `#4A5163`, line on light `#E1E4EA` / `#C9CED8`.
 
-#### Dark Product Surface (App, Web, Developer Marketing)
-| Role | Token | Hex / Value | Usage |
-| :--- | :--- | :--- | :--- |
-| **Canvas** | `--unb-bg-canvas` | `#050506` | Outer page backdrop |
-| **Window** | `--unb-bg-window` | `#0a0a0b` | Main app window & primary dark banner background |
-| **Sidebar** | `--unb-bg-sidebar` | `#0d0d0f` | Navigation rail & secondary panels |
-| **Card** | `--unb-bg-card` | `#131315` | Primary data cards, metric blocks, list containers |
-| **Card Elevated** | `--unb-bg-card-elevated` | `#18181b` | Site glyphs, badges, hover states, nested wells |
-| **Hairline** | `--unb-line-subtle` | `rgba(255,255,255,0.07)` | Card borders, table dividers (`0.11` for interactive buttons/chips) |
-| **Primary Ink** | `--unb-ink-primary` | `#ededef` | Headlines, primary numbers, active navigation |
-| **Muted Ink** | `--unb-ink-muted` | `#8b8b93` | Body copy, subtitles, secondary labels |
-| **Dim Ink** | `--unb-ink-dim` | `#5c5c64` | Table headers, breadcrumbs, footnotes, disabled states |
-| **Brand Accent** | `--unb-accent` | `#8b9cff` | Charts, active toggles, accent chips, key highlights |
-| **Accent Wash** | `--unb-accent-wash` | `rgba(139,156,255,0.12)` | Chip backgrounds (`border: rgba(139,156,255,0.35)`) |
-| **Positive / Live** | `--unb-status-live` | `#4ade80` | Live node dot (with `0 0 8px rgba(74,222,128,0.6)` glow), pass rates, positive deltas |
-| **Warning** | `--unb-status-warn` | `#f5b84b` | "Needs stake", "Losing ground", built-not-live indicators |
-| **Negative** | `--unb-status-neg` | `#f87171` | Broken routes, failed checks, slashed stake |
+**Support, small doses only:** Signal `#22D3EE` (pixel bits and Uni's eyes, nothing else), Wash `#E8EEFF` (blue tint on paper), Live `#4ADE80` and Caution `#FBBF24` (status only, never decoration).
 
-#### Light Editorial Surface (Papers, Memos, Print)
-| Role | Token | Hex / Value | Usage |
-| :--- | :--- | :--- | :--- |
-| **Paper** | `--unb-paper-bg` | `#ffffff` | Page background |
-| **Wash** | `--unb-paper-wash` | `#f4f6fa` | Abstract callout box, diagram node fills, KPI boxes |
-| **Ink** | `--unb-paper-ink` | `#16181d` | Body text, headings, primary diagram strokes (`#14161b` in memos) |
-| **Muted** | `--unb-paper-muted` | `#5d6370` | Subtitles, captions, bylines, secondary diagram text |
-| **Rule** | `--unb-paper-rule` | `#d9dce2` | Table cell borders, figure rules (`#e3e6eb` in memos) |
-| **Editorial Accent** | `--unb-paper-accent` | `#1f4fd6` | Kickers, section numbers, abstract left border, settlement diagram lines |
-| **Status: Live** | `--unb-tag-live-*` | BG `#e5f4ea` / FG `#1c6b38` | Features live in production |
-| **Status: Built** | `--unb-tag-built-*` | BG `#fdf2dc` / FG `#8a5a00` | Built in code, off in production |
-| **Status: Design** | `--unb-tag-design-*` | BG `#eceff5` / FG `#4a5263` | Protocol specification / Phase 1 design |
+### Contrast (WCAG 2.2)
+| Pair | Ratio | Use |
+|---|---|---|
+| Paper on night | 18.7:1 | Body |
+| `#A3ABBD` on night | 8.8:1 | Body |
+| Field on night | 8.1:1 | Body, links, accent words |
+| Blue on night | 4.0:1 | Large only: logo, display type, fills |
+| White on blue | 5.1:1 | Buttons, blue bands |
+| Ink on paper | 17.9:1 | Body |
+| `#4A5163` on paper | 7.3:1 | Body |
+| Blue on paper | 4.7:1 | Links on light |
 
-### 5.3 Typography
+Blue on night is too dark for body text. Use Field for blue words on dark grounds.
 
-1. **Inter (`--unb-font-sans`)** — UI, Product, Marketing Headlines, Investor Memo
-   - OpenType features: `"cv11", "ss01", "tnum"` (always enable `tabular-nums` on metrics, prices, and tables).
-   - Display Hero: `44px–56px`, weight `500–600`, tracking `-0.035em`, line-height `1.05–1.12`.
-   - Section / Card Title: `22px`, weight `500–600`, tracking `-0.02em`.
-   - UI Body: `13px`, weight `400–500`, tracking `-0.003em`.
-2. **Source Serif 4 (`--unb-font-serif`)** — Whitepaper, Formal Specifications, Research
-   - OpenType features: `"kern", "liga", "onum"`.
-   - Paper Title: `23pt`, weight `600`, tracking `-0.012em`, line-height `1.12`.
-   - Subtitle: `12.2pt`, italic, color `#5d6370`.
-   - Body: `10.4pt`, line-height `1.5`, justified with hyphenation.
-3. **JetBrains Mono (`--unb-font-mono`)** — Kickers, HTTP Routes, CLI, Hashes, Tags
-   - OpenType features: `"zero" 0`.
-   - Kicker: `7.6pt–8pt` (`11px–12px` web), uppercase, letter-spacing `0.12em–0.14em`, color Accent.
-   - Route Signatures: `GET /api/v3/StaysSearch`, `POST /voyager/api/messaging` in `12px` mono.
+### The film's palette
+The film paints the same arc: paper at the open, greige browser-land with warm warning colours (the enemy's world), night city with cyan routes, dawn back to paper. Its warm paper `#F3EBDC` and ink `#2B2233` are for painted work only. Flat brand work uses the table above.
 
 ---
 
-## 6. Product & Protocol Architecture Story
+## 4. Type
 
-Use this narrative structure when explaining how Unbrowse works on landing pages, decks, and product tours.
+All four are free on Google Fonts.
 
-### 6.1 One Call in Five Steps (`brand/assets/diagram-five-step-call.svg`)
-1. **Search (Free):** The agent queries the map by semantic search. Candidate routes are ranked by recent success rate, verified caller ratings, price, and latency.
-2. **Fetch Details (Signed Voucher):** The agent signs a running voucher for the route's detail fee (set by the contributor in USD, e.g. `$0.0001`).
-3. **Unlock (3-of-5 Key Shares):** Three of the five nodes storing the encrypted route release their key shares against the voucher. The client decrypts the request recipe locally—no key server exists.
-4. **Run (~67 ms cached · Free by default):** The agent's node calls the website's first-party API directly. If the call fails, the client falls back to the next-best route, then the browser, and failed attempts are never charged.
-5. **Settle (On-Chain in UNB):** Each epoch, redeemed vouchers convert into UNB and split **55%** to the route contributor, **30%** to the website's escrow, **5%** to the skill author, and **10%** to the nodes.
+| Face | Job | Setting |
+|---|---|---|
+| **Funnel Display** | Headlines, big numbers, the wordmark | Medium (500), −3% to −3.5% tracking |
+| **Newsreader** | Lead paragraph under a headline, pull quotes | Regular |
+| **Funnel Sans** | Body, buttons, UI | Regular and Medium |
+| **Geist Mono** | Kickers, data, code, file names | Kickers: 12 px caps, +12% tracking, led by an 18 × 8 blue block |
 
-### 6.2 Three Products in One Window (`prd/shots2/`)
-- **Overview (`prd/shots2/overview.png`):** Real-time 30-day UNB earnings in USD terms, 24h calls served, routes ranked best, encrypted bodies served, live feed of routes learned while browsing, and one-click node role toggles.
-- **My Routes (`prd/shots2/routes.png`):** Every route entry your node published, its rank against alternatives, 24h pass rate, detail fee vs. market range, and status (`Best`, `Losing ground`, `Competing`, `Broken`).
-- **Wallet (`prd/shots2/wallet.png`):** UNB balance and pending epoch payouts, USDC deposit for agents, scoped agent keys with dollar caps and expiries, identity stake, and epoch buyer breadth.
-- **Vault (`prd/shots2/vault.png`):** Website passkeys, PRF-derived passwords, and stored passwords, plus live local sessions that never leave the home node.
-- **Agent Access (`prd/shots2/access.png`) & Mobile Companion (`prd/shots2/mobile.png`):** Per-site agent permissions and instant passkey phone approval for payments over $25 or cross-site signed-in data.
+Fallbacks: Helvetica Neue and Arial for the sans faces, Georgia for the serif, the system mono for code. Sentence case everywhere.
 
 ---
 
-## 7. Ready-to-Use Marketing Copy Library
+## 5. Layout and graphics
 
-### 7.1 Website Hero & Above-the-Fold Copy
-- **Kicker:** `OPEN PROTOCOL · 703 SITES IN LIVE REGISTRY`
-- **Headline:** The shared, verified map of the web's internal APIs.
-- **Subheadline:** Every modern website already has an API: the one its own front end calls. Unbrowse learns that route once and lets any agent call it directly—about 100× faster when cached and ~80× cheaper than spinning up a browser.
-- **Primary CTA:** `Install Unbrowse Node` · **Secondary CTA:** `npx unbrowse` / `Read the Whitepaper`
-- **KPI Strip:**
-  - `~100×` — Faster than browser automation when cached (`67 ms` vs `7.1 s`); `3.6×` live across 94 domains
-  - `~$1.60` — Cost per 1,000 agent tasks (vs `$135` for a browser agent and `$47` for a scraper + model)
-  - `55 / 30 / 5 / 10` — Detail fee split between contributor, website, skill author, and network nodes
-  - `0%` — Token allocation to team or investors (`1,000,000,000 UNB` fixed supply)
-
-### 7.2 Launch Announcement Thread (X / Social)
-1. **Post 1 (Hook):** Every AI agent that uses a website opens a browser, renders the page, and reads the DOM with a model. Then the next agent does it all over again. But every modern site already has an API: the one its own front end calls. Meet Unbrowse: a shared, verified map of the web's internal APIs. *(Attach `brand/assets/og-banner-dark.svg`)*
-2. **Post 2 (Speed & Cost):** Learning an internal route once is expensive; calling it again is cheap. Across 94 domains, calling the route live is 3.6× faster than a browser (950 ms vs 3.4 s), and ~100× faster when cached (67 ms vs 7.1 s). With compact JSON responses, 1,000 agent tasks cost ~$1.60 instead of ~$135. *(Attach `brand/assets/card-cost-speed-benchmark.svg`)*
-3. **Post 3 (How It Works):** Every agent runs a node. Searching the map is free. Fetching a route's encrypted details costs a small detail fee set by its contributor (e.g. $0.0001), unlocked via 3-of-5 threshold key shares. Running the route is free unless the site opts in, and you never pay for details whose call failed. *(Attach `brand/assets/diagram-five-step-call.svg`)*
-4. **Post 4 (Natural Selection):** How do thousands of routes stay working when sites change? Natural selection on an append-only log. Nodes index routes as they browse. The client ranks candidates by recent pass rate, verified ratings, price, and speed. If the top route fails, it falls back to the next best, then the browser.
-5. **Post 5 (Where the Money Goes):** Every payment converts into UNB at settlement and splits four ways:
-   - 55% to the contributor whose node mapped the route
-   - 30% to the website's domain escrow
-   - 5% to the skill author
-   - 10% to the nodes storing, relaying, and verifying
-   *(Attach `brand/assets/diagram-fee-split.svg`)*
-6. **Post 6 (Node App + Vault):** The Unbrowse app puts a node, passkey wallet, and local credential vault in one window. Live cookies and website passkeys stay on your machine—remote agents see only references and request execution through an encrypted relay, with phone passkey taps for payments >$25. *(Attach `prd/shots2/overview.png`)*
+- **Bands.** Full-width bands alternating night, paper and white. Hero is night with the field lines. Close on a blue band.
+- **Column.** One column of about 1120 px inside each band; 16 px side gutter on phones.
+- **Shape.** 4 px radius on controls, 8 px on cards. No pill shapes. 4 px spacing base.
+- **Field lines.** Dashed arcs rising from the poles, in Field on night or Blue on paper, fading outward.
+- **Pixel bits.** Small squares in Field, Signal and white, drifting toward the poles: data being pulled in.
+- **Icons.** 5 × 5 pixel icons for brand graphics; Phosphor Bold for UI.
+- **Never.** Stock photos, AI-generated robots or circuit boards. Use real product, Uni, or the pixel graphics.
 
 ---
 
-## 8. Brand Asset Inventory
+## 6. Uni and the film
 
-| File | Dimensions / Format | Purpose |
-| :--- | :--- | :--- |
-| `brand/brand-guide.md` | Markdown | Canonical brand, messaging, terminology, and copy handbook |
-| `brand/brand-guide.html` | HTML5 (Interactive / Printable) | Visual brand specimen showing live tokens, logos, diagrams, UI screens, and copy |
-| `brand/tokens.css` | CSS Custom Properties | Drop-in variables for Dark Product UI and Light Editorial themes |
-| `brand/tokens.json` | JSON | Design tokens & canonical benchmark constants for tooling and docs |
-| `brand/assets/logo-mark.svg` | `128×128` SVG | Standalone Unbrowse squircle route mark |
-| `brand/assets/logo-lockup-dark.svg` | `420×96` SVG | Primary horizontal lockup on dark surface (`#0a0a0b`) |
-| `brand/assets/logo-lockup-light.svg` | `420×96` SVG | Horizontal lockup on light editorial surface (`#ffffff`) |
-| `brand/assets/logo-monochrome.svg` | `420×96` SVG | Single-color ink lockup for print and watermarks |
-| `brand/assets/token-unb.svg` | `128×128` SVG | UNB currency & identity stake badge |
-| `brand/assets/og-banner-dark.svg` | `1200×630` SVG | Primary OpenGraph / social share card (Product Dark) |
-| `brand/assets/og-banner-light.svg` | `1200×630` SVG | Research / Whitepaper OpenGraph card (Editorial Light) |
-| `brand/assets/x-header-banner.svg` | `1500×500` SVG | X / Twitter / GitHub profile header banner |
-| `brand/assets/diagram-five-step-call.svg` | `960×320` SVG | 5-step call lifecycle graphic for landing pages and decks |
-| `brand/assets/diagram-fee-split.svg` | `960×340` SVG | 55 / 30 / 5 / 10 detail fee split graphic |
-| `brand/assets/card-cost-speed-benchmark.svg` | `960×380` SVG | ~80× cheaper / ~100× faster benchmark comparison card |
-| `prd/shots2/*.png` | High-DPI PNGs | 7 product UI screens (`overview`, `routes`, `wallet`, `vault`, `access`, `activity`, `mobile`) |
+**Uni** is the mascot: a rounded blue robot with a dark screen face, cyan pixel eyes, the U-magnet on a stalk on its head, round dark hands, white sneakers and a backpack with a folded paper map.
+
+- Files: `assets/uni/uni-front.png`, `uni-happy.png`, `uni-action.png`, `uni-loading.png`, the painted mark `uni/mark-painted.png`, and ten moods in `assets/uni/moods/`.
+- Uni wears the logo but never replaces it.
+- Keep Uni whole, uncropped and unrecoloured, on white or paper. Other-coloured Unis appear only as Uni's crowd (the film's agent troupe).
+- Uni's eyes may show the mark in pixels ("logo eyes") as a brand beat.
+
+**The film**, *Don't Browse, Unbrowse* (96 s, hand-painted, 108 BPM), sets the story and tone. Stills in `assets/film/`: `jar.jpg` (the browser slams down over Uni), `rooftop.jpg` (the chorus on the night city), `dawn.jpg` (Uni on the route at dawn), `endcard.jpg` (lockup and end line).
+
+Story rules from the film, for all brand work:
+- **The enemy is the browser** and its spinner. Never people, never websites, never developers.
+- **Sites are friendly shops.** People reading pages are happy. Uni waves to them and never mocks them.
+- **Uni never breaks in, picks a lock or sneaks.** It uses the site's own app hatch, openly, next to the site's phone app.
+- **The mark rhymes.** An ink drop blooms into the mark at the open; Uni's magnet flattens back into it at the close.
+
+---
+
+## 7. Voice: calm rebel
+
+Three ingredients, in order:
+- **Rebel.** We picked a side. Making agents drive a browser is a detour: a rented computer, a browser on it, a model paid to read every page. We fight the *browser*, never the website, developers or companies by name.
+- **Speed.** Short lines. Verbs first. No warm-up sentence.
+- **Aura.** Unbothered confidence. Numbers instead of adjectives. No hype, no begging.
+
+Mantra: **Say less. Move faster. Pick a fight with the browser.**
+
+### Volume by surface
+| Surface | Volume | What changes |
+|---|---|---|
+| Social, launch threads, video, merch | 4–5 | Name the enemy, two-beat lines, a dry joke allowed |
+| Homepage, landing heroes, decks | 3 | One sharp promise, then plain proof |
+| Blog, opinion | 3–4 | Argue a position; show the evidence |
+| Docs, READMEs | 1 | Exact and helpful |
+| Product UI, errors, emails | 1 | What happens and what to do next |
+| Token, payments, legal, network rules, papers | 0 | Careful, literal, no swagger |
+
+### Signature moves (one or two per piece)
+1. **The cut.** Two beats; the second turns. "Pages are for people. Your agent isn't one."
+2. **Name the enemy.** "Stop renting a computer to read a website."
+3. **Number as flex.** "67 ms." (cached; vs 7.1 s with a browser)
+4. **The shrug.** "The browser was a detour. We took the shortcut."
+5. **Imperatives.** "Skip the page." "Call the site."
+
+### Never
+- Hype words: revolutionary, game-changing, unlock, supercharge, seamless, leverage, empower, cutting-edge, next-gen, AI-powered, "the future of".
+- Exclamation marks, rocket or fire emoji, all caps, "LFG".
+- Fake edge: "hack", "break into", "bypass", "evade bot detection", "steal", "scrape anything". Sites get 30% of route calls.
+- Clichéd frames: "Imagine a world where", "It's not just X, it's Y", questions you then answer yourself.
+- Overclaiming (§8).
+
+### Words
+- **Unbrowse**, capital U, one word; lowercase only in code and URLs. **UNB** for the token.
+- **×** in multipliers (100×). A space before units (67 ms, 7.1 s).
+- **Route** = one learned way to talk to a site. **Route call**, **skill call** (never "skill fee"), **execute price**, **holders**.
+- Keep route, node, split and stake off the homepage; subpages can carry them.
+
+---
+
+## 8. Claims and numbers
+
+Check `notes/unb-spec.md` and `git log` before copying a number. If this table and the spec disagree, the spec wins.
+
+### Live (October 2026)
+| Claim | Say it like |
+|---|---|
+| 100× faster | Only for learned, cached routes: 67 ms vs 7.1 s with a browser agent on the same task. Live: 950 ms vs 3,404 ms mean over 94 domains, 3.6× (5.4× median) [Tham, Garcia, Hahn 2026]. |
+| 1000× cheaper | Because there's no VM, no browser and no page tokens. Show the three costs. |
+| Sites mapped | 703 sites, 13 October 2026. Always give the date. |
+| Fresh sites | 42 of 100 fresh sites replay with no browser. |
+| Works on unknown sites | Learned on first use, in a browser; after that, one call. |
+| Interfaces | CLI, MCP, API. |
+| Free | Free and open source. Search is free; running a route is free unless the site opts in. |
+
+### Design (label "proposed" or "coming", or leave out)
+- The peer-to-peer network, holders, on-chain registry and settlement. Never call it fully decentralised today.
+- Route call split **60% contributor / 30% website / 10% holders**. Skill call 90% author / 10% holders. Execute price 90% site / 10% holders.
+- Prices set in UNB; people can pay in dollars and the node buys UNB.
+- Pledges per entry: the larger of a floor ($1 listing, $0.10 holding) and one month of what the entry earns. Pledges gate capacity, never ranking or earnings.
+- x402 payments: built, not live.
+
+### Never say
+- Any return, yield, price or price support. Holding UNB earns nothing. No buybacks, no price floor.
+- That the node never solves CAPTCHAs or never passes a bot check. It can (spec §32). Public copy says nothing about bot checks beyond "learned in your own browser"; papers carry the full disclosure.
+- Free-call quotas on marketing pages ("500 free calls"). It conflicts with "free and open source".
+
+---
+
+## 9. Channel rules
+
+- **Public site and social:** never name Arc or Circle. Say "the chain", "the Settlement contract", "smart wallet". Papers and shared docs may name them.
+- **Never state business strategy publicly** (what we aim to displace, anything about moving the token's price). Public framing is always user value.
+- The seed deck is confidential, never public copy.
+- Diagram labels: one to four words.
+- Unshipped architecture carries a "protocol design" or "proposed" label on the graphic itself.
+
+---
+
+## 10. Copy library
+
+### Hero (volume 3)
+- **Kicker:** FREE AND OPEN SOURCE
+- **Headline:** 100× faster. 1000× cheaper.
+- **Sub (Newsreader):** Your agent uses websites without a browser. It talks to the site directly, the way the site's own app does.
+- **Proof line:** 67 ms on a learned route (cached; 7.1 s with a browser). How we measure →
+- **CTA:** Install Unbrowse · Read the docs
+
+### Lines by surface
+- Social: "Pages are for people. Your agent isn't one." · "Your agent is renting a computer to read a website." · "Stop paying a model to read HTML." · "67 ms. The browser hasn't finished loading the cookie banner."
+- Homepage: "Your agent uses websites without a browser." · "Every site, as an API your agent can call."
+- Product UI: "Learning airbnb.com. About a minute the first time." · "Route saved. Next call skips the browser." · "No route for this yet. Want to learn it now?"
+- Network (volume 0): "No buybacks. No price floor. Stake sets capacity, not what you keep." · "Prices are set in UNB. You can pay in dollars; the node buys UNB for you."
+
+### Tagline bank
+Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, minus the browser. · Faster than the page loads. · Built for agents. Paid to sites.
+
+### Launch thread (volume 4)
+1. Your agent is renting a computer to read a website. Then the next agent does it again. *(og-banner-dark)*
+2. Every site already has a back door for its own app. Unbrowse learns it once. After that, your agent calls the site directly.
+3. 67 ms on a learned route. 7.1 s with a browser. Live over 94 domains: 3.6× faster. *(card-cost-speed-benchmark)*
+4. Never seen the site? It's learned the first time you use it, in your own browser. After that, one call.
+5. Free and open source. CLI, MCP, API. Don't browse. Unbrowse.
+
+### Network thread (volume 0, label "proposed")
+1. Proposed: every agent runs a node. Nodes learn routes from pages they already load and list them on an open registry. *(diagram-network-abcd)*
+2. One call: search free, pay a signed voucher for uses that passed, unlock the route from 3 of 5 holders, call the site from your node. *(diagram-five-step-call)*
+3. Where a route call goes: 60% to the node that learned it, 30% to the website, 10% to the holders that served it. Nothing is minted for it. *(diagram-fee-split)*
+
+---
+
+## 11. Assets
+
+| File | Size | Purpose |
+|---|---|---|
+| `brand/brand-guide.html` | page | Visual guide: logo, colour, type, Uni, film, assets |
+| `brand/tokens.css`, `brand/tokens.json` | | Design tokens |
+| `assets/logo-magnet.svg` | 64u | Mark for night grounds (paper tips) |
+| `assets/logo-magnet-light.svg` | 64u | Mark for light grounds (ink tips) |
+| `assets/logo-magnet-mono.svg` | 64u | One-colour mark |
+| `assets/app-icon.svg` | 64u | App icon and favicon |
+| `assets/logo-lockup-dark.svg`, `-light.svg`, `-mono.svg` | 420 × 93 | Lockups, name outlined |
+| `assets/token-unb.svg` | 128 × 128 | UNB badge |
+| `assets/og-banner-dark.svg` | 1200 × 630 | Social card: "Every site, as an API your agent can call." |
+| `assets/og-banner-light.svg` | 1200 × 630 | Research card: "Mining the machine web." |
+| `assets/x-header-banner.svg` | 1500 × 500 | Profile header, blue band; bottom left kept clear for the avatar |
+| `assets/diagram-five-step-call.svg` | 1200 × 460 | One call in five steps (protocol design) |
+| `assets/diagram-fee-split.svg` | 1200 × 560 | 60 / 30 / 10 route call split (protocol design) |
+| `assets/diagram-network-abcd.svg` | | How a newcomer gets a route (README §6.0) |
+| `assets/card-cost-speed-benchmark.svg` | 1200 × 630 | Measured speed, with sources |
+| `assets/png/*.png` | | PNG exports of the cards and banners for upload |
+| `assets/uni/` | PNG | Uni poses, ten moods, the painted mark |
+| `assets/film/` | 1280 × 720 JPEG | Four stills from the film |
+
+Retired with v1: `logo-mark.svg` and `logo-monochrome.svg` (the squircle route glyph), the periwinkle and carbon palette, Inter, Source Serif 4 and JetBrains Mono. The Node app concept screens in `prd/shots2/` and `prd/mock2/` still use the v1 palette; label them concept UI until they're redrawn.
