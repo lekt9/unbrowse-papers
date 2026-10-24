@@ -1,35 +1,44 @@
 # arXiv submission sheet
 
-Upload `arxiv-upload.tar.gz` (built by `./build.sh`; the `.bbl` is included). The source is written for arXiv's pdfLaTeX (ASCII only, standard TeX Live packages) but was test-compiled here with Tectonic (XeTeX), since pdfLaTeX isn't installed; check arXiv's processed PDF before announcing. All three figures are drawn in TikZ inside `main.tex`, so the tarball needs no figure files. The tarball also carries `formal/UnbEconomy.lean`, `formal/UnbMonteCarlo.lean` and `formal/run_mc.sh`, copied from the repository's `formal/` by `build.sh` at each build. They are UTF-8 (Lean syntax) and not part of the TeX build. `lean formal/UnbEconomy.lean` checks the proofs (Lean 4 core, tested with 4.35.0); `sh formal/run_mc.sh` checks them and runs the 450,000-scenario Monte Carlo.
+**THE arXiv paper is the whitepaper, Draft 54** (decided 24 October 2026: one paper). `main.tex` is GENERATED from `../src/whitepaper.html` by `html2tex.py`; figures are converted by `svg2pdf.mjs`; `./build.sh` runs both, compiles `main.pdf` and packs `arxiv-upload.tar.gz` (`main.tex`, `figs/`, `formal/`). Never edit `main.tex` by hand: edit the whitepaper and rebuild. `launch-2026-10-26/check_drift.py` fails if `main.tex` differs from a fresh generation.
 
-**Title:** Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance
+The previous arXiv paper, "Mining the Machine Web" (37 pp, pre-24 Oct: 60/30/10 split, pledges), is retired to `../archive/arxiv-mining-the-machine-web-retired-2026-10-24/` with its tex, pdf, bbl, bib and tarball. Do not upload it.
 
-**Authors:** Lewis Tham
+**Title:** A Shared, Verified Map of the Web's Internal APIs
+
+**Authors:** Lewis Tham (Unbrowse). Confirm before submitting.
 
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.DC, cs.GT, cs.MA, cs.AI
 
-**Comments:** 37 pages, 3 figures, 10 tables. Includes Lean 4 proofs of the economy's arithmetic (formal/UnbEconomy.lean, 50 theorems) and a Monte Carlo check of the Lean model against an independent reference (formal/UnbMonteCarlo.lean).
+**Comments:** 61 pages, 11 figures, 24 tables. Includes Lean 4 proofs of the economy's arithmetic (formal/UnbEconomy.lean, 50 theorems) and a Monte Carlo check of the Lean model (formal/UnbMonteCarlo.lean).
 
 **License (suggested):** CC BY 4.0
 
-**Abstract (plain text for the form, 1870 characters; the limit is 1,920):**
+**Abstract (plain text for the form, 1610 characters; the limit is 1,920; the paper's own abstract is longer and stays as written):**
 
-Every website already runs an API for machines: the requests its own pages send to its backend. What the machine web lacks is an index of those interfaces that stays true as sites change. We present Unbrowse, a protocol in which that index is mined by the agents that use it. Each agent runs a node that learns routes from pages it already loads, lists them in an append-only registry on a chain, holds and serves them for others, and calls sites directly under its owner's session. Mining here is useful work with no issuance. Nothing is minted; a node is paid only when another agent fetches its route and the call passes the caller's own check, split 60% to the node that learned it and 30% to the website it calls; 5% is burned and 5% goes to the software's developer. Ranking reads ratings bound to paid receipts, never stake. A node that lists routes posts one refundable bond priced by the network's join rate; capacity grows with a clean record, not stake; earnings vest for 14 epochs, so the locked token meters the index's paid, working use, not its size. We prove in Lean 4, in 50 theorems, that claims never exceed what passed and was signed for, that supply never grows, that paying yourself is never free (at least 40% lost on a site you do not own), and that a fraud forfeit never takes vested earnings, and we state where each bound stops. In simulation, reputation sends 96% of picks to the best of six entries and drops a broken one within 11 hours, and buying good ratings loses money; free false failure reports, however, can sink a competitor, which we report as the main open problem with the rule we are testing. On the reference implementation, route reuse is 3.6x faster than browser automation, 42 of 100 fresh sites replay with no browser, and a purchase behind bot protection replays over HTTP. The decentralised protocol is not yet deployed.
+Every website already runs an API for machines: the requests its own pages send to its backend. What agents lack is a shared, current map of those routes. Unbrowse is a protocol in which the agents that use the map keep it. Every agent runs a node that learns routes from the pages it loads, lists them in a registry read from a chain's logs, serves them to others and calls sites directly under its owner's session; when no route fits, the agent drives the browser through its node and the route is mapped on the fly. The protocol is six steps that markets already use: list, find, buy, rate, get paid, and bad actors lose reputation. Contributors set prices in dollars in a free market with no protocol default; payment settles in the network's token, UNB, and only uses that passed the caller's own check are payable. A detail fee splits 60% to the contributor, 30% to the website, 5% to buy and burn UNB and 5% to the platform; holding UNB pays nothing. Ranking reads ratings bound to paid receipts, never stake. Each agent that lists routes posts one refundable entry bond priced by the network's join rate and proven fraud; capacity grows with a clean record and earnings vest for 14 epochs. The economy's arithmetic is checked in Lean 4 (50 theorems), and its limits are stated. A closing section compares the company's unit economics with and without the network: a hosted service breaks even sooner on the head of the web, but only a network, at near-zero company cost per call, covers the long tail at a price agents can pay. We separate what runs today, what is tested code and what is still design.
+
+## Build status (24 October 2026)
+
+- `./build.sh` with Tectonic (XeTeX): 61 pages, clean. **pdfLaTeX is not installed here and was not tested.** The generator emits ASCII-only TeX with standard TeX Live packages (fontenc T1, lmodern, longtable, booktabs, graphicx, hyperref); check arXiv's processed PDF before announcing.
+- Figures: 7 vector (`figs/fig-*.pdf` from the whitepaper SVGs) and 4 raster (`fig-8`–`fig-11`, PNG charts from `sim/`).
+- No `.bbl`: references are a numbered list inside `main.tex`, as in the whitepaper.
 
 ## Before submitting
 
-- Confirm the author list and affiliation. Reference [Tham, Garcia, Hahn 2026] lists co-authors on the earlier paper; add anyone who contributed here.
-- Endorsement: arXiv may ask for an endorser for a first submission to cs.CR. Your earlier paper (arXiv:2604.00694) may already cover it.
-- Measured figures in Section 11 come from the hosted service and the reference node; the paper says sources are available on request. Have them ready, along with `sim/market_mc.py`, which the paper says reproduces Table 7 exactly.
-- Proposed rules the paper presents as proposed, not adopted: the personhood-gated complaint rule and the other fixes in Section 9 (spec §29), and private payments in Section 5.5 (spec §31). Confirm or change them before submitting, or keep them labelled as proposed.
-- The bibliography's web sources were checked on 24 October 2026. Re-check any that may have moved, especially the Internet-Drafts and blog posts.
+- Lewis reads Draft 54 end to end and approves it as the arXiv text.
+- Confirm the author list and affiliation. The earlier paper [Tham, Garcia, Hahn 2026] has co-authors; add anyone who contributed here.
+- Endorsement: arXiv may ask for an endorser for a first cs.CR submission; arXiv:2604.00694 may already cover it.
+- Open decisions the paper states as open (do not resolve in the text without Lewis): flat 3% of all UNB trading vs the pool fee as company revenue; the team's 30% (usage-unlocked treasury vs a dev-wallet buy locked at launch); the relayer margin; who pays holders.
+- Measured figures come from the hosted service and the reference node; have sources ready on request.
+- Re-check web sources that may have moved (Internet-Drafts, blog posts).
 
 ---
 
 # arXiv:2604.00694 v2 (replacement), prepared 24 October 2026, NOT submitted
 
-A separate paper from `main.tex` above. `main.tex` ("Mining the Machine Web") is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
+A separate paper from `main.tex` above. `main.tex` (the whitepaper, Draft 54) is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
 
 **Upload:** `arxiv-upload-v2.tar.gz` (built by `./build.sh v2`; contains `00README.json`, `unbrowse.tex`, `anc/coverage_model.py`). Use arXiv's *Replace* on 2604.00694, not a new submission. `arxiv-upload.tar.gz` is untouched by this build.
 
@@ -55,6 +64,6 @@ A separate paper from `main.tex` above. `main.tex` ("Mining the Machine Web") is
 - The 37/726 MCP probe and the 425-site survey are unpublished authors' measurements; have the raw rows ready if a reader asks.
 - Check arXiv's pdfLaTeX output of v2 before announcing; it was compiled here with Tectonic only.
 
-## Also fixed 24 October 2026 (Mining the Machine Web)
+## Also fixed 24 October 2026 (Mining the Machine Web, now retired)
 
-`references.bib` entry `tham2026internal` had the wrong subtitle ("Shared Route Graphs for Autonomous Web Agents"); now the real title. `main.pdf` and `main.bbl` were rebuilt with Tectonic directly; `arxiv-upload.tar.gz` was deliberately not regenerated, so it still carries the old `.bbl`. Run `./build.sh` (no argument) to refresh it before that paper is submitted.
+`references.bib` entry `tham2026internal` had the wrong subtitle ("Shared Route Graphs for Autonomous Web Agents"); it was corrected before that paper was retired. The `references.bib` and its tarball are in `../archive/arxiv-mining-the-machine-web-retired-2026-10-24/`; the same reference is correct in the whitepaper's ref [1].
