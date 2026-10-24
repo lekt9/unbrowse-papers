@@ -1,0 +1,56 @@
+# Docs flow: push to `staging`; when the checks pass, staging moves to main.
+# Main is protected: it only takes commits that passed the `proofs` check.
+name: staging
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+    branches: [main, staging]
+
+concurrency:
+  group: staging-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.35.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: No sorry in the proofs
+        run: |
+          if grep -nwE 'sorry|admit' formal/*.lean; then
+            echo "::error::unfinished proof (sorry/admit) in formal/"; exit 1
+          fi
+      - name: Proofs and Monte Carlo
+        run: |
+          sh formal/run_mc.sh | tee mc.out
+          if grep -nE ': [1-9][0-9]* (mismatch|violation)' mc.out; then
+            echo "::error::Monte Carlo found mismatches or violations"; exit 1
+          fi
+          echo "STAGING_PROOFS_PASSED"
+
+  promote:
+    needs: proofs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward main to staging
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::main has commits staging lacks. Rebase staging on main, then push again."
+            exit 1
+          fi
+          git push origin HEAD:main
+          echo "STAGING_PROMOTED_TO_MAIN $(git rev-parse --short HEAD)"
