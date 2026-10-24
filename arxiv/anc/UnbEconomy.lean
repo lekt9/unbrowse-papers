@@ -520,7 +520,7 @@ theorem credit_farming_gains_nothing (prices : List Nat) :
   | nil => rfl
   | cons p ps ih => simp only [List.map_cons, List.sum_cons, credit_pays_nobody] at *; omega
 
-/-- Budgeted issuance (sponsored writes, partner bonds, trial credits). -/
+/-- Budgeted issuance (sponsored writes, bootstrap bonds, trial credits). -/
 def issue : Nat → List Nat → List Nat
   | _, [] => []
   | b, r :: rs => min r b :: issue (b - min r b) rs

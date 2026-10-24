@@ -9,7 +9,7 @@
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.DC, cs.GT, cs.MA, cs.AI
 
-**Comments:** 39 pages, 3 figures, 11 tables. Ancillary files: Lean 4 proofs of the economy's arithmetic (anc/UnbEconomy.lean, 50 theorems, core Lean only, no sorry) and a Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean; run `sh run_mc.sh`).
+**Comments:** 42 pages, 8 figures, 11 tables. Ancillary files: Lean 4 proofs of the economy's arithmetic (anc/UnbEconomy.lean, 50 theorems, core Lean only, no sorry) and a Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean; run `sh run_mc.sh`).
 
 **License (suggested):** CC BY 4.0
 
@@ -23,7 +23,7 @@ Every website already runs an API for machines: the requests its own pages send 
 
 ## What the paper settles and what it leaves open
 
-- Settled (Draft 55): fee split 60% contributor / 30% website / 5% buy-and-burn UNB / 5% platform; no share to holders of the token; prices quoted in dollars, free market, no protocol default; ranking from ratings bound to paid receipts, never stake; one refundable entry bond per agent (no per-route pledges); nothing minted for work; immutable contracts, no admin key.
+- Settled (Draft 55): fee split 60% contributor / 30% website / 5% buy-and-burn UNB / 5% platform; no share to holders of the token; prices quoted in dollars, free market, no protocol default; ranking from ratings bound to paid receipts, never stake; one refundable entry bond per agent (no per-route pledges); nothing minted for work; in the design, immutable contracts with no admin key; the Phase 1 contract (Settlement.sol) has a timelocked admin, and Unbrowse is its poster and arbiter (paper §11, Table 11).
 - Stated as open (Table 6, 15 rows): settlement asset (USDC vs UNB), skill-call and execute split, entry-bond values and vesting period, bond top-up after a token price fall, whether forfeits are burned, the unlinked-payer test, who pays holders, relayer margin, bonds and ranking, unclaimed site escrow, onboarding amounts, the rule against false failure reports, the credential rule for fraud, ranking weights.
 - Main open problem stated in the abstract and §8: free false failure reports can sink a competitor (E3).
 - Disclosure (spec §32) in §5.6 and §12: the reference implementation can pass bot challenges without a person, including through a third-party solving service.
