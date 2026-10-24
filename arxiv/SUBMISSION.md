@@ -1,44 +1,48 @@
 # arXiv submission sheet
 
-**THE arXiv paper is the whitepaper, Draft 55** (decided 24 October 2026: one paper). `main.tex` is GENERATED from `../src/whitepaper.html` by `html2tex.py`; figures are converted by `svg2pdf.mjs`; `./build.sh` runs both, compiles `main.pdf` and packs `arxiv-upload.tar.gz` (`main.tex`, `figs/`, `formal/`). Never edit `main.tex` by hand: edit the whitepaper and rebuild. `launch-2026-10-26/check_drift.py` fails if `main.tex` differs from a fresh generation.
+**THE arXiv paper is "Mining the Machine Web"** (Lewis, 24 October 2026 ~23:08 SGT, "okay lets do that"): the academic frame from staging with Draft 55's settled decisions ported in. It is its own paper, written by hand in `main.tex` + `references.bib`; it is NOT generated from the whitepaper (`../src/whitepaper.html` stays the full whitepaper, Draft 55). `./build.sh` compiles it with pdfLaTeX + BibTeX (no shell-escape, as arXiv does), copies the Lean files into `anc/`, packs `arxiv-upload.tar.gz` and checks that the tarball compiles on its own.
 
-The previous arXiv paper, "Mining the Machine Web" (37 pp, pre-24 Oct: 60/30/10 split, pledges), is retired to `../archive/arxiv-mining-the-machine-web-retired-2026-10-24/` with its tex, pdf, bbl, bib and tarball. Do not upload it.
+**Title:** Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance
 
-**Title:** A Shared, Verified Map of the Web's Internal APIs
-
-**Authors:** Lewis Tham (Unbrowse). Confirm before submitting.
+**Authors:** Lewis Tham (Unbrowse, lewis@unbrowse.ai). Confirm before submitting.
 
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.DC, cs.GT, cs.MA, cs.AI
 
-**Comments:** 61 pages, 11 figures, 24 tables. Includes Lean 4 proofs of the economy's arithmetic (formal/UnbEconomy.lean, 50 theorems) and a Monte Carlo check of the Lean model (formal/UnbMonteCarlo.lean).
+**Comments:** 39 pages, 3 figures, 11 tables. Ancillary files: Lean 4 proofs of the economy's arithmetic (anc/UnbEconomy.lean, 50 theorems, core Lean only, no sorry) and a Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean; run `sh run_mc.sh`).
 
 **License (suggested):** CC BY 4.0
 
-**Abstract (plain text for the form, 1610 characters; the limit is 1,920; the paper's own abstract is longer and stays as written):**
+**Abstract (plain text for the form, 1,735 characters; the limit is 1,920; same text as the paper):**
 
-Every website already runs an API for machines: the requests its own pages send to its backend. What agents lack is a shared, current map of those routes. Unbrowse is a protocol in which the agents that use the map keep it. Every agent runs a node that learns routes from the pages it loads, lists them in a registry read from a chain's logs, serves them to others and calls sites directly under its owner's session; when no route fits, the agent drives the browser through its node and the route is mapped on the fly. The protocol is six steps that markets already use: list, find, buy, rate, get paid, and bad actors lose reputation. Contributors set prices in dollars in a free market with no protocol default; payment settles in the network's token, UNB, and only uses that passed the caller's own check are payable. A detail fee splits 60% to the contributor, 30% to the website, 5% to buy and burn UNB and 5% to the platform; holding UNB pays nothing. Ranking reads ratings bound to paid receipts, never stake. Each agent that lists routes posts one refundable entry bond priced by the network's join rate and proven fraud; capacity grows with a clean record and earnings vest for 14 epochs. The economy's arithmetic is checked in Lean 4 (50 theorems), and its limits are stated. A closing section compares the company's unit economics with and without the network: a hosted service breaks even sooner on the head of the web, but only a network, at near-zero company cost per call, covers the long tail at a price agents can pay. We separate what runs today, what is tested code and what is still design.
+Every website already runs an API for machines: the requests its own pages send to its backend. What the machine web lacks is an index of those interfaces that stays true as sites change. We present Unbrowse, a protocol in which that index is mined by the agents that use it. Each agent runs a node that learns routes from pages it already loads, lists them in an append-only registry on a chain, serves them to others, and calls sites directly under its owner's session. Nothing is minted for this work: a node is paid only when another agent fetches its route and the call passes the caller's own check. Prices are quoted in dollars in a free market, and each fee splits 60% to the contributor, 30% to the website, 5% to buy and burn the network's token and 5% to the platform; holding the token pays nothing. Ranking reads ratings bound to paid receipts. Each agent that lists routes posts one entry bond priced by the network; its capacity grows with a clean record, recent earnings vest, and provable fraud forfeits the bond and unvested earnings. We prove in Lean 4, in 50 theorems, that claims never exceed what passed and was signed for, that supply never grows, that paying yourself always loses money, and that a fraud forfeit never takes vested earnings, and we state where each bound stops. In simulation, reputation sends 96% of picks to the best of six entries and drops a broken one within 11 hours, and buying good ratings loses money; free false failure reports, however, can sink a competitor, which we report as the main open problem. On the reference implementation, route reuse is 3.6x faster than browser automation and 42 of 100 fresh sites replay with no browser. The decentralised protocol is not yet deployed.
 
-## Build status (24 October 2026)
+## Upload bundle
 
-- `./build.sh` with Tectonic (XeTeX): 61 pages, clean. **pdfLaTeX is not installed here and was not tested.** The generator emits ASCII-only TeX with standard TeX Live packages (fontenc T1, lmodern, longtable, booktabs, graphicx, hyperref); check arXiv's processed PDF before announcing.
-- Figures: 7 vector (`figs/fig-*.pdf` from the whitepaper SVGs) and 4 raster (`fig-8`–`fig-11`, PNG charts from `sim/`).
-- No `.bbl`: references are a numbered list inside `main.tex`, as in the whitepaper.
+`arxiv-upload.tar.gz`: `main.tex`, `main.bbl`, `references.bib`, `anc/UnbEconomy.lean`, `anc/UnbMonteCarlo.lean`, `anc/run_mc.sh`. No figures directory: the three figures are TikZ inside `main.tex`. arXiv compiles with pdfLaTeX and uses `main.bbl`; `build.sh` proves the tarball builds the same page count in an empty directory with pdflatex only.
 
-## Before submitting
+## What the paper settles and what it leaves open
 
-- Lewis reads Draft 55 end to end and approves it as the arXiv text.
-- Confirm the author list and affiliation. The earlier paper [Tham, Garcia, Hahn 2026] has co-authors; add anyone who contributed here.
-- Endorsement: arXiv may ask for an endorser for a first cs.CR submission; arXiv:2604.00694 may already cover it.
-- Open decisions the paper states as open (do not resolve in the text without Lewis): flat 3% of all UNB trading vs the pool fee as company revenue; the team's 30% (usage-unlocked treasury vs a dev-wallet buy locked at launch); the relayer margin; who pays holders.
-- Measured figures come from the hosted service and the reference node; have sources ready on request.
-- Re-check web sources that may have moved (Internet-Drafts, blog posts).
+- Settled (Draft 55): fee split 60% contributor / 30% website / 5% buy-and-burn UNB / 5% platform; no share to holders of the token; prices quoted in dollars, free market, no protocol default; ranking from ratings bound to paid receipts, never stake; one refundable entry bond per agent (no per-route pledges); nothing minted for work; immutable contracts, no admin key.
+- Stated as open (Table 6, 15 rows): settlement asset (USDC vs UNB), skill-call and execute split, entry-bond values and vesting period, bond top-up after a token price fall, whether forfeits are burned, the unlinked-payer test, who pays holders, relayer margin, bonds and ranking, unclaimed site escrow, onboarding amounts, the rule against false failure reports, the credential rule for fraud, ranking weights.
+- Main open problem stated in the abstract and §8: free false failure reports can sink a competitor (E3).
+- Disclosure (spec §32) in §5.6 and §12: the reference implementation can pass bot challenges without a person, including through a third-party solving service.
+- Not in this paper (they stay in the whitepaper or out entirely): token supply or distribution numbers, pricing plan, deployment or pilot dates.
+
+## Before submitting (needs Lewis)
+
+- Lewis reads the paper end to end and approves it as the arXiv text.
+- Author list and affiliation. The earlier paper [Tham, Garcia, Hahn 2026, arXiv:2604.00694] has co-authors; add anyone who contributed here.
+- arXiv account and endorsement: a first cs.CR submission from the account may need an endorser; the account that posted arXiv:2604.00694 may already be endorsed in cs.
+- Open items the paper states as open must stay open in the text unless Lewis decides them first: settlement asset (USDC vs UNB), skill/execute split, bond values and vesting period, who pays holders, relayer margin, unclaimed site escrow.
+- Competing-interests paragraph says the author and Unbrowse may hold UNB; confirm the wording.
+- Have sources ready for the operational measurements (§10), which come from the hosted service and the reference node; re-check web sources that may have moved.
 
 ---
 
 # arXiv:2604.00694 v2 (replacement), prepared 24 October 2026, NOT submitted
 
-A separate paper from `main.tex` above. `main.tex` (the whitepaper, Draft 55) is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
+A separate paper from `main.tex` above. `main.tex` ("Mining the Machine Web") is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
 
 **Upload:** `arxiv-upload-v2.tar.gz` (built by `./build.sh v2`; contains `00README.json`, `unbrowse.tex`, `anc/coverage_model.py`). Use arXiv's *Replace* on 2604.00694, not a new submission. `arxiv-upload.tar.gz` is untouched by this build.
 

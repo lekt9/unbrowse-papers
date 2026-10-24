@@ -1,6 +1,6 @@
 /-
-  UNB economy, lean design (notes/unb-spec.md §27, economy decisions of
-  24 October 2026 in §31): properties proved for every scenario.
+  UNB economy, lean design (split 60/30/5/5, one entry bond per agent):
+  properties proved for every scenario.
 
   Amounts are natural numbers in UNB's smallest unit, so every price, stake,
   balance and sequence of operations the contracts can hold is covered.
@@ -13,7 +13,7 @@
 namespace Unb
 
 /-! ## 1. The split of one payment: 60% contributor, 30% website, 5% platform,
-5% bought and burned (decided 24 October 2026; no holder share) -/
+5% bought and burned (no holder share) -/
 
 def contribShare (p : Nat) : Nat := p * 6000 / 10000
 def siteShare (p : Nat) : Nat := p * 3000 / 10000
@@ -37,8 +37,9 @@ theorem burn_pos {p : Nat} (h : 0 < p) : 0 < burnShare p := by
 theorem contrib_rounding (p : Nat) : 6 * p < 10 * contribShare p + 10 := by
   unfold contribShare; omega
 
-/-- Skill calls and opt-in execute prices: 90% to the author or site, 5%
-platform, 5% burned (the remainder). -/
+/-- Skill calls and opt-in execute prices, one candidate split (the split is an
+open parameter): 90% to the author or site, 5% platform, 5% burned (the
+remainder). -/
 def authorShare (p : Nat) : Nat := p * 9000 / 10000
 def callBurn (p : Nat) : Nat := p - authorShare p - platformShare p
 
@@ -290,7 +291,7 @@ theorem covered_lines_paid_in_full (ls : List SignedLine) : ∀ st : Settle,
     simp only [claimLines] at this
     rw [this]; omega
 
-/-! ## 4. The entry bond (decided 24 October 2026; spec §31)
+/-! ## 4. The entry bond
 
 One bond per agent that lists or holds routes, priced by the network. Stake
 never decides earnings, rank or capacity. -/
@@ -384,7 +385,7 @@ theorem forfeit_takes_recent (bond now v τ a : Nat) (cs : List (Nat × Nat)) (h
   have : ¬ τ + v ≤ now := by omega
   simp only [unvested]; rw [if_neg this]; omega
 
-/-! ## 5. Writes paid in UNB through relayers (§24.3) -/
+/-! ## 5. Writes through relayers: gas plus a margin (margin size open) -/
 
 def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
 
@@ -483,7 +484,7 @@ theorem pay_burns (l : Ledger) (p : Nat) (hp : 0 < p) (h : p ≤ l.payer) :
   have := burn_pos hp
   simp only [step]; rw [if_pos h]; simp only; omega
 
-/-! ## 8. Onboarding (§25, §27.6, §31): trial credits and budgets -/
+/-! ## 8. Onboarding: trial credits and budgets -/
 
 inductive Funding | paid | credit
 
@@ -533,8 +534,9 @@ theorem issue_le_budget (b : Nat) (rs : List Nat) : (issue b rs).sum ≤ b := by
 
 /-! ## 9. Friction that remains -/
 
-/-- Prices are set in UNB, so a call's dollar cost moves with the token until
-its contributor reprices. -/
+/-- If a price is set as a count of UNB, a call's dollar cost moves with the
+token until its contributor reprices. (This models token-denominated prices;
+it does not describe prices quoted in dollars.) -/
 def dollarCost (p π : Nat) : Nat := p * π
 
 theorem dollar_cost_follows_price (p π π' : Nat) (hp : 0 < p) (h : π < π') :

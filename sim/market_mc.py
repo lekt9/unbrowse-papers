@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monte Carlo of the lean design's market (notes/unb-spec.md §27).
+"""Monte Carlo of the lean design's market (notes/unb-spec.md §27, economy of §31/§33).
 
 The Lean proofs (formal/UnbEconomy.lean) cover the arithmetic for every input.
 They can't say whether reputation picks good routes, what attacks cost, or
@@ -11,7 +11,9 @@ the formulas the papers give:
               line; w(payer) = g(age, spend, spread); a newcomer prior
   selection   best reputation, less a small price term; a newcomer share eps
               of picks; fallback to the next entry, then the browser (A8)
-  payment     only passed uses pay: 60% contributor, 30% site, 10% holders
+  payment     only passed uses pay: 60% contributor, 30% site, 5% burned,
+              5% platform; no share of the split pays holders (how holding is
+              paid is open, so E6 treats a holder share as a parameter)
 
 Every number that isn't in the spec is an assumption, set at the top. Runs
 are seeded, so the output is reproducible:  python3 sim/market_mc.py
@@ -274,9 +276,10 @@ def e2():
     print("\n## E2. Buying good ratings to promote a worse route\n")
     print("The attacker owns the 85% entry on a site it doesn't own and buys fake uses of it, "
           "rated perfect, from wallets with a built-up record (weight w). Each fake fee loses "
-          "at least 30% (running the holders) or 40% (not). Gain is the extra organic "
+          "the website's 30%, the 5% burn and the 5% platform share: 40% (35% if the attacker "
+          "is the platform). Gain is the extra organic "
           "contributor income it captures. Units: fees per day. Organic volume 2,400 a day; δ = 0.5.\n")
-    print("| Wallet weight w | Fake uses a day | Attacker's share of picks | Extra organic income | Fake-fee loss (30%) | Net per day |")
+    print("| Wallet weight w | Fake uses a day | Attacker's share of picks | Extra organic income | Fake-fee loss (40%) | Net per day |")
     print("|---|---|---|---|---|---|")
     for w in (0.0, 0.25, 1.0):
         for fakes in (0, 1200, 2400, 9600, 38400):
@@ -301,12 +304,12 @@ def e2():
                 for _ in range(10):
                     run_day(m, payers, burn(fakes // HOURS))
                 gain = m.earn[3] / 10 - base_earn
-                loss = 0.3 * fakes * PRICE
+                loss = 0.4 * fakes * PRICE
                 shares.append(m.picks[3] / (10 * CALLS_PER_DAY))
                 gains.append(gain)
                 nets.append(gain - loss)
             print(f"| {w} | {fakes:,} | {pct(st.mean(shares))} | {st.mean(gains):,.0f} | "
-                  f"{0.3 * fakes:,.0f} | {st.mean(nets):,.0f} |")
+                  f"{0.4 * fakes:,.0f} | {st.mean(nets):,.0f} |")
 
 
 # ---------------------------------------------------------------- E3
@@ -315,7 +318,7 @@ def e3():
     print("A failed line costs nothing, and failed lines count in reputation. The attacker owns "
           "the 93% entry and fetches the best (97%) entry from wallets with weight w, marking "
           "every use failed. Pay is only for passed uses, so the attack is free. Three candidate "
-          "fixes are tried: M1 charge the holders' 10% on a failed line too; M2 count one rating "
+          "fixes are tried: M1 charge 10% of the fee on a failed line too (burned); M2 count one rating "
           "per payer, entry and day (the attacker then needs a distinct weighted wallet per "
           "rating); M3 count a failure only from a payer that has paid that entry before. "
           "Units: fees per day; δ = 0.5.\n")
@@ -323,7 +326,7 @@ def e3():
     print("|---|---|---|---|---|---|")
     w = 1.0
     configs = [("Lean design as written", {}, 0.0),
-               ("M1: failed line pays holders 10%", {}, 0.1),
+               ("M1: failed line charged 10%", {}, 0.1),
                ("M2: one rating per payer, entry, day", {"per_payer_cap": True}, 0.0),
                ("M3: failures only from past payers", {"fail_needs_prior_pay": True}, 0.0),
                ("M3, attacker pays each wallet's first use", {"fail_needs_prior_pay": True}, 0.0),
@@ -379,7 +382,7 @@ def e4():
           "(mean 8%). Strategy A: fresh wallets that mark everything failed until refused. "
           "Strategy B: one wallet that cheats just under T. Fees are 1 unit; a new identity "
           "costs one write, assumed 60 units (a $0.006 write against a $0.0001 fee).\n")
-    print("| T | n | Honest payers refused (at 50 lines / 500 lines) | A: free routes per wallet | A: profitable? | B: share of fees avoided | B with M1 (10% always paid) |")
+    print("| T | n | Honest payers refused (at 50 lines / 500 lines) | A: free routes per wallet | A: profitable? | B: share of fees avoided | B with M1 (10% charged on failed lines) |")
     print("|---|---|---|---|---|---|---|")
     rng = random.Random(400)
     honest = [rng.betavariate(2, 23) for _ in range(20000)]
@@ -411,7 +414,7 @@ def e5():
           "(80% up) or withholding (never answer). Two rules for a holder that doesn't serve: "
           "SKIP, clients skip it but it keeps its share (the set changes only when it leaves); "
           "EVICT, a holder whose public serve rate falls below 50% counts as having left, so the "
-          "next-closest pledged node takes its share. 2,000 routes, 30 days, holders picked at "
+          "next-closest bonded node takes its share. 2,000 routes, 30 days, holders picked at "
           "random from the pool, except the targeted row, where an attacker grinds identities "
           "to take 3 of a route's 5 slots and withholds.\n")
     print("| Pool | Rule | Fetches that get 3 shares (day 1 / day 30) | Routes dead on day 30 | p50 / p99 latency, hedged 4th vs 3 only |")
@@ -481,11 +484,14 @@ def e5():
 def e6():
     print("\n## E6. Holding economics with no cost floor\n")
     print("100,000 routes with Zipf-distributed traffic (s = 1.1), prices log-normal around 1 "
-          "fee unit. A holder earns its part of the 10% on fetches it serves (3 of 5 serve each "
-          "fetch) and holds a route if that covers its cost per route-day, which is assumed. "
-          "Total traffic is 1M fetches a day.\n")
-    print("| Holder cost per route-day (fee units) | Routes that attract holders | Fetches covered | Fetches that fall back to the browser |")
-    print("|---|---|---|---|")
+          "fee unit. No share of the 60/30/5/5 split pays holders; how holding is paid is open. "
+          "This table therefore treats a holder share h of each fee as an open parameter: h = 0 is the "
+          "split as decided, h = 5% and 10% are what a holder share of that size would buy. A "
+          "holder earns its part of h on fetches it serves (3 of 5 serve each fetch) and holds a "
+          "route if that covers its cost per route-day, which is assumed. Total traffic is 1M "
+          "fetches a day.\n")
+    print("| Holder share h | Holder cost per route-day (fee units) | Routes that attract paid holders | Fetches covered | Fetches without a paid holder |")
+    print("|---|---|---|---|---|")
     rng = random.Random(600)
     R = 100000
     s = 1.1
@@ -494,25 +500,27 @@ def e6():
     total = 1_000_000
     traffic = [total * x / Z for x in z]
     prices = [rng.lognormvariate(0, 0.7) for _ in range(R)]
-    for cost in (0.001, 0.01, 0.1, 1.0):
-        held = cov = 0.0
-        for t, p in zip(traffic, prices):
-            per_holder = t * p * 0.1 / 3 * (3 / 5)  # each fetch pays 3 servers out of 5 holders
-            if per_holder >= cost:
-                held += 1
-                cov += t
-        print(f"| {cost} | {pct(held / R)} | {pct(cov / total)} | {pct(1 - cov / total)} |")
+    for h in (0.0, 0.05, 0.10):
+        for cost in (0.001, 0.01, 0.1, 1.0):
+            held = cov = 0.0
+            for t, p in zip(traffic, prices):
+                per_holder = t * p * h / 3 * (3 / 5)  # each fetch pays 3 servers out of 5 holders
+                if h > 0 and per_holder >= cost:
+                    held += 1
+                    cov += t
+            print(f"| {pct(h)} | {cost} | {pct(held / R)} | {pct(cov / total)} | {pct(1 - cov / total)} |")
 
 
 # ---------------------------------------------------------------- E7
 def e7():
     print("\n## E7. Onboarding credits against a farmer\n")
     print("Trial credits: $0.10 an identity, $20 a day in all, first come first served; "
-          "identities over budget wait. Credit-funded calls pay only holders. A farmer makes "
-          "identities (one write each, $0.006, plus a refundable $5 deposit) and spends its "
-          "credits on routes whose holders it runs. Honest newcomers arrive at 100 a day "
+          "identities over budget wait. A credit-funded call pays nobody: no contributor, "
+          "website, holder, platform or burn. A farmer makes identities (one write each, "
+          "$0.006, plus a refundable $5 deposit) and spends its credits on routes it controls; "
+          "it is paid nothing for them, and takes only free fetches. Honest newcomers arrive at 100 a day "
           "(Poisson), spread across the day.\n")
-    print("| Farmer identities a day | Honest newcomers served | Farmer collects a day | Farmer's cost a day | Farmer net a day |")
+    print("| Farmer identities a day | Honest newcomers served | Credit the farmer takes a day | Paid to the farmer's roles | Farmer's cost a day |")
     print("|---|---|---|---|---|")
     rng = random.Random(700)
     budget, credit, write = 20.0, 0.10, 0.006
@@ -532,9 +540,8 @@ def e7():
                     else:
                         got_f += 1
             served_h.append(got_h / max(1, honest_n))
-            net.append(got_f * credit - farm * write)
-        coll = st.mean([n + farm * write for n in net])
-        print(f"| {farm} | {pct(st.mean(served_h))} | ${coll:.2f} | ${farm * write:.2f} | ${st.mean(net):.2f} |")
+            net.append(got_f * credit)
+        print(f"| {farm} | {pct(st.mean(served_h))} | ${st.mean(net):.2f} | $0.00 | ${farm * write:.2f} |")
 
 
 # ---------------------------------------------------------------- E8
@@ -688,7 +695,7 @@ def e9():
 
 
 if __name__ == "__main__":
-    print("# Monte Carlo of the lean design (seeded; python3 sim/market_mc.py)")
+    print("# Monte Carlo of the lean design, 60/30/5/5 split (seeded; python3 sim/market_mc.py)")
     which = sys.argv[1:] or ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"]
     for name in which:
         globals()[name]()
