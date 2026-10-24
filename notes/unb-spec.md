@@ -1392,6 +1392,40 @@ Steve (stif), who owns economy decisions, made these calls on 2026-10-24 at 02:0
 8. **Vesting length:** 14 epochs vs 30; the fraud-detection window is not measured.
 9. **Counsel:** the Singapore opinion must cover the 5% buy-and-burn and the 5% platform share.
 
+## 34. $15k/mo costs, the 3% trading fee as company revenue, FDRY 12-month reference (2026-10-24; Lewis)
+
+In the papers as whitepaper Draft 53 (§20) and economy Draft 41 (§15, §16, §14). Model and scripts: `sim/price_market/v43/` (`unit_econ.py`, `econ15.py`, `profit_v2.py`, `curve_v2.py`; `profit_v2.json` is the saved output). No protocol rule changes.
+
+### 34.1 Decided (Lewis, 2026-10-24)
+
+1. **The flat 3% on all UNB trading volume is company revenue**: the revenue model, not side income and not a token mechanic. Supersedes 33.1 #3's "for the company-income model" qualifier.
+2. **Survival cost is $15,000 a month for a team of 3**, all-in (team $12,000, infrastructure $500, audit and legal $2,500), replacing $28,000.
+3. **FDRY reference is its first 12 months** (Jun 2025–May 2026, 20 pools): $10.99M volume, 3% = $330k/yr = $27.5k/mo, launch month $4.46M (41%). Replaces the last-180-day $891k / $27k. Data: `sim/price_market/v43/fdry_first12.json`, `fdry-first12.md`.
+
+### 34.2 Numbers (all at $15k/mo)
+
+| | $0.01 / fetch | $0.001 / fetch | $0.0001 / fetch |
+|---|---|---|---|
+| Break-even, flat 3%, no own routes ($158k fees/mo) | 15.8M fetches (79M uses) | 158M | 1.6B |
+| Fetch fees alone ($273k fees/mo) | 27M | | |
+| Own routes 10% / 90% | 9.1M / 2.1M | | |
+| Papers' pool fee, no own routes, 100% LP / 30% LP | 14M / 22M | 138M / 217M | |
+| Papers' pool fee, own routes 10%, LP 30% | 11M | 110M | |
+| Burn from 10k fetches/mo, +25%/mo, no own routes | 34 months, $0.43M | 44 months, $0.58M | 54 months, $0.73M |
+| Same, own routes diluting 90% to 10% | 29 months, $0.35M | 40 months, $0.52M | 51 months, $0.68M |
+
+- **Raise at $0.01, +25%/mo, own routes diluting:** $0.35M with no outside trading, $0.02M at FDRY's first-year volume, $0 at 10x. Pool-fee reading: $0.35M / $0 / $0.
+- **Launch anchors (profit_v2.json):** High month 4, $0.01M (FDRY volume: month 2, $0); at $0.001 month 18, $0.18M. Mid and Low never within 72 months: cash −$0.64M / −$0.89M at month 60, −$0.72M / −$1.06M at month 72, still falling; at FDRY's volume −$0.39M / −$0.73M by month 72; $0 at 10x.
+- **Revenue split at $0.01, +25%/mo:** year 1 fetch $2.6k + trading on fetch-caused volume $2.9k (+ $330k on outside FDRY-level volume); year 3 fetch $244k + trading $44k against $180k of cost.
+- **Staking:** about $180/mo to the company; covering $15k/mo needs about $500k/mo of staking buys.
+- **Table 7 / Table 21 (hosted vs network) recomputed at $15k:** hosted 19.8M / 481M / 549M / 13.4B calls to break even; network (pool fee, 9% rule) 167M at $0.001, 1.7B at $0.0001; calls back to the browser 43% / 65%; 16.7M calls keep 2,168 sites (89 at $0.0001) where Drafts 51–52 had 31M and 4,045.
+
+### 34.3 Open (for Lewis)
+
+1. **Flat 3% of all volume vs the pool fee (§32.1 #2, §33.5 #1): conflict, not resolved.** The model carries both readings. Choose: supply all liquidity, a protocol fee routed to the company, or the pool fee alone. Counsel to review.
+2. Share-vs-price (Figure 5/9) is still at $28k; its inputs belong to another run.
+3. Relayer margin stays open, counted as $0.
+
 ## 33. Price and market (2026-10-24; Lewis: "write it down in all docs")
 
 In the papers as whitepaper Draft 52 (§20, "Price and market") and economy Draft 40 (§16, §14). Comparables, charts and scripts: `sim/price_market/` (sources in `benchmarks.md`, accessed 2026-10-24). Company figures use the why-the-token v4.1 model (`sim/price_market/unit_econ_v41.py`: take 10.6% of fees with no own routes and 100% LP; relayer margin $0). No protocol rule changes.

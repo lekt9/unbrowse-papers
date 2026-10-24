@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 24 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 52 → Phase 1 spec Draft 45 → economy Draft 40 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§33; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §32 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 53 → Phase 1 spec Draft 45 → economy Draft 41 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§33; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §32 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** Each section below names its source.
 
 ---
 
@@ -57,10 +57,10 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 52 | `src/whitepaper.html` | `unbrowse-whitepaper-v52.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 53 | `src/whitepaper.html` | `unbrowse-whitepaper-v53.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
 | Phase 1 spec, Draft 45 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 40 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Economy, Draft 41 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
 | Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical except where §32 (24 Oct 2026) overrides it; §31 (private payments) is proposed: split, pool fee, treasury unlock, reserve, entry bond. |
@@ -81,7 +81,13 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
   - free-riding by marking uses failed;
   - credit crowd-out.
 
-**Latest change (2026-10-24, evening): price and market** (notes §33; Lewis, "write it down in all docs"; comparables, charts and scripts in `sim/price_market/`). No protocol rule changes. Whitepaper Draft 52 adds "Price and market" to §20 (Table 24, Figure 9; v51 PDF moved to `archive/pdf/`); economy Draft 40 adds §16 (Table 9, Figures 5–6) and two §14 items.
+**Latest change (2026-10-24, night): $15k/mo costs, the 3% trading fee as company revenue, FDRY 12-month reference** (notes §34; Lewis's two decisions that day; model, charts and scripts in `sim/price_market/v43/`). No protocol rule changes. Whitepaper Draft 53 (§20) and economy Draft 41 (§15, §16, §14) restate the company figures; v52 PDF moved to `archive/pdf/`.
+- **Costs:** $15,000 a month all-in for a team of 3 (team $12,000 + infra $500 + audit/legal $2,500), replacing $28,000.
+- **Revenue:** fetch fees plus a flat 3% of all UNB trading volume (company revenue, not a token mechanic). FDRY reference, first 12 months (Jun 2025–May 2026, 20 pools): $10.99M volume, 3% = $330k/yr = $27.5k/mo; launch month $4.46M (41%).
+- **At $15k, $0.01 a fetch, no own routes:** break-even ~$158k fees/mo = 15.8M fetches (27M if fetch fees alone); own routes 10%: 9.1M. Raise on +25%/mo from 10k fetches, own routes diluting: $0.35M with no outside trading / $0.02M at FDRY's first-year volume / $0 at 10x. High anchor month 4, $0.01M; Mid and Low never within 6 years.
+- **OPEN ITEM FOR LEWIS, not resolved:** the flat 3% of all volume conflicts with the pool fee (4%, 3% from 20K daily agents, earned in proportion to the liquidity Unbrowse supplies). The model carries both (`flat_trading=0` is the pool-fee reading); at $0.001 with no own routes: 158M fetches flat vs 138M (100% LP) / 217M (30% LP). Figure 5/9 (share vs price) is not redrawn and is still at $28k.
+
+**Earlier (2026-10-24, evening): price and market** (notes §33; Lewis, "write it down in all docs"; comparables, charts and scripts in `sim/price_market/`). No protocol rule changes. Whitepaper Draft 52 adds "Price and market" to §20 (Table 24, Figure 9; v51 PDF moved to `archive/pdf/`); economy Draft 40 adds §16 (Table 9, Figures 5–6) and two §14 items.
 - **Price:** detail fee stays free-market in dollars (16 Oct); suggested client default **$0.01 per detail fetch** = $0.002 a use at 5 reuses (assumption), inside the $0.0006–$0.016/page band, = median x402 listing and Cloudflare pay-per-crawl's example. 16 comparables in `sim/price_market/benchmarks.md`.
 - **Company at $0.01 (v4.1 model, take 10.6%, relayer margin $0):** break-even ~$260k fees/mo = 26M fetches (21M with own routes at 10%, LP 30%); 36 months, $0.87M burned on +25%/mo (vs 46 months, $1.15M at $0.001). Benchmarked: High (x402 #1 seller, Exa 22%/mo) month 8, $0.10M; Mid and Low never in 10 years.
 - **Share vs price:** $1.17B/yr scraping market, +18%/yr, rivals ~$0.0015/request. Year-3 profit at 1/5/20% share: $4.3M/$22.8M/$92.1M at 1c; $0.1M/$2.0M/$8.9M at 0.1c; −$0.3M/−$0.1M/$0.6M at 0.01c. Each 10x cut needs ~10x share; near-zero cost is a moat, not a reason to price low; win on access.
