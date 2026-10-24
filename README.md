@@ -734,3 +734,7 @@ The papers describe the protocol; the [monorepo](https://github.com/lekt9/unbrow
 | Verifier and Jev-judge panel work | (planned) | **Superseded** by notes §27: no panels or replays. The node's own mechanical check (§13) stays |
 
 Bot protection, as implemented and proven: a protected site is learned in the owner's own browser, where the check has already been passed; the route is marked protected. The node's browser uses a persistent per-site profile (reputation accumulates across mints) and Chrome's own `--disable-blink-features=AutomationControlled`. Calls go out plain-HTTP first with the minted session; if the site challenges, the call runs inside the node's browser. The SISTIC run (17 October) passed Queue-it and Cloudflare Turnstile with a warm per-site profile and no solver. Since then the reference implementation can also pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls, and whether that is lawful is a question for counsel (notes §32).
+
+## How changes land
+
+Push to `staging`, never to `main`. Each push runs the proofs and the Monte Carlo (`sh formal/run_mc.sh`, no `sorry`, 0 mismatches); when they pass, `staging` moves to `main` on its own. `main` is protected and refuses any commit without a passing `proofs` check, admins included. If `main` has moved ahead, rebase `staging` on it and push again. Workflow: `.github/workflows/staging.yml`.
