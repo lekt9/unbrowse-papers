@@ -28,6 +28,6 @@
     <rect x="528" y="0" width="4" height="136" fill="#1f4fd6"/>
     <text x="552" y="34" fill="#1f4fd6" font-family="JetBrains Mono, monospace" font-size="13" font-weight="500" letter-spacing="0.1em">ON-CHAIN SETTLEMENT IN UNB</text>
     <text x="552" y="74" fill="#16181d" font-family="Source Serif 4, Georgia, serif" font-size="28" font-weight="600">1,000,000,000 UNB fixed supply</text>
-    <text x="552" y="108" fill="#5d6370" font-family="Source Serif 4, Georgia, serif" font-size="18">0% team or investors · 55% contributor · 30% website</text>
+    <text x="552" y="108" fill="#5d6370" font-family="Source Serif 4, Georgia, serif" font-size="18">60% contributor · 30% website · 5% burn · 5% platform</text>
   </g>
 </svg>

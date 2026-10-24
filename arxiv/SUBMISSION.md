@@ -1,6 +1,6 @@
 # arXiv submission sheet
 
-**THE arXiv paper is the whitepaper, Draft 54** (decided 24 October 2026: one paper). `main.tex` is GENERATED from `../src/whitepaper.html` by `html2tex.py`; figures are converted by `svg2pdf.mjs`; `./build.sh` runs both, compiles `main.pdf` and packs `arxiv-upload.tar.gz` (`main.tex`, `figs/`, `formal/`). Never edit `main.tex` by hand: edit the whitepaper and rebuild. `launch-2026-10-26/check_drift.py` fails if `main.tex` differs from a fresh generation.
+**THE arXiv paper is the whitepaper, Draft 55** (decided 24 October 2026: one paper). `main.tex` is GENERATED from `../src/whitepaper.html` by `html2tex.py`; figures are converted by `svg2pdf.mjs`; `./build.sh` runs both, compiles `main.pdf` and packs `arxiv-upload.tar.gz` (`main.tex`, `figs/`, `formal/`). Never edit `main.tex` by hand: edit the whitepaper and rebuild. `launch-2026-10-26/check_drift.py` fails if `main.tex` differs from a fresh generation.
 
 The previous arXiv paper, "Mining the Machine Web" (37 pp, pre-24 Oct: 60/30/10 split, pledges), is retired to `../archive/arxiv-mining-the-machine-web-retired-2026-10-24/` with its tex, pdf, bbl, bib and tarball. Do not upload it.
 
@@ -27,7 +27,7 @@ Every website already runs an API for machines: the requests its own pages send 
 
 ## Before submitting
 
-- Lewis reads Draft 54 end to end and approves it as the arXiv text.
+- Lewis reads Draft 55 end to end and approves it as the arXiv text.
 - Confirm the author list and affiliation. The earlier paper [Tham, Garcia, Hahn 2026] has co-authors; add anyone who contributed here.
 - Endorsement: arXiv may ask for an endorser for a first cs.CR submission; arXiv:2604.00694 may already cover it.
 - Open decisions the paper states as open (do not resolve in the text without Lewis): flat 3% of all UNB trading vs the pool fee as company revenue; the team's 30% (usage-unlocked treasury vs a dev-wallet buy locked at launch); the relayer margin; who pays holders.
@@ -38,7 +38,7 @@ Every website already runs an API for machines: the requests its own pages send 
 
 # arXiv:2604.00694 v2 (replacement), prepared 24 October 2026, NOT submitted
 
-A separate paper from `main.tex` above. `main.tex` (the whitepaper, Draft 54) is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
+A separate paper from `main.tex` above. `main.tex` (the whitepaper, Draft 55) is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
 
 **Upload:** `arxiv-upload-v2.tar.gz` (built by `./build.sh v2`; contains `00README.json`, `unbrowse.tex`, `anc/coverage_model.py`). Use arXiv's *Replace* on 2604.00694, not a new submission. `arxiv-upload.tar.gz` is untouched by this build.
 

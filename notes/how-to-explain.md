@@ -61,16 +61,16 @@ Use creates demand for UNB: agents need it to pay, earnings vest for 14 days, li
 *Drift to avoid:* "every time this exchange happens you get more money." That's a return promise. Never say it.
 
 **Do builders have to deal with a token?**
-No. They fund with a card or USDC, the node buys the UNB it needs automatically, and prices show as dollar estimates. UNB is the settlement layer underneath. Prices are still set in UNB, so a call's dollar cost can move until contributors reprice. Don't promise stable dollar prices.
+No. They fund with a card or USDC, the node buys the UNB it needs automatically, and prices show as dollar estimates. UNB is the settlement layer underneath. Prices are set in dollars by each contributor (the client suggests $0.01 a fetch), so a call's dollar cost does not move with UNB; the number of UNB it takes does. Don't promise that UNB's own price is stable.
 
 **Will you buy back tokens or defend a price?**
 No price defence and no price floor. 5% of every fee is bought and burned, paid from fees only, so it scales with use and is not a buyback to defend a price. A market maker at launch only provides liquidity (quotes and depth); it never generates volume.
 
 **What if UNB's price shoots up and calls get too expensive?**
-Prices are set in UNB by each contributor, and they compete. When UNB rises, competitors undercut, so a call's dollar cost drifts back toward cost, but only as fast as they reprice.
+They don't. Prices are set in dollars by each contributor, and they compete; when UNB rises, a call simply takes fewer UNB. Competition, not the token, pushes each dollar price toward cost.
 
 **What do burns do to the price?**
-They shrink supply. If the price rises, calls cost more in dollars until contributors reprice. Don't present burns as a price driver.
+They shrink supply in step with paid use. They don't change what a call costs in dollars, since prices are in dollars. Don't present burns as a price driver.
 
 ## The business
 
@@ -78,7 +78,7 @@ They shrink supply. If the price rises, calls cost more in dollars until contrib
 Fees go 60% to the contributor, 30% to the website, 5% bought and burned and 5% to the platform (decided 24 Oct 2026). The company earns:
 - the disclosed 5% platform share of every fee;
 - the 30% treasury, released only at paid-volume milestones counting only unlinked, audited payers;
-- the 4% pool fee as liquidity provider (3% at 20,000 daily agents);
+- the 4% pool fee as liquidity provider (3% at 20,000 daily agents), in proportion to the liquidity it supplies; Lewis's 24 Oct call is a flat 3% of all UNB trading volume as company revenue instead, and which one holds is open;
 - any nodes it runs.
 
 *Drift to avoid:* "non-profit for me" and "no protocol cut." Neither is true any more: the platform takes a disclosed 5%.

@@ -22,7 +22,7 @@
 
     <text x="0" y="138" fill="#ededef" font-family="Inter, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.035em">Don’t spin up a browser</text>
     <text x="0" y="200" fill="#8b9cff" font-family="Inter, sans-serif" font-size="52" font-weight="600" letter-spacing="-0.035em">when the site has an API.</text>
-    <text x="0" y="256" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="16">Search free · Detail fee ~$0.0001 · Run free · ~67 ms cached</text>
+    <text x="0" y="256" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="16">Search free · Details ~$0.01 · Run free · ~67 ms cached</text>
   </g>
 
   <!-- Right Live Feed Card Mock -->
@@ -59,6 +59,6 @@
     <text x="416" y="253" fill="#cfcfd6" font-family="Inter, sans-serif" font-size="12.5">99.4% pass</text>
 
     <line x1="28" y1="286" x2="502" y2="286" stroke="#ffffff" stroke-opacity="0.07"/>
-    <text x="28" y="316" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="12.5">55% contributor · 30% website · 5% skill · 10% nodes</text>
+    <text x="28" y="316" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="12.5">60% contributor · 30% website · 5% burn · 5% platform</text>
   </g>
 </svg>

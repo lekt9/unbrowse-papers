@@ -1,5 +1,7 @@
 # Lewis's economic and product points, 24 October 2026
 
+> HISTORICAL (checked 2026-10-24): superseded where it differs from CANON-2026-10-24.md and whitepaper Draft 55 (60/30/5/5 with no holder payout, one entry bond per agent, dollar prices, $15k/mo costs; spec §33–§37).
+
 Source: Lewis Tham, chat, 24 October 2026. He asked: "all this information im giving you can be used to update our papers folder and the arxiv paper for context". Quotes are verbatim, typos kept. Each point is followed by what the model says about it, so the papers state the checked version, not the raw claim.
 
 Numbers come from `sim/unit_econ/unit_econ.py` (copied 24 Oct 2026 from `launch-2026-10-26/explainers/model/`; rerun here gives a byte-identical `out.json`) and the explainer `notes/econ-2026-10-24/why-the-token-2026-10-24.md` (v3). Every model input is labelled measured / external / design / assumption / decision in `PARAMS`. Rerun: `cd sim/unit_econ && uv run --with matplotlib --with numpy python -I unit_econ.py`.

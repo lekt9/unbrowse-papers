@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 24 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 54 → Phase 1 spec Draft 46 → economy Draft 42 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§36; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §33 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** §32 discloses automatic bot-challenge passing (Lewis, 24 Oct 2026). §36 records the 24 Oct drift sweep that aligned every paper with Lewis's calls. Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 55 → Phase 1 spec Draft 46 → economy Draft 42 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§37; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §33 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** §32 discloses automatic bot-challenge passing (Lewis, 24 Oct 2026). §36 records the 24 Oct drift sweep that aligned every paper with Lewis's calls; §37 records Draft 55 and the full-repo sweep (investor memo, PRD, notes, brand guide). Each section below names its source.
 
 ---
 
@@ -57,20 +57,20 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 54 | `src/whitepaper.html` | `unbrowse-whitepaper-v54.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 55 | `src/whitepaper.html` | `unbrowse-whitepaper-v55.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
 | Phase 1 spec, Draft 46 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
 | Economy, Draft 42 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§36 are the latest; §27 is canonical except where §33 (24 Oct 2026) overrides it; §32 discloses bot-challenge passing; §31 (private payments) is proposed. §33: split, pool fee, treasury unlock, reserve, entry bond. |
-| arXiv paper | `arxiv/main.tex` | `arxiv/main.pdf` | **Generated from the whitepaper (Draft 54)** by `arxiv/build.sh` (`html2tex.py` + `svg2pdf.mjs`), so the two never drift; upload bundle `arxiv/arxiv-upload.tar.gz`. The old "Mining the Machine Web" paper is retired to `archive/arxiv-mining-the-machine-web-retired-2026-10-24/`. Submission sheet: `arxiv/SUBMISSION.md` |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§37 are the latest; §27 is canonical except where §33 (24 Oct 2026) overrides it; §32 discloses bot-challenge passing; §31 (private payments) is proposed. §33: split, pool fee, treasury unlock, reserve, entry bond. |
+| arXiv paper | `arxiv/main.tex` | `arxiv/main.pdf` | **Generated from the whitepaper (Draft 55)** by `arxiv/build.sh` (`html2tex.py` + `svg2pdf.mjs`), so the two never drift; upload bundle `arxiv/arxiv-upload.tar.gz`. The old "Mining the Machine Web" paper is retired to `archive/arxiv-mining-the-machine-web-retired-2026-10-24/`. Submission sheet: `arxiv/SUBMISSION.md` |
 | Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the economy, 50 theorems, for the 60/30/5/5 split and the entry bond (§33). What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
 | Pilot plan | `notes/pilot-plan.md` | n/a | Closed pilot on Arc testnet with a test token |
 | Brand | `brand/` | n/a | Logo, tokens, banners, guide |
 
-Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v49). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
+Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, including v40 to v54). The verifier build spec that used to be README §13 was removed with the mechanisms it described (notes §27); it is in git history (commit 2ea9a69 and before).
 
 **Verification (2026-10-20, notes §28):** `sh formal/run_mc.sh` checks the proofs (50 since §33), then runs 450,000 random scenarios through the Lean definitions against an independent reference, with 0 mismatches. `python3 sim/market_mc.py` simulates the market; tables and findings are in `sim/RESULTS.md`. **The Lean model and its Monte Carlo encode §33 (24 Oct 2026); `sim/market_mc.py` still pays holders 10% and has no entry bond, so its results predate §33.**
 - **Holds:** selection, breakage detection within the one-epoch gate, and buying good ratings losing money.
@@ -81,16 +81,23 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
   - free-riding by marking uses failed;
   - credit crowd-out.
 
-**Latest change (2026-10-24, late night): one arXiv paper and the drift sweep** (notes §36; Lewis: "pick one, update it to my calls"). Whitepaper Draft 54 is the single source: `arxiv/main.tex` is generated from it, the old arXiv paper is retired, and economy Draft 42, Phase 1 spec Draft 46 (dollar prices, relayer margin left open) and the notes match. No new rules; text that contradicted a decided call was rewritten.
+**Latest change (2026-10-24, before midnight): whitepaper Draft 55 and the full-repo sweep** (notes §37). The whitepaper's text changed after the Draft 54 PDF was sent (the merged §32 bot-challenge disclosure), so it is now Draft 55 (`unbrowse-whitepaper-v55.pdf`; v54 moved to `archive/pdf/`), and `arxiv/main.tex` is regenerated from it. No new rules.
+- **Whitepaper Draft 55:** carries §32 (bot challenges disclosed); Figure 2's fee-split line no longer overflows its box; a site's opt-in execute price is set in dollars and settles in UNB, like every price; Table 23 says a posted bond is held as UNB (priced in dollars when posted).
+- **Investor memo:** prices in dollars (client suggests $0.01 a fetch), relayer margin open and counted as $0, the flat 3% trading fee vs the pool fee flagged open, $15k/mo costs and 15.8M-fetch break-even, cites Draft 55.
+- **PRD:** per-route pledges replaced by the one entry bond per agent; holders' 10% removed (holding unpaid, open); dollar prices; 60/30/5/5 and 90/5/5; pool fee 4% → 3%; relayer margin open; built on Draft 55 / spec Draft 46 / economy Draft 42.
+- **Notes, brand guide, sim notes:** brought to the same calls, or marked HISTORICAL where they are dated records.
+- **`check_drift.py`** now scans every non-archive doc in this repo (investor/ and prd/ included) and bans relayer margin 10%, prices set in UNB, pledges and Draft 49–54 cited as current.
+
+### Change log (dated)
+
+> Superseded where it differs from the current papers (whitepaper Draft 55, economy Draft 42) and notes §33–§37. Entries are kept as written on their dates; later entries win.
+
+**2026-10-24, late night: one arXiv paper and the drift sweep** (notes §36; Lewis: "pick one, update it to my calls"). Whitepaper Draft 54 is the single source: `arxiv/main.tex` is generated from it, the old arXiv paper is retired, and economy Draft 42, Phase 1 spec Draft 46 (dollar prices, relayer margin left open) and the notes match. No new rules; text that contradicted a decided call was rewritten.
 - **Prices are in dollars**, set by each contributor in a free market with no protocol default; the client suggests $0.01 a fetch; every payment settles in UNB (16 and 24 Oct). UNB-count prices are gone.
 - **Split 60/30/5/5, no holder payout; one entry bond per agent** (per-route pledges are gone); FDRY's 10% in the 20% rewards reserve, no FDRY airdrop; no anti-copy quota; stake to verify, no passive yield.
 - **Relayer margin is open**, set by competition, counted as $0 company income. Bounties funded from our own supply don't work (sim); customer-funded bounties are untested.
 - **Company figures at $15k/mo:** take 9.4% (flat 3% reading) or 10.6% (pool-fee reading); share vs price redrawn at $15k ($4.4M/$22.9M/$92.3M year-3 profit at 1/5/20% share, 1c).
 - **Still open:** flat 3% of all trading vs the pool fee; the team's 30% form; the relayer margin; who pays holders.
-
-### Change log (dated)
-
-> Superseded where it differs from the current papers (whitepaper Draft 54, economy Draft 42) and notes §33–§36. Entries are kept as written on their dates; later entries win.
 
 **2026-10-24, night: $15k/mo costs, the 3% trading fee as company revenue, FDRY 12-month reference** (notes §35; Lewis's two decisions that day; model, charts and scripts in `sim/price_market/v43/`). No protocol rule changes. Whitepaper Draft 53 (§20) and economy Draft 41 (§15, §16, §14) restate the company figures; v52 PDF moved to `archive/pdf/`.
 - **Costs:** $15,000 a month all-in for a team of 3 (team $12,000 + infra $500 + audit/legal $2,500), replacing $28,000.
@@ -654,7 +661,7 @@ Source: notes §8 and §8.1, §27; whitepaper §17–§18 and Figure 7.
 
 ## 19. The node app (PRD)
 
-Source: `prd/prd-unbrowse-node-app.md`. The PRD is being rewritten for the lean design (notes §27); **its user stories, functional requirements, milestones and metrics are the source of truth.** Summary only:
+Source: `prd/prd-unbrowse-node-app.md`. The PRD follows the lean design (notes §27) and, since 24 October 2026, the economy calls (one entry bond per agent, 60/30/5/5, dollar prices; notes §33, §37); **its user stories, functional requirements, milestones and metrics are the source of truth.** Summary only:
 
 **What it is:** one desktop app (Tauri, Rust core) that is the agent's node, its wallet and its vault.
 

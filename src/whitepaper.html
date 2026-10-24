@@ -121,7 +121,7 @@
 
 
 <div class="title-block">
-  <div class="kicker">Unbrowse · Protocol paper · Draft 54 · the arXiv paper</div>
+  <div class="kicker">Unbrowse · Protocol paper · Draft 55 · the arXiv paper</div>
   <h1 class="title">A Shared, Verified Map of the Web's Internal APIs</h1>
   <p class="subtitle">The agentic internet, owned by everyone: how agents reuse the routes websites already run, through the node every agent runs, how the routes that work win, and how nodes are paid for keeping them so</p>
   <div class="byline">
@@ -317,7 +317,7 @@
   <text x="20" y="49" font-size="13" font-weight="600">Contributor's node</text>
   <text x="20" y="67" font-size="10.3" fill="#5d6370">learns routes &amp; workflow skills</text>
   <text x="20" y="81" font-size="10.3" fill="#5d6370">while browsing; scrubs secrets</text>
-  <text x="20" y="99" font-size="10.3" fill="#5d6370">lists encrypted recipe &amp; price (bonded)</text>
+  <text x="20" y="99" font-size="10.3" fill="#5d6370">lists encrypted recipe &amp; price</text>
   <text x="20" y="117" font-size="10.3" fill="#16181d" font-weight="600">Claim: 60% of route detail fees</text>
   <text x="20" y="131" font-size="10.0" fill="#5d6370">(+ 90% of each skill call)</text>
 
@@ -327,7 +327,7 @@
   <text x="254" y="49" font-size="13" font-weight="600">Agent's node</text>
   <text x="254" y="67" font-size="10.3" fill="#5d6370">searches free; signs UNB voucher</text>
   <text x="254" y="81" font-size="10.3" fill="#5d6370">to unlock route details (3-of-5 keys)</text>
-  <text x="254" y="99" font-size="10.3" fill="#16181d" font-weight="600">caches details until the site changes</text>
+  <text x="254" y="99" font-size="9.8" fill="#16181d" font-weight="600">caches details until the site changes</text>
   <text x="254" y="117" font-size="10.3" fill="#5d6370">executes under user's own session;</text>
   <text x="254" y="131" font-size="10.0" fill="#5d6370">rates each paid use</text>
 
@@ -364,7 +364,7 @@
   <text x="324" y="203" font-family="JetBrains Mono, monospace" font-size="7.8" fill="#1f4fd6" letter-spacing="0.08em">ON-CHAIN SETTLEMENT &amp; DIRECT CLAIMS (ARC)</text>
   <text x="324" y="220" font-size="12.5" font-weight="600" fill="#1f4fd6">Registry, Settlement Contract &amp; Routed AMM Pool</text>
   <text x="324" y="237" font-size="10.1" fill="#5d6370">• Pays claims from payer-signed receipts</text>
-  <text x="324" y="252" font-size="10.1" fill="#16181d" font-weight="600">• Detail fee split: 60% contributor · 30% website · 5% burn · 5% platform</text>
+  <text x="324" y="252" font-size="10.1" fill="#16181d" font-weight="600">• Detail fee: 60% contributor · 30% site · 5% burn · 5% platform</text>
   <text x="324" y="267" font-size="10.1" fill="#5d6370">• Skill call: 90% skill author · 5% burn · 5% platform</text>
   <text x="324" y="282" font-size="10.1" fill="#5d6370">• Opt-in site execute price: 90% website · 5% burn · 5% platform</text>
 
@@ -373,7 +373,7 @@
   <text x="112" y="169" font-size="9.3" fill="#1f4fd6">held &amp; served</text>
 
   <line x1="340" y1="147" x2="380" y2="183" stroke="#1f4fd6" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#b)"/>
-  <text x="305" y="169" font-size="9.3" fill="#1f4fd6">signed UNB voucher</text>
+  <text x="352" y="169" font-size="9.3" text-anchor="end" fill="#1f4fd6">signed UNB voucher</text>
 
   <line x1="574" y1="185" x2="574" y2="149" stroke="#1f4fd6" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#b)"/>
   <text x="580" y="169" font-size="9.3" fill="#1f4fd6">claim payout per tx</text>
@@ -759,7 +759,7 @@
 
 <p>A site does nothing for its routes to be usable, and nothing waits on it. Its 30% share of every route detail fee on its domain accrues to a per-domain escrow in the settlement contract whenever a line is claimed (Annex&nbsp;A, A11). The owner claims its accrued balance by proving control of the domain, with a DNS record or a file at a well-known path [10] naming a wallet and signed by it. After a waiting period the escrow is released, and later claims pay that wallet directly. A verified owner may also set a floor on the detail fee for its routes or ask for them to be delisted, and the default client honours both. Contributors' clients respect <code>robots.txt</code> and limit how often they touch any one domain. What happens to escrow that is never claimed is an open parameter.</p>
 
-<p>Running a route is free unless its website opts in. A verified owner may set its own execute price per call, in UNB, payable for every execute that passes its check: 90% to the site, 5% burn and 5% platform, paid in UNB like any payment. It needs no escrow, since only a site that has proved its domain can set one. Contributors are paid from detail fees, and skill authors from skill calls. A website needs no bond to receive its 30% or its execute price. A site owner may also publish its own routes, paying the write fee to commit them and posting an entry bond, like any contributor; when its entries are picked, it earns both the contributor's 60% and the website's 30%. There is no listing fee: listing needs a refundable bond, not a fee, and neither buys ranking (§9). The site enforces its execute price itself with the receipt rule (§14): it admits agent traffic only with a signed receipt naming a paid execute.</p>
+<p>Running a route is free unless its website opts in. A verified owner may set its own execute price per call, in dollars and settled in UNB like every price (§10), payable for every execute that passes its check: 90% to the site, 5% burn and 5% platform, paid in UNB like any payment. It needs no escrow, since only a site that has proved its domain can set one. Contributors are paid from detail fees, and skill authors from skill calls. A website needs no bond to receive its 30% or its execute price. A site owner may also publish its own routes, paying the write fee to commit them and posting an entry bond, like any contributor; when its entries are picked, it earns both the contributor's 60% and the website's 30%. There is no listing fee: listing needs a refundable bond, not a fee, and neither buys ranking (§9). The site enforces its execute price itself with the receipt rule (§14): it admits agent traffic only with a signed receipt naming a paid execute.</p>
 
 <h3>Paying yourself</h3>
 
@@ -1327,7 +1327,7 @@
     <tr><td>Contributors, over time</td><td>Rent their work and leave for a better-paying network</td><td>Earned, vested UNB for routes that get paid use: a share of what they built</td><td>No: USDC pays for work; it cannot give a share</td></tr>
   </tbody>
 </table>
-<p class="cap"><b>Table 23.</b> Who would cheat, what stops them, and whether a dollar bond would do as well. A UNB bond is weaker than a USDC bond in a crash: bonds are fixed in UNB, so an 80% fall cuts their deterrent by 80%.</p>
+<p class="cap"><b>Table 23.</b> Who would cheat, what stops them, and whether a dollar bond would do as well. A UNB bond is weaker than a USDC bond in a crash: a bond is priced in dollars when it is posted but held as UNB, so an 80% fall cuts a posted bond's deterrent by 80% (new bonds take more UNB).</p>
 
 <p>So "the token is needed for incentive alignment" is true for two jobs and not for the rest. A USDC bond and USDC fees do fraud deterrence, Sybil pricing and paying sites as well or better. What needs an asset that gains with network volume is ownership: contributors owning part of the map they build, and a team paid by the network's volume at near-cost prices rather than by a markup. The token also funds the network before fees can pay anyone: the 20% rewards reserve pays newcomers' joining costs, and the treasury unlocks only as strangers pay.</p>
 

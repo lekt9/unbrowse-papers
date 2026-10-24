@@ -18,7 +18,7 @@
 \sloppy
 \title{A Shared, Verified Map of the Web's Internal APIs\\[0.6em]\large The agentic internet, owned by everyone: how agents reuse the routes websites already run, through the node every agent runs, how the routes that work win, and how nodes are paid for keeping them so}
 \author{\textbf{Lewis Tham} $\cdot$ Unbrowse \\ lewis@unbrowse.ai}
-\date{24 October 2026 \\ \small Unbrowse $\cdot$ Protocol paper $\cdot$ Draft 54 $\cdot$ the arXiv paper}
+\date{24 October 2026 \\ \small Unbrowse $\cdot$ Protocol paper $\cdot$ Draft 55 $\cdot$ the arXiv paper}
 \begin{document}
 \maketitle
 
@@ -505,7 +505,7 @@ Everyone else & Nothing for passively holding UNB & Only work and liquidity earn
 
 A site does nothing for its routes to be usable, and nothing waits on it. Its 30\% share of every route detail fee on its domain accrues to a per-domain escrow in the settlement contract whenever a line is claimed (Annex A, A11). The owner claims its accrued balance by proving control of the domain, with a DNS record or a file at a well-known path [10] naming a wallet and signed by it. After a waiting period the escrow is released, and later claims pay that wallet directly. A verified owner may also set a floor on the detail fee for its routes or ask for them to be delisted, and the default client honours both. Contributors' clients respect \texttt{robots.\allowbreak{}txt} and limit how often they touch any one domain. What happens to escrow that is never claimed is an open parameter.
 
-Running a route is free unless its website opts in. A verified owner may set its own execute price per call, in UNB, payable for every execute that passes its check: 90\% to the site, 5\% burn and 5\% platform, paid in UNB like any payment. It needs no escrow, since only a site that has proved its domain can set one. Contributors are paid from detail fees, and skill authors from skill calls. A website needs no bond to receive its 30\% or its execute price. A site owner may also publish its own routes, paying the write fee to commit them and posting an entry bond, like any contributor; when its entries are picked, it earns both the contributor's 60\% and the website's 30\%. There is no listing fee: listing needs a refundable bond, not a fee, and neither buys ranking (\S{}9). The site enforces its execute price itself with the receipt rule (\S{}14): it admits agent traffic only with a signed receipt naming a paid execute.
+Running a route is free unless its website opts in. A verified owner may set its own execute price per call, in dollars and settled in UNB like every price (\S{}10), payable for every execute that passes its check: 90\% to the site, 5\% burn and 5\% platform, paid in UNB like any payment. It needs no escrow, since only a site that has proved its domain can set one. Contributors are paid from detail fees, and skill authors from skill calls. A website needs no bond to receive its 30\% or its execute price. A site owner may also publish its own routes, paying the write fee to commit them and posting an entry bond, like any contributor; when its entries are picked, it earns both the contributor's 60\% and the website's 30\%. There is no listing fee: listing needs a refundable bond, not a fee, and neither buys ranking (\S{}9). The site enforces its execute price itself with the receipt rule (\S{}14): it admits agent traffic only with a signed receipt naming a paid execute.
 
 \subsection*{Paying yourself}
 
@@ -1101,7 +1101,7 @@ The team and treasury & Keep a markup instead of letting the price fall & Prices
 Contributors, over time & Rent their work and leave for a better-paying network & Earned, vested UNB for routes that get paid use: a share of what they built & No: USDC pays for work; it cannot give a share \\
 \bottomrule
 \end{longtable}
-\vspace{-0.6\baselineskip}\par\noindent{\small \textbf{Table 23.} Who would cheat, what stops them, and whether a dollar bond would do as well. A UNB bond is weaker than a USDC bond in a crash: bonds are fixed in UNB, so an 80\% fall cuts their deterrent by 80\%.}\par
+\vspace{-0.6\baselineskip}\par\noindent{\small \textbf{Table 23.} Who would cheat, what stops them, and whether a dollar bond would do as well. A UNB bond is weaker than a USDC bond in a crash: a bond is priced in dollars when it is posted but held as UNB, so an 80\% fall cuts a posted bond's deterrent by 80\% (new bonds take more UNB).}\par
 \endgroup
 
 So "the token is needed for incentive alignment" is true for two jobs and not for the rest. A USDC bond and USDC fees do fraud deterrence, Sybil pricing and paying sites as well or better. What needs an asset that gains with network volume is ownership: contributors owning part of the map they build, and a team paid by the network's volume at near-cost prices rather than by a markup. The token also funds the network before fees can pay anyone: the 20\% rewards reserve pays newcomers' joining costs, and the treasury unlocks only as strangers pay.

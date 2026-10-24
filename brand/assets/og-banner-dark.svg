@@ -21,7 +21,7 @@
     <text x="60" y="30" fill="#ededef" font-family="Inter, -apple-system, sans-serif" font-size="24" font-weight="600" letter-spacing="-0.02em">Unbrowse</text>
     <rect x="196" y="8" width="214" height="28" rx="14" fill="#8b9cff" fill-opacity="0.12" stroke="#8b9cff" stroke-opacity="0.35"/>
     <circle cx="212" cy="22" r="4" fill="#4ade80"/>
-    <text x="224" y="27" fill="#8b9cff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500">703 SITES IN REGISTRY</text>
+    <text x="224" y="27" fill="#8b9cff" font-family="JetBrains Mono, monospace" font-size="12" font-weight="500">633 SITES IN REGISTRY</text>
   </g>
 
   <!-- Headline -->
@@ -38,17 +38,17 @@
 
     <rect x="270" y="0" width="252" height="156" rx="14" fill="#131315" stroke="#ffffff" stroke-opacity="0.08"/>
     <text x="294" y="38" fill="#8b8b93" font-family="Inter, sans-serif" font-size="14" font-weight="500">Cost vs browser agent</text>
-    <text x="294" y="96" fill="#ededef" font-family="Inter, sans-serif" font-size="44" font-weight="600" letter-spacing="-0.03em">~80×</text>
-    <text x="294" y="128" fill="#8b9cff" font-family="JetBrains Mono, monospace" font-size="13">~$1.60 per 1,000 tasks</text>
+    <text x="294" y="96" fill="#ededef" font-family="Inter, sans-serif" font-size="44" font-weight="600" letter-spacing="-0.03em">~39×</text>
+    <text x="294" y="128" fill="#8b9cff" font-family="JetBrains Mono, monospace" font-size="13">~$3.50 per 1,000 tasks</text>
 
     <rect x="540" y="0" width="252" height="156" rx="14" fill="#131315" stroke="#ffffff" stroke-opacity="0.08"/>
     <text x="564" y="38" fill="#8b8b93" font-family="Inter, sans-serif" font-size="14" font-weight="500">Search &amp; execution</text>
     <text x="564" y="96" fill="#ededef" font-family="Inter, sans-serif" font-size="44" font-weight="600" letter-spacing="-0.03em">Free</text>
-    <text x="564" y="128" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="13">~$0.0001 detail fee e.g.</text>
+    <text x="564" y="128" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="13">$0.01 a fetch suggested</text>
 
     <rect x="810" y="0" width="244" height="156" rx="14" fill="#131315" stroke="#ffffff" stroke-opacity="0.08"/>
     <text x="834" y="38" fill="#8b8b93" font-family="Inter, sans-serif" font-size="14" font-weight="500">Detail fee split</text>
-    <text x="834" y="96" fill="#ededef" font-family="Inter, sans-serif" font-size="36" font-weight="600" letter-spacing="-0.03em">55/30/5/10</text>
-    <text x="834" y="128" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="13">Route · Site · Skill · Nodes</text>
+    <text x="834" y="96" fill="#ededef" font-family="Inter, sans-serif" font-size="36" font-weight="600" letter-spacing="-0.03em">60/30/5/5</text>
+    <text x="834" y="128" fill="#8b8b93" font-family="JetBrains Mono, monospace" font-size="11.5">Route · Site · Burn · Platform</text>
   </g>
 </svg>
