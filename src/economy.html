@@ -25,13 +25,13 @@
 <body>
 
 <div class="title-block">
-  <div class="kicker">Unbrowse · Economy · Draft 38</div>
+  <div class="kicker">Unbrowse · Economy · Draft 39</div>
   <h1 class="title">The UNB Economy</h1>
   <p class="subtitle">Transacted in UNB, and run like a marketplace. Six steps: join with one refundable entry bond priced by the network and list routes; find it by reputation, price and speed; buy its details per fetch and pay only for uses that passed; rate it on the paid receipt; get paid by claiming directly from the payer's signed receipts; and lose reputation for bad behaviour, or the bond and unvested earnings only for provable fraud. Nothing is minted later, 5% of every fee buys and burns UNB, and holding UNB pays nothing</p>
   <div class="byline">
     <span><b>Lewis Tham</b> · Unbrowse</span>
     <span>24 October 2026</span>
-    <span>Replaces Draft 37</span>
+    <span>Replaces Draft 38</span>
   </div>
 </div>
 
@@ -461,6 +461,55 @@ rewards reserve ──trial credit worth $0.10, non-transferable──► the ne
   <li><p><strong>Launch.</strong> Decided: the settlement contract is active from deployment, with no launch thresholds. Nothing in the contracts guarantees a spread-out operator set at launch: one operator, the founder included, may hold most routes until others join. Disclose this at launch. The closed testnet pilot comes first, as an operational choice, not a contract rule.</p></li>
   <li><p><strong>Legal.</strong> A launchpad launch is a public token sale. A Singapore legal opinion is required before launch, covering the public sale, the 4% pool fee, the 5% buy-and-burn and 5% platform share, card purchases of UNB, entry bonds and partner bonds lent from the reserve, trial credits, how the team's 30% is held, and the market maker's terms. The team plans to go without counsel for now (24 October 2026); that is a stated risk.</p></li>
 </ul>
+
+<h2><span class="n">15</span>The company's side: hosted against network</h2>
+
+<p class="note">Added in Draft 39 (24 October 2026), from points Lewis Tham raised that day (<code>notes/lewis-points-2026-10-24.md</code>). Numbers are modelled in <code>sim/unit_econ/unit_econ.py</code>, every input labelled measured, external, design, decision or assumption; the narrative is <code>notes/econ-2026-10-24/why-the-token-2026-10-24.md</code>. The whitepaper's §20 has the same analysis at more length. Nothing here forecasts UNB's price or any return.</p>
+
+<p><strong>Why the product needs coverage.</strong> Unbrowse is meant as a drop-in replacement for the browser, not an API marketplace: the developer adds it once, and wherever the agent would have clicked through a site it makes one call instead, often behind the user's own sign-in. That only works if coverage is near-total and fresh, because every miss falls back to clicking. Few sites help: 37 of 726 reachable top-1,000 sites run their own MCP server (1 October 2026), and of 425 surveyed sites 59.5% have no official API, 85% none that covers the agent's task. A marketplace covers what providers chose to list. A hosted Unbrowse covers what pays back: at $0.001 a site must carry 534 paid calls a month, so at 31M calls it keeps 4,045 sites and 38% of calls go back to the browser (166 sites and 60% at $0.0001). On the network the agent that meets a site maps it during its own task, and misses fall to about 1.5% at 31M calls and 0.15% at 311M (modelled: 20% of routes break a month, 42 of 100 remaps replay first time, Zipf demand over 1M sites).</p>
+
+<p><strong>What a call costs the company.</strong> Hosted, Unbrowse pays card fees, serving and the free tier on every call, and relearning, checks, storage and security on every covered site. On the network it runs nothing per call: mapping is done in the agent's own browser, the caller's node makes the call, and proxies, browsers and checks come out of the operators' 60%. Its take is the 5% platform share, in UNB, plus the 4% pool fee (3% from 20,000 daily agents) on the UNB bought for the call, if it supplies the pool's liquidity, as the founder plans (§12, §14): about 9% of fees. The model assumes payers buy UNB once per call and counts no cash-outs or speculation. It is profitable per call from the first call, with no coverage capex. Its fixed costs remain: team (assumed $25,000 a month), infrastructure ($500, measured) and audit and legal over 24 months ($2,500), about $28,000 a month. Onboarding is paid by the reserve (§10), not company cash.</p>
+
+<table class="tight">
+  <thead><tr><th style="width:24%"></th><th>Hosted, 10k sites, $0.001</th><th>Hosted, 10k sites, $0.0001</th><th>Hosted, 1M sites, $0.001</th><th>Hosted, 1M sites, $0.0001</th><th>Network, any coverage</th></tr></thead>
+  <tbody>
+    <tr><td>Company cost of one call, before team</td><td>$0.00024</td><td>$0.000069</td><td>$0.00095</td><td>$0.000098</td><td>about $0</td></tr>
+    <tr><td>Mapping and securing routes, a month</td><td>$4,814</td><td>$4,814</td><td>$481,375</td><td>$481,375</td><td>$0</td></tr>
+    <tr><td>First-learn capex</td><td>$10,000</td><td>$10,000</td><td>$1,000,000</td><td>$1,000,000</td><td>$0</td></tr>
+    <tr><td>Calls back to the browser</td><td>38%</td><td>60%</td><td>about 0%</td><td>about 0%</td><td>about 1.5% at 31M; 0.15% at 311M</td></tr>
+    <tr><td><b>Break-even, paid calls a month</b></td><td><b>34M</b></td><td><b>833M</b></td><td><b>563M</b></td><td><b>13.7B</b></td><td><b>311M at $0.001; 3.1B at $0.0001</b></td></tr>
+    <tr><td>Cash burned first (from 10k calls, +25% a month)</td><td>$1.0M, 37 months</td><td>$1.5M, 51 months</td><td>$24M, 50 months</td><td>$31M, 64 months</td><td>$1.2M, 47 months; $1.5M, 57 months</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 7.</b> Company-side unit economics. Hosted columns include card fees, serving, the free tier and securing routes with nothing at stake; 1M-site columns assume every site is mapped from month one. Below about $0.00006 a call a hosted company never breaks even at any volume. The network column counts 5% platform share and 4% pool fee against $28,000 a month; the treasury is not counted as cash.</p>
+
+<p>So the claim that without a token the unit economics always leave the company at a loss is false as stated: on the head of the web at $0.001, hosted breaks even at 34M calls, sooner than the network company's 311M, because it keeps about 90% of each call against about 9%. It holds at near-zero prices and for the long tail. The network's break-even does not depend on coverage; at $0.0001 the network company needs about four times fewer calls than a hosted company covering the same million sites. Charging little at high volume, at internet scale, only works when the company's cost per call is zero.</p>
+
+<p><strong>Securing routes.</strong> The caller's check catches broken routes (§11); it does not catch plausible but wrong data, or a route that shows checkers one thing and callers another. That takes a full re-run, about $0.035 each: $0.025 model tokens, $0.006 residential proxy, $0.004 browser VM (range $0.0035 to $0.45). With one re-run catching a cheat half the time (assumed), re-runs a month = earnings &divide; (0.5 &times; amount at stake).</p>
+
+<table class="tight">
+  <thead><tr><th style="width:36%">Regime</th><th style="width:18%">Re-runs per route a month</th><th>Security cost</th></tr></thead>
+  <tbody>
+    <tr><td>Hosted, nothing at stake (a cheat loses one week of unpaid earnings)</td><td>8, on every route</td><td>$0.28 per route a month, flat: 9% of a $0.001 call, 90% of a $0.0001 call, at 31M calls on 10,000 sites</td></tr>
+    <tr><td>Hosted, USDC pledge and holdback (3.25 months of earnings, at least $10)</td><td>at most 0.6</td><td>at most 0.4% of fees: about 98% less</td></tr>
+    <tr><td>Network, staked: 3-month pledge, 25% holdback, three checkers a re-run</td><td>at most 0.6</td><td>at most 1.3% of fees, paid by operators</td></tr>
+    <tr><td>Network, Draft 38 entry bond: $10 and 14-epoch vesting</td><td>up to 4.3 on popular routes</td><td>at most 1.3% of fees</td></tr>
+  </tbody>
+</table>
+<p class="cap"><b>Table 8.</b> The cost of securing routes, by what is at stake. Model regimes, not protocol rules: there are no staked checkers in this design, and the split has no line paying them, so the up to 1.3% would come from the contributor's 60% or the platform's 5%. Re-run counts rest on one assumed catch rate; at the worst of every range the no-stake cost is $67 a route a month. Routes behind a sign-in or that change state cannot be re-run by third parties in any regime.</p>
+
+<figure>
+<img src="../sim/unit_econ/security.png" alt="Monthly security cost of one route against its monthly fees, log axes, for the four regimes" style="width:100%; display:block;">
+<figcaption><b>Figure 4.</b> Monthly security cost of one route against its fees (log axes). With nothing at stake every route costs $0.28 a month, so small routes cost more to secure than they earn; with a stake, cost scales with what there is to steal.</figcaption>
+</figure>
+
+<p>Stake is what makes securing routes cheap, and it need not be UNB: a USDC bond does this job.</p>
+
+<p><strong>Incentives, party by party.</strong> A USDC bond and USDC fees can do as well or better: mappers' fraud deterrence (the bond and unvested earnings burn on provable fraud, §9), Sybil pricing (the entry bond rises with the join rate, about $41 each on average at 1,000 extra joins a day), paying websites (30% held until claimed), and operators' and any future checkers' bonds. Neither a dollar bond nor UNB fixes callers who report fake failures to sink a rival (240 a day take the best route from 96% to 2% of picks in simulation; proposed fix in spec §29.1), and holding is unpaid (§6, §14). Insiders' wash calls are handled by counting only unlinked, audited payers toward treasury milestones and by the 10% lost paying yourself on your own domain (§8). Two jobs need an asset that gains with network volume: contributors owning part of the map they build, rather than renting their work and leaving for a better-paying network; and a team paid by volume at near-cost prices, with its 30% treasury unlocking only on strangers' payments, rather than by a markup. A UNB bond is weaker than a dollar bond in a crash: an 80% fall cuts its deterrent by 80%.</p>
+
+<p><strong>No single company in the middle.</strong> Because the company's cost per call is about zero, fees go to the parties doing the work: 60% to the mapper and 30% to the site. Unbrowse takes the disclosed 5%, holds no admin keys and runs no service on the network's path; the contracts are immutable. (The source note ends "operate without a single co"; read as "company".)</p>
+
+<p><strong>Honestly.</strong> The 22 October 2026 simulations (2,700, 57,600 and 172,800 settings; not in this repository) found that the token does not create demand: paid usage grew 11 to 12 times in every token setting, and the biggest lever was how much paying use each mapped site unlocks. Hosted breaks even sooner on the head. Early operator income is near zero, so the company's zero cost per call holds only if operators show up anyway; the reserve bridges joining costs, not income, and if too few nodes serve, the drop-in promise fails as it would for a hosted company. Network break-even comes later than hosted on the head, and the team's burn before it is moved onto the treasury, not removed. Today revenue is $0 and the contract is not deployed.</p>
 
 <p class="notice">A design for discussion, not an offer to buy or sell any token or security. All parameters are proposals; regulatory advice is required before launch.</p>
 

@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 24 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 50 → Phase 1 spec Draft 45 → economy Draft 38 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§32; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §32 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 51 → Phase 1 spec Draft 45 → economy Draft 39 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§32; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §32 (24 Oct 2026) overrides §27 and §30 on the split, the pool fee, the treasury unlock, the reserve and staking.** Each section below names its source.
 
 ---
 
@@ -57,10 +57,10 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD. Rebuild: `sh tools/build_full_context.sh` |
-| Whitepaper, Draft 50 | `src/whitepaper.html` | `unbrowse-whitepaper-v50.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
+| Whitepaper, Draft 51 | `src/whitepaper.html` | `unbrowse-whitepaper-v51.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
 | Phase 1 spec, Draft 45 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
-| Economy, Draft 38 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
+| Economy, Draft 39 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
 | Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical except where §32 (24 Oct 2026) overrides it; §31 (private payments) is proposed: split, pool fee, treasury unlock, reserve, entry bond. |
@@ -81,7 +81,14 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
   - free-riding by marking uses failed;
   - credit crowd-out.
 
-**Latest change (2026-10-24): the economy decisions** (notes §32; Steve decided, Lewis approved, 2026-10-24 02:03 SGT). In the papers as whitepaper Draft 50 (`unbrowse-whitepaper-v50.pdf`; v49 moved to `archive/pdf/`), Phase 1 spec Draft 45 and Economy Draft 38.
+**Latest change (2026-10-24, later): company-side unit economics, hosted vs network** (Lewis's points of 24 Oct, verbatim with findings in `notes/lewis-points-2026-10-24.md`; model `sim/unit_econ/unit_econ.py`, narrative `notes/econ-2026-10-24/why-the-token-2026-10-24.md`). No rule changes. Whitepaper Draft 51 adds §20 (v50 PDF moved to `archive/pdf/`), economy Draft 39 adds §15, and arXiv:2604.00694 has a v2 source (`arxiv/internal-apis-v2/`, `arxiv/arxiv-upload-v2.tar.gz`, built by `arxiv/build.sh v2`; **not submitted**).
+- **Drop-in browser, not a marketplace:** hosted maps only sites that pay back, ~4,000 at $0.001, so 38% of calls fall back to clicking; on the network ~1.5% (modelled).
+- **Company side:** hosted breaks even at ~34M paid calls/month at $0.001 on 10k sites (so "no token = always at a loss" is false as stated; true at near-zero price and for the long tail: 1M sites need 563M calls at $0.001, 13.7B at $0.0001). Network: ~$0 company cost per call, no coverage capex, ~9% take (5% platform + 4% pool fee), fixed ~$28k/month, break-even ~311M calls at $0.001.
+- **Securing routes:** one full re-check ~$0.035 (LLM $0.025, proxy $0.006, VM $0.004); nothing at stake = ~8 checks/route-month = $0.28; staked ≤1.3% of route fees; a USDC bond removes ~98%.
+- **Incentives per party:** a USDC bond does fraud, Sybil and site payment; ownership for contributors and a volume-paid team need an asset that gains with volume. Honesty notes kept: 22 Oct sims show the token does not create demand; hosted breaks even sooner on the head; early operator income ~0.
+- **arXiv v2** adds §4.4 (coverage economics of a drop-in interface), research tone, no token; `arxiv/references.bib` subtitle for 2604.00694 fixed (also whitepaper ref [1]).
+
+**Earlier (2026-10-24): the economy decisions** (notes §32; Steve decided, Lewis approved, 2026-10-24 02:03 SGT). In the papers as whitepaper Draft 50 (`unbrowse-whitepaper-v50.pdf`; v49 moved to `archive/pdf/`), Phase 1 spec Draft 45 and Economy Draft 38.
 - **Split 60 / 30 / 5 / 5:** contributor / site escrow / buy-and-burn / platform. **No holder payout** (the holders' 10% is gone). Skill calls and execute prices 90 / 5 / 5, applied by analogy (to confirm).
 - **Pool fee 4%**, falling to **3% at 20,000 daily agents**.
 - **Treasury (30%) unlocks on paid volume counting only unlinked, audited payers**, which closes the insider wash-unlock.
@@ -119,6 +126,7 @@ Older versions are all in `archive/` (old whitepaper PDFs in `archive/pdf/`, inc
 
 | Date | Notes § | What | Papers then | Status under §27 and §32 |
 |---|---|---|---|---|
+| 2026-10-24 | n/a | Company-side unit economics, hosted vs network (Lewis's points; `notes/lewis-points-2026-10-24.md`) | WP 51, Economy 39, arXiv 2604.00694 v2 source | Analysis only, no rule changes |
 | 2026-10-24 | §32 | Split 60/30/5/5, no holder payout; pool fee 4% (3% at 20K daily agents); treasury unlock counts only unlinked, audited payers; FDRY 10% into the reserve, no FDRY airdrop; one network-priced entry bond per agent; token 29 Oct, product 3 Nov | WP 50, Phase 1 45, Economy 38 | Canonical for these points |
 | 2026-10-21 | §30 | Pledges scale with earnings; stake pass/fail | WP 49, Phase 1 44, Economy 37 | Superseded by §32 (entry bond) |
 | 2026-10-20 | §27–§29 | The lean design; its proofs and Monte Carlo; proposed real-world fixes | WP 48, Phase 1 43, Economy 36 | Canonical except where §32 overrides it (split, pool fee, treasury, reserve, staking) |

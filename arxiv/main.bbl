@@ -508,8 +508,8 @@ Jason Teutsch and Christian Reitwie{\ss}ner.
 
 \bibitem[Tham et~al.(2026)Tham, Garcia, and Hahn]{tham2026internal}
 L.~Tham, N.~M.~G. Garcia, and J.~Hahn.
-\newblock Internal {API}s are all you need: Shared route graphs for autonomous
-  web agents, 2026.
+\newblock Internal {API}s are all you need: Shadow {API}s, shared discovery,
+  and the case against browser-first agent architectures, 2026.
 
 \bibitem[{TLSNotary project}(2026)]{tlsnotary}
 {TLSNotary project}.
