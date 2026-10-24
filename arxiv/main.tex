@@ -390,7 +390,7 @@ Three things tie an agent's work to a computer: the browser, the credentials and
 
 \paragraph{Client safety rules.} The attacks that can hurt users most are against the client. The client enforces four rules no route or skill can override: a route body is data, never code, and a request goes only to the route's registered domain with only that domain's cookies; signed-in data cannot cross to another domain without confirmation; any request that can change state is treated as a write and runs only within the agent key's caps; and descriptions reach the model only as quoted data.
 
-\paragraph{Sites behind bot protection.} Routes on protected sites are learned inside the owner's own browser, where the check has already been passed. Calls go out from the calling node's own browser context with only that domain's cookies. If the site still asks for a check, the call runs inside the browser and any check meant for a human is handed to the person. The node never solves CAPTCHAs. A site can opt out, and clients drop its routes from search.
+\paragraph{Sites behind bot protection.} Routes on protected sites are learned inside the owner's own browser, where the check has already been passed. Calls carry only that domain's cookies, and if the site still asks for a check, the call runs inside the browser. The reference implementation goes further than the protocol requires: it can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls (\S\ref{sec:limits}). A site can opt out, and clients drop its routes from search.
 
 \section{The flywheel: why everyone's best move is a better index}
 \label{sec:flywheel}
@@ -821,7 +821,7 @@ A shared index of the web is only worth building if no one can capture it. We ho
 
 \paragraph{One fraud rule is not yet mechanical.} A body that contains a credential forfeits its pledge, but the rule a contract would apply to decide that a revealed value is a live credential is not yet fixed.
 
-\paragraph{Websites and the law.} Many sites' terms restrict automated access. The design keeps calls on the user's own machine and session, learns only from pages its owners actually use, honours robots rules and opt-outs, rate-limits learning per site, never runs through another person's account, and pays sites; whether that suffices varies by jurisdiction and is a question for counsel. The token's regulatory status likewise requires legal review before any launch.
+\paragraph{Websites and the law.} Many sites' terms restrict automated access. The design keeps calls on the user's own machine and session, learns only from pages its owners actually use, honours robots rules and opt-outs, rate-limits learning per site, never runs through another person's account, and pays sites; whether that suffices varies by jurisdiction and is a question for counsel. The reference implementation also passes bot challenges without a person and presents a browser-like handshake on its browserless path (\S\ref{sec:node}); sites may treat this as circumvention, some jurisdictions restrict it, and it needs the same review before any launch. The token's regulatory status likewise requires legal review before any launch.
 
 \section{Conclusion}
 \label{sec:conclusion}

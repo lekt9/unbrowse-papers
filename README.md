@@ -2,7 +2,7 @@
 
 **One-file context for builders and agents.** 21 October 2026 · Private repo `lekt9/unbrowse-papers`.
 
-Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 49 → Phase 1 spec Draft 44 → economy Draft 37 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§31; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §30 amends only its pledge amounts. §31 (private payments) is proposed, not decided.** Each section below names its source.
+Read this first. It summarises every paper in this repo so you can build to spec without reading 45 pages. Where this file and a paper disagree, the paper wins, in this order: whitepaper Draft 49 → Phase 1 spec Draft 44 → economy Draft 37 → PRD → this file. Working decisions that are not yet in the papers live in `notes/unb-spec.md` (§8–§32; later sections win; §28 records verification findings). **§27, the lean design, is canonical: where an earlier section conflicts, §27 wins. §30 amends only its pledge amounts. §31 (private payments) is proposed, not decided. §32 discloses automatic bot-challenge passing.** Each section below names its source.
 
 ---
 
@@ -62,7 +62,7 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Economy, Draft 37 | `src/economy.html` | `unb-economy.pdf` | Prices, splits, supply, flows |
 | Node app PRD | `prd/prd-unbrowse-node-app.md` | `prd/…pdf` | Desktop app: user stories, functional requirements, milestones |
 | Investor memo | `investor/` | `investor/…pdf` | Private. Not for builders. |
-| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§31 are the latest; §27 is canonical and wins; §30 sets the pledge amounts; §31 (private payments) is proposed. |
+| Working spec | `notes/unb-spec.md` | n/a | Decision log. §8–§32 are the latest; §27 is canonical and wins; §30 sets the pledge amounts; §31 (private payments) is proposed; §32 discloses bot-challenge passing. |
 | arXiv paper | `arxiv/main.tex` | `arxiv/main.pdf` | "Mining the Machine Web": the protocol for researchers, with related work, the Lean proofs and the simulations. Submission sheet: `arxiv/SUBMISSION.md` |
 | Formal checks | `formal/UnbEconomy.lean` | n/a | Lean 4 proofs of the lean economy, 46 theorems. What they cover: `formal/README.md` and §12.3 below |
 | How to explain it | `notes/how-to-explain.md` | n/a | Plain answers for advisors and newcomers: node vs holder, no return promises |
@@ -281,7 +281,7 @@ Source: whitepaper §7; PRD FR-27 and FR-27a.
 
 - A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked **"protected"**.
 - Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and **only that domain's cookies**, as the page itself would send them.
-- If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. **The node never solves CAPTCHAs.**
+- If the site challenges, the call runs inside the node's browser. **Disclosed (notes §32):** the reference implementation can also pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls, and whether that is lawful is a question for counsel.
 - A site can opt out, and clients and index nodes drop its routes (how the opt-out is recorded is open, §22). Or it can claim its 30% and set an execute price.
 
 ## 9. Search and ranking
@@ -557,8 +557,8 @@ Source: whitepaper §7 "The vault"; PRD US-012a and FR-18a–FR-18d.
   - Only the owner's own accounts.
   - The first account on each site needs confirmation in the node app.
   - Per-site rate limits.
-  - Email or SMS codes the node can't read, and human challenges, go to the owner.
-  - Never solve CAPTCHAs.
+  - Email or SMS codes the node can't read go to the owner.
+  - Bot challenges may be passed without a person (disclosed, notes §32).
 - **The sign-up and sign-in flows are published as routes**, every value a parameter, so the next node registers on that site in one call.
 - *Status: design. No passkey code exists in the current codebase.*
 
@@ -733,4 +733,4 @@ The papers describe the protocol; the [monorepo](https://github.com/lekt9/unbrow
 | Settlement (Phase 1) | `unbrowse-settlement` (Foundry) | 45 tests green incl. the payouts-equal-redeemed-vouchers gate. Spec now (notes §27): five jobs (UNB deposits, vouchers and receipts, direct claims from payer-signed receipts, listing and holding pledges, write relaying), splits 60/30/10 to contributor/website/holders, stake keyed by ERC-8004 `agentId` with payouts to `getAgentWallet`, starter pledges and trial credits from the reserve. Epoch posting, panels, disputes, the cost floor and delegation are out; contract update pending |
 | Verifier and Jev-judge panel work | (planned) | **Superseded** by notes §27: no panels or replays. The node's own mechanical check (§13) stays |
 
-Bot protection, as implemented and proven: a protected site is learned in the owner's own browser, where the check has already been passed; the route is marked protected. The node's browser uses a persistent per-site profile (reputation accumulates across mints) and Chrome's own `--disable-blink-features=AutomationControlled`. Calls go out plain-HTTP first with the minted session; if the site challenges, the call runs inside the node's browser and a human challenge goes to the person. The node never solves CAPTCHAs, and uses no CAPTCHA-solving service: the SISTIC run passed Queue-it and Cloudflare Turnstile with a warm per-site profile and no solver, so none is needed.
+Bot protection, as implemented and proven: a protected site is learned in the owner's own browser, where the check has already been passed; the route is marked protected. The node's browser uses a persistent per-site profile (reputation accumulates across mints) and Chrome's own `--disable-blink-features=AutomationControlled`. Calls go out plain-HTTP first with the minted session; if the site challenges, the call runs inside the node's browser. The SISTIC run (17 October) passed Queue-it and Cloudflare Turnstile with a warm per-site profile and no solver. Since then the reference implementation can also pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls, and whether that is lawful is a question for counsel (notes §32).

@@ -1306,3 +1306,14 @@ A payer may choose to pay from a shielded note instead of a public deposit. Real
 - Stage 2 ships only after the pilot's go/no-go is met and the circuit and pool are audited.
 - Stage 3 ships only after stage 2 has run on mainnet and its own audit.
 - Stage 1 stays available: transparent vouchers are never removed.
+
+## 32. Bot challenges: disclosed, not denied (owner, 2026-10-24; supersedes the "never solves CAPTCHAs" and "never forges what a browser would report" lines of §12, §13 and the papers)
+
+Owner chose to disclose rather than change the implementation: "2" (disclose), then "it solves captchas", then "yes" to removing the false claims.
+
+- **What changed.** The papers said the node never solves CAPTCHAs, never forges what a browser would report, and hands every human check to the person. The reference implementation now can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Those claims are removed everywhere.
+- **Disclosure wording** (use it as is): the reference implementation can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls, and whether that is lawful is a question for counsel.
+- **Where it is disclosed:** whitepaper §3, §5 (sign-up), §8, §14, §16, §19; Phase 1 spec; README §8, §15 and the bot-protection note; PRD US-012a and FR-27/27a; investor memo; arXiv paper (node section and limitations).
+- **Kept as history:** the 17 October SISTIC run used no solving service. That statement describes that run only.
+- **Legal review.** Added to the pre-launch legal scope alongside the token: passing bot protection without a person may breach site terms, and some jurisdictions restrict circumvention of access controls.
+- **Still the owner's to weigh:** this sits against paying sites 30%, identifying agents under Web Bot Auth, and credible neutrality. The alternative, keeping challenge passing off the protocol path so that challenges go to a person, would let the earlier claims stand again.
