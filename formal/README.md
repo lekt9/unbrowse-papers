@@ -1,6 +1,6 @@
 # Formal checks of the UNB economy (Lean 4)
 
-`UnbEconomy.lean` proves properties of the lean design (notes/unb-spec.md §27) with the economy decisions of 24 October 2026 (§31: split 60/30/5/5, no holder share, one entry bond per agent, 4% pool fee) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
+`UnbEconomy.lean` proves properties of the lean design (notes/unb-spec.md §27) with the economy decisions of 24 October 2026 (§31: split 60/30/5/5, no holder share, one entry bond per wallet, 4% pool fee) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
 Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 50 theorems.
 

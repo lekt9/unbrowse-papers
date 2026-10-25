@@ -1,5 +1,5 @@
 /-
-  UNB economy, lean design (split 60/30/5/5, one entry bond per agent):
+  UNB economy, lean design (split 60/30/5/5, one entry bond per wallet):
   properties proved for every scenario.
 
   Amounts are natural numbers in UNB's smallest unit, so every price, stake,
@@ -293,7 +293,7 @@ theorem covered_lines_paid_in_full (ls : List SignedLine) : ∀ st : Settle,
 
 /-! ## 4. The entry bond
 
-One bond per agent that lists or holds routes, priced by the network. Stake
+One bond per wallet (one ERC-8004 identity, covering all its agent keys and nodes) that lists or holds routes, priced by the network. Stake
 never decides earnings, rank or capacity. -/
 
 /-- A node's payout is what it earned; stake is not an input. -/
@@ -331,7 +331,7 @@ theorem bond_down_when_quiet (floor α B J m : Nat) (h : J < m) :
   rw [if_neg this]
   exact Nat.max_le.mpr ⟨Nat.le_max_left _ _, Nat.le_trans (Nat.sub_le _ _) (Nat.le_max_right _ _)⟩
 
-/-- Capacity: the fees a day an agent's entries may take, `k0` plus `γ`
+/-- Capacity: the fees a day a wallet's entries may take, `k0` plus `γ`
 (basis points) of its clean fees. Stake is not an input. -/
 def capacity (k0 γ clean : Nat) (_stake : Nat) : Nat := k0 + clean * γ / 10000
 
@@ -368,11 +368,11 @@ theorem vesting_conserves (now v : Nat) (cs : List (Nat × Nat)) :
     split <;> omega
 
 /-- What a fraud proof forfeits and burns: the bond and every claim still
-vesting, on every entry the agent lists. -/
+vesting, on every entry the wallet lists. -/
 def forfeit (bond now v : Nat) (cs : List (Nat × Nat)) : Nat := bond + unvested now v cs
 
 /-- Vested earnings are never clawed back: the forfeit never exceeds the bond
-plus what is still vesting, and what has vested stays the agent's. -/
+plus what is still vesting, and what has vested stays the wallet's. -/
 theorem forfeit_spares_vested (bond now v : Nat) (cs : List (Nat × Nat)) :
     forfeit bond now v cs + vested now v cs = bond + claimed cs := by
   have := vesting_conserves now v cs
