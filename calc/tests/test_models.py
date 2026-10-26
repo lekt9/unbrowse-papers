@@ -5,7 +5,10 @@ import unittest
 from _path import ROOT  # noqa: F401
 from calc.headline import (SPLITS, capture_fraction, cp_cost_to_buy_value, cp_round_trip, pledge_path, price_path,
                            refund_padding)
+from calc.headline import (coc_pfc, committee_capture, exit_loss, hypergeom_capture, min_seat_stake, read_share,
+                           stake_for_capture)
 from calc.legacy import capture_mc
+from calc.pos import earned_release
 from calc.models import Pool, self_pay_loss, vested
 from calc.params import load
 
@@ -45,6 +48,34 @@ class Seats(unittest.TestCase):
         for N, M in ((20, 30), (200, 300), (200, 1000)):
             mc, _ = capture_mc(rng, N, M, routes=1000, trials=5)
             self.assertLess(abs(mc - capture_fraction(N, M)), 0.04)
+
+
+class PosSeats(unittest.TestCase):
+    def test_three_of_five_is_symmetric(self):
+        self.assertAlmostEqual(committee_capture(0.5), 0.5)
+        self.assertAlmostEqual(stake_for_capture(1e5, 0.5), 1e5, delta=1)
+
+    def test_hypergeometric_tends_to_binomial(self):
+        self.assertAlmostEqual(hypergeom_capture(3000, 10000), committee_capture(0.3), places=3)
+
+    def test_exit_loss_is_carry_without_fees(self):
+        self.assertAlmostEqual(exit_loss(1000, 1e6, 0.0, 0.1, 365, 0.1), 100.0, places=6)
+
+    def test_min_stake_grows_with_map_value(self):
+        a = min_seat_stake(1e4, 1.5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)
+        b = min_seat_stake(1e5, 1.5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)
+        self.assertGreater(b, a)
+        self.assertGreaterEqual(coc_pfc(b, 1e5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)[0], 1.5 - 1e-6)
+
+    def test_earned_release_never_exceeds_budget(self):
+        P = load()
+        for paid in (0, 200, 2e6):
+            r, b = earned_release(P, paid, 0)
+            self.assertLessEqual(r, b)
+
+    def test_epoch_resampling_reads_more(self):
+        q = committee_capture(0.2)
+        self.assertGreater(read_share(q, "epoch", 30), read_share(q, "version", 30))
 
 
 class Vesting(unittest.TestCase):

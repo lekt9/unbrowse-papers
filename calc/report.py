@@ -64,7 +64,8 @@ def write_report(P, fast=False, path=HERE / "REPORT.md"):
     L.append(missed.render(R, P, results))
     groups = [("chat", "Lewis's questions, 26 Oct"), ("redteam", "Red team S1-S8, reproduced and re-run"),
               ("market", "Market Monte Carlo E1-E9, reproduced and re-run"), ("past", "Past assumptions and questions"),
-              ("new", "New failure modes")]
+              ("new", "New failure modes"), ("pos", "Proof-of-stake key-holder seats (pos_seats), Q8-Q14"),
+              ("analysis", "Questions from the token-thesis analysis run, X1-X4")]
     for g, title in groups:
         L += [f"## {title}", ""]
         for qid, r in results.items():

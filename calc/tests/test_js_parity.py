@@ -1,4 +1,4 @@
-"""The JS in index.html and calc/headline.py must agree on 5 fixed parameter sets."""
+"""The JS in index.html and calc/headline.py must agree on 7 fixed parameter sets."""
 import json
 import math
 import re
@@ -17,6 +17,10 @@ SETS = [
     {"fees.split": "60/30/5/5", "shock.crash": -0.5, "pledge.k_months": 3.0, "fees.reprice_days": 7},
     {"fees.split": "60/35/5", "demand.arrival_month": 12, "demand.growth_month": 0.1, "issuance.monthly0_unb": 3e7},
     {"seats.honest_seats": 20, "attack.p_detect": 0.9, "attack.attack_price_impact": 0.4, "fees.pool_fee": 0.03},
+    {"seats.mode": "pos", "pos.honest_stake_usd": 2e6, "mapvalue.usd": 5000, "pos.attacker_share": 0.2,
+     "pos.unbond_epochs": 90, "lending.available": True, "pos.insider_ban": True, "pos.resample": "epoch"},
+    {"seats.mode": "bond", "pos.honest_stake_usd": 20_000, "mapvalue.usd": 1e6, "lending.available": True,
+     "pool.depth_usd": 10_000, "shock.crash": -0.5},
 ]
 
 

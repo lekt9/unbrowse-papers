@@ -51,6 +51,8 @@ seat_bond_usd  = { v = 10.0, src = "assumption: Lewis 26 Oct 'bought, locked UNB
 target_route_share = { v = 0.5, src = "Lewis 26 Oct: 3 of 5 seats on 50% of routes" }
 target_cost_usd = { v = 10_000, src = "Lewis 26 Oct: capture must cost > $10k at launch depth" }
 evict_max_epochs = { v = 32, src = "Annex B withholding holders" }
+mode           = { v = "record", src = "Annex B: Draft 51 seat needs a payer record (alternatives bond = fixed seat bond, pos = pos_seats)" }
+fixed_bond_usd = { v = 50.0, src = "Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against" }
 
 [pool]
 depth_usd      = { v = 100_000, src = "assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k" }
@@ -62,6 +64,7 @@ panic_follow   = { v = 0.5, src = "assumption: UNB others sell per UNB the attac
 available      = { v = false, src = "assumption: no UNB lending market at launch" }
 borrow_apr     = { v = 0.20, src = "assumption" }
 max_borrow_share_of_pool = { v = 0.30, src = "assumption: lendable UNB as share of pool UNB" }
+borrow_share_supply = { v = 0.05, src = "assumption: share of all UNB a lending market can lend (Lewis 26 Oct: 'borrow share of supply')" }
 
 [identity]
 sponsored_writes = { v = 3, src = "Annex B" }
@@ -125,3 +128,43 @@ p_detect       = { v = 0.5, src = "assumption: chance fraud is proven and the bo
 fraud_gain_months = { v = 1.0, src = "assumption: a fraud takes one month of the route's income" }
 attack_price_impact = { v = 0.10, src = "assumption: a public attack knocks 10% off UNB" }
 hold_months    = { v = 1.0, src = "assumption: how long a captured seat set is held" }
+
+[pos]
+# pos_seats: key holders per route sampled by staked UNB, 3 of 5 (Lewis 26 Oct PoS brief). Epoch = 1 day.
+honest_stake_usd = { v = 50_000, src = "assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider" }
+attacker_share = { v = 0.5, src = "Lewis 26 Oct: attacker share of total seat stake to test (0.5 = 3 of 5 on 50% of routes)" }
+resample       = { v = "version", src = "Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch)" }
+activation_epochs = { v = 7, src = "Lewis 26 Oct brief: activation delay 7 epochs" }
+unbond_epochs  = { v = 30, src = "Lewis 26 Oct brief: unbonding 30 epochs (Annex B pledges use 30)" }
+operator_cap   = { v = 0.02, src = "Lewis 26 Oct brief: cap per operator, 2% of total seat stake" }
+p_detect_fault = { v = 0.9, src = "assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed" }
+p_detect_read  = { v = 0.0, src = "Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable" }
+otc_spread     = { v = 0.10, src = "assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side)" }
+coc_pfc_margin = { v = 1.5, src = "Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5" }
+lst_share      = { v = 0.29, src = "Lewis 26 Oct brief: liquid-staking wrapper share of seat stake (Lido about 28-30% of staked ETH)" }
+leak_half_epochs = { v = 30, src = "assumption: quadratic inactivity leak (Ethereum-style) that takes 50% of a withholder's stake in 30 epochs" }
+eject_below    = { v = 0.5, src = "assumption: a leaking holder is ejected at 50% of its starting stake (Ethereum ejects at 16 of 32 ETH)" }
+insider_ban    = { v = false, src = "Lewis 26 Oct brief: insider-eligibility ban on seats, off by default" }
+public_stake_share = { v = 0.5, src = "assumption: share of what non-insider earners receive that they stake in seats" }
+
+[mapvalue]
+usd            = { v = 100_000, src = "assumption: Lewis gave no number; Q9 estimates $3k-$270k and sweeps $1k-$1M" }
+learn_actions  = { v = 60, src = "assumption: browser actions in one route-learning session" }
+browser_step_ms = { v = 3404, src = "§2/§16 [1]: mean browser-automation call 3,404 ms on 94 domains" }
+replay_ms      = { v = 950, src = "§2/§16 [1]: mean learned-route call 950 ms" }
+llm_usd_attempt = { v = 0.50, src = "assumption: about 150k model tokens per learning attempt at about $3 per million" }
+browser_usd_hour = { v = 0.10, src = "assumption: one cloud browser hour" }
+attempts_per_route = { v = 3, src = "assumption: §16 'does not yet work on most of the web'; three attempts per kept route" }
+hosted_calls_agent_month = { v = 1000, src = "assumption: hosted calls per agent a month" }
+competitor_share = { v = 0.25, src = "assumption: share of hosted revenue a competitor with a copied map takes" }
+horizon_months = { v = 12, src = "assumption: months of revenue a copy is worth before the map drifts" }
+margin         = { v = 0.9, src = "memory 24 Oct unit economics: about $0.0009 contribution per $0.001 call" }
+
+[earned]
+cap_unb        = { v = 1_000_000_000, src = "Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14)" }
+halving_months = { v = 48, src = "assumption: Bitcoin-style halving every 4 years; first period releases half the cap" }
+stake_share    = { v = 0.5, src = "assumption: share of earned UNB earners stake in seats (founder stakes all of its own)" }
+
+[grant]
+usd            = { v = 20.0, src = "assumption: starter grant per identity (Q3 needs $40 to deter a $20 fraud)" }
+p_vest_farmer  = { v = 0.9, src = "assumption: a farmer meets the vest condition (self-paid records satisfy it, N1)" }

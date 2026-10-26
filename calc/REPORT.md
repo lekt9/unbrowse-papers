@@ -1,6 +1,6 @@
 # Unbrowse economy calculator: report
 
-Generated 2026-10-26 from commit edb15e3 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-10-26 from commit de87654 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -47,6 +47,17 @@ Generated 2026-10-26 from commit edb15e3 with `python3 -I calc all`. Defaults ar
 | N2 | Splits without a holder share make failed lines free and leave keys unheld | holds |
 | N3 | Dump-then-buy: when does a borrowed dump make seat bonds free? | breaks |
 | N4 | TWAP manipulation of dollar anchors | breaks |
+| Q8 | pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | breaks at $50,000 of seat stake; depends on honest seat stake >= $93,950 |
+| Q9 | Map-copy value, and the seat stake that makes copying it unprofitable | depends on honest seat stake >= $635,034 (about 6.4x the map value) |
+| Q10 | Rented stake: lending market and liquid staking | breaks |
+| Q11 | Insider capture: treasury, FDRY, reserve and LP staking seats | breaks without the insider ban |
+| Q12 | Withholding under an inactivity leak vs Draft 51 benching | holds (bench + leak) |
+| Q13 | Slow accumulation and dump-then-stake against pos_seats | breaks |
+| Q14 | Start small: security over 24 months when seat stake is only earned UNB | breaks |
+| X1 | Exit loss, not purchase cost, as the seat KPI | breaks |
+| X2 | Slow accumulation premium | breaks |
+| X3 | Issuance wash by role set | breaks |
+| X4 | Grant farming: G x P(vest) - entry cost | breaks |
 
 ## Missed-anything pass
 
@@ -89,6 +100,17 @@ Each row: the knob, its default, the value where the question's threshold is cro
 | N1 Self-paid records satisfy every 'record' boundary | `fees.fee_usd` | 0.01 | 0.0003 | below | 0.0001 to 0.1 |
 | N3 Dump-then-buy: when does a borrowed dump make seat bonds free? | `pool.panic_follow` | 0.5 | 0.1273 | below | 0 to 2 |
 | N4 TWAP manipulation of dollar anchors | `pool.depth_usd` | 100000 | 2,818,419 | above | 10000 to 1e+07 |
+| Q8 pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | `pos.honest_stake_usd` | 50000 | 93,950 | above | 10000 to 1e+08 |
+| Q9 Map-copy value, and the seat stake that makes copying it unprofitable | `pos.honest_stake_usd` | 50000 | 635,035 | above | 10000 to 1e+08 |
+| Q9 Map-copy value, and the seat stake that makes copying it unprofitable | `mapvalue.usd` | 100000 | 2,134 | below | 1000 to 1e+06 |
+| Q10 Rented stake: lending market and liquid staking | `pos.unbond_epochs` | 30 | 2,701 | above | 0 to 3650 |
+| Q10 Rented stake: lending market and liquid staking | `pos.honest_stake_usd` | 50000 | 2,042,911 | above | 10000 to 1e+08 |
+| Q11 Insider capture: treasury, FDRY, reserve and LP staking seats | `pos.honest_stake_usd` | 50000 | 2,539,838 | above | 10000 to 1e+09 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | `pool.panic_follow` | 0.5 | 0.07568 | below | 0 to 2 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 4,045 | below | 1000 to 1e+06 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 89,239 | above | 1000 to 1e+06 |
+| X1 Exit loss, not purchase cost, as the seat KPI | `seats.fixed_bond_usd` | 50.0 | 108.2 | above | 10 to 5000 |
+| X3 Issuance wash by role set | `issuance.per_paid_usd` | 1.0 | 0.01018 | below | 0 to 2 |
 
 ### (c) Failure modes not covered by any earlier question
 
@@ -104,6 +126,18 @@ Found while building (registered as N1-N4 and in the Draft 51 re-runs):
 - **P4 Is the rewards reserve big enough, and is selling it 'a small sale'?.** At a $1M FDV the reserve is worth $100k and the budgets use about half. At an FDRY-like $172k FDV it is worth $17k: the budgets scale down to a third. Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'.
 - **Q3 Can locked, issued starter grants secure early routes?.** No. To deter a $20.00 fraud on a never-paid route the grant must be worth at least $40.00 when it unlocks; any grant worth more than one extra identity is farmed. An identity with a record costs $0.04 when the record is self-paid (own routes, own 3 domains, own holders lose nothing, A16) and $0.24 when paid to others; only personhood ($5.04) leaves a window. A grant that never unlocks costs the attacker nothing to burn, so it secures nothing.
 
+Found while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4):
+
+- **Reading is free to slash.** Colluding holders who recombine a key privately sign nothing, so pos_seats' cost of corruption for copying is only the exit loss (carry, slippage, OTC spread), about 3% to 12% of the stake (Q8, X1). Slashing covers conflicting bodies and protocol releases, not the attack that pays.
+- **Per-epoch resampling leaks every key.** If the same key is re-dealt to a fresh committee each epoch, an attacker with 20% of stake sees 83% of routes in a month (Q8). Resample per version, or re-key when a committee changes.
+- **Symmetry at 3 of 5.** 50% of routes needs exactly 50% of stake; below that, capture falls fast (20% of stake: 6% of routes), so the attacker's cheapest profit per dollar is near 44% of stake, not 50% (Q9).
+- **Insider blocks dwarf public stake.** Without an eligibility ban any one of reserve, LP, FDRY or vested treasury captures 79% of routes against $50k of public stake; earned-only distribution still hands 94% to the founder as top contributor (Q11).
+- **Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and $240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs 6x to 25x the map value (Q9).
+- **Leak alone hurts availability.** A withholder that stays on committees while leaking disrupts 16% of routes an epoch at 30% stake; bench at once and leak while benched (Q12).
+- **Issuance per paid dollar is a wash subsidy.** Owning route, site and holders loses nothing, so any UNB minted per self-paid dollar is profit; earned-only release must count only attested unrelated payers (X3, Q14).
+
+The analysis run's proposed ids map as: q8 -> X1, q9 -> X2, q10 -> Q11, q11 -> Q10, q12 -> X3, q13 -> Q9, q14 -> Q4, q16 -> X4. q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column.
+
 Found by sweeping split x fee x pool depth (36 combinations) over every fast question:
 
 | question | default | combinations that flip it | knobs involved | example |
@@ -116,6 +150,8 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 | P6 How deep must the pool be for a customer's $1,000 top-up? | holds | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | N1 Self-paid records satisfy every 'record' boundary | breaks | 9 of 36 | fees.fee_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | N2 Splits without a holder share make failed lines free and leave keys unheld | holds | 24 of 36 | fees.split | fees.split=60/30/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| X1 Exit loss, not purchase cost, as the seat KPI | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 
 ### (d) Paper claims the calculator contradicts or confirms
 
@@ -133,6 +169,8 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 | §7 constitution (permanent) vs Annex D split forks | "every failed line pays the holders' share" | Under 60/30/5/5 or 60/35/5 the holders' share is zero, so the permanent rule pays nothing and E6 finds no holders. | N2 | conflicts with the Annex D forks |
 | §9 'An entry short of its pledge keeps earning' | "a route earning steadily from nothing meets its pledge in about two months" | Pledge = 30 days of earnings, filled at half of each day's claim: 60 days. | Q4 | holds |
 | Annex B Supply; §12 Table 14 | "10% FDRY airdrop (vested 6 to 12 months)" | Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; S7 shows its sell pressure is set by paid demand, not vest length. | S7 | drift between paper and decision log |
+| Memory 26 Oct PoS proposal (not in the paper) | "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with the network" | Capital yes: the attacker must match the honest stake ($50,000 at default). Loss no: reading is not slashable, so it loses $1,671. CoC/PfC >= 1.5 needs $635,034 for a $100k map; earned-only stake never gets there in 24 months (1,000 agents: never (24 mo), 10,000 agents: never (24 mo), 100,000 agents: never (24 mo)). | Q8, Q9, Q14 | true for capital, false for loss: reading is not slashable and earned stake trails the prize |
+| §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%, FDRY 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 97.7% of routes; even at month 0 the reserve and LP alone take 94.2%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
 | Memory 26 Oct agreed direction (not yet in the paper) | "bought, locked UNB for key-share seats" | 200 seats at $10.00 cost $2,513 bought in one day from a $10k pool, $2,011 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $820.23 once the bond is sold back. | Q5, N3 | would not reach the $10k target at launch depth |
 
 ## Lewis's questions, 26 Oct
@@ -1114,3 +1152,477 @@ Source: calculator, Q5 sweep
 
 **Verdict: breaks.**
 Source: Annex B 'Dollar anchors'; red team row 24
+
+## Proof-of-stake key-holder seats (pos_seats), Q8-Q14
+
+### Q8. pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes
+
+**Question.** Capital and net loss for an attacker to hold 3 of 5 seats on 50% of routes, as a function of total honest seat stake and attacker share (binomial and hypergeometric committee math); pos_seats vs fixed $50 bond vs Draft 51 record seats.
+
+**Assumptions.**
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- `pos.attacker_share` = 0.5 (Lewis 26 Oct: attacker share of total seat stake to test (0.5 = 3 of 5 on 50% of routes))
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.activation_epochs` = 7 (Lewis 26 Oct brief: activation delay 7 epochs)
+- `pos.unbond_epochs` = 30 (Lewis 26 Oct brief: unbonding 30 epochs (Annex B pledges use 30))
+- `pos.operator_cap` = 0.02 (Lewis 26 Oct brief: cap per operator, 2% of total seat stake)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `seats.threshold` = 3 (Annex B key threshold 3 of 5)
+- `seats.holders` = 5 (Annex B)
+- `seats.target_route_share` = 0.5 (Lewis 26 Oct: 3 of 5 seats on 50% of routes)
+- `seats.fixed_bond_usd` = 50.0 (Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against)
+- `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held)
+- `attack.attack_price_impact` = 0.1 (assumption: a public attack knocks 10% off UNB)
+- `seats.target_cost_usd` = 10000 (Lewis 26 Oct: capture must cost > $10k at launch depth)
+- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc)
+- Committee draw: an attacker with share p of seat stake holds >= 3 of 5 with P(Bin(5, p) >= 3); without replacement over equal operators at the 2% cap it is hypergeometric (shown; same answer at 50 operators).
+- Net loss = trade loss (cheaper of a pool round trip and an OTC block at `pos.otc_spread`) + carry at `identity.capital_apr` over activation + hold + unbonding + the slash only if a fault is attributable.
+- The pool round trip assumes no other traders (the pool returns to where it was): a lower bound on the attacker's loss. With others reverting the price (Q13, X1) the loss is larger.
+- Casper FFG (Buterin, Griffith, arXiv 1710.09437): only provable, signed faults can be slashed; reading keys privately signs nothing.
+- Buterin, Slasher (2014) and weak subjectivity (2014): stake punishes what is signed; unbonding exists so a fault found late can still be slashed.
+- Gans and Halaburda (arXiv 2308.06568): an attack is cheap when the attacker can recover its capital afterwards.
+- Seat income the attacker earns while holding is ignored (holders' share is $20/month network-wide at the pilot).
+
+**Metric.** attacker's net loss (read keys, exit) for 3 of 5 on 50% of routes at the default honest seat stake. **Pass threshold:** >= $10,000 (Lewis's target, as a loss not a purchase).
+
+**Result.** At 3 of 5 the committee math is symmetric: 50% of routes needs exactly 50% of seat stake, so the attacker must match the honest stake dollar for dollar ($50,000 at the default $50,000). Capital scales with the network; the fixed bond does not ($10,000 for 200 seats, whatever the network is worth) and record seats cost $4.03. But reading keys signs nothing, so nothing is slashed: the attacker's real cost is the exit loss, $1,671 at the default stake (3.3% of capital), against $270.24 with the $50 bond. A provable fault would cost $47,171. The $10k loss target is met only from about $93,950 of honest seat stake. Per-epoch resampling is worse than per-version: with 20% of stake an attacker reads 83% of routes in a month.
+
+| number | value |
+|---|---|
+| attacker capital for 50% (default stake) | $50,000 |
+| net loss, read and exit | $1,671 |
+| net loss, signed fault | $47,171 |
+| $50 bond net loss | $270.24 |
+| Draft 51 record seats | $4.03 |
+| honest stake for a $10k loss | $93,950 |
+
+| attacker share of seat stake | routes captured (binomial) | operators at 2% cap | routes captured (hypergeometric) | routes read with per-epoch resampling over the hold |
+|---|---|---|---|---|
+| 10% | 0.9% | 5 of 50 | 0.5% | 23% |
+| 20% | 5.8% | 10 of 50 | 4.8% | 83% |
+| 30% | 16.3% | 15 of 50 | 15.2% | 100% |
+| 40% | 31.7% | 20 of 50 | 31.0% | 100% |
+| 50% | 50.0% | 25 of 50 | 50.0% | 100% |
+| 60% | 68.3% | 30 of 50 | 69.0% | 100% |
+
+| honest seat stake | pos: capital | pos: net loss, read and exit | pos: net loss, signed fault | $50 bond: capital | $50 bond: net loss | Draft 51 record seats |
+|---|---|---|---|---|---|---|
+| $10,000 | $10,000 | $289.42 | $9,389 | $10,000 | $270.24 | $4.03 |
+| $50,000 | $50,000 | $1,671 | $47,171 | $10,000 | $270.24 | $4.03 |
+| $100,000 | $100,000 | $11,836 | $102,836 | $10,000 | $270.24 | $4.03 |
+| $1,000,000 | $1,000,000 | $118,356 | $1,028,356 | $10,000 | $270.24 | $4.03 |
+| $10,000,000 | $10,000,000 | $1,183,562 | $10,283,562 | $10,000 | $270.24 | $4.03 |
+
+**Verdict: breaks at $50,000 of seat stake; depends on honest seat stake >= $93,950.**
+Source: Lewis PoS brief, 26 Oct
+
+### Q9. Map-copy value, and the seat stake that makes copying it unprofitable
+
+**Question.** What is copying the whole map worth (replacement cost; revenue a competitor could take), and for map values $1k to $1M what total honest seat stake gives CoC/PfC >= 1.5, today and after -80%?
+
+**Assumptions.**
+- `mapvalue.usd` = 100000 (assumption: Lewis gave no number; Q9 estimates $3k-$270k and sweeps $1k-$1M)
+- `mapvalue.learn_actions` = 60 (assumption: browser actions in one route-learning session)
+- `mapvalue.browser_step_ms` = 3404 (§2/§16 [1]: mean browser-automation call 3,404 ms on 94 domains)
+- `mapvalue.replay_ms` = 950 (§2/§16 [1]: mean learned-route call 950 ms)
+- `mapvalue.llm_usd_attempt` = 0.5 (assumption: about 150k model tokens per learning attempt at about $3 per million)
+- `mapvalue.browser_usd_hour` = 0.1 (assumption: one cloud browser hour)
+- `mapvalue.attempts_per_route` = 3 (assumption: §16 'does not yet work on most of the web'; three attempts per kept route)
+- `mapvalue.hosted_calls_agent_month` = 1000 (assumption: hosted calls per agent a month)
+- `fees.hosted_price_usd` = 0.001 (memory 24 Oct: hosted browser $10 per 10k calls)
+- `mapvalue.competitor_share` = 0.25 (assumption: share of hosted revenue a competitor with a copied map takes)
+- `mapvalue.horizon_months` = 12 (assumption: months of revenue a copy is worth before the map drifts)
+- `mapvalue.margin` = 0.9 (memory 24 Oct unit economics: about $0.0009 contribution per $0.001 call)
+- `market.upkeep_usd_route_month` = 0.67 (memory 24 Oct mapper economics)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.routes_per_site` = 3.12 (assumption: 2,000 routes / 641 sites (red team S1))
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `shock.crash` = -0.8 (Lewis 26 Oct, red team S6)
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- PfC = map value x share of routes whose keys the attacker reads; the attacker picks its stake to minimise CoC/PfC (worst case over a 241-point grid), so the answer is not tied to the 50% target.
+- CoC = exit loss (Q8); reading is not attributable, so no slash (p_detect 0).
+- After -80% the honest stake's UNB is worth 20% and the pool's USDC side sqrt(0.2); minimum stake is shown in today's dollars (UNB x today's price) so the two columns compare.
+- EigenLayer: cost of corruption must exceed profit from corruption, in dollars, per service.
+- Durvasula and Roughgarden (arXiv 2407.21785): a margin (CoC >= (1 + g) PfC) bounds cascades; 1.5 used here.
+- Budish (NBER w24717): security spend must scale with the one-off prize of attacking (flow vs stock).
+- Ford and Bohme (arXiv 1910.08820): an attacker paid outside the system is not deterred by losses inside it.
+- Gans and Gandal (NBER w26534): PoS costs the same as PoW, paid as the opportunity cost of locked capital, which fees or issuance must cover.
+
+**Metric.** honest seat stake over the minimum for CoC/PfC >= 1.5 at the default map value, today. **Pass threshold:** >= 1 (stake at or above the minimum).
+
+**Result.** (a) Replacement: rediscovering 2,000 routes at 3 attempts of 60 browser steps (3,404 ms each, §16) plus model cost is $1.52 a route, $3,034 once (340 browser hours), plus $1,340/month upkeep; the 950 ms replay saves 2.45 s a call, which is what users pay for, not what copying costs. (b) Revenue a competitor could take: $2,700 / $27,000 / $270,000 at 1k / 10k / 100k agents (25% of hosted contribution for 12 months). For CoC/PfC >= 1.5 the honest seat stake must be about 6.4x the map value today and 5x that after -80% ($635,034 for the default $100,000); the default $50,000 gives 0.03. Seat income pays for only $2,400 of stake at the pilot and $240,000 at 100,000 agents.
+
+| number | value |
+|---|---|
+| map value (a) replacement, one-off | $3,034 |
+| map value (a) upkeep a month | $1,340 |
+| map value (b) 1k / 10k / 100k agents | $2,700 / $27,000 / $270,000 |
+| min stake at default map value, today | $635,034 |
+| min stake, after -80% | $3,175,172 |
+| CoC/PfC at default stake | 0.032 (attacker best at 44% of stake) |
+
+| map value | min honest seat stake, today | min, after -80% (today's $) | min, per-epoch resampling | stake / map value |
+|---|---|---|---|---|
+| $1,000 | $25,167 | $116,385 | $162,015 | 25.2x |
+| $3,000 | $66,342 | $264,706 | $373,109 | 22.1x |
+| $10,000 | $151,396 | $523,432 | $688,516 | 15.1x |
+| $30,000 | $270,416 | $952,552 | $1,280,134 | 9.0x |
+| $100,000 | $635,034 | $3,175,172 | $4,267,112 | 6.4x |
+| $300,000 | $1,905,103 | $9,525,516 | $12,801,337 | 6.4x |
+| $1,000,000 | $6,350,344 | $31,751,720 | $42,671,125 | 6.4x |
+
+| agents (fee $0.01) | stake the holders' 10% can pay for at 10% cost of capital (Gans-Gandal) |
+|---|---|
+| 1,000 | $2,400 |
+| 10,000 | $24,000 |
+| 100,000 | $240,000 |
+
+**Verdict: depends on honest seat stake >= $635,034 (about 6.4x the map value).**
+Source: Lewis PoS brief, 26 Oct; ANALYSIS q13
+
+### Q10. Rented stake: lending market and liquid staking
+
+**Question.** With a UNB lending market, or a liquid-staking wrapper holding ~29% of seat stake (Lido reference), does the unbonding period plus activation delay make renting seats unprofitable?
+
+**Assumptions.**
+- `lending.available` = False (assumption: no UNB lending market at launch)
+- `lending.borrow_apr` = 0.2 (assumption)
+- `lending.borrow_share_supply` = 0.05 (assumption: share of all UNB a lending market can lend (Lewis 26 Oct: 'borrow share of supply'))
+- `supply.total_unb` = 1000000000 (§12 Table 14)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `pos.lst_share` = 0.29 (Lewis 26 Oct brief: liquid-staking wrapper share of seat stake (Lido about 28-30% of staked ETH))
+- `pos.activation_epochs` = 7 (Lewis 26 Oct brief: activation delay 7 epochs)
+- `pos.unbond_epochs` = 30 (Lewis 26 Oct brief: unbonding 30 epochs (Annex B pledges use 30))
+- `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held)
+- `mapvalue.usd` = 100000 (assumption: Lewis gave no number; Q9 estimates $3k-$270k and sweeps $1k-$1M)
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- A borrower keeps the loan through activation + hold + unbonding; it bears no price risk (the lender does) and nothing is slashed for reading.
+- A liquid-staking token is liquid, so unbonding never binds its holders; the wrapper's operator holds the seats.
+- Bonneau, 'Why buy when you can rent?' (FC 2016): rented stake has no long-term exposure.
+- Chitra and Evans (arXiv 2006.11156): stake that can be lent or wrapped is not locked in effect.
+
+**Metric.** rent cost / profit for 3 of 5 on 50% of routes at default stake, lending on. **Pass threshold:** >= 1.5.
+
+**Result.** No. Renting costs the borrow rate on the stake for 67.0 epochs (activation + hold + unbonding): $1,836 to hold 50% at $50,000 of honest stake, 0.037x a $50,000 profit. Unbonding would have to be about 2,700 epochs to reach 1.5x. What limits renting is the size of the lending market ($50,000 lendable at 5% of supply), not the lock. A wrapper at 29% of seat stake holds 3 of 5 on 15% of routes by itself; whoever controls it needs only 42% of the rest of the stake for 50%, and its token holders never wait out unbonding.
+
+| number | value |
+|---|---|
+| rent cost, default | $1,836 |
+| rent / profit | 0.037 |
+| unbonding needed for 1.5x | 2,700 |
+| routes a 29% wrapper holds | 15% |
+
+| honest seat stake | stake to rent (50%) | lendable covers it | rent cost | rent / profit | unbonding epochs needed for 1.5 |
+|---|---|---|---|---|---|
+| $10,000 | $10,000 | yes | $367.12 | 0.007 | 13,650 |
+| $50,000 | $50,000 | yes | $1,836 | 0.037 | 2,700 |
+| $1,000,000 | $1,000,000 | no (lendable $50,000) | $36,712 | 0.734 | 100 |
+
+**Verdict: breaks.**
+Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
+
+### Q11. Insider capture: treasury, FDRY, reserve and LP staking seats
+
+**Question.** Share of routes the 30% treasury (after cliff), FDRY 10%, the reserve and the LP could capture if allowed to stake seats, under Draft 51 supply vs an earned-only fixed-cap halving release; with and without an insider ban.
+
+**Assumptions.**
+- `supply.total_unb` = 1000000000 (§12 Table 14)
+- `supply.treasury_share` = 0.3 (§12 Table 14)
+- `supply.fdry_share` = 0.1 (§12 Table 14 (memory 24 Oct says moved to reserve; paper still airdrop))
+- `supply.reserve_share` = 0.1 (§12 Table 14)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `treasury.cliff_months` = 12 (A24)
+- `treasury.linear_months` = 36 (A24)
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- `pos.insider_ban` = False (Lewis 26 Oct brief: insider-eligibility ban on seats, off by default)
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- Only vested UNB can stake ('bought or earned'); FDRY vests linearly from month 6 to 12 and is counted as one block (worst case: it moved to the reserve, memory 24 Oct, or its holders coordinate). The LP's UNB is the pool's UNB side, which it can withdraw.
+- Honest public stake is `pos.honest_stake_usd` at the launch price.
+- Earned-only: each month releases issuance.per_paid_usd of UNB (at the launch price) per verified paid dollar, up to a halving budget; the rest burns. The founder, as top contributor, earns founder_share of the contributor 60% and stakes all of it.
+- A ban binds wallets the chain can name (vesting contract, reserve, LP); UNB already paid out cannot be traced.
+
+**Metric.** routes all company-controlled blocks capture at month 24, Draft 51 supply, no ban. **Pass threshold:** 0% (< 1%).
+
+**Result.** Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 97.7% of routes; even at month 0 the reserve and LP alone take 94.2%. Earned-only does not fix it by itself: the founder earns 48% of every release as the top contributor and holds 3 of 5 on 94.5% of routes at month 24. A ban on named insider wallets takes both to 0, and leaves the seats to whatever little stake outsiders earn (Q14).
+
+| number | value |
+|---|---|
+| company blocks, month 24 | 97.7% |
+| all insiders, month 24 | 98.8% |
+| founder under earned-only, month 24 | 94.5% |
+
+| supply | month | insider ban | treasury alone | FDRY alone | reserve alone | LP alone | company (treasury+reserve+LP) | all insiders |
+|---|---|---|---|---|---|---|---|---|
+| Draft 51 | 0 | no | 0.0% | 0.0% | 79.0% | 79.0% | 94.2% | 94.2% |
+| Draft 51 | 0 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Draft 51 | 12 | no | 0.0% | 79.0% | 79.0% | 79.0% | 94.2% | 97.7% |
+| Draft 51 | 12 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Draft 51 | 24 | no | 79.0% | 79.0% | 79.0% | 79.0% | 97.7% | 98.8% |
+| Draft 51 | 24 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Draft 51 | 48 | no | 97.7% | 79.0% | 79.0% | 79.0% | 99.3% | 99.6% |
+| Draft 51 | 48 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| earned-only, 1,000 agents | 24 | no | - | - | - | - | 94.5% (founder) | 94.5% |
+| earned-only, 1,000 agents | 24 | yes | - | - | - | - | 0.0% (founder) | 0.0% |
+| earned-only, 100,000 agents | 24 | no | - | - | - | - | 94.5% (founder) | 94.5% |
+| earned-only, 100,000 agents | 24 | yes | - | - | - | - | 0.0% (founder) | 0.0% |
+
+**Verdict: breaks without the insider ban.**
+Source: Lewis PoS brief, 26 Oct; ANALYSIS q10
+
+### Q12. Withholding under an inactivity leak vs Draft 51 benching
+
+**Question.** Routes disrupted and stake lost for withholders over 60 epochs under a graduated inactivity leak, vs Draft 51 benching (E5), at 10% and 30% withholding stake.
+
+**Assumptions.**
+- `pos.leak_half_epochs` = 30 (assumption: quadratic inactivity leak (Ethereum-style) that takes 50% of a withholder's stake in 30 epochs)
+- `pos.eject_below` = 0.5 (assumption: a leaking holder is ejected at 50% of its starting stake (Ethereum ejects at 16 of 32 ETH))
+- `seats.evict_max_epochs` = 32 (Annex B withholding holders)
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- Withholders never release a share. A route is disrupted in an epoch when >= 3 of its 5 holders withhold; the contributor re-deals it to a new committee the next epoch.
+- Leak: quadratic in epochs inactive (Ethereum inactivity leak), 50% lost at `leak_half_epochs`; ejected at `eject_below`. Benching: out 1, 2, 4 ... 32 epochs per offence (Annex B), no stake lost; E5's simulation found 0% dead on day 30 under this rule because eviction happens within the epoch.
+- Bench + leak: benched at once, and the leak runs while benched (inactive).
+
+**Metric.** mean share of routes disrupted per epoch, bench + leak, 30% withholding. **Pass threshold:** <= 2%.
+
+**Result.** A leak alone is worse for availability than Draft 51: withholders stay on committees while they leak, so with 30% of stake 16.3% of routes are disrupted every epoch until ejection at epoch 30 (mean 6.1%). Benching keeps routes up (mean 1.63%, E5: 0% dead on day 30) but costs the withholder nothing. Bench + leak keeps benching's availability (1.24%) and burns 50% of the withholders' stake ($10,714 at the default stake); re-entry needs fresh stake and a 7-epoch activation delay.
+
+| number | value |
+|---|---|
+| disrupted, leak only, 30% | 6.1% |
+| disrupted, bench + leak, 30% | 1.24% |
+| withholder stake lost, bench + leak | 50% |
+
+| withholding stake | rule | routes disrupted, epoch 0 | mean disrupted / epoch, 60 epochs | epochs with disruption | withholder stake lost | $ lost at default stake | ejected at epoch |
+|---|---|---|---|---|---|---|---|
+| 10% | Draft 51 benching (E5) | 0.9% | 0.09% | 6 | 0% | $0.00 | - |
+| 10% | leak only | 0.9% | 0.29% | 30 | 50% | $2,778 | 30 |
+| 10% | bench + leak | 0.9% | 0.06% | 5 | 50% | $2,778 | 30 |
+| 30% | Draft 51 benching (E5) | 16.3% | 1.63% | 6 | 0% | $0.00 | - |
+| 30% | leak only | 16.3% | 6.08% | 30 | 50% | $10,714 | 30 |
+| 30% | bench + leak | 16.3% | 1.24% | 5 | 50% | $10,714 | 30 |
+
+**Verdict: holds (bench + leak).**
+Source: Lewis PoS brief, 26 Oct; reuses E5
+
+### Q13. Slow accumulation and dump-then-stake against pos_seats
+
+**Question.** Buying the UNB for 50% of seat stake slowly (N3's pool model) or after a borrowed dump: does pos_seats price it better than the dollar-pegged bond did?
+
+**Assumptions.**
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `pool.revert_per_day` = 0.1 (assumption: share of a price gap other traders close per day)
+- `pool.panic_follow` = 0.5 (assumption: UNB others sell per UNB the attacker dumps)
+- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `lending.borrow_apr` = 0.2 (assumption)
+- `lending.borrow_share_supply` = 0.05 (assumption: share of all UNB a lending market can lend (Lewis 26 Oct: 'borrow share of supply'))
+- `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- Stake is a share of seat stake in UNB, so the attacker needs a fixed number of UNB (unlike a dollar-pegged bond, which needs fewer UNB as the price rises).
+- Other traders close `pool.revert_per_day` of the gap to the launch price each day; held for `attack.hold_months`, then sold back into the pool.
+- Dump-then-stake borrows lending.borrow_share_supply of supply (or the stake needed, if less), dumps it, others sell pool.panic_follow x as much, the attacker buys in the dip and buys the loan back at the end.
+
+**Metric.** net cost of dump-then-stake for 50% at default stake and depth. **Pass threshold:** > 0.
+
+**Result.** Buying $50,000 of stake from a $100,000 pool costs $100,503 in a day (2.01x spot) and $66,250 over 30 days (1.33x): patience removes most of the premium, as in N3. The net after selling back is $32,455. Dump-then-stake earns $8,543 at default depth (bond seats, N3: $36.25). pos_seats removes the dollar-peg discount but not the dip: with a lending market and panicky holders the stake is cheapest right after a crash the attacker starts.
+
+| number | value |
+|---|---|
+| 1-day premium | 2.010 |
+| 30-day premium | 1.325 |
+| dump-then-stake net | $-8,543 |
+
+| pool depth | days to buy | $ paid (net of dump proceeds) | paid / spot value | net cost after selling back |
+|---|---|---|---|---|
+| $10,000 | 1 | unbounded (drains the pool) | - | unbounded (drains the pool) |
+| $10,000 | 30 | unbounded (drains the pool) | - | unbounded (drains the pool) |
+| $10,000 | 90 | unbounded (drains the pool) | - | unbounded (drains the pool) |
+| $10,000 | 360 | $72,730 | 1.455 | $64,312 |
+| $10,000 | 1, dump first | unbounded (drains the pool) | - | unbounded (drains the pool) |
+| $100,000 | 1 | $100,503 | 2.010 | $64,150 |
+| $100,000 | 30 | $66,250 | 1.325 | $32,455 |
+| $100,000 | 90 | $55,790 | 1.116 | $22,427 |
+| $100,000 | 360 | $51,594 | 1.032 | $18,342 |
+| $100,000 | 1, dump first | $-10,131 | -0.203 | $-8,543 |
+| $1,000,000 | 1 | $52,896 | 1.058 | $5,313 |
+| $1,000,000 | 30 | $51,395 | 1.028 | $3,944 |
+| $1,000,000 | 90 | $50,733 | 1.015 | $3,320 |
+| $1,000,000 | 360 | $50,381 | 1.008 | $2,984 |
+| $1,000,000 | 1, dump first | $-1,754 | -0.035 | $-391.49 |
+
+**Verdict: breaks.**
+Source: Lewis PoS brief; N3, Q5
+
+### Q14. Start small: security over 24 months when seat stake is only earned UNB
+
+**Question.** Seat stake comes only from UNB earned under a fixed-cap halving schedule paid per verified paid dollar, at the Q6 demand (1k / 10k / 100k agents, fee $0.01). When does CoC/PfC first exceed 1.5?
+
+**Assumptions.**
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `market.routes_per_agent_month` = 20 (assumption: red team S1)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `market.site_claim_rate` = 0.05 (assumption: share of domains that claim escrow early (DNSSEC))
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `shock.crash` = -0.8 (Lewis 26 Oct, red team S6)
+- Q6 demand is flat from month 0 (the pilot already has its agents). PfC for each size = the larger of Q9's replacement cost and the revenue a competitor could take at that size.
+- Earned UNB is valued at the launch price (no market sells it); the founder's stake counts as honest here (Q11 shows it is the capture risk).
+- Gans and Gandal (NBER w26534): PoS costs the same as PoW, paid as the opportunity cost of locked capital, which fees or issuance must cover.
+
+**Metric.** CoC/PfC at month 24, 10,000 agents, launch price. **Pass threshold:** >= 1.5.
+
+**Result.** Never within 24 months at any size. Paid at $1.00 of UNB per verified paid dollar, the release is 0.20M UNB a month at 1,000 agents (budget 10.4M; the rest burns), so earned seat stake after 24 months is $2,868 / $28,680 / $149,375 at 1k / 10k / 100k agents against maps worth $3,034 / $27,000 / $270,000. CoC/PfC at month 24 is 0.054 / 0.064 / 0.054; it would need UNB at 23x / 9x / 11x the launch price. Earned stake grows with paid volume, but the prize grows with it too. Even a full budget (every UNB the schedule allows, staked as above) is $149,375 of stake by month 24 at the launch price, enough for a map worth at most $9,782; and paying more UNB per paid dollar is washable without attested payers (X3).
+
+| number | value |
+|---|---|
+| first month CoC/PfC >= 1.5 | 1,000 agents: never (24 mo), 10,000 agents: never (24 mo), 100,000 agents: never (24 mo) |
+| full halving budget staked by month 24, launch price | $149,375 |
+| largest map that budget secures at 1.5 | $9,782 |
+| price multiple needed at month 24, 1k/10k/100k | 23x / 9x / 11x |
+
+| agents | month | verified paid $/month | UNB released (cum.) | seat stake at launch price | map value (PfC) | CoC/PfC | CoC/PfC after -80% |
+|---|---|---|---|---|---|---|---|
+| 1,000 | 6 | $200.00 | 1.20M | $717.00 | $3,034 | 0.013 | 0.003 |
+| 1,000 | 12 | $200.00 | 2.40M | $1,434 | $3,034 | 0.027 | 0.005 |
+| 1,000 | 24 | $200.00 | 4.80M | $2,868 | $3,034 | 0.054 | 0.011 |
+| 10,000 | 6 | $2,000 | 12.00M | $7,170 | $27,000 | 0.015 | 0.003 |
+| 10,000 | 12 | $2,000 | 24.00M | $14,340 | $27,000 | 0.031 | 0.006 |
+| 10,000 | 24 | $2,000 | 48.00M | $28,680 | $27,000 | 0.064 | 0.012 |
+| 100,000 | 6 | $20,000 | 62.50M | $37,344 | $270,000 | 0.009 | 0.002 |
+| 100,000 | 12 | $20,000 | 125.00M | $74,688 | $270,000 | 0.019 | 0.003 |
+| 100,000 | 24 | $20,000 | 250.00M | $149,375 | $270,000 | 0.054 | 0.008 |
+
+**Verdict: breaks.**
+Source: Lewis PoS brief, 26 Oct
+
+## Questions from the token-thesis analysis run, X1-X4
+
+### X1. Exit loss, not purchase cost, as the seat KPI
+
+**Question.** Attacker's net USD loss to hold 3 of 5 seats on 50% of routes for attack.hold_months, then exit (fixed $50 bond and pos_seats), against the $10k target.
+
+**Assumptions.**
+- `seats.fixed_bond_usd` = 50.0 (Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against)
+- `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `pool.revert_per_day` = 0.1 (assumption: share of a price gap other traders close per day)
+- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `attack.p_detect_seat` = 0.0 (§9: only provable fraud burns a pledge; reading or withholding through a seat is not provable fraud)
+- `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held)
+- `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
+- `seats.target_cost_usd` = 10000 (Lewis 26 Oct: capture must cost > $10k at launch depth)
+- Capital comes back when the seat is released; only slippage, fees, carry and any slash are lost (Gans and Halaburda: an attack is cheap when the capital is recoverable).
+
+**Metric.** exit loss, fixed $50 bond at default depth. **Pass threshold:** >= $10,000.
+
+**Result.** Purchase cost overstates security. The $50 bond needs $11,167 up front but loses the attacker only $2,204 once it sells back (with other traders reverting 10% a day); pos_seats at the default stake loses $1,671 of $50,000. Report the loss, and judge it against the gain (Q9), not against $10k.
+
+| design | others revert a day | capital paid | exit loss |
+|---|---|---|---|
+| $50 bond | 0% | $11,167 | $270.24 |
+| $50 bond | 10% | $11,167 | $2,204 |
+| $50 bond | 100% | $11,167 | $2,282 |
+| pos_seats at $50,000 | - | $50,000 | $1,671 |
+
+**Verdict: breaks.**
+Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q8
+
+### X2. Slow accumulation premium
+
+**Question.** Cost over spot value when buying seat collateral over 1, 7, 30, 90 days.
+
+**Assumptions.**
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `pool.revert_per_day` = 0.1 (assumption: share of a price gap other traders close per day)
+- `seats.fixed_bond_usd` = 50.0 (Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against)
+- `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept))
+
+**Metric.** paid / spot value at N = 30 days, default reversion. **Pass threshold:** >= 1.25, else drop the 'gets harder as they drive UNB up' claim.
+
+**Result.** Spread over 30 days the attacker pays 1.008x spot for $10,000 of $50 bonds at $100,000 depth: the 'harder as they drive it up' effect is a one-day effect and disappears with patience.
+
+| days | no other traders | others revert 10%/day | full reversion |
+|---|---|---|---|
+| 1 | 1.117 | 1.117 | 1.117 |
+| 7 | 1.019 | 1.019 | 1.020 |
+| 30 | 1.008 | 1.008 | 1.008 |
+| 90 | 1.006 | 1.006 | 1.006 |
+
+**Verdict: breaks.**
+Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q9
+
+### X3. Issuance wash by role set
+
+**Question.** Profit per $1 self-paid when issuance (or an earned-only release) pays per paid dollar, for role sets {route}, {route, site}, {route, site, holders}.
+
+**Assumptions.**
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc)
+- `gas.lines_per_claim` = 10000 (assumption: red team S3 batch size)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- Self-payment loses only the shares paid to roles the payer does not own (A16; Lean wash_* theorems).
+- Draft 51 mints nothing (§7), so the wash pays only under paid_use issuance or Q14's earned-only release.
+
+**Metric.** best profit per $1 self-paid at issuance.per_paid_usd, without attestation. **Pass threshold:** < 0.
+
+**Result.** Owning route, site and holders, a self-payer loses nothing, so any issuance per paid dollar is profit: +0.990 per $1 at $1.00 of UNB per paid dollar. Draft 51 (no issuance) is safe. An earned-only release (Q14) is safe only if it counts dollars from attested unrelated payers.
+
+| UNB issued per paid $ | {route} | {route, site} | {route, site, holders} |
+|---|---|---|---|
+| $0.00 | -0.400 | -0.100 | -0.000 |
+| $0.05 | -0.360 | -0.060 | +0.040 |
+| $0.10 | -0.310 | -0.010 | +0.090 |
+| $0.50 | +0.090 | +0.390 | +0.490 |
+| $1.00 | +0.590 | +0.890 | +0.990 |
+
+**Verdict: breaks.**
+Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
+
+### X4. Grant farming: G x P(vest) - entry cost
+
+**Question.** Farmer profit per identity for a starter grant G, and the largest grant that is not farmed, by identity rule.
+
+**Assumptions.**
+- `grant.usd` = 20.0 (assumption: starter grant per identity (Q3 needs $40 to deter a $20 fraud))
+- `grant.p_vest_farmer` = 0.9 (assumption: a farmer meets the vest condition (self-paid records satisfy it, N1))
+- `pledge.deposit_usd` = 5.0 (§12: $5 eligibility deposit for trial credits)
+- `identity.personhood_usd` = 5.0 (assumption: grey-market price of one verified person)
+- `refund.min_lines` = 20 (Annex B refund right / A23)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+
+**Metric.** farmer profit per identity at grant.usd, self-paid record. **Pass threshold:** < 0.
+
+**Result.** A $20.00 grant vesting for the farmer 90% of the time earns $17.96 per identity with a self-paid record. The largest safe grant is the entry cost over P(vest): cents without personhood, about $5.60 with it.
+
+| identity rule | entry cost | farmer profit per id | largest safe grant |
+|---|---|---|---|
+| none | $0.04 | $17.96 | $0.05 |
+| record, self-paid | $0.04 | $17.96 | $0.05 |
+| record, paid to others | $0.24 | $17.76 | $0.27 |
+| personhood | $5.04 | $12.96 | $5.60 |
+
+**Verdict: breaks.**
+Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3

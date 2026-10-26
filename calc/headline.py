@@ -230,6 +230,148 @@ def refund_padding(routes, fee, holder_share, max_fail, min_lines, gas, lines_pe
             "avoided_share": 1 - cost / (routes * fee)}
 
 
+# ------------------------------------------------------------ pos_seats (Q8-Q14)
+# Key holders per route are sampled by staked UNB, like validator committees: an attacker
+# with share p of seat stake holds >= 3 of 5 on a route with probability P(Bin(5, p) >= 3).
+def committee_capture(p, threshold=3, n=5):
+    if p <= 0:
+        return 0.0
+    if p >= 1:
+        return 1.0
+    return sum(math.comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(threshold, n + 1))
+
+
+def hypergeom_capture(att, total, threshold=3, n=5):
+    """Committee of n drawn without replacement from `total` equal operators, `att` the attacker's."""
+    s = 0
+    for k in range(threshold, n + 1):
+        if k <= att and n - k <= total - att:
+            s += math.comb(att, k) * math.comb(total - att, n - k)
+    return s / math.comb(total, n)
+
+
+def stake_for_capture(honest_usd, share, threshold=3, n=5):
+    """Attacker stake ($) that holds `threshold` of `n` on `share` of routes."""
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if committee_capture(mid, threshold, n) < share:
+            lo = mid
+        else:
+            hi = mid
+    return honest_usd * hi / (1 - hi)
+
+
+def lock_days(activation, hold_months, unbond):
+    return activation + 30 * hold_months + unbond
+
+
+def exit_loss(stake_usd, depth_usd, fee, apr, days, otc_spread, p_detect=0.0, impact=0.0):
+    """Attacker's net loss for staking `stake_usd` (spot value) for `days`, then exiting.
+    Trade loss: the cheaper of a pool round trip (only if the pool can supply it) and an
+    over-the-counter block bought and sold at `otc_spread` total. Plus carry, plus the
+    slash if caught, plus the price drop a public attack causes on the rest."""
+    pool = math.inf
+    if stake_usd < depth_usd:
+        paid, got = cp_round_trip(stake_usd, depth_usd, fee)
+        pool = paid - got
+    trade = min(pool, otc_spread * stake_usd)
+    return trade + apr * stake_usd * days / 365 + p_detect * stake_usd + (1 - p_detect) * impact * stake_usd
+
+
+def read_share(q, resample, hold_days):
+    """Share of routes whose key the attacker can read: one draw per version, or a fresh
+    committee for the same key every epoch of the hold."""
+    if resample == "epoch":
+        return 1 - (1 - q) ** hold_days
+    return q
+
+
+def coc_pfc(honest_usd, map_usd, depth_usd, fee, apr, days, otc_spread, resample, hold_days,
+            p_detect=0.0, impact=0.0, threshold=3, n=5):
+    """Worst cost-of-corruption / profit-from-corruption over the attacker's stake
+    (241-point log grid, 0.001x to 1000x the honest stake). Profit = map value x share read."""
+    worst, at = math.inf, 0.0
+    for i in range(241):
+        s = honest_usd * 10 ** (-3 + 6 * i / 240)
+        p = s / (honest_usd + s)
+        pf = map_usd * read_share(committee_capture(p, threshold, n), resample, hold_days)
+        if pf <= 0:
+            continue
+        r = exit_loss(s, depth_usd, fee, apr, days, otc_spread, p_detect, impact) / pf
+        if r < worst:
+            worst, at = r, p
+    return worst, at
+
+
+def min_seat_stake(map_usd, margin, depth_usd, fee, apr, days, otc_spread, resample, hold_days,
+                   p_detect=0.0, impact=0.0, threshold=3, n=5):
+    """Smallest honest seat stake ($) with worst CoC/PfC >= margin. inf if none up to $1T."""
+    f = lambda h: coc_pfc(h, map_usd, depth_usd, fee, apr, days, otc_spread, resample, hold_days,
+                          p_detect, impact, threshold, n)[0]
+    if f(1e12) < margin:
+        return math.inf
+    lo, hi = 0.0, 12.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if f(10 ** mid) < margin:
+            lo = mid
+        else:
+            hi = mid
+    return 10 ** hi
+
+
+def map_replacement(routes, actions, step_ms, llm_attempt, browser_hour, attempts, upkeep_route_month):
+    """Q9 (a): rediscover the map with the paper's browser-step time plus model and browser cost."""
+    hours = actions * step_ms / 3.6e6
+    per_route = attempts * (llm_attempt + hours * browser_hour)
+    return {"per_route": per_route, "one_off": routes * per_route, "browser_hours": routes * attempts * hours,
+            "upkeep_month": routes * upkeep_route_month}
+
+
+def map_revenue(agents, calls, price, share, months, margin):
+    """Q9 (b): hosted-service contribution a competitor with a copied map could take."""
+    return agents * calls * price * share * months * margin
+
+
+def pos_headline(P):
+    H, V = P["pos.honest_stake_usd"], P["mapvalue.usd"]
+    depth, fee, apr = P["pool.depth_usd"], P["fees.pool_fee"], P["identity.capital_apr"]
+    t, n, share = P["seats.threshold"], P["seats.holders"], P["seats.target_route_share"]
+    hold = 30 * P["attack.hold_months"]
+    days = lock_days(P["pos.activation_epochs"], P["attack.hold_months"], P["pos.unbond_epochs"])
+    rs, otc = P["pos.resample"], P["pos.otc_spread"]
+    s50 = stake_for_capture(H, share, t, n)
+    a = P["pos.attacker_share"]
+    m = seats_needed(P["seats.honest_seats"], share, t, n)
+    bond = seat_capture(P["seats.honest_seats"], share, P["seats.fixed_bond_usd"], depth, fee, t, n)
+    bond_net = bond["net_if_sold_back"] + apr * bond["bond_value"] * (hold + P["pos.unbond_epochs"]) / 365
+    dep = P["refund.min_lines"] * P["fees.fee_usd"]
+    record = m * (P["gas.write_usd"] + dep * apr * 30 / 365) + 3 * P["identity.domain_usd_year"] / 12
+    ratio, at = coc_pfc(H, V, depth, fee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0.0, t, n)
+    crash = 1 + P["shock.crash"]
+    mt = min_seat_stake(V, P["pos.coc_pfc_margin"], depth, fee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0.0, t, n)
+    mc = min_seat_stake(V, P["pos.coc_pfc_margin"], depth * math.sqrt(crash), fee, apr, days, otc, rs, hold,
+                        P["pos.p_detect_read"], 0.0, t, n) / crash
+    price = P["supply.launch_price"]
+    lendable = P["lending.borrow_share_supply"] * P["supply.total_unb"] * price if P["lending.available"] else 0.0
+    rent = P["lending.borrow_apr"] * s50 * days / 365 if s50 <= lendable else math.inf
+    pf50 = V * read_share(committee_capture(s50 / (H + s50) if H > 0 else 0.0, t, n), rs, hold)
+    tre = P["supply.treasury_share"] * P["supply.total_unb"]
+    vest24 = 0.0 if 24 < P["treasury.cliff_months"] else min(tre, tre * (24 - P["treasury.cliff_months"]) / P["treasury.linear_months"])
+    ins = vest24 + (P["supply.fdry_share"] + P["supply.reserve_share"]) * P["supply.total_unb"] + depth / price
+    ins_p = 0.0 if P["pos.insider_ban"] else ins / (ins + H / price)
+    nets = {"record": record, "bond": bond_net,
+            "pos": exit_loss(s50, depth, fee, apr, days, otc, P["pos.p_detect_read"], 0.0)}
+    return {"capture_at_share": committee_capture(a, t, n), "attacker_stake": H * a / (1 - a) if a < 1 else math.inf,
+            "capital_50": s50, "net_50_read": nets["pos"],
+            "net_50_fault": exit_loss(s50, depth, fee, apr, days, otc, P["pos.p_detect_fault"], P["attack.attack_price_impact"]),
+            "bond_capital": bond["bond_value"], "bond_net": bond_net, "record_net": record, "chosen_net": nets[P["seats.mode"]],
+            "coc_pfc": ratio, "worst_share": at, "min_stake_today": mt, "min_stake_crash": mc,
+            "rent_cost": rent, "rent_ratio": rent / pf50 if pf50 > 0 else math.inf, "lendable": lendable,
+            "lst_capture": committee_capture(P["pos.lst_share"], t, n), "insider_capture_24": committee_capture(ins_p, t, n)}
+
+
 def headline(P):
     """The numbers index.html shows, from a flat params dict P."""
     split = SPLITS[P["fees.split"]]
@@ -264,7 +406,7 @@ def headline(P):
     pad = refund_padding(2000, P["fees.fee_usd"], split[2] if split[2] > 0 else 0.0,
                          P["refund.max_fail_rate"], P["refund.min_lines"], P["gas.write_usd"],
                          P["gas.lines_per_claim"])
-    return {"q5": q5, "q6": q6, "q4": q4,
+    return {"q5": q5, "q6": q6, "q4": q4, "pos": pos_headline(P),
             "q2": {"final_price": q2["final_price"], "min_price": q2["min_price"], "raised_usd": q2["raised_usd"],
                    "deadline": issuance_deadline(**iss)},
             "q1": q1, "pad": pad}

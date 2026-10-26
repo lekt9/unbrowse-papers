@@ -99,6 +99,34 @@ def sweep(R, P):
     return found
 
 
+POS_MISSED = [
+    "**Reading is free to slash.** Colluding holders who recombine a key privately sign nothing, so pos_seats' cost of "
+    "corruption for copying is only the exit loss (carry, slippage, OTC spread), about 3% to 12% of the stake (Q8, X1). "
+    "Slashing covers conflicting bodies and protocol releases, not the attack that pays.",
+    "**Per-epoch resampling leaks every key.** If the same key is re-dealt to a fresh committee each epoch, an attacker "
+    "with 20% of stake sees 83% of routes in a month (Q8). Resample per version, or re-key when a committee changes.",
+    "**Symmetry at 3 of 5.** 50% of routes needs exactly 50% of stake; below that, capture falls fast (20% of stake: 6% "
+    "of routes), so the attacker's cheapest profit per dollar is near 44% of stake, not 50% (Q9).",
+    "**Insider blocks dwarf public stake.** Without an eligibility ban any one of reserve, LP, FDRY or vested treasury "
+    "captures 79% of routes against $50k of public stake; earned-only distribution still hands 94% to the founder as top "
+    "contributor (Q11).",
+    "**Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and $240,000 at "
+    "100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs 6x to 25x the map value (Q9).",
+    "**Leak alone hurts availability.** A withholder that stays on committees while leaking disrupts 16% of routes an "
+    "epoch at 30% stake; bench at once and leak while benched (Q12).",
+    "**Issuance per paid dollar is a wash subsidy.** Owning route, site and holders loses nothing, so any UNB minted per "
+    "self-paid dollar is profit; earned-only release must count only attested unrelated payers (X3, Q14).",
+]
+
+
+def _pos_claim(results):
+    n8, n9, n14 = (dict(results[k].numbers) for k in ("Q8", "Q9", "Q14"))
+    return (f"Capital yes: the attacker must match the honest stake ({n8['attacker capital for 50% (default stake)']} at "
+            f"default). Loss no: reading is not slashable, so it loses {n8['net loss, read and exit']}. CoC/PfC >= 1.5 needs "
+            f"{n9['min stake at default map value, today']} for a $100k map; earned-only stake never gets there in 24 months "
+            f"({n14['first month CoC/PfC >= 1.5']}).")
+
+
 def changed(results):
     rows = []
     for qid, r in results.items():
@@ -162,6 +190,14 @@ def paper_claims(results):
     add("Annex B Supply; §12 Table 14", "10% FDRY airdrop (vested 6 to 12 months)", "S7",
         "Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; "
         "S7 shows its sell pressure is set by paid demand, not vest length.", "drift between paper and decision log")
+    if g("Q9"):
+        add("Memory 26 Oct PoS proposal (not in the paper)",
+            "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with "
+            "the network", "Q8, Q9, Q14", _pos_claim(results),
+            "true for capital, false for loss: reading is not slashable and earned stake trails the prize")
+    if g("Q11"):
+        add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%, FDRY 10%", "Q11",
+            g("Q11").answer.split(". ")[0] + ".", "needs an insider-eligibility ban before any stake-weighted seat")
     if g("Q5"):
         add("Memory 26 Oct agreed direction (not yet in the paper)", "bought, locked UNB for key-share seats",
             "Q5, N3", g("Q5").answer.split(". ")[1] + ".", "would not reach the $10k target at launch depth")
@@ -188,6 +224,11 @@ def render(R, P, results):
     for qid in ("N1", "S5", "N2", "N3", "N4", "Q4", "S6b", "P4", "Q3"):
         if qid in results:
             w(f"- **{qid} {R[qid].title}.** {results[qid].answer}")
+    w("\nFound while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4):\n")
+    for line in POS_MISSED:
+        w(f"- {line}")
+    w("\nThe analysis run's proposed ids map as: q8 -> X1, q9 -> X2, q10 -> Q11, q11 -> Q10, q12 -> X3, q13 -> Q9, "
+      "q14 -> Q4, q16 -> X4. q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column.")
     w("\nFound by sweeping split x fee x pool depth (36 combinations) over every fast question:\n")
     w("| question | default | combinations that flip it | knobs involved | example |\n|---|---|---|---|---|")
     for s in sweep(R, P):
