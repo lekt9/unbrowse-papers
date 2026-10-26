@@ -308,7 +308,7 @@ def q5(P):
 
 # ------------------------------------------------------------ Q6
 @question("Q6", "chat", "Cold start as the map grows: who earns what, and does any claim pay its gas?",
-          "1,000 / 10,000 / 100,000 agents, fees $0.0001 / $0.001 / $0.01, on the map at months 0 / 12 / 24 / 48 / 60 and at "
+          "1,000 / 10,000 / 100,000 agents, fees $0.0001 / $0.001 / $0.01, on the map at months 0 / 6 / 12 / 24 / 36 / 48 / 60 and at "
           "the ceiling: monthly income per role, and the share of routes and sites whose monthly claim covers one claim's gas.",
           MAP_PARAMS + ["market.routes_per_agent_month", "market.zipf_s", "gas.write_usd", "market.contributors",
                         "market.founder_share", "market.holder_nodes", "market.agents", "fees.fee_usd", "fees.split"],

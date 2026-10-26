@@ -20,7 +20,7 @@ class Result:
 @dataclass
 class Question:
     id: str
-    group: str                        # map | chat | redteam | market | past | new | pos | analysis | flywheel | ring
+    group: str                        # map | growth | chat | redteam | market | past | new | pos | analysis | flywheel | ring
     title: str
     ask: str
     params: list                      # parameter keys this question reads
@@ -75,5 +75,5 @@ def table(head, rows):
 
 
 def load_all():
-    from .questions import map, chat, redteam, market, past, new, pos, analysis, flywheel, ring  # noqa: F401  (registers)
+    from .questions import map, growth, chat, redteam, market, past, new, pos, analysis, flywheel, ring  # noqa: F401  (registers)
     return REGISTRY
