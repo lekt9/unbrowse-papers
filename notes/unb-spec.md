@@ -1327,7 +1327,11 @@ Owner, 2026-10-26, after the token thread, the red team, the economy calculator 
 ### 33.1 The problem this answers
 Three questions were open after Draft 51:
 1. **Who pays the people who build supply before there is revenue?** Draft 51 mints 1B UNB once, and its only spending budget is a 10% onboarding reserve worth about $51k over 24 months (§12). That pays for gas and trial credits, not for mapping or upkeep.
-2. **What stops someone copying the map?** A route body is encrypted, and its key is split 3 of 5 among five seat holders (§6). Whoever holds 3 seats on a route can read it. Draft 51 seats need a payer record (20 paid lines on 3 sites over 2 epochs), which costs about $0.20 of fees. Among 200 honest holders, 200 attacker identities take 3 of 5 seats on half of all routes, and 1,000 take them on 97% (S2). That costs about $41 and $206. The calculator values a copy of the map at about $100k (Q9, range $3k to $270k). Security wants the attacker's cost to be at least 1.5 times their gain (the margin from Durvasula and Roughgarden), so about $150k.
+2. **What stops someone copying the map?** A route body is encrypted, and its key is split 3 of 5 among five seat holders (§6). Whoever holds 3 seats on a route can read it. Draft 51 seats need a payer record (20 paid lines on 3 sites over 2 epochs), which costs about $0.20 of fees. Among 200 honest holders, 200 attacker identities take 3 of 5 seats on half of all routes, and 1,000 take them on 97% (S2). That costs about $41 and $206. Security wants the attacker's cost to be at least 1.5 times their gain (the margin from Durvasula and Roughgarden).
+
+**What a copy is worth (corrected after owner review, 2026-10-26: "why is the copy of a map 100k shouldnt it get more difficult as you buy more relative to the entire internet").** The calculator's $100k was a placeholder: the owner gave no number. Nobody pays more to steal routes than to learn them, so a copy is worth at most what rebuilding it costs: about $1.52 a route (3 attempts of 60 browser steps plus model cost, Q9), and $0.67 a route a month to keep it fresh. Today's 2,000 routes cost about $3,000 to rebuild. The whole reachable web (1M sites at 3.12 routes each) would cost about $4.7M, plus $2.1M a month. So the prize grows with the map, route by route, and the defence should too (33.6).
+
+**Who a seat holder is.** A node that stores a route's encrypted details and keeps one of the five pieces of its key. Any three pieces unlock the route. Seat holders are paid 10% of each fetch they serve (§6, §10). Copying the map means getting three of the five pieces on many routes.
 3. **Does a token belong here at all?** The red team, the calculator and the precedent study agree it does two jobs dollars cannot, and no others (33.2).
 
 ### 33.2 What the token does, and what it does not
@@ -1377,16 +1381,19 @@ Three questions were open after Draft 51:
 ### 33.6 Key-share seats: how to enter
 Three ways to make seats cost something were considered. In all three a seat holder's ring position stays H(agentId), fixed at registration (§6), so nobody can place an identity next to a chosen route.
 
-**Option A: a small burned entry fee, Bitcoin style.**
-- *Rule:* each seat identity pays a one-time, non-refundable entry fee F (proposed $20, in USDC). The fee goes to the commons upkeep budget, never to a person.
+**Option A: a small burned entry fee, Bitcoin style, scaled per route held.**
+- *Rule:* a seat holder pays a one-time, non-refundable fee for each route it takes a seat on, f = $0.91 a route (about 0.6 times the route's rebuild cost), with a $20 minimum per identity, in USDC. The fee goes to the commons upkeep budget, never to a person.
+- *Why per route:* attack cost then grows with the map exactly as the prize does. Taking seats on a fraction of routes needs a share of all seats, and the share grows faster than the fraction: half the routes needs as many identities as the honest holders, 99% needs nine times as many. The attacker's cheapest target is about half the map, where it needs about 2 attacker identities' worth of fees per unit of map read. At f = $0.91 a route, the cost of reading any fraction of the map stays at least 1.5 times what rebuilding that fraction would cost, at any map size: 2,000 routes or the whole web.
 - *What it buys:* every identity costs real money that is gone whatever happens. Bitcoin's lesson is that cost which cannot be recovered is what makes an attack expensive. A refundable deposit, like Draft 51's $5, only costs the interest on it.
-- *Numbers:* taking half the routes needs about as many identities as there are honest seat holders. Attack cost is about H × F:
+- *Numbers with a flat fee instead* (for comparison): taking half the routes needs about as many identities as there are honest seat holders, so attack cost is about H × F, and a flat F does not grow with the map:
 
 | Honest seat holders H | Cost at F = $20 | F needed for $150k |
 |---|---|---|
 | 200 | $4,000 | $750 |
 | 1,000 | $20,000 | $150 |
 | 7,500 | $150,000 | $20 |
+
+(Against the placeholder $150k target. Against the rebuild-cost prize, the per-route fee above holds at any size.)
 
 - *Also fixes:* grant and credit farming. A farmer nets G × P(vest) − F = $20 × 0.9 − $20 < 0 (X4).
 - *Limit:* security grows with the number of honest holders, not with time. At launch there are few.
@@ -1409,7 +1416,7 @@ Three ways to make seats cost something were considered. In all three a seat hol
 
 **Proposed: A and B together.** Every seat identity pays F once (A). Among those who have paid, selection weight is the earned bond (B), with a floor so that a new holder can be picked before it has earned. A sets a dollar floor on attack cost from day one. B makes that cost grow with paid use without any market.
 
-**Said plainly:** neither reaches $150k at launch. At 1,000 honest holders and the $25k gate, an attack costs about $20k. Two honest responses, for the owner:
+**Said plainly:** the per-route fee holds against stealing instead of rebuilding. It does not cover an attacker who values a copy for more than its rebuild cost, for example to get there days sooner, and bond B alone does not cover anything at launch. If the owner wants more than the per-route fee, two honest responses:
 - **(i)** keep Draft 51's line that secrecy raises copying cost and is not promised (§14), and say so to buyers and contributors; or
 - **(ii)** have honest seat holders post a USDC fraud bond, burned only on provable fraud. Note that privately recombining a key is not provable (calculator p_detect_read = 0), so this bond deters faults, not reading.
 
@@ -1442,10 +1449,10 @@ The owner's assumption is that the token flywheel fills the map. The test bears 
 - **Issuance:** verified paid dollars over the dollar value of UNB released, per month. Target above 1.
 
 ### 33.11 Open for the owner
-- Entry: A, B, or A and B (proposed), and the fee F ($20 proposed).
+- Entry: A, B, or A and B (proposed), and the fee per route held ($0.91 proposed, $20 minimum).
 - Response to the launch gap: (i) say secrecy is not promised, or (ii) a USDC fraud bond, and its size.
 - r_0, the release per paid dollar (100 proposed).
 - Founder share cap: 5%, 10% or 20%.
 - Fee split: 60/30/10, 60/30/5/5 or 60/35/5.
-- Map-copy value (Q9 uses $100k) and the four unmeasured flywheel inputs in 33.9.
+- Rebuild cost per route ($1.52 from Q9's assumptions; worth measuring on real learning runs) and the four unmeasured flywheel inputs in 33.9.
 - Whether this replaces Draft 51's permanent rule "no UNB is minted after launch" (constitution §7). That would make it a new deployment under Draft 51's own terms.
