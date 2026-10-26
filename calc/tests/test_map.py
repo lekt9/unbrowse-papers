@@ -1,4 +1,4 @@
-"""Map size over time (Lewis, 26 Oct 2026): sites(t) grows from today's count toward the indexable web; R(t), k = 5R/N
+"""Map size over time (Lewis, 26 Oct 2026): sites(t) grows from today's registry toward the indexable web; R(t), k = 5R/N
 and the map prize follow it; rebuild cost per route is measured, scripted or model-driven."""
 import math
 import unittest
@@ -38,8 +38,11 @@ class SitesOverTime(unittest.TestCase):
             self.assertNotIn(k, P)
         self.assertEqual(P.meta["map.ceiling_sites"]["cls"], "MEASURED")
         self.assertEqual(P.meta["map.midpoint_months"]["cls"], "UNMEASURED")
-        self.assertGreater(map_routes(P, 60), 100 * map_routes(P, 0))
-        self.assertEqual(map_peak(P), horizon(P))         # logistic: the last month is the largest
+        self.assertEqual(P["map.growth"], "network")
+        self.assertGreater(map_routes(P, 60), 10 * map_routes(P, 0))
+        logistic = P.with_({"map.growth": "logistic"})
+        self.assertGreater(map_routes(logistic, 60), 100 * map_routes(logistic, 0))
+        self.assertEqual(map_peak(logistic), horizon(logistic))         # logistic: the last month is the largest
 
 
 class RoutesAndPrize(unittest.TestCase):
@@ -51,7 +54,7 @@ class RoutesAndPrize(unittest.TestCase):
             N = P["seats.honest_seats"] * (map_sites(P, t) / P["map.sites0"]) ** P["seats.holder_growth"]
             self.assertAlmostEqual(map_holders(P, t), N)
             self.assertAlmostEqual(routes_per_holder(P, t), 5 * R / N)
-        self.assertEqual(round(map_routes(P, 0)), round(641 * 1.59))
+        self.assertEqual(round(map_routes(P, 0)), round(512 * 1.256))
         fixed = P.with_({"seats.holder_growth": 1.0})
         self.assertAlmostEqual(routes_per_holder(fixed, 60), routes_per_holder(fixed, 0))
 
@@ -63,13 +66,13 @@ class RoutesAndPrize(unittest.TestCase):
         for t in (0, 24, 60, CEILING):
             for r in ("scripted", "model"):
                 self.assertAlmostEqual(map_prize(P, t, r), map_routes(P, t) * route_rebuild(P, r))
-        self.assertAlmostEqual(map_prize(P, CEILING, "model") / map_prize(P, 0, "model"), 216_700_000 / 641)
+        self.assertAlmostEqual(map_prize(P, CEILING, "model") / map_prize(P, 0, "model"), 216_700_000 / 512)
 
-    def test_flywheel_growth_mode(self):
-        P = load().with_({"map.growth": "flywheel"})
-        self.assertAlmostEqual(map_routes(P, 0), 641 * 1.59)
-        r = [map_routes(P, t) for t in range(horizon(P))]
-        self.assertTrue(all(0 < x <= 216_700_000 * 1.59 for x in r))
+    def test_network_growth_mode(self):
+        P = load().with_({"map.growth": "network"})
+        self.assertAlmostEqual(map_routes(P, 0), 512 * 1.256)
+        r = [map_routes(P, t) for t in range(int(P["growth.horizon_months"]))]
+        self.assertTrue(all(0 < x <= 216_700_000 * 1.256 for x in r))
         self.assertGreater(r[-1], r[0])
 
     def test_zipf_closed_form_matches_exact(self):
@@ -90,8 +93,9 @@ class TimeQuestions(unittest.TestCase):
         self.assertIn("ceiling", m1.table)
         self.assertIn("month 48", m1.table)
         r2 = qs["R2"].fn(P)
-        k = dict(r2.numbers)["k = 5R/N, month 0 / 12 / 24 / 48 / 60 / ceiling"].split(" / ")
-        self.assertEqual(len(k), 6)
+        k = dict(r2.numbers)["k = 5R/N, month 0 / month 6 / month 12 / month 24 / month 36 / month 48 / month 60 / "
+                             "ceiling"].split(" / ")
+        self.assertEqual(len(k), 8)
         self.assertTrue(r2.verdict.startswith(("holds", "breaks", "depends")))
 
 

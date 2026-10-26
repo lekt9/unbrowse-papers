@@ -1,10 +1,10 @@
 """R1: the seat ring corrected (26 Oct 2026): hypergeometric capture, shared holders, grinding through ERC-8004."""
 from ..headline import (CEILING, REGIMES, capture_fraction, capture_fraction_binomial, horizon, map_holders, map_peak,
-                        map_prize, map_routes, route_rebuild, routes_per_holder, seats_needed)
+                        map_prize, map_routes, route_rebuild, routes_per_holder, seat_fee, seats_needed)
 from ..models import id_cost
 from ..registry import num, pct, question, Result, table, usd
 from ..ring import grind_cost, grind_mc, grind_registrations, quantiles, realised_shares
-from .map import MAP_PARAMS, POINTS, first_month, fmt_month
+from .map import GROWTH_PARAMS, MAP_PARAMS, POINTS, first_month, fmt_month
 
 MC_ROUTES = 5000    # realised-share Monte Carlo cap: once k = 5R/N >> 1 the spread is set by positions, not routes
 
@@ -111,9 +111,14 @@ def _r2(P, t, regime=None):
     """Ring at month t: N(t) honest positions, attacker positions for half the routes, their cost, and half the map."""
     N = map_holders(P, t)
     m50 = seats_needed(N, 0.5, P["seats.threshold"], P["seats.holders"])
-    cost = m50 * (P["ring.register_usd"] + _record_usd(P))
+    seats = m50 * (P["ring.register_usd"] + _record_usd(P))
+    # per-seat fee (seats.fee_rule = least): reading a route takes t seats, each paying fee + gas per key version
+    fee = (P["seats.threshold"] * (seat_fee(P, regime) + P["gas.write_usd"]) * 0.5 * map_routes(P, t)
+           if P["seats.fee_rule"] == "least" else 0.0)
+    cost = seats + fee
     prize = 0.5 * map_prize(P, t, regime)
-    return {"N": N, "m50": m50, "cost": cost, "prize": prize, "ratio": cost / prize if prize else float("inf")}
+    return {"N": N, "m50": m50, "seats": seats, "fee": fee, "cost": cost, "prize": prize,
+            "ratio": cost / prize if prize else float("inf")}
 
 
 def _r2_margin(P):
@@ -125,19 +130,24 @@ def _r2_margin(P):
           "routes. What does an attacker pay to hold 3 of 5 seats on half the routes (register attacker positions, each "
           "with a seat record), and is that still 1.5x half the map's rebuild value, scripted and model-driven?",
           ["seats.threshold", "ring.register_usd", "refund.min_lines", "fees.fee_usd", "identity.capital_apr",
-           "pos.coc_pfc_margin"] + MAP_PARAMS,
+           "pos.coc_pfc_margin", "seats.fee_rule", "gas.write_usd"] + MAP_PARAMS + [k for k in GROWTH_PARAMS if k not in MAP_PARAMS],
           "min over months 0..60 of (cost of positions for 50% of routes / half the map's rebuild value)",
           ">= 1.5 (CoC/PfC margin)",
           assumptions=[
-              "Map size over time (M1): sites(t) grows from today's indexed count (`map.sites0`, month 0 only) toward the "
-              "indexable web (`map.ceiling_sites`, sourced range 33.9M to 1.49B); speed and shape unmeasured and swept, "
-              "or tied to the token flywheel (`map.growth`). R(t) = sites(t) x `map.routes_per_site`; honest positions "
+              "Map size over time (M1, G1): sites(t) grows from today's registry (`map.sites0` hosts, month 0 only) by the "
+              "two-sided growth model toward the indexable web (`map.ceiling_sites`, sourced range 33.9M to 1.49B), or "
+              "along the old logistic curve (`map.growth`). R(t) = sites(t) x `map.routes_per_site`; honest positions "
               "N(t) = `seats.honest_seats` x (sites(t) / sites0)^`seats.holder_growth`.",
               "Positions for half the routes: fewest attacker positions m with hypergeometric expected capture >= 50% "
               "against N(t) honest positions (`seats_needed`); each costs one registration write plus a kept seat "
               "record (R1's carry on a call deposit).",
               "Half the map's value = 0.5 x R(t) x measured rebuild cost per route. A bigger map raises the prize; more "
-              "honest positions (`seats.holder_growth`) raise the attacker's cost."],
+              "honest positions (`seats.holder_growth`) raise the attacker's cost.",
+              "Per-seat fee (`seats.fee_rule` = least, proposal from the design-variables run, not in Draft 51): reading a "
+              "route needs t = 3 seats and every seat pays ceil(1.5 x rebuild / 3) less gas, plus its gas, per key "
+              "version, so the attacker also pays t x (fee + gas) per route read, R(t) / 2 routes (formal/UnbDesign.lean "
+              "minFee_meets; UnbSeats.attack_cost_ge_three_fees). That term scales with R like the prize, so the ratio "
+              "cannot fall below 1.5 as the map grows. `none` = Draft 51 (registration and records only)."],
           margin=_r2_margin,
           source="Lewis 26 Oct 2026: map size is a function of time; k = 5R/N")
 def r2(P):
@@ -145,43 +155,61 @@ def r2(P):
     for lab, t in POINTS:
         d = _r2(P, t, "scripted")
         dm = _r2(P, t, "model")
-        rows.append((lab, num(map_routes(P, t)), num(d["N"]), num(routes_per_holder(P, t)), num(d["m50"]), usd(d["cost"]),
-                     usd(d["prize"]), f"{d['ratio']:.3g}x", usd(dm["prize"]), f"{dm['ratio']:.3g}x"))
-    t1 = table(["when", "routes R", "honest positions N", "k = 5R/N", "attacker positions for 50%", "cost of those positions",
-                "half the map, scripted", "cost / prize, scripted", "half the map, model-driven", "cost / prize, model-driven"],
-               rows)
+        rows.append((lab, num(map_routes(P, t)), num(d["N"]), num(routes_per_holder(P, t)), num(d["m50"]), usd(d["seats"]),
+                     usd(d["fee"]), usd(d["prize"]), f"{d['ratio']:.3g}x", usd(dm["fee"]), usd(dm["prize"]),
+                     f"{dm['ratio']:.3g}x"))
+    t1 = table(["when", "routes R", "honest positions N", "k = 5R/N", "attacker positions for 50%",
+                "cost of those positions", "seat fees on R/2, scripted", "half the map, scripted", "cost / prize, scripted",
+                "seat fees on R/2, model-driven", "half the map, model-driven", "cost / prize, model-driven"], rows)
     M = P["pos.coc_pfc_margin"]
     fail = {r: first_month(P, lambda t, r=r: _r2(P, t, r)["ratio"] >= M) for r in REGIMES}
     rows2 = []
-    for g in (0.0, 0.5, 1.0):
-        pg = P.with_({"seats.holder_growth": g})
-        rows2.append((f"{g:g}", num(routes_per_holder(pg, 60)), num(routes_per_holder(pg, CEILING)),
-                      *(fmt_month(pg, first_month(pg, lambda t, r=r: _r2(pg, t, r)["ratio"] >= M)) for r in REGIMES)))
-    t2 = table(["holder growth", "k at month 60", "k at ceiling", "cost / prize < 1.5 from, scripted",
-                "cost / prize < 1.5 from, model-driven"], rows2)
+    for rule in ("least", "none"):
+        for g in (0.0, 0.5, 1.0):
+            pg = P.with_({"seats.holder_growth": g, "seats.fee_rule": rule})
+            rows2.append((rule, f"{g:g}", num(routes_per_holder(pg, 60)), num(routes_per_holder(pg, CEILING)),
+                          *(fmt_month(pg, first_month(pg, lambda t, r=r: _r2(pg, t, r)["ratio"] >= M)) for r in REGIMES),
+                          *(f"{_r2(pg, CEILING, r)['ratio']:.3g}x" for r in REGIMES)))
+    t2 = table(["per-seat fee", "holder growth", "k at month 60", "k at ceiling", "cost / prize < 1.5 from, scripted",
+                "cost / prize < 1.5 from, model-driven", "ceiling, scripted", "ceiling, model-driven"], rows2)
     worst = min(_r2(P, t)["ratio"] for t in range(horizon(P) + 1))
     reg = P["mapvalue.regime"]
+    pn = P.with_({"seats.fee_rule": "none"})
+    failn = {r: first_month(pn, lambda t, r=r: _r2(pn, t, r)["ratio"] >= M) for r in REGIMES}
+    fee_txt = (f"With the per-seat fee (`seats.fee_rule` = least: ${seat_fee(P, 'scripted'):.3f} scripted, "
+               f"${seat_fee(P, 'model'):.3f} model-driven, plus ${P['gas.write_usd']:.3f} gas per seat) the attacker also "
+               f"pays t x (fee + gas) on every route it reads, which grows with R like the prize: cost / prize is "
+               f"{_r2(P, 0, 'scripted')['ratio']:.3g}x / {_r2(P, 0, 'model')['ratio']:.3g}x at month 0 and "
+               f"{_r2(P, CEILING, 'scripted')['ratio']:.3g}x / {_r2(P, CEILING, 'model')['ratio']:.3g}x at the ceiling "
+               f"(scripted / model-driven), below 1.5 from {fmt_month(P, fail['scripted'])} scripted and "
+               f"{fmt_month(P, fail['model'])} model-driven. "
+               if P["seats.fee_rule"] == "least" else "Under Draft 51 (`seats.fee_rule` = none) there is no per-seat fee. ")
     return Result(
         answer=(f"k = 5R/N grows with the map: {num(routes_per_holder(P, 0))} routes per honest position at month 0, "
                 f"{num(routes_per_holder(P, 12))} at month 12, {num(routes_per_holder(P, 60))} at month 60 and "
                 f"{num(routes_per_holder(P, CEILING))} at the ceiling (holder growth {P['seats.holder_growth']:g}). Holding "
                 f"3 of 5 seats on half the routes takes {num(_r2(P, 0)['m50'])} attacker positions at month 0 "
-                f"({usd(_r2(P, 0)['cost'])}) and {num(_r2(P, CEILING)['m50'])} at the ceiling "
-                f"({usd(_r2(P, CEILING)['cost'])}). Against half the map's rebuild value that is "
-                f"{_r2(P, 0, 'scripted')['ratio']:.3g}x / {_r2(P, 0, 'model')['ratio']:.3g}x at month 0 and "
-                f"{_r2(P, CEILING, 'scripted')['ratio']:.3g}x / {_r2(P, CEILING, 'model')['ratio']:.3g}x at the ceiling "
-                f"(scripted / model-driven). It falls below 1.5 from {fmt_month(P, fail['scripted'])} scripted and "
-                f"{fmt_month(P, fail['model'])} model-driven: the prize grows with R, the cost only with N."),
-        verdict=("holds" if worst >= M else "breaks") + f" over months 0-{horizon(P)} ({reg} rebuild): worst cost / prize "
-                f"{worst:.3g}x",
+                f"({usd(_r2(P, 0)['seats'])}) and {num(_r2(P, CEILING)['m50'])} at the ceiling "
+                f"({usd(_r2(P, CEILING)['seats'])}). " + fee_txt +
+                f"Positions alone (Draft 51, no fee) give {_r2(pn, 0, 'scripted')['ratio']:.3g}x / "
+                f"{_r2(pn, 0, 'model')['ratio']:.3g}x at month 0 and {_r2(pn, CEILING, 'scripted')['ratio']:.3g}x / "
+                f"{_r2(pn, CEILING, 'model')['ratio']:.3g}x at the ceiling, below 1.5 from "
+                f"{fmt_month(pn, failn['scripted'])} scripted and {fmt_month(pn, failn['model'])} model-driven: the prize "
+                f"grows with R, the positions' cost only with N."),
+        verdict=("holds" if worst >= M else "breaks") + f" over months 0-{horizon(P)} ({reg} rebuild, per-seat fee "
+                f"{P['seats.fee_rule']}): worst cost / prize {worst:.3g}x",
         metric=worst, table=t1 + "\n\n" + t2,
-        numbers=[("k = 5R/N, month 0 / 12 / 24 / 48 / 60 / ceiling",
+        numbers=[("k = 5R/N, " + " / ".join(l for l, _ in POINTS),
                   " / ".join(num(routes_per_holder(P, t)) for _, t in POINTS)),
                  ("attacker positions for 50%, month 0 / 60 / ceiling",
                   f"{num(_r2(P, 0)['m50'])} / {num(_r2(P, 60)['m50'])} / {num(_r2(P, CEILING)['m50'])}"),
+                 ("per-seat fee, scripted / model-driven (plus gas)",
+                  f"${seat_fee(P, 'scripted'):.3f} / ${seat_fee(P, 'model'):.3f} (+ ${P['gas.write_usd']:.3f})"),
                  ("cost / half-map, scripted, month 0 / 60 / ceiling",
                   " / ".join(f"{_r2(P, t, 'scripted')['ratio']:.3g}x" for t in (0, 60, CEILING))),
                  ("cost / half-map, model-driven, month 0 / 60 / ceiling",
                   " / ".join(f"{_r2(P, t, 'model')['ratio']:.3g}x" for t in (0, 60, CEILING))),
                  ("below 1.5 from, scripted / model-driven",
-                  f"{fmt_month(P, fail['scripted'])} / {fmt_month(P, fail['model'])}")])
+                  f"{fmt_month(P, fail['scripted'])} / {fmt_month(P, fail['model'])}"),
+                 ("without the fee (Draft 51): below 1.5 from, scripted / model-driven",
+                  f"{fmt_month(pn, failn['scripted'])} / {fmt_month(pn, failn['model'])}")])

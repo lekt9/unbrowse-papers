@@ -1,17 +1,18 @@
 """F1-F6: the dynamic token flywheel against pos_seats security (Lewis, 26 Oct 2026: "ignore current coverage, our
 assumption is the token flywheel populates the map").
 
-Monthly, 60 steps (headline.flywheel_path, mirrored in index.html): earned-only issuance per verified paid dollar
-(fixed 1B cap, halving every 48 months, the rest burns) pays contributors; pay against entry cost / payback draws or
-loses them; they add routes (thinning as the reachable web fills) and maintain them; Zipf coverage of demand and
-quality draw agents (logistic); paid use x value band / circulating UNB is the anchor price, a momentum premium and
-seeded shocks move price around it; earned UNB staked by non-insiders is seat stake; CoC/PfC is Q8/Q9's worst case
-(read keys, exit, no slash) against Q9's map value. Central path = no price noise; robustness = 40 seeds."""
+Monthly, 60 steps (headline.flywheel_path, mirrored in index.html), on the two-sided growth model (G1): published
+sites draw agents, agents' shared learns add routes, paid route calls fund contributors through the fee split and
+earned-only issuance per verified paid dollar (fixed 1B cap, halving every 48 months, the rest burns), contributors add
+routes down to the depth paid use pays for, unmaintained routes break; paid use x value band / circulating UNB is the
+anchor price, a momentum premium and seeded shocks move price around it; earned UNB staked by non-insiders is seat stake;
+CoC/PfC is Q8/Q9's worst case (read keys, exit, no slash) against Q9's map value, plus per-seat fees under
+seats.fee_rule = least (headline.fee_ratio). Central path = no price noise; robustness = 40 seeds."""
 import math
 
-from ..headline import flywheel_path
+from ..headline import fee_ratio, flywheel_path
 from ..registry import num, pct, question, Result, table, usd
-from .map import MAP_PARAMS
+from .map import GROWTH_PARAMS, MAP_PARAMS
 
 FROM = 12                     # the brief: ratio >= 1.5 at every month after month 12
 SPEEDS = (("slow", 0.5), ("base", 1.0), ("fast", 2.0))
@@ -23,20 +24,26 @@ FW_PARAMS = ["flywheel.speed", "flywheel.value_band", "flywheel.launch_float_unb
              "flywheel.entry_cost_usd", "flywheel.payback_months", "flywheel.elasticity", "flywheel.churn",
              "flywheel.contributor_pool", "flywheel.routes_per_contributor_month", "flywheel.maintain_per_contributor",
              "flywheel.route_decay", "flywheel.web_zipf_s", "flywheel.quality",
-             "flywheel.agent_market", "flywheel.agent_speed", "flywheel.calls_full", "flywheel.fee_elasticity",
+             "flywheel.agent_market", "flywheel.calls_full", "flywheel.fee_elasticity",
              "flywheel.founder_cap", "flywheel.founder_in_seats", "flywheel.release_rule", "earned.cap_unb",
              "earned.halving_months", "earned.stake_share", "issuance.per_paid_usd", "supply.launch_price", "fees.fee_usd",
-             "fees.split", "market.agents", "market.contributors", "market.founder_share",
+             "fees.split", "market.contributors", "market.founder_share", "seats.fee_rule", "seats.threshold", "gas.write_usd",
              "pos.coc_pfc_margin", "pos.resample", "pos.p_detect_read", "pos.p_detect_fault", "pos.otc_spread",
-             "pool.depth_usd", "identity.capital_apr"] + [k for k in MAP_PARAMS if k.startswith(("map.", "mapvalue."))]
+             "pool.depth_usd", "identity.capital_apr"] + [k for k in MAP_PARAMS if k.startswith(("map.", "mapvalue."))] + \
+            [k for k in GROWTH_PARAMS if k not in MAP_PARAMS]
 
 ASSUME = [
     "Lewis gave no contributor counts or agent market: `flywheel.agent_market`, `flywheel.contributor_pool` and the "
     "contributor response are assumptions that need his numbers; F1 sweeps them.",
-    "The map is not fixed. It starts from today's indexed sites (`map.sites0` x `map.routes_per_site`, month 0 only) "
-    "with the pilot's 20 contributors and 1,000 agents, and the flywheel grows it toward the indexable web "
-    "(`map.ceiling_sites`: Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to "
-    "Netcraft's 1.49B hostnames). Coverage = share of agent demand (Zipf s = 0.9 over that web) on mapped sites.",
+    "The map is not fixed. It starts from today's registry (`map.sites0` hosts x `map.routes_per_site`, month 0 only) "
+    "with 20 contributors and today's measured demand (MAU, inflow, churn, calls, learns and share rate from prod "
+    "telemetry, 26 Oct 2026), and grows by the two-sided model (G1) toward the indexable web (`map.ceiling_sites`: "
+    "Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B "
+    "hostnames). Coverage = share of agent demand (Zipf over that web) on mapped sites, starting at the measured 5.8%.",
+    "Per-seat fee (`seats.fee_rule` = least, a proposal from the design-variables run): every seat pays "
+    "ceil(1.5 x rebuild / 3) less gas per key version, so reading a route through seats costs at least 1.5x its rebuild "
+    "cost (formal/UnbDesign.lean minFee_meets, branch analysis/design-variables-2026-10-26); that term is added to the "
+    "stake's CoC/PfC at every month. `none` = Draft 51.",
     "Anchor price = value band x annualised paid use / circulating UNB (launch float + every release). Price starts at the "
     "launch price; the premium over the anchor decays at `hype_persist` a month and gains `hype_gain` x log growth of paid "
     "use (momentum).",
@@ -170,7 +177,7 @@ def f1(P):
     mc = _mc(P)
     return Result(
         answer=((f"Yes at the {P['mapvalue.regime']} rebuild cost: the map is worth only {usd(b['map_usd'][0])} at month 0 "
-                 f"and {usd(b['map_usd'][-1])} at month 59, so earned stake stays ahead; CoC/PfC is {b['ratio'][12]:.3f} at "
+                 f"and {usd(b['map_usd'][-1])} at month 59, so earned stake and per-seat fees stay ahead; CoC/PfC is {b['ratio'][12]:.3f} at "
                  f"month 12. It peaks" if m >= M else
                  f"No, not throughout. The race is lost early, won in the middle and drifts back at maturity. Seat stake "
                  f"starts at zero (earned-only) while the map is already worth {usd(b['map_usd'][0])}, so CoC/PfC is "
@@ -187,7 +194,7 @@ def f1(P):
                 f"agent market, splits a fixed release among more contributors, and churn drains their stake."
                 if cur["fast"]["ratio"][-1] < b["ratio"][-1] else "") +
                 f" Over 40 price-shock seeds the base ratio at month 59 is {mc[1][0]:.2f} / {mc[1][1]:.2f} / "
-                f"{mc[1][2]:.2f} (p10 / p50 / p90); {pct(mc[2])} of seeds end below {M}." + _regime_note(P)),
+                f"{mc[1][2]:.2f} (p10 / p50 / p90); {pct(mc[2])} of seeds end below {M}." + _regime_note(P) + _fee_note(P)),
         verdict=("holds" if m >= M else f"breaks below {M} from month {fb} (lowest after month 12 {m:.3f}); last below "
                  f"in month {lb}"),
         metric=m, table=t1 + "\n\n" + t2 + "\n\n" + t3,
@@ -198,6 +205,18 @@ def f1(P):
                  ("staked share of circulating UNB, month 59", pct(st, 1)),
                  ("lowest CoC/PfC after month 12, base, scripted / model-driven",
                   " / ".join("%.3f" % min_after(path(central(P.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")))])
+
+
+def _fee_note(P):
+    """F1-F6 ratios include the per-seat fee under seats.fee_rule = least; say how much, and what stake alone gives."""
+    if P["seats.fee_rule"] != "least":
+        return " No per-seat fee (`seats.fee_rule` = none, Draft 51): the ratio is the stake's alone."
+    pn = P.with_({"seats.fee_rule": "none"})
+    alone = {r: min_after(path(central(pn.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")}
+    return (f" The ratio includes the per-seat fee (`seats.fee_rule` = least): t x (fee + gas) / rebuild = "
+            f"{fee_ratio(P, 'scripted'):.4g} scripted and {fee_ratio(P, 'model'):.4g} model-driven at every month, on top "
+            f"of the stake's CoC/PfC. Stake alone (Draft 51, no fee) gives a lowest after month 12 of "
+            f"{alone['scripted']:.3f} scripted and {alone['model']:.3f} model-driven.")
 
 
 # ------------------------------------------------------------ F2
@@ -357,7 +376,8 @@ def f3(P):
 
 # ------------------------------------------------------------ F4
 def _f4(P):
-    stalled = P.with_({"flywheel.agent_speed": 0.0})
+    stalled = P.with_({"growth.discovery_elasticity": 0.0, "growth.referral_month": 0.0,
+                       "growth.churn_month": P["growth.inflow_month"] / P["growth.agents0"]})
     helium = stalled.with_({"flywheel.release_rule": "schedule"})
     return path(central(stalled)), path(central(helium)), path(central(helium.with_({"flywheel.hype_persist": 0.98})))
 

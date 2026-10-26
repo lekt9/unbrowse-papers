@@ -67,7 +67,8 @@ class Audit(unittest.TestCase):
     def test_counts_before_and_after(self):
         before, after = inputs.counts(load())
         self.assertEqual(sum(before.values()), 155)                 # 4316407 had 155 entries
-        self.assertEqual(sum(after.values()) - sum(before.values()), 10 - len(inputs.REMOVED))   # 10 added, 7 removed
+        # ba4f95e added 10 and removed 7; the growth model added 11 (growth.*, seats.fee_rule) and removed 1
+        self.assertEqual(sum(after.values()) - sum(before.values()), 21 - len(inputs.REMOVED))
         self.assertEqual(sum(after.values()), len(load()))
         self.assertIn("## Count per class", inputs.render(load()))
 

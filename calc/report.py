@@ -83,11 +83,13 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
          "calc/INPUTS.md. Holds/breaks in the status is the question's Metric against its threshold; for a 'depends' "
          "verdict that is the scenario the Metric line names (Q4: contributors reprice, so FIRM breaks). E*/S* "
          "reproductions are swept over params.toml inputs only; market_mc.py internals are not swept.", "",
-         "Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 641 indexed sites (month 0 "
-         "only) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July 2026, swept from Common Crawl's "
-         "33.9M registered domains to Netcraft's 1.49B hostnames) along a curve whose speed and shape are unmeasured and "
-         "swept, or along the token flywheel (M1). Every map-dependent question reports months 0, 12, 24, 48, 60 and the "
-         "ceiling. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 "
+         "Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 512 registry hosts (month 0 "
+         "only; the API's 641-643 counts tools) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July "
+         "2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B hostnames) by the two-sided growth "
+         "model fitted to prod telemetry (G1: published sites draw agents, agents' learns and paid calls add routes, "
+         "routes break), or along the old logistic curve (M1). Every map-dependent question reports months 0, 6, 12, 24, "
+         "36, 48, 60 and the ceiling. The per-seat fee (`seats.fee_rule` = least, a proposal) is in R2, G2 and F1-F6. "
+         "Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 "
          "(Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, "
          "spec §33). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay "
          "byte-identical to the archived runs; the re-run questions use R(t).", ""]
@@ -107,7 +109,7 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
         L.append(f"| {qid} | {R[qid].title} | {r.verdict} | {st} | {sf} |")
     L.append("")
     L.append(missed.render(R, P, results))
-    groups = [("map", "Map size over time: sites(t) toward the indexable web, M1"), ("chat", "Lewis's questions, 26 Oct"), ("redteam", "Red team S1-S8, reproduced and re-run"),
+    groups = [("map", "Map size over time: sites(t) toward the indexable web, M1"), ("growth", "Two-sided growth fitted to prod telemetry (G1) and the per-seat fee as the map grows (G2)"), ("chat", "Lewis's questions, 26 Oct"), ("redteam", "Red team S1-S8, reproduced and re-run"),
               ("market", "Market Monte Carlo E1-E9, reproduced and re-run"), ("past", "Past assumptions and questions"),
               ("new", "New failure modes"), ("pos", "Proof-of-stake key-holder seats (pos_seats), Q8-Q14"),
               ("analysis", "Questions from the token-thesis analysis run, X1-X4"),

@@ -36,29 +36,42 @@ parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/
 | `inputs.py` | writes `INPUTS.md`: every input with class, source, range, and (after `all`) the verdicts it flips |
 | `undecided.py` | UNDECIDED pass: sweeps every UNMEASURED (and spread MEASURED) input per question, bisects flips, joint worst corner; FIRM holds/breaks/depends or UNDECIDED, plus the input to settle first |
 | `ring.py` | ERC-8004 agentId placement (sequential), register-and-discard grinding (13H/12), hypergeometric capture, shared holders on one ring |
-| `headline.py` | core formulas mirrored in JS by `index.html` (map size over time `sites_at` / `map_routes` / `map_prize`, pool, seats, cold start, pledge path, issuance, bond cost, refund padding, pos_seats committee math, exit loss, CoC/PfC, minimum seat stake, map value, the monthly token flywheel `flywheel_path`) |
+| `growth.py` | comparable networks' sourced growth (npm, PyPI, Wikipedia, OpenStreetMap, Hugging Face, ProgrammableWeb), their median early doubling, the DAU fit from saved telemetry, churn that matches the comparables (`churn_for_doubling`), loop doubling over measured spreads; literature for the growth model |
+| `data/` | `telemetry-2026-10-26.json`: prod admin aggregates (people only, no accounts or emails) the `[growth]` inputs cite |
+| `headline.py` | core formulas mirrored in JS by `index.html` (map size over time `sites_at` / `network_path` / `map_routes` / `map_prize`, per-seat fee `seat_fee` / `fee_ratio`, `loop_doubling`, pool, seats, cold start, pledge path, issuance, bond cost, refund padding, pos_seats committee math, exit loss, CoC/PfC, minimum seat stake, map value, the monthly token flywheel `flywheel_path`) |
 | `pos.py` | pos_seats models: insider blocks, earned-only halving release, withholding under leak vs benching, buying fixed UNB for stake |
 | `models.py` | pool with other traders, accumulation, lending and dumps, identity cost, unit of account, vesting, split and self-pay, locks |
 | `legacy.py` | red team S1-S8 recomputed with calc's models (byte-identical to `archive/sim/redteam_sim.out`) |
 | `market_mc.py` | vendored verbatim from `archive/sim/market_mc.py` (E1-E9); do not edit |
 | `market51.py` | E1-E9 comparison with `archive/sim/RESULTS.md`, and Draft 51 variants |
 | `registry.py` | `Question` / `Result`, formatting |
-| `questions/` | `map.py` M1 (map size over time; shared `POINTS`, `MAP_PARAMS`), `chat.py` Q1-Q7, `pos.py` Q8-Q14 (proof-of-stake seats), `analysis.py` X1-X4 (token-thesis run's questions), `flywheel.py` F1-F6 (dynamic flywheel vs seat security), `ring.py` R1 (ring placement and grinding), R2 (ring seats as the map grows, k = 5R/N), `redteam.py` S0-S8, `market.py` E0-E9, `past.py` P1-P12, `new.py` N1-N4 |
+| `questions/` | `map.py` M1 (map size over time; shared `POINTS`, `MAP_PARAMS`, `GROWTH_PARAMS`), `growth.py` G1 (two-sided growth vs comparables) and G2 (per-seat fee month table, attack cost / prize to the ceiling), `chat.py` Q1-Q7, `pos.py` Q8-Q14 (proof-of-stake seats), `analysis.py` X1-X4 (token-thesis run's questions), `flywheel.py` F1-F6 (dynamic flywheel vs seat security), `ring.py` R1 (ring placement and grinding), R2 (ring seats as the map grows, k = 5R/N), `redteam.py` S0-S8, `market.py` E0-E9, `past.py` P1-P12, `new.py` N1-N4 |
 | `missed.py` | (a) changed results, (b) flip points, (c) sweep-found failure modes, (d) paper claims |
 | `report.py`, `__main__.py` | text block per question, REPORT.md, CLI |
-| `tests/` | unittest; `test_map.py` R(t), k and prize; JS/Python parity on 9 parameter sets plus the full 60-month flywheel path on 3; reproduction of S1-S8 and E4/E6/E7 (E1-E9 with `CALC_SLOW=1`) |
+| `tests/` | unittest; `test_map.py` R(t), k and prize; `test_growth.py` exponential early phase at the comparables' rate, ceiling respected, loop doubling vs the simulated loop, least fee tight and attack cost / prize >= 1.5 to the ceiling; JS/Python parity on 9 parameter sets plus the full 60-month flywheel path on 3; reproduction of S1-S8 and E4/E6/E7 (E1-E9 with `CALC_SLOW=1`) |
 
 ## Map size over time and the map prize
 
-The map is never the live site count. `sites(t)` (`headline.sites_at`, a Richards curve) starts at today's indexed sites
-(`map.sites0` = 641, GET unbrowse.ai/api/v1/sites 2026-10-26, month 0 only) and grows toward the indexable web
-(`map.ceiling_sites`: Netcraft active sites July 2026, about 216.7M; swept from Common Crawl CC-MAIN-2026-21's 33.9M
-registered domains to Netcraft's 1,494,915,628 hostnames; Verisign DNIB Q2 2026 401.6M registrations as a cross-check).
-Speed (`map.midpoint_months`, month of half the ceiling) and shape (`map.shape`) are UNMEASURED and swept;
-`map.growth = flywheel` takes routes from the token flywheel instead (growth tied to agents' paid use). R(t) = sites(t) x
-`map.routes_per_site` (measured 1.18-3.12). Honest seat positions N(t) = `seats.honest_seats` x (sites(t) /
-sites0)^`seats.holder_growth`; k = 5R/N. Checkpoints: months 0, 12, 24, 48, 60 and the ceiling (`questions/map.py`
-`POINTS`); "first month below" searches to month 1,200.
+The map is never the live site count. `sites(t)` starts at today's registry (`map.sites0` = 512 hosts passing checks,
+1.256 tools each, prod admin overview 2026-10-26; GET unbrowse.ai/api/v1/sites' total of 641-643 counts tools, not sites)
+and grows toward the indexable web (`map.ceiling_sites`: Netcraft active sites July 2026, about 216.7M; swept from Common
+Crawl CC-MAIN-2026-21's 33.9M registered domains to Netcraft's 1,494,915,628 hostnames; Verisign DNIB Q2 2026 401.6M
+registrations as a cross-check). Default `map.growth = network`: the two-sided model (`headline.flywheel_path` run for
+`growth.horizon_months` on its noise-free path, cached in `network_path`). Published sites draw agents (inflow x
+((1 - phi) + phi (S/S0)^eta)), agents refer agents and churn, agents' learns are shared to the registry, paid calls fund
+contributors who add routes down to the depth paid use pays for, unmaintained routes break; coverage of demand is the Zipf
+mass of the covered sites. Couplings in `[growth]` are measured from prod telemetry (`data/telemetry-2026-10-26.json`)
+except `discovery_elasticity`; breakage, agent market and contributor response are swept. G1 compares the result with six
+comparable networks (`growth.py`). `map.growth = logistic` keeps the old Richards curve (`map.midpoint_months`,
+`map.shape`, read only then). R(t) = sites(t) x `map.routes_per_site` (measured 1.137-1.59). Honest seat positions N(t) =
+`seats.honest_seats` x (sites(t) / sites0)^`seats.holder_growth`; k = 5R/N. Checkpoints: months 0, 6, 12, 24, 36, 48, 60
+and the ceiling (`questions/map.py` `POINTS`); "first month below" searches to month 1,200.
+
+Per-seat fee (`seats.fee_rule` = least, a proposal from the design-variables run, not Draft 51): each seat pays
+ceil(1.5 x rebuild / 3) micro-dollars less its gas per key version (`seat_fee`; formal/UnbDesign.lean `minFee_meets`,
+`minFee_least` on branch analysis/design-variables-2026-10-26). An attacker reading a route pays t x (fee + gas), so
+`fee_ratio` = t x (fee + gas) / rebuild (105.9 scripted, 1.5 model-driven) is added to R2's attack cost, to G2's, and to
+the flywheel's CoC/PfC at every month. `none` = Draft 51.
 
 Map value is the rebuild cost: R(t) x measured cost to relearn one route, in two regimes shown side by side
 (`mapvalue.regime` picks the one a verdict uses; the UNDECIDED pass sweeps both): scripted merged engine $0.00017 a route
@@ -77,13 +90,15 @@ Q8-Q14 always compare all three. Epoch = 1 day. Reading keys through colluding h
 
 ## Flywheel (F1-F6)
 
-`flywheel_path(P)` steps 60 months: earned-only release per verified paid dollar (halving budget, rest burns) pays
-contributors against `entry_cost_usd / payback_months`; they add and maintain routes; Zipf demand coverage and quality
-draw agents (logistic toward `agent_market`); anchor price = `value_band` x annual paid use / circulating UNB, plus a
+`flywheel_path(P)` steps 60 months on the two-sided growth model: earned-only release per verified paid dollar (halving
+budget, rest burns) and the fee split pay contributors against `entry_cost_usd / payback_months`; they add routes to the
+paid depth and maintain them; agents follow measured inflow, referral and churn, with discovery scaling with published
+sites, up to `agent_market`; anchor price = `value_band` x annual paid use / circulating UNB, plus a
 momentum premium and seeded shocks (Park-Miller, identical in JS); non-insider earned UNB staked is seat stake; CoC/PfC
 is Q9's worst case. Questions use the noise-free path (`noise_vol` 0) and report 40 seeds for robustness. Contributor
-counts and agent market are assumptions awaiting Lewis's numbers; the reachable web is `map.ceiling_sites` (sourced) and
-the map starts at `map.sites0`; F1 sweeps them and both rebuild regimes.
+counts and agent market are assumptions awaiting Lewis's numbers; agent demand is measured (`[growth]`); the reachable web
+is `map.ceiling_sites` (sourced) and the map starts at `map.sites0`; F1 sweeps them and both rebuild regimes. Ratios
+include the per-seat fee under `seats.fee_rule` = least; F1 also reports stake alone.
 
 ## Invariants
 

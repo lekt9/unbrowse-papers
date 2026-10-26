@@ -174,7 +174,7 @@ MAP_SWEEP = (1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000)
 
 
 @question("Q9", "pos", "Map-copy value as the map grows, and the seat stake that makes copying it unprofitable",
-          "What is copying the whole map worth at months 0 / 12 / 24 / 48 / 60 and at the ceiling (its rebuild cost, scripted "
+          "What is copying the whole map worth at months 0 / 6 / 12 / 24 / 36 / 48 / 60 and at the ceiling (its rebuild cost, scripted "
           "and model-driven; revenue a competitor could take shown for comparison), and what total honest seat stake gives "
           "CoC/PfC >= 1.5 at each point, today and after -80%?",
           MAP_PARAMS + ["mapvalue.browser_step_ms", "mapvalue.replay_ms",

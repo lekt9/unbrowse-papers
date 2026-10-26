@@ -21,6 +21,9 @@ REMOVED = {
     "mapvalue.llm_usd_attempt": ("MEASURED", "$0.159 model cost per attempt; replaced by the measured rebuild cost"),
     "mapvalue.learn_session_s": ("MEASURED", "41.4 s per learn session; replaced by the measured rebuild cost"),
     "mapvalue.browser_usd_hour": ("MEASURED", "$0.09 a browser hour; replaced by the measured rebuild cost"),
+    # removed with the two-sided growth model (26 Oct 2026, after ba4f95e)
+    "flywheel.agent_speed": ("UNMEASURED", "0.15 logistic agent adoption a month toward market x coverage x quality, "
+                                           "unsourced; replaced by measured inflow, churn and referral ([growth])"),
 }
 
 
@@ -67,7 +70,9 @@ def render(P, und=None, R=None):
           "`ceiling_sites` measured with sources, `routes_per_site` moved, `midpoint_months`, `shape` and `growth` "
           "unmeasured and swept), `seats.holder_growth` (unmeasured), `mapvalue.rebuild_scripted_usd` and "
           "`mapvalue.rebuild_model_usd` (measured, 35 live sites, 26 Oct 2026) and `mapvalue.regime` (unmeasured, both "
-          "shown).", "",
+          "shown); then, with the two-sided growth model (26 Oct 2026), `[growth]` (8 measured from prod telemetry, "
+          "calc/data/telemetry-2026-10-26.json; `discovery_elasticity` unmeasured; `horizon_months` model) and "
+          "`seats.fee_rule` (unmeasured, decide).", "",
           "## Changed on 26 Oct 2026", "", "| input | was | now | source |", "|---|---|---|---|"]
     for k, m in P.meta.items():
         if "was" in m:
