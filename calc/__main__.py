@@ -1,0 +1,60 @@
+"""python -I -m calc ask Q5 | run --set k=v ... Q5 | all [--fast] | list | params | headline"""
+import argparse
+import json
+import pathlib
+import sys
+
+if __package__ in (None, ""):          # allow `python -I calc` from the repo root
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+    __package__ = "calc"
+
+from .params import load, parse_set          # noqa: E402
+from .registry import load_all               # noqa: E402
+from . import report                         # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -I -m calc", description="Unbrowse / UNB economy calculator")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("ask", help="answer one registered question with Draft 51 defaults")
+    a.add_argument("id")
+    r = sub.add_parser("run", help="answer one question with parameters changed")
+    r.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    r.add_argument("id")
+    al = sub.add_parser("all", help="re-run every question and write calc/REPORT.md")
+    al.add_argument("--fast", action="store_true", help="skip slow questions (E0, ~70 s)")
+    al.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    sub.add_parser("list", help="list question ids")
+    sub.add_parser("params", help="list every parameter with its value and source")
+    h = sub.add_parser("headline", help="print the numbers index.html shows, as JSON")
+    h.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    args = ap.parse_args(argv)
+
+    P = load()
+    R = load_all()
+    if args.cmd in ("ask", "run"):
+        if args.cmd == "run":
+            P = parse_set(P, args.set)
+        q = R.get(args.id.upper()) or R.get(args.id)
+        if q is None:
+            sys.exit(f"unknown question {args.id!r}; try: python -I -m calc list")
+        print(report.block(q, q.fn(P), P))
+    elif args.cmd == "all":
+        P = parse_set(P, args.set)
+        path, R, res = report.write_report(P, fast=args.fast)
+        bad = sum(1 for x in res.values() if x.verdict.startswith("breaks"))
+        print(f"{len(res)} questions re-run; {bad} break, "
+              f"{sum(1 for x in res.values() if x.verdict == 'holds')} hold, the rest depend. Report: {path}")
+    elif args.cmd == "list":
+        for qid, q in R.items():
+            print(f"{qid:5} {q.group:8} {q.title}")
+    elif args.cmd == "params":
+        for k in P:
+            print(f"{k} = {P[k]!r}  # {P.src[k]}")
+    elif args.cmd == "headline":
+        from .headline import headline
+        print(json.dumps(headline(parse_set(P, args.set)), indent=1, default=str))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,127 @@
+# Every number the calculator uses. Defaults = Whitepaper Draft 51 (95e0bf7, 26 Oct 2026).
+# Each entry: v = value, src = where it comes from. "assumption" means no paper source;
+# the text after it says who or what it comes from. Override any entry on the CLI:
+#   python -I -m calc run --set fees.fee_usd=0.001 q6
+# Names are section.key.
+
+[supply]
+total_unb      = { v = 1_000_000_000, src = "§12 Table 14" }
+pool_share     = { v = 0.50, src = "§12 Table 14 (public pool)" }
+treasury_share = { v = 0.30, src = "§12 Table 14" }
+fdry_share     = { v = 0.10, src = "§12 Table 14 (memory 24 Oct says moved to reserve; paper still airdrop)" }
+reserve_share  = { v = 0.10, src = "§12 Table 14" }
+launch_price   = { v = 0.001, src = "assumption: spec §20.3 $1M FDV planning value, never public" }
+issuance_after_launch = { v = 0.0, src = "§7 constitution: no UNB minted after launch" }
+
+[fees]
+fee_usd        = { v = 0.01, src = "Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001)" }
+split          = { v = "60/30/10", src = "Annex B (60/30/5/5 and 60/35/5 are Annex D forks)" }
+skill_split_author = { v = 0.90, src = "Annex B" }
+pool_fee       = { v = 0.005, src = "Annex B: 0.5% per swap, proposed" }
+company_flat_fee = { v = 0.0, src = "assumption: Lewis 24 Oct asked for flat 3% of UNB volume; not in paper, 0 by default" }
+unit           = { v = "unb", src = "§10/§12: prices set in UNB (alternatives usd_quoted, usdc)" }
+reprice_days   = { v = 14, src = "assumption: contributors reprice UNB fees within ~2 weeks of a move (settlement sim 22 Oct used 14 days)" }
+hosted_price_usd = { v = 0.001, src = "memory 24 Oct: hosted browser $10 per 10k calls" }
+
+[gas]
+write_usd      = { v = 0.006, src = "§12: about $0.006 per write observed on Arc" }
+lines_per_claim = { v = 10_000, src = "assumption: red team S3 batch size" }
+
+[pledge]
+list_floor_usd = { v = 1.0, src = "Annex B P_list floor" }
+hold_floor_usd = { v = 0.10, src = "Annex B P_hold floor" }
+k_months       = { v = 1.0, src = "Annex B k = 1" }
+withheld_share = { v = 0.50, src = "Annex B: 50% of each claim into a short pledge" }
+unbond_epochs  = { v = 30, src = "Annex B, proposed" }
+mode           = { v = "usd_anchored", src = "§9 (alternative unb_proportional = Lewis 26 Oct Q4)" }
+deposit_usd    = { v = 5.0, src = "§12: $5 eligibility deposit for trial credits" }
+
+[refund]
+min_lines      = { v = 20, src = "Annex B refund right / A23" }
+min_sites      = { v = 3, src = "Annex B / A23" }
+min_epochs     = { v = 2, src = "Annex B / A23" }
+max_fail_rate  = { v = 0.25, src = "Annex B / A23" }
+honest_fail_mean = { v = 0.08, src = "assumption: E4 Beta(2,23)" }
+
+[seats]
+threshold      = { v = 3, src = "Annex B key threshold 3 of 5" }
+holders        = { v = 5, src = "Annex B" }
+honest_seats   = { v = 200, src = "assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept)" }
+seat_bond_usd  = { v = 10.0, src = "assumption: Lewis 26 Oct 'bought, locked UNB for key-share seats'; no amount set" }
+target_route_share = { v = 0.5, src = "Lewis 26 Oct: 3 of 5 seats on 50% of routes" }
+target_cost_usd = { v = 10_000, src = "Lewis 26 Oct: capture must cost > $10k at launch depth" }
+evict_max_epochs = { v = 32, src = "Annex B withholding holders" }
+
+[pool]
+depth_usd      = { v = 100_000, src = "assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k" }
+twap_days      = { v = 1.0, src = "assumption: TWAP window not set in paper" }
+revert_per_day = { v = 0.10, src = "assumption: share of a price gap other traders close per day" }
+panic_follow   = { v = 0.5, src = "assumption: UNB others sell per UNB the attacker dumps" }
+
+[lending]
+available      = { v = false, src = "assumption: no UNB lending market at launch" }
+borrow_apr     = { v = 0.20, src = "assumption" }
+max_borrow_share_of_pool = { v = 0.30, src = "assumption: lendable UNB as share of pool UNB" }
+
+[identity]
+sponsored_writes = { v = 3, src = "Annex B" }
+sponsor_budget_day = { v = 50.0, src = "Annex B" }
+credit_usd     = { v = 0.10, src = "Annex B" }
+credit_budget_day = { v = 20.0, src = "Annex B" }
+domain_usd_year = { v = 10.0, src = "assumption: cost of one domain a year" }
+personhood_usd = { v = 5.0, src = "assumption: grey-market price of one verified person" }
+capital_apr    = { v = 0.10, src = "assumption: attacker's cost of capital" }
+
+[market]
+agents         = { v = 1000, src = "Annex E: about 1,000 pilot agents" }
+sites          = { v = 641, src = "§16 / Draft 50: live registry 641 sites" }
+routes_per_site = { v = 3.12, src = "assumption: 2,000 routes / 641 sites (red team S1)" }
+routes_per_agent_month = { v = 20, src = "assumption: red team S1" }
+zipf_s         = { v = 1.1, src = "assumption: E6" }
+contributors   = { v = 20, src = "assumption: founder plus ~19 early contributors" }
+founder_share  = { v = 0.8, src = "§18: founder may list and hold most routes at launch; 80% assumed" }
+holder_nodes   = { v = 50, src = "assumption" }
+site_claim_rate = { v = 0.05, src = "assumption: share of domains that claim escrow early (DNSSEC)" }
+earner_sell_share = { v = 0.8, src = "assumption: red team S7" }
+upkeep_usd_route_month = { v = 0.67, src = "memory 24 Oct mapper economics" }
+team_cost_month = { v = 15_000, src = "memory 24 Oct: team of 3" }
+
+[treasury]
+cliff_months   = { v = 12, src = "A24" }
+linear_months  = { v = 36, src = "A24" }
+
+[reserve]
+spend_usd_24m  = { v = 51_000, src = "§12: about $51k over 24 months" }
+sponsor_usdc_share = { v = 0.71, src = "§12: $50 of $70 a day is gas sponsorship paid in USDC (sold UNB)" }
+
+[shock]
+crash          = { v = -0.80, src = "Lewis 26 Oct, red team S6" }
+vol_month      = { v = 0.6, src = "assumption: monthly volatility of a new small-cap token" }
+pump           = { v = 4.0, src = "Lewis 26 Oct: +5x means price x5 (= +400%)" }
+
+[issuance]
+schedule       = { v = "none", src = "§7 constitution (alternatives capped_decay, paid_use)" }
+monthly0_unb   = { v = 10_000_000, src = "assumption: 1% of supply a month at start" }
+decay          = { v = 0.95, src = "assumption: monthly decay" }
+cap_unb        = { v = 200_000_000, src = "assumption: 20% of supply" }
+per_paid_usd   = { v = 1.0, src = "assumption: paid_use mints $1 of UNB per $1 paid" }
+seller_share   = { v = 0.8, src = "assumption: earners sell 80% of issuance" }
+
+[demand]
+start_usd_month = { v = 200, src = "red team S1: 1,000 agents x 20 routes x $0.01" }
+arrival_month  = { v = 6, src = "assumption: month paid demand starts growing" }
+growth_month   = { v = 0.25, src = "memory 24 Oct: +25%/month case" }
+
+[trigger]
+usd_month      = { v = 25_000, src = "TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees" }
+payers         = { v = 25, src = "TOKEN-RESEARCH 26 Oct: >= 25 unrelated payers" }
+months         = { v = 3, src = "TOKEN-RESEARCH 26 Oct: 3 consecutive months" }
+
+[attack]
+route_income_usd = { v = 300, src = "assumption: red team S6 example entry, $300 a month" }
+p_detect_seat  = { v = 0.0, src = "§9: only provable fraud burns a pledge; reading or withholding through a seat is not provable fraud" }
+never_paid_gain_usd = { v = 20, src = "assumption: what fraud on a never-paid route is worth to its author" }
+p_detect       = { v = 0.5, src = "assumption: chance fraud is proven and the bond burned" }
+fraud_gain_months = { v = 1.0, src = "assumption: a fraud takes one month of the route's income" }
+attack_price_impact = { v = 0.10, src = "assumption: a public attack knocks 10% off UNB" }
+hold_months    = { v = 1.0, src = "assumption: how long a captured seat set is held" }

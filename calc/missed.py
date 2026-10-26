@@ -1,0 +1,201 @@
+"""The missed-anything pass: (a) results that changed from old drafts to Draft 51,
+(b) verdicts that flip inside a plausible knob range, with the flip point,
+(c) failure modes found by sweeping global parameters, (d) paper claims the
+calculator contradicts."""
+import itertools
+import math
+
+from .registry import pct, usd
+
+SWEEP = {
+    "fees.split": ["60/30/10", "60/30/5/5", "60/35/5"],
+    "fees.fee_usd": [0.0001, 0.001, 0.01, 0.05],
+    "pool.depth_usd": [10_000, 100_000, 1_000_000],
+}
+
+
+def _grid(lo, hi, n, as_int):
+    if lo > 0 and hi / lo >= 20:
+        pts = [lo * (hi / lo) ** (i / (n - 1)) for i in range(n)]
+    else:
+        pts = [lo + (hi - lo) * i / (n - 1) for i in range(n)]
+    if as_int:
+        pts = sorted(set(int(round(p)) for p in pts))
+    return pts
+
+
+def _safe(f, P):
+    try:
+        v = f(P)
+        return v if isinstance(v, (int, float)) and not math.isnan(v) else None
+    except Exception:
+        return None
+
+
+def flips(R, P, n=13):
+    out = []
+    for q in R.values():
+        if not q.margin or q.slow:
+            continue
+        m0 = _safe(q.margin, P)
+        for key, lo, hi in q.knobs:
+            as_int = isinstance(P[key], int) and not isinstance(P[key], bool)
+            pts = _grid(lo, hi, n, as_int)
+            vals = [(x, _safe(q.margin, P.with_({key: x}))) for x in pts]
+            vals = [(x, v) for x, v in vals if v is not None]
+            for (x1, v1), (x2, v2) in zip(vals, vals[1:]):
+                if (v1 > 0) == (v2 > 0):
+                    continue
+                a, b, va = x1, x2, v1
+                for _ in range(40):
+                    mid = (a + b) / 2
+                    if as_int:
+                        mid = int(round(mid))
+                        if mid in (a, b):
+                            break
+                    vm = _safe(q.margin, P.with_({key: mid}))
+                    if vm is None:
+                        break
+                    if (vm > 0) == (va > 0):
+                        a, va = mid, vm
+                    else:
+                        b = mid
+                holds_side = "above" if v2 > 0 else "below"
+                out.append({"q": q.id, "title": q.title, "knob": key, "default": P[key], "flip": b if as_int else (a + b) / 2,
+                            "holds": holds_side, "range": (lo, hi), "default_holds": m0 is not None and m0 > 0})
+    return out
+
+
+def sweep(R, P):
+    """Evaluate every fast margin over SWEEP; report questions whose pass/fail differs
+    from the default somewhere in the grid."""
+    keys = list(SWEEP)
+    found = []
+    for q in R.values():
+        if not q.margin or q.slow:
+            continue
+        m0 = _safe(q.margin, P)
+        if m0 is None:
+            continue
+        diff, sign = [], {}
+        for combo in itertools.product(*(SWEEP[k] for k in keys)):
+            v = _safe(q.margin, P.with_(dict(zip(keys, combo))))
+            if v is None:
+                continue
+            sign[combo] = v > 0
+            if (v > 0) != (m0 > 0):
+                diff.append(dict(zip(keys, combo)))
+        matter = set()
+        for combo, sg in sign.items():
+            for i, k in enumerate(keys):
+                for alt in SWEEP[k]:
+                    c2 = combo[:i] + (alt,) + combo[i + 1:]
+                    if c2 in sign and sign[c2] != sg:
+                        matter.add(k)
+        if diff:
+            found.append({"q": q.id, "title": q.title, "default_holds": m0 > 0, "n": len(diff),
+                          "of": math.prod(len(v) for v in SWEEP.values()), "examples": diff[:3],
+                          "keys": sorted(matter)})
+    return found
+
+
+def changed(results):
+    rows = []
+    for qid, r in results.items():
+        for what, old, new in r.changed:
+            rows.append((qid, what, old, new))
+    return rows
+
+
+def paper_claims(results):
+    """Paper claims in src/whitepaper.html checked against the calculator."""
+    g = lambda k: results.get(k)
+    out = []
+
+    def add(section, quote, qid, calc, verdict):
+        out.append({"section": section, "quote": quote, "q": qid, "calc": calc, "verdict": verdict})
+
+    if g("S2"):
+        add("§15 Table (threats), row 'Grinding identities'",
+            "Each now costs a record, about $0.20 of real fees at a cent a fetch and two epochs, so about $206 rather than $6.",
+            "S2, N1", g("S2").answer.split(". ")[1] + ".", "contradicted")
+    if g("S5"):
+        add("§10 'The numbers come from simulation (E4...)', §19, A23",
+            "a careful single wallet that stays just under 25% avoids about 17% of its fees ... while a payer holds the right "
+            "it avoids at most 25% of the fees on its lines.",
+            "S5, E4", g("S5").answer.split(". ", 1)[1], "contradicted in meaning (bound true over own lines only)")
+    if g("S5"):
+        add("§7 'Why these five rules', §10",
+            "2,500 sponsored identities a day could copy the whole map in about two hours (S5): a missing boundary.",
+            "S5", "Closed for fresh ids; one id with a self-paid record still copies the map for about $2 in 2 epochs.",
+            "partly contradicted (the hole moved, not closed)")
+    if g("E9"):
+        add("§19 'Fake failures need real people'; Annex D",
+            "in simulation each colluder is worth about 30 fees a day, about $0.30 at a cent a fetch",
+            "E9, E3", g("E9").answer, "understated (29 to 58)")
+    if g("P4"):
+        add("§12 Onboarding, item 1", "the reserve converts a small amount of UNB to fund it: a small sale by the reserve",
+            "P4", g("P4").answer.split(". ")[-1], "contradicted at $100k depth")
+    if g("S6"):
+        add("§12 'What holds UNB'", "What the design avoids is forced selling",
+            "S6, S6b, Q4", "Dollar-anchored pledges withhold half of pay for about 60 days after -80% (S6) and release about 80% "
+            "of locked UNB 30 epochs after a 5x pump (S6b): forced holding in a crash, a scheduled unlock at the top.",
+            "contradicted in part")
+    if g("Q6"):
+        add("§17/§18 cold start", "the illustrative fee is about $0.01, replacing $0.0001 (S1)",
+            "S1, Q6", g("S1").answer.split(". ")[0] + ".", "holds as arithmetic; demand at 100x the fee is unmeasured (A10)")
+    if g("P3"):
+        add("§9 'What the larger pledge is for'", "about $700k to $715k is locked",
+            "P3", g("P3").answer.split(" Matches")[0], "holds")
+    if g("P5"):
+        add("Annex D 'Funding development'", "the pool fee yields at most about $10k a month at $1M a month",
+            "P5", "$9,000 at $1M with 80% of payouts cashed out; $10,000 if all are.", "holds")
+    if g("N2"):
+        add("§7 constitution (permanent) vs Annex D split forks",
+            "every failed line pays the holders' share", "N2",
+            "Under 60/30/5/5 or 60/35/5 the holders' share is zero, so the permanent rule pays nothing and E6 finds no holders.",
+            "conflicts with the Annex D forks")
+    if g("Q4"):
+        add("§9 'An entry short of its pledge keeps earning'",
+            "a route earning steadily from nothing meets its pledge in about two months",
+            "Q4", "Pledge = 30 days of earnings, filled at half of each day's claim: 60 days.", "holds")
+    add("Annex B Supply; §12 Table 14", "10% FDRY airdrop (vested 6 to 12 months)", "S7",
+        "Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; "
+        "S7 shows its sell pressure is set by paid demand, not vest length.", "drift between paper and decision log")
+    if g("Q5"):
+        add("Memory 26 Oct agreed direction (not yet in the paper)", "bought, locked UNB for key-share seats",
+            "Q5, N3", g("Q5").answer.split(". ")[1] + ".", "would not reach the $10k target at launch depth")
+    return out
+
+
+def render(R, P, results):
+    L = []
+    w = L.append
+    w("## Missed-anything pass\n")
+    w("### (a) Results that changed between old drafts and Draft 51\n")
+    w("| question | what | old | Draft 51 (calculator) |\n|---|---|---|---|")
+    for qid, what, old, new in changed(results):
+        w(f"| {qid} | {what} | {old} | {new} |")
+    w("\n### (b) Verdicts that flip inside a plausible range\n")
+    w("Each row: the knob, its default, the value where the question's threshold is crossed, and on which side it holds.\n")
+    w("| question | knob | default | flips at | holds when knob is | range searched |\n|---|---|---|---|---|---|")
+    for f in flips(R, P):
+        fv = f["flip"]
+        fs = f"{fv:,.4g}" if isinstance(fv, float) else f"{fv:,}"
+        w(f"| {f['q']} {f['title']} | `{f['knob']}` | {f['default']} | {fs} | {f['holds']} | {f['range'][0]:g} to {f['range'][1]:g} |")
+    w("\n### (c) Failure modes not covered by any earlier question\n")
+    w("Found while building (registered as N1-N4 and in the Draft 51 re-runs):\n")
+    for qid in ("N1", "S5", "N2", "N3", "N4", "Q4", "S6b", "P4", "Q3"):
+        if qid in results:
+            w(f"- **{qid} {R[qid].title}.** {results[qid].answer}")
+    w("\nFound by sweeping split x fee x pool depth (36 combinations) over every fast question:\n")
+    w("| question | default | combinations that flip it | knobs involved | example |\n|---|---|---|---|---|")
+    for s in sweep(R, P):
+        ex = ", ".join(f"{k}={v}" for k, v in s["examples"][0].items())
+        w(f"| {s['q']} {s['title']} | {'holds' if s['default_holds'] else 'breaks'} | {s['n']} of {s['of']} | "
+          f"{', '.join(s['keys'])} | {ex} |")
+    w("\n### (d) Paper claims the calculator contradicts or confirms\n")
+    w("| section | the paper says | calculator | question | verdict |\n|---|---|---|---|---|")
+    for c in paper_claims(results):
+        w(f"| {c['section']} | \"{c['quote']}\" | {c['calc']} | {c['q']} | {c['verdict']} |")
+    return "\n".join(L) + "\n"
