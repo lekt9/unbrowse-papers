@@ -1,8 +1,8 @@
 # Formal checks of the UNB economy (Lean 4)
 
-`UnbEconomy.lean` proves properties of the lean design (notes/unb-spec.md §27) with the economy decisions of 24 October 2026 (§31: split 60/30/5/5, no holder share, one entry bond per wallet, 4% pool fee) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
+`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 56) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (split 60/30/5/5, no holder share on passed lines, one entry bond per wallet, 4% pool fee) and the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains), for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 50 theorems.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 75 theorems.
 
 ## What is proved
 
@@ -30,24 +30,44 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `bond_at_least_floor`, `bond_up_when_busy`, `bond_down_when_quiet` | The bond price never goes under the floor, never falls in a busy epoch, never rises in a quiet one |
 | | `vesting_conserves` | Every claim is vested or vesting, never both, never lost |
 | | **`forfeit_spares_vested`**, `forfeit_takes_recent` | A fraud forfeit takes the bond and every unvested claim; vested earnings are never clawed back |
+| | `withhold_conserves`, `withhold_pays_at_least_half`, `withhold_within_shortfall` | While a wallet's bond is under the network price, half of each claim is held back into it: paid + withheld = the claim, the earner gets at least half, and the bond never passes the price |
+| Zero-stake start (Draft 50; the bond, Draft 56) | `withheld_le_claim`, `withheld_never_exceeds_claimed` | Over any sequence of claims, what is withheld never exceeds what was claimed, and paid + withheld = claimed exactly |
+| | `pledge_is_withheld` | The bond is exactly its start plus everything withheld from its own payouts; from zero, only what was withheld |
+| | `zero_start_pays_half` | Over any sequence of claims, the earner is paid at least half of what it claimed |
+| | `fill_closed_form`, `zero_start_within_requirement`, **`zero_start_reaches_requirement`** | The bond is min(price, start + halves claimed): from zero it never passes the requirement and reaches it once the halves add up to it (about two months of steady earnings) |
+| | `fee_from_payout_conserves` | A write fee comes out of the first claim batch: what is deducted is min(fee, payout), the rest waits for the next batch; nothing created or lost |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
 | Supply | `run_total`, `run_burned`, `circulating_never_grows`, `pay_burns` | Over any sequence of payments, bonds, forfeits and cash-outs, total supply is constant, burns are permanent, circulating supply never grows; every paid call burns |
 | Onboarding | `funding_conserves`, `credit_pays_nobody`, `credit_farming_gains_nothing` | A paid call splits exactly; a credit call pays no one, so farming credits earns nothing whatever roles the farmer holds |
 | | `issue_le_budget` | Sponsored writes, partner bonds and trial credits never exceed the epoch's budget |
 | Friction | `dollar_cost_follows_price`, `round_trip_cost`, `round_trip_cost_at_scale` | Dollar cost moves with the token; a pool round trip keeps at most 92.16% at the 4% fee, 94.09% at 3% |
+| Refund right (Draft 51) | `fresh_payer_pays_on_fetch`, `over_threshold_pays_on_fetch` | A payer under 20 paid lines, or above the failure threshold, pays every fee in full, and is still served |
+| | `failed_line_pays_holders` | A failed line always pays the holders their 10% share (`holderShare`, back for failed lines only): failing is never free |
+| | `passed_lines_keep_right` | Paying more passed lines never takes the right away |
+| | **`refund_avoidance_bounded`** | While a payer holds the right, what it avoids is at most the threshold (25%) of the fees on its lines |
+| Picks | `pick_ignores_stake` | The pick has no stake input; the Draft 49 demotion rule is gone |
+| Treasury | `vest_zero_before_cliff`, `vest_le_total`, `vest_monotone`, `vest_full_at_end` | Nothing before the 12-month cliff, never backwards, never over the total, all vested at month 48 |
+| | **`vest_ignores_volume`** | Paid volume changes nothing that vests |
+| Reputation | `own_domain_never_counts`, `unclaimed_domain_never_counts`, `no_record_never_counts` | Reputation never counts from the contributor's own domain, an unclaimed domain, or a payer with no record |
 
 ## Monte Carlo
 
-`sh formal/run_mc.sh` checks the proofs, then runs `UnbMonteCarlo.lean`. It draws 450,000 random scenarios (seed 2026), runs them through the exact definitions above, and compares each with an independent reference written the way a contract would be. The proofs say the definitions have these properties; this checks that the definitions mean what the contract will do. The market questions the proofs can't reach are simulated in `sim/market_mc.py`; findings are in `sim/RESULTS.md`.
+`sh formal/run_mc.sh` checks the proofs, then runs `UnbMonteCarlo.lean`. It draws 510,000 random scenarios (seed 2026), including 20,000 entries whose pledges fill from zero (T7), 20,000 payer records under the refund right (T8) and 20,000 vesting schedules (T9), runs them through the exact definitions above, and compares each with an independent reference written the way a contract would be. The proofs say the definitions have these properties; this checks that the definitions mean what the contract will do. The market questions the proofs can't reach were simulated in `archive/sim/market_mc.py`; findings are in `archive/sim/RESULTS.md` and in the whitepaper's Annex E.
 
 ## What is not proved
 
-- **Reputation.** Whether ratings weighted by each payer's record pick good routes and resist bought ratings is empirical. `sim/market_mc.py` simulates it: selection works and buying good ratings loses money, but free fake failures can sink a competitor (`sim/RESULTS.md`). The pilot measures it.
+- **Reputation.** Whether ratings weighted by each payer's record pick good routes and resist bought ratings is empirical. `archive/sim/market_mc.py` simulates it: selection works and buying good ratings loses money, but free fake failures can sink a competitor (`archive/sim/RESULTS.md`). The pilot measures it.
 - **Token price**, and how fast contributors reprice.
 - **Data quality.** Whether a well-formed response is also correct.
 
 ## History
+
+- **2026-10-26 (Draft 56, consolidation):** the 24 Oct restatement and the Draft 50/51 additions merged. Zero-stake start now fills the per-wallet entry bond (§4b `withheld`/`paidNow` restored for the bond; per-entry `reqPledge` theorems stay removed). `holderShare` restored for failed lines only. Draft 51's treasury `vested` renamed `treasuryVested` (clash with the claim-vesting `vested`). 75 theorems; Monte Carlo T1-T9, 510,000 scenarios, 0 mismatches.
+
+- **2026-10-26 (Draft 51):** red-team fixes as rules. 14 theorems added (section 10: refund right, stake out of picks, time vesting, reputation domains); Monte Carlo T8 and T9.
+
+- **2026-10-26 (Draft 50):** zero-stake start. Pledges start at zero and fill from payouts by the withheld half; 8 theorems added (section 4c) and Monte Carlo test T7.
 
 - **2026-10-24:** restated for the economy decisions of 24 October 2026 (spec §31). Split 60/30/5/5 with the burn taking the remainder; `holderShare`, `holder_at_least_tenth`, `holder_pos`, `wash_rounds_real_site` and `credit_holder_take_le_budget` removed with the holder share; per-entry pledge theorems (`reqPledge`, `pledge_monotone_in_earnings`, `split_*_never_lowers_pledge`, `total_pledge_*`, `withhold_*`, `listing_capacity`) replaced by entry-bond, capacity, vesting and forfeit theorems; pool fee 4%. `sim/market_mc.py` still models the 60/30/10 split and is not yet updated.
 - **2026-10-20:** rebuilt for the lean design (spec §27). Removed with the mechanisms they modelled: the cost floor and reserve top-ups, the replay floor, the failed-call cap, verifier panels and splitting, delegation, the panel-weight cap, the earning cap. Added: direct claims from signed receipts (`claims_bounded`). Older theorems are in git history (commit 2ea9a69 and before).

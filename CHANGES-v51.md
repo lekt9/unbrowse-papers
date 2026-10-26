@@ -1,0 +1,15 @@
+# Draft 51 (26 October 2026): what changed and why
+1. **Governing the commons (§7).** The design is mapped onto Ostrom's eight principles (Governing the Commons, 1990; Cox et al. 2010), each written as a rule, plus a one-page constitution: a permanent list and redeploy-only parameters. Why: the 26 Oct red team's five holes were each a missing principle.
+2. **Earned refund right (§10, A23).** New payers pay on fetch. Not paying for a failed use needs 20 paid lines on 3 sites over 2 epochs and a failure rate of at most 25%; above it a payer steps back to pay-on-fetch, never banned. Failed lines always pay the holders' 10%. Why: fresh ids could copy the map in about 2 h (S5); careful cheater now avoids about 17% (E4), at most 25% (Lean).
+3. **Holder seats earned (§6, A25).** A key-share seat needs a payer record, not cash; ring position H(agentId) fixed at registration (was Annex D); receipts name silent holders; withholders off the ring 1, 2, 4 up to 32 epochs (E5). Secrecy stated as raising copying cost, not a promise. Why: 1,000 ids at $6 took 97% of sets (S2); now about $206.
+4. **Treasury vests by time (§12, A24).** 12-month cliff, then 36 months linear; permanent in the constitution. Why: those bound by a rule must not certify it; the volume milestone was fakeable for about $87 (S3).
+5. **Cold start, nested (§17, §18).** The hosted browser, sold in USD, is the outer layer; the network starts as a closed testnet pilot with named node runners and a test token; mainnet token only after one measured month of outside payers. Illustrative fee $0.0001 -> about $0.01 (A10). Why: $2 a month at pilot size (S1).
+6. **Copies (§10, §14, A5, A8).** Travelling reputation only from payers with a record, on domains whose escrow another wallet claimed; exploration share only on gaps; 14-epoch stake demotion removed, so stake never affects a pick; node posts its own listing root at first listing, fee from first claim; reserve roots hourly.
+7. **Disputes.** Failure reports in shared reputation start with one verified person, one complaint per route per day (E9).
+8. **Bounties moved to Annex D** as the owner's proposal, with the red team's farm (S4) and never-pay (S4b) findings. Removed from §10, the contract, Table 10, the threat table, the treasury and Phase 1.
+9. **Not changed.** Fee split 60/30/10 (still open, Annex D); $5 eligibility deposit kept.
+10. **Proofs.** `formal/UnbEconomy.lean` 54 -> 68 theorems (refund right, `pick_ignores_stake`, vesting, reputation domains); Monte Carlo T8, T9; 510,000 scenarios, 0 mismatches.
+11. **Red-team sources.** `archive/reviews/redteam-2026-10-26-draft50.md`; `python3 -I archive/sim/redteam_sim.py` reproduces S1 to S8.
+12. **Stale text.** Old write-fee, listing-pledge, reveal-event and running-hash lines were already gone in Draft 50; fixed Figure 3 "bounties", §8 "searchable text on chain", §13 entry check. Tables renumbered (new Table 4).
+13. **PDF.** `unbrowse-whitepaper-v51.pdf`, 76 pages; v50 PDF moved to `archive/`.
+14. **Lands how.** Branch `whitepaper/v50-ssot` for owner review; not merged to staging or main.

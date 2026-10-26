@@ -385,6 +385,137 @@ theorem forfeit_takes_recent (bond now v τ a : Nat) (cs : List (Nat × Nat)) (h
   have : ¬ τ + v ≤ now := by omega
   simp only [unvested]; rw [if_neg this]; omega
 
+/-! ## 4b. The bond fills from payouts (zero-stake start, whitepaper Draft 50/56)
+
+A wallet posts nothing up front. While its bond `p` is below the network's
+bond price `r`, half of each claim is held back into the bond, capped at the
+shortfall; once the bond reaches the price, claims are paid in full. -/
+
+/-- What is held back from a claim `a` while the bond `p` is below the
+price `r`: half the claim (5000 bps, rounded down), capped at the shortfall. -/
+def withheld (a p r : Nat) : Nat := min (a * 5000 / 10000) (r - p)
+
+/-- What the earner is paid now. -/
+def paidNow (a p r : Nat) : Nat := a - withheld a p r
+
+/-- Nothing is lost: paid plus withheld is the claim. -/
+theorem withhold_conserves (a p r : Nat) : paidNow a p r + withheld a p r = a := by
+  unfold paidNow withheld
+  omega
+
+/-- The earner gets at least half of every claim. -/
+theorem withhold_pays_at_least_half (a p r : Nat) : a ≤ 2 * paidNow a p r := by
+  unfold paidNow withheld
+  omega
+
+/-- Withholding never pushes the bond past the price, and a wallet whose
+bond already meets it is paid in full. -/
+theorem withhold_within_shortfall (a p r : Nat) :
+    p + withheld a p r ≤ max p r ∧ (r ≤ p → withheld a p r = 0) := by
+  unfold withheld
+  constructor <;> omega
+
+/-! ## 4c. Zero-stake start: the bond fills from payouts (whitepaper Draft 50; per wallet since Draft 56)
+
+No bond is locked before a wallet earns. A wallet starts at bond 0, and its
+bond fills only from the withheld half of its own claims (§4b), up to the
+network bond price. Write fees come out of the first claim batch. So a
+contributor needs nothing before its first payout. The cost, stated plainly:
+fraud by a wallet that was never paid has no bond to burn. -/
+
+/-- Half a claim, rounded down: the most one claim can put into a pledge. -/
+def half (a : Nat) : Nat := a * 5000 / 10000
+
+/-- The pledge after a sequence of claims, against a requirement `r`. -/
+def pledgeAfter (r : Nat) : Nat → List Nat → Nat
+  | p, [] => p
+  | p, a :: as => pledgeAfter r (p + withheld a p r) as
+
+/-- Total withheld over a sequence of claims. -/
+def withheldTotal (r : Nat) : Nat → List Nat → Nat
+  | _, [] => 0
+  | p, a :: as => withheld a p r + withheldTotal r (p + withheld a p r) as
+
+/-- Total paid out over a sequence of claims. -/
+def paidTotal (r : Nat) : Nat → List Nat → Nat
+  | _, [] => 0
+  | p, a :: as => paidNow a p r + paidTotal r (p + withheld a p r) as
+
+/-- One claim never withholds more than the claim. -/
+theorem withheld_le_claim (a p r : Nat) : withheld a p r ≤ a := by
+  unfold withheld; omega
+
+/-- The pledge is exactly what it started with plus everything withheld. -/
+theorem pledge_is_withheld (r : Nat) (as : List Nat) : ∀ p : Nat,
+    pledgeAfter r p as = p + withheldTotal r p as := by
+  induction as with
+  | nil => intro p; simp [pledgeAfter, withheldTotal]
+  | cons a as ih =>
+    intro p; simp only [pledgeAfter, withheldTotal]; rw [ih]; omega
+
+/-- Over any sequence of claims, what is withheld never exceeds what was
+claimed, and paid plus withheld is exactly what was claimed. -/
+theorem withheld_never_exceeds_claimed (r : Nat) (as : List Nat) : ∀ p : Nat,
+    withheldTotal r p as ≤ as.sum ∧ paidTotal r p as + withheldTotal r p as = as.sum := by
+  induction as with
+  | nil => intro p; simp [withheldTotal, paidTotal]
+  | cons a as ih =>
+    intro p
+    have h := ih (p + withheld a p r)
+    have hw := withheld_le_claim a p r
+    have hc := withhold_conserves a p r
+    simp only [withheldTotal, paidTotal, List.sum_cons]
+    omega
+
+/-- Over any sequence of claims, the earner is paid at least half. -/
+theorem zero_start_pays_half (r : Nat) (as : List Nat) : ∀ p : Nat,
+    as.sum ≤ 2 * paidTotal r p as := by
+  induction as with
+  | nil => intro p; simp [paidTotal]
+  | cons a as ih =>
+    intro p
+    have h := ih (p + withheld a p r)
+    have hh := withhold_pays_at_least_half a p r
+    simp only [paidTotal, List.sum_cons]
+    omega
+
+/-- Starting below the requirement, the pledge after any claims is the
+requirement or the halves claimed so far, whichever is less. -/
+theorem fill_closed_form (r : Nat) (as : List Nat) : ∀ p : Nat, p ≤ r →
+    pledgeAfter r p as = min r (p + (as.map half).sum) := by
+  induction as with
+  | nil => intro p hp; simp [pledgeAfter]; omega
+  | cons a as ih =>
+    intro p hp
+    have hstep : p + withheld a p r ≤ r := by unfold withheld; omega
+    simp only [pledgeAfter, List.map_cons, List.sum_cons]
+    rw [ih _ hstep]
+    unfold withheld half
+    omega
+
+/-- From zero, the pledge never passes the requirement. -/
+theorem zero_start_within_requirement (r : Nat) (as : List Nat) :
+    pledgeAfter r 0 as ≤ r := by
+  rw [fill_closed_form r as 0 (Nat.zero_le r)]; omega
+
+/-- From zero, the pledge reaches the requirement, floor included, once the
+halves of its claims add up to it: about two months of steady earnings when
+the requirement is one month of them. -/
+theorem zero_start_reaches_requirement (r : Nat) (as : List Nat)
+    (h : r ≤ (as.map half).sum) : pledgeAfter r 0 as = r := by
+  rw [fill_closed_form r as 0 (Nat.zero_le r)]; omega
+
+/-- Write fees come out of the first claim batch: what is deducted is the fee
+or the batch's payout, whichever is less, and the rest of the fee waits for
+the next batch. Nothing is created or lost, and the earner never owes more
+than the fee. -/
+def feeDeducted (fee paid : Nat) : Nat := min fee paid
+
+theorem fee_from_payout_conserves (fee paid : Nat) :
+    (paid - feeDeducted fee paid) + feeDeducted fee paid = paid ∧
+    feeDeducted fee paid + (fee - feeDeducted fee paid) = fee := by
+  unfold feeDeducted; omega
+
 /-! ## 5. Writes through relayers: gas plus a margin (margin size open) -/
 
 def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
@@ -561,6 +692,141 @@ theorem round_trip_cost_at_scale (x : Nat) :
     unfold afterFeeAtScale; omega
   omega
 
+/-! ## 10. Draft 51 rules: earned refund right, stake out of picks, time vesting,
+reputation that cannot be laundered
+
+Each rule from the whitepaper's "Governing the commons" (Draft 51), stated as
+arithmetic the contracts and the default client will run. -/
+
+/-- The right not to pay for a failed use. A payer holds it once it has signed
+at least `minLines` paid lines and its failure rate is at most `thrBps` basis
+points. Draft 51 values: 20 lines and 2500 (25%). -/
+def refundRight (minLines thrBps lines failed : Nat) : Bool :=
+  decide (minLines ≤ lines) && decide (failed * 10000 ≤ thrBps * lines)
+
+/-- The holders' share of a failed line: 10% of its fee, the rest after the
+contributor's 60% and the site's 30% (Draft 51 rule). Passed
+lines pay holders nothing under the 60/30/5/5 split (24 Oct 2026); who pays
+holders on passed lines is open (whitepaper Annex D). -/
+def holderShare (p : Nat) : Nat := p - contribShare p - siteShare p
+
+/-- What a line its payer marks failed still pays. With the right, the holders'
+share only; without it, the whole fee, as if paid on fetch. -/
+def failedLinePays (right : Bool) (p : Nat) : Nat :=
+  if right then holderShare p else p
+
+/-- A failed line always pays the holders their share, with or without the
+right: failing is never free. -/
+theorem failed_line_pays_holders (right : Bool) (p : Nat) :
+    holderShare p ≤ failedLinePays right p := by
+  unfold failedLinePays
+  split <;> (unfold holderShare; omega)
+
+/-- A payer with no record (fewer lines than the threshold, a fresh identity
+included) pays the whole fee on every fetch, failed or not. -/
+theorem fresh_payer_pays_on_fetch (minLines thrBps lines failed p : Nat)
+    (h : lines < minLines) :
+    failedLinePays (refundRight minLines thrBps lines failed) p = p := by
+  have : decide (minLines ≤ lines) = false := by simp; omega
+  simp [failedLinePays, refundRight, this]
+
+/-- Above the threshold the payer steps back to pay-on-fetch; it is still
+served at the listed price, so the step back is graduated, never a ban. -/
+theorem over_threshold_pays_on_fetch (minLines thrBps lines failed p : Nat)
+    (h : thrBps * lines < failed * 10000) :
+    failedLinePays (refundRight minLines thrBps lines failed) p = p := by
+  have : decide (failed * 10000 ≤ thrBps * lines) = false := by simp; omega
+  simp [failedLinePays, refundRight, this]
+
+/-- Paying for more passed lines never takes the right away: a payer earns its
+way back to it by paying. -/
+theorem passed_lines_keep_right (minLines thrBps lines failed k : Nat)
+    (h : refundRight minLines thrBps lines failed = true) :
+    refundRight minLines thrBps (lines + k) failed = true := by
+  simp [refundRight] at h ⊢
+  have hm : thrBps * lines ≤ thrBps * (lines + k) := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+/-- While a payer holds the right, what it avoids by marking lines failed is at
+most the threshold share of all its lines at full price: at 25%, a quarter. -/
+theorem refund_avoidance_bounded (thrBps lines failed p : Nat)
+    (h : failed * 10000 ≤ thrBps * lines) :
+    failed * (p - holderShare p) * 10000 ≤ thrBps * lines * p := by
+  have h1 : failed * (p - holderShare p) ≤ failed * p :=
+    Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have h2 : failed * (p - holderShare p) * 10000 ≤ failed * p * 10000 :=
+    Nat.mul_le_mul_right _ h1
+  have h3 : failed * p * 10000 = failed * 10000 * p := by
+    rw [Nat.mul_assoc, Nat.mul_comm p 10000, ← Nat.mul_assoc]
+  have h4 : failed * 10000 * p ≤ thrBps * lines * p := Nat.mul_le_mul_right _ h
+  rw [h3] at h2
+  exact Nat.le_trans h2 h4
+
+/-- The default pick. Candidates are ranked on energy alone (A8, A9); stake is
+not an input, so no amount of stake changes which entry is picked. Draft 51
+removes the Draft 49 demotion rule, the one place stake touched a pick. -/
+def pick (energyRank : Nat) (_stake : Nat) : Nat := energyRank
+
+theorem pick_ignores_stake (e s s' : Nat) : pick e s = pick e s' := rfl
+
+/-- Treasury vesting (Draft 51, constitution): nothing before the cliff, then
+linear over `dur`, fully vested at `cliff + dur`. Paid volume is not an input,
+so faking volume unlocks nothing. Months: cliff 12, dur 36. -/
+def treasuryVested (total cliff dur t : Nat) : Nat :=
+  if t < cliff then 0 else min total (total * (t - cliff) / dur)
+
+def vestedGiven (total cliff dur t : Nat) (_paidVolume : Nat) : Nat :=
+  treasuryVested total cliff dur t
+
+theorem vest_ignores_volume (total cliff dur t v v' : Nat) :
+    vestedGiven total cliff dur t v = vestedGiven total cliff dur t v' := rfl
+
+theorem vest_zero_before_cliff (total cliff dur t : Nat) (h : t < cliff) :
+    treasuryVested total cliff dur t = 0 := by
+  simp [treasuryVested, h]
+
+theorem vest_le_total (total cliff dur t : Nat) : treasuryVested total cliff dur t ≤ total := by
+  unfold treasuryVested; split
+  · exact Nat.zero_le _
+  · exact Nat.min_le_left _ _
+
+theorem vest_monotone (total cliff dur t t' : Nat) (h : t ≤ t') :
+    treasuryVested total cliff dur t ≤ treasuryVested total cliff dur t' := by
+  unfold treasuryVested
+  by_cases h1 : t < cliff
+  · simp [h1]
+  · have h2 : ¬ t' < cliff := by omega
+    simp only [h1, h2, ↓reduceIte]
+    have hm : total * (t - cliff) ≤ total * (t' - cliff) := Nat.mul_le_mul_left _ (by omega)
+    have hd : total * (t - cliff) / dur ≤ total * (t' - cliff) / dur := Nat.div_le_div_right hm
+    omega
+
+theorem vest_full_at_end (total cliff dur t : Nat) (hd : 0 < dur) (h : cliff + dur ≤ t) :
+    treasuryVested total cliff dur t = total := by
+  have h1 : ¬ t < cliff := by omega
+  have hm : total * dur ≤ total * (t - cliff) := Nat.mul_le_mul_left _ (by omega)
+  have hq : total ≤ total * (t - cliff) / dur :=
+    (Nat.le_div_iff_mul_le hd).mpr hm
+  simp only [treasuryVested, h1, ↓reduceIte]
+  omega
+
+/-- Reputation that travels counts a paid use only when the payer has a record
+and the domain's escrow was claimed by a wallet other than the contributor's.
+An unclaimed domain (`none`) or the contributor's own counts nothing. -/
+def repCounts (payerHasRecord : Bool) (claimant : Option Nat) (contributor : Nat) : Bool :=
+  payerHasRecord && match claimant with
+    | some w => w != contributor
+    | none => false
+
+theorem own_domain_never_counts (r : Bool) (c : Nat) : repCounts r (some c) c = false := by
+  simp [repCounts]
+
+theorem unclaimed_domain_never_counts (r : Bool) (c : Nat) : repCounts r none c = false := by
+  simp [repCounts]
+
+theorem no_record_never_counts (cl : Option Nat) (c : Nat) : repCounts false cl c = false := by
+  simp [repCounts]
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -595,3 +861,12 @@ open Unb in
 #print axioms Unb.claims_within_deposit
 #print axioms Unb.covered_lines_paid_in_full
 #print axioms Unb.spent_forever
+#print axioms Unb.withheld_never_exceeds_claimed
+#print axioms Unb.zero_start_reaches_requirement
+#print axioms Unb.zero_start_pays_half
+#print axioms Unb.withhold_pays_at_least_half
+#print axioms Unb.refund_avoidance_bounded
+#print axioms Unb.passed_lines_keep_right
+#print axioms Unb.vest_monotone
+#print axioms Unb.vest_full_at_end
+#print axioms Unb.own_domain_never_counts
