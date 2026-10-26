@@ -12,7 +12,7 @@ class Questions(unittest.TestCase):
     def test_every_fast_question_answers(self):
         P, R = load(), load_all()
         need = {"Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13", "Q14",
-                "X1", "X2", "X3", "X4", "F1", "F2", "F3", "F4", "F5", "F6"}
+                "X1", "X2", "X3", "X4", "F1", "F2", "F3", "F4", "F5", "F6", "R1"}
         self.assertTrue(need <= set(R))
         for qid, q in R.items():
             if q.slow:
@@ -32,7 +32,7 @@ class Questions(unittest.TestCase):
         out = subprocess.run([sys.executable, "-I", str(ROOT / "calc"), "run", "--set", "fees.fee_usd=0.001", "Q6"],
                              capture_output=True, text=True, timeout=120)
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn("Verdict:", out.stdout)
+        self.assertIn("Verdict at defaults:", out.stdout)
         self.assertIn("$0.001", out.stdout)
 
 

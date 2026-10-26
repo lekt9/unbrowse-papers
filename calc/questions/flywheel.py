@@ -40,8 +40,8 @@ ASSUME = [
     "Release = issuance.per_paid_usd / launch price UNB per verified paid dollar (Q14's rule), capped by the halving "
     "budget; the founder takes at most `founder_cap` of a release and, as an insider, does not stake (Q11 ban). Others "
     "stake earned.stake_share; a contributor who leaves takes its stake.",
-    "Map value = max(routes x Q9 replacement cost, Q9 competitor revenue at the current agents + the same share of paid "
-    "fees for the same horizon). CoC/PfC = Q9's worst case over attacker stake, read keys and exit, no slash; pool depth "
+    "Map value = routes x Q9's measured rebuild cost per route: a copier pays no more than relearning the routes "
+    "(26 Oct correction; was the larger of that and a competitor's revenue). CoC/PfC = Q9's worst case over attacker stake, read keys and exit, no slash; pool depth "
     "moves as sqrt(price).",
     "All paid use is from attested unrelated payers. Washed paid use would raise issuance and the anchor for free (X3).",
 ]
@@ -445,22 +445,25 @@ def f5(P):
     xb = path(central(P.with_({"flywheel.value_band": b12}))) if math.isfinite(b12) else None
     p24 = xb["price"][24] if xb else math.inf
     b24 = need[(24, 1.0)]
+    from .pos import _mults, _q14
+    q14m = _mults({a: _q14(P, a) for a in (1000, 10_000, 100_000)})
     return Result(
         answer=((f"No speed is enough at Lewis's band, and the band needed is far outside it. " if not math.isfinite(sp[(12, 30.0)])
                  and b12 > 30 else "") + f"Holding 1.5 from month 12 "
                 f"needs a value band of {b12:,.0f}x annual paid use at base speed (Lewis's KPI: 10-30x); that puts UNB at "
-                f"{p24:,.0f}x the launch price in month 24, against Q14's 9-23x for a static map, because here the map grows "
+                f"{p24:,.0f}x the launch price in month 24, against Q14's {q14m} for a static map at 1k / 10k / 100k agents, because here the map grows "
                 f"while stake starts at zero. Speed alone: {_fmt_inf(sp[(12, 20.0)])} at 20x, {_fmt_inf(sp[(12, 30.0)])} at "
                 f"30x; faster flywheels lift the early ratio with momentum but saturate the market and lose it at maturity "
                 f"(F1). Relaxing the start helps most: from month 24 the base flywheel needs {b24:,.0f}x, from month 36 "
                 f"{need[(36, 1.0)]:,.0f}x. Base speed means about {cpm:,.1f} contributors added a month and paid use "
                 f"growing {pct(g, 1)} a month over the first 24 months."),
         verdict=("holds" if need[(12, 1.0)] <= 30 else
-                 f"breaks at Lewis's 10-30x band: {b12:,.0f}x needed from month 12, {b24:,.0f}x from month 24; no speed "
-                 f"suffices at 30x"),
+                 f"breaks at Lewis's 10-30x band: {b12:,.0f}x needed from month 12, {b24:,.0f}x from month 24; "
+                 + (f"no speed suffices at 30x" if not math.isfinite(sp[(12, 30.0)]) else
+                    f"a flywheel {_fmt_inf(sp[(12, 30.0)])} the base speed suffices at 30x")),
         metric=b12, table=t1 + "\n\n" + t2,
         numbers=[("band needed from month 12 / 24 / 36, base", f"{b12:,.0f}x / {b24:,.0f}x / {need[(36, 1.0)]:,.0f}x"),
-                 ("price at month 24 with the month-12 band", f"{p24:,.0f}x launch (Q14: 9-23x)"),
+                 ("price at month 24 with the month-12 band", f"{p24:,.0f}x launch (Q14: {q14m})"),
                  ("speed needed at 30x band, from month 12 / 24 / 36",
                   f"{_fmt_inf(sp[(12, 30.0)])} / {_fmt_inf(sp[(24, 30.0)])} / {_fmt_inf(sp[(36, 30.0)])}"),
                  ("base: contributors a month, paid growth a month (m0-24)", f"{cpm:,.1f}, {pct(g, 1)}")])
@@ -526,8 +529,11 @@ def f6(P):
         answer=(f"The top lever is {top[1]} (swing {top[0]:.2f} in log CoC/PfC); "
                 f"{'it is washable without attested payers' if top[6] else 'it is not washable'}. The top lever that cannot "
                 f"be washed is {top_clean[1]} ({top_clean[0]:.2f}). Default: lowest after month 12 {e0:.3f}, after month 36 "
-                f"{m0:.2f}. No single lever in its range lifts the ratio to 1.5 after month 12 (best {best:.3f}): the early "
-                f"gap is stake that has not been earned yet. Fee level, the value band and issuance per paid dollar all act "
+                f"{m0:.2f}. "
+                + (f"No single lever in its range lifts the ratio to 1.5 after month 12 (best {best:.3f}): the early gap is "
+                   f"stake that has not been earned yet. " if best < P["pos.coc_pfc_margin"] else
+                   f"At least one lever in its range lifts the lowest ratio after month 12 to 1.5 (best {best:.3f}). ")
+                + f"Fee level, the value band and issuance per paid dollar all act "
                 f"through measured paid use, so a self-payer inflates them for free unless only attested unrelated payers "
                 f"count (X3). Read detection is the only lever that changes the attack's price rather than the stake: "
                 f"at 50% attribution the slash alone is half the stake."),

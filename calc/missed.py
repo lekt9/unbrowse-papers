@@ -2,6 +2,7 @@
 (b) verdicts that flip inside a plausible knob range, with the flip point,
 (c) failure modes found by sweeping global parameters, (d) paper claims the
 calculator contradicts."""
+import re
 import itertools
 import math
 
@@ -107,16 +108,39 @@ POS_MISSED = [
     "with 20% of stake sees 83% of routes in a month (Q8). Resample per version, or re-key when a committee changes.",
     "**Symmetry at 3 of 5.** 50% of routes needs exactly 50% of stake; below that, capture falls fast (20% of stake: 6% "
     "of routes), so the attacker's cheapest profit per dollar is near 44% of stake, not 50% (Q9).",
-    "**Insider blocks dwarf public stake.** Without an eligibility ban any one of reserve, LP, FDRY or vested treasury "
-    "captures 79% of routes against $50k of public stake; earned-only distribution still hands 94% to the founder as top "
-    "contributor (Q11).",
-    "**Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and $240,000 at "
-    "100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs 6x to 25x the map value (Q9).",
+    "{q11}",
+    "{gg}",
     "**Leak alone hurts availability.** A withholder that stays on committees while leaking disrupts 16% of routes an "
     "epoch at 30% stake; bench at once and leak while benched (Q12).",
     "**Issuance per paid dollar is a wash subsidy.** Owning route, site and holders loses nothing, so any UNB minted per "
     "self-paid dollar is profit; earned-only release must count only attested unrelated payers (X3, Q14).",
 ]
+
+
+def pos_missed(results):
+    """POS_MISSED with the Q9 and Q11 numbers filled from this run."""
+    out = []
+    for line in POS_MISSED:
+        if line == "{q11}":
+            if "Q11" not in results:
+                continue
+            n = dict(results["Q11"].numbers)
+            line = (f"**Insider blocks dwarf public stake.** Without an eligibility ban the company's blocks (vested treasury, "
+                    f"reserve, LP) hold 3 of 5 on {n['company blocks, month 24']} of routes at month 24 against $50k of public "
+                    f"stake; earned-only distribution still hands {n['founder under earned-only, month 24']} to the founder "
+                    f"as top contributor (Q11).")
+        elif line == "{gg}":
+            if "Q9" not in results:
+                continue
+            n = dict(results["Q9"].numbers)
+            xs = [float(m) for m in re.findall(r"\| ([\d.]+)x \|", results["Q9"].table or "")]
+            band = f"{min(xs):.1f}x (large maps) to {max(xs):.1f}x" if xs else "a multiple of"
+            line = (f"**Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and "
+                    f"$240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs {band} the map value "
+                    f"({n['min stake at default map value, today']} at the measured {n['map value (a) replacement, one-off']} "
+                    f"rebuild cost) (Q9).")
+        out.append(line)
+    return out
 
 
 def fw_missed(results, P):
@@ -160,7 +184,7 @@ def _pos_claim(results):
     n8, n9, n14 = (dict(results[k].numbers) for k in ("Q8", "Q9", "Q14"))
     return (f"Capital yes: the attacker must match the honest stake ({n8['attacker capital for 50% (default stake)']} at "
             f"default). Loss no: reading is not slashable, so it loses {n8['net loss, read and exit']}. CoC/PfC >= 1.5 needs "
-            f"{n9['min stake at default map value, today']} for a $100k map; earned-only stake never gets there in 24 months "
+            f"{n9['min stake at default map value, today']} against the map's rebuild cost ({n9['map value (a) replacement, one-off']}); earned-only stake first reaches it in month "
             f"({n14['first month CoC/PfC >= 1.5']}).")
 
 
@@ -231,7 +255,23 @@ def paper_claims(results):
         add("Memory 26 Oct PoS proposal (not in the paper)",
             "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with "
             "the network", "Q8, Q9, Q14", _pos_claim(results),
-            "true for capital, false for loss: reading is not slashable and earned stake trails the prize")
+            "true for capital, false for loss: reading is not slashable; earned stake covers the measured rebuild-cost "
+            "prize only from 10k agents")
+    if g("R1"):
+        n = dict(g("R1").numbers)
+        add("§13 ring placement", "a ring position is fixed at H(agentId), so an identity cannot be ground close to a "
+            "route it wants", "R1",
+            f"ERC-8004 agentId is {n['ERC-8004 agentId']}; register-and-discard still reads a chosen route in "
+            f"{n['registrations to read one chosen route']} registrations, {n['cost to read one chosen route, paid writes']} "
+            f"with paid writes ({n['grind cost / rebuild']}x the measured rebuild cost).",
+            "partly contradicted: not offline, but online grinding is bounded only by write cost")
+    if g("Q9"):
+        n = dict(g("Q9").numbers)
+        add("Memory / spec §33 working figure (not in the paper)", "the map is worth about $100k to copy", "Q9",
+            f"Rebuild cost bounds it: {n['map value (a) replacement, one-off']} for the live map (measured inputs), "
+            f"{n['map value (a) upkeep a month']} a month upkeep; $100k was a placeholder.",
+            f"contradicted (placeholder, {100_000 / float(re.sub(r'[$,]', '', n['map value (a) replacement, one-off'])):.0f}x "
+            f"the measured rebuild cost)")
     if g("Q11"):
         add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%, FDRY 10%", "Q11",
             g("Q11").answer.split(". ")[0] + ".", "needs an insider-eligibility ban before any stake-weighted seat")
@@ -239,7 +279,9 @@ def paper_claims(results):
         add("Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper)",
             "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake",
             "F1-F6", g("F1").verdict + "; " + g("F5").verdict + ".",
-            "true for the map, false for security early: earned stake trails the map for years and depends on momentum")
+            "true for the map, false for security early: earned stake trails the map "
+            + (f"until month {int(m.group(1)) + 1}" if (m := re.search(r"last below in month (\d+)", g("F1").verdict))
+               else "for years") + " and the middle depends on momentum")
     if g("Q5"):
         add("Memory 26 Oct agreed direction (not yet in the paper)", "bought, locked UNB for key-share seats",
             "Q5, N3", g("Q5").answer.split(". ")[1] + ".", "would not reach the $10k target at launch depth")
@@ -267,7 +309,7 @@ def render(R, P, results):
         if qid in results:
             w(f"- **{qid} {R[qid].title}.** {results[qid].answer}")
     w("\nFound while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4):\n")
-    for line in POS_MISSED:
+    for line in pos_missed(results):
         w(f"- {line}")
     fw = fw_missed(results, P)
     if fw:

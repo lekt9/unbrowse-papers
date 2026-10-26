@@ -40,8 +40,18 @@ def cp_round_trip(value_at_spot, depth_usd, fee):
 
 # ------------------------------------------------------------ seats (A25, S2, Q5)
 def capture_fraction(honest, attacker, threshold=3, n=5):
-    """Share of routes where the attacker holds >= threshold of the n closest seats,
-    positions uniform on the ring (binomial approximation of red team S2)."""
+    """Expected share of routes where the attacker holds >= threshold of the n seats. Seats are the n ring positions
+    nearest H(route); every position is uniform and independent of its owner, so the n nearest to a route are a
+    uniform n-subset of all honest + attacker positions: hypergeometric, without replacement. The binomial with
+    a = attacker / (honest + attacker) (capture_fraction_binomial) is only its large-ring limit."""
+    a, h = int(round(attacker)), int(round(honest))
+    if a <= 0:
+        return 0.0
+    return hypergeom_capture(a, h + a, threshold, n)
+
+
+def capture_fraction_binomial(honest, attacker, threshold=3, n=5):
+    """Pre-26 Oct approximation, kept for comparison: seats drawn with replacement."""
     if attacker <= 0:
         return 0.0
     a = attacker / (honest + attacker)
@@ -49,14 +59,21 @@ def capture_fraction(honest, attacker, threshold=3, n=5):
 
 
 def seats_needed(honest, share, threshold=3, n=5):
-    lo, hi = 0.0, 1e9
-    for _ in range(200):
-        mid = (lo + hi) / 2
-        if capture_fraction(honest, mid, threshold, n) < share:
+    """Fewest attacker identities whose expected capture share is >= share (capture grows with attacker count)."""
+    f = lambda m: capture_fraction(honest, m, threshold, n)
+    hi = 1
+    while f(hi) < share:
+        if hi >= 10 ** 9:
+            return 10 ** 9
+        hi *= 2
+    lo = hi // 2                     # f(lo) < share or lo == 0
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if f(mid) < share:
             lo = mid
         else:
             hi = mid
-    return math.ceil(hi - 1e-9)
+    return hi
 
 
 def seat_capture(honest, share, bond_usd, depth_usd, fee, threshold=3, n=5):
@@ -242,7 +259,9 @@ def committee_capture(p, threshold=3, n=5):
 
 
 def hypergeom_capture(att, total, threshold=3, n=5):
-    """Committee of n drawn without replacement from `total` equal operators, `att` the attacker's."""
+    """Committee of n drawn without replacement from `total` equal positions, `att` the attacker's."""
+    if total < n:                    # fewer positions than seats: every position holds a share
+        return 1.0 if att >= threshold else 0.0
     s = 0
     for k in range(threshold, n + 1):
         if k <= att and n - k <= total - att:
@@ -321,12 +340,31 @@ def min_seat_stake(map_usd, margin, depth_usd, fee, apr, days, otc_spread, resam
     return 10 ** hi
 
 
-def map_replacement(routes, actions, step_ms, llm_attempt, browser_hour, attempts, upkeep_route_month):
-    """Q9 (a): rediscover the map with the paper's browser-step time plus model and browser cost."""
-    hours = actions * step_ms / 3.6e6
-    per_route = attempts * (llm_attempt + hours * browser_hour)
-    return {"per_route": per_route, "one_off": routes * per_route, "browser_hours": routes * attempts * hours,
+def rebuild_per_route(attempts, llm_attempt, session_s, browser_hour):
+    """Cost to learn one route again: attempts per kept route x (model cost + browser time) of one attempt."""
+    return attempts * (llm_attempt + session_s / 3600 * browser_hour)
+
+
+def map_replacement(routes, attempts, llm_attempt, session_s, browser_hour, upkeep_route_month):
+    """Q9 (a): rediscover the map at the measured learn cost (sites100 eval, agent eval, Cloudflare browser price)."""
+    per_route = rebuild_per_route(attempts, llm_attempt, session_s, browser_hour)
+    return {"per_route": per_route, "one_off": routes * per_route, "browser_hours": routes * attempts * session_s / 3600,
             "upkeep_month": routes * upkeep_route_month}
+
+
+def map_routes(P):
+    return max(1, round(P["market.sites"] * P["market.routes_per_site"]))
+
+
+def route_rebuild(P):
+    return rebuild_per_route(P["mapvalue.attempts_per_route"], P["mapvalue.llm_usd_attempt"],
+                             P["mapvalue.learn_session_s"], P["mapvalue.browser_usd_hour"])
+
+
+def map_prize(P, routes=None):
+    """What copying the map is worth to a copier: bounded by rebuilding it, rebuild cost per route x routes
+    (nobody pays more to read routes through seats than to learn them again). Replaces the flat $100k placeholder."""
+    return (map_routes(P) if routes is None else routes) * route_rebuild(P)
 
 
 def map_revenue(agents, calls, price, share, months, margin):
@@ -368,7 +406,7 @@ def flywheel_path(P, fault=True):
     reachable web fills) and maintain them, demand coverage (Zipf) and quality draw agents
     (logistic), paid use x value band / circulating UNB sets the anchor price, a momentum
     premium and seeded shocks move price around it, earned UNB staked by non-insiders is
-    seat stake, and CoC/PfC is Q8/Q9's worst case against Q9's map value."""
+    seat stake, and CoC/PfC is Q8/Q9's worst case against the map's rebuild cost (routes x rebuild per route)."""
     g = lambda k: P["flywheel." + k]
     T, sp = int(g("months")), g("speed")
     p0, depth0, fee = P["supply.launch_price"], P["pool.depth_usd"], P["fees.fee_usd"]
@@ -380,8 +418,7 @@ def flywheel_path(P, fault=True):
     A = P["market.agents"]
     circ = g("launch_float_unb")
     Sc = So = Sf = 0.0
-    per_route = map_replacement(1, P["mapvalue.learn_actions"], P["mapvalue.browser_step_ms"], P["mapvalue.llm_usd_attempt"],
-                                P["mapvalue.browser_usd_hour"], P["mapvalue.attempts_per_route"], 0.0)["per_route"]
+    per_route = route_rebuild(P)
     t_, n_ = P["seats.threshold"], P["seats.holders"]
     hold = 30 * P["attack.hold_months"]
     days = lock_days(P["pos.activation_epochs"], P["attack.hold_months"], P["pos.unbond_epochs"])
@@ -424,10 +461,7 @@ def flywheel_path(P, fault=True):
         stake = Sc + So + (Sf if g("founder_in_seats") else 0.0)
         H = stake * p
         depth = depth0 * math.sqrt(p / p0)
-        V = max(routes * per_route,
-                map_revenue(A, P["mapvalue.hosted_calls_agent_month"], P["fees.hosted_price_usd"],
-                            P["mapvalue.competitor_share"], P["mapvalue.horizon_months"], P["mapvalue.margin"])
-                + P["mapvalue.competitor_share"] * P["mapvalue.horizon_months"] * paid)
+        V = routes * per_route
         r = coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0.0, t_, n_)[0] if H > 0 else 0.0
         fr = (coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_fault"], P["attack.attack_price_impact"],
                       t_, n_)[0] if H > 0 else 0.0) if fault else 0.0
@@ -464,7 +498,7 @@ def fw_summary(path, margin, after=12):
 
 
 def pos_headline(P):
-    H, V = P["pos.honest_stake_usd"], P["mapvalue.usd"]
+    H, V = P["pos.honest_stake_usd"], map_prize(P)
     depth, fee, apr = P["pool.depth_usd"], P["fees.pool_fee"], P["identity.capital_apr"]
     t, n, share = P["seats.threshold"], P["seats.holders"], P["seats.target_route_share"]
     hold = 30 * P["attack.hold_months"]
@@ -535,7 +569,8 @@ def headline(P):
     pad = refund_padding(2000, P["fees.fee_usd"], split[2] if split[2] > 0 else 0.0,
                          P["refund.max_fail_rate"], P["refund.min_lines"], P["gas.write_usd"],
                          P["gas.lines_per_claim"])
-    return {"q5": q5, "q6": q6, "q4": q4, "pos": pos_headline(P),
+    return {"map": {"routes": map_routes(P), "rebuild_per_route": route_rebuild(P), "prize": map_prize(P)},
+            "q5": q5, "q6": q6, "q4": q4, "pos": pos_headline(P),
             "q2": {"final_price": q2["final_price"], "min_price": q2["min_price"], "raised_usd": q2["raised_usd"],
                    "deadline": issuance_deadline(**iss)},
             "q1": q1, "pad": pad, "fw": fw_summary(flywheel_path(P), P["pos.coc_pfc_margin"])}

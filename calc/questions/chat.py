@@ -349,10 +349,10 @@ def _q6(P, agents, fee):
           "for 3 months; vs UNB now. Buyer dollar-cost volatility, earner pay after -80%, company revenue, trigger date.",
           ["shock.vol_month", "fees.reprice_days", "fees.pool_fee", "shock.crash", "trigger.usd_month", "trigger.months",
            "demand.start_usd_month", "demand.growth_month", "demand.arrival_month", "fees.split", "market.earner_sell_share"],
-          "earner pay over 60 days after -80%, UNB now, as share of before", ">= 80% for UNB now to match USDC",
+          "earner pay over 60 days after -80%, UNB now, as share of before", "< 80% (USDC wins: UNB now cannot match it)",
           assumptions=["Price paths: 200 seeded random walks with `vol_month` monthly volatility.",
                        "Company revenue counts protocol revenue only; the hosted browser sells in dollars in every case."],
-          margin=lambda P: _q7(P)["earner"]["UNB now, UNB-quoted"] - 0.8,
+          margin=lambda P: 0.8 - _q7(P)["earner"]["UNB now, UNB-quoted"],
           knobs=[("fees.reprice_days", 1, 60), ("shock.vol_month", 0.1, 1.5)], source="chat 26 Oct")
 def q7(P):
     r = _q7(P)

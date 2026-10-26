@@ -8,7 +8,7 @@ record seats and a fixed $50 seat bond. Epoch = 1 day."""
 import math
 
 from ..headline import (SPLITS, cold_start, committee_capture, coc_pfc, exit_loss, hypergeom_capture, lock_days,
-                        map_replacement, map_revenue, min_seat_stake, read_share, seat_capture, seats_needed,
+                        map_prize, map_replacement, map_revenue, map_routes, min_seat_stake, route_rebuild, read_share, seat_capture, seats_needed,
                         stake_for_capture)
 from ..pos import accumulate_unb, draft51_insiders, earned_path, earned_split, halving_budget, withholding
 from ..registry import num, pct, question, Result, table, usd
@@ -158,9 +158,9 @@ def q8(P):
 
 # ------------------------------------------------------------ Q9
 def _map(P):
-    routes = round(P["market.sites"] * P["market.routes_per_site"])
-    a = map_replacement(routes, P["mapvalue.learn_actions"], P["mapvalue.browser_step_ms"], P["mapvalue.llm_usd_attempt"],
-                        P["mapvalue.browser_usd_hour"], P["mapvalue.attempts_per_route"], P["market.upkeep_usd_route_month"])
+    routes = map_routes(P)
+    a = map_replacement(routes, P["mapvalue.attempts_per_route"], P["mapvalue.llm_usd_attempt"], P["mapvalue.learn_session_s"],
+                        P["mapvalue.browser_usd_hour"], P["market.upkeep_usd_route_month"])
     b = {ag: map_revenue(ag, P["mapvalue.hosted_calls_agent_month"], P["fees.hosted_price_usd"], P["mapvalue.competitor_share"],
                          P["mapvalue.horizon_months"], P["mapvalue.margin"]) for ag in (1000, 10_000, 100_000)}
     return routes, a, b
@@ -178,25 +178,28 @@ MAP_SWEEP = (1_000, 3_000, 10_000, 30_000, 100_000, 300_000, 1_000_000)
 
 
 @question("Q9", "pos", "Map-copy value, and the seat stake that makes copying it unprofitable",
-          "What is copying the whole map worth (replacement cost; revenue a competitor could take), and for map values "
-          "$1k to $1M what total honest seat stake gives CoC/PfC >= 1.5, today and after -80%?",
-          ["mapvalue.usd", "mapvalue.learn_actions", "mapvalue.browser_step_ms", "mapvalue.replay_ms",
+          "What is copying the whole map worth (bounded by its rebuild cost; revenue a competitor could take shown for "
+          "comparison), and for map values $1k to $1M what total honest seat stake gives CoC/PfC >= 1.5, today and after -80%?",
+          ["mapvalue.learn_session_s", "mapvalue.browser_step_ms", "mapvalue.replay_ms",
            "mapvalue.llm_usd_attempt", "mapvalue.browser_usd_hour", "mapvalue.attempts_per_route",
            "mapvalue.hosted_calls_agent_month", "fees.hosted_price_usd", "mapvalue.competitor_share",
            "mapvalue.horizon_months", "mapvalue.margin", "market.upkeep_usd_route_month", "market.sites",
            "market.routes_per_site", "pos.coc_pfc_margin", "pos.otc_spread", "pos.resample", "shock.crash",
            "pos.honest_stake_usd"],
-          "honest seat stake over the minimum for CoC/PfC >= 1.5 at the default map value, today",
+          "honest seat stake over the minimum for CoC/PfC >= 1.5 against the map's rebuild cost, today",
           ">= 1 (stake at or above the minimum)",
           assumptions=[
+              "Map value = rebuild cost: routes x attempts per kept route x (model cost + browser time) of an attempt, all "
+              "measured (sites100 prod eval, agent eval, Cloudflare price). Nobody pays more to read a route than to learn it "
+              "again; the measurement is on search-box flows, so routes that are harder to learn are worth more (unmeasured).",
               "PfC = map value x share of routes whose keys the attacker reads; the attacker picks its stake to minimise "
               "CoC/PfC (worst case over a 241-point grid), so the answer is not tied to the 50% target.",
               "CoC = exit loss (Q8); reading is not attributable, so no slash (p_detect 0).",
               "After -80% the honest stake's UNB is worth 20% and the pool's USDC side sqrt(0.2); minimum stake is shown in "
               "today's dollars (UNB x today's price) so the two columns compare.",
               LIT["eigen"], LIT["dr"], LIT["budish"], LIT["ford_bohme"], LIT["gans_gandal"]],
-          margin=lambda P: P["pos.honest_stake_usd"] / _min_stake(P, P["mapvalue.usd"]) - 1,
-          knobs=[("pos.honest_stake_usd", 1e4, 1e8), ("mapvalue.usd", 1e3, 1e6), ("pos.otc_spread", 0.01, 0.3)],
+          margin=lambda P: P["pos.honest_stake_usd"] / _min_stake(P, map_prize(P)) - 1,
+          knobs=[("pos.honest_stake_usd", 1e4, 1e8), ("mapvalue.attempts_per_route", 1.0, 50.0), ("pos.otc_spread", 0.01, 0.3)],
           source="Lewis PoS brief, 26 Oct; ANALYSIS q13")
 def q9(P):
     routes, a, b = _map(P)
@@ -209,20 +212,22 @@ def q9(P):
     sus = [(f"{ag:,}", usd(_sustainable(P, ag))) for ag in (1000, 10_000, 100_000)]
     t2 = table(["agents (fee " + usd(P["fees.fee_usd"]) + ")", "stake the holders' 10% can pay for at "
                 + pct(P["identity.capital_apr"]) + " cost of capital (Gans-Gandal)"], sus)
-    V = P["mapvalue.usd"]
+    V = map_prize(P)
     ms = _min_stake(P, V)
     ratio, at = _ratio(P, P["pos.honest_stake_usd"], V)
     saved = P["mapvalue.browser_step_ms"] - P["mapvalue.replay_ms"]
     return Result(
-        answer=(f"(a) Replacement: rediscovering {routes:,} routes at {P['mapvalue.attempts_per_route']} attempts of "
-                f"{P['mapvalue.learn_actions']} browser steps (3,404 ms each, §16) plus model cost is "
-                f"{usd(a['per_route'])} a route, {usd(a['one_off'])} once ({num(a['browser_hours'])} browser hours), plus "
+        answer=(f"(a) Rebuild, the prize's ceiling: relearning {routes:,} routes ({P['market.sites']} live sites x "
+                f"{P['market.routes_per_site']} measured routes each) at {P['mapvalue.attempts_per_route']} attempts per kept "
+                f"route, {P['mapvalue.learn_session_s']:g} s of browser and {usd(P['mapvalue.llm_usd_attempt'])} of model per "
+                f"attempt (measured) is {usd(a['per_route'])} a route, {usd(a['one_off'])} once ({num(a['browser_hours'], 1)} "
+                f"browser hours), plus "
                 f"{usd(a['upkeep_month'])}/month upkeep; the 950 ms replay saves {saved / 1000:.2f} s a call, which is what "
                 f"users pay for, not what copying costs. (b) Revenue a competitor could take: "
                 f"{usd(b[1000])} / {usd(b[10_000])} / {usd(b[100_000])} at 1k / 10k / 100k agents "
                 f"({pct(P['mapvalue.competitor_share'])} of hosted contribution for {P['mapvalue.horizon_months']} months). "
                 f"For CoC/PfC >= {P['pos.coc_pfc_margin']} the honest seat stake must be about "
-                f"{_min_stake(P, 100_000) / 100_000:.1f}x the map value today and 5x that after -80% "
+                f"{ms / V:.1f}x the map value today and about 5x that after -80% "
                 f"({usd(ms)} for the default {usd(V)}); the default {usd(P['pos.honest_stake_usd'])} gives "
                 f"{ratio:.2f}. Seat income pays for only {usd(_sustainable(P, 1000))} of stake at the pilot and "
                 f"{usd(_sustainable(P, 100_000))} at 100,000 agents."),
@@ -242,7 +247,7 @@ def q9(P):
           "unbonding period plus activation delay make renting seats unprofitable?",
           ["lending.available", "lending.borrow_apr", "lending.borrow_share_supply", "supply.total_unb",
            "supply.launch_price", "pos.lst_share", "pos.activation_epochs", "pos.unbond_epochs", "attack.hold_months",
-           "mapvalue.usd", "pos.honest_stake_usd", "pos.coc_pfc_margin"],
+           "mapvalue.attempts_per_route", "mapvalue.llm_usd_attempt", "pos.honest_stake_usd", "pos.coc_pfc_margin"],
           "rent cost / profit for 3 of 5 on 50% of routes at default stake, lending on", ">= 1.5",
           assumptions=[
               "A borrower keeps the loan through activation + hold + unbonding; it bears no price risk (the lender does) "
@@ -265,10 +270,13 @@ def q10(P):
     lst = P["pos.lst_share"]
     own = 1 - 2 * lst
     return Result(
-        answer=(f"No. Renting costs the borrow rate on the stake for {d['days']} epochs (activation + hold + unbonding): "
+        answer=(("No. " if d["ratio"] >= P["pos.coc_pfc_margin"] else "Yes. ") + f"Renting costs the borrow rate on the stake for {d['days']} epochs (activation + hold + unbonding): "
                 f"{usd(d['rent'])} to hold 50% at {usd(P['pos.honest_stake_usd'])} of honest stake, "
-                f"{d['ratio']:.3f}x a {usd(d['pf'])} profit. Unbonding would have to be about {num(d['unbond_needed'])} "
-                f"epochs to reach {P['pos.coc_pfc_margin']}x. What limits renting is the size of the lending market "
+                f"{d['ratio']:.3f}x a {usd(d['pf'])} profit. "
+                + (f"Unbonding would have to be about {num(d['unbond_needed'])} epochs to reach {P['pos.coc_pfc_margin']}x. "
+                   if d['unbond_needed'] > 0 else
+                   f"Rent alone clears {P['pos.coc_pfc_margin']}x even with no unbonding, because the measured map prize is small. ")
+                + f"What limits renting is the size of the lending market "
                 f"({usd(d['lendable'])} lendable at {pct(P['lending.borrow_share_supply'])} of supply), not the lock. A "
                 f"wrapper at {pct(lst)} of seat stake holds 3 of 5 on {pct(committee_capture(lst))} of routes by itself; "
                 f"whoever controls it needs only {pct(own)} of the rest of the stake for 50%, and its token holders "
@@ -280,7 +288,7 @@ def q10(P):
 
 
 def _q10(P):
-    H, V = P["pos.honest_stake_usd"], P["mapvalue.usd"]
+    H, V = P["pos.honest_stake_usd"], map_prize(P)
     share = P["seats.target_route_share"]
     s = stake_for_capture(H, share)
     days = _days(P)
@@ -465,9 +473,7 @@ def _q13(P, depth, days, dump=False):
 # ------------------------------------------------------------ Q14
 def _q14(P, agents, months=24, crash=False):
     _, a, b = _map(P)
-    V = max(a["one_off"], b.get(agents, map_revenue(agents, P["mapvalue.hosted_calls_agent_month"], P["fees.hosted_price_usd"],
-                                                     P["mapvalue.competitor_share"], P["mapvalue.horizon_months"],
-                                                     P["mapvalue.margin"])))
+    V = a["one_off"]                 # bounded by rebuild cost, whatever the demand
     price = P["supply.launch_price"] * ((1 + P["shock.crash"]) if crash else 1.0)
     depth = P["pool.depth_usd"] * (math.sqrt(1 + P["shock.crash"]) if crash else 1.0)
     path = earned_path(P, agents, months)
@@ -482,6 +488,19 @@ def _q14(P, agents, months=24, crash=False):
     return {"V": V, "rows": out, "first": first, "need": need, "mult": need / out[-1][1] if out[-1][1] else math.inf}
 
 
+def _mults(res):
+    return " / ".join("met" if res[a]["mult"] <= 1 else f"{res[a]['mult']:.1f}x" for a in (1000, 10_000, 100_000))
+
+
+def _q14_lead(firsts):
+    hit = {a: m for a, m in firsts.items() if m is not None}
+    if not hit:
+        return "Never within 24 months at any size."
+    miss = [a for a in firsts if firsts[a] is None]
+    lead = "First reaches 1.5 in month " + ", ".join(f"{m + 1} at {a:,} agents" for a, m in hit.items())
+    return lead + ("; never within 24 months at " + ", ".join(f"{a:,}" for a in miss) + " agents." if miss else ".")
+
+
 @question("Q14", "pos", "Start small: security over 24 months when seat stake is only earned UNB",
           "Seat stake comes only from UNB earned under a fixed-cap halving schedule paid per verified paid dollar, at the "
           "Q6 demand (1k / 10k / 100k agents, fee $0.01). When does CoC/PfC first exceed 1.5?",
@@ -490,8 +509,8 @@ def _q14(P, agents, months=24, crash=False):
            "pos.coc_pfc_margin", "shock.crash"],
           "CoC/PfC at month 24, 10,000 agents, launch price", ">= 1.5",
           assumptions=[
-              "Q6 demand is flat from month 0 (the pilot already has its agents). PfC for each size = the larger of Q9's "
-              "replacement cost and the revenue a competitor could take at that size.",
+              "Q6 demand is flat from month 0 (the pilot already has its agents). PfC = the map's rebuild cost (Q9), the same "
+              "at every size: a copier would not pay more than relearning the routes.",
               "Earned UNB is valued at the launch price (no market sells it); the founder's stake counts as honest here "
               "(Q11 shows it is the capture risk).",
               LIT["gans_gandal"]],
@@ -524,23 +543,23 @@ def q14(P):
             hi = mid
     vmax = 10 ** lo
     return Result(
-        answer=(f"Never within 24 months at any size. Paid at {usd(P['issuance.per_paid_usd'])} of UNB per verified paid "
+        answer=(_q14_lead(firsts) + f" Paid at {usd(P['issuance.per_paid_usd'])} of UNB per verified paid "
                 f"dollar, the release is {num(earned_path(P, 1000, 1)[0]['released'] / 1e6, 2)}M UNB a month at 1,000 agents "
                 f"(budget {num(b0 / 1e6, 1)}M; the rest burns), so earned seat stake after 24 months is "
                 f"{usd(res[1000]['rows'][-1][1])} / {usd(res[10_000]['rows'][-1][1])} / {usd(res[100_000]['rows'][-1][1])} "
-                f"at 1k / 10k / 100k agents against maps worth {usd(res[1000]['V'])} / {usd(res[10_000]['V'])} / "
-                f"{usd(res[100_000]['V'])}. CoC/PfC at month 24 is {res[1000]['rows'][-1][2]:.3f} / "
-                f"{res[10_000]['rows'][-1][2]:.3f} / {res[100_000]['rows'][-1][2]:.3f}; it would need UNB at "
-                f"{res[1000]['mult']:.0f}x / {res[10_000]['mult']:.0f}x / {res[100_000]['mult']:.0f}x the launch price. "
-                f"Earned stake grows with paid volume, but the prize grows with it too. Even a full budget (every UNB the "
-                f"schedule allows, staked as above) is {usd(cap24)} of stake by month 24 at the launch price, enough for a "
-                f"map worth at most {usd(vmax)}; and paying more UNB per paid dollar is washable without attested payers (X3)."),
+                f"at 1k / 10k / 100k agents against a map whose rebuild cost is {usd(res[1000]['V'])} at every size. "
+                f"CoC/PfC at month 24 is {res[1000]['rows'][-1][2]:.3f} / "
+                f"{res[10_000]['rows'][-1][2]:.3f} / {res[100_000]['rows'][-1][2]:.3f}; "
+                f"UNB price multiple needed for 1.5: {_mults(res)}. "
+                f"Earned stake grows with paid volume while the prize is capped by rebuild cost, so size helps. A full budget "
+                f"(every UNB the schedule allows, staked as above) is {usd(cap24)} of stake by month 24 at the launch price, "
+                f"enough for a map worth at most {usd(vmax)}; and paying more UNB per paid dollar is washable without attested "
+                f"payers (X3)."),
         verdict=("breaks" if all(v is None for v in firsts.values()) else
-                 "depends on agents: first month " + ", ".join(f"{k:,}: {v}" for k, v in firsts.items())),
+                 "depends on agents: first month " + ", ".join(f"{k:,}: {'never' if v is None else v + 1}" for k, v in firsts.items())),
         metric=res[10_000]["rows"][-1][2], table=t,
         numbers=[("first month CoC/PfC >= 1.5", ", ".join(f"{k:,} agents: {'never (24 mo)' if v is None else v + 1}"
                                                           for k, v in firsts.items())),
                  ("full halving budget staked by month 24, launch price", usd(cap24)),
                  ("largest map that budget secures at 1.5", usd(vmax)),
-                 ("price multiple needed at month 24, 1k/10k/100k",
-                  f"{res[1000]['mult']:.0f}x / {res[10_000]['mult']:.0f}x / {res[100_000]['mult']:.0f}x")])
+                 ("price multiple needed at month 24, 1k/10k/100k", _mults(res))])
