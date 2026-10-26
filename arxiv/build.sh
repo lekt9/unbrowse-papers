@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 # arxiv-upload-v2.tar.gz; never touches main.tex's arxiv-upload.tar.gz.
 if [ "$1" = "v2" ]; then
   cd internal-apis-v2
-  mkdir -p anc && cp ../../sim/unit_econ/coverage_model.py anc/
+  mkdir -p anc && cp ../../archive/sim/unit_econ/coverage_model.py anc/
   pdflatex -no-shell-escape unbrowse && pdflatex -no-shell-escape unbrowse
   rm -f ../arxiv-upload-v2.tar.gz
   tar czf ../arxiv-upload-v2.tar.gz 00README.json unbrowse.tex anc/coverage_model.py
@@ -19,7 +19,7 @@ if [ "$1" = "v2" ]; then
 fi
 # Ancillary files (arXiv serves anc/ next to the paper): the Lean proofs and the Monte Carlo, copied fresh.
 rm -rf anc && mkdir -p anc
-cp ../formal/UnbEconomy.lean ../formal/UnbMonteCarlo.lean ../formal/run_mc.sh anc/
+cp ../formal/UnbEconomy.lean ../formal/UnbSeats.lean ../formal/UnbMonteCarlo.lean ../formal/run_mc.sh anc/
 TEX="pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error"
 $TEX main >/dev/null
 bibtex main >/dev/null
@@ -27,7 +27,7 @@ $TEX main >/dev/null
 $TEX main >/dev/null
 if grep -E 'undefined|Rerun to get' main.log; then echo "build.sh: unresolved references in main.log" >&2; exit 1; fi
 rm -f arxiv-upload.tar.gz
-COPYFILE_DISABLE=1 tar czf arxiv-upload.tar.gz main.tex main.bbl references.bib anc/UnbEconomy.lean anc/UnbMonteCarlo.lean anc/run_mc.sh
+COPYFILE_DISABLE=1 tar czf arxiv-upload.tar.gz main.tex main.bbl references.bib anc/UnbEconomy.lean anc/UnbSeats.lean anc/UnbMonteCarlo.lean anc/run_mc.sh
 # Prove the tarball compiles on its own, as arXiv will (pdflatex only; bibliography from main.bbl).
 T=$(mktemp -d)
 tar xzf arxiv-upload.tar.gz -C "$T"
