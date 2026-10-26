@@ -101,3 +101,21 @@ What the proofs assume, and the Monte Carlo checks (S1–S4 in `run_mc.sh`):
 
 - **2026-10-24:** restated for the economy decisions of 24 October 2026 (spec §31). Split 60/30/5/5 with the burn taking the remainder; `holderShare`, `holder_at_least_tenth`, `holder_pos`, `wash_rounds_real_site` and `credit_holder_take_le_budget` removed with the holder share; per-entry pledge theorems (`reqPledge`, `pledge_monotone_in_earnings`, `split_*_never_lowers_pledge`, `total_pledge_*`, `withhold_*`, `listing_capacity`) replaced by entry-bond, capacity, vesting and forfeit theorems; pool fee 4%. `sim/market_mc.py` still models the 60/30/10 split and is not yet updated.
 - **2026-10-20:** rebuilt for the lean design (spec §27). Removed with the mechanisms they modelled: the cost floor and reserve top-ups, the replay floor, the failed-call cap, verifier panels and splitting, delegation, the panel-weight cap, the earning cap. Added: direct claims from signed receipts (`claims_bounded`). Older theorems are in git history (commit 2ea9a69 and before).
+
+## Design optimality (`UnbDesign.lean`)
+
+Which settings are best, not only what a setting guarantees (notes/design-variables.md §7). 19 theorems, checked by `sh formal/run_mc.sh`.
+
+| Theorem | Statement |
+|---|---|
+| `minFee_meets`, `minFee_least` | ⌈target / t⌉ is the least fee per seat that makes t seats cost the target; every smaller fee misses (tight) |
+| `gas_alone_secures` | If gas per seat already reaches the target, no fee is needed |
+| `minFee_antitone`, `honest_cost_antitone` | A higher threshold never needs a higher fee |
+| `avail_antitone`, `available_down` | Availability falls as the threshold rises; available thresholds form a down-set |
+| `best_threshold` | The cheapest safe threshold is the largest one that meets the availability target |
+| `majority_balances`, `majority_unique_odd` | t = n/2 + 1 maximises the smaller of the seats needed to read and to stall; for 5 seats, only t = 3 |
+| `wash_bound`, `wash_profitable`, `no_share_no_issuance` | Release worth v per faked dollar is safe with margin m iff m·v ≤ b; with b = 0 (60/30/10) only zero is safe |
+| `net_subsidy_le` | With a lifetime cap per payer, the net subsidy per new payer is at most fake-payer cost / m |
+| `halving_period_iff`, `halving_all_periods` | Under value = band × annual use, period-0 release ≤ paid use / m iff T ≥ 6·m·band; then every period |
+| `gate_free_without_share` | With b = 0 the launch gate costs only its fake payers |
+| `bond_undetected_is_carry` | An earned bond that cannot be slashed costs an attacker only its carry |
