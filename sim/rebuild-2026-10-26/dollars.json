@@ -1,0 +1,59 @@
+{
+ "n": 35,
+ "passed": 26,
+ "fargate_per_site": {
+  "median": 9.393038964648438e-05,
+  "p25": 4.527892453125e-05,
+  "p75": 0.00020474433359179685,
+  "min": 2.45213993203125e-05,
+  "max": 0.00042350883899999997
+ },
+ "browserbase_per_site": {
+  "median": 0.0007087500000000001,
+  "p25": 0.00036216666666666667,
+  "p75": 0.0009833333333333332,
+  "min": 0.00014966666666666668,
+  "max": 0.0016666666666666668
+ },
+ "fargate_per_kept_route": 0.00017378955344476792,
+ "browserbase_per_kept_route": 0.0009943258547008545,
+ "cpu_s_per_kept": 12.329230769230767,
+ "wall_s_per_kept": 35.79573076923078,
+ "learn_s_per_kept": 30.986500000000003,
+ "failed": [
+  "reddit-programming-posts",
+  "docker-image-tags",
+  "foodnetwork-search-recipes",
+  "openlibrary-search-books",
+  "pubmed-search-papers",
+  "companiesmarketcap-stock-quote",
+  "merriam-get-definition",
+  "npr-search-news",
+  "hex-package-info"
+ ],
+ "walled": [
+  "npm-search-packages",
+  "npm-package-info",
+  "stack-overflow-tag-questions",
+  "huggingface-search-models",
+  "cambridge-get-definition",
+  "merriam-get-definition",
+  "mvnrepository-artifact-info"
+ ],
+ "walled_pass": [
+  "npm-search-packages",
+  "npm-package-info",
+  "stack-overflow-tag-questions",
+  "huggingface-search-models",
+  "cambridge-get-definition",
+  "mvnrepository-artifact-info"
+ ],
+ "unit_wall": {
+  "median": 25.515,
+  "p25": 13.038,
+  "p75": 35.4,
+  "min": 5.388,
+  "max": 60.0
+ },
+ "routes_kept_med": 2.0
+}
