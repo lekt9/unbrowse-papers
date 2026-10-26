@@ -1,5 +1,7 @@
 # Verification of the lean design (spec §27), 20 October 2026
 
+> HISTORICAL (checked 2026-10-24): superseded where it differs from CANON-2026-10-24.md and whitepaper Draft 55 (60/30/5/5 with no holder payout, one entry bond per agent, dollar prices, $15k/mo costs; spec §33–§37). The market simulation below predates spec §33: it still pays holders 10% and has no entry bond; the Lean proofs (`formal/`) have since been restated for §33 (50 theorems).
+
 Three layers, all reproducible:
 
 1. **Proofs:** `formal/UnbEconomy.lean`, 38 theorems for every input. Run `sh formal/run_mc.sh` (it checks the proofs first).

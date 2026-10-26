@@ -1,4 +1,4 @@
-\begin{thebibliography}{95}
+\begin{thebibliography}{96}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -84,6 +84,14 @@ Vitalik Buterin.
 Vitalik Buterin.
 \newblock A shallow dive into formal verification, May 2026.
 \newblock URL \url{https://vitalik.eth.limo/general/2026/05/18/fv.html}.
+
+\bibitem[Buterin et~al.(2019)Buterin, Conner, Dudley, Slipper, Norden, and
+  Bakhta]{eip1559}
+Vitalik Buterin, Eric Conner, Rick Dudley, Matthew Slipper, Ian Norden, and
+  Abdelhamid Bakhta.
+\newblock {EIP-1559}: Fee market change for {ETH} 1.0 chain.
+\newblock Ethereum Improvement Proposals, no. 1559, 2019.
+\newblock URL \url{https://eips.ethereum.org/EIPS/eip-1559}.
 
 \bibitem[Chang et~al.(2025)Chang, Lin, Yuan, et~al.]{chang2025anp}
 Gaowei Chang, Eidan Lin, Chengxuan Yuan, et~al.
