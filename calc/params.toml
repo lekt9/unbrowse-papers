@@ -1,4 +1,5 @@
-# Every number the calculator uses. Defaults = Whitepaper Draft 51 (95e0bf7, 26 Oct 2026), with every input that
+# Every number the calculator uses. Defaults = Whitepaper Draft 56 Annex B (consolidation, 26 Oct 2026; Draft 51 = 95e0bf7
+# before it), with every input that
 # could be measured on 26 Oct 2026 replaced by its measurement.
 # Each entry: v = value, src = where it comes from, cls = source class:
 #   MEASURED    measured, with file / URL / date in src (lo / hi = the measurement's spread, swept)
@@ -15,18 +16,18 @@
 total_unb      = { v = 1_000_000_000, cls = "DOCUMENTED", src = "§12 Table 14" }
 pool_share     = { v = 0.50, cls = "DOCUMENTED", src = "§12 Table 14 (public pool)" }
 treasury_share = { v = 0.30, cls = "DOCUMENTED", src = "§12 Table 14" }
-fdry_share     = { v = 0.10, cls = "DOCUMENTED", src = "§12 Table 14 (memory 24 Oct says moved to reserve; paper still airdrop)" }
-reserve_share  = { v = 0.10, cls = "DOCUMENTED", src = "§12 Table 14" }
+fdry_share     = { v = 0.0, cls = "DOCUMENTED", src = "Annex B Draft 56: FDRY 10% folded into the rewards reserve, no airdrop (24 Oct 2026)", was = "0.10 (Draft 51)" }
+reserve_share  = { v = 0.20, cls = "DOCUMENTED", src = "Annex B Draft 56: 20% rewards reserve (24 Oct 2026)", was = "0.10 (Draft 51)" }
 launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV planning value, never public" }
 issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: no UNB minted after launch" }
 
 [fees]
 fee_usd        = { v = 0.01, cls = "DOCUMENTED", src = "Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001)" }
-split          = { v = "60/30/10", cls = "DOCUMENTED", src = "Annex B (60/30/5/5 and 60/35/5 are Annex D forks)" }
+split          = { v = "60/30/5/5", cls = "DOCUMENTED", src = "Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork)", was = "60/30/10 (Draft 51)" }
 skill_split_author = { v = 0.90, cls = "DOCUMENTED", src = "Annex B" }
-pool_fee       = { v = 0.005, cls = "DOCUMENTED", src = "Annex B: 0.5% per swap, proposed" }
-company_flat_fee = { v = 0.0, cls = "DOCUMENTED", src = "paper has no company fee; Lewis 24 Oct asked for flat 3% of UNB volume (alternative, not adopted)" }
-unit           = { v = "unb", cls = "DOCUMENTED", src = "§10/§12: prices set in UNB (alternatives usd_quoted, usdc)" }
+pool_fee       = { v = 0.04, cls = "DOCUMENTED", src = "Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026)", was = "0.005 (Draft 51)" }
+company_flat_fee = { v = 0.03, cls = "DOCUMENTED", src = "Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3", was = "0.0 (Draft 51)" }
+unit           = { v = "usd_quoted", cls = "DOCUMENTED", src = "Annex B Draft 56: prices in dollars, settled in UNB (alternatives unb, usdc)", was = "unb (Draft 51)" }
 reprice_days   = { v = 14, cls = "UNMEASURED", lo = 1, hi = 60, settle = "measure", src = "assumption: contributors reprice UNB fees within ~2 weeks of a move (settlement sim 22 Oct used 14 days)" }
 hosted_price_usd = { v = 0.001, cls = "MEASURED", src = "unbrowse.ai/pricing fetched 2026-10-26: 'After the beta: $10 per 10,000 verified calls'", was = "DECIDED 0.001 (memory 24 Oct)" }
 

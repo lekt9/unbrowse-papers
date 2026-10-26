@@ -5,7 +5,7 @@ DOCUMENTED, DECIDED, UNMEASURED or MODEL; UNMEASURED inputs carry `lo`/`hi` or `
 the models behind them, Lewis's design questions as registered scenarios, the re-run of past red-team and market
 results under the current draft, and the missed-anything pass. Python 3.11 standard library only, seeded.
 
-**Defaults** are Whitepaper Draft 51 (95e0bf7). Change a number in `params.toml` only when the paper's Annex B changes;
+**Defaults** are Whitepaper Draft 56 Annex B (consolidation, 26 Oct 2026: split 60/30/5/5, pool fee 4%, company flat 3%, reserve 20%, prices in dollars). Draft 51 (95e0bf7) values are in each entry's `was`. Change a number in `params.toml` only when the paper's Annex B changes;
 everything else is a `--set` override.
 
 ## Run
@@ -14,7 +14,7 @@ everything else is a `--set` override.
 
 ```
 python3 -I calc list                                   # question ids
-python3 -I calc ask Q5                                  # one question, Draft 51 defaults
+python3 -I calc ask Q5                                  # one question, Draft 56 defaults
 python3 -I calc run --set seats.seat_bond_usd=50 --set pool.depth_usd=10000 Q5
 python3 -I calc all                                     # every question + missed-anything + UNDECIDED pass -> REPORT.md, INPUTS.md (~4 min)
 python3 -I calc all --no-sweep                          # skip the UNDECIDED pass (~80 s)
