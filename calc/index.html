@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unbrowse economy calculator</title>
+<style>
+  :root { --ink:#111; --mute:#666; --line:#ddd; --bad:#b3261e; --ok:#1b6e3a; --dep:#8a5a00; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); margin: 0; }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 16px 20px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  p.sub { color: var(--mute); margin: 0; }
+  main { display: grid; grid-template-columns: 330px 1fr; gap: 24px; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+  legend { font-weight: 600; font-size: 13px; }
+  label { display: block; font-size: 13px; margin: 8px 0 2px; }
+  label output { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  input[type=range], select { width: 100%; }
+  section.card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+  section.card h2 { font-size: 15px; margin: 0 0 6px; }
+  .verdict { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: #fff; margin-left: 6px; }
+  .breaks { background: var(--bad); } .holds { background: var(--ok); } .depends { background: var(--dep); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+  td, th { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; }
+  .ans { margin: 4px 0 8px; }
+  button { font: inherit; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Unbrowse / UNB economy calculator</h1>
+  <p class="sub">Defaults are Whitepaper Draft 51. Same formulas as <code>calc/headline.py</code>; the full set of questions runs with
+  <code>python3 -I calc all</code>. Every number here is computed in your browser; nothing is sent anywhere.</p>
+</header>
+<main>
+  <form id="knobs" aria-label="Parameters">
+    <fieldset><legend>Fees and pool</legend>
+      <label>Detail fee ($) <output data-for="fees.fee_usd"></output>
+        <input type="range" name="fees.fee_usd" data-log="1" min="-5" max="-1" step="0.05"></label>
+      <label>Fee split
+        <select name="fees.split"><option>60/30/10</option><option>60/30/5/5</option><option>60/35/5</option></select></label>
+      <label>Pool depth, USDC per side ($) <output data-for="pool.depth_usd"></output>
+        <input type="range" name="pool.depth_usd" data-log="1" min="3.7" max="7" step="0.05"></label>
+      <label>Pool fee <output data-for="fees.pool_fee"></output>
+        <input type="range" name="fees.pool_fee" min="0" max="0.05" step="0.001"></label>
+      <label>Pilot agents <output data-for="market.agents"></output>
+        <input type="range" name="market.agents" data-log="1" data-int="1" min="2" max="6" step="0.05"></label>
+    </fieldset>
+    <fieldset><legend>Seats (Q5)</legend>
+      <label>Seat bond ($) <output data-for="seats.seat_bond_usd"></output>
+        <input type="range" name="seats.seat_bond_usd" data-log="1" min="0" max="3" step="0.05"></label>
+      <label>Honest seats <output data-for="seats.honest_seats"></output>
+        <input type="range" name="seats.honest_seats" data-log="1" data-int="1" min="1" max="4" step="0.05"></label>
+    </fieldset>
+    <fieldset><legend>Bonds and shocks (Q1, Q4)</legend>
+      <label>Bond k (months of earnings) <output data-for="pledge.k_months"></output>
+        <input type="range" name="pledge.k_months" min="0.5" max="10" step="0.1"></label>
+      <label>Days until contributors reprice <output data-for="fees.reprice_days"></output>
+        <input type="range" name="fees.reprice_days" data-int="1" min="1" max="90" step="1"></label>
+      <label>Price shock <output data-for="shock.crash"></output>
+        <input type="range" name="shock.crash" min="-0.95" max="-0.05" step="0.05"></label>
+      <label>Chance fraud is proven <output data-for="attack.p_detect"></output>
+        <input type="range" name="attack.p_detect" min="0.05" max="1" step="0.05"></label>
+      <label>Price drop an attack causes <output data-for="attack.attack_price_impact"></output>
+        <input type="range" name="attack.attack_price_impact" min="0" max="0.9" step="0.05"></label>
+    </fieldset>
+    <fieldset><legend>Issuance and demand (Q2)</legend>
+      <label>Issuance, UNB a month at start <output data-for="issuance.monthly0_unb"></output>
+        <input type="range" name="issuance.monthly0_unb" data-log="1" min="5" max="8" step="0.05"></label>
+      <label>Month paid demand starts <output data-for="demand.arrival_month"></output>
+        <input type="range" name="demand.arrival_month" data-int="1" min="0" max="36" step="1"></label>
+      <label>Demand growth a month <output data-for="demand.growth_month"></output>
+        <input type="range" name="demand.growth_month" min="0" max="0.6" step="0.01"></label>
+    </fieldset>
+    <button type="button" id="reset">Reset to Draft 51</button>
+  </form>
+  <div id="out" aria-live="polite"></div>
+</main>
+
+<script id="defaults" type="application/json">
+{"fees.fee_usd": 0.01, "fees.split": "60/30/10", "fees.pool_fee": 0.005, "fees.reprice_days": 14,
+ "pool.depth_usd": 100000, "market.agents": 1000, "market.sites": 641, "market.routes_per_site": 3.12,
+ "market.routes_per_agent_month": 20, "market.zipf_s": 1.1, "gas.write_usd": 0.006, "gas.lines_per_claim": 10000,
+ "market.contributors": 20, "market.founder_share": 0.8, "market.holder_nodes": 50, "market.earner_sell_share": 0.8,
+ "market.site_claim_rate": 0.05, "seats.honest_seats": 200, "seats.target_route_share": 0.5, "seats.seat_bond_usd": 10.0,
+ "seats.threshold": 3, "seats.holders": 5, "pledge.k_months": 1.0, "pledge.list_floor_usd": 1.0, "pledge.withheld_share": 0.5,
+ "shock.crash": -0.8, "supply.launch_price": 0.001, "issuance.monthly0_unb": 10000000, "issuance.decay": 0.95,
+ "issuance.cap_unb": 200000000, "issuance.per_paid_usd": 1.0, "issuance.seller_share": 0.8, "demand.start_usd_month": 200,
+ "demand.arrival_month": 6, "demand.growth_month": 0.25, "attack.p_detect": 0.5, "attack.attack_price_impact": 0.1,
+ "refund.max_fail_rate": 0.25, "refund.min_lines": 20}
+</script>
+
+<script id="model">
+// Mirror of calc/headline.py. tests/test_js_parity.py checks the two agree.
+const SPLITS = {"60/30/10": [0.6, 0.3, 0.1, 0, 0], "60/30/5/5": [0.6, 0.3, 0, 0.05, 0.05], "60/35/5": [0.6, 0.35, 0, 0, 0.05]};
+function comb(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+function cpRoundTrip(v, depth, fee) {
+  if (v >= depth) return [Infinity, 0];
+  let x = depth, y = depth; const eff = y * v / (x - v); const paid = eff / (1 - fee);
+  x = x - v; y = y + eff; const sell = v * (1 - fee); return [paid, y * sell / (x + sell)];
+}
+function captureFraction(h, a, t, n) {
+  if (a <= 0) return 0; const p = a / (h + a); let s = 0;
+  for (let k = t; k <= n; k++) s += comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k); return s;
+}
+function seatsNeeded(h, share, t, n) {
+  let lo = 0, hi = 1e9;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (captureFraction(h, mid, t, n) < share) lo = mid; else hi = mid; }
+  return Math.ceil(hi - 1e-9);
+}
+function seatCapture(h, share, bond, depth, fee, t, n) {
+  const m = seatsNeeded(h, share, t, n); const v = m * bond; const [paid, got] = cpRoundTrip(v, depth, fee);
+  return {seats: m, bond_value: v, paid: paid, net_if_sold_back: isFinite(paid) ? paid - got : Infinity,
+          impact: v < depth ? Math.pow(1 / (1 - v / depth), 2) - 1 : Infinity};
+}
+function zipfShares(n, s) { const z = []; let t = 0; for (let k = 1; k <= n; k++) { z.push(1 / Math.pow(k, s)); }
+  for (const x of z) t += x; return z.map(x => x / t); }
+function pyRound(x) { const f = Math.floor(x), d = x - f; if (d > 0.5) return f + 1; if (d < 0.5) return f; return (f % 2 === 0) ? f : f + 1; }
+function coldStart(agents, fee, sites, rps, rpa, zs, gas, contributors, founder, holders, split) {
+  const routes = Math.max(1, pyRound(sites * rps)); const fetches = agents * rpa; const gross = fetches * fee;
+  const [c, s, h] = split; const sh = zipfShares(routes, zs); const pr = sh.map(x => gross * x * c);
+  let pay = 0; for (const v of pr) if (v >= gas) pay++;
+  const ss = zipfShares(sites, zs); let sp = 0; for (const x of ss) if (gross * x * s >= gas) sp++;
+  const others = Math.max(1, contributors - 1);
+  return {routes: routes, fetches: fetches, gross: gross, top_route_contrib: pr[0], median_route_contrib: pr[Math.floor(routes / 2)],
+          routes_paying_gas: pay / routes, sites_paying_gas: sp / sites, founder: gross * c * founder,
+          other_contributor: gross * c * (1 - founder) / others, per_holder_node: gross * h / Math.max(1, holders), sites_total: gross * s};
+}
+function pledgePath(path, mode, quote, k, floor, withheld, c0, reprice, gainMonths, p0, window) {
+  gainMonths = gainMonths ?? 1; p0 = p0 ?? 1; window = window ?? 30;
+  let hist = []; for (let i = 0; i < window; i++) hist.push([c0 / p0, p0]);
+  let s = mode === "usd_anchored" ? Math.max(floor, k * c0 * window) / p0 : Math.max(floor / p0, k * c0 * window / p0);
+  const out = {liquid_usd: [], ratio: [], locked_unb: [], short_days: 0, released_unb: 0};
+  for (let t = 0; t < path.length; t++) {
+    const p = p0 * path[t]; let a;
+    if (quote === "unb") { const ref = t - reprice >= 0 ? p0 * path[t - reprice] : p0; a = c0 / ref; } else { a = c0 / p; }
+    hist = hist.slice(1); hist.push([a, p]);
+    let req;
+    if (mode === "usd_anchored") { let sum = 0; for (const [x, q] of hist) sum += x * q; req = Math.max(floor, k * sum) / p; }
+    else { let sum = 0; for (const [x] of hist) sum += x; req = Math.max(floor / p0, k * sum); }
+    let w = 0;
+    if (req > s) { w = Math.min(withheld * a, req - s); s += w; out.short_days += 1; }
+    else if (s > req) { out.released_unb += s - req; s = req; }
+    out.liquid_usd.push((a - w) * p); out.locked_unb.push(s); out.ratio.push(s * p / (gainMonths * window * a * p));
+  }
+  return out;
+}
+function crashPath(crash, days, at) { days = days ?? 150; at = at ?? 30; const r = []; for (let t = 0; t < days; t++) r.push(t < at ? 1 : 1 + crash); return r; }
+function issuancePath(o) {
+  let x = o.depth_usd / o.p0, y = o.depth_usd, minted = 0, raised = 0, paid = 0; const prices = [];
+  for (let m = 0; m < o.months; m++) {
+    const d = m < o.arrival ? 0 : o.demand_start * Math.pow(1 + o.growth, m - o.arrival); paid += d;
+    let bought = 0;
+    if (d > 0) { const eff = d * (1 - o.fee); bought = x * eff / (y + eff); x = x - bought; y = y + eff; }
+    const sell = bought * o.earner_sell * (1 - 0.3 * o.site_unclaimed_share);
+    let mint;
+    if (o.schedule === "capped_decay") mint = Math.min(o.monthly0 * Math.pow(o.decay, m), Math.max(0, o.cap - minted));
+    else if (o.schedule === "paid_use") mint = o.per_paid_usd * d / (y / x); else mint = 0;
+    minted += mint; const isell = mint * o.seller_share;
+    for (const [amt, iss] of [[sell, false], [isell, true]]) {
+      if (amt <= 0) continue; const eff = amt * (1 - o.fee); const out = y * eff / (x + eff); x = x + eff; y = y - out; if (iss) raised += out;
+    }
+    prices.push((y / x) / o.p0);
+  }
+  return {price: prices, raised_usd: raised, minted_unb: minted, demand_paid: paid, min_price: Math.min(...prices), final_price: prices[prices.length - 1]};
+}
+function issuanceDeadline(o, floorRatio) {
+  floorRatio = floorRatio ?? 0.2; let last = -1;
+  for (let a = 0; a <= o.months; a++) { const r = issuancePath(Object.assign({}, o, {arrival: a})); if (r.min_price >= floorRatio) last = a; }
+  return last;
+}
+function bondAttackCost(bond, pd, impact, unit, hedged, crash) {
+  if (unit === "usdc") return pd * bond; const v = bond * (1 + (crash ?? 0));
+  const burn = pd * v; const harm = (1 - pd) * v * impact; return hedged ? burn - harm : burn + harm;
+}
+function refundPadding(routes, fee, hs, maxFail, minLines, gas, lpc) {
+  let pad = Math.ceil(routes * (1 - maxFail) / maxFail); pad = Math.max(pad, minLines);
+  const claims = Math.ceil(pad / lpc) * 3; const cost = routes * fee * hs + claims * gas;
+  return {padding_lines: pad, cost: cost, full_price: routes * fee, avoided_share: 1 - cost / (routes * fee)};
+}
+function headline(P) {
+  const split = SPLITS[P["fees.split"]];
+  const q5 = seatCapture(P["seats.honest_seats"], P["seats.target_route_share"], P["seats.seat_bond_usd"], P["pool.depth_usd"],
+                         P["fees.pool_fee"], P["seats.threshold"], P["seats.holders"]);
+  const q6 = coldStart(P["market.agents"], P["fees.fee_usd"], P["market.sites"], P["market.routes_per_site"], P["market.routes_per_agent_month"],
+                       P["market.zipf_s"], P["gas.write_usd"], P["market.contributors"], P["market.founder_share"], P["market.holder_nodes"], split);
+  const crash = crashPath(P["shock.crash"]); const q4 = {};
+  for (const mode of ["usd_anchored", "unb_proportional"]) for (const quote of ["unb", "usd_quoted"]) {
+    const r = pledgePath(crash, mode, quote, P["pledge.k_months"], P["pledge.list_floor_usd"], P["pledge.withheld_share"], 10.0, P["fees.reprice_days"]);
+    q4[mode + "/" + quote] = {min_ratio: Math.min(...r.ratio), short_days: r.short_days};
+  }
+  const iss = {months: 36, depth_usd: P["pool.depth_usd"], p0: P["supply.launch_price"], schedule: "capped_decay",
+    monthly0: P["issuance.monthly0_unb"], decay: P["issuance.decay"], cap: P["issuance.cap_unb"], per_paid_usd: P["issuance.per_paid_usd"],
+    seller_share: P["issuance.seller_share"], demand_start: P["demand.start_usd_month"], arrival: P["demand.arrival_month"],
+    growth: P["demand.growth_month"], earner_sell: P["market.earner_sell_share"], site_unclaimed_share: 1 - P["market.site_claim_rate"],
+    fee: P["fees.pool_fee"]};
+  const q2 = issuancePath(iss); const bond = 300.0; const pd = P["attack.p_detect"], im = P["attack.attack_price_impact"];
+  const q1 = {usdc: bondAttackCost(bond, pd, im, "usdc"), unb: bondAttackCost(bond, pd, im, "unb"),
+              unb_hedged: bondAttackCost(bond, pd, im, "unb", true), unb_after_crash: bondAttackCost(bond, pd, im, "unb", false, P["shock.crash"])};
+  const pad = refundPadding(2000, P["fees.fee_usd"], split[2] > 0 ? split[2] : 0, P["refund.max_fail_rate"], P["refund.min_lines"],
+                            P["gas.write_usd"], P["gas.lines_per_claim"]);
+  return {q5: q5, q6: q6, q4: q4, q2: {final_price: q2.final_price, min_price: q2.min_price, raised_usd: q2.raised_usd,
+          deadline: issuanceDeadline(iss)}, q1: q1, pad: pad};
+}
+if (typeof module !== "undefined") module.exports = {headline};
+</script>
+
+<script>
+const DEF = JSON.parse(document.getElementById("defaults").textContent);
+let P = Object.assign({}, DEF);
+// Parameters can be set in the URL: index.html#pool.depth_usd=10000&fees.split=60/30/5/5
+for (const kv of decodeURIComponent(location.hash.slice(1)).split("&")) {
+  const [k, val] = kv.split("="); if (k in DEF && val !== undefined) P[k] = typeof DEF[k] === "number" ? Number(val) : val;
+}
+function toHash() {
+  const d = Object.keys(P).filter(k => P[k] !== DEF[k]).map(k => k + "=" + P[k]).join("&");
+  history.replaceState(null, "", d ? "#" + d : location.pathname);
+}
+const $ = s => document.querySelector(s);
+const usd = x => !isFinite(x) ? "unbounded" : Math.abs(x) >= 1000 ? "$" + Math.round(x).toLocaleString("en-US")
+  : Math.abs(x) >= 0.01 || x === 0 ? "$" + x.toFixed(2) : "$" + x.toPrecision(2);
+const pct = x => isFinite(x) ? (100 * x).toFixed(0) + "%" : "n/a";
+const v = (cls, txt) => `<span class="verdict ${cls}">${txt}</span>`;
+function sliderToValue(el) { let x = parseFloat(el.value); if (el.dataset.log) x = Math.pow(10, x); if (el.dataset.int) x = Math.round(x); return x; }
+function valueToSlider(el, x) { el.value = el.dataset.log ? Math.log10(x) : x; }
+function fmt(name, x) {
+  if (name === "fees.fee_usd" || name === "seats.seat_bond_usd" || name === "pool.depth_usd") return usd(x);
+  if (["fees.pool_fee", "shock.crash", "attack.p_detect", "attack.attack_price_impact", "demand.growth_month"].includes(name)) return (100 * x).toFixed(1) + "%";
+  if (name === "issuance.monthly0_unb") return (x / 1e6).toFixed(1) + "M";
+  return typeof x === "number" ? x.toLocaleString("en-US", {maximumFractionDigits: 1}) : x;
+}
+function sync() {
+  for (const el of document.querySelectorAll("#knobs [name]")) {
+    if (el.tagName === "SELECT") el.value = P[el.name]; else valueToSlider(el, P[el.name]);
+    const o = document.querySelector(`output[data-for="${el.name}"]`); if (o) o.textContent = fmt(el.name, P[el.name]);
+  }
+}
+function render() {
+  const h = headline(P), q5 = h.q5, q6 = h.q6, q2 = h.q2, q1 = h.q1, pad = h.pad;
+  const q4rows = Object.entries(h.q4).map(([k, r]) => `<tr><td>${k.replace("/", ", fee ")}</td><td>${r.min_ratio.toFixed(2)}</td><td>${r.short_days}</td></tr>`).join("");
+  $("#out").innerHTML = `
+  <section class="card"><h2>Q5 Seat capture with bought seat bonds ${q5.paid > 10000 ? v("holds", "over $10k") : v("breaks", "under $10k")}</h2>
+   <p class="ans">${q5.seats} seats (3 of 5 on half the routes) cost ${usd(q5.paid)} bought at once; sold back unproven, ${usd(q5.net_if_sold_back)}. Price moves ${pct(q5.impact)} while buying.</p></section>
+  <section class="card"><h2>Q6 Cold start, ${Math.round(P["market.agents"]).toLocaleString("en-US")} agents ${q6.routes_paying_gas >= 0.5 ? v("holds", "claims pay gas") : v("breaks", "claims under gas")}</h2>
+   <p class="ans">Network ${usd(q6.gross)}/month. Founder ${usd(q6.founder)}, each other contributor ${usd(q6.other_contributor)}, each holder node ${usd(q6.per_holder_node)}, all sites ${usd(q6.sites_total)}. ${pct(q6.routes_paying_gas)} of routes earn one claim's gas a month.</p></section>
+  <section class="card"><h2>Q4 Bonds through a fall of ${pct(-P["shock.crash"])} ${Math.min(...Object.values(h.q4).map(r => r.min_ratio)) >= 1 ? v("holds", "ratio stays over 1") : v("breaks", "ratio dips under 1")}</h2>
+   <table><tr><th>bond rule, fee quote</th><th>lowest bond/gain</th><th>days at half pay</th></tr>${q4rows}</table></section>
+  <section class="card"><h2>Q2 Issuance before paid demand ${q2.min_price >= 0.2 ? v("depends", "survives") : v("breaks", "falls 80%")}</h2>
+   <p class="ans">Issuance sellers raise ${usd(q2.raised_usd)} (paid by the pool's LP and later buyers). Lowest price ${q2.min_price.toFixed(2)}x launch, ${q2.final_price.toFixed(2)}x at 36 months. ${q2.deadline < 0 ? "No start month avoids an 80% fall." : "Demand must start by month " + q2.deadline + "."}</p></section>
+  <section class="card"><h2>Q1 A $300 fraud bond: USDC vs UNB ${q1.unb_after_crash > q1.usdc ? v("holds", "UNB secures more") : v("breaks", "UNB secures less")}</h2>
+   <p class="ans">Attacker's expected cost: USDC ${usd(q1.usdc)}; UNB ${usd(q1.unb)} (unhedged), ${usd(q1.unb_hedged)} (hedged), ${usd(q1.unb_after_crash)} after the shock.</p></section>
+  <section class="card"><h2>Copying the map by padding the refund right ${pad.avoided_share > 0.25 ? v("breaks", "beats the 25% bound") : v("holds", "within 25%")}</h2>
+   <p class="ans">2,000 bodies for ${usd(pad.cost)} instead of ${usd(pad.full_price)} (${pct(pad.avoided_share)} avoided), padding with ${pad.padding_lines.toLocaleString("en-US")} free self-paid lines.</p></section>`;
+}
+for (const el of document.querySelectorAll("#knobs [name]")) {
+  el.addEventListener("input", () => { P[el.name] = el.tagName === "SELECT" ? el.value : sliderToValue(el); sync(); render(); toHash(); });
+}
+$("#reset").addEventListener("click", () => { P = Object.assign({}, DEF); sync(); render(); toHash(); });
+sync(); render();
+</script>
+</body>
+</html>

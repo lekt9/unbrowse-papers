@@ -275,6 +275,7 @@ def _q5_bond_for_target(P, depth):
           knobs=[("seats.seat_bond_usd", 1, 200), ("seats.honest_seats", 20, 2000)], source="chat 26 Oct")
 def q5(P):
     m, rows = _q5_grid(P)
+    b10 = _q5_bond_for_target(P, 10_000)
     t = table(["pool depth / side", "accumulation", "capital paid", "net cost if never proven and sold back",
                "peak price"],
               [(usd(d), lab, usd(r["paid"]), usd(r["net_if_sold_back"]),
@@ -282,16 +283,20 @@ def q5(P):
     fast10 = [r for d, lab, r in rows if d == 10_000 and lab.startswith("fast, 1")][0]
     slow10 = [r for d, lab, r in rows if d == 10_000 and lab == "12 months"][0]
     dump10 = [r for d, lab, r in rows if d == 10_000 and lab.startswith("dump")][0]
-    b10 = _q5_bond_for_target(P, 10_000)
-    rec_self = m * id_cost(P, "refund", True)
-    rec_paid = m * id_cost(P, "refund", False, sponsored=False)
+    dep = P["refund.min_lines"] * P["fees.fee_usd"]
+    rec_self = m * id_cost(P, "refund", True, sponsored=False, deposit=dep) + 3 * P["identity.domain_usd_year"] / 12
+    rec_paid = m * id_cost(P, "refund", False, sponsored=False, deposit=dep)
+    honest = seat_capture(P["seats.honest_seats"], 0.5, b10, 10_000, P["fees.pool_fee"])["paid"]
     return Result(
         answer=(f"Only a little, and only if they rush. {m} seats at {usd(P['seats.seat_bond_usd'])} cost "
                 f"{usd(fast10['paid'])} bought in one day from a $10k pool, {usd(slow10['paid'])} spread over 12 months "
                 f"(a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs "
                 f"{usd(fast10['net_if_sold_back'])} once the bond is sold back. With a lending market, dumping first then "
-                f"buying in the dip nets {usd(dump10['net_if_sold_back'])}. Reaching $10k at $10k depth needs a seat bond "
-                f"of about {usd(b10)} with {P['seats.honest_seats']} honest seats. Draft 51's actual rule (a payer record per "
+                f"buying in the dip "
+                f"{'earns the attacker ' + usd(-dump10['net_if_sold_back']) if dump10['net_if_sold_back'] < 0 else 'costs ' + usd(dump10['net_if_sold_back'])} "
+                f"(if others sell half as much into the dump). Reaching $10k at $10k depth needs a seat bond "
+                f"of about {usd(b10)} with {P['seats.honest_seats']} honest seats, and then the honest seat-holders pay the same (about "
+                f"{usd(honest)} for their {P['seats.honest_seats']} seats from that pool): a bond prices both sides alike. Draft 51's actual rule (a payer record per "
                 f"seat) costs {usd(rec_self)} for all {m} seats when the record is self-paid, {usd(rec_paid)} if paid to others."),
         verdict="breaks", metric=fast10["paid"], table=t,
         numbers=[("seats needed", str(m)), ("fast cost, $10k depth", usd(fast10["paid"])),

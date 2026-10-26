@@ -53,10 +53,10 @@ def write_report(P, fast=False, path=HERE / "REPORT.md"):
     except OSError:
         sha = "unknown"
     L = ["# Unbrowse economy calculator: report", "",
-         f"Generated {datetime.date.today().isoformat()} from commit {sha} with `python -I -m calc all`"
+         f"Generated {datetime.date.today().isoformat()} from commit {sha} with `python3 -I calc all`"
          + (" --fast (slow questions skipped)" if fast else "") + ". Defaults are Whitepaper Draft 51 "
-         "(calc/params.toml, each number tagged with its source). Ask one question: `python -I -m calc ask Q5`; "
-         "change a number: `python -I -m calc run --set seats.seat_bond_usd=50 Q5`.", "",
+         "(calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; "
+         "change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.", "",
          "## Verdicts", "", "| id | question | verdict |", "|---|---|---|"]
     for qid, r in results.items():
         L.append(f"| {qid} | {R[qid].title} | {r.verdict} |")

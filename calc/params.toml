@@ -1,7 +1,7 @@
 # Every number the calculator uses. Defaults = Whitepaper Draft 51 (95e0bf7, 26 Oct 2026).
 # Each entry: v = value, src = where it comes from. "assumption" means no paper source;
 # the text after it says who or what it comes from. Override any entry on the CLI:
-#   python -I -m calc run --set fees.fee_usd=0.001 q6
+#   python3 -I calc run --set fees.fee_usd=0.001 Q6
 # Names are section.key.
 
 [supply]

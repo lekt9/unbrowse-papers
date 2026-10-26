@@ -1,4 +1,4 @@
-"""python -I -m calc ask Q5 | run --set k=v ... Q5 | all [--fast] | list | params | headline"""
+"""python3 -I calc ask Q5 | run --set k=v ... Q5 | all [--fast] | list | params | headline"""
 import argparse
 import json
 import pathlib
@@ -24,12 +24,22 @@ def main(argv=None):
     al = sub.add_parser("all", help="re-run every question and write calc/REPORT.md")
     al.add_argument("--fast", action="store_true", help="skip slow questions (E0, ~70 s)")
     al.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+    sub.add_parser("check", help="run calc/tests; prints CALC_CHECK_PASSED on success")
     sub.add_parser("list", help="list question ids")
     sub.add_parser("params", help="list every parameter with its value and source")
     h = sub.add_parser("headline", help="print the numbers index.html shows, as JSON")
     h.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     args = ap.parse_args(argv)
 
+    if args.cmd == "check":
+        import unittest
+        here = pathlib.Path(__file__).resolve().parent / "tests"
+        sys.path.insert(0, str(here))
+        res = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.discover(str(here), top_level_dir=str(here)))
+        if res.wasSuccessful():
+            print(f"CALC_CHECK_PASSED ({res.testsRun} tests, {len(res.skipped)} skipped)")
+            return
+        sys.exit(1)
     P = load()
     R = load_all()
     if args.cmd in ("ask", "run"):
@@ -37,7 +47,7 @@ def main(argv=None):
             P = parse_set(P, args.set)
         q = R.get(args.id.upper()) or R.get(args.id)
         if q is None:
-            sys.exit(f"unknown question {args.id!r}; try: python -I -m calc list")
+            sys.exit(f"unknown question {args.id!r}; try: python3 -I calc list")
         print(report.block(q, q.fn(P), P))
     elif args.cmd == "all":
         P = parse_set(P, args.set)

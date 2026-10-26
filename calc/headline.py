@@ -235,7 +235,7 @@ def headline(P):
     split = SPLITS[P["fees.split"]]
     q5 = seat_capture(P["seats.honest_seats"], P["seats.target_route_share"], P["seats.seat_bond_usd"],
                       P["pool.depth_usd"], P["fees.pool_fee"], P["seats.threshold"], P["seats.holders"])
-    q6 = cold_start(1000, P["fees.fee_usd"], P["market.sites"], P["market.routes_per_site"],
+    q6 = cold_start(P["market.agents"], P["fees.fee_usd"], P["market.sites"], P["market.routes_per_site"],
                     P["market.routes_per_agent_month"], P["market.zipf_s"], P["gas.write_usd"],
                     P["market.contributors"], P["market.founder_share"], P["market.holder_nodes"], split)
     crash = price_path("crash", crash=P["shock.crash"])

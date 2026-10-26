@@ -1,6 +1,6 @@
 # Unbrowse economy calculator: report
 
-Generated 2026-10-26 from commit 95e0bf7 with `python -I -m calc all` --fast (slow questions skipped). Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python -I -m calc ask Q5`; change a number: `python -I -m calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-10-26 from commit edb15e3 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -23,6 +23,7 @@ Generated 2026-10-26 from commit 95e0bf7 with `python -I -m calc all` --fast (sl
 | S6b | Unbonding sell wall, after a crash and after a pump | breaks |
 | S7 | FDRY airdrop sell pressure with Draft 51's 6-12 month vest | depends on paid demand above ~$10k/month |
 | S8 | Listing priority race under Draft 51 | holds |
+| E0 | Do E1-E9 reproduce? | holds |
 | E1 | Selection and breakage under Draft 51 (exploration only on gaps, verified complaints) | holds |
 | E3 | Fake failures to sink a competitor, under Draft 51 | breaks |
 | E4 | Payers marking uses failed, under the earned refund right | breaks |
@@ -315,7 +316,7 @@ Source: chat 26 Oct
 
 **Metric.** capital to capture at launch depth ($10k), fast. **Pass threshold:** > $10,000 (Lewis's target).
 
-**Result.** Only a little, and only if they rush. 200 seats at $10.00 cost $2,513 bought in one day from a $10k pool, $2,011 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $820.23 once the bond is sold back. With a lending market, dumping first then buying in the dip nets $-193.70. Reaching $10k at $10k depth needs a seat bond of about $24.94 with 200 honest seats. Draft 51's actual rule (a payer record per seat) costs $8.22 for all 200 seats when the record is self-paid, $49.42 if paid to others.
+**Result.** Only a little, and only if they rush. 200 seats at $10.00 cost $2,513 bought in one day from a $10k pool, $2,011 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $820.23 once the bond is sold back. With a lending market, dumping first then buying in the dip earns the attacker $193.70 (if others sell half as much into the dump). Reaching $10k at $10k depth needs a seat bond of about $24.94 with 200 honest seats, and then the honest seat-holders pay the same (about $10,000 for their 200 seats from that pool): a bond prices both sides alike. Draft 51's actual rule (a payer record per seat) costs $4.03 for all 200 seats when the record is self-paid, $41.53 if paid to others.
 
 | number | value |
 |---|---|
@@ -323,7 +324,7 @@ Source: chat 26 Oct
 | fast cost, $10k depth | $2,513 |
 | net if sold back, $10k depth | $820.23 |
 | bond per seat for $10k target | $24.94 |
-| Draft 51 record seats, self-paid | $8.22 |
+| Draft 51 record seats, self-paid | $4.03 |
 
 | pool depth / side | accumulation | capital paid | net cost if never proven and sold back | peak price |
 |---|---|---|---|---|
@@ -625,6 +626,29 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ## Market Monte Carlo E1-E9, reproduced and re-run
+
+### E0. Do E1-E9 reproduce?
+
+**Question.** Run the vendored market Monte Carlo and compare each experiment's table with archive/sim/RESULTS.md.
+
+**Metric.** experiments that differ. **Pass threshold:** 0.
+
+**Result.** 9 of 9 experiments match the recorded tables exactly. Same seeds, same code.
+
+| experiment | identical | first difference |
+|---|---|---|
+| e1 | True | - |
+| e2 | True | - |
+| e3 | True | - |
+| e4 | True | - |
+| e5 | True | - |
+| e6 | True | - |
+| e7 | True | - |
+| e8 | True | - |
+| e9 | True | - |
+
+**Verdict: holds.**
+Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E1. Selection and breakage under Draft 51 (exploration only on gaps, verified complaints)
 

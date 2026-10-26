@@ -1,0 +1,64 @@
+"""The JS in index.html and calc/headline.py must agree on 5 fixed parameter sets."""
+import json
+import math
+import re
+import shutil
+import subprocess
+import unittest
+
+from _path import ROOT
+from calc.headline import headline
+from calc.params import load
+
+HTML = (ROOT / "calc" / "index.html").read_text()
+SETS = [
+    {},
+    {"fees.fee_usd": 0.0001, "pool.depth_usd": 10_000, "seats.seat_bond_usd": 25.0},
+    {"fees.split": "60/30/5/5", "shock.crash": -0.5, "pledge.k_months": 3.0, "fees.reprice_days": 7},
+    {"fees.split": "60/35/5", "demand.arrival_month": 12, "demand.growth_month": 0.1, "issuance.monthly0_unb": 3e7},
+    {"seats.honest_seats": 20, "attack.p_detect": 0.9, "attack.attack_price_impact": 0.4, "fees.pool_fee": 0.03},
+]
+
+
+def flat(d, pre=""):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.update(flat(v, f"{pre}{k}."))
+        else:
+            out[f"{pre}{k}"] = v
+    return out
+
+
+@unittest.skipUnless(shutil.which("node"), "node not installed")
+class Parity(unittest.TestCase):
+    def test_js_matches_python(self):
+        model = re.search(r'<script id="model">(.*?)</script>', HTML, re.S).group(1)
+        defaults = json.loads(re.search(r'<script id="defaults" type="application/json">(.*?)</script>', HTML, re.S).group(1))
+        P0 = load()
+        sets = [{**defaults, **s} for s in SETS]
+        js = model + "\nconst sets = JSON.parse(require('fs').readFileSync(0, 'utf8'));\n" \
+                     "process.stdout.write(JSON.stringify(sets.map(headline), (k, v) => v === Infinity ? 'inf' : v));"
+        out = subprocess.run(["node", "-e", js], input=json.dumps(sets), capture_output=True, text=True, timeout=120)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        for s, g in zip(sets, got):
+            py = flat(headline(P0.with_(s)))
+            js_ = flat(g)
+            self.assertEqual(set(py), set(js_))
+            for k, v in py.items():
+                w = js_[k]
+                if isinstance(v, float) and math.isinf(v):
+                    self.assertEqual(w, "inf", k)
+                else:
+                    self.assertTrue(math.isclose(v, w, rel_tol=1e-9, abs_tol=1e-12), (k, v, w))
+
+    def test_defaults_match_params(self):
+        defaults = json.loads(re.search(r'<script id="defaults" type="application/json">(.*?)</script>', HTML, re.S).group(1))
+        P = load()
+        for k, v in defaults.items():
+            self.assertEqual(P[k], v, k)
+
+
+if __name__ == "__main__":
+    unittest.main()
