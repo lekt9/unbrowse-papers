@@ -497,20 +497,6 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - **Figure 5 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
 - **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.
 
-## 13. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
-
-A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
-
-Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.) *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
-
-Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
-
-- The node's browser keeps a persistent per-site profile (`~/.unbrowse/profiles/<host>`), so reputation accumulates across mints: a warm profile passes doors a fresh one is challenged on.
-- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
-- Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
-- The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
-- Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
-
 ## 12. Chain → node storage, passive indexing, protected sites (2026-10-17)
 
 - **Chain → node storage.** The chain holds only pointers:
@@ -532,6 +518,20 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
   - Calls go out from the calling node's own browser context, carrying only that domain's cookies.
   - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
   - A site can opt out; its routes then leave the next root.
+
+## 13. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
+
+A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
+
+Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.) *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
+
+Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
+
+- The node's browser keeps a persistent per-site profile (`~/.unbrowse/profiles/<host>`), so reputation accumulates across mints: a warm profile passes doors a fresh one is challenged on.
+- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
+- Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
+- The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
+- Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
 
 ## 14. Paid in dollars, staked in UNB: self-sustaining with a token flywheel (owner approved 2026-10-18; supersedes "every payment converts into UNB")
 
@@ -1814,3 +1814,37 @@ The owner's assumption is that the token flywheel fills the map. The test bears 
 - Rebuild cost is measured (39.1). Still UNMEASURED: how often routes break (upkeep), the total route count, rebuild cost on login and hard-walled sites, and the four flywheel inputs in 39.9.
 - Whether this replaces Draft 51's permanent rule "no UNB is minted after launch" (constitution §7). That would make it a new deployment under Draft 51's own terms.
 
+
+## 40. Consolidation of 26 October 2026: one version of each document (Lewis: "too many versions across branches", 2026-10-26)
+
+Branch `proposal/unb-consolidated-2026-10-26`, cut from staging (61d43bb), merges every branch that was ahead of staging. Full record, conflict by conflict: `CONSOLIDATION.md` at the repo root. Rule: the later dated decision wins; where it is unclear, both stay, marked OPEN (40.3).
+
+### 40.1 What came in
+
+- `docs/econ-network-2026-10-24` (PR #2, includes PR #1 `docs/economy-2026-10-24`): whitepaper Drafts 51-55 of 24 Oct, economy Draft 42, arXiv "Mining the Machine Web", Phase 1 spec Draft 46, §33-§37 here.
+- `whitepaper/v50-ssot` (26 Oct): its own Drafts 50 and 51 (drop-in browser, free listing with Merkle roots, zero-stake start, Ostrom rules). Recorded as §38.
+- `sim/calculator`: `calc/`, defaults moved from Draft 51 to Draft 56 Annex B (split 60/30/5/5, pool fee 4%, company flat 3%, reserve 20%, prices in dollars).
+- `proposal/earned-unb-2026-10-26` (PR #3): its §33 is §39 here (proposed); `formal/UnbSeats.lean`; `sim/rebuild-2026-10-26/`.
+- `paper/maintenance`: the sequel paper "Internal APIs Drift" in `paper/`, its own paper, no content merge.
+
+One version of each: whitepaper Draft 56 (`src/whitepaper.html`, the single source of truth), this spec, economy Draft 43 (`src/economy.html`), the arXiv paper (`arxiv/main.tex`), one calculator (`calc/`), one `formal/` tree. Where this spec and the whitepaper differ, the whitepaper wins.
+
+### 40.2 How the two Draft 50/51 lines were reconciled
+
+- Split: 24 Oct 60/30/5/5 stands; the 26 Oct line left 60/30/10 "open", which was not a decision. §39.11's list of split options is therefore settled by §33 for the current design; it stays open only inside the PR #3 proposal.
+- Bond: 24/25 Oct one entry bond per wallet; the 26 Oct zero-stake start fills that bond (§38.3).
+- Treasury: 26 Oct time vesting replaces the 24 Oct paid-volume milestones (§33 superseded on this point).
+- Companion docs: the 26 Oct line archived this spec and the economy paper; the consolidation brings both back live, because Lewis asked for one spec and one economy doc. The Phase 1 spec, one-pager, investor memo, PRD and old sims stay in `archive/` as Draft 50 decided.
+
+### 40.3 OPEN for the owner (also whitepaper Annex D)
+
+1. **D-holders.** Passed lines pay holders nothing (24 Oct); failed lines pay holders 10% (26 Oct). Nothing pays holding on passed lines. Calculator N2/E6: no holder share leaves keys unheld.
+2. **D-bond.** Post the wallet bond up front (24 Oct, $10 reference) or start at zero and fill from payouts (26 Oct).
+3. **D-team.** Team's 30% = the time-vested treasury, or a dev-wallet purchase at launch, locked.
+4. **D-fee3.** Flat 3% of all UNB volume as company revenue vs the pool fee paid pro rata to liquidity providers. Break-even at $0.001 a fetch: 158M fetches flat, 138M at 4% with 100% of liquidity, 217M at 30%.
+5. **D-tge.** Token launch Thu 29 Oct 2026 (24 Oct plan) vs mainnet token only after one measured month of outside payers (26 Oct rule).
+6. Skill/execute split in code: settlement branch `feat/split-60-30-5-5` takes the skill's 5% from the contributor's 60%; paper says 90/5/5.
+7. Bond re-pricing after a UNB crash; what counts as an audited, unlinked payer; claim vesting 14 vs 30 epochs.
+8. PR #3 itself (§39): earned-only UNB with proof-of-stake seats, not decided; it would replace the 50/30/20 distribution and the "no mint after launch" constitution rule.
+9. Archived companion docs (Phase 1 spec, one-pager, investor memo, PRD): keep archived per Draft 50, or restore any.
+10. Calculator: the per-route pledge model in `calc/` (`pledge.*`) predates the per-wallet bond; its numbers for listing/holding pledges are history until a bond model is added.
