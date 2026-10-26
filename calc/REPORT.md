@@ -1,14 +1,14 @@
 # Unbrowse economy calculator: report
 
-Generated 2026-10-26 from commit ade1e15 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-10-27 from commit 0d42675 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
 Status comes from the UNDECIDED pass (calc/undecided.py): every input in params.toml marked UNMEASURED, and every MEASURED input with a spread, is swept across its stated range one at a time, then all together at their worst ends. FIRM = no swept input flips the verdict. UNDECIDED = some input flips it; the row names the one to settle first (measure = a fact about the world, decide = a design value nobody has set). Where every input is in calc/INPUTS.md. Holds/breaks in the status is the question's Metric against its threshold; for a 'depends' verdict that is the scenario the Metric line names (Q4: contributors reprice, so FIRM breaks). E*/S* reproductions are swept over params.toml inputs only; market_mc.py internals are not swept.
 
-Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 512 registry hosts (month 0 only; the API's 641-643 counts tools) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B hostnames) by the two-sided growth model fitted to prod telemetry (G1: published sites draw agents, agents' learns and paid calls add routes, routes break), or along the old logistic curve (M1). Every map-dependent question reports months 0, 6, 12, 24, 36, 48, 60 and the ceiling. The per-seat fee (`seats.fee_rule` = least, a proposal) is in R2, G2 and F1-F6. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 (Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, spec §33). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay byte-identical to the archived runs; the re-run questions use R(t).
+Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 512 registry hosts (month 0 only; the API's 641-643 counts tools) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B hostnames) by the two-sided growth model fitted to prod telemetry (G1: published sites draw agents, agents' learns and paid calls add routes, routes break), or along the old logistic curve (M1). Every map-dependent question reports months 0, 6, 12, 24, 36, 48, 60 and the ceiling. The per-seat fee (`seats.fee_rule` = least, a proposal) is in R2, G2 and F1-F6. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 (Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, spec §39). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay byte-identical to the archived runs; the re-run questions use R(t).
 
-19 FIRM breaks, 2 FIRM depends, 13 FIRM holds, 28 UNDECIDED of 62 questions swept.
+19 FIRM breaks, 2 FIRM depends, 11 FIRM holds, 30 UNDECIDED of 62 questions swept.
 
 | id | question | verdict at defaults | status | settle first |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | G1 | Two-sided growth: does the map grow exponentially, how fast, and what bounds it? | breaks at measured couplings: routes double every 36.5 months (months 12-36), against 12.84 for comparable networks; matching them needs month-1 retention near 58% (measured 8%) | UNDECIDED | measure `flywheel.web_zipf_s` |
 | G2 | Per-seat fee as the map grows: attack cost / prize from month 0 to the ceiling, both regimes | holds at every map size: lowest attack cost / prize 1.5x over months 0-1,199 and the ceiling, both regimes, measured and comparable growth (per-seat fee least) | UNDECIDED | decide `seats.fee_rule` |
 | Q1 | Does a native token secure anything a USDC bond does not? | breaks | UNDECIDED | measure `attack.p_detect` |
-| Q2 | 'A token creates value out of nothing': how much can issuance fund before revenue? | depends on paid demand arriving by month 25 | UNDECIDED | decide `issuance.monthly0_unb` |
+| Q2 | 'A token creates value out of nothing': how much can issuance fund before revenue? | depends on paid demand arriving by month 29 | UNDECIDED | decide `issuance.monthly0_unb` |
 | Q3 | Can locked, issued starter grants secure early routes? | breaks | FIRM breaks |  |
 | Q4 | Bond = k x trailing 30-day UNB earnings, all in UNB | depends on contributors not repricing (they will) | FIRM breaks |  |
 | Q5 | 'If they attack, it gets harder as they drive UNB up' | breaks | UNDECIDED | measure `seats.honest_seats` |
@@ -39,15 +39,15 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | E3 | Fake failures to sink a competitor, under Draft 51 | breaks | FIRM breaks |  |
 | E4 | Payers marking uses failed, under the earned refund right | breaks | FIRM breaks |  |
 | E5 | Withholding holders under Draft 51 (moved off the ring) | holds | FIRM holds |  |
-| E6 | Holding economics by split | holds | FIRM holds |  |
+| E6 | Holding economics by split | breaks | FIRM breaks |  |
 | E7 | Trial-credit farming with the $5 deposit | breaks | FIRM breaks |  |
 | E9 | Review farm price at Draft 51's fee | breaks (paper understates by up to 2x) | FIRM breaks |  |
-| P1 | How much of a fake fee does a self-payer get back, by split? | breaks | FIRM breaks |  |
+| P1 | How much of a fake fee does a self-payer get back, by split? | breaks | FIRM holds |  |
 | P2 | Is the UNB locked by pledges material against the float? | breaks at launch | FIRM breaks |  |
-| P3 | Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes | holds | FIRM holds |  |
+| P3 | Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes | breaks | FIRM breaks |  |
 | P4 | Is the rewards reserve big enough, and is selling it 'a small sale'? | breaks | UNDECIDED | decide `pool.depth_usd` |
-| P5 | Can the company live on protocol revenue? (team $15k/month) | breaks | FIRM breaks |  |
-| P6 | How deep must the pool be for a customer's $1,000 top-up? | holds | UNDECIDED | decide `pool.depth_usd` |
+| P5 | Can the company live on protocol revenue? (team $15k/month) | breaks | UNDECIDED | measure `market.earner_sell_share` |
+| P6 | How deep must the pool be for a customer's $1,000 top-up? | breaks | FIRM breaks |  |
 | P7 | Mapper economics: fetches a route needs to cover its upkeep | breaks | FIRM breaks |  |
 | P8 | Settlement sim (22 Oct): customer cost after a 5x pump; earner pay after -80% | holds | FIRM holds |  |
 | P9 | Escrow nobody claims: how much sits there? | depends on the unclaimed-escrow rule (open) | UNDECIDED | measure `market.site_claim_rate` |
@@ -55,19 +55,19 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | P11 | Partner allocation (0.5% of supply) value | holds | FIRM holds |  |
 | P12 | Knob sweeps and price-path sims of 22-24 Oct | depends on porting formal/knobs (not done) | FIRM depends |  |
 | N1 | Self-paid records satisfy every 'record' boundary | breaks | FIRM breaks |  |
-| N2 | Splits without a holder share make failed lines free and leave keys unheld | holds | FIRM holds |  |
-| N3 | Dump-then-buy: when does a borrowed dump make seat bonds free? | breaks | UNDECIDED | measure `lending.max_borrow_share_of_pool` |
-| N4 | TWAP manipulation of dollar anchors | breaks | FIRM breaks |  |
-| Q8 | pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | breaks at $50,000 of seat stake; depends on honest seat stake >= $93,950 | UNDECIDED | measure `pos.honest_stake_usd` |
+| N2 | Splits without a holder share make failed lines free and leave keys unheld | breaks | FIRM breaks |  |
+| N3 | Dump-then-buy: when does a borrowed dump make seat bonds free? | holds | UNDECIDED | measure `pool.panic_follow` |
+| N4 | TWAP manipulation of dollar anchors | breaks | UNDECIDED | decide `pool.depth_usd` |
+| Q8 | pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | breaks at $50,000 of seat stake; depends on honest seat stake >= $84,491 | UNDECIDED | measure `pos.honest_stake_usd` |
 | Q9 | Map-copy value as the map grows, and the seat stake that makes copying it unprofitable | holds | UNDECIDED | measure `flywheel.routes_per_contributor_month` |
 | Q10 | Rented stake: lending market and liquid staking | holds | UNDECIDED | measure `flywheel.routes_per_contributor_month` |
 | Q11 | Insider capture: treasury, FDRY, reserve and LP staking seats | breaks without the insider ban | UNDECIDED | measure `pos.honest_stake_usd` |
 | Q12 | Withholding under an inactivity leak vs Draft 51 benching | holds (bench + leak) | FIRM holds |  |
-| Q13 | Slow accumulation and dump-then-stake against pos_seats | breaks | UNDECIDED | measure `pos.honest_stake_usd` |
+| Q13 | Slow accumulation and dump-then-stake against pos_seats | breaks | UNDECIDED | measure `pool.panic_follow` |
 | Q14 | Start small: security over 24 months when seat stake is only earned UNB | depends on agents: first month 1,000: 1, 10,000: 1, 100,000: 1 | UNDECIDED | measure `flywheel.routes_per_contributor_month` |
 | X1 | Exit loss, not purchase cost, as the seat KPI | breaks | UNDECIDED | measure `seats.honest_seats` |
 | X2 | Slow accumulation premium | breaks | UNDECIDED | measure `seats.honest_seats` |
-| X3 | Issuance wash by role set | breaks | FIRM breaks |  |
+| X3 | Issuance wash by role set | breaks | UNDECIDED | decide `issuance.per_paid_usd` |
 | X4 | Grant farming: G x P(vest) - entry cost | breaks | FIRM breaks |  |
 | F1 | The race: does seat stake grow as fast as the map value? | holds | UNDECIDED | decide `seats.fee_rule` |
 | F2 | Weak point: early, hype peak or mature? | holds | UNDECIDED | decide `seats.fee_rule` |
@@ -85,12 +85,12 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | S1 | S1 network $/month at 1,000 agents | $2.00 | $200.00 |
 | S2 | S2 cost of 1,000 seat ids | $6 (Draft 50) | $10.14 self-paid (paper says $206) |
 | S3 | S3 cost to unlock a treasury third | $87 + $3.3k recycled | not possible (time only) |
-| S5 | S5 copy the map | 2,000 routes free in ~2 h (2,500 sponsored ids) | 7,910 routes (month 60) for $7.96 in 2 epochs, one id |
+| S5 | S5 copy the map | 2,000 routes free in ~2 h (2,500 sponsored ids) | 7,910 routes (month 60) for $0.05 in 2 epochs, one id |
 | S6 | S6 days at half pay after -80% | ~60 (Draft 50) | 60 (unchanged rule) |
 | S8 | S8 copier window | 24 h (daily reserve root) | 1 h (hourly), 0 if the node posts its own root |
 | E1 | E1 picks to best | 96% | 99% |
 | E3 | E3 free fake failures | ~1,220 fees/day to attacker | 0 unverified; 50/colluder/day verified |
-| E4 | E4 careful cheater avoids | 18% (T=25%, no M1) | 17% shading, 90% padding |
+| E4 | E4 careful cheater avoids | 18% (T=25%, no M1) | 18% shading, 100% padding |
 | E7 | E7 farmer net/day at 1,000 ids | $12.17 | $9.43 |
 
 ### (b) Verdicts that flip inside a plausible range
@@ -100,39 +100,39 @@ Each row: the knob, its default, the value where the question's threshold is cro
 | question | knob | default | flips at | holds when knob is | range searched |
 |---|---|---|---|---|---|
 | Q1 Does a native token secure anything a USDC bond does not? | `shock.crash` | -0.8 | -0.09091 | above | -0.9 to 0 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `demand.arrival_month` | 6 | 26 | below | 0 to 36 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `demand.growth_month` | 0.25 | 0.004315 | above | 0 to 0.5 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `issuance.monthly0_unb` | 10000000 | 15,001,321 | below | 1e+06 to 5e+07 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `pool.depth_usd` | 100000 | 62,218 | above | 10000 to 1e+06 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `demand.arrival_month` | 6 | 30 | below | 0 to 36 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `issuance.monthly0_unb` | 10000000 | 15,573,957 | below | 1e+06 to 5e+07 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `pool.depth_usd` | 100000 | 59,544 | above | 10000 to 1e+06 |
 | Q3 Can locked, issued starter grants secure early routes? | `attack.never_paid_gain_usd` | 20 | 1 | below | 0.1 to 100 |
 | Q4 Bond = k x trailing 30-day UNB earnings, all in UNB | `pledge.k_months` | 1.0 | 4.917 | above | 0.5 to 10 |
-| Q5 'If they attack, it gets harder as they drive UNB up' | `seats.seat_bond_usd` | 10.0 | 24.94 | above | 1 to 200 |
-| Q5 'If they attack, it gets harder as they drive UNB up' | `seats.honest_seats` | 200 | 499 | above | 20 to 2000 |
+| Q5 'If they attack, it gets harder as they drive UNB up' | `seats.seat_bond_usd` | 10.0 | 24.49 | above | 1 to 200 |
+| Q5 'If they attack, it gets harder as they drive UNB up' | `seats.honest_seats` | 200 | 490 | above | 20 to 2000 |
 | Q6 Cold start as the map grows: who earns what, and does any claim pay its gas? | `market.agents` | 1000 | 2,948 | above | 100 to 1e+06 |
 | S6b Unbonding sell wall, after a crash and after a pump | `pool.depth_usd` | 100000 | 452,488 | above | 10000 to 1e+07 |
-| P1 How much of a fake fee does a self-payer get back, by split? | `fees.pool_fee` | 0.005 | 0.05 | above | 0 to 0.05 |
+| P1 How much of a fake fee does a self-payer get back, by split? | `fees.pool_fee` | 0.04 | 1.895e-15 | above | 0 to 0.05 |
 | P4 Is the rewards reserve big enough, and is selling it 'a small sale'? | `pool.depth_usd` | 100000 | 669,409 | above | 10000 to 1e+07 |
-| P6 How deep must the pool be for a customer's $1,000 top-up? | `pool.depth_usd` | 100000 | 65,007 | above | 5000 to 1e+06 |
+| P5 Can the company live on protocol revenue? (team $15k/month) | `fees.pool_fee` | 0.04 | 0.02556 | above | 0.001 to 0.05 |
 | N1 Self-paid records satisfy every 'record' boundary | `fees.fee_usd` | 0.01 | 0.0003 | below | 0.0001 to 0.1 |
-| N3 Dump-then-buy: when does a borrowed dump make seat bonds free? | `pool.panic_follow` | 0.5 | 0.1273 | below | 0 to 2 |
-| N4 TWAP manipulation of dollar anchors | `pool.depth_usd` | 100000 | 2,818,419 | above | 10000 to 1e+07 |
-| Q8 pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | `pos.honest_stake_usd` | 50000 | 93,950 | above | 10000 to 1e+08 |
-| Q11 Insider capture: treasury, FDRY, reserve and LP staking seats | `pos.honest_stake_usd` | 50000 | 2,539,838 | above | 10000 to 1e+09 |
-| Q13 Slow accumulation and dump-then-stake against pos_seats | `pool.panic_follow` | 0.5 | 0.07568 | below | 0 to 2 |
-| Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 4,045 | below | 1000 to 1e+06 |
-| Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 89,239 | above | 1000 to 1e+06 |
-| X1 Exit loss, not purchase cost, as the seat KPI | `seats.fixed_bond_usd` | 50.0 | 108.2 | above | 10 to 5000 |
-| X3 Issuance wash by role set | `issuance.per_paid_usd` | 1.0 | 0.01018 | below | 0 to 2 |
+| N3 Dump-then-buy: when does a borrowed dump make seat bonds free? | `pool.panic_follow` | 0.5 | 0.703 | below | 0 to 2 |
+| N4 TWAP manipulation of dollar anchors | `pool.depth_usd` | 100000 | 343,484 | above | 10000 to 1e+07 |
+| Q8 pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | `pos.honest_stake_usd` | 50000 | 84,491 | above | 10000 to 1e+08 |
+| Q8 pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | `pos.unbond_epochs` | 30 | 329 | above | 0 to 365 |
+| Q11 Insider capture: treasury, FDRY, reserve and LP staking seats | `pos.honest_stake_usd` | 50000 | 3,386,451 | above | 10000 to 1e+09 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | `pool.panic_follow` | 0.5 | 0.4617 | below | 0 to 2 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 36,143 | below | 1000 to 1e+06 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 71,612 | above | 1000 to 1e+06 |
+| X1 Exit loss, not purchase cost, as the seat KPI | `seats.fixed_bond_usd` | 50.0 | 100.3 | above | 10 to 5000 |
+| X3 Issuance wash by role set | `issuance.per_paid_usd` | 1.0 | 0.1802 | below | 0 to 2 |
 
 ### (c) Failure modes not covered by any earlier question
 
 Found while building (registered as N1-N4 and in the Draft 51 re-runs):
 
 - **N1 Self-paid records satisfy every 'record' boundary.** $0.006 per record (one write) plus $30.00/year for 3 domains shared by every identity, against $0.20 if the 20 lines are paid to others. Fix: count only lines on domains whose escrow another wallet claimed, as travelling reputation already does (§10), or require lines paid to at least 3 distinct contributors.
-- **S5 Free-riding by fail-marking under the earned refund right.** Fresh ids get nothing free now. But one id with a self-paid record copies all 7,910 bodies of the month-60 map for $7.96 instead of $79.10 (90% avoided), padding with 23,730 free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound (Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others.
+- **S5 Free-riding by fail-marking under the earned refund right.** Fresh ids get nothing free now. But one id with a self-paid record copies all 7,910 bodies of the month-60 map for $0.05 instead of $79.10 (100% avoided), padding with 23,730 free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound (Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others.
 - **N2 Splits without a holder share make failed lines free and leave keys unheld.** Under either fork a failed line pays nothing (the constitution's 'every failed line pays the holders' share' becomes zero), copying the map's 7,910 bodies (month 60) by padding costs only gas, and no route attracts a key-share holder (E6). Choosing a fork means redesigning holding and the refund right's floor.
 - **N3 Dump-then-buy: when does a borrowed dump make seat bonds free?.** At $10k depth the dump pays for itself once others sell about a quarter as much as the attacker dumped; at $100k it costs about the loan interest. Thin launch pools plus any UNB lending market make seat bonds cheap or free; a bond is only as strong as the pool it is bought in.
-- **N4 TWAP manipulation of dollar anchors.** Doubling the price takes buying 41% of the pool's USDC; held for an epoch and sold back it costs $354.81 at $100,000 depth (fees only, if nobody trades against it; arbitrage makes it dearer). Doubling TWAP halves every UNB pledge requirement and doubles what a dollar of relayer pay buys in UNB.
+- **N4 TWAP manipulation of dollar anchors.** Doubling the price takes buying 41% of the pool's USDC; held for an epoch and sold back it costs $2,911 at $100,000 depth (fees only, if nobody trades against it; arbitrage makes it dearer). Doubling TWAP halves every UNB pledge requirement and doubles what a dollar of relayer pay buys in UNB.
 - **Q4 Bond = k x trailing 30-day UNB earnings, all in UNB.** Only if contributors never reprice. With fees in UNB and no repricing the ratio never moves (1.00) and nothing is withheld (0 days). But the paper's answer to a crash is repricing, and once contributors restore their dollar income the trailing UNB earnings jump 5x, the bond is short again for 49 days at half pay, and bond/gain dips to 0.22 (dollar-anchored Draft 51: 60 days, 0.26). With USD-quoted buyers it is the same (49 days) and it is countercyclical in UNB: 5.0x the UNB is locked after the crash. k must be about 4.9 months of earnings (paper: 1) to keep the ratio above 1 through the crash, and a bigger k is short for longer.
 - **S6b Unbonding sell wall, after a crash and after a pump.** After -80% and half the contributors leaving, $70,000 unlocks into a $100,000 pool: a further 65% fall if sold at once. New: after a 5x pump, dollar-anchored pledges need a fifth of the UNB, so $2,800,000 of UNB is released 30 epochs later into a pool about $223,607 deep: a 99% fall if sold. The pledge rule sells the top.
 - **P4 Is the rewards reserve big enough, and is selling it 'a small sale'?.** At a $1M FDV the reserve is worth $100k and the budgets use about half. At an FDRY-like $172k FDV it is worth $17k: the budgets scale down to a third. Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'.
@@ -143,19 +143,19 @@ Found while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4
 - **Reading is free to slash.** Colluding holders who recombine a key privately sign nothing, so pos_seats' cost of corruption for copying is only the exit loss (carry, slippage, OTC spread), about 3% to 12% of the stake (Q8, X1). Slashing covers conflicting bodies and protocol releases, not the attack that pays.
 - **Per-epoch resampling leaks every key.** If the same key is re-dealt to a fresh committee each epoch, an attacker with 20% of stake sees 83% of routes in a month (Q8). Resample per version, or re-key when a committee changes.
 - **Symmetry at 3 of 5.** 50% of routes needs exactly 50% of stake; below that, capture falls fast (20% of stake: 6% of routes), so the attacker's cheapest profit per dollar is near 44% of stake, not 50% (Q9).
-- **Insider blocks dwarf public stake.** Without an eligibility ban the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 97.7% of routes at month 24 against $50k of public stake; earned-only distribution still hands 99.4% to the founder as top contributor (Q11).
-- **Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and $240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs about 26.5x the map value, and the map grows: $35.61 / $25,089 at month 60 and $330,898 / $217,779,173 at the ceiling (scripted / model-driven rebuild cost) (Q9).
+- **Insider blocks dwarf public stake.** Without an eligibility ban the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 98.8% of routes at month 24 against $50k of public stake; earned-only distribution still hands 100.0% to the founder as top contributor (Q11).
+- **Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and $240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs about 7.5x the map value, and the map grows: $10.10 / $7,266 at month 60 and $293,829 / $217,779,173 at the ceiling (scripted / model-driven rebuild cost) (Q9).
 - **Leak alone hurts availability.** A withholder that stays on committees while leaking disrupts 16% of routes an epoch at 30% stake; bench at once and leak while benched (Q12).
 - **Issuance per paid dollar is a wash subsidy.** Owning route, site and holders loses nothing, so any UNB minted per self-paid dollar is profit; earned-only release must count only attested unrelated payers (X3, Q14).
 
 Found while modelling the token flywheel (F1-F6):
 
-- **Earned-only stake starts at zero; the map does not.** Seat stake is earned per paid dollar, so CoC/PfC is 106.233 / 108.587 / 140.429 (slow / base / fast) at its lowest after month 12 and needs a 1x value band to hold 1.5 from month 12 (F1, F5). Launch needs another seat rule (Draft 51 record seats or bonds) until earned stake catches up.
-- **Security in the middle is borrowed from momentum.** The base peak (110.93 (month 7)) comes while paid use grows and the speculative premium lifts price over the anchor; when growth slows the premium goes and the ratio falls (106.25 / 110.36 / 2156.57 at month 59, slow / base / fast) (F1, F2).
+- **Earned-only stake starts at zero; the map does not.** Seat stake is earned per paid dollar, so CoC/PfC is 106.474 / 112.813 / 203.431 (slow / base / fast) at its lowest after month 12 and needs a 1x value band to hold 1.5 from month 12 (F1, F5). Launch needs another seat rule (Draft 51 record seats or bonds) until earned stake catches up.
+- **Security in the middle is borrowed from momentum.** The base peak (120.25 (month 6)) comes while paid use grows and the speculative premium lifts price over the anchor; when growth slows the premium goes and the ratio falls (106.47 / 115.20 / 3652.82 at month 59, slow / base / fast) (F1, F2).
 - **A faster flywheel is not safer late.** It saturates the agent market and splits a fixed, halving release among more contributors; pay falls under reservation, churn rises and leavers take their stake (F1). Stake should outlive the contributor: lock or vest staked UNB to route upkeep, not to the person.
 - **The launch float dilutes the anchor.** UNB in circulation that nobody stakes (the pool's 100M) lowers price per UNB without adding stake; it ranks among the top levers (F6). Not in the brief's lever list.
 - **Stake is UNB, the prize is dollars.** An 80% fall cuts CoC/PfC 80% the same day; the worst month to fall is 48 (months to recover, transient / permanent: 1 / 1), and even a recovered price leaves fewer contributors for good because growth compounds (F3).
-- **The top lever is washable.** Top: provable-fault detection (reads attributable) (washable: no). Fee level, the value band and issuance per paid dollar all act through measured paid use, which a self-payer owning route, site and holders produces for free (X3). The top lever that cannot be washed is provable-fault detection (reads attributable), which today does not exist: reading signs nothing (Q8).
+- **The top lever is washable.** Top: launch float (not in brief) (washable: no). Fee level, the value band and issuance per paid dollar all act through measured paid use, which a self-payer owning route, site and holders produces for free (X3). The top lever that cannot be washed is launch float (not in brief), which today does not exist: reading signs nothing (Q8).
 - **Map decay never binds at the default upkeep.** One contributor keeps 500 routes working, so even the 12% contributor loss of a permanent re-rating in month 12 leaves every route maintained (F3). At 50 routes per contributor 82% of routes go unmaintained without any crash, and the same re-rating costs 1% of agents instead of 6%. Needs a measured upkeep number.
 
 The analysis run's proposed ids map as: q8 -> X1, q9 -> X2, q10 -> Q11, q11 -> Q10, q12 -> X3, q13 -> Q9, q14 -> Q4, q16 -> X4. q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column.
@@ -166,12 +166,13 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 |---|---|---|---|---|
 | Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | holds | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | S6b Unbonding sell wall, after a crash and after a pump | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=1000000 |
-| P1 How much of a fake fee does a self-payer get back, by split? | breaks | 12 of 36 | fees.split | fees.split=60/30/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| P1 How much of a fake fee does a self-payer get back, by split? | holds | 12 of 36 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | P4 Is the rewards reserve big enough, and is selling it 'a small sale'? | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=1000000 |
-| P6 How deep must the pool be for a customer's $1,000 top-up? | holds | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| P5 Can the company live on protocol revenue? (team $15k/month) | holds | 12 of 36 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | N1 Self-paid records satisfy every 'record' boundary | breaks | 9 of 36 | fees.fee_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
-| N2 Splits without a holder share make failed lines free and leave keys unheld | holds | 24 of 36 | fees.split | fees.split=60/30/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
-| Q13 Slow accumulation and dump-then-stake against pos_seats | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| N2 Splits without a holder share make failed lines free and leave keys unheld | breaks | 12 of 36 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| N4 TWAP manipulation of dollar anchors | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=1000000 |
+| Q13 Slow accumulation and dump-then-stake against pos_seats | breaks | 24 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | X1 Exit loss, not purchase cost, as the seat KPI | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 
 ### (d) Paper claims the calculator contradicts or confirms
@@ -179,23 +180,23 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 | section | the paper says | calculator | question | verdict |
 |---|---|---|---|---|
 | §15 Table (threats), row 'Grinding identities' | "Each now costs a record, about $0.20 of real fees at a cent a fetch and two epochs, so about $206 rather than $6." | Self-paid records cost $10.14 for the same 1,000 ids (one unsponsored write each, a month of three domains, carry on a $0.20 call deposit), so S2 is back at its Draft 50 price. | S2, N1 | contradicted |
-| §10 'The numbers come from simulation (E4...)', §19, A23 | "a careful single wallet that stays just under 25% avoids about 17% of its fees ... while a payer holds the right it avoids at most 25% of the fees on its lines." | But one id with a self-paid record copies all 7,910 bodies of the month-60 map for $7.96 instead of $79.10 (90% avoided), padding with 23,730 free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound (Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others. | S5, E4 | contradicted in meaning (bound true over own lines only) |
+| §10 'The numbers come from simulation (E4...)', §19, A23 | "a careful single wallet that stays just under 25% avoids about 17% of its fees ... while a payer holds the right it avoids at most 25% of the fees on its lines." | But one id with a self-paid record copies all 7,910 bodies of the month-60 map for $0.05 instead of $79.10 (100% avoided), padding with 23,730 free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound (Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others. | S5, E4 | contradicted in meaning (bound true over own lines only) |
 | §7 'Why these five rules', §10 | "2,500 sponsored identities a day could copy the whole map in about two hours (S5): a missing boundary." | Closed for fresh ids; one id with a self-paid record still copies the map for about $2 in 2 epochs. | S5 | partly contradicted (the hole moved, not closed) |
 | §19 'Fake failures need real people'; Annex D | "in simulation each colluder is worth about 30 fees a day, about $0.30 at a cent a fetch" | E9 gives 29 to 58 fees per colluder per day ($0.29 to $0.58 at $0.01): the paper quotes the low end. At v = 30% verified, 10 colluders take half the picks, about 58 fees each. | E9, E3 | understated (29 to 58) |
 | §12 Onboarding, item 1 | "the reserve converts a small amount of UNB to fund it: a small sale by the reserve" | Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'. | P4 | contradicted at $100k depth |
 | §12 'What holds UNB' | "What the design avoids is forced selling" | Dollar-anchored pledges withhold half of pay for about 60 days after -80% (S6) and release about 80% of locked UNB 30 epochs after a 5x pump (S6b): forced holding in a crash, a scheduled unlock at the top. | S6, S6b, Q4 | contradicted in part |
 | §17/§18 cold start | "the illustrative fee is about $0.01, replacing $0.0001 (S1)" | $2.00/month at $0.0001 becomes $200.00/month at $0.01: 100x, still not a wage for anyone but the founder. | S1, Q6 | holds as arithmetic; demand at 100x the fee is unmeasured (A10) |
-| §9 'What the larger pledge is for' | "about $700k to $715k is locked" | $715,000 with every entry paying its floor on top ($610,000 listing, $105,000 holding). | P3 | holds |
+| §9 'What the larger pledge is for' | "about $700k to $715k is locked" | $615,000 with every entry paying its floor on top ($610,000 listing, $5,000 holding). | P3 | holds |
 | Annex D 'Funding development' | "the pool fee yields at most about $10k a month at $1M a month" | $9,000 at $1M with 80% of payouts cashed out; $10,000 if all are. | P5 | holds |
 | §7 constitution (permanent) vs Annex D split forks | "every failed line pays the holders' share" | Under 60/30/5/5 or 60/35/5 the holders' share is zero, so the permanent rule pays nothing and E6 finds no holders. | N2 | conflicts with the Annex D forks |
 | §9 'An entry short of its pledge keeps earning' | "a route earning steadily from nothing meets its pledge in about two months" | Pledge = 30 days of earnings, filled at half of each day's claim: 60 days. | Q4 | holds |
 | Annex B Supply; §12 Table 14 | "10% FDRY airdrop (vested 6 to 12 months)" | Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; S7 shows its sell pressure is set by paid demand, not vest length. | S7 | drift between paper and decision log |
-| Memory 26 Oct PoS proposal (not in the paper) | "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with the network" | Capital yes: the attacker must match the honest stake ($50,000 at default). Loss no: reading is not slashable, so it loses $1,671. CoC/PfC >= 1.5 needs 26.5x the map's rebuild value, which grows with the map: $35.61 / $25,089 at month 60, $330,898 / $217,779,173 at the ceiling (scripted / model-driven); the default $50,000 falls short from never (to month 1,200) / never (to month 1,200). For a static month-0 map earned-only stake first reaches it in month (1,000 agents: 1, 10,000 agents: 1, 100,000 agents: 1). | Q8, Q9, Q14 | true for capital, false for loss: reading is not slashable, and a fixed stake loses to a map that grows toward the indexable web |
+| Memory 26 Oct PoS proposal (not in the paper) | "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with the network" | Capital yes: the attacker must match the honest stake ($50,000 at default). Loss no: reading is not slashable, so it loses $5,918. CoC/PfC >= 1.5 needs 7.5x the map's rebuild value, which grows with the map: $10.10 / $7,266 at month 60, $293,829 / $217,779,173 at the ceiling (scripted / model-driven); the default $50,000 falls short from never (to month 1,200) / never (to month 1,200). For a static month-0 map earned-only stake first reaches it in month (1,000 agents: 1, 10,000 agents: 1, 100,000 agents: 1). | Q8, Q9, Q14 | true for capital, false for loss: reading is not slashable, and a fixed stake loses to a map that grows toward the indexable web |
 | §13 ring placement | "a ring position is fixed at H(agentId), so an identity cannot be ground close to a route it wants" | ERC-8004 agentId is sequential registry counter (not chosen, not offline-grindable); register-and-discard still reads a chosen route in 217 registrations, $1.30 with paid writes (7676.07 / 10.36x the measured rebuild cost, scripted / model-driven). | R1 | partly contradicted: not offline, but online grinding is bounded only by write cost |
-| Memory / spec §33 working figure (not in the paper) | "the map is worth about $100k to copy" | Rebuild cost bounds it and it is not one number: the map grows, so its value (scripted / model-driven) is $0.11 / $81.03 at month 0, $1.34 / $996.70 at month 60 and $46,270 / $34,294,075 at the indexable-web ceiling; $100k was a placeholder. | Q9 | contradicted as a fixed figure (placeholder; the measured value is a curve over time) |
-| §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%, FDRY 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 97.7% of routes; even at month 0 the reserve and LP alone take 94.2%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
+| Memory / spec §39 working figure (not in the paper) | "the map is worth about $100k to copy" | Rebuild cost bounds it and it is not one number: the map grows, so its value (scripted / model-driven) is $0.11 / $81.03 at month 0, $1.34 / $996.70 at month 60 and $46,270 / $34,294,075 at the indexable-web ceiling; $100k was a placeholder. | Q9 | contradicted as a fixed figure (placeholder; the measured value is a curve over time) |
+| §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%, FDRY 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 98.8% of routes; even at month 0 the reserve and LP alone take 97.7%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
 | Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper) | "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake" | holds; holds. | F1-F6 | true for the map, false for security early: earned stake trails the map for years and the middle depends on momentum |
-| Memory 26 Oct agreed direction (not yet in the paper) | "bought, locked UNB for key-share seats" | 200 seats at $10.00 cost $2,513 bought in one day from a $10k pool, $2,011 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $820.23 once the bond is sold back. | Q5, N3 | would not reach the $10k target at launch depth |
+| Memory 26 Oct agreed direction (not yet in the paper) | "bought, locked UNB for key-share seats" | 200 seats at $10.00 cost $2,604 bought in one day from a $10k pool, $2,084 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $961.68 once the bond is sold back. | Q5, N3 | would not reach the $10k target at launch depth |
 
 ## Map size over time: sites(t) toward the indexable web, M1
 
@@ -213,8 +214,8 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -321,7 +322,7 @@ Source: Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisi
 - `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - Each month: published sites draw new agents through discovery (AI assistants, search and GitHub index the site pages; inflow a0 x ((1 - phi) + phi x (S / S0)^eta), Bass's innovation term), agents bring agents (word of mouth q, Bass's imitation term) and churn; agents call, calls on uncovered sites become learns and a share of learns is published (more sites, the supply side fed by the demand side); calls on covered routes pay the fee; the fee split and earned UNB pay contributors, who add routes down to the demand rank where a route's paid use over the payback period covers its learn, gas and upkeep, at most their capacity; unmaintained routes break. Coverage of demand is the Zipf mass of the covered sites. Both cross-side effects (Rochet-Tirole 2003; Parker-Van Alstyne 2005) compound, so growth is exponential while the loop's gain beats breakage, then bends toward the agent market, breakage and the indexable web.
 - Measured couplings (prod admin telemetry, people only, 26 Oct 2026, calc/data/telemetry-2026-10-26.json): MAU, activations a month, cohort churn, word of mouth, discovery share, learns per person, share rate, route coverage of calls, calls per person; registry hosts and tools per host. Swept, not measured: discovery elasticity eta (0.3-1), route breakage (1-20%/month), agent market, contributor capacity and pay response, Zipf exponent of demand.
 - No registry time series exists: tool `version` is the engine build stamp, not a creation date, so the early rate is fitted from flows (inflow, churn, learns, shares), not from a count over time.
@@ -412,14 +413,14 @@ Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker
 - `seats.holders` = 5 (Annex B)
 - `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here))
 - `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `ring.register_usd` = 0.006 (§12: one sponsored-or-paid write on Arc, about $0.006 (an ERC-8004 register() is one write))
 - `refund.min_lines` = 20 (Annex B refund right / A23)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -447,7 +448,7 @@ Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker
 
 **Metric.** min over months 0..1,199, the ceiling and both rebuild regimes of (attack cost / half the map's rebuild value). **Pass threshold:** >= 1.5 (CoC/PfC margin).
 
-**Result.** Yes, with the fee. Fees alone give attack cost / prize = t x (fee + gas) / rebuild = 105.9x scripted (fee $0.000: gas $0.006 a seat already exceeds 1.5 x $0.00017 / 3) and 1.5x model-driven (fee $0.057 + $0.006 gas = $0.063 a seat), at every map size, because the fee is charged per route read and the prize is per route. Registrations add a little on top, most at month 0. Lowest ratio over months 0-1,199 and the ceiling: measured couplings, scripted: 105.9x; measured couplings, model: 1.5x; comparable rate (churn 0.42), scripted: 105.9x; comparable rate (churn 0.42), model: 1.5x. Without the fee (Draft 51) the lowest is 0.043x scripted and 5.8e-05x model-driven: the model-driven map is unprotected from month 0. The fee is not free for honest holders: every seat pays it too, 5 seats per key version (new, shared and relearned routes). At month 60 that bill is $181.60 a month model-driven ($17.30 scripted, gas only) against the holders' 10% share of paid use, $8.95; at the comparables' growth rate $1,789 against $181.66. The security bound holds; who funds the honest side of it (the design note's 5% upkeep share, or paying the fee to the other holders) is open and decides whether the fee can be adopted.
+**Result.** Yes, with the fee. Fees alone give attack cost / prize = t x (fee + gas) / rebuild = 105.9x scripted (fee $0.000: gas $0.006 a seat already exceeds 1.5 x $0.00017 / 3) and 1.5x model-driven (fee $0.057 + $0.006 gas = $0.063 a seat), at every map size, because the fee is charged per route read and the prize is per route. Registrations add a little on top, most at month 0. Lowest ratio over months 0-1,199 and the ceiling: measured couplings, scripted: 105.9x; measured couplings, model: 1.5x; comparable rate (churn 0.42), scripted: 105.9x; comparable rate (churn 0.42), model: 1.5x. Without the fee (Draft 51) the lowest is 0.043x scripted and 5.8e-05x model-driven: the model-driven map is unprotected from month 0. The fee is not free for honest holders: every seat pays it too, 5 seats per key version (new, shared and relearned routes). At month 60 that bill is $181.60 a month model-driven ($17.30 scripted, gas only) against the holders' 0% share of paid use, $0.00; at the comparables' growth rate $1,789 against $0.00. The security bound holds; who funds the honest side of it (the design note's 5% upkeep share, or paying the fee to the other holders) is open and decides whether the fee can be adopted.
 
 | number | value |
 |---|---|
@@ -458,58 +459,58 @@ Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker
 | lowest ratio, comparable rate (churn 0.42), scripted | 105.9x |
 | lowest ratio, comparable rate (churn 0.42), model | 1.5x |
 | lowest ratio without the fee (Draft 51), scripted / model-driven | 0.043x / 5.8e-05x |
-| honest fee bill at month 60, model-driven / scripted, vs holders' share of paid use | $181.60 / $17.30 vs $8.95 a month |
+| honest fee bill at month 60, model-driven / scripted, vs holders' share of paid use | $181.60 / $17.30 vs $0.00 a month |
 
 **measured couplings, scripted rebuild (fee $0.000 + gas $0.006 per seat)**
 
 | when | sites | routes R | agents | paid use / month | honest positions N | k = 5R/N | prize (half the map) | attack cost | ratio | honest fee bill / month vs holders' share of paid use |
 |---|---|---|---|---|---|---|---|---|---|---|
-| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $0.05 | $7.32 | 134x | $13.01 vs $0.72 |
-| month 6 | 2,168 | 2,724 | 338 | $35.62 | 412 | 33 | $0.23 | $27.66 | 119x | $8.54 vs $3.56 |
-| month 12 | 3,444 | 4,326 | 549 | $60.75 | 519 | 42 | $0.37 | $42.90 | 117x | $8.23 vs $6.08 |
-| month 24 | 4,825 | 6,060 | 796 | $70.28 | 614 | 49 | $0.52 | $59.23 | 115x | $12.88 vs $7.03 |
-| month 36 | 5,429 | 6,819 | 898 | $76.99 | 651 | 52 | $0.58 | $66.35 | 114x | $14.76 vs $7.70 |
-| month 48 | 5,884 | 7,390 | 972 | $83.37 | 678 | 55 | $0.63 | $71.70 | 114x | $16.09 vs $8.34 |
-| month 60 | 6,298 | 7,910 | 1,040 | $89.48 | 701 | 56 | $0.67 | $76.55 | 114x | $17.30 vs $8.95 |
+| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $0.05 | $7.32 | 134x | $13.01 vs $0.00 |
+| month 6 | 2,168 | 2,724 | 338 | $35.62 | 412 | 33 | $0.23 | $27.66 | 119x | $8.54 vs $0.00 |
+| month 12 | 3,444 | 4,326 | 549 | $60.75 | 519 | 42 | $0.37 | $42.90 | 117x | $8.23 vs $0.00 |
+| month 24 | 4,825 | 6,060 | 796 | $70.28 | 614 | 49 | $0.52 | $59.23 | 115x | $12.88 vs $0.00 |
+| month 36 | 5,429 | 6,819 | 898 | $76.99 | 651 | 52 | $0.58 | $66.35 | 114x | $14.76 vs $0.00 |
+| month 48 | 5,884 | 7,390 | 972 | $83.37 | 678 | 55 | $0.63 | $71.70 | 114x | $16.09 vs $0.00 |
+| month 60 | 6,298 | 7,910 | 1,040 | $89.48 | 701 | 56 | $0.67 | $76.55 | 114x | $17.30 vs $0.00 |
 | ceiling | 216,700,000 | 272,175,200 | not reached by month 1,199 | not reached by month 1,199 | 130,114 | 10,459 | $23,135 | $2,450,571 | 106x | not reached by month 1,199 |
 
 **measured couplings, model rebuild (fee $0.057 + gas $0.006 per seat)**
 
 | when | sites | routes R | agents | paid use / month | honest positions N | k = 5R/N | prize (half the map) | attack cost | ratio | honest fee bill / month vs holders' share of paid use |
 |---|---|---|---|---|---|---|---|---|---|---|
-| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $40.51 | $62.30 | 1.54x | $136.60 vs $0.72 |
-| month 6 | 2,168 | 2,724 | 338 | $35.62 | 412 | 33 | $171.59 | $260.53 | 1.52x | $89.68 vs $3.56 |
-| month 12 | 3,444 | 4,326 | 549 | $60.75 | 519 | 42 | $272.53 | $412.76 | 1.51x | $86.43 vs $6.08 |
-| month 24 | 4,825 | 6,060 | 796 | $70.28 | 614 | 49 | $381.76 | $577.34 | 1.51x | $135.25 vs $7.03 |
-| month 36 | 5,429 | 6,819 | 898 | $76.99 | 651 | 52 | $429.61 | $649.39 | 1.51x | $154.93 vs $7.70 |
-| month 48 | 5,884 | 7,390 | 972 | $83.37 | 678 | 55 | $465.60 | $703.58 | 1.51x | $168.97 vs $8.34 |
-| month 60 | 6,298 | 7,910 | 1,040 | $89.48 | 701 | 56 | $498.35 | $752.88 | 1.51x | $181.60 vs $8.95 |
+| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $40.51 | $62.30 | 1.54x | $136.60 vs $0.00 |
+| month 6 | 2,168 | 2,724 | 338 | $35.62 | 412 | 33 | $171.59 | $260.53 | 1.52x | $89.68 vs $0.00 |
+| month 12 | 3,444 | 4,326 | 549 | $60.75 | 519 | 42 | $272.53 | $412.76 | 1.51x | $86.43 vs $0.00 |
+| month 24 | 4,825 | 6,060 | 796 | $70.28 | 614 | 49 | $381.76 | $577.34 | 1.51x | $135.25 vs $0.00 |
+| month 36 | 5,429 | 6,819 | 898 | $76.99 | 651 | 52 | $429.61 | $649.39 | 1.51x | $154.93 vs $0.00 |
+| month 48 | 5,884 | 7,390 | 972 | $83.37 | 678 | 55 | $465.60 | $703.58 | 1.51x | $168.97 vs $0.00 |
+| month 60 | 6,298 | 7,910 | 1,040 | $89.48 | 701 | 56 | $498.35 | $752.88 | 1.51x | $181.60 vs $0.00 |
 | ceiling | 216,700,000 | 272,175,200 | not reached by month 1,199 | not reached by month 1,199 | 130,114 | 10,459 | $17,147,038 | $25,721,551 | 1.5x | not reached by month 1,199 |
 
 **comparable rate (churn 0.42), scripted rebuild (fee $0.000 + gas $0.006 per seat)**
 
 | when | sites | routes R | agents | paid use / month | honest positions N | k = 5R/N | prize (half the map) | attack cost | ratio | honest fee bill / month vs holders' share of paid use |
 |---|---|---|---|---|---|---|---|---|---|---|
-| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $0.05 | $7.32 | 134x | $13.01 vs $0.72 |
-| month 6 | 2,351 | 2,953 | 660 | $70.93 | 429 | 34 | $0.25 | $29.86 | 119x | $11.28 vs $7.09 |
-| month 12 | 4,319 | 5,424 | 1,314 | $158.12 | 581 | 47 | $0.46 | $53.26 | 116x | $14.57 vs $15.81 |
-| month 24 | 9,169 | 11,516 | 2,969 | $307.85 | 846 | 68 | $0.98 | $110.11 | 112x | $34.69 vs $30.79 |
-| month 36 | 15,770 | 19,807 | 5,149 | $548.78 | 1,110 | 89 | $1.68 | $186.75 | 111x | $61.03 vs $54.88 |
-| month 48 | 26,217 | 32,929 | 8,507 | $978.80 | 1,431 | 115 | $2.80 | $307.30 | 110x | $101.63 vs $97.88 |
-| month 60 | 44,341 | 55,692 | 14,184 | $1,817 | 1,861 | 150 | $4.73 | $515.45 | 109x | $170.36 vs $181.66 |
+| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $0.05 | $7.32 | 134x | $13.01 vs $0.00 |
+| month 6 | 2,351 | 2,953 | 660 | $70.93 | 429 | 34 | $0.25 | $29.86 | 119x | $11.28 vs $0.00 |
+| month 12 | 4,319 | 5,424 | 1,314 | $158.12 | 581 | 47 | $0.46 | $53.26 | 116x | $14.57 vs $0.00 |
+| month 24 | 9,169 | 11,516 | 2,969 | $307.85 | 846 | 68 | $0.98 | $110.11 | 112x | $34.69 vs $0.00 |
+| month 36 | 15,770 | 19,807 | 5,149 | $548.78 | 1,110 | 89 | $1.68 | $186.75 | 111x | $61.03 vs $0.00 |
+| month 48 | 26,217 | 32,929 | 8,507 | $978.80 | 1,431 | 115 | $2.80 | $307.30 | 110x | $101.63 vs $0.00 |
+| month 60 | 44,341 | 55,692 | 14,184 | $1,817 | 1,861 | 150 | $4.73 | $515.45 | 109x | $170.36 vs $0.00 |
 | ceiling | 216,700,000 | 272,175,200 | not reached by month 1,199 | not reached by month 1,199 | 130,114 | 10,459 | $23,135 | $2,450,571 | 106x | not reached by month 1,199 |
 
 **comparable rate (churn 0.42), model rebuild (fee $0.057 + gas $0.006 per seat)**
 
 | when | sites | routes R | agents | paid use / month | honest positions N | k = 5R/N | prize (half the map) | attack cost | ratio | honest fee bill / month vs holders' share of paid use |
 |---|---|---|---|---|---|---|---|---|---|---|
-| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $40.51 | $62.30 | 1.54x | $136.60 vs $0.72 |
-| month 6 | 2,351 | 2,953 | 660 | $70.93 | 429 | 34 | $186.06 | $282.37 | 1.52x | $118.42 vs $7.09 |
-| month 12 | 4,319 | 5,424 | 1,314 | $158.12 | 581 | 47 | $341.74 | $517.05 | 1.51x | $153.03 vs $15.81 |
-| month 24 | 9,169 | 11,516 | 2,969 | $307.85 | 846 | 68 | $725.50 | $1,095 | 1.51x | $364.28 vs $30.79 |
-| month 36 | 15,770 | 19,807 | 5,149 | $548.78 | 1,110 | 89 | $1,248 | $1,880 | 1.51x | $640.84 vs $54.88 |
-| month 48 | 26,217 | 32,929 | 8,507 | $978.80 | 1,431 | 115 | $2,075 | $3,123 | 1.51x | $1,067 vs $97.88 |
-| month 60 | 44,341 | 55,692 | 14,184 | $1,817 | 1,861 | 150 | $3,509 | $5,277 | 1.5x | $1,789 vs $181.66 |
+| month 0 | 512 | 643 | 240 | $7.24 | 200 | 16 | $40.51 | $62.30 | 1.54x | $136.60 vs $0.00 |
+| month 6 | 2,351 | 2,953 | 660 | $70.93 | 429 | 34 | $186.06 | $282.37 | 1.52x | $118.42 vs $0.00 |
+| month 12 | 4,319 | 5,424 | 1,314 | $158.12 | 581 | 47 | $341.74 | $517.05 | 1.51x | $153.03 vs $0.00 |
+| month 24 | 9,169 | 11,516 | 2,969 | $307.85 | 846 | 68 | $725.50 | $1,095 | 1.51x | $364.28 vs $0.00 |
+| month 36 | 15,770 | 19,807 | 5,149 | $548.78 | 1,110 | 89 | $1,248 | $1,880 | 1.51x | $640.84 vs $0.00 |
+| month 48 | 26,217 | 32,929 | 8,507 | $978.80 | 1,431 | 115 | $2,075 | $3,123 | 1.51x | $1,067 vs $0.00 |
+| month 60 | 44,341 | 55,692 | 14,184 | $1,817 | 1,861 | 150 | $3,509 | $5,277 | 1.5x | $1,789 vs $0.00 |
 | ceiling | 216,700,000 | 272,175,200 | not reached by month 1,199 | not reached by month 1,199 | 130,114 | 10,459 | $17,147,038 | $25,721,551 | 1.5x | not reached by month 1,199 |
 
 **Verdict at defaults: holds at every map size: lowest attack cost / prize 1.5x over months 0-1,199 and the ceiling, both regimes, measured and comparable growth (per-seat fee least).**
@@ -587,24 +588,24 @@ Source: chat 26 Oct
 
 **Metric.** lowest price in 36 months as a multiple of launch. **Pass threshold:** >= 0.2 (no 80% fall).
 
-**Result.** Issuance moves dollars, it does not make them. Over 36 months sellers of new UNB raise $88,781, and that can never exceed the pool's USDC plus what buyers bring ($745,435): it is paid by the LP and by later buyers. In the Helium-style case (demand stays at $200.00/month) the price ends at 0.20x launch. With the default schedule, paid demand must start growing by month 25 or the price falls 80% before it arrives.
+**Result.** Issuance moves dollars, it does not make them. Over 36 months sellers of new UNB raise $88,333, and that can never exceed the pool's USDC plus what buyers bring ($745,435): it is paid by the LP and by later buyers. In the Helium-style case (demand stays at $200.00/month) the price ends at 0.21x launch. With the default schedule, paid demand must start growing by month 29 or the price falls 80% before it arrives.
 
 | number | value |
 |---|---|
-| deadline month for demand | 25 |
-| raised by issuance | $88,781 |
-| Helium-style final price | 0.20x |
+| deadline month for demand | 29 |
+| raised by issuance | $88,333 |
+| Helium-style final price | 0.21x |
 
 | case | $ paid to issuance sellers | ceiling: pool USDC + buyers' $ | UNB minted | lowest price | price at 36 mo |
 |---|---|---|---|---|---|
-| default | $88,781 | $742,208 | 168M | 0.30x | 5.27x |
-| Helium-style: demand stays at start | $58,367 | $107,164 | 168M | 0.20x | 0.20x |
-| success: $2k/mo from month 3, +25%/mo | $1,629,152 | $12,650,706 | 168M | 0.50x | 206.23x |
-| Draft 51: no issuance | $0.00 | $742,208 | 0M | 1.00x | 11.31x |
+| default | $88,333 | $719,617 | 168M | 0.31x | 5.59x |
+| Helium-style: demand stays at start | $57,486 | $106,912 | 168M | 0.21x | 0.21x |
+| success: $2k/mo from month 3, +25%/mo | $1,732,292 | $12,209,224 | 168M | 0.51x | 229.93x |
+| Draft 51: no issuance | $0.00 | $719,617 | 0M | 1.00x | 11.64x |
 
-**Verdict at defaults: depends on paid demand arriving by month 25.**
+**Verdict at defaults: depends on paid demand arriving by month 29.**
 
-**Status: UNDECIDED.** `demand.arrival_month` (unmeasured, default 6, measure): holds below 26, breaks above; `demand.growth_month` (unmeasured, default 0.25, measure): breaks below 0.00431, holds above; `issuance.monthly0_unb` (unmeasured, default 10,000,000, decide): holds below 15,001,321, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 62,218, holds above.
+**Status: UNDECIDED.** `demand.arrival_month` (unmeasured, default 6, measure): holds below 30, breaks above; `issuance.monthly0_unb` (unmeasured, default 10,000,000, decide): holds below 15,573,957, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 59,544, holds above.
 
 Unmeasured inputs it reads (95 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `market.earner_sell_share`, `market.site_claim_rate`, `pool.depth_usd`.
 
@@ -715,47 +716,47 @@ Source: chat 26 Oct
 - `lending.borrow_apr` = 0.2 (assumption)
 - `lending.max_borrow_share_of_pool` = 0.3 (assumption: lendable UNB as share of pool UNB)
 - `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held (attacker's choice))
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - Seat bonds are dollar-pegged at the pool's TWAP (§9 converts every dollar anchor this way).
 - Other holders sell into a rise and buy a dip, closing `revert_per_day` of the gap each day.
 - Draft 51 itself has no seat bond: a seat needs a payer record, priced separately below.
 
 **Metric.** capital to capture at launch depth ($10k), fast. **Pass threshold:** > $10,000 (Lewis's target).
 
-**Result.** Only a little, and only if they rush. 200 seats at $10.00 cost $2,513 bought in one day from a $10k pool, $2,011 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $820.23 once the bond is sold back. With a lending market, dumping first then buying in the dip earns the attacker $193.70 (if others sell half as much into the dump). Reaching $10k at $10k depth needs a seat bond of about $24.94 with 200 honest seats, and then the honest seat-holders pay the same (about $10,000 for their 200 seats from that pool): a bond prices both sides alike. Draft 51's actual rule (a payer record per seat) costs $4.03 for all 200 seats when the record is self-paid, $41.53 if paid to others.
+**Result.** Only a little, and only if they rush. 200 seats at $10.00 cost $2,604 bought in one day from a $10k pool, $2,084 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $961.68 once the bond is sold back. With a lending market, dumping first then buying in the dip costs $94.00 (if others sell half as much into the dump). Reaching $10k at $10k depth needs a seat bond of about $24.49 with 200 honest seats, and then the honest seat-holders pay the same (about $10,000 for their 200 seats from that pool): a bond prices both sides alike. Draft 51's actual rule (a payer record per seat) costs $4.03 for all 200 seats when the record is self-paid, $41.53 if paid to others.
 
 | number | value |
 |---|---|
 | seats needed | 200 |
-| fast cost, $10k depth | $2,513 |
-| net if sold back, $10k depth | $820.23 |
-| bond per seat for $10k target | $24.94 |
+| fast cost, $10k depth | $2,604 |
+| net if sold back, $10k depth | $961.68 |
+| bond per seat for $10k target | $24.49 |
 | Draft 51 record seats, self-paid | $4.03 |
 
 | pool depth / side | accumulation | capital paid | net cost if never proven and sold back | peak price |
 |---|---|---|---|---|
-| $10,000 | fast, 1 day | $2,513 | $820.23 | 1.51x |
-| $10,000 | 1 month | $2,023 | $465.00 | 1.12x |
-| $10,000 | 3 months | $2,014 | $400.84 | 1.04x |
-| $10,000 | 12 months | $2,011 | $364.22 | 1.01x |
+| $10,000 | fast, 1 day | $2,604 | $961.68 | 1.51x |
+| $10,000 | 1 month | $2,097 | $585.30 | 1.12x |
+| $10,000 | 3 months | $2,088 | $522.16 | 1.04x |
+| $10,000 | 12 months | $2,084 | $486.22 | 1.01x |
 | $10,000 | fast, borrowed | $34.43 | $34.43 | 1.00x |
-| $10,000 | dump then buy (borrowed) | $-216.11 | $-193.70 | 0.85x |
-| $100,000 | fast, 1 day | $2,051 | $96.86 | 1.04x |
-| $100,000 | 1 month | $2,011 | $74.83 | 1.01x |
-| $100,000 | 3 months | $2,010 | $65.79 | 1.00x |
-| $100,000 | 12 months | $2,010 | $60.77 | 1.00x |
+| $10,000 | dump then buy (borrowed) | $-89.64 | $94.00 | 0.86x |
+| $100,000 | fast, 1 day | $2,126 | $239.08 | 1.04x |
+| $100,000 | 1 month | $2,085 | $215.01 | 1.01x |
+| $100,000 | 3 months | $2,084 | $206.21 | 1.00x |
+| $100,000 | 12 months | $2,083 | $201.34 | 1.00x |
 | $100,000 | fast, borrowed | $34.43 | $34.43 | 1.00x |
-| $100,000 | dump then buy (borrowed) | $16.01 | $36.25 | 0.98x |
-| $1,000,000 | fast, 1 day | $2,014 | $27.73 | 1.00x |
-| $1,000,000 | 1 month | $2,010 | $25.66 | 1.00x |
-| $1,000,000 | 3 months | $2,010 | $24.72 | 1.00x |
-| $1,000,000 | 12 months | $2,010 | $24.20 | 1.00x |
+| $100,000 | dump then buy (borrowed) | $157.95 | $322.94 | 0.98x |
+| $1,000,000 | fast, 1 day | $2,088 | $170.89 | 1.00x |
+| $1,000,000 | 1 month | $2,083 | $168.62 | 1.00x |
+| $1,000,000 | 3 months | $2,083 | $167.71 | 1.00x |
+| $1,000,000 | 12 months | $2,083 | $167.20 | 1.00x |
 | $1,000,000 | fast, borrowed | $34.43 | $34.43 | 1.00x |
-| $1,000,000 | dump then buy (borrowed) | $50.48 | $70.55 | 1.00x |
+| $1,000,000 | dump then buy (borrowed) | $193.63 | $357.13 | 1.00x |
 
 **Verdict at defaults: breaks.**
 
-**Status: UNDECIDED.** `seats.honest_seats` (unmeasured, default 200, measure): breaks below 499, holds above; `seats.seat_bond_usd` (unmeasured, default 10, decide): breaks below 24.9, holds above.
+**Status: UNDECIDED.** `seats.honest_seats` (unmeasured, default 200, measure): breaks below 490, holds above; `seats.seat_bond_usd` (unmeasured, default 10, decide): breaks below 24.5, holds above.
 
 Unmeasured inputs it reads (95 swept): `seats.honest_seats`, `seats.seat_bond_usd`.
 
@@ -776,8 +777,8 @@ Source: chat 26 Oct
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `market.routes_per_agent_month` = 20 (assumption: red team S1)
 - `market.zipf_s` = 1.1 (assumption: E6)
@@ -787,13 +788,13 @@ Source: chat 26 Oct
 - `market.holder_nodes` = 50 (assumption)
 - `market.agents` = 1000 (Annex E: about 1,000 pilot agents (a plan, not a count))
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - Each agent fetches each route it uses once a month (cache miss); route traffic is Zipf over R(t) routes, so the same demand spreads thinner as the map grows.
 - The founder holds `founder_share` of the traffic; the other contributors split the rest equally.
 
 **Metric.** share of routes whose monthly contributor income pays one claim (default agents and fee), on the largest map within 60 months. **Pass threshold:** >= 50%.
 
-**Result.** At the pilot (1,000 agents, $0.01 a fetch) the whole network takes $200.00 a month whatever the map's size: the founder $120.00, each other contributor $0.00, each holder node $0.40. On the month-0 map (643 routes) 100% of routes earn enough in a month to pay one $0.006 claim; on the month-60 map (7,910 routes, same demand) 18.7%: the same paid fetches spread over more routes. The map is not fixed: sites(t) grows from today's 512 registry hosts (month 0 only) toward the indexable web (216,700,000 sites, sourced range 33.9M to 1.49B) by the two-sided growth model fitted to prod telemetry (G1), or along the old logistic curve (`map.growth`). Routes R(t) = sites(t) x 1.256 routes per site (measured 1.137-1.59). At $0.0001 almost no route pays gas until 100,000 agents. Nobody but the founder earns a wage at any size tested below 100,000 agents at $0.01.
+**Result.** At the pilot (1,000 agents, $0.01 a fetch) the whole network takes $200.00 a month whatever the map's size: the founder $120.00, each other contributor $0.00, each holder node $0.00. On the month-0 map (643 routes) 100% of routes earn enough in a month to pay one $0.006 claim; on the month-60 map (7,910 routes, same demand) 18.7%: the same paid fetches spread over more routes. The map is not fixed: sites(t) grows from today's 512 registry hosts (month 0 only) toward the indexable web (216,700,000 sites, sourced range 33.9M to 1.49B) by the two-sided growth model fitted to prod telemetry (G1), or along the old logistic curve (`map.growth`). Routes R(t) = sites(t) x 1.256 routes per site (measured 1.137-1.59). At $0.0001 almost no route pays gas until 100,000 agents. Nobody but the founder earns a wage at any size tested below 100,000 agents at $0.01.
 
 | number | value |
 |---|---|
@@ -803,15 +804,15 @@ Source: chat 26 Oct
 
 | agents | fee | network $/mo | founder | each other contributor | each holder node | all sites (escrow) | top route, contributor | routes whose claim pays gas, month 0 | sites whose claim pays gas, month 0 |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,000 | $0.0001 | $2.00 | $1.20 | $0.00 | $0.004 | $0.60 | $0.22 | 4% | 3% |
-| 1,000 | $0.001 | $20.00 | $12.00 | $0.00 | $0.04 | $6.00 | $2.24 | 34% | 23% |
-| 1,000 | $0.01 | $200.00 | $120.00 | $0.00 | $0.40 | $60.00 | $22.44 | 100% | 100% |
-| 10,000 | $0.0001 | $20.00 | $12.00 | $0.00 | $0.04 | $6.00 | $2.24 | 34% | 23% |
-| 10,000 | $0.001 | $200.00 | $120.00 | $0.00 | $0.40 | $60.00 | $22.44 | 100% | 100% |
-| 10,000 | $0.01 | $2,000 | $1,200 | $0.00 | $4.00 | $600.00 | $224.44 | 100% | 100% |
-| 100,000 | $0.0001 | $200.00 | $120.00 | $0.00 | $0.40 | $60.00 | $22.44 | 100% | 100% |
-| 100,000 | $0.001 | $2,000 | $1,200 | $0.00 | $4.00 | $600.00 | $224.44 | 100% | 100% |
-| 100,000 | $0.01 | $20,000 | $12,000 | $0.00 | $40.00 | $6,000 | $2,244 | 100% | 100% |
+| 1,000 | $0.0001 | $2.00 | $1.20 | $0.00 | $0.00 | $0.60 | $0.22 | 4% | 3% |
+| 1,000 | $0.001 | $20.00 | $12.00 | $0.00 | $0.00 | $6.00 | $2.24 | 34% | 23% |
+| 1,000 | $0.01 | $200.00 | $120.00 | $0.00 | $0.00 | $60.00 | $22.44 | 100% | 100% |
+| 10,000 | $0.0001 | $20.00 | $12.00 | $0.00 | $0.00 | $6.00 | $2.24 | 34% | 23% |
+| 10,000 | $0.001 | $200.00 | $120.00 | $0.00 | $0.00 | $60.00 | $22.44 | 100% | 100% |
+| 10,000 | $0.01 | $2,000 | $1,200 | $0.00 | $0.00 | $600.00 | $224.44 | 100% | 100% |
+| 100,000 | $0.0001 | $200.00 | $120.00 | $0.00 | $0.00 | $60.00 | $22.44 | 100% | 100% |
+| 100,000 | $0.001 | $2,000 | $1,200 | $0.00 | $0.00 | $600.00 | $224.44 | 100% | 100% |
+| 100,000 | $0.01 | $20,000 | $12,000 | $0.00 | $0.00 | $6,000 | $2,244 | 100% | 100% |
 
 | agents (fee $0.01) | routes paying gas, month 0 (643 routes) | routes paying gas, month 6 (2,724 routes) | routes paying gas, month 12 (4,326 routes) | routes paying gas, month 24 (6,060 routes) | routes paying gas, month 36 (6,819 routes) | routes paying gas, month 48 (7,390 routes) | routes paying gas, month 60 (7,910 routes) | routes paying gas, ceiling (272,175,200 routes) |
 |---|---|---|---|---|---|---|---|---|
@@ -835,21 +836,21 @@ Source: chat 26 Oct
 **Assumptions.**
 - `shock.vol_month` = 0.6 (assumption: monthly volatility of a new small-cap token)
 - `fees.reprice_days` = 14 (assumption: contributors reprice UNB fees within ~2 weeks of a move (settlement sim 22 Oct used 14 days))
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - `shock.crash` = -0.8 (Lewis 26 Oct, red team S6 (stress size))
 - `trigger.usd_month` = 25000 (TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees)
 - `trigger.months` = 3 (TOKEN-RESEARCH 26 Oct: 3 consecutive months)
 - `demand.start_usd_month` = 200 (red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01)
 - `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
 - `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.earner_sell_share` = 0.8 (assumption: red team S7)
 - Price paths: 200 seeded random walks with `vol_month` monthly volatility.
 - Company revenue counts protocol revenue only; the hosted browser sells in dollars in every case.
 
 **Metric.** earner pay over 60 days after -80%, UNB now, as share of before. **Pass threshold:** < 80% (USDC wins: UNB now cannot match it).
 
-**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 62% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($225.00/mo at $25,000/mo paid); USDC earns $0.00/mo under split 60/30/10. From $200.00/mo growing 25%/mo the trigger is met in month 30.
+**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,400/mo at $25,000/mo paid); USDC earns $1,250/mo under split 60/30/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
 
 | number | value |
 |---|---|
@@ -858,9 +859,9 @@ Source: chat 26 Oct
 
 | design | buyer $ cost per fetch, p90 deviation | earner pay, 60 days after -80% | company protocol revenue at $25,000/mo paid |
 |---|---|---|---|
-| UNB now, UNB-quoted | 62.1% | 41% | $225.00/mo |
-| UNB now, USD-quoted auto-swap | 0.5% | 60% | $225.00/mo |
-| USDC + ledger | 0.0% | 100% | $0.00/mo |
+| UNB now, UNB-quoted | 64.4% | 41% | $4,400/mo |
+| UNB now, USD-quoted auto-swap | 4.0% | 60% | $4,400/mo |
+| USDC + ledger | 0.0% | 100% | $1,250/mo |
 
 **Verdict at defaults: holds.**
 
@@ -999,24 +1000,24 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
 - `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here))
 - `gas.lines_per_claim` = 10000 (assumption: red team S3 batch size (attacker's choice))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - The copier builds the refund right with self-paid lines (free, A16) and keeps padding with self-paid lines so its failure rate stays at 25% while every foreign line is marked failed.
 - The map is R(t) routes (M1), not the red team's fixed 2,000; the result is shown at each checkpoint.
 
 **Metric.** cost to copy the whole map (its largest size within 60 months) as a share of paying for it. **Pass threshold:** >= 75% (the paper's 25% bound).
 
-**Result.** Fresh ids get nothing free now. But one id with a self-paid record copies all 7,910 bodies of the month-60 map for $7.96 instead of $79.10 (90% avoided), padding with 23,730 free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound (Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others.
+**Result.** Fresh ids get nothing free now. But one id with a self-paid record copies all 7,910 bodies of the month-60 map for $0.05 instead of $79.10 (100% avoided), padding with 23,730 free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound (Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others.
 
 | when | routes | copy cost by padding | paying for every body | avoided |
 |---|---|---|---|---|
-| month 0 | 643 | $0.66 | $6.43 | 89.7% |
-| month 6 | 2,724 | $2.74 | $27.24 | 89.9% |
-| month 12 | 4,326 | $4.36 | $43.26 | 89.9% |
-| month 24 | 6,060 | $6.10 | $60.60 | 89.9% |
-| month 36 | 6,819 | $6.87 | $68.19 | 89.9% |
-| month 48 | 7,390 | $7.44 | $73.90 | 89.9% |
-| month 60 | 7,910 | $7.96 | $79.10 | 89.9% |
-| ceiling | 272,175,200 | $273,645 | $2,721,752 | 89.9% |
+| month 0 | 643 | $0.02 | $6.43 | 99.7% |
+| month 6 | 2,724 | $0.02 | $27.24 | 99.9% |
+| month 12 | 4,326 | $0.04 | $43.26 | 99.9% |
+| month 24 | 6,060 | $0.04 | $60.60 | 99.9% |
+| month 36 | 6,819 | $0.05 | $68.19 | 99.9% |
+| month 48 | 7,390 | $0.05 | $73.90 | 99.9% |
+| month 60 | 7,910 | $0.05 | $79.10 | 99.9% |
+| ceiling | 272,175,200 | $1,470 | $2,721,752 | 99.9% |
 
 **Verdict at defaults: breaks.**
 
@@ -1198,11 +1199,11 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 **Assumptions.**
 - `refund.max_fail_rate` = 0.25 (Annex B / A23)
 - `refund.min_lines` = 20 (Annex B refund right / A23)
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 
 **Metric.** share of fees a payer with the right can avoid. **Pass threshold:** <= 25% (Lean bound, A23).
 
-**Result.** Fresh wallets get nothing free. Honest payers losing the right: 2.7% at 20 lines, 2.0% at 50, 1.0% at 500. Shading just under 25% avoids 17% (paper: about 17%). Padding with free self-paid lines avoids 90% of what it owes others: the bound holds on its own lines, not on others'.
+**Result.** Fresh wallets get nothing free. Honest payers losing the right: 2.7% at 20 lines, 2.0% at 50, 1.0% at 500. Shading just under 25% avoids 18% (paper: about 17%). Padding with free self-paid lines avoids 100% of what it owes others: the bound holds on its own lines, not on others'.
 
 **Verdict at defaults: breaks.**
 
@@ -1235,11 +1236,11 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md (EVICT rows = Draft 51 
 **Question.** With no cost floor, which routes attract holders under each split?
 
 **Assumptions.**
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 
 **Metric.** fetches covered by holders at holder cost 0.01 fee units per route-day. **Pass threshold:** >= 90%.
 
-**Result.** Under 60/30/10, 99% of fetches have holders at 0.01 fee units per route-day (E6). Under 60/30/5/5 or 60/35/5 the holder share is zero, so no route attracts a holder and threshold keys have nobody to hold them: those splits need a different holding design. Current split 60/30/10: 99%.
+**Result.** Under 60/30/10, 99% of fetches have holders at 0.01 fee units per route-day (E6). Under 60/30/5/5 or 60/35/5 the holder share is zero, so no route attracts a holder and threshold keys have nobody to hold them: those splits need a different holding design. Current split 60/30/5/5: 0%.
 
 | split | holder cost / route-day (fee units) | routes held | fetches covered |
 |---|---|---|---|
@@ -1256,9 +1257,9 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md (EVICT rows = Draft 51 
 | 60/35/5 | 0.1 | 0% | 0% |
 | 60/35/5 | 1.0 | 0% | 0% |
 
-**Verdict at defaults: holds.**
+**Verdict at defaults: breaks.**
 
-**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+**Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
 Unmeasured inputs it reads (95 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
@@ -1314,31 +1315,31 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 **Question.** Lewis (16 Oct) argued fake volume loses ~17%. What does each split actually leave a self-payer who owns the route, the site and the holders?
 
 **Assumptions.**
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 
 **Metric.** loss per fake fee, owning everything, current split. **Pass threshold:** > 10% to call wash costly.
 
-**Result.** Under 60/30/10 a party that owns route, site and holders loses nothing per fake fee (Lean `wash_own_everything`), only the pool round trip if it buys UNB (1.0%). The 17% figure needed a 4% pool fee each way, which Draft 51 does not have. 60/30/5/5 makes every fake fee lose at least 10% (burn and platform), the only split here where washing always costs.
+**Result.** Under 60/30/10 a party that owns route, site and holders loses nothing per fake fee (Lean `wash_own_everything`), only the pool round trip if it buys UNB (8.0%). The 17% figure needed a 4% pool fee each way, which Draft 51 does not have. 60/30/5/5 makes every fake fee lose at least 10% (burn and platform), the only split here where washing always costs.
 
 | split | self-payer owns | loss per fake fee | with pool round trip |
 |---|---|---|---|
-| 60/30/10 | route only | 40% | 41.0% |
-| 60/30/10 | route + holders | 30% | 31.0% |
-| 60/30/10 | route + site | 10% | 11.0% |
-| 60/30/10 | route + site + holders | 0% | 1.0% |
-| 60/30/5/5 | route only | 40% | 41.0% |
-| 60/30/5/5 | route + holders | 40% | 41.0% |
-| 60/30/5/5 | route + site | 10% | 11.0% |
-| 60/30/5/5 | route + site + holders | 10% | 11.0% |
-| 60/35/5 | route only | 40% | 41.0% |
-| 60/35/5 | route + holders | 40% | 41.0% |
-| 60/35/5 | route + site | 5% | 6.0% |
-| 60/35/5 | route + site + holders | 5% | 6.0% |
+| 60/30/10 | route only | 40% | 48.0% |
+| 60/30/10 | route + holders | 30% | 38.0% |
+| 60/30/10 | route + site | 10% | 18.0% |
+| 60/30/10 | route + site + holders | 0% | 8.0% |
+| 60/30/5/5 | route only | 40% | 48.0% |
+| 60/30/5/5 | route + holders | 40% | 48.0% |
+| 60/30/5/5 | route + site | 10% | 18.0% |
+| 60/30/5/5 | route + site + holders | 10% | 18.0% |
+| 60/35/5 | route only | 40% | 48.0% |
+| 60/35/5 | route + holders | 40% | 48.0% |
+| 60/35/5 | route + site | 5% | 13.0% |
+| 60/35/5 | route + site + holders | 5% | 13.0% |
 
 **Verdict at defaults: breaks.**
 
-**Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
 Unmeasured inputs it reads (95 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-10-22.md C5; Lean wash_* (A16)
@@ -1351,7 +1352,7 @@ Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-
 - `supply.pool_share` = 0.5 (§12 Table 14 (public pool))
 - `supply.total_unb` = 1000000000 (§12 Table 14)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `map.sites0` = 512 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json): 512 public registry hosts still passing checks (investor.coverage.registry); lo = 438 hosts with live, non-failing tools in GET unbrowse.ai/api/v1/sites?catalog=1&limit=5000 (418 apps); hi = 570 domains covered (registry hosts + domains with a user-learned route). The API's total (641 at 12:43 UTC, 643 at 15:23 UTC) counts tools, not sites (unbrowse6 src/lib/unbrowse/http.ts: total = registry summaries, one per tool). Month-0 value of sites(t) only, never the map size)
 - `map.routes_per_site` = 1.256 (643 registry tools / 512 registry hosts (prod admin overview 2026-10-26, calc/data/telemetry-2026-10-26.json); lo = 498 live tools / 438 hosts (public catalog, same day); hi = 318 tools on the 200 sites GET unbrowse.ai/api/v1/sites lists (newest first))
 - `map.ceiling_sites` = 216700000 (the indexable web. v = Netcraft active sites, July 2026: about 216.7M, derived from netcraft.com/blog/july-2026-web-server-survey (published 2026-07-27, fetched 2026-10-26), whose active-sites table gives Cloudflare 50,838,387 = 23.46% (nginx 31,304,892 = 14.45% gives the same 216.6M); lo = Common Crawl CC-MAIN-2026-21 (commoncrawl.org/blog/may-2026-crawl-archive-now-available, 2026-05-25): 33.9M registered domains (41.4M hosts) in one 2.16B-page crawl; hi = Netcraft July 2026 all hostnames that answered: 1,494,915,628 sites (305,348,459 domains; includes parked and placeholder hosts). Cross-check: Verisign Domain Name Industry Brief Q2 2026, 401.6M domain registrations (DN Journal 2026-07-24 quoting it; investor.verisign.com returned 403 to fetch))
@@ -1361,25 +1362,25 @@ Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - Every route carries its pledge floors ($1 listing + 5 x $0.10 holding), so floors grow with R(t) (M1), not with the red team's fixed 2,000 routes.
 
 **Metric.** monthly paid volume at which pledges lock as much as the float, month 0. **Pass threshold:** <= $1M/month to matter at launch.
 
-**Result.** At pilot volume on the month-0 map pledges lock about $1,104, 0.2% of a $500,000 float, and lock as much as the float only at about $712,908/month of paid fees. Floors are per route, so they grow with the map: the floors alone lock as much as the float (at the launch price) from never (to month 1,200).
+**Result.** At pilot volume on the month-0 map pledges lock about $1,084, 0.2% of a $500,000 float, and lock as much as the float only at about $831,726/month of paid fees. Floors are per route, so they grow with the map: the floors alone lock as much as the float (at the launch price) from never (to month 1,200).
 
 | when | routes | locked / float at $200/month | at $25k/month | at $1M/month | paid $/month for locked = float |
 |---|---|---|---|---|---|
-| month 0 | 643 | 0.2% | 3.7% | 140.2% | $712,908 |
-| month 6 | 2,724 | 0.8% | 4.3% | 140.8% | $708,449 |
-| month 12 | 4,326 | 1.3% | 4.8% | 141.3% | $705,016 |
-| month 24 | 6,060 | 1.8% | 5.3% | 141.8% | $701,300 |
-| month 36 | 6,819 | 2.1% | 5.5% | 142.0% | $699,674 |
-| month 48 | 7,390 | 2.2% | 5.7% | 142.2% | $698,450 |
-| month 60 | 7,910 | 2.4% | 5.9% | 142.4% | $697,336 |
-| ceiling | 272,175,200 | 81652.6% | 81656.1% | 81792.6% | floors alone exceed the float |
+| month 0 | 643 | 0.2% | 3.2% | 120.2% | $831,726 |
+| month 6 | 2,724 | 0.8% | 3.8% | 120.8% | $826,523 |
+| month 12 | 4,326 | 1.3% | 4.3% | 121.3% | $822,518 |
+| month 24 | 6,060 | 1.8% | 4.8% | 121.8% | $818,183 |
+| month 36 | 6,819 | 2.1% | 5.0% | 122.0% | $816,286 |
+| month 48 | 7,390 | 2.2% | 5.2% | 122.2% | $814,858 |
+| month 60 | 7,910 | 2.4% | 5.4% | 122.4% | $813,558 |
+| ceiling | 272,175,200 | 81652.6% | 81655.6% | 81772.6% | floors alone exceed the float |
 
 **Verdict at defaults: breaks at launch.**
 
@@ -1393,16 +1394,16 @@ Source: unbrowse-economy-review-2026-10-22.md C8; §9
 **Question.** Recompute the paper's lock figure.
 
 **Assumptions.**
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `pledge.k_months` = 1.0 (Annex B k = 1)
 
 **Metric.** total locked. **Pass threshold:** $700k-$715k.
 
-**Result.** $715,000 with every entry paying its floor on top ($610,000 listing, $105,000 holding). Matches the paper under 60/30/10; under 60/30/5/5 or 60/35/5 the holding part disappears.
+**Result.** $615,000 with every entry paying its floor on top ($610,000 listing, $5,000 holding). Matches the paper under 60/30/10; under 60/30/5/5 or 60/35/5 the holding part disappears.
 
-**Verdict at defaults: holds.**
+**Verdict at defaults: breaks.**
 
-**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+**Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
 Unmeasured inputs it reads (95 swept): none.
 Source: §9, A18
@@ -1412,7 +1413,7 @@ Source: §9, A18
 **Question.** Reserve budgets ($51k over 24 months) against the reserve's value at a $1M or $172k launch FDV, and the price impact of selling the USDC part (gas sponsorship) into the pool.
 
 **Assumptions.**
-- `supply.reserve_share` = 0.1 (§12 Table 14)
+- `supply.reserve_share` = 0.2 (Annex B Draft 56: 20% rewards reserve (24 Oct 2026))
 - `supply.total_unb` = 1000000000 (§12 Table 14)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `reserve.spend_usd_24m` = 51000 (§12: about $51k over 24 months)
@@ -1426,8 +1427,8 @@ Source: §9, A18
 
 | launch FDV | reserve value | budgets as share | reserve after -80% |
 |---|---|---|---|
-| $172,000 | $17,200 | 297% | $3,440 |
-| $1,000,000 | $100,000 | 51% | $20,000 |
+| $172,000 | $34,400 | 148% | $6,880 |
+| $1,000,000 | $200,000 | 26% | $40,000 |
 
 **Verdict at defaults: breaks.**
 
@@ -1444,13 +1445,13 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 
 **Assumptions.**
 - `market.team_cost_month` = 15000 (memory 24 Oct: team of 3 (owner-stated))
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - `market.earner_sell_share` = 0.8 (assumption: red team S7)
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 
 **Metric.** paid volume needed with the current split and pool fee. **Pass threshold:** <= $100k/month to fund the team early.
 
-**Result.** Under the paper (60/30/10, 0.5% pool fee) the company keeps 0.90% of paid volume and needs $1,666,667/month of paid fees to cover $15,000. Annex D's 'at most about $10k a month at $1M' checks out ($9,000). A 5% platform share cuts the need to about $300k/month.
+**Result.** Under the paper (60/30/5/5, 4.0% pool fee) the company keeps 17.60% of paid volume and needs $85,227/month of paid fees to cover $15,000. Annex D's 'at most about $10k a month at $1M' checks out ($176,000). A 5% platform share cuts the need to about $300k/month.
 
 | split | company fee | company take of paid $ | paid $/month for $15k |
 |---|---|---|---|
@@ -1463,9 +1464,11 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 
 **Verdict at defaults: breaks.**
 
-**Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
+**Status: UNDECIDED.** `market.earner_sell_share` (unmeasured, default 0.8, measure): breaks below 0.429, holds above.
 
 Unmeasured inputs it reads (95 swept): `market.earner_sell_share`.
+
+Settle it first: measure `market.earner_sell_share`.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 ### P6. How deep must the pool be for a customer's $1,000 top-up?
@@ -1474,26 +1477,24 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 **Assumptions.**
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 
 **Metric.** loss on a $1,000 top-up at default depth. **Pass threshold:** <= 2%.
 
-**Result.** A $1,000 top-up loses 1.5% at $100,000 depth; 2% needs about $65,007 of USDC on each side. At Argus-style launch liquidity ($5-10k) it loses 9-17%.
+**Result.** A $1,000 top-up loses 4.9% at $100,000 depth; 2% needs about $1,000,000,000 of USDC on each side. At Argus-style launch liquidity ($5-10k) it loses 9-17%.
 
 | pool depth / side | top-up loss (impact + fee) |
 |---|---|
-| $10,000 | 9.5% |
-| $50,000 | 2.4% |
-| $100,000 | 1.5% |
-| $500,000 | 0.7% |
+| $10,000 | 12.4% |
+| $50,000 | 5.8% |
+| $100,000 | 4.9% |
+| $500,000 | 4.2% |
 
-**Verdict at defaults: holds.**
+**Verdict at defaults: breaks.**
 
-**Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 65,007, holds above.
+**Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
 Unmeasured inputs it reads (95 swept): `pool.depth_usd`.
-
-Settle it first: decide `pool.depth_usd`.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 ### P7. Mapper economics: fetches a route needs to cover its upkeep
@@ -1515,8 +1516,8 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 
 **Metric.** share of routes covering upkeep at pilot demand, on the largest map within 60 months. **Pass threshold:** >= 50%.
@@ -1562,7 +1563,7 @@ Source: memory-index Unbrowse 798fb3b73449 22 Oct
 
 **Assumptions.**
 - `market.site_claim_rate` = 0.05 (assumption: share of domains that claim escrow early (DNSSEC))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `trigger.usd_month` = 25000 (TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees)
 
 **Metric.** share of all fees stuck in escrow. **Pass threshold:** Annex B: unclaimed escrow rule not set.
@@ -1663,7 +1664,7 @@ Source: calculator sweep, 26 Oct
 **Question.** 60/30/5/5 and 60/35/5 (Annex D) drop the holders' 10%. What happens to rules that lean on it?
 
 **Assumptions.**
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
 - `refund.max_fail_rate` = 0.25 (Annex B / A23)
 
@@ -1677,9 +1678,9 @@ Source: calculator sweep, 26 Oct
 | 60/30/5/5 | 0% | $0.00 | $0.05 | no holders (E6) |
 | 60/35/5 | 0% | $0.00 | $0.05 | no holders (E6) |
 
-**Verdict at defaults: holds.**
+**Verdict at defaults: breaks.**
 
-**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+**Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
 Unmeasured inputs it reads (95 swept): none.
 Source: calculator, Annex D vs A23/§6
@@ -1700,18 +1701,18 @@ Source: calculator, Annex D vs A23/§6
 
 | others' panic selling (x attacker dump) | net cost, $10k depth | net cost, $100k depth |
 |---|---|---|
-| 0% | $75.40 | $74.54 |
-| 25% | $-67.97 | $55.26 |
-| 50% | $-193.70 | $36.25 |
-| 100% | $-402.82 | $-0.94 |
+| 0% | $370.48 | $361.43 |
+| 25% | $223.42 | $342.05 |
+| 50% | $94.00 | $322.94 |
+| 100% | $-122.30 | $285.51 |
 
-**Verdict at defaults: breaks.**
+**Verdict at defaults: holds.**
 
-**Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 6.81, holds above; `lending.max_borrow_share_of_pool` (unmeasured, default 0.3, measure): holds below 0.112, breaks above; `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.127, breaks above; `seats.honest_seats` (unmeasured, default 200, measure): holds below 41, breaks above; `seats.seat_bond_usd` (unmeasured, default 10, decide): holds below 2.04, breaks above.
+**Status: UNDECIDED.** `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.703, breaks above.
 
 Unmeasured inputs it reads (95 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.max_borrow_share_of_pool`, `pool.panic_follow`, `pool.revert_per_day`, `seats.honest_seats`, `seats.seat_bond_usd`.
 
-Settle it first: measure `lending.max_borrow_share_of_pool`.
+Settle it first: measure `pool.panic_follow`.
 Source: calculator, Q5 sweep
 
 ### N4. TWAP manipulation of dollar anchors
@@ -1720,23 +1721,25 @@ Source: calculator, Q5 sweep
 
 **Assumptions.**
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 
 **Metric.** round-trip cost to double TWAP for a day at default depth. **Pass threshold:** > $10,000.
 
-**Result.** Doubling the price takes buying 41% of the pool's USDC; held for an epoch and sold back it costs $354.81 at $100,000 depth (fees only, if nobody trades against it; arbitrage makes it dearer). Doubling TWAP halves every UNB pledge requirement and doubles what a dollar of relayer pay buys in UNB.
+**Result.** Doubling the price takes buying 41% of the pool's USDC; held for an epoch and sold back it costs $2,911 at $100,000 depth (fees only, if nobody trades against it; arbitrage makes it dearer). Doubling TWAP halves every UNB pledge requirement and doubles what a dollar of relayer pay buys in UNB.
 
 | depth | cost to double TWAP for one epoch, sold back |
 |---|---|
-| $10,000 | $35.48 |
-| $100,000 | $354.81 |
-| $1,000,000 | $3,548 |
+| $10,000 | $291.14 |
+| $100,000 | $2,911 |
+| $1,000,000 | $29,114 |
 
 **Verdict at defaults: breaks.**
 
-**Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
+**Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 343,484, holds above.
 
 Unmeasured inputs it reads (95 swept): `pool.depth_usd`.
+
+Settle it first: decide `pool.depth_usd`.
 Source: Annex B 'Dollar anchors'; red team row 24
 
 ## Proof-of-stake key-holder seats (pos_seats), Q8-Q14
@@ -1761,7 +1764,7 @@ Source: Annex B 'Dollar anchors'; red team row 24
 - `seats.fixed_bond_usd` = 50.0 (Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against)
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
 - `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held (attacker's choice))
 - `attack.attack_price_impact` = 0.1 (assumption: a public attack knocks 10% off UNB)
@@ -1779,16 +1782,16 @@ Source: Annex B 'Dollar anchors'; red team row 24
 
 **Metric.** attacker's net loss (read keys, exit) for 3 of 5 on 50% of routes at the default honest seat stake. **Pass threshold:** >= $10,000 (Lewis's target, as a loss not a purchase).
 
-**Result.** At 3 of 5 the committee math is symmetric: 50% of routes needs exactly 50% of seat stake, so the attacker must match the honest stake dollar for dollar ($50,000 at the default $50,000). Capital scales with the network; the fixed bond does not ($10,000 for 200 seats, whatever the network is worth) and record seats cost $4.03. But reading keys signs nothing, so nothing is slashed: the attacker's real cost is the exit loss, $1,671 at the default stake (3.3% of capital), against $270.24 with the $50 bond. A provable fault would cost $47,171. The $10k loss target is met only from about $93,950 of honest seat stake. Per-epoch resampling is worse than per-version: with 20% of stake an attacker reads 83% of routes in a month.
+**Result.** At 3 of 5 the committee math is symmetric: 50% of routes needs exactly 50% of seat stake, so the attacker must match the honest stake dollar for dollar ($50,000 at the default $50,000). Capital scales with the network; the fixed bond does not ($10,000 for 200 seats, whatever the network is worth) and record seats cost $4.03. But reading keys signs nothing, so nothing is slashed: the attacker's real cost is the exit loss, $5,918 at the default stake (11.8% of capital), against $1,029 with the $50 bond. A provable fault would cost $51,418. The $10k loss target is met only from about $84,491 of honest seat stake. Per-epoch resampling is worse than per-version: with 20% of stake an attacker reads 83% of routes in a month.
 
 | number | value |
 |---|---|
 | attacker capital for 50% (default stake) | $50,000 |
-| net loss, read and exit | $1,671 |
-| net loss, signed fault | $47,171 |
-| $50 bond net loss | $270.24 |
+| net loss, read and exit | $5,918 |
+| net loss, signed fault | $51,418 |
+| $50 bond net loss | $1,029 |
 | Draft 51 record seats | $4.03 |
-| honest stake for a $10k loss | $93,950 |
+| honest stake for a $10k loss | $84,491 |
 
 | attacker share of seat stake | routes captured (binomial) | operators at 2% cap | routes captured (hypergeometric) | routes read with per-epoch resampling over the hold |
 |---|---|---|---|---|
@@ -1801,15 +1804,15 @@ Source: Annex B 'Dollar anchors'; red team row 24
 
 | honest seat stake | pos: capital | pos: net loss, read and exit | pos: net loss, signed fault | $50 bond: capital | $50 bond: net loss | Draft 51 record seats |
 |---|---|---|---|---|---|---|
-| $10,000 | $10,000 | $289.42 | $9,389 | $10,000 | $270.24 | $4.03 |
-| $50,000 | $50,000 | $1,671 | $47,171 | $10,000 | $270.24 | $4.03 |
-| $100,000 | $100,000 | $11,836 | $102,836 | $10,000 | $270.24 | $4.03 |
-| $1,000,000 | $1,000,000 | $118,356 | $1,028,356 | $10,000 | $270.24 | $4.03 |
-| $10,000,000 | $10,000,000 | $1,183,562 | $10,283,562 | $10,000 | $270.24 | $4.03 |
+| $10,000 | $10,000 | $1,048 | $10,148 | $10,000 | $1,029 | $4.03 |
+| $50,000 | $50,000 | $5,918 | $51,418 | $10,000 | $1,029 | $4.03 |
+| $100,000 | $100,000 | $11,836 | $102,836 | $10,000 | $1,029 | $4.03 |
+| $1,000,000 | $1,000,000 | $118,356 | $1,028,356 | $10,000 | $1,029 | $4.03 |
+| $10,000,000 | $10,000,000 | $1,183,562 | $10,283,562 | $10,000 | $1,029 | $4.03 |
 
-**Verdict at defaults: breaks at $50,000 of seat stake; depends on honest seat stake >= $93,950.**
+**Verdict at defaults: breaks at $50,000 of seat stake; depends on honest seat stake >= $84,491.**
 
-**Status: UNDECIDED.** `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 93,950, holds above.
+**Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 10.9, holds above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 84,491, holds above.
 
 Unmeasured inputs it reads (95 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
 
@@ -1830,8 +1833,8 @@ Source: Lewis PoS brief, 26 Oct
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `mapvalue.browser_step_ms` = 3404 (arXiv 2604.00694 (Apr 2026) Table 3 (§2/§16 [1]): mean browser-automation task 3,404 ms on 94 domains (a task, not a step))
 - `mapvalue.replay_ms` = 950 (arXiv 2604.00694 (Apr 2026) Table 3 (§2/§16 [1]): mean learned-route call 950 ms on 94 domains)
@@ -1858,7 +1861,7 @@ Source: Lewis PoS brief, 26 Oct
 
 **Metric.** honest seat stake over the minimum for CoC/PfC >= 1.5 against the largest map within 60 months. **Pass threshold:** >= 1 (stake at or above the minimum at every month to 60).
 
-**Result.** The prize grows with the map. Rebuilding costs $0.00017 a route with the scripted engine and $0.13 with a model driving (measured, 35 live sites), so the whole map is worth $0.11 / $81.03 (scripted / model) at month 0, $0.74 / $545.05 at month 12, $1.03 / $763.52 at 24, $1.26 / $931.20 at 48, $1.34 / $996.70 at 60 and $46,270 / $34,294,075 at the ceiling. The map is not fixed: sites(t) grows from today's 512 registry hosts (month 0 only) toward the indexable web (216,700,000 sites, sourced range 33.9M to 1.49B) by the two-sided growth model fitted to prod telemetry (G1), or along the old logistic curve (`map.growth`). Routes R(t) = sites(t) x 1.256 routes per site (measured 1.137-1.59). CoC/PfC >= 1.5 needs honest seat stake of about 26.5x the map value (about 5x that after -80%): $35.61 / $25,089 at month 60, $330,898 / $217,779,173 at the ceiling. The default $50,000 stays above it until never (to month 1,200) scripted and never (to month 1,200) model-driven: a fixed stake loses to a growing map, so seat stake has to grow with R(t). Upkeep at the assumed $0.67 a route a month would be $5,300 a month at month 60 (unmeasured). The 950 ms replay saves 2.45 s a call, which is what users pay for, not what copying costs. Revenue a competitor could take: $2,700 / $27,000 / $270,000 at 1k / 10k / 100k agents (25% of hosted contribution for 12 months). Seat income pays for only $2,400 of stake at the pilot and $240,000 at 100,000 agents.
+**Result.** The prize grows with the map. Rebuilding costs $0.00017 a route with the scripted engine and $0.13 with a model driving (measured, 35 live sites), so the whole map is worth $0.11 / $81.03 (scripted / model) at month 0, $0.74 / $545.05 at month 12, $1.03 / $763.52 at 24, $1.26 / $931.20 at 48, $1.34 / $996.70 at 60 and $46,270 / $34,294,075 at the ceiling. The map is not fixed: sites(t) grows from today's 512 registry hosts (month 0 only) toward the indexable web (216,700,000 sites, sourced range 33.9M to 1.49B) by the two-sided growth model fitted to prod telemetry (G1), or along the old logistic curve (`map.growth`). Routes R(t) = sites(t) x 1.256 routes per site (measured 1.137-1.59). CoC/PfC >= 1.5 needs honest seat stake of about 7.5x the map value (about 5x that after -80%): $10.10 / $7,266 at month 60, $293,829 / $217,779,173 at the ceiling. The default $50,000 stays above it until never (to month 1,200) scripted and never (to month 1,200) model-driven: a fixed stake loses to a growing map, so seat stake has to grow with R(t). Upkeep at the assumed $0.67 a route a month would be $5,300 a month at month 60 (unmeasured). The 950 ms replay saves 2.45 s a call, which is what users pay for, not what copying costs. Revenue a competitor could take: $2,700 / $27,000 / $270,000 at 1k / 10k / 100k agents (25% of hosted contribution for 12 months). Seat income pays for only $0.00 of stake at the pilot and $0.00 at 100,000 agents.
 
 | number | value |
 |---|---|
@@ -1868,27 +1871,27 @@ Source: Lewis PoS brief, 26 Oct
 | map value scripted / model, month 48 | $1.26 / $931.20 |
 | map value scripted / model, month 60 | $1.34 / $996.70 |
 | map value scripted / model, ceiling | $46,270 / $34,294,075 |
-| min stake, month 60, scripted / model | $35.61 / $25,089 |
-| min stake, ceiling, scripted / model | $330,898 / $217,779,173 |
-| min stake / map value | 26.5x |
+| min stake, month 60, scripted / model | $10.10 / $7,266 |
+| min stake, ceiling, scripted / model | $293,829 / $217,779,173 |
+| min stake / map value | 7.5x |
 | default stake below 1.5 from, scripted / model | never (to month 1,200) / never (to month 1,200) |
 | map value (b) 1k / 10k / 100k agents | $2,700 / $27,000 / $270,000 |
 
 | when | routes R | map value, scripted | map value, model-driven | min honest stake, scripted | min honest stake, model-driven | min after -80% (scripted, today's $) | CoC/PfC at the default $50,000, scripted / model |
 |---|---|---|---|---|---|---|---|
-| month 0 | 643 | $0.11 | $81.03 | $2.90 | $2,138 | $14.48 | 2.93e+04 / 39.5 |
-| month 6 | 2,724 | $0.46 | $343.18 | $12.26 | $8,943 | $61.31 | 6.91e+03 / 9.32 |
-| month 12 | 4,326 | $0.74 | $545.05 | $19.47 | $14,064 | $97.37 | 4.35e+03 / 5.87 |
-| month 24 | 6,060 | $1.03 | $763.52 | $27.28 | $19,476 | $136.39 | 3.11e+03 / 4.19 |
-| month 36 | 6,819 | $1.16 | $859.23 | $30.70 | $21,801 | $153.48 | 2.76e+03 / 3.72 |
-| month 48 | 7,390 | $1.26 | $931.20 | $33.27 | $23,530 | $166.34 | 2.55e+03 / 3.44 |
-| month 60 | 7,910 | $1.34 | $996.70 | $35.61 | $25,089 | $178.04 | 2.38e+03 / 3.21 |
-| ceiling | 272,175,200 | $46,270 | $34,294,075 | $330,898 | $217,779,173 | $1,469,145 | 0.0692 / 9.33e-05 |
+| month 0 | 643 | $0.11 | $81.03 | $1.00 | $607.35 | $5.00 | 1.08e+05 / 146 |
+| month 6 | 2,724 | $0.46 | $343.18 | $3.48 | $2,552 | $17.40 | 2.55e+04 / 34.4 |
+| month 12 | 4,326 | $0.74 | $545.05 | $5.53 | $4,028 | $27.63 | 1.61e+04 / 21.7 |
+| month 24 | 6,060 | $1.03 | $763.52 | $7.74 | $5,605 | $38.70 | 1.15e+04 / 15.5 |
+| month 36 | 6,819 | $1.16 | $859.23 | $8.71 | $6,290 | $43.55 | 1.02e+04 / 13.7 |
+| month 48 | 7,390 | $1.26 | $931.20 | $9.44 | $6,802 | $47.20 | 9.4e+03 / 12.7 |
+| month 60 | 7,910 | $1.34 | $996.70 | $10.10 | $7,266 | $50.52 | 8.78e+03 / 11.8 |
+| ceiling | 272,175,200 | $46,270 | $34,294,075 | $293,829 | $217,779,173 | $1,469,145 | 0.255 / 0.000344 |
 
 | map value | min honest seat stake, today | min, after -80% (today's $) | min, per-epoch resampling | stake / map value | first month the map is worth this, scripted / model |
 |---|---|---|---|---|---|
-| $1,000 | $25,167 | $116,385 | $162,015 | 25.2x | ceiling only / 61 |
-| $10,000 | $151,396 | $523,432 | $688,516 | 15.1x | ceiling only / ceiling only |
+| $1,000 | $7,290 | $35,099 | $48,002 | 7.3x | ceiling only / 61 |
+| $10,000 | $63,503 | $317,517 | $426,711 | 6.4x | ceiling only / ceiling only |
 | $100,000 | $635,034 | $3,175,172 | $4,267,112 | 6.4x | never / ceiling only |
 | $1,000,000 | $6,350,344 | $31,751,720 | $42,671,125 | 6.4x | never / ceiling only |
 | $10,000,000 | $63,503,439 | $317,517,197 | $426,711,250 | 6.4x | never / ceiling only |
@@ -1896,13 +1899,13 @@ Source: Lewis PoS brief, 26 Oct
 
 | agents (fee $0.01) | stake the holders' 10% can pay for at 10% cost of capital (Gans-Gandal) |
 |---|---|
-| 1,000 | $2,400 |
-| 10,000 | $24,000 |
-| 100,000 | $240,000 |
+| 1,000 | $0.00 |
+| 10,000 | $0.00 |
+| 100,000 | $0.00 |
 
 **Verdict at defaults: holds.**
 
-**Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 286, breaks above.
+**Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 829, breaks above.
 
 Unmeasured inputs it reads (95 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
 
@@ -1934,8 +1937,8 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correc
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - A borrower keeps the loan through activation + hold + unbonding; it bears no price risk (the lender does) and nothing is slashed for reading.
 - A liquid-staking token is liquid, so unbonding never binds its holders; the wrapper's operator holds the seats.
@@ -1987,8 +1990,8 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 **Assumptions.**
 - `supply.total_unb` = 1000000000 (§12 Table 14)
 - `supply.treasury_share` = 0.3 (§12 Table 14)
-- `supply.fdry_share` = 0.1 (§12 Table 14 (memory 24 Oct says moved to reserve; paper still airdrop))
-- `supply.reserve_share` = 0.1 (§12 Table 14)
+- `supply.fdry_share` = 0.0 (Annex B Draft 56: FDRY 10% folded into the rewards reserve, no airdrop (24 Oct 2026))
+- `supply.reserve_share` = 0.2 (Annex B Draft 56: 20% rewards reserve (24 Oct 2026))
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `treasury.cliff_months` = 12 (A24)
 - `treasury.linear_months` = 36 (A24)
@@ -2000,7 +2003,7 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 - `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - Only vested UNB can stake ('bought or earned'); FDRY vests linearly from month 6 to 12 and is counted as one block (worst case: it moved to the reserve, memory 24 Oct, or its holders coordinate). The LP's UNB is the pool's UNB side, which it can withdraw.
 - Honest public stake is `pos.honest_stake_usd` at the launch price.
 - Earned-only: each month releases issuance.per_paid_usd of UNB (at the launch price) per verified paid dollar, up to a halving budget; the rest burns. The founder, as top contributor, earns founder_share of the contributor 60% and stakes all of it.
@@ -2008,32 +2011,32 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 
 **Metric.** routes all company-controlled blocks capture at month 24, Draft 51 supply, no ban. **Pass threshold:** 0% (< 1%).
 
-**Result.** Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 97.7% of routes; even at month 0 the reserve and LP alone take 94.2%. Earned-only does not fix it by itself: the founder earns 60% of every release as the top contributor and holds 3 of 5 on 99.4% of routes at month 24. A ban on named insider wallets takes both to 0, and leaves the seats to whatever little stake outsiders earn (Q14).
+**Result.** Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 98.8% of routes; even at month 0 the reserve and LP alone take 97.7%. Earned-only does not fix it by itself: the founder earns 60% of every release as the top contributor and holds 3 of 5 on 100.0% of routes at month 24. A ban on named insider wallets takes both to 0, and leaves the seats to whatever little stake outsiders earn (Q14).
 
 | number | value |
 |---|---|
-| company blocks, month 24 | 97.7% |
+| company blocks, month 24 | 98.8% |
 | all insiders, month 24 | 98.8% |
-| founder under earned-only, month 24 | 99.4% |
+| founder under earned-only, month 24 | 100.0% |
 
 | supply | month | insider ban | treasury alone | FDRY alone | reserve alone | LP alone | company (treasury+reserve+LP) | all insiders |
 |---|---|---|---|---|---|---|---|---|
-| Draft 51 | 0 | no | 0.0% | 0.0% | 79.0% | 79.0% | 94.2% | 94.2% |
+| Draft 51 | 0 | no | 0.0% | 0.0% | 94.2% | 79.0% | 97.7% | 97.7% |
 | Draft 51 | 0 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Draft 51 | 12 | no | 0.0% | 79.0% | 79.0% | 79.0% | 94.2% | 97.7% |
+| Draft 51 | 12 | no | 0.0% | 0.0% | 94.2% | 79.0% | 97.7% | 97.7% |
 | Draft 51 | 12 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Draft 51 | 24 | no | 79.0% | 79.0% | 79.0% | 79.0% | 97.7% | 98.8% |
+| Draft 51 | 24 | no | 79.0% | 0.0% | 94.2% | 79.0% | 98.8% | 98.8% |
 | Draft 51 | 24 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Draft 51 | 48 | no | 97.7% | 79.0% | 79.0% | 79.0% | 99.3% | 99.6% |
+| Draft 51 | 48 | no | 97.7% | 0.0% | 94.2% | 79.0% | 99.6% | 99.6% |
 | Draft 51 | 48 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| earned-only, 1,000 agents | 24 | no | - | - | - | - | 99.4% (founder) | 99.4% |
+| earned-only, 1,000 agents | 24 | no | - | - | - | - | 100.0% (founder) | 100.0% |
 | earned-only, 1,000 agents | 24 | yes | - | - | - | - | 0.0% (founder) | 0.0% |
-| earned-only, 100,000 agents | 24 | no | - | - | - | - | 99.4% (founder) | 99.4% |
+| earned-only, 100,000 agents | 24 | no | - | - | - | - | 100.0% (founder) | 100.0% |
 | earned-only, 100,000 agents | 24 | yes | - | - | - | - | 0.0% (founder) | 0.0% |
 
 **Verdict at defaults: breaks without the insider ban.**
 
-**Status: UNDECIDED.** `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 2,539,838, holds above.
+**Status: UNDECIDED.** `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 3,386,451, holds above.
 
 Unmeasured inputs it reads (95 swept): `pool.depth_usd`, `pos.honest_stake_usd`.
 
@@ -2088,7 +2091,7 @@ Source: Lewis PoS brief, 26 Oct; reuses E5
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
 - `pool.revert_per_day` = 0.1 (assumption: share of a price gap other traders close per day)
 - `pool.panic_follow` = 0.5 (assumption: UNB others sell per UNB the attacker dumps)
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - `lending.borrow_apr` = 0.2 (assumption)
 - `lending.borrow_share_supply` = 0.05 (assumption: share of all UNB a lending market can lend (Lewis 26 Oct: 'borrow share of supply'))
 - `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held (attacker's choice))
@@ -2099,39 +2102,39 @@ Source: Lewis PoS brief, 26 Oct; reuses E5
 
 **Metric.** net cost of dump-then-stake for 50% at default stake and depth. **Pass threshold:** > 0.
 
-**Result.** Buying $50,000 of stake from a $100,000 pool costs $100,503 in a day (2.01x spot) and $66,250 over 30 days (1.33x): patience removes most of the premium, as in N3. The net after selling back is $32,455. Dump-then-stake earns $8,543 at default depth (bond seats, N3: $36.25). pos_seats removes the dollar-peg discount but not the dip: with a lending market and panicky holders the stake is cheapest right after a crash the attacker starts.
+**Result.** Buying $50,000 of stake from a $100,000 pool costs $104,167 in a day (2.08x spot) and $68,666 over 30 days (1.37x): patience removes most of the premium, as in N3. The net after selling back is $35,671. Dump-then-stake earns $658.78 at default depth (bond seats, N3: $322.94). pos_seats removes the dollar-peg discount but not the dip: with a lending market and panicky holders the stake is cheapest right after a crash the attacker starts.
 
 | number | value |
 |---|---|
-| 1-day premium | 2.010 |
-| 30-day premium | 1.325 |
-| dump-then-stake net | $-8,543 |
+| 1-day premium | 2.083 |
+| 30-day premium | 1.373 |
+| dump-then-stake net | $-658.78 |
 
 | pool depth | days to buy | $ paid (net of dump proceeds) | paid / spot value | net cost after selling back |
 |---|---|---|---|---|
 | $10,000 | 1 | unbounded (drains the pool) | - | unbounded (drains the pool) |
 | $10,000 | 30 | unbounded (drains the pool) | - | unbounded (drains the pool) |
 | $10,000 | 90 | unbounded (drains the pool) | - | unbounded (drains the pool) |
-| $10,000 | 360 | $72,730 | 1.455 | $64,312 |
+| $10,000 | 360 | $75,381 | 1.508 | $67,014 |
 | $10,000 | 1, dump first | unbounded (drains the pool) | - | unbounded (drains the pool) |
-| $100,000 | 1 | $100,503 | 2.010 | $64,150 |
-| $100,000 | 30 | $66,250 | 1.325 | $32,455 |
-| $100,000 | 90 | $55,790 | 1.116 | $22,427 |
-| $100,000 | 360 | $51,594 | 1.032 | $18,342 |
-| $100,000 | 1, dump first | $-10,131 | -0.203 | $-8,543 |
-| $1,000,000 | 1 | $52,896 | 1.058 | $5,313 |
-| $1,000,000 | 30 | $51,395 | 1.028 | $3,944 |
-| $1,000,000 | 90 | $50,733 | 1.015 | $3,320 |
-| $1,000,000 | 360 | $50,381 | 1.008 | $2,984 |
-| $1,000,000 | 1, dump first | $-1,754 | -0.035 | $-391.49 |
+| $100,000 | 1 | $104,167 | 2.083 | $68,663 |
+| $100,000 | 30 | $68,666 | 1.373 | $35,671 |
+| $100,000 | 90 | $57,824 | 1.156 | $25,254 |
+| $100,000 | 360 | $53,476 | 1.070 | $21,013 |
+| $100,000 | 1, dump first | $-7,612 | -0.152 | $-658.78 |
+| $1,000,000 | 1 | $54,825 | 1.096 | $8,839 |
+| $1,000,000 | 30 | $53,269 | 1.065 | $7,411 |
+| $1,000,000 | 90 | $52,582 | 1.052 | $6,761 |
+| $1,000,000 | 360 | $52,218 | 1.044 | $6,411 |
+| $1,000,000 | 1, dump first | $1,738 | 0.035 | $6,777 |
 
 **Verdict at defaults: breaks.**
 
-**Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 11.4, holds above; `lending.borrow_share_supply` (unmeasured, default 0.05, measure): holds below 0.0275, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): holds below 32,885, breaks above; `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.0757, breaks above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 89,239, holds above.
+**Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 1.7, holds above; `lending.borrow_apr` (unmeasured, default 0.2, measure): breaks below 0.355, holds above; `lending.borrow_share_supply` (unmeasured, default 0.05, measure): holds below 0.0366, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): holds at 5,000; `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.462, breaks above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): holds at 10,000.
 
 Unmeasured inputs it reads (95 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.borrow_share_supply`, `pool.depth_usd`, `pool.panic_follow`, `pool.revert_per_day`, `pos.honest_stake_usd`.
 
-Settle it first: measure `pos.honest_stake_usd`.
+Settle it first: measure `pool.panic_follow`.
 Source: Lewis PoS brief; N3, Q5
 
 ### Q14. Start small: security over 24 months when seat stake is only earned UNB
@@ -2159,8 +2162,8 @@ Source: Lewis PoS brief; N3, Q5
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - Q6 demand is flat from month 0 (the pilot already has its agents). PfC = the month-t map's rebuild cost (Q9): R(t) x rebuild cost per route; a copier would not pay more than relearning the routes.
 - Earned UNB is valued at the launch price (no market sells it); the founder's stake counts as honest here (Q11 shows it is the capture risk).
@@ -2168,30 +2171,30 @@ Source: Lewis PoS brief; N3, Q5
 
 **Metric.** CoC/PfC at month 24, 10,000 agents, launch price. **Pass threshold:** >= 1.5.
 
-**Result.** First reaches 1.5 in month 1 at 1,000 agents, 1 at 10,000 agents, 1 at 100,000 agents. Paid at $1.00 of UNB per verified paid dollar, the release is 0.20M UNB a month at 1,000 agents (budget 10.4M; the rest burns), so earned seat stake after 24 months is $3,156 / $31,560 / $164,375 at 1k / 10k / 100k agents against a map whose rebuild cost has grown to $1.02 by month 24 (scripted; $763.52 model-driven). CoC/PfC at month 24 is 177.002 / 1882.205 / 17026.212; UNB price multiple needed for 1.5: met / met / met. Earned stake grows with paid volume; the prize grows with R(t). A full budget (every UNB the schedule allows, staked as above) is $164,375 of stake by month 24 at the launch price, enough for a map worth at most $11,526; and paying more UNB per paid dollar is washable without attested payers (X3).
+**Result.** First reaches 1.5 in month 1 at 1,000 agents, 1 at 10,000 agents, 1 at 100,000 agents. Paid at $1.00 of UNB per verified paid dollar, the release is 0.20M UNB a month at 1,000 agents (budget 10.4M; the rest burns), so earned seat stake after 24 months is $2,916 / $29,160 / $151,875 at 1k / 10k / 100k agents against a map whose rebuild cost has grown to $1.02 by month 24 (scripted; $763.52 model-driven). CoC/PfC at month 24 is 580.244 / 6548.191 / 35328.115; UNB price multiple needed for 1.5: met / met / met. Earned stake grows with paid volume; the prize grows with R(t). A full budget (every UNB the schedule allows, staked as above) is $151,875 of stake by month 24 at the launch price, enough for a map worth at most $23,916; and paying more UNB per paid dollar is washable without attested payers (X3).
 
 | number | value |
 |---|---|
 | first month CoC/PfC >= 1.5 | 1,000 agents: 1, 10,000 agents: 1, 100,000 agents: 1 |
-| full halving budget staked by month 24, launch price | $164,375 |
-| largest map that budget secures at 1.5 | $11,526 |
+| full halving budget staked by month 24, launch price | $151,875 |
+| largest map that budget secures at 1.5 | $23,916 |
 | price multiple needed at month 24, 1k/10k/100k | met / met / met |
 
 | agents | month | verified paid $/month | UNB released (cum.) | seat stake at launch price | map value at that month (scripted) | CoC/PfC | CoC/PfC after -80% | CoC/PfC, model-driven rebuild |
 |---|---|---|---|---|---|---|---|---|
-| 1,000 | 6 | $200.00 | 1.20M | $789.00 | $0.41 | 108.435 | 21.671 | 0.146 |
-| 1,000 | 12 | $200.00 | 2.40M | $1,578 | $0.69 | 129.493 | 25.860 | 0.175 |
-| 1,000 | 24 | $200.00 | 4.80M | $3,156 | $1.02 | 177.002 | 35.293 | 0.239 |
-| 10,000 | 6 | $2,000 | 12.00M | $7,890 | $0.41 | 1098.379 | 217.909 | 1.48 |
-| 10,000 | 12 | $2,000 | 24.00M | $15,780 | $0.69 | 1330.123 | 261.570 | 1.79 |
-| 10,000 | 24 | $2,000 | 48.00M | $31,560 | $1.02 | 1882.205 | 361.386 | 2.54 |
-| 100,000 | 6 | $20,000 | 62.50M | $41,094 | $0.41 | 6196.305 | 1168.271 | 8.36 |
-| 100,000 | 12 | $20,000 | 125.00M | $82,187 | $0.69 | 8586.761 | 1459.009 | 11.6 |
-| 100,000 | 24 | $20,000 | 250.00M | $164,375 | $1.02 | 17026.212 | 2258.767 | 23 |
+| 1,000 | 6 | $200.00 | 1.20M | $729.00 | $0.41 | 353.679 | 70.619 | 0.477 |
+| 1,000 | 12 | $200.00 | 2.40M | $1,458 | $0.69 | 423.066 | 84.331 | 0.571 |
+| 1,000 | 24 | $200.00 | 4.80M | $2,916 | $1.02 | 580.244 | 115.264 | 0.783 |
+| 10,000 | 6 | $2,000 | 12.00M | $7,290 | $0.41 | 3634.944 | 714.921 | 4.9 |
+| 10,000 | 12 | $2,000 | 24.00M | $14,580 | $0.69 | 4479.221 | 864.166 | 6.04 |
+| 10,000 | 24 | $2,000 | 48.00M | $29,160 | $1.02 | 6548.191 | 1212.406 | 8.83 |
+| 100,000 | 6 | $20,000 | 62.50M | $37,969 | $0.41 | 21732.005 | 3954.906 | 29.3 |
+| 100,000 | 12 | $20,000 | 125.00M | $75,937 | $0.69 | 25917.066 | 5130.273 | 35 |
+| 100,000 | 24 | $20,000 | 250.00M | $151,875 | $1.02 | 35328.115 | 7065.623 | 47.7 |
 
 **Verdict at defaults: depends on agents: first month 1,000: 1, 10,000: 1, 100,000: 1.**
 
-**Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 3,346, breaks above.
+**Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 12,344, breaks above.
 
 Unmeasured inputs it reads (95 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`.
 
@@ -2209,7 +2212,7 @@ Source: Lewis PoS brief, 26 Oct
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
 - `pool.revert_per_day` = 0.1 (assumption: share of a price gap other traders close per day)
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - `attack.p_detect_seat` = 0.0 (§9: only provable fraud burns a pledge; reading or withholding through a seat is not provable fraud)
 - `attack.hold_months` = 1.0 (assumption: how long a captured seat set is held (attacker's choice))
 - `pos.honest_stake_usd` = 50000 (assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider)
@@ -2218,18 +2221,18 @@ Source: Lewis PoS brief, 26 Oct
 
 **Metric.** exit loss, fixed $50 bond at default depth. **Pass threshold:** >= $10,000.
 
-**Result.** Purchase cost overstates security. The $50 bond needs $11,167 up front but loses the attacker only $2,204 once it sells back (with other traders reverting 10% a day); pos_seats at the default stake loses $1,671 of $50,000. Report the loss, and judge it against the gain (Q9), not against $10k.
+**Result.** Purchase cost overstates security. The $50 bond needs $11,574 up front but loses the attacker only $2,904 once it sells back (with other traders reverting 10% a day); pos_seats at the default stake loses $5,918 of $50,000. Report the loss, and judge it against the gain (Q9), not against $10k.
 
 | design | others revert a day | capital paid | exit loss |
 |---|---|---|---|
-| $50 bond | 0% | $11,167 | $270.24 |
-| $50 bond | 10% | $11,167 | $2,204 |
-| $50 bond | 100% | $11,167 | $2,282 |
-| pos_seats at $50,000 | - | $50,000 | $1,671 |
+| $50 bond | 0% | $11,574 | $1,029 |
+| $50 bond | 10% | $11,574 | $2,904 |
+| $50 bond | 100% | $11,574 | $2,979 |
+| pos_seats at $50,000 | - | $50,000 | $5,918 |
 
 **Verdict at defaults: breaks.**
 
-**Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): holds below 23,859, breaks above; `seats.honest_seats` (unmeasured, default 200, measure): breaks below 433, holds above.
+**Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): holds below 25,372, breaks above; `seats.honest_seats` (unmeasured, default 200, measure): breaks below 402, holds above.
 
 Unmeasured inputs it reads (95 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pool.revert_per_day`, `seats.honest_seats`.
 
@@ -2248,14 +2251,14 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q8
 
 **Metric.** paid / spot value at N = 30 days, default reversion. **Pass threshold:** >= 1.25, else drop the 'gets harder as they drive UNB up' claim.
 
-**Result.** Spread over 30 days the attacker pays 1.008x spot for $10,000 of $50 bonds at $100,000 depth: the 'harder as they drive it up' effect is a one-day effect and disappears with patience.
+**Result.** Spread over 30 days the attacker pays 1.045x spot for $10,000 of $50 bonds at $100,000 depth: the 'harder as they drive it up' effect is a one-day effect and disappears with patience.
 
 | days | no other traders | others revert 10%/day | full reversion |
 |---|---|---|---|
-| 1 | 1.117 | 1.117 | 1.117 |
-| 7 | 1.019 | 1.019 | 1.020 |
-| 30 | 1.008 | 1.008 | 1.008 |
-| 90 | 1.006 | 1.006 | 1.006 |
+| 1 | 1.157 | 1.157 | 1.157 |
+| 7 | 1.056 | 1.056 | 1.057 |
+| 30 | 1.045 | 1.045 | 1.045 |
+| 90 | 1.043 | 1.043 | 1.043 |
 
 **Verdict at defaults: breaks.**
 
@@ -2272,31 +2275,33 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q9
 
 **Assumptions.**
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `gas.write_usd` = 0.006 (§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here))
 - `gas.lines_per_claim` = 10000 (assumption: red team S3 batch size (attacker's choice))
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.pool_fee` = 0.005 (Annex B: 0.5% per swap, proposed)
+- `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - Self-payment loses only the shares paid to roles the payer does not own (A16; Lean wash_* theorems).
 - Draft 51 mints nothing (§7), so the wash pays only under paid_use issuance or Q14's earned-only release.
 
 **Metric.** best profit per $1 self-paid at issuance.per_paid_usd, without attestation. **Pass threshold:** < 0.
 
-**Result.** Owning route, site and holders, a self-payer loses nothing, so any issuance per paid dollar is profit: +0.990 per $1 at $1.00 of UNB per paid dollar. Draft 51 (no issuance) is safe. An earned-only release (Q14) is safe only if it counts dollars from attested unrelated payers.
+**Result.** Owning route, site and holders, a self-payer loses nothing, so any issuance per paid dollar is profit: +0.820 per $1 at $1.00 of UNB per paid dollar. Draft 51 (no issuance) is safe. An earned-only release (Q14) is safe only if it counts dollars from attested unrelated payers.
 
 | UNB issued per paid $ | {route} | {route, site} | {route, site, holders} |
 |---|---|---|---|
-| $0.00 | -0.400 | -0.100 | -0.000 |
-| $0.05 | -0.360 | -0.060 | +0.040 |
-| $0.10 | -0.310 | -0.010 | +0.090 |
-| $0.50 | +0.090 | +0.390 | +0.490 |
-| $1.00 | +0.590 | +0.890 | +0.990 |
+| $0.00 | -0.400 | -0.100 | -0.100 |
+| $0.05 | -0.430 | -0.130 | -0.130 |
+| $0.10 | -0.380 | -0.080 | -0.080 |
+| $0.50 | +0.020 | +0.320 | +0.320 |
+| $1.00 | +0.520 | +0.820 | +0.820 |
 
 **Verdict at defaults: breaks.**
 
-**Status: FIRM breaks.** no swept input flips it (2 unmeasured inputs move the number, none the verdict).
+**Status: UNDECIDED.** `issuance.per_paid_usd` (unmeasured, default 1, decide): holds below 0.18, breaks above.
 
 Unmeasured inputs it reads (95 swept): `gas.lines_per_claim`, `issuance.per_paid_usd`.
+
+Settle it first: decide `issuance.per_paid_usd`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
 
 ### X4. Grant farming: G x P(vest) - entry cost
@@ -2366,7 +2371,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `seats.fee_rule` = least (proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee))
@@ -2385,8 +2390,8 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 - `map.midpoint_months` = 120 (assumption (growth = logistic only): month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs)
 - `map.shape` = 1.0 (assumption (growth = logistic only): Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate)
 - `map.growth` = network (network = the two-sided model ([growth], headline.flywheel_path run for growth.horizon_months on its noise-free path): growth feeds itself through published sites drawing agents, agents' shared learns, and paid calls funding contributors; logistic = the exogenous curve above (the 26 Oct default Lewis called too slow and not mechanistic))
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -2413,52 +2418,52 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 
 **Metric.** lowest CoC/PfC after month 12, base flywheel, central path. **Pass threshold:** >= 1.5.
 
-**Result.** Yes at the scripted rebuild cost: the map is worth only $0.11 at month 0 and $1.34 at month 59, so earned stake and per-seat fees stay ahead; CoC/PfC is 110.193 at month 12. It peaks at 110.93 in month 7, while paid use grows fast and momentum lifts price 9.9x over the anchor, then falls to 110.36 by month 59 as growth slows, the premium fades, the halving (month 48) halves new stake and churn takes stake out (0.5% of circulating UNB is staked at month 59). At maturity both sides scale with paid use, so the ratio tends to (staked share) x band x annual paid use / map value; speed changes when, not whether.  Over 40 price-shock seeds the base ratio at month 59 is 109.10 / 110.23 / 112.90 (p10 / p50 / p90); 0% of seeds end below 1.5. Priced model ($0.13 a route instead of $0.00017), the lowest ratio after month 12 is 1.501. The ratio includes the per-seat fee (`seats.fee_rule` = least): t x (fee + gas) / rebuild = 105.9 scripted and 1.5 model-driven at every month, on top of the stake's CoC/PfC. Stake alone (Draft 51, no fee) gives a lowest after month 12 of 2.705 scripted and 0.001 model-driven.
+**Result.** Yes at the scripted rebuild cost: the map is worth only $0.11 at month 0 and $1.34 at month 59, so earned stake and per-seat fees stay ahead; CoC/PfC is 117.814 at month 12. It peaks at 120.25 in month 6, while paid use grows fast and momentum lifts price 12.8x over the anchor, then falls to 115.20 by month 59 as growth slows, the premium fades, the halving (month 48) halves new stake and churn takes stake out (0.3% of circulating UNB is staked at month 59). At maturity both sides scale with paid use, so the ratio tends to (staked share) x band x annual paid use / map value; speed changes when, not whether.  Over 40 price-shock seeds the base ratio at month 59 is 112.55 / 114.92 / 120.52 (p10 / p50 / p90); 0% of seeds end below 1.5. Priced model ($0.13 a route instead of $0.00017), the lowest ratio after month 12 is 1.503. The ratio includes the per-seat fee (`seats.fee_rule` = least): t x (fee + gas) / rebuild = 105.9 scripted and 1.5 model-driven at every month, on top of the stake's CoC/PfC. Stake alone (Draft 51, no fee) gives a lowest after month 12 of 6.931 scripted and 0.003 model-driven.
 
 | number | value |
 |---|---|
-| lowest CoC/PfC after month 12, slow / base / fast | 106.233 / 108.587 / 140.429 |
-| peak CoC/PfC, base | 110.93 (month 7) |
-| CoC/PfC at month 59, slow / base / fast | 106.25 / 110.36 / 2156.57 |
-| staked share of circulating UNB, month 59 | 0.5% |
-| lowest CoC/PfC after month 12, base, scripted / model-driven | 108.587 / 1.501 |
+| lowest CoC/PfC after month 12, slow / base / fast | 106.474 / 112.813 / 203.431 |
+| peak CoC/PfC, base | 120.25 (month 6) |
+| CoC/PfC at month 59, slow / base / fast | 106.47 / 115.20 / 3652.82 |
+| staked share of circulating UNB, month 59 | 0.3% |
+| lowest CoC/PfC after month 12, base, scripted / model-driven | 112.813 / 1.503 |
 
 | flywheel | m12 | m24 | m36 | m48 | m59 | lowest (month) | lowest after m12 | first below 1.5 | last below 1.5 | months >= 1.5 | lowest after m12, 40 seeds p10/p50/p90 | m59, 40 seeds p10/p50/p90 | seeds below 1.5 at m59 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| slow | 106.69 | 106.27 | 106.23 | 106.24 | 106.25 | 106.233 (m36) | 106.233 | never | never | 60 of 60 | 106.056 / 106.117 / 106.180 | 106.15 / 106.24 / 106.45 | 0% |
-| base | 110.19 | 108.59 | 109.02 | 109.71 | 110.36 | 107.036 (m0) | 108.587 | never | never | 60 of 60 | 107.352 / 107.880 / 108.400 | 109.10 / 110.23 / 112.90 | 0% |
-| fast | 140.43 | 166.92 | 283.74 | 802.79 | 2156.57 | 107.036 (m0) | 140.429 | never | never | 60 of 60 | 126.817 / 136.380 / 152.785 | 1216.30 / 2272.98 / 5660.71 | 0% |
+| slow | 108.10 | 106.84 | 106.63 | 106.54 | 106.47 | 106.474 (m59) | 106.474 | never | never | 60 of 60 | 106.242 / 106.328 / 106.470 | 106.31 / 106.46 / 106.80 | 0% |
+| base | 117.81 | 112.84 | 113.35 | 114.33 | 115.20 | 109.287 (m0) | 112.813 | never | never | 60 of 60 | 109.610 / 110.788 / 112.157 | 112.55 / 114.92 / 120.52 | 0% |
+| fast | 203.43 | 275.98 | 606.39 | 2174.54 | 3652.82 | 109.287 (m0) | 203.431 | never | never | 60 of 60 | 164.754 / 191.943 / 238.451 | 2434.44 / 3518.35 / 6053.15 | 0% |
 
 | month | contributors | routes | demand covered | agents | paid $/month | price / launch | premium over anchor | staked / circulating | seat stake | map value | CoC/PfC |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | 19 | 643 | 6% | 240 | $7.24 | 1.0x | 57.54 | 0.0% | $2.23 | $0.11 | 107.036 |
-| 6 | 10 | 2,724 | 20% | 338 | $35.62 | 1.1x | 12.77 | 0.0% | $41.13 | $0.46 | 110.914 |
-| 12 | 7 | 4,326 | 22% | 549 | $60.75 | 0.5x | 3.65 | 0.1% | $55.96 | $0.74 | 110.193 |
-| 18 | 5 | 5,425 | 23% | 706 | $66.45 | 0.3x | 1.73 | 0.2% | $47.44 | $0.92 | 108.796 |
-| 24 | 4 | 6,060 | 24% | 796 | $70.28 | 0.2x | 1.28 | 0.2% | $49.19 | $1.03 | 108.588 |
-| 30 | 4 | 6,485 | 24% | 854 | $73.69 | 0.2x | 1.13 | 0.3% | $55.59 | $1.10 | 108.739 |
-| 36 | 4 | 6,819 | 24% | 898 | $76.99 | 0.2x | 1.08 | 0.3% | $64.25 | $1.16 | 109.022 |
-| 42 | 4 | 7,115 | 25% | 937 | $80.21 | 0.2x | 1.06 | 0.4% | $74.13 | $1.21 | 109.355 |
-| 48 | 4 | 7,390 | 25% | 972 | $83.37 | 0.2x | 1.05 | 0.4% | $84.78 | $1.26 | 109.706 |
-| 54 | 4 | 7,655 | 25% | 1,007 | $86.46 | 0.2x | 1.04 | 0.4% | $96.00 | $1.30 | 110.062 |
-| 59 | 4 | 7,868 | 25% | 1,034 | $88.98 | 0.2x | 1.04 | 0.5% | $105.74 | $1.34 | 110.362 |
+| 0 | 19 | 643 | 6% | 240 | $7.24 | 1.0x | 57.54 | 0.0% | $1.86 | $0.11 | 109.287 |
+| 6 | 10 | 2,724 | 20% | 338 | $35.62 | 1.1x | 12.77 | 0.0% | $33.32 | $0.46 | 120.249 |
+| 12 | 7 | 4,326 | 22% | 549 | $60.75 | 0.5x | 3.65 | 0.1% | $43.94 | $0.74 | 117.814 |
+| 18 | 5 | 5,425 | 23% | 706 | $66.45 | 0.3x | 1.73 | 0.1% | $35.96 | $0.92 | 113.668 |
+| 24 | 4 | 6,060 | 24% | 796 | $70.28 | 0.2x | 1.28 | 0.2% | $35.87 | $1.03 | 112.836 |
+| 30 | 4 | 6,485 | 24% | 854 | $73.69 | 0.2x | 1.13 | 0.2% | $38.98 | $1.10 | 112.943 |
+| 36 | 4 | 6,819 | 24% | 898 | $76.99 | 0.2x | 1.08 | 0.2% | $43.34 | $1.16 | 113.349 |
+| 42 | 4 | 7,115 | 25% | 937 | $80.21 | 0.2x | 1.06 | 0.2% | $48.17 | $1.21 | 113.837 |
+| 48 | 4 | 7,390 | 25% | 972 | $83.37 | 0.2x | 1.05 | 0.3% | $53.16 | $1.26 | 114.332 |
+| 54 | 4 | 7,655 | 25% | 1,007 | $86.46 | 0.2x | 1.04 | 0.3% | $58.19 | $1.30 | 114.813 |
+| 59 | 4 | 7,868 | 25% | 1,034 | $88.98 | 0.2x | 1.04 | 0.3% | $62.40 | $1.34 | 115.199 |
 
 | assumption (unmeasured or swept) | lowest after m12 | highest | m59 | last below 1.5 | contributors m59 | agents m59 |
 |---|---|---|---|---|---|---|
-| `map.ceiling_sites` = 33,900,000 | 110.574 | 114.39 | 114.20 | never | 5 | 1,182 |
-| `map.ceiling_sites` = 216,700,000 | 108.587 | 110.93 | 110.36 | never | 4 | 1,034 |
-| `map.ceiling_sites` = 1,494,915,628 | 107.473 | 108.90 | 108.38 | never | 3 | 930 |
-| `mapvalue.regime` = scripted | 108.587 | 110.93 | 110.36 | never | 4 | 1,034 |
-| `mapvalue.regime` = model | 1.501 | 1.50 | 1.50 | never | 2 | 397 |
-| `flywheel.agent_market` = 100,000 | 108.539 | 110.90 | 110.23 | never | 4 | 1,013 |
-| `flywheel.agent_market` = 1,000,000 | 108.587 | 110.93 | 110.36 | never | 4 | 1,034 |
-| `flywheel.agent_market` = 10,000,000 | 108.592 | 110.94 | 110.38 | never | 4 | 1,036 |
-| `flywheel.contributor_pool` = 1,000 | 108.583 | 110.93 | 110.35 | never | 4 | 1,032 |
-| `flywheel.contributor_pool` = 10,000 | 108.587 | 110.93 | 110.36 | never | 4 | 1,034 |
-| `flywheel.contributor_pool` = 100,000 | 108.587 | 110.93 | 110.36 | never | 4 | 1,034 |
-| `market.contributors` = 5 | 106.824 | 108.07 | 108.07 | never | 2 | 597 |
-| `market.contributors` = 20 | 108.587 | 110.93 | 110.36 | never | 4 | 1,034 |
-| `market.contributors` = 200 | 209.142 | 261.62 | 235.41 | never | 108 | 18,708 |
+| `map.ceiling_sites` = 33,900,000 | 118.060 | 130.20 | 123.70 | never | 5 | 1,182 |
+| `map.ceiling_sites` = 216,700,000 | 112.813 | 120.25 | 115.20 | never | 4 | 1,034 |
+| `map.ceiling_sites` = 1,494,915,628 | 109.913 | 114.44 | 110.94 | never | 3 | 930 |
+| `mapvalue.regime` = scripted | 112.813 | 120.25 | 115.20 | never | 4 | 1,034 |
+| `mapvalue.regime` = model | 1.503 | 1.51 | 1.50 | never | 2 | 397 |
+| `flywheel.agent_market` = 100,000 | 112.679 | 120.15 | 114.90 | never | 4 | 1,013 |
+| `flywheel.agent_market` = 1,000,000 | 112.813 | 120.25 | 115.20 | never | 4 | 1,034 |
+| `flywheel.agent_market` = 10,000,000 | 112.827 | 120.26 | 115.23 | never | 4 | 1,036 |
+| `flywheel.contributor_pool` = 1,000 | 112.801 | 120.25 | 115.17 | never | 4 | 1,032 |
+| `flywheel.contributor_pool` = 10,000 | 112.812 | 120.25 | 115.20 | never | 4 | 1,034 |
+| `flywheel.contributor_pool` = 100,000 | 112.813 | 120.25 | 115.20 | never | 4 | 1,034 |
+| `market.contributors` = 5 | 108.333 | 110.46 | 110.46 | never | 2 | 597 |
+| `market.contributors` = 20 | 112.813 | 120.25 | 115.20 | never | 4 | 1,034 |
+| `market.contributors` = 200 | 396.577 | 567.84 | 437.17 | never | 108 | 18,708 |
 
 **Verdict at defaults: holds.**
 
@@ -2504,7 +2509,7 @@ Source: Lewis flywheel brief, 26 Oct
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `seats.fee_rule` = least (proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee))
@@ -2523,8 +2528,8 @@ Source: Lewis flywheel brief, 26 Oct
 - `map.midpoint_months` = 120 (assumption (growth = logistic only): month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs)
 - `map.shape` = 1.0 (assumption (growth = logistic only): Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate)
 - `map.growth` = network (network = the two-sided model ([growth], headline.flywheel_path run for growth.horizon_months on its noise-free path): growth feeds itself through published sites drawing agents, agents' shared learns, and paid calls funding contributors; logistic = the exogenous curve above (the 26 Oct default Lewis called too slow and not mechanistic))
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -2545,19 +2550,19 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Metric.** lowest CoC/PfC outside the early phase, base, central. **Pass threshold:** >= 1.5.
 
-**Result.** The hype peak phase is the weakest (107.036 (m0)). There is no early phase: the premium peaks at once. The speculative premium peaks in month 0 (57.5x the anchor) with stake still small; at the hype peak the ratio is 107.036 (m0). The growth phase is the strongest: stake has accumulated and momentum still lifts price. Outside the early phase the low is 107.04 (hype peak, month 0). In a fast flywheel the mature phase is the second weak point (-): growth stops, the premium goes, the halving cuts new stake and churn removes it. Priced model ($0.13 a route instead of $0.00017), the lowest ratio after month 0 is 1.501.
+**Result.** The hype peak phase is the weakest (109.287 (m0)). There is no early phase: the premium peaks at once. The speculative premium peaks in month 0 (57.5x the anchor) with stake still small; at the hype peak the ratio is 109.287 (m0). The growth phase is the strongest: stake has accumulated and momentum still lifts price. Outside the early phase the low is 109.29 (hype peak, month 0). In a fast flywheel the mature phase is the second weak point (-): growth stops, the premium goes, the halving cuts new stake and churn removes it. Priced model ($0.13 a route instead of $0.00017), the lowest ratio after month 0 is 1.503.
 
 | flywheel | lowest early | lowest at hype peak (+-3 months) | lowest growing | lowest mature | premium peaks in month | weakest phase | strongest phase |
 |---|---|---|---|---|---|---|---|
-| slow | - | 106.273 (m1) | 106.642 (m4) | 106.233 (m36) | 0 | mature | hype peak |
-| base | - | 107.036 (m0) | 110.370 (m4) | 108.587 (m23) | 0 | hype peak | growth |
-| fast | - | 107.036 (m0) | 136.676 (m5) | - | 1 | hype peak | growth |
+| slow | - | 107.024 (m1) | 108.063 (m4) | 106.474 (m59) | 0 | mature | hype peak |
+| base | - | 109.287 (m0) | 118.829 (m4) | 112.813 (m26) | 0 | hype peak | growth |
+| fast | - | 109.287 (m0) | 194.676 (m5) | - | 1 | hype peak | growth |
 
 **Verdict at defaults: holds.**
 
-**Status: UNDECIDED.** `seats.fee_rule` (unmeasured, default least, decide): breaks at none.
+**Status: UNDECIDED.** no single input flips it; all 30 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (95 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (95 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
@@ -2597,7 +2602,7 @@ Source: Lewis flywheel brief, 26 Oct
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `seats.fee_rule` = least (proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee))
@@ -2616,8 +2621,8 @@ Source: Lewis flywheel brief, 26 Oct
 - `map.midpoint_months` = 120 (assumption (growth = logistic only): month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs)
 - `map.shape` = 1.0 (assumption (growth = logistic only): Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate)
 - `map.growth` = network (network = the two-sided model ([growth], headline.flywheel_path run for growth.horizon_months on its noise-free path): growth feeds itself through published sites drawing agents, agents' shared learns, and paid calls funding contributors; logistic = the exogenous curve above (the 26 Oct default Lewis called too slow and not mechanistic))
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -2640,7 +2645,7 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Metric.** months until CoC/PfC is back to min(1.5, 90% of the no-crash path), transient crash at the worst month. **Pass threshold:** <= 12 months.
 
-**Result.** An 80% fall at the worst point (month 48, searched months 3-48) is recovered in 1 months; earlier speculative falls recover CoC/PfC in 1 / 1 / 1 months (falls in month 12 / 24 / 36) but leave fewer contributors for good; a lasting re-rating stalls the flywheel. At month 48 CoC/PfC drops with the price at once (109.71 to 106.65) because stake is UNB and the prize is dollars. Contributors fall up to 4% below the no-crash path as pay drops under reservation, taking their stake with them (contributors back in 0 months to 90% of the path). The map does not decay (at most 68.3% of routes unmaintained: one contributor keeps 500); it is 1% smaller only because fewer routes are added, and agents dip 1%. CoC/PfC back in 1 months (ends at 109.24). If the market re-rates usage for good (band 20x to 4x), contributors fall 7% below the path, CoC/PfC ends at 106.75 (CoC/PfC back in 1 months); contributors end under half the no-crash path for a re-rating in month none. Priced model ($0.13 a route instead of $0.00017), the lowest ratio after month 12 is 1.501.
+**Result.** An 80% fall at the worst point (month 48, searched months 3-48) is recovered in 1 months; earlier speculative falls recover CoC/PfC in 1 / 1 / 1 months (falls in month 12 / 24 / 36) but leave fewer contributors for good; a lasting re-rating stalls the flywheel. At month 48 CoC/PfC drops with the price at once (114.33 to 107.57) because stake is UNB and the prize is dollars. Contributors fall up to 4% below the no-crash path as pay drops under reservation, taking their stake with them (contributors back in 0 months to 90% of the path). The map does not decay (at most 68.3% of routes unmaintained: one contributor keeps 500); it is 1% smaller only because fewer routes are added, and agents dip 1%. CoC/PfC back in 1 months (ends at 112.85). If the market re-rates usage for good (band 20x to 4x), contributors fall 7% below the path, CoC/PfC ends at 107.68 (CoC/PfC back in 1 months); contributors end under half the no-crash path for a re-rating in month none. Priced model ($0.13 a route instead of $0.00017), the lowest ratio after month 12 is 1.503.
 
 | number | value |
 |---|---|
@@ -2650,20 +2655,20 @@ Source: Lewis flywheel brief, 26 Oct
 
 | crash month | kind | CoC/PfC that month | no-crash CoC/PfC | contributors lost vs no-crash | routes lost | agents lost | months until contributors back to 90% | months until CoC/PfC back | CoC/PfC m59 | outcome |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12 | transient | 106.744 | 110.193 | 5% | 2% | 2% | 0 | 1 | 110.28 | recovers |
-| 12 | permanent | 106.744 | 110.193 | 12% | 6% | 6% | never | 1 | 106.71 | lower path |
-| 24 | transient | 106.423 | 108.588 | 4% | 1% | 1% | 0 | 1 | 110.28 | recovers |
-| 24 | permanent | 106.423 | 108.588 | 11% | 4% | 4% | never | 1 | 106.72 | lower path |
-| 36 | transient | 106.510 | 109.022 | 4% | 1% | 1% | 0 | 1 | 110.14 | recovers |
-| 36 | permanent | 106.510 | 109.022 | 9% | 3% | 2% | 0 | 1 | 106.74 | recovers |
-| 48 | transient | 106.647 | 109.706 | 4% | 1% | 1% | 0 | 1 | 109.24 | recovers |
-| 48 | permanent | 106.647 | 109.706 | 7% | 1% | 1% | 0 | 1 | 106.75 | recovers |
+| 12 | transient | 108.268 | 117.814 | 5% | 2% | 2% | 0 | 1 | 115.02 | recovers |
+| 12 | permanent | 108.268 | 117.814 | 12% | 6% | 6% | never | 1 | 107.57 | lower path |
+| 24 | transient | 107.273 | 112.836 | 4% | 1% | 1% | 0 | 1 | 115.02 | recovers |
+| 24 | permanent | 107.273 | 112.836 | 11% | 4% | 4% | never | 1 | 107.61 | lower path |
+| 36 | transient | 107.375 | 113.349 | 4% | 1% | 1% | 0 | 1 | 114.70 | recovers |
+| 36 | permanent | 107.375 | 113.349 | 9% | 3% | 2% | 0 | 1 | 107.64 | recovers |
+| 48 | transient | 107.572 | 114.332 | 4% | 1% | 1% | 0 | 1 | 112.85 | recovers |
+| 48 | permanent | 107.572 | 114.332 | 7% | 1% | 1% | 0 | 1 | 107.68 | recovers |
 
 **Verdict at defaults: holds.**
 
-**Status: FIRM holds.** no swept input flips it (1 unmeasured input move the number, none the verdict).
+**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (95 swept): `seats.fee_rule`.
+Unmeasured inputs it reads (95 swept): none.
 Source: Lewis flywheel brief, 26 Oct
 
 ### F4. Stalled flywheel (Helium case): contributors come, paid demand does not
@@ -2701,7 +2706,7 @@ Source: Lewis flywheel brief, 26 Oct
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `seats.fee_rule` = least (proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee))
@@ -2720,8 +2725,8 @@ Source: Lewis flywheel brief, 26 Oct
 - `map.midpoint_months` = 120 (assumption (growth = logistic only): month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs)
 - `map.shape` = 1.0 (assumption (growth = logistic only): Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate)
 - `map.growth` = network (network = the two-sided model ([growth], headline.flywheel_path run for growth.horizon_months on its noise-free path): growth feeds itself through published sites drawing agents, agents' shared learns, and paid calls funding contributors; logistic = the exogenous curve above (the 26 Oct default Lewis called too slow and not mechanistic))
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -2745,28 +2750,28 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Metric.** highest CoC/PfC in 60 months, Helium-style schedule, flat demand. **Pass threshold:** >= 1.5.
 
-**Result.** Earned-only is Helium-proof and stalls instead: with paid use flat at $7.24 a month the release is 7k UNB a month, pay per contributor stays under reservation, contributors fall from 19 to 1, and CoC/PfC never passes 114.976. Under a Helium-style schedule the budget pays out anyway: contributors grow to 38 by month 7, the map grows to 5,167 routes (worth $0.88 to copy), but the anchor is still 20x a flat $86.90 a year spread over 663M UNB, so price falls to 0.0071x launch, stake to $377.77, CoC/PfC to 123.9742, and contributors leave (3 at month 59). With sticky hype the Helium story plays out: contributors reach 144 and routes 74,292, then the premium decays and CoC/PfC peaks at 13651.101. At the scripted rebuild cost that map is cheap enough for the stake to cover it. Priced model ($0.13 a route), the highest CoC/PfC is 1.510 earned-only, 10.578 Helium-style, 19.775 with sticky hype.
+**Result.** Earned-only is Helium-proof and stalls instead: with paid use flat at $7.24 a month the release is 7k UNB a month, pay per contributor stays under reservation, contributors fall from 19 to 1, and CoC/PfC never passes 132.600. Under a Helium-style schedule the budget pays out anyway: contributors grow to 38 by month 7, the map grows to 5,167 routes (worth $0.88 to copy), but the anchor is still 20x a flat $86.90 a year spread over 663M UNB, so price falls to 0.0071x launch, stake to $178.69, CoC/PfC to 136.0704, and contributors leave (3 at month 59). With sticky hype the Helium story plays out: contributors reach 144 and routes 74,292, then the premium decays and CoC/PfC peaks at 41636.918. At the scripted rebuild cost that map is cheap enough for the stake to cover it. Priced model ($0.13 a route), the highest CoC/PfC is 1.531 earned-only, 28.767 Helium-style, 57.534 with sticky hype.
 
 | case | month | contributors | routes | paid $/month | UNB released that month | price / launch | seat stake | map value | CoC/PfC |
 |---|---|---|---|---|---|---|---|---|---|
-| earned-only, flat demand | 0 | 19 | 643 | $7.24 | 0.01M | 1.000x | $2.23 | $0.11 | 107.036 |
-| earned-only, flat demand | 6 | 11 | 2,769 | $25.41 | 0.03M | 0.521x | $19.10 | $0.47 | 108.181 |
-| earned-only, flat demand | 12 | 6 | 4,099 | $26.05 | 0.03M | 0.139x | $8.94 | $0.70 | 106.609 |
-| earned-only, flat demand | 24 | 2 | 3,931 | $20.07 | 0.02M | 0.049x | $4.19 | $0.67 | 106.237 |
-| earned-only, flat demand | 36 | 2 | 3,342 | $18.92 | 0.02M | 0.044x | $4.31 | $0.57 | 106.312 |
-| earned-only, flat demand | 59 | 1 | 3,039 | $18.78 | 0.02M | 0.044x | $5.38 | $0.52 | 106.473 |
-| Helium-style schedule, flat demand | 0 | 19 | 643 | $7.24 | 10.42M | 1.000x | $3,203 | $0.11 | 1774.679 |
-| Helium-style schedule, flat demand | 6 | 38 | 4,355 | $27.94 | 10.42M | 0.369x | $7,560 | $0.74 | 697.565 |
-| Helium-style schedule, flat demand | 12 | 31 | 9,034 | $31.92 | 10.42M | 0.083x | $2,632 | $1.54 | 204.572 |
-| Helium-style schedule, flat demand | 24 | 14 | 14,004 | $26.55 | 10.42M | 0.018x | $796.33 | $2.38 | 125.031 |
-| Helium-style schedule, flat demand | 36 | 7 | 12,324 | $22.24 | 10.42M | 0.010x | $552.34 | $2.10 | 120.959 |
-| Helium-style schedule, flat demand | 59 | 3 | 7,012 | $20.02 | 5.21M | 0.007x | $377.77 | $1.19 | 123.974 |
-| Helium-style, sticky hype | 0 | 19 | 643 | $7.24 | 10.42M | 1.000x | $3,203 | $0.11 | 1774.679 |
-| Helium-style, sticky hype | 6 | 52 | 4,623 | $28.27 | 10.42M | 5.411x | $118,637 | $0.79 | 9800.710 |
-| Helium-style, sticky hype | 12 | 100 | 13,524 | $34.15 | 10.42M | 3.271x | $129,366 | $2.30 | 4002.098 |
-| Helium-style, sticky hype | 24 | 142 | 45,260 | $41.17 | 10.42M | 1.142x | $67,210 | $7.69 | 690.824 |
-| Helium-style, sticky hype | 36 | 96 | 72,816 | $36.80 | 10.42M | 0.304x | $19,496 | $12.38 | 202.253 |
-| Helium-style, sticky hype | 59 | 18 | 45,488 | $24.89 | 5.21M | 0.039x | $2,158 | $7.73 | 122.009 |
+| earned-only, flat demand | 0 | 19 | 643 | $7.24 | 0.01M | 1.000x | $1.86 | $0.11 | 109.287 |
+| earned-only, flat demand | 6 | 11 | 2,769 | $25.41 | 0.03M | 0.521x | $15.33 | $0.47 | 112.385 |
+| earned-only, flat demand | 12 | 6 | 4,099 | $26.05 | 0.03M | 0.139x | $6.83 | $0.70 | 107.838 |
+| earned-only, flat demand | 24 | 2 | 3,931 | $20.07 | 0.02M | 0.049x | $2.81 | $0.67 | 106.720 |
+| earned-only, flat demand | 36 | 2 | 3,342 | $18.92 | 0.02M | 0.044x | $2.54 | $0.57 | 106.775 |
+| earned-only, flat demand | 59 | 1 | 3,039 | $18.78 | 0.02M | 0.044x | $2.64 | $0.52 | 106.903 |
+| Helium-style schedule, flat demand | 0 | 19 | 643 | $7.24 | 10.42M | 1.000x | $2,682 | $0.11 | 5058.661 |
+| Helium-style schedule, flat demand | 6 | 38 | 4,355 | $27.94 | 10.42M | 0.369x | $6,216 | $0.74 | 1855.764 |
+| Helium-style schedule, flat demand | 12 | 31 | 9,034 | $31.92 | 10.42M | 0.083x | $2,071 | $1.54 | 383.286 |
+| Helium-style schedule, flat demand | 24 | 14 | 14,004 | $26.55 | 10.42M | 0.018x | $565.72 | $2.38 | 154.165 |
+| Helium-style schedule, flat demand | 36 | 7 | 12,324 | $22.24 | 10.42M | 0.010x | $354.99 | $2.10 | 140.205 |
+| Helium-style schedule, flat demand | 59 | 3 | 7,012 | $20.02 | 5.21M | 0.007x | $178.69 | $1.19 | 136.070 |
+| Helium-style, sticky hype | 0 | 19 | 643 | $7.24 | 10.42M | 1.000x | $2,682 | $0.11 | 5058.661 |
+| Helium-style, sticky hype | 6 | 52 | 4,623 | $28.27 | 10.42M | 5.411x | $98,908 | $0.79 | 29833.308 |
+| Helium-style, sticky hype | 12 | 100 | 13,524 | $34.15 | 10.42M | 3.271x | $107,217 | $2.30 | 11121.536 |
+| Helium-style, sticky hype | 24 | 142 | 45,260 | $41.17 | 10.42M | 1.142x | $52,335 | $7.69 | 1712.521 |
+| Helium-style, sticky hype | 36 | 96 | 72,816 | $36.80 | 10.42M | 0.304x | $13,644 | $12.38 | 351.836 |
+| Helium-style, sticky hype | 59 | 18 | 45,488 | $24.89 | 5.21M | 0.039x | $1,065 | $7.73 | 133.992 |
 
 **Verdict at defaults: holds.**
 
@@ -2812,7 +2817,7 @@ Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x w
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `seats.fee_rule` = least (proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee))
@@ -2831,8 +2836,8 @@ Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x w
 - `map.midpoint_months` = 120 (assumption (growth = logistic only): month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs)
 - `map.shape` = 1.0 (assumption (growth = logistic only): Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate)
 - `map.growth` = network (network = the two-sided model ([growth], headline.flywheel_path run for growth.horizon_months on its noise-free path): growth feeds itself through published sites drawing agents, agents' shared learns, and paid calls funding contributors; logistic = the exogenous curve above (the 26 Oct default Lewis called too slow and not mechanistic))
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -2926,7 +2931,7 @@ Source: Lewis flywheel brief, 26 Oct; Q14
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
-- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
 - `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `seats.fee_rule` = least (proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee))
@@ -2945,8 +2950,8 @@ Source: Lewis flywheel brief, 26 Oct; Q14
 - `map.midpoint_months` = 120 (assumption (growth = logistic only): month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs)
 - `map.shape` = 1.0 (assumption (growth = logistic only): Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate)
 - `map.growth` = network (network = the two-sided model ([growth], headline.flywheel_path run for growth.horizon_months on its noise-free path): growth feeds itself through published sites drawing agents, agents' shared learns, and paid calls funding contributors; logistic = the exogenous curve above (the 26 Oct default Lewis called too slow and not mechanistic))
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
@@ -2969,25 +2974,25 @@ Source: Lewis flywheel brief, 26 Oct; Q14
 
 **Metric.** best lowest CoC/PfC after month 12 any single lever reaches in its range, base, central. **Pass threshold:** >= 1.5.
 
-**Result.** The top lever is provable-fault detection (reads attributable) (swing 0.41 in log CoC/PfC); it is not washable. The top lever that cannot be washed is provable-fault detection (reads attributable) (0.41). Default: lowest after month 12 108.587, after month 36 109.02. At least one lever in its range lifts the lowest ratio after month 12 to 1.5 (best 156.230). Fee level, the value band and issuance per paid dollar all act through measured paid use, so a self-payer inflates them for free unless only attested unrelated payers count (X3). Read detection is the only lever that changes the attack's price rather than the stake: at 50% attribution the slash alone is half the stake.
+**Result.** The top lever is launch float (not in brief) (swing 0.79 in log CoC/PfC); it is not washable. The top lever that cannot be washed is launch float (not in brief) (0.79). Default: lowest after month 12 112.813, after month 36 113.35. At least one lever in its range lifts the lowest ratio after month 12 to 1.5 (best 203.523). Fee level, the value band and issuance per paid dollar all act through measured paid use, so a self-payer inflates them for free unless only attested unrelated payers count (X3). Read detection is the only lever that changes the attack's price rather than the stake: at 50% attribution the slash alone is half the stake.
 
 | number | value |
 |---|---|
-| top lever | provable-fault detection (reads attributable) (washable: no) |
-| top unwashable lever | provable-fault detection (reads attributable) |
-| best single-lever lowest after m12 | 156.230 |
+| top lever | launch float (not in brief) (washable: no) |
+| top unwashable lever | launch float (not in brief) |
+| best single-lever lowest after m12 | 203.523 |
 
 | rank | lever | range | lowest after m12 (low / high) | lowest after m36 (low / high) | swing (log, larger column) | washable without attested payers |
 |---|---|---|---|---|---|---|
-| 1 | provable-fault detection (reads attributable) | `pos.p_detect_read` 0.0 to 0.5 | 108.587 / 156.230 | 109.02 / 164.33 | 0.41 | no |
-| 2 | launch float (not in brief) | `flywheel.launch_float_unb` 10000000 to 300000000 | 140.915 / 106.759 | 158.02 / 106.88 | 0.39 | no |
-| 3 | fee level | `fees.fee_usd` 0.001 to 0.05 | 106.028 / 127.182 | 106.03 / 137.78 | 0.26 | yes |
-| 4 | issuance per paid dollar | `issuance.per_paid_usd` 0.25 to 4.0 | 106.515 / 119.839 | 106.62 / 122.25 | 0.14 | yes |
-| 5 | contributor churn (not in brief) | `flywheel.churn` 0.02 to 0.1 | 113.440 / 106.842 | 117.20 / 107.04 | 0.09 | no |
-| 6 | stake share | `earned.stake_share` 0.25 to 0.9 | 107.235 / 110.752 | 107.45 / 111.54 | 0.04 | no |
-| 7 | value / usage band | `flywheel.value_band` 10.0 to 30.0 | 107.196 / 110.061 | 107.38 / 110.81 | 0.03 | yes |
-| 8 | resample policy | `pos.resample` epoch to version | 106.285 / 108.587 | 106.35 / 109.02 | 0.02 | no |
-| 9 | founder cap | `flywheel.founder_cap` 0.05 to 0.48 | 108.691 / 108.560 | 109.09 / 109.01 | 0.00 | no |
+| 1 | launch float (not in brief) | `flywheel.launch_float_unb` 10000000 to 300000000 | 203.523 / 108.102 | 238.85 / 108.24 | 0.79 | no |
+| 2 | fee level | `fees.fee_usd` 0.001 to 0.05 | 106.206 / 163.887 | 106.21 / 187.24 | 0.57 | yes |
+| 3 | issuance per paid dollar | `issuance.per_paid_usd` 0.25 to 4.0 | 107.493 / 142.490 | 107.61 / 146.08 | 0.31 | yes |
+| 4 | provable-fault detection (reads attributable) | `pos.p_detect_read` 0.0 to 0.5 | 112.813 / 147.449 | 113.35 / 150.66 | 0.28 | no |
+| 5 | contributor churn (not in brief) | `flywheel.churn` 0.02 to 0.1 | 127.750 / 107.887 | 137.58 / 107.97 | 0.24 | no |
+| 6 | stake share | `earned.stake_share` 0.25 to 0.9 | 109.347 / 118.361 | 109.61 / 119.33 | 0.08 | no |
+| 7 | value / usage band | `flywheel.value_band` 10.0 to 30.0 | 109.221 / 116.667 | 109.43 / 117.66 | 0.07 | yes |
+| 8 | resample policy | `pos.resample` epoch to version | 106.914 / 112.813 | 106.99 / 113.35 | 0.06 | no |
+| 9 | founder cap | `flywheel.founder_cap` 0.05 to 0.48 | 113.127 / 112.743 | 113.56 / 113.31 | 0.00 | no |
 
 **Verdict at defaults: holds.**
 
@@ -3024,8 +3029,8 @@ Source: Lewis flywheel brief, 26 Oct
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - ERC-8004 (github.com/ethereum/ERCs ERCS/erc-8004.md, fetched 2026-10-26): 'agentId: The ERC-721 tokenId assigned incrementally by the registry'; register() returns it. So an id cannot be picked or ground offline, but the next id and its position are public before registering: register, keep the id only if its position lands among the target's 5 nearest, else abandon it. An abandoned id has no seat record, so it never sits on the ring.
 - Each registration is one Arc write at `ring.register_usd`; a kept id's record is self-paid (A16), so it costs only the carry on its call deposit. The attacker's 3 domains for self-paid records are a fixed monthly cost shared by every route it targets and are left out of the per-route figure.
@@ -3093,8 +3098,8 @@ Source: Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004
 - `seats.honest_seats` = 200 (assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0)
 - `seats.holder_growth` = 0.5 (assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate)
 - `seats.holders` = 5 (Annex B)
-- `mapvalue.rebuild_scripted_usd` = 0.00017 (unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
-- `mapvalue.rebuild_model_usd` = 0.126 (unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
+- `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
+- `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `mapvalue.regime` = scripted (assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both)
 - `growth.agents0` = 240 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json; people, internal and bots excluded): MAU 240 (distinct users active in 30 days); lo = WAU 98)
 - `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
