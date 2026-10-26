@@ -53,7 +53,8 @@ honest_fail_mean = { v = 0.103, cls = "MEASURED", lo = 0.08, hi = 0.17, src = "u
 [seats]
 threshold      = { v = 3, cls = "DOCUMENTED", src = "Annex B key threshold 3 of 5" }
 holders        = { v = 5, cls = "DOCUMENTED", src = "Annex B" }
-honest_seats   = { v = 200, cls = "UNMEASURED", lo = 20, hi = 2000, settle = "measure", src = "assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept)" }
+honest_seats   = { v = 200, cls = "UNMEASURED", lo = 20, hi = 2000, settle = "measure", src = "assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0" }
+holder_growth  = { v = 0.5, cls = "UNMEASURED", lo = 0.0, hi = 1.0, settle = "measure", src = "assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate", was = "new" }
 seat_bond_usd  = { v = 10.0, cls = "UNMEASURED", lo = 1, hi = 1000, settle = "decide", src = "assumption: Lewis 26 Oct 'bought, locked UNB for key-share seats'; no amount set" }
 target_route_share = { v = 0.5, cls = "DECIDED", src = "Lewis 26 Oct: 3 of 5 seats on 50% of routes" }
 target_cost_usd = { v = 10_000, cls = "DECIDED", src = "Lewis 26 Oct: capture must cost > $10k at launch depth" }
@@ -84,8 +85,6 @@ capital_apr    = { v = 0.10, cls = "UNMEASURED", lo = 0.03, hi = 0.30, settle = 
 
 [market]
 agents         = { v = 1000, cls = "UNMEASURED", lo = 100, hi = 10_000, settle = "measure", src = "Annex E: about 1,000 pilot agents (a plan, not a count)" }
-sites          = { v = 641, cls = "MEASURED", src = "GET unbrowse.ai/api/v1/sites 2026-10-26: total 641 (browser 349, form 240, openapi 30, opensearch 22)", was = "DOCUMENTED 641 (§16 / Draft 50)" }
-routes_per_site = { v = 1.59, cls = "MEASURED", lo = 1.18, hi = 3.12, src = "GET unbrowse.ai/api/v1/sites 2026-10-26: 318 tools on the 200 sites the endpoint lists (it lists 200 of 641); lo = 759/641 if every unlisted site has 1 tool, hi = red team S1's 2,000 routes / 641", was = "UNMEASURED 3.12 (2,000 / 641, red team S1)" }
 routes_per_agent_month = { v = 20, cls = "UNMEASURED", lo = 1, hi = 200, settle = "measure", src = "assumption: red team S1" }
 zipf_s         = { v = 1.1, cls = "UNMEASURED", lo = 0.6, hi = 1.5, settle = "measure", src = "assumption: E6" }
 contributors   = { v = 20, cls = "UNMEASURED", lo = 2, hi = 200, settle = "measure", src = "assumption: founder plus ~19 early contributors" }
@@ -167,19 +166,33 @@ public_stake_share = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 0.9, settle =
 
 [mapvalue]
 # What a copy is worth (Lewis 26 Oct: "why is the copy of a map 100k"): nobody pays more to read a route through
-# seats than to learn it again, so the prize is bounded by rebuild cost per route x routes read. The flat $100k
-# placeholder is gone. Rebuild per route = attempts_per_route x (llm_usd_attempt + learn_session_s / 3600 x
-# browser_usd_hour); measured on search-box flows, the easy end of the map.
-learn_session_s = { v = 41.4, cls = "MEASURED", lo = 28.0, hi = 56.4, src = "unbrowse6/docs/eval/sites100-prod-latest.json (prod, 2026-09-23): 181 cold learn sessions over 100 sites, 1.150 browser hours, 41.4 s per site attempt; lo = local engine median 14.0 s x 2 sessions; hi = 56.4 s mean wall of 48 agent learning runs (docs/eval/agent-*.md)", was = "new; replaces mapvalue.learn_actions (UNMEASURED 60 steps) x browser_step_ms (3,404 ms, a task time used as a step time)" }
+# seats than to learn it again, so the prize is bounded by rebuild cost per route x routes R(t). The flat $100k
+# placeholder is gone, and so is the $0.38 composite (2.38 attempts x ($0.159 model + 41.4 s browser)): rebuild cost per
+# route is now measured end to end on 35 live sites (26 Oct 2026), in two regimes run side by side.
+rebuild_scripted_usd = { v = 0.00017, cls = "MEASURED", lo = 0.00017, hi = 0.0010, src = "unbrowse-papers-prop sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §33, commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26)", was = "new; replaces mapvalue.attempts_per_route (MEASURED 2.38), llm_usd_attempt (MEASURED 0.159), learn_session_s (MEASURED 41.4), browser_usd_hour (MEASURED 0.09): $0.38 a route" }
+rebuild_model_usd = { v = 0.126, cls = "MEASURED", lo = 0.0505, hi = 0.2517, src = "unbrowse-papers-prop sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured)", was = "new" }
+regime         = { v = "scripted", cls = "UNMEASURED", alts = ["scripted", "model"], settle = "measure", src = "assumption: which regime prices the copy. A copier picks the cheaper one that works: scripted kept 26 of 35 easy (developer / reference) sites; what share of the whole web a script learns, and what the rest costs, is not measured. Questions show both side by side; the UNDECIDED pass sweeps both", was = "new" }
 browser_step_ms = { v = 3404, cls = "MEASURED", src = "arXiv 2604.00694 (Apr 2026) Table 3 (§2/§16 [1]): mean browser-automation task 3,404 ms on 94 domains (a task, not a step)" }
 replay_ms      = { v = 950, cls = "MEASURED", src = "arXiv 2604.00694 (Apr 2026) Table 3 (§2/§16 [1]): mean learned-route call 950 ms on 94 domains" }
-llm_usd_attempt = { v = 0.159, cls = "MEASURED", lo = 0.0, hi = 0.53, src = "unbrowse6/docs/eval/agent-2026-09-2*.md (2026-09-23/24): 48 Claude Code (sonnet) runs that opened a browser and were passively learned, costUsd mean $0.159, median $0.134 (whole task); lo = $0, the 100-site eval's scripted learn uses no model; hi = $0.53, arXiv 2604.00694 Table 5 upper estimate at Opus prices", was = "UNMEASURED 0.50" }
-browser_usd_hour = { v = 0.09, cls = "MEASURED", lo = 0.06, hi = 0.12, src = "developers.cloudflare.com/browser-rendering/pricing (updated 2026-04-21, fetched 2026-10-26): $0.09 per browser hour after 10 free; lo = unbrowse6 costs.ts default $0.06 (marked estimated); hi = sweep bound", was = "UNMEASURED 0.10" }
-attempts_per_route = { v = 2.38, cls = "MEASURED", lo = 1.11, hi = 5.0, src = "unbrowse6/docs/eval/sites100-prod-latest.json (2026-09-23): 100 sites tried, 42 kept (warm_ok); lo = arXiv 2604.00694 Table 4, 18 of 20 unseen domains published; hi = sweep bound for flows harder than a search box (not measured)", was = "UNMEASURED 3" }
 hosted_calls_agent_month = { v = 1000, cls = "UNMEASURED", lo = 10, hi = 10_000, settle = "measure", src = "assumption: hosted calls per agent a month" }
 competitor_share = { v = 0.25, cls = "UNMEASURED", lo = 0.05, hi = 0.75, settle = "measure", src = "assumption: share of hosted revenue a competitor with a copied map takes" }
 horizon_months = { v = 12, cls = "UNMEASURED", lo = 1, hi = 36, settle = "measure", src = "assumption: months of revenue a copy is worth before the map drifts" }
 margin         = { v = 0.9, cls = "UNMEASURED", lo = 0.5, hi = 0.97, settle = "measure", src = "memory 24 Oct unit economics: about $0.0009 contribution per $0.001 call (cost side estimated)" }
+
+[map]
+# Map size is a function of time (Lewis 26 Oct 2026, repeated correction: "dont use the current number of sites, you need
+# to know its variable and more sites are indexed to the size of the internet over time"). sites(t) starts at today's
+# indexed count and grows toward a ceiling, the indexable web, along a generalised logistic (Richards) curve:
+#   sites(t) = K / (1 + Q e^(-r t))^(1/shape),  Q = (K / sites0)^shape - 1,  r = ln(Q / (2^shape - 1)) / midpoint_months
+# so sites(0) = sites0 and sites(midpoint_months) = K / 2. Growth speed and shape are UNMEASURED and swept; growth =
+# "flywheel" instead takes sites(t) from the token flywheel's route path (contributors paid out of agents' paid use add
+# routes toward the same ceiling), which ties map growth to agent count. Routes R(t) = sites(t) x routes_per_site.
+sites0         = { v = 641, cls = "MEASURED", src = "GET unbrowse.ai/api/v1/sites 2026-10-26: total 641 (browser 349, form 240, openapi 30, opensearch 22); the month-0 starting value of sites(t) only, never the map size", was = "MEASURED 641 as market.sites, used as the map size" }
+routes_per_site = { v = 1.59, cls = "MEASURED", lo = 1.18, hi = 3.12, src = "GET unbrowse.ai/api/v1/sites 2026-10-26: 318 tools on the 200 sites the endpoint lists (it lists 200 of 641); lo = 759/641 if every unlisted site has 1 tool, hi = red team S1's 2,000 routes / 641 (was market.routes_per_site)" }
+ceiling_sites  = { v = 216_700_000, cls = "MEASURED", lo = 33_900_000, hi = 1_494_915_628, src = "the indexable web. v = Netcraft active sites, July 2026: about 216.7M, derived from netcraft.com/blog/july-2026-web-server-survey (published 2026-07-27, fetched 2026-10-26), whose active-sites table gives Cloudflare 50,838,387 = 23.46% (nginx 31,304,892 = 14.45% gives the same 216.6M); lo = Common Crawl CC-MAIN-2026-21 (commoncrawl.org/blog/may-2026-crawl-archive-now-available, 2026-05-25): 33.9M registered domains (41.4M hosts) in one 2.16B-page crawl; hi = Netcraft July 2026 all hostnames that answered: 1,494,915,628 sites (305,348,459 domains; includes parked and placeholder hosts). Cross-check: Verisign Domain Name Industry Brief Q2 2026, 401.6M domain registrations (DN Journal 2026-07-24 quoting it; investor.verisign.com returned 403 to fetch)", was = "new; replaces flywheel.reachable_sites (UNMEASURED 1,000,000, swept 10k-1M)" }
+midpoint_months = { v = 120, cls = "UNMEASURED", lo = 12, hi = 600, settle = "measure", src = "assumption: month the map reaches half the ceiling; search interval 1 to 50 years, not an estimate; settle by measuring indexed sites a month as the network runs", was = "new" }
+shape          = { v = 1.0, cls = "UNMEASURED", lo = 0.2, hi = 3.0, settle = "measure", src = "assumption: Richards shape; 1 = logistic, 0.2 = front-loaded (fast early, slow to fill), 3 = late and steep; search interval, not an estimate", was = "new" }
+growth         = { v = "logistic", cls = "UNMEASURED", alts = ["logistic", "flywheel"], settle = "measure", src = "assumption: logistic = the curve above; flywheel = routes from the token flywheel (headline.flywheel_path, central path), where contributors paid out of agents' paid use add routes toward the same ceiling", was = "new" }
 
 [earned]
 cap_unb        = { v = 1_000_000_000, cls = "DECIDED", src = "Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14)" }
@@ -212,7 +225,6 @@ contributor_pool = { v = 100_000, cls = "UNMEASURED", lo = 1_000, hi = 1_000_000
 routes_per_contributor_month = { v = 20.0, cls = "UNMEASURED", lo = 2.0, hi = 100.0, settle = "measure", src = "assumption: routes a contributor adds a month before the long tail thins" }
 maintain_per_contributor = { v = 500.0, cls = "UNMEASURED", lo = 50.0, hi = 2000.0, settle = "measure", src = "assumption: routes one contributor keeps working" }
 route_decay    = { v = 0.05, cls = "UNMEASURED", lo = 0.01, hi = 0.2, settle = "measure", src = "assumption: share of unmaintained routes that break each month (no drift rate measured, memory 2026-10-24)" }
-reachable_sites = { v = 1_000_000, cls = "UNMEASURED", lo = 10_000, hi = 1_000_000, settle = "measure", src = "assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number" }
 web_zipf_s     = { v = 0.9, cls = "UNMEASURED", lo = 0.6, hi = 1.2, settle = "measure", src = "assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites)" }
 quality        = { v = 0.897, cls = "MEASURED", lo = 0.83, hi = 0.90, src = "unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 166 of 185 sampled routes with a fresh input answered unseen inputs (sample includes generic read_page tools retired 2026-09-28); lo = 166 of 200 counting the 15 with no fresh input", was = "UNMEASURED 0.85" }
 agent_market   = { v = 1_000_000, cls = "UNMEASURED", lo = 10_000, hi = 10_000_000, settle = "measure", src = "assumption: agents that would use Unbrowse at full coverage; needs Lewis's number" }

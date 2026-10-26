@@ -6,6 +6,8 @@ from ..headline import (SPLITS, bond_attack_cost, cold_start, issuance_deadline,
                         price_path, seat_capture, seats_needed)
 from ..models import accumulate, buyer_cost_series, company_revenue, demand_curve, gbm_paths, id_cost, trigger_month
 from ..registry import num, pct, question, Result, table, usd
+from ..headline import map_peak, map_routes, map_sites
+from .map import MAP_PARAMS, POINTS, fmt_month, first_month, growth_note
 
 
 # ------------------------------------------------------------ Q1
@@ -305,15 +307,17 @@ def q5(P):
 
 
 # ------------------------------------------------------------ Q6
-@question("Q6", "chat", "Cold start at 641 sites: who earns what, and does any claim pay its gas?",
-          "641 sites, 1,000 / 10,000 / 100,000 agents, fees $0.0001 / $0.001 / $0.01: monthly income per role, "
-          "and the share of routes and sites whose monthly claim covers one claim's gas.",
-          ["market.sites", "market.routes_per_site", "market.routes_per_agent_month", "market.zipf_s", "gas.write_usd",
-           "market.contributors", "market.founder_share", "market.holder_nodes", "market.agents", "fees.fee_usd", "fees.split"],
-          "share of routes whose monthly contributor income pays one claim (default agents and fee)", ">= 50%",
-          assumptions=["Each agent fetches each route it uses once a month (cache miss); route traffic is Zipf.",
+@question("Q6", "chat", "Cold start as the map grows: who earns what, and does any claim pay its gas?",
+          "1,000 / 10,000 / 100,000 agents, fees $0.0001 / $0.001 / $0.01, on the map at months 0 / 12 / 24 / 48 / 60 and at "
+          "the ceiling: monthly income per role, and the share of routes and sites whose monthly claim covers one claim's gas.",
+          MAP_PARAMS + ["market.routes_per_agent_month", "market.zipf_s", "gas.write_usd", "market.contributors",
+                        "market.founder_share", "market.holder_nodes", "market.agents", "fees.fee_usd", "fees.split"],
+          "share of routes whose monthly contributor income pays one claim (default agents and fee), on the largest map "
+          "within 60 months", ">= 50%",
+          assumptions=["Each agent fetches each route it uses once a month (cache miss); route traffic is Zipf over R(t) "
+                       "routes, so the same demand spreads thinner as the map grows.",
                        "The founder holds `founder_share` of the traffic; the other contributors split the rest equally."],
-          margin=lambda P: _q6(P, P["market.agents"], P["fees.fee_usd"])["routes_paying_gas"] - 0.5,
+          margin=lambda P: _q6(P, P["market.agents"], P["fees.fee_usd"], map_peak(P))["routes_paying_gas"] - 0.5,
           knobs=[("fees.fee_usd", 0.00001, 0.05), ("market.agents", 100, 1_000_000)], source="chat 26 Oct")
 def q6(P):
     rows = []
@@ -324,21 +328,36 @@ def q6(P):
                          usd(r["per_holder_node"]), usd(r["sites_total"]), usd(r["top_route_contrib"]),
                          pct(r["routes_paying_gas"]), pct(r["sites_paying_gas"])))
     t = table(["agents", "fee", "network $/mo", "founder", "each other contributor", "each holder node",
-               "all sites (escrow)", "top route, contributor", "routes whose claim pays gas", "sites whose claim pays gas"],
-              rows)
+               "all sites (escrow)", "top route, contributor", "routes whose claim pays gas, month 0",
+               "sites whose claim pays gas, month 0"], rows)
+    rows2 = []
+    for a in (1000, 10_000, 100_000):
+        rows2.append((f"{a:,}", *(pct(_q6(P, a, P["fees.fee_usd"], tt)["routes_paying_gas"], 1) for _, tt in POINTS)))
+    t2 = table([f"agents (fee {usd(P['fees.fee_usd'])})"] + [f"routes paying gas, {lab} ({num(map_routes(P, tt))} routes)"
+                                                             for lab, tt in POINTS], rows2)
     d = _q6(P, P["market.agents"], P["fees.fee_usd"])
+    pk = map_peak(P)
+    dp = _q6(P, P["market.agents"], P["fees.fee_usd"], pk)
+    below = first_month(P, lambda tt: _q6(P, P["market.agents"], P["fees.fee_usd"], tt)["routes_paying_gas"] >= 0.5,
+                        limit=pk)
     return Result(
         answer=(f"At the pilot ({P['market.agents']:,} agents, {usd(P['fees.fee_usd'])} a fetch) the whole network takes "
-                f"{usd(d['gross'])} a month: the founder {usd(d['founder'])}, each other contributor "
-                f"{usd(d['other_contributor'])}, each holder node {usd(d['per_holder_node'])}. {pct(d['routes_paying_gas'])} "
-                f"of routes earn enough in a month to pay one {usd(P['gas.write_usd'])} claim. At $0.0001 almost none do "
-                f"until 100,000 agents. Nobody but the founder earns a wage at any size tested below 100,000 agents at $0.01."),
-        verdict="holds" if d["routes_paying_gas"] >= 0.5 else "breaks", metric=d["routes_paying_gas"], table=t,
-        numbers=[("network $/month", usd(d["gross"])), ("routes paying gas", pct(d["routes_paying_gas"]))])
+                f"{usd(d['gross'])} a month whatever the map's size: the founder {usd(d['founder'])}, each other "
+                f"contributor {usd(d['other_contributor'])}, each holder node {usd(d['per_holder_node'])}. On the month-0 map "
+                f"({num(d['routes'])} routes) {pct(d['routes_paying_gas'])} of routes earn enough in a month to pay one "
+                f"{usd(P['gas.write_usd'])} claim; on the month-{pk} map ({num(dp['routes'])} routes, same demand) "
+                f"{pct(dp['routes_paying_gas'], 1)}: the same paid fetches spread over more routes. {growth_note(P)} "
+                f"At $0.0001 almost no route pays gas until 100,000 agents. Nobody but the founder earns a wage at any size "
+                f"tested below 100,000 agents at $0.01."),
+        verdict=("holds" if dp["routes_paying_gas"] >= 0.5 else
+                 "breaks" + (f" (from {fmt_month(P, below)} as the map grows)" if below else "")),
+        metric=dp["routes_paying_gas"], table=t + "\n\n" + t2,
+        numbers=[("network $/month", usd(d["gross"])), ("routes paying gas, month 0", pct(d["routes_paying_gas"])),
+                 (f"routes paying gas, month {pk}", pct(dp["routes_paying_gas"], 1))])
 
 
-def _q6(P, agents, fee):
-    return cold_start(agents, fee, P["market.sites"], P["market.routes_per_site"], P["market.routes_per_agent_month"],
+def _q6(P, agents, fee, t=0):
+    return cold_start(agents, fee, map_sites(P, t), P["map.routes_per_site"], P["market.routes_per_agent_month"],
                       P["market.zipf_s"], P["gas.write_usd"], P["market.contributors"], P["market.founder_share"],
                       P["market.holder_nodes"], SPLITS[P["fees.split"]])
 

@@ -66,7 +66,8 @@ class Audit(unittest.TestCase):
 
     def test_counts_before_and_after(self):
         before, after = inputs.counts(load())
-        self.assertEqual(sum(before.values()), 153)                 # a6ec6ef had 153 entries
+        self.assertEqual(sum(before.values()), 155)                 # 4316407 had 155 entries
+        self.assertEqual(sum(after.values()) - sum(before.values()), 10 - len(inputs.REMOVED))   # 10 added, 7 removed
         self.assertEqual(sum(after.values()), len(load()))
         self.assertIn("## Count per class", inputs.render(load()))
 

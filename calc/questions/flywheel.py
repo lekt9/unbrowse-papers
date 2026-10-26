@@ -11,6 +11,7 @@ import math
 
 from ..headline import flywheel_path
 from ..registry import num, pct, question, Result, table, usd
+from .map import MAP_PARAMS
 
 FROM = 12                     # the brief: ratio >= 1.5 at every month after month 12
 SPEEDS = (("slow", 0.5), ("base", 1.0), ("fast", 2.0))
@@ -21,27 +22,29 @@ FW_PARAMS = ["flywheel.speed", "flywheel.value_band", "flywheel.launch_float_unb
              "flywheel.hype_gain", "flywheel.noise_vol", "flywheel.contributor_speed", "flywheel.organic_contributors",
              "flywheel.entry_cost_usd", "flywheel.payback_months", "flywheel.elasticity", "flywheel.churn",
              "flywheel.contributor_pool", "flywheel.routes_per_contributor_month", "flywheel.maintain_per_contributor",
-             "flywheel.route_decay", "flywheel.reachable_sites", "flywheel.web_zipf_s", "flywheel.quality",
+             "flywheel.route_decay", "flywheel.web_zipf_s", "flywheel.quality",
              "flywheel.agent_market", "flywheel.agent_speed", "flywheel.calls_full", "flywheel.fee_elasticity",
              "flywheel.founder_cap", "flywheel.founder_in_seats", "flywheel.release_rule", "earned.cap_unb",
              "earned.halving_months", "earned.stake_share", "issuance.per_paid_usd", "supply.launch_price", "fees.fee_usd",
-             "fees.split", "market.agents", "market.contributors", "market.sites", "market.founder_share",
+             "fees.split", "market.agents", "market.contributors", "market.founder_share",
              "pos.coc_pfc_margin", "pos.resample", "pos.p_detect_read", "pos.p_detect_fault", "pos.otc_spread",
-             "pool.depth_usd", "identity.capital_apr"]
+             "pool.depth_usd", "identity.capital_apr"] + [k for k in MAP_PARAMS if k.startswith(("map.", "mapvalue."))]
 
 ASSUME = [
-    "Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, "
-    "`flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.",
-    "Starts from the pilot (641 sites, 2,000 routes, 20 contributors, 1,000 agents) only as initial state; coverage is "
-    "whatever the flywheel builds. Coverage = share of agent demand (Zipf s = 0.9 over the reachable web) on mapped sites.",
+    "Lewis gave no contributor counts or agent market: `flywheel.agent_market`, `flywheel.contributor_pool` and the "
+    "contributor response are assumptions that need his numbers; F1 sweeps them.",
+    "The map is not fixed. It starts from today's indexed sites (`map.sites0` x `map.routes_per_site`, month 0 only) "
+    "with the pilot's 20 contributors and 1,000 agents, and the flywheel grows it toward the indexable web "
+    "(`map.ceiling_sites`: Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to "
+    "Netcraft's 1.49B hostnames). Coverage = share of agent demand (Zipf s = 0.9 over that web) on mapped sites.",
     "Anchor price = value band x annualised paid use / circulating UNB (launch float + every release). Price starts at the "
     "launch price; the premium over the anchor decays at `hype_persist` a month and gains `hype_gain` x log growth of paid "
     "use (momentum).",
     "Release = issuance.per_paid_usd / launch price UNB per verified paid dollar (Q14's rule), capped by the halving "
     "budget; the founder takes at most `founder_cap` of a release and, as an insider, does not stake (Q11 ban). Others "
     "stake earned.stake_share; a contributor who leaves takes its stake.",
-    "Map value = routes x Q9's measured rebuild cost per route: a copier pays no more than relearning the routes "
-    "(26 Oct correction; was the larger of that and a competitor's revenue). CoC/PfC = Q9's worst case over attacker stake, read keys and exit, no slash; pool depth "
+    "Map value = routes x the measured rebuild cost per route (35 live sites, 26 Oct 2026; `mapvalue.regime`: scripted "
+    "$0.00017 or model-driven $0.126): a copier pays no more than relearning the routes. CoC/PfC = Q9's worst case over attacker stake, read keys and exit, no slash; pool depth "
     "moves as sqrt(price).",
     "All paid use is from attested unrelated payers. Washed paid use would raise issuance and the anchor for free (X3).",
 ]
@@ -97,6 +100,22 @@ def _fmt_m(m):
     return "never" if m is None else str(m)
 
 
+def _other(P):
+    """The same flywheel priced in the other rebuild regime (scripted <-> model-driven)."""
+    o = "model" if P["mapvalue.regime"] == "scripted" else "scripted"
+    return o, P.with_({"mapvalue.regime": o})
+
+
+def _regime_note(P, a=FROM):
+    """One sentence: the base central path's lowest ratio after month a in the other regime."""
+    o, Po = _other(P)
+    x = path(central(Po))
+    fb, lb = below(x, P["pos.coc_pfc_margin"])
+    return (f" Priced {o} ({usd(Po['mapvalue.rebuild_' + o + '_usd'])} a route instead of "
+            f"{usd(P['mapvalue.rebuild_' + P['mapvalue.regime'] + '_usd'])}), the lowest ratio after month {a} is "
+            f"{min_after(x, a):.3f}" + ("." if fb is None else f", below {P['pos.coc_pfc_margin']} in months {fb}-{lb}."))
+
+
 # ------------------------------------------------------------ F1
 @question("F1", "flywheel", "The race: does seat stake grow as fast as the map value?",
           "As the flywheel grows the map, does earned seat stake keep CoC/PfC >= 1.5? Ratio over 60 months, its minimum, "
@@ -131,16 +150,17 @@ def f1(P):
     t2 = table(["month", "contributors", "routes", "demand covered", "agents", "paid $/month", "price / launch",
                 "premium over anchor", "staked / circulating", "seat stake", "map value", "CoC/PfC"], rows2)
     rows3 = []
-    for key, vals in (("flywheel.reachable_sites", (10_000, 100_000, 1_000_000)),
+    for key, vals in (("map.ceiling_sites", (33_900_000, 216_700_000, 1_494_915_628)),
+                      ("mapvalue.regime", ("scripted", "model")),
                       ("flywheel.agent_market", (100_000, 1_000_000, 10_000_000)),
                       ("flywheel.contributor_pool", (1_000, 10_000, 100_000)),
                       ("market.contributors", (5, 20, 200))):
         for v in vals:
             x = path(central(P.with_({key: v})))
             fb, lb = below(x, M)
-            rows3.append((f"`{key}` = {v:,}", f"{min_after(x):.3f}", f"{max(x['ratio']):.2f}", f"{x['ratio'][-1]:.2f}",
+            rows3.append((f"`{key}` = {v:,}" if isinstance(v, int) else f"`{key}` = {v}", f"{min_after(x):.3f}", f"{max(x['ratio']):.2f}", f"{x['ratio'][-1]:.2f}",
                           _fmt_m(lb), num(x["contributors"][-1]), num(x["agents"][-1])))
-    t3 = table(["assumption (needs Lewis's number)", "lowest after m12", "highest", "m59", "last below 1.5",
+    t3 = table(["assumption (unmeasured or swept)", "lowest after m12", "highest", "m59", "last below 1.5",
                 "contributors m59", "agents m59"], rows3)
     m = min_after(b)
     fb, lb = below(b, M)
@@ -149,10 +169,14 @@ def f1(P):
     res = P["flywheel.entry_cost_usd"] / P["flywheel.payback_months"]
     mc = _mc(P)
     return Result(
-        answer=(f"No, not throughout. The race is lost early, won in the middle and drifts back at maturity. Seat stake starts "
-                f"at zero (earned-only) while the map is already worth {usd(b['map_usd'][0])}, so CoC/PfC is "
-                f"{b['ratio'][12]:.3f} at month 12 and first reaches {M} only in month "
-                f"{next((i for i, r in enumerate(b['ratio']) if r >= M), 'never')}. It peaks at {b['ratio'][pk]:.2f} in month "
+        answer=((f"Yes at the {P['mapvalue.regime']} rebuild cost: the map is worth only {usd(b['map_usd'][0])} at month 0 "
+                 f"and {usd(b['map_usd'][-1])} at month 59, so earned stake stays ahead; CoC/PfC is {b['ratio'][12]:.3f} at "
+                 f"month 12. It peaks" if m >= M else
+                 f"No, not throughout. The race is lost early, won in the middle and drifts back at maturity. Seat stake "
+                 f"starts at zero (earned-only) while the map is already worth {usd(b['map_usd'][0])}, so CoC/PfC is "
+                 f"{b['ratio'][12]:.3f} at month 12 and first reaches {M} only in month "
+                 f"{next((i for i, r in enumerate(b['ratio']) if r >= M), 'never')}. It peaks") +
+                f" at {b['ratio'][pk]:.2f} in month "
                 f"{pk}, while paid use grows fast and momentum lifts price {b['price'][pk] / b['anchor'][pk]:.1f}x over the "
                 f"anchor, then falls to {b['ratio'][-1]:.2f} by month 59 as growth slows, the premium fades, the halving "
                 f"(month {P['earned.halving_months']}) halves new stake and churn takes stake out "
@@ -163,7 +187,7 @@ def f1(P):
                 f"agent market, splits a fixed release among more contributors, and churn drains their stake."
                 if cur["fast"]["ratio"][-1] < b["ratio"][-1] else "") +
                 f" Over 40 price-shock seeds the base ratio at month 59 is {mc[1][0]:.2f} / {mc[1][1]:.2f} / "
-                f"{mc[1][2]:.2f} (p10 / p50 / p90); {pct(mc[2])} of seeds end below {M}."),
+                f"{mc[1][2]:.2f} (p10 / p50 / p90); {pct(mc[2])} of seeds end below {M}." + _regime_note(P)),
         verdict=("holds" if m >= M else f"breaks below {M} from month {fb} (lowest after month 12 {m:.3f}); last below "
                  f"in month {lb}"),
         metric=m, table=t1 + "\n\n" + t2 + "\n\n" + t3,
@@ -171,7 +195,9 @@ def f1(P):
                   " / ".join(f"{min_after(cur[n]):.3f}" for n, _ in SPEEDS)),
                  ("peak CoC/PfC, base", f"{b['ratio'][pk]:.2f} (month {pk})"),
                  ("CoC/PfC at month 59, slow / base / fast", " / ".join(f"{cur[n]['ratio'][-1]:.2f}" for n, _ in SPEEDS)),
-                 ("staked share of circulating UNB, month 59", pct(st, 1))])
+                 ("staked share of circulating UNB, month 59", pct(st, 1)),
+                 ("lowest CoC/PfC after month 12, base, scripted / model-driven",
+                  " / ".join("%.3f" % min_after(path(central(P.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")))])
 
 
 # ------------------------------------------------------------ F2
@@ -227,13 +253,17 @@ def f2(P):
     pk = d["pk"]
     df, xf = res["fast"]
     return Result(
-        answer=(f"Early, by far. Seat stake is earned from zero while the map already has value: the base ratio is "
-                f"{d['early'][0]:.3f} in month {d['early'][1]}. The speculative premium peaks in month {pk} "
-                f"({x['price'][pk] / x['anchor'][pk]:.1f}x the anchor), but stake is still small then, so the hype peak is "
-                f"not safe either ({_cell(d['hype peak'])}). The {d['best']} phase is the strongest: stake has accumulated "
+        answer=(f"The {d['worst']} phase is the weakest ({_cell(d[d['worst']])}). " +
+                (f"Seat stake is earned from zero while the map already has value: the base ratio is "
+                 f"{d['early'][0]:.3f} in month {d['early'][1]}. " if d["early"][1] is not None else
+                 "There is no early phase: the premium peaks at once. ") +
+                f"The speculative premium peaks in month {pk} "
+                f"({x['price'][pk] / x['anchor'][pk]:.1f}x the anchor) with stake still small; at the hype peak the ratio is "
+                f"{_cell(d['hype peak'])}. The {d['best']} phase is the strongest: stake has accumulated "
                 f"and momentum still lifts price. Outside the early phase the low is {late:.2f} ({late_k}, month "
                 f"{d[late_k][1]}). In a fast flywheel the mature phase is the second weak point "
-                f"({_cell(df['mature'])}): growth stops, the premium goes, the halving cuts new stake and churn removes it."),
+                f"({_cell(df['mature'])}): growth stops, the premium goes, the halving cuts new stake and churn removes it."
+                + _regime_note(P, 0)),
         verdict=("holds" if late >= P["pos.coc_pfc_margin"] and d["early"][0] >= P["pos.coc_pfc_margin"] else
                  f"breaks early (lowest {d['early'][0]:.3f}); after that the low is {late:.2f} ({late_k})"),
         metric=late, table=t)
@@ -313,8 +343,9 @@ def f3(P):
                 f"re-rates usage for good (band {P['flywheel.value_band']:g}x to "
                 f"{P['flywheel.value_band'] * (1 + P['shock.crash']):g}x), contributors fall {pct(dp['lost_c'])} below the "
                 f"path, CoC/PfC ends at {dp['r_end']:.2f} ({back(dp['rec_r'], 'CoC/PfC')}); contributors end under half the "
-                f"no-crash path for a re-rating in month {', '.join(map(str, stalls)) or 'none'}. Earlier crashes recover "
-                f"faster in months but from a ratio that was never safe."),
+                f"no-crash path for a re-rating in month {', '.join(map(str, stalls)) or 'none'}." +
+                (" Earlier crashes recover faster in months but from a ratio that was never safe."
+                 if min(d["base"]["ratio"][:FROM + 1]) < P["pos.coc_pfc_margin"] else "") + _regime_note(P)),
         verdict=("holds" if d["rec_r"] is not None and d["rec_r"] <= 12 else
                  f"breaks after a fall in month {w}: {back(d['rec_r'], 'CoC/PfC')}; a permanent re-rating ends at "
                  f"{dp['r_end']:.2f}"),
@@ -362,8 +393,10 @@ def f4(P):
                 f"{he['price'][-1]:.4f}x launch, stake to {usd(he['stake_usd'][-1])}, CoC/PfC to {he['ratio'][-1]:.4f}, and "
                 f"contributors leave ({num(he['contributors'][-1])} at month 59). With sticky hype the Helium story plays "
                 f"out: contributors reach {num(max(hs['contributors']))} and routes {num(max(hs['routes']))}, then the "
-                f"premium decays and CoC/PfC peaks at {max(hs['ratio']):.3f}. Issuance without demand builds a map nobody "
-                f"can secure."),
+                f"premium decays and CoC/PfC peaks at {max(hs['ratio']):.3f}." +
+                (" Issuance without demand builds a map nobody can secure." if max(he["ratio"]) < P["pos.coc_pfc_margin"]
+                 else f" At the {P['mapvalue.regime']} rebuild cost that map is cheap enough for the stake to cover it.")
+                + _f4_other(P)),
         verdict=("holds" if max(he["ratio"]) >= P["pos.coc_pfc_margin"] else
                  f"breaks at every stage, highest CoC/PfC {max(st['ratio']):.3f} earned-only, {max(he['ratio']):.3f} Helium-style, "
                  f"{max(hs['ratio']):.3f} with sticky hype"),
@@ -450,13 +483,13 @@ def f5(P):
     return Result(
         answer=((f"No speed is enough at Lewis's band, and the band needed is far outside it. " if not math.isfinite(sp[(12, 30.0)])
                  and b12 > 30 else "") + f"Holding 1.5 from month 12 "
-                f"needs a value band of {b12:,.0f}x annual paid use at base speed (Lewis's KPI: 10-30x); that puts UNB at "
+                f"needs a value band of {_band(b12)} annual paid use at base speed (Lewis's KPI: 10-30x); that puts UNB at "
                 f"{p24:,.0f}x the launch price in month 24, against Q14's {q14m} for a static map at 1k / 10k / 100k agents, because here the map grows "
                 f"while stake starts at zero. Speed alone: {_fmt_inf(sp[(12, 20.0)])} at 20x, {_fmt_inf(sp[(12, 30.0)])} at "
                 f"30x; faster flywheels lift the early ratio with momentum but saturate the market and lose it at maturity "
-                f"(F1). Relaxing the start helps most: from month 24 the base flywheel needs {b24:,.0f}x, from month 36 "
-                f"{need[(36, 1.0)]:,.0f}x. Base speed means about {cpm:,.1f} contributors added a month and paid use "
-                f"growing {pct(g, 1)} a month over the first 24 months."),
+                f"(F1). Relaxing the start helps most: from month 24 the base flywheel needs {_band(b24)}, from month 36 "
+                f"{_band(need[(36, 1.0)])}. Base speed means about {cpm:,.1f} contributors added a month and paid use "
+                f"growing {pct(g, 1)} a month over the first 24 months." + _f5_other(P)),
         verdict=("holds" if need[(12, 1.0)] <= 30 else
                  f"breaks at Lewis's 10-30x band: {b12:,.0f}x needed from month 12, {b24:,.0f}x from month 24; "
                  + (f"no speed suffices at 30x" if not math.isfinite(sp[(12, 30.0)]) else
@@ -469,8 +502,28 @@ def f5(P):
                  ("base: contributors a month, paid growth a month (m0-24)", f"{cpm:,.1f}, {pct(g, 1)}")])
 
 
+def _f4_other(P):
+    o, Po = _other(P)
+    st, he, hs = _f4(Po)
+    return (f" Priced {o} ({usd(Po['mapvalue.rebuild_' + o + '_usd'])} a route), the highest CoC/PfC is "
+            f"{max(st['ratio']):.3f} earned-only, {max(he['ratio']):.3f} Helium-style, {max(hs['ratio']):.3f} with sticky hype.")
+
+
 def _fmt_inf(s):
+    if math.isfinite(s) and s <= SPEED_GRID[0]:
+        return f"{s:g}x or less (grid floor)"
     return "none" if not math.isfinite(s) else f"{s:g}x"
+
+
+def _band(b):
+    return "1x or less (search floor)" if b <= 1.0001 else f"{b:,.0f}x"
+
+
+def _f5_other(P):
+    o, Po = _other(P)
+    b = _need_band(Po, FROM)
+    return (f" Priced {o} ({usd(Po['mapvalue.rebuild_' + o + '_usd'])} a route), holding 1.5 from month {FROM} at base "
+            f"speed needs a band of " + (f"{_band(b)}." if math.isfinite(b) else "more than 10,000x."))
 
 
 # ------------------------------------------------------------ F6

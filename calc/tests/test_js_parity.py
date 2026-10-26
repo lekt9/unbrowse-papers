@@ -17,15 +17,16 @@ SETS = [
     {"fees.split": "60/30/5/5", "shock.crash": -0.5, "pledge.k_months": 3.0, "fees.reprice_days": 7},
     {"fees.split": "60/35/5", "demand.arrival_month": 12, "demand.growth_month": 0.1, "issuance.monthly0_unb": 3e7},
     {"seats.honest_seats": 20, "attack.p_detect": 0.9, "attack.attack_price_impact": 0.4, "fees.pool_fee": 0.03},
-    {"seats.mode": "pos", "pos.honest_stake_usd": 2e6, "mapvalue.attempts_per_route": 20.0, "pos.attacker_share": 0.2,
+    {"seats.mode": "pos", "pos.honest_stake_usd": 2e6, "mapvalue.regime": "model", "pos.attacker_share": 0.2,
      "pos.unbond_epochs": 90, "lending.available": True, "pos.insider_ban": True, "pos.resample": "epoch"},
-    {"seats.mode": "bond", "pos.honest_stake_usd": 20_000, "mapvalue.llm_usd_attempt": 0.53, "market.routes_per_site": 3.12,
+    {"seats.mode": "bond", "pos.honest_stake_usd": 20_000, "map.growth": "flywheel", "map.routes_per_site": 3.12, "map.ceiling_sites": 33_900_000,
      "seats.honest_seats": 7, "lending.available": True,
      "pool.depth_usd": 10_000, "shock.crash": -0.5},
     {"flywheel.speed": 2.0, "flywheel.value_band": 30.0, "flywheel.crash_month": 24, "flywheel.crash_kind": "permanent",
      "flywheel.founder_in_seats": True, "fees.fee_usd": 0.05, "earned.stake_share": 0.9, "flywheel.seed": 13},
     {"flywheel.release_rule": "schedule", "flywheel.agent_speed": 0.0, "flywheel.noise_vol": 0.0, "flywheel.crash_month": 6,
-     "pos.resample": "epoch", "pos.p_detect_read": 0.3, "flywheel.reachable_sites": 10_000, "fees.split": "60/30/5/5"},
+     "pos.resample": "epoch", "pos.p_detect_read": 0.3, "map.ceiling_sites": 1_494_915_628, "map.midpoint_months": 24, "map.shape": 0.2,
+     "seats.holder_growth": 0.0, "mapvalue.rebuild_scripted_usd": 0.001, "fees.split": "60/30/5/5"},
 ]
 
 

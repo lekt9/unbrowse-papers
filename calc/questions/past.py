@@ -5,6 +5,8 @@ import math
 from ..headline import SPLITS, cp_cost_to_buy_value
 from ..models import company_revenue, locked_at_volume, reserve_sale_impact, self_pay_loss
 from ..registry import num, pct, question, Result, table, usd
+from ..headline import map_peak, map_routes, zipf_stats
+from .map import MAP_PARAMS, POINTS, first_month, fmt_month
 
 ER = "unbrowse-economy-review-2026-10-22.md"
 TR = "claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)"
@@ -35,23 +37,30 @@ def p1(P):
 
 @question("P2", "past", "Is the UNB locked by pledges material against the float?",
           "Economy review C8: locked UNB vs the 50% public float, by monthly paid volume.",
-          ["supply.pool_share", "supply.total_unb", "supply.launch_price", "fees.split"],
-          "monthly paid volume at which pledges lock as much as the float", "<= $1M/month to matter at launch",
-          source=f"{ER} C8; §9")
+          ["supply.pool_share", "supply.total_unb", "supply.launch_price", "fees.split"] + MAP_PARAMS,
+          "monthly paid volume at which pledges lock as much as the float, month 0", "<= $1M/month to matter at launch",
+          assumptions=["Every route carries its pledge floors ($1 listing + 5 x $0.10 holding), so floors grow with R(t) "
+                       "(M1), not with the red team's fixed 2,000 routes."], source=f"{ER} C8; §9")
 def p2(P):
     float_usd = P["supply.pool_share"] * P["supply.total_unb"] * P["supply.launch_price"]
-    rows = []
-    for v in (200, 25_000, 100_000, 1_000_000):
-        l = locked_at_volume(2000, v, P["fees.split"])
-        rows.append((usd(v), usd(l["total_high"]), pct(l["total_high"] / float_usd, 1)))
     c, s, h, _, _ = SPLITS[P["fees.split"]]
-    floors = 2000 * (1 + 5 * 0.1)
-    v_eq = (float_usd - floors) / (c + h) if c + h else math.inf
-    return Result(answer=(f"At pilot volume pledges lock about {usd(locked_at_volume(2000, 200, P['fees.split'])['total_high'])}, "
-                          f"{pct(locked_at_volume(2000, 200, P['fees.split'])['total_high'] / float_usd, 1)} of a {usd(float_usd)} "
-                          f"float. They lock as much as the float only at about {usd(v_eq)}/month of paid fees."),
-                  verdict="breaks", metric=v_eq,
-                  table=table(["paid $/month", "locked (floors + 1 month of earnings)", "share of float"], rows))
+    routes = lambda t: max(1, round(map_routes(P, t)))
+    v_eq = lambda t: (float_usd - routes(t) * (1 + 5 * 0.1)) / (c + h) if c + h else math.inf
+    rows = []
+    for lab, t in POINTS:
+        rows.append((lab, num(routes(t)), *(pct(locked_at_volume(routes(t), v, P["fees.split"])["total_high"] / float_usd, 1)
+                                            for v in (200, 25_000, 1_000_000)),
+                     usd(v_eq(t)) if v_eq(t) > 0 else "floors alone exceed the float"))
+    l0 = locked_at_volume(routes(0), 200, P["fees.split"])["total_high"]
+    over = first_month(P, lambda t: v_eq(t) > 0)
+    return Result(answer=(f"At pilot volume on the month-0 map pledges lock about {usd(l0)}, {pct(l0 / float_usd, 1)} of a "
+                          f"{usd(float_usd)} float, and lock as much as the float only at about {usd(v_eq(0))}/month of paid "
+                          f"fees. Floors are per route, so they grow with the map: the floors alone lock as much as the float "
+                          f"(at the launch price) from {fmt_month(P, over)}."),
+                  verdict="breaks at launch" + (f"; pledge floors alone match the float from {fmt_month(P, over)}" if over is not None else ""),
+                  metric=v_eq(0),
+                  table=table(["when", "routes", "locked / float at $200/month", "at $25k/month", "at $1M/month",
+                               "paid $/month for locked = float"], rows))
 
 
 @question("P3", "past", "Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes",
@@ -134,23 +143,23 @@ def p6(P):
 
 @question("P7", "past", "Mapper economics: fetches a route needs to cover its upkeep",
           "Memory 24 Oct: about 112 paid 1c fetches per route per month cover $0.67 of upkeep at 60%.",
-          ["market.upkeep_usd_route_month", "fees.fee_usd", "market.agents", "market.routes_per_agent_month", "market.zipf_s"],
-          "share of routes covering upkeep at the pilot", ">= 50%", source=f"{MEM} 24 Oct")
+          ["market.upkeep_usd_route_month", "fees.fee_usd", "market.agents", "market.routes_per_agent_month", "market.zipf_s"]
+          + MAP_PARAMS, "share of routes covering upkeep at pilot demand, on the largest map within 60 months", ">= 50%",
+          source=f"{MEM} 24 Oct")
 def p7(P):
-    from ..headline import zipf_shares
     c = SPLITS[P["fees.split"]][0]
     need = P["market.upkeep_usd_route_month"] / (c * P["fees.fee_usd"])
-    routes = round(P["market.sites"] * P["market.routes_per_site"])
-    out = []
-    for a in (1000, 10_000, 100_000):
-        f = a * P["market.routes_per_agent_month"]
-        sh = zipf_shares(routes, P["market.zipf_s"])
-        out.append((f"{a:,}", pct(sum(1 for x in sh if f * x >= need) / routes, 1)))
-    cur = float(out[0][1].rstrip("%")) / 100
-    return Result(answer=(f"{math.ceil(need)} paid fetches per route per month (memory said about 112). At the pilot "
-                          f"{out[0][1]} of routes get there; at 100,000 agents {out[2][1]}."),
+    share = lambda a, t: zipf_stats(max(1, round(map_routes(P, t))), P["market.zipf_s"],
+                                    a * P["market.routes_per_agent_month"], need)[0]
+    out = [(f"{a:,}", *(pct(share(a, t), 1) for _, t in POINTS)) for a in (1000, 10_000, 100_000)]
+    pk = map_peak(P)
+    cur = share(1000, pk)
+    return Result(answer=(f"{math.ceil(need)} paid fetches per route per month (memory said about 112). At pilot demand "
+                          f"{pct(share(1000, 0), 1)} of the month-0 routes get there and {pct(cur, 1)} of the month-{pk} "
+                          f"map's; at 100,000 agents {pct(share(100_000, 0), 1)} and {pct(share(100_000, pk), 1)}. A fixed "
+                          f"demand spread over a growing map covers less of it."),
                   verdict="breaks" if cur < 0.5 else "holds", metric=cur,
-                  table=table(["agents", "routes covering upkeep"], out))
+                  table=table(["agents"] + [f"routes covering upkeep, {lab}" for lab, _ in POINTS], out))
 
 
 @question("P8", "past", "Settlement sim (22 Oct): customer cost after a 5x pump; earner pay after -80%",

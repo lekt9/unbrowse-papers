@@ -133,11 +133,10 @@ def pos_missed(results):
             if "Q9" not in results:
                 continue
             n = dict(results["Q9"].numbers)
-            xs = [float(m) for m in re.findall(r"\| ([\d.]+)x \|", results["Q9"].table or "")]
-            band = f"{min(xs):.1f}x (large maps) to {max(xs):.1f}x" if xs else "a multiple of"
             line = (f"**Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and "
-                    f"$240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs {band} the map value "
-                    f"({n['min stake at default map value, today']} at the measured {n['map value (a) replacement, one-off']} "
+                    f"$240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs about "
+                    f"{n['min stake / map value']} the map value, and the map grows: {n['min stake, month 60, scripted / model']} "
+                    f"at month 60 and {n['min stake, ceiling, scripted / model']} at the ceiling (scripted / model-driven "
                     f"rebuild cost) (Q9).")
         out.append(line)
     return out
@@ -184,8 +183,10 @@ def _pos_claim(results):
     n8, n9, n14 = (dict(results[k].numbers) for k in ("Q8", "Q9", "Q14"))
     return (f"Capital yes: the attacker must match the honest stake ({n8['attacker capital for 50% (default stake)']} at "
             f"default). Loss no: reading is not slashable, so it loses {n8['net loss, read and exit']}. CoC/PfC >= 1.5 needs "
-            f"{n9['min stake at default map value, today']} against the map's rebuild cost ({n9['map value (a) replacement, one-off']}); earned-only stake first reaches it in month "
-            f"({n14['first month CoC/PfC >= 1.5']}).")
+            f"{n9['min stake / map value']} the map's rebuild value, which grows with the map: {n9['min stake, month 60, scripted / model']} "
+            f"at month 60, {n9['min stake, ceiling, scripted / model']} at the ceiling (scripted / model-driven); the default "
+            f"$50,000 falls short from {n9['default stake below 1.5 from, scripted / model']}. For a static month-0 map "
+            f"earned-only stake first reaches it in month ({n14['first month CoC/PfC >= 1.5']}).")
 
 
 def changed(results):
@@ -255,23 +256,24 @@ def paper_claims(results):
         add("Memory 26 Oct PoS proposal (not in the paper)",
             "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with "
             "the network", "Q8, Q9, Q14", _pos_claim(results),
-            "true for capital, false for loss: reading is not slashable; earned stake covers the measured rebuild-cost "
-            "prize only from 10k agents")
+            "true for capital, false for loss: reading is not slashable, and a fixed stake loses to a map that grows "
+            "toward the indexable web")
     if g("R1"):
         n = dict(g("R1").numbers)
         add("§13 ring placement", "a ring position is fixed at H(agentId), so an identity cannot be ground close to a "
             "route it wants", "R1",
             f"ERC-8004 agentId is {n['ERC-8004 agentId']}; register-and-discard still reads a chosen route in "
             f"{n['registrations to read one chosen route']} registrations, {n['cost to read one chosen route, paid writes']} "
-            f"with paid writes ({n['grind cost / rebuild']}x the measured rebuild cost).",
+            f"with paid writes ({n['grind cost / rebuild, scripted / model-driven']}x the measured rebuild cost, scripted / "
+            f"model-driven).",
             "partly contradicted: not offline, but online grinding is bounded only by write cost")
     if g("Q9"):
         n = dict(g("Q9").numbers)
         add("Memory / spec §33 working figure (not in the paper)", "the map is worth about $100k to copy", "Q9",
-            f"Rebuild cost bounds it: {n['map value (a) replacement, one-off']} for the live map (measured inputs), "
-            f"{n['map value (a) upkeep a month']} a month upkeep; $100k was a placeholder.",
-            f"contradicted (placeholder, {100_000 / float(re.sub(r'[$,]', '', n['map value (a) replacement, one-off'])):.0f}x "
-            f"the measured rebuild cost)")
+            f"Rebuild cost bounds it and it is not one number: the map grows, so its value (scripted / model-driven) is "
+            f"{n['map value scripted / model, month 0']} at month 0, {n['map value scripted / model, month 60']} at month "
+            f"60 and {n['map value scripted / model, ceiling']} at the indexable-web ceiling; $100k was a placeholder.",
+            "contradicted as a fixed figure (placeholder; the measured value is a curve over time)")
     if g("Q11"):
         add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%, FDRY 10%", "Q11",
             g("Q11").answer.split(". ")[0] + ".", "needs an insider-eligibility ban before any stake-weighted seat")

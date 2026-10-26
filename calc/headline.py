@@ -94,21 +94,50 @@ def zipf_shares(n, s):
     return [x / t for x in z]
 
 
+ZIPF_EXACT = 100_000       # up to this many ranks the shares are listed; above, the closed form below
+
+
+def zipf_norm(n, s):
+    """sum_{k=1..n} k^-s: exact for the first 1,000 terms, then the midpoint integral (error under 1e-7 relative)."""
+    head = sum(k ** -s for k in range(1, min(n, 1000) + 1))
+    if n <= 1000:
+        return head
+    a, b = 1000.5, n + 0.5
+    return head + (math.log(b / a) if s == 1 else (b ** (1 - s) - a ** (1 - s)) / (1 - s))
+
+
+def zipf_stats(n, s, total, thresh):
+    """For n Zipf(s) ranks sharing `total`: (share of ranks earning >= thresh, top rank's take, median rank's take).
+    Lists the shares up to ZIPF_EXACT ranks (as before); above that, rank k earns total k^-s / H(n, s), so the ranks
+    earning >= thresh are k <= (total / (thresh H))^(1/s)."""
+    n = int(n)
+    if n <= ZIPF_EXACT:
+        sh = zipf_shares(n, s)
+        return sum(1 for x in sh if total * x >= thresh) / n, total * sh[0], total * sh[n // 2]
+    H = zipf_norm(n, s)
+    if thresh <= 0:
+        k = n
+    elif total <= 0:
+        k = 0
+    else:
+        k = min(n, math.floor((total / (thresh * H)) ** (1 / s)))
+    return k / n, total / H, total * (n // 2 + 1) ** -s / H
+
+
 def cold_start(agents, fee, sites, routes_per_site, routes_per_agent, zipf_s, gas,
                contributors, founder_share, holder_nodes, split=(0.6, 0.3, 0.1, 0.0, 0.0)):
+    """Monthly income by role and the share of routes / sites whose claim pays gas, for a map of `sites` sites."""
     routes = max(1, round(sites * routes_per_site))
+    sites = max(1, round(sites))
     fetches = agents * routes_per_agent          # one fetch per used route a month (S1)
     gross = fetches * fee
     c, s, h, _, _ = split
-    shares = zipf_shares(routes, zipf_s)
-    per_route_c = [gross * x * c for x in shares]
-    pay_gas = sum(1 for v in per_route_c if v >= gas) / routes
-    site_sh = zipf_shares(sites, zipf_s)
-    site_gas = sum(1 for x in site_sh if gross * x * s >= gas) / sites
+    pay_gas, top, med = zipf_stats(routes, zipf_s, gross * c, gas)
+    site_gas = zipf_stats(sites, zipf_s, gross * s, gas)[0]
     others = max(1, contributors - 1)
     return {
         "routes": routes, "fetches": fetches, "gross": gross,
-        "top_route_contrib": per_route_c[0], "median_route_contrib": per_route_c[routes // 2],
+        "top_route_contrib": top, "median_route_contrib": med,
         "routes_paying_gas": pay_gas, "sites_paying_gas": site_gas,
         "founder": gross * c * founder_share,
         "other_contributor": gross * c * (1 - founder_share) / others,
@@ -340,31 +369,89 @@ def min_seat_stake(map_usd, margin, depth_usd, fee, apr, days, otc_spread, resam
     return 10 ** hi
 
 
-def rebuild_per_route(attempts, llm_attempt, session_s, browser_hour):
-    """Cost to learn one route again: attempts per kept route x (model cost + browser time) of one attempt."""
-    return attempts * (llm_attempt + session_s / 3600 * browser_hour)
+# ------------------------------------------------------------ map size over time (Lewis 26 Oct: sites grow toward the web)
+MAP_MONTHS = (0, 12, 24, 48, 60)     # checkpoints reported; month 60 = the end of the flywheel's 60 months
+CEILING = math.inf                   # t = CEILING: the map at the indexable web
 
 
-def map_replacement(routes, attempts, llm_attempt, session_s, browser_hour, upkeep_route_month):
-    """Q9 (a): rediscover the map at the measured learn cost (sites100 eval, agent eval, Cloudflare browser price)."""
-    per_route = rebuild_per_route(attempts, llm_attempt, session_s, browser_hour)
-    return {"per_route": per_route, "one_off": routes * per_route, "browser_hours": routes * attempts * session_s / 3600,
-            "upkeep_month": routes * upkeep_route_month}
+def sites_at(t, s0, ceiling, midpoint, shape):
+    """Indexed sites at month t: a generalised logistic (Richards) curve through s0 at t = 0 toward `ceiling`, at half the
+    ceiling in month `midpoint`. shape 1 = logistic; below 1 grows earlier and fills slowly; above 1 later and steeper."""
+    if t == CEILING or ceiling <= s0:
+        return float(ceiling)
+    if t <= 0:
+        return float(s0)
+    q = (ceiling / s0) ** shape - 1
+    r = max(math.log(q / (2 ** shape - 1)), 1e-12) / midpoint
+    return ceiling / (1 + q * math.exp(-r * t)) ** (1 / shape)
 
 
-def map_routes(P):
-    return max(1, round(P["market.sites"] * P["market.routes_per_site"]))
+def horizon(P):
+    return int(P["flywheel.months"])
 
 
-def route_rebuild(P):
-    return rebuild_per_route(P["mapvalue.attempts_per_route"], P["mapvalue.llm_usd_attempt"],
-                             P["mapvalue.learn_session_s"], P["mapvalue.browser_usd_hour"])
+_FW_ROUTES = {}
 
 
-def map_prize(P, routes=None):
-    """What copying the map is worth to a copier: bounded by rebuilding it, rebuild cost per route x routes
-    (nobody pays more to read routes through seats than to learn them again). Replaces the flat $100k placeholder."""
-    return (map_routes(P) if routes is None else routes) * route_rebuild(P)
+def _fw_routes(P):
+    """Routes per month from the central (noise-free) flywheel path: map growth tied to agents' paid use."""
+    k = tuple(sorted((a, b) for a, b in P.items() if a != "map.growth"))
+    if k not in _FW_ROUTES:
+        if len(_FW_ROUTES) > 2000:
+            _FW_ROUTES.clear()
+        _FW_ROUTES[k] = flywheel_path({**P, "flywheel.noise_vol": 0.0}, False, False)["routes"]
+    return _FW_ROUTES[k]
+
+
+def map_sites(P, t=0):
+    """sites(t): month 0 is today's indexed count (map.sites0); t = CEILING is the indexable web (map.ceiling_sites)."""
+    if t == CEILING:
+        return float(P["map.ceiling_sites"])
+    if P["map.growth"] == "flywheel":
+        r = _fw_routes(P)
+        return r[min(int(t), len(r) - 1)] / P["map.routes_per_site"]
+    return sites_at(t, P["map.sites0"], P["map.ceiling_sites"], P["map.midpoint_months"], P["map.shape"])
+
+
+def map_routes(P, t=0):
+    """R(t) = sites(t) x routes per site (measured 1.18-3.12, swept)."""
+    return map_sites(P, t) * P["map.routes_per_site"]
+
+
+def map_holders(P, t=0):
+    """Honest seat positions N(t): seats.honest_seats at month 0, growing as (sites(t) / sites0)^seats.holder_growth."""
+    return P["seats.honest_seats"] * (map_sites(P, t) / P["map.sites0"]) ** P["seats.holder_growth"]
+
+
+def routes_per_holder(P, t=0):
+    """k(t) = 5 R(t) / N(t): routes whose key shares one honest position holds."""
+    return P["seats.holders"] * map_routes(P, t) / map_holders(P, t)
+
+
+REGIMES = ("scripted", "model")
+
+
+def route_rebuild(P, regime=None):
+    """Measured cost to learn one route again (35 live sites, 26 Oct 2026): scripted engine, or a model driving."""
+    return P["mapvalue.rebuild_" + (regime or P["mapvalue.regime"]) + "_usd"]
+
+
+def map_prize(P, t=0, regime=None):
+    """What copying the map is worth to a copier at month t: bounded by rebuilding it, R(t) x rebuild cost per route
+    (nobody pays more to read routes through seats than to learn them again)."""
+    return map_routes(P, t) * route_rebuild(P, regime)
+
+
+def map_peak(P):
+    """Month in 0..horizon with the most routes (the largest prize a fixed stake must cover); logistic: the last."""
+    return max(range(horizon(P) + 1), key=lambda t: map_routes(P, t))
+
+
+def map_replacement(P, t=0, regime=None):
+    """Q9 (a): relearn the month-t map at the measured rebuild cost; upkeep at market.upkeep_usd_route_month."""
+    per_route, routes = route_rebuild(P, regime), map_routes(P, t)
+    return {"routes": routes, "per_route": per_route, "one_off": routes * per_route,
+            "upkeep_month": routes * P["market.upkeep_usd_route_month"]}
 
 
 def map_revenue(agents, calls, price, share, months, margin):
@@ -400,19 +487,20 @@ FW_KEYS = ("month", "contributors", "routes", "coverage", "agents", "paid", "rel
            "stake_unb", "stake_usd", "map_usd", "ratio", "fault", "earn", "founder_capture", "maintained")
 
 
-def flywheel_path(P, fault=True):
+def flywheel_path(P, fault=True, security=True):
     """Monthly flywheel. Issuance per verified paid dollar draws contributors (pay per
     contributor against entry cost / payback), contributors add routes (thinning as the
     reachable web fills) and maintain them, demand coverage (Zipf) and quality draw agents
     (logistic), paid use x value band / circulating UNB sets the anchor price, a momentum
     premium and seeded shocks move price around it, earned UNB staked by non-insiders is
-    seat stake, and CoC/PfC is Q8/Q9's worst case against the map's rebuild cost (routes x rebuild per route)."""
+    seat stake, and CoC/PfC is Q8/Q9's worst case against the map's rebuild cost (routes x rebuild per route). The
+    reachable web is map.ceiling_sites and the map starts at map.sites0. security=False skips CoC/PfC (map growth only)."""
     g = lambda k: P["flywheel." + k]
     T, sp = int(g("months")), g("speed")
     p0, depth0, fee = P["supply.launch_price"], P["pool.depth_usd"], P["fees.fee_usd"]
     c, s_site, h = SPLITS[P["fees.split"]][:3]
-    reach, zs, rps = g("reachable_sites"), g("web_zipf_s"), P["market.routes_per_site"]
-    routes = P["market.sites"] * rps
+    reach, zs, rps = P["map.ceiling_sites"], g("web_zipf_s"), P["map.routes_per_site"]
+    routes = P["map.sites0"] * rps
     founder_routes = P["market.founder_share"] * routes
     C = max(0.0, P["market.contributors"] - 1.0)
     A = P["market.agents"]
@@ -462,7 +550,8 @@ def flywheel_path(P, fault=True):
         H = stake * p
         depth = depth0 * math.sqrt(p / p0)
         V = routes * per_route
-        r = coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0.0, t_, n_)[0] if H > 0 else 0.0
+        r = coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0.0, t_, n_)[0] \
+            if H > 0 and security else 0.0
         fr = (coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_fault"], P["attack.attack_price_impact"],
                       t_, n_)[0] if H > 0 else 0.0) if fault else 0.0
         earn = (c * (1 - frs) * paid + o_rel * rel * p) / max(C, 1.0)
@@ -498,7 +587,7 @@ def fw_summary(path, margin, after=12):
 
 
 def pos_headline(P):
-    H, V = P["pos.honest_stake_usd"], map_prize(P)
+    H, V = P["pos.honest_stake_usd"], map_prize(P, map_peak(P))
     depth, fee, apr = P["pool.depth_usd"], P["fees.pool_fee"], P["identity.capital_apr"]
     t, n, share = P["seats.threshold"], P["seats.holders"], P["seats.target_route_share"]
     hold = 30 * P["attack.hold_months"]
@@ -540,9 +629,11 @@ def headline(P):
     split = SPLITS[P["fees.split"]]
     q5 = seat_capture(P["seats.honest_seats"], P["seats.target_route_share"], P["seats.seat_bond_usd"],
                       P["pool.depth_usd"], P["fees.pool_fee"], P["seats.threshold"], P["seats.holders"])
-    q6 = cold_start(P["market.agents"], P["fees.fee_usd"], P["market.sites"], P["market.routes_per_site"],
-                    P["market.routes_per_agent_month"], P["market.zipf_s"], P["gas.write_usd"],
-                    P["market.contributors"], P["market.founder_share"], P["market.holder_nodes"], split)
+    pk = map_peak(P)
+    q6 = {f"m{t}": cold_start(P["market.agents"], P["fees.fee_usd"], map_sites(P, t), P["map.routes_per_site"],
+                              P["market.routes_per_agent_month"], P["market.zipf_s"], P["gas.write_usd"],
+                              P["market.contributors"], P["market.founder_share"], P["market.holder_nodes"], split)
+          for t in (0, pk)}
     crash = price_path("crash", crash=P["shock.crash"])
     q4 = {}
     for mode in ("usd_anchored", "unb_proportional"):
@@ -566,10 +657,13 @@ def headline(P):
         "unb_after_crash": bond_attack_cost(bond, P["attack.p_detect"], P["attack.attack_price_impact"], "unb",
                                             False, P["shock.crash"]),
     }
-    pad = refund_padding(2000, P["fees.fee_usd"], split[2] if split[2] > 0 else 0.0,
+    pad = refund_padding(max(1, round(map_routes(P, pk))), P["fees.fee_usd"], split[2] if split[2] > 0 else 0.0,
                          P["refund.max_fail_rate"], P["refund.min_lines"], P["gas.write_usd"],
                          P["gas.lines_per_claim"])
-    return {"map": {"routes": map_routes(P), "rebuild_per_route": route_rebuild(P), "prize": map_prize(P)},
+    curve = {("ceiling" if t == CEILING else f"m{t}"): {
+        "sites": map_sites(P, t), "routes": map_routes(P, t), "holders": map_holders(P, t), "k": routes_per_holder(P, t),
+        **{f"prize_{r}": map_prize(P, t, r) for r in REGIMES}} for t in MAP_MONTHS + (CEILING,)}
+    return {"map": {"peak_month": pk, "rebuild_per_route": route_rebuild(P), "prize": map_prize(P, pk), "curve": curve},
             "q5": q5, "q6": q6, "q4": q4, "pos": pos_headline(P),
             "q2": {"final_price": q2["final_price"], "min_price": q2["min_price"], "raised_usd": q2["raised_usd"],
                    "deadline": issuance_deadline(**iss)},

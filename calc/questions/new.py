@@ -1,7 +1,7 @@
 """Failure modes no earlier question covered, found while building and sweeping the calculator."""
 import math
 
-from ..headline import SPLITS, cp_round_trip, refund_padding
+from ..headline import SPLITS, cp_round_trip, map_peak, map_routes, refund_padding
 from ..models import accumulate, id_cost
 from ..registry import num, pct, question, Result, table, usd
 
@@ -31,16 +31,18 @@ def n1(P):
           margin=lambda P: SPLITS[P["fees.split"]][2] - 1e-9, source="calculator, Annex D vs A23/§6")
 def n2(P):
     rows = []
+    R = max(1, round(map_routes(P, map_peak(P))))
     for s in SPLITS:
         h = SPLITS[s][2]
-        pad = refund_padding(2000, P["fees.fee_usd"], h, P["refund.max_fail_rate"], P["refund.min_lines"],
+        pad = refund_padding(R, P["fees.fee_usd"], h, P["refund.max_fail_rate"], P["refund.min_lines"],
                              P["gas.write_usd"], P["gas.lines_per_claim"])
         rows.append((s, pct(h), usd(h * P["fees.fee_usd"]), usd(pad["cost"]), "yes" if h > 0 else "no holders (E6)"))
     return Result(answer=("Under either fork a failed line pays nothing (the constitution's 'every failed line pays the holders' "
-                          "share' becomes zero), copying 2,000 bodies by padding costs only gas, and no route attracts a "
-                          "key-share holder (E6). Choosing a fork means redesigning holding and the refund right's floor."),
+                          f"share' becomes zero), copying the map's {num(R)} bodies (month {map_peak(P)}) by padding costs only "
+                          "gas, and no route attracts a key-share holder (E6). Choosing a fork means redesigning holding and "
+                          "the refund right's floor."),
                   verdict="holds" if SPLITS[P["fees.split"]][2] > 0 else "breaks", metric=SPLITS[P["fees.split"]][2],
-                  table=table(["split", "holder share", "a failed line pays", "copy 2,000 bodies by padding", "holders"], rows))
+                  table=table(["split", "holder share", "a failed line pays", f"copy {num(R)} bodies by padding", "holders"], rows))
 
 
 @question("N3", "new", "Dump-then-buy: when does a borrowed dump make seat bonds free?",

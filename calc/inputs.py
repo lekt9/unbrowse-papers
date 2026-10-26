@@ -7,31 +7,26 @@ from .params import CLASSES
 from .undecided import fmt, settle
 
 HERE = pathlib.Path(__file__).resolve().parent
-# Inputs removed on 26 Oct 2026 and what they were, for the before / after count.
+# Count per class in params.toml at 4316407 (26 Oct 2026, before map size became a function of time), parsed from
+# `git show 4316407:calc/params.toml`. Hardcoded so the before column does not drift as the file changes.
+BEFORE_SHA = "4316407"
+BEFORE = {"MEASURED": 11, "DOCUMENTED": 44, "DECIDED": 20, "UNMEASURED": 75, "MODEL": 5}
+# Inputs removed at that step and what they were.
 REMOVED = {
-    "mapvalue.usd": ("UNMEASURED", "flat $100k map-copy value, a placeholder; replaced by rebuild cost x routes"),
-    "mapvalue.learn_actions": ("UNMEASURED", "60 browser actions per learning session; replaced by measured learn_session_s"),
+    "market.sites": ("MEASURED", "641 live sites used as a fixed map size; now map.sites0, the month-0 value of sites(t)"),
+    "market.routes_per_site": ("MEASURED", "moved to map.routes_per_site (same value and range)"),
+    "flywheel.reachable_sites": ("UNMEASURED", "1M reachable sites, unsourced; replaced by map.ceiling_sites (Netcraft, "
+                                               "Common Crawl, Verisign)"),
+    "mapvalue.attempts_per_route": ("MEASURED", "2.38 attempts per kept route (Sept eval); replaced by the measured rebuild cost"),
+    "mapvalue.llm_usd_attempt": ("MEASURED", "$0.159 model cost per attempt; replaced by the measured rebuild cost"),
+    "mapvalue.learn_session_s": ("MEASURED", "41.4 s per learn session; replaced by the measured rebuild cost"),
+    "mapvalue.browser_usd_hour": ("MEASURED", "$0.09 a browser hour; replaced by the measured rebuild cost"),
 }
-
-
-def before_class(k, m):
-    w = m.get("was")
-    if w is None:
-        return m["cls"]
-    first = w.split()[0]
-    return first if first in CLASSES else None          # "new; ..." -> did not exist
 
 
 def counts(P):
     after = collections.Counter(m["cls"] for m in P.meta.values())
-    before = collections.Counter()
-    for k, m in P.meta.items():
-        c = before_class(k, m)
-        if c and not k.startswith("ring."):
-            before[c] += 1
-    for k, (c, _) in REMOVED.items():
-        before[c] += 1
-    return before, after
+    return collections.Counter(BEFORE), after
 
 
 def _range(P, k):
@@ -63,13 +58,16 @@ def render(P, und=None, R=None):
          "| UNMEASURED | nobody has measured or decided it; the range is a search interval for the UNDECIDED pass, not an "
          "estimate; *settle* says whether a measurement or a decision fixes it |",
          "| MODEL | a simulation setting (seed, scenario switch), not an economic input |", "",
-         "## Count per class", "", "| class | before (a6ec6ef, 26 Oct) | now |", "|---|---|---|"]
+         "## Count per class", "", f"| class | before ({BEFORE_SHA}, 26 Oct) | now |", "|---|---|---|"]
     for c in CLASSES:
         L.append(f"| {c} | {before.get(c, 0)} | {after.get(c, 0)} |")
     L.append(f"| total | {sum(before.values())} | {sum(after.values())} |")
-    L += ["", "Before = the same rules applied to the a6ec6ef file, where 79 entries were tagged `assumption`. Removed: "
-          + "; ".join(f"`{k}` ({c}: {w})" for k, (c, w) in REMOVED.items()) + ". Added: `mapvalue.learn_session_s` "
-          "(measured) and `[ring]` (one documented write cost, two Monte Carlo settings).", "",
+    L += ["", f"Before = params.toml at {BEFORE_SHA}, the commit before map size became a function of time. Removed: "
+          + "; ".join(f"`{k}` ({c}: {w})" for k, (c, w) in REMOVED.items()) + ". Added: `[map]` (`sites0` and "
+          "`ceiling_sites` measured with sources, `routes_per_site` moved, `midpoint_months`, `shape` and `growth` "
+          "unmeasured and swept), `seats.holder_growth` (unmeasured), `mapvalue.rebuild_scripted_usd` and "
+          "`mapvalue.rebuild_model_usd` (measured, 35 live sites, 26 Oct 2026) and `mapvalue.regime` (unmeasured, both "
+          "shown).", "",
           "## Changed on 26 Oct 2026", "", "| input | was | now | source |", "|---|---|---|---|"]
     for k, m in P.meta.items():
         if "was" in m:

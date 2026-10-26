@@ -3,7 +3,7 @@ import math
 import pathlib
 
 from .. import legacy
-from ..headline import cold_start, refund_padding, seats_needed, SPLITS
+from ..headline import map_peak, map_routes, refund_padding, seats_needed, SPLITS
 from ..models import Pool, id_cost, reserve_sale_impact, vested
 from ..registry import num, pct, question, Result, table, usd
 
@@ -30,9 +30,7 @@ def s0(P):
           "outer layer", source=SRC)
 def s1(P):
     old = legacy.s1_rows()[0]
-    d = cold_start(P["market.agents"], P["fees.fee_usd"], P["market.sites"], P["market.routes_per_site"],
-                   P["market.routes_per_agent_month"], P["market.zipf_s"], P["gas.write_usd"], P["market.contributors"],
-                   P["market.founder_share"], P["market.holder_nodes"], SPLITS[P["fees.split"]])
+    d = {"gross": P["market.agents"] * P["market.routes_per_agent_month"] * P["fees.fee_usd"]}   # Q6's gross, any map size
     need = 100_000 / (P["fees.fee_usd"] * P["market.routes_per_agent_month"])
     return Result(
         answer=(f"{usd(old['net'])}/month at $0.0001 becomes {usd(d['gross'])}/month at {usd(P['fees.fee_usd'])}: 100x, still "
@@ -95,25 +93,39 @@ def s4(P):
                   verdict="breaks (if adopted)", metric=500 / cost)
 
 
+def _routes(P, t=None):
+    return max(1, round(map_routes(P, map_peak(P) if t is None else t)))
+
+
 @question("S5", "redteam", "Free-riding by fail-marking under the earned refund right",
           "Fresh ids now pay on fetch. Can a copier still take the map cheaply?",
           ["refund.max_fail_rate", "refund.min_lines", "fees.fee_usd", "gas.write_usd", "gas.lines_per_claim", "fees.split"],
-          "cost to copy 2,000 route bodies as a share of paying for them", ">= 75% (the paper's 25% bound)",
+          "cost to copy the whole map (its largest size within 60 months) as a share of paying for it",
+          ">= 75% (the paper's 25% bound)",
           assumptions=["The copier builds the refund right with self-paid lines (free, A16) and keeps padding with "
-                       "self-paid lines so its failure rate stays at 25% while every foreign line is marked failed."],
-          margin=lambda P: (1 - refund_padding(2000, P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
+                       "self-paid lines so its failure rate stays at 25% while every foreign line is marked failed.",
+                       "The map is R(t) routes (M1), not the red team's fixed 2,000; the result is shown at each checkpoint."],
+          margin=lambda P: (1 - refund_padding(_routes(P), P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
                                                P["refund.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])["avoided_share"]) - 0.75,
           knobs=[("refund.max_fail_rate", 0.05, 0.5), ("fees.fee_usd", 0.0001, 0.1)], source=SRC)
 def s5(P):
-    r = refund_padding(2000, P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"], P["refund.min_lines"],
-                       P["gas.write_usd"], P["gas.lines_per_claim"])
+    from .map import POINTS
+    pad = lambda n: refund_padding(n, P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
+                                   P["refund.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])
+    R = _routes(P)
+    r = pad(R)
+    rows = [(lab, num(_routes(P, t)), usd(pad(_routes(P, t))["cost"]), usd(pad(_routes(P, t))["full_price"]),
+             pct(pad(_routes(P, t))["avoided_share"], 1)) for lab, t in POINTS]
     return Result(
-        answer=(f"Fresh ids get nothing free now. But one id with a self-paid record copies all 2,000 bodies for "
+        table=table(["when", "routes", "copy cost by padding", "paying for every body", "avoided"], rows),
+        answer=(f"Fresh ids get nothing free now. But one id with a self-paid record copies all {num(R)} bodies of the "
+                f"month-{map_peak(P)} map for "
                 f"{usd(r['cost'])} instead of {usd(r['full_price'])} ({pct(r['avoided_share'])} avoided), padding with "
                 f"{num(r['padding_lines'])} free self-paid lines; it takes 2 epochs instead of 2 hours. The 25% bound "
                 f"(Lean `refund_avoidance_bounded`) is true of all its lines, self-paid ones included, not of what it owes others."),
         verdict="breaks", metric=1 - r["avoided_share"],
-        changed=[("S5 copy 2,000 routes", "free in ~2 h (2,500 sponsored ids)", f"{usd(r['cost'])} in 2 epochs, one id")])
+        changed=[("S5 copy the map", "2,000 routes free in ~2 h (2,500 sponsored ids)",
+                  f"{num(R)} routes (month {map_peak(P)}) for {usd(r['cost'])} in 2 epochs, one id")])
 
 
 @question("S6", "redteam", "UNB falls 80%: pledge re-trigger under Draft 51",

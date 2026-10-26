@@ -45,9 +45,7 @@ def earned_path(P, agents, months=24, fee=None):
     """Monthly earned-only release at the Q6 demand for `agents`; staked UNB by founder and
     by everyone else. Founder stakes all of its share; others stake earned.stake_share."""
     fee = P["fees.fee_usd"] if fee is None else fee
-    paid = cold_start(agents, fee, P["market.sites"], P["market.routes_per_site"], P["market.routes_per_agent_month"],
-                      P["market.zipf_s"], P["gas.write_usd"], P["market.contributors"], P["market.founder_share"],
-                      P["market.holder_nodes"], SPLITS[P["fees.split"]])["gross"]
+    paid = agents * P["market.routes_per_agent_month"] * fee          # Q6's gross; does not depend on map size
     sp = earned_split(P)
     founder = others = released = burned = 0.0
     out = []
