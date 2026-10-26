@@ -1,7 +1,7 @@
 """Core formulas, kept small and loop-only so calc/index.html can mirror them in JS.
 
 Everything here takes plain numbers and returns plain numbers or dicts of them.
-tests/test_js_parity.py runs the JS copy in index.html on 5 fixed parameter sets
+tests/test_js_parity.py runs the JS copy in index.html on fixed parameter sets
 and checks it against these functions. Change one, change the other.
 """
 import math
@@ -334,6 +334,135 @@ def map_revenue(agents, calls, price, share, months, margin):
     return agents * calls * price * share * months * margin
 
 
+# ------------------------------------------------------------ token flywheel (F1-F6)
+def lcg_normals(seed, n):
+    """Park-Miller minimal standard generator; each draw sums 12 uniforms minus 6. Integer
+    steps stay under 2^53, so JS doubles give the same shocks."""
+    x = int(seed) % 2147483647 or 1
+    out = []
+    for _ in range(n):
+        s = 0.0
+        for _ in range(12):
+            x = x * 48271 % 2147483647
+            s += x / 2147483647
+        out.append(s - 6.0)
+    return out
+
+
+def zipf_mass(k, s):
+    """Integral approximation of sum_{i<=k} i^-s: share of demand on the k most used sites, unnormalised."""
+    if k <= 1:
+        return max(k, 0.0)
+    if s == 1:
+        return 1 + math.log(k)
+    return 1 + (k ** (1 - s) - 1) / (1 - s)
+
+
+FW_KEYS = ("month", "contributors", "routes", "coverage", "agents", "paid", "released", "circ", "price", "anchor",
+           "stake_unb", "stake_usd", "map_usd", "ratio", "fault", "earn", "founder_capture", "maintained")
+
+
+def flywheel_path(P, fault=True):
+    """Monthly flywheel. Issuance per verified paid dollar draws contributors (pay per
+    contributor against entry cost / payback), contributors add routes (thinning as the
+    reachable web fills) and maintain them, demand coverage (Zipf) and quality draw agents
+    (logistic), paid use x value band / circulating UNB sets the anchor price, a momentum
+    premium and seeded shocks move price around it, earned UNB staked by non-insiders is
+    seat stake, and CoC/PfC is Q8/Q9's worst case against Q9's map value."""
+    g = lambda k: P["flywheel." + k]
+    T, sp = int(g("months")), g("speed")
+    p0, depth0, fee = P["supply.launch_price"], P["pool.depth_usd"], P["fees.fee_usd"]
+    c, s_site, h = SPLITS[P["fees.split"]][:3]
+    reach, zs, rps = g("reachable_sites"), g("web_zipf_s"), P["market.routes_per_site"]
+    routes = P["market.sites"] * rps
+    founder_routes = P["market.founder_share"] * routes
+    C = max(0.0, P["market.contributors"] - 1.0)
+    A = P["market.agents"]
+    circ = g("launch_float_unb")
+    Sc = So = Sf = 0.0
+    per_route = map_replacement(1, P["mapvalue.learn_actions"], P["mapvalue.browser_step_ms"], P["mapvalue.llm_usd_attempt"],
+                                P["mapvalue.browser_usd_hour"], P["mapvalue.attempts_per_route"], 0.0)["per_route"]
+    t_, n_ = P["seats.threshold"], P["seats.holders"]
+    hold = 30 * P["attack.hold_months"]
+    days = lock_days(P["pos.activation_epochs"], P["attack.hold_months"], P["pos.unbond_epochs"])
+    apr, pfee, otc, rs = P["identity.capital_apr"], P["fees.pool_fee"], P["pos.otc_spread"], P["pos.resample"]
+    reserve = g("entry_cost_usd") / g("payback_months")
+    eps = lcg_normals(g("seed"), T)
+    hm = P["earned.halving_months"]
+    upp = P["issuance.per_paid_usd"] / p0
+    ss = P["earned.stake_share"]
+    band, cm = g("value_band"), int(g("crash_month"))
+    s = 0.0
+    paid_prev = 0.0
+    out = {k: [] for k in FW_KEYS}
+    for t in range(T):
+        sites = routes / rps
+        D = min(1.0, zipf_mass(min(sites, reach), zs) / zipf_mass(reach, zs))
+        m = min(1.0, (founder_routes + C * g("maintain_per_contributor")) / routes)
+        q = g("quality") * (0.5 + 0.5 * m)
+        paid = A * g("calls_full") * D * (g("fee_ref") / fee) ** g("fee_elasticity") * fee
+        budget = P["earned.cap_unb"] / 2 / hm * 0.5 ** (t // hm)
+        rel = budget if g("release_rule") == "schedule" else min(budget, upp * paid)
+        circ += rel
+        if t == cm and g("crash_kind") == "permanent":
+            band = band * (1 + P["shock.crash"])
+        f = max(band * 12 * paid / circ, 1e-15)
+        if t == 0:
+            s = math.log(p0 / f)
+        else:
+            gr = math.log(paid / paid_prev) if paid > 0 and paid_prev > 0 else 0.0
+            s = g("hype_persist") * s + g("hype_gain") * gr + g("noise_vol") * eps[t]
+        if t == cm and g("crash_kind") == "transient":
+            s += math.log(1 + P["shock.crash"])
+        p = f * math.exp(s)
+        frs = min(1.0, founder_routes / routes)
+        f_rel = min(g("founder_cap"), c * frs)
+        o_rel = c - f_rel
+        Sc += rel * o_rel * ss
+        So += rel * (h + s_site * P["market.site_claim_rate"]) * ss
+        Sf += rel * f_rel
+        stake = Sc + So + (Sf if g("founder_in_seats") else 0.0)
+        H = stake * p
+        depth = depth0 * math.sqrt(p / p0)
+        V = max(routes * per_route,
+                map_revenue(A, P["mapvalue.hosted_calls_agent_month"], P["fees.hosted_price_usd"],
+                            P["mapvalue.competitor_share"], P["mapvalue.horizon_months"], P["mapvalue.margin"])
+                + P["mapvalue.competitor_share"] * P["mapvalue.horizon_months"] * paid)
+        r = coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0.0, t_, n_)[0] if H > 0 else 0.0
+        fr = (coc_pfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_fault"], P["attack.attack_price_impact"],
+                      t_, n_)[0] if H > 0 else 0.0) if fault else 0.0
+        earn = (c * (1 - frs) * paid + o_rel * rel * p) / max(C, 1.0)
+        xe = (earn / reserve) ** g("elasticity")
+        sx = xe / (1 + xe)
+        new = (g("organic_contributors") + g("contributor_speed") * C) * sp * sx * max(0.0, 1 - C / g("contributor_pool"))
+        leave = min(C, 2 * g("churn") * C * (1 - sx))
+        if C > 0:
+            Sc = Sc * (1 - leave / C)
+        added = C * g("routes_per_contributor_month") * max(0.0, 1 - sites / reach)
+        lost = g("route_decay") * routes * (1 - m)
+        for k, v in zip(FW_KEYS, (t, C, routes, D, A, paid, rel, circ, p / p0, f / p0, stake, H, V, r, fr, earn,
+                                  committee_capture(Sf / stake, t_, n_) if g("founder_in_seats") and stake > 0 else 0.0, m)):
+            out[k].append(v)
+        C = C + new - leave
+        routes = max(1.0, routes + added - lost)
+        K = g("agent_market") * D * q
+        A = max(0.7 * A, A + g("agent_speed") * sp * A * (1 - A / K))
+        paid_prev = paid
+    return out
+
+
+def fw_summary(path, margin, after=12):
+    """Lowest CoC/PfC, its month, first and last month below the margin (-1 if never)."""
+    r = path["ratio"]
+    lo = min(range(len(r)), key=lambda i: r[i])
+    tail = r[after:] if len(r) > after else r
+    below = [i for i, x in enumerate(r) if x < margin]
+    return {"min_ratio": r[lo], "min_month": lo, "min_after": min(tail), "first_below": below[0] if below else -1,
+            "last_below": below[-1] if below else -1, "final_ratio": r[-1], "final_price": path["price"][-1],
+            "final_contributors": path["contributors"][-1], "final_agents": path["agents"][-1],
+            "final_map": path["map_usd"][-1], "final_stake": path["stake_usd"][-1], "min_fault": min(path["fault"])}
+
+
 def pos_headline(P):
     H, V = P["pos.honest_stake_usd"], P["mapvalue.usd"]
     depth, fee, apr = P["pool.depth_usd"], P["fees.pool_fee"], P["identity.capital_apr"]
@@ -409,4 +538,4 @@ def headline(P):
     return {"q5": q5, "q6": q6, "q4": q4, "pos": pos_headline(P),
             "q2": {"final_price": q2["final_price"], "min_price": q2["min_price"], "raised_usd": q2["raised_usd"],
                    "deadline": issuance_deadline(**iss)},
-            "q1": q1, "pad": pad}
+            "q1": q1, "pad": pad, "fw": fw_summary(flywheel_path(P), P["pos.coc_pfc_margin"])}

@@ -26,6 +26,9 @@
   td, th { border-bottom: 1px solid var(--line); padding: 3px 6px; text-align: left; }
   .ans { margin: 4px 0 8px; }
   button { font: inherit; padding: 4px 10px; }
+  polyline.ratio { stroke: #111; stroke-width: 2; } polyline.fault { stroke: #7a9cc6; stroke-width: 1.5; stroke-dasharray: 4 3; }
+  polyline.noisy { stroke: #999; stroke-width: 1; }
+  main > * { min-width: 0; } .scroll { overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -70,6 +73,38 @@
       <label>Insiders barred from seats
         <select name="pos.insider_ban"><option value="false">no</option><option value="true">yes</option></select></label>
     </fieldset>
+    <fieldset><legend>Token flywheel (F1-F6)</legend>
+      <label>Flywheel speed <output data-for="flywheel.speed"></output>
+        <input type="range" name="flywheel.speed" data-log="1" min="-0.6" max="0.6" step="0.01"></label>
+      <label>Value band (token value / annual paid use) <output data-for="flywheel.value_band"></output>
+        <input type="range" name="flywheel.value_band" data-log="1" min="0.7" max="3" step="0.01"></label>
+      <label>Agent market <output data-for="flywheel.agent_market"></output>
+        <input type="range" name="flywheel.agent_market" data-log="1" data-int="1" min="4" max="8" step="0.05"></label>
+      <label>Reachable sites <output data-for="flywheel.reachable_sites"></output>
+        <input type="range" name="flywheel.reachable_sites" data-log="1" data-int="1" min="4" max="7" step="0.05"></label>
+      <label>Share of earned UNB staked <output data-for="earned.stake_share"></output>
+        <input type="range" name="earned.stake_share" min="0.05" max="1" step="0.01"></label>
+      <label>Founder cap on each release <output data-for="flywheel.founder_cap"></output>
+        <input type="range" name="flywheel.founder_cap" min="0.01" max="0.48" step="0.01"></label>
+      <label>Issuance per paid $ (at launch price) <output data-for="issuance.per_paid_usd"></output>
+        <input type="range" name="issuance.per_paid_usd" data-log="1" min="-1" max="1" step="0.05"></label>
+      <label>Chance a key read is attributed and slashed <output data-for="pos.p_detect_read"></output>
+        <input type="range" name="pos.p_detect_read" min="0" max="0.9" step="0.05"></label>
+      <label>Contributor churn a month <output data-for="flywheel.churn"></output>
+        <input type="range" name="flywheel.churn" min="0" max="0.2" step="0.005"></label>
+      <label>Committee resampling
+        <select name="pos.resample"><option value="version">per version</option><option value="epoch">per epoch</option></select></label>
+      <label>Release rule
+        <select name="flywheel.release_rule"><option value="paid">per verified paid $</option><option value="schedule">schedule (Helium-style)</option></select></label>
+      <label>Crash month (-1 = none) <output data-for="flywheel.crash_month"></output>
+        <input type="range" name="flywheel.crash_month" data-int="1" min="-1" max="59" step="1"></label>
+      <label>Crash kind
+        <select name="flywheel.crash_kind"><option value="transient">transient (premium)</option><option value="permanent">permanent (band re-rates)</option></select></label>
+      <label>Price noise a month <output data-for="flywheel.noise_vol"></output>
+        <input type="range" name="flywheel.noise_vol" min="0" max="0.5" step="0.01"></label>
+      <label>Shock seed <output data-for="flywheel.seed"></output>
+        <input type="range" name="flywheel.seed" data-int="1" min="1" max="40" step="1"></label>
+    </fieldset>
     <fieldset><legend>Bonds and shocks (Q1, Q4)</legend>
       <label>Bond k (months of earnings) <output data-for="pledge.k_months"></output>
         <input type="range" name="pledge.k_months" min="0.5" max="10" step="0.1"></label>
@@ -106,7 +141,8 @@
  "issuance.cap_unb": 200000000, "issuance.per_paid_usd": 1.0, "issuance.seller_share": 0.8, "demand.start_usd_month": 200,
  "demand.arrival_month": 6, "demand.growth_month": 0.25, "attack.p_detect": 0.5, "attack.attack_price_impact": 0.1,
  "refund.max_fail_rate": 0.25, "refund.min_lines": 20,
- "seats.mode": "record", "seats.fixed_bond_usd": 50.0, "identity.capital_apr": 0.1, "identity.domain_usd_year": 10.0, "attack.hold_months": 1.0, "lending.available": false, "lending.borrow_share_supply": 0.05, "lending.borrow_apr": 0.2, "supply.total_unb": 1000000000, "supply.treasury_share": 0.3, "supply.fdry_share": 0.1, "supply.reserve_share": 0.1, "treasury.cliff_months": 12, "treasury.linear_months": 36, "mapvalue.usd": 100000, "pos.honest_stake_usd": 50000, "pos.attacker_share": 0.5, "pos.resample": "version", "pos.activation_epochs": 7, "pos.unbond_epochs": 30, "pos.operator_cap": 0.02, "pos.p_detect_fault": 0.9, "pos.p_detect_read": 0.0, "pos.otc_spread": 0.1, "pos.coc_pfc_margin": 1.5, "pos.lst_share": 0.29, "pos.leak_half_epochs": 30, "pos.eject_below": 0.5, "pos.insider_ban": false, "pos.public_stake_share": 0.5}
+ "seats.mode": "record", "seats.fixed_bond_usd": 50.0, "identity.capital_apr": 0.1, "identity.domain_usd_year": 10.0, "attack.hold_months": 1.0, "lending.available": false, "lending.borrow_share_supply": 0.05, "lending.borrow_apr": 0.2, "supply.total_unb": 1000000000, "supply.treasury_share": 0.3, "supply.fdry_share": 0.1, "supply.reserve_share": 0.1, "treasury.cliff_months": 12, "treasury.linear_months": 36, "mapvalue.usd": 100000, "pos.honest_stake_usd": 50000, "pos.attacker_share": 0.5, "pos.resample": "version", "pos.activation_epochs": 7, "pos.unbond_epochs": 30, "pos.operator_cap": 0.02, "pos.p_detect_fault": 0.9, "pos.p_detect_read": 0.0, "pos.otc_spread": 0.1, "pos.coc_pfc_margin": 1.5, "pos.lst_share": 0.29, "pos.leak_half_epochs": 30, "pos.eject_below": 0.5, "pos.insider_ban": false, "pos.public_stake_share": 0.5,
+ "flywheel.months": 60, "flywheel.seed": 7, "flywheel.speed": 1.0, "flywheel.value_band": 20.0, "flywheel.launch_float_unb": 100000000, "flywheel.hype_persist": 0.85, "flywheel.hype_gain": 1.0, "flywheel.noise_vol": 0.15, "flywheel.contributor_speed": 0.15, "flywheel.organic_contributors": 2.0, "flywheel.entry_cost_usd": 600.0, "flywheel.payback_months": 6.0, "flywheel.elasticity": 1.0, "flywheel.churn": 0.05, "flywheel.contributor_pool": 100000, "flywheel.routes_per_contributor_month": 20.0, "flywheel.maintain_per_contributor": 500.0, "flywheel.route_decay": 0.05, "flywheel.reachable_sites": 1000000, "flywheel.web_zipf_s": 0.9, "flywheel.quality": 0.85, "flywheel.agent_market": 1000000, "flywheel.agent_speed": 0.15, "flywheel.calls_full": 60.0, "flywheel.fee_ref": 0.01, "flywheel.fee_elasticity": 0.5, "flywheel.founder_cap": 0.1, "flywheel.founder_in_seats": false, "flywheel.release_rule": "paid", "flywheel.crash_month": -1, "flywheel.crash_kind": "transient", "earned.cap_unb": 1000000000, "earned.halving_months": 48, "earned.stake_share": 0.5, "mapvalue.learn_actions": 60, "mapvalue.browser_step_ms": 3404, "mapvalue.llm_usd_attempt": 0.5, "mapvalue.browser_usd_hour": 0.1, "mapvalue.attempts_per_route": 3, "mapvalue.hosted_calls_agent_month": 1000, "mapvalue.competitor_share": 0.25, "mapvalue.horizon_months": 12, "mapvalue.margin": 0.9, "fees.hosted_price_usd": 0.001}
 </script>
 
 <script id="model">
@@ -228,6 +264,78 @@ function minSeatStake(map, margin, depth, fee, apr, days, otc, rs, hold, pd, imp
   for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (f(Math.pow(10, mid)) < margin) lo = mid; else hi = mid; }
   return Math.pow(10, hi);
 }
+function lcgNormals(seed, n) {
+  let x = Math.trunc(seed) % 2147483647; if (x === 0) x = 1; const out = [];
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < 12; j++) { x = x * 48271 % 2147483647; s += x / 2147483647; } out.push(s - 6); }
+  return out;
+}
+function zipfMass(k, s) { if (k <= 1) return Math.max(k, 0); if (s === 1) return 1 + Math.log(k); return 1 + (Math.pow(k, 1 - s) - 1) / (1 - s); }
+function mapReplacement(routes, actions, stepMs, llm, browserHour, attempts, upkeep) {
+  const hours = actions * stepMs / 3.6e6; const per = attempts * (llm + hours * browserHour);
+  return {per_route: per, one_off: routes * per, browser_hours: routes * attempts * hours, upkeep_month: routes * upkeep};
+}
+function mapRevenue(agents, calls, price, share, months, margin) { return agents * calls * price * share * months * margin; }
+const FW_KEYS = ["month", "contributors", "routes", "coverage", "agents", "paid", "released", "circ", "price", "anchor",
+  "stake_unb", "stake_usd", "map_usd", "ratio", "fault", "earn", "founder_capture", "maintained"];
+function flywheelPath(P, fault) {
+  fault = fault ?? true; const g = k => P["flywheel." + k];
+  const T = Math.trunc(g("months")), sp = g("speed"), p0 = P["supply.launch_price"], depth0 = P["pool.depth_usd"], fee = P["fees.fee_usd"];
+  const [c, sSite, h] = SPLITS[P["fees.split"]]; const reach = g("reachable_sites"), zs = g("web_zipf_s"), rps = P["market.routes_per_site"];
+  let routes = P["market.sites"] * rps; const founderRoutes = P["market.founder_share"] * routes;
+  let C = Math.max(0, P["market.contributors"] - 1), A = P["market.agents"], circ = g("launch_float_unb"), Sc = 0, So = 0, Sf = 0;
+  const perRoute = mapReplacement(1, P["mapvalue.learn_actions"], P["mapvalue.browser_step_ms"], P["mapvalue.llm_usd_attempt"],
+    P["mapvalue.browser_usd_hour"], P["mapvalue.attempts_per_route"], 0).per_route;
+  const t_ = P["seats.threshold"], n_ = P["seats.holders"], hold = 30 * P["attack.hold_months"];
+  const days = lockDays(P["pos.activation_epochs"], P["attack.hold_months"], P["pos.unbond_epochs"]);
+  const apr = P["identity.capital_apr"], pfee = P["fees.pool_fee"], otc = P["pos.otc_spread"], rs = P["pos.resample"];
+  const reserve = g("entry_cost_usd") / g("payback_months"), eps = lcgNormals(g("seed"), T), hm = P["earned.halving_months"];
+  const upp = P["issuance.per_paid_usd"] / p0, ss = P["earned.stake_share"]; let band = g("value_band"); const cm = Math.trunc(g("crash_month"));
+  let s = 0, paidPrev = 0; const out = {}; for (const k of FW_KEYS) out[k] = [];
+  for (let t = 0; t < T; t++) {
+    const sites = routes / rps;
+    const D = Math.min(1, zipfMass(Math.min(sites, reach), zs) / zipfMass(reach, zs));
+    const m = Math.min(1, (founderRoutes + C * g("maintain_per_contributor")) / routes);
+    const q = g("quality") * (0.5 + 0.5 * m);
+    const paid = A * g("calls_full") * D * Math.pow(g("fee_ref") / fee, g("fee_elasticity")) * fee;
+    const budget = P["earned.cap_unb"] / 2 / hm * Math.pow(0.5, Math.floor(t / hm));
+    const rel = g("release_rule") === "schedule" ? budget : Math.min(budget, upp * paid);
+    circ += rel;
+    if (t === cm && g("crash_kind") === "permanent") band = band * (1 + P["shock.crash"]);
+    const f = Math.max(band * 12 * paid / circ, 1e-15);
+    if (t === 0) s = Math.log(p0 / f);
+    else { const gr = paid > 0 && paidPrev > 0 ? Math.log(paid / paidPrev) : 0; s = g("hype_persist") * s + g("hype_gain") * gr + g("noise_vol") * eps[t]; }
+    if (t === cm && g("crash_kind") === "transient") s += Math.log(1 + P["shock.crash"]);
+    const p = f * Math.exp(s);
+    const frs = Math.min(1, founderRoutes / routes), fRel = Math.min(g("founder_cap"), c * frs), oRel = c - fRel;
+    Sc += rel * oRel * ss; So += rel * (h + sSite * P["market.site_claim_rate"]) * ss; Sf += rel * fRel;
+    const stake = Sc + So + (g("founder_in_seats") ? Sf : 0), H = stake * p, depth = depth0 * Math.sqrt(p / p0);
+    const V = Math.max(routes * perRoute, mapRevenue(A, P["mapvalue.hosted_calls_agent_month"], P["fees.hosted_price_usd"],
+      P["mapvalue.competitor_share"], P["mapvalue.horizon_months"], P["mapvalue.margin"]) + P["mapvalue.competitor_share"] * P["mapvalue.horizon_months"] * paid);
+    const r = H > 0 ? cocPfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_read"], 0, t_, n_)[0] : 0;
+    const fr = fault ? (H > 0 ? cocPfc(H, V, depth, pfee, apr, days, otc, rs, hold, P["pos.p_detect_fault"], P["attack.attack_price_impact"], t_, n_)[0] : 0) : 0;
+    const earn = (c * (1 - frs) * paid + oRel * rel * p) / Math.max(C, 1);
+    const xe = Math.pow(earn / reserve, g("elasticity")), sx = xe / (1 + xe);
+    const nw = (g("organic_contributors") + g("contributor_speed") * C) * sp * sx * Math.max(0, 1 - C / g("contributor_pool"));
+    const leave = Math.min(C, 2 * g("churn") * C * (1 - sx));
+    if (C > 0) Sc = Sc * (1 - leave / C);
+    const added = C * g("routes_per_contributor_month") * Math.max(0, 1 - sites / reach), lost = g("route_decay") * routes * (1 - m);
+    const vals = [t, C, routes, D, A, paid, rel, circ, p / p0, f / p0, stake, H, V, r, fr, earn,
+      g("founder_in_seats") && stake > 0 ? committeeCapture(Sf / stake, t_, n_) : 0, m];
+    FW_KEYS.forEach((k, i) => out[k].push(vals[i]));
+    C = C + nw - leave; routes = Math.max(1, routes + added - lost);
+    const K = g("agent_market") * D * q; A = Math.max(0.7 * A, A + g("agent_speed") * sp * A * (1 - A / K)); paidPrev = paid;
+  }
+  return out;
+}
+function fwSummary(path, margin, after) {
+  after = after ?? 12; const r = path.ratio; let lo = 0; for (let i = 1; i < r.length; i++) if (r[i] < r[lo]) lo = i;
+  const tail = r.length > after ? r.slice(after) : r; const below = []; r.forEach((x, i) => { if (x < margin) below.push(i); });
+  const last = a => a[a.length - 1];
+  return {min_ratio: r[lo], min_month: lo, min_after: Math.min(...tail), first_below: below.length ? below[0] : -1,
+          last_below: below.length ? last(below) : -1, final_ratio: last(r), final_price: last(path.price),
+          final_contributors: last(path.contributors), final_agents: last(path.agents), final_map: last(path.map_usd),
+          final_stake: last(path.stake_usd), min_fault: Math.min(...path.fault)};
+}
 function posHeadline(P) {
   const H = P["pos.honest_stake_usd"], V = P["mapvalue.usd"], depth = P["pool.depth_usd"], fee = P["fees.pool_fee"], apr = P["identity.capital_apr"];
   const t = P["seats.threshold"], n = P["seats.holders"], share = P["seats.target_route_share"], hold = 30 * P["attack.hold_months"];
@@ -281,9 +389,9 @@ function headline(P) {
   const pad = refundPadding(2000, P["fees.fee_usd"], split[2] > 0 ? split[2] : 0, P["refund.max_fail_rate"], P["refund.min_lines"],
                             P["gas.write_usd"], P["gas.lines_per_claim"]);
   return {q5: q5, q6: q6, q4: q4, pos: posHeadline(P), q2: {final_price: q2.final_price, min_price: q2.min_price, raised_usd: q2.raised_usd,
-          deadline: issuanceDeadline(iss)}, q1: q1, pad: pad};
+          deadline: issuanceDeadline(iss)}, q1: q1, pad: pad, fw: fwSummary(flywheelPath(P), P["pos.coc_pfc_margin"])};
 }
-if (typeof module !== "undefined") module.exports = {headline};
+if (typeof module !== "undefined") module.exports = {headline, flywheelPath};
 </script>
 
 <script>
@@ -306,7 +414,10 @@ function sliderToValue(el) { let x = parseFloat(el.value); if (el.dataset.log) x
 function valueToSlider(el, x) { el.value = el.dataset.log ? Math.log10(x) : x; }
 function fmt(name, x) {
   if (["fees.fee_usd", "seats.seat_bond_usd", "pool.depth_usd", "pos.honest_stake_usd", "mapvalue.usd"].includes(name)) return usd(x);
-  if (name === "pos.attacker_share") return (100 * x).toFixed(0) + "%";
+  if (["pos.attacker_share", "earned.stake_share", "flywheel.founder_cap", "pos.p_detect_read"].includes(name)) return (100 * x).toFixed(0) + "%";
+  if (["flywheel.speed", "flywheel.value_band"].includes(name)) return x.toFixed(2) + "x";
+  if (name === "issuance.per_paid_usd") return usd(x);
+  if (["flywheel.churn", "flywheel.noise_vol"].includes(name)) return (100 * x).toFixed(1) + "%";
   if (["fees.pool_fee", "shock.crash", "attack.p_detect", "attack.attack_price_impact", "demand.growth_month"].includes(name)) return (100 * x).toFixed(1) + "%";
   if (name === "issuance.monthly0_unb") return (x / 1e6).toFixed(1) + "M";
   return typeof x === "number" ? x.toLocaleString("en-US", {maximumFractionDigits: 1}) : x;
@@ -317,10 +428,30 @@ function sync() {
     const o = document.querySelector(`output[data-for="${el.name}"]`); if (o) o.textContent = fmt(el.name, P[el.name]);
   }
 }
+function chart(fw, noisy, margin) {
+  const W = 640, H = 240, L = 44, R = 10, T = 10, B = 28, n = fw.ratio.length, lo = -3, hi = 2;
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (hi - Math.max(lo, Math.min(hi, Math.log10(Math.max(v, 1e-9))))) / (hi - lo);
+  const line = (a, cls) => `<polyline class="${cls}" fill="none" points="${a.map((v, i) => X(i).toFixed(1) + "," + Y(v).toFixed(1)).join(" ")}"/>`;
+  let ax = "";
+  for (let e = lo; e <= hi; e++) ax += `<line x1="${L}" x2="${W - R}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="#eee"/><text x="${L - 4}" y="${Y(10 ** e) + 4}" text-anchor="end">${10 ** e >= 1 ? 10 ** e : (10 ** e).toPrecision(1)}</text>`;
+  for (let m = 0; m < n; m += 12) ax += `<text x="${X(m)}" y="${H - 10}" text-anchor="middle">${m}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="CoC/PfC by month, log scale, with the ${margin} target" style="width:100%;font:11px system-ui">
+    ${ax}<text x="${W - R}" y="${H - 10}" text-anchor="end">month</text>
+    <line x1="${L}" x2="${W - R}" y1="${Y(margin)}" y2="${Y(margin)}" stroke="#b3261e" stroke-dasharray="5 4"/>
+    <text x="${W - R}" y="${Y(margin) - 4}" text-anchor="end" fill="#b3261e">target ${margin}</text>
+    ${line(fw.fault, "fault")}${P["flywheel.noise_vol"] > 0 ? line(noisy.ratio, "noisy") : ""}${line(fw.ratio, "ratio")}</svg>
+    <p class="sub"><span style="color:#111">&#9472;</span> read keys and exit, no slash (central path, no price noise) &nbsp; <span style="color:#999">&#9472;</span> same with price shocks, seed ${P["flywheel.seed"]} &nbsp; <span style="color:#7a9cc6">- -</span> signed, provable fault (slashed at ${pct(P["pos.p_detect_fault"])}) &nbsp; log scale</p>`;
+}
 function render() {
   const h = headline(P), ps = h.pos, q5 = h.q5, q6 = h.q6, q2 = h.q2, q1 = h.q1, pad = h.pad;
   const q4rows = Object.entries(h.q4).map(([k, r]) => `<tr><td>${k.replace("/", ", fee ")}</td><td>${r.min_ratio.toFixed(2)}</td><td>${r.short_days}</td></tr>`).join("");
+  const fw = flywheelPath(Object.assign({}, P, {"flywheel.noise_vol": 0})), M = P["pos.coc_pfc_margin"], fs = fwSummary(fw, M);
+  const fwRows = [0, 12, 24, 36, 48, fw.ratio.length - 1].map(i => `<tr><td>${i}</td><td>${Math.round(fw.contributors[i]).toLocaleString("en-US")}</td><td>${Math.round(fw.agents[i]).toLocaleString("en-US")}</td><td>${usd(fw.paid[i])}</td><td>${fw.price[i].toFixed(1)}x</td><td>${usd(fw.stake_usd[i])}</td><td>${usd(fw.map_usd[i])}</td><td>${fw.ratio[i].toFixed(3)}</td></tr>`).join("");
   $("#out").innerHTML = `
+  <section class="card"><h2>F1-F6 Token flywheel: seat stake vs map value ${fs.last_below < 0 ? v("holds", "never below " + M) : fs.last_below === fw.ratio.length - 1 ? v("breaks", "below " + M + " at the end") : v("depends", "safe from month " + (fs.last_below + 1))}</h2>
+   ${chart(fw, flywheelPath(P, false), M)}
+   <p class="ans">Lowest CoC/PfC after month 12: ${fs.min_after.toFixed(3)}; ${fs.first_below < 0 ? "never below the target" : "below " + M + " from month " + fs.first_below + " to month " + fs.last_below} (last of ${fw.ratio.length} months; central path, as in REPORT.md F1; with seed ${P["flywheel.seed"]} shocks the lowest after month 12 is ${h.fw.min_after.toFixed(3)} and month ${fw.ratio.length - 1} is ${h.fw.final_ratio.toFixed(2)}). At month ${fw.ratio.length - 1}: ${Math.round(fs.final_contributors).toLocaleString("en-US")} contributors, ${Math.round(fs.final_agents).toLocaleString("en-US")} agents, UNB at ${fs.final_price.toFixed(1)}x launch, seat stake ${usd(fs.final_stake)} against a map worth ${usd(fs.final_map)}. Contributor counts, agent market and map size are assumptions that need Lewis's numbers.</p>
+   <div class="scroll"><table><tr><th>month</th><th>contributors</th><th>agents</th><th>paid/month</th><th>price/launch</th><th>seat stake</th><th>map value</th><th>CoC/PfC</th></tr>${fwRows}</table></div></section>
   <section class="card"><h2>Q8-Q11 Key-holder seats: ${P["seats.mode"]} rule ${ps.coc_pfc >= P["pos.coc_pfc_margin"] ? v("holds", "CoC/PfC " + ps.coc_pfc.toFixed(2)) : v("breaks", "CoC/PfC " + ps.coc_pfc.toFixed(2))}</h2>
    <p class="ans">3 of 5 seats on ${pct(P["seats.target_route_share"])} of routes, net loss to the attacker if it reads keys and exits: record seats ${usd(ps.record_net)}, fixed ${usd(P["seats.fixed_bond_usd"])} bond ${usd(ps.bond_net)} (capital ${usd(ps.bond_capital)}), pos_seats ${usd(ps.net_50_read)} (capital ${usd(ps.capital_50)}; ${usd(ps.net_50_fault)} if it signs a provable fault). Chosen rule: ${usd(ps.chosen_net)}.</p>
    <p class="ans">With ${pct(P["pos.attacker_share"])} of seat stake (${usd(ps.attacker_stake)}) an attacker holds 3 of 5 on ${pct(ps.capture_at_share)} of routes. Against a map worth ${usd(P["mapvalue.usd"])}, the worst cost/profit is ${ps.coc_pfc.toFixed(2)} (at ${pct(ps.worst_share)} of stake). CoC/PfC &ge; ${P["pos.coc_pfc_margin"]} needs ${usd(ps.min_stake_today)} of honest seat stake at today's price, ${usd(ps.min_stake_crash)} (today's $) to survive ${pct(P["shock.crash"])}.</p>

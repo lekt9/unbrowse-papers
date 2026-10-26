@@ -168,3 +168,40 @@ stake_share    = { v = 0.5, src = "assumption: share of earned UNB earners stake
 [grant]
 usd            = { v = 20.0, src = "assumption: starter grant per identity (Q3 needs $40 to deter a $20 fraud)" }
 p_vest_farmer  = { v = 0.9, src = "assumption: a farmer meets the vest condition (self-paid records satisfy it, N1)" }
+
+[flywheel]
+# Dynamic token flywheel (Lewis 26 Oct: "ignore current coverage, our assumption is the token flywheel populates the
+# map"). Monthly steps. Issuance draws contributors, contributors add routes, coverage draws agents, paid use sets
+# UNB value, earned UNB staked in seats secures the map. Lewis gave no contributor counts or map size: every
+# count below is an assumption that needs his number, and F1 sweeps them.
+months         = { v = 60, src = "Lewis 26 Oct flywheel brief: 60 monthly steps" }
+seed           = { v = 7, src = "assumption: seed for the monthly price shocks (Park-Miller, same in JS)" }
+speed          = { v = 1.0, src = "assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2)" }
+value_band     = { v = 20.0, src = "Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle" }
+launch_float_unb = { v = 100_000_000, src = "assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001)" }
+hype_persist   = { v = 0.85, src = "assumption: monthly persistence of the speculative premium (log price over the anchor)" }
+hype_gain      = { v = 1.0, src = "assumption: momentum, log premium added per unit of log growth in paid use" }
+noise_vol      = { v = 0.15, src = "assumption: monthly log-price shock beyond anchor and momentum" }
+contributor_speed = { v = 0.15, src = "assumption: most a contributor base can grow in a month by referral when pay is far above reservation" }
+organic_contributors = { v = 2.0, src = "assumption: contributors a month who arrive without referral, at full attraction" }
+entry_cost_usd = { v = 600.0, src = "assumption: one-off cost to start contributing (time to learn, a browser box)" }
+payback_months = { v = 6.0, src = "assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback" }
+elasticity     = { v = 1.0, src = "assumption: elasticity of contributor attraction to pay / reservation pay" }
+churn          = { v = 0.05, src = "assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above)" }
+contributor_pool = { v = 100_000, src = "assumption: people who could ever contribute; needs Lewis's number" }
+routes_per_contributor_month = { v = 20.0, src = "assumption: routes a contributor adds a month before the long tail thins" }
+maintain_per_contributor = { v = 500.0, src = "assumption: routes one contributor keeps working" }
+route_decay    = { v = 0.05, src = "assumption: share of unmaintained routes that break each month" }
+reachable_sites = { v = 1_000_000, src = "assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number" }
+web_zipf_s     = { v = 0.9, src = "assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites)" }
+quality        = { v = 0.85, src = "assumption: route success rate when every route is maintained" }
+agent_market   = { v = 1_000_000, src = "assumption: agents that would use Unbrowse at full coverage; needs Lewis's number" }
+agent_speed    = { v = 0.15, src = "assumption: logistic monthly adoption rate of agents toward market x coverage x quality" }
+calls_full     = { v = 60.0, src = "assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1)" }
+fee_ref        = { v = 0.01, src = "Annex B: the fee at which calls_full is set" }
+fee_elasticity = { v = 0.5, src = "assumption: calls per agent scale as (fee_ref / fee)^0.5" }
+founder_cap    = { v = 0.10, src = "Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%" }
+founder_in_seats = { v = false, src = "Q11: insiders banned from seats; the founder's earned UNB does not stake" }
+release_rule   = { v = "paid", src = "Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless)" }
+crash_month    = { v = -1, src = "F3: month an -80% fall (shock.crash) is injected; -1 = none" }
+crash_kind     = { v = "transient", src = "F3: transient = hit to the speculative premium, which then mean-reverts; permanent = the value band re-rates down" }

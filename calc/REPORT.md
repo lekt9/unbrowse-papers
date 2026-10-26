@@ -1,6 +1,6 @@
 # Unbrowse economy calculator: report
 
-Generated 2026-10-26 from commit de87654 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-10-26 from commit d83dba1 with `python3 -I calc all`. Defaults are Whitepaper Draft 51 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -58,6 +58,12 @@ Generated 2026-10-26 from commit de87654 with `python3 -I calc all`. Defaults ar
 | X2 | Slow accumulation premium | breaks |
 | X3 | Issuance wash by role set | breaks |
 | X4 | Grant farming: G x P(vest) - entry cost | breaks |
+| F1 | The race: does seat stake grow as fast as the map value? | breaks below 1.5 from month 0 (lowest after month 12 0.049); last below in month 29 |
+| F2 | Weak point: early, hype peak or mature? | breaks early (lowest 0.001); after that the low is 0.20 (hype peak) |
+| F3 | Crash: an 80% fall at the worst point, does the flywheel stall or recover? | breaks after a fall in month 48: CoC/PfC not back within the 60 months; a permanent re-rating ends at 0.34 |
+| F4 | Stalled flywheel (Helium case): contributors come, paid demand does not | breaks at every stage, highest CoC/PfC 0.004 earned-only, 0.095 Helium-style, 0.129 with sticky hype |
+| F5 | Speed and price multiple needed for CoC/PfC >= 1.5 after month 12 | breaks at Lewis's 10-30x band: 795x needed from month 12, 48x from month 24; no speed suffices at 30x |
+| F6 | Which single lever moves CoC/PfC most? | breaks for every single lever, best reaches 0.911 after month 12; top lever fee level |
 
 ## Missed-anything pass
 
@@ -136,6 +142,16 @@ Found while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4
 - **Leak alone hurts availability.** A withholder that stays on committees while leaking disrupts 16% of routes an epoch at 30% stake; bench at once and leak while benched (Q12).
 - **Issuance per paid dollar is a wash subsidy.** Owning route, site and holders loses nothing, so any UNB minted per self-paid dollar is profit; earned-only release must count only attested unrelated payers (X3, Q14).
 
+Found while modelling the token flywheel (F1-F6):
+
+- **Earned-only stake starts at zero; the map does not.** Seat stake is earned per paid dollar, so CoC/PfC is 0.018 / 0.049 / 0.382 (slow / base / fast) at its lowest after month 12 and needs a 795x value band to hold 1.5 from month 12 (F1, F5). Launch needs another seat rule (Draft 51 record seats or bonds) until earned stake catches up.
+- **Security in the middle is borrowed from momentum.** The base peak (3.03 (month 43)) comes while paid use grows and the speculative premium lifts price over the anchor; when growth slows the premium goes and the ratio falls (1.06 / 2.01 / 0.72 at month 59, slow / base / fast) (F1, F2).
+- **A faster flywheel is not safer late.** It saturates the agent market and splits a fixed, halving release among more contributors; pay falls under reservation, churn rises and leavers take their stake (F1). Stake should outlive the contributor: lock or vest staked UNB to route upkeep, not to the person.
+- **The launch float dilutes the anchor.** UNB in circulation that nobody stakes (the pool's 100M) lowers price per UNB without adding stake; it ranks among the top levers (F6). Not in the brief's lever list.
+- **Stake is UNB, the prize is dollars.** An 80% fall cuts CoC/PfC 80% the same day; the worst month to fall is 48 (months to recover, transient / permanent: never / never), and even a recovered price leaves fewer contributors for good because growth compounds (F3).
+- **The top lever is washable.** Top: fee level (washable: yes). Fee level, the value band and issuance per paid dollar all act through measured paid use, which a self-payer owning route, site and holders produces for free (X3). The top lever that cannot be washed is provable-fault detection (reads attributable), which today does not exist: reading signs nothing (Q8).
+- **Map decay never binds at the default upkeep.** One contributor keeps 500 routes working, so even the 67% contributor loss of a permanent re-rating in month 12 leaves every route maintained (F3). At 50 routes per contributor 70% of routes go unmaintained without any crash, and the same re-rating costs 14% of agents instead of 9%. Needs a measured upkeep number.
+
 The analysis run's proposed ids map as: q8 -> X1, q9 -> X2, q10 -> Q11, q11 -> Q10, q12 -> X3, q13 -> Q9, q14 -> Q4, q16 -> X4. q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column.
 
 Found by sweeping split x fee x pool depth (36 combinations) over every fast question:
@@ -152,6 +168,8 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 | N2 Splits without a holder share make failed lines free and leave keys unheld | holds | 24 of 36 | fees.split | fees.split=60/30/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | Q13 Slow accumulation and dump-then-stake against pos_seats | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | X1 Exit loss, not purchase cost, as the seat KPI | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| F2 Weak point: early, hype peak or mature? | breaks | 4 of 36 | fees.fee_usd, fees.split, pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.05, pool.depth_usd=10000 |
+| F6 Which single lever moves CoC/PfC most? | breaks | 9 of 36 | fees.fee_usd | fees.split=60/30/10, fees.fee_usd=0.05, pool.depth_usd=10000 |
 
 ### (d) Paper claims the calculator contradicts or confirms
 
@@ -171,6 +189,7 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 | Annex B Supply; §12 Table 14 | "10% FDRY airdrop (vested 6 to 12 months)" | Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; S7 shows its sell pressure is set by paid demand, not vest length. | S7 | drift between paper and decision log |
 | Memory 26 Oct PoS proposal (not in the paper) | "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with the network" | Capital yes: the attacker must match the honest stake ($50,000 at default). Loss no: reading is not slashable, so it loses $1,671. CoC/PfC >= 1.5 needs $635,034 for a $100k map; earned-only stake never gets there in 24 months (1,000 agents: never (24 mo), 10,000 agents: never (24 mo), 100,000 agents: never (24 mo)). | Q8, Q9, Q14 | true for capital, false for loss: reading is not slashable and earned stake trails the prize |
 | §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%, FDRY 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 97.7% of routes; even at month 0 the reserve and LP alone take 94.2%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
+| Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper) | "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake" | breaks below 1.5 from month 0 (lowest after month 12 0.049); last below in month 29; breaks at Lewis's 10-30x band: 795x needed from month 12, 48x from month 24; no speed suffices at 30x. | F1-F6 | true for the map, false for security early: earned stake trails the map for years and depends on momentum |
 | Memory 26 Oct agreed direction (not yet in the paper) | "bought, locked UNB for key-share seats" | 200 seats at $10.00 cost $2,513 bought in one day from a $10k pool, $2,011 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $820.23 once the bond is sold back. | Q5, N3 | would not reach the $10k target at launch depth |
 
 ## Lewis's questions, 26 Oct
@@ -1626,3 +1645,496 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
 
 **Verdict: breaks.**
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
+
+## Dynamic token flywheel vs pos_seats security, F1-F6
+
+### F1. The race: does seat stake grow as fast as the map value?
+
+**Question.** As the flywheel grows the map, does earned seat stake keep CoC/PfC >= 1.5? Ratio over 60 months, its minimum, first and last month below 1.5, for slow / base / fast flywheels.
+
+**Assumptions.**
+- `flywheel.speed` = 1.0 (assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2))
+- `flywheel.value_band` = 20.0 (Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle)
+- `flywheel.launch_float_unb` = 100000000 (assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001))
+- `flywheel.hype_persist` = 0.85 (assumption: monthly persistence of the speculative premium (log price over the anchor))
+- `flywheel.hype_gain` = 1.0 (assumption: momentum, log premium added per unit of log growth in paid use)
+- `flywheel.noise_vol` = 0.15 (assumption: monthly log-price shock beyond anchor and momentum)
+- `flywheel.contributor_speed` = 0.15 (assumption: most a contributor base can grow in a month by referral when pay is far above reservation)
+- `flywheel.organic_contributors` = 2.0 (assumption: contributors a month who arrive without referral, at full attraction)
+- `flywheel.entry_cost_usd` = 600.0 (assumption: one-off cost to start contributing (time to learn, a browser box))
+- `flywheel.payback_months` = 6.0 (assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback)
+- `flywheel.elasticity` = 1.0 (assumption: elasticity of contributor attraction to pay / reservation pay)
+- `flywheel.churn` = 0.05 (assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above))
+- `flywheel.contributor_pool` = 100000 (assumption: people who could ever contribute; needs Lewis's number)
+- `flywheel.routes_per_contributor_month` = 20.0 (assumption: routes a contributor adds a month before the long tail thins)
+- `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
+- `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month)
+- `flywheel.reachable_sites` = 1000000 (assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number)
+- `flywheel.web_zipf_s` = 0.9 (assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites))
+- `flywheel.quality` = 0.85 (assumption: route success rate when every route is maintained)
+- `flywheel.agent_market` = 1000000 (assumption: agents that would use Unbrowse at full coverage; needs Lewis's number)
+- `flywheel.agent_speed` = 0.15 (assumption: logistic monthly adoption rate of agents toward market x coverage x quality)
+- `flywheel.calls_full` = 60.0 (assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1))
+- `flywheel.fee_elasticity` = 0.5 (assumption: calls per agent scale as (fee_ref / fee)^0.5)
+- `flywheel.founder_cap` = 0.1 (Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%)
+- `flywheel.founder_in_seats` = False (Q11: insiders banned from seats; the founder's earned UNB does not stake)
+- `flywheel.release_rule` = paid (Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless))
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `market.agents` = 1000 (Annex E: about 1,000 pilot agents)
+- `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, `flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.
+- Starts from the pilot (641 sites, 2,000 routes, 20 contributors, 1,000 agents) only as initial state; coverage is whatever the flywheel builds. Coverage = share of agent demand (Zipf s = 0.9 over the reachable web) on mapped sites.
+- Anchor price = value band x annualised paid use / circulating UNB (launch float + every release). Price starts at the launch price; the premium over the anchor decays at `hype_persist` a month and gains `hype_gain` x log growth of paid use (momentum).
+- Release = issuance.per_paid_usd / launch price UNB per verified paid dollar (Q14's rule), capped by the halving budget; the founder takes at most `founder_cap` of a release and, as an insider, does not stake (Q11 ban). Others stake earned.stake_share; a contributor who leaves takes its stake.
+- Map value = max(routes x Q9 replacement cost, Q9 competitor revenue at the current agents + the same share of paid fees for the same horizon). CoC/PfC = Q9's worst case over attacker stake, read keys and exit, no slash; pool depth moves as sqrt(price).
+- All paid use is from attested unrelated payers. Washed paid use would raise issuance and the anchor for free (X3).
+
+**Metric.** lowest CoC/PfC after month 12, base flywheel, central path. **Pass threshold:** >= 1.5.
+
+**Result.** No, not throughout. The race is lost early, won in the middle and drifts back at maturity. Seat stake starts at zero (earned-only) while the map is already worth $3,289, so CoC/PfC is 0.049 at month 12 and first reaches 1.5 only in month 30. It peaks at 3.03 in month 43, while paid use grows fast and momentum lifts price 2.3x over the anchor, then falls to 2.01 by month 59 as growth slows, the premium fades, the halving (month 48) halves new stake and churn takes stake out (19.4% of circulating UNB is staked at month 59). At maturity both sides scale with paid use, so the ratio tends to (staked share) x band x annual paid use / map value; speed changes when, not whether. A fast flywheel is worse late (0.72 at month 59, pay per contributor $35.45 a month against $100.00 reservation): it saturates the agent market, splits a fixed release among more contributors, and churn drains their stake. Over 40 price-shock seeds the base ratio at month 59 is 1.37 / 1.94 / 3.28 (p10 / p50 / p90); 18% of seeds end below 1.5.
+
+| number | value |
+|---|---|
+| lowest CoC/PfC after month 12, slow / base / fast | 0.018 / 0.049 / 0.382 |
+| peak CoC/PfC, base | 3.03 (month 43) |
+| CoC/PfC at month 59, slow / base / fast | 1.06 / 2.01 / 0.72 |
+| staked share of circulating UNB, month 59 | 19.4% |
+
+| flywheel | m12 | m24 | m36 | m48 | m59 | lowest (month) | lowest after m12 | first below 1.5 | last below 1.5 | months >= 1.5 | lowest after m12, 40 seeds p10/p50/p90 | m59, 40 seeds p10/p50/p90 | seeds below 1.5 at m59 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| slow | 0.02 | 0.06 | 0.16 | 0.50 | 1.06 | 0.001 (m0) | 0.018 | 0 | 59 | 0 of 60 | 0.011 / 0.016 / 0.024 | 0.60 / 0.99 / 2.20 | 72% |
+| base | 0.05 | 0.43 | 2.83 | 2.90 | 2.01 | 0.001 (m0) | 0.049 | 0 | 29 | 30 of 60 | 0.030 / 0.047 / 0.067 | 1.37 / 1.94 / 3.28 | 18% |
+| fast | 0.38 | 5.64 | 3.10 | 1.20 | 0.72 | 0.001 (m0) | 0.382 | 0 | 59 | 29 of 60 | 0.227 / 0.371 / 0.546 | 0.51 / 0.70 / 1.15 | 95% |
+
+| month | contributors | routes | demand covered | agents | paid $/month | price / launch | premium over anchor | staked / circulating | seat stake | map value | CoC/PfC |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 19 | 2,000 | 33% | 1,000 | $196.39 | 1.0x | 2.13 | 0.1% | $60.39 | $3,289 | 0.001 |
+| 6 | 16 | 3,979 | 37% | 2,304 | $513.51 | 3.1x | 2.57 | 0.6% | $1,948 | $7,762 | 0.014 |
+| 12 | 26 | 6,208 | 40% | 5,287 | $1,274 | 7.6x | 2.68 | 1.9% | $15,628 | $18,098 | 0.049 |
+| 18 | 54 | 10,437 | 44% | 12,025 | $3,165 | 17.1x | 2.72 | 4.8% | $99,557 | $41,962 | 0.141 |
+| 24 | 121 | 19,690 | 49% | 26,867 | $7,842 | 33.3x | 2.73 | 10.5% | $540,045 | $96,067 | 0.427 |
+| 30 | 272 | 40,481 | 54% | 58,017 | $18,960 | 56.6x | 2.69 | 16.8% | $2,056,142 | $213,526 | 1.621 |
+| 36 | 581 | 85,582 | 61% | 117,864 | $43,118 | 94.9x | 2.55 | 20.3% | $5,355,287 | $447,589 | 2.826 |
+| 42 | 1,191 | 178,122 | 68% | 216,987 | $88,309 | 144.4x | 2.32 | 22.2% | $10,902,600 | $850,792 | 3.027 |
+| 48 | 2,315 | 355,533 | 75% | 349,564 | $156,831 | 191.7x | 2.03 | 22.8% | $17,383,677 | $1,414,314 | 2.903 |
+| 54 | 3,673 | 644,926 | 81% | 488,122 | $237,681 | 229.4x | 1.73 | 21.0% | $20,654,514 | $2,030,971 | 2.402 |
+| 59 | 5,055 | 961,644 | 86% | 586,867 | $301,603 | 240.7x | 1.51 | 19.4% | $21,220,558 | $2,489,349 | 2.014 |
+
+| assumption (needs Lewis's number) | lowest after m12 | highest | m59 | last below 1.5 | contributors m59 | agents m59 |
+|---|---|---|---|---|---|---|
+| `flywheel.reachable_sites` = 10,000 | 0.141 | 3.93 | 1.94 | 23 | 7,140 | 724,473 |
+| `flywheel.reachable_sites` = 100,000 | 0.084 | 3.89 | 2.15 | 26 | 6,771 | 708,292 |
+| `flywheel.reachable_sites` = 1,000,000 | 0.049 | 3.03 | 2.01 | 29 | 5,055 | 586,867 |
+| `flywheel.agent_market` = 100,000 | 0.043 | 1.06 | 0.29 | 59 | 992 | 60,124 |
+| `flywheel.agent_market` = 1,000,000 | 0.049 | 3.03 | 2.01 | 29 | 5,055 | 586,867 |
+| `flywheel.agent_market` = 10,000,000 | 0.050 | 4.05 | 3.72 | 28 | 8,756 | 2,526,107 |
+| `flywheel.contributor_pool` = 1,000 | 0.049 | 2.90 | 2.07 | 29 | 875 | 539,079 |
+| `flywheel.contributor_pool` = 10,000 | 0.049 | 3.01 | 2.04 | 29 | 3,628 | 579,626 |
+| `flywheel.contributor_pool` = 100,000 | 0.049 | 3.03 | 2.01 | 29 | 5,055 | 586,867 |
+| `market.contributors` = 5 | 0.043 | 2.99 | 2.03 | 30 | 4,713 | 578,442 |
+| `market.contributors` = 20 | 0.049 | 3.03 | 2.01 | 29 | 5,055 | 586,867 |
+| `market.contributors` = 200 | 0.033 | 3.16 | 1.88 | 27 | 6,895 | 626,503 |
+
+**Verdict: breaks below 1.5 from month 0 (lowest after month 12 0.049); last below in month 29.**
+Source: Lewis flywheel brief, 26 Oct
+
+### F2. Weak point: early, hype peak or mature?
+
+**Question.** Where in the flywheel curve is CoC/PfC lowest: early (before the speculative premium peaks), at the hype peak, while growing, or mature (paid use growing under 5% a month)?
+
+**Assumptions.**
+- `flywheel.speed` = 1.0 (assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2))
+- `flywheel.value_band` = 20.0 (Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle)
+- `flywheel.launch_float_unb` = 100000000 (assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001))
+- `flywheel.hype_persist` = 0.85 (assumption: monthly persistence of the speculative premium (log price over the anchor))
+- `flywheel.hype_gain` = 1.0 (assumption: momentum, log premium added per unit of log growth in paid use)
+- `flywheel.noise_vol` = 0.15 (assumption: monthly log-price shock beyond anchor and momentum)
+- `flywheel.contributor_speed` = 0.15 (assumption: most a contributor base can grow in a month by referral when pay is far above reservation)
+- `flywheel.organic_contributors` = 2.0 (assumption: contributors a month who arrive without referral, at full attraction)
+- `flywheel.entry_cost_usd` = 600.0 (assumption: one-off cost to start contributing (time to learn, a browser box))
+- `flywheel.payback_months` = 6.0 (assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback)
+- `flywheel.elasticity` = 1.0 (assumption: elasticity of contributor attraction to pay / reservation pay)
+- `flywheel.churn` = 0.05 (assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above))
+- `flywheel.contributor_pool` = 100000 (assumption: people who could ever contribute; needs Lewis's number)
+- `flywheel.routes_per_contributor_month` = 20.0 (assumption: routes a contributor adds a month before the long tail thins)
+- `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
+- `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month)
+- `flywheel.reachable_sites` = 1000000 (assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number)
+- `flywheel.web_zipf_s` = 0.9 (assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites))
+- `flywheel.quality` = 0.85 (assumption: route success rate when every route is maintained)
+- `flywheel.agent_market` = 1000000 (assumption: agents that would use Unbrowse at full coverage; needs Lewis's number)
+- `flywheel.agent_speed` = 0.15 (assumption: logistic monthly adoption rate of agents toward market x coverage x quality)
+- `flywheel.calls_full` = 60.0 (assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1))
+- `flywheel.fee_elasticity` = 0.5 (assumption: calls per agent scale as (fee_ref / fee)^0.5)
+- `flywheel.founder_cap` = 0.1 (Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%)
+- `flywheel.founder_in_seats` = False (Q11: insiders banned from seats; the founder's earned UNB does not stake)
+- `flywheel.release_rule` = paid (Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless))
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `market.agents` = 1000 (Annex E: about 1,000 pilot agents)
+- `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, `flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.
+
+**Metric.** lowest CoC/PfC outside the early phase, base, central. **Pass threshold:** >= 1.5.
+
+**Result.** Early, by far. Seat stake is earned from zero while the map already has value: the base ratio is 0.001 in month 0. The speculative premium peaks in month 23 (2.7x the anchor), but stake is still small then, so the hype peak is not safe either (0.199 (m20)). The growth phase is the strongest: stake has accumulated and momentum still lifts price. Outside the early phase the low is 0.20 (hype peak, month 20). In a fast flywheel the mature phase is the second weak point (0.721 (m59)): growth stops, the premium goes, the halving cuts new stake and churn removes it.
+
+| flywheel | lowest early | lowest at hype peak (+-3 months) | lowest growing | lowest mature | premium peaks in month | weakest phase | strongest phase |
+|---|---|---|---|---|---|---|---|
+| slow | - | 0.001 (m0) | 0.005 (m4) | - | 0 | hype peak | growth |
+| base | 0.001 (m0) | 0.199 (m20) | 0.852 (m27) | 2.014 (m59) | 23 | early | growth |
+| fast | 0.001 (m0) | 0.579 (m13) | 3.322 (m35) | 0.721 (m59) | 16 | early | growth |
+
+**Verdict: breaks early (lowest 0.001); after that the low is 0.20 (hype peak).**
+Source: Lewis flywheel brief, 26 Oct
+
+### F3. Crash: an 80% fall at the worst point, does the flywheel stall or recover?
+
+**Question.** Inject shock.crash (-80%) at the month where it does most damage: do contributors leave, does the map decay, and how many months until CoC/PfC is back?
+
+**Assumptions.**
+- `flywheel.speed` = 1.0 (assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2))
+- `flywheel.value_band` = 20.0 (Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle)
+- `flywheel.launch_float_unb` = 100000000 (assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001))
+- `flywheel.hype_persist` = 0.85 (assumption: monthly persistence of the speculative premium (log price over the anchor))
+- `flywheel.hype_gain` = 1.0 (assumption: momentum, log premium added per unit of log growth in paid use)
+- `flywheel.noise_vol` = 0.15 (assumption: monthly log-price shock beyond anchor and momentum)
+- `flywheel.contributor_speed` = 0.15 (assumption: most a contributor base can grow in a month by referral when pay is far above reservation)
+- `flywheel.organic_contributors` = 2.0 (assumption: contributors a month who arrive without referral, at full attraction)
+- `flywheel.entry_cost_usd` = 600.0 (assumption: one-off cost to start contributing (time to learn, a browser box))
+- `flywheel.payback_months` = 6.0 (assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback)
+- `flywheel.elasticity` = 1.0 (assumption: elasticity of contributor attraction to pay / reservation pay)
+- `flywheel.churn` = 0.05 (assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above))
+- `flywheel.contributor_pool` = 100000 (assumption: people who could ever contribute; needs Lewis's number)
+- `flywheel.routes_per_contributor_month` = 20.0 (assumption: routes a contributor adds a month before the long tail thins)
+- `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
+- `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month)
+- `flywheel.reachable_sites` = 1000000 (assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number)
+- `flywheel.web_zipf_s` = 0.9 (assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites))
+- `flywheel.quality` = 0.85 (assumption: route success rate when every route is maintained)
+- `flywheel.agent_market` = 1000000 (assumption: agents that would use Unbrowse at full coverage; needs Lewis's number)
+- `flywheel.agent_speed` = 0.15 (assumption: logistic monthly adoption rate of agents toward market x coverage x quality)
+- `flywheel.calls_full` = 60.0 (assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1))
+- `flywheel.fee_elasticity` = 0.5 (assumption: calls per agent scale as (fee_ref / fee)^0.5)
+- `flywheel.founder_cap` = 0.1 (Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%)
+- `flywheel.founder_in_seats` = False (Q11: insiders banned from seats; the founder's earned UNB does not stake)
+- `flywheel.release_rule` = paid (Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless))
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `market.agents` = 1000 (Annex E: about 1,000 pilot agents)
+- `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- `shock.crash` = -0.8 (Lewis 26 Oct, red team S6)
+- Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, `flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.
+- Transient: the fall hits the speculative premium, which mean-reverts at `hype_persist`. Permanent: the market re-rates the value band down by the same 80% for good (the stress case).
+
+**Metric.** months until CoC/PfC is back to min(1.5, 90% of the no-crash path), transient crash at the worst month. **Pass threshold:** <= 12 months.
+
+**Result.** An 80% fall at the worst point (month 48, searched months 3-48) is not recovered within the 60 months; earlier speculative falls recover CoC/PfC in 19 / 10 / 6 months (falls in month 12 / 24 / 36) but leave fewer contributors for good; a lasting re-rating stalls the flywheel. At month 48 CoC/PfC drops with the price at once (2.90 to 0.58) because stake is UNB and the prize is dollars. Contributors fall up to 23% below the no-crash path as pay drops under reservation, taking their stake with them (contributors not back within the 60 months to 90% of the path). The map does not decay (at most 0.0% of routes unmaintained: one contributor keeps 500); it is 10% smaller only because fewer routes are added, and agents dip 1%. CoC/PfC not back within the 60 months (ends at 1.40). If the market re-rates usage for good (band 20x to 4x), contributors fall 40% below the path, CoC/PfC ends at 0.34 (CoC/PfC not back within the 60 months); contributors end under half the no-crash path for a re-rating in month 12, 24, 36. Earlier crashes recover faster in months but from a ratio that was never safe.
+
+| number | value |
+|---|---|
+| worst crash month | 48 |
+| months to recover CoC/PfC, transient / permanent | never / never |
+| contributors lost, transient / permanent | 23% / 40% |
+
+| crash month | kind | CoC/PfC that month | no-crash CoC/PfC | contributors lost vs no-crash | routes lost | agents lost | months until contributors back to 90% | months until CoC/PfC back | CoC/PfC m59 | outcome |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12 | transient | 0.010 | 0.049 | 24% | 19% | 2% | never | 19 | 2.03 | lower path |
+| 12 | permanent | 0.010 | 0.049 | 67% | 57% | 9% | never | never | 0.32 | stalls |
+| 24 | transient | 0.070 | 0.427 | 15% | 13% | 1% | 35 | 10 | 1.99 | recovers |
+| 24 | permanent | 0.070 | 0.427 | 61% | 47% | 6% | never | never | 0.31 | stalls |
+| 36 | transient | 0.361 | 2.826 | 18% | 13% | 1% | never | 6 | 1.85 | lower path |
+| 36 | permanent | 0.361 | 2.826 | 54% | 34% | 3% | never | never | 0.31 | stalls |
+| 48 | transient | 0.581 | 2.903 | 23% | 10% | 1% | never | never | 1.40 | lower path |
+| 48 | permanent | 0.581 | 2.903 | 40% | 14% | 1% | never | never | 0.34 | lower path |
+
+**Verdict: breaks after a fall in month 48: CoC/PfC not back within the 60 months; a permanent re-rating ends at 0.34.**
+Source: Lewis flywheel brief, 26 Oct
+
+### F4. Stalled flywheel (Helium case): contributors come, paid demand does not
+
+**Question.** Paid demand stays at the pilot (agents do not grow). What happens to CoC/PfC, price and contributors under the earned-only rule, and under a Helium-style schedule that releases the budget whatever is paid?
+
+**Assumptions.**
+- `flywheel.speed` = 1.0 (assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2))
+- `flywheel.value_band` = 20.0 (Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle)
+- `flywheel.launch_float_unb` = 100000000 (assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001))
+- `flywheel.hype_persist` = 0.85 (assumption: monthly persistence of the speculative premium (log price over the anchor))
+- `flywheel.hype_gain` = 1.0 (assumption: momentum, log premium added per unit of log growth in paid use)
+- `flywheel.noise_vol` = 0.15 (assumption: monthly log-price shock beyond anchor and momentum)
+- `flywheel.contributor_speed` = 0.15 (assumption: most a contributor base can grow in a month by referral when pay is far above reservation)
+- `flywheel.organic_contributors` = 2.0 (assumption: contributors a month who arrive without referral, at full attraction)
+- `flywheel.entry_cost_usd` = 600.0 (assumption: one-off cost to start contributing (time to learn, a browser box))
+- `flywheel.payback_months` = 6.0 (assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback)
+- `flywheel.elasticity` = 1.0 (assumption: elasticity of contributor attraction to pay / reservation pay)
+- `flywheel.churn` = 0.05 (assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above))
+- `flywheel.contributor_pool` = 100000 (assumption: people who could ever contribute; needs Lewis's number)
+- `flywheel.routes_per_contributor_month` = 20.0 (assumption: routes a contributor adds a month before the long tail thins)
+- `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
+- `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month)
+- `flywheel.reachable_sites` = 1000000 (assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number)
+- `flywheel.web_zipf_s` = 0.9 (assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites))
+- `flywheel.quality` = 0.85 (assumption: route success rate when every route is maintained)
+- `flywheel.agent_market` = 1000000 (assumption: agents that would use Unbrowse at full coverage; needs Lewis's number)
+- `flywheel.agent_speed` = 0.15 (assumption: logistic monthly adoption rate of agents toward market x coverage x quality)
+- `flywheel.calls_full` = 60.0 (assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1))
+- `flywheel.fee_elasticity` = 0.5 (assumption: calls per agent scale as (fee_ref / fee)^0.5)
+- `flywheel.founder_cap` = 0.1 (Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%)
+- `flywheel.founder_in_seats` = False (Q11: insiders banned from seats; the founder's earned UNB does not stake)
+- `flywheel.release_rule` = paid (Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless))
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `market.agents` = 1000 (Annex E: about 1,000 pilot agents)
+- `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, `flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.
+- Starts from the pilot (641 sites, 2,000 routes, 20 contributors, 1,000 agents) only as initial state; coverage is whatever the flywheel builds. Coverage = share of agent demand (Zipf s = 0.9 over the reachable web) on mapped sites.
+- Anchor price = value band x annualised paid use / circulating UNB (launch float + every release). Price starts at the launch price; the premium over the anchor decays at `hype_persist` a month and gains `hype_gain` x log growth of paid use (momentum).
+- Third case: the Helium schedule with a sticky speculative premium (`hype_persist` 0.98): holders keep paying the launch price for a while although usage is flat.
+
+**Metric.** highest CoC/PfC in 60 months, Helium-style schedule, flat demand. **Pass threshold:** >= 1.5.
+
+**Result.** Earned-only is Helium-proof and stalls instead: with paid use flat at $196.39 a month the release is 196k UNB a month, pay per contributor stays under reservation, contributors fall from 19 to 8, and CoC/PfC never passes 0.004. Under a Helium-style schedule the budget pays out anyway: contributors grow to 37 by month 13, the map grows to 10,097 routes (worth $15,318 to copy), but the anchor is still 20x a flat $2,357 a year spread over 663M UNB, so price falls to 0.1071x launch, stake to $6,223, CoC/PfC to 0.0108, and contributors leave (17 at month 59). With sticky hype the Helium story plays out: contributors reach 55 and routes 37,712, then the premium decays and CoC/PfC peaks at 0.129. Issuance without demand builds a map nobody can secure.
+
+| case | month | contributors | routes | paid $/month | UNB released that month | price / launch | seat stake | map value | CoC/PfC |
+|---|---|---|---|---|---|---|---|---|---|
+| earned-only, flat demand | 0 | 19 | 2,000 | $196.39 | 0.20M | 1.000x | $60.39 | $3,289 | 0.001 |
+| earned-only, flat demand | 6 | 12 | 3,902 | $222.08 | 0.22M | 0.754x | $279.08 | $5,919 | 0.003 |
+| earned-only, flat demand | 12 | 10 | 5,232 | $233.90 | 0.23M | 0.647x | $393.75 | $7,937 | 0.003 |
+| earned-only, flat demand | 24 | 8 | 6,991 | $245.94 | 0.25M | 0.583x | $561.97 | $10,606 | 0.003 |
+| earned-only, flat demand | 36 | 8 | 7,737 | $250.23 | 0.25M | 0.560x | $684.90 | $11,737 | 0.003 |
+| earned-only, flat demand | 59 | 8 | 8,311 | $253.29 | 0.25M | 0.532x | $858.18 | $12,608 | 0.004 |
+| Helium-style schedule, flat demand | 0 | 19 | 2,000 | $196.39 | 10.42M | 1.000x | $3,203 | $3,289 | 0.055 |
+| Helium-style schedule, flat demand | 6 | 33 | 5,091 | $232.79 | 10.42M | 0.499x | $10,058 | $7,723 | 0.076 |
+| Helium-style schedule, flat demand | 12 | 37 | 9,353 | $258.37 | 10.42M | 0.333x | $10,670 | $14,188 | 0.044 |
+| Helium-style schedule, flat demand | 24 | 34 | 18,034 | $287.80 | 10.42M | 0.207x | $9,983 | $27,359 | 0.022 |
+| Helium-style schedule, flat demand | 36 | 29 | 23,396 | $300.02 | 10.42M | 0.152x | $9,039 | $35,493 | 0.015 |
+| Helium-style schedule, flat demand | 59 | 17 | 22,295 | $297.73 | 5.21M | 0.107x | $6,223 | $33,823 | 0.011 |
+| Helium-style, sticky hype | 0 | 19 | 2,000 | $196.39 | 10.42M | 1.000x | $3,203 | $3,289 | 0.055 |
+| Helium-style, sticky hype | 6 | 36 | 5,168 | $233.40 | 10.42M | 0.811x | $16,598 | $7,840 | 0.124 |
+| Helium-style, sticky hype | 12 | 48 | 10,137 | $261.88 | 10.42M | 0.671x | $22,432 | $15,378 | 0.087 |
+| Helium-style, sticky hype | 24 | 55 | 22,631 | $298.44 | 10.42M | 0.460x | $23,576 | $34,331 | 0.042 |
+| Helium-style, sticky hype | 36 | 50 | 34,033 | $318.16 | 10.42M | 0.322x | $20,066 | $51,629 | 0.024 |
+| Helium-style, sticky hype | 59 | 26 | 34,649 | $319.05 | 5.21M | 0.181x | $10,732 | $52,563 | 0.012 |
+
+**Verdict: breaks at every stage, highest CoC/PfC 0.004 earned-only, 0.095 Helium-style, 0.129 with sticky hype.**
+Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x while data credits stayed small
+
+### F5. Speed and price multiple needed for CoC/PfC >= 1.5 after month 12
+
+**Question.** Minimum flywheel speed (contributors a month, paid-use growth) and minimum value/usage band (price multiple) for CoC/PfC >= 1.5 at every month after month 12. Compare Q14 (UNB would need 9-23x the launch price).
+
+**Assumptions.**
+- `flywheel.speed` = 1.0 (assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2))
+- `flywheel.value_band` = 20.0 (Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle)
+- `flywheel.launch_float_unb` = 100000000 (assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001))
+- `flywheel.hype_persist` = 0.85 (assumption: monthly persistence of the speculative premium (log price over the anchor))
+- `flywheel.hype_gain` = 1.0 (assumption: momentum, log premium added per unit of log growth in paid use)
+- `flywheel.noise_vol` = 0.15 (assumption: monthly log-price shock beyond anchor and momentum)
+- `flywheel.contributor_speed` = 0.15 (assumption: most a contributor base can grow in a month by referral when pay is far above reservation)
+- `flywheel.organic_contributors` = 2.0 (assumption: contributors a month who arrive without referral, at full attraction)
+- `flywheel.entry_cost_usd` = 600.0 (assumption: one-off cost to start contributing (time to learn, a browser box))
+- `flywheel.payback_months` = 6.0 (assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback)
+- `flywheel.elasticity` = 1.0 (assumption: elasticity of contributor attraction to pay / reservation pay)
+- `flywheel.churn` = 0.05 (assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above))
+- `flywheel.contributor_pool` = 100000 (assumption: people who could ever contribute; needs Lewis's number)
+- `flywheel.routes_per_contributor_month` = 20.0 (assumption: routes a contributor adds a month before the long tail thins)
+- `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
+- `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month)
+- `flywheel.reachable_sites` = 1000000 (assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number)
+- `flywheel.web_zipf_s` = 0.9 (assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites))
+- `flywheel.quality` = 0.85 (assumption: route success rate when every route is maintained)
+- `flywheel.agent_market` = 1000000 (assumption: agents that would use Unbrowse at full coverage; needs Lewis's number)
+- `flywheel.agent_speed` = 0.15 (assumption: logistic monthly adoption rate of agents toward market x coverage x quality)
+- `flywheel.calls_full` = 60.0 (assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1))
+- `flywheel.fee_elasticity` = 0.5 (assumption: calls per agent scale as (fee_ref / fee)^0.5)
+- `flywheel.founder_cap` = 0.1 (Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%)
+- `flywheel.founder_in_seats` = False (Q11: insiders banned from seats; the founder's earned UNB does not stake)
+- `flywheel.release_rule` = paid (Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless))
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `market.agents` = 1000 (Annex E: about 1,000 pilot agents)
+- `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, `flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.
+- Starts from the pilot (641 sites, 2,000 routes, 20 contributors, 1,000 agents) only as initial state; coverage is whatever the flywheel builds. Coverage = share of agent demand (Zipf s = 0.9 over the reachable web) on mapped sites.
+- Anchor price = value band x annualised paid use / circulating UNB (launch float + every release). Price starts at the launch price; the premium over the anchor decays at `hype_persist` a month and gains `hype_gain` x log growth of paid use (momentum).
+
+**Metric.** lowest CoC/PfC after month 12 at the top of Lewis's band (30x), base speed. **Pass threshold:** >= 1.5.
+
+**Result.** No speed is enough at Lewis's band, and the band needed is far outside it. Holding 1.5 from month 12 needs a value band of 795x annual paid use at base speed (Lewis's KPI: 10-30x); that puts UNB at 1,413x the launch price in month 24, against Q14's 9-23x for a static map, because here the map grows while stake starts at zero. Speed alone: none at 20x, none at 30x; faster flywheels lift the early ratio with momentum but saturate the market and lose it at maturity (F1). Relaxing the start helps most: from month 24 the base flywheel needs 48x, from month 36 15x. Base speed means about 4.3 contributors added a month and paid use growing 16.6% a month over the first 24 months.
+
+| number | value |
+|---|---|
+| band needed from month 12 / 24 / 36, base | 795x / 48x / 15x |
+| price at month 24 with the month-12 band | 1,413x launch (Q14: 9-23x) |
+| speed needed at 30x band, from month 12 / 24 / 36 | none / 1.4142x / 1x |
+| base: contributors a month, paid growth a month (m0-24) | 4.3, 16.6% |
+
+| CoC/PfC >= 1.5 at every month | slow (0.5x): band needed | base (1x) | fast (2x) | 4x |
+|---|---|---|---|---|
+| after month 12 | 3,239x (price 192x-6,073x launch) | 795x (price 194x-12,257x launch) | 71x (price 203x-2,609x launch) | 47x (price 488x-6,759x launch) |
+| after month 24 | 394x (price 104x-704x launch) | 48x (price 83x-647x launch) | 39x (price 450x-1,386x launch) | 47x (price 488x-2,619x launch) |
+| after month 36 | 111x (price 61x-188x launch) | 15x (price 72x-180x launch) | 39x (price 450x-1,078x launch) | 47x (price 488x-804x launch) |
+
+| CoC/PfC >= 1.5 at every month | value band | speed needed | contributors added a month (m0-24) | paid-use growth a month (m0-24) |
+|---|---|---|---|---|
+| after month 12 | 10x | none up to 16x | - | - |
+| after month 12 | 20x | none up to 16x | - | - |
+| after month 12 | 30x | none up to 16x | - | - |
+| after month 24 | 10x | none up to 16x | - | - |
+| after month 24 | 20x | none up to 16x | - | - |
+| after month 24 | 30x | 1.4142x | 23.1 | 23.1% |
+| after month 36 | 10x | none up to 16x | - | - |
+| after month 36 | 20x | 1x | 4.3 | 16.6% |
+| after month 36 | 30x | 1x | 5.2 | 16.7% |
+
+**Verdict: breaks at Lewis's 10-30x band: 795x needed from month 12, 48x from month 24; no speed suffices at 30x.**
+Source: Lewis flywheel brief, 26 Oct; Q14
+
+### F6. Which single lever moves CoC/PfC most?
+
+**Question.** Sensitivity ranking over stake share, fee, value/usage band, founder cap, resample policy, provable-fault detection and issuance per paid dollar; flag any lever washable without attested payers.
+
+**Assumptions.**
+- `flywheel.speed` = 1.0 (assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2))
+- `flywheel.value_band` = 20.0 (Lewis 26 Oct: KPI token value / annual paid use, band 10-30x; 20 = middle)
+- `flywheel.launch_float_unb` = 100000000 (assumption: UNB circulating at launch = the pool's UNB side ($100k / $0.001))
+- `flywheel.hype_persist` = 0.85 (assumption: monthly persistence of the speculative premium (log price over the anchor))
+- `flywheel.hype_gain` = 1.0 (assumption: momentum, log premium added per unit of log growth in paid use)
+- `flywheel.noise_vol` = 0.15 (assumption: monthly log-price shock beyond anchor and momentum)
+- `flywheel.contributor_speed` = 0.15 (assumption: most a contributor base can grow in a month by referral when pay is far above reservation)
+- `flywheel.organic_contributors` = 2.0 (assumption: contributors a month who arrive without referral, at full attraction)
+- `flywheel.entry_cost_usd` = 600.0 (assumption: one-off cost to start contributing (time to learn, a browser box))
+- `flywheel.payback_months` = 6.0 (assumption: months a contributor allows to earn back the entry cost; reservation pay = entry / payback)
+- `flywheel.elasticity` = 1.0 (assumption: elasticity of contributor attraction to pay / reservation pay)
+- `flywheel.churn` = 0.05 (assumption: monthly churn at pay = reservation (doubles when pay collapses, 0 when far above))
+- `flywheel.contributor_pool` = 100000 (assumption: people who could ever contribute; needs Lewis's number)
+- `flywheel.routes_per_contributor_month` = 20.0 (assumption: routes a contributor adds a month before the long tail thins)
+- `flywheel.maintain_per_contributor` = 500.0 (assumption: routes one contributor keeps working)
+- `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month)
+- `flywheel.reachable_sites` = 1000000 (assumption: the reachable web; brief sweeps 10k / 100k / 1M; needs Lewis's number)
+- `flywheel.web_zipf_s` = 0.9 (assumption: Zipf exponent of agent demand over sites (coverage of demand, not of sites))
+- `flywheel.quality` = 0.85 (assumption: route success rate when every route is maintained)
+- `flywheel.agent_market` = 1000000 (assumption: agents that would use Unbrowse at full coverage; needs Lewis's number)
+- `flywheel.agent_speed` = 0.15 (assumption: logistic monthly adoption rate of agents toward market x coverage x quality)
+- `flywheel.calls_full` = 60.0 (assumption: paid calls per agent a month at full coverage (about 20 at launch coverage, S1))
+- `flywheel.fee_elasticity` = 0.5 (assumption: calls per agent scale as (fee_ref / fee)^0.5)
+- `flywheel.founder_cap` = 0.1 (Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%)
+- `flywheel.founder_in_seats` = False (Q11: insiders banned from seats; the founder's earned UNB does not stake)
+- `flywheel.release_rule` = paid (Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless))
+- `earned.cap_unb` = 1000000000 (Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14))
+- `earned.halving_months` = 48 (assumption: Bitcoin-style halving every 4 years; first period releases half the cap)
+- `earned.stake_share` = 0.5 (assumption: share of earned UNB earners stake in seats (founder stakes all of its own))
+- `issuance.per_paid_usd` = 1.0 (assumption: paid_use mints $1 of UNB per $1 paid)
+- `supply.launch_price` = 0.001 (assumption: spec §20.3 $1M FDV planning value, never public)
+- `fees.fee_usd` = 0.01 (Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001))
+- `fees.split` = 60/30/10 (Annex B (60/30/5/5 and 60/35/5 are Annex D forks))
+- `market.agents` = 1000 (Annex E: about 1,000 pilot agents)
+- `market.contributors` = 20 (assumption: founder plus ~19 early contributors)
+- `market.sites` = 641 (§16 / Draft 50: live registry 641 sites)
+- `market.founder_share` = 0.8 (§18: founder may list and hold most routes at launch; 80% assumed)
+- `pos.coc_pfc_margin` = 1.5 (Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5)
+- `pos.resample` = version (Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch))
+- `pos.p_detect_read` = 0.0 (Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable)
+- `pos.p_detect_fault` = 0.9 (assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed)
+- `pos.otc_spread` = 0.1 (assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side))
+- `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
+- `identity.capital_apr` = 0.1 (assumption: attacker's cost of capital)
+- Lewis gave no contributor counts, agent market or map size: `flywheel.agent_market`, `flywheel.contributor_pool`, `flywheel.reachable_sites` and the contributor response are assumptions that need his numbers; F1 sweeps them.
+- Provable-fault detection here is `pos.p_detect_read`: the chance a key read is attributed and slashed. Today it is 0 (reading signs nothing, Q8); it needs traitor-traceable key shares or canary routes, not yet designed.
+- Washable: a lever that raises the ratio by raising measured paid use or issuance, which a self-payer owning route, site and holders can produce at no cost (X3).
+
+**Metric.** best lowest CoC/PfC after month 12 any single lever reaches in its range, base, central. **Pass threshold:** >= 1.5.
+
+**Result.** The top lever is fee level (swing 3.41 in log CoC/PfC); it is washable without attested payers. The top lever that cannot be washed is provable-fault detection (reads attributable) (2.91). Default: lowest after month 12 0.049, after month 36 2.01. No single lever in its range lifts the ratio to 1.5 after month 12 (best 0.911): the early gap is stake that has not been earned yet. Fee level, the value band and issuance per paid dollar all act through measured paid use, so a self-payer inflates them for free unless only attested unrelated payers count (X3). Read detection is the only lever that changes the attack's price rather than the stake: at 50% attribution the slash alone is half the stake.
+
+| number | value |
+|---|---|
+| top lever | fee level (washable: yes) |
+| top unwashable lever | provable-fault detection (reads attributable) |
+| best single-lever lowest after m12 | 0.911 |
+
+| rank | lever | range | lowest after m12 (low / high) | lowest after m36 (low / high) | swing (log, larger column) | washable without attested payers |
+|---|---|---|---|---|---|---|
+| 1 | fee level | `fees.fee_usd` 0.001 to 0.05 | 0.006 / 0.186 | 0.29 / 3.38 | 3.41 | yes |
+| 2 | provable-fault detection (reads attributable) | `pos.p_detect_read` 0.0 to 0.5 | 0.049 / 0.911 | 2.01 / 10.52 | 2.91 | no |
+| 3 | issuance per paid dollar | `issuance.per_paid_usd` 0.25 to 4.0 | 0.012 / 0.190 | 1.31 / 1.86 | 2.77 | yes |
+| 4 | launch float (not in brief) | `flywheel.launch_float_unb` 10000000 to 300000000 | 0.243 / 0.019 | 2.52 / 1.33 | 2.54 | no |
+| 5 | resample policy | `pos.resample` epoch to version | 0.007 / 0.049 | 0.20 / 2.01 | 2.31 | no |
+| 6 | stake share | `earned.stake_share` 0.25 to 0.9 | 0.025 / 0.090 | 1.01 / 3.62 | 1.29 | no |
+| 7 | value / usage band | `flywheel.value_band` 10.0 to 30.0 | 0.026 / 0.072 | 0.91 / 3.21 | 1.26 | yes |
+| 8 | contributor churn (not in brief) | `flywheel.churn` 0.02 to 0.1 | 0.056 / 0.042 | 2.46 / 1.61 | 0.42 | no |
+| 9 | founder cap | `flywheel.founder_cap` 0.05 to 0.48 | 0.054 / 0.040 | 2.02 / 2.02 | 0.31 | no |
+
+**Verdict: breaks for every single lever, best reaches 0.911 after month 12; top lever fee level.**
+Source: Lewis flywheel brief, 26 Oct

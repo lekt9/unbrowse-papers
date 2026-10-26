@@ -119,6 +119,43 @@ POS_MISSED = [
 ]
 
 
+def fw_missed(results, P):
+    """Failure modes found while modelling the flywheel (F1-F6), with their numbers."""
+    if "F1" not in results:
+        return []
+    n1, n5, n6 = (dict(results[k].numbers) for k in ("F1", "F5", "F6"))
+    n3 = dict(results["F3"].numbers)
+    from .questions.flywheel import _crash
+    d500 = _crash(P, 12, "permanent")
+    d50 = _crash(P.with_({"flywheel.maintain_per_contributor": 50.0}), 12, "permanent")
+    return [
+        f"**Earned-only stake starts at zero; the map does not.** Seat stake is earned per paid dollar, so CoC/PfC is "
+        f"{n1['lowest CoC/PfC after month 12, slow / base / fast']} (slow / base / fast) at its lowest after month 12 and "
+        f"needs a {n5['band needed from month 12 / 24 / 36, base'].split(' / ')[0]} value band to hold 1.5 from month 12 "
+        f"(F1, F5). Launch needs another seat rule (Draft 51 record seats or bonds) until earned stake catches up.",
+        f"**Security in the middle is borrowed from momentum.** The base peak ({n1['peak CoC/PfC, base']}) comes while "
+        f"paid use grows and the speculative premium lifts price over the anchor; when growth slows the premium goes and "
+        f"the ratio falls ({n1['CoC/PfC at month 59, slow / base / fast']} at month 59, slow / base / fast) (F1, F2).",
+        "**A faster flywheel is not safer late.** It saturates the agent market and splits a fixed, halving release among "
+        "more contributors; pay falls under reservation, churn rises and leavers take their stake (F1). Stake should "
+        "outlive the contributor: lock or vest staked UNB to route upkeep, not to the person.",
+        f"**The launch float dilutes the anchor.** UNB in circulation that nobody stakes (the pool's 100M) lowers price per "
+        f"UNB without adding stake; it ranks among the top levers (F6). Not in the brief's lever list.",
+        f"**Stake is UNB, the prize is dollars.** An 80% fall cuts CoC/PfC 80% the same day; the worst month to fall is "
+        f"{n3['worst crash month']} (months to recover, transient / permanent: "
+        f"{n3['months to recover CoC/PfC, transient / permanent']}), and even a recovered price leaves fewer contributors for good because growth compounds (F3).",
+        f"**The top lever is washable.** Top: {n6['top lever']}. Fee level, the value band and issuance per paid dollar all act "
+        f"through measured paid use, which a self-payer owning route, site and holders produces for free (X3). The top "
+        f"lever that cannot be washed is {n6['top unwashable lever']}, which today does not exist: reading signs nothing "
+        f"(Q8).",
+        f"**Map decay never binds at the default upkeep.** One contributor keeps {P['flywheel.maintain_per_contributor']:g} "
+        f"routes working, so even the {pct(d500['lost_c'])} contributor loss of a permanent re-rating in month 12 leaves "
+        f"every route maintained (F3). At 50 routes per contributor {pct(1 - min(d50['base']['maintained']))} of routes "
+        f"go unmaintained without any crash, and the same re-rating costs {pct(d50['lost_agents'])} of agents instead of "
+        f"{pct(d500['lost_agents'])}. Needs a measured upkeep number.",
+    ]
+
+
 def _pos_claim(results):
     n8, n9, n14 = (dict(results[k].numbers) for k in ("Q8", "Q9", "Q14"))
     return (f"Capital yes: the attacker must match the honest stake ({n8['attacker capital for 50% (default stake)']} at "
@@ -198,6 +235,11 @@ def paper_claims(results):
     if g("Q11"):
         add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%, FDRY 10%", "Q11",
             g("Q11").answer.split(". ")[0] + ".", "needs an insider-eligibility ban before any stake-weighted seat")
+    if g("F1"):
+        add("Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper)",
+            "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake",
+            "F1-F6", g("F1").verdict + "; " + g("F5").verdict + ".",
+            "true for the map, false for security early: earned stake trails the map for years and depends on momentum")
     if g("Q5"):
         add("Memory 26 Oct agreed direction (not yet in the paper)", "bought, locked UNB for key-share seats",
             "Q5, N3", g("Q5").answer.split(". ")[1] + ".", "would not reach the $10k target at launch depth")
@@ -227,6 +269,11 @@ def render(R, P, results):
     w("\nFound while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4):\n")
     for line in POS_MISSED:
         w(f"- {line}")
+    fw = fw_missed(results, P)
+    if fw:
+        w("\nFound while modelling the token flywheel (F1-F6):\n")
+        for line in fw:
+            w(f"- {line}")
     w("\nThe analysis run's proposed ids map as: q8 -> X1, q9 -> X2, q10 -> Q11, q11 -> Q10, q12 -> X3, q13 -> Q9, "
       "q14 -> Q4, q16 -> X4. q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column.")
     w("\nFound by sweeping split x fee x pool depth (36 combinations) over every fast question:\n")

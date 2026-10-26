@@ -29,17 +29,17 @@ parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/
 | file | owns |
 |---|---|
 | `params.toml`, `params.py` | parameters and sources; `--set` parsing |
-| `headline.py` | core formulas mirrored in JS by `index.html` (pool, seats, cold start, pledge path, issuance, bond cost, refund padding, pos_seats committee math, exit loss, CoC/PfC, minimum seat stake, map value) |
+| `headline.py` | core formulas mirrored in JS by `index.html` (pool, seats, cold start, pledge path, issuance, bond cost, refund padding, pos_seats committee math, exit loss, CoC/PfC, minimum seat stake, map value, the monthly token flywheel `flywheel_path`) |
 | `pos.py` | pos_seats models: insider blocks, earned-only halving release, withholding under leak vs benching, buying fixed UNB for stake |
 | `models.py` | pool with other traders, accumulation, lending and dumps, identity cost, unit of account, vesting, split and self-pay, locks |
 | `legacy.py` | red team S1-S8 recomputed with calc's models (byte-identical to `archive/sim/redteam_sim.out`) |
 | `market_mc.py` | vendored verbatim from `archive/sim/market_mc.py` (E1-E9); do not edit |
 | `market51.py` | E1-E9 comparison with `archive/sim/RESULTS.md`, and Draft 51 variants |
 | `registry.py` | `Question` / `Result`, formatting |
-| `questions/` | `chat.py` Q1-Q7, `pos.py` Q8-Q14 (proof-of-stake seats), `analysis.py` X1-X4 (token-thesis run's questions), `redteam.py` S0-S8, `market.py` E0-E9, `past.py` P1-P12, `new.py` N1-N4 |
+| `questions/` | `chat.py` Q1-Q7, `pos.py` Q8-Q14 (proof-of-stake seats), `analysis.py` X1-X4 (token-thesis run's questions), `flywheel.py` F1-F6 (dynamic flywheel vs seat security), `redteam.py` S0-S8, `market.py` E0-E9, `past.py` P1-P12, `new.py` N1-N4 |
 | `missed.py` | (a) changed results, (b) flip points, (c) sweep-found failure modes, (d) paper claims |
 | `report.py`, `__main__.py` | text block per question, REPORT.md, CLI |
-| `tests/` | unittest; JS/Python parity on 7 parameter sets; reproduction of S1-S8 and E4/E6/E7 (E1-E9 with `CALC_SLOW=1`) |
+| `tests/` | unittest; JS/Python parity on 9 parameter sets plus the full 60-month flywheel path on 3; reproduction of S1-S8 and E4/E6/E7 (E1-E9 with `CALC_SLOW=1`) |
 
 ## Seat rules
 
@@ -47,6 +47,15 @@ parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/
 (fixed `seats.fixed_bond_usd` seat bond) or `pos` (pos_seats: key holders sampled by staked UNB, `[pos]` parameters).
 Q8-Q14 always compare all three. Epoch = 1 day. Reading keys through colluding holders is not slashable
 (`pos.p_detect_read` = 0), so pos_seats' cost of corruption for copying is the exit loss, not the stake.
+
+## Flywheel (F1-F6)
+
+`flywheel_path(P)` steps 60 months: earned-only release per verified paid dollar (halving budget, rest burns) pays
+contributors against `entry_cost_usd / payback_months`; they add and maintain routes; Zipf demand coverage and quality
+draw agents (logistic toward `agent_market`); anchor price = `value_band` x annual paid use / circulating UNB, plus a
+momentum premium and seeded shocks (Park-Miller, identical in JS); non-insider earned UNB staked is seat stake; CoC/PfC
+is Q9's worst case. Questions use the noise-free path (`noise_vol` 0) and report 40 seeds for robustness. Contributor
+counts, agent market and reachable web are assumptions awaiting Lewis's numbers; F1 sweeps them.
 
 ## Invariants
 
