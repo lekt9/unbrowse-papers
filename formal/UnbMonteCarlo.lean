@@ -289,6 +289,46 @@ def t7 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"T7 zero-stake start {n} entries starting at pledge 0: {bad} violations (withheld over claimed, pledge past requirement, paid under half, or a mismatch with the reference); {reached} reached their requirement"
   return r
 
+/-! ## T8. Earned refund right (Draft 51) -/
+
+def t8 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut withRight := 0
+  for _ in [0:n] do
+    let (lines, r1) := r.below 200; r := r1
+    let (failed, r2) := r.below (lines + 1); r := r2
+    let (p, r3) := r.price; r := r3
+    -- reference: 20 paid lines and a failure rate of 25% or less
+    let ok := lines ≥ 20 && 4 * failed ≤ lines
+    let right := refundRight 20 2500 lines failed
+    let pays := failedLinePays right p
+    let refPays := if ok then p - p * 3 / 5 - p * 3 / 10 else p
+    let avoided := failed * (p - pays)
+    if right != ok || pays != refPays || pays < holderShare p
+       || (ok && avoided * 4 > lines * p)
+       || (ok && refundRight 20 2500 (lines + 1) failed != true) then bad := bad + 1
+    if ok then withRight := withRight + 1
+  IO.println s!"T8 refund right     {n} payer records: {bad} violations (right granted wrongly, a failed line paying holders less than their share, or avoidance above 25% of fees); {withRight} held the right"
+  return r
+
+/-! ## T9. Treasury time vesting (Draft 51) -/
+
+def t9 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  for _ in [0:n] do
+    let (total, r1) := r.price; r := r1
+    let (t, r2) := r.below 80; r := r2
+    let (v, r3) := r.price; r := r3
+    -- reference: months; nothing before 12, then linear over 36, all by 48
+    let ref := if t < 12 then 0 else if t ≥ 48 then total else total * (t - 12) / 36
+    let got := vestedGiven total 12 36 t v
+    if got != ref || got != vestedGiven total 12 36 t 0 || got > total
+       || vested total 12 36 t > vested total 12 36 (t + 1) then bad := bad + 1
+  IO.println s!"T9 vesting          {n} schedules: {bad} violations (a mismatch with the reference, paid volume changing what vests, over the total, or vesting going backwards)"
+  return r
+
 def main : IO Unit := do
   IO.println "Monte Carlo over the Lean model (seed 2026)"
   let r : Rng := ⟨2026⟩
@@ -298,4 +338,6 @@ def main : IO Unit := do
   let r ← t4 20000 r
   let r ← t5 5000 r
   let r ← t6 5000 r
-  let _ ← t7 20000 r
+  let r ← t7 20000 r
+  let r ← t8 20000 r
+  let _ ← t9 20000 r

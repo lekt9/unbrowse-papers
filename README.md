@@ -1,12 +1,12 @@
 # Unbrowse papers
 
-**The whitepaper is the single source of truth.** `src/whitepaper.html` (Draft 50, 26 October 2026), built to `unbrowse-whitepaper-v50.pdf`. Every rule, number, decision and open question lives there:
+**The whitepaper is the single source of truth.** `src/whitepaper.html` (Draft 51, 26 October 2026), built to `unbrowse-whitepaper-v51.pdf`. Every rule, number, decision and open question lives there:
 
 - Parameters: Annex B. Decisions and what they replaced: Annex C. Proposals not yet decided: Annex D. Pilot, measurement and Arc operations: Annex E.
 - Text marked **Proposed** is not adopted, on any branch.
 - If anything outside the whitepaper disagrees with it, the whitepaper wins.
 
-`archive/` is history: the working spec (`archive/notes/unb-spec.md`), the economy and Phase 1 papers, the one-pager, the PRD, the investor memo, notes, the market simulation (`archive/sim/`), older drafts and PDFs. Nothing there is current. `capture-audit.md` maps every item in those docs to its place in Draft 50, or says why it is not there.
+`archive/` is history: the working spec (`archive/notes/unb-spec.md`), the economy and Phase 1 papers, the one-pager, the PRD, the investor memo, notes, the market simulation (`archive/sim/`), older drafts and PDFs. Nothing there is current. `capture-audit.md` maps every item in those docs to its place in Draft 50, or says why it is not there. The 26 October red team of Draft 50, whose five fixes Draft 51 made rules, is `archive/reviews/redteam-2026-10-26-draft50.md`.
 
 ## Layout
 
@@ -18,14 +18,14 @@ brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py (the full-context builder is archived)
 archive/        everything superseded, same paths as before
 capture-audit.md  source doc -> whitepaper section map (Draft 50)
-CHANGES-v50.md    what Draft 50 changed and why
+CHANGES-v51.md    what Draft 51 changed and why (CHANGES-v50.md: Draft 50)
 ```
 
 ## Commands
 
-- Render: `cd src && npm ci && node render.mjs <abs html> <abs pdf> "A Drop-in Browser for Agents · Draft 50"`. render.mjs adds "Unbrowse · " in front of the footer.
+- Render: `cd src && npm ci && node render.mjs <abs html> <abs pdf> "A Drop-in Browser for Agents · Draft 51"`. render.mjs adds "Unbrowse · " in front of the footer.
 - Proofs and Monte Carlo: `sh formal/run_mc.sh` (Lean 4.35.0, core only; no `sorry`; 0 mismatches).
-- Market simulation (history, cited in Annex E): `python3 archive/sim/market_mc.py`.
+- Market simulation (history, cited in Annex E): `python3 archive/sim/market_mc.py`. Red-team numbers S1 to S8: `python3 -I archive/sim/redteam_sim.py`.
 - Markdown export: `python3 tools/wpmath.py src/whitepaper.html /tmp/wp_m.html && python3 tools/wp2md.py /tmp/wp_m.html /tmp/wp.md`.
 
 ## Writing rules

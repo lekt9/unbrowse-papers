@@ -1,8 +1,8 @@
 # Formal checks of the UNB economy (Lean 4)
 
-`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 50; the lean design of the archived spec §27) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
+`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 51; the lean design of the archived spec §27) for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 54 theorems.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 68 theorems.
 
 ## What is proved
 
@@ -43,10 +43,18 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `issue_le_budget` | Sponsored writes, starter pledges and trial credits never exceed the epoch's budget |
 | | **`credit_holder_take_le_budget`** | **Limit:** a farmer that also runs a route's holders collects what its credits pay them, but never more than the credits spent, so never more than the credit budget |
 | Friction | `dollar_cost_follows_price`, `round_trip_cost` | Dollar cost moves with the token; a pool round trip keeps 99.0025% |
+| Refund right (Draft 51) | `fresh_payer_pays_on_fetch`, `over_threshold_pays_on_fetch` | A payer under 20 paid lines, or above the failure threshold, pays every fee in full, and is still served |
+| | `failed_line_pays_holders` | A failed line always pays the holders their share: failing is never free |
+| | `passed_lines_keep_right` | Paying more passed lines never takes the right away |
+| | **`refund_avoidance_bounded`** | While a payer holds the right, what it avoids is at most the threshold (25%) of the fees on its lines |
+| Picks | `pick_ignores_stake` | The pick has no stake input; the Draft 49 demotion rule is gone |
+| Treasury | `vest_zero_before_cliff`, `vest_le_total`, `vest_monotone`, `vest_full_at_end` | Nothing before the 12-month cliff, never backwards, never over the total, all vested at month 48 |
+| | **`vest_ignores_volume`** | Paid volume changes nothing that vests |
+| Reputation | `own_domain_never_counts`, `unclaimed_domain_never_counts`, `no_record_never_counts` | Reputation never counts from the contributor's own domain, an unclaimed domain, or a payer with no record |
 
 ## Monte Carlo
 
-`sh formal/run_mc.sh` checks the proofs, then runs `UnbMonteCarlo.lean`. It draws 470,000 random scenarios (seed 2026), including 20,000 entries whose pledges fill from zero (T7), runs them through the exact definitions above, and compares each with an independent reference written the way a contract would be. The proofs say the definitions have these properties; this checks that the definitions mean what the contract will do. The market questions the proofs can't reach were simulated in `archive/sim/market_mc.py`; findings are in `archive/sim/RESULTS.md` and in the whitepaper's Annex E.
+`sh formal/run_mc.sh` checks the proofs, then runs `UnbMonteCarlo.lean`. It draws 510,000 random scenarios (seed 2026), including 20,000 entries whose pledges fill from zero (T7), 20,000 payer records under the refund right (T8) and 20,000 vesting schedules (T9), runs them through the exact definitions above, and compares each with an independent reference written the way a contract would be. The proofs say the definitions have these properties; this checks that the definitions mean what the contract will do. The market questions the proofs can't reach were simulated in `archive/sim/market_mc.py`; findings are in `archive/sim/RESULTS.md` and in the whitepaper's Annex E.
 
 ## What is not proved
 
@@ -55,6 +63,8 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 - **Data quality.** Whether a well-formed response is also correct.
 
 ## History
+
+- **2026-10-26 (Draft 51):** red-team fixes as rules. 14 theorems added (section 10: refund right, stake out of picks, time vesting, reputation domains); Monte Carlo T8 and T9. 68 theorems, 510,000 scenarios, 0 mismatches.
 
 - **2026-10-26 (Draft 50):** zero-stake start. Pledges start at zero and fill from payouts by the withheld half; 8 theorems added (section 4c) and Monte Carlo test T7. 54 theorems, 470,000 scenarios, 0 mismatches.
 

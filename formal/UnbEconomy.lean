@@ -628,6 +628,135 @@ theorem round_trip_cost (x : Nat) : 100000000 * afterFee (afterFee x) ≤ 990025
   have h2 : 10000 * afterFee (afterFee x) ≤ 9950 * afterFee x := by unfold afterFee; omega
   omega
 
+/-! ## 10. Draft 51 rules: earned refund right, stake out of picks, time vesting,
+reputation that cannot be laundered
+
+Each rule from the whitepaper's "Governing the commons" (Draft 51), stated as
+arithmetic the contracts and the default client will run. -/
+
+/-- The right not to pay for a failed use. A payer holds it once it has signed
+at least `minLines` paid lines and its failure rate is at most `thrBps` basis
+points. Draft 51 values: 20 lines and 2500 (25%). -/
+def refundRight (minLines thrBps lines failed : Nat) : Bool :=
+  decide (minLines ≤ lines) && decide (failed * 10000 ≤ thrBps * lines)
+
+/-- What a line its payer marks failed still pays. With the right, the holders'
+share only; without it, the whole fee, as if paid on fetch. -/
+def failedLinePays (right : Bool) (p : Nat) : Nat :=
+  if right then holderShare p else p
+
+/-- A failed line always pays the holders their share, with or without the
+right: failing is never free. -/
+theorem failed_line_pays_holders (right : Bool) (p : Nat) :
+    holderShare p ≤ failedLinePays right p := by
+  unfold failedLinePays
+  split <;> (unfold holderShare; omega)
+
+/-- A payer with no record (fewer lines than the threshold, a fresh identity
+included) pays the whole fee on every fetch, failed or not. -/
+theorem fresh_payer_pays_on_fetch (minLines thrBps lines failed p : Nat)
+    (h : lines < minLines) :
+    failedLinePays (refundRight minLines thrBps lines failed) p = p := by
+  have : decide (minLines ≤ lines) = false := by simp; omega
+  simp [failedLinePays, refundRight, this]
+
+/-- Above the threshold the payer steps back to pay-on-fetch; it is still
+served at the listed price, so the step back is graduated, never a ban. -/
+theorem over_threshold_pays_on_fetch (minLines thrBps lines failed p : Nat)
+    (h : thrBps * lines < failed * 10000) :
+    failedLinePays (refundRight minLines thrBps lines failed) p = p := by
+  have : decide (failed * 10000 ≤ thrBps * lines) = false := by simp; omega
+  simp [failedLinePays, refundRight, this]
+
+/-- Paying for more passed lines never takes the right away: a payer earns its
+way back to it by paying. -/
+theorem passed_lines_keep_right (minLines thrBps lines failed k : Nat)
+    (h : refundRight minLines thrBps lines failed = true) :
+    refundRight minLines thrBps (lines + k) failed = true := by
+  simp [refundRight] at h ⊢
+  have hm : thrBps * lines ≤ thrBps * (lines + k) := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+/-- While a payer holds the right, what it avoids by marking lines failed is at
+most the threshold share of all its lines at full price: at 25%, a quarter. -/
+theorem refund_avoidance_bounded (thrBps lines failed p : Nat)
+    (h : failed * 10000 ≤ thrBps * lines) :
+    failed * (p - holderShare p) * 10000 ≤ thrBps * lines * p := by
+  have h1 : failed * (p - holderShare p) ≤ failed * p :=
+    Nat.mul_le_mul_left _ (Nat.sub_le _ _)
+  have h2 : failed * (p - holderShare p) * 10000 ≤ failed * p * 10000 :=
+    Nat.mul_le_mul_right _ h1
+  have h3 : failed * p * 10000 = failed * 10000 * p := by
+    rw [Nat.mul_assoc, Nat.mul_comm p 10000, ← Nat.mul_assoc]
+  have h4 : failed * 10000 * p ≤ thrBps * lines * p := Nat.mul_le_mul_right _ h
+  rw [h3] at h2
+  exact Nat.le_trans h2 h4
+
+/-- The default pick. Candidates are ranked on energy alone (A8, A9); stake is
+not an input, so no amount of stake changes which entry is picked. Draft 51
+removes the Draft 49 demotion rule, the one place stake touched a pick. -/
+def pick (energyRank : Nat) (_stake : Nat) : Nat := energyRank
+
+theorem pick_ignores_stake (e s s' : Nat) : pick e s = pick e s' := rfl
+
+/-- Treasury vesting (Draft 51, constitution): nothing before the cliff, then
+linear over `dur`, fully vested at `cliff + dur`. Paid volume is not an input,
+so faking volume unlocks nothing. Months: cliff 12, dur 36. -/
+def vested (total cliff dur t : Nat) : Nat :=
+  if t < cliff then 0 else min total (total * (t - cliff) / dur)
+
+def vestedGiven (total cliff dur t : Nat) (_paidVolume : Nat) : Nat :=
+  vested total cliff dur t
+
+theorem vest_ignores_volume (total cliff dur t v v' : Nat) :
+    vestedGiven total cliff dur t v = vestedGiven total cliff dur t v' := rfl
+
+theorem vest_zero_before_cliff (total cliff dur t : Nat) (h : t < cliff) :
+    vested total cliff dur t = 0 := by
+  simp [vested, h]
+
+theorem vest_le_total (total cliff dur t : Nat) : vested total cliff dur t ≤ total := by
+  unfold vested; split
+  · exact Nat.zero_le _
+  · exact Nat.min_le_left _ _
+
+theorem vest_monotone (total cliff dur t t' : Nat) (h : t ≤ t') :
+    vested total cliff dur t ≤ vested total cliff dur t' := by
+  unfold vested
+  by_cases h1 : t < cliff
+  · simp [h1]
+  · have h2 : ¬ t' < cliff := by omega
+    simp only [h1, h2, ↓reduceIte]
+    have hm : total * (t - cliff) ≤ total * (t' - cliff) := Nat.mul_le_mul_left _ (by omega)
+    have hd : total * (t - cliff) / dur ≤ total * (t' - cliff) / dur := Nat.div_le_div_right hm
+    omega
+
+theorem vest_full_at_end (total cliff dur t : Nat) (hd : 0 < dur) (h : cliff + dur ≤ t) :
+    vested total cliff dur t = total := by
+  have h1 : ¬ t < cliff := by omega
+  have hm : total * dur ≤ total * (t - cliff) := Nat.mul_le_mul_left _ (by omega)
+  have hq : total ≤ total * (t - cliff) / dur :=
+    (Nat.le_div_iff_mul_le hd).mpr hm
+  simp only [vested, h1, ↓reduceIte]
+  omega
+
+/-- Reputation that travels counts a paid use only when the payer has a record
+and the domain's escrow was claimed by a wallet other than the contributor's.
+An unclaimed domain (`none`) or the contributor's own counts nothing. -/
+def repCounts (payerHasRecord : Bool) (claimant : Option Nat) (contributor : Nat) : Bool :=
+  payerHasRecord && match claimant with
+    | some w => w != contributor
+    | none => false
+
+theorem own_domain_never_counts (r : Bool) (c : Nat) : repCounts r (some c) c = false := by
+  simp [repCounts]
+
+theorem unclaimed_domain_never_counts (r : Bool) (c : Nat) : repCounts r none c = false := by
+  simp [repCounts]
+
+theorem no_record_never_counts (cl : Option Nat) (c : Nat) : repCounts false cl c = false := by
+  simp [repCounts]
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -664,3 +793,8 @@ open Unb in
 #print axioms Unb.zero_start_pays_half
 #print axioms Unb.total_pledge_at_least_k_earnings
 #print axioms Unb.withhold_pays_at_least_half
+#print axioms Unb.refund_avoidance_bounded
+#print axioms Unb.passed_lines_keep_right
+#print axioms Unb.vest_monotone
+#print axioms Unb.vest_full_at_end
+#print axioms Unb.own_domain_never_counts
