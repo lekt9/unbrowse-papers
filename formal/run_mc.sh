@@ -6,5 +6,7 @@ LEAN=${LEAN:-$(command -v lean || echo "$HOME/.elan/bin/lean")}
 OUT=$(mktemp -d)
 "$LEAN" UnbEconomy.lean -o "$OUT/UnbEconomy.olean" > /dev/null
 echo "proofs: UnbEconomy.lean checks ($(grep -c '^theorem' UnbEconomy.lean) theorems)"
+"$LEAN" UnbSeats.lean -o "$OUT/UnbSeats.olean" > /dev/null
+echo "proofs: UnbSeats.lean checks ($(grep -c '^theorem' UnbSeats.lean) theorems)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
 rm -rf "$OUT"

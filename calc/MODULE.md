@@ -63,7 +63,7 @@ sites0)^`seats.holder_growth`; k = 5R/N. Checkpoints: months 0, 12, 24, 48, 60 a
 Map value is the rebuild cost: R(t) x measured cost to relearn one route, in two regimes shown side by side
 (`mapvalue.regime` picks the one a verdict uses; the UNDECIDED pass sweeps both): scripted merged engine $0.00017 a route
 (Fargate price; $0.0010 at Browserbase's) and a model driving $0.126 (median, 26 cold tasks), both from
-`unbrowse-papers-prop/sim/rebuild-2026-10-26/` (`dollars.json`, `README.md`, `agent_eval_run.jsonl`; spec §33). No flat
+`sim/rebuild-2026-10-26/` (`dollars.json`, `README.md`, `agent_eval_run.jsonl`; spec §39). No flat
 map value. Seat capture is hypergeometric over the 5 nearest ring positions (`capture_fraction`); the binomial is kept as
 `capture_fraction_binomial` for comparison. E*/S* reproductions (`legacy.py`, `market_mc.py`) keep the red team's fixed
 2,000 routes by design so they stay byte-identical; current-draft questions use R(t). `market_mc.py` internals are not swept.

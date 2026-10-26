@@ -269,7 +269,7 @@ def paper_claims(results):
             "partly contradicted: not offline, but online grinding is bounded only by write cost")
     if g("Q9"):
         n = dict(g("Q9").numbers)
-        add("Memory / spec §33 working figure (not in the paper)", "the map is worth about $100k to copy", "Q9",
+        add("Memory / spec §39 working figure (not in the paper)", "the map is worth about $100k to copy", "Q9",
             f"Rebuild cost bounds it and it is not one number: the map grows, so its value (scripted / model-driven) is "
             f"{n['map value scripted / model, month 0']} at month 0, {n['map value scripted / model, month 60']} at month "
             f"60 and {n['map value scripted / model, ceiling']} at the indexable-web ceiling; $100k was a placeholder.",

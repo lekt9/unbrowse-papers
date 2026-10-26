@@ -89,7 +89,7 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
          "swept, or along the token flywheel (M1). Every map-dependent question reports months 0, 12, 24, 48, 60 and the "
          "ceiling. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 "
          "(Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, "
-         "spec §33). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay "
+         "spec §39). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay "
          "byte-identical to the archived runs; the re-run questions use R(t).", ""]
     if und:
         cnt = {}
