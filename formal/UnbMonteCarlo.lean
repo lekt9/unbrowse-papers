@@ -256,6 +256,39 @@ def t6 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"T6 onboarding       {n} days of identities asking for credits: {bad} violations (issued over budget, or a farmer collecting more than the budget)"
   return r
 
+/-! ## T7. Zero-stake start: pledges fill from payouts (Draft 50) -/
+
+def t7 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut reached := 0
+  for _ in [0:n] do
+    let (req, r1) := r.below 100000; r := r1
+    let (k, r2) := r.below 60; r := r2
+    let mut as : List Nat := []
+    for _ in [0:k] do
+      let (x, r3) := r.below 20000; r := r3
+      as := as ++ [x]
+    -- reference, written the way the contract would: start at 0, withhold half
+    -- of each claim (rounded down) until the pledge meets the requirement
+    let mut pledge := 0
+    let mut held := 0
+    let mut paid := 0
+    for a in as do
+      let short := req - pledge
+      let w := if a / 2 < short then a / 2 else short
+      pledge := pledge + w
+      held := held + w
+      paid := paid + (a - w)
+    let claimed := as.sum
+    if pledgeAfter req 0 as != pledge || withheldTotal req 0 as != held
+       || paidTotal req 0 as != paid || held > claimed || paid + held != claimed
+       || pledge > req || 2 * paid < claimed
+       || (req ≤ (as.map half).sum && pledge != req) then bad := bad + 1
+    if pledge == req then reached := reached + 1
+  IO.println s!"T7 zero-stake start {n} entries starting at pledge 0: {bad} violations (withheld over claimed, pledge past requirement, paid under half, or a mismatch with the reference); {reached} reached their requirement"
+  return r
+
 def main : IO Unit := do
   IO.println "Monte Carlo over the Lean model (seed 2026)"
   let r : Rng := ⟨2026⟩
@@ -264,4 +297,5 @@ def main : IO Unit := do
   let r ← t3 20000 r
   let r ← t4 20000 r
   let r ← t5 5000 r
-  let _ ← t6 5000 r
+  let r ← t6 5000 r
+  let _ ← t7 20000 r

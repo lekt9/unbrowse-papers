@@ -361,6 +361,107 @@ theorem withhold_within_shortfall (a p r : Nat) :
   unfold withheld
   constructor <;> omega
 
+/-! ## 4c. Zero-stake start: pledges fill from payouts (whitepaper Draft 50)
+
+No pledge is locked before an entry earns. A listing starts at pledge 0, and
+the floor and the scaled requirement fill only from the withheld half of its
+own claims (§4b). Write fees come out of the first claim batch. So a
+contributor needs nothing before its first payout. The cost, stated plainly:
+fraud on a listing that was never paid has no pledge to burn. -/
+
+/-- Half a claim, rounded down: the most one claim can put into a pledge. -/
+def half (a : Nat) : Nat := a * 5000 / 10000
+
+/-- The pledge after a sequence of claims, against a requirement `r`. -/
+def pledgeAfter (r : Nat) : Nat → List Nat → Nat
+  | p, [] => p
+  | p, a :: as => pledgeAfter r (p + withheld a p r) as
+
+/-- Total withheld over a sequence of claims. -/
+def withheldTotal (r : Nat) : Nat → List Nat → Nat
+  | _, [] => 0
+  | p, a :: as => withheld a p r + withheldTotal r (p + withheld a p r) as
+
+/-- Total paid out over a sequence of claims. -/
+def paidTotal (r : Nat) : Nat → List Nat → Nat
+  | _, [] => 0
+  | p, a :: as => paidNow a p r + paidTotal r (p + withheld a p r) as
+
+/-- One claim never withholds more than the claim. -/
+theorem withheld_le_claim (a p r : Nat) : withheld a p r ≤ a := by
+  unfold withheld; omega
+
+/-- The pledge is exactly what it started with plus everything withheld. -/
+theorem pledge_is_withheld (r : Nat) (as : List Nat) : ∀ p : Nat,
+    pledgeAfter r p as = p + withheldTotal r p as := by
+  induction as with
+  | nil => intro p; simp [pledgeAfter, withheldTotal]
+  | cons a as ih =>
+    intro p; simp only [pledgeAfter, withheldTotal]; rw [ih]; omega
+
+/-- Over any sequence of claims, what is withheld never exceeds what was
+claimed, and paid plus withheld is exactly what was claimed. -/
+theorem withheld_never_exceeds_claimed (r : Nat) (as : List Nat) : ∀ p : Nat,
+    withheldTotal r p as ≤ as.sum ∧ paidTotal r p as + withheldTotal r p as = as.sum := by
+  induction as with
+  | nil => intro p; simp [withheldTotal, paidTotal]
+  | cons a as ih =>
+    intro p
+    have h := ih (p + withheld a p r)
+    have hw := withheld_le_claim a p r
+    have hc := withhold_conserves a p r
+    simp only [withheldTotal, paidTotal, List.sum_cons]
+    omega
+
+/-- Over any sequence of claims, the earner is paid at least half. -/
+theorem zero_start_pays_half (r : Nat) (as : List Nat) : ∀ p : Nat,
+    as.sum ≤ 2 * paidTotal r p as := by
+  induction as with
+  | nil => intro p; simp [paidTotal]
+  | cons a as ih =>
+    intro p
+    have h := ih (p + withheld a p r)
+    have hh := withhold_pays_at_least_half a p r
+    simp only [paidTotal, List.sum_cons]
+    omega
+
+/-- Starting below the requirement, the pledge after any claims is the
+requirement or the halves claimed so far, whichever is less. -/
+theorem fill_closed_form (r : Nat) (as : List Nat) : ∀ p : Nat, p ≤ r →
+    pledgeAfter r p as = min r (p + (as.map half).sum) := by
+  induction as with
+  | nil => intro p hp; simp [pledgeAfter]; omega
+  | cons a as ih =>
+    intro p hp
+    have hstep : p + withheld a p r ≤ r := by unfold withheld; omega
+    simp only [pledgeAfter, List.map_cons, List.sum_cons]
+    rw [ih _ hstep]
+    unfold withheld half
+    omega
+
+/-- From zero, the pledge never passes the requirement. -/
+theorem zero_start_within_requirement (r : Nat) (as : List Nat) :
+    pledgeAfter r 0 as ≤ r := by
+  rw [fill_closed_form r as 0 (Nat.zero_le r)]; omega
+
+/-- From zero, the pledge reaches the requirement, floor included, once the
+halves of its claims add up to it: about two months of steady earnings when
+the requirement is one month of them. -/
+theorem zero_start_reaches_requirement (r : Nat) (as : List Nat)
+    (h : r ≤ (as.map half).sum) : pledgeAfter r 0 as = r := by
+  rw [fill_closed_form r as 0 (Nat.zero_le r)]; omega
+
+/-- Write fees come out of the first claim batch: what is deducted is the fee
+or the batch's payout, whichever is less, and the rest of the fee waits for
+the next batch. Nothing is created or lost, and the earner never owes more
+than the fee. -/
+def feeDeducted (fee paid : Nat) : Nat := min fee paid
+
+theorem fee_from_payout_conserves (fee paid : Nat) :
+    (paid - feeDeducted fee paid) + feeDeducted fee paid = paid ∧
+    feeDeducted fee paid + (fee - feeDeducted fee paid) = fee := by
+  unfold feeDeducted; omega
+
 /-! ## 5. Writes paid in UNB through relayers (§24.3) -/
 
 def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
@@ -558,5 +659,8 @@ open Unb in
 #print axioms Unb.covered_lines_paid_in_full
 #print axioms Unb.spent_forever
 #print axioms Unb.split_never_lowers_pledge
+#print axioms Unb.withheld_never_exceeds_claimed
+#print axioms Unb.zero_start_reaches_requirement
+#print axioms Unb.zero_start_pays_half
 #print axioms Unb.total_pledge_at_least_k_earnings
 #print axioms Unb.withhold_pays_at_least_half
