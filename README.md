@@ -13,6 +13,7 @@
 ```
 src/            whitepaper.html, paper.css, render.mjs (+ package.json)
 formal/         Lean 4 proofs and Monte Carlo of the economy (README inside)
+calc/           economy calculator: every paper number, Lewis's questions, re-runs, REPORT.md, index.html (MODULE.md inside)
 arxiv/          the arXiv paper (main.tex); stale against Draft 50, rewrite pending
 brand/          logo, tokens, banners, guide
 tools/          wpmath.py, wp2md.py, md2html.py (the full-context builder is archived)
@@ -26,6 +27,7 @@ CHANGES-v51.md    what Draft 51 changed and why (CHANGES-v50.md: Draft 50)
 - Render: `cd src && npm ci && node render.mjs <abs html> <abs pdf> "A Drop-in Browser for Agents · Draft 51"`. render.mjs adds "Unbrowse · " in front of the footer.
 - Proofs and Monte Carlo: `sh formal/run_mc.sh` (Lean 4.35.0, core only; no `sorry`; 0 mismatches).
 - Market simulation (history, cited in Annex E): `python3 archive/sim/market_mc.py`. Red-team numbers S1 to S8: `python3 -I archive/sim/redteam_sim.py`.
+- Economy calculator: `python3 -I calc ask Q5`, `python3 -I calc run --set pool.depth_usd=10000 Q5`, `python3 -I calc all` (writes `calc/REPORT.md`), `python3 -I calc check` (prints `CALC_CHECK_PASSED`); open `calc/index.html` for sliders. See `calc/MODULE.md`.
 - Markdown export: `python3 tools/wpmath.py src/whitepaper.html /tmp/wp_m.html && python3 tools/wp2md.py /tmp/wp_m.html /tmp/wp.md`.
 
 ## Writing rules
