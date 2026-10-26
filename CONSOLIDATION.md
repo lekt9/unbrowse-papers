@@ -1,0 +1,122 @@
+# Consolidation of 26 October 2026
+
+Lewis Tham, 26 October 2026: "there's too many versions across branches, can you consolidate and handle proposals always via PR to staging".
+
+Branch `proposal/unb-consolidated-2026-10-26`, cut from `origin/staging` at 61d43bb (brand guide v2, 24 Oct 23:07 SGT). Every branch ahead of staging was merged into it, by content. Rule for every conflict: **the later dated decision wins; where it is unclear, both readings stay, tagged OPEN** (whitepaper Annex D, spec §40.3, list below). Decision dates from memory-index (Unbrowse 798fb3b73449, Lewis 93b11140254f), CHANGES-v50/v51, spec §31-§37.
+
+Not merged: `analysis/design-variables-2026-10-26` (a run was still working on it; skipped by instruction). Branches are kept, none deleted.
+
+## Result: one version of each document
+
+| Document | File | Version |
+|---|---|---|
+| Whitepaper (single source of truth) | `src/whitepaper.html`, `unbrowse-whitepaper-v56.pdf` | **Draft 56**, 26 Oct 2026 (next after the highest, 55); `CHANGES-v56.md` |
+| Working spec | `notes/unb-spec.md` | §1-§40, no duplicate numbers |
+| Economy paper | `src/economy.html`, `unb-economy.pdf` | Draft 43, 26 Oct 2026 |
+| arXiv paper "Mining the Machine Web" | `arxiv/main.tex`, `main.pdf`, `arxiv-upload.tar.gz` | 26 Oct 2026 |
+| Calculator | `calc/` | defaults = Draft 56 Annex B |
+| Proofs | `formal/` | `UnbEconomy.lean` 75, `UnbSeats.lean` 19 theorems, `UnbMonteCarlo.lean`, `run_mc.sh` |
+| Sequel paper "Internal APIs Drift" | `paper/` | its own paper, unchanged |
+| Superseded drafts, PDFs, changelogs | `archive/` (`archive/pdf/`, `archive/changes/`) | history |
+
+## Source branches: what came in
+
+| Branch | Commits | What came in | Merge |
+|---|---|---|---|
+| `docs/econ-network-2026-10-24` (PR #2, contains all of `docs/economy-2026-10-24` = PR #1) | 23 | Whitepaper Drafts 51-55 (24 Oct), economy Draft 42, arXiv "Mining the Machine Web" reinstated, Phase 1 spec Draft 46, spec §33-§37: split 60/30/5/5, one entry bond per wallet (25 Oct), 4% pool fee, supply 50/30/20, flat 3% company fee, $15k/mo costs, FDRY 12-month reference | f96e508 |
+| `whitepaper/v50-ssot` (no PR) | 3 | Its own Draft 50 (drop-in browser positioning, free listing with Merkle roots, zero-stake start, whitepaper as single source of truth, companion docs archived) and Draft 51 (Lewis-approved red-team fixes as rules, Ostrom framing) | 95d0356 |
+| `sim/calculator` (pushed state, ba4f95e) | 6 new (+3 shared with v50-ssot) | `calc/`: every paper number, Lewis's questions Q1-Q14, red-team and market re-runs, flywheel F1-F6, map growth, measured rebuild cost; `index.html` sliders | 10961a0, then 6916ec0 (defaults to Draft 56) |
+| `proposal/earned-unb-2026-10-26` (PR #3) | 5 | Spec "earned-only UNB with proof-of-stake seats" (proposed), `formal/UnbSeats.lean` (19 theorems), seat checks S1-S4, `sim/rebuild-2026-10-26/` (rebuild cost measured on 35 live sites) | 062e21d |
+| `paper/maintenance` (local) | 1 | `paper/`: sequel paper "Internal APIs Drift" (21 pp), no content merge | 7c0c259 |
+
+## Conflicts and how each was resolved
+
+**Draft numbers.** Both lines called themselves Draft 50 and 51 (PR #2's of 24 Oct, v50-ssot's of 26 Oct). Result is Draft 56. Old PDFs: PR #2's v49-v54 sat in `archive/pdf/`; the 26 Oct Drafts 50/51 PDFs went to `archive/pdf/unbrowse-whitepaper-v5{0,1}-ssot-2026-10-26.pdf` (names clashed); v55 to `archive/pdf/`; `CHANGES-v50.md`, `CHANGES-v51.md` to `archive/changes/`.
+
+**Whitepaper (80 conflict hunks: 15 merged word by word, 65 resolved by content).** By topic:
+
+| Topic | 24 Oct line (PR #2, Draft 55) | 26 Oct line (v50-ssot, Draft 51) | Draft 56 |
+|---|---|---|---|
+| Title, positioning | old title | "A Drop-in Browser for Agents, and a Shared Map..." | 26 Oct (Lewis) |
+| Registry count | 703 / 633 | 641 (26 Oct) | 641; the 633 breakdown dropped (not re-measured) |
+| Detail fee split | 60/30/5/5, no holder payout on passed lines; skills/execute 90/5/5 (Steve, Lewis approved, 24 Oct) | 60/30/10 kept "open" | 24 Oct: Draft 51 left it open, which is not a decision |
+| Failed lines | pay nothing | pay the holders 10% (refund-right rule) | 26 Oct rule kept; interplay **OPEN D-holders** |
+| Stake per route | per-route pledges gone; one refundable entry bond per wallet (24/25 Oct) | per-entry listing and holding pledges, starting at zero | one bond per wallet; the 26 Oct zero-stake start fills it from the withheld half of payouts; **OPEN D-bond** |
+| Listing | bond-gated listing | free listing: signed listings, Merkle roots, earliest root wins | 26 Oct |
+| Refund right, seats, reputation, failure reports, exploration on gaps, stake out of picks | older text | 26 Oct rules | 26 Oct |
+| Treasury | paid-volume milestone unlock (24 Oct) | 12-month cliff + 36 months linear (26 Oct, permanent) | 26 Oct beats 24 Oct; team share **OPEN D-team** |
+| Supply | 50 / 30 / 20, FDRY 10% folded in, no airdrop | 50/30/10/10 with FDRY airdrop | 24 Oct (26 Oct kept base wording, no new decision) |
+| Pool fee, company revenue | 4% (3% at 20,000 DAU); flat 3% of UNB volume | 0.5% (base) | 24 Oct; mechanism **OPEN D-fee3** |
+| Prices | dollars, settled in UNB, ~$0.01 suggested, no default | UNB, ~$0.01 illustration | dollars (Lewis 16 and 24 Oct) |
+| Costs, unit economics | §20 "Who pays for the map" ($15k/mo, FDRY reference) | none | kept as §20; fits 26 Oct nested start |
+| Cold start, dates | token launch Thu 29 Oct, product 3 Nov | nested start; mainnet token after one measured month of outside payers | product 3 Nov; token date **OPEN D-tge** |
+| Trial credits | pay nobody | pay holders (base) | 24 Oct |
+| Annexes | parameters in §18 | Annexes A-E | 26 Oct structure; 24 Oct values carried into Annex B, decisions into Annex C, OPEN items into Annex D |
+| Bounties | in the rules | moved to Annex D as proposal | 26 Oct |
+| Earned-only UNB (PR #3) | none | none | Annex D, proposed; spec §39 |
+
+The full per-hunk log was kept in the working notes of the merge; every OPEN tag in the text points to Annex D.
+
+**Companion documents.** v50-ssot archived the spec, the economy paper and every other companion doc ("whitepaper is the single source of truth"). Kept the archive for the Phase 1 spec, one-pager, investor memo, PRD, notes and old sims (`archive/sim/`, including PR #2's `sim/price_market` and `sim/unit_econ`), but restored `notes/unb-spec.md`, `src/economy.html` and `unb-economy.pdf` to live paths, because Lewis asked for one spec and one economy document. The whitepaper still wins where they differ. Restoring any other archived doc: OPEN item 9.
+
+**Economy paper.** Draft 42 (24 Oct) swept to Draft 43 (26 Oct rules, Draft 56 numbers, Lean counts, archived sim paths).
+
+**arXiv paper.** PR #2 retired "Mining the Machine Web" on 24 Oct, then reinstated it the same day (769ada8: "make it the arXiv paper with Draft 55's decisions"); the retired copy stays in `archive/arxiv-mining-the-machine-web-retired-2026-10-24/`. Live `arxiv/main.tex` swept to 26 Oct (641 sites, free listing with roots, zero-stake bond, refund right, seats), Lean table extended with the Draft 50/51 theorems, ancillary files now include `UnbSeats.lean`.
+
+**Spec numbering.** PR #2 had §33, §35, §34, §36, §37 out of order; PR #3 added a second §33; §13 stood before §12. Now: §33 economy decisions 24 Oct, §34 price and market, §35 $15k/3%/FDRY, §36 drift sweep, §37 Draft 55 sweep, §38 the 26 Oct Draft 50/51 rules (new), §39 PR #3 earned-only UNB (was §33; subsections 33.x -> 39.x, references in `formal/`, `calc/`, `sim/rebuild-2026-10-26/` updated), §40 this consolidation and the OPEN list. §12 before §13.
+
+**Lean.** `UnbEconomy.lean`: union of the 24 Oct restatement and the Draft 50/51 additions, 75 theorems. §4b `withheld`/`paidNow` restored so the zero-stake start fills the per-wallet bond; `holderShare` restored for failed lines only; Draft 51's treasury `vested` renamed `treasuryVested` (clashed with claim vesting; also in `UnbMonteCarlo.lean` T9). `UnbMonteCarlo.lean`: PR #3's seat checks S1-S4 appended after T1-T9. `run_mc.sh` checks both proof files. `formal/README.md`: both tables, merged history.
+
+**Brand.** Staging's brand guide v2 (61d43bb, 24 Oct 23:07) is later than PR #2's sweep (22:59), so v2 was kept and PR #2's numbers ported into it: 641 sites (26 Oct), split 60/30/5/5 and 90/5/5, prices in dollars settled in UNB, "no buybacks" replaced (5% is bought and burned). `diagram-fee-split.svg` redrawn as four parts, `diagram-five-step-call.svg` updated, both PNGs re-rendered.
+
+**Calculator.** Defaults were Draft 51 (60/30/10, 0.5% pool fee, no company fee, reserve 10% + FDRY 10%, prices in UNB). Set to Draft 56 Annex B: 60/30/5/5, 4%, flat 3%, reserve 20%, FDRY 0, prices in dollars; each entry keeps the Draft 51 value in `was`. `REPORT.md` and `INPUTS.md` regenerated. The per-route pledge inputs (`pledge.*`) predate the per-wallet bond: OPEN item 10.
+
+**README.** v50-ssot's short README kept as the base, rewritten as a what-is-where map, with a Contributing section: every proposal is a short-lived branch off staging with one PR into staging; agents never push staging or main.
+
+## OPEN: for Lewis to decide
+
+1. **D-holders.** Passed lines pay holders nothing (24 Oct split); failed lines pay holders 10% (26 Oct). Nothing pays holding and serving on passed lines. Calculator N2/E6: with no holder share, keys go unheld. Options: unpaid duty paid from the contributor's 60%; a holding price of its own; a holder share back in the split.
+2. **D-bond.** Post the wallet bond up front ($10 reference, 24 Oct) or start at zero and fill from payouts (26 Oct). Zero start: fraud by a never-paid wallet has no bond to burn; joining-wave costs not measured under it.
+3. **D-team.** Team's 30% = the time-vested treasury, or a dev-wallet purchase at launch, locked.
+4. **D-fee3.** Flat 3% of all UNB volume as company revenue vs the pool fee paid pro rata to liquidity providers. Break-even at $0.001 a fetch: 158M fetches flat, 138M at 4% with 100% of liquidity, 217M at 30%.
+5. **D-tge.** Token launch Thursday 29 Oct 2026 (24 Oct plan) vs mainnet token only after one measured month of outside payers (26 Oct rule).
+6. **Skill split in code.** Settlement branch `feat/split-60-30-5-5` takes a skill's 5% from the contributor's 60%; the paper says 90/5/5.
+7. **Bond details.** Re-pricing posted bonds after a UNB crash; what counts as an audited, unlinked payer; claim vesting 14 vs 30 epochs.
+8. **PR #3 itself.** Earned-only UNB with proof-of-stake seats (spec §39): proposed, not decided. Would replace 50/30/20 and the "no mint after launch" constitution rule.
+9. **Archived companion docs.** Phase 1 spec (Draft 46), one-pager, investor memo, PRD: keep archived (Draft 50) or restore any.
+10. **Calculator bond model.** `calc/` still models per-route listing/holding pledges; a per-wallet bond model is not written.
+11. **Review.** Economy Draft 43 and the arXiv sweep were written by agents on 26 Oct and are not yet read by Lewis. Known soft spots: economy §9 worked example ($290, $675k) is Draft 42 arithmetic on the 24 Oct up-front bond, unmeasured under the zero-stake start; arXiv says `market_mc.py` was "rerun on 24 October 2026" (not rerun since); `wash_rounds_real_site`, cited in economy Draft 42, never existed in the Lean files and was replaced by `wash_never_free`, `wash_repeated`.
+12. **Failed-line pay in Lean.** `claims_bounded` and `failed_lines_pay_nothing` model a failed line as unclaimable; the holders' 10% on failed lines lives in `failedLinePays`, outside that claims model. The papers reconcile the two in prose only. Settles with D-holders.
+13. **Treasury vs company burn.** With a 12-month cliff and network break-even at 29 to 54 months in §20's base growth case (10,000 fetches a month growing 25% a month; month 4 on the top-x402-seller anchor), whether the treasury or equity funds the $15k/month is not stated.
+
+## Checks
+
+Run 26 October 2026 on this branch (Lean 4.35.0 at `~/.elan/bin/lean`, Python 3, node for the JS parity test):
+
+```
+$ grep -nwE 'sorry|admit' formal/*.lean
+(none)
+$ sh formal/run_mc.sh
+proofs: UnbEconomy.lean checks (75 theorems)
+proofs: UnbSeats.lean checks (19 theorems)
+T1 split            200000 prices: 0 mismatches
+T2 self-payment     200000 cases: 0 violations; fake fetches of 1 unit or more that cost nothing: 0
+T3 one voucher      20000 random vouchers and claim orders: 0 mismatches with the reference
+T4 running vouchers 20000 payers (20% signing conflicting vouchers): 0 violations
+T5 supply           5000 random sequences of payments, bonds, forfeits and cash-outs: 0 violations
+T6 onboarding       5000 days of identities asking for credits: 0 violations
+T7 zero-stake start 20000 entries starting at pledge 0: 0 violations; 16500 reached their requirement
+T8 refund right     20000 payer records: 0 violations; 4665 held the right
+T9 vesting          20000 schedules: 0 violations
+S1 ring, exact      105 (N, A) pairs, N = 5..14, all 2^N placements each: 0 mismatches with the proved hypergeometric count
+S2 ring, simulated  0 mismatches with the exact law (|z| > 4) or seat sums other than 5R
+S3 ground ids       30 ground ids read all 10 target routes in 200 of 200 rings; 0 violations of the fee bound
+S4 exact law        from N = 20 up: lowest (A/H)/c = 1.9963, highest c/p = 1.2410
+run_mc exit 0
+$ python3 -I calc check
+CALC_CHECK_PASSED (47 tests, 1 skipped)      # skipped: E1-E9 reproduction, needs CALC_SLOW=1 (~70 s)
+$ python3 -I calc all
+61 questions re-run; at defaults 33 break, 19 hold, the rest depend.
+```
+
+Documents built: `unbrowse-whitepaper-v56.pdf` 87 pages (no `@@` placeholder left); `unb-economy.pdf` 30 pages; `arxiv/main.pdf` 45 pages, 8 figures, 11 tables, no undefined references, abstract 1,897 characters, `arxiv-upload.tar.gz` compiles alone (tectonic; no pdflatex on this machine); `paper/internal-apis-maintenance.pdf` 21 pages. Spec: no duplicate `## N.` section numbers (§1-§40). S3 is a finding, not a failure: ground ids defeat ring placement; the per-seat fee bound holds.
