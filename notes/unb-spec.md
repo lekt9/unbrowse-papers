@@ -1445,7 +1445,7 @@ The owner's assumption is that the token flywheel fills the map. The test bears 
 
 ### 33.10 KPIs
 - **Money:** dollars a month of verified paid use from unrelated payers. Baseline $0 (26 Oct 2026). Target $25k from 25 payers for 3 months. Owner: Lewis.
-- **Security:** attack cost to take 3 of 5 seats on half the routes, over map-copy value. Baseline about 0.0004 ($41 / $100k). Target 1.5.
+- **Security:** attack cost to read half the routes, over the cost of rebuilding that half. Baseline about 0.03 ($41 / $1,517 for 1,000 of 2,000 routes). Target 1.5.
 - **Issuance:** verified paid dollars over the dollar value of UNB released, per month. Target above 1.
 
 ### 33.11 Open for the owner
