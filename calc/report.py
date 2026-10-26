@@ -72,7 +72,7 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
         sha = "unknown"
     L = ["# Unbrowse economy calculator: report", "",
          f"Generated {datetime.date.today().isoformat()} from commit {sha} with `python3 -I calc all`"
-         + (" --fast (slow questions skipped)" if fast else "") + ". Defaults are Whitepaper Draft 51 "
+         + (" --fast (slow questions skipped)" if fast else "") + ". Defaults are Whitepaper Draft 56 "
          "(calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; "
          "change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.", "",
          "## Verdicts", "",
