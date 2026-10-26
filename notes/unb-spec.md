@@ -1317,3 +1317,62 @@ Owner chose to disclose rather than change the implementation: "2" (disclose), t
 - **Kept as history:** the 17 October SISTIC run used no solving service. That statement describes that run only.
 - **Legal review.** Added to the pre-launch legal scope alongside the token: passing bot protection without a person may breach site terms, and some jurisdictions restrict circumvention of access controls.
 - **Still the owner's to weigh:** this sits against paying sites 30%, identifying agents under Web Bot Auth, and credible neutrality. The alternative, keeping challenge passing off the protocol path so that challenges go to a person, would let the earlier claims stand again.
+
+## 33. Earned-only UNB with proof-of-stake seats (proposed 2026-10-26; owner asked for it as a PR; nothing here is decided)
+
+Owner, 2026-10-26, after the token thread, the red team, the economy calculator (`sim/calculator`, `calc/`) and a precedent study: "why is it a better design, can you pr the better design proposal". This section writes up the shape that thread landed on, says why it beats the two alternatives on the table, and states where it still fails.
+
+Baseline is whitepaper Draft 51 (branch `whitepaper/v50-ssot`), which staging does not yet carry. Section numbers below are Draft 51's.
+
+### 33.1 The proposal in one paragraph
+Buyers pay in dollars, and UNB never touches the buyer path. UNB has a fixed cap and is released on a Bitcoin-style halving schedule, but only against verified paid dollars from payers unrelated to the earner. What a period does not earn is burned, never carried to the treasury. There is no market for UNB before there is use. Stake never ranks routes, picks or seat order. Key-share seats go to key holders by proof of stake, insiders are banned from seats, and until earned stake is large enough the seats stay guarded the Draft 51 way (payer record) plus a dollar fraud bond.
+
+### 33.2 What a token does that dollars cannot (and what it does not)
+- **Does:** (1) pays the people who build supply before revenue exists, out of a capped budget that is only spent when paid use arrives; (2) gives those people ownership of the network, by record, never by purchase.
+- **Does not:** secure the network, settle payments or rank routes. Dollar bonds, signed receipts with the Lean proofs, and paid results do those better in any currency.
+- **Why:** a USDC bond keeps its value during an attack. A UNB bond is weakest exactly when the network is attacked: the calculator puts a UNB bond at 22% of a USDC bond after an 80% fall.
+
+### 33.3 Why this beats the alternatives
+| Test | Draft 51 (fixed 1B, no issuance, record seats) | Token-bond thesis (issued grants bond routes, bought UNB bonds seats) | This proposal |
+|---|---|---|---|
+| Funds supply before revenue | No: a fixed 10% reserve, about $51k over 24 months | Yes, but grants are farmed (X4 breaks) | Yes, and only per verified paid dollar, so nothing is spent on supply nobody pays for (the Helium failure, F4) |
+| Seat capture cost | $0.18 to $6 (red team S2) | About $2.5k bought, exit loss near $1.7k (X1 breaks) | Record seats plus a dollar bond now; stake-weighted seats once earned stake reaches 1.5x of map-copy value |
+| Bond value in a crash | n/a | 22% of a USDC bond after -80% | Dollar bond: 100% |
+| Insiders holding seats | n/a | Most seats (Q11 breaks) | Banned from seats (Q11 holds with the ban) |
+| Rented stake | n/a | Breaks (Q10) | Seat stake must be earned and locked to route upkeep, so borrowed UNB cannot sit in a seat |
+| Pre-use market | None until §18's measured month | TGE on the table | None until the trigger in 33.6 |
+| Buyer touches UNB | Fees set in UNB (§10) | No | No |
+| Stake ranks | No | No | No |
+
+Draft 51 is safe on markets but cannot pay early builders and leaves seats cheap to capture. The token-bond thesis pays builders but rests security on a price that falls when it is attacked. This proposal keeps the one job a token does well, keeps security in dollars until the token can carry it, and spends nothing on supply nobody pays for.
+
+### 33.4 Where it still fails (flywheel test, calculator F1-F6, 2026-10-26)
+Owner's assumption: the token flywheel fills the map. The test holds the map side and breaks the security side.
+- **Early:** earned seat stake trails map value. It is below 1.5x of map-copy value for months 0 to 29 at base; the lowest after month 12 is 0.049x (F1).
+- **Middle:** stake peaks at 3.03x around month 43, lifted by momentum (F1, F2).
+- **Mature:** growth slows, the premium goes, and the ratio sags again (F1).
+- **What it would take:** holding 1.5x from month 12 needs about 795x the anchor band, against the 10-30x expected; no flywheel speed is enough at 30x (F5). No single lever gets above 0.91x (F6).
+- **Consequence:** stake-weighted seats cannot be the only guard at launch. The record-plus-dollar-bond guard in 33.1 is not optional; it stays until the measured ratio holds at 1.5x for three consecutive months.
+- **Unmeasured inputs** the owner should replace: agent market (1M assumed), reachable sites (1M), contributor reservation pay ($100 a month), routes kept up per contributor (500; at 50 the map decays without any crash).
+
+### 33.5 Rules (proposed)
+1. **Supply.** Fixed cap. Release per period halves on a schedule. Release is paid only against verified paid dollars from unrelated payers. Unearned release is burned.
+2. **Buyer edge.** Buyers are quoted and pay in USD or USDC. UNB is not on the buyer path. Who converts, and under which licence, needs the legal opinion.
+3. **Ranking.** No rule reads a balance to rank, pick or order. KPI: rules that read a balance to rank, target 0.
+4. **Seats, launch phase.** Draft 51 payer-record seats (A25) plus a USDC fraud bond, burned only on proven fraud.
+5. **Seats, stake phase.** Stake-weighted seat selection among key holders, switched on per network only after earned locked stake holds at least 1.5x of map-copy value for three consecutive months. Stake is earned and locked to route upkeep, not to the person, so a leaving contributor does not take the guard with them.
+6. **Insider ban.** Treasury, founders, foundry, reserve and liquidity-pool UNB never sit in a seat.
+7. **Founder share.** Capped; the cap (5%, 10% or 20%) is the owner's to set.
+
+### 33.6 Launch gate
+No UNB market before all of: $25k a month from at least 25 unrelated outside payers for three consecutive months; a Singapore legal opinion; an audit of the release and seat contracts. This is stricter than Draft 51 §18 (one measured month) and replaces it if adopted.
+
+### 33.7 KPI
+Dollars a month from unrelated outside payers. Baseline $0 (26 Oct 2026). Target $25k from 25 payers for three months. Owner: Lewis. Security KPI: earned locked seat stake over map-copy value. Baseline about 0.05x, target 1.5x.
+
+### 33.8 Open for the owner
+- Founder share cap: 5%, 10% or 20%.
+- Fee split: 60/30/10, 60/30/5/5 or 60/35/5.
+- Size of the launch-phase dollar bond, and the dollar value of copying the map (calculator Q9 uses $100k).
+- The four unmeasured flywheel inputs in 33.4.
+- Whether this replaces the Draft 51 supply rule (constitution §7, no issuance ever).
