@@ -221,7 +221,7 @@ def q9(P):
     t1 = table(["map value", "min honest seat stake, today", "min, after -80% (today's $)", "min, per-epoch resampling",
                 "stake / map value", "first month the map is worth this, scripted / model"], rows1)
     sus = [(f"{ag:,}", usd(_sustainable(P, ag))) for ag in (1000, 10_000, 100_000)]
-    t2 = table(["agents (fee " + usd(P["fees.fee_usd"]) + ")", "stake the holders' 10% can pay for at "
+    t2 = table(["agents (fee " + usd(P["fees.fee_usd"]) + ")", f"stake the holders' {pct(SPLITS[P['fees.split']][2])} can pay for at "
                 + pct(P["identity.capital_apr"]) + " cost of capital (Gans-Gandal)"], sus)
     b = {ag: map_revenue(ag, P["mapvalue.hosted_calls_agent_month"], P["fees.hosted_price_usd"], P["mapvalue.competitor_share"],
                          P["mapvalue.horizon_months"], P["mapvalue.margin"]) for ag in (1000, 10_000, 100_000)}
@@ -257,7 +257,9 @@ def q9(P):
                  f"breaks from {fmt_month(P, fails[reg])} ({reg} rebuild): the default {usd(H)} is below the {usd(ms)} the "
                  f"month-{pk} map needs; depends on seat stake growing with the map"),
         metric=H / ms, table=t0 + "\n\n" + t1 + "\n\n" + t2,
-        numbers=[("map value scripted / model, month 0", f"{usd(map_prize(P, 0, 'scripted'))} / {usd(map_prize(P, 0, 'model'))}"),
+        numbers=[("stake seat income pays for, pilot / 100,000 agents",
+                  f"{usd(_sustainable(P, 1000))} / {usd(_sustainable(P, 100_000))}"),
+                 ("map value scripted / model, month 0", f"{usd(map_prize(P, 0, 'scripted'))} / {usd(map_prize(P, 0, 'model'))}"),
                  ("map value scripted / model, month 12", f"{usd(map_prize(P, 12, 'scripted'))} / {usd(map_prize(P, 12, 'model'))}"),
                  ("map value scripted / model, month 24", f"{usd(map_prize(P, 24, 'scripted'))} / {usd(map_prize(P, 24, 'model'))}"),
                  ("map value scripted / model, month 48", f"{usd(map_prize(P, 48, 'scripted'))} / {usd(map_prize(P, 48, 'model'))}"),

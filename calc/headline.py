@@ -11,7 +11,8 @@ SPLITS = {
     "60/30/10": (0.60, 0.30, 0.10, 0.00, 0.00),
     "60/30/5/5": (0.60, 0.30, 0.00, 0.05, 0.05),
     "60/35/5": (0.60, 0.35, 0.00, 0.00, 0.05),  # assumption: 5 = platform, no holder share
-    # Proposal 1 (27 Oct 2026, OPEN D-holders): 5% to the holders that served the use, out of the contributor's 60%.
+    # Default since spec §47.2 (adopted 27 Oct 2026, settles D-holders): 5% to the holders that served the use, out of
+    # the contributor's 60%; a failed line with the refund right pays the holders this 5% (index 2) and nothing else.
     "55/30/5/5/5": (0.55, 0.30, 0.05, 0.05, 0.05),
     # Variant: 60/30/5/5 plus a holder price of 5% of the detail fee paid on top; shares per dollar the buyer pays
     # (60, 30, 5, 5, 5 over 105), so the burn and platform shares of a paid dollar are 4.76%, not 5%.

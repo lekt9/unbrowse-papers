@@ -1,5 +1,9 @@
 # Two proposals through calc, 27 Oct 2026
 
+> **Adopted the same day (spec §47).** 55/30/5/5/5 is now the `fees.split` default in `params.toml`, and a failed line
+> under the refund right pays the serving holders 5%. The numbers below are the pre-adoption write-up against the old
+> default 60/30/5/5; the current verdicts are in `REPORT.md`.
+
 Base: whitepaper Draft 58, spec §41 (USDC payments, 60/30/5/5, `fees.unit = usdc`), §42 (bounties). Defaults unchanged;
 each proposal is a switch. New questions: H1, H2, B1 (`calc/questions/proposals.py`); new inputs `[holding]`,
 `[capacity]` in `params.toml`. Labels: MEASURED / DOCUMENTED / ASSUMPTION (= UNMEASURED in params.toml).

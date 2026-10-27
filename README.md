@@ -20,7 +20,7 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 | arXiv paper "Mining the Machine Web" | `arxiv/main.tex`, `arxiv/main.pdf`, `arxiv/arxiv-upload.tar.gz`, `arxiv/SUBMISSION.md` | 27 Oct 2026 |
 | arXiv:2604.00694 v2 (the published Internal APIs paper, older and separate) | `arxiv/internal-apis-v2/` | v2 replacement |
 | Sequel paper "Internal APIs Drift" (maintenance) | `paper/` | draft, its own paper |
-| Proofs and Monte Carlo | `formal/` (`UnbEconomy.lean` 80 theorems, `UnbSeats.lean` 19, `UnbDesign.lean` 19, `UnbMonteCarlo.lean`, `run_mc.sh`; README inside) | Draft 58 |
+| Proofs and Monte Carlo | `formal/` (`UnbEconomy.lean` 81 theorems, `UnbSeats.lean` 19, `UnbDesign.lean` 19, `UnbMonteCarlo.lean`, `run_mc.sh`; README inside) | Draft 58 |
 | Economy calculator | `calc/` (`MODULE.md`, `params.toml`, `REPORT.md`, `index.html`) | defaults = Draft 57 Annex B |
 | Measured rebuild cost of a route (PR #3) | `sim/rebuild-2026-10-26/` | 26 Oct 2026 |
 | Brand | `brand/` (`brand-guide.md`, assets) | v2 |

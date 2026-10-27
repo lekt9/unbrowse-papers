@@ -1,4 +1,4 @@
-\begin{thebibliography}{96}
+\begin{thebibliography}{97}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -124,6 +124,13 @@ Davide Crapis and Vitalik Buterin.
 \newblock Ethereum Research forum,
   \url{https://ethresear.ch/t/zk-api-usage-credits-llms-and-beyond/24104},
   February 2026.
+
+\bibitem[Dawid and Skene(1979)]{dawidskene1979}
+A.~P. Dawid and A.~M. Skene.
+\newblock Maximum likelihood estimation of observer error-rates using the {EM}
+  algorithm.
+\newblock \emph{Journal of the Royal Statistical Society, Series C (Applied
+  Statistics)}, 28\penalty0 (1):\penalty0 20--28, 1979.
 
 \bibitem[Dean and Barroso(2013)]{tailatscale}
 Jeffrey Dean and Luiz~Andr{\'e} Barroso.

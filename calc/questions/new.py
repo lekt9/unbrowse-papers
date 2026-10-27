@@ -26,7 +26,8 @@ def n1(P):
 
 
 @question("N2", "new", "Splits without a holder share make failed lines free and leave keys unheld",
-          "60/30/5/5 and 60/35/5 (Annex D) drop the holders' 10%. What happens to rules that lean on it?",
+          "60/30/5/5 and 60/35/5 (Annex D) drop the holders' share (§38's 10%; 5% under 55/30/5/5/5, adopted in spec "
+          "§47.2). What happens to rules that lean on it?",
           ["fees.split", "fees.fee_usd", "refund.max_fail_rate"], "holder share under the chosen split", "> 0",
           margin=lambda P: SPLITS[P["fees.split"]][2] - 1e-9, source="calculator, Annex D vs A23/§6")
 def n2(P):
@@ -37,7 +38,7 @@ def n2(P):
         pad = refund_padding(R, P["fees.fee_usd"], h, P["refund.max_fail_rate"], P["refund.min_lines"],
                              P["gas.write_usd"], P["gas.lines_per_claim"])
         rows.append((s, pct(h), usd(h * P["fees.fee_usd"]), usd(pad["cost"]), "yes" if h > 0 else "no holders (E6)"))
-    return Result(answer=("Under either fork a failed line pays nothing (the constitution's 'every failed line pays the holders' "
+    return Result(answer=("Under 60/30/5/5 or 60/35/5 a failed line pays nothing (the constitution's 'every failed line pays the holders' "
                           f"share' becomes zero), copying the map's {num(R)} bodies (month {map_peak(P)}) by padding costs only "
                           "gas, and no route attracts a key-share holder (E6). Choosing a fork means redesigning holding and "
                           "the refund right's floor."

@@ -5,7 +5,7 @@ DOCUMENTED, DECIDED, UNMEASURED or MODEL; UNMEASURED inputs carry `lo`/`hi` or `
 the models behind them, Lewis's design questions as registered scenarios, the re-run of past red-team and market
 results under the current draft, and the missed-anything pass. Python 3.11 standard library only, seeded.
 
-**Defaults** are Whitepaper Draft 57 Annex B (split 60/30/5/5, pool fee 4%, company flat 3%, reserve 20%, prices in dollars; spec §41, 27 Oct 2026: `fees.unit` = usdc, payments in USDC, so only the burn share, bond buys, onboarding sales and cash-outs cross the pool; Draft 56 = consolidation, 26 Oct 2026). Draft 51 (95e0bf7) values are in each entry's `was`. Change a number in `params.toml` only when the paper's Annex B changes;
+**Defaults** are Whitepaper Draft 57 Annex B with the split of spec §47.2 (55/30/5/5/5: contributor / website / burn / platform / serving holders, adopted 27 Oct 2026, replacing 60/30/5/5; failed lines under the refund right pay the holders their 5%), pool fee 4%, company flat 3%, reserve 20%, prices in dollars; spec §41, 27 Oct 2026: `fees.unit` = usdc, payments in USDC, so only the burn share, bond buys, onboarding sales and cash-outs cross the pool; Draft 56 = consolidation, 26 Oct 2026). Draft 51 (95e0bf7) values are in each entry's `was`. Change a number in `params.toml` only when the paper's Annex B changes;
 everything else is a `--set` override.
 
 ## Run
@@ -26,7 +26,7 @@ python3 -I calc check                                   # tests; prints CALC_CHE
 ```
 
 `python3 -m calc ...` (without `-I`) also works from the repo root. `calc/index.html` opens in any browser, no server;
-parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/5/5`.
+parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/5/5` (the pre-§47 split).
 
 ## Map
 
@@ -45,7 +45,7 @@ parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/
 | `market_mc.py` | vendored verbatim from `archive/sim/market_mc.py` (E1-E9); do not edit |
 | `market51.py` | E1-E9 comparison with `archive/sim/RESULTS.md`, and Draft 51 variants |
 | `registry.py` | `Question` / `Result`, formatting |
-| `questions/` | `map.py` M1 (map size over time; shared `POINTS`, `MAP_PARAMS`, `GROWTH_PARAMS`), `growth.py` G1 (two-sided growth vs comparables) and G2 (per-seat fee month table, attack cost / prize to the ceiling), `chat.py` Q1-Q7, `pos.py` Q8-Q14 (proof-of-stake seats), `analysis.py` X1-X4 (token-thesis run's questions), `flywheel.py` F1-F6 (dynamic flywheel vs seat security), `ring.py` R1 (ring placement and grinding), R2 (ring seats as the map grows, k = 5R/N), `redteam.py` S0-S8, `market.py` E0-E9, `past.py` P1-P12, `new.py` N1-N4, `proposals.py` H1-H2 (27 Oct: holders paid 5% on passed lines, `--set fees.split=55/30/5/5/5`) and B1 (capacity scaled by the bond's dollar value, `--set capacity.bond_scale=whole`; write-up `PROPOSALS-2026-10-27.md`) |
+| `questions/` | `map.py` M1 (map size over time; shared `POINTS`, `MAP_PARAMS`, `GROWTH_PARAMS`), `growth.py` G1 (two-sided growth vs comparables) and G2 (per-seat fee month table, attack cost / prize to the ceiling), `chat.py` Q1-Q7, `pos.py` Q8-Q14 (proof-of-stake seats), `analysis.py` X1-X4 (token-thesis run's questions), `flywheel.py` F1-F6 (dynamic flywheel vs seat security), `ring.py` R1 (ring placement and grinding), R2 (ring seats as the map grows, k = 5R/N), `redteam.py` S0-S8, `market.py` E0-E9, `past.py` P1-P12, `new.py` N1-N4, `proposals.py` H1-H2 (27 Oct: holders paid 5% on passed lines, adopted in spec §47.2 and now the default; compare with `--set fees.split=60/30/5/5`) and B1 (capacity scaled by the bond's dollar value, `--set capacity.bond_scale=whole`; write-up `PROPOSALS-2026-10-27.md`) |
 | `missed.py` | (a) changed results, (b) flip points, (c) sweep-found failure modes, (d) paper claims |
 | `report.py`, `__main__.py` | text block per question, REPORT.md, CLI |
 | `tests/` | unittest; `test_map.py` R(t), k and prize; `test_growth.py` exponential early phase at the comparables' rate, ceiling respected, loop doubling vs the simulated loop, least fee tight and attack cost / prize >= 1.5 to the ceiling; JS/Python parity on 9 parameter sets plus the full 60-month flywheel path on 3; reproduction of S1-S8 and E4/E6/E7 (E1-E9 with `CALC_SLOW=1`) |

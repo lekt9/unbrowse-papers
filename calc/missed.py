@@ -9,7 +9,7 @@ import math
 from .registry import pct, usd
 
 SWEEP = {
-    "fees.split": ["60/30/10", "60/30/5/5", "60/35/5"],
+    "fees.split": ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5"],
     "fees.fee_usd": [0.0001, 0.001, 0.01, 0.05],
     "pool.depth_usd": [10_000, 100_000, 1_000_000],
 }
@@ -133,8 +133,9 @@ def pos_missed(results):
             if "Q9" not in results:
                 continue
             n = dict(results["Q9"].numbers)
-            line = (f"**Security budget (Gans-Gandal).** The holders' 10% pays for $2,400 of honest stake at the pilot and "
-                    f"$240,000 at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs about "
+            pays = n["stake seat income pays for, pilot / 100,000 agents"].split(" / ")
+            line = (f"**Security budget (Gans-Gandal).** The holders' share pays for {pays[0]} of honest stake at the pilot "
+                    f"and {pays[1]} at 100,000 agents at a 10% cost of capital, while CoC/PfC >= 1.5 needs about "
                     f"{n['min stake / map value']} the map value, and the map grows: {n['min stake, month 60, scripted / model']} "
                     f"at month 60 and {n['min stake, ceiling, scripted / model']} at the ceiling (scripted / model-driven "
                     f"rebuild cost) (Q9).")
@@ -243,8 +244,9 @@ def paper_claims(results):
     if g("N2"):
         add("§7 constitution (permanent) vs Annex D split forks",
             "every failed line pays the holders' share", "N2",
-            "Under 60/30/5/5 or 60/35/5 the holders' share is zero, so the permanent rule pays nothing and E6 finds no holders.",
-            "conflicts with the Annex D forks")
+            "Under 60/30/5/5 or 60/35/5 the holders' share is zero, so the permanent rule pays nothing and E6 finds no holders. "
+            "55/30/5/5/5 (adopted, spec §47.2) pays them 5% of every failed line.",
+            "holds under 55/30/5/5/5; conflicts with the 60/30/5/5 and 60/35/5 forks")
     if g("Q4"):
         add("§9 'An entry short of its pledge keeps earning'",
             "a route earning steadily from nothing meets its pledge in about two months",
@@ -320,7 +322,7 @@ def render(R, P, results):
             w(f"- {line}")
     w("\nThe analysis run's proposed ids map as: q8 -> X1, q9 -> X2, q10 -> Q11, q11 -> Q10, q12 -> X3, q13 -> Q9, "
       "q14 -> Q4, q16 -> X4. q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column.")
-    w("\nFound by sweeping split x fee x pool depth (36 combinations) over every fast question:\n")
+    w(f"\nFound by sweeping split x fee x pool depth ({math.prod(len(v) for v in SWEEP.values())} combinations) over every fast question:\n")
     w("| question | default | combinations that flip it | knobs involved | example |\n|---|---|---|---|---|")
     for s in sweep(R, P):
         ex = ", ".join(f"{k}={v}" for k, v in s["examples"][0].items())

@@ -1,7 +1,8 @@
 """Proposals of 27 Oct 2026, on Draft 58 (spec §41, §42).
 
-H1, H2: pay the holders that served a use from passed lines, 55 / 30 / 5 / 5 / 5 (OPEN D-holders), against 60 / 30 / 5 / 5
-and a 60 / 30 / 5 / 5 + holder-price variant. Switch it on with --set fees.split=55/30/5/5/5.
+H1, H2: pay the holders that served a use from passed lines, 55 / 30 / 5 / 5 / 5, against 60 / 30 / 5 / 5 and a
+60 / 30 / 5 / 5 + holder-price variant. Adopted 27 Oct 2026 (spec §47.2, settles D-holders): 55/30/5/5/5 is the
+fees.split default; compare the old split with --set fees.split=60/30/5/5.
 B1: scale a wallet's capacity by min(1, its bond's current dollar value / the bond's current network price), against
 Draft 58 (capacity ignores the bond). Switch it on with --set capacity.bond_scale=whole (or earned)."""
 import math
@@ -13,8 +14,8 @@ from ..models import (bond_price_path, capacity_path, capacity_ramp, company_rev
 from ..registry import num, pct, question, Result, table, usd
 from .map import MAP_PARAMS
 
-SRC = "Lewis 27 Oct 2026 brief; spec §33.2, §41, §42; whitepaper Draft 58"
-BASE, PROP, PRICE = "60/30/5/5", "55/30/5/5/5", "60/30/5/5+5h"
+SRC = "Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58"
+BASE, PROP, PRICE = "60/30/5/5", "55/30/5/5/5", "60/30/5/5+5h"     # BASE = the split §47.2 replaced
 MONTHS = (6, 12, 24, 36)
 OWN = (("route only", False, False, False), ("route + holders", False, True, False), ("route + site", True, False, False),
        ("route + site + holders", True, True, False), ("everything (incl. platform)", True, True, True))
@@ -69,7 +70,7 @@ H_PARAMS = ["fees.split", "holding.cost_usd_route_month", "holding.demand_low_us
             "seats.holder_growth"] + MAP_PARAMS
 
 
-@question("H1", "proposals", "Proposal 1: do keys get held when holders are paid 5% on passed lines (55/30/5/5/5)?",
+@question("H1", "proposals", "Proposal 1 (adopted, §47.2): do keys get held when holders are paid 5% on passed lines (55/30/5/5/5)?",
           "Pay the holders that served a use 5% of each passed line, out of the contributor's 60%. At the default demand "
           "path and at low demand, which routes pay a holder more than it costs to hold them, and what share of fetches "
           "lands on held routes? Against 60/30/5/5 (no holder share) and 60/30/5/5 + a 5% holder price.",
@@ -162,7 +163,7 @@ def _relearn(P, split, paid, t, regime):
     return cov, paid * c / (R * P["flywheel.route_decay"] * rb)
 
 
-@question("H2", "proposals", "Proposal 1: what the holders' 5% costs contributors, the wash bound and the company",
+@question("H2", "proposals", "Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company",
           "Under 55/30/5/5/5 (and 60/30/5/5 + a holder price): contributor pay, whether a route's contributor pay still "
           "covers relearning it (measured rebuild $0.00017 scripted, $0.126 model-driven), the self-payment loss for each "
           "ownership case, and the company's take.",
@@ -236,7 +237,7 @@ def _risk(P, days_saturated):
     """Unvested USDC a saturated wallet has at risk: contributor share of its last vest_epochs days of fees."""
     v = int(P["capacity.vest_epochs"])
     ramp = capacity_ramp(days_saturated, P["capacity.base_usd_day"], P["capacity.clean_share"], v)
-    return SPLITS[BASE][0] * sum(ramp[max(0, days_saturated - v):days_saturated])
+    return SPLITS[P["fees.split"]][0] * sum(ramp[max(0, days_saturated - v):days_saturated])
 
 
 def _cap_after(P, rule, cap0, s):
@@ -268,13 +269,13 @@ def _b1_metric(P):
           ["capacity.bond_scale", "capacity.base_usd_day", "capacity.clean_share", "capacity.vest_epochs",
            "capacity.bond_usd", "capacity.bond_floor_usd", "capacity.bond_alpha", "capacity.organic_joins_day",
            "capacity.wave_joins", "pledge.withheld_share", "fees.pool_fee", "shock.crash", "shock.pump", "shock.vol_month",
-           "ring.register_usd"],
+           "ring.register_usd", "fees.split"],
           "attacker capacity per $ of bond after shock.crash / before, $10-bonded fresh wallet, chosen rule",
           "<= 1 (a fall gives no discount)",
           assumptions=["Honest wallet saturated: its demand equals its capacity at the move; capacity growth from new "
                        "clean fees during the recovery is ignored (conservative).",
                        "The bond is full at $10 (spec §33.2 start price) when the price moves; it tops up daily with half of "
-                       "each USDC claim (60% of fees served) swapped through the pool at the 4% fee; a bond above its price "
+                       "each USDC claim (the contributor share of fees served, 55% under §47.2) swapped through the pool at the 4% fee; a bond above its price "
                        "is not released (assumption: the spec says nothing).",
                        "Draft 58 baseline ('none'): capacity ignores the bond; the wallet still tops up while short.",
                        "Attacker: identity's bond posted before the fall, not topped up; at risk = bond + unvested USDC "
@@ -284,7 +285,7 @@ def _b1_metric(P):
 def b1(P):
     ramp = capacity_ramp(90, P["capacity.base_usd_day"], P["capacity.clean_share"], int(P["capacity.vest_epochs"]))
     levels = (("fresh, $2/day", 0), ("day 30", 30), ("day 60", 60), ("day 90", 90))
-    kw = dict(bond_usd=P["capacity.bond_usd"], base=P["capacity.base_usd_day"], contrib=SPLITS[BASE][0],
+    kw = dict(bond_usd=P["capacity.bond_usd"], base=P["capacity.base_usd_day"], contrib=SPLITS[P["fees.split"]][0],
               withheld=P["pledge.withheld_share"], pool_fee=P["fees.pool_fee"])
     paths = {k: price_path(k, crash=P["shock.crash"], pump=P["shock.pump"]) for k in ("crash", "crash_recover", "pump")}
     gbm = gbm_paths(200, 365, P["shock.vol_month"])
@@ -355,7 +356,8 @@ def b1(P):
                 f"({usd(s60['unv'])} at day 60 against a $10 bond), so its capacity per dollar at risk moves only "
                 f"{s60['pr1'] / s60['pr0']:.2f}x under Draft 58, and scaling its whole capacity over-corrects: capacity per dollar "
                 f"at risk falls to {_attack(P, 'whole', ramp[60], 60)['pr1'] / s60['pr0']:.2f}x of before. Honest cost of 'whole': a fresh $2/day wallet loses "
-                f"{cw['lost_usd'] / 2:,.1f} capacity-days over {cw['days_below']} days to refill (half of $1.20 a day "
+                f"{cw['lost_usd'] / 2:,.1f} capacity-days over {cw['days_below']} days to refill (half of "
+                f"{usd(P['capacity.base_usd_day'] * SPLITS[P['fees.split']][0])} a day "
                 f"buys back $8); a day-60 wallet ($73/day) refills in {c60['days_below']} day(s). Over a year of random "
                 f"prices (vol {pct(P['shock.vol_month'])}/month) a fresh wallet loses {gw[0]:,.0f} capacity-days on average, "
                 f"p90 {gw[1]:,.0f}. The pump costs nothing. 'Earned' costs fresh wallets {ce['lost_usd']:.0f} capacity-days. Two "

@@ -19,7 +19,7 @@ Not merged: `analysis/design-variables-2026-10-26` (a run was still working on i
 | Sequel paper "Internal APIs Drift" | `paper/` | its own paper, unchanged |
 | Superseded drafts, PDFs, changelogs | `archive/` (`archive/pdf/`, `archive/changes/`) | history |
 
-**Current, 27 October 2026.** Whitepaper Draft 58 (`unbrowse-whitepaper-v58.pdf`, `CHANGES-v58.md`; spec §41 USDC is the operating currency, Draft 57, and §42 ownership through bounties, Draft 58); economy paper Draft 45; spec §1–§43 (§43 records the proposal paper); `UnbEconomy.lean` 80 theorems (5 bounty theorems added for §42). The table above is the state at the consolidation. The calculator's defaults are still Draft 57 Annex B and do not model bounties.
+**Current, 27 October 2026.** Whitepaper Draft 58 (`unbrowse-whitepaper-v58.pdf`, `CHANGES-v58.md`; spec §41 USDC is the operating currency, Draft 57, and §42 ownership through bounties, Draft 58); economy paper Draft 45; spec §1–§43 (§43 records the proposal paper); `UnbEconomy.lean` 81 theorems (5 bounty theorems added for §42). The table above is the state at the consolidation. The calculator's defaults are still Draft 57 Annex B and do not model bounties.
 
 ## Source branches: what came in
 

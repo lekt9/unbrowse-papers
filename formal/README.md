@@ -1,8 +1,8 @@
 # Formal checks of the UNB economy (Lean 4)
 
-`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 58) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (split 60/30/5/5, no holder share on passed lines, one entry bond per wallet, 4% pool fee), the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains) spec §41 of 27 October 2026 (payments in USDC, the bond in UNB) and spec §42 of the same day (bounties paid out in UNB, with a reserve match bounded by the burn), for **every** value of every input. Amounts are natural numbers in a token's smallest unit, and shares are basis points that round down, as the contracts will. Since §41 the payment theorems (split, claims, deposits, self-payment, write fees, refund right, zero-stake withholding) read in USDC's smallest unit ($0.000001); the bond, forfeit and supply theorems read in UNB's. No theorem changed. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
+`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (one entry bond per wallet, 4% pool fee) with the route detail fee split of spec §47.2, adopted 27 October 2026 (55% contributor, 30% website escrow, 5% burn, 5% platform, 5% the holders that served the use; a failed line under the refund right pays the serving holders their 5% and nothing else), the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains), spec §41 of 27 October 2026 (payments in USDC, the bond in UNB) and spec §42 of the same day (bounties paid out in UNB, with a reserve match bounded by the burn), for **every** value of every input. Amounts are natural numbers in a token's smallest unit, and shares are basis points that round down, as the contracts will. Since §41 the payment theorems (split, claims, deposits, self-payment, write fees, refund right, zero-stake withholding) read in USDC's smallest unit ($0.000001); the bond, forfeit and supply theorems read in UNB's. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 80 theorems.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 81 theorems.
 
 `UnbSeats.lean` proves the key-share seat claims of spec §39.6 the same way: `lean formal/UnbSeats.lean`. 19 theorems, standard axioms only.
 
@@ -10,14 +10,15 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 
 | Area | Theorem | Statement |
 |---|---|---|
-| Split | `split_conserves` | Contributor 60% + website 30% + platform 5% + burn 5% = price exactly; the burn takes the rounding remainder |
-| | `burn_at_least_twentieth`, `burn_pos`, `contrib_rounding` | The burn is at least 5% and at least one unit of any price; rounding costs a contributor under one unit |
+| Split (spec §47.2) | `split_conserves` | Contributor 55% + website 30% + platform 5% + serving holders 5% + burn 5% = price exactly; each share rounds down and the burn takes the rounding remainder |
+| | `burn_at_least_twentieth`, `burn_pos`, `contrib_rounding` | The burn is at least 5% and at least one unit of any price; rounding costs a contributor under one unit (11p < 20·contributor + 20) |
 | | `call_split_conserves`, `call_burn_at_least_twentieth` | Skill calls and execute prices: 90% author or site + 5% platform + 5% burn = price |
-| Paying yourself | `wash_route_only` | Owning only the route: loses at least 40% |
-| | `wash_real_site` | On a site you don't own, even as the platform: loses at least 35% |
-| | `wash_own_site` | Owning route and site: loses the platform share and the burn, at least 10% |
-| | **`wash_own_everything`** | The platform owning route and site still loses the burn, at least 5% |
-| | **`wash_never_free`**, `wash_repeated` | Whatever is owned, every fake fetch of one unit or more loses money. (Under 60/30/10, owning route, site and holders made it free; that limit is gone.) Since §41 a self-payer pays in USDC and crosses no pool, so it pays no pool fee either way: the loss is exactly the shares lost, and the burn is always lost |
+| Paying yourself | `wash_route_only` | Owning only the route: loses at least 45% |
+| | `wash_real_site` | On a site you don't own, even as the platform owning the serving holders: loses at least 35% (the site's 30% and the burn); at least 40% unless it owns the holders |
+| | `wash_own_site` | Owning route and site: loses the platform share, the holders' share and the burn, at least 15% |
+| | `wash_own_site_holders` | Owning route, site and the serving holders: loses the platform share and the burn, at least 10% |
+| | **`wash_own_everything`** | The platform owning route, site and holders still loses the burn, at least 5% |
+| | **`wash_never_free`**, `wash_repeated` | Whatever is owned (route, site, platform, holders in any combination), every fake fetch of one unit or more loses money. (Under 60/30/10, owning route, site and holders made it free; that limit is gone.) Since §41 a self-payer pays in USDC and crosses no pool, so it pays no pool fee either way: the loss is exactly the shares lost, and the burn is always lost |
 | Direct claims | `claimOne_conserves`, `claimAll_conserves` | Each claim moves exactly what it pays out of what's claimable |
 | | **`claims_bounded`** | However claims are made, in any order and repeated, total paid ≤ what passed and was signed for: no line paid twice |
 | | `failed_lines_pay_nothing` | A failed line is never claimable |
@@ -40,12 +41,12 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `fee_from_payout_conserves` | A write fee comes out of the first claim batch: what is deducted is min(fee, payout), the rest waits for the next batch; nothing created or lost |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
-| Supply | `run_total`, `run_burned`, `circulating_never_grows`, `pay_burns` | Over any sequence of payments, bonds, forfeits and cash-outs, total supply is constant, burns are permanent, circulating supply never grows; every paid call burns. The ledger models payments in UNB; since §41 the burn share is paid in USDC and swapped for UNB at claim time before it is burned, a step not modelled |
-| Onboarding | `funding_conserves`, `credit_pays_nobody`, `credit_farming_gains_nothing` | A paid call splits exactly; a credit call pays no one, so farming credits earns nothing whatever roles the farmer holds |
+| Supply | `run_total`, `run_burned`, `circulating_never_grows`, `pay_burns` | Over any sequence of payments, bonds, forfeits and cash-outs, total supply is constant, burns are permanent, circulating supply never grows; every paid call burns. The ledger has a holders' account for their 5%. It models payments in UNB; since §41 the burn share is paid in USDC and swapped for UNB at claim time before it is burned, a step not modelled |
+| Onboarding | `funding_conserves`, `credit_pays_nobody`, `credit_farming_gains_nothing` | A paid call splits exactly into the five shares; a credit call pays no one (holders included), so farming credits earns nothing whatever roles the farmer holds |
 | | `issue_le_budget` | Sponsored writes, partner bonds and trial credits never exceed the epoch's budget |
 | Friction | `dollar_cost_follows_price`, `round_trip_cost`, `round_trip_cost_at_scale` | An amount fixed in UNB costs more dollars as the token rises; a pool round trip keeps at most 92.16% at the 4% fee, 94.09% at 3%. Since §41 these describe the bond and cash-outs of UNB, not route calls: calls are paid in USDC and never cross the pool |
 | Refund right (Draft 51) | `fresh_payer_pays_on_fetch`, `over_threshold_pays_on_fetch` | A payer under 20 paid lines, or above the failure threshold, pays every fee in full, and is still served |
-| | `failed_line_pays_holders` | A failed line always pays the holders their 10% share (`holderShare`, back for failed lines only): failing is never free |
+| | `failed_line_pays_holders` | A failed line always pays the serving holders their 5% (`holderShare` = ⌊p/20⌋, the same share a passed line pays them; spec §47.2 replaced §38's 10%) and, with the right, nothing to contributor or site: failing is never free |
 | | `passed_lines_keep_right` | Paying more passed lines never takes the right away |
 | | **`refund_avoidance_bounded`** | While a payer holds the right, what it avoids is at most the threshold (25%) of the fees on its lines |
 | Picks | `pick_ignores_stake` | The pick has no stake input; the Draft 49 demotion rule is gone |
@@ -94,6 +95,8 @@ What the proofs assume, and the Monte Carlo checks (S1–S4 in `run_mc.sh`):
 - **Data quality.** Whether a well-formed response is also correct.
 
 ## History
+
+- **2026-10-27 (spec §47.2):** route detail fees split 55/30/5/5/5, replacing 60/30/5/5. `holderShare` is now 5% rounded down on passed and failed lines (was the 10% remainder, failed lines only); the burn still takes the remainder and stays at least 5%, so `wash_bound` and the 5% caps in `UnbDesign.lean` are unchanged. Restated: `split_conserves`, `burn_at_least_twentieth`, `contrib_rounding` (11p < 20c + 20), `wash_route_only` (45%), `wash_real_site` (35%, 40% without the holders), `wash_own_site` (15%), `wash_own_everything`, `wash_never_free` and `wash_repeated` (a holders flag added to `selfPayGain`), `failed_line_pays_holders` (5%, = ⌊p/20⌋). Added `wash_own_site_holders` (10%). The supply ledger and the onboarding funding gain a holders' account. No theorem renamed; bounty theorems unchanged. 81 theorems; Monte Carlo T1, T2 and T8 references restated for the new split, 510,000 scenarios, 0 mismatches.
 
 - **2026-10-27 (Draft 58, spec §42):** ownership through bounties. Section 11 added to `UnbEconomy.lean`: `bounty_swap_at_launch`, `bounty_self_funding_loses`, `bounty_match_over_burn_profits`, `bounty_posted_match_leaks`, `bounty_bought_match_never_profits`, reusing `authorShare`, `platformShare`, `callBurn`, `call_split_conserves`, `call_burn_at_least_twentieth` and `afterFee`. Finding: the match must be measured on the UNB bought, not the dollars posted, for m = b to hold for a funder that is also the platform and the pool's liquidity provider. 80 theorems; Monte Carlo 510,000 scenarios, 0 mismatches (no new Monte Carlo test).
 
