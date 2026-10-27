@@ -1,0 +1,177 @@
+{
+  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
+  "conventions": {
+    "integers": "All quantities are non-negative integers in a token's smallest unit (UNB for ledger, schedules, bond and rewards; USDC for the pool's USDC side and fees). Shares are basis points (10000 = 100%).",
+    "div(a, b)": "Floor division a // b, and 0 when b == 0 (Lean's Nat division).",
+    "sub(a, b)": "Truncated subtraction max(a - b, 0) (Lean's Nat subtraction).",
+    "expressions": "Each 'expr' is a Python expression over the named parameters and the helpers div, sub, min, max. Evaluate with: eval(expr, {'div': lambda a, b: a // b if b else 0, 'sub': lambda a, b: max(a - b, 0), 'min': min, 'max': max}, params).",
+    "lean": "Each entry names the Lean definition it mirrors; the theorems about it are in formal/README.md."
+  },
+  "ledger": {
+    "lean": "UnbLaunch.Supply, UnbLaunch.lstep, UnbLaunch.lrun",
+    "accounts": ["founder", "founderBonded", "reserve", "treasury", "pool", "indexers", "bonded", "burned"],
+    "notes": "'indexers' is every wallet other than the founder's (indexers, builders, buyers). The USDC side of swaps is not in this ledger. No operation moves the treasury.",
+    "total": "founder + founderBonded + reserve + treasury + pool + indexers + bonded + burned",
+    "circulating": "pool + indexers + bonded",
+    "founderHolds": "founder + founderBonded",
+    "founderShareBps": "div(founderHolds * 10000, total)",
+    "operations": {
+      "rule": "Each operation moves x from 'from' to 'to' if x <= balance[from]; otherwise it does nothing (no partial transfer).",
+      "distribute":     {"from": "founder",       "to": "indexers", "counts_as": "distribution"},
+      "reward":         {"from": "reserve",       "to": "indexers", "counts_as": "distribution and reserve outflow"},
+      "buy":            {"from": "pool",          "to": "indexers"},
+      "sell":           {"from": "indexers",      "to": "pool"},
+      "burnFee":        {"from": "pool",          "to": "burned"},
+      "lock":           {"from": "indexers",      "to": "bonded"},
+      "unlock":         {"from": "bonded",        "to": "indexers"},
+      "forfeit":        {"from": "bonded",        "to": "burned"},
+      "founderLock":    {"from": "founder",       "to": "founderBonded"},
+      "founderUnlock":  {"from": "founderBonded", "to": "founder"},
+      "founderForfeit": {"from": "founderBonded", "to": "burned"}
+    },
+    "genesis": {
+      "lean": "UnbLaunch.genesis",
+      "params": ["S", "founderBps", "reserveBps", "treasuryBps"],
+      "requires": "founderBps + reserveBps + treasuryBps <= 10000",
+      "founder": "div(S * founderBps, 10000)",
+      "reserve": "div(S * reserveBps, 10000)",
+      "treasury": "div(S * treasuryBps, 10000)",
+      "pool": "sub(sub(sub(S, div(S * founderBps, 10000)), div(S * reserveBps, 10000)), div(S * treasuryBps, 10000))",
+      "others": "founderBonded = indexers = bonded = burned = 0",
+      "proposed": {"S": "1,000,000,000 UNB (fixed supply, §42)", "reserveBps": 2000}
+    },
+    "invariants_proved": [
+      "total is constant over any sequence (lrun_total)",
+      "burned never decreases (lrun_burned)",
+      "circulating(end) <= circulating(start) + distributed (circulating_grows_only_by_distribution)",
+      "reserve outflow + reserve(end) = reserve(start), so outflow <= div(S * reserveBps, 10000) (reserve_conserves, reserve_outflow_le_allocation)",
+      "founderHolds never increases; founderShareBps never increases (founder_never_grows, founder_share_nonincreasing)"
+    ]
+  },
+  "schedules": {
+    "linear": {
+      "lean": "UnbLaunch.linearRelease",
+      "params": ["A", "T", "t"],
+      "expr": "A if T <= t else div(A * t, T)"
+    },
+    "front_loaded": {
+      "lean": "UnbLaunch.frontRelease (via frontCore)",
+      "params": ["A", "s", "T1", "T", "t"],
+      "requires": "s <= 10000; T1 <= T for the release to be complete at T",
+      "expr": "div(div(A * s, 10000) * t, T1) if t < T1 else (div(A * s, 10000) + div(sub(A, div(A * s, 10000)) * sub(t, T1), sub(T, T1)) if t < T else A)"
+    },
+    "demand_matched": {
+      "lean": "UnbLaunch.demandRelease, UnbLaunch.demandReleased",
+      "params": ["A", "cap", "demands (list, one per period)", "t"],
+      "per_period": "release_i = min(min(demand_i, cap), left); left = sub(left, release_i); left starts at A",
+      "released_t": "sum of the first t release_i"
+    },
+    "ledger_link": "UnbLaunch.scheduleOps: month i+1 issues distribute(sub(s(i+1), s(i))); schedule_run proves the founder ends with founder - (s(t) - s(0))"
+  },
+  "bond": {
+    "lean": "Unb.joinPressure, Unb.bondNext, UnbLaunch.joinPrice, UnbLaunch.closePrice, UnbLaunch.jbarOf",
+    "params": ["floor", "alpha (bps)", "fallBps", "B (opening price, UNB)", "n (joins so far)", "f (proven frauds)", "jbar (trailing mean)"],
+    "J": "n + 10 * f",
+    "jbar": "max(minJ, mean of J over the last 30 epochs)",
+    "bondNext": "max(floor, (B + div(B * alpha * sub(J, jbar), 10000 * jbar)) if jbar <= J else sub(B, div(B * alpha * sub(jbar, J), 10000 * jbar)))",
+    "joinPrice": "max(B, bondNext)",
+    "closePrice": "max(bondNext, sub(B, div(B * fallBps, 10000)))",
+    "notes": "With jbar == 0 the change term divides by zero and is 0, so bondNext = max(floor, B). The change rounds toward B (down when rising, up when falling). With alpha <= fallBps the clamp never binds (closePrice_eq_formula).",
+    "proposed": {"alpha": 1250, "fallBps": 1250, "minJ": 20, "unit": "UNB since §48 (no dollar anchor); start and floor values to come from the launch simulation"}
+  },
+  "amm": {
+    "lean": "UnbLaunch.kCheck, UnbLaunch.buyQuot, UnbLaunch.buyCost, UnbLaunch.acceptedSeq",
+    "params": ["fee (bps)", "x (UNB in pool)", "y (USDC in pool)", "d (UNB bought, d < x)", "i (USDC paid in)"],
+    "kCheck": "d < x and 10000 * x * y <= (x - d) * (10000 * (y + i) - fee * i)",
+    "buyCost": "div(10000 * y * d, (x - d) * (10000 - fee)) + 1",
+    "after_buy": "x' = x - d, y' = y + i (the fee stays in the pool)",
+    "least_accepted": "ceil(10000 * y * d / ((x - d) * (10000 - fee))); buyCost is that or one more (buyCost_tight)",
+    "proposed": {"fee": "400 (4%) at launch; 300 from 20,000 daily agents"}
+  },
+  "reserve_bounties": {
+    "lean": "UnbLaunch.Posted, UnbLaunch.rPay, UnbLaunch.rDay, UnbLaunch.rRun",
+    "posted": "per bounty id: reward (UNB), accepted (bool), winner (wallet with the earliest listing root)",
+    "pay_guard": "accepted and id not paid before and winner != funder and reward <= dayLeft and reward <= reserve",
+    "on_pay": "reserve -= reward; dayLeft -= reward; mark id paid; winner receives reward",
+    "day": "dayLeft = budget at the start of each day; claims in any order, repeats allowed",
+    "params": ["R (reserve)", "budget (per day)", "funder (wallet id)"]
+  },
+  "c16": {
+    "switch": {
+      "lean": "UnbLaunch.switches, UnbLaunch.defaultPick",
+      "expr": "incRate + delta < lcb(countedPasses, countedUses)",
+      "counted": "a use counts if its payer is not linked to the challenger's contributor within two hops (or, if link recall < ~0.5, only exploration picks)",
+      "lcb_requirement": "for p <= u: lcb(p, u) <= lcb(p + k, u + k)",
+      "example_lcb": {"lean": "UnbLaunch.shrunkRate", "params": ["c", "p", "u"], "expr": "div(p * 10000, u + c)"},
+      "proposed": {"delta": 200, "confidence": "95% one-sided sequential test (not modelled; any lcb meeting the requirement)"}
+    },
+    "rebuttal": {
+      "lean": "UnbLaunch.voids",
+      "concurrent_pass": "p.version == r.version and p.shape == r.shape and p.window == r.window and not flagged(p.payer) and p.payer != r.payer",
+      "earlier_pass": "p.payer == r.payer and p.version == r.version and p.time < r.time",
+      "voids": "any(concurrent_pass) and any(earlier_pass)"
+    },
+    "refund_gate": {
+      "lean": "Unb.refundRight, UnbLaunch.gateRight, Unb.failedLinePays, Unb.holderShare",
+      "refundRight": "minLines <= lines and failed * 10000 <= capBps * lines",
+      "gateRight": "refundRight and est <= tauBps",
+      "failedLinePays": "div(p * 500, 10000) if right else p",
+      "proposed": {"minLines": 20, "capBps": 2500, "tauBps": 1000}
+    }
+  },
+  "test_vectors": {
+    "note": "Computed by Lean (#eval / decide) from the definitions above.",
+    "closePrice": [
+      {"floor": 2000, "alpha": 1250, "fallBps": 1250, "B": 10000, "n": 0, "f": 0, "jbar": 20, "out": 8750},
+      {"floor": 2000, "alpha": 1250, "fallBps": 1250, "B": 10000, "n": 20, "f": 3, "jbar": 20, "out": 11875},
+      {"floor": 2000, "alpha": 1250, "fallBps": 1250, "B": 2100, "n": 0, "f": 0, "jbar": 20, "out": 2000},
+      {"floor": 2000, "alpha": 2500, "fallBps": 1250, "B": 10000, "n": 0, "f": 0, "jbar": 20, "out": 8750}
+    ],
+    "bondNext": [
+      {"floor": 2000, "alpha": 1250, "B": 10000, "n": 5, "f": 0, "jbar": 20, "out": 9063}
+    ],
+    "joinPrice": [
+      {"floor": 2000, "alpha": 1250, "B": 10000, "n": 100, "f": 0, "jbar": 20, "out": 15000},
+      {"floor": 2000, "alpha": 1250, "B": 10000, "n": 1000, "f": 0, "jbar": 20, "out": 71250}
+    ],
+    "buyCost": [
+      {"fee": 0, "x": 100000000, "y": 10000000, "d": 10000, "out": 1001},
+      {"fee": 400, "x": 100000000, "y": 10000000, "d": 10000, "out": 1042},
+      {"fee": 0, "x": 100000000, "y": 10000000, "d": 10000000, "out": 1111112},
+      {"fee": 400, "x": 100000000, "y": 10000000, "d": 10000000, "out": 1157408},
+      {"fee": 300, "x": 1000000, "y": 5000000, "d": 250000, "out": 1718214}
+    ],
+    "kCheck": [
+      {"fee": 400, "x": 1000, "y": 1000, "d": 100, "i": 116, "out": true},
+      {"fee": 400, "x": 1000, "y": 1000, "d": 100, "i": 115, "out": false}
+    ],
+    "linear": [
+      {"A": 1000000, "T": 36, "t": 0, "out": 0},
+      {"A": 1000000, "T": 36, "t": 12, "out": 333333},
+      {"A": 1000000, "T": 36, "t": 36, "out": 1000000},
+      {"A": 1000000, "T": 36, "t": 50, "out": 1000000}
+    ],
+    "front_loaded": [
+      {"A": 1000000, "s": 5000, "T1": 12, "T": 48, "t": 6, "out": 250000},
+      {"A": 1000000, "s": 5000, "T1": 12, "T": 48, "t": 12, "out": 500000},
+      {"A": 1000000, "s": 5000, "T1": 12, "T": 48, "t": 30, "out": 750000},
+      {"A": 1000000, "s": 5000, "T1": 12, "T": 48, "t": 48, "out": 1000000}
+    ],
+    "demand_matched": [
+      {"A": 1000, "cap": 300, "demands": [100, 500, 300, 900, 50], "releases": [100, 300, 300, 300, 0], "released_t0_to_t5": [0, 100, 400, 700, 1000, 1000]}
+    ],
+    "shrunkRate": [
+      {"c": 10, "p": 45, "u": 50, "out": 7500}
+    ],
+    "genesis": [
+      {"S": 1000000000, "founderBps": 6000, "reserveBps": 2000, "treasuryBps": 1000,
+       "out": {"founder": 600000000, "reserve": 200000000, "treasury": 100000000, "pool": 100000000}}
+    ],
+    "ledger_run": [
+      {"start": "genesis(S=1000, founderBps=6000, reserveBps=2000, treasuryBps=1000)",
+       "ops": [["distribute", 10], ["reward", 5], ["founderLock", 20], ["founderForfeit", 5], ["buy", 30], ["burnFee", 7], ["sell", 1000]],
+       "out": {"founder": 570, "founderBonded": 15, "reserve": 195, "treasury": 100, "pool": 63, "indexers": 45, "bonded": 0, "burned": 12},
+       "rewardsPaid": 5, "distributed": 15, "note": "sell 1000 exceeds the indexers' 45, so it does nothing"}
+    ]
+  }
+}
