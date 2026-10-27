@@ -239,8 +239,10 @@ def part2(n, rng):
         check(L == v["out"], f"tv ledger_run: {L}")
     ntv = sum(len(x) for k, x in tv.items() if isinstance(x, list))
     skipped = [k for k in tv if k not in ("note", "bondNext", "joinPrice", "closePrice", "buyCost", "kCheck", "linear",
-                                          "front_loaded", "demand_matched", "genesis", "ledger_run")]
-    tick("lean test vectors", ntv - sum(len(tv[k]) for k in skipped))
+                                          "front_loaded", "demand_matched", "genesis", "ledger_run", "unbOut", "burnShare",
+                                          "burned30", "walletReq", "seat_run", "starter_loans", "founder_split")]
+    proposal_tv = ("unbOut", "burnShare", "burned30", "walletReq", "seat_run", "starter_loans", "founder_split")
+    tick("lean test vectors", ntv - sum(len(tv[k]) for k in skipped) - sum(len(tv.get(k, [])) for k in proposal_tv))
 
     # ledger invariants Lean proves, on random lstep sequences
     ops = list(sim.LEAN_OPS)
@@ -269,7 +271,332 @@ def part2(n, rng):
             check(L["pool"] + L["indexers"] + L["bonded"] <= circ0 + dist, "circulating_grows_only_by_distribution")
     tick("lean ledger invariants", max(1, n // 100))
     print(f"\nformal/launch_defs.json: exprs, {ntv} test vectors ({', '.join(skipped) or 'none'} skipped: not in the "
-          f"launch sim), ledger invariants: {len(fails) - m0} mismatches")
+          f"launch sim; proposal vectors in part 3), ledger invariants: {len(fails) - m0} mismatches")
+
+
+# ---------------------------------------------------------------------------------------------------- part 3
+# Proposal of 27 Oct (changes 1-2). Reference twins written from formal/UnbLaunch.lean sections 7-8 as they stood on
+# 28 Oct (seatReq, walletReq, seatEpoch, unbOut, capOf, issueOK, repayPart, recallIdle, bstep). When
+# formal/launch_defs.json exports these (any of the names below with an `expr`), part 3 also evaluates the export.
+def L_seatReq(floor, m_bps, b30):
+    return max(floor, b30 * m_bps // 10_000)
+
+
+def L_walletReq(floor, m_bps, seats):
+    return sum(L_seatReq(floor, m_bps, b) for b in seats)
+
+
+def L_seatEpoch(grace, t, req, short, bond):
+    """Lean seatEpoch on (bond, short): returns (short', reassigned)."""
+    if req <= bond:
+        return None, False
+    s = t if short is None else short
+    if t - s <= grace:
+        return s, False
+    return None, True
+
+
+def L_unbOut(f, x, y, i):
+    return sim.ndiv(x * ((10_000 - f) * i), 10_000 * y + (10_000 - f) * i)
+
+
+def L_capOf(cap_bps, reserve):
+    return reserve * cap_bps // 10_000
+
+
+def L_issueOK(min_acc, accepted, owed, x, reserve, day_issued, budget, out, cap_bps):
+    return (min_acc <= accepted and owed == 0 and x <= reserve and day_issued + x <= budget
+            and out + x <= L_capOf(cap_bps, reserve - x))
+
+
+EXPORT_NAMES = {"seatReq", "walletReq", "seatEpoch", "reassigned", "unbOut", "capOf", "issueOK", "repayPart",
+                "burnedIn", "loan", "loans", "seat_bond", "seatBond", "starter_bonds", "earmark"}
+
+
+def find_exports(o, path=()):
+    """(path, node) for every dict in the export whose key is one of EXPORT_NAMES."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k in EXPORT_NAMES:
+                yield path + (k,), v
+            yield from find_exports(v, path + (k,))
+
+
+def part3(n, rng):
+    m0 = len(fails)
+    for _ in range(n):
+        # change 1: seat and wallet requirement
+        floor = rng.randint(0, 10 ** 6) * U
+        m = rng.choice([0, 1, 3, 10, 30, 100, 300])
+        b30 = rng.randint(0, 10 ** 8) * U // rng.choice([1, 3, 1000])
+        check(sim.seat_req_int(floor, m, b30) == L_seatReq(floor, m * 10_000, b30), f"seatReq {floor} {m} {b30}")
+        seats = [rng.randint(0, 10 ** 7) * U // rng.choice([1, 7]) for _ in range(rng.randint(0, 12))]
+        check(sim.wallet_req_perseat_int(floor, m, seats) == L_walletReq(floor, m * 10_000, seats), "walletReq per seat")
+        wr = sim.wallet_req_int(floor, m, seats)
+        check(floor <= wr <= max(floor, L_walletReq(floor, m * 10_000, seats)), "per-wallet floor outside [floor, Lean walletReq]")
+        check(len(seats) > 1 or wr == max(floor, L_walletReq(floor, m * 10_000, seats)), "one seat: forms differ")
+        check(wr <= floor + m * sum(seats), "per-wallet floor above floor + m x burn")
+        # monotone in burn and in m (Lean seatReq_mono_burned, seatReq_mono_m)
+        check(sim.seat_req_int(floor, m, b30) <= sim.seat_req_int(floor, m, b30 + rng.randint(0, 10 ** 20)), "seatReq mono burn")
+        check(sim.seat_req_int(floor, m, b30) <= sim.seat_req_int(floor, m + 1, b30), "seatReq mono m")
+        tick("seat requirement")
+        # the burn swap = Lean unbOut, countercyclical: a pool with more UNB and less USDC returns at least as much
+        f, x, y, i = rng.choice([0, 300, 400]), rng.randint(1, 10 ** 30), rng.randint(1, 10 ** 15), rng.randint(0, 10 ** 12)
+        check(sim.amm_out_int(y, x, i, f)[1] == L_unbOut(f, x, y, i), "unbOut")
+        x2, y2 = x + rng.randint(0, 10 ** 29), max(1, y - rng.randint(0, y))
+        check(L_unbOut(f, x, y, i) <= L_unbOut(f, x2, y2, i), "burn not countercyclical")
+        tick("burn swap")
+        # change 2: issuance (all or nothing) = Lean issueOK with the gate met and nothing owed
+        res = rng.randint(0, 10 ** 9) * U
+        out_ = rng.randint(0, res // 2 + 1)
+        issued = rng.randint(0, 10 ** 6) * U
+        budget = rng.randint(0, 2 * 10 ** 6) * U
+        x_ = rng.choice([rng.randint(0, 10 ** 6) * U, rng.randint(0, res + 1)])
+        cap = rng.choice([1000, 3000, 10_000, 0])
+        got = sim.loan_issue_int(x_, out_, res, issued, budget, cap)
+        ok = x_ > 0 and L_issueOK(3, 3, 0, x_, res, issued, budget, out_, cap)
+        check(got == (x_ if ok else 0), f"issue {x_} {out_} {res} {issued} {budget} {cap}: sim {got}, lean ok {ok}")
+        owed = rng.randint(0, 10 ** 6) * U
+        inc = rng.randint(0, 2 * 10 ** 6) * U
+        r, left, owed2 = sim.loan_repay_int(inc, owed)
+        check(r == min(inc, owed) and left + r == inc and owed2 == owed - r, "repayPart")
+        bond = owed + rng.randint(0, 10 ** 6) * U
+        back, bl, unrec = sim.loan_recall_int(bond, owed)
+        check(back == owed and unrec == 0 and bl == bond - owed, "recall with bond >= owed returns all (Lean recallIdle)")
+        back, bl, unrec = sim.loan_recall_int(owed // 2, owed)
+        check(back + unrec == owed and bl == 0, "recall short: returned + unrecovered != owed")
+        tick("loan rules")
+    # seat grace rule over random epochs = Lean seatEpoch
+    for _ in range(max(1, n // 20)):
+        grace = rng.randint(0, 10)
+        ss, sl = None, None
+        for t in range(rng.randint(1, 60)):
+            bond, req = rng.randint(0, 10), rng.randint(0, 10)
+            a = sim.seat_status(bond, req, ss, t, grace)
+            b = L_seatEpoch(grace, t, req, sl, bond)
+            check(a[1] == b[1], f"seatEpoch reassign t={t} grace={grace}")
+            ss, sl = (None if a[1] else a[0]), b[0]
+            if a[1]:
+                break
+        tick("seat grace")
+    # loan book over random event sequences, with the sim's functions: Lean bstep invariants (reserve + outstanding +
+    # burned + rewards conserved; outstanding <= cap of the balance; a day's issuance <= budget; no loan below the gate)
+    for _ in range(max(1, n // 100)):
+        R0 = rng.randint(10 ** 6, 10 ** 12)
+        cap, budget, gate = rng.choice([1000, 3000]), rng.randint(1, 10 ** 6), 3
+        res, out_, burned, rewards, day_iss = R0, 0, 0, 0, 0
+        owed, acc = {}, {}
+        for _s in range(rng.randint(1, 300)):
+            ev = rng.choice(["bounty", "issue", "recall", "fraud", "day"])
+            w = rng.randint(0, 9)
+            if ev == "bounty":
+                r = rng.randint(0, 10 ** 5)
+                rp = min(r, owed.get(w, 0))
+                if r <= res and out_ - rp <= L_capOf(cap, res - r + rp):
+                    res, out_, rewards = res - r + rp, out_ - rp, rewards + r
+                    owed[w] = owed.get(w, 0) - rp
+                    acc[w] = acc.get(w, 0) + 1
+            elif ev == "issue":
+                x_ = rng.randint(1, 10 ** 6)
+                if acc.get(w, 0) >= gate and owed.get(w, 0) == 0:
+                    g_ = sim.loan_issue_int(x_, out_, res, day_iss, budget, cap)
+                    res, out_, day_iss = res - g_, out_ + g_, day_iss + g_
+                    owed[w] = g_
+                    check(g_ == 0 or acc.get(w, 0) >= gate, "loan below the gate")
+            elif ev == "recall":
+                back, _bl, _u = sim.loan_recall_int(owed.get(w, 0), owed.get(w, 0))
+                res, out_ = res + back, out_ - back
+                owed[w] = 0
+            elif ev == "fraud":
+                _b, loss = sim.loan_burn_int(owed.get(w, 0), owed.get(w, 0))
+                out_, burned = out_ - loss, burned + loss
+                owed[w] = 0
+            else:
+                day_iss = 0
+            check(res + out_ + burned + rewards == R0, "loan book: reserve not conserved")
+            check(out_ == sum(owed.values()), "loan book: outstanding != sum of debts")
+            check(out_ <= L_capOf(cap, res), "loan book: outstanding above the cap")
+            check(day_iss <= budget, "loan book: a day's issuance above the budget")
+        tick("loan book runs")
+    # the pump helper costs money; route bands are a partition of the routes and of the shares
+    for _ in range(50):
+        xx, yy = rng.uniform(1e6, 1e9), rng.uniform(1e3, 1e7)
+        check(sim.pump_hold_cost(xx, yy, rng.choice([1.5, 2.0, 5.0]), rng.randint(1, 30), 0.1, 0.04) > 0, "pump free")
+        R = rng.randint(1, 30_000)
+        nb, sh, busy, top = sim.route_bands(R, rng.choice([0.6, 1.1, 1.5]))
+        check(int(nb.sum()) == R and abs(float((nb * sh).sum()) - 1) < 1e-9 and busy[0] and top >= sh[0] - 1e-15,
+              "route bands")
+    tick("pump and bands", 50)
+
+    if os.path.exists(DEFS):
+        D = json.load(open(DEFS))
+        if any(k in D for k in ("seat_bond", "starter_loans", "founder_split")):
+            part3_export(D, n, rng)
+        else:
+            print("\nformal/launch_defs.json has no export for the proposal yet: part 3 checked the sim against "
+                  "reference twins written from formal/UnbLaunch.lean sections 7-9.")
+    print(f"proposal checks: {len(fails) - m0} mismatches")
+
+
+def loan_book(rules, R0, events):
+    """Lean UnbLaunch.bstep driven by the sim's loan functions. Returns the book after each event."""
+    b = {"reserve": R0, "out": 0, "owed": {}, "acc": {}, "last": {}, "now": 0, "day": 0, "rewards": 0, "burned": 0}
+    rows = []
+    for e in events:
+        k, args = e[0], e[1:]
+        if k == "bounty":
+            w, r = args
+            rp, _left, _ = sim.loan_repay_int(r, b["owed"].get(w, 0))
+            if r <= b["reserve"] and b["out"] - rp <= L_capOf(rules["capBps"], b["reserve"] - r + rp):
+                b["reserve"] += rp - r
+                b["out"] -= rp
+                b["owed"][w] = b["owed"].get(w, 0) - rp
+                b["acc"][w] = b["acc"].get(w, 0) + 1
+                b["last"][w] = b["now"]
+                b["rewards"] += r
+        elif k == "issue":
+            w, x = args
+            if b["acc"].get(w, 0) >= rules["minAcc"] and b["owed"].get(w, 0) == 0:
+                g = sim.loan_issue_int(x, b["out"], b["reserve"], b["day"], rules["budget"], rules["capBps"])
+                if g:
+                    b["reserve"] -= g
+                    b["out"] += g
+                    b["owed"][w] = g
+                    b["day"] += g
+                    b["last"][w] = b["now"]
+        elif k == "recallIdle":
+            (w,) = args
+            if b["now"] - b["last"].get(w, 0) >= rules["idle"]:
+                back, _bl, _u = sim.loan_recall_int(b["owed"].get(w, 0), b["owed"].get(w, 0))
+                b["reserve"] += back
+                b["out"] -= back
+                b["owed"][w] = 0
+        elif k == "fraud":
+            (w,) = args
+            _bn, loss = sim.loan_burn_int(b["owed"].get(w, 0), b["owed"].get(w, 0))
+            b["out"] -= loss
+            b["burned"] += loss
+            b["owed"][w] = 0
+        elif k == "day":
+            b["now"] += 1
+            b["day"] = 0
+        rows.append(b)
+        b = {**b, "owed": dict(b["owed"]), "acc": dict(b["acc"]), "last": dict(b["last"])}
+    return rows
+
+
+def part3_export(D, n, rng):
+    """The proposal exports of formal/launch_defs.json (seat_bond, starter_loans, founder_split): every expression on
+    random inputs against the sim's integer functions, and every test vector."""
+    sb, sl, fs, tv = D.get("seat_bond", {}), D.get("starter_loans", {}), D.get("founder_split", {}), D["test_vectors"]
+    done = []
+    for _ in range(n):
+        p = rng.randint(0, 10 ** 15)
+        if "burnShare" in sb:
+            check(sim.burn_share_int(p) == ev(sb["burnShare"]["expr"], {"p": p}), f"burnShare {p}")
+        e = {"fee": rng.choice([0, 300, 400, 9999]), "x": rng.randint(1, 10 ** 30), "y": rng.randint(0, 10 ** 15),
+             "i": rng.randint(0, 10 ** 13)}
+        if "unbOut" in sb:
+            check(sim.amm_out_int(e["y"], e["x"], e["i"], e["fee"])[1] == ev(sb["unbOut"]["expr"], e), f"unbOut {e}")
+        e = {"floor": rng.randint(0, 10 ** 24), "m": rng.choice([0, 5000, 10_000, 20_000, 300_000, rng.randint(0, 10 ** 7)]),
+             "burned30": rng.randint(0, 10 ** 27)}
+        if "seatReq" in sb:
+            check(sim.seat_req_bps_int(e["floor"], e["m"], e["burned30"]) == ev(sb["seatReq"]["expr"], e), f"seatReq {e}")
+        e = {"capBps": rng.choice([0, 1000, 3000, 10_000]), "reserve": rng.randint(0, 10 ** 27)}
+        if "capOf" in sl:
+            check(L_capOf(e["capBps"], e["reserve"]) == ev(sl["capOf"]["expr"], e), f"capOf {e}")
+        # issue guard (the export's own text, evaluated) vs the sim's issuance with the gate met and nothing owed
+        if "issue(w, x)" in sl:
+            res = rng.randint(0, 10 ** 9)
+            env = {"w": 1, "accepted": {1: 3}, "owed": {1: 0}, "minAcc": 3, "x": rng.randint(1, 10 ** 6),
+                   "reserve": res, "dayIssued": rng.randint(0, 10 ** 6), "budget": rng.randint(0, 2 * 10 ** 6),
+                   "out": rng.randint(0, res // 2 + 1), "capBps": rng.choice([1000, 3000])}
+            env["capOf"] = lambda c, r: ev(sl["capOf"]["expr"], {"capBps": c, "reserve": r})
+            ok = ev(sl["issue(w, x)"]["guard"], env)
+            got = sim.loan_issue_int(env["x"], env["out"], env["reserve"], env["dayIssued"], env["budget"], env["capBps"])
+            check(got == (env["x"] if ok else 0), f"issue guard {env}")
+        if "treasuryVested" in fs:
+            e = {"total": rng.randint(0, 10 ** 27), "cliff": rng.randint(0, 24), "dur": rng.randint(1, 60),
+                 "t": rng.randint(0, 100)}
+            check(sim.vested_int(e["total"], e["cliff"], e["dur"], e["t"]) == ev(fs["treasuryVested"]["expr"], e),
+                  f"treasuryVested {e}")
+        if "splitFounder" in fs:
+            e = {"F": rng.randint(0, 10 ** 27), "earmarkBps": rng.randint(0, 10_000)}
+            check(sim.split_founder_int(e["F"], e["earmarkBps"]) == (ev(fs["splitFounder"]["earmarked"], e),
+                                                                    ev(fs["splitFounder"]["own"], e)), f"splitFounder {e}")
+    done += [k for k in ("burnShare", "unbOut", "seatReq") if k in sb] + [k for k in ("capOf", "issue(w, x)") if k in sl]
+    done += [k for k in ("treasuryVested", "splitFounder") if k in fs]
+
+    nv = 0
+    for v in tv.get("unbOut", []):
+        check(sim.amm_out_int(v["y"], v["x"], v["i"], v["fee"])[1] == v["out"], f"tv unbOut {v}")
+        nv += 1
+    for v in tv.get("burnShare", []):
+        check(sim.burn_share_int(v["p"]) == v["out"], f"tv burnShare {v}")
+        nv += 1
+    for v in tv.get("burned30", []):
+        burns = [(b["t"], b["p"], b["x"], b["y"]) for b in v["burns"]]
+        check([sim.amm_out_int(y, x, sim.burn_share_int(p_), v["fee"])[1] for _t, p_, x, y in burns] == v["burn_unb"],
+              f"tv burn_unb {v['burn_unb']}")
+        b30 = sim.burned30_int(v["fee"], v["now"], burns, v["win"])
+        check(b30 == v["burned30"], f"tv burned30 {b30} != {v['burned30']}")
+        for q in v.get("seatReq", []):
+            check(sim.seat_req_bps_int(q["floor"], q["m"], b30) == q["out"], f"tv seatReq {q}")
+        apf = v.get("after_price_fall")
+        if apf:   # same fees, pool with 2x the UNB and half the USDC
+            b2 = sim.burned30_int(v["fee"], v["now"], [(t, p_, 2 * x, y // 2) for t, p_, x, y in burns], v["win"])
+            check(b2 == apf["burned30"] and sim.seat_req_bps_int(1000, 20000, b2) == apf["seatReq_floor_1000_m_20000"],
+                  f"tv after_price_fall {b2}")
+        nv += 1
+    for v in tv.get("walletReq", []):
+        got_lean = sum(sim.seat_req_bps_int(v["floor"], v["m"], b) for b in v["burned30_per_seat"])
+        check(got_lean == v["out"], f"tv walletReq {got_lean} != {v['out']}")
+        nv += 1
+    for v in tv.get("seat_run", []):
+        st = dict(v["start"])
+        returned = 0
+        for e in v["events"]:
+            if e[0] == "topUp":
+                st["bond"] += e[1]
+                continue
+            _, t, req, nxt, nb = e
+            sh, re = sim.seat_status(st["bond"], req, st["short"], t, v["grace"])
+            if re:
+                returned += st["bond"]
+                st = {"holder": nxt, "bond": nb, "short": None, "gen": st["gen"] + 1}
+            else:
+                st["short"] = sh
+        check(st == v["out"] and returned == v["returned_to_old_holders"], f"tv seat_run {st} returned {returned}")
+        nv += 1
+    for v in tv.get("starter_loans", []):
+        if isinstance(v.get("events"), list):
+            rows = loan_book(v["rules"], v["R0"], v["events"])
+            got = [[r["reserve"], r["out"], r["owed"].get(1, 0), r["acc"].get(1, 0), r["day"], r["rewards"], r["burned"]]
+                   for r in rows]
+            check(got == v["out"], f"tv starter_loans {got}")
+        else:   # "bounty(4, 10) x3, issue(4, 200), day x14, recallIdle(4)" and the fraud variant
+            evs = [("bounty", 4, 10)] * 3 + [("issue", 4, 200)] + [("day",)] * 14
+            r = loan_book(v["rules"], v["R0"], evs + [("recallIdle", 4)])[-1]
+            o = v["out"]
+            check([r["reserve"], r["out"], r["owed"].get(4, 0), r["rewards"], r["burned"]]
+                  == [o["reserve"], o["out"], o["owed[4]"], o["rewards"], o["loanBurned"]], f"tv starter_loans recall {r}")
+            r = loan_book(v["rules"], v["R0"], evs + [("fraud", 4)])[-1]
+            wf = v["with_fraud(4)_instead_of_recall"]
+            check(r["burned"] == wf["loanBurned"] and r["owed"].get(4, 0) == wf["owed[4]"], f"tv starter_loans fraud {r}")
+        nv += 1
+    for v in tv.get("founder_split", []):
+        if "vest" in v:
+            g = v["vest"]
+            check([sim.vested_int(g["total"], g["cliff"], g["dur"], t) for t in range(20)] == v["treasuryVested_t0_to_t19"],
+                  "tv treasuryVested")
+            nv += 1
+        if "splitFounder" in v:
+            g = v["splitFounder"]
+            check(sim.split_founder_int(g["F"], g["earmarkBps"]) == (g["earmarked"], g["own"]), "tv splitFounder")
+            nv += 1
+    tick("lean proposal test vectors", nv)
+    print(f"\nformal/launch_defs.json proposal exports: exprs {', '.join(done)} on {n} random inputs each; {nv} test "
+          "vectors (founder_split's ledger run is not in the sim: the sim has no separate em / own buckets, see README)")
 
 
 def main():
@@ -280,6 +607,7 @@ def main():
     rng = random.Random(a.seed)
     part1(a.n, rng)
     part2(a.n, rng)
+    part3(a.n, rng)
     print("checked: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
     if fails:
         print(f"\n{len(fails)} MISMATCHES / FAILED PROPERTIES; first 20:")

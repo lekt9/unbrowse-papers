@@ -5,6 +5,11 @@
   bounty rewards, and the C16 rating and refund rules that are exact
   statements. Proved for every input.
 
+  Sections 7-9 (proposed 27 October 2026, nothing adopted): the seat bond tied
+  to the UNB its route's fees burned, starter bonds lent from the reserve, and
+  the founder's UNB split into a part earmarked for indexers and its own,
+  time-vested part.
+
   Values are not set yet (the launch simulation, `sim/launch-2026-10-27/`,
   proposes them), so every value is a parameter with the hypotheses it needs:
   the allocation shares, schedule lengths, the reserve's daily budget, the bond
@@ -17,7 +22,8 @@
   What this file proves is the arithmetic and logic of the rules. It does not
   prove that raters behave, that estimates (the Dawid–Skene false-fail rate,
   the switch test's confidence bound, payment-graph links) are accurate, that
-  the founder approves only good routes, or anything about the token's price.
+  the founder approves only good routes, or anything about the token's price
+  (section 7 takes the pool's reserves at each burn as inputs).
 
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/
@@ -1315,6 +1321,1258 @@ theorem escalation_reaches_rerun (b0 cost : Nat) (hb : 0 < b0) :
   have : 2 ^ cost ≤ b0 * 2 ^ cost := Nat.le_mul_of_pos_left _ hb
   omega
 
+/-! ## 7. The seat bond tied to the UNB its route burned (proposed 27 Oct 2026)
+
+Each seat's bond requirement is req = max(floor, m · burned30), with m in basis
+points (rounded down): burned30 is the UNB that the route's fees bought and
+burned over the window (30 days). Each USDC fee's burn share (`Unb.burnShare`,
+the 5% remainder of §47.2) is swapped through the pool, USDC in and UNB out,
+and the UNB burned. The swap is the pool of section 4: `unbOut` is the most
+UNB its product check `kCheck` lets `i` USDC take out (Uniswap v2's
+`getAmountOut`). Which fees fall in the window, and the pool's reserves at each
+burn (the price path), are inputs. -/
+
+/-- UNB out of a pool holding `x` UNB and `y` USDC, for `i` USDC in at a fee of
+`f` basis points: ⌊x · (10000 − f) · i / (10000 · y + (10000 − f) · i)⌋. -/
+def unbOut (f x y i : Nat) : Nat := x * ((10000 - f) * i) / (10000 * y + (10000 - f) * i)
+
+theorem unbOut_le_pool (f x y i : Nat) : unbOut f x y i ≤ x := by
+  unfold unbOut
+  generalize (10000 - f) * i = g
+  rcases Nat.eq_zero_or_pos (10000 * y + g) with h | h
+  · rw [h]; simp
+  · apply Nat.div_le_of_le_mul
+    rw [Nat.mul_comm]
+    exact Nat.mul_le_mul_right _ (Nat.le_add_left g (10000 * y))
+
+/-- **`unbOut` is the pool's own answer**: for d < x, the product check accepts
+taking d UNB for i USDC iff d ≤ unbOut. -/
+theorem unbOut_iff (f x y d i : Nat) (hf : f ≤ 10000) (hy : 0 < y) (hd : d < x) :
+    kCheck f x y d i = true ↔ d ≤ unbOut f x y i := by
+  rw [kCheck_iff f x y d i hf hd]
+  unfold unbOut
+  rw [Nat.mul_assoc (x - d)]
+  generalize hg : (10000 - f) * i = g
+  have hD : 0 < 10000 * y + g := by omega
+  rw [Nat.le_div_iff_mul_le hD]
+  obtain ⟨u, rfl⟩ : ∃ u, x = u + d := ⟨x - d, by omega⟩
+  have hu : u + d - d = u := by omega
+  rw [hu]
+  have e1 : d * (10000 * y + g) = 10000 * y * d + d * g := by grind
+  have e2 : (u + d) * g = u * g + d * g := Nat.add_mul _ _ _
+  rw [e1, e2]
+  omega
+
+/-- The burn's swap is always accepted by the pool's check. -/
+theorem unbOut_accepted (f x y i : Nat) (hf : f ≤ 10000) (hx : 0 < x) (hy : 0 < y) :
+    kCheck f x y (unbOut f x y i) i = true := by
+  have hlt : unbOut f x y i < x := by
+    unfold unbOut
+    generalize (10000 - f) * i = g
+    have hD : 0 < 10000 * y + g := by omega
+    rw [Nat.div_lt_iff_lt_mul hD]
+    have : x * g < x * (10000 * y + g) := Nat.mul_lt_mul_of_pos_left (by omega) hx
+    exact this
+  exact (unbOut_iff f x y _ i hf hy hlt).mpr (Nat.le_refl _)
+
+/-- **Countercyclical**: for the same USDC in, a pool with at least as much
+UNB and at most as much USDC (a lower price, as sells into the pool leave it)
+returns at least as much UNB. -/
+theorem unbOut_antitone_price (f x y x' y' i : Nat) (hx : x ≤ x') (hy : y' ≤ y) :
+    unbOut f x y i ≤ unbOut f x' y' i := by
+  unfold unbOut
+  generalize (10000 - f) * i = g
+  rcases Nat.eq_zero_or_pos g with h | h
+  · subst h; simp
+  · have h1 : x * g / (10000 * y + g) ≤ x' * g / (10000 * y + g) :=
+      Nat.div_le_div_right (Nat.mul_le_mul_right _ hx)
+    have h2 : x' * g / (10000 * y + g) ≤ x' * g / (10000 * y' + g) :=
+      Nat.div_le_div_left (by omega) (by omega)
+    exact Nat.le_trans h1 h2
+
+/-- Price alone does not decide it: a lower price in a much shallower pool can
+return less (UNB per USDC 1.0 in a pool of 10⁶ UNB returns 500,000; 0.1 in a
+pool of 10 UNB returns 9). The comparison above holds along the pool's own
+path, where a fall in price means more UNB and less USDC in the pool. -/
+theorem shallower_pool_can_return_less :
+    unbOut 0 1000000 1000000 1000000 = 500000 ∧ unbOut 0 10 1 1000000 = 9 := by decide
+
+/-- A burn: the USDC fee paid on the route on day `t`, and the pool's reserves
+when its burn share was swapped. -/
+structure Burn where
+  t : Nat
+  fee : Nat
+  x : Nat
+  y : Nat
+deriving Repr
+
+/-- UNB bought and burned by one fee's burn share. -/
+def Burn.unb (f : Nat) (b : Burn) : Nat := unbOut f b.x b.y (burnShare b.fee)
+
+/-- In the window: paid on a day t with t ≤ now < t + win (win = 30). -/
+def inWin (now win : Nat) (b : Burn) : Bool := decide (b.t ≤ now ∧ now < b.t + win)
+
+/-- burned30: the UNB the route's fees burned over the window. -/
+def burnedIn (f now win : Nat) (hs : List Burn) : Nat :=
+  ((hs.filter (inWin now win)).map (Burn.unb f)).sum
+
+/-- The seat's bond requirement: max(floor, m · burned30), m in basis points. -/
+def seatReq (floor m b30 : Nat) : Nat := max floor (b30 * m / 10000)
+
+theorem seatReq_ge_floor (floor m b : Nat) : floor ≤ seatReq floor m b := Nat.le_max_left _ _
+
+theorem seatReq_mono_burned (floor m b b' : Nat) (h : b ≤ b') :
+    seatReq floor m b ≤ seatReq floor m b' := by
+  unfold seatReq
+  have := Nat.div_le_div_right (c := 10000) (Nat.mul_le_mul_right m h)
+  omega
+
+theorem seatReq_mono_m (floor m m' b : Nat) (h : m ≤ m') :
+    seatReq floor m b ≤ seatReq floor m' b := by
+  unfold seatReq
+  have := Nat.div_le_div_right (c := 10000) (Nat.mul_le_mul_left b h)
+  omega
+
+/-- The same fees, burned at other reserves. -/
+def repriced (g : Burn → Nat × Nat) (hs : List Burn) : List Burn :=
+  hs.map fun b => { b with x := (g b).1, y := (g b).2 }
+
+theorem burnedIn_repriced (f now win : Nat) (g : Burn → Nat × Nat) :
+    ∀ hs : List Burn, (∀ b ∈ hs, b.x ≤ (g b).1 ∧ (g b).2 ≤ b.y) →
+      burnedIn f now win hs ≤ burnedIn f now win (repriced g hs) := by
+  intro hs
+  induction hs with
+  | nil => intro _; simp [burnedIn, repriced]
+  | cons b hs ih =>
+    intro h
+    have hb := h b (List.mem_cons_self ..)
+    have ihs := ih (fun c hc => h c (List.mem_cons_of_mem _ hc))
+    have hu : Burn.unb f b ≤ Burn.unb f { b with x := (g b).1, y := (g b).2 } :=
+      unbOut_antitone_price f b.x b.y _ _ _ hb.1 hb.2
+    simp only [burnedIn, repriced, List.map_cons, List.filter_cons] at *
+    have ew : inWin now win { b with x := (g b).1, y := (g b).2 } = inWin now win b := rfl
+    rw [ew]
+    split
+    · simp only [List.map_cons, List.sum_cons]; omega
+    · exact ihs
+
+/-- **For the same fees, the requirement after a price fall is at least the
+requirement before**: the burn buys at least as much UNB at the lower price. -/
+theorem req_after_price_fall (floor m f now win : Nat) (g : Burn → Nat × Nat) (hs : List Burn)
+    (h : ∀ b ∈ hs, b.x ≤ (g b).1 ∧ (g b).2 ≤ b.y) :
+    seatReq floor m (burnedIn f now win hs) ≤ seatReq floor m (burnedIn f now win (repriced g hs)) :=
+  seatReq_mono_burned _ _ _ _ (burnedIn_repriced f now win g hs h)
+
+/-- A wallet's requirement: the sum over the seats it holds (each seat's
+burned30). -/
+def walletReq (floor m : Nat) (seats : List Nat) : Nat := (seats.map (seatReq floor m)).sum
+
+theorem walletReq_append (floor m : Nat) (a b : List Nat) :
+    walletReq floor m (a ++ b) = walletReq floor m a + walletReq floor m b := by
+  simp [walletReq, List.map_append, List.sum_append]
+
+theorem walletReq_ge_floor (floor m : Nat) (seats : List Nat) :
+    floor * seats.length ≤ walletReq floor m seats := by
+  induction seats with
+  | nil => simp [walletReq]
+  | cons s ss ih =>
+    have := seatReq_ge_floor floor m s
+    simp only [walletReq, List.map_cons, List.sum_cons, List.length_cons] at *
+    rw [Nat.mul_succ]; omega
+
+/-- **Holding more seats never lowers the requirement**: any wallet holding a
+superset (as a sublist) of another's seats owes at least as much. -/
+theorem walletReq_mono_seats (floor m : Nat) {a b : List Nat} (h : a.Sublist b) :
+    walletReq floor m a ≤ walletReq floor m b := by
+  induction h with
+  | slnil => exact Nat.le_refl _
+  | cons x _ ih => simp only [walletReq, List.map_cons, List.sum_cons] at *; omega
+  | cons_cons x _ ih => simp only [walletReq, List.map_cons, List.sum_cons] at *; omega
+
+/-! ### The seat's state machine: grace, then reassignment with the bond returned
+
+At each epoch the seat's requirement is checked against the holder's bond.
+The holder keeps the seat iff its bond meets the requirement or it has been
+short for at most `grace` epochs since it first fell short; otherwise the seat
+goes to the next holder and the old holder's bond is returned in full
+(reassignment is not a slash: only a fraud proof burns a bond). -/
+
+structure SeatSt where
+  holder : Nat
+  bond : Nat
+  short : Option Nat     -- the epoch the holder first fell short, if it is short
+  gen : Nat              -- how many times the seat has changed hands
+deriving Repr, DecidableEq
+
+/-- Reassigned at epoch t with requirement req. -/
+def reassigned (grace t req : Nat) (s : SeatSt) : Bool :=
+  decide (s.bond < req) && decide (grace < t - s.short.getD t)
+
+/-- One epoch: the new state and the UNB returned to the old holder. -/
+def seatEpoch (grace t req next nextBond : Nat) (s : SeatSt) : SeatSt × Nat :=
+  if req ≤ s.bond then ({ s with short := none }, 0)
+  else if t - s.short.getD t ≤ grace then ({ s with short := some (s.short.getD t) }, 0)
+  else (⟨next, nextBond, none, s.gen + 1⟩, s.bond)
+
+inductive SeatEv
+  | topUp (x : Nat)
+  | epoch (t req next nextBond : Nat)
+deriving Repr
+
+def seatStep (grace : Nat) (s : SeatSt) : SeatEv → SeatSt × Nat
+  | .topUp x => ({ s with bond := s.bond + x }, 0)
+  | .epoch t req next nb => seatEpoch grace t req next nb s
+
+/-- **Keeps the seat iff bond ≥ req or within grace.** -/
+theorem seat_keeps_iff (grace t req : Nat) (s : SeatSt) :
+    reassigned grace t req s = false ↔ req ≤ s.bond ∨ t - s.short.getD t ≤ grace := by
+  simp only [reassigned, Bool.and_eq_false_iff, decide_eq_false_iff_not]; omega
+
+theorem seat_kept (grace t req next nb : Nat) (s : SeatSt)
+    (h : reassigned grace t req s = false) :
+    (seatEpoch grace t req next nb s).1.holder = s.holder ∧
+    (seatEpoch grace t req next nb s).1.bond = s.bond ∧
+    (seatEpoch grace t req next nb s).1.gen = s.gen ∧
+    (seatEpoch grace t req next nb s).2 = 0 := by
+  rw [seat_keeps_iff] at h
+  unfold seatEpoch
+  split
+  · exact ⟨rfl, rfl, rfl, rfl⟩
+  · split
+    · exact ⟨rfl, rfl, rfl, rfl⟩
+    · omega
+
+/-- **Reassignment never forfeits the bond**: the old holder gets all of it back. -/
+theorem seat_reassign_returns_bond (grace t req next nb : Nat) (s : SeatSt)
+    (h : reassigned grace t req s = true) :
+    seatEpoch grace t req next nb s = (⟨next, nb, none, s.gen + 1⟩, s.bond) := by
+  simp only [reassigned, Bool.and_eq_true, decide_eq_true_eq] at h
+  have h1 : ¬ req ≤ s.bond := by omega
+  have h2 : ¬ t - s.short.getD t ≤ grace := by omega
+  simp [seatEpoch, h1, h2]
+
+/-- **Short for longer than grace means reassigned.** -/
+theorem seat_short_reassigned (grace t req t0 : Nat) (s : SeatSt) (hs : s.short = some t0)
+    (hb : s.bond < req) (hg : grace < t - t0) : reassigned grace t req s = true := by
+  simp [reassigned, hs, hb, hg]
+
+/-- While short and kept, the seat remembers when the holder first fell short. -/
+theorem seat_short_persists (grace t req next nb : Nat) (s : SeatSt) (hb : s.bond < req)
+    (h : reassigned grace t req s = false) :
+    (seatEpoch grace t req next nb s).1.short = some (s.short.getD t) := by
+  rw [seat_keeps_iff] at h
+  have h1 : ¬ req ≤ s.bond := by omega
+  have h2 : t - s.short.getD t ≤ grace := by omega
+  simp [seatEpoch, h1, h2]
+
+theorem seatEpoch_gen (grace t req next nb : Nat) (s : SeatSt) :
+    s.gen ≤ (seatEpoch grace t req next nb s).1.gen := by
+  unfold seatEpoch; split
+  · exact Nat.le_refl _
+  · split
+    · exact Nat.le_refl _
+    · exact Nat.le_succ _
+
+def epochRun (grace : Nat) (s : SeatSt) (es : List (Nat × Nat × Nat × Nat)) : SeatSt :=
+  es.foldl (fun s e => (seatEpoch grace e.1 e.2.1 e.2.2.1 e.2.2.2 s).1) s
+
+theorem epochRun_gen (grace : Nat) : ∀ (es : List (Nat × Nat × Nat × Nat)) (s : SeatSt),
+    s.gen ≤ (epochRun grace s es).gen := by
+  intro es; induction es with
+  | nil => intro s; exact Nat.le_refl _
+  | cons e es ih =>
+    intro s; simp only [epochRun, List.foldl_cons] at *
+    exact Nat.le_trans (seatEpoch_gen ..) (ih _)
+
+/-- **A holder short at every epoch, for longer than grace since it first fell
+short, loses the seat**: over any epochs (any requirements above its bond, any
+times), if the last epoch is more than `grace` after the epoch it first fell
+short, the seat has changed hands by then. -/
+theorem seat_short_too_long_reassigned (grace t0 : Nat) :
+    ∀ (es : List (Nat × Nat × Nat × Nat)) (s : SeatSt) (e : Nat × Nat × Nat × Nat),
+      s.short = some t0 → (∀ e' ∈ es ++ [e], s.bond < e'.2.1) → grace < e.1 - t0 →
+      s.gen < (epochRun grace s (es ++ [e])).gen := by
+  intro es
+  induction es with
+  | nil =>
+    intro s e hs hb hg
+    have hr := seat_short_reassigned grace e.1 e.2.1 t0 s hs (hb e (by simp)) hg
+    simp only [epochRun, List.nil_append, List.foldl_cons, List.foldl_nil]
+    rw [seat_reassign_returns_bond _ _ _ _ _ _ hr]
+    exact Nat.lt_succ_self _
+  | cons e1 es ih =>
+    intro s e hs hb hg
+    simp only [epochRun, List.cons_append, List.foldl_cons]
+    cases hr : reassigned grace e1.1 e1.2.1 s with
+    | true =>
+      rw [seat_reassign_returns_bond _ _ _ _ _ _ hr]
+      dsimp only
+      have := epochRun_gen grace (es ++ [e]) ⟨e1.2.2.1, e1.2.2.2, none, s.gen + 1⟩
+      simp only [epochRun] at this
+      omega
+    | false =>
+      obtain ⟨_, hbond, hgen, _⟩ := seat_kept grace e1.1 e1.2.1 e1.2.2.1 e1.2.2.2 s hr
+      have hb1 := hb e1 (by simp)
+      have hsh := seat_short_persists grace e1.1 e1.2.1 e1.2.2.1 e1.2.2.2 s hb1 hr
+      rw [hs] at hsh
+      have := ih (seatEpoch grace e1.1 e1.2.1 e1.2.2.1 e1.2.2.2 s).1 e hsh
+        (fun e' he' => by rw [hbond]; exact hb e' (by rw [List.cons_append]; exact List.mem_cons_of_mem _ he')) hg
+      simp only [epochRun] at this
+      omega
+
+/-- UNB returned to old holders over a run. -/
+def seatRun (grace : Nat) : SeatSt → List SeatEv → SeatSt × Nat
+  | s, [] => (s, 0)
+  | s, ev :: evs =>
+    let r := seatStep grace s ev
+    let rest := seatRun grace r.1 evs
+    (rest.1, r.2 + rest.2)
+
+/-- UNB that entered the seat's bond: top-ups and new holders' bonds. -/
+def seatIn (grace : Nat) : SeatSt → List SeatEv → Nat
+  | _, [] => 0
+  | s, ev :: evs =>
+    (match ev with
+     | .topUp x => x
+     | .epoch t req _ nb => if reassigned grace t req s then nb else 0) +
+    seatIn grace (seatStep grace s ev).1 evs
+
+theorem seatStep_conserves (grace : Nat) (s : SeatSt) (ev : SeatEv) :
+    (seatStep grace s ev).1.bond + (seatStep grace s ev).2 =
+      s.bond + (match ev with
+        | .topUp x => x
+        | .epoch t req _ nb => if reassigned grace t req s then nb else 0) := by
+  cases ev with
+  | topUp x => simp [seatStep]
+  | epoch t req next nb =>
+    simp only [seatStep]
+    cases hr : reassigned grace t req s with
+    | true => rw [seat_reassign_returns_bond _ _ _ _ _ _ hr]; simp; omega
+    | false =>
+      obtain ⟨_, h2, _, h4⟩ := seat_kept grace t req next nb s hr
+      simp; omega
+
+/-- **The seat's bonds are conserved**: over any events, what the seat holds
+plus everything returned to old holders = what it started with plus every
+top-up and every new holder's bond. Nothing is burned by reassignment. -/
+theorem seatRun_conserves (grace : Nat) : ∀ (evs : List SeatEv) (s : SeatSt),
+    (seatRun grace s evs).1.bond + (seatRun grace s evs).2 = s.bond + seatIn grace s evs := by
+  intro evs; induction evs with
+  | nil => intro s; simp [seatRun, seatIn]
+  | cons ev evs ih =>
+    intro s
+    have h1 := seatStep_conserves grace s ev
+    have h2 := ih (seatStep grace s ev).1
+    simp only [seatRun, seatIn] at *
+    omega
+
+/-! ## 8. Starter bonds lent from the reserve (proposed 27 Oct 2026)
+
+A wallet with at least `minAcc` accepted bounties (proposed 3) may borrow a
+starter bond from the 20% reserve. Loans are capped in total at `capBps`
+(proposed 3000, 30%) of what the reserve still holds, and issuance per day at
+`budget`. A borrower's later bounty rewards repay the loan first; a loan idle
+for `idle` days (proposed 14) is recalled to the reserve; fraud burns it.
+
+Two levels. **The ledger** (8.1) adds the lent UNB as an account beside
+section 1's: the existing `Supply` and `lstep` are unchanged, and a run of
+section 1's operations is a run of this ledger with no loans
+(`llrun_base`), so every theorem of section 1 still holds. **The loan book**
+(8.2) is the contract's per-wallet state, where the eligibility, cap, budget,
+repayment and recall rules live. -/
+
+/-! ### 8.1 The ledger with loans -/
+
+structure LSupply where
+  s : Supply
+  lent : Nat          -- the reserve's UNB out as starter bonds, locked in borrowers' names
+  loanBurned : Nat    -- lent UNB burned on fraud (also counted in s.burned)
+deriving Repr, DecidableEq
+
+def LSupply.total (l : LSupply) : Nat := l.s.total + l.lent
+
+inductive LLOp
+  | base (op : LOp)     -- any operation of section 1
+  | lend (x : Nat)      -- reserve → lent: a starter bond
+  | repay (x : Nat)     -- a borrower pays x of its UNB to the reserve; x of its lent bond becomes its own
+  | recallLoan (x : Nat) -- lent → reserve: an idle loan recalled
+  | burnLoan (x : Nat)  -- lent → burned: fraud
+deriving Repr
+
+def llstep (l : LSupply) : LLOp → LSupply
+  | .base op => { l with s := lstep l.s op }
+  | .lend x => if x ≤ l.s.reserve then
+      { l with s := { l.s with reserve := l.s.reserve - x }, lent := l.lent + x } else l
+  | .repay x => if x ≤ l.lent ∧ x ≤ l.s.indexers then
+      { l with s := { l.s with indexers := l.s.indexers - x, reserve := l.s.reserve + x,
+                               bonded := l.s.bonded + x }, lent := l.lent - x } else l
+  | .recallLoan x => if x ≤ l.lent then
+      { l with s := { l.s with reserve := l.s.reserve + x }, lent := l.lent - x } else l
+  | .burnLoan x => if x ≤ l.lent then
+      { s := { l.s with burned := l.s.burned + x }, lent := l.lent - x,
+        loanBurned := l.loanBurned + x } else l
+
+def llrun (l : LSupply) (ops : List LLOp) : LSupply := ops.foldl llstep l
+
+def rewardByL (l : LSupply) : LLOp → Nat
+  | .base op => rewardBy l.s op
+  | _ => 0
+
+def rewardsPaidL : LSupply → List LLOp → Nat
+  | _, [] => 0
+  | l, op :: ops => rewardByL l op + rewardsPaidL (llstep l op) ops
+
+def distributedByL (l : LSupply) : LLOp → Nat
+  | .base op => distributedBy l.s op
+  | _ => 0
+
+def distributedTotalL : LSupply → List LLOp → Nat
+  | _, [] => 0
+  | l, op :: ops => distributedByL l op + distributedTotalL (llstep l op) ops
+
+/-- Section 1's operations alone are this ledger with nothing lent. -/
+theorem llrun_base (ops : List LOp) : ∀ (s : Supply) (a b : Nat),
+    llrun ⟨s, a, b⟩ (ops.map LLOp.base) = ⟨lrun s ops, a, b⟩ := by
+  induction ops with
+  | nil => intro s a b; rfl
+  | cons op ops ih =>
+    intro s a b
+    simp only [llrun, List.map_cons, List.foldl_cons, lrun] at *
+    exact ih _ a b
+
+theorem rewardsPaidL_base (ops : List LOp) : ∀ (s : Supply) (a b : Nat),
+    rewardsPaidL ⟨s, a, b⟩ (ops.map LLOp.base) = rewardsPaid s ops := by
+  induction ops with
+  | nil => intro s a b; rfl
+  | cons op ops ih =>
+    intro s a b
+    simp only [List.map_cons, rewardsPaidL, rewardsPaid, rewardByL]
+    rw [← ih (lstep s op) a b]; rfl
+
+/-- **Loans never mint**: every step keeps total supply, lent UNB included. -/
+theorem llstep_total (l : LSupply) (op : LLOp) : (llstep l op).total = l.total := by
+  cases op with
+  | base op => have := lstep_total l.s op; simp only [llstep, LSupply.total] at *; omega
+  | _ x => simp only [llstep]; split <;> simp only [LSupply.total, Supply.total] <;> omega
+
+theorem llrun_total (ops : List LLOp) : ∀ l : LSupply, (llrun l ops).total = l.total := by
+  induction ops with
+  | nil => intro l; rfl
+  | cons op ops ih => intro l; simp only [llrun, List.foldl_cons] at *; rw [ih, llstep_total]
+
+theorem llstep_reserve (l : LSupply) (op : LLOp) :
+    rewardByL l op + (llstep l op).s.reserve + (llstep l op).lent + (llstep l op).loanBurned
+      = l.s.reserve + l.lent + l.loanBurned := by
+  cases op with
+  | base op => have := lstep_reserve l.s op; simp only [llstep, rewardByL] at *; omega
+  | _ x => simp only [llstep, rewardByL]; split <;> (try dsimp only) <;> omega
+
+/-- **Reserve conservation with loans**: rewards paid + what the reserve holds
++ what is out on loan + lent UNB burned = what the reserve, its loans and its
+burned loans started at. From genesis: reserve + outstanding + burned from
+loans = the reserve's allocation − rewards paid. -/
+theorem reserve_conserves_loans (ops : List LLOp) : ∀ l : LSupply,
+    rewardsPaidL l ops + (llrun l ops).s.reserve + (llrun l ops).lent + (llrun l ops).loanBurned
+      = l.s.reserve + l.lent + l.loanBurned := by
+  induction ops with
+  | nil => intro l; simp [rewardsPaidL, llrun]
+  | cons op ops ih =>
+    intro l
+    have h1 := llstep_reserve l op
+    have h2 := ih (llstep l op)
+    simp only [llrun, List.foldl_cons, rewardsPaidL] at *
+    omega
+
+/-- **The reserve still pays at most its allocation with loans** (section 1's
+`reserve_outflow_le_allocation`, loans added). -/
+theorem reserve_outflow_le_allocation_loans (S fb rb tb : Nat) (ops : List LLOp) :
+    rewardsPaidL ⟨genesis S fb rb tb, 0, 0⟩ ops ≤ S * rb / 10000 := by
+  have := reserve_conserves_loans ops ⟨genesis S fb rb tb, 0, 0⟩
+  simp only [genesis] at this ⊢; omega
+
+theorem reserve_with_loans_from_genesis (S fb rb tb : Nat) (ops : List LLOp) :
+    let l := llrun ⟨genesis S fb rb tb, 0, 0⟩ ops
+    l.s.reserve + l.lent + l.loanBurned = S * rb / 10000 - rewardsPaidL ⟨genesis S fb rb tb, 0, 0⟩ ops := by
+  have := reserve_conserves_loans ops ⟨genesis S fb rb tb, 0, 0⟩
+  simp only [genesis] at this ⊢; omega
+
+theorem llstep_burned (l : LSupply) (op : LLOp) :
+    l.s.burned ≤ (llstep l op).s.burned ∧
+    (l.loanBurned ≤ l.s.burned → (llstep l op).loanBurned ≤ (llstep l op).s.burned) := by
+  cases op with
+  | base op => have := lstep_burned l.s op; simp only [llstep]; omega
+  | _ x => simp only [llstep]; split <;> (try dsimp only) <;> omega
+
+/-- Burned only grows, and the lent UNB burned is part of it. -/
+theorem llrun_burned (ops : List LLOp) : ∀ l : LSupply, l.loanBurned ≤ l.s.burned →
+    l.s.burned ≤ (llrun l ops).s.burned ∧ (llrun l ops).loanBurned ≤ (llrun l ops).s.burned := by
+  induction ops with
+  | nil => intro l h; exact ⟨Nat.le_refl _, h⟩
+  | cons op ops ih =>
+    intro l h
+    have h1 := llstep_burned l op
+    have h2 := ih (llstep l op) (h1.2 h)
+    simp only [llrun, List.foldl_cons] at *
+    exact ⟨Nat.le_trans h1.1 h2.1, h2.2⟩
+
+/-- Circulating supply still grows only by distribution: lending, repaying,
+recalling and burning loans never add to it. -/
+theorem circulating_grows_only_by_distribution_loans (ops : List LLOp) :
+    ∀ l : LSupply, (llrun l ops).s.circulating ≤ l.s.circulating + distributedTotalL l ops := by
+  induction ops with
+  | nil => intro l; simp [llrun, distributedTotalL]
+  | cons op ops ih =>
+    intro l
+    have h1 : (llstep l op).s.circulating ≤ l.s.circulating + distributedByL l op := by
+      cases op with
+      | base op => exact lstep_circulating l.s op
+      | _ x => simp only [llstep, distributedByL]; split <;> simp only [Supply.circulating] <;> omega
+    have h2 := ih (llstep l op)
+    simp only [llrun, List.foldl_cons, distributedTotalL] at *
+    omega
+
+theorem founder_never_grows_loans (ops : List LLOp) :
+    ∀ l : LSupply, (llrun l ops).s.founderHolds ≤ l.s.founderHolds := by
+  induction ops with
+  | nil => intro l; exact Nat.le_refl _
+  | cons op ops ih =>
+    intro l
+    have h1 : (llstep l op).s.founderHolds ≤ l.s.founderHolds := by
+      cases op with
+      | base op => exact lstep_founder l.s op
+      | _ x => simp only [llstep]; split <;> simp only [Supply.founderHolds] <;> omega
+    simp only [llrun, List.foldl_cons] at *
+    exact Nat.le_trans (ih _) h1
+
+/-! ### 8.2 The loan book -/
+
+/-- `f` with wallet `w`'s entry set to `v`. -/
+def upd (f : Nat → Nat) (w v : Nat) : Nat → Nat := fun i => if i = w then v else f i
+
+theorem upd_self (f : Nat → Nat) (w v : Nat) : upd f w v w = v := by simp [upd]
+theorem upd_other (f : Nat → Nat) (w v i : Nat) (h : i ≠ w) : upd f w v i = f i := by simp [upd, h]
+
+theorem sum_upd_not_mem (f : Nat → Nat) (w v : Nat) :
+    ∀ ws : List Nat, w ∉ ws → (ws.map (upd f w v)).sum = (ws.map f).sum := by
+  intro ws; induction ws with
+  | nil => intro _; rfl
+  | cons a ws ih =>
+    intro h
+    simp only [List.mem_cons, not_or] at h
+    simp only [List.map_cons, List.sum_cons, ih h.2, upd_other f w v a (Ne.symm h.1)]
+
+theorem sum_upd_mem (f : Nat → Nat) (w v : Nat) :
+    ∀ ws : List Nat, ws.Nodup → w ∈ ws → (ws.map (upd f w v)).sum + f w = (ws.map f).sum + v := by
+  intro ws; induction ws with
+  | nil => intro _ h; simp at h
+  | cons a ws ih =>
+    intro hn hm
+    rw [List.nodup_cons] at hn
+    simp only [List.map_cons, List.sum_cons]
+    by_cases ha : a = w
+    · subst ha
+      rw [sum_upd_not_mem f a v ws hn.1, upd_self]; omega
+    · have hm' : w ∈ ws := by
+        rcases List.mem_cons.mp hm with h | h
+        · exact absurd h.symm ha
+        · exact h
+      have := ih hn.2 hm'
+      rw [upd_other f w v a ha]; omega
+
+theorem le_sum_of_mem (f : Nat → Nat) (w : Nat) : ∀ ws : List Nat, w ∈ ws → f w ≤ (ws.map f).sum := by
+  intro ws; induction ws with
+  | nil => intro h; simp at h
+  | cons a ws ih =>
+    intro h
+    simp only [List.map_cons, List.sum_cons]
+    rcases List.mem_cons.mp h with h | h
+    · subst h; omega
+    · have := ih h; omega
+
+structure LoanRules where
+  minAcc : Nat     -- accepted bounties needed (proposed 3)
+  capBps : Nat     -- outstanding cap, bps of the reserve's remaining balance (proposed 3000)
+  budget : Nat     -- issuance per day
+  idle : Nat       -- idle days before recall (proposed 14)
+deriving Repr
+
+structure Book where
+  reserve : Nat
+  out : Nat                  -- outstanding loans, in total
+  owed : Nat → Nat           -- each wallet's debt
+  accepted : Nat → Nat       -- each wallet's accepted (paid) bounties
+  lastActive : Nat → Nat
+  now : Nat                  -- day
+  dayIssued : Nat
+  rewards : Nat              -- bounty rewards paid, gross
+  loanBurned : Nat
+
+/-- A fresh book on a reserve of `R`. -/
+def Book.init (R : Nat) : Book := ⟨R, 0, fun _ => 0, fun _ => 0, fun _ => 0, 0, 0, 0, 0⟩
+
+/-- The cap on outstanding loans: capBps of the reserve's remaining balance,
+rounded down. -/
+def capOf (capBps reserve : Nat) : Nat := reserve * capBps / 10000
+
+theorem capOf_mono (c r r' : Nat) (h : r ≤ r') : capOf c r ≤ capOf c r' :=
+  Nat.div_le_div_right (Nat.mul_le_mul_right _ h)
+
+inductive BEv
+  | bounty (w r : Nat)   -- an accepted bounty pays w a reward of r from the reserve
+  | issue (w x : Nat)    -- a starter bond of x lent to w
+  | recallIdle (w : Nat) -- w's loan recalled (idle)
+  | fraud (w : Nat)      -- w's loan burned (fraud proof)
+  | active (w : Nat)     -- w did work today
+  | day
+deriving Repr
+
+/-- The part of a reward that repays the debt first. -/
+def repayPart (b : Book) (w r : Nat) : Nat := min r (b.owed w)
+
+def bountyOK (R : LoanRules) (b : Book) (w r : Nat) : Prop :=
+  r ≤ b.reserve ∧ b.owed w ≤ b.out ∧
+    b.out - repayPart b w r ≤ capOf R.capBps (b.reserve - r + repayPart b w r)
+
+def issueOK (R : LoanRules) (b : Book) (w x : Nat) : Prop :=
+  R.minAcc ≤ b.accepted w ∧ b.owed w = 0 ∧ x ≤ b.reserve ∧ b.dayIssued + x ≤ R.budget ∧
+    b.out + x ≤ capOf R.capBps (b.reserve - x)
+
+def recallOK (R : LoanRules) (b : Book) (w : Nat) : Prop :=
+  R.idle ≤ b.now - b.lastActive w ∧ b.owed w ≤ b.out
+
+instance (R : LoanRules) (b : Book) (w r : Nat) : Decidable (bountyOK R b w r) := by
+  unfold bountyOK; exact inferInstance
+instance (R : LoanRules) (b : Book) (w x : Nat) : Decidable (issueOK R b w x) := by
+  unfold issueOK; exact inferInstance
+instance (R : LoanRules) (b : Book) (w : Nat) : Decidable (recallOK R b w) := by
+  unfold recallOK; exact inferInstance
+
+def bstep (R : LoanRules) (b : Book) : BEv → Book
+  | .bounty w r =>
+    if bountyOK R b w r then
+      { b with reserve := b.reserve - r + repayPart b w r, out := b.out - repayPart b w r,
+               owed := upd b.owed w (b.owed w - repayPart b w r),
+               accepted := upd b.accepted w (b.accepted w + 1),
+               lastActive := upd b.lastActive w b.now, rewards := b.rewards + r }
+    else b
+  | .issue w x =>
+    if issueOK R b w x then
+      { b with reserve := b.reserve - x, out := b.out + x, owed := upd b.owed w x,
+               dayIssued := b.dayIssued + x, lastActive := upd b.lastActive w b.now }
+    else b
+  | .recallIdle w =>
+    if recallOK R b w then
+      { b with reserve := b.reserve + b.owed w, out := b.out - b.owed w, owed := upd b.owed w 0 }
+    else b
+  | .fraud w =>
+    if b.owed w ≤ b.out then
+      { b with out := b.out - b.owed w, loanBurned := b.loanBurned + b.owed w, owed := upd b.owed w 0 }
+    else b
+  | .active w => { b with lastActive := upd b.lastActive w b.now }
+  | .day => { b with now := b.now + 1, dayIssued := 0 }
+
+def brun (R : LoanRules) (b : Book) (evs : List BEv) : Book := evs.foldl (bstep R) b
+
+/-- **Loans never mint, and the reserve is conserved**: each event keeps
+reserve + outstanding + burned from loans + rewards paid. -/
+theorem bstep_conserves (R : LoanRules) (b : Book) (ev : BEv) :
+    (bstep R b ev).reserve + (bstep R b ev).out + (bstep R b ev).loanBurned + (bstep R b ev).rewards
+      = b.reserve + b.out + b.loanBurned + b.rewards := by
+  cases ev with
+  | bounty w r =>
+    simp only [bstep]; split
+    · rename_i h
+      obtain ⟨h1, h2, -⟩ := h
+      have : repayPart b w r ≤ b.owed w := Nat.min_le_right _ _
+      dsimp only; omega
+    · rfl
+  | issue w x =>
+    simp only [bstep]; split
+    · rename_i h; obtain ⟨-, -, h3, -⟩ := h; dsimp only; omega
+    · rfl
+  | recallIdle w =>
+    simp only [bstep]; split
+    · rename_i h; obtain ⟨-, h2⟩ := h; dsimp only; omega
+    · rfl
+  | fraud w =>
+    simp only [bstep]; split
+    · dsimp only; omega
+    · rfl
+  | active w => rfl
+  | day => rfl
+
+theorem brun_conserves (R : LoanRules) (evs : List BEv) : ∀ b : Book,
+    (brun R b evs).reserve + (brun R b evs).out + (brun R b evs).loanBurned + (brun R b evs).rewards
+      = b.reserve + b.out + b.loanBurned + b.rewards := by
+  induction evs with
+  | nil => intro b; rfl
+  | cons ev evs ih =>
+    intro b; simp only [brun, List.foldl_cons] at *; rw [ih, bstep_conserves]
+
+/-- From a fresh reserve R: reserve + outstanding + burned from loans = R −
+rewards paid, and rewards paid never exceed R. -/
+theorem book_from_reserve (R : LoanRules) (R0 : Nat) (evs : List BEv) :
+    (brun R (Book.init R0) evs).reserve + (brun R (Book.init R0) evs).out
+        + (brun R (Book.init R0) evs).loanBurned = R0 - (brun R (Book.init R0) evs).rewards ∧
+    (brun R (Book.init R0) evs).rewards ≤ R0 := by
+  have := brun_conserves R evs (Book.init R0)
+  have e1 : (Book.init R0).reserve = R0 := rfl
+  have e2 : (Book.init R0).out = 0 := rfl
+  have e3 : (Book.init R0).loanBurned = 0 := rfl
+  have e4 : (Book.init R0).rewards = 0 := rfl
+  omega
+
+/-- The book's invariant: loans within the cap, a day's issuance within the
+budget, and only wallets with enough accepted bounties in debt. -/
+def BInv (R : LoanRules) (b : Book) : Prop :=
+  b.out ≤ capOf R.capBps b.reserve ∧ b.dayIssued ≤ R.budget ∧
+    ∀ w, 0 < b.owed w → R.minAcc ≤ b.accepted w
+
+theorem bstep_inv (R : LoanRules) (b : Book) (ev : BEv) (h : BInv R b) : BInv R (bstep R b ev) := by
+  obtain ⟨hc, hd, ha⟩ := h
+  cases ev with
+  | bounty w r =>
+    simp only [bstep]; split
+    · rename_i hok
+      obtain ⟨-, -, h3⟩ := hok
+      refine ⟨h3, hd, ?_⟩
+      intro v hv
+      dsimp only at hv ⊢
+      by_cases hvw : v = w
+      · subst hvw; rw [upd_self] at hv ⊢; have := ha v (by omega); omega
+      · rw [upd_other _ _ _ _ hvw] at hv ⊢; exact ha v hv
+    · exact ⟨hc, hd, ha⟩
+  | issue w x =>
+    simp only [bstep]; split
+    · rename_i hok
+      obtain ⟨h1, -, -, h4, h5⟩ := hok
+      refine ⟨h5, h4, ?_⟩
+      intro v hv
+      dsimp only at hv ⊢
+      by_cases hvw : v = w
+      · subst hvw; exact h1
+      · rw [upd_other _ _ _ _ hvw] at hv; exact ha v hv
+    · exact ⟨hc, hd, ha⟩
+  | recallIdle w =>
+    simp only [bstep]; split
+    · refine ⟨?_, hd, ?_⟩
+      · have := capOf_mono R.capBps b.reserve (b.reserve + b.owed w) (by omega)
+        dsimp only; omega
+      · intro v hv
+        dsimp only at hv ⊢
+        by_cases hvw : v = w
+        · subst hvw; rw [upd_self] at hv; omega
+        · rw [upd_other _ _ _ _ hvw] at hv; exact ha v hv
+    · exact ⟨hc, hd, ha⟩
+  | fraud w =>
+    simp only [bstep]; split
+    · refine ⟨by dsimp only; omega, hd, ?_⟩
+      intro v hv
+      dsimp only at hv ⊢
+      by_cases hvw : v = w
+      · subst hvw; rw [upd_self] at hv; omega
+      · rw [upd_other _ _ _ _ hvw] at hv; exact ha v hv
+    · exact ⟨hc, hd, ha⟩
+  | active w => exact ⟨hc, hd, ha⟩
+  | day => exact ⟨hc, Nat.zero_le _, ha⟩
+
+theorem brun_inv (R : LoanRules) (evs : List BEv) : ∀ b : Book, BInv R b → BInv R (brun R b evs) := by
+  induction evs with
+  | nil => intro b h; exact h
+  | cons ev evs ih => intro b h; exact ih _ (bstep_inv R b ev h)
+
+theorem init_inv (R : LoanRules) (R0 : Nat) : BInv R (Book.init R0) :=
+  ⟨Nat.zero_le _, Nat.zero_le _, fun w h => by simp [Book.init] at h⟩
+
+/-- **Outstanding loans never exceed the cap**: over any events, from a fresh
+reserve, outstanding ≤ capBps of what the reserve holds. -/
+theorem loans_within_cap (R : LoanRules) (R0 : Nat) (evs : List BEv) :
+    (brun R (Book.init R0) evs).out ≤ capOf R.capBps (brun R (Book.init R0) evs).reserve :=
+  (brun_inv R evs _ (init_inv R R0)).1
+
+/-- **A wallet with fewer than `minAcc` accepted bounties never holds a loan.** -/
+theorem loan_needs_accepted (R : LoanRules) (R0 : Nat) (evs : List BEv) (w : Nat)
+    (h : (brun R (Book.init R0) evs).accepted w < R.minAcc) :
+    (brun R (Book.init R0) evs).owed w = 0 := by
+  have := (brun_inv R evs _ (init_inv R R0)).2.2 w
+  omega
+
+/-- What an event lends. -/
+def issuedBy (R : LoanRules) (b : Book) : BEv → Nat
+  | .issue w x => if issueOK R b w x then x else 0
+  | _ => 0
+
+def issuedTotal (R : LoanRules) : Book → List BEv → Nat
+  | _, [] => 0
+  | b, ev :: evs => issuedBy R b ev + issuedTotal R (bstep R b ev) evs
+
+def noDay : List BEv → Prop
+  | [] => True
+  | .day :: _ => False
+  | _ :: evs => noDay evs
+
+theorem bstep_dayIssued (R : LoanRules) (b : Book) (ev : BEv) (h : ∀ x, ev = .day → x = 0) :
+    (bstep R b ev).dayIssued = b.dayIssued + issuedBy R b ev := by
+  cases ev with
+  | day => exact absurd (h 1 rfl) (by decide)
+  | issue w x => simp only [bstep, issuedBy]; split <;> rfl
+  | bounty w r => simp only [bstep, issuedBy]; split <;> rfl
+  | recallIdle w => simp only [bstep, issuedBy]; split <;> rfl
+  | fraud w => simp only [bstep, issuedBy]; split <;> rfl
+  | active w => rfl
+
+/-- **Issuance per day never exceeds the budget**: whatever is lent between
+two day boundaries adds up to at most `budget`. -/
+theorem day_issue_le_budget (R : LoanRules) (evs : List BEv) (hn : noDay evs) :
+    ∀ b : Book, BInv R b → issuedTotal R b evs + b.dayIssued ≤ R.budget := by
+  induction evs with
+  | nil => intro b h; simp only [issuedTotal]; exact Nat.le_trans (by omega) h.2.1
+  | cons ev evs ih =>
+    intro b h
+    have hnd : ∀ x, ev = .day → x = 0 := by
+      intro x he; subst he; exact absurd hn id
+    have hn' : noDay evs := by cases ev <;> simp_all [noDay]
+    have h1 := bstep_dayIssued R b ev hnd
+    have h2 := ih hn' (bstep R b ev) (bstep_inv R b ev h)
+    simp only [issuedTotal]; omega
+
+/-- **Repayment comes first and never takes more than is owed**: of a reward
+r, min(r, debt) repays the loan and the rest reaches the wallet; if anything
+reaches the wallet, the debt is cleared. -/
+theorem bounty_repays_first (R : LoanRules) (b : Book) (w r : Nat) (h : bountyOK R b w r) :
+    repayPart b w r ≤ b.owed w ∧
+    (bstep R b (.bounty w r)).owed w + repayPart b w r = b.owed w ∧
+    repayPart b w r + (r - repayPart b w r) = r ∧
+    (0 < r - repayPart b w r → (bstep R b (.bounty w r)).owed w = 0) := by
+  simp only [bstep, h, ↓reduceIte, upd_self, repayPart]
+  refine ⟨Nat.min_le_right _ _, ?_, ?_, ?_⟩ <;> omega
+
+/-- **A recalled loan leaves no debt** and returns all of it to the reserve. -/
+theorem recall_clears (R : LoanRules) (b : Book) (w : Nat) (h : recallOK R b w) :
+    (bstep R b (.recallIdle w)).owed w = 0 ∧
+    (bstep R b (.recallIdle w)).reserve = b.reserve + b.owed w := by
+  simp [bstep, h, upd_self]
+
+/-- A loan burned on fraud leaves no debt; what was owed is burned, never
+returned to the wallet. -/
+theorem fraud_clears (R : LoanRules) (b : Book) (w : Nat) (h : b.owed w ≤ b.out) :
+    (bstep R b (.fraud w)).owed w = 0 ∧
+    (bstep R b (.fraud w)).loanBurned = b.loanBurned + b.owed w := by
+  simp [bstep, h, upd_self]
+
+/-- Nobody else's debt changes when one wallet's loan moves. -/
+theorem bstep_owed_other (R : LoanRules) (b : Book) (ev : BEv) (v : Nat)
+    (h : ∀ w, (ev = .recallIdle w ∨ ev = .fraud w ∨ (∃ x, ev = .issue w x) ∨ (∃ r, ev = .bounty w r)) → v ≠ w) :
+    (bstep R b ev).owed v = b.owed v := by
+  cases ev with
+  | bounty w r =>
+    simp only [bstep]; split
+    · exact upd_other _ _ _ _ (h w (Or.inr (Or.inr (Or.inr ⟨r, rfl⟩))))
+    · rfl
+  | issue w x =>
+    simp only [bstep]; split
+    · exact upd_other _ _ _ _ (h w (Or.inr (Or.inr (Or.inl ⟨x, rfl⟩))))
+    · rfl
+  | recallIdle w =>
+    simp only [bstep]; split
+    · exact upd_other _ _ _ _ (h w (Or.inl rfl))
+    · rfl
+  | fraud w =>
+    simp only [bstep]; split
+    · exact upd_other _ _ _ _ (h w (Or.inr (Or.inl rfl)))
+    · rfl
+  | active w => rfl
+  | day => rfl
+
+/-! The outstanding total is the sum of the wallets' debts: for a wallet set
+`ws` (no repeats) that every event names a wallet from. -/
+
+def BEv.wallet : BEv → Option Nat
+  | .bounty w _ | .issue w _ | .recallIdle w | .fraud w | .active w => some w
+  | .day => none
+
+theorem sum_map_zero : ∀ ws : List Nat, (ws.map fun _ => (0 : Nat)).sum = 0
+  | [] => rfl
+  | _ :: ws => by simp only [List.map_cons, List.sum_cons, sum_map_zero ws]
+
+def SumInv (ws : List Nat) (b : Book) : Prop :=
+  ws.Nodup ∧ (∀ w, w ∉ ws → b.owed w = 0) ∧ b.out = (ws.map b.owed).sum
+
+theorem bstep_sumInv (R : LoanRules) (ws : List Nat) (b : Book) (ev : BEv)
+    (hw : ∀ w, ev.wallet = some w → w ∈ ws) (h : SumInv ws b) : SumInv ws (bstep R b ev) := by
+  obtain ⟨hn, hz, hs⟩ := h
+  have keep : ∀ (w v : Nat), w ∈ ws → ∀ v', v' ∉ ws → upd b.owed w v v' = b.owed v' := by
+    intro w v hw' v' hv'
+    exact upd_other _ _ _ _ (fun e => hv' (e ▸ hw'))
+  cases ev with
+  | bounty w r =>
+    have hm := hw w rfl
+    simp only [bstep]; split
+    · rename_i hok
+      have := sum_upd_mem b.owed w (b.owed w - repayPart b w r) ws hn hm
+      have : repayPart b w r ≤ b.owed w := Nat.min_le_right _ _
+      exact ⟨hn, fun v hv => by dsimp only; rw [keep w _ hm v hv]; exact hz v hv, by dsimp only; omega⟩
+    · exact ⟨hn, hz, hs⟩
+  | issue w x =>
+    have hm := hw w rfl
+    simp only [bstep]; split
+    · rename_i hok
+      have := sum_upd_mem b.owed w x ws hn hm
+      have h0 := hok.2.1
+      exact ⟨hn, fun v hv => by dsimp only; rw [keep w _ hm v hv]; exact hz v hv, by dsimp only; omega⟩
+    · exact ⟨hn, hz, hs⟩
+  | recallIdle w =>
+    have hm := hw w rfl
+    simp only [bstep]; split
+    · have := sum_upd_mem b.owed w 0 ws hn hm
+      exact ⟨hn, fun v hv => by dsimp only; rw [keep w _ hm v hv]; exact hz v hv, by dsimp only; omega⟩
+    · exact ⟨hn, hz, hs⟩
+  | fraud w =>
+    have hm := hw w rfl
+    simp only [bstep]; split
+    · have := sum_upd_mem b.owed w 0 ws hn hm
+      exact ⟨hn, fun v hv => by dsimp only; rw [keep w _ hm v hv]; exact hz v hv, by dsimp only; omega⟩
+    · exact ⟨hn, hz, hs⟩
+  | active w => exact ⟨hn, hz, hs⟩
+  | day => exact ⟨hn, hz, hs⟩
+
+/-- **The outstanding total is exactly the sum of the debts**, over any events
+naming wallets of `ws`; so each debt is at most the total, and the book's
+subtraction guards (debt ≤ outstanding) never refuse an event. -/
+theorem out_eq_sum_owed (R : LoanRules) (R0 : Nat) (ws : List Nat) (hn : ws.Nodup) (evs : List BEv)
+    (hw : ∀ ev ∈ evs, ∀ w, ev.wallet = some w → w ∈ ws) :
+    (brun R (Book.init R0) evs).out = (ws.map (brun R (Book.init R0) evs).owed).sum ∧
+    ∀ w, (brun R (Book.init R0) evs).owed w ≤ (brun R (Book.init R0) evs).out := by
+  have : ∀ (evs : List BEv) (b : Book), (∀ ev ∈ evs, ∀ w, ev.wallet = some w → w ∈ ws) →
+      SumInv ws b → SumInv ws (brun R b evs) := by
+    intro evs
+    induction evs with
+    | nil => intro b _ h; exact h
+    | cons ev evs ih =>
+      intro b hw h
+      exact ih _ (fun e he => hw e (List.mem_cons_of_mem _ he))
+        (bstep_sumInv R ws b ev (hw ev (List.mem_cons_self ..)) h)
+  have hi := this evs (Book.init R0) hw ⟨hn, fun _ _ => rfl, (sum_map_zero ws).symm⟩
+  refine ⟨hi.2.2, fun w => ?_⟩
+  by_cases hm : w ∈ ws
+  · rw [hi.2.2]; exact le_sum_of_mem _ w ws hm
+  · rw [hi.2.1 w hm]; exact Nat.zero_le _
+
+/-- An unguarded reward would break the cap: with 300 out against a reserve
+of 1,000 (exactly 30%), paying a 500 reward leaves 300 against 500 (60%). So
+the book pays a reward only if the cap still holds after it; while loans sit
+at the cap, rewards wait for repayments or recalls. -/
+theorem unguarded_reward_breaks_cap :
+    300 ≤ capOf 3000 1000 ∧ ¬ 300 ≤ capOf 3000 (1000 - 500) := by decide
+
+/-! ### 8.3 The book on the ledger
+
+Each book event is a short sequence of ledger operations: a bounty is the
+reserve's reward and then the repayment; issuing is a loan; recall and fraud
+return or burn what was owed. Run through the ledger they move the reserve,
+the lent UNB and the burned exactly as the book records. -/
+
+def BEv.toOps (R : LoanRules) (b : Book) : BEv → List LLOp
+  | .bounty w r => if bountyOK R b w r then [.base (.reward r), .repay (repayPart b w r)] else []
+  | .issue w x => if issueOK R b w x then [.lend x] else []
+  | .recallIdle w => if recallOK R b w then [.recallLoan (b.owed w)] else []
+  | .fraud w => if b.owed w ≤ b.out then [.burnLoan (b.owed w)] else []
+  | _ => []
+
+theorem book_on_ledger (R : LoanRules) (b : Book) (l : LSupply) (ev : BEv)
+    (hr : l.s.reserve = b.reserve) (hl : l.lent = b.out) (hb : l.loanBurned = b.loanBurned) :
+    (llrun l (ev.toOps R b)).s.reserve = (bstep R b ev).reserve ∧
+    (llrun l (ev.toOps R b)).lent = (bstep R b ev).out ∧
+    (llrun l (ev.toOps R b)).loanBurned = (bstep R b ev).loanBurned ∧
+    rewardsPaidL l (ev.toOps R b) + b.rewards = (bstep R b ev).rewards := by
+  cases ev with
+  | bounty w r =>
+    simp only [BEv.toOps, bstep]; split
+    · rename_i hok
+      obtain ⟨h1, h2, -⟩ := hok
+      have hp : repayPart b w r ≤ b.owed w := Nat.min_le_right _ _
+      have hpr : repayPart b w r ≤ r := Nat.min_le_left _ _
+      have g1 : r ≤ l.s.reserve := by omega
+      simp only [llrun, rewardsPaidL, List.foldl_cons, List.foldl_nil, llstep, lstep, rewardByL,
+        rewardBy, g1, ↓reduceIte]
+      have g2 : repayPart b w r ≤ l.lent ∧ repayPart b w r ≤ l.s.indexers + r := ⟨by omega, by omega⟩
+      simp only [g2, and_self, ↓reduceIte]
+      refine ⟨by omega, by omega, hb, by omega⟩
+    · simp [llrun, rewardsPaidL, hr, hl, hb]
+  | issue w x =>
+    simp only [BEv.toOps, bstep]; split
+    · rename_i hok
+      have g : x ≤ l.s.reserve := by have := hok.2.2.1; omega
+      simp only [llrun, rewardsPaidL, List.foldl_cons, List.foldl_nil, llstep, g, ↓reduceIte,
+        rewardByL]
+      refine ⟨by omega, by omega, hb, by omega⟩
+    · simp [llrun, rewardsPaidL, hr, hl, hb]
+  | recallIdle w =>
+    simp only [BEv.toOps, bstep]; split
+    · rename_i hok
+      have g : b.owed w ≤ l.lent := by have := hok.2; omega
+      simp only [llrun, rewardsPaidL, List.foldl_cons, List.foldl_nil, llstep, g, ↓reduceIte,
+        rewardByL]
+      refine ⟨by omega, by omega, hb, by omega⟩
+    · simp [llrun, rewardsPaidL, hr, hl, hb]
+  | fraud w =>
+    simp only [BEv.toOps, bstep]; split
+    · rename_i hok
+      have g : b.owed w ≤ l.lent := by omega
+      simp only [llrun, rewardsPaidL, List.foldl_cons, List.foldl_nil, llstep, g, ↓reduceIte,
+        rewardByL]
+      refine ⟨by omega, by omega, by omega, by omega⟩
+    · simp [llrun, rewardsPaidL, hr, hl, hb]
+  | active w => simp [BEv.toOps, bstep, llrun, rewardsPaidL, hr, hl, hb]
+  | day => simp [BEv.toOps, bstep, llrun, rewardsPaidL, hr, hl, hb]
+
+/-! ## 9. The founder's UNB split: earmarked for indexers, and its own (proposed 27 Oct 2026)
+
+The founder's account is split in two. The **earmarked** part (free, or bonded
+in the founder's own seats) exists to reach indexers: it leaves only as a
+bounty reward to an indexer or by handing a bonded seat over to one (the bond
+becomes the new holder's). A fraud proof against a founder seat burns that
+seat's bond, as for any seat. The founder's **own** part vests like the
+treasury (`Unb.treasuryVested`: a cliff, then linear) and may be released, to
+the pool or to anyone, only as it vests. Other wallets trade, bond and burn as
+in section 1. No operation moves UNB into the earmarked part. -/
+
+structure ESupply where
+  em : Nat          -- earmarked, free
+  emBonded : Nat    -- earmarked, bonded in the founder's seats
+  own : Nat         -- the founder's own, not yet released
+  released : Nat    -- released from own so far (a counter, not an account)
+  pool : Nat
+  indexers : Nat    -- every other wallet
+  bonded : Nat      -- their bonds
+  burned : Nat
+  now : Nat         -- month
+deriving Repr, DecidableEq
+
+def ESupply.earmarked (e : ESupply) : Nat := e.em + e.emBonded
+def ESupply.total (e : ESupply) : Nat :=
+  e.em + e.emBonded + e.own + e.pool + e.indexers + e.bonded + e.burned
+
+/-- The own part's vesting: total, cliff and duration in months (the
+treasury's are 12 and 36). -/
+structure Vest where
+  total : Nat
+  cliff : Nat
+  dur : Nat
+deriving Repr
+
+inductive EOp
+  | emReward (x : Nat)     -- earmarked → an indexer: a bounty reward
+  | emLock (x : Nat)       -- earmarked → a founder seat (still earmarked)
+  | emUnlock (x : Nat)     -- a founder seat → earmarked free
+  | emHandover (x : Nat)   -- a founder seat handed to an indexer: its bond becomes theirs
+  | emForfeit (x : Nat)    -- fraud proof against a founder seat: its bond burns
+  | ownSell (x : Nat)      -- own → pool, as vested
+  | ownGive (x : Nat)      -- own → an indexer, as vested
+  | buy (x : Nat) | sell (x : Nat) | burnFee (x : Nat)
+  | lock (x : Nat) | unlock (x : Nat) | forfeit (x : Nat)
+  | tick                   -- a month passes
+deriving Repr
+
+def ownOK (V : Vest) (e : ESupply) (x : Nat) : Prop :=
+  x ≤ e.own ∧ e.released + x ≤ treasuryVested V.total V.cliff V.dur e.now
+
+instance (V : Vest) (e : ESupply) (x : Nat) : Decidable (ownOK V e x) := by
+  unfold ownOK; exact inferInstance
+
+def estep (V : Vest) (e : ESupply) : EOp → ESupply
+  | .emReward x => if x ≤ e.em then { e with em := e.em - x, indexers := e.indexers + x } else e
+  | .emLock x => if x ≤ e.em then { e with em := e.em - x, emBonded := e.emBonded + x } else e
+  | .emUnlock x => if x ≤ e.emBonded then { e with emBonded := e.emBonded - x, em := e.em + x } else e
+  | .emHandover x => if x ≤ e.emBonded then { e with emBonded := e.emBonded - x, bonded := e.bonded + x } else e
+  | .emForfeit x => if x ≤ e.emBonded then { e with emBonded := e.emBonded - x, burned := e.burned + x } else e
+  | .ownSell x => if ownOK V e x then
+      { e with own := e.own - x, released := e.released + x, pool := e.pool + x } else e
+  | .ownGive x => if ownOK V e x then
+      { e with own := e.own - x, released := e.released + x, indexers := e.indexers + x } else e
+  | .buy x => if x ≤ e.pool then { e with pool := e.pool - x, indexers := e.indexers + x } else e
+  | .sell x => if x ≤ e.indexers then { e with indexers := e.indexers - x, pool := e.pool + x } else e
+  | .burnFee x => if x ≤ e.pool then { e with pool := e.pool - x, burned := e.burned + x } else e
+  | .lock x => if x ≤ e.indexers then { e with indexers := e.indexers - x, bonded := e.bonded + x } else e
+  | .unlock x => if x ≤ e.bonded then { e with bonded := e.bonded - x, indexers := e.indexers + x } else e
+  | .forfeit x => if x ≤ e.bonded then { e with bonded := e.bonded - x, burned := e.burned + x } else e
+  | .tick => { e with now := e.now + 1 }
+
+def erun (V : Vest) (e : ESupply) (ops : List EOp) : ESupply := ops.foldl (estep V) e
+
+/-- Earmarked UNB that a step hands to indexers (rewards and seat handovers). -/
+def emToIndexers (e : ESupply) : EOp → Nat
+  | .emReward x => if x ≤ e.em then x else 0
+  | .emHandover x => if x ≤ e.emBonded then x else 0
+  | _ => 0
+
+/-- Earmarked UNB that a step burns (fraud proof against a founder seat). -/
+def emBurnedBy (e : ESupply) : EOp → Nat
+  | .emForfeit x => if x ≤ e.emBonded then x else 0
+  | _ => 0
+
+/-- What a step puts in the pool, by source: other wallets' sells, and the
+founder's own vested UNB. -/
+def poolFromWallets (e : ESupply) : EOp → Nat
+  | .sell x => if x ≤ e.indexers then x else 0
+  | _ => 0
+
+def poolFromOwn (V : Vest) (e : ESupply) : EOp → Nat
+  | .ownSell x => if ownOK V e x then x else 0
+  | _ => 0
+
+def poolOutBy (e : ESupply) : EOp → Nat
+  | .buy x | .burnFee x => if x ≤ e.pool then x else 0
+  | _ => 0
+
+theorem estep_total (V : Vest) (e : ESupply) (op : EOp) : (estep V e op).total = e.total := by
+  cases op <;> simp only [estep] <;> (try split) <;> (try simp only [ownOK] at *) <;> simp only [ESupply.total] <;> omega
+
+theorem erun_total (V : Vest) (ops : List EOp) : ∀ e : ESupply, (erun V e ops).total = e.total := by
+  induction ops with
+  | nil => intro e; rfl
+  | cons op ops ih => intro e; simp only [erun, List.foldl_cons] at *; rw [ih, estep_total]
+
+/-- Each step: earmarked after + what went to indexers + what burned =
+earmarked before. -/
+theorem estep_earmarked (V : Vest) (e : ESupply) (op : EOp) :
+    (estep V e op).earmarked + emToIndexers e op + emBurnedBy e op = e.earmarked := by
+  cases op <;> simp only [estep, emToIndexers, emBurnedBy] <;> (try split) <;>
+    simp only [ESupply.earmarked] <;> omega
+
+/-- Each step: pool after + what left it = pool before + what wallets sold +
+what the founder's own part sold. -/
+theorem estep_pool (V : Vest) (e : ESupply) (op : EOp) :
+    (estep V e op).pool + poolOutBy e op = e.pool + poolFromWallets e op + poolFromOwn V e op := by
+  cases op <;> simp only [estep, poolOutBy, poolFromWallets, poolFromOwn] <;> (try split) <;>
+    (try simp only [ownOK] at *) <;> (try dsimp only) <;> omega
+
+/-- **No step moves earmarked UNB and fills the pool**: a step that lowers
+the earmarked part leaves the pool as it was, and a step that adds to the pool
+leaves the earmarked part as it was. -/
+theorem earmark_never_to_pool (V : Vest) (e : ESupply) (op : EOp) :
+    ((estep V e op).earmarked < e.earmarked → (estep V e op).pool = e.pool) ∧
+    (e.pool < (estep V e op).pool → (estep V e op).earmarked = e.earmarked) := by
+  have h1 := estep_earmarked V e op
+  have h2 := estep_pool V e op
+  have hd : emToIndexers e op + emBurnedBy e op = 0 ∨
+      poolFromWallets e op + poolFromOwn V e op + poolOutBy e op = 0 := by
+    cases op <;> simp [emToIndexers, emBurnedBy, poolFromWallets, poolFromOwn, poolOutBy]
+  omega
+
+def emToIndexersTotal (V : Vest) : ESupply → List EOp → Nat
+  | _, [] => 0
+  | e, op :: ops => emToIndexers e op + emToIndexersTotal V (estep V e op) ops
+
+def emBurnedTotal (V : Vest) : ESupply → List EOp → Nat
+  | _, [] => 0
+  | e, op :: ops => emBurnedBy e op + emBurnedTotal V (estep V e op) ops
+
+def poolInTotal (V : Vest) : ESupply → List EOp → Nat × Nat
+  | _, [] => (0, 0)
+  | e, op :: ops =>
+    let r := poolInTotal V (estep V e op) ops
+    (poolFromWallets e op + r.1, poolFromOwn V e op + r.2)
+
+def poolOutTotal (V : Vest) : ESupply → List EOp → Nat
+  | _, [] => 0
+  | e, op :: ops => poolOutBy e op + poolOutTotal V (estep V e op) ops
+
+/-- **The earmarked part only decreases, and only to indexers** (or burned
+on a fraud proof against a founder seat): over any sequence, earmarked at
+the end + everything handed to indexers + everything burned = earmarked at
+the start. -/
+theorem earmarked_only_to_indexers (V : Vest) (ops : List EOp) : ∀ e : ESupply,
+    (erun V e ops).earmarked + emToIndexersTotal V e ops + emBurnedTotal V e ops = e.earmarked := by
+  induction ops with
+  | nil => intro e; simp [erun, emToIndexersTotal, emBurnedTotal]
+  | cons op ops ih =>
+    intro e
+    have h1 := estep_earmarked V e op
+    have h2 := ih (estep V e op)
+    simp only [erun, List.foldl_cons, emToIndexersTotal, emBurnedTotal] at *
+    omega
+
+theorem earmarked_never_grows (V : Vest) (ops : List EOp) (e : ESupply) :
+    (erun V e ops).earmarked ≤ e.earmarked := by
+  have := earmarked_only_to_indexers V ops e; omega
+
+/-- **The pool never receives earmarked UNB**: over any sequence, everything
+the pool received came from other wallets' sells or the founder's own vested
+UNB: pool at the end + what left it = pool at the start + wallets' sells +
+own sells. -/
+theorem pool_never_from_earmarked (V : Vest) (ops : List EOp) : ∀ e : ESupply,
+    (erun V e ops).pool + poolOutTotal V e ops
+      = e.pool + (poolInTotal V e ops).1 + (poolInTotal V e ops).2 := by
+  induction ops with
+  | nil => intro e; simp [erun, poolOutTotal, poolInTotal]
+  | cons op ops ih =>
+    intro e
+    have h1 := estep_pool V e op
+    have h2 := ih (estep V e op)
+    simp only [erun, List.foldl_cons, poolOutTotal, poolInTotal] at *
+    omega
+
+/-- The own part's invariant: own + released = its total, and released ≤ vested. -/
+def OwnInv (V : Vest) (e : ESupply) : Prop :=
+  e.own + e.released = V.total ∧ e.released ≤ treasuryVested V.total V.cliff V.dur e.now
+
+theorem estep_own (V : Vest) (e : ESupply) (op : EOp) (h : OwnInv V e) : OwnInv V (estep V e op) := by
+  obtain ⟨h1, h2⟩ := h
+  cases op with
+  | ownSell x =>
+    simp only [estep]; split
+    · rename_i hok
+      have := hok.1
+      exact ⟨by dsimp only; omega, hok.2⟩
+    · exact ⟨h1, h2⟩
+  | ownGive x =>
+    simp only [estep]; split
+    · rename_i hok
+      have := hok.1
+      exact ⟨by dsimp only; omega, hok.2⟩
+    · exact ⟨h1, h2⟩
+  | tick =>
+    exact ⟨h1, Nat.le_trans h2 (vest_monotone _ _ _ _ _ (Nat.le_succ _))⟩
+  | _ x => simp only [estep]; split <;> exact ⟨h1, h2⟩
+
+theorem erun_own (V : Vest) (ops : List EOp) : ∀ e : ESupply, OwnInv V e → OwnInv V (erun V e ops) := by
+  induction ops with
+  | nil => intro e h; exact h
+  | cons op ops ih => intro e h; exact ih _ (estep_own V e op h)
+
+/-- **The founder's own part follows the treasury's vesting**: starting with
+nothing released, over any sequence, what has been released is at most what
+has vested (`Unb.treasuryVested`), so nothing before the cliff
+(`vest_zero_before_cliff`) and never more than its total (`vest_le_total`). -/
+theorem own_released_le_vested (V : Vest) (ops : List EOp) (e : ESupply)
+    (h0 : e.own = V.total) (hr : e.released = 0) :
+    (erun V e ops).released ≤ treasuryVested V.total V.cliff V.dur (erun V e ops).now ∧
+    (erun V e ops).released ≤ V.total ∧
+    ((erun V e ops).now < V.cliff → (erun V e ops).released = 0) := by
+  have h := erun_own V ops e ⟨by omega, by rw [hr]; exact Nat.zero_le _⟩
+  refine ⟨h.2, by have := h.1; omega, fun hc => ?_⟩
+  have := vest_zero_before_cliff V.total V.cliff V.dur _ hc
+  have := h.2; omega
+
+/-- Nothing moves UNB into the earmarked part, and the founder's own part
+never receives either. -/
+theorem founder_parts_never_receive (V : Vest) (e : ESupply) (op : EOp) :
+    (estep V e op).earmarked ≤ e.earmarked ∧ (estep V e op).own ≤ e.own := by
+  cases op <;> simp only [estep] <;> (try split) <;> simp only [ESupply.earmarked] <;> omega
+
+/-- Burned only grows here too. -/
+theorem estep_burned (V : Vest) (e : ESupply) (op : EOp) : e.burned ≤ (estep V e op).burned := by
+  cases op <;> simp only [estep] <;> (try split) <;> (try dsimp only) <;> omega
+
+/-- The founder's launch allocation split: `earmarkBps` of it earmarked, the
+rest its own. -/
+def splitFounder (F earmarkBps : Nat) : Nat × Nat := (F * earmarkBps / 10000, F - F * earmarkBps / 10000)
+
+theorem splitFounder_total (F b : Nat) (h : b ≤ 10000) :
+    (splitFounder F b).1 + (splitFounder F b).2 = F := by
+  have := share_le F b h; simp only [splitFounder]; omega
+
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
@@ -1347,3 +2605,21 @@ end UnbLaunch
 #print axioms UnbLaunch.no_void_if_shape_differs
 #print axioms UnbLaunch.backstop_whatever_estimate
 #print axioms UnbLaunch.gate_failed_line_pays_holders
+#print axioms UnbLaunch.unbOut_iff
+#print axioms UnbLaunch.unbOut_antitone_price
+#print axioms UnbLaunch.req_after_price_fall
+#print axioms UnbLaunch.walletReq_mono_seats
+#print axioms UnbLaunch.seat_short_too_long_reassigned
+#print axioms UnbLaunch.seatRun_conserves
+#print axioms UnbLaunch.llrun_total
+#print axioms UnbLaunch.reserve_conserves_loans
+#print axioms UnbLaunch.reserve_outflow_le_allocation_loans
+#print axioms UnbLaunch.loans_within_cap
+#print axioms UnbLaunch.loan_needs_accepted
+#print axioms UnbLaunch.day_issue_le_budget
+#print axioms UnbLaunch.out_eq_sum_owed
+#print axioms UnbLaunch.book_on_ledger
+#print axioms UnbLaunch.earmarked_only_to_indexers
+#print axioms UnbLaunch.pool_never_from_earmarked
+#print axioms UnbLaunch.earmark_never_to_pool
+#print axioms UnbLaunch.own_released_le_vested

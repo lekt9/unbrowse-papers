@@ -34,9 +34,20 @@ SERIES = ["price", "depth_usd", "burned", "paid_month", "founder_supply", "found
           "sybil_usd", "sybil_capture", "sybil_ratio", "majority_usd", "majority_pool_share",
           "cap10_ids", "cap10_usd", "cap10_net", "cap10_ratio", "cap10_ratio_copy",
           "cap50_ids", "cap50_usd", "cap50_net", "cap50_pfc", "cap50_ratio", "cap50_ratio_copy", "cap50_ratio_gross",
-          "cap50_ratio_scripted", "cap50_borrow_usd"]
+          "cap50_ratio_scripted", "cap50_borrow_usd",
+          # proposal (changes 1-3)
+          "routes", "positions", "burn30", "founder_bonded_unb", "honest_locked", "honest_req", "seat_reassigned",
+          "busy_reassigned", "vacant_share", "seat_bought_usd", "newcomer_req_usd", "newcomer_req_p90_usd",
+          "newcomer_bonded", "newcomer_loan", "loans_out", "loans_issued", "loans_n", "loan_recalled", "loan_loss",
+          "founder_sold", "req_pos_unb", "req_pos_usd", "req_top_unb", "cap50s_unb", "cap50s_usd", "cap50s_ratio",
+          "cap50s_ratio_worst", "cap50s_phi", "cap50s_borrow_worst", "cap50_ratio_borrow", "pump_halve_usd",
+          "pump_gain50_usd", "pump_gaintop_usd", "loanfarm_id_usd", "loanfarm_junk_usd", "loanfarm_wash_usd",
+          "loanfarm_days", "loanfarm_ratio_copy"]
 PAIRED = ["price", "bond_usd", "cap50_usd", "cap50_ratio", "cap50_ratio_copy", "majority_usd", "sybil_usd",
-          "depth_usd", "founder_bonded"]
+          "depth_usd", "founder_bonded",
+          "req_pos_unb", "req_pos_usd", "cap50s_usd", "cap50s_ratio_worst", "newcomer_req_usd", "burn30"]
+NAN = np.full(49, np.nan)
+PROPOSAL_SERIES = set(SERIES[SERIES.index("routes"):])
 
 FIX = {"sub_deposit": 0.10}
 # candidate settings (chosen after the first pass; see README "Recommended")
@@ -100,7 +111,76 @@ def scenarios():
         for ro in ("first", "random", "record"):
             for dep in (0.0, 0.05, 0.10):
                 out[f"farm|e{e}|{ro}|dep{dep}"] = {"junk_accept": e, "review_order": ro, "sub_deposit": dep}
+    out.update(proposal_scenarios())
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Proposal of 27 Oct (README "Proposal"): change 1 = seat bond tied to the route's 30-day burn; change 2 = reserve-lent
+# starter bonds; change 3 = the founder's distribution earmark. Recommended set = REC. Proposed set = PROP.
+# 'prop|main|' scenarios run on every seed (24); the other 'prop|' scenarios on the first 12.
+# ---------------------------------------------------------------------------------------------------------------------
+C1_M = (0, 10, 30, 100, 300)
+C1_FLOOR = (10_000, 50_000)
+LOAN = {"loan": True, "loan_budget_day": 150_000.0, "loan_cap_share": 0.30}
+PROP = {**REC, "seat_m": 10.0, **LOAN, "earmark": True}      # chosen from the change-1 and change-2 sweeps (README)
+PROP_SEEDS = 12
+
+
+def c1(m, floor):
+    return {**REC, "bond_B0": 5.0 * floor, "seat_m": float(m)}
+
+
+def proposal_scenarios():
+    out = {}
+    # change 1 sweep: m x floor, every shock
+    for m in C1_M:
+        for fl in C1_FLOOR:
+            for sk, sv in SHOCKS.items():
+                out[f"prop|c1|m{m}|f{fl // 1000}k|{sk}"] = {**c1(m, fl), **sv}
+    # change 2 sweep (on REC; seat bond as in REC)
+    c2 = {"no loan": {}, "budget 50k/d": {**LOAN, "loan_budget_day": 50_000.0}, "budget 150k/d": LOAN,
+          "budget 500k/d": {**LOAN, "loan_budget_day": 500_000.0}, "cap 10%": {**LOAN, "loan_cap_share": 0.10},
+          "gate 1 bounty": {**LOAN, "loan_min_bounties": 1},
+          "bounty 10k, no loan": {"reserve_bounty_unb": 10_000.0}, "bounty 10k + loan": {**LOAN, "reserve_bounty_unb": 10_000.0},
+          "phase A, no loan": {"phase": "A"}, "phase A + loan": {**LOAN, "phase": "A"},
+          "buyer bounties count": {**LOAN, "loan_count_buyer": True},
+          "e 2% random + loan": {**LOAN, "junk_accept": 0.02, "review_order": "random"},
+          "e 10% random + loan": {**LOAN, "junk_accept": 0.10, "review_order": "random"},
+          "e 10% first + loan": {**LOAN, "junk_accept": 0.10, "review_order": "first"},
+          "e 10% record + loan": {**LOAN, "junk_accept": 0.10},
+          "e 0 + loan": {**LOAN, "junk_accept": 0.0}}
+    for k, v in c2.items():
+        out[f"prop|c2|{k}|none"] = {**REC, **v}
+    # change 3: earmark enforced (founder never sells to the pool) vs not enforced and the founder sells x% a month
+    c3 = {"earmark, never sells": {}, "no earmark, sells 1%/mo": {"earmark": False, "founder_sell_month": 0.01},
+          "no earmark, sells 5%/mo": {"earmark": False, "founder_sell_month": 0.05},
+          "earmark, tries 5%/mo": {"founder_sell_month": 0.05}}
+    for k, v in c3.items():
+        for sk in ("none", "crash6", "pump6"):
+            out[f"prop|c3|{k}|{sk}"] = {**PROP, **v, **SHOCKS[sk]}
+    # headline: Recommended vs Proposed, every shock, every seed
+    for name, ov in (("REC", REC), ("PROP", PROP)):
+        for sk, sv in SHOCKS.items():
+            out[f"prop|main|{name}|{sk}"] = {**ov, **sv}
+    # sensitivity around PROP
+    sens = {"PROP": {}, "m 30": {"seat_m": 30.0}, "m 3": {"seat_m": 3.0}, "m 100": {"seat_m": 100.0},
+            "floor 10k": {"bond_B0": 50_000.0}, "no seat buys": {"seat_buy": False},
+            "no founder top-up": {"seat_founder_topup": False}, "zipf 0.6": {"route_zipf_s": 0.6},
+            "zipf 1.5": {"route_zipf_s": 1.5}, "loan 50k/d": {"loan_budget_day": 50_000.0},
+            "loan 500k/d": {"loan_budget_day": 500_000.0}, "phase A": {"phase": "A"},
+            "demand g1 (telemetry)": {"demand_path": "g1"}, "demand low": {"demand_path": "low"},
+            "depth 25k": {"pool_depth_usd": 25_000}, "sell 80%": {"sell_share": 0.8}, "seats 200": {"founder_seats": 200}}
+    for k, v in sens.items():
+        for sk in ("none", "crash6", "pump6"):
+            out[f"prop|sens|{k}|{sk}"] = {**PROP, **v, **SHOCKS[sk]}
+    return out
+
+
+def seeds_for(name, n):
+    if name.startswith("prop|") and not name.startswith("prop|main|"):
+        return list(range(min(PROP_SEEDS, n)))
+    return list(range(n))
 
 
 def first_month(arr, cond):
@@ -133,7 +213,7 @@ def task(args):
     t0 = time.time()
     runs = [sim.run(p, s) for s in seeds]
     out = {"name": name, "over": over, "secs": time.time() - t0, "n": len(runs)}
-    out["summary"] = {k: {q: v.tolist() for q, v in summarise([r[k] for r in runs]).items()} for k in SERIES}
+    out["summary"] = {k: {q: v.tolist() for q, v in summarise([r.get(k, NAN) for r in runs]).items()} for k in SERIES}
     out["cross"] = {
         "founder_bonded_50": crossings(runs, "founder_bonded", 0.5),
         "founder_bonded_33": crossings(runs, "founder_bonded", 1 / 3),
@@ -150,10 +230,17 @@ def task(args):
                                            BASE["margin"]),
         "cap50_copy_below_kpi": crossings([{"x": np.r_[np.inf, r["cap50_ratio_copy"][1:]]} for r in runs], "x",
                                           BASE["margin"]),
+        "cap50s_worst_below_kpi": crossings([{"x": np.r_[np.inf, r["cap50s_ratio_worst"][1:]]} for r in runs], "x",
+                                            BASE["margin"]),
     }
     out["months_ratio_ok"] = float(np.mean([np.mean(r["cap50_ratio"][1:] >= BASE["margin"]) for r in runs]))
     out["months_copy_ok"] = float(np.mean([np.mean(r["cap50_ratio_copy"][1:] >= BASE["margin"]) for r in runs]))
-    out["paired"] = {k: [r[k].tolist() for r in runs] for k in PAIRED}
+    # proposal KPI window: months 1..36
+    out["m36_sab_ok"] = float(np.mean([np.mean(r["cap50s_ratio_worst"][1:37] >= BASE["margin"]) for r in runs]))
+    out["m36_copy_ok"] = float(np.mean([np.mean(r["cap50_ratio_copy"][1:37] >= BASE["margin"]) for r in runs]))
+    out["m36_both_all"] = float(np.mean([bool(np.all(r["cap50s_ratio_worst"][1:37] >= BASE["margin"])
+                                              and np.all(r["cap50_ratio_copy"][1:37] >= BASE["margin"])) for r in runs]))
+    out["paired"] = {k: [r.get(k, NAN).tolist() for r in runs] for k in PAIRED}
     out["final"] = {k: float(np.mean([r["_final"][k] for r in runs])) for k in runs[0]["_final"]}
     return out
 
@@ -175,6 +262,8 @@ def compact(scen):
         full = n.endswith("|none") and not n.startswith(("farm|", "asis|"))
         summ = {}
         for k, qs in r["summary"].items():
+            if k in PROPOSAL_SERIES and not n.startswith("prop|"):
+                continue                      # proposal metrics are kept for the proposal scenarios only
             shocked = not n.endswith("|none")
             if shocked and k not in SHOCK_KEEP:
                 continue
@@ -273,7 +362,8 @@ def tables(res, seeds, secs):
     L = []
     w = L.append
     w("# Launch simulation: tables (generated by run.py)\n")
-    w(f"{seeds} seeds per scenario, {len(res)} scenarios, {sum(r['n'] for r in res.values())} runs, "
+    w(f"{seeds} seeds per scenario ({PROP_SEEDS} for the proposal sweeps of §8-12), {len(res)} scenarios, "
+      f"{sum(r['n'] for r in res.values())} runs, "
       f"{secs:.0f} s wall. Values: mean [5th–95th percentile] over seeds unless marked median. "
       "Every input is an ASSUMPTION unless README says otherwise; nothing here is a measurement.\n")
     w("Columns: **bonded <50% / <33%** = first month the founder's share of bonded UNB falls below the line (median "
@@ -399,18 +489,235 @@ def tables(res, seeds, secs):
     return "\n".join(L) + "\n"
 
 
+PROP_MARK = "\n## 8. "
+
+
+def tables_proposal(res, secs):
+    """Sections 8-12: the proposal of 27 Oct (changes 1-3), Recommended vs Proposed, Proposed sensitivity."""
+    L = []
+    w = L.append
+    nmain = res.get("prop|main|PROP|none", {}).get("n", "?")
+    nside = res.get("prop|c1|m0|f50k|none", {}).get("n", "?")
+    w(PROP_MARK + "Proposal of 27 Oct: burn-tied seat bonds, reserve-lent starter bonds, the founder's earmark\n")
+    w(f"Generated by run.py. Recommended set (REC) vs Proposed set (PROP) on {nmain} seeds; sweeps and sensitivity on "
+      f"{nside} seeds (seeds 0..{nside if isinstance(nside, str) else nside - 1}, paired with the same draws). "
+      f"{sum(1 for n in res if n.startswith('prop|'))} scenarios, {secs:.0f} CPU-s. "
+      "**req $** = mean over seat positions of a newcomer's requirement max(join price, m x 30-day burn x its seat "
+      "load) x spot price. **sabotage** = worst case over the share of captured fee load the attacker funds (phi = 0 "
+      "is copy-only; with m = 0 it is the copy + sabotage ratio of §1); **copy-only** = §1's. Ratios are medians; "
+      "UNB and $ means unless marked. **vacant** = share of seat load (fee-weighted) no eligible holder could fund.\n")
+
+    def g(r, k, m, q="mean"):
+        return r["summary"][k][q][m]
+
+    def fx(name, sk, mth, k):
+        b, sname = name, name.replace("|none", f"|{sk}")
+        if b not in res or sname not in res:
+            return "–"
+        v = shock_effect(res, b, sname, mth).get(k)
+        return "–" if v is None or not math.isfinite(v) else f"x{v:.2f}"
+
+    # 8.1 change 1 sweep
+    w("\n### 8.1 Change 1: seat bond = max(floor, m x the route's 30-day burn) (REC otherwise)\n")
+    w("| m | floor | copy-only m1 / m12 / m24 / m36 | sabotage m1 / m12 / m24 / m36 | sabotage, all load funded m12 / m36 | "
+      "months 1-36 ≥ 1.5 (sabotage / copy) | req $ m1 / m12 / m24 / m36 | honest UNB locked m12 / m36 | founder bonded "
+      "UNB m36 | vacant m24 / m36 | seats reassigned by m12 / m36 (busy) | founder bonded <50% / <33% | price m36 | "
+      "UNB bought for seats $ by m36 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for m in C1_M:
+        for fl in C1_FLOOR:
+            n = f"prop|c1|m{m}|f{fl // 1000}k|none"
+            if n not in res:
+                continue
+            r = res[n]
+            c = r["cross"]
+            w(f"| {m} | {fl // 1000}k | " + " / ".join(f(g(r, 'cap50_ratio_copy', k, 'p50')) for k in (1, 12, 24, 36))
+              + " | " + " / ".join(f(g(r, 'cap50s_ratio_worst', k, 'p50')) for k in (1, 12, 24, 36))
+              + f" | {f(g(r, 'cap50s_ratio', 12, 'p50'))} / {f(g(r, 'cap50s_ratio', 36, 'p50'))}"
+              + f" | {pct(r['m36_sab_ok'])} / {pct(r['m36_copy_ok'])} | "
+              + " / ".join(usd(g(r, 'newcomer_req_usd', k)) for k in (1, 12, 24, 36))
+              + f" | {f(g(r, 'honest_locked', 12))} / {f(g(r, 'honest_locked', 36))} | {f(g(r, 'founder_bonded_unb', 36))} | "
+              f"{pct(g(r, 'vacant_share', 24, 'p50'))} / {pct(g(r, 'vacant_share', 36, 'p50'))} | "
+              f"{f(g(r, 'seat_reassigned', 12))} / {f(g(r, 'seat_reassigned', 36))} ({f(g(r, 'busy_reassigned', 36))}) | "
+              f"{mo(c['founder_bonded_50'])} / {mo(c['founder_bonded_33'])} | {usd(g(r, 'price', 36, 'p50'))} | "
+              f"{usd(g(r, 'seat_bought_usd', 36))} |")
+
+    w("\n### 8.2 Change 1 under shocks (paired medians, shocked ÷ unshocked, one month after the shock)\n")
+    w("UNB burned per $ of fees moves inversely with price, so the burn-tied part of the requirement moves with it in "
+      "UNB and stays put in $. The floor part does not.\n")
+    w("| m | floor | shock | 30-day burn (UNB) | requirement UNB | requirement $ | sabotage attack $ (all load) | "
+      "sabotage ratio | copy-only ratio |\n|---|---|---|---|---|---|---|---|---|")
+    for m in C1_M:
+        for fl in C1_FLOOR:
+            n = f"prop|c1|m{m}|f{fl // 1000}k|none"
+            if n not in res:
+                continue
+            for sk in ("crash6", "crash18", "pump6", "pump18"):
+                mth = (18 if "18" in sk else 6) + 1
+                w(f"| {m} | {fl // 1000}k | {sk} | {fx(n, sk, mth, 'burn30')} | {fx(n, sk, mth, 'req_pos_unb')} | "
+                  f"{fx(n, sk, mth, 'req_pos_usd')} | {fx(n, sk, mth, 'cap50s_usd')} | {fx(n, sk, mth, 'cap50s_ratio_worst')} | "
+                  f"{fx(n, sk, mth, 'cap50_ratio_copy')} |")
+
+    w("\n### 8.3 Lowering the requirement by pumping the price (medians)\n")
+    w("Pump: hold the pool price at x2 for 30 epochs (other traders sell 10% of the gap back each epoch, as the sim's "
+      "noise traders do; the attacker re-buys) so every route's 30-day burn halves, then sell back. The requirement "
+      "lags the burn by up to 30 epochs, so the attacker buys the halved requirement at the normal price. Gain on the "
+      "50% capture: one month of fees on the extra load the same UNB now funds (or the CoC saved if it already funded "
+      "all of it). Gain on the busiest route: CoC saved on its 3 seats (∞: not buyable from the pool without the "
+      "pump).\n")
+    w("| m | floor | pump cost $ m6 / m12 / m24 / m36 | gain, 50% capture $ m6 / m12 / m24 / m36 | gain, busiest route $ "
+      "m6 / m12 / m24 / m36 |\n|---|---|---|---|---|")
+    for m in C1_M[1:]:
+        for fl in C1_FLOOR:
+            n = f"prop|c1|m{m}|f{fl // 1000}k|none"
+            if n not in res:
+                continue
+            r = res[n]
+            w(f"| {m} | {fl // 1000}k | " + " / ".join(usd(g(r, 'pump_halve_usd', k, 'p50')) for k in (6, 12, 24, 36))
+              + " | " + " / ".join(usd(g(r, 'pump_gain50_usd', k, 'p50')) for k in (6, 12, 24, 36))
+              + " | " + " / ".join(usd(g(r, 'pump_gaintop_usd', k, 'p50')) for k in (6, 12, 24, 36)) + " |")
+
+    # 9 change 2
+    w("\n## 9. Change 2: reserve-lent starter bonds (REC otherwise)\n")
+    w("Eligible: >= 3 accepted bounties, vested 14 epochs (reserve-paid founder-directed ones only, unless marked). "
+      "**bonded in 30 d** = share of the month's newcomers holding a full bond 30 days after joining, by any means "
+      "(bounties, withheld claims, loan); **filled by bounties** = §6's measure. Farmer $ per loaned seat: what reaching "
+      "eligibility costs one wallet (deposits forfeited, gas, net of the junk bounties it keeps), median; ∞ = "
+      "impossible (no junk is ever reviewed, or e = 0, or no founder-directed bounties).\n")
+    w("| variant | bonded in 30 d m1 / m6 / m12 / m24 | filled by bounties m12 | newcomers on a loan m1-m12 | loans by m48 | "
+      "max outstanding % of reserve | recalled UNB by m48 | lost % of reserve | founder bonded <50% / <33% | farmer $ "
+      "per loaned seat m1 / m6 / m12 | days to lend 1 bond to each of the 50%-capture identities |\n"
+      "|---|---|---|---|---|---|---|---|---|---|---|")
+    for n, r in res.items():
+        if not (n.startswith("prop|c2|") and n.endswith("|none")):
+            continue
+        c = r["cross"]
+        lout = np.nanmax(np.asarray(r["summary"]["loans_out"]["mean"], float))
+        nl = np.nanmean(np.asarray(r["summary"]["newcomer_loan"]["mean"][1:13], float))
+        w(f"| {n.split('|')[2]} | " + " / ".join(pct(g(r, 'newcomer_bonded', k)) for k in (1, 6, 12, 24))
+          + f" | {pct(g(r, 'newcomer_fill', 12))} | {pct(nl)} | {f(g(r, 'loans_n', 48))} | {100 * lout:.3f}% | "
+          f"{f(g(r, 'loan_recalled', 48))} | {100 * g(r, 'loan_loss', 48):.3f}% | {mo(c['founder_bonded_50'])} / "
+          f"{mo(c['founder_bonded_33'])} | " + " / ".join(usd(g(r, 'loanfarm_id_usd', k, 'p50')) for k in (1, 6, 12))
+          + f" | {f(g(r, 'loanfarm_days', 6, 'p50'))} |")
+
+    w("\n### 9.1 Farmer: cost vs seats captured with loans (month 6 state, medians)\n")
+    w("W wallets each reach eligibility and borrow one floor bond; capture = share of routes where they hold 3 of 5 "
+      "seats against the honest positions (hypergeometric). Buying instead: the net loss of buying W bonds from the "
+      "pool and selling back after the hold (the §1 CoC per identity, cap50 net ÷ identities).\n")
+    w("| variant | $ per loaned seat | W = 10: $ / capture | W = 50 | W = 200 | W = identities for 50% | buying instead, "
+      "$ per identity |\n|---|---|---|---|---|---|---|")
+    for n, r in res.items():
+        if not (n.startswith("prop|c2|") and n.endswith("|none")) or "loan" not in n and "count" not in n:
+            continue
+        cid = g(r, "loanfarm_id_usd", 6, "p50")
+        if cid is None or (isinstance(cid, float) and math.isnan(cid)):
+            continue
+        H = g(r, "positions", 6, "p50")
+        ids = g(r, "cap50_ids", 6, "p50")
+        cells = []
+        for W in (10, 50, 200, int(ids)):
+            q = sim.capture_share(int(H), W)
+            cells.append(f"{usd(W * cid)} / " + (f"{100 * q:.2f}%" if q < 0.01 else pct(q)))
+        w(f"| {n.split('|')[2]} | {usd(cid)} | " + " | ".join(cells)
+          + f" | {usd(g(r, 'cap50_net', 6, 'p50') / max(1, ids))} |")
+
+    # 10 change 3
+    w("\n## 10. Change 3: the founder's distribution earmark (Proposed set otherwise)\n")
+    w("Earmark enforced: the distribution UNB reaches indexers only through bounty grants and seat hand-over; the "
+      "founder never sells it to the pool. In the base case the founder sells nothing (the sim asserts zero founder "
+      "sales when no sell variant is set). Not enforced: the founder sells x% of its wallet a month into the pool. "
+      "'tries 5%/mo' = the earmark caps sales at the founder's own part (its 10% keep) as it vests: nothing before "
+      "month 12, then linear over 36 months (Lean founder_split).\n")
+    w("| variant | founder sold UNB by m36 | price m6 / m12 / m36 | req $ m1 / m12 / m36 | attack 50% $ m12 / m36 | "
+      "copy-only m12 / m36 | sabotage m12 / m36 | distributed by m36 | founder bonded <50% / <33% | crash m6: attack $ | "
+      "pump m6: req $ |\n|---|---|---|---|---|---|---|---|---|---|---|")
+    for n, r in res.items():
+        if not (n.startswith("prop|c3|") and n.endswith("|none")):
+            continue
+        c = r["cross"]
+        w(f"| {n.split('|')[2]} | {f(g(r, 'founder_sold', 36))} | "
+          + " / ".join(usd(g(r, 'price', k, 'p50')) for k in (6, 12, 36)) + " | "
+          + " / ".join(usd(g(r, 'newcomer_req_usd', k)) for k in (1, 12, 36)) + " | "
+          + " / ".join(usd(g(r, 'cap50_usd', k, 'p50')) for k in (12, 36)) + " | "
+          + " / ".join(f(g(r, 'cap50_ratio_copy', k, 'p50')) for k in (12, 36)) + " | "
+          + " / ".join(f(g(r, 'cap50s_ratio_worst', k, 'p50')) for k in (12, 36))
+          + f" | {pct(g(r, 'founder_dist_share', 36))} | {mo(c['founder_bonded_50'])} / {mo(c['founder_bonded_33'])} | "
+          f"{fx(n, 'crash6', 7, 'cap50_usd')} | {fx(n, 'pump6', 7, 'newcomer_req_usd')} |")
+
+    # 11 headline comparison
+    w("\n## 11. Recommended set vs Proposed set (every seed)\n")
+    w("REC: " + ", ".join(f"{k}={v}" for k, v in REC.items()) + ". PROP = REC + "
+      + ", ".join(f"{k}={v}" for k, v in PROP.items() if REC.get(k) != v) + ".\n")
+    w("| metric | Recommended | Proposed |\n|---|---|---|")
+    A, P = res.get("prop|main|REC|none"), res.get("prop|main|PROP|none")
+    if A and P:
+        rows = [
+            ("founder bonded < 50% / < 33%", lambda r: f"{mo(r['cross']['founder_bonded_50'])} / {mo(r['cross']['founder_bonded_33'])}"),
+            ("founder seats < 50%", lambda r: mo(r['cross']['founder_seats_50'])),
+            ("newcomers bonded in 30 d, m1 / m6 / m12 / m24", lambda r: " / ".join(pct(g(r, 'newcomer_bonded', k)) for k in (1, 6, 12, 24))),
+            ("newcomers filled by bounties alone, m12", lambda r: pct(g(r, 'newcomer_fill', 12))),
+            ("newcomer bond $ (join price) m1 / m12 / m36", lambda r: " / ".join(usd(g(r, 'bond_usd', k)) for k in (1, 12, 36))),
+            ("newcomer requirement $ (mean / p90 position) m1 / m12 / m36",
+             lambda r: " / ".join(f"{usd(g(r, 'newcomer_req_usd', k))} ({usd(g(r, 'newcomer_req_p90_usd', k))})" for k in (1, 12, 36))),
+            ("CoC/PfC sabotage (worst case) m12 / m24 / m36", lambda r: " / ".join(f(g(r, 'cap50s_ratio_worst', k, 'p50')) for k in (12, 24, 36))),
+            ("CoC/PfC copy-only m12 / m24 / m36", lambda r: " / ".join(f(g(r, 'cap50_ratio_copy', k, 'p50')) for k in (12, 24, 36))),
+            ("months 1-36 ≥ 1.5: sabotage / copy-only", lambda r: f"{pct(r['m36_sab_ok'])} / {pct(r['m36_copy_ok'])}"),
+            ("sabotage first below 1.5", lambda r: mo(r['cross']['cap50s_worst_below_kpi'])),
+            ("lending variant: sabotage borrowed m12 / m36", lambda r: " / ".join(f(g(r, 'cap50s_borrow_worst', k, 'p50')) for k in (12, 36))),
+            ("price m12 / m36", lambda r: " / ".join(usd(g(r, 'price', k, 'p50')) for k in (12, 36))),
+            ("honest UNB locked m12 / m36 (founder's part m36)",
+             lambda r: f"{f(g(r, 'honest_locked', 12))} / {f(g(r, 'honest_locked', 36))} ({f(g(r, 'founder_bonded_unb', 36))})"),
+            ("vacant seat load m24 / m36; seats reassigned by m36 (busy)",
+             lambda r: f"{pct(g(r, 'vacant_share', 24, 'p50'))} / {pct(g(r, 'vacant_share', 36, 'p50'))}; {f(g(r, 'seat_reassigned', 36))} ({f(g(r, 'busy_reassigned', 36))})"),
+            ("loans by m48; lost % of reserve", lambda r: f"{f(g(r, 'loans_n', 48))}; {100 * g(r, 'loan_loss', 48):.3f}%"),
+            ("farmer $ per seat: loan (m6) / buying (m6 net loss per identity)",
+             lambda r: f"{usd(g(r, 'loanfarm_id_usd', 6, 'p50')) if 'loanfarm_id_usd' in r['summary'] else '–'} / {usd(g(r, 'cap50_net', 6, 'p50') / max(1, g(r, 'cap50_ids', 6, 'p50')))}"),
+            ("reserve spent m48", lambda r: pct(g(r, 'reserve_spent', 48))),
+        ]
+        for lab, fn in rows:
+            w(f"| {lab} | {fn(A)} | {fn(P)} |")
+        for sk in ("crash6", "crash18", "pump6", "pump18"):
+            mth = (18 if "18" in sk else 6) + 1
+            cells = []
+            for nm in ("prop|main|REC|none", "prop|main|PROP|none"):
+                cells.append(f"req UNB {fx(nm, sk, mth, 'req_pos_unb')}, req $ {fx(nm, sk, mth, 'req_pos_usd')}, attack $ "
+                             f"{fx(nm, sk, mth, 'cap50s_usd')}, sabotage {fx(nm, sk, mth, 'cap50s_ratio_worst')}, copy "
+                             f"{fx(nm, sk, mth, 'cap50_ratio_copy')}")
+            w(f"| {sk} (m{mth}, paired) | {cells[0]} | {cells[1]} |")
+
+    # 12 sensitivity
+    w("\n## 12. Proposed set: sensitivity\n")
+    w("| variant | bonded <50% / <33% | newcomers bonded m12 | req $ m1 / m12 / m36 | sabotage m12 / m24 / m36 | copy-only "
+      "m12 / m24 / m36 | months 1-36 ≥ 1.5 (sab / copy) | vacant m36 | honest UNB m36 | price m36 | lending: sabotage "
+      "m12 / m36 | crash m6: attack $ | pump m6: req $ |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for n, r in res.items():
+        if not (n.startswith("prop|sens|") and n.endswith("|none")):
+            continue
+        c = r["cross"]
+        w(f"| {n.split('|')[2]} | {mo(c['founder_bonded_50'])} / {mo(c['founder_bonded_33'])} | "
+          f"{pct(g(r, 'newcomer_bonded', 12))} | " + " / ".join(usd(g(r, 'newcomer_req_usd', k)) for k in (1, 12, 36))
+          + " | " + " / ".join(f(g(r, 'cap50s_ratio_worst', k, 'p50')) for k in (12, 24, 36))
+          + " | " + " / ".join(f(g(r, 'cap50_ratio_copy', k, 'p50')) for k in (12, 24, 36))
+          + f" | {pct(r['m36_sab_ok'])} / {pct(r['m36_copy_ok'])} | {pct(g(r, 'vacant_share', 36, 'p50'))} | "
+          f"{f(g(r, 'honest_locked', 36))} | {usd(g(r, 'price', 36, 'p50'))} | "
+          + " / ".join(f(g(r, 'cap50s_borrow_worst', k, 'p50')) for k in (12, 36))
+          + f" | {fx(n, 'crash6', 7, 'cap50s_usd')} | {fx(n, 'pump6', 7, 'newcomer_req_usd')} |")
+    return "\n".join(L) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=24)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
-    ap.add_argument("--only", default="")
+    ap.add_argument("--only", default="", help="run only scenarios whose name contains this; results are merged into "
+                    "the existing results.json and only the proposal sections of tables.md are rewritten")
+    ap.add_argument("--out", default=HERE, help="directory for results.json and tables.md")
     a = ap.parse_args()
     sc = {k: v for k, v in scenarios().items() if a.only in k}
-    seeds = list(range(a.seeds))
     t0 = time.time()
     res = {}
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        for r in ex.map(task, [(k, v, seeds) for k, v in sc.items()], chunksize=1):
+        jobs = sorted(((k, v, seeds_for(k, a.seeds)) for k, v in sc.items()), key=lambda j: -len(j[2]))
+        for r in ex.map(task, jobs, chunksize=1):
             res[r["name"]] = r
     secs = time.time() - t0
     params = {k: {**d, "v": d["v"]} for k, d in sim.PARAMS.items()}
@@ -422,18 +729,34 @@ def main():
                 if s2 in res:
                     mth = (18 if "18" in sk else 6) + 1
                     shock_fx[f"{n}->{sk}@m{mth}"] = shock_effect(res, n, s2, mth)
-    out = {"meta": {"seeds": a.seeds, "scenarios": len(res), "runs": sum(r["n"] for r in res.values()),
-                    "wall_s": round(secs, 1), "months_reported": "0..48", "check_months": CHECK,
-                    "fix_in_grid": FIX, "base": BASE},
-           "params": params,
-           "shock_effects": shock_fx,
-           "scenarios": compact({n: clean({k: v for k, v in r.items() if k != "paired"}) for n, r in res.items()})}
-    with open(os.path.join(HERE, "results.json"), "w") as fh:
+    full = "sens|base|none" in res
+    rpath, tpath = os.path.join(a.out, "results.json"), os.path.join(a.out, "tables.md")
+    scen = compact({n: clean({k: v for k, v in r.items() if k != "paired"}) for n, r in res.items()})
+    meta = {"seeds": a.seeds, "proposal_seeds": PROP_SEEDS, "scenarios": len(res), "runs": sum(r["n"] for r in res.values()),
+            "wall_s": round(secs, 1), "months_reported": "0..48", "check_months": CHECK, "fix_in_grid": FIX,
+            "base": BASE, "REC": REC, "PROP": PROP}
+    if not full and os.path.exists(rpath):          # partial run: merge into the existing results
+        with open(rpath) as fh:
+            out = json.load(fh)
+        out["scenarios"].update(clean(scen))
+        out["shock_effects"].update(clean(shock_fx))
+        out["params"] = clean(params)
+        out["meta"].setdefault("partial_runs", []).append({"only": a.only, **clean(meta)})
+        out["meta"].update({"REC": REC, "PROP": PROP, "proposal_seeds": PROP_SEEDS})
+    else:
+        out = {"meta": meta, "params": params, "shock_effects": shock_fx, "scenarios": scen}
+    with open(rpath, "w") as fh:
         json.dump(clean(out), fh, separators=(",", ":"))
-    if "sens|base|none" in res:
-        with open(os.path.join(HERE, "tables.md"), "w") as fh:
-            fh.write(tables(res, a.seeds, secs))
-    print(f"LAUNCH_SIM_DONE {len(res)} scenarios, {out['meta']['runs']} runs, {secs:.0f} s")
+    prop_secs = sum(r["secs"] for n, r in res.items() if n.startswith("prop|"))
+    if full:
+        with open(tpath, "w") as fh:
+            fh.write(tables(res, a.seeds, secs) + tables_proposal(res, prop_secs))
+    elif any(n.startswith("prop|main|") for n in res) and any(n.startswith("prop|c1|") for n in res):
+        old = open(tpath).read() if os.path.exists(tpath) else ""
+        cut = old.find(PROP_MARK)
+        with open(tpath, "w") as fh:
+            fh.write((old[:cut] if cut >= 0 else old) + tables_proposal(res, prop_secs))
+    print(f"LAUNCH_SIM_DONE {len(res)} scenarios, {out['meta'].get('runs')} runs, {secs:.0f} s")
 
 
 if __name__ == "__main__":

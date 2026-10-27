@@ -4,20 +4,29 @@ Simulates the start of the network under the owner's decision of 27 Oct 2026 (sp
 
 It answers §48.2: the allocation, the distribution schedule, how the reserve pays bounties, the bond size in UNB, when the founder falls below 50% and 33%, and pump and crash behaviour.
 
+It also tests the proposal of 27 Oct (section "Proposal of 27 Oct", `tables.md` §8–12):
+1. a seat bond tied to the UNB its route's fees burned;
+2. reserve-lent starter bonds;
+3. the founder's distribution earmark.
+
 **Status:** a proposal. Nothing here is decided. Every result is **modelled on assumed inputs** (labels below). Nothing is measured, and nothing is a forecast of price or return.
 
 ## Run
 
 ```
-~/.local/bin/uv run sim/launch-2026-10-27/run.py              # 402 scenarios x 24 seeds = 9,648 runs, ~9 min on 10 cores
+~/.local/bin/uv run sim/launch-2026-10-27/run.py                   # everything: 541 scenarios, ~11 min on 10 cores
+~/.local/bin/uv run sim/launch-2026-10-27/run.py --only "prop|"    # the 27 Oct proposal only (139 scenarios, ~2.5 min);
+                                                                   # merges into results.json, rewrites tables.md §8-12
 ~/.local/bin/uv run sim/launch-2026-10-27/run.py --seeds 4    # quick look
 ~/.local/bin/uv run sim/launch-2026-10-27/sim.py --seeds 2 --set bond_B0=250000 founder_seats=500 handover=1
-~/.local/bin/uv run sim/launch-2026-10-27/crosscheck.py       # sim formulas vs formal/launch_defs.json (Lean), ~20 s
+~/.local/bin/uv run sim/launch-2026-10-27/crosscheck.py       # sim formulas vs formal/launch_defs.json (Lean), ~5 s
 ```
+
+The proposal scenarios (`prop|`) are switches that default off. With them off, every earlier scenario gives bit-identical results; this was checked against the committed `sim.py` on four scenarios × two seeds. Their random draws come from separate streams, so a proposal variant stays paired with its baseline.
 
 - Python 3.12, numpy, scipy (PEP 723 headers; `uv` installs them).
 - Seeded: seeds 0–23 for every scenario. Shocked and unshocked runs share their random draws, so shock effects are paired.
-- Measured run: 543 s on a 10-core laptop (Apple silicon, 10 workers).
+- Measured run: 447 s for everything (541 scenarios, 11,436 runs) on a 10-core laptop (Apple silicon, 10 workers); the proposal alone is 1,017 CPU-s, about 2 min wall.
 - Files:
   - `sim.py`: model. Section 1 holds the contract formulas as small pure functions, with integer twins matching `formal/UnbLaunch.lean`.
   - `run.py`: scenarios, parallel runner, summaries, tables.
@@ -246,6 +255,209 @@ F51 and F80 give the same bonded, seat, bond and attack numbers as F65 under eve
   - keep share, 10% vs 20% (matched never reaches it);
   - posted vs zero-stake start (newcomer fill +1 point; same security).
 
+## Proposal of 27 Oct: three changes, tested (modelled, on assumed inputs)
+
+Status: a proposal; nothing is adopted. Full tables: `tables.md` §8–12. Lean: `formal/UnbLaunch.lean` §7–9.
+
+**The three changes:**
+1. A seat's bond is tied to the UNB its route's fees burned.
+2. Starter bonds are lent from the reserve.
+3. The founder's distribution UNB is earmarked for indexers.
+
+**Runs.** Recommended (REC) and Proposed (PROP) run on 24 seeds with every shock. Sweeps and sensitivity run on 12 seeds, paired.
+
+### Model additions
+
+**Change 1: seat bond tied to the route's burn (`seat_m`).**
+- **Seats.** A seat is one (route, holder) pair. Each route has 5 seats, held by the 5 ring positions nearest it, so a wallet (one position) holds about 5R/H seats.
+- **Fees by route.** Paid use is spread over routes by Zipf(1.1): calc's `market.zipf_s`, swept 0.6 and 1.5.
+- **Burn.** 5% of each fee (USDC) is swapped for UNB in the pool and burned. burned30 is what a route's fees burned over the last 30 epochs.
+- **Requirement.**
+  - A seat needs m × burned30, where m multiplies the route's 30-day burn: m = 30 holds 30 months of the current burn.
+  - A wallet needs max(floor, the sum over its seats).
+  - So the floor (the §33 join-rate bond) applies once per wallet.
+  - Lean's `walletReq` applies the floor per seat. That locks 5 × R × floor: 0.16B UNB at launch and 2.8B by m36 at a 50k floor, which cannot be posted. So the sim uses the per-wallet form.
+- **Seat counts.** Drawn per position in log2 rank bands, Poisson(5 n_k / H), and redrawn monthly as the map and the ring change.
+- **Holder fees.** They follow seat load: a route's 5% goes to its holders.
+- **When a holder is short:**
+  1. it tops up from its free UNB;
+  2. it buys the rest from the pool if the seat's holder fees pay at least 10% + 2 × 4% pool fee a year on it;
+  3. otherwise, once more than 7 epochs have passed since it first fell short (Lean `seatEpoch`), its busiest seats are reassigned. They go to the founder (topping up from its own, non-earmarked UNB), else to the indexer with the most spare UNB, else they stay **vacant**.
+- **No forfeit.**
+
+**Change 1, attack.**
+- **Setup.** The attacker holds 3 of 5 seats on a random half of routes.
+- **Its choice.** It chooses the share φ of that half's fee load to fund. Unfunded seats are reassigned. It needs UNB = max(join-rule UNB, 1.5 × φ × m × burned30), with the load spread evenly over its identities (its cheapest case).
+- **Sabotage CoC/PfC** = the worst case over φ: φ = 0 is copy-only, φ = 1 funds everything. With m = 0 it is §1's copy + sabotage ratio, so REC's numbers are unchanged.
+- **Pump attack.** Hold the price at ×2 for 30 epochs against the sim's noise reversion, so every 30-day burn halves. Then buy the halved requirement at the normal price while the window still remembers the pump.
+
+**Change 2: reserve-lent starter bonds (`loan`).**
+- **Eligibility.** 3 accepted bounties, vested 14 epochs. By default only reserve-paid, founder-directed acceptances count.
+  - A discrete draw decides who won each day's bounties; the reward itself stays pro rata, as in §48.
+- **The loan.** The bond's shortfall, all or nothing, within:
+  - a daily budget;
+  - outstanding loans ≤ 30% of the reserve's balance (Lean `issueOK`).
+- **Repayment.** Repaid first, from later bounty UNB and from the withheld half of USDC claims.
+- **Recall.**
+  - Recalled after 14 idle epochs: no accepted bounty and no holder fees.
+  - A leaver's bond repays its loan first.
+- **Fraud.** A loan would be burned on proven fraud.
+- **Reserve rewards.** They wait while loans sit at the cap (Lean `bountyOK`).
+- **Farmer.** Priced at each month's state:
+  - **junk path:** deposits forfeited at junk acceptance e and review order; a caught acceptance disqualifies the wallet;
+  - **wash path:** fund your own buyer bounty from another wallet, if buyer bounties count.
+
+**Change 3: earmark (`earmark`).**
+- The distribution UNB reaches indexers only through grants and hand-over.
+- The founder may sell only its own 10% keep, as it vests: cliff 12 months, then linear over 36 (Lean `founder_split`).
+- Stress variant: no earmark, and the founder sells x% of its wallet a month.
+
+### Recommended set vs Proposed set (24 seeds; medians for months and ratios, means for UNB)
+
+PROP = REC + change 1 (m = 10, floor 50k) + change 2 (150k UNB a day, cap 30%) + earmark.
+
+| | Recommended | Proposed |
+|---|---|---|
+| founder bonded < 50% / < 33% | m41 (96%) / m42 (83%) | m43 (79%) / >48 (17% of seeds by m48) |
+| newcomers bonded within 30 d, m12 cohort (any means) / filled by bounties alone | 7% / 2% | 7% / 2% |
+| newcomer bond $, median m1 / m12 / m36 | $48 / $27 / $53 | $48 / $27 / $199 |
+| newcomer requirement $ incl. seat load, median m1 / m12 / m36 | $48 / $27 / $53 | $48 / $27 / $765 |
+| CoC/PfC sabotage (worst case) m12 / m24 / m36 | 2.25 / 0.20 / 0.048 | 2.25 / 0.22 / 0.19 |
+| CoC/PfC copy-only m12 / m24 / m36 | 4.47 / 2.43 / 4.07 | 4.47 / 2.65 / 16.6 |
+| months 1–36 ≥ 1.5, sabotage / copy-only | 37% / 100% | 38% / 100% |
+| crash −80% at m6, at m7 (paired) | requirement $ ×0.21, attack $ ×0.19, sabotage ×0.25 | the same: burn term not yet binding |
+| crash −80% at m18, at m19 | requirement UNB ×1.00, requirement $ ×0.20, attack $ ×0.19 | requirement UNB ×3.44, requirement $ ×0.71, attack $ ×0.21, sabotage ×0.28 |
+| pump ×5 at m6 / m18 | requirement $ ×4.57 / ×4.92 | ×4.57 / ×4.90 |
+| loan losses, % of reserve | – | 0.000% (3.6 loans per run, all recalled or repaid) |
+| farmer $ per loaned seat (m6) | – | ∞ under record-first review |
+| buying a seat instead (m6 net loss per identity) | $3.78 | $3.78 |
+| honest UNB locked m12 / m36 (founder's part m36) | 27M / 26M (17M) | 28M / 88M (66M) |
+| vacant seat load / seats reassigned by m36 | 0 / 0 | 0% / 23 (16 on the busiest 1% of routes) |
+| price m36 (median) | $0.0011 | $0.0040 |
+
+### Findings
+
+**1. Change 1 can protect revenue or keep honest holders solvent, not both.** (`tables.md` §8.1)
+- **Honest side.** A seat earns 1% of its route's fees a month (5% to 5 holders) and must lock m × 5% of them in UNB. So its yield is 2.4 / m a year, whatever the price:
+  - buying the shortfall pays only for m ≤ 13 (10% capital + 2 × 4% pool fee);
+  - holding UNB already owned pays only for m ≤ 24.
+- **Attacker side.** The sabotage CoC/PfC is about 0.15 × m × the attacker's round-trip loss rate, which is 10–15% in this pool. Reaching 1.5 needs m ≈ 70–100.
+- **The sweep agrees:**
+
+  | m (floor 50k) | sabotage m24 / m36 | vacant seat load m36 | requirement $ m36 (mean) |
+  |---|---|---|---|
+  | 0 (REC) | 0.23 / 0.043 | – | $120 |
+  | 10 | 0.23 / 0.15 | 0% | $1,925 |
+  | 30 | 0.39 / 0.43 | 45% | $3,362 |
+  | 100 | 0.91 / 1.25 | 82% | $5,803 |
+  | 300 | 1.65 / 3.11 | 94% | $16k |
+
+  - Only m = 300 reaches ≥ 1.5 through m36 in most months (85%).
+  - At m = 300, 91–94% of the fee-weighted seat load has no holder who can fund it.
+- **What would close the gap:** withholding must be slashable. With a full forfeit the loss rate is 1, and m ≈ 10 already gives about 1.5. Eviction and slashing for withholding (§38.4) are not modelled.
+
+**2. Change 1 does not help copy-only.**
+- A copy-only attacker drops the busy seats and keeps the quiet ones its floor covers, so copy-only is set by the floor and the honest seat count, as before.
+- **Floor 10k fails** at every m: copy-only 1.1 at m12, 0.6 at m24. **Floor 50k is needed.**
+- Copy-only is higher at m36 under PROP (16.6 against 4.07) only because honest holders buy UNB for their seats and raise the price.
+
+**3. It is pure UNB and still roughly dollar-stable where the burn term binds.** (§8.2)
+- **After a crash** the same fees burn about ×4.9 the UNB. Where the burn term binds, the requirement rises ×4.9 in UNB and stays ×1.0 in $. Example: m = 100, crash at m18: requirement UNB ×4.93, $ ×1.01, attack $ ×2.48.
+- **Where the floor binds**, nothing changes: crash ×0.21 in $, as in §48. At m = 10 the floor binds for most positions until about m24.
+- **The copy-only ratio still falls** about ×0.27 after a crash, because copy-only is floor-bound.
+- **Pumps:** ×5 lowers the burn-tied requirement ×0.20 in UNB, ×1.0 in $.
+
+**4. Pumping to lower the requirement does not pay.** (§8.3)
+- Holding ×2 for 30 epochs against the noise reversion costs $65k–$90k to m24 and $180k–$250k at m36. That cost is the reversion traders' profit.
+- **Gain on the 50% capture:** $0–$2k to m24, $0.3k–$17k at m36.
+- **Gain on the busiest route's 3 seats:** under $2k at m = 10.
+- The weak spot is the 30-epoch window. The requirement lags the price by up to 30 epochs, in both directions.
+
+**5. Busy routes and honest lock.**
+- **Under PROP (m = 10):**
+  - 23 seats reassigned per run by m36, 16 of them on the busiest 1% of routes;
+  - no vacancies;
+  - honest UNB locked 88M at m36 against 26M, 66M of it the founder's top-ups from its own UNB;
+  - honest indexers buy about $194k of UNB from the pool by m36 (mean).
+- **Costs:**
+  - the founder stays above 33% of bonded stake to m48 in 83% of seeds;
+  - the median newcomer requirement at m36 is $765 against $53;
+  - newcomers bonded at m24: 72% against 76%.
+- **At m ≥ 30**, 9k–340k seat reassignments and vacancies of 12–94% of the load.
+
+**6. Change 2 does nothing for honest newcomers in this design.** (§9)
+- **Why:** 3 accepted 50k-UNB bounties already fill a 50k bond, because the zero-stake start fills the bond from bounty UNB first. Under phase C, nobody can earn 3 accepted bounties after month 12, which is exactly when newcomers stop filling.
+- **Bonded within 30 days, m12 cohort:** 6% with or without loans at 50k, 150k or 500k a day, or a 10% cap.
+  - With the 1-bounty gate it is still 6% (15 loans per run).
+  - With 10k bounties, 9% with or without loans.
+  - Phase A without loans: 61% (filled by bounties: 70%).
+- **The caps never bind:**
+  - at most 0.02% of the reserve is outstanding (3% if buyer bounties count);
+  - losses are 0: every loan is repaid or recalled in full, since honest bonds are never slashed.
+- **Farming a loaned seat costs:**
+
+  | junk acceptance e, review order | $ per loaned seat (m1–m12) |
+  |---|---|
+  | e = 2%, random | $3.6k–$6.7k |
+  | e = 10%, random | $540–$1k |
+  | e = 10%, junk first | $160–$300 |
+  | record-first, or e = 0 | ∞: junk is never reviewed while honest capacity exceeds the posted bounties |
+
+  - If buyer-funded bounties count toward the 3, a wash path (self-funded bounties) costs **$10.5 a seat**: $5.2k for the 500 identities of a 50% capture, at most 3 a day under a 150k budget.
+  - Buying a seat and selling it back costs $3.8 an identity, so loans never open a cheaper attack than the pool.
+  - **Count only reserve-paid acceptances.**
+
+**7. Change 3: the earmark protects the price, distribution and attack cost.** (§10, PROP otherwise)
+- **Confirmed:** with the earmark on and no sell variant, the founder sells 0 UNB (asserted in every run).
+- **Earmark not enforced, founder sells 1% / 5% a month:**
+
+  | | earmark kept | sells 1% / month | sells 5% / month |
+  |---|---|---|---|
+  | price at m12 | $0.00054 | $0.00034 | $0.00013 |
+  | newcomer requirement $ at m12 | $27 | $17 | $7.7 |
+  | 50%-capture attack $ at m12 | $17k | $10k | $3.7k |
+  | copy-only at m12 | 4.58 | 2.92 | 1.27 (fails) |
+  | sabotage at m12 | 2.25 | 1.42 | 0.62 |
+  | founder bonded < 50% | m43 | m30 | m21 |
+
+  - The founder falls below 50% bonded earlier because, short of its own UNB, it stops topping up its seats.
+- **Earmark enforced, founder tries 5% a month:** sales are capped at its vested own part. 66M UNB by m36, nothing before m12, so the price at m12 is unchanged.
+
+**8. Sensitivity (PROP, §12).**
+- **Low demand** (`g1` telemetry path and `low`):
+  - sabotage 1.82 / 1.68 at m24 / m36 on `g1`;
+  - ≥ 1.5 in 92–94% of months;
+  - the burn term never binds.
+- **Lending variant:** sabotage with borrowed UNB 0.87 at m12 and 0.054 at m36 (REC 0.87 / 0.016). Lending still undercuts buying.
+- **Without honest seat buys:** 39% of the load is vacant at m36.
+- **Without founder top-ups:** 30% vacant, and the founder is under 50% of bonded stake at m27.
+- **Pool depth $25k and 200 seats** fail copy-only as in REC.
+
+### Settings
+
+**Best settings found:**
+
+| setting | value | reason |
+|---|---|---|
+| m (change 1) | **10** | The only tested value where every busy seat stays funded: 0% vacant; holders buy because 2.4 / m ≥ 18% a year. Sabotage at m36 is 0.19 against 0.048. Higher m buys sabotage ratio only by leaving most busy seats unheld. |
+| floor | **50k** | 10k fails copy-only from month 1 at every m. |
+| loan caps (change 2) | **150k UNB a day, ≤ 30% of the reserve** | No tested cap ever binds. 150k a day bounds a wash farmer to 3 seats a day. Count reserve-paid acceptances only. |
+
+**What fails:**
+- Sabotage CoC/PfC ≥ 1.5 through m36 at any m with honest seats funded. PROP is below 1.5 from **m14**, as REC is.
+- Change 2's purpose: no gain in newcomers bonded under phase C. The gate is unreachable exactly when it is needed.
+- Newcomer cost at m36 under change 1: requirement $765 median, $1,760 mean, against $53 / $115.
+- The founder's bonded share stays above 33% to m48 in most seeds, because it tops up its seats.
+
+**Proposal limits (in addition to "Limits" below):**
+- Seat counts are redrawn monthly, not tracked route by route.
+- A vacant seat's fees go to its route's other holders.
+- The attacker's even spreading of the load over its identities is its cheapest case.
+- Eviction and slashing for withholding are not modelled. That is the lever finding 1 points to.
+- Loan eligibility uses a discrete winner draw, while rewards stay pro rata.
+- Honest loans are never slashed, so loan losses are 0 by construction.
+- The farmer is priced analytically, not simulated.
+
 ## Lean cross-check
 
 - `crosscheck.py` evaluates every expression in `formal/launch_defs.json` on 20,000 random inputs. Each runs against the sim's integer twin: bondNext, joinPrice, closePrice, buyCost, kCheck, linear and front-loaded release, genesis. It runs the 25 test vectors that apply (shrunkRate is C16, outside this sim) and checks the proved ledger invariants on random operation sequences.
@@ -258,6 +470,28 @@ F51 and F80 give the same bonded, seat, bond and attack numbers as F65 under eve
   - per-bounty reserve payments within budget and reserve;
   - reserve outflow ≤ 20%.
 - The daily loop uses float twins. Its J̄ is the exact mean, where Lean's integer J̄ floors it.
+- **Proposal (part 3).** `formal/launch_defs.json` now exports `seat_bond`, `starter_loans` and `founder_split` (UnbLaunch §7–9).
+  - **Expressions:** every one is evaluated on 20,000 random inputs against the sim's integer functions:
+    - `burnShare`, `unbOut`, `seatReq`, `capOf`;
+    - the `issue(w, x)` guard text itself, against `loan_issue_int`;
+    - `treasuryVested`, `splitFounder`.
+  - **Test vectors:** all 15 run through the sim:
+    - `unbOut`, `burnShare`;
+    - `burned30`, including the requirement after a price fall;
+    - `walletReq`, `seat_run`;
+    - both `starter_loans` books, recall and fraud;
+    - `treasuryVested`, `splitFounder`.
+  - **Random runs:** random loan-book sequences check what Lean proves:
+    - reserve + outstanding + burned + rewards conserved;
+    - outstanding ≤ cap;
+    - a day's issuance ≤ budget;
+    - no loan below the gate.
+  - **Result: 0 mismatches.**
+- **Where the sim and Lean differ, on purpose (proposal):**
+  - **Floor.** Lean's `walletReq` puts the floor on every seat: the sum of max(floor, m × burn). The sim puts it once per wallet: max(floor, the sum of m × burn), and `wallet_req_perseat_int` is the Lean form, checked equal.
+    - The per-seat form locks 5 × R × floor network-wide. At a 50k floor that is 0.16B UNB at launch, 1.8B at m24 and 2.8B at m36 (median map 643 / 7,231 / 11,330 routes), so it cannot be posted (see Proposal, change 1).
+    - With one seat the two forms are equal.
+  - **Founder split.** Lean's `founder_split` bonds the founder's seats from the earmark and passes a handed-over bond to the new holder. The sim bonds the seats from the founder's wallet and returns a handed-over bond to it. In both, nothing earmarked reaches the pool.
 
 ## Limits, bluntly
 
@@ -368,3 +602,15 @@ Defaults as in `sim.PARAMS`. The scenario base in `run.py` adds `sub_deposit = 0
 | `borrow_apr` | 0.2 | ASSUMPTION | calc/params.toml lending.borrow_apr: assumption |
 | `borrow_share` | 0.05 | ASSUMPTION | calc/params.toml lending.borrow_share_supply: assumption: share of all UNB a lending market can lend (Lewis 26 Oct: 'borrow share of supply') |
 | `sybil_k` | 1,000 | MODEL | brief: 1,000 Sybil identities |
+| `seat_m` | 0 (PROP 10) | MODEL (value swept) | change 1: seat requirement = max(floor, m × UNB the route's fees burned over the last 30 epochs); 0 = off (§48 rule); swept 10 / 30 / 100 / 300 |
+| `seat_grace_days` | 7 | ASSUMPTION | change 1: a short holder keeps the seat while at most 7 epochs have passed since it first fell short (Lean `seatEpoch`), then the seat is reassigned with no forfeit |
+| `route_zipf_s` | 1.1 | ASSUMPTION | calc/params.toml market.zipf_s (assumption: E6): route r's share of paid use, and so of the burn; swept 0.6 / 1.5 |
+| `seat_founder_topup` | True | ASSUMPTION | change 1: the founder tops its seats up from its own (non-earmarked) UNB and unbonds any excess |
+| `seat_buy` | True | ASSUMPTION | change 1: a short indexer uses its free UNB, then buys the rest from the pool if the seat's holder fees pay ≥ capital_apr + 2 × pool fee a year on it |
+| `loan` | False (PROP True) | MODEL | change 2: reserve-lent starter bonds |
+| `loan_min_bounties` | 3 | DECIDED (proposal) | change 2: accepted bounties, vested 14 epochs, before a wallet may borrow |
+| `loan_count_buyer` | False | MODEL | change 2 variant: buyer-funded bounties count toward the 3 (default: only reserve-paid, founder-directed ones) |
+| `loan_idle_days` | 14 | DECIDED (proposal) | change 2: recalled after 14 epochs with no accepted bounty and no served seat (holder fees) |
+| `loan_cap_share` | 0.30 | DECIDED (proposal) | change 2: outstanding loans ≤ 30% of the reserve's balance (Lean `capOf`); reserve rewards wait while the cap binds (Lean `bountyOK`) |
+| `loan_budget_day` | 150,000 | ASSUMPTION (value swept) | change 2: UNB lent a day at most (3 floor bonds); swept 50k / 150k / 500k |
+| `earmark` | False (PROP True) | MODEL | change 3: the distribution UNB reaches indexers only by bounty grants and hand-over. The founder may sell only its own part (its 10% keep) as that vests (cliff 12, linear 36; Lean `founder_split`). False keeps the §48 founder-sells variant unrestricted |

@@ -222,6 +222,127 @@ def genesis_int(S, founder_bps, reserve_bps, treasury_bps):
     return {"founder": f, "reserve": r, "treasury": t, "pool": nsub(nsub(nsub(S, f), r), t)}
 
 
+# --- change 1 (proposal, 27 Oct): seat bond tied to the UNB the route's fees burned over the last 30 days ------------
+# A seat is one (route, holder) pair; each route has 5 seats, held by the 5 ring positions nearest it, so a wallet (one
+# ring position) holds about 5R/H seats. Burn: 5% of each route fee (USDC) is swapped for UNB in the pool and burned;
+# burn30_r is the UNB that route's fees burned over the last 30 epochs. Pure UNB, no price feed.
+def seat_req_bps_int(floor, m_bps, burn30):
+    """Lean UnbLaunch.seatReq: max(floor, div(burned30 x m, 10000)), m in basis points of the 30-day burn."""
+    return max(floor, ndiv(burn30 * m_bps, BPS))
+
+
+def seat_req_int(floor, m, burn30):
+    """Requirement of one seat: max(floor, m x burn30). m multiplies the route's 30-day burn (m = 30 means the seat
+    holds 30 months of the route's current burn). = seat_req_bps_int with m x 10000 bps."""
+    return seat_req_bps_int(floor, m * BPS, burn30)
+
+
+def burn_share_int(p):
+    """Lean Unb.burnShare: the burn's part of a USDC fee p, the remainder after 55/30/5/5 (each rounded down)."""
+    return split_int(p, FEE_SPLIT_BPS)[-1]
+
+
+def burned30_int(fee_bps, now, burns, win=30):
+    """Lean UnbLaunch.burnedIn: UNB burned by the fees paid on days t with t <= now < t + win; each fee's burn share is
+    swapped at the pool reserves (x UNB, y USDC) of that moment. burns: [(t, p, x, y)]."""
+    return sum(amm_out_int(y, x, burn_share_int(p), fee_bps)[1] for t, p, x, y in burns if t <= now < t + win)
+
+
+def wallet_req_int(floor, m, burns):
+    """A wallet's required bond: the sum over its seats of m x burn30_r, never below the per-wallet floor (the entry
+    bond of the join-rate rule). With no seats it is the floor. m = 0 is the §48 rule (one floor-priced bond)."""
+    return max(floor, sum(m * b for b in burns))
+
+
+def wallet_req_perseat_int(floor, m, burns):
+    """Variant, floor applied per seat: sum of max(floor, m x burn30_r). Locks 5 R x floor network-wide."""
+    return sum(seat_req_int(floor, m, b) for b in burns)
+
+
+def seat_status(bond, req, short_since, t, grace=7):
+    """One epoch of the grace rule (Lean UnbLaunch.seatEpoch). short_since = the epoch the holder first fell short, or
+    None. Returns (short_since', reassign). Kept iff bond >= req or t - short_since <= grace; reassigned (no forfeit,
+    the old holder keeps its bond) on the first epoch more than `grace` epochs after it first fell short."""
+    if bond >= req:
+        return None, False
+    s = t if short_since is None else short_since
+    return s, t - s > grace
+
+
+def vested_int(total, cliff, dur, t):
+    """Lean Unb.treasuryVested: 0 before the cliff, then linear over dur, capped at total."""
+    return 0 if t < cliff else min(total, ndiv(total * (t - cliff), dur))
+
+
+def split_founder_int(F, earmark_bps):
+    """Lean UnbLaunch.splitFounder: (earmarked for indexers, the founder's own part)."""
+    e = ndiv(F * earmark_bps, BPS)
+    return e, nsub(F, e)
+
+
+# --- change 2 (proposal, 27 Oct): reserve-lent starter bonds ---------------------------------------------------------
+def loan_issue_int(shortfall, outstanding, reserve, issued_today, day_budget, cap_bps=3000):
+    """All or nothing: lend the bond shortfall if it fits today's issuance budget and keeps outstanding loans within
+    cap_bps of the reserve's balance after the loan leaves it (outstanding' <= cap x reserve')."""
+    if shortfall <= 0 or shortfall > reserve:
+        return 0
+    if issued_today + shortfall > day_budget:
+        return 0
+    if BPS * (outstanding + shortfall) > cap_bps * (reserve - shortfall):
+        return 0
+    return shortfall
+
+
+def loan_repay_int(income, owed):
+    """Repay first: income goes to the loan until it is repaid. Returns (repaid, income left, owed left)."""
+    r = min(income, owed)
+    return r, income - r, owed - r
+
+
+def loan_recall_int(bond, owed):
+    """Recall (idle 14 epochs, or the wallet leaves): the bond returns the loan to the reserve first. Returns
+    (returned, bond left, unrecovered). The unrecovered part is a loss to the reserve."""
+    back = min(bond, owed)
+    return back, bond - back, owed - back
+
+
+def loan_burn_int(bond, owed):
+    """Proven fraud: the whole bond is burned, loan included. Returns (burned, reserve loss = owed)."""
+    return bond, owed
+
+
+def pump_hold_cost(x, y, mult, days, revert, fee):
+    """USDC an attacker loses holding the pool price at `mult` x its current level for `days` epochs and then selling
+    back: it buys up to the target, other traders sell back `revert` of the log gap each epoch (the sim's noise
+    reversion) and it re-buys, then it sells everything it bought. Fee on its own trades, none on the others'."""
+    p0 = y / x
+    target = p0 * mult
+    paid = 0.0
+    held = 0.0
+
+    def buy_to(x, y):
+        nonlocal paid, held
+        nx = math.sqrt(x * y / target)
+        if nx >= x:
+            return x, y
+        dx = x - nx
+        c = amm_cost(x, y, dx, fee)
+        paid += c
+        held += dx
+        return x - dx, y + c
+
+    x, y = buy_to(x, y)
+    for _ in range(days):
+        p = y / x
+        pr = p0 * (p / p0) ** (1 - revert)
+        k = x * y
+        x = math.sqrt(k / pr)
+        y = k / x
+        x, y = buy_to(x, y)
+    _, got = amm_out(x, y, held, fee)
+    return paid - got
+
+
 # --- ledger ---------------------------------------------------------------------------------------------------------
 UNBOUNDED = ("outside",)     # exogenous traders (noise, shocks): may go negative = UNB from outside the model
 LEAN_OPS = {"distribute": ("founder", "indexers"), "reward": ("reserve", "indexers"), "buy": ("pool", "indexers"),
@@ -400,6 +521,37 @@ _c("margin", "pos.coc_pfc_margin")
 _c("borrow_apr", "lending.borrow_apr")
 _c("borrow_share", "lending.borrow_share_supply")
 _p("sybil_k", 1000, "MODEL", "brief: 1,000 Sybil identities")
+# change 1: seat bond tied to the route's 30-day burn (proposal 27 Oct); seat_m = 0 is the §48 rule
+_p("seat_m", 0.0, "MODEL (value swept)", "proposal 27 Oct: seat requirement = max(floor, m x UNB the route's fees "
+   "burned over the last 30 epochs); a wallet's bond = max(floor, sum over its seats); 0 = off (§48 rule); swept "
+   "10 / 30 / 100 / 300")
+_p("seat_grace_days", 7, "ASSUMPTION", "proposal 27 Oct: a holder short of its requirement keeps the seat while at "
+   "most 7 epochs have passed since it first fell short (Lean seatEpoch), then the seat is reassigned to the next "
+   "eligible holder (no forfeit)")
+_c("route_zipf_s", "market.zipf_s", "Zipf exponent of paid use over routes: route r's share of fees and of the burn")
+_p("seat_founder_topup", True, "ASSUMPTION", "change 1: the founder tops its seats up from its own (non-earmarked) "
+   "UNB, never from the distribution earmark; it unbonds any excess")
+_p("seat_buy", True, "ASSUMPTION", "change 1: an indexer short of its requirement after using its free UNB buys the "
+   "rest from the pool if the seat's holder fees pay at least capital_apr + 2 x pool fee a year on it; otherwise it "
+   "lets the grace period run out")
+# change 2: reserve-lent starter bonds (proposal 27 Oct)
+_p("loan", False, "MODEL", "proposal 27 Oct: an indexer with >= loan_min_bounties accepted bounties may borrow its "
+   "first bond's shortfall from the reserve")
+_p("loan_min_bounties", 3, "DECIDED (proposal)", "proposal 27 Oct: 3 accepted bounties, vested (14 epochs) before "
+   "they count")
+_p("loan_count_buyer", False, "MODEL", "variant: buyer-funded bounties count toward the 3 (False: only reserve-paid, "
+   "founder-directed acceptances count)")
+_p("loan_idle_days", 14, "DECIDED (proposal)", "proposal 27 Oct: recalled if no accepted bounty and no served seat "
+   "(holder fees) for 14 epochs")
+_p("loan_cap_share", 0.30, "DECIDED (proposal)", "proposal 27 Oct: outstanding loans <= 30% of the reserve's balance")
+_p("loan_budget_day", 150_000.0, "ASSUMPTION (value swept)", "UNB lent a day at most (3 floor bonds of 50k); swept "
+   "50k / 150k / 500k")
+# change 3: the founder's distribution earmark
+_p("earmark", False, "MODEL", "change 3: True = the founder's distribution UNB (D_total - distributed) can flow only "
+   "to indexers (bounty grants, seat hand-over); founder sales come only from its own part (its 10% keep) as that "
+   "vests, cliff treasury_cliff then linear over treasury_linear (Lean founder_split, treasuryVested); seat top-ups "
+   "(change 1) also come only from its own part. False keeps the §48 sim's founder-sells variant unrestricted (the "
+   "stress case)")
 
 
 def defaults():
@@ -435,6 +587,50 @@ def demand_daily(p, T, z_level, eps):
 def routes_g1(T):
     routes, _ = g1_path()
     return np.interp(np.arange(T) / DAYS_M, np.arange(len(routes)), routes)
+
+
+def route_bands(R, s):
+    """Zipf(s) shares of paid use over R routes, grouped in log2 rank bands (ranks 1, 2-3, 4-7, ...).
+    Returns (routes per band, mean share per band, busy mask = bands inside the top 1% of routes, top route share)."""
+    R = max(1, int(round(R)))
+    z = np.arange(1, R + 1, dtype=float) ** -s
+    z /= z.sum()
+    n, sh, lo = [], [], 1
+    while lo <= R:
+        hi = min(2 * lo, R + 1)
+        n.append(hi - lo)
+        sh.append(float(z[lo - 1:hi - 1].mean()))
+        lo = hi
+    n = np.array(n, float)
+    top = max(1, R // 100)
+    busy = np.cumsum(n) <= top
+    busy[0] = True
+    return n, np.array(sh), busy, float(z[0])
+
+
+def loan_farm_cost(p, px, post_day, cap_day, founder_directed):
+    """USD a farmer spends per wallet to reach loan eligibility (3 vested, uncaught acceptances), net of the bounty
+    UNB it keeps. Junk path: each submission accepted with p_acc (review order, unfilled bounties); a caught acceptance
+    (p_claw, inside vesting) disqualifies the wallet. Wash path (if buyer bounties count): fund your own buyer bounty
+    from another wallet and deliver it. Returns (junk $, wash $), inf where impossible."""
+    A, e, dep, fee = p["reserve_bounty_unb"], p["junk_accept"], p["sub_deposit"], p["pool_fee"]
+    k = int(p["loan_min_bounties"])
+    q = 1 - p["p_claw"]
+    junk = math.inf
+    if founder_directed and e > 0 and post_day > 0:
+        unfilled = max(0.0, post_day - cap_day) / post_day
+        reach = {"first": 1.0, "random": unfilled + (1 - unfilled) * 0.5, "record": unfilled}[p["review_order"]]
+        pa = e * reach
+        if pa > 0:
+            acc = sum(q ** j for j in range(k)) / q ** k            # acceptances per eligible wallet
+            kept = sum(q ** j for j in range(1, k + 1)) / q ** k    # uncaught acceptances (bounty kept)
+            subs = acc / pa
+            junk = (subs * p["gas_usd"] + (subs - acc) * dep * A * px - kept * A * px * (1 - fee))
+    wash = math.inf
+    if p["loan_count_buyer"]:
+        b = p["bounty_usd"]
+        wash = k * (b - 0.9 * b * (1 - fee) * (1 - fee) + 2 * p["gas_usd"])
+    return junk, wash
 
 
 def farm_share(mode, e, W, posted, cap):
@@ -540,6 +736,64 @@ def attack_metrics(p, s):
                     f"{tag}_ratio_scripted": n / (share * s["R"] * p["rebuild_scripted"] + share * s["paid_month"]
                                                   * p["hold_months"]),
                     f"{tag}_borrow_usd": borrow(U, m)})
+    # change 1: copy + sabotage when every captured seat must hold m x its route's 30-day burn. The attacker holds
+    # 3/5 on a random half of routes (by count and, in expectation, by fees) and chooses the share phi of that fee load
+    # to fund; unfunded seats are reassigned after the grace period. UNB = max(join-rule UNB, 3 x 0.5 x phi x m x
+    # burn30): spreading the load evenly over its identities is the attacker's cheapest case. Worst = min over phi
+    # (phi = 0 is copy-only). With m = 0 the worst case is the copy + sabotage ratio above.
+    unit = p["seat_m"] * s.get("burn30", 0.0)
+    Uj, ids = out["cap50_unb"], out["cap50_ids"]
+    copy_v = 0.5 * s["R"] * p["rebuild_model"]
+    sab_v = 0.5 * s["paid_month"] * p["hold_months"]
+    phis = {0.0, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0}
+    if unit > 0:
+        phis.add(min(1.0, Uj / (1.5 * unit)))
+    worst, worst_b, worst_phi = math.inf, math.inf, 0.0
+    for ph in sorted(phis):
+        U = max(Uj, 1.5 * ph * unit)
+        g, n = costs(U, ids)
+        pf = copy_v + ph * sab_v
+        if pf <= 0:
+            continue
+        r = n / pf
+        if r < worst:
+            worst, worst_phi = r, ph
+        worst_b = min(worst_b, borrow(U, ids) / pf)
+        if ph == 1.0:
+            out.update(cap50s_unb=U, cap50s_usd=g, cap50s_net=n, cap50s_ratio=r)
+    out.update(cap50s_ratio_worst=worst, cap50s_phi=worst_phi, cap50s_borrow_worst=worst_b,
+               cap50_ratio_borrow=borrow(Uj, ids) / (copy_v + sab_v) if copy_v + sab_v > 0 else math.inf)
+    # requirement in UNB and USD: the average position (5 seats x R / H routes, load 5/H) and one seat on the top route
+    out.update(req_pos_unb=max(floor, unit * 5 / H), req_top_unb=max(floor, unit * s.get("top_share", 0.0)),
+               req_pos_usd=max(floor, unit * 5 / H) * pr)
+    # price manipulation: hold the price x2 for 30 epochs to halve every route's 30-day burn, then buy the halved
+    # requirement at the normal price while the window still remembers the pump (the requirement lags 30 epochs)
+    if unit > 0:
+        cost = pump_hold_cost(x, y, 2.0, 30, p["noise_revert"], fee)
+        U1 = max(Uj, 1.5 * unit)
+        U2 = max(Uj, 0.75 * unit)
+        top1 = 3 * max(floor, unit * s.get("top_share", 0.0))
+        top2 = 3 * max(floor, 0.5 * unit * s.get("top_share", 0.0))
+        # gain on the 50% capture: with half the requirement the same UNB funds twice the fee load, i.e. one more
+        # month of fees on the extra load (if the attacker was already funding all of it: the CoC saved instead)
+        if worst_phi < 1.0:
+            gain50 = min(worst_phi, 1.0 - worst_phi) * sab_v
+        else:
+            gain50 = costs(U1, ids)[1] - costs(U2, ids)[1]
+        c1, c2 = costs(top1, 3)[1], costs(top2, 3)[1]
+        gaintop = c1 - c2 if math.isfinite(c1) else math.inf     # inf: unbuyable without the pump
+        out.update(pump_halve_usd=cost, pump_gain50_usd=gain50, pump_gaintop_usd=gaintop)
+    # change 2: a farmer reaching loan eligibility with W wallets; cost per loaned seat position
+    if p["loan"]:
+        junk, wash = loan_farm_cost(p, pr, s.get("post_day", 0.0), s.get("cap_day", 0.0), s.get("fdir", False))
+        cid = min(junk, wash) + p["record_usd"] + p["register_usd"]
+        cid = max(cid, p["record_usd"] + p["register_usd"])
+        room = max(0.0, p["loan_cap_share"] * s.get("reserve", 0.0) - s.get("loans_out", 0.0))
+        lend = min(B, floor) if B > 0 else floor
+        feasible = math.isfinite(cid) and ids * lend <= room
+        out.update(loanfarm_id_usd=cid, loanfarm_junk_usd=junk, loanfarm_wash_usd=wash,
+                   loanfarm_days=ids * lend / p["loan_budget_day"],
+                   loanfarm_ratio_copy=(ids * cid / copy_v if feasible and copy_v > 0 else math.inf))
     return out
 
 
@@ -551,7 +805,11 @@ SNAP_KEYS = ("price", "depth_usd", "pool_unb", "burned", "paid_month", "routes",
              "founder_seats_share", "founder_listing", "nakamoto",
              "indexers", "indexers_bonded", "indexer_unb", "reserve_left", "reserve_spent", "founder_dist",
              "founder_dist_share", "bond_unb", "bond_usd", "bond_buy_usd", "newcomer_fill",
-             "farmer_W", "farmer_cum_unb", "junk_share", "crash_feasible", "outside_min")
+             "farmer_W", "farmer_cum_unb", "junk_share", "crash_feasible", "outside_min",
+             # proposal (changes 1-3)
+             "burn30", "founder_bonded_unb", "positions", "honest_locked", "honest_req", "founder_topup", "seat_reassigned", "busy_reassigned",
+             "vacant_share", "seat_bought_usd", "newcomer_req_usd", "newcomer_req_p90_usd", "newcomer_bonded",
+             "newcomer_loan", "loans_out", "loans_issued", "loans_n", "loan_recalled", "loan_loss", "founder_sold")
 
 
 def run(p, seed, attacks=True):
@@ -566,6 +824,12 @@ def run(p, seed, attacks=True):
     u_leave = rng.random(T)
     w_all = rng.lognormal(0.0, p["w_sigma"], size=int(p["max_indexers"]))
     rng_pick = np.random.default_rng(seed + 7_919_000)
+    # streams for the proposal mechanisms only: the base draws above are untouched, so every earlier scenario
+    # reproduces exactly and proposal variants stay paired with their baselines
+    rng_seat = np.random.default_rng(seed + 52_711_000)
+    rng_loan = np.random.default_rng(seed + 31_337_000)
+    seat_on = p["seat_m"] > 0
+    loan_on = bool(p["loan"])
 
     paid_d = demand_daily(p, T, z_level, eps_dem)
     rg1 = routes_g1(T)
@@ -680,6 +944,209 @@ def run(p, seed, attacks=True):
     paid_hist = deque(maxlen=30)
     A = p["reserve_bounty_unb"]
     e = p["junk_accept"]
+    founder_sold = 0.0
+    own_total = max(0.0, L["founder_wallet"] - D_total)      # change 3: the founder's own (non-earmarked) UNB at launch
+    coh_bond = np.zeros(M + 1)
+
+    # ---- change 1 state: seat counts per ring position and rank band, 30-day fee burn
+    KMAX = 24
+    burn_hist = deque(maxlen=30)
+    b_n, b_sh, b_busy, top_share = route_bands(rg1[0], p["route_zipf_s"])
+    sh_pad = np.zeros(KMAX)
+    sh_pad[:len(b_sh)] = b_sh
+    busy_pad = np.zeros(KMAX, bool)
+    busy_pad[:len(b_busy)] = b_busy
+    seat_st = {"unit": 0.0, "reassigned": 0, "busy_reassigned": 0, "vacant_load": 0.0, "vacant_seats": 0,
+               "topup": 0.0, "bought_usd": 0.0}
+    if seat_on:
+        cnt_i = np.zeros((N, KMAX), np.int32)
+        cnt_f = np.zeros((max(1, fseats), KMAX), np.int32)
+        short_i = np.zeros(N, np.int32)
+        short_f = 0
+    load_i = np.zeros(N)
+    LF = 0.0
+
+    def draw_counts(n, H):
+        lam = np.zeros(KMAX)
+        lam[:len(b_n)] = 5 * b_n / max(H, 1)
+        return rng_seat.poisson(lam, size=(n, KMAX)).astype(np.int32)
+
+    def resample_seats():
+        """Ring reshuffle (monthly): new bands for today's map, fresh seat counts for every honest position."""
+        nonlocal b_n, b_sh, b_busy, top_share
+        b_n, b_sh, b_busy, top_share = route_bands(R, p["route_zipf_s"])
+        k = min(len(b_sh), KMAX)
+        b_n, b_sh, b_busy = b_n[:k], b_sh[:k], b_busy[:k]
+        sh_pad[:] = 0
+        sh_pad[:k] = b_sh
+        busy_pad[:] = False
+        busy_pad[:k] = b_busy
+        pos = active[:n_tot] & (bond[:n_tot] >= target[:n_tot] * (1 - 1e-9))
+        H = fseats + int(pos.sum())
+        cnt_i[:n_tot] = 0
+        ip = np.flatnonzero(pos)
+        cnt_i[ip] = draw_counts(ip.size, H)
+        seated[:n_tot] = pos
+        cnt_f[:] = 0
+        if fseats > 0:
+            cnt_f[:fseats] = draw_counts(fseats, H)
+        seat_st["vacant_load"] = 0.0
+        seat_st["vacant_seats"] = 0
+
+    seated = np.zeros(N, bool)
+    grace = int(p["seat_grace_days"])
+    fseat_base = floor if p["genesis_at_floor"] else B0
+
+    def give(k, r, unit, cap_f, allow_founder=True):
+        """Reassign r seats of band k to the next eligible holder: the founder (if it still has seats and its own UNB
+        covers them), else the indexer with the most spare UNB (bond + free - requirement), else they stay vacant.
+        Returns the founder capacity left."""
+        need = r * unit * sh_pad[k]
+        seat_st["reassigned"] += r
+        if busy_pad[k]:
+            seat_st["busy_reassigned"] += r
+        if allow_founder and fseats > 0 and cap_f >= need:
+            cnt_f[rng_seat.integers(fseats), k] += r
+            return cap_f - need
+        n = n_tot
+        pos = active[:n] & (bond[:n] >= target[:n] * (1 - 1e-9))
+        if pos.any():
+            spare = np.where(pos, bond[:n] + free[:n] - np.maximum(target[:n], unit * load_i[:n]), -np.inf)
+            j = int(np.argmax(spare))
+            if spare[j] >= need:
+                cnt_i[j, k] += r
+                load_i[j] += r * sh_pad[k]
+                return cap_f
+        seat_st["vacant_seats"] += r
+        seat_st["vacant_load"] += r * sh_pad[k]
+        return cap_f
+
+    def seat_day(t, paid_hist):
+        """Change 1, one epoch: requirement = max(base bond, m x 30-day burn x load) per position; top up from free
+        UNB, then buy if the seat's fees pay for it, else count grace days; on the 7th, shed the busiest seats."""
+        nonlocal short_f, LF
+        unit = p["seat_m"] * sum(burn_hist)
+        seat_st["unit"] = unit
+        n = n_tot
+        act_ = active[:n]
+        pos = act_ & (bond[:n] >= target[:n] * (1 - 1e-9))
+        H = fseats + int(pos.sum())
+        new = np.flatnonzero(pos & ~seated[:n])
+        if new.size:
+            cnt_i[new] = draw_counts(new.size, H)
+            seated[new] = True
+        gone = np.flatnonzero(~pos & seated[:n])
+        if gone.size:
+            cnt_i[gone] = 0
+            seated[gone] = False
+            short_i[gone] = 0
+        load_i[:n] = cnt_i[:n] @ sh_pad
+        ld = load_i[:n]
+        cap_f = max(0.0, L["founder_wallet"] - (D_total - fdist)) if p["seat_founder_topup"] else 0.0
+        # indexers: release UNB topped up earlier that is no longer required, then top up from free UNB
+        req = np.where(pos, np.maximum(target[:n], unit * ld), 0.0)
+        exc = np.where(pos & (bond[:n] > req) & (bond[:n] > target[:n]), bond[:n] - np.maximum(req, target[:n]), 0.0)
+        bond[:n] -= exc
+        free[:n] += exc
+        need = np.where(pos, np.maximum(req - bond[:n], 0.0), 0.0)
+        tu = np.minimum(need, free[:n])
+        bond[:n] += tu
+        free[:n] -= tu
+        need -= tu
+        tot = float(need.sum())
+        if p["seat_buy"] and tot > 0 and unit > 0:
+            pm = sum(paid_hist) * DAYS_M / max(1, len(paid_hist))
+            Ltot = float(ld[pos].sum()) + (float((cnt_f[:fseats] @ sh_pad).sum()) if fseats > 0 else 0.0)
+            inc_year = 12 * 0.05 * pm / max(Ltot, 1e-12)          # holder USD a year per unit of load
+            if inc_year >= (p["capital_apr"] + 2 * fee) * unit * (y / x):
+                c = amm_cost(x, y, tot, fee)
+                if math.isfinite(c):
+                    got = buy(c, "indexers")
+                    add = need * got / tot
+                    bond[:n] += add
+                    need -= add
+                    seat_st["bought_usd"] += c
+        short = need > 1e-9 * np.maximum(req, 1.0)
+        short_i[:n] = np.where(short, short_i[:n] + 1, 0)
+        for i in np.flatnonzero(short_i[:n] - 1 > grace):     # seat_status: t - first short epoch > grace
+            cap_l = bond[i] / unit
+            for k in range(KMAX):
+                excess = load_i[i] - cap_l
+                if excess <= 1e-15:
+                    break
+                c = int(cnt_i[i, k])
+                if c == 0 or sh_pad[k] <= 0:
+                    continue
+                r = min(c, int(math.ceil(excess / sh_pad[k])))
+                cnt_i[i, k] -= r
+                load_i[i] -= r * sh_pad[k]
+                cap_f = give(k, r, unit, cap_f)
+            short_i[i] = 0
+        # founder: tops up from its own (non-earmarked) UNB; unbonds what is no longer required
+        if fseats > 0:
+            fl = cnt_f[:fseats] @ sh_pad
+            reqF = float(np.maximum(fseat_base, unit * fl).sum())
+            fb = L["founder_bonded"]
+            if reqF > fb:
+                tu_f = min(reqF - fb, max(0.0, L["founder_wallet"] - (D_total - fdist)) if p["seat_founder_topup"]
+                           else 0.0)
+                if tu_f > 0:
+                    ledger_move(L, "founder_wallet", "founder_bonded", tu_f)
+                    seat_st["topup"] += tu_f
+            elif reqF < fb:
+                ledger_move(L, "founder_bonded", "founder_wallet", fb - reqF)
+            if L["founder_bonded"] < reqF * (1 - 1e-9):
+                short_f += 1
+            else:
+                short_f = 0
+            if short_f - 1 > grace and unit > 0:
+                deficit = reqF - L["founder_bonded"]
+                for k in range(KMAX):
+                    if deficit <= 0:
+                        break
+                    ix = np.flatnonzero(cnt_f[:fseats, k] > 0)
+                    if ix.size == 0 or sh_pad[k] <= 0:
+                        continue
+                    r = min(int(cnt_f[ix, k].sum()), int(math.ceil(deficit / (unit * sh_pad[k]))))
+                    left = r
+                    for j in ix:
+                        d = min(left, int(cnt_f[j, k]))
+                        cnt_f[j, k] -= d
+                        left -= d
+                        if left == 0:
+                            break
+                    deficit -= r * unit * sh_pad[k]
+                    give(k, r, unit, 0.0, allow_founder=False)
+                short_f = 0
+            LF = float((cnt_f[:fseats] @ sh_pad).sum())
+        else:
+            LF = 0.0
+
+    # ---- change 2 state: accepted-bounty counts, activity, loans
+    acc_res = np.zeros(N)
+    acc_all = np.zeros(N)
+    last_act = np.zeros(N)
+    loan_amt = np.zeros(N)
+    borrowed = np.zeros(N, bool)
+    acc_q: dict[int, list] = {}
+    lo = {"out": 0.0, "issued": 0.0, "n": 0, "recalled": 0.0, "repaid": 0.0, "loss": 0.0, "burned": 0.0}
+    coh_loan = np.zeros(M + 1)
+
+    def repay(amts):
+        """Repay-first: per-indexer UNB amounts go to outstanding loans; returns what is left to each."""
+        r = np.minimum(amts, loan_amt[:n_tot])
+        tot = float(r.sum())
+        if tot > 0:
+            loan_amt[:n_tot] -= r
+            ledger_move(L, "indexers", "reserve", tot)
+            lo["out"] -= tot
+            lo["repaid"] += tot
+        return amts - r
+
+    R = rg1[0]
+    if seat_on:
+        resample_seats()
+        LF = float((cnt_f[:fseats] @ sh_pad).sum()) if fseats > 0 else 0.0
 
     for t in range(T):
         mi = t / DAYS_M
@@ -707,14 +1174,24 @@ def run(p, seed, attacks=True):
         if C > 0:
             wa = np.where(act, wv, 0.0)
             usdc_i += idx_contrib * wa / wa.sum()
-        if nfull > 0:
+        Lidx = float(np.where(full, load_i[:n_tot], 0.0).sum()) if seat_on else 0.0
+        if seat_on and Lidx + LF > 0:
+            # change 1: a route's holder fees go to its 5 seat holders, so a position earns in proportion to its load
+            idx_hold = 0.05 * paid * Lidx / (Lidx + LF)
+            if Lidx > 0:
+                usdc_i += idx_hold * np.where(full, load_i[:n_tot], 0.0) / Lidx
+        elif nfull > 0:
             wf = np.where(full, wv, 0.0)
             usdc_i += idx_hold * wf / wf.sum()
+        if loan_on and idx_hold > 0:
+            last_act[:n_tot][full & (usdc_i > 0)] = t          # served a seat
         ub = buy(0.05 * paid, "burned")                     # burn share: swapped and burned
+        burn_hist.append(ub)
         # zero-stake start: half of each claim of a wallet short of its bond is swapped into the bond
         if p["zero_stake"] and C > 0:
             short = act & (bond[:n_tot] < target[:n_tot])
-            wh = np.where(short, usdc_i * p["withheld_share"], 0.0)
+            owe = act & ~short & (loan_amt[:n_tot] > 0) if loan_on else np.zeros(n_tot, bool)
+            wh = np.where(short | owe, usdc_i * p["withheld_share"], 0.0)
             whs = wh.sum()
             if whs > 0:
                 got = buy(whs, "indexers")
@@ -722,7 +1199,10 @@ def run(p, seed, attacks=True):
                 need = np.maximum(target[:n_tot] - bond[:n_tot], 0)
                 fill = np.minimum(g_i, need)
                 bond[:n_tot] += fill
-                free[:n_tot] += g_i - fill
+                rest = g_i - fill
+                if loan_on:
+                    rest = repay(rest)
+                free[:n_tot] += rest
         earn_usd = usdc_i.sum()
 
         # ---- bounties
@@ -731,6 +1211,8 @@ def run(p, seed, attacks=True):
         honest_routes = 0.0
         spent = 0.0
         budget = p["reserve_budget_day"]
+        # Lean bountyOK: with loans outstanding, the reserve pays only what keeps out <= cap x its balance
+        res_avail = max(0.0, L["reserve"] - lo["out"] / p["loan_cap_share"]) if loan_on and lo["out"] > 0 else L["reserve"]
         founder_directed = p["phase"] == "A" or (p["phase"] == "C" and mi < p["phase_T"])
         matching = p["phase"] == "B" or (p["phase"] == "C" and mi >= p["phase_T"])
         # buyer-funded (USDC escrow, swapped at payout, 90/5/5)
@@ -745,7 +1227,8 @@ def run(p, seed, attacks=True):
             honest_routes += deliver
             cap -= deliver
             if matching:
-                mt = max(0.0, min(p["match_m"] * U, budget - spent, L["reserve"]))
+                mt = max(0.0, min(p["match_m"] * U, budget - spent, res_avail))
+                res_avail -= mt
                 ledger_move(L, "reserve", "indexers", mt)
                 reserve_out += mt
                 spent += mt
@@ -756,7 +1239,7 @@ def run(p, seed, attacks=True):
         posted = 0.0
         res_routes = 0.0
         if founder_directed:
-            posted = max(0.0, min((budget - spent) / A, L["reserve"] / A))
+            posted = max(0.0, min((budget - spent) / A, res_avail / A))
             f_del, h_del = farm_share(p["review_order"], e, farmer_W, posted, cap)
             posted = min(posted, f_del + h_del)       # unfilled bounties are not paid
             pay_h, pay_f = h_del * A, f_del * A
@@ -773,6 +1256,49 @@ def run(p, seed, attacks=True):
             res_routes = posted
         bounty_routes += honest_routes
         posted_hist.append(posted)
+
+        # ---- change 2: who won today's accepted bounties (a discrete draw for eligibility and activity only; the
+        #      reward itself is spread pro rata to productivity below, as in the §48 sim), vesting, loans
+        if loan_on and C > 0:
+            ia = np.flatnonzero(active[:n_tot])
+            pw = w_all[ia] / w_all[ia].sum()
+            for kind, lam in (("res", h_del if founder_directed else 0.0), ("buy", deliver)):
+                k_n = rng_loan.poisson(lam) if lam > 0 else 0
+                if k_n > 0:
+                    win = rng_loan.choice(ia, k_n, p=pw)
+                    last_act[win] = t
+                    acc_q.setdefault(t + int(p["vest_days"]), []).append((kind, win))
+            for kind, win in acc_q.pop(t, []):
+                np.add.at(acc_all, win, 1)
+                if kind == "res":
+                    np.add.at(acc_res, win, 1)
+            cnt_ok = acc_all if p["loan_count_buyer"] else acc_res
+            elig = (active[:n_tot] & ~borrowed[:n_tot] & (bond[:n_tot] < target[:n_tot] * (1 - 1e-9))
+                    & (cnt_ok[:n_tot] >= p["loan_min_bounties"]))
+            issued = 0.0
+            for i in np.flatnonzero(elig):                     # oldest wallets first (array order = join order)
+                amt = loan_issue_int(target[i] - bond[i], lo["out"], L["reserve"], issued, p["loan_budget_day"],
+                                     int(round(p["loan_cap_share"] * BPS)))
+                if amt <= 0:
+                    continue
+                ledger_move(L, "reserve", "indexers", amt)
+                bond[i] += amt
+                loan_amt[i] += amt
+                borrowed[i] = True
+                last_act[i] = t
+                issued += amt
+                lo["out"] += amt
+                lo["issued"] += amt
+                lo["n"] += 1
+            # recall: idle for loan_idle_days (no accepted bounty, no served seat)
+            idle = np.flatnonzero(active[:n_tot] & (loan_amt[:n_tot] > 0) & (t - last_act[:n_tot] >= p["loan_idle_days"]))
+            for i in idle:
+                back, bond[i], unrec = loan_recall_int(bond[i], loan_amt[i])
+                ledger_move(L, "indexers", "reserve", back)
+                lo["out"] -= loan_amt[i]
+                lo["recalled"] += back
+                lo["loss"] += unrec
+                loan_amt[i] = 0.0
 
         # ---- founder distribution: grants to deliverers, pro rata to routes delivered today
         if p["schedule"] == "matched":
@@ -819,6 +1345,8 @@ def run(p, seed, attacks=True):
             fill = np.minimum(amt, need)
             bond[:n_tot] += fill
             rest = amt - fill
+            if loan_on:
+                rest = repay(rest)                           # loans are repaid first from later bounty UNB
             s_amt = rest.sum() * p["sell_share"]
             free[:n_tot] += rest * (1 - p["sell_share"])
             ledger_move(L, "indexers", "sell_queue", s_amt)
@@ -826,13 +1354,24 @@ def run(p, seed, attacks=True):
         earn_usd += reward_honest * px
         earn_hist.append(earn_usd)
 
+        # ---- change 1: burn-tied seat requirements, top-ups, grace and reassignment
+        if seat_on:
+            seat_day(t, paid_hist)
+
         # ---- sales: vested earnings, leavers' unbonded UNB, founder variant
         if sell_q[t] > 0:
             sell(sell_q[t], "sell_queue")
         if keep_q[t] > 0:
             ledger_move(L, "unbond_queue", "exidx", keep_q[t])
         if p["founder_sell_month"] > 0:
-            sell(L["founder_wallet"] * p["founder_sell_month"] / DAYS_M, "founder_wallet")
+            amt = L["founder_wallet"] * p["founder_sell_month"] / DAYS_M
+            if p["earmark"]:          # change 3: only the founder's own part, as it vests (Lean founder_split)
+                own_vested = own_total * (0.0 if mi < p["treasury_cliff"]           # float twin of vested_int
+                                          else min(1.0, (mi - p["treasury_cliff"]) / p["treasury_linear"]))
+                amt = min(amt, max(0.0, L["founder_wallet"] - (D_total - fdist)), max(0.0, own_vested - founder_sold))
+            if amt > 0:
+                sell(amt, "founder_wallet")
+                founder_sold += amt
 
         # ---- treasury vesting is bookkeeping only (it never sells)
 
@@ -845,6 +1384,19 @@ def run(p, seed, attacks=True):
         nl = min(C, int(poisson.ppf(u_leave[t], lam_l))) if lam_l > 0 else 0
         if nl > 0:
             ids = rng_pick.choice(np.flatnonzero(active[:n_tot]), nl, replace=False)
+            if loan_on and loan_amt[ids].sum() > 0:          # a leaver's bond repays its loan first
+                for i in ids[loan_amt[ids] > 0]:
+                    back, rest_b, unrec = loan_recall_int(bond[i] + free[i], loan_amt[i])
+                    ledger_move(L, "indexers", "reserve", back)
+                    lo["out"] -= loan_amt[i]
+                    lo["recalled"] += back
+                    lo["loss"] += unrec
+                    loan_amt[i] = 0.0
+                    bond[i], free[i] = rest_b, 0.0
+            if seat_on:
+                cnt_i[ids] = 0
+                load_i[ids] = 0.0
+                short_i[ids] = 0
             amt = bond[ids].sum() + free[ids].sum()
             active[ids] = False
             bond[ids] = 0
@@ -907,14 +1459,18 @@ def run(p, seed, attacks=True):
             if want < fseats:
                 per_seat = L["founder_bonded"] / fseats
                 ledger_move(L, "founder_bonded", "founder_wallet", per_seat * (fseats - want))
+                if seat_on:
+                    cnt_f[want:fseats] = 0       # the handed-over positions' seats pass to the new holders
                 fseats = want
 
-        # ---- newcomer cohorts: did bounty UNB alone fill the bond within 30 days?
+        # ---- newcomer cohorts: did bounty UNB alone fill the bond within 30 days? (and: bonded by any means)
         ev = (jday[:n_tot] == t - 30)
         if ev.any():
             cm = min(M, int((t - 30) / DAYS_M))
             coh_cnt[cm] += ev.sum()
             coh_succ[cm] += (ev & (rew30[:n_tot] >= target[:n_tot] * (1 - 1e-9))).sum()
+            coh_bond[cm] += (ev & active[:n_tot] & (bond[:n_tot] >= target[:n_tot] * (1 - 1e-9))).sum()
+            coh_loan[cm] += (ev & borrowed[:n_tot]).sum()
         outside_min = min(outside_min, L["outside"])
 
         # ---- monthly snapshot
@@ -971,12 +1527,52 @@ def run(p, seed, attacks=True):
                         + max(0.0, L["outside"]))
             snaps["crash_feasible"][m] = held_out / (x * (math.sqrt(5) - 1))
             snaps["outside_min"][m] = outside_min
+            # proposal metrics (changes 1-3)
+            b30 = float(sum(burn_hist))
+            unit = p["seat_m"] * b30
+            snaps["burn30"][m] = b30
+            snaps["honest_locked"][m] = L["founder_bonded"] + float(ib.sum())
+            snaps["founder_topup"][m] = seat_st["topup"]
+            snaps["seat_reassigned"][m] = seat_st["reassigned"]
+            snaps["busy_reassigned"][m] = seat_st["busy_reassigned"]
+            held_load = (float(load_i[:n_tot][full].sum()) + LF) if seat_on else 5.0
+            snaps["vacant_share"][m] = seat_st["vacant_load"] / max(held_load + seat_st["vacant_load"], 1e-12)
+            snaps["founder_bonded_unb"][m] = L["founder_bonded"]
+            snaps["positions"][m] = Hpos
+            snaps["seat_bought_usd"][m] = seat_st["bought_usd"]
+            if seat_on:
+                lds = np.concatenate([load_i[:n_tot][full], cnt_f[:fseats] @ sh_pad if fseats > 0 else []])
+                reqs = np.maximum(B, unit * lds) if lds.size else np.array([B])
+                snaps["honest_req"][m] = (float(np.maximum(target[:n_tot][full], unit * load_i[:n_tot][full]).sum())
+                                          + (float(np.maximum(fseat_base, unit * (cnt_f[:fseats] @ sh_pad)).sum())
+                                             if fseats > 0 else 0.0))
+                snaps["newcomer_req_usd"][m] = float(np.mean(reqs)) * px
+                snaps["newcomer_req_p90_usd"][m] = float(np.percentile(reqs, 90)) * px
+            else:
+                snaps["honest_req"][m] = snaps["honest_locked"][m]
+                snaps["newcomer_req_usd"][m] = B * px
+                snaps["newcomer_req_p90_usd"][m] = B * px
+            snaps["loans_out"][m] = lo["out"] / reserve0
+            snaps["loans_issued"][m] = lo["issued"]
+            snaps["loans_n"][m] = lo["n"]
+            snaps["loan_recalled"][m] = lo["recalled"]
+            snaps["loan_loss"][m] = (lo["loss"] + lo["burned"]) / reserve0
+            snaps["founder_sold"][m] = founder_sold
+            assert abs(L["reserve"] + reserve_out + lo["out"] + lo["loss"] + lo["burned"] - reserve0) <= 1e-6 * reserve0, \
+                "reserve accounting: balance + paid + lent + lost != allocation"
             if attacks:
                 st = {"x": x, "y": y, "B": B, "window": list(window), "organic": float(np.mean(joins_hist)) if joins_hist
-                      else 0.0, "Hpos": Hpos, "S_h": S_h, "R": R, "paid_month": snaps["paid_month"][m], "circ": circ}
+                      else 0.0, "Hpos": Hpos, "S_h": S_h, "R": R, "paid_month": snaps["paid_month"][m], "circ": circ,
+                      "burn30": b30, "top_share": top_share if seat_on else route_bands(R, p["route_zipf_s"])[3],
+                      "post_day": min(p["reserve_budget_day"], L["reserve"]) / A,
+                      "cap_day": int(act.sum()) * p["routes_per_indexer"] / DAYS_M,
+                      "fdir": p["phase"] == "A" or (p["phase"] == "C" and mi < p["phase_T"]),
+                      "reserve": L["reserve"], "loans_out": lo["out"]}
                 for k, v in attack_metrics(p, st).items():
                     atk.setdefault(k, np.full(M + 1, np.nan))[m] = v
             ledger_check(L)
+            if seat_on:
+                resample_seats()
 
     # ---- end-of-run invariants (coordinator: supply conserved; reserve outflow never above 20%)
     ledger_check(L)
@@ -984,10 +1580,17 @@ def run(p, seed, attacks=True):
     assert L["burned"] >= 0
     with np.errstate(invalid="ignore", divide="ignore"):
         snaps["newcomer_fill"] = np.where(coh_cnt > 0, coh_succ / np.maximum(coh_cnt, 1), np.nan)
+        snaps["newcomer_bonded"] = np.where(coh_cnt > 0, coh_bond / np.maximum(coh_cnt, 1), np.nan)
+        snaps["newcomer_loan"] = np.where(coh_cnt > 0, coh_loan / np.maximum(coh_cnt, 1), np.nan)
+    if p["founder_sell_month"] == 0:
+        assert founder_sold == 0.0, "founder sold with no sell variant"
     out = {k: v for k, v in snaps.items()}
     out.update(atk)
     out["_final"] = {"burned": L["burned"], "reserve_out": reserve_out, "fees_usdc": fees_usdc, "D_total": D_total,
-                     "farmer_rew": farmer_rew_total, "n_indexers_ever": n_tot, "outside_min": outside_min}
+                     "farmer_rew": farmer_rew_total, "n_indexers_ever": n_tot, "outside_min": outside_min,
+                     "founder_sold": founder_sold, "loans_issued": lo["issued"], "loans_n": lo["n"],
+                     "loan_recalled": lo["recalled"], "loan_repaid": lo["repaid"], "loan_loss": lo["loss"] + lo["burned"],
+                     "seat_reassigned": seat_st["reassigned"], "busy_reassigned": seat_st["busy_reassigned"]}
     return out
 
 

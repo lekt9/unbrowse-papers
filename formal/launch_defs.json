@@ -1,5 +1,5 @@
 {
-  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
+  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
   "conventions": {
     "integers": "All quantities are non-negative integers in a token's smallest unit (UNB for ledger, schedules, bond and rewards; USDC for the pool's USDC side and fees). Shares are basis points (10000 = 100%).",
     "div(a, b)": "Floor division a // b, and 0 when b == 0 (Lean's Nat division).",
@@ -119,6 +119,80 @@
       "proposed": {"minLines": 20, "capBps": 2500, "tauBps": 1000}
     }
   },
+  "seat_bond": {
+    "status": "proposed 27 Oct 2026 (UnbLaunch section 7); nothing adopted",
+    "lean": "UnbLaunch.unbOut, UnbLaunch.Burn, UnbLaunch.burnedIn, UnbLaunch.seatReq, UnbLaunch.walletReq, UnbLaunch.seatEpoch, UnbLaunch.seatRun",
+    "params": ["fee (pool fee, bps)", "floor (UNB)", "m (bps of burned30)", "win (days, 30)", "grace (epochs)"],
+    "burnShare": {"lean": "Unb.burnShare", "params": ["p (USDC fee)"], "expr": "sub(sub(sub(sub(p, div(p * 5500, 10000)), div(p * 3000, 10000)), div(p * 500, 10000)), div(p * 500, 10000))"},
+    "unbOut": {"params": ["fee", "x (UNB in pool)", "y (USDC in pool)", "i (USDC in)"], "expr": "div(x * ((10000 - fee) * i), 10000 * y + (10000 - fee) * i)", "notes": "The most UNB the pool's kCheck accepts for i USDC in (unbOut_iff, needs y > 0); after the swap x' = x - out, y' = y + i."},
+    "burn_unb": "unbOut(fee, x, y, burnShare(p)) for each fee p, at the pool's reserves (x, y) when its burn share was swapped",
+    "burned30": "sum of burn_unb over the route's fees paid on a day t with t <= now < t + win",
+    "seatReq": {"params": ["floor", "m", "burned30"], "expr": "max(floor, div(burned30 * m, 10000))"},
+    "walletReq": "sum of seatReq over the seats the wallet holds",
+    "seat_epoch": {
+      "state": "holder, bond, short (the epoch the holder first fell short, or none), gen (times reassigned)",
+      "rule": "at epoch t with requirement req: if bond >= req then short = none; else start = short if set else t; if t - start <= grace then short = start (kept); else the seat goes to the next holder with its bond, short = none, gen += 1, and the old holder's whole bond is returned",
+      "topUp": "bond += x"
+    },
+    "notes": "Countercyclical along the pool's path: with x' >= x and y' <= y, unbOut(fee, x', y', i) >= unbOut(fee, x, y, i) (unbOut_antitone_price). Price alone does not decide it: a lower price in a much shallower pool can return less (shallower_pool_can_return_less)."
+  },
+  "starter_loans": {
+    "status": "proposed 27 Oct 2026 (UnbLaunch section 8); nothing adopted",
+    "lean": "UnbLaunch.Book, UnbLaunch.bstep, UnbLaunch.brun, UnbLaunch.capOf; ledger: UnbLaunch.LSupply, UnbLaunch.llstep, UnbLaunch.BEv.toOps",
+    "params": ["minAcc (accepted bounties, proposed 3)", "capBps (proposed 3000)", "budget (UNB per day)", "idle (days, proposed 14)", "R0 (the reserve)"],
+    "state": "reserve, out (outstanding total), owed[w], accepted[w], lastActive[w], now (day), dayIssued, rewards (gross), loanBurned; start: reserve = R0, everything else 0",
+    "capOf": {"params": ["capBps", "reserve"], "expr": "div(reserve * capBps, 10000)"},
+    "bounty(w, r)": {
+      "repay": "p = min(r, owed[w])",
+      "guard": "r <= reserve and owed[w] <= out and out - p <= capOf(capBps, reserve - r + p)",
+      "effect": "reserve = reserve - r + p; out -= p; owed[w] -= p; accepted[w] += 1; lastActive[w] = now; rewards += r; the wallet receives r - p (and p of its lent bond becomes its own)",
+      "otherwise": "nothing happens"
+    },
+    "issue(w, x)": {
+      "guard": "accepted[w] >= minAcc and owed[w] == 0 and x <= reserve and dayIssued + x <= budget and out + x <= capOf(capBps, reserve - x)",
+      "effect": "reserve -= x; out += x; owed[w] = x; dayIssued += x; lastActive[w] = now"
+    },
+    "recallIdle(w)": {"guard": "now - lastActive[w] >= idle and owed[w] <= out", "effect": "reserve += owed[w]; out -= owed[w]; owed[w] = 0"},
+    "fraud(w)": {"guard": "owed[w] <= out", "effect": "loanBurned += owed[w]; out -= owed[w]; owed[w] = 0"},
+    "active(w)": "lastActive[w] = now",
+    "day": "now += 1; dayIssued = 0",
+    "ledger_ops": "bounty -> reward(r) then repay(p); issue -> lend(x); recallIdle -> recallLoan(owed[w]); fraud -> burnLoan(owed[w]). lend: reserve -> lent; repay: wallets -> reserve and lent -> bonded; recallLoan: lent -> reserve; burnLoan: lent -> burned",
+    "invariants_proved": [
+      "reserve + out + loanBurned + rewards is constant; from R0: reserve + out + loanBurned = R0 - rewards (bstep_conserves, book_from_reserve); on the ledger, rewards paid <= div(S * reserveBps, 10000) still (reserve_outflow_le_allocation_loans)",
+      "out <= capOf(capBps, reserve) (loans_within_cap)",
+      "owed[w] > 0 implies accepted[w] >= minAcc (loan_needs_accepted)",
+      "issued between two day events <= budget (day_issue_le_budget)",
+      "out == sum of owed (out_eq_sum_owed)"
+    ],
+    "notes": "A reward is paid only if the cap still holds after it (unguarded_reward_breaks_cap): while loans sit at the cap, rewards wait for repayments or recalls."
+  },
+  "founder_split": {
+    "status": "proposed 27 Oct 2026 (UnbLaunch section 9); nothing adopted",
+    "lean": "UnbLaunch.ESupply, UnbLaunch.estep, UnbLaunch.erun, UnbLaunch.splitFounder, Unb.treasuryVested",
+    "accounts": ["em", "emBonded", "own", "pool", "indexers", "bonded", "burned"],
+    "counters": "released (own UNB released so far), now (month)",
+    "splitFounder": {"params": ["F (founder allocation)", "earmarkBps"], "earmarked": "div(F * earmarkBps, 10000)", "own": "sub(F, div(F * earmarkBps, 10000))"},
+    "treasuryVested": {"params": ["total", "cliff", "dur", "t"], "expr": "0 if t < cliff else min(total, div(total * (t - cliff), dur))"},
+    "operations": {
+      "rule": "Each moves x from 'from' to 'to' if x <= balance[from], else nothing; own releases also need released + x <= treasuryVested(total, cliff, dur, now), and add x to released",
+      "emReward":   {"from": "em",       "to": "indexers", "counts_as": "earmarked to indexers"},
+      "emLock":     {"from": "em",       "to": "emBonded"},
+      "emUnlock":   {"from": "emBonded", "to": "em"},
+      "emHandover": {"from": "emBonded", "to": "bonded",   "counts_as": "earmarked to indexers (the seat's bond becomes the new holder's)"},
+      "emForfeit":  {"from": "emBonded", "to": "burned",   "counts_as": "earmarked burned (fraud proof against a founder seat)"},
+      "ownSell":    {"from": "own",      "to": "pool",     "vested": true},
+      "ownGive":    {"from": "own",      "to": "indexers", "vested": true},
+      "buy": {"from": "pool", "to": "indexers"}, "sell": {"from": "indexers", "to": "pool"}, "burnFee": {"from": "pool", "to": "burned"},
+      "lock": {"from": "indexers", "to": "bonded"}, "unlock": {"from": "bonded", "to": "indexers"}, "forfeit": {"from": "bonded", "to": "burned"},
+      "tick": "now += 1"
+    },
+    "invariants_proved": [
+      "total constant (erun_total)",
+      "earmarked(end) + to indexers + burned = earmarked(start); earmarked never grows (earmarked_only_to_indexers, earmarked_never_grows)",
+      "pool(end) + pool out = pool(start) + wallets' sells + own sells: nothing from earmarked (pool_never_from_earmarked, earmark_never_to_pool)",
+      "released <= treasuryVested(total, cliff, dur, now); 0 before the cliff (own_released_le_vested)"
+    ]
+  },
   "test_vectors": {
     "note": "Computed by Lean (#eval / decide) from the definitions above.",
     "closePrice": [
@@ -172,6 +246,54 @@
        "ops": [["distribute", 10], ["reward", 5], ["founderLock", 20], ["founderForfeit", 5], ["buy", 30], ["burnFee", 7], ["sell", 1000]],
        "out": {"founder": 570, "founderBonded": 15, "reserve": 195, "treasury": 100, "pool": 63, "indexers": 45, "bonded": 0, "burned": 12},
        "rewardsPaid": 5, "distributed": 15, "note": "sell 1000 exceeds the indexers' 45, so it does nothing"}
+    ],
+    "unbOut": [
+      {"fee": 0, "x": 1000000, "y": 1000000, "i": 1000000, "out": 500000},
+      {"fee": 0, "x": 10, "y": 1, "i": 1000000, "out": 9},
+      {"fee": 400, "x": 100000000, "y": 10000000, "i": 50000, "out": 477707},
+      {"fee": 400, "x": 120000000, "y": 8000000, "i": 50000, "out": 715705},
+      {"fee": 300, "x": 1000000000, "y": 2000000, "i": 0, "out": 0}
+    ],
+    "burnShare": [
+      {"p": 1000000, "out": 50000}, {"p": 19, "out": 4}, {"p": 12345, "out": 619}
+    ],
+    "burned30": [
+      {"fee": 400, "now": 40, "win": 30,
+       "burns": [{"t": 5, "p": 1000000, "x": 100000000, "y": 10000000}, {"t": 15, "p": 2000000, "x": 100000000, "y": 10000000}, {"t": 40, "p": 3000000, "x": 90000000, "y": 11000000}],
+       "burn_unb": [477707, 950871, 1162957], "burned30": 2113828,
+       "seatReq": [{"floor": 1000, "m": 20000, "out": 4227656}, {"floor": 50000, "m": 20000, "out": 4227656}],
+       "after_price_fall": {"x": "2x", "y": "div(y, 2)", "burned30": 8360147, "seatReq_floor_1000_m_20000": 16720294}}
+    ],
+    "walletReq": [
+      {"floor": 1000, "m": 20000, "burned30_per_seat": [0, 500, 100000], "out": 202000}
+    ],
+    "seat_run": [
+      {"grace": 2, "start": {"holder": 1, "bond": 300, "short": null, "gen": 0},
+       "events": [["epoch", 0, 100, 7, 0], ["epoch", 1, 500, 7, 900], ["epoch", 2, 500, 7, 900], ["epoch", 3, 500, 7, 900], ["epoch", 4, 500, 7, 900], ["topUp", 50]],
+       "event_fields": "epoch: t, req, next holder, next holder's bond",
+       "out": {"holder": 7, "bond": 950, "short": null, "gen": 1}, "returned_to_old_holders": 300,
+       "note": "short from epoch 1; kept at 2 and 3 (within grace 2); reassigned at 4 with its 300 returned"}
+    ],
+    "starter_loans": [
+      {"rules": {"minAcc": 3, "capBps": 3000, "budget": 400, "idle": 14}, "R0": 10000,
+       "events": [["bounty", 1, 100], ["bounty", 1, 100], ["issue", 1, 300], ["bounty", 1, 100], ["bounty", 1, 100], ["issue", 1, 300], ["issue", 2, 100], ["bounty", 1, 250], ["day"], ["issue", 1, 1000]],
+       "after_each": "[reserve, out, owed[1], accepted[1], dayIssued, rewards, loanBurned]",
+       "out": [[9900, 0, 0, 1, 0, 100, 0], [9800, 0, 0, 2, 0, 200, 0], [9800, 0, 0, 2, 0, 200, 0], [9700, 0, 0, 3, 0, 300, 0], [9600, 0, 0, 4, 0, 400, 0], [9300, 300, 300, 4, 300, 400, 0], [9300, 300, 300, 4, 300, 400, 0], [9300, 50, 50, 5, 300, 650, 0], [9300, 50, 50, 5, 0, 650, 0], [9300, 50, 50, 5, 0, 650, 0]],
+       "note": "the first issue is refused (2 accepted); wallet 2 is refused (0 accepted); the 250 bounty repays 250 of 300 and pays the wallet 0; the last issue is refused (debt outstanding)"},
+      {"rules": {"minAcc": 3, "capBps": 3000, "budget": 400, "idle": 14}, "R0": 10000,
+       "events": "bounty(4, 10) x3, issue(4, 200), day x14, recallIdle(4)",
+       "out": {"reserve": 9970, "out": 0, "owed[4]": 0, "rewards": 30, "loanBurned": 0},
+       "with_fraud(4)_instead_of_recall": {"loanBurned": 200, "owed[4]": 0}}
+    ],
+    "founder_split": [
+      {"vest": {"total": 1000000, "cliff": 12, "dur": 36},
+       "treasuryVested_t0_to_t19": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27777, 55555, 83333, 111111, 138888, 166666, 194444],
+       "start": {"em": 5000000, "emBonded": 0, "own": 1000000, "released": 0, "pool": 2000000, "indexers": 0, "bonded": 0, "burned": 0, "now": 0},
+       "ops": "emReward 1000, emLock 50000, emHandover 20000, emForfeit 5000, ownSell 1, tick x13, ownSell 27777, ownSell 1, tick, ownGive 27778, sell 500, buy 100",
+       "out": {"em": 4949000, "emBonded": 25000, "own": 944445, "released": 55555, "pool": 2028177, "indexers": 28378, "bonded": 20000, "burned": 5000, "now": 14},
+       "earmarked_to_indexers": 21000, "earmarked_burned": 5000, "pool_in_from_wallets": 500, "pool_in_from_own": 27777, "pool_out": 100,
+       "note": "ownSell 1 at month 0 and ownSell 1 at month 13 (after 27777 of 27777 vested) are refused"},
+      {"splitFounder": {"F": 600000000, "earmarkBps": 5000, "earmarked": 300000000, "own": 300000000}}
     ]
   }
 }
