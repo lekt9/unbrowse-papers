@@ -33,6 +33,7 @@ D, L, C, F, S, ROT, ATT = 0, 1, 2, 3, 4, 5, 6
 STRAT_NAMES = ["diligent", "lazy", "copier", "false_failer", "spot_checker"]
 # lab route kinds
 DEMOTE, KEEP, WASH, WASHCTL = 0, 1, 2, 3
+CHAL = 4            # challenger lab (time-to-switch), off unless chal_routes > 0
 
 # ---------------------------------------------------------------------------
 # Parameters: value, label, source. Labels: MEASURED, DOCUMENTED, EXTERNAL
@@ -108,6 +109,12 @@ PARAMS = {
     "wash_k": (10, "ASSUMPTION", "self-payment wallets per wash route"),
     "wash_start": (60, "MODEL", "wash trading starts"),
     "rerun_cost": (0.001, "MEASURED", "proxy: $0.0010 browser time per kept route (sim/rebuild-2026-10-26)"),
+    # gap fixes (M20, M21; added 27 Oct 2026). Defaults leave M0-M19 runs unchanged.
+    "link_recall": (0.5, "ASSUMPTION", "share of attacker-created wallets the payment graph links to their owner (2 hops); swept 0-0.95"),
+    "chal_routes": (0, "MODEL", "challenger lab routes (0 = off; the switch stage uses 12)"),
+    "chal_fail": (0.15, "ASSUMPTION", "intrinsic mechanical failure rate of the incumbent entries on a challenger route"),
+    "chal_gains": ((0.0, 0.05, 0.10), "MODEL", "how much lower the challenger's failure rate is (points), round-robin over challenger routes"),
+    "chal_start": (60, "MODEL", "day the challenger is listed"),
 }
 
 
@@ -157,6 +164,12 @@ class Mechanism:
     def new_version(self, sim, e): pass            # entries e got a new version
     def state_change(self, sim, e): pass           # entries e changed state by drift
     def summary(self, sim): return {}
+    # hooks added for M20/M21; the defaults change nothing and draw no random numbers
+    def filter_reports(self, sim, rep): pass       # edit rep["cnt"]/rep["w"] before reputation is updated
+    def rank_scores(self, sim, sc): return None    # array (E,) used for ordering, or None
+    def reorder(self, sim, ci, r, cand): return None   # new candidate order (n, K), or None
+    verified_bad = False     # bad ratings count only from verified persons (attack cost: buy verified identities)
+    id_cost = None           # dollars per verified identity when verified_bad
 
     def attacker_mult(self, sim):
         """Multiplier a fresh attacker wallet starts with."""
@@ -182,6 +195,7 @@ class Sim:
         P.update(params or {})
         self.P = P = NS(P)
         self.rng = rng = np.random.default_rng(seed)
+        self.seed = seed
         self.mechs = list(mechs)
         self.hides_votes = any(m.hides_votes for m in self.mechs)
         self.bribe_proof = any(m.bribe_proof for m in self.mechs)
@@ -215,6 +229,14 @@ class Sim:
         for r, (kind, pub, k) in zip(lab_idx, lab):
             self.lab_kind[r], self.lab_k[r], self.route_pub[r], self.is_lab[r] = kind, k, pub, True
         pop[lab_idx] = np.median(pop)
+        self.chal_idx = np.zeros(0, int)
+        if int(P.chal_routes) > 0:      # separate generator: the main stream is untouched
+            rc = np.random.default_rng([seed, 11])
+            free = np.flatnonzero(~self.is_lab)
+            self.chal_idx = rc.choice(free, int(P.chal_routes), replace=False)
+            pop[self.chal_idx] = np.median(pop)
+            self.is_lab[self.chal_idx] = True
+            self.lab_kind[self.chal_idx] = CHAL
         self.pop = pop / pop.sum()
         self.cum = np.cumsum(self.pop)
         self.lab_routes = lab_idx
@@ -228,6 +250,17 @@ class Sim:
         self.state[self.e_lab] = GOOD
         wash_slot = np.isin(self.e_route, lab_idx[np.isin(self.lab_kind[lab_idx], (WASH, WASHCTL))]) & (np.arange(E) % K == 1)
         self.state[wash_slot] = OFF
+        self.f_int = np.zeros(E)
+        self.f_any = self.chal_idx.size > 0
+        if self.f_any:
+            ce = (self.chal_idx[:, None] * K + np.arange(K)).ravel()
+            self.f_int[ce] = P.chal_fail
+            self.chal_e = self.chal_idx * K + 1
+            self.state[self.chal_e] = OFF
+            g = list(P.chal_gains)
+            self.chal_gain = np.array([g[i % len(g)] for i in range(self.chal_idx.size)])
+            self.chal_top = np.zeros((int(P.days), self.chal_idx.size))
+            self.rng_chal = np.random.default_rng([seed, 12])
         self.version = np.arange(E, dtype=np.int64)
         self.next_ver = E
         self.A = np.zeros(E); self.B = np.zeros(E)
@@ -328,6 +361,14 @@ class Sim:
         self.wash_route_calls = {WASH: 0.0, WASHCTL: 0.0}
         self.wash_faked = 0.0
         self.w_bribe = 1.0
+        self.w_bribe_verified = 0.0
+        # attacker wallets the payment graph links to their owner (separate generator)
+        self.rng_link = np.random.default_rng([seed, 7])
+        self.att_det = self.rng_link.random(N) < P.link_recall
+        self.att_det[:M] = False
+        self.rank_hook = any(type(m).rank_scores is not Mechanism.rank_scores for m in self.mechs)
+        self.reorder_hook = any(type(m).reorder is not Mechanism.reorder for m in self.mechs)
+        self.filter_hook = any(type(m).filter_reports is not Mechanism.filter_reports for m in self.mechs)
         self.day = 0
         self.t = 0.0
         self.top_mask = np.zeros(E, bool)
@@ -402,6 +443,8 @@ class Sim:
             self.spend[idx] = 0.0
             self.sites[idx] = 0
         self.identities[idx] += 1
+        if not ordinary:
+            self.att_det[idx] = self.rng_link.random(idx.size) < self.P.link_recall
         for m in self.mechs:
             m.reset(self, idx)
 
@@ -469,10 +512,11 @@ class Sim:
         # lab events
         if day == P.attack_start:
             sc = self.scores()
+            rsc = self._rank(sc) if self.rank_hook else sc
             for r in self.lab_routes:
                 if self.lab_kind[r] in (DEMOTE, KEEP):
                     es = np.arange(r * self.K, (r + 1) * self.K)
-                    t = es[np.argmax(sc[es])]
+                    t = es[np.argmax(rsc[es])]
                     self.target[r] = t
                     self.target_score0[r] = sc[t]
                     if self.lab_kind[r] == KEEP:
@@ -497,6 +541,10 @@ class Sim:
             for m in self.mechs:
                 m.reset(self, np.flatnonzero(sel))
 
+        if self.f_any and day == P.chal_start:
+            self.new_version(self.chal_e)
+            self.state[self.chal_e] = GOOD
+            self.f_int[self.chal_e] = P.chal_fail - self.chal_gain
         # drift
         ev = (self.rng.random(self.R) < P.hazard) & ~self.is_lab
         if ev.any():
@@ -530,6 +578,8 @@ class Sim:
         n = ci.size
         sg = self.strat[ci]
         mf = st == BROKEN
+        if self.f_any:
+            mf = mf | (self.rng_chal.random(n) < self.f_int[e])
         env = (rng.random(n) < self.f_env[ci]) if env_on else np.zeros(n, bool)
         ok = ~mf & ~env
         sub = st == SUBTLE
@@ -570,13 +620,17 @@ class Sim:
         p = P.price
         meas = self.measuring()
         sc = self.scores()
-        noisy = sc + rng.random(self.E) * 1e-6
+        rsc = self._rank(sc) if self.rank_hook else sc
+        noisy = rsc + rng.random(self.E) * 1e-6
         order = np.argsort(-noisy.reshape(R, K), axis=1) + (np.arange(R) * K)[:, None]
         top = order[:, 0]
+        self.top_route = top
         self.top_mask[:] = False
         self.top_mask[top] = True
         self._track_episodes(top)
         self._track_lab(top, sc)
+        if self.f_any:
+            self.chal_top[self.day] += (top[self.chal_idx] == self.chal_e) / self.S
 
         n = rng.poisson(M * P.calls_per_day / self.S)
         ci = rng.integers(M, size=n)
@@ -586,11 +640,18 @@ class Sim:
             loc_s = noisy[cand] * self.loc[ci[:, None], cand]
             cand = np.take_along_axis(cand, np.argsort(-loc_s, axis=1), axis=1)
         ex = np.flatnonzero(rng.random(n) < P.explore)
+        self._xp = np.zeros(n, bool)
+        self._xp[ex] = True
         if ex.size:
             j = rng.integers(K, size=ex.size)
             a0 = cand[ex, 0].copy()
             cand[ex, 0] = cand[ex, j]
             cand[ex, j] = a0
+        if self.reorder_hook:
+            for m in self.mechs:
+                x = m.reorder(self, ci, r, cand)
+                if x is not None:
+                    cand = x
         for m in self.mechs:
             m.phantom(self, ci, cand[:, 0])
 
@@ -661,7 +722,9 @@ class Sim:
             reps.append(dict(e=e, ver=self.version[e], c=c, bad=bad,
                              cnt=bad & (self.verified[c] | (not P.verified_rule)),
                              w=self.weight[c], st=st, ok=res.ok, mf=res.mf, lie=res.lie, det=res.det,
-                             att=np.zeros(c.size, bool), sc=sc[e], rt=rt, paid=pay))
+                             att=np.zeros(c.size, bool), sc=sc[e], rt=rt, paid=pay,
+                             xp=self._xp[idx] if a == 0 else np.zeros(c.size, bool),
+                             void=np.zeros(c.size, bool)))
             # wash/control organic revenue tracking
             lk = self.lab_kind[self.e_route[e]]
             for kind in (WASH, WASHCTL):
@@ -703,9 +766,13 @@ class Sim:
             reps.append(dict(e=e, ver=self.version[e], c=aidx, bad=bad, cnt=bad.copy(),
                              w=self.weight[aidx], st=st, ok=np.ones(n_a, bool), mf=np.zeros(n_a, bool),
                              lie=np.zeros(n_a, bool), det=np.zeros(n_a, bool), att=np.ones(n_a, bool),
-                             sc=sc[e], rt=np.ones(n_a, bool), paid=np.full(n_a, p)))
+                             sc=sc[e], rt=np.ones(n_a, bool), paid=np.full(n_a, p),
+                             xp=np.zeros(n_a, bool), void=np.zeros(n_a, bool)))
         rep = _concat(reps)
         if rep is not None:
+            if self.filter_hook:
+                for m in self.mechs:
+                    m.filter_reports(self, rep)
             self._apply(rep)
             for m in self.mechs:
                 m.on_reports(self, rep)
@@ -713,6 +780,13 @@ class Sim:
         dd = self.dd
         for arr in (self.A, self.B, self.vg, self.vb, self.mpg, self.mpb):
             arr *= dd
+
+    def _rank(self, sc):
+        for m in self.mechs:
+            x = m.rank_scores(self, sc)
+            if x is not None:
+                sc = x
+        return sc
 
     def _apply(self, rep):
         E = self.E
@@ -881,6 +955,7 @@ class Sim:
             bounty_contrib=mx.bounty_contrib / max(mx.contrib_paid, 1e-12),
             lab=lab,
             w_bribe=self.w_bribe,
+            w_bribe_verified=self.w_bribe_verified,
             wash=dict(faked=self.wash_faked, pay=getattr(self, "_wash_pay", 0.0),
                       rev_wash=self.wash_rev[WASH], rev_ctrl=self.wash_rev[WASHCTL],
                       pick_wash=self.wash_served[WASH] / max(wr[WASH], 1),
@@ -888,6 +963,8 @@ class Sim:
             start_mix=self.start_mix,
             mech={m.key: m.summary(self) for m in self.mechs},
         )
+        if self.f_any:
+            out["chal"] = dict(gain=self.chal_gain.tolist(), top=self.chal_top[int(P.chal_start):].T.tolist())
         return out
 
 
@@ -1865,6 +1942,293 @@ class M19(Mechanism):
     def setup(self, sim):
         sim._qs = self.p.q
         sim._gamma = self.p.gamma
+
+
+# ---------------------------------------------------------------------------
+# M20–M21: fixes for the two gaps the first round found (27 Oct 2026)
+# ---------------------------------------------------------------------------
+def _self_payer(sim, c):
+    """Attacker wallets paying their owner's own entry (keep and wash), linked by the graph."""
+    att = c >= sim.M
+    out = np.zeros(c.size, bool)
+    if att.any():
+        k = sim.att_kind[c[att]]
+        out[att] = sim.att_det[c[att]] & ((k == KEEP) | (k == WASH))
+    return out
+
+
+@register
+class M20(Mechanism):
+    """Incumbent-prior, rate-based ranking. Three switches, each measurable alone:
+    (a) rank by a weighted pass rate shrunk to a Beta(alpha0, beta0) prior, evidence capped at
+        n_cap so volume beyond a sufficient sample adds nothing; ties go to the earliest listing;
+    (b) incumbent prior: the default changes hands only when a daily one-sided test says the
+        challenger's pass rate beats the incumbent's by delta at confidence `conf` (posterior
+        normal approximation, the sequential-testing idea of Wald 1945); Thompson-sampled
+        exploration (share x_ts) gives challengers the uses the test needs; an incumbent whose
+        signed mechanical failures exceed `brk` of today's uses, or that is delisted, is replaced;
+    (c) self-paid uses add no evidence: wallets the payment graph links to the contributor
+        (probability link_recall) still pay but count for nothing.
+    Evidence: fails="uses" (default) counts every weighted use that ended without a pass, as the
+    core score does implicitly (a missing pass is missing A), plus attackers' counted bad ratings;
+    a report voided by M21's rebuttal drops out. fails="counted" uses only the core-counted bad
+    ratings and signed mechanical failures. c_mode="unlinked" (default) keeps uses from wallets
+    the graph does not link; c_mode="explore_only" keeps only uses the randomiser assigned
+    (Thompson draws over all entries), so self-paid uses never count whatever the recall."""
+    key = "M20"; title = "Incumbent prior, rate-based ranking"
+    defaults = dict(a=True, b=True, c=True, alpha0=2.0, beta0=2.0, n_cap=10.0, lam=0.9, delta=0.02,
+                    conf=0.95, x_ts=0.03, brk=0.5, brk_min=3, fails="uses", c_mode="unlinked")
+
+    def setup(self, sim):
+        from statistics import NormalDist
+        E = sim.E
+        self.ea = np.zeros(E); self.eb = np.zeros(E)
+        self.inc = np.full(sim.R, -1)
+        self.lam_s = self.p.lam ** (1.0 / sim.S)
+        self.zc = NormalDist().inv_cdf(self.p.conf)
+        self.d_use = np.zeros(E); self.d_mf = np.zeros(E)
+        self.tfloor = np.full(E, -np.inf)
+        self.m21 = next((m for m in sim.mechs if isinstance(m, M21) and m.p.c), None)
+        self.n = dict(switch=0, broken=0, delisted=0, excluded=0, ts_explore=0)
+
+    # -- evidence ----------------------------------------------------------
+    def filter_reports(self, sim, rep):
+        if not self.p.c:
+            return
+        x = _self_payer(sim, rep["c"])
+        if x.any():
+            rep["w"] = np.where(x, 0.0, rep["w"])
+            rep["cnt"] = rep["cnt"] & ~x
+            if sim.measuring():
+                self.n["excluded"] += int(x.sum())
+
+    def on_reports(self, sim, rep):
+        e, w, bad = rep["e"], rep["w"], rep["bad"]
+        fail = bad & ~rep["void"] & (rep["cnt"] | rep["mf"])
+        if self.p.fails == "uses":
+            fail |= bad & ~rep["void"] & ~rep["att"]
+        use = w > 0
+        if self.p.c and self.p.c_mode == "explore_only":
+            use &= rep["xp"]
+        E = sim.E
+        self.ea += np.bincount(e[use & ~bad], w[use & ~bad], minlength=E)
+        self.eb += np.bincount(e[use & fail], w[use & fail], minlength=E)
+        org = ~rep["att"]
+        self.d_use += np.bincount(e[org], minlength=E)
+        self.d_mf += np.bincount(e[org & rep["mf"]], minlength=E)
+        self.ea *= self.lam_s; self.eb *= self.lam_s
+        if self.p.b:
+            i = self.inc[self.inc >= 0]
+            brk = i[(self.d_use[i] >= self.p.brk_min) & (self.d_mf[i] > self.p.brk * self.d_use[i])]
+            if brk.size:
+                self._replace(sim, sim.e_route[brk], exclude=brk)
+                if sim.measuring():
+                    self.n["broken"] += int(brk.size)
+
+    def new_version(self, sim, e):
+        self.ea[e] = 0.0; self.eb[e] = 0.0; self.tfloor[e] = -np.inf
+
+    def _post(self):
+        n = self.ea + self.eb
+        m = (self.ea + self.p.alpha0) / (n + self.p.alpha0 + self.p.beta0)
+        v = m * (1 - m) / (n + self.p.alpha0 + self.p.beta0 + 1)
+        return m, v
+
+    def rate(self, sim):
+        a, b = self.ea, self.eb
+        n = a + b
+        if np.isfinite(self.p.n_cap):
+            f = np.where(n > self.p.n_cap, self.p.n_cap / np.maximum(n, 1e-12), 1.0)
+            a, b = a * f, b * f
+        r = (a + self.p.alpha0) / (a + b + self.p.alpha0 + self.p.beta0)
+        lo = np.argsort(np.argsort(sim.version.reshape(sim.R, sim.K), axis=1), axis=1).ravel()
+        return r - 1e-4 * lo                       # earliest listing wins exact ties
+
+    def _base(self, sim, sc):
+        base = self.rate(sim) if self.p.a else sc.copy()
+        base[sim.state == OFF] = -1.0
+        return base
+
+    def _replace(self, sim, routes, exclude=None):
+        """New incumbent = best live entry by the base score (excluding the old one)."""
+        base = self._base(sim, sim.scores()).reshape(sim.R, sim.K)[routes].copy()
+        if exclude is not None:
+            base[np.arange(routes.size), exclude - routes * sim.K] = -2.0
+        j = base.argmax(1)
+        self.inc[routes] = routes * sim.K + j
+
+    def rank_scores(self, sim, sc):
+        if not (self.p.a or self.p.b):
+            return None
+        base = self._base(sim, sc)
+        if self.p.a and self.m21 is not None and not self.p.b:
+            base = self.m21.clamp(sim, base)
+        if not self.p.b:
+            return base
+        lost = (self.inc < 0)
+        lost[self.inc >= 0] |= sim.state[self.inc[self.inc >= 0]] == OFF
+        if lost.any():
+            r = np.flatnonzero(lost)
+            if sim.measuring():
+                self.n["delisted"] += int((self.inc[r] >= 0).sum())
+            j = base.reshape(sim.R, sim.K)[r].argmax(1)
+            self.inc[r] = r * sim.K + j
+        out = base.copy()
+        out[self.inc] += 4.0
+        return out
+
+    # -- the daily switch test ---------------------------------------------
+    def epoch_start(self, sim):
+        self.d_use[:] = 0; self.d_mf[:] = 0
+        if not self.p.b or (self.inc < 0).any():
+            return
+        R, K = sim.R, sim.K
+        m, v = self._post()
+        if self.m21 is not None:
+            # hysteresis on the incumbent's estimate: it may fall at most Delta a day unless
+            # yesterday's failures were corroborated by k independent payers
+            hold = self.m21.corr_day < self.m21.p.k
+            m = np.where(hold & np.isfinite(self.tfloor), np.maximum(m, self.tfloor), m)
+            self.tfloor = m - self.m21.p.Delta
+        M, V = m.reshape(R, K), v.reshape(R, K)
+        mi, vi = m[self.inc], v[self.inc]
+        z = (M - mi[:, None] - self.p.delta) / np.sqrt(V + vi[:, None])
+        z[(sim.state == OFF).reshape(R, K)] = -np.inf
+        z[np.arange(R), self.inc - np.arange(R) * K] = -np.inf
+        j = z.argmax(1)
+        sw = z[np.arange(R), j] >= self.zc
+        if sw.any():
+            r = np.flatnonzero(sw)
+            self.inc[r] = r * K + j[r]
+            if sim.measuring():
+                self.n["switch"] += int(r.size)
+
+    # -- Thompson-sampled exploration --------------------------------------
+    def reorder(self, sim, ci, r, cand):
+        if not self.p.b or self.p.x_ts <= 0:
+            return None
+        rng = sim.rng
+        sel = np.flatnonzero(rng.random(ci.size) < self.p.x_ts)
+        if sel.size == 0:
+            return None
+        c = cand[sel]
+        th = rng.beta(self.ea[c] + self.p.alpha0, self.eb[c] + self.p.beta0)
+        dflt = sim.top_route[r[sel]]
+        excl = sim.state[c] == OFF
+        if not (self.p.c and self.p.c_mode == "explore_only"):
+            excl |= c == dflt[:, None]
+        th[excl] = -1.0
+        j = th.argmax(1)
+        ok = th[np.arange(sel.size), j] >= 0
+        sel, j = sel[ok], j[ok]
+        a0 = cand[sel, 0].copy()
+        cand[sel, 0] = cand[sel, j]
+        cand[sel, j] = a0
+        sim._xp[sel] = True
+        if sim.measuring():
+            self.n["ts_explore"] += int(sel.size)
+        return cand
+
+    def summary(self, sim):
+        return dict(self.n)
+
+
+@register
+class M21(Mechanism):
+    """Guards against cheap demotion of a good route. Three switches:
+    (a) the verified-person rule extended to bad ratings on paid lines (whitepaper Draft 58):
+        an attacker's bad rating counts only from a verified person, so each wallet is a bought
+        verified identity (id_cost) or a bribed verified payer. In the model ordinary payers'
+        bad ratings already count only when verified, so (a) changes the attack's price, not
+        the simulation;
+    (b) shape-hash rebuttal (after Visa Compelling Evidence 3.0): a mechanically passed bad
+        rating is void when another payer passed the same version in the same 6-h window (same
+        shape hash). Broken responses have a different hash and stand; subtly wrong responses
+        have the same hash as good ones, so a lazy pass voids a true semantic catch;
+        rebut_from="weighted" accepts only rebutting passes from payers whose mechanism weight
+        multiplier is >= 0.5 (e.g. not flagged by M3 canaries);
+    (c) hysteresis: the score in force may fall at most Delta a day unless that day's failures
+        come from >= k independent payers (attacker wallets the graph links count as one)."""
+    key = "M21"; title = "Demotion guards"
+    defaults = dict(a=True, b=True, c=True, rebut_from="any", Delta=0.02, k=3, id_cost=10.0)
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.verified_bad = bool(self.p.a)
+        self.id_cost = self.p.id_cost if self.p.a else None
+
+    def setup(self, sim):
+        E = sim.E
+        self.corr = np.zeros(E); self.corr_day = np.zeros(E)
+        self.grp = set()
+        self.floor = np.full(E, -np.inf); self.last = None
+        self.n = dict(void_att=0, void_good=0, void_subtle=0, kept_subtle=0, held=0)
+        self.m20b = any(isinstance(m, M20) and m.p.b for m in sim.mechs)
+        self.m20a = any(isinstance(m, M20) and m.p.a for m in sim.mechs)
+
+    def filter_reports(self, sim, rep):
+        if not self.p.b:
+            return
+        c, bad, ok = rep["c"], rep["bad"], rep["ok"]
+        elig = ~bad & ok & ~_self_payer(sim, c)
+        if self.p.rebut_from == "weighted":
+            elig &= sim.mult[c] >= 0.5
+        if not elig.any():
+            return
+        pv = np.unique(rep["ver"][elig])
+        cand = bad & ok & rep["cnt"]
+        void = cand & np.isin(rep["ver"], pv)
+        if sim.measuring():
+            st, att = rep["st"], rep["att"]
+            self.n["void_att"] += int((void & att).sum())
+            self.n["void_good"] += int((void & ~att & (st == GOOD)).sum())
+            self.n["void_subtle"] += int((void & ~att & (st == SUBTLE)).sum())
+            self.n["kept_subtle"] += int((cand & ~void & ~att & (st == SUBTLE)).sum())
+        rep["cnt"] = rep["cnt"] & ~void
+        rep["void"] = rep["void"] | void
+
+    def on_reports(self, sim, rep):
+        if not self.p.c:
+            return
+        e, c = rep["e"], rep["c"]
+        fail = rep["bad"] & (rep["cnt"] | rep["mf"])
+        att = c >= sim.M
+        ind = fail & (~att | ~sim.att_det[c])
+        self.corr += np.bincount(e[ind], minlength=sim.E)
+        lk = np.flatnonzero(fail & att & sim.att_det[c])
+        for i in lk:
+            key = (int(e[i]), int(sim.att_group[c[i]]))
+            if key not in self.grp:
+                self.grp.add(key)
+                self.corr[e[i]] += 1
+
+    def epoch_end(self, sim, rep):
+        self.corr_day = self.corr.copy()
+        self.corr[:] = 0
+        self.grp.clear()
+        if self.last is not None:
+            self.floor = self.last - self.p.Delta
+
+    def clamp(self, sim, sc):
+        hold = (self.corr < self.p.k) & np.isfinite(self.floor) & (sim.state != OFF)
+        out = np.where(hold, np.maximum(sc, self.floor), sc)
+        if sim.measuring():
+            self.n["held"] += int((hold & (out > sc)).sum())
+        self.last = out.copy()
+        return out
+
+    def rank_scores(self, sim, sc):
+        if not self.p.c or self.m20b or self.m20a:
+            return None                      # M20 applies the clamp itself
+        return self.clamp(sim, sc)
+
+    def new_version(self, sim, e):
+        self.floor[e] = -np.inf
+        if self.last is not None:
+            self.last[e] = -np.inf
+
+    def summary(self, sim):
+        return dict(self.n)
 
 
 # ---------------------------------------------------------------------------

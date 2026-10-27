@@ -1,19 +1,22 @@
 # Honest ratings and refund policing: agent-based simulation (27 Oct 2026)
 
-Compares mechanisms that make callers report honestly whether a route worked, and that police the earned refund right. Baseline is Whitepaper Draft 57 (`src/whitepaper.html` §4 step 3–5, §10 "Rating", A5, A23; spec §28, §38.4, §41). 20 mechanisms (M0–M19), 15 combinations, a sensitivity sweep and a replicator robustness test. Proposal branch `proposal/rating-mechanisms-2026-10-27`; nothing here is decided.
+Compares mechanisms that make callers report honestly whether a route worked, and that police the earned refund right. Baseline is Whitepaper Draft 57 (`src/whitepaper.html` §4 step 3–5, §10 "Rating", A5, A23; spec §28, §38.4, §41). 22 mechanisms (M0–M21), 16 combinations, a sensitivity sweep, a replicator robustness test, a time-to-switch lab and a check-cost sweep. M20 and M21 fix the two gaps the first round found (bought rank, cheap demotion of signed-in routes); see "Fixing the two gaps". Proposal branch `proposal/rating-mechanisms-2026-10-27`; nothing here is decided.
 
 Literature behind M10–M19 and the EXTERNAL calibrations: `LITERATURE.md` (this folder).
 
 ## Run
 
 ```
-~/.local/bin/uv run sim/rating-2026-10-27/run.py                       # everything: 1,870 runs, prints RATING_SIM_DONE
+~/.local/bin/uv run sim/rating-2026-10-27/run.py                       # everything: 3,100 runs (1,870 first round + 1,230 gap fixes), prints RATING_SIM_DONE
 ~/.local/bin/uv run sim/rating-2026-10-27/run.py --stage solo          # or combo, sens, robust (merge into results.json)
+~/.local/bin/uv run sim/rating-2026-10-27/run.py --stage new           # only the gap-fix stages: c16, gaps, switch, echeck
+~/.local/bin/uv run sim/rating-2026-10-27/run.py --stage gaps --only "^C16"   # rerun matching rows of a new stage, merged
 ~/.local/bin/uv run sim/rating-2026-10-27/run.py --seeds 4             # quick look
 ~/.local/bin/uv run sim/rating-2026-10-27/sim.py --mech M3,M7 --seeds 1 --set hazard=0.02
 ```
 
-- Full run: 552 s on an idle 10-core laptop (Apple silicon, 10 workers); 850 s when other jobs held the load average at ~33. Seeded: main seeds 0–19, sensitivity 1000–1009, robustness 5000–5009 (same starting mixes for every mechanism).
+- Full run of the first round: 552 s on an idle 10-core laptop (Apple silicon, 10 workers); 850 s when other jobs held the load average at ~33. The gap-fix stages (`--stage new`: 1,230 runs) add 561 s on the same laptop. Seeded: main seeds 0–19, sensitivity, gaps and switch 1000–1009, robustness 5000–5009 (same starting mixes for every mechanism).
+- Adding M20/M21 left every earlier run bit-identical: new hooks are no-ops by default and draw nothing from the main random stream; the payment-graph link draws and the challenger lab use their own generators (checked on M0, C6, M14 and a random-start run).
 - Outputs: `results.json` (every scenario: metric mean, 5th/95th percentile, median, n; attack and wash detail; mechanism diagnostics; parameters with labels), `tables.md` (all tables, generated).
 - Files: `sim.py` (model and all mechanisms), `run.py` (scenarios, parallel runner, summaries, tables).
 
@@ -44,6 +47,10 @@ Literature behind M10–M19 and the EXTERNAL calibrations: `LITERATURE.md` (this
 - Spot-checker (only with M19): checks a fraction q of uses and exits locally from an entry it caught.
 - Payoff per call = −fees − e·checks − H·wrong data used − browser cost + mechanism payouts.
 
+**Challenger lab** (time-to-switch, only in the `switch` stage). 12 extra routes at median popularity, no drift. Their three listed entries are good but fail 15% of calls mechanically (rate limits, flaky pages; ASSUMPTION). On day 60 a fourth entry is listed that fails 15%, 10% or 5%: 0, 5 or 10 points better. Measured: days until it holds the default (top for at least half of each day) 7 days running, and its pick share over the last 30 days.
+
+**Payment-graph links.** Each attacker wallet is linked to its owner with probability `link_recall` (redrawn when a wallet is replaced). M20 uses this for self-payers (keep and wash wallets); M21 uses it to count linked demoting wallets as one payer.
+
 **Fixed adversaries.**
 - Rotators: 3% of callers. They false-fail every passed call while holding the right, then start a fresh identity when they lose it. A fresh identity rebuilds the record: about $0.20 of full-fee lines and 2 days.
 - Attack lab: 40 of the 300 routes, median popularity, no drift.
@@ -65,7 +72,7 @@ Literature behind M10–M19 and the EXTERNAL calibrations: `LITERATURE.md` (this
 
 ## Mechanisms
 
-All are plug-ins: subclass `sim.Mechanism`, set `key`, add `@register`, override the hooks needed (`weight_mult`, `refund_gate`, `ff_allow`, `phantom`, `on_reports`, `epoch_end`, `reset`, `new_version`, `state_change`; flags `hides_votes`, `bribe_proof`, `replaces_cap`, `flat_weight`, `adds_spot`). Add a line to `SOLO` or `COMBO` in `run.py`.
+All are plug-ins: subclass `sim.Mechanism`, set `key`, add `@register`, override the hooks needed (`weight_mult`, `refund_gate`, `ff_allow`, `phantom`, `on_reports`, `epoch_end`, `reset`, `new_version`, `state_change`; added for M20/M21: `filter_reports` (edit a substep's reports before reputation moves), `rank_scores` (the order picks follow), `reorder` (per-call candidate order); flags `hides_votes`, `bribe_proof`, `replaces_cap`, `flat_weight`, `adds_spot`, `verified_bad`, `id_cost`). Add a line to `SOLO` or `COMBO` (or `GAPS`, `SWITCH`) in `run.py`.
 
 | Key | Mechanism | As implemented | Source |
 |---|---|---|---|
@@ -89,8 +96,12 @@ All are plug-ins: subclass `sim.Mechanism`, set `key`, add `@register`, override
 | M17 | Peer Truth Serum, clipped | 1[match]/R(x) − 1 clipped to [−1, 5], R the entry's moving answer share; weight only | Radanovic, Faltings, Jurca 2016 |
 | M18 | Escalation bonds for M6 | each counter doubles a $0.0001 bond; re-run only when 2^k·b₀ passes the re-run cost; the losing side continues with probability 0.18 | Reality.eth; Kleros appeal rate |
 | M19 | Spot checks and exit | spot-checkers check q of uses; a catch cuts that entry's weight in their own client by γ = 0.9 | Livepeer after Streamflow |
+| M20 | Incumbent prior, rate-based ranking | (a) rank by weighted pass rate, Beta(2, 2) prior, evidence capped at 10 weighted uses (more volume adds nothing), ties to the earliest listing; (b) the default changes hands only when a daily one-sided test gives P(challenger rate − incumbent rate > δ) ≥ 95% (normal approximation of the Beta posteriors, evidence decayed 0.9 a day); Thompson-sampled exploration on 3% of calls feeds challengers; an incumbent is replaced at once if delisted or if signed mechanical failures exceed 50% of its uses that day (≥ 3); (c) wallets the payment graph links to the contributor (probability `link_recall`) pay but add no evidence. Fail evidence = every weighted use that ended without a pass, as the core score counts it implicitly | Wald 1945 (sequential tests); Thompson 1933 |
+| M21 | Demotion guards | (a) bad ratings on paid lines count only from verified persons: each demoting wallet is a bought verified identity ($10, ASSUMPTION) or a bribed verified payer; (b) shape-hash rebuttal: a mechanically passed bad rating is void if another payer passed the same version in the same 6-h step (same shape hash); "weighted passer" accepts only rebutting passes from payers whose mechanism weight multiplier is ≥ 0.5 (under M3: not flagged by canaries); (c) hysteresis: the score in force falls at most Δ = 0.02 a day unless that day's failures come from ≥ k = 3 independent payers (linked attacker wallets count as one); with M20 the floor applies to the incumbent's estimate in the switch test | whitepaper Draft 58 §10 (rule adopted Draft 51); Visa Compelling Evidence 3.0 |
 
 Peer-scoring mechanisms (M1, M2, M10, M15, M17) score only reports whose mechanical check passed: the mechanical result is signed by the client's code, not chosen.
+
+**Model note found while adding M21.** The first round's text says "a paid line rated bad counts from any payer with a record". In `sim.py` that holds only for attacker wallets: an ordinary caller's bad report counts only if the caller is verified, whether or not the line was paid in full. So the M0 baseline already applies M21(a) to honest payers. M21(a) therefore changes only what the attacker must buy, and the model runs it as a price change (`run.py` `attack_costs`), not a behaviour change.
 
 ## Parameters
 
@@ -159,6 +170,14 @@ Labels: MEASURED (with source), DOCUMENTED (spec or whitepaper), EXTERNAL (outsi
 | `wash_k` | 10 | ASSUMPTION | self-payment wallets per wash route |
 | `wash_start` | 60 | MODEL | wash trading starts |
 | `rerun_cost` | 0.001 | MEASURED | proxy: $0.0010 browser time per kept route (sim/rebuild-2026-10-26) |
+| `link_recall` | 0.5 | ASSUMPTION | share of attacker-created wallets the payment graph links to their owner within 2 hops; swept 0–0.95 |
+| `chal_routes` | 0 (12 in the switch stage) | MODEL | challenger lab routes, median popularity, no drift |
+| `chal_fail` | 0.15 | ASSUMPTION | intrinsic mechanical failure rate of the incumbents on a challenger route |
+| `chal_gains` | 0, 5, 10 points | MODEL | how much lower the new entry's failure rate is (round-robin) |
+| `chal_start` | 60 | MODEL | day the challenger is listed |
+| M20 `n_cap`, `lam`, `delta`, `conf`, `x_ts` | 10, 0.9/day, 0.02, 0.95, 3% | ASSUMPTION | evidence cap, evidence decay, switch margin, confidence, Thompson share; swept |
+| M21 `Delta`, `k`, `id_cost` | 0.02/day, 3, $10 | ASSUMPTION | hysteresis step and corroboration count (swept), price of one verified identity (priced at $1 and $30 too) |
+| semantic check `e_check` sweep | $0.0001–0.002 | ASSUMPTION | $0.0001 = a small on-node classifier for block, challenge and error pages; not measured |
 
 Mechanism parameters are in each class's `defaults` in `sim.py` and in the scenario names. All are ASSUMPTION unless the table above says otherwise.
 
@@ -242,8 +261,11 @@ Mechanism parameters are in each class's `defaults` in `sim.py` and in the scena
 | C13 REC, M12 tau=5% for M16 | 0.53 | 2.1 | 1.9 | 4.6 | 1.7 | 34.6 | $1.36 / $4.72 | fails | 14 / 29 | 2.6 |
 | C14 M1 r=5% + M7 | 1.38 | 8.4 | 7.7 | 2.5 | 16.0 | 20.9 | $1.34 / $1.33 | $0.00 | 12 / 46 | 4.6 |
 | C15 M2a r=5% + M7 | 1.40 | 8.4 | 7.8 | 2.6 | 16.0 | 20.8 | $1.34 / $1.34 | $0.00 | 12 / 48 | 0.0 |
+| M20 rate rank + incumbent prior | 1.37 | 12.4 | 7.8 | 2.5 | 16.1 | 20.9 | $10.88 / $10.88 | $0.00 | 13 / 48 | 0.0 |
+| M21 demotion guards | 3.18 | 20.5 | 7.4 | 3.6 | 16.0 | 20.7 | $6.72 / $13.44 | $0.00 | 19 / 44 | 0.0 |
+| C16 = C6 + M20 + M21 | 0.52 | 2.4 | 1.2 | 2.3 | 2.8 | 6.2 | fails / fails | fails | 15 / 28 | 2.6 |
 
-Recommended set C6 = M3 (f = 5%) + M7 + M16 + M12 rebuttal only + M13 + M18.
+Recommended set C6 = M3 (f = 5%) + M7 + M16 + M12 rebuttal only + M13 + M18. C16 = C6 + M20 (a+b+c, δ = 0.02) + M21 (a+b+c, weighted passer). M20 and M21 rows use the defaults in the mechanism table (M21 with weighted passer).
 
 ### Damage vs number of Sybils (demote; share of the 7-day window the target stays top)
 
@@ -324,16 +346,87 @@ All 22 tested scenarios: 0 of 10 starts reach a diligent majority (`tables.md`).
 
 - Direct self-payment loses money in every scenario except M1 with r ≥ 5%: −0.40 per faked dollar on route only, −0.10 on route+site, −0.05 owning everything. The bound holds.
 - **Buying rank for a working entry pays everywhere.** Ten self-paid ratings a day for a new good entry add about 93 points of pick share (71–94 across scenarios). With the organic revenue that follows, that is +$0.22 per faked dollar (route only; +$0.08 to +$0.42 across scenarios).
-- No mechanism tested removes this, since the data is good and callers are not harmed. It is paid advertising at a 40% cost, and it displaces an equally good incumbent. The cause is that rank is sticky once on top. A popularity-free ranking with a stronger prior for incumbents is the lever, not a rating mechanism.
+- No mechanism in M0–M19 removes this, since the data is good and callers are not harmed. It is paid advertising at a 40% cost, and it displaces an equally good incumbent. The cause is that rank is sticky once on top. A popularity-free ranking with a stronger prior for incumbents is the lever, not a rating mechanism. **Tested in the second round: M20, below.**
 
 ### Attacks on signed-in routes
 
 - Demoting a good signed-in route for 7 days costs $0.17–$2.96 (median over seeds) in every scenario: $1.36 at baseline, 8 Sybils a day.
 - The floor is identity cost. A full-weight wallet costs $0.10 if built on the attacker's own sites; $1, or about $8.6 per attack, if built on others' routes.
 - The cheap path is a paid line rated bad. Draft 57's verified-person rule covers failed lines only, so a rating on a paid line counts from any payer with a record.
-- Extending the rule to bad ratings on paid lines, or re-weighting by canary record, is the lever. The model does not test the rule change.
+- Extending the rule to bad ratings on paid lines, or re-weighting by canary record, is the lever. **Tested in the second round: M21, below.**
 
-### Recommended combination: C6
+### Fixing the two gaps (M20, M21; second round, 27 Oct 2026)
+
+All MEASURED in this model; main rows 20 seeds (0–19), parts and sweeps 10 seeds (1000–1009, `tables.md` "Fixing the two gaps"). "fails" = no k ≤ 64 wallets a day demotes the target for 75% of the 7 days in the median seed.
+
+| | M0 | C6 | C16 = C6 + M20 + M21 |
+|---|---|---|---|
+| Bought rank: profit per faked dollar incl. organic revenue (route only) | +$0.22 [0.15–0.29] | +$0.27 [0.17–0.35] | −$0.00 [−0.13 to +0.10] |
+| Pick share the self-payer gains over the control | 93 points | 94 | 56 |
+| Demote a good signed-in / public route, 7 days | $1.36 / $1.36 | $1.36 / fails in 55% of seeds | fails in 95% / 85% of seeds (> ~$23, the k = 64 bribe cost) |
+| Keep a bad public / signed-in route, 7 days | $0 / $0 | fails / $0 | fails / $0 |
+| Wrong data used, % calls | 1.46 | 0.53 | 0.52 [0.34–0.67] |
+| Days a subtly wrong entry stays top, mean (median) | 8.4 (4.8) | 2.1 (1.0) | 2.4 (0.9) |
+| Diligent payers refused | 2.5% | 2.2% | 2.3% |
+| Overhead, % of paid volume | 0 | 2.6 | 2.6 |
+| A 10-point-better entry holds the default: median days (share within 120 days) | 32 (90%) | 49 (88%) | 43 (92%) |
+| A 5-point-better entry, same | 47 (78%) | 75 (70%) | 53 (78%) |
+
+**Gap 1, bought rank: M20, part by part** (10 seeds; M0 on these seeds: +$0.19 per faked dollar, 91 points).
+- (a) Rate ranking alone: +$0.15, 85 points. It halves wrong data (0.60%, 1.7 days), but a capped rate moves with a few ratings: demotion costs $0.34 and keeping a bad public route top costs $0.51. Without the evidence cap: +$0.20, 91 points (more volume still means a higher posterior mean).
+- (b) Incumbent prior alone: +$0.11, 77 points. Demotion costs $10.88 (64 wallets a day). But a subtly wrong incumbent now needs a significant test to lose the default: 12.6 days on top, wrong data 1.62%.
+- (c) No self-paid evidence alone: +$0.12, 80 points.
+- (a)+(b)+(c): +$0.07 at δ = 0, +$0.04 at δ = 0.02, −$0.11 at δ = 0.05 (45 points).
+- **What is left is the self-payer's wallets the graph misses.** At link recall 0 / 0.25 / 0.5 / 0.75 / 0.95: +$0.12 / +$0.08 / +$0.04 / −$0.14 / −$0.35 per faked dollar, 79 / 74 / 67 / 40 / 8 points. A self-payer's passes are cleaner than organic traffic (no client-side failures, no false fails), so on a pass rate an unlinked self-payer looks better than an equally good incumbent and passes the test.
+- Counting only uses the randomiser assigned (explore-only evidence) removes the recall dependence: −$0.43, no rank gained. But evidence gets thin. Alone, wrong data rises to 3.65% (32.8 days on top); on C6, 0.82% and broken attempts 1.08%.
+- Counting failures only under the verified rule (fails = "counted") makes a rate blind to subtly wrong data: 4.55% wrong data, 37 days on top. A rate needs every use in the denominator, as the core score counts a missing pass.
+- On C6: C6 + M20 is −$0.05 (49 points) with wrong data unchanged (0.54%). C6's canaries, declared faults and re-runs remove subtly wrong incumbents, which (b) alone cannot. C16: −$0.00 at 20 seeds, −$0.13 at 10; recall 0: +$0.13; recall 0.95: −$0.33.
+
+**Does the incumbent prior freeze out real improvements?** (challenger lab, 10 seeds × 4 routes per gain; `tables.md` "Time for a genuinely better new entry")
+- Not more than today's ranking. Median days to hold the default for a 10-point-better entry: M0 32, C6 49, M20 26, C16 43; 90–95% get there within 120 days. For a 5-point-better entry: M0 47, C6 75, M20 59, C16 53; 70–78% within 120 days.
+- δ barely matters at these traffic levels. C16 at δ = 0 / 0.02 / 0.05: 44 / 43 / 56 days for +10, 65 / 53 / 63 days for +5.
+- Five points is near the limit of what a median route can show. About 12 calls a day, 15% intrinsic failures, ~8% client-side failures and false fails: telling 85% from 90% at 95% confidence needs several hundred uses per entry. That is months of exploration at 3% of calls. Even equal entries (gain 0) take the default on 52–75% of routes within 120 days. Swaps between equals are harmless, and the test's daily looks are not α-controlled.
+- Hysteresis on the score in force (M21c without M20) does freeze improvements: 71 days for +10, 112 for +5 (52%). Inside C16 it acts only on the incumbent's estimate in the switch test, and the switch times above include it.
+
+**Gap 2, cheap demotion: M21, part by part** (10 seeds; M0: $1.36 / $1.36).
+- (a) Verified-only bad ratings: $1.68 / $1.68. The cheapest wallet becomes a bribed verified payer ($0.02 + fee a vote; verified payers carry weight ≈ 1). That is cheaper than a bought verified identity at $1, $10 or $30, so the identity price never binds. With a secret ballot (M8) bribes cannot be verified, and identities are the floor. On C16 + M8 nothing changes: demotion already fails.
+- (b) Shape-hash rebuttal alone: $5.44 / $10.88. **Tradeoff: it protects subtly wrong data.** A subtly wrong response has the same shape hash as a good one, so one lazy pass in the same 6 h voids a diligent payer's true catch. Alone it voids 87% of counted true catches, and wrong data doubles: 1.48% → 3.14%, 9.0 → 16.6 days on top. It also voids 6,436 honest failure reports on good entries per run (false fails and false alarms), which is the intended effect. Broken responses carry a different hash and are never voided.
+- Weighted passer (only passes from payers not flagged by canaries rebut) needs M3 to mean anything. On C6 it voids 69% of true catches instead of 75%, and wrong data is 0.81% instead of 0.86% (C6 alone: 0.53%).
+- (c) Hysteresis alone: no help, and it slows real improvements. Δ = 0.01 / 0.02 / 0.05 a day with k = 3: demotion costs $0.68 / $1.36 / $1.36. k = 10: $5.44, but wrong data rises to 1.90% (14.5 days). Demoting wallets are independent payers unless linked, so k = 3 is reached with 4–8 Sybils. The rank form (fall at most h places a day) was not simulated: only the top gets picks, so h ≥ 1 leaves the default unprotected and h = 0 freezes it.
+- (a)+(b)+(c): $6.72 / $6.72; wrong data 3.46%.
+- **Combined with C6 and M20 (C16)**, demotion fails on both route types in 85–95% of seeds. At 64 wallets a day the target stays top 67% of the window. Wrong data is unchanged against C6 (0.52% vs 0.53%), though the rebuttal still voids 61% of counted true catches in C16. C6's crowd-free checks (canaries, declared faults, re-runs) catch what the crowd's ratings no longer can.
+- Ablations of C16 (10 seeds): without the rebuttal, demotion costs $21.67 / $21.57 and wrong data is 0.53%. Without hysteresis nothing changes (fails / fails, 0.55%). The rebuttal does the work; hysteresis adds nothing measurable and could be dropped.
+- **Still open: keeping a bad signed-in route on top costs $0 in every scenario, C16 included.** With no attacker at all (k = 0), an entry that turns subtly wrong on a signed-in route stays top for at least 75% of the next 7 days. Re-runs cover only public routes, and canaries and declared faults act over days, not hours.
+
+**Recommendation (proposal).** C16 without M21's hysteresis: M20 (a)+(b)+(c) at δ = 0.02 and M21 (a)+(b) with weighted passers, on top of C6. It closes cheap demotion on both route types and makes bought rank roughly break-even, provided the payment graph links at least half of a self-payer's wallets. If link recall cannot be shown to be high, switch the switch test to explore-only evidence. That costs about 0.3 points of wrong data and a 10% exploration share.
+
+### Check cost: when does diligent checking become the majority? (10 fixed-start seeds and 10 random starts per cell; `tables.md` "Check-cost sweep")
+
+ASSUMPTION: e = $0.0001 stands for a small on-node classifier for block, challenge and error pages; no such classifier has been measured.
+
+| e, $ (% of the $0.01 fee) | M0: diligent share, fixed start / random starts with a diligent majority | C6 | C6 + M10 DMI weight | C6 + M2 CA weight | C6 + M1 rebate 5% | Wrong data used, M0 / C6 (fixed) |
+|---|---|---|---|---|---|---|
+| 0.0001 (1%) | 29% / 0 of 10 | 39% / 2 of 10 | 39% / 2 | 38% / 2 | 39% / 1 | 0.55% / 0.28% |
+| 0.0002 (2%) | 28% / 0 | 37% / 2 | 39% / 2 | 38% / 2 | 36% / 2 | 0.56% / 0.25% |
+| 0.0005 (5%) | 24% / 0 | 31% / 0 | 32% / 0 | 33% / 0 | 33% / 0 | 0.68% / 0.31% |
+| 0.001 (10%) | 19% / 0 | 25% / 0 | 25% / 0 | 25% / 0 | 25% / 0 | 0.99% / 0.35% |
+| 0.002 (20%) | 13% / 0 | 14% / 0 | 15% / 0 | 15% / 0 | 15% / 0 | 1.48% / 0.53% |
+
+- **Threshold: none in the tested range from the fixed start.** Diligent checking is never the majority at e ≥ $0.0001 (1% of the fee) under any mechanism; it peaks at 39%.
+- From random starts it reaches a majority only under C6-based sets at e ≤ $0.0002 (2% of the fee), in 1–2 of 10 starts. Under M0, never.
+- Why it stops there: checking pays only the harm it avoids, H × (wrong share) × q ≈ $0.05 × 0.5% × 0.85 ≈ $0.0002 a call under C6. The better the system, the less a check is worth. False-failing still pays 2.8% of fees under C6, so false-failers stay at 20–32%.
+- DMI, correlated agreement and a 5% rebate as weights move nothing over C6 (within ±3 points). Peer scores do not separate lazy from diligent at these failure rates.
+- **What cheap checks do buy** is less wrong data even as a minority: C6 0.53% → 0.28% at 1% of the fee, M0 1.48% → 0.55%.
+- The sweep also cuts M13 contributors' self-check cost, which uses the same e.
+
+### What flips (gap fixes)
+
+- **Link recall.** C16's bought rank goes from −$0.33 per faked dollar (recall 0.95) to +$0.13 (recall 0): the gap reopens if the payment graph links no self-paid wallets. Demotion fails at every recall.
+- **δ.** At 0.05, bought rank −$0.20 but wrong data 0.65%. At 0, +$0.00 and the public route is demotable at $24.68.
+- **Seeds.** C16's bought-rank profit is −$0.13 on seeds 1000–1009 and −$0.00 on seeds 0–19 (5th–95th: −$0.13 to +$0.10). Break-even, not a clear loss.
+- **Without C6 underneath**, M20 and M21 trade one harm for another: M20 raises subtly-wrong top time to 12–15 days and M21 to 21 days. Neither should ship without crowd-free checks.
+
+### Recommended combination: C6 (first round)
 
 Commit-reveal (M7), canaries at 5% (M3), Dawid–Skene refund gate at τ = 10% (M16), contributor rebuttal (M12 rebuttal only), declared faults (M13), escalation-bond re-execution on public routes (M18).
 
@@ -383,7 +476,16 @@ C6 beats M0 on wrong data, false-fail loss and cheating in every row. What chang
   - Bounty confirmation (M4) uses ground truth.
   - Canaries are revealed before their data is used, so they do no harm.
   - Canary cost is one fee each.
-- **Bribes** ($0.02 a vote) are never the cheaper channel, so M8 is untested against a real bribe market.
+- **Bribes** ($0.02 a vote) are never the cheaper channel in the first round, so M8 is untested against a real bribe market. Under M21(a) bribing verified payers is the cheaper channel, so its result rests on this $0.02 ASSUMPTION.
+- **Gap-fix limits.**
+  - Link recall (0.5) is an ASSUMPTION, and M20's bought-rank result moves with it from +$0.13 to −$0.33. No payment-graph detector has been measured.
+  - M20's switch test is a Bayesian lower bound checked daily, not a true SPRT. Repeated looks inflate false switches, and equal-quality challengers take the default on 52–75% of control routes.
+  - Mechanical failures are taken as unforgeable (signed by the client's code). An attacker able to fake client-side failures could trigger M20's breakage rule.
+  - The rebuttal window is the model's 6-h step. A shorter window voids less in both directions.
+  - Quality on a challenger route is one number (the mechanical failure rate). Latency, coverage and price are not modelled.
+  - Attackers do not adapt: no self-payer adds fake failures to look like organic traffic, and no demoter times votes to windows with no honest passes. Low-traffic routes have such windows.
+  - The challenger lab routes sit at median popularity. Popular routes switch faster; tail routes may never gather enough evidence.
+- **Model note.** Ordinary callers' bad ratings count only when verified, on any line; the first-round text implied otherwise for paid lines (see Mechanisms).
 - **Approximations.** M10 uses 6-h tasks, since the model has no 1-h resolution. M11 uses a first-order log score against the next day. M14's overlap is a count of co-rated routes. M13's contributor decision rule is a simple model.
 - **No price competition, holder behaviour or token effects.** The 60/30/5/5 split enters only through payments and the wash arithmetic.
 - **Small, synthetic and short.** 2,000 callers, 300 routes, 180 days, synthetic popularity. The lab routes sit at median popularity, so attack costs scale with route traffic: a popular route costs more to demote, a tail route less.
@@ -391,5 +493,5 @@ C6 beats M0 on wrong data, false-fail loss and cheating in every row. What chang
 ## Files
 
 - `sim.py`: the model and every mechanism. `PARAMS` holds each input with its label and source.
-- `run.py`: the scenario lists (`SOLO`, `COMBO`, `SENS_VARS`, `SENS_MECH`, `ROBUST`), the parallel runner, cost and wash summaries, and the table writer.
-- `results.json`: all metrics. `tables.md`: all generated tables. `LITERATURE.md`: sources for M10–M19 and the EXTERNAL calibrations.
+- `run.py`: the scenario lists (`SOLO`, `COMBO`, `SENS_VARS`, `SENS_MECH`, `ROBUST`; second round `GAPFIX_MAIN`, `GAPS`, `SWITCH`, `CC_MECH`/`CC_E`), the parallel runner, cost, wash and switch summaries, and the table writer.
+- `results.json`: all metrics (second round adds `gaps`, `switch`, `check_cost` and three rows in `scenarios`). `tables.md`: all generated tables. `LITERATURE.md`: sources for M10–M19 and the EXTERNAL calibrations. M20/M21 sources: Wald, A. (1945) "Sequential tests of statistical hypotheses", Ann. Math. Stat. 16(2):117–186; Thompson, W. R. (1933) "On the likelihood that one unknown probability exceeds another…", Biometrika 25:285–294; Visa Compelling Evidence 3.0 (Visa, effective April 2023); whitepaper Draft 58 §10 (commit 62e1f64 on `proposal/unb-consolidated-2026-10-26`): "a failure counts in shared reputation only from a verified person, once per route per day".
