@@ -2120,3 +2120,36 @@ Owner, 27 Oct 2026:
 - A rising price raises newcomers' entry cost.
 - Founder-directed bounties depend on the founder's judgment. A route the founder approves can be junk, and nobody else checks.
 - Securities exposure: a founder majority sold or distributed for work (Sia's siafunds settled with the SEC, §16.1). For counsel before launch.
+
+## 49. Launch settings adopted from the launch simulation; two proposed changes rejected (owner, 2026-10-28; settles §48.2)
+
+Owner, 27 Oct 2026, on the proposal to test three changes in the launch simulation and Lean and to "adopt as §49 if they hold": "ok". One change held and two didn't. This section adopts the simulation's recommended set plus the change that held. Evidence: `sim/launch-2026-10-27/` (README, `tables.md` §1–12; 402 + proposal scenarios × 24 seeds; crosscheck against `formal/launch_defs.json`, 0 mismatches) and `formal/UnbLaunch.lean` (174 theorems; L1–L9, 0 violations). All values are proposed; the pilot tunes them. Every number below is modelled on assumed inputs.
+
+### 49.1 Adopted
+
+1. **Founder share 51% of supply at launch**, including a 10% seed of the public pool. A higher share added concentration without adding security (the founder's share of supply doesn't change bonded stake, seats, bond cost or attack cost).
+2. **Earmark, contract-enforced.** The founder's UNB for distribution can move only to indexers, through bounty rewards and seat handovers, never to the pool. The founder's own stake vests by time like the treasury (12-month cliff, 36 months linear). Lean: `earmark_never_to_pool`, `earmarked_only_to_indexers`, `own_released_le_vested`. Without the earmark, at month 12, a founder selling 1% a month:
+   - cuts the UNB price from $0.00054 to $0.00034;
+   - cuts attack cost (50% capture) from $17k to $10k;
+   - cuts copy-only CoC/PfC from 4.58 to 2.92;
+   - brings the founder's handover forward from month 43 to month 30.
+3. **Bond floor 50,000 UNB per wallet** (one bond per wallet, §33). Opening price 250,000 UNB, the join-rate rule in UNB (§48). In practice the bond sits on its floor: organic joins stay below the rule's minimum mean of 20 a day. Newcomer cost: about $48 at month 1, $27 at month 12, $53 at month 36, at the simulation's assumed prices. With the old sizes, an attacker took seats on half the routes for about $318 at month 12.
+4. **500 founder seats** posted at the floor at launch, handed to indexers one for one as they complete bonds. The founder's bonded stake falls below 50% at about month 41 and below 33% at about month 42, measured on live (unburned) supply. Burns delay this by 0–4 months (`burn_raises_founder_live_share`). Founder seats can be slashed for provable fraud like anyone's.
+5. **Releases matched to delivered bounties**, never on a clock. Time schedules dump UNB into the pool: at month 12, founder share 80% on a 24-month linear schedule gave $0.00016, against $0.00051 matched.
+6. **The reserve's 20% pays bounty rewards in two phases.** For the first 12 months, the founder posts and judges bounties: 50,000 UNB a route, at most 137,000 UNB a day, paid on pass with the founder as evaluator. After that the reserve only matches buyer-funded bounties, at most 5% of the UNB bought (§42.4). The reserve is about 31% spent by month 48. The alternative, founder-judged bounties for all 48 months, bonds far more newcomers (73% against 2% filling from bounties at month 12), but keeps the founder as sole judge for 4 years and spends the reserve by month 48.
+7. **Bounty review by builder record, with a 10% submission deposit forfeited on rejection.** Without these, at 2% junk acceptance one farmer with 200 wallets took 75–96% of founder-directed UNB and put the founder under 50% of seats from day one. With them, farming is impossible in the model.
+8. **Every founder bounty decision published on-chain** (accept or reject, with the reason), and **a second reviewer group by month 12** from the pilot's named operators.
+
+### 49.2 Rejected (proved in Lean, not adopted)
+
+- **Seat bond tied to the UNB the route burns** (req = max(floor, m × burned30)). It meets the sabotage target only at m ≥ about 70–100, but holders fund busy seats only at m ≤ about 13. At m = 10 the newcomer requirement at month 36 rises from $53 to $765. Its one real gain: after a crash at month 18 the requirement rises in UNB (×3.44), so its dollar value keeps 71% instead of 20%. The theorems stay in `UnbLaunch.lean` §7 as a ready option. They apply the floor per seat, but the adopted rule keeps one floor per wallet; per seat would lock 0.16B UNB at launch and 2.8B by month 36.
+- **Starter bonds lent by the reserve.** They never help: three accepted 50,000-UNB bounties already fill a 50,000-UNB bond, and under phase 2 nobody earns three after month 12. The theorems stay in §8. If loans ever return, measure the cap against the reserve's launch allocation, not its remaining balance; the latter blocks bounty rewards when loans sit at the cap (`unguarded_reward_breaks_cap`).
+
+### 49.3 Open, and disclosed
+
+- **The sabotage KPI.** CoC/PfC for sabotage falls below 1.5 from about month 14 under every funded bond. The proxy counts a month of the captured routes' fees and ignores removal of withholding holders (C16: off the ring for 1 → 32 epochs). Next: model that removal before treating this as a failure. Slashing for withholding can't be done, because silence can't be proved.
+- **Lending markets.** If UNB can be borrowed, sabotage CoC/PfC is 0.87 at month 12. UNB stays out of lending markets by policy; that can't be enforced.
+- **The founder is the main trust point until about month 41**: sole bounty judge for 12 months, largest seat-holder, launch liquidity provider. Disclosed.
+- **Price moves.** A ×5 pump raises newcomer cost ×4.6; an 80% crash cuts the bond's dollar value ×0.21 and attack cost ×0.19.
+- **Low demand.** On the telemetry demand path, sabotage holds at 1.68–1.82 through month 36, but the handover stalls.
+- Securities exposure of a founder majority distributed for work (§48.3): counsel before launch.
