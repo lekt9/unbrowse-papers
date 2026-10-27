@@ -1,5 +1,6 @@
 /-
-  Monte Carlo over the Lean model itself (formal/UnbEconomy.lean).
+  Monte Carlo over the Lean model itself (formal/UnbEconomy.lean, and the
+  launch rules of formal/UnbLaunch.lean in tests L1-L9).
 
   The theorems already hold for every input. This file checks the other thing
   a proof can't: that the Lean definitions mean what the contract will do. It
@@ -12,6 +13,7 @@
 -/
 import UnbEconomy
 import UnbSeats
+import UnbLaunch
 
 open Unb
 
@@ -524,6 +526,585 @@ def s4 : IO Unit := do
       if c ≥ 0.99 then a99 := a
     IO.println s!"   H = {h} honest: half the routes needs A = {a50}, 99% needs A = {a99} ({fmt (a99.toFloat / h.toFloat)} x H)"
 
+/-! ## L. Launch (UnbLaunch.lean, spec §47.1 and §48)
+
+Each test runs random inputs through the definitions the launch theorems are
+about and compares them with a reference written the way a contract or the
+launch simulation would be (an array of balances, a set of paid ids, Int
+arithmetic), and with the theorem statements. -/
+
+/-- L1. The supply ledger: random genesis allocations and random sequences of
+distributions, rewards, swaps, burns, bonds and forfeits. Reference: an array
+of eight balances and a transfer that happens only when the source covers it. -/
+def l1 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut paidOut := 0
+  let mut cap := 0
+  for _ in [0:n] do
+    let (S, r1) := r.price; r := r1
+    let (fb, r2) := r.below 3000; r := r2
+    let fb := fb + 5001                  -- a founder majority, 50.01% to 80%, beside the 20% reserve
+    let (tb, r3) := r.below (10000 - fb - 2000 + 1); r := r3
+    let g := UnbLaunch.genesis S fb 2000 tb
+    if g.total != S then bad := bad + 1
+    -- reference balances: founder, founderBonded, reserve, treasury, pool, indexers, bonded, burned
+    let mut acc : Array Nat := #[g.founder, 0, g.reserve, g.treasury, g.pool, 0, 0, 0]
+    let (k, r4) := r.below 60; r := r4
+    let mut ops : List UnbLaunch.LOp := []
+    let mut refReward := 0
+    let mut refDist := 0
+    let mut burnedOk := true
+    let mut founderOk := true
+    for _ in [0:k] do
+      let (kind, r5) := r.below 11; r := r5
+      let (big, r6) := r.chance 10; r := r6
+      let (x, r7) := r.below (if big then S + 2 else S / 20 + 2); r := r7
+      -- (source, destination, op)
+      let (src, dst, op) : Nat × Nat × UnbLaunch.LOp := match kind with
+        | 0 => (0, 5, .distribute x) | 1 => (2, 5, .reward x) | 2 => (4, 5, .buy x)
+        | 3 => (5, 4, .sell x) | 4 => (4, 7, .burnFee x) | 5 => (5, 6, .lock x)
+        | 6 => (6, 5, .unlock x) | 7 => (6, 7, .forfeit x) | 8 => (0, 1, .founderLock x)
+        | 9 => (1, 0, .founderUnlock x) | _ => (1, 7, .founderForfeit x)
+      let before := acc
+      if x ≤ acc[src]! then
+        acc := (acc.set! src (acc[src]! - x)).set! dst (acc[dst]! + x)
+        if src == 2 then refReward := refReward + x
+        if src == 0 && dst == 5 then refDist := refDist + x
+        if src == 2 then refDist := refDist + x
+      if acc[7]! < before[7]! then burnedOk := false
+      if acc[0]! + acc[1]! > before[0]! + before[1]! then founderOk := false
+      ops := ops ++ [op]
+    let fin := UnbLaunch.lrun g ops
+    let refFin : UnbLaunch.Supply := ⟨acc[0]!, acc[1]!, acc[2]!, acc[3]!, acc[4]!, acc[5]!, acc[6]!, acc[7]!⟩
+    let circ0 := g.circulating
+    if fin != refFin || fin.total != S || !burnedOk || !founderOk
+       || UnbLaunch.rewardsPaid g ops != refReward || refReward > S * 2000 / 10000
+       || UnbLaunch.distributedTotal g ops != refDist
+       || fin.circulating > circ0 + refDist
+       || UnbLaunch.founderShareBps fin > UnbLaunch.founderShareBps g then bad := bad + 1
+    paidOut := paidOut + refReward
+    cap := cap + g.reserve
+  IO.println s!"L1 launch ledger    {n} genesis allocations (founder 50.01-80%, reserve 20%) x up to 60 random operations: {bad} violations (supply changed, a mismatch with the reference, burned shrinking, the founder gaining, circulating growing beyond distribution, or the reserve paying over its 20%); reserve paid out {if cap == 0 then 0 else paidOut * 100 / cap}% of its allocations in all"
+  return r
+
+/-- L2. The bond price rule in UNB. Reference in Int arithmetic, rounding the
+change toward zero as the contract does. -/
+def l2 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut clamped := 0
+  for _ in [0:n] do
+    let (floor, r1) := r.below 100000; r := r1
+    let (B, r2) := r.price; r := r2
+    let (α, r3) := r.below 2501; r := r3
+    let (nj, r4) := r.below 2000; r := r4
+    let (f, r5) := r.below 20; r := r5
+    let (jb, r6) := r.below 200; r := r6
+    let fall := 1250
+    let J := nj + 10 * f
+    let refRaw : Int :=
+      if jb == 0 then (B : Int)
+      else if jb ≤ J then (B : Int) + ((B * α * (J - jb) / (10000 * jb) : Nat) : Int)
+      else (B : Int) - ((B * α * (jb - J) / (10000 * jb) : Nat) : Int)
+    let refRaw : Nat := max floor refRaw.toNat
+    let refJoin := max B refRaw
+    let refClose := max refRaw (B - B * fall / 10000)
+    let jp := UnbLaunch.joinPrice floor α B nj f jb
+    let cp := UnbLaunch.closePrice floor α fall B nj f jb
+    if jp != refJoin || cp != refClose || jp < floor || cp < floor || jp < B
+       || UnbLaunch.joinPrice floor α B (nj + 1) f jb < jp
+       || UnbLaunch.joinPrice floor α B nj (f + 1) jb < jp
+       || UnbLaunch.closePrice floor α fall B (nj + 1) f jb < cp
+       || UnbLaunch.closePrice floor α fall B nj (f + 1) jb < cp
+       || 10000 * cp < (10000 - fall) * B
+       || (α ≤ fall && cp != refRaw) then bad := bad + 1
+    if cp != refRaw then clamped := clamped + 1
+  IO.println s!"L2 bond price       {n} epochs (alpha 0-25%, fall limit 12.5%): {bad} violations (a mismatch with the reference, under the floor, a join under the opening price, more joins or frauds lowering it, or a fall over 12.5%); the 12.5% clamp bound in {clamped} (only where alpha > 12.5%)"
+  return r
+
+/-- Least payment the product check accepts: ⌈10000·y·d / ((x − d)(10000 − f))⌉. -/
+def ceilDiv (a b : Nat) : Nat := (a + b - 1) / b
+
+/-- L3. The pool's buy cost: random reserves, sizes and fees. -/
+def l3 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut splits := 0
+  let mut worst := 0       -- largest (2 cost(d)) - cost(2d) seen
+  for _ in [0:n] do
+    let (x, r1) := r.price; r := r1
+    let x := x + 2
+    let (y, r2) := r.price; r := r2
+    let (fee, r3) := r.below 1001; r := r3
+    let (d, r4) := r.below x; r := r4
+    let den := (x - d) * (10000 - fee)
+    let least := ceilDiv (10000 * y * d) den
+    let c := UnbLaunch.buyCost fee x y d
+    -- reference product check, as the contract writes it
+    let refK (i : Nat) : Bool := d < x && 10000 * x * y ≤ (x - d) * (10000 * (y + i) - fee * i)
+    if (c != least && c != least + 1) || !UnbLaunch.kCheck fee x y d c || !(refK c)
+       || UnbLaunch.kCheck fee x y d least != refK least || !(refK least)
+       || (least > 0 && refK (least - 1)) || y * d ≥ c * (x - d) then bad := bad + 1
+    -- superlinearity
+    if 2 * d < x then
+      let c2 := UnbLaunch.buyCost fee x y (2 * d)
+      if 2 * c > c2 + 1 then bad := bad + 1
+      if 2 * c > c2 then worst := max worst (2 * c - c2)
+    -- k Sybil bonds of N at once
+    let (k, r5) := r.below 50; r := r5
+    let N := if k == 0 then 0 else d / (k + 1)
+    if k * N < x then
+      if k * UnbLaunch.buyCost fee x y N > UnbLaunch.buyCost fee x y (k * N) + (k - 1)
+         || y * (k * N) ≥ UnbLaunch.buyCost fee x y (k * N) * (x - k * N) then bad := bad + 1
+    -- the same total bought in pieces, each at the quote of the pool as left
+    let (pieces, r6) := r.below 8; r := r6
+    let mut px := x
+    let mut py := y
+    let mut D := 0
+    let mut P := 0
+    let mut buys : List (Nat × Nat) := []
+    for _ in [0:pieces + 1] do
+      let (dd, r7) := r.below (d / (pieces + 1) + 1); r := r7
+      if dd < px then
+        let ci := UnbLaunch.buyCost fee px py dd
+        buys := buys ++ [(dd, ci)]
+        px := px - dd; py := py + ci; D := D + dd; P := P + ci
+    if y * D > (x - D) * P then bad := bad + 1
+    splits := splits + 1
+  IO.println s!"L3 pool buy cost    {n} pools (fee 0-10%), sizes, Sybil batches and split purchases ({splits}): {bad} violations (quote not the least accepted payment or one more, under the bound y*d/(x-d), 2 cost(d) > cost(2d) + 1, k bonds at once under k x one bond less k - 1, or a split purchase under the one-shot bound); largest rounding gap 2 cost(d) - cost(2d) seen: {worst}"
+  return r
+
+/-- L4. The switch rule with the shrunk pass rate as the bound. -/
+def l4 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut switched := 0
+  let lcb := UnbLaunch.shrunkRate 10
+  for _ in [0:n] do
+    let (len, r1) := r.below 60; r := r1
+    let (pPass, r2) := r.below 101; r := r2
+    let mut us : List UnbLaunch.Use := []
+    for _ in [0:len] do
+      let (cnt, r3) := r.chance 70; r := r3
+      let (ps, r4) := r.chance pPass; r := r4
+      us := us ++ [⟨cnt, ps⟩]
+    let (inc, r5) := r.below 10001; r := r5
+    let δ := 200
+    -- reference: count by hand
+    let mut p := 0
+    let mut u := 0
+    for x in us do
+      if x.counts then
+        u := u + 1
+        if x.passed then p := p + 1
+    let refSw := inc + δ < p * 10000 / (u + 10)
+    let sw := UnbLaunch.switches lcb inc δ us
+    if sw != refSw then bad := bad + 1
+    -- linked uses inserted anywhere change nothing
+    let (m, r6) := r.below 20; r := r6
+    let mut us2 := us
+    for _ in [0:m] do
+      let (pos, r7) := r.below (us2.length + 1); r := r7
+      let (ps, r8) := r.chance 50; r := r8
+      us2 := us2.take pos ++ [⟨false, ps⟩] ++ us2.drop pos
+    if UnbLaunch.switches lcb inc δ us2 != sw then bad := bad + 1
+    -- more counted passes never lose the switch
+    let (k, r9) := r.below 20; r := r9
+    if sw && !UnbLaunch.switches lcb inc δ (us ++ List.replicate k ⟨true, true⟩) then bad := bad + 1
+    -- ties and losses go to the earlier listing
+    if !refSw && UnbLaunch.defaultPick lcb inc δ 1 2 us != 1 then bad := bad + 1
+    if refSw && UnbLaunch.defaultPick lcb inc δ 1 2 us != 2 then bad := bad + 1
+    if sw then switched := switched + 1
+  IO.println s!"L4 switch rule      {n} challenger records (bound = shrunk pass rate, delta 2%): {bad} violations (a mismatch with the reference, linked uses changing the decision, added passes losing the switch, or a tie not going to the earlier listing); {switched} switched"
+  return r
+
+/-- L5. The shape-hash rebuttal on small random logs. -/
+def l5 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut voided := 0
+  for _ in [0:n] do
+    let (flagMask, r1) := r.below 64; r := r1
+    let flagged : Nat → Bool := fun i => (flagMask >>> i) % 2 == 1
+    let (len, r2) := r.below 12; r := r2
+    let mut passes : List UnbLaunch.Report := []
+    for _ in [0:len] do
+      let (a, r3) := r.below 6; r := r3
+      let (v, r4) := r.below 2; r := r4
+      let (s, r5) := r.below 3; r := r5
+      let (w, r6) := r.below 2; r := r6
+      let (t, r7) := r.below 20; r := r7
+      passes := passes ++ [⟨a, v, s, w, t⟩]
+    let (a, r8) := r.below 6; r := r8
+    let (v, r9) := r.below 2; r := r9
+    let (s, r10) := r.below 3; r := r10
+    let (w, r11) := r.below 2; r := r11
+    let (t, r12) := r.below 20; r := r12
+    let rep : UnbLaunch.Report := ⟨a, v, s, w, t⟩
+    -- reference
+    let mut conc := false
+    let mut sameVW := false
+    let mut sameShape := false
+    let mut earlier := false
+    for p in passes do
+      if p.version == v && p.window == w then
+        sameVW := true
+        if p.shape == s then sameShape := true
+        if p.shape == s && !flagged p.payer && p.payer != a then conc := true
+      if p.payer == a && p.version == v && p.time < t then earlier := true
+    let refV := conc && earlier
+    let got := UnbLaunch.voids flagged passes rep
+    if got != refV || (got && !sameShape) || (got && !sameVW) then bad := bad + 1
+    if got then voided := voided + 1
+  IO.println s!"L5 rebuttal         {n} failure claims against random pass logs: {bad} violations (a mismatch with the reference, or a claim voided with no concurrent pass on the same version, window and shape hash); {voided} voided"
+  return r
+
+/-- L6. Schedules and reserve bounty rewards. -/
+def l6 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  for _ in [0:n] do
+    -- schedules
+    let (A, r1) := r.price; r := r1
+    let (T, r2) := r.below 61; r := r2
+    let (T1, r3) := r.below (T + 1); r := r3
+    let (sb, r4) := r.below 10001; r := r4
+    let (t, r5) := r.below 80; r := r5
+    let refLin := if T ≤ t then A else A * t / T
+    let a := A * sb / 10000
+    let refFront := if t < T1 then a * t / T1 else if t < T then a + (A - a) * (t - T1) / (T - T1) else A
+    let lin := UnbLaunch.linearRelease A T t
+    let fr := UnbLaunch.frontRelease A sb T1 T t
+    if lin != refLin || fr != refFront || lin > A || fr > A
+       || UnbLaunch.linearRelease A T (t + 1) < lin || UnbLaunch.frontRelease A sb T1 T (t + 1) < fr
+       || UnbLaunch.linearRelease A T T != A || UnbLaunch.frontRelease A sb T1 T T != A then
+      bad := bad + 1
+    -- demand-matched
+    let (cap, r6) := r.below 1000; r := r6
+    let (np, r7) := r.below 30; r := r7
+    let mut ds : List Nat := []
+    for _ in [0:np] do
+      let (d, r8) := r.below 1500; r := r8
+      ds := ds ++ [d]
+    let (A2, r9) := r.below 20000; r := r9
+    let mut left := A2
+    let mut cum : Array Nat := #[0]
+    for d in ds do
+      let x := min (min d cap) left
+      left := left - x
+      cum := cum.push (cum.back! + x)
+    for i in [0:np + 1] do
+      let got := UnbLaunch.demandReleased A2 cap ds i
+      if got != cum[i]! || got > A2 || (i > 0 && got < cum[i - 1]!) then bad := bad + 1
+    -- reserve bounty rewards: 20 posted bounties, funder 0, 1-5 days of claims
+    let mut posted : Array UnbLaunch.Posted := #[]
+    for _ in [0:20] do
+      let (rw, r10) := r.below 500; r := r10
+      let (acc, r11) := r.chance 70; r := r11
+      let (win, r12) := r.below 5; r := r12
+      posted := posted.push ⟨rw, acc, win⟩
+    let post : Nat → UnbLaunch.Posted := fun i => posted.getD i ⟨0, false, 0⟩
+    let (R, r13) := r.below 5000; r := r13
+    let (budget, r14) := r.below 1500; r := r14
+    let (nd, r15) := r.below 5; r := r15
+    let mut days : List (List Nat) := []
+    for _ in [0:nd + 1] do
+      let (nc, r16) := r.below 30; r := r16
+      let mut ids : List Nat := []
+      for _ in [0:nc] do
+        let (i, r17) := r.below 24; r := r17
+        ids := ids ++ [i]
+      days := days ++ [ids]
+    -- reference
+    let mut res := R
+    let mut paidSet : Array Bool := Array.replicate 24 false
+    let mut take : Array Nat := Array.replicate 5 0
+    let mut dayOk := true
+    for ids in days do
+      let mut leftDay := budget
+      let mut dayPaid := 0
+      for i in ids do
+        let b := post i
+        if b.accepted && !paidSet[i]! && b.winner != 0 && b.reward ≤ leftDay && b.reward ≤ res then
+          paidSet := paidSet.set! i true
+          res := res - b.reward
+          leftDay := leftDay - b.reward
+          dayPaid := dayPaid + b.reward
+          take := take.modify b.winner (· + b.reward)
+      if dayPaid > budget then dayOk := false
+    let st := UnbLaunch.rRun post 0 budget ⟨R, 0, []⟩ days
+    let total := UnbLaunch.paidOn post st.spent
+    let mut takeOk := true
+    for w in [0:5] do
+      if UnbLaunch.takeOf post w st.spent != take[w]! then takeOk := false
+    if st.reserve != res || total != R - res || total > R || !dayOk || !takeOk
+       || take[0]! != 0 || !st.spent.Nodup then bad := bad + 1
+  IO.println s!"L6 schedules, rewards {n} linear/front-loaded/demand-matched schedules and reserve bounty runs: {bad} violations (a mismatch with the reference, a schedule going backwards, over its allocation or short of it at T, a day over budget, rewards over the reserve, a bounty paid twice, or the funder paid)"
+  return r
+
+/-- L7. The seat bond tied to the UNB its route burned (UnbLaunch section 7):
+random burn histories on random price paths. Reference: the burn share as a
+contract computes it (the fee less the four shares), the pool's product check
+written out (the UNB a swap takes must pass it, and one unit more must not),
+the window and the requirement in multiplication form, and the seat's state
+machine on plain fields with -1 for "not short". -/
+def l7 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut rose := 0
+  let mut reassignedN := 0
+  let mut swaps := 0
+  for _ in [0:n] do
+    let (fee, r1) := r.below 701; r := r1            -- pool fee 0-7%
+    let (floor, r2) := r.below 100000; r := r2
+    let (m, r3) := r.below 30001; r := r3            -- m 0-300%
+    let (now, r4) := r.below 90; r := r4
+    let (k, r5) := r.below 40; r := r5
+    let (x0, r6) := r.below 1000000000000; r := r6
+    let (y0, r7) := r.below 1000000000; r := r7
+    let mut px := x0 + 1
+    let mut py := y0 + 1
+    let mut hs : List UnbLaunch.Burn := []
+    let mut refB := 0
+    for _ in [0:k] do
+      let (t, r8) := r.below 90; r := r8
+      let (p, r9) := r.price; r := r9
+      let (dx, r10) := r.below (px / 5 + 1); r := r10
+      let (dy, r11) := r.below (py / 5 + 1); r := r11
+      let (upx, r12) := r.chance 50; r := r12
+      let (upy, r13) := r.chance 50; r := r13
+      px := if upx then px + dx else max 1 (px - dx)
+      py := if upy then py + dy else max 1 (py - dy)
+      hs := hs ++ [⟨t, p, px, py⟩]
+      let burnRef := p - (p * 5500 / 10000 + p * 3000 / 10000 + 2 * (p * 500 / 10000))
+      let out := UnbLaunch.unbOut fee px py burnRef
+      let refK (d : Nat) : Bool :=
+        d < px && 10000 * px * py ≤ (px - d) * (10000 * (py + burnRef) - fee * burnRef)
+      swaps := swaps + 1
+      if burnRef != burnShare p || !(refK out) || (out + 1 < px && refK (out + 1))
+         || UnbLaunch.kCheck fee px py out burnRef != refK out then bad := bad + 1
+      if t ≤ now && now < t + 30 then refB := refB + out
+    let b30 := UnbLaunch.burnedIn fee now 30 hs
+    let req := UnbLaunch.seatReq floor m b30
+    -- reference requirement: the largest of floor and the q with q * 10000 ≤ refB * m < (q + 1) * 10000
+    let q := refB * m / 10000
+    let refReq := if floor ≥ q then floor else q
+    if b30 != refB || req != refReq || q * 10000 > refB * m || (q + 1) * 10000 ≤ refB * m
+       || req < floor || UnbLaunch.seatReq floor m (b30 + 1) < req
+       || UnbLaunch.seatReq floor (m + 1) b30 < req then bad := bad + 1
+    -- the same fees after a price fall: more UNB and less USDC in the pool at each burn
+    let (a, r14) := r.below 300; r := r14
+    let (c, r15) := r.below 100; r := r15
+    let hs' := hs.map fun b => { b with x := b.x + b.x * a / 100, y := b.y - b.y * c / 100 }
+    let req' := UnbLaunch.seatReq floor m (UnbLaunch.burnedIn fee now 30 hs')
+    if req' < req then bad := bad + 1
+    if req' > req then rose := rose + 1
+    -- a wallet's seats: the sum, and monotone in seats held
+    let (ns, r16) := r.below 8; r := r16
+    let mut seats : List Nat := []
+    let mut refW := 0
+    for _ in [0:ns] do
+      let (s, r17) := r.below 10000000; r := r17
+      seats := seats ++ [s]
+      refW := refW + max floor (s * m / 10000)
+    let (cut, r18) := r.below (ns + 1); r := r18
+    let w := UnbLaunch.walletReq floor m seats
+    if w != refW || UnbLaunch.walletReq floor m (seats.take cut) > w || w < floor * ns then
+      bad := bad + 1
+    -- the seat's state machine: 30 events at non-decreasing epochs
+    let (grace, r19) := r.below 6; r := r19
+    let (b0, r20) := r.below 2000; r := r20
+    let mut evs : List UnbLaunch.SeatEv := []
+    let mut tt := 0
+    for _ in [0:30] do
+      let (kind, r21) := r.below 5; r := r21
+      let (v, r22) := r.below 2000; r := r22
+      if kind == 0 then
+        evs := evs ++ [.topUp v]
+      else
+        let (dt, r23) := r.below 3; r := r23
+        let (nx, r24) := r.below 10; r := r24
+        let (nb, r25) := r.below 2000; r := r25
+        tt := tt + dt
+        evs := evs ++ [.epoch tt (v + v / 2) nx nb]
+    let mut h := 0
+    let mut bond := b0
+    let mut ss : Int := -1
+    let mut gen := 0
+    let mut refunds := 0
+    let mut inflow := 0
+    for ev in evs do
+      match ev with
+      | .topUp x => bond := bond + x; inflow := inflow + x
+      | .epoch t rq nx nb =>
+        if bond ≥ rq then ss := -1
+        else
+          let start : Int := if ss < 0 then t else ss
+          if (t : Int) - start ≤ grace then ss := start
+          else
+            refunds := refunds + bond; inflow := inflow + nb
+            h := nx; bond := nb; ss := -1; gen := gen + 1
+            reassignedN := reassignedN + 1
+    let s0 : UnbLaunch.SeatSt := ⟨0, b0, none, 0⟩
+    let (fin, ret) := UnbLaunch.seatRun grace s0 evs
+    let finShort : Int := match fin.short with | none => -1 | some t0 => t0
+    if fin.holder != h || fin.bond != bond || fin.gen != gen || finShort != ss || ret != refunds
+       || UnbLaunch.seatIn grace s0 evs != inflow || fin.bond + ret != b0 + inflow then
+      bad := bad + 1
+  IO.println s!"L7 burn-tied bond   {n} burn histories ({swaps} burns on random price paths, fee 0-7%, m 0-300%), wallets and seat runs: {bad} violations (a swap the pool's check refuses or that could take one unit more, a mismatch with the reference, a requirement under the floor or falling as burned30 or m rise, a requirement lower after a price fall for the same fees, a wallet sum wrong or lower with more seats, or a seat run mismatched or losing a bond); requirement rose after the fall in {rose}, {reassignedN} seats reassigned with the bond returned"
+  return r
+
+/-- L8. Starter bonds lent from the reserve (UnbLaunch section 8): random loan
+event sequences. Reference: arrays of debts, accepted bounties and last
+activity, the cap and the repayment checked in multiplication form, and the
+ledger of section 8.1 run alongside. -/
+def l8 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut issued := 0
+  let mut recalled := 0
+  let mut burnedN := 0
+  let mut repaidFull := 0
+  let mut blocked := 0
+  for _ in [0:n] do
+    let (R0, r1) := r.below 10000000; r := r1
+    let (cap, r2) := r.below 5001; r := r2
+    let (budget, r3) := r.below (R0 / 10 + 1); r := r3
+    let (idle, r3b) := r.below 15; r := r3b
+    let R : UnbLaunch.LoanRules := ⟨3, cap, budget, idle⟩
+    let mut b := UnbLaunch.Book.init R0
+    let mut l : UnbLaunch.LSupply := ⟨⟨0, 0, R0, 0, 0, 0, 0, 0⟩, 0, 0⟩
+    -- reference
+    let mut res := R0
+    let mut out := 0
+    let mut owed : Array Nat := Array.replicate 6 0
+    let mut acc : Array Nat := Array.replicate 6 0
+    let mut last : Array Nat := Array.replicate 6 0
+    let mut now := 0
+    let mut dayIss := 0
+    let mut rewards := 0
+    let mut lb := 0
+    let mut ok := true
+    for _ in [0:80] do
+      let (kind, r4) := r.below 13; r := r4      -- about a third of events end the day
+      let (w, r5) := r.below 6; r := r5
+      let (v, r6) := r.below (R0 / 20 + 2); r := r6
+      let ev : UnbLaunch.BEv := match kind with
+        | 0 | 1 | 2 => .bounty w v | 3 | 4 => .issue w v | 5 => .recallIdle w
+        | 6 => .fraud w | 7 => .active w | _ => .day
+      -- reference step
+      match ev with
+      | .bounty w rw =>
+        let p := min rw owed[w]!
+        if rw ≤ res && owed[w]! ≤ out && (out - p) * 10000 ≤ (res - rw + p) * cap then
+          if p > owed[w]! then ok := false
+          res := res - rw + p; out := out - p; owed := owed.set! w (owed[w]! - p)
+          acc := acc.set! w (acc[w]! + 1); last := last.set! w now; rewards := rewards + rw
+          if p > 0 && owed[w]! == 0 then repaidFull := repaidFull + 1
+        else blocked := blocked + 1
+      | .issue w x =>
+        if acc[w]! ≥ 3 && owed[w]! == 0 && x ≤ res && dayIss + x ≤ budget
+           && (out + x) * 10000 ≤ (res - x) * cap then
+          res := res - x; out := out + x; owed := owed.set! w x; dayIss := dayIss + x
+          last := last.set! w now; issued := issued + 1
+      | .recallIdle w =>
+        if now - last[w]! ≥ idle && owed[w]! ≤ out then
+          if owed[w]! > 0 then recalled := recalled + 1
+          res := res + owed[w]!; out := out - owed[w]!; owed := owed.set! w 0
+      | .fraud w =>
+        if owed[w]! ≤ out then
+          if owed[w]! > 0 then burnedN := burnedN + 1
+          lb := lb + owed[w]!; out := out - owed[w]!; owed := owed.set! w 0
+      | .active w => last := last.set! w now
+      | .day => now := now + 1; dayIss := 0
+      let lops := ev.toOps R b
+      let paidL := UnbLaunch.rewardsPaidL l lops
+      let rewBefore := b.rewards
+      l := UnbLaunch.llrun l lops
+      b := UnbLaunch.bstep R b ev
+      if paidL + rewBefore != b.rewards then ok := false
+      -- compare and check the invariants after every event
+      let mut sumOwed := 0
+      for i in [0:6] do
+        sumOwed := sumOwed + owed[i]!
+        if b.owed i != owed[i]! || b.accepted i != acc[i]! || b.lastActive i != last[i]! then ok := false
+        if owed[i]! > 0 && acc[i]! < 3 then ok := false
+      if b.reserve != res || b.out != out || b.now != now || b.dayIssued != dayIss
+         || b.rewards != rewards || b.loanBurned != lb then ok := false
+      if out != sumOwed || out * 10000 > res * cap || dayIss > budget
+         || res + out + lb + rewards != R0 then ok := false
+      if l.s.reserve != res || l.lent != out || l.loanBurned != lb || l.total != R0 then ok := false
+    if !ok then bad := bad + 1
+  IO.println s!"L8 starter bonds    {n} loan books x 80 random events, about 25 days each (reserve to 10M, cap 0-50%, min 3 accepted, recall after 0-14 idle days): {bad} violations (a mismatch with the reference or the ledger, outstanding over the cap, a day over budget, a debt held under 3 accepted bounties, outstanding not the sum of debts, a repayment over the debt, or reserve + outstanding + burned from loans != reserve - rewards); {issued} loans issued, {repaidFull} repaid in full, {recalled} recalled, {burnedN} burned, {blocked} rewards held back (cap or reserve)"
+  return r
+
+/-- L9. The founder's UNB split (UnbLaunch section 9): random operation
+sequences. Reference: an array of seven balances, the vesting rule written
+out, and a log of where each unit leaving the earmarked part went. -/
+def l9 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut toIdx := 0
+  let mut ownSold := 0
+  for _ in [0:n] do
+    let (own, r1) := r.below 100000000; r := r1
+    let (cliff, r2) := r.below 25; r := r2
+    let (dur, r3) := r.below 48; r := r3
+    let V : UnbLaunch.Vest := ⟨own, cliff, dur + 1⟩
+    let (em, r4) := r.below 100000000; r := r4
+    let (pool, r5) := r.below 100000000; r := r5
+    let (idx, r6) := r.below 10000000; r := r6
+    let e0 : UnbLaunch.ESupply := ⟨em, 0, own, 0, pool, idx, 0, 0, 0⟩
+    -- reference: em, emBonded, own, pool, indexers, bonded, burned
+    let mut a : Array Nat := #[em, 0, own, pool, idx, 0, 0]
+    let mut released := 0
+    let mut now := 0
+    let mut ops : List UnbLaunch.EOp := []
+    let mut ok := true
+    let mut poolIn := 0
+    let mut poolOut := 0
+    let mut emOut := 0
+    for _ in [0:60] do
+      let (kind, r7) := r.below 14; r := r7
+      let (big, r8) := r.chance 10; r := r8
+      let (x, r9) := r.below (if big then 200000000 else 10000000); r := r9
+      let (op, src, dst) : UnbLaunch.EOp × Nat × Nat := match kind with
+        | 0 => (.emReward x, 0, 4) | 1 => (.emLock x, 0, 1) | 2 => (.emUnlock x, 1, 0)
+        | 3 => (.emHandover x, 1, 5) | 4 => (.emForfeit x, 1, 6) | 5 => (.ownSell x, 2, 3)
+        | 6 => (.ownGive x, 2, 4) | 7 => (.buy x, 3, 4) | 8 => (.sell x, 4, 3)
+        | 9 => (.burnFee x, 3, 6) | 10 => (.lock x, 4, 5) | 11 => (.unlock x, 5, 4)
+        | 12 => (.forfeit x, 5, 6) | _ => (.tick, 0, 0)
+      let before := a
+      if kind == 13 then now := now + 1
+      else
+        let vested := if now < cliff then 0 else min own (own * (now - cliff) / (dur + 1))
+        let allowed := x ≤ a[src]! && (src != 2 || released + x ≤ vested)
+        if allowed then
+          a := (a.set! src (a[src]! - x)).set! dst (a[dst]! + x)
+          if src == 2 then released := released + x
+          if dst == 3 then poolIn := poolIn + x
+          if src == 3 then poolOut := poolOut + x
+          if src ≤ 1 && dst ≥ 4 then emOut := emOut + x
+          if src ≤ 1 && dst == 4 then toIdx := toIdx + x
+          if src == 2 && dst == 3 then ownSold := ownSold + x
+        -- where earmarked UNB may go: indexers, their bonds, or burned
+        if a[0]! + a[1]! < before[0]! + before[1]! && (dst == 3 || a[3]! != before[3]!) then ok := false
+        if a[3]! > before[3]! && src ≤ 1 then ok := false
+        let vestedNow := if now < cliff then 0 else min own (own * (now - cliff) / (dur + 1))
+        if released > vestedNow then ok := false
+      ops := ops ++ [op]
+    let fin := UnbLaunch.erun V e0 ops
+    let ref : UnbLaunch.ESupply := ⟨a[0]!, a[1]!, a[2]!, released, a[3]!, a[4]!, a[5]!, a[6]!, now⟩
+    let pin := UnbLaunch.poolInTotal V e0 ops
+    if fin != ref || fin.total != e0.total || fin.earmarked > e0.earmarked
+       || fin.earmarked + UnbLaunch.emToIndexersTotal V e0 ops + UnbLaunch.emBurnedTotal V e0 ops != e0.earmarked
+       || e0.earmarked - fin.earmarked != emOut
+       || pin.1 + pin.2 != poolIn || UnbLaunch.poolOutTotal V e0 ops != poolOut
+       || fin.released > treasuryVested own cliff (dur + 1) fin.now || !ok then bad := bad + 1
+  IO.println s!"L9 founder split    {n} sequences x 60 random operations (earmarked and own up to 100M, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, earmarked UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the earmarked part growing, pool inflow not wallets' sells plus own sells, or own UNB released beyond vesting); {toIdx} earmarked UNB handed to indexers as rewards, {ownSold} own UNB sold to the pool as vested"
+  return r
+
 def main : IO Unit := do
   IO.println "Monte Carlo over the Lean model (seed 2026)"
   let r : Rng := ⟨2026⟩
@@ -536,6 +1117,16 @@ def main : IO Unit := do
   let r ← t7 20000 r
   let r ← t8 20000 r
   let _ ← t9 20000 r
+  let l : Rng := ⟨20261027⟩
+  let l ← l1 20000 l
+  let l ← l2 100000 l
+  let l ← l3 100000 l
+  let l ← l4 20000 l
+  let l ← l5 50000 l
+  let l ← l6 5000 l
+  let l ← l7 3000 l
+  let l ← l8 3000 l
+  let _ ← l9 5000 l
   s1
   let s : Rng := ⟨20261026⟩
   let s ← s2 s

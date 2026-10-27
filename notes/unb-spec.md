@@ -2155,6 +2155,8 @@ Fixed supply 1,000,000,000 UNB; nothing minted after launch.
 - **Seat bond tied to the UNB the route burns** (req = max(floor, m × burned30)). It meets the sabotage target only at m ≥ about 70–100, but holders fund busy seats only at m ≤ about 13. At m = 10 the newcomer requirement at month 36 rises from $53 to $765. Its one real gain: after a crash at month 18 the requirement rises in UNB (×3.44), so its dollar value keeps 71% instead of 20%. The theorems stay in `UnbLaunch.lean` §7 as a ready option. They apply the floor per seat, but the adopted rule keeps one floor per wallet; per seat would lock 0.16B UNB at launch and 2.8B by month 36.
 - **Starter bonds lent by the reserve.** They never help: three accepted 50,000-UNB bounties already fill a 50,000-UNB bond, and under phase 2 nobody earns three after month 12. The theorems stay in §8. If loans ever return, measure the cap against the reserve's launch allocation, not its remaining balance; the latter blocks bounty rewards when loans sit at the cap (`unguarded_reward_breaks_cap`).
 
+- **Partner bonds** (lent only to named, disclosed partners; kept, separate from the rejected starter loans): the 30% cap is measured against the reserve's launch allocation (60M UNB), not its remaining balance, so bounty rewards are never blocked while loans sit at the cap (`unguarded_reward_breaks_cap`).
+
 ### 49.3 Open, and disclosed
 
 - **The sabotage KPI.** CoC/PfC for sabotage falls below 1.5 from about month 14 under every funded bond. The proxy counts a month of the captured routes' fees and ignores removal of withholding holders (C16: off the ring for 1 → 32 epochs). Next: model that removal before treating this as a failure. Slashing for withholding can't be done, because silence can't be proved.
