@@ -2092,3 +2092,31 @@ Holding cost per route-month; payment-graph link recall for self-payers; the sem
 ### 47.5 Propagation
 
 Whitepaper Draft 59, economy Draft 46, `formal/` (the split and failed-line theorems restated for 55/30/5/5/5), `calc/` (default split), arXiv, the proposal paper, the X article, and the site.
+
+## 48. Limits in pure UNB; founder majority at launch, distributed to indexers; the 20% reserve for bounty rewards (owner, 2026-10-27; values from the launch simulation; supersedes §47.3 and the dollar anchors of §33 and §38)
+
+Owner, 27 Oct 2026:
+- asked whether limits could be "tied to tokens … reduce friction and reward earlier users";
+- on the two-part bond recommended in reply (UNB plus a small USDC deposit), answered: "nah it should be pure UNB - simulate the start of the network with me owning majority of unb and distributing it to indexers over time - so its trusted at low costs initially - i am allocating 20% to rewards for bounties".
+
+### 48.1 Decided
+
+- **Limits are in UNB, with no dollar anchor and no price feed.** The entry bond is a number of UNB, priced by the join-rate rule in UNB (§33.2's rule, unit changed). Onboarding budgets are in UNB per day. §47.3's crash scaling is dropped: with no dollar anchor there is nothing to scale against. Capacity stays as §33 sets it, measured in fees earned. Fees and prices stay in USDC (§41).
+- **The founder holds the majority of UNB at launch and distributes it to indexers over time.** Early on, trust comes from the founder's own bonded seats and listings, at low cost to everyone else. It passes to indexers as they earn UNB. Disclosed as a concentration (§23) and a trust point.
+- **The 20% rewards reserve goes to bounty rewards.** It replaces "onboarding plus the bounty match" (§42) as the reserve's main job.
+
+### 48.2 For the launch simulation to settle (`sim/launch-2026-10-27/`)
+
+- The allocation table: the founder's share at launch, the float in the public pool, the treasury.
+- The distribution schedule and how the reserve pays bounties: founder-directed bounties paid on pass with the founder as trusted evaluator, or a match on buyer-funded bounties within `wash_bound`'s 5%, or both in phases.
+- The bond size in UNB, and what a fake identity costs over time when an attacker must buy UNB from a thin pool (the AMM buy cost is convex, Adams 2020).
+- When the founder's share of bonded stake and seats falls below 50% and 33%.
+- Pump and crash behaviour without a dollar anchor: newcomers' cost in dollars after a pump, attack cost after a crash.
+
+### 48.3 Known risks, to measure rather than assume
+
+- A founder majority is a single point of trust and of failure. Holders and buyers rely on the founder until distribution is well under way.
+- Pure-UNB bonds get cheaper in dollars after a crash. What still protects them is how much UNB is on the market.
+- A rising price raises newcomers' entry cost.
+- Founder-directed bounties depend on the founder's judgment. A route the founder approves can be junk, and nobody else checks.
+- Securities exposure: a founder majority sold or distributed for work (Sia's siafunds settled with the SEC, §16.1). For counsel before launch.
