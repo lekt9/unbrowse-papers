@@ -121,3 +121,37 @@ class Params(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Proposals27Oct(unittest.TestCase):
+    """H1, H2, B1 (27 Oct 2026 proposals on Draft 58)."""
+
+    def test_holder_split_keeps_wash_bound(self):
+        from calc.models import self_pay_loss as spl
+        for own in ((False, False), (True, False), (True, True)):
+            self.assertGreaterEqual(spl("55/30/5/5/5", *own), 0.10 - 1e-12)
+        self.assertAlmostEqual(spl("55/30/5/5/5", True, True, True), 0.05)          # burn always lost
+        self.assertAlmostEqual(spl("55/30/5/5/5", True, False), spl("60/30/5/5", True, False) + 0.05)
+        self.assertLess(spl("60/30/5/5+5h", True, True, True), 0.05)                # burn on the fee only
+
+    def test_capacity_ramp_matches_spec(self):
+        # spec §33.2: about $8 / $73 / $619 a day at days 30 / 60 / 90 for a wallet always at its cap
+        from calc.models import capacity_ramp
+        r = capacity_ramp(90)
+        self.assertAlmostEqual(r[60], 73.1, delta=0.1)
+        self.assertAlmostEqual(r[90], 618.7, delta=0.1)
+
+    def test_bond_wave_matches_spec(self):
+        # spec §33.3: +1,000 joins in a day, next day's price about $73
+        from calc.models import bond_price_path
+        self.assertAlmostEqual(bond_price_path(3, wave_day=0, wave=1000)[0], 72.5)
+        self.assertAlmostEqual(bond_price_path(10)[-1], 10.0)
+
+    def test_capacity_scale(self):
+        from calc.models import capacity_path
+        crash = price_path("crash")
+        self.assertEqual(capacity_path(crash, 2.0, "none")["lost_usd"], 0.0)
+        self.assertEqual(capacity_path(crash, 2.0, "earned")["lost_usd"], 0.0)       # $2 base unscaled
+        w = capacity_path(crash, 2.0, "whole")
+        self.assertGreater(w["lost_usd"], 0.0)
+        self.assertEqual(capacity_path(price_path("pump"), 2.0, "whole")["lost_usd"], 0.0)

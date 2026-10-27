@@ -40,7 +40,10 @@ def n2(P):
     return Result(answer=("Under either fork a failed line pays nothing (the constitution's 'every failed line pays the holders' "
                           f"share' becomes zero), copying the map's {num(R)} bodies (month {map_peak(P)}) by padding costs only "
                           "gas, and no route attracts a key-share holder (E6). Choosing a fork means redesigning holding and "
-                          "the refund right's floor."),
+                          "the refund right's floor."
+                          + (f" Under the chosen split {P['fees.split']} holders take {pct(SPLITS[P['fees.split']][2], 2)} of "
+                             f"each line, so a failed line pays them and copying by padding costs {usd(refund_padding(R, P['fees.fee_usd'], SPLITS[P['fees.split']][2], P['refund.max_fail_rate'], P['refund.min_lines'], P['gas.write_usd'], P['gas.lines_per_claim'])['cost'])} (H1)."
+                             if SPLITS[P["fees.split"]][2] > 0 else "")),
                   verdict="holds" if SPLITS[P["fees.split"]][2] > 0 else "breaks", metric=SPLITS[P["fees.split"]][2],
                   table=table(["split", "holder share", "a failed line pays", f"copy {num(R)} bodies by padding", "holders"], rows))
 

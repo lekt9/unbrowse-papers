@@ -30,7 +30,8 @@ def p1(P):
     return Result(answer=(f"Under 60/30/10 a party that owns route, site and holders loses nothing per fake fee (Lean "
                           f"`wash_own_everything`), only the pool round trip if it buys UNB ({pct(2 * P['fees.pool_fee'], 1)}). "
                           f"The 17% figure needed a 4% pool fee each way, which Draft 51 does not have. 60/30/5/5 makes every fake "
-                          f"fee lose at least 10% (burn and platform), the only split here where washing always costs."),
+                          f"fee lose at least 10% (burn and platform); the 27 Oct holder proposal 55/30/5/5/5 keeps that 10%, and "
+                          f"60/30/5/5+5h gives 9.5% of each paid dollar (H2)."),
                   verdict="breaks", metric=cur,
                   table=table(["split", "self-payer owns", "loss per fake fee", "with pool round trip"], rows))
 

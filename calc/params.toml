@@ -258,3 +258,22 @@ founder_in_seats = { v = false, cls = "DECIDED", src = "Q11: insiders banned fro
 release_rule   = { v = "paid", cls = "DECIDED", src = "Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless)" }
 crash_month    = { v = -1, cls = "MODEL", src = "F3: month an -80% fall (shock.crash) is injected; -1 = none" }
 crash_kind     = { v = "transient", cls = "MODEL", src = "F3: transient = hit to the speculative premium, which then mean-reverts; permanent = the value band re-rates down" }
+
+[holding]
+# Proposal 1 (27 Oct 2026, OPEN D-holders): pay the holders that served a use from passed lines. Read by H1 and H2 only;
+# the split itself is switched with --set fees.split=55/30/5/5/5 (or 60/30/5/5+5h).
+cost_usd_route_month = { v = 0.003, cls = "UNMEASURED", lo = 0.0003, hi = 0.3, settle = "measure", src = "assumption: one holder's cost to hold and serve one route a month = E6's holder cost, 0.01 fee units per route-day at the $0.01 fee x 30 days (archive/sim/market_mc.py E6; lo / hi = E6's 0.001 and 1.0 fee units). Bodies are about 100 KB a domain, so storage is a negligible part (0.0001 GB); the binding cost is serving and uptime, which nobody has measured", was = "new" }
+demand_low_usd_month = { v = 20.0, cls = "UNMEASURED", lo = 2.0, hi = 200.0, settle = "measure", src = "assumption: the low-demand case, paid $ a month held flat (= demand.start_usd_month's lo end, growth 0)", was = "new" }
+
+[capacity]
+# Draft 58 capacity rule (spec §33.2, whitepaper Annex B, proposed values) and Proposal 2 (27 Oct 2026): scale capacity by
+# min(1, the bond's current dollar value / the bond's current network price). Read by B1 only.
+base_usd_day   = { v = 2.0, cls = "DOCUMENTED", src = "spec §33.2 / Annex B (proposed): paid calls up to $2 a day in fees", was = "new" }
+clean_share    = { v = 0.2, cls = "DOCUMENTED", src = "spec §33.2 / Annex B (proposed): plus 0.2 x clean fees (fees from unlinked payers, on passed uses, vested with no fraud); with 14-epoch vesting a saturated wallet reaches $8.5 / $73 / $619 a day at days 30 / 60 / 90 (spec: about $8 / $73 / $619)", was = "new" }
+vest_epochs    = { v = 14, cls = "DOCUMENTED", src = "spec §33.2: claims vest 14 epochs (1 epoch = 1 day)", was = "new" }
+bond_usd       = { v = 10.0, cls = "DOCUMENTED", src = "spec §33.2: entry bond reference / start price B_0 = $10 (floor $2), dollar-anchored, converted to UNB at the pool TWAP when posted", was = "new" }
+bond_floor_usd = { v = 2.0, cls = "DOCUMENTED", src = "spec §33.2: bond price floor F = $2", was = "new" }
+bond_alpha     = { v = 0.125, cls = "DOCUMENTED", src = "spec §33.2: price reaction alpha = 0.125 a day against the 30-epoch mean join rate (at least 20)", was = "new" }
+organic_joins_day = { v = 20, cls = "DOCUMENTED", src = "spec §33.3: the bond-price simulation's 20 organic joins a day (an assumption of that simulation, not a count)", was = "new" }
+wave_joins     = { v = 1000, cls = "DOCUMENTED", src = "spec §33.3 row '+1,000 agents in one day' (next day's price about $73)", was = "new" }
+bond_scale     = { v = "none", cls = "UNMEASURED", alts = ["none", "whole", "earned"], settle = "decide", src = "proposal, not adopted (27 Oct 2026): none = Draft 58, capacity ignores the bond; whole = ($2 + 0.2 x clean fees) x min(1, bond $ value / bond network price); earned = $2 + 0.2 x clean fees x min(1, ...) (the $2 base unscaled, so a zero-stake start can still fill its bond)", was = "new" }

@@ -114,7 +114,8 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
               ("new", "New failure modes"), ("pos", "Proof-of-stake key-holder seats (pos_seats), Q8-Q14"),
               ("analysis", "Questions from the token-thesis analysis run, X1-X4"),
               ("flywheel", "Dynamic token flywheel vs pos_seats security, F1-F6"),
-              ("ring", "The seat ring corrected: hypergeometric odds, shared holders, ERC-8004 grinding (R1); ring seats as the map grows (R2)")]
+              ("ring", "The seat ring corrected: hypergeometric odds, shared holders, ERC-8004 grinding (R1); ring seats as the map grows (R2)"),
+              ("proposals", "Proposals of 27 Oct 2026 on Draft 58: holders paid on working routes (H1, H2); capacity tied to the bond's dollar value (B1)")]
     for g, title in groups:
         L += [f"## {title}", ""]
         for qid, r in results.items():

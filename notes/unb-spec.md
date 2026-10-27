@@ -1963,3 +1963,75 @@ Drift rates are unmeasured. Attackers don't adapt to the mechanisms. Callers car
 ### 44.4 For the owner
 
 Whether to adopt C6 (or parts of it) into the rules; the rank-boost gap; extending the verified-person rule to paid lines rated bad. The proposal paper (§43) reports these findings as modelled.
+
+## 45. Selling key shares: what traceable secret sharing covers, and what it doesn't (research note, 2026-10-27; no rule change)
+
+Owner asked to "go all 3" on the gap fixes: write traceable key shares into the spec as research. The gap: three of a route version's five holders can collude, or be bribed, to rebuild the key and leak the route (Bonneau 2016, "why buy when you can rent"). The papers say "secrecy is not promised".
+
+### 45.1 The literature
+
+- **Goyal, Song, Srinivasan, "Traceable Secret Sharing and Applications", CRYPTO 2021** (eprint 2021/871). Introduces t-of-n secret sharing in which servers that sell their shares can be traced, with evidence a court could examine. Shares are quadratic in the size of the secret.
+- **Boneh, Partap, Rotem, "Traceable Secret Sharing: Strong Security and Efficient Constructions", CRYPTO 2024** (eprint 2024/405). Two constructions, extending Shamir and Blakley, with shares only twice the size of the secret. Tracing needs only black-box access to the reconstruction box R, one successful query in the Blakley-based scheme. **The model:** f < t corrupt servers build a box R that, given t − f more shares, outputs the secret. The tracer queries R and names the f servers.
+- Follow-ups: a scheme based on the Chinese remainder theorem (Hoffmann, 2024), general access structures, threshold VRFs. Not checked in detail.
+
+### 45.2 Fit for Unbrowse: partial
+
+- **Not covered: the attack that matters.** With t = 3 colluding holders, f = t. They rebuild the key themselves and can publish the route body. No box exists to query, and a plaintext route carries no trace of whose shares made it. This sits outside the model of both papers by construction: whoever can reconstruct a secret can publish it.
+- **Covered: partial leaks.** One or two holders selling shares to a buyer who gets the rest elsewhere would be traceable if the buyer exposes a reconstruction service. Tracing a leaked share to a holder is a signed, checkable fact, so it could count as provable fraud and burn that holder's bond. Cost: shares twice the size of the key, about 32 bytes more each. Negligible.
+- **The alternative that does fit: fingerprint each fetched body** (traitor tracing, Chor, Fiat, Naor 1994; collusion-secure fingerprinting, Boneh and Shaw 1998). Each paid fetch would get a body with harmless, payer-specific variations, such as the order of optional parameters, header case, or equivalent encodings. A leaked plaintext would then name its fetcher, though not the holders. Open questions:
+  - whether routes have enough harmless variation (many are short);
+  - whether variations stay harmless across sites;
+  - how a contract can check a trace without revealing the fingerprint key.
+  Research, not a rule.
+- **The economics stay the main defence.** What one leak reveals is what one paid fetch shows, about $0.01. The real threat is copying the whole map, and that needs control of many holder sets. Ring positions are fixed at H(agentId), and a seat needs a record built from paid receipts, so capturing many sets costs many funded identities (red team S2; seat theorems in `formal/UnbSeats.lean`).
+
+### 45.3 What changes
+
+Nothing in the rules. "Secrecy raises the cost of copying and is not promised" stays. Candidate research items for after the pilot:
+1. Boneh–Partap–Rotem shares for partial-leak tracing, with tracing counted as provable fraud.
+2. A feasibility study of per-fetch fingerprinting on the 641 registry sites: how many routes carry at least 20 bits of harmless variation.
+
+## 46. Fixes for the open gaps: simulated and calculated (2026-10-27; proposed, nothing adopted)
+
+Owner: "ok go all 3", on (1) simulating fixes for bought rank and cheap demotion, (2) calculating holder pay and capacity after a crash, (3) researching traceable key shares (§45).
+
+### 46.1 Bought rank and cheap demotion (`sim/rating-2026-10-27`, PR #6; M20, M21, C16)
+
+- **M20, rank on rate with an incumbent prior.** Rank by weighted pass rate shrunk toward a prior, never by volume or pick share. A challenger takes the default only if a one-sided test says it beats the incumbent by δ = 0.02 at 95% confidence; ties go to the earliest listing. Switch evidence counts only from wallets not linked to the contributor in the payment graph.
+- **M21, against demotion.** (a) Bad ratings on paid lines count in shared reputation only from verified persons. (b) Shape-hash rebuttal: a bad rating is void if other payers, not flagged by canaries, passed the same version with the same shape hash in the same window. (c) Hysteresis.
+- **C16 = C6 + M20 + M21(a, b), without hysteresis**, 20 seeds:
+
+| | M0 | C6 | C16 |
+|---|---|---|---|
+| Bought rank, profit per faked $ | +$0.22 | +$0.27 | −$0.00 [−0.13, +0.10] |
+| Demote a good route 7 days, signed-in / public | $1.36 / $1.36 | $1.36 / fails 55% | fails 95% / 85% (> ~$23) |
+| Wrong data used, % calls | 1.46 | 0.53 | 0.52 |
+| Days wrong entry on top (median) | 8.4 (4.8) | 2.1 (1.0) | 2.4 (0.9) |
+| Diligent refused | 2.5% | 2.2% | 2.3% |
+| Overhead | 0 | 2.6% | 2.6% |
+
+- **Real improvements still win.** A new entry truly 10 points better holds the default for 7 days after a median 43 days under C16, against 32 under M0 and 49 under C6. At 5 points better: 53 days, against 47 and 75. Hysteresis on the ranking score freezes improvements (71 and 112 days), so it is dropped.
+- **What it depends on.** The bought-rank fix needs the payment graph to link a self-payer's wallets. C16 ranges from +$0.13 per faked $ with no link detected to −$0.33 at 95%. Counting switch evidence only from exploration picks removes that dependence (−$0.39) but costs about 0.3 points of wrong data.
+- **Shape-hash rebuttal does the anti-demotion work and has a price.** It voids 61% of true catches of subtly wrong data inside C16, and 87% without canaries. On its own it doubles wrong data (1.48% → 3.14%). It is safe only alongside canaries, declared faults and re-runs.
+- **Verified-only bad ratings (M21a) alone** lift demotion cost only to $1.68: bribing verified payers (assumed $0.02 a vote) is cheaper than buying identities.
+- **Still open:** keeping a bad *signed-in* route on top costs $0 in every scenario, C16 included.
+- **Checking still doesn't pay.** No check cost from $0.0001 to $0.002 (1–20% of the fee) makes diligent checking the majority from the fixed start; it peaks at 39%. From random starts it wins in only 1–2 of 10. DMI, correlated agreement or a 5% rebate change nothing. Cheap checks still cut wrong data: at 1% of the fee it falls to 0.28% under C6. A ~$0.0001 on-node classifier is an assumption.
+
+### 46.2 Holder pay and crash-time capacity (`calc/`, `calc/PROPOSALS-2026-10-27.md`; H1, H2, B1; off by default)
+
+- **55 / 30 / 5 / 5 / 5** (contributor / website / burn / platform / serving holders). Share of fetches on held routes: 0% → 96.3% in E6's mature market. On the default demand path: 67% at month 6, 77% at 12, 94% at 24, 100% at 36; 90% from month 21 (about $5.7k a month paid). At low demand ($20 a month): about 40%. Holding cost is assumed at $0.003 per route-month (unmeasured); 90% held at month 12 needs ≤ $0.00054. Contributor pay falls 8.3%, and the map is 7,602 routes at month 60 instead of 7,910. The wash bounds hold: owning the holders now recovers 5 points. Company take is unchanged at 5.35%. Copying the map by padding costs $3.85 instead of $0.05 (N2). Variant 60/30/5/5 plus a separate holder price breaks the wash bound (burn 4.76% per paid $) unless the burn also applies to the holder price.
+- **Capacity scaled by the bond's dollar value.**
+  - The "whole" form (all capacity scaled) brings an attacker's post-crash capacity per bond dollar from 5× back to 1×. An honest fresh wallet loses 14.9 capacity-days after −80%, and a day-60 wallet refills in 2 days.
+  - The "earned" form leaves fresh wallets at 5×.
+  - Two traps:
+    - "Whole" with the zero-stake start deadlocks: no bond, no capacity, no way to fill it. It needs the $2 base exempt or a posted start (D-bond).
+    - Scaling against the network's *current* bond price can be griefed: 1,000 joins push the price to $72.50 for 25 days. Scale against the price at posting instead.
+- **The crash risk was overstated (Q1's 22%).** Since §41 most of what fraud costs a working wallet is its unvested USDC: $374 at day 60 against a $10 bond. A crash changes its deterrent about 2%. Q1's 22% applies to the bond alone, which matters mainly for fresh wallets.
+- **Spec and calculator disagree on failed lines.** Spec §41.1 says failed lines pay holders 10% (§38); the calculator reads the holder share from the split (0 under 60/30/5/5, 5% under 55/30/5/5/5). Settle with D-holders.
+
+### 46.3 For the owner
+
+1. Adopt C16 as the rating and refund rule set, with explore-only switch evidence if payment-graph linking can't be shown in the pilot.
+2. Adopt 55/30/5/5/5, which settles D-holders and the failed-line share.
+3. For crash-time capacity: "whole", scaled against the bond's price at posting, with the $2 base exempt for wallets under 30 days old, or wait for D-bond.
+4. Measure in the pilot: holding cost per route-month, payment-graph link recall, semantic check cost.

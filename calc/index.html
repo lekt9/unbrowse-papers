@@ -43,7 +43,7 @@
       <label>Detail fee ($) <output data-for="fees.fee_usd"></output>
         <input type="range" name="fees.fee_usd" data-log="1" min="-5" max="-1" step="0.05"></label>
       <label>Fee split
-        <select name="fees.split"><option>60/30/5/5</option><option>60/30/10</option><option>60/35/5</option></select></label>
+        <select name="fees.split"><option>60/30/5/5</option><option>60/30/10</option><option>60/35/5</option><option>55/30/5/5/5</option><option>60/30/5/5+5h</option></select></label>
       <label>Pool depth, USDC per side ($) <output data-for="pool.depth_usd"></output>
         <input type="range" name="pool.depth_usd" data-log="1" min="3.7" max="7" step="0.05"></label>
       <label>Pool fee <output data-for="fees.pool_fee"></output>
@@ -156,7 +156,7 @@
 
 <script id="model">
 // Mirror of calc/headline.py. tests/test_js_parity.py checks the two agree.
-const SPLITS = {"60/30/10": [0.6, 0.3, 0.1, 0, 0], "60/30/5/5": [0.6, 0.3, 0, 0.05, 0.05], "60/35/5": [0.6, 0.35, 0, 0, 0.05]};
+const SPLITS = {"60/30/10": [0.6, 0.3, 0.1, 0, 0], "60/30/5/5": [0.6, 0.3, 0, 0.05, 0.05], "60/35/5": [0.6, 0.35, 0, 0, 0.05], "55/30/5/5/5": [0.55, 0.3, 0.05, 0.05, 0.05], "60/30/5/5+5h": [0.6 / 1.05, 0.3 / 1.05, 0.05 / 1.05, 0.05 / 1.05, 0.05 / 1.05]};
 function comb(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
 function cpRoundTrip(v, depth, fee) {
   if (v >= depth) return [Infinity, 0];
