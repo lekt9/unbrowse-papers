@@ -2140,6 +2140,16 @@ Owner, 27 Oct 2026, on the proposal to test three changes in the launch simulati
 7. **Bounty review by builder record, with a 10% submission deposit forfeited on rejection.** Without these, at 2% junk acceptance one farmer with 200 wallets took 75–96% of founder-directed UNB and put the founder under 50% of seats from day one. With them, farming is impossible in the model.
 8. **Every founder bounty decision published on-chain** (accept or reject, with the reason), and **a second reviewer group by month 12** from the pilot's named operators.
 
+### 49.1a Allocation (replaces 50 / 30 / 20)
+
+| Holder | Share | Terms |
+|---|---|---|
+| Founder | 51% | Includes the 10% seed of the public pool (founder is the launch liquidity provider; LP position locked). The remaining 41% splits between UNB **earmarked** for indexers (contract-enforced, §49.1 item 2) and the founder's **own** stake (vests 12 + 36 months). **OPEN: the split between earmarked and own.** |
+| Rewards reserve | 20% | Bounty rewards in two phases (§49.1 item 6) |
+| Treasury and investors | 29% | Vests by time: nothing for 12 months, then 36 months linear |
+
+Fixed supply 1,000,000,000 UNB; nothing minted after launch.
+
 ### 49.2 Rejected (proved in Lean, not adopted)
 
 - **Seat bond tied to the UNB the route burns** (req = max(floor, m × burned30)). It meets the sabotage target only at m ≥ about 70–100, but holders fund busy seats only at m ≤ about 13. At m = 10 the newcomer requirement at month 36 rises from $53 to $765. Its one real gain: after a crash at month 18 the requirement rises in UNB (×3.44), so its dollar value keeps 71% instead of 20%. The theorems stay in `UnbLaunch.lean` §7 as a ready option. They apply the floor per seat, but the adopted rule keeps one floor per wallet; per seat would lock 0.16B UNB at launch and 2.8B by month 36.
