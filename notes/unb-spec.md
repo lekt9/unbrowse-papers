@@ -2035,3 +2035,60 @@ Owner: "ok go all 3", on (1) simulating fixes for bought rank and cheap demotion
 2. Adopt 55/30/5/5/5, which settles D-holders and the failed-line share.
 3. For crash-time capacity: "whole", scaled against the bond's price at posting, with the $2 base exempt for wallets under 30 days old, or wait for D-bond.
 4. Measure in the pilot: holding cost per route-month, payment-graph link recall, semantic check cost.
+
+## 47. Adopted: the C16 rating and refund rules, 55/30/5/5/5, capacity after a crash, pilot measures (owner, 2026-10-27; supersedes the parts of §33, §38, §41 and §42 named below)
+
+Owner, 27 Oct 2026, on §46.3's four items: "adopt all". The simulation (`sim/rating-2026-10-27`, PR #6) and the calculator (`calc/PROPOSALS-2026-10-27.md`) are the evidence. Values are proposed; the pilot tunes them.
+
+### 47.1 Rating, refund and ranking rules (C16)
+
+1. **Reports hidden until the epoch closes.** Pass/fail reports and ratings are committed during the epoch and revealed after it (commit-reveal), so nobody can copy the visible consensus.
+2. **Canaries on public routes.** 5% of fetches of public routes are known-good or known-bad responses planted on purpose. A payer that misreports a canary loses rating weight and, for a while, its refund right. Planting costs about 2.6% of paid volume and is paid from the platform's 5%. Each epoch's canary set is committed on-chain before the epoch and revealed after, so anyone can check that the canaries were what they claimed. Canary operator: a disclosed role, the platform at first; a trust point, disclosed.
+3. **Refund gate on the estimated false-fail rate.** Each payer's false-fail rate is estimated from public receipts by Dawid–Skene (rater confusion matrices fitted jointly with each route version's latent truth). A payer above **τ = 10%** loses the refund right and pays on fetch. The fixed 25% failure-rate cap stays as a backstop. The estimate is computed by clients and index nodes from public receipts. Holders and contributors apply it when deciding whether to honour a payer's refund right, as merchants drop customers with too many chargebacks (§27.3); the contract keeps only the 25% cap.
+4. **Rebuttal by concurrent passes.** A contributor voids a failure claim when payers not flagged by canaries passed the same route version with the same shape hash in the same window, and the claimant had earlier passes on it (after Visa Compelling Evidence 3.0). Only hashes are compared, never content, so it works for signed-in routes.
+5. **Declared faults.** A contributor that marks its own route version broken soon after the first failure loses less reputation than one whose breakage payers catch (after Filecoin's declared vs undeclared faults). A site change is a no-fault draw; poisoning is not.
+6. **Escalation re-runs on public routes.** Anyone may challenge a public route version with a bond. Each counter-challenge doubles the bond (after Reality.eth). Once the bond exceeds the cost of re-running, the dispute is settled by re-running the call, and the loser forfeits its bond (burned).
+7. **Ranking on rate, with an incumbent prior.** Entries for a route are ranked by weighted pass rate, shrunk toward a Beta prior, never by volume or pick share. A challenger takes the default pick only when a one-sided sequential test shows it beats the incumbent by **δ = 0.02** at **95%** confidence; ties go to the earliest listing. Switch evidence counts only from payers not linked to the challenger's contributor within two hops of the payment graph. If the pilot measures link recall below about 0.5, switch evidence counts only from exploration picks.
+8. **Bad ratings need corroboration.** A bad rating on a paid line counts in shared reputation only from a verified person (extending §38's rule for failed lines). It is void under the shape-hash rebuttal of item 4. No hysteresis on scores: it froze real improvements in the simulation.
+
+Modelled effect, 20 seeds (C16 against Draft 58's rules):
+- wrong data used falls from 1.46% to 0.52% of calls;
+- a subtly wrong entry stays on top 2.4 days instead of 8.4;
+- bought rank earns −$0.00 per faked dollar instead of +$0.22;
+- demoting a good route fails in 95% (signed-in) and 85% (public) of seeds, against $1.36 before;
+- 2.3% of diligent payers are refused (2.5% before);
+- overhead is 2.6%.
+
+Known costs:
+- The rebuttal voids 61% of true catches of subtly wrong data. It is safe only with items 2, 5 and 6 in place.
+- The bought-rank fix leans on payment-graph links.
+- Keeping a bad signed-in route on top still costs $0.
+
+### 47.2 Split 55 / 30 / 5 / 5 / 5 (settles D-holders)
+
+- **Route detail fees:** 55% contributor, 30% website escrow, 5% buys and burns UNB, 5% platform, 5% the holders that served the use (split among them). Supersedes the 60 / 30 / 5 / 5 of §33 and §41.
+- **Failed lines:** a payer with the refund right pays nothing to the contributor or the site for a failed use, but still pays the serving holders their 5%. Failing is never free. This replaces §38's 10% and settles the spec/calculator conflict (§46.2).
+- **Unchanged:** skill calls and execute prices stay 90 / 5 / 5. The bounty payout stays 90 / 5 / 5 (§42).
+- **Wash bounds** (calculator; the Lean restatement follows) — the loss per fake payment by what the faker owns:
+  - route only: at least 45%;
+  - route and site: at least 15%;
+  - route, site and holders: at least 10%;
+  - everything: at least the 5% burn.
+  The burn stays 5%, so `wash_bound` and the 5% caps on any reward are unchanged.
+- **Company take** is unchanged: the platform's 5%.
+- **Modelled:** keys are held on 96% of fetches in a mature market and 90% from about month 21 on the default path. At low demand it is about 40%. Holding cost is unmeasured (assumed $0.003 per route-month).
+
+### 47.3 Capacity after a crash
+
+- **The rule.** A wallet's capacity ($2 a day plus 0.2 × its clean fees, §33) has its earned part scaled by min(1, P_now / P_posted). P_posted is the UNB price at which each part of the bond was posted or filled. P_now is the pool's time-weighted price over a **7-day** window, longer than the price feed used elsewhere, so it is harder to move.
+- **Under the zero-stake start (§38.3)** the $2 base needs no bond and is not scaled. Scaling it would leave a new wallet with no capacity and no way to fill its bond (§46.2). **If D-bond settles on a posted start, the whole capacity is scaled.**
+- **Effect.** After a crash a wallet takes less work until it tops up, from half of each USDC claim. Nothing is sold or seized. It is measured against the price at posting, never the network's current bond price, which a burst of joins can push up for weeks (§46.2).
+- **Open:** whether anyone can profit from pushing the TWAP down to cut rivals' capacity. The 7-day window and the pool's depth bound it; the pilot measures it.
+
+### 47.4 The pilot measures
+
+Holding cost per route-month; payment-graph link recall for self-payers; the semantic check's cost and catch rate; whether workers learn to spot canaries; the share of failure claims that are false; how fast contributors relearn. Each feeds a value in Annex B.
+
+### 47.5 Propagation
+
+Whitepaper Draft 59, economy Draft 46, `formal/` (the split and failed-line theorems restated for 55/30/5/5/5), `calc/` (default split), arXiv, the proposal paper, the X article, and the site.
