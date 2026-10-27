@@ -32,7 +32,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `fees.split` | 60/30/10 (Draft 51) | DOCUMENTED 60/30/5/5 | Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork) |
 | `fees.pool_fee` | 0.005 (Draft 51) | DOCUMENTED 0.04 | Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026) |
 | `fees.company_flat_fee` | 0.0 (Draft 51) | DOCUMENTED 0.03 | Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3 |
-| `fees.unit` | unb (Draft 51) | DOCUMENTED usd_quoted | Annex B Draft 56: prices in dollars, settled in UNB (alternatives unb, usdc) |
+| `fees.unit` | usd_quoted (Draft 56) | DOCUMENTED usdc | spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted) |
 | `fees.hosted_price_usd` | DECIDED 0.001 (memory 24 Oct) | MEASURED 0.001 | unbrowse.ai/pricing fetched 2026-10-26: 'After the beta: $10 per 10,000 verified calls' |
 | `refund.honest_fail_mean` | UNMEASURED 0.08 (E4 Beta(2,23)) | MEASURED 0.103 | unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 19 of 185 sampled routes with a fresh input failed (sample includes generic read_page tools retired 2026-09-28); 17% if the 15 with no fresh input count as failures; E4 used Beta(2,23) mean 0.08 |
 | `seats.holder_growth` | new | UNMEASURED 0.5 | assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate |
@@ -77,7 +77,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `fees.skill_split_author` | 0.9 | DOCUMENTED |  |  |  |  | Annex B |
 | `fees.pool_fee` | 0.04 | DOCUMENTED |  |  |  |  | Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026) |
 | `fees.company_flat_fee` | 0.03 | DOCUMENTED |  |  |  |  | Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3 |
-| `fees.unit` | usd_quoted | DOCUMENTED |  |  |  |  | Annex B Draft 56: prices in dollars, settled in UNB (alternatives unb, usdc) |
+| `fees.unit` | usdc | DOCUMENTED |  |  |  |  | spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted) |
 | `fees.reprice_days` | 14 | UNMEASURED | 1 to 60 | measure |  | 2 | assumption: contributors reprice UNB fees within ~2 weeks of a move (settlement sim 22 Oct used 14 days) |
 | `fees.hosted_price_usd` | 0.001 | MEASURED |  |  |  |  | unbrowse.ai/pricing fetched 2026-10-26: 'After the beta: $10 per 10,000 verified calls' |
 | `gas.write_usd` | 0.006 | DOCUMENTED |  |  |  |  | §12: about $0.006 per write observed on Arc (paper's observation, not re-measured here) |
@@ -105,7 +105,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `seats.mode` | record | DOCUMENTED |  |  |  |  | Annex B: Draft 51 seat needs a payer record (alternatives bond = fixed seat bond, pos = pos_seats) |
 | `seats.fixed_bond_usd` | 50 | DECIDED |  |  |  |  | Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against |
 | `seats.fee_rule` | least | UNMEASURED | least / none | decide | G2 | 7 | proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee) |
-| `pool.depth_usd` | 100,000 | UNMEASURED | 5,000 to 1,000,000 | decide | Q2, S6b, P4, N4, Q13, X1 | 17 | assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k |
+| `pool.depth_usd` | 100,000 | UNMEASURED | 5,000 to 1,000,000 | decide | Q2, S6b, P4, N4, Q13, X1 | 16 | assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k |
 | `pool.twap_days` | 1 | UNMEASURED | 0.04 to 7 | decide |  | 1 | assumption: TWAP window not set in paper |
 | `pool.revert_per_day` | 0.1 | UNMEASURED | 0.01 to 0.5 | measure |  | 4 | assumption: share of a price gap other traders close per day |
 | `pool.panic_follow` | 0.5 | UNMEASURED | 0 to 2 | measure | N3, Q13 | 2 | assumption: UNB others sell per UNB the attacker dumps |
@@ -126,8 +126,8 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `market.contributors` | 20 | UNMEASURED | 2 to 200 | measure |  | 14 | assumption: founder plus ~19 early contributors |
 | `market.founder_share` | 1 | DECIDED |  |  |  |  | memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct |
 | `market.holder_nodes` | 50 | UNMEASURED | 5 to 500 | measure |  | 0 | assumption |
-| `market.site_claim_rate` | 0.05 | UNMEASURED | 0 to 0.5 | measure |  | 8 | assumption: share of domains that claim escrow early (DNSSEC) |
-| `market.earner_sell_share` | 0.8 | UNMEASURED | 0.2 to 1 | measure | P5 | 2 | assumption: red team S7 |
+| `market.site_claim_rate` | 0.05 | UNMEASURED | 0 to 0.5 | measure |  | 7 | assumption: share of domains that claim escrow early (DNSSEC) |
+| `market.earner_sell_share` | 0.8 | UNMEASURED | 0.2 to 1 | measure |  | 0 | assumption: red team S7 |
 | `market.upkeep_usd_route_month` | 0.67 | UNMEASURED | 0.1 to 5 | measure |  | 1 | memory 24 Oct mapper economics (the price-path sim assumed it; no drift rate measured, memory 2026-10-24) |
 | `market.team_cost_month` | 15,000 | DECIDED |  |  |  |  | memory 24 Oct: team of 3 (owner-stated) |
 | `treasury.cliff_months` | 12 | DOCUMENTED |  |  |  |  | A24 |
@@ -139,13 +139,13 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `shock.pump` | 4 | DECIDED |  |  |  |  | Lewis 26 Oct: +5x means price x5 (= +400%) |
 | `issuance.schedule` | none | DOCUMENTED |  |  |  |  | §7 constitution (alternatives capped_decay, paid_use) |
 | `issuance.monthly0_unb` | 10,000,000 | UNMEASURED | 1,000,000 to 50,000,000 | decide | Q2 | 1 | assumption: 1% of supply a month at start (alternative schedule only) |
-| `issuance.decay` | 0.95 | UNMEASURED | 0.8 to 0.99 | decide |  | 1 | assumption: monthly decay (alternative schedule only) |
+| `issuance.decay` | 0.95 | UNMEASURED | 0.8 to 0.99 | decide | Q2 | 1 | assumption: monthly decay (alternative schedule only) |
 | `issuance.cap_unb` | 200,000,000 | UNMEASURED | 50,000,000 to 500,000,000 | decide |  | 1 | assumption: 20% of supply (alternative schedule only) |
 | `issuance.per_paid_usd` | 1 | UNMEASURED | 0.1 to 10 | decide | X3 | 14 | assumption: paid_use / earned release mints $1 of UNB per $1 paid |
-| `issuance.seller_share` | 0.8 | UNMEASURED | 0.3 to 1 | measure |  | 1 | assumption: earners sell 80% of issuance |
+| `issuance.seller_share` | 0.8 | UNMEASURED | 0.3 to 1 | measure | Q2 | 1 | assumption: earners sell 80% of issuance |
 | `demand.start_usd_month` | 200 | UNMEASURED | 20 to 2,000 | measure |  | 2 | red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01 |
 | `demand.arrival_month` | 6 | UNMEASURED | 0 to 36 | measure | Q2 | 1 | assumption: month paid demand starts growing |
-| `demand.growth_month` | 0.25 | UNMEASURED | 0 to 0.5 | measure |  | 1 | memory 24 Oct: +25%/month case (a scenario, not a measurement) |
+| `demand.growth_month` | 0.25 | UNMEASURED | 0 to 0.5 | measure | Q2 | 1 | memory 24 Oct: +25%/month case (a scenario, not a measurement) |
 | `trigger.usd_month` | 25,000 | DOCUMENTED |  |  |  |  | TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees |
 | `trigger.payers` | 25 | DOCUMENTED |  |  |  |  | TOKEN-RESEARCH 26 Oct: >= 25 unrelated payers |
 | `trigger.months` | 3 | DOCUMENTED |  |  |  |  | TOKEN-RESEARCH 26 Oct: 3 consecutive months |
@@ -250,14 +250,16 @@ Measure or decide these first: each row is one input and the questions it alone 
 | `flywheel.speed` | UNMEASURED | measure | G1 | 1 |
 | `seats.fee_rule` | UNMEASURED | decide | G2 | 1 |
 | `issuance.monthly0_unb` | UNMEASURED | decide | Q2 | 1 |
+| `issuance.decay` | UNMEASURED | decide | Q2 | 1 |
+| `issuance.seller_share` | UNMEASURED | measure | Q2 | 1 |
 | `demand.arrival_month` | UNMEASURED | measure | Q2 | 1 |
+| `demand.growth_month` | UNMEASURED | measure | Q2 | 1 |
 | `seats.seat_bond_usd` | UNMEASURED | decide | Q5 | 1 |
 | `market.agents` | UNMEASURED | measure | Q6 | 1 |
 | `market.routes_per_agent_month` | UNMEASURED | measure | Q6 | 1 |
 | `market.zipf_s` | UNMEASURED | measure | Q6 | 1 |
 | `mapvalue.regime` | UNMEASURED | measure | Q6 | 1 |
 | `flywheel.calls_full` | MEASURED | measure | Q6 | 1 |
-| `market.earner_sell_share` | UNMEASURED | measure | P5 | 1 |
 | `lending.borrow_apr` | UNMEASURED | measure | Q13 | 1 |
 | `lending.borrow_share_supply` | UNMEASURED | measure | Q13 | 1 |
 | `issuance.per_paid_usd` | UNMEASURED | decide | X3 | 1 |

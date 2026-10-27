@@ -1,6 +1,6 @@
 # Unbrowse economy calculator: report
 
-Generated 2026-10-27 from commit 0d42675 with `python3 -I calc all`. Defaults are Whitepaper Draft 56 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-10-27 from commit a7971e5 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -8,7 +8,7 @@ Status comes from the UNDECIDED pass (calc/undecided.py): every input in params.
 
 Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 512 registry hosts (month 0 only; the API's 641-643 counts tools) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B hostnames) by the two-sided growth model fitted to prod telemetry (G1: published sites draw agents, agents' learns and paid calls add routes, routes break), or along the old logistic curve (M1). Every map-dependent question reports months 0, 6, 12, 24, 36, 48, 60 and the ceiling. The per-seat fee (`seats.fee_rule` = least, a proposal) is in R2, G2 and F1-F6. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 (Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, spec §39). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay byte-identical to the archived runs; the re-run questions use R(t).
 
-19 FIRM breaks, 2 FIRM depends, 11 FIRM holds, 30 UNDECIDED of 62 questions swept.
+19 FIRM breaks, 2 FIRM depends, 12 FIRM holds, 29 UNDECIDED of 62 questions swept.
 
 | id | question | verdict at defaults | status | settle first |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | G1 | Two-sided growth: does the map grow exponentially, how fast, and what bounds it? | breaks at measured couplings: routes double every 36.5 months (months 12-36), against 12.84 for comparable networks; matching them needs month-1 retention near 58% (measured 8%) | UNDECIDED | measure `flywheel.web_zipf_s` |
 | G2 | Per-seat fee as the map grows: attack cost / prize from month 0 to the ceiling, both regimes | holds at every map size: lowest attack cost / prize 1.5x over months 0-1,199 and the ceiling, both regimes, measured and comparable growth (per-seat fee least) | UNDECIDED | decide `seats.fee_rule` |
 | Q1 | Does a native token secure anything a USDC bond does not? | breaks | UNDECIDED | measure `attack.p_detect` |
-| Q2 | 'A token creates value out of nothing': how much can issuance fund before revenue? | depends on paid demand arriving by month 29 | UNDECIDED | decide `issuance.monthly0_unb` |
+| Q2 | 'A token creates value out of nothing': how much can issuance fund before revenue? | depends on paid demand arriving by month 20 | UNDECIDED | decide `issuance.decay` |
 | Q3 | Can locked, issued starter grants secure early routes? | breaks | FIRM breaks |  |
 | Q4 | Bond = k x trailing 30-day UNB earnings, all in UNB | depends on contributors not repricing (they will) | FIRM breaks |  |
 | Q5 | 'If they attack, it gets harder as they drive UNB up' | breaks | UNDECIDED | measure `seats.honest_seats` |
@@ -46,8 +46,8 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | P2 | Is the UNB locked by pledges material against the float? | breaks at launch | FIRM breaks |  |
 | P3 | Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes | breaks | FIRM breaks |  |
 | P4 | Is the rewards reserve big enough, and is selling it 'a small sale'? | breaks | UNDECIDED | decide `pool.depth_usd` |
-| P5 | Can the company live on protocol revenue? (team $15k/month) | breaks | UNDECIDED | measure `market.earner_sell_share` |
-| P6 | How deep must the pool be for a customer's $1,000 top-up? | breaks | FIRM breaks |  |
+| P5 | Can the company live on protocol revenue? (team $15k/month) | breaks | FIRM breaks |  |
+| P6 | How deep must the pool be for a customer's $1,000 top-up? | holds | FIRM holds |  |
 | P7 | Mapper economics: fetches a route needs to cover its upkeep | breaks | FIRM breaks |  |
 | P8 | Settlement sim (22 Oct): customer cost after a 5x pump; earner pay after -80% | holds | FIRM holds |  |
 | P9 | Escrow nobody claims: how much sits there? | depends on the unclaimed-escrow rule (open) | UNDECIDED | measure `market.site_claim_rate` |
@@ -100,9 +100,10 @@ Each row: the knob, its default, the value where the question's threshold is cro
 | question | knob | default | flips at | holds when knob is | range searched |
 |---|---|---|---|---|---|
 | Q1 Does a native token secure anything a USDC bond does not? | `shock.crash` | -0.8 | -0.09091 | above | -0.9 to 0 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `demand.arrival_month` | 6 | 30 | below | 0 to 36 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `issuance.monthly0_unb` | 10000000 | 15,573,957 | below | 1e+06 to 5e+07 |
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `pool.depth_usd` | 100000 | 59,544 | above | 10000 to 1e+06 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `demand.arrival_month` | 6 | 21 | below | 0 to 36 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `demand.growth_month` | 0.25 | 0.09056 | above | 0 to 0.5 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `issuance.monthly0_unb` | 10000000 | 12,226,323 | below | 1e+06 to 5e+07 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | `pool.depth_usd` | 100000 | 80,247 | above | 10000 to 1e+06 |
 | Q3 Can locked, issued starter grants secure early routes? | `attack.never_paid_gain_usd` | 20 | 1 | below | 0.1 to 100 |
 | Q4 Bond = k x trailing 30-day UNB earnings, all in UNB | `pledge.k_months` | 1.0 | 4.917 | above | 0.5 to 10 |
 | Q5 'If they attack, it gets harder as they drive UNB up' | `seats.seat_bond_usd` | 10.0 | 24.49 | above | 1 to 200 |
@@ -111,7 +112,6 @@ Each row: the knob, its default, the value where the question's threshold is cro
 | S6b Unbonding sell wall, after a crash and after a pump | `pool.depth_usd` | 100000 | 452,488 | above | 10000 to 1e+07 |
 | P1 How much of a fake fee does a self-payer get back, by split? | `fees.pool_fee` | 0.04 | 1.895e-15 | above | 0 to 0.05 |
 | P4 Is the rewards reserve big enough, and is selling it 'a small sale'? | `pool.depth_usd` | 100000 | 669,409 | above | 10000 to 1e+07 |
-| P5 Can the company live on protocol revenue? (team $15k/month) | `fees.pool_fee` | 0.04 | 0.02556 | above | 0.001 to 0.05 |
 | N1 Self-paid records satisfy every 'record' boundary | `fees.fee_usd` | 0.01 | 0.0003 | below | 0.0001 to 0.1 |
 | N3 Dump-then-buy: when does a borrowed dump make seat bonds free? | `pool.panic_follow` | 0.5 | 0.703 | below | 0 to 2 |
 | N4 TWAP manipulation of dollar anchors | `pool.depth_usd` | 100000 | 343,484 | above | 10000 to 1e+07 |
@@ -164,11 +164,10 @@ Found by sweeping split x fee x pool depth (36 combinations) over every fast que
 
 | question | default | combinations that flip it | knobs involved | example |
 |---|---|---|---|---|
-| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | holds | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| Q2 'A token creates value out of nothing': how much can issuance fund before revenue? | holds | 20 of 36 | fees.split, pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | S6b Unbonding sell wall, after a crash and after a pump | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=1000000 |
 | P1 How much of a fake fee does a self-payer get back, by split? | holds | 12 of 36 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | P4 Is the rewards reserve big enough, and is selling it 'a small sale'? | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=1000000 |
-| P5 Can the company live on protocol revenue? (team $15k/month) | holds | 12 of 36 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | N1 Self-paid records satisfy every 'record' boundary | breaks | 9 of 36 | fees.fee_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | N2 Splits without a holder share make failed lines free and leave keys unheld | breaks | 12 of 36 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | N4 TWAP manipulation of dollar anchors | breaks | 12 of 36 | pool.depth_usd | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=1000000 |
@@ -583,33 +582,34 @@ Source: chat 26 Oct
 - `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
 - `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
 - `market.earner_sell_share` = 0.8 (assumption: red team S7)
-- Issuance is sold into the one UNB/USDC pool; nobody else brings dollars except paid demand.
+- `fees.unit` = usdc (spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted))
+- Issuance is sold into the one UNB/USDC pool; nobody else brings dollars except paid demand. With fees.unit = usdc (spec §41) only the burn share of paid demand buys UNB.
 - Draft 51's constitution forbids minting after launch (§7); this tests the proposal, not the paper.
 
 **Metric.** lowest price in 36 months as a multiple of launch. **Pass threshold:** >= 0.2 (no 80% fall).
 
-**Result.** Issuance moves dollars, it does not make them. Over 36 months sellers of new UNB raise $88,333, and that can never exceed the pool's USDC plus what buyers bring ($745,435): it is paid by the LP and by later buyers. In the Helium-style case (demand stays at $200.00/month) the price ends at 0.21x launch. With the default schedule, paid demand must start growing by month 29 or the price falls 80% before it arrives.
+**Result.** Issuance moves dollars, it does not make them. Over 36 months sellers of new UNB raise $58,769, and that can never exceed the pool's USDC plus what buyers bring ($132,272): it is paid by the LP and by later buyers. In the Helium-style case (demand stays at $200.00/month) the price ends at 0.19x launch. With the default schedule, paid demand must start growing by month 20 or the price falls 80% before it arrives.
 
 | number | value |
 |---|---|
-| deadline month for demand | 29 |
-| raised by issuance | $88,333 |
-| Helium-style final price | 0.21x |
+| deadline month for demand | 20 |
+| raised by issuance | $58,769 |
+| Helium-style final price | 0.19x |
 
 | case | $ paid to issuance sellers | ceiling: pool USDC + buyers' $ | UNB minted | lowest price | price at 36 mo |
 |---|---|---|---|---|---|
-| default | $88,333 | $719,617 | 168M | 0.31x | 5.59x |
-| Helium-style: demand stays at start | $57,486 | $106,912 | 168M | 0.21x | 0.21x |
-| success: $2k/mo from month 3, +25%/mo | $1,732,292 | $12,209,224 | 168M | 0.51x | 229.93x |
-| Draft 51: no issuance | $0.00 | $719,617 | 0M | 1.00x | 11.64x |
+| default | $58,769 | $130,981 | 168M | 0.25x | 0.52x |
+| Helium-style: demand stays at start | $56,521 | $100,346 | 168M | 0.19x | 0.19x |
+| success: $2k/mo from month 3, +25%/mo | $191,828 | $705,461 | 168M | 0.35x | 26.38x |
+| Draft 51: no issuance | $0.00 | $130,981 | 0M | 1.00x | 1.72x |
 
-**Verdict at defaults: depends on paid demand arriving by month 29.**
+**Verdict at defaults: depends on paid demand arriving by month 20.**
 
-**Status: UNDECIDED.** `demand.arrival_month` (unmeasured, default 6, measure): holds below 30, breaks above; `issuance.monthly0_unb` (unmeasured, default 10,000,000, decide): holds below 15,573,957, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 59,544, holds above.
+**Status: UNDECIDED.** `demand.arrival_month` (unmeasured, default 6, measure): holds below 21, breaks above; `demand.growth_month` (unmeasured, default 0.25, measure): breaks below 0.0906, holds above; `issuance.decay` (unmeasured, default 0.95, decide): holds below 0.969, breaks above; `issuance.monthly0_unb` (unmeasured, default 10,000,000, decide): holds below 12,226,323, breaks above; `issuance.seller_share` (unmeasured, default 0.8, measure): holds below 0.978, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 80,247, holds above.
 
-Unmeasured inputs it reads (95 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `market.earner_sell_share`, `market.site_claim_rate`, `pool.depth_usd`.
+Unmeasured inputs it reads (95 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `pool.depth_usd`.
 
-Settle it first: decide `issuance.monthly0_unb`.
+Settle it first: decide `issuance.decay`.
 Source: chat 26 Oct
 
 ### Q3. Can locked, issued starter grants secure early routes?
@@ -850,7 +850,7 @@ Source: chat 26 Oct
 
 **Metric.** earner pay over 60 days after -80%, UNB now, as share of before. **Pass threshold:** < 80% (USDC wins: UNB now cannot match it).
 
-**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,400/mo at $25,000/mo paid); USDC earns $1,250/mo under split 60/30/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
+**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,400/mo at $25,000/mo paid); USDC earns $1,338/mo under split 60/30/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
 
 | number | value |
 |---|---|
@@ -861,7 +861,7 @@ Source: chat 26 Oct
 |---|---|---|---|
 | UNB now, UNB-quoted | 64.4% | 41% | $4,400/mo |
 | UNB now, USD-quoted auto-swap | 4.0% | 60% | $4,400/mo |
-| USDC + ledger | 0.0% | 100% | $1,250/mo |
+| USDC + ledger | 0.0% | 100% | $1,338/mo |
 
 **Verdict at defaults: holds.**
 
@@ -1448,27 +1448,26 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 - `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
 - `market.earner_sell_share` = 0.8 (assumption: red team S7)
 - `fees.split` = 60/30/5/5 (Annex B Draft 56: 60/30/5/5, decided 24 Oct 2026 (60/30/10 = Draft 51, 60/35/5 = old fork))
+- `fees.unit` = usdc (spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted))
 
 **Metric.** paid volume needed with the current split and pool fee. **Pass threshold:** <= $100k/month to fund the team early.
 
-**Result.** Under the paper (60/30/5/5, 4.0% pool fee) the company keeps 17.60% of paid volume and needs $85,227/month of paid fees to cover $15,000. Annex D's 'at most about $10k a month at $1M' checks out ($176,000). A 5% platform share cuts the need to about $300k/month.
+**Result.** Under the paper (60/30/5/5, 4.0% pool fee) the company keeps 5.35% of paid volume and needs $280,374/month of paid fees to cover $15,000; at $1M/month paid it keeps $53,500/month. Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not counted.
 
 | split | company fee | company take of paid $ | paid $/month for $15k |
 |---|---|---|---|
-| 60/30/10 | 0.5% pool fee | 0.90% | $1,666,667 |
-| 60/30/10 | flat 3% (Lewis 24 Oct) | 5.40% | $277,778 |
-| 60/30/5/5 | 0.5% pool fee | 5.90% | $254,237 |
-| 60/30/5/5 | flat 3% (Lewis 24 Oct) | 10.40% | $144,231 |
-| 60/35/5 | 0.5% pool fee | 5.90% | $254,237 |
-| 60/35/5 | flat 3% (Lewis 24 Oct) | 10.40% | $144,231 |
+| 60/30/10 | 0.5% pool fee | 0.00% | never |
+| 60/30/10 | flat 3% (Lewis 24 Oct) | 0.00% | never |
+| 60/30/5/5 | 0.5% pool fee | 5.03% | $298,507 |
+| 60/30/5/5 | flat 3% (Lewis 24 Oct) | 5.15% | $291,262 |
+| 60/35/5 | 0.5% pool fee | 5.00% | $300,000 |
+| 60/35/5 | flat 3% (Lewis 24 Oct) | 5.00% | $300,000 |
 
 **Verdict at defaults: breaks.**
 
-**Status: UNDECIDED.** `market.earner_sell_share` (unmeasured, default 0.8, measure): breaks below 0.429, holds above.
+**Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (95 swept): `market.earner_sell_share`.
-
-Settle it first: measure `market.earner_sell_share`.
+Unmeasured inputs it reads (95 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 ### P6. How deep must the pool be for a customer's $1,000 top-up?
@@ -1478,23 +1477,24 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 **Assumptions.**
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
 - `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
+- `fees.unit` = usdc (spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted))
 
 **Metric.** loss on a $1,000 top-up at default depth. **Pass threshold:** <= 2%.
 
-**Result.** A $1,000 top-up loses 4.9% at $100,000 depth; 2% needs about $1,000,000,000 of USDC on each side. At Argus-style launch liquidity ($5-10k) it loses 9-17%.
+**Result.** Fees are paid in USDC (fees.unit = usdc, spec §41), so a top-up is a USDC deposit and loses nothing. Buying $1,000 of UNB, for a bond or the other side of a cash-out, loses 4.9% at $100,000 depth; 2% needs about $1,000,000,000 of USDC on each side. At Argus-style launch liquidity ($5-10k) it loses 9-17%.
 
-| pool depth / side | top-up loss (impact + fee) |
+| pool depth / side | $1,000 UNB buy loss (impact + fee) |
 |---|---|
 | $10,000 | 12.4% |
 | $50,000 | 5.8% |
 | $100,000 | 4.9% |
 | $500,000 | 4.2% |
 
-**Verdict at defaults: breaks.**
+**Verdict at defaults: holds.**
 
-**Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
+**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (95 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (95 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 ### P7. Mapper economics: fetches a route needs to cover its upkeep

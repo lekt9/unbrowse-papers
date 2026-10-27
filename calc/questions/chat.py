@@ -2,7 +2,7 @@
 import math
 import statistics as st
 
-from ..headline import (SPLITS, bond_attack_cost, cold_start, issuance_deadline, issuance_path, pledge_path,
+from ..headline import (SPLITS, bond_attack_cost, cold_start, issuance_deadline, issuance_path, pay_swap, pledge_path,
                         price_path, seat_capture, seats_needed)
 from ..models import accumulate, buyer_cost_series, company_revenue, demand_curve, gbm_paths, id_cost, trigger_month
 from ..registry import num, pct, question, Result, table, usd
@@ -76,12 +76,13 @@ def _q1_ratio(P):
 
 # ------------------------------------------------------------ Q2
 def _iss(P, **over):
+    swap, sell = pay_swap(P)
     kw = dict(months=36, depth_usd=P["pool.depth_usd"], p0=P["supply.launch_price"], schedule="capped_decay",
               monthly0=P["issuance.monthly0_unb"], decay=P["issuance.decay"], cap=P["issuance.cap_unb"],
               per_paid_usd=P["issuance.per_paid_usd"], seller_share=P["issuance.seller_share"],
               demand_start=P["demand.start_usd_month"], arrival=P["demand.arrival_month"],
-              growth=P["demand.growth_month"], earner_sell=P["market.earner_sell_share"],
-              site_unclaimed_share=1 - P["market.site_claim_rate"], fee=P["fees.pool_fee"])
+              growth=P["demand.growth_month"], earner_sell=sell,
+              site_unclaimed_share=1 - P["market.site_claim_rate"], fee=P["fees.pool_fee"], swap_share=swap)
     kw.update(over)
     return kw
 
@@ -91,9 +92,10 @@ def _iss(P, **over):
           "demand must arrive before holders' selling outruns it? Helium-style failure vs success.",
           ["issuance.monthly0_unb", "issuance.decay", "issuance.cap_unb", "issuance.seller_share", "pool.depth_usd",
            "supply.launch_price", "demand.start_usd_month", "demand.arrival_month", "demand.growth_month",
-           "market.earner_sell_share"],
+           "market.earner_sell_share", "fees.unit"],
           "lowest price in 36 months as a multiple of launch", ">= 0.2 (no 80% fall)",
-          assumptions=["Issuance is sold into the one UNB/USDC pool; nobody else brings dollars except paid demand.",
+          assumptions=["Issuance is sold into the one UNB/USDC pool; nobody else brings dollars except paid demand. "
+                       "With fees.unit = usdc (spec §41) only the burn share of paid demand buys UNB.",
                        "Draft 51's constitution forbids minting after launch (§7); this tests the proposal, not the paper."],
           margin=lambda P: issuance_path(**_iss(P))["min_price"] - 0.2,
           knobs=[("demand.arrival_month", 0, 36), ("demand.growth_month", 0.0, 0.5), ("issuance.monthly0_unb", 1e6, 5e7),
@@ -107,7 +109,7 @@ def q2(P):
     rows = []
     for name, r in (("default", base), ("Helium-style: demand stays at start", fail),
                     ("success: $2k/mo from month 3, +25%/mo", succ), ("Draft 51: no issuance", none)):
-        bound = P["pool.depth_usd"] + r["demand_paid"] * (1 - P["fees.pool_fee"])
+        bound = P["pool.depth_usd"] + r["demand_swapped"] * (1 - P["fees.pool_fee"])
         rows.append((name, usd(r["raised_usd"]), usd(bound), num(r["minted_unb"] / 1e6, 0) + "M",
                      f"{r['min_price']:.2f}x", f"{r['final_price']:.2f}x"))
     t = table(["case", "$ paid to issuance sellers", "ceiling: pool USDC + buyers' $", "UNB minted",
@@ -115,7 +117,7 @@ def q2(P):
     return Result(
         answer=(f"Issuance moves dollars, it does not make them. Over 36 months sellers of new UNB raise "
                 f"{usd(base['raised_usd'])}, and that can never exceed the pool's USDC plus what buyers bring "
-                f"({usd(P['pool.depth_usd'] + base['demand_paid'])}): it is paid by the LP and by later buyers. "
+                f"({usd(P['pool.depth_usd'] + base['demand_swapped'])}): it is paid by the LP and by later buyers. "
                 f"In the Helium-style case (demand stays at {usd(P['demand.start_usd_month'])}/month) the price ends at "
                 f"{fail['final_price']:.2f}x launch. With the default schedule, paid demand must start growing by month "
                 f"{dl} or the price falls 80% before it arrives."),
@@ -415,7 +417,8 @@ def _q7(P):
                                                   P["fees.company_flat_fee"]),
            "UNB now, USD-quoted auto-swap": company_revenue(P["fees.split"], v, P["market.earner_sell_share"],
                                                             P["fees.pool_fee"], P["fees.company_flat_fee"]),
-           "USDC + ledger": company_revenue(P["fees.split"], v, 0.0, 0.0)}
+           "USDC + ledger": company_revenue(P["fees.split"], v, 0.0, P["fees.pool_fee"], P["fees.company_flat_fee"],
+                                            unit="usdc")}
     path = demand_curve(36, P["demand.start_usd_month"], P["demand.arrival_month"], P["demand.growth_month"])
     return {"vol": vol, "earner": earner, "rev": rev,
             "trigger_month": trigger_month(path, P["trigger.usd_month"], P["trigger.months"])}

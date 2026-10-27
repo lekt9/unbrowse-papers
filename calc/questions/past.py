@@ -99,34 +99,39 @@ def p4(P):
 
 @question("P5", "past", "Can the company live on protocol revenue? (team $15k/month)",
           "Paid volume needed for the company to cover $15k/month from the pool fee, a platform share, or Lewis's flat 3%.",
-          ["market.team_cost_month", "fees.pool_fee", "market.earner_sell_share", "fees.split"],
+          ["market.team_cost_month", "fees.pool_fee", "market.earner_sell_share", "fees.split", "fees.unit"],
           "paid volume needed with the current split and pool fee", "<= $100k/month to fund the team early",
-          margin=lambda P: 100_000 - P["market.team_cost_month"] / max(1e-12, company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"])),
+          margin=lambda P: 100_000 - P["market.team_cost_month"] / max(1e-12, company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"], unit=P["fees.unit"])),
           knobs=[("fees.pool_fee", 0.001, 0.05)], source=f"{MEM} 24 Oct; Annex D 'funding development'")
 def p5(P):
     rows = []
     for split in SPLITS:
         for lab, pf, flat in (("0.5% pool fee", 0.005, 0.0), ("flat 3% (Lewis 24 Oct)", 0.0, 0.03)):
-            per = company_revenue(split, 1.0, P["market.earner_sell_share"], pf, flat)
-            rows.append((split, lab, pct(per, 2), usd(P["market.team_cost_month"] / per)))
-    cur = company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"])
-    need = P["market.team_cost_month"] / cur
+            per = company_revenue(split, 1.0, P["market.earner_sell_share"], pf, flat, unit=P["fees.unit"])
+            rows.append((split, lab, pct(per, 2), usd(P["market.team_cost_month"] / per) if per > 0 else "never"))
+    cur = company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"],
+                          unit=P["fees.unit"])
+    need = P["market.team_cost_month"] / cur if cur > 0 else math.inf
     return Result(answer=(f"Under the paper ({P['fees.split']}, {pct(P['fees.pool_fee'], 1)} pool fee) the company keeps "
                           f"{pct(cur, 2)} of paid volume and needs {usd(need)}/month of paid fees to cover "
-                          f"{usd(P['market.team_cost_month'])}. Annex D's 'at most about $10k a month at $1M' checks out "
-                          f"({usd(1e6 * cur)}). A 5% platform share cuts the need to about $300k/month."),
+                          f"{usd(P['market.team_cost_month'])}; at $1M/month paid it keeps {usd(1e6 * cur)}/month."
+                          + (" Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee "
+                             "earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not "
+                             "counted." if P["fees.unit"] == "usdc" else "")),
                   verdict="breaks", metric=need, table=table(["split", "company fee", "company take of paid $", "paid $/month for $15k"], rows))
 
 
-def _topup_loss(P, depth):
+def _topup_loss(P, depth, unit=None):
+    if unit == "usdc":
+        return 0.0      # spec §41: a top-up is a USDC deposit and crosses no pool
     got_value = 1000 * (1 - P["fees.pool_fee"]) / (1 + 1000 * (1 - P["fees.pool_fee"]) / depth)
     return 1 - got_value / 1000
 
 
 @question("P6", "past", "How deep must the pool be for a customer's $1,000 top-up?",
           "Memory 24 Oct: below about $100k FDV a $1,000 top-up loses more than 2%. Check, and find the depth.",
-          ["pool.depth_usd", "fees.pool_fee"], "loss on a $1,000 top-up at default depth", "<= 2%",
-          margin=lambda P: 0.02 - _topup_loss(P, P["pool.depth_usd"]),
+          ["pool.depth_usd", "fees.pool_fee", "fees.unit"], "loss on a $1,000 top-up at default depth", "<= 2%",
+          margin=lambda P: 0.02 - _topup_loss(P, P["pool.depth_usd"], P["fees.unit"]),
           knobs=[("pool.depth_usd", 5e3, 1e6)], source=f"{MEM} 24 Oct")
 def p6(P):
     loss = lambda d: _topup_loss(P, d)
@@ -135,10 +140,14 @@ def p6(P):
     for _ in range(100):
         mid = math.sqrt(lo * hi)
         lo, hi = (mid, hi) if loss(mid) > 0.02 else (lo, mid)
-    return Result(answer=(f"A $1,000 top-up loses {pct(loss(P['pool.depth_usd']), 1)} at {usd(P['pool.depth_usd'])} depth; 2% needs "
+    top = _topup_loss(P, P["pool.depth_usd"], P["fees.unit"])
+    pre = ("Fees are paid in USDC (fees.unit = usdc, spec §41), so a top-up is a USDC deposit and loses nothing. "
+           "Buying $1,000 of UNB, for a bond or the other side of a cash-out, " if P["fees.unit"] == "usdc"
+           else "A $1,000 top-up ")
+    return Result(answer=(pre + f"loses {pct(loss(P['pool.depth_usd']), 1)} at {usd(P['pool.depth_usd'])} depth; 2% needs "
                           f"about {usd(hi)} of USDC on each side. At Argus-style launch liquidity ($5-10k) it loses 9-17%."),
-                  verdict="holds" if loss(P["pool.depth_usd"]) <= 0.02 else "breaks", metric=loss(P["pool.depth_usd"]),
-                  table=table(["pool depth / side", "top-up loss (impact + fee)"], rows))
+                  verdict="holds" if top <= 0.02 else "breaks", metric=top,
+                  table=table(["pool depth / side", "$1,000 UNB buy loss (impact + fee)"], rows))
 
 
 @question("P7", "past", "Mapper economics: fetches a route needs to cover its upkeep",

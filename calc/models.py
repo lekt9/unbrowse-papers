@@ -177,11 +177,14 @@ def self_pay_loss(split, own_site, own_holders):
     return s * (not own_site) + h * (not own_holders) + b + f
 
 
-def company_revenue(split, paid_usd_month, cashout_share, pool_fee, flat_fee=0.0, lp_share=1.0):
-    """Company income a month: platform share of fees, plus LP fee on swaps
-    (buyers buy UNB to pay; earners cash out `cashout_share`), plus any flat fee."""
+def company_revenue(split, paid_usd_month, cashout_share, pool_fee, flat_fee=0.0, lp_share=1.0, unit="usd_quoted"):
+    """Company income a month: platform share of fees, plus LP fee on swaps, plus any flat fee.
+    unit 'unb' / 'usd_quoted': buyers buy UNB to pay; earners cash out `cashout_share`.
+    unit 'usdc' (spec §41): payments never cross the pool; only the burn share is swapped for
+    UNB, and earners, paid in USDC, cash out nothing. Bond buys, onboarding sales and other
+    trading are not counted here."""
     c, s, h, b, f = SPLITS[split]
-    swaps = paid_usd_month * (1 + cashout_share)
+    swaps = paid_usd_month * b if unit == "usdc" else paid_usd_month * (1 + cashout_share)
     return f * paid_usd_month + lp_share * pool_fee * swaps + flat_fee * swaps
 
 

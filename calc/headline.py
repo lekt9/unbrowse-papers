@@ -199,21 +199,32 @@ def price_path(kind, days=150, at=30, crash=-0.8, pump=4.0):
 
 
 # ------------------------------------------------------------ issuance against paid demand (Q2)
+def pay_swap(P):
+    """(share of paid fees that buys UNB in the pool, share of that UNB earners sell).
+    fees.unit 'usdc' (spec §41): only the burn share is swapped, and that UNB is burned, not
+    paid out. 'unb' / 'usd_quoted': buyers buy UNB for the whole fee; earners sell their share."""
+    if P["fees.unit"] == "usdc":
+        return SPLITS[P["fees.split"]][3], 0.0
+    return 1.0, P["market.earner_sell_share"]
+
+
 def issuance_path(months, depth_usd, p0, schedule, monthly0, decay, cap, per_paid_usd,
                   seller_share, demand_start, arrival, growth, earner_sell, site_unclaimed_share,
-                  fee):
-    """Monthly constant-product pool. Paid demand buys UNB to pay fees; earners sell a
-    share of payouts (unclaimed site escrow is not sold); new issuance is sold by
+                  fee, swap_share=1.0):
+    """Monthly constant-product pool. Paid demand buys UNB with `swap_share` of its fees
+    (1 when fees are paid in UNB; the burn share when paid in USDC); earners sell a
+    share of what was bought (unclaimed site escrow is not sold); new issuance is sold by
     `seller_share`. Returns price multiples, $ raised by issuance sellers, minted."""
     x, y = depth_usd / p0, depth_usd
     minted = raised = 0.0
-    prices, demand_paid = [], 0.0
+    prices, demand_paid, demand_swapped = [], 0.0, 0.0
     for m in range(months):
         d = 0.0 if m < arrival else demand_start * (1 + growth) ** (m - arrival)
         demand_paid += d
+        demand_swapped += d * swap_share
         bought = 0.0
-        if d > 0:
-            eff = d * (1 - fee)
+        if d * swap_share > 0:
+            eff = d * swap_share * (1 - fee)
             bought = x * eff / (y + eff)
             x, y = x - bought, y + eff
         sell = bought * earner_sell * (1 - 0.3 * site_unclaimed_share)
@@ -235,7 +246,7 @@ def issuance_path(months, depth_usd, p0, schedule, monthly0, decay, cap, per_pai
                 raised += out
         prices.append((y / x) / p0)
     return {"price": prices, "raised_usd": raised, "minted_unb": minted, "demand_paid": demand_paid,
-            "min_price": min(prices), "final_price": prices[-1]}
+            "demand_swapped": demand_swapped, "min_price": min(prices), "final_price": prices[-1]}
 
 
 def issuance_deadline(floor_ratio=0.2, **kw):
@@ -713,13 +724,14 @@ def headline(P):
             r = pledge_path(crash, mode, quote, P["pledge.k_months"], P["pledge.list_floor_usd"],
                             P["pledge.withheld_share"], 10.0, P["fees.reprice_days"])
             q4[f"{mode}/{quote}"] = {"min_ratio": min(r["ratio"]), "short_days": r["short_days"]}
+    swap, sell = pay_swap(P)
     iss = dict(months=36, depth_usd=P["pool.depth_usd"], p0=P["supply.launch_price"],
                schedule="capped_decay", monthly0=P["issuance.monthly0_unb"], decay=P["issuance.decay"],
                cap=P["issuance.cap_unb"], per_paid_usd=P["issuance.per_paid_usd"],
                seller_share=P["issuance.seller_share"], demand_start=P["demand.start_usd_month"],
                arrival=P["demand.arrival_month"], growth=P["demand.growth_month"],
-               earner_sell=P["market.earner_sell_share"], site_unclaimed_share=1 - P["market.site_claim_rate"],
-               fee=P["fees.pool_fee"])
+               earner_sell=sell, site_unclaimed_share=1 - P["market.site_claim_rate"],
+               fee=P["fees.pool_fee"], swap_share=swap)
     q2 = issuance_path(**iss)
     bond = 300.0
     q1 = {

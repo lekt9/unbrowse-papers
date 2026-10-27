@@ -47,10 +47,10 @@ Not merged: `analysis/design-variables-2026-10-26` (a run was still working on i
 | Treasury | paid-volume milestone unlock (24 Oct) | 12-month cliff + 36 months linear (26 Oct, permanent) | 26 Oct beats 24 Oct; team share **OPEN D-team** |
 | Supply | 50 / 30 / 20, FDRY 10% folded in, no airdrop | 50/30/10/10 with FDRY airdrop | 24 Oct (26 Oct kept base wording, no new decision) |
 | Pool fee, company revenue | 4% (3% at 20,000 DAU); flat 3% of UNB volume | 0.5% (base) | 24 Oct; mechanism **OPEN D-fee3** |
-| Prices | dollars, settled in UNB, ~$0.01 suggested, no default | UNB, ~$0.01 illustration | dollars (Lewis 16 and 24 Oct) |
+| Prices | dollars, settled in UNB, ~$0.01 suggested, no default | UNB, ~$0.01 illustration | dollars (Lewis 16 and 24 Oct); paid in USDC from 27 Oct (spec §41, Draft 57) |
 | Costs, unit economics | §20 "Who pays for the map" ($15k/mo, FDRY reference) | none | kept as §20; fits 26 Oct nested start |
 | Cold start, dates | token launch Thu 29 Oct, product 3 Nov | nested start; mainnet token after one measured month of outside payers | product 3 Nov; token date **OPEN D-tge** |
-| Token story | routes paid in UNB, a refundable UNB pledge per entry (Draft 56) | "UNB is just a staking token, stakers paid in USDC" (Lewis to Joe Kawai, 26 Oct, verbal) | **OPEN D-story**: one story for paper, landing and talk |
+| Token story | routes paid in UNB, a refundable UNB pledge per entry (Draft 56) | "UNB is just a staking token, stakers paid in USDC" (Lewis to Joe Kawai, 26 Oct, verbal) | **OPEN D-story**: one story for paper, landing and talk. **Settled by spec §41 (27 Oct):** prices in dollars, paid in USDC; UNB is the entry bond, forfeits burned, the buy-and-burn and ownership. Wording: "workers are paid in USDC, and lock UNB to be allowed to work", never "stakers paid in USDC" |
 | Trial credits | pay nobody | pay holders (base) | 24 Oct |
 | Annexes | parameters in §18 | Annexes A-E | 26 Oct structure; 24 Oct values carried into Annex B, decisions into Annex C, OPEN items into Annex D |
 | Bounties | in the rules | moved to Annex D as proposal | 26 Oct |
@@ -79,7 +79,7 @@ The full per-hunk log was kept in the working notes of the merge; every OPEN tag
 1. **D-holders.** Passed lines pay holders nothing (24 Oct split); failed lines pay holders 10% (26 Oct). Nothing pays holding and serving on passed lines. Calculator N2/E6: with no holder share, keys go unheld. Options: unpaid duty paid from the contributor's 60%; a holding price of its own; a holder share back in the split.
 2. **D-bond.** Post the wallet bond up front ($10 reference, 24 Oct) or start at zero and fill from payouts (26 Oct). Zero start: fraud by a never-paid wallet has no bond to burn; joining-wave costs not measured under it.
 3. **D-team.** Team's 30% = the time-vested treasury, or a dev-wallet purchase at launch, locked.
-4. **D-fee3.** Flat 3% of all UNB volume as company revenue vs the pool fee paid pro rata to liquidity providers. Break-even at $0.001 a fetch: 158M fetches flat, 138M at 4% with 100% of liquidity, 217M at 30%.
+4. **D-fee3.** Flat 3% of all UNB volume as company revenue vs the pool fee paid pro rata to liquidity providers. Break-even at $0.001 a fetch: 158M fetches flat, 138M at 4% with 100% of liquidity, 217M at 30%. **Narrowed 27 Oct (spec §41), not settled:** with payments in USDC, the pool fee and the flat 3% earn only on bond buys, burns, onboarding sales, cash-outs and trading, not on every call; the company's main income is the 5% platform share, in USDC. The break-even figures above count every payment as pool volume, which no longer happens. Conflict of interest, recorded: a fee on UNB volume must never be a reason to route payments through UNB.
 5. **D-tge.** Token launch Thursday 29 Oct 2026 (24 Oct plan) vs mainnet token only after one measured month of outside payers (26 Oct rule).
 6. **Skill split in code.** Settlement branch `feat/split-60-30-5-5` takes a skill's 5% from the contributor's 60%; the paper says 90/5/5.
 7. **Bond details.** Re-pricing posted bonds after a UNB crash; what counts as an audited, unlinked payer; claim vesting 14 vs 30 epochs.
@@ -89,6 +89,7 @@ The full per-hunk log was kept in the working notes of the merge; every OPEN tag
 11. **Review.** Economy Draft 43 and the arXiv sweep were written by agents on 26 Oct and are not yet read by Lewis. Known soft spots: economy §9 worked example ($290, $675k) is Draft 42 arithmetic on the 24 Oct up-front bond, unmeasured under the zero-stake start; arXiv says `market_mc.py` was "rerun on 24 October 2026" (not rerun since); `wash_rounds_real_site`, cited in economy Draft 42, never existed in the Lean files and was replaced by `wash_never_free`, `wash_repeated`.
 12. **Failed-line pay in Lean.** `claims_bounded` and `failed_lines_pay_nothing` model a failed line as unclaimable; the holders' 10% on failed lines lives in `failedLinePays`, outside that claims model. The papers reconcile the two in prose only. Settles with D-holders.
 13. **Treasury vs company burn.** With a 12-month cliff and network break-even at 29 to 54 months in §20's base growth case (10,000 fetches a month growing 25% a month; month 4 on the top-x402-seller anchor), whether the treasury or equity funds the $15k/month is not stated.
+14. **D-own (new, 27 Oct, spec §41).** With pay in USDC, contributors get no UNB from their work unless they buy it (Draft 56 Table 23: "USDC pays for work; it cannot give a share"). Whether the reserve, or PR #3's earned-only release (§39), gives earners UNB for paid use from unrelated payers is open. If PR #3 is taken, its release must stay bounded by the burn, as `wash_bound` requires.
 
 ## Checks
 

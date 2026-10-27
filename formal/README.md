@@ -1,6 +1,6 @@
 # Formal checks of the UNB economy (Lean 4)
 
-`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 56) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (split 60/30/5/5, no holder share on passed lines, one entry bond per wallet, 4% pool fee) and the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains), for **every** value of every input. Amounts are natural numbers in UNB's smallest unit, and shares are basis points that round down, as the contracts will. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
+`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 57) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (split 60/30/5/5, no holder share on passed lines, one entry bond per wallet, 4% pool fee), the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains) and spec §41 of 27 October 2026 (payments in USDC, the bond in UNB), for **every** value of every input. Amounts are natural numbers in a token's smallest unit, and shares are basis points that round down, as the contracts will. Since §41 the payment theorems (split, claims, deposits, self-payment, write fees, refund right, zero-stake withholding) read in USDC's smallest unit ($0.000001); the bond, forfeit and supply theorems read in UNB's. No theorem changed. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
 Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 75 theorems.
 
@@ -17,7 +17,7 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `wash_real_site` | On a site you don't own, even as the platform: loses at least 35% |
 | | `wash_own_site` | Owning route and site: loses the platform share and the burn, at least 10% |
 | | **`wash_own_everything`** | The platform owning route and site still loses the burn, at least 5% |
-| | **`wash_never_free`**, `wash_repeated` | Whatever is owned, every fake fetch of one unit or more loses money. (Under 60/30/10, owning route, site and holders made it free; that limit is gone.) |
+| | **`wash_never_free`**, `wash_repeated` | Whatever is owned, every fake fetch of one unit or more loses money. (Under 60/30/10, owning route, site and holders made it free; that limit is gone.) Since §41 a self-payer pays in USDC and crosses no pool, so it pays no pool fee either way: the loss is exactly the shares lost, and the burn is always lost |
 | Direct claims | `claimOne_conserves`, `claimAll_conserves` | Each claim moves exactly what it pays out of what's claimable |
 | | **`claims_bounded`** | However claims are made, in any order and repeated, total paid ≤ what passed and was signed for: no line paid twice |
 | | `failed_lines_pay_nothing` | A failed line is never claimable |
@@ -40,10 +40,10 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | | `fee_from_payout_conserves` | A write fee comes out of the first claim batch: what is deducted is min(fee, payout), the rest waits for the next batch; nothing created or lost |
 | Write fees | `write_fee_covers_gas`, `relayer_margin` | The relayer is always reimbursed its gas and earns exactly the margin |
 | Participation | `revenue_below_savings` | If the network is the agent's cheaper choice, the fee it expects to pay is below the browser cost saved |
-| Supply | `run_total`, `run_burned`, `circulating_never_grows`, `pay_burns` | Over any sequence of payments, bonds, forfeits and cash-outs, total supply is constant, burns are permanent, circulating supply never grows; every paid call burns |
+| Supply | `run_total`, `run_burned`, `circulating_never_grows`, `pay_burns` | Over any sequence of payments, bonds, forfeits and cash-outs, total supply is constant, burns are permanent, circulating supply never grows; every paid call burns. The ledger models payments in UNB; since §41 the burn share is paid in USDC and swapped for UNB at claim time before it is burned, a step not modelled |
 | Onboarding | `funding_conserves`, `credit_pays_nobody`, `credit_farming_gains_nothing` | A paid call splits exactly; a credit call pays no one, so farming credits earns nothing whatever roles the farmer holds |
 | | `issue_le_budget` | Sponsored writes, partner bonds and trial credits never exceed the epoch's budget |
-| Friction | `dollar_cost_follows_price`, `round_trip_cost`, `round_trip_cost_at_scale` | Dollar cost moves with the token; a pool round trip keeps at most 92.16% at the 4% fee, 94.09% at 3% |
+| Friction | `dollar_cost_follows_price`, `round_trip_cost`, `round_trip_cost_at_scale` | An amount fixed in UNB costs more dollars as the token rises; a pool round trip keeps at most 92.16% at the 4% fee, 94.09% at 3%. Since §41 these describe the bond and cash-outs of UNB, not route calls: calls are paid in USDC and never cross the pool |
 | Refund right (Draft 51) | `fresh_payer_pays_on_fetch`, `over_threshold_pays_on_fetch` | A payer under 20 paid lines, or above the failure threshold, pays every fee in full, and is still served |
 | | `failed_line_pays_holders` | A failed line always pays the holders their 10% share (`holderShare`, back for failed lines only): failing is never free |
 | | `passed_lines_keep_right` | Paying more passed lines never takes the right away |
@@ -90,6 +90,8 @@ What the proofs assume, and the Monte Carlo checks (S1–S4 in `run_mc.sh`):
 - **Data quality.** Whether a well-formed response is also correct.
 
 ## History
+
+- **2026-10-27 (Draft 57, spec §41):** USDC is the operating currency; UNB is the bond. No `.lean` file changed. The payment theorems now read in USDC's smallest unit; `dollar_cost_follows_price`, `round_trip_cost` and `round_trip_cost_at_scale` describe the bond and cash-outs, not calls; self-payment no longer pays the pool fee each way. 75 theorems; Monte Carlo 510,000 scenarios, 0 mismatches.
 
 - **2026-10-26 (Draft 56, consolidation):** the 24 Oct restatement and the Draft 50/51 additions merged. Zero-stake start now fills the per-wallet entry bond (§4b `withheld`/`paidNow` restored for the bond; per-entry `reqPledge` theorems stay removed). `holderShare` restored for failed lines only. Draft 51's treasury `vested` renamed `treasuryVested` (clash with the claim-vesting `vested`). 75 theorems; Monte Carlo T1-T9, 510,000 scenarios, 0 mismatches.
 

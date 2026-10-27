@@ -327,7 +327,7 @@ At the June parameters ($s = 1\%$, $S = \$10{,}000$, $k = 3$, $f = \$0.01$) the 
 
 This section is the only one that concerns the network's token, \unb. It restates the whitepaper~\citep{unbwhitepaper49} and the protocol paper~\citep{tham2026unbrowse} as they bear on maintenance, and adds nothing to them. All values are proposals.
 
-\paragraph{Upkeep does not depend on the token.} Pay-on-pass, receipt-bound ratings, demotion, fallback and re-learning work in any settlement currency. The settlement currency itself is an open decision: Draft 49 settles in \unb{} with payers funding in dollars and the node buying \unb{} automatically, and an alternative under discussion since 22 October 2026 settles in USDC. Nothing in Sections~\ref{sec:problem}--\ref{sec:incentives} changes with that choice.
+\paragraph{Upkeep does not depend on the token.} Pay-on-pass, receipt-bound ratings, demotion, fallback and re-learning work in any settlement currency. Draft 49 settled in \unb{}, with payers funding in dollars and the node buying \unb{} automatically. That was replaced on 27 October 2026 (whitepaper Draft 57): prices are set in dollars and paid in USDC, and \unb{} is the bond a wallet locks to list or hold routes. Nothing in Sections~\ref{sec:problem}--\ref{sec:incentives} changes with that choice.
 
 \paragraph{Pledges are eligibility, not security for freshness.} A node that lists an entry locks a listing pledge, and a node that holds a route version locks a holding pledge. The proposed values scale with what the entry or holder earned over the last 30 epochs of 24 hours, with floors of \$1 per listing and \$0.10 per holding, converted to \unb{} at the pool's time-weighted price (spec \S30, 21 October 2026). A pledge is pass/fail: an entry either meets its requirement or is under-staked. An under-staked entry keeps earning, with half of each claim withheld into its own pledge up to the shortfall; after 14 epochs under-staked, it yields the default pick only to a staked alternative whose reputation is within 0.05 of its own. Stake never enters the ranking~\eqref{eq:energy}, and more stake than the requirement does nothing.
 
@@ -563,7 +563,7 @@ Every number in this paper, with its label and source. ``Repo'' is the private p
   Forfeiture & Stale or contradictory freshness claims & Provable fraud only: conflicting signed statements, or a credential in a body \\
   Trust tiers & Open and bonded tiers & One ranking for all entries; stake is pass/fail eligibility, never rank \\
   ERC-8004 & Identity, Reputation, Validation & Identity and receipt-bound Reputation; no Validation \\
-  Token & FDRY on Solana, as the bond asset; distribution claims & \unb{} pledges as eligibility (one section); settlement currency open; no distribution claims \\
+  Token & FDRY on Solana, as the bond asset; distribution claims & \unb{} pledges as eligibility (one section); payments in USDC (27 Oct.\ 2026); no distribution claims \\
   Usage rail & USDC over x402 & Signed running vouchers with direct claims; x402 cited as related work \\
   Attribution & Delta-based reward for marginal improvement & Pay-on-pass per use; exact copies credited to the first publisher \\
   Evaluation & Capability gate 0.78 coverage@1 on 9 intents & Measured, simulated and unmeasured separated; June simulation re-run and critiqued \\
@@ -579,7 +579,7 @@ Every number in this paper, with its label and source. ``Repo'' is the private p
   \item Whether the drop from 703 sites (13 Oct.) to 633 (22 Oct.) reflects retirement of broken routes.
   \item How often the hosted quarantine and 14-day retirement have fired.
   \item The adopted rule for failure reports (spec \S29, E9) and the final pledge values (spec \S30 and later changes).
-  \item The settlement currency decision.
+  \item The rest of \S\ref{sec:token} still restates Draft 49; the settlement currency was decided on 27 October 2026 (USDC; \unb{} is the bond).
   \item Co-authors and affiliations; whether the earlier paper's co-authors should be named.
   \item Whether the June reference code (\texttt{reference/network/}) still exists, and whether to cite it.
 \end{enumerate}

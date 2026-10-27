@@ -1848,3 +1848,55 @@ One version of each: whitepaper Draft 56 (`src/whitepaper.html`, the single sour
 8. PR #3 itself (§39): earned-only UNB with proof-of-stake seats, not decided; it would replace the 50/30/20 distribution and the "no mint after launch" constitution rule.
 9. Archived companion docs (Phase 1 spec, one-pager, investor memo, PRD): keep archived per Draft 50, or restore any.
 10. Calculator: the per-route pledge model in `calc/` (`pledge.*`) predates the per-wallet bond; its numbers for listing/holding pledges are history until a bond model is added.
+11. **D-story: settled by §41** (27 Oct). USDC is the operating currency; UNB is the bond a wallet locks to work.
+12. **D-own (new, §41.4).** With pay in USDC, a contributor gets no UNB from its work unless it buys some. Whether the rewards reserve, or PR #3's earned-only release, gives earners UNB for paid use from unrelated payers.
+
+## 41. USDC is the operating currency; UNB is the bond you lock to work (owner, 2026-10-27; settles D-story; supersedes "settled in UNB" in §33, §34 and Draft 56)
+
+Owner, 27 Oct 2026: "okay update it yes", on the recommendation "make USDC the operating currency and UNB the bond you lock to do work". The question was whether UNB should be the only operating currency, judged against the reading pack of 26 Oct 2026 (Ostrom; Buterin; token-economics papers 01–27). Draft 56 already set prices in dollars and settled them in UNB, and its Table 23 already found that USDC fees and a USDC bond do fraud deterrence, Sybil pricing and paying sites as well or better than UNB. This rule moves payment to where that table points, and returns to the §14 model, "paid in anything, staked in the token" (Livepeer, §16.2).
+
+### 41.1 The rule
+
+- **Prices** for route details, skill calls and opt-in execute prices are set in dollars and **paid in USDC**. Nothing is converted and no price feed sits on the payment path. The floor is USDC's smallest unit ($0.000001); the client's suggested default of about $0.01 a detail fetch stays a recommendation.
+- **Deposits, agent caps, vouchers, receipt lines and claims are in USDC.** The Settlement contract holds USDC (the ERC-20 on Arc) deposits; withdrawals still wait two epochs.
+- **Splits unchanged:** 60 / 30 / 5 / 5 for detail fees (contributor / website escrow / buy-and-burn / platform) and 90 / 5 / 5 for skill calls and execute prices. Contributors, website escrow, skill authors and the platform are paid in USDC. Shares round down to USDC's smallest unit and the burn takes the remainder, as before.
+- **The burn share** is paid in USDC, swapped for UNB through the routed pool at claim time, and the UNB is burned. Funded from fees, this is a buyback: disclose it as one, and take the legal check of §20.5 before launch.
+- **Holders' 10% of a failed line** (§38) is paid in USDC. D-holders stays open.
+- **Write fees** are paid in USDC, from the writer's deposit or its first claim batch: gas at cost plus the relayer's margin. Arc's gas is USDC, so reimbursement is exact and needs no time-weighted price.
+- **UNB has four jobs:**
+  1. the **entry bond**: one per wallet that lists or holds routes, in UNB, priced by the network as decided (§33.2, §38.3); seats need it;
+  2. **forfeits**: a bond forfeited for provable fraud is burned;
+  3. the **buy-and-burn** above;
+  4. **ownership**: the treasury, the reserve and the public pool.
+  Holding UNB pays nothing. Pay goes to work, never to stake (`payout_ignores_stake`, unchanged).
+- **Zero-stake start (§38.3) in USDC:** while a wallet is short of its bond, half of each USDC claim is withheld, swapped for UNB through the pool and locked in its bond until the bond's price is met.
+- **Claim vesting (14 epochs, §33):** claims vest in USDC. Unvested USDC forfeited for proven fraud is swapped for UNB and burned, so that nobody profits from a forfeit. Proposed detail; the owner may prefer refunding the payers.
+- **Onboarding:** trial credits and sponsored writes are denominated in dollars and paid in USDC, funded by the reserve selling UNB under the same daily budgets.
+- **Auto-buy** is needed only for a bond posted up front and for anyone who wants UNB. Paying for calls never touches the pool.
+- **On screen:** prices, balances, budgets and caps are exact dollar amounts, not estimates. Only the bond is shown as a dollar estimate at the pool's time-weighted price.
+- **Wording.** Say "workers are paid in USDC, and lock UNB to be allowed to work." Never "a staking token whose stakers are paid in USDC": that is passive yield, which the design does not have and which reads as a return promise.
+
+### 41.2 Why (the reading pack)
+
+1. **Spending creates almost no lasting demand.** A token used only to pay is held for seconds (Buterin 2017, "On medium-of-exchange token valuations", pack 1/07; Samani 2017 on velocity, 2/15). Auto-buy makes velocity close to infinite: every call is buy, pay, claim, sell.
+2. **Value and security come from locked capital, not payment flow** (Gans and Gandal 2019, 2/04; Samani's velocity sinks). UNB's job is the bond.
+3. **UNB-only makes everything reflexive.** Payments, earnings and bonds in one token rise and fall together: in a crash, income falls, earners sell, and the price falls further (Liu, Makarov and Schoar 2023 on Terra, 2/27). `calc` Q1: a UNB bond is worth 22% of a dollar bond after an 80% fall. Paying workers in USDC takes their income out of that loop.
+4. **Friction on the hot path.** At the 4% pool fee, a buy-pay-cash-out round trip keeps at most 92.16% (`round_trip_cost`), and every payment moves a thin pool. USDC payment removes both, and removes the "never claim stable dollar prices" disclaimer.
+5. **No oracle on the payment path.** Multi-block manipulation of a thin pool's time-weighted price is cheap (Mackinga et al. 2022, 2/12). The price feed now matters only for sizing the bond.
+6. **Catalini and Gans (2018, 2/14):** the test is what the token does that USDC cannot. Paying for things isn't it; bonding the commons and giving its builders ownership is.
+7. **Our own precedent work said the same** (§16.1): Sia's demand failed because users had to hold a volatile token, and real use came through wrappers that billed in dollars.
+
+### 41.3 What this reverses
+
+§15 (18 Oct) moved payment to UNB so that a node could "make money / UNB to use it later". The same loop works in USDC: a node spends its USDC earnings on its own calls. §17's "prices set in UNB" was already replaced by dollar prices (§33/§34, C9); this rule removes the remaining UNB settlement.
+
+### 41.4 Costs, and what stays open
+
+- **USDC can be frozen by its issuer.** Payments now depend on Circle, as Arc's gas and validators already do. Disclose it with the other residual dependencies.
+- **Less pool volume.** The pool fee and the company's flat 3% (D-fee3) now earn only on bond buys, burns, onboarding sales, cash-outs and trading, not on every call. The company's main income becomes the 5% platform share, in USDC. **Conflict of interest, recorded:** a fee on UNB volume must never be a reason to route payments through UNB. D-fee3 (flat 3% vs the pool fee paid pro rata to liquidity providers) is narrowed, not settled.
+- **Measured with `calc` (unit = usdc, 27 Oct):** the company's take falls from 17.60% to 5.35% of paid volume, so covering $15k a month needs about $280k a month of paid fees instead of $85k (P5). With less paid demand buying UNB, Q2's deadline for paid demand moves from month 29 to month 20. A customer's $1,000 top-up now loses nothing (P6 holds). Bond buys, onboarding sales and cash-outs are not counted, so the take is a floor.
+- **D-own (new).** Draft 56 Table 23: "USDC pays for work; it cannot give a share." With pay in USDC, contributors get no UNB from their work unless they buy it. Whether the reserve, or PR #3's earned-only release (§39), gives earners UNB for paid use from unrelated payers is open. If PR #3 is taken, its release must stay bounded by the burn as `wash_bound` requires.
+- **The bond is still in UNB,** so its deterrent falls with the price (Q1). Re-pricing after a crash, and sizing from earnings rather than price (Mackinga), stay open (§40.3 item 7).
+- **Proofs.** The split, claims, self-payment, bond and supply theorems in `formal/UnbEconomy.lean` are over integer units and now read in USDC's smallest unit for payments; none changes. Self-payment no longer pays the pool fee each way, so the wash bounds are exactly the shares lost (`wash_never_free` still holds: the burn is always lost). `dollar_cost_follows_price` and `round_trip_cost` no longer describe calls; they describe the bond and cash-outs.
+- **Code (not in this repo).** Settlement deposits become USDC; the `feat/split-60-30-5-5` branch in the client repository needs the same pass.
+- **Website.** Update after this lands on main; publishing is a separate step.

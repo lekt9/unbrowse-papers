@@ -16,6 +16,7 @@ SETS = [
     {"fees.fee_usd": 0.0001, "pool.depth_usd": 10_000, "seats.seat_bond_usd": 25.0},
     {"fees.split": "60/30/5/5", "shock.crash": -0.5, "pledge.k_months": 3.0, "fees.reprice_days": 7},
     {"fees.split": "60/35/5", "demand.arrival_month": 12, "demand.growth_month": 0.1, "issuance.monthly0_unb": 3e7},
+    {"fees.unit": "usd_quoted", "demand.arrival_month": 3, "demand.growth_month": 0.2},
     {"seats.honest_seats": 20, "attack.p_detect": 0.9, "attack.attack_price_impact": 0.4, "fees.pool_fee": 0.03},
     {"seats.mode": "pos", "pos.honest_stake_usd": 2e6, "mapvalue.regime": "model", "pos.attacker_share": 0.2,
      "pos.unbond_epochs": 90, "lending.available": True, "pos.insider_ban": True, "pos.resample": "epoch"},

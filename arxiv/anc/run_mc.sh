@@ -8,5 +8,7 @@ OUT=$(mktemp -d)
 echo "proofs: UnbEconomy.lean checks ($(grep -c '^theorem' UnbEconomy.lean) theorems)"
 "$LEAN" UnbSeats.lean -o "$OUT/UnbSeats.olean" > /dev/null
 echo "proofs: UnbSeats.lean checks ($(grep -c '^theorem' UnbSeats.lean) theorems)"
+"$LEAN" UnbDesign.lean > /dev/null
+echo "proofs: UnbDesign.lean checks ($(grep -c '^theorem' UnbDesign.lean) theorems)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
 rm -rf "$OUT"
