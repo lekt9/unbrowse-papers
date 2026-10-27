@@ -50,6 +50,7 @@ Not merged: `analysis/design-variables-2026-10-26` (a run was still working on i
 | Prices | dollars, settled in UNB, ~$0.01 suggested, no default | UNB, ~$0.01 illustration | dollars (Lewis 16 and 24 Oct) |
 | Costs, unit economics | §20 "Who pays for the map" ($15k/mo, FDRY reference) | none | kept as §20; fits 26 Oct nested start |
 | Cold start, dates | token launch Thu 29 Oct, product 3 Nov | nested start; mainnet token after one measured month of outside payers | product 3 Nov; token date **OPEN D-tge** |
+| Token story | routes paid in UNB, a refundable UNB pledge per entry (Draft 56) | "UNB is just a staking token, stakers paid in USDC" (Lewis to Joe Kawai, 26 Oct, verbal) | **OPEN D-story**: one story for paper, landing and talk |
 | Trial credits | pay nobody | pay holders (base) | 24 Oct |
 | Annexes | parameters in §18 | Annexes A-E | 26 Oct structure; 24 Oct values carried into Annex B, decisions into Annex C, OPEN items into Annex D |
 | Bounties | in the rules | moved to Annex D as proposal | 26 Oct |
