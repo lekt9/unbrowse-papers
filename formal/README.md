@@ -1,8 +1,8 @@
 # Formal checks of the UNB economy (Lean 4)
 
-`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 57) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (split 60/30/5/5, no holder share on passed lines, one entry bond per wallet, 4% pool fee), the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains) and spec §41 of 27 October 2026 (payments in USDC, the bond in UNB), for **every** value of every input. Amounts are natural numbers in a token's smallest unit, and shares are basis points that round down, as the contracts will. Since §41 the payment theorems (split, claims, deposits, self-payment, write fees, refund right, zero-stake withholding) read in USDC's smallest unit ($0.000001); the bond, forfeit and supply theorems read in UNB's. No theorem changed. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
+`UnbEconomy.lean` proves properties of the design in the whitepaper (`src/whitepaper.html`, Draft 58) and the working spec (`notes/unb-spec.md`): the economy decisions of 24 October 2026 (split 60/30/5/5, no holder share on passed lines, one entry bond per wallet, 4% pool fee), the Draft 50/51 rules of 26 October 2026 (zero-stake start, earned refund right, stake out of picks, time vesting, reputation domains) spec §41 of 27 October 2026 (payments in USDC, the bond in UNB) and spec §42 of the same day (bounties paid out in UNB, with a reserve match bounded by the burn), for **every** value of every input. Amounts are natural numbers in a token's smallest unit, and shares are basis points that round down, as the contracts will. Since §41 the payment theorems (split, claims, deposits, self-payment, write fees, refund right, zero-stake withholding) read in USDC's smallest unit ($0.000001); the bond, forfeit and supply theorems read in UNB's. No theorem changed. A theorem here covers all prices, stakes, receipts and sequences of operations, not a sample.
 
-Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 75 theorems.
+Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with Lean 4.35.0). It exits 0, prints two scenario tables, and lists the axioms the key theorems use: Lean's standard ones only (`propext`, `Quot.sound`, `Classical.choice`), never `sorryAx`. 80 theorems.
 
 `UnbSeats.lean` proves the key-share seat claims of spec §39.6 the same way: `lean formal/UnbSeats.lean`. 19 theorems, standard axioms only.
 
@@ -52,6 +52,10 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 | Treasury | `vest_zero_before_cliff`, `vest_le_total`, `vest_monotone`, `vest_full_at_end` | Nothing before the 12-month cliff, never backwards, never over the total, all vested at month 48 |
 | | **`vest_ignores_volume`** | Paid volume changes nothing that vests |
 | Reputation | `own_domain_never_counts`, `unclaimed_domain_never_counts`, `no_record_never_counts` | Reputation never counts from the contributor's own domain, an unclaimed domain, or a payer with no record |
+| Bounties (spec §42) | `bounty_swap_at_launch` | At the 4% launch fee, the UNB a bounty buys at payout is the pool step `afterFee` |
+| | **`bounty_self_funding_loses`** | With the reserve's match m ≤ 5% (the burn share b) and any pool fee up to 50%, a builder that funds its own bounty gets back its 90% of the UNB bought plus the match, at most what the swap kept: it loses at least the pool fee and never profits |
+| | `bounty_match_over_burn_profits` | Mirror of `wash_profitable`: with m > 5%, a funder that is also the platform and the pool's only liquidity provider (so only the burn is lost) profits on every bounty of 30,000 units ($0.03) or more, at any fee. So m ≤ b is needed |
+| | `bounty_posted_match_leaks`, **`bounty_bought_match_never_profits`** | For that funder, a 5% match measured on the dollars posted returns $1.002 per $1 at the 4% fee; measured on the UNB the bounty bought, everything it gets back is at most the bounty, at any fee |
 
 ## Key-share seats (`UnbSeats.lean`, spec §39.6)
 
@@ -90,6 +94,8 @@ What the proofs assume, and the Monte Carlo checks (S1–S4 in `run_mc.sh`):
 - **Data quality.** Whether a well-formed response is also correct.
 
 ## History
+
+- **2026-10-27 (Draft 58, spec §42):** ownership through bounties. Section 11 added to `UnbEconomy.lean`: `bounty_swap_at_launch`, `bounty_self_funding_loses`, `bounty_match_over_burn_profits`, `bounty_posted_match_leaks`, `bounty_bought_match_never_profits`, reusing `authorShare`, `platformShare`, `callBurn`, `call_split_conserves`, `call_burn_at_least_twentieth` and `afterFee`. Finding: the match must be measured on the UNB bought, not the dollars posted, for m = b to hold for a funder that is also the platform and the pool's liquidity provider. 80 theorems; Monte Carlo 510,000 scenarios, 0 mismatches (no new Monte Carlo test).
 
 - **2026-10-27 (Draft 57, spec §41):** USDC is the operating currency; UNB is the bond. No `.lean` file changed. The payment theorems now read in USDC's smallest unit; `dollar_cost_follows_price`, `round_trip_cost` and `round_trip_cost_at_scale` describe the bond and cash-outs, not calls; self-payment no longer pays the pool fee each way. 75 theorems; Monte Carlo 510,000 scenarios, 0 mismatches.
 

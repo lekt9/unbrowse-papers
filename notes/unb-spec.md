@@ -1900,3 +1900,66 @@ Owner, 27 Oct 2026: "okay update it yes", on the recommendation "make USDC the o
 - **Proofs.** The split, claims, self-payment, bond and supply theorems in `formal/UnbEconomy.lean` are over integer units and now read in USDC's smallest unit for payments; none changes. Self-payment no longer pays the pool fee each way, so the wash bounds are exactly the shares lost (`wash_never_free` still holds: the burn is always lost). `dollar_cost_follows_price` and `round_trip_cost` no longer describe calls; they describe the bond and cash-outs.
 - **Code (not in this repo).** Settlement deposits become USDC; the `feat/split-60-30-5-5` branch in the client repository needs the same pass.
 - **Website.** Update after this lands on main; publishing is a separate step.
+
+## 42. Ownership through bounties: UNB reaches builders when buyers pay for the map to grow (owner, 2026-10-27; settles D-own; values proposed)
+
+Owner, 27 Oct 2026, on how contributors come to own part of the map now that work is paid in USDC (§41.4, D-own): "it should be fixed supply 1B but dependent on bounties circulated and rewarded initially by buyers." Read as follows. Using the map is paid in USDC (§41). Growing the map is paid in UNB, through bounties that buyers fund. The fixed supply of 1,000,000,000 UNB stays. Nothing is minted. The rewards reserve releases UNB only as bounties are paid. This brings back Draft 50's bounty proposal with the fixes its red team named (whitepaper Annex D, "Bounties for missed requests"; `archive/reviews/redteam-2026-10-26-draft50.md`, S4 and S4b).
+
+### 42.1 The rule
+
+- **Posting.** A buyer whose request no entry answers can post a bounty: the intent, the site if known, an amount and a deadline. The amount is in **USDC**, held in escrow in Settlement. Bounties on the same intent stack, each funder's part with its own deadline.
+- **Paid on fetch, to the first builder.** A funder's part is paid when that funder first fetches an entry for the intent that was listed after its bounty, whether or not the use passes. It goes to the entry with the **earliest listing root** for that route identifier, so a re-encrypted copy listed later can't take it. This fixes S4b, where the funder was its own judge and could mark the use failed and take its money back. A part not paid by its deadline is refunded to its funder **in USDC**. This fixes the customer-funds problem of refunds in UNB.
+- **Paid out in UNB.** At payout the escrowed USDC is swapped through the pool for UNB and split **90 / 5 / 5**: 90% to the builder in UNB, 5% burned, 5% to the platform. This is how buyers' money becomes builders' ownership. Buyers fund bounties at first. Builders who hold UNB may post bounties too, and that is how it circulates.
+- **The reserve's match, bounded by the wash proof.** The rewards reserve adds UNB worth at most **m = 5%** of each paid bounty, at the pool's time-weighted price, under a daily budget. With m no larger than the burn share b, a self-funded bounty never profits: the funder pays the pool fee and the 5% burn and gets back at most 5% (`wash_bound`: a release worth v per faked dollar is safe if v ≤ b). Draft 50's farmable match is gone: there is no cap per bounty to farm and no "other wallet" condition, and the rate is bounded per dollar.
+- **Bond first.** Bounty UNB fills the builder's entry bond before anything else. A wallet short of its bond gets it filled by bounties as well as by the withheld half of its USDC claims (§41.1).
+- **Constitution.** The permanent rule that "the rewards reserve never matches earnings" stands. A bounty is payment for work not yet done, not earnings, and its match is bounded by the burn. Draft 50's line "the rewards reserve never funds bounties" is replaced. The reserve now has two jobs: onboarding and the bounty match. Its life is no longer limited to 24 months; it ends when the reserve is spent.
+
+### 42.2 Why
+
+- **Ownership goes to whoever builds what is missing.** Per-use payment in USDC pays for the map that exists. A bounty pays for the map that doesn't exist yet, the under-supplied part of a commons (Samuelson 1954, Olson 1965). Paying it in the commons' own asset gives builders a share of what they built (Catalini and Gans 2016, cutting the cost of networking; Sockin and Xiong 2022 on tokens bootstrapping a two-sided network).
+- **Demand for UNB comes from work, not holding.** Each bounty buys UNB with a buyer's USDC at payout. No yield, no price floor, no return is promised.
+- **Supply follows use.** The reserve releases only against bounties that buyers paid for, at most 5% of their value. Faked bounties can't draw it profitably.
+
+### 42.3 Open
+
+- Values: m (proposed 5%, the maximum the wash bound allows), the daily match budget, the deadline range, a minimum bounty.
+- A funder can have a route mapped and never fetch it, then take its refund at the deadline. The builder bears that risk, and the route still exists for others. Options: a small non-refundable posting fee, or partial payout on listing.
+- The swap at payout pays the 4% pool fee; disclose it.
+- Proofs: `bounty_self_funding_loses` (a self-funded bounty loses at least the pool fee whenever m ≤ b) to add to `formal/UnbEconomy.lean`. The rating simulation (`sim/rating-2026-10-27/`, PR pending) should add bounty farming.
+- The new paper "Unbrowse: a proposal to index the agentic internet together" (§43, 27 Oct) presents this rule as proposed.
+
+### 42.4 The match is measured on the UNB the bounty bought (27 Oct, from the proofs)
+
+The Lean proofs (whitepaper A22, `formal/UnbEconomy.lean` §11, 80 theorems) found a leak in "5% of each paid bounty". Measured on the dollars posted, a funder that is also the builder, the platform and the pool's only liquidity provider gets back $1.002 for a $1 bounty at the 4% fee, because the pool fee comes back to it (`bounty_posted_match_leaks`). Measured on the UNB the bounty bought, no funder profits at any fee (`bounty_bought_match_never_profits`). So the match is at most 5% of the UNB bought. Example: a $20 bounty buys about $19.20 of UNB; the builder gets about $17.28, $0.96 is burned, $0.96 goes to the platform, and the match adds up to $0.96. Also proved: `bounty_self_funding_loses` (with m ≤ b, a self-funding builder loses at least the pool fee) and `bounty_match_over_burn_profits` (with m > b it profits).
+
+## 43. The proposal paper and its public versions (owner, 2026-10-27)
+
+Owner asked for "another whitepaper and article for X and unbrowse itself called Unbrowse: A proposal to collectively index the entire agentic internet", focused on the economy and the commons in Ostrom's terms, on how the incentives line up, and on proposing the token and why it is needed, "akin to how eth did theirs".
+
+- **Paper:** `src/proposal.html` → `unbrowse-proposal.pdf`, "Unbrowse: A Proposal to Index the Agentic Internet Together", 27 Oct 2026. It argues from the commons (Ostrom), two currencies with two jobs (USDC to use the map, §41; UNB to grow it, §42), why a token is needed (ownership by builders, a bond in the commons' own asset, funding the start, a point to coordinate on) and what it is not (not money for calls, not a yield, not a vote, not a promise). It also lists the weak points. The whitepaper wins where the two differ.
+- **X article** (`notes/x-article-2026-10-27.md`, ready to paste) and a **site page** (`/commons` on unbrowse.ai, landing repo, committed and not deployed). Public copy follows the writing rules: no Arc or Circle by name, no business strategy, no return, yield or price language.
+- The paper proposes the 26 Oct launch rule: the mainnet token comes only after a measured month of outside payers. D-tge stays OPEN until the owner decides.
+
+## 44. Rating and refund mechanisms: simulated (2026-10-27; proposed, nothing adopted)
+
+The owner asked whether callers could be paid for agreeing with the consensus on whether a route works ("that way it can't attack"), then to "look at all ideas and simulate with them all, dig for more too". Branch `proposal/rating-mechanisms-2026-10-27`, folder `sim/rating-2026-10-27/`: `LITERATURE.md` (33 mechanisms with sources), `sim.py` (20 mechanisms, M0–M19, as plug-ins), `run.py`, `results.json`, `tables.md`, `README.md`. 1,870 seeded runs. Run: `~/.local/bin/uv run sim/rating-2026-10-27/run.py` (about 9 minutes; numpy and scipy through uv). The baseline matches §28: 2.1% of honest payers refused (target about 2%) and a careful cheater avoids 16.0% of fees (target 17–18%). The combination stage was re-run on 27 Oct with identical results.
+
+### 44.1 Findings (modelled, on assumed inputs)
+
+1. **No reward makes checking pay.** A semantic check costs about $0.002, 20% of a $0.01 fee. The wash bound caps any reward at 5%. Diligent callers settle at 8–18% under every mechanism and from every random start. Paying for agreement (Schelling rebates, correlated agreement) is overhead or noise, and above 5% it breaks the wash bound. Design for a lazy majority instead: weight the few who check, and add checks that don't depend on raters.
+2. **At the baseline, a lazy majority keeps wrong data on top for free.** Recommended combination C6 cuts wrong data used from 1.46% to 0.53% of calls (−64%), days a wrong entry stays on top from 8.4 to 2.1, revenue lost to false failures from 7.8% to 1.1%, and a cheater's or rotator's avoided fees from 16.0% / 20.9% to 2.7% / 5.9%. Overhead 2.6% of volume, from the platform's 5%. C6 = commit-reveal reports (M7) + canaries on 5% of public fetches (M3) + a refund gate on each payer's Dawid–Skene false-fail rate (M16, τ = 10%) + rebuttal by concurrent passes on the same shape hash (M12) + declared faults (M13) + escalation-bond re-runs for public routes (M18).
+3. **A fixed minimum count opens a rotation gap.** Chargeback-style cohort thresholds with N_min let a fresh $0.20 identity false-fail N_min lines before it is flagged: rotation avoidance rises to 35.8% (66.7% at N_min = 100). M16 plus rebuttal closes both gaps.
+4. **Backfires:** pairwise discount (M14), Peer Truth Serum (M17), distinct-payer weighting (M5), platform-funded first-dissent bounties (M4, which poisoners can farm) and caller spot checks (M19). Reasons in the README.
+5. **Bought rank is open.** Paying to push a working new entry to the top earns back about $0.22 per faked dollar in every scenario, because rank is sticky. The Lean bound covers the payment, not the rank it buys. Demoting a good signed-in route costs $0.17–$2.96, because a paid line rated bad isn't covered by the verified-person rule, which applies only to failed lines. Candidate rule change, not simulated.
+
+### 44.2 What flips the findings
+
+C6 beats M0 in every sensitivity row. A $0.005 check cost lifts C6's wrong data to 2.44%, against M0's 5.37% at that cost. With a semantic catch rate of 0.6, canaries wrongly refuse 8.1% of diligent payers. τ = 5% refuses 16.4% of diligent payers, and τ = 20% lets cheaters avoid 6%. Canaries at 10% use the whole platform share.
+
+### 44.3 Limits
+
+Drift rates are unmeasured. Attackers don't adapt to the mechanisms. Callers carry no moral cost, so 51% of failure claims are false, against about 20% friendly fraud in card disputes. Read the ordering of mechanisms, not the absolute levels. Canaries and re-runs reach public routes only.
+
+### 44.4 For the owner
+
+Whether to adopt C6 (or parts of it) into the rules; the rank-boost gap; extending the verified-person rule to paid lines rated bad. The proposal paper (§43) reports these findings as modelled.

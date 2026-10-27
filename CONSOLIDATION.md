@@ -19,6 +19,8 @@ Not merged: `analysis/design-variables-2026-10-26` (a run was still working on i
 | Sequel paper "Internal APIs Drift" | `paper/` | its own paper, unchanged |
 | Superseded drafts, PDFs, changelogs | `archive/` (`archive/pdf/`, `archive/changes/`) | history |
 
+**Current, 27 October 2026.** Whitepaper Draft 58 (`unbrowse-whitepaper-v58.pdf`, `CHANGES-v58.md`; spec §41 USDC is the operating currency, Draft 57, and §42 ownership through bounties, Draft 58); economy paper Draft 45; spec §1–§43 (§43 records the proposal paper); `UnbEconomy.lean` 80 theorems (5 bounty theorems added for §42). The table above is the state at the consolidation. The calculator's defaults are still Draft 57 Annex B and do not model bounties.
+
 ## Source branches: what came in
 
 | Branch | Commits | What came in | Merge |
@@ -89,7 +91,7 @@ The full per-hunk log was kept in the working notes of the merge; every OPEN tag
 11. **Review.** Economy Draft 43 and the arXiv sweep were written by agents on 26 Oct and are not yet read by Lewis. Known soft spots: economy §9 worked example ($290, $675k) is Draft 42 arithmetic on the 24 Oct up-front bond, unmeasured under the zero-stake start; arXiv says `market_mc.py` was "rerun on 24 October 2026" (not rerun since); `wash_rounds_real_site`, cited in economy Draft 42, never existed in the Lean files and was replaced by `wash_never_free`, `wash_repeated`.
 12. **Failed-line pay in Lean.** `claims_bounded` and `failed_lines_pay_nothing` model a failed line as unclaimable; the holders' 10% on failed lines lives in `failedLinePays`, outside that claims model. The papers reconcile the two in prose only. Settles with D-holders.
 13. **Treasury vs company burn.** With a 12-month cliff and network break-even at 29 to 54 months in §20's base growth case (10,000 fetches a month growing 25% a month; month 4 on the top-x402-seller anchor), whether the treasury or equity funds the $15k/month is not stated.
-14. **D-own (new, 27 Oct, spec §41).** With pay in USDC, contributors get no UNB from their work unless they buy it (Draft 56 Table 23: "USDC pays for work; it cannot give a share"). Whether the reserve, or PR #3's earned-only release (§39), gives earners UNB for paid use from unrelated payers is open. If PR #3 is taken, its release must stay bounded by the burn, as `wash_bound` requires.
+14. **D-own (opened 27 Oct by spec §41; settled 27 Oct by spec §42, Draft 58).** Settled: using the map is paid in USDC; growing it is paid in UNB through bounties that buyers fund in USDC, paid out in UNB (90 / 5 / 5) with a reserve match of at most 5%, bounded by the burn as `wash_bound` requires. Still open (§42.3): the match rate, the daily match budget, the deadline range, a minimum bounty, a funder that never fetches, and (found by the Lean proofs) measuring the match on the UNB bought rather than the dollars posted. PR #3's earned-only release stays a proposal.
 
 ## Checks
 

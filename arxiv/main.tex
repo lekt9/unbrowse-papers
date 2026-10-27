@@ -139,7 +139,7 @@ The question such a design has to answer is not whether a map can be drawn but w
   \item A protocol of six steps (list, find, buy, rate, get paid, and lose reputation for misbehaviour) in which every agent runs a node that mines, lists, holds, serves and rates routes, with no central server on the call path and, in the design, no party that can rank, pay or exclude by fiat (\S\ref{sec:design}); the Phase~1 contract that exists still has such parties, and we say which (\S\ref{sec:trust}).
   \item Mining without issuance: route learning as useful work whose usefulness is judged by the agent that pays for it, with a proof that every unit a contributor is paid traces to a passed line a payer signed, and that the cost of discovering a route is paid once per version of the site, not once per agent (\S\ref{sec:mining}).
   \item An economy in one place (\S\ref{sec:economy}): dollar prices in a free market, paid in USDC, a fixed four-way split with no holder payout on passed lines, one entry bond per wallet that starts at zero, fills from withheld payouts and prices identities rather than work, and a flywheel argument that each party's best response is to widen or freshen the index.
-  \item Machine-checked proofs in Lean~4 of the economy's arithmetic for every price, receipt, bond and sequence of operations, 75 theorems, with the limits of each bound stated as theorems rather than left implicit, and the theorems that describe the token rather than calls named as such (\S\ref{sec:lean}).
+  \item Machine-checked proofs in Lean~4 of the economy's arithmetic for every price, receipt, bond and sequence of operations, 80 theorems, with the limits of each bound stated as theorems rather than left implicit, and the theorems that describe the token rather than calls named as such (\S\ref{sec:lean}).
   \item A Monte Carlo study of what the proofs cannot reach, including a negative result: free false failure reports can move a competitor's calls to an attacker, and the rule adopted on 26~October~2026 against it, which holds in simulation and leaves a paid farm of verified people (\S\ref{sec:sim}).
   \item A staged path to private payments: an anonymous mode built on zero-knowledge usage credits that removes no defence the analysis relies on, and records proven rather than published, in which the fix for false failures and private payments become one construction (\S\ref{sec:private}).
   \item An account of what is built and measured, what is design, which parameters are still open, and what the simplicity costs (\S\ref{sec:open}, \S\ref{sec:eval}, \S\ref{sec:limits}).
@@ -1019,7 +1019,7 @@ A proof shows that the definitions have a property; it does not show that the de
     Friction & \lean{dollar\_\allowbreak{}cost\_\allowbreak{}follows\_\allowbreak{}price}, \lean{round\_\allowbreak{}trip\_\allowbreak{}cost}, \lean{round\_\allowbreak{}trip\_\allowbreak{}cost\_\allowbreak{}at\_\allowbreak{}scale} & An amount fixed as a count of tokens costs more dollars when the token rises (the bond and cash-outs, not calls; see below); a round trip through a pool charging 4\% a trade keeps at most 92.16\%, and at 3\% at most 94.09\% \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties of the economy proved in Lean~4 (\texttt{UnbEconomy.lean}, 75 theorems).}
+  \caption{Properties of the economy proved in Lean~4 (\texttt{UnbEconomy.lean}, 80 theorems).}
   \label{tab:lean}
 \end{table}
 
@@ -1150,7 +1150,7 @@ The design trades checking machinery for market selection, so its security rests
     Passive capture without per-site code; self-healing routes & \status{Built} \\
     End-to-end purchase on a protected checkout, replayed over HTTP & \status{Built} \\
     Settlement contract, earlier epoch-posted design, 60/30/5/5 split (47 tests; not deployed) & \status{Built} \\
-    Economy's arithmetic: 75 theorems in Lean~4; 510{,}000-scenario Monte Carlo against a reference & \status{Built} \\
+    Economy's arithmetic: 80 theorems in Lean~4; 510{,}000-scenario Monte Carlo against a reference & \status{Built} \\
     Direct claims, listing roots, entry bonds, capacity and vesting, relayed writes, onboarding, ERC-8004 identities and ratings bound to receipts, fraud forfeits & \status{Design} \\
     Node vault, selection with fallback across nodes, threshold keys held by bonded holders, peer relays & \status{Design} \\
     Anonymous payments from shielded notes; records proven in zero knowledge (proposed) & \status{Design} \\

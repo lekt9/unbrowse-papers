@@ -9,7 +9,7 @@
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.DC, cs.GT, cs.MA, cs.AI
 
-**Comments:** 45 pages, 8 figures, 11 tables. Ancillary files: Lean 4 proofs of the economy's arithmetic (anc/UnbEconomy.lean, 75 theorems, core Lean only, no sorry; anc/UnbSeats.lean, 19 theorems on the key-share seats of a proposed, not adopted, design; anc/UnbDesign.lean, 19 theorems on design settings) and a Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean, 510,000 scenarios, 0 mismatches; run `sh run_mc.sh`).
+**Comments:** 45 pages, 8 figures, 11 tables. Ancillary files: Lean 4 proofs of the economy's arithmetic (anc/UnbEconomy.lean, 80 theorems, core Lean only, no sorry; anc/UnbSeats.lean, 19 theorems on the key-share seats of a proposed, not adopted, design; anc/UnbDesign.lean, 19 theorems on design settings) and a Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean, 510,000 scenarios, 0 mismatches; run `sh run_mc.sh`).
 
 **License (suggested):** CC BY 4.0
 

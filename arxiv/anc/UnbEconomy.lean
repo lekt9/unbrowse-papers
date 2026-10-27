@@ -827,6 +827,82 @@ theorem unclaimed_domain_never_counts (r : Bool) (c : Nat) : repCounts r none c 
 theorem no_record_never_counts (cl : Option Nat) (c : Nat) : repCounts false cl c = false := by
   simp [repCounts]
 
+/-! ## 11. Bounties (spec §42, 27 October 2026; values proposed)
+
+A buyer posts a bounty of `B` in USDC's smallest unit. At payout the escrowed
+USDC is swapped through the pool, which keeps a fee of `f` basis points (400,
+4%, at launch), and the UNB bought is split 90 / 5 / 5 like a skill call
+(`authorShare`, `platformShare`, `callBurn`): builder, platform, burn. The
+rewards reserve adds a match worth `m` basis points of the bounty (proposed
+500, 5%, the burn share b). Every amount is valued in USDC's smallest unit at
+the swap's price, so UNB's price does not enter. A self-funded bounty is one
+whose funder is also the builder. -/
+
+/-- The UNB a bounty buys at payout, valued in USDC units: the bounty less the
+pool fee. -/
+def bountySwap (f B : Nat) : Nat := B * (10000 - f) / 10000
+
+/-- At the launch fee of 4% this is the pool step `afterFee` of section 9. -/
+theorem bounty_swap_at_launch (B : Nat) : bountySwap 400 B = afterFee B := by
+  simp [bountySwap, afterFee]
+
+/-- The reserve's match: worth `m` basis points of the amount it is measured on. -/
+def bountyMatch (m amount : Nat) : Nat := amount * m / 10000
+
+/-- What a self-funding builder gets back: the builder's 90% of the UNB bought,
+plus the match measured on the bounty posted. -/
+def bountyBack (f m B : Nat) : Nat := authorShare (bountySwap f B) + bountyMatch m B
+
+/-- **A self-funded bounty never profits.** With the match no larger than the
+burn (m ≤ 5%) and any pool fee up to 50%, a funder that builds its own bounty
+gets back at most what the swap kept: it loses at least the pool fee, and
+`B - bountyBack` is never negative. -/
+theorem bounty_self_funding_loses (f m B : Nat) (hf : f ≤ 5000) (hm : m ≤ 500) :
+    bountyBack f m B ≤ bountySwap f B := by
+  unfold bountyBack bountyMatch authorShare bountySwap
+  have h1 : B * m ≤ B * 500 := Nat.mul_le_mul_left _ hm
+  have h2 : B * 5000 ≤ B * (10000 - f) := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+/-- What a funder gets back if it is also the platform and the pool's only
+liquidity provider, so the pool fee and the platform's 5% come back to it
+too; only the burn is lost. The match is measured on `base`. -/
+def bountyOwnerBack (f m B base : Nat) : Nat :=
+  (B - bountySwap f B) + authorShare (bountySwap f B)
+    + platformShare (bountySwap f B) + bountyMatch m base
+
+/-- Mirror of `wash_profitable`: with a match above the burn (m > 5%), that
+funder profits from any self-funded bounty of 30,000 units ($0.03) or more,
+whatever the pool fee. So m ≤ b is needed. -/
+theorem bounty_match_over_burn_profits (f m B : Nat) (hm : 500 < m) (hB : 30000 ≤ B) :
+    B < bountyOwnerBack f m B B := by
+  unfold bountyOwnerBack bountyMatch authorShare platformShare bountySwap
+  have h1 : B * 501 ≤ B * m := Nat.mul_le_mul_left _ (by omega)
+  have h2 : B * (10000 - f) ≤ B * 10000 := Nat.mul_le_mul_left _ (by omega)
+  omega
+
+/-- With the match measured on the bounty posted, m = 5% is not enough for that
+funder: at the 4% launch fee a $1 bounty (1,000,000 units) returns $1.002,
+because the match is on the dollar posted while the burn is on the UNB
+bought, and the pool fee comes back to it as liquidity provider. -/
+theorem bounty_posted_match_leaks :
+    bountyOwnerBack 400 500 1000000 1000000 = 1002000 := by decide
+
+/-- Measured on the UNB the bounty bought, a match of at most 5% never lets
+any self-funder profit, platform and liquidity provider included, at any pool
+fee: everything it can get back is at most the bounty. -/
+theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
+    bountyOwnerBack f m B (bountySwap f B) ≤ B := by
+  have hb := call_burn_at_least_twentieth (bountySwap f B)
+  have hs := call_split_conserves (bountySwap f B)
+  have hx : bountySwap f B ≤ B := by
+    unfold bountySwap
+    have : B * (10000 - f) ≤ B * 10000 := Nat.mul_le_mul_left _ (by omega)
+    omega
+  have hmm : bountySwap f B * m ≤ bountySwap f B * 500 := Nat.mul_le_mul_left _ hm
+  unfold bountyOwnerBack bountyMatch
+  omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -870,3 +946,6 @@ open Unb in
 #print axioms Unb.vest_monotone
 #print axioms Unb.vest_full_at_end
 #print axioms Unb.own_domain_never_counts
+#print axioms Unb.bounty_self_funding_loses
+#print axioms Unb.bounty_match_over_burn_profits
+#print axioms Unb.bounty_bought_match_never_profits
