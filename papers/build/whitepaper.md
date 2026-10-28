@@ -75,7 +75,7 @@ Two principles from outside Ostrom shape the rest. **Credible neutrality** [15]:
 
 ## 5. Using the map: paid in dollars
 
-A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt.
+A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt. A caller with no deposit can instead sign a USDC authorisation at the moment of fetch; the serving node submits it, and the contract pulls the money and splits it at once. The call to the site carries no payment, and the fetch is paid between two nodes running the same client, so the protocol has no use for x402's payment handshake.
 
 | To | Share | Why |
 |---|---|---|

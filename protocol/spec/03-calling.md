@@ -24,7 +24,7 @@
 
 **R3.9** The client reads an entry's content identifier from the contributor-signed listing, checked against a posted root, never from the node that serves the body. It fetches the body from the entry's server (R7.1), checks its hash, and discards a body that does not match. If the server sends no body, the try is a failed use and the client tries the next entry (R3.19, R7.9). *(client)* (whitepaper §6; spec §51.1 items 1 and 3)
 
-**R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or pays on fetch, and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3; whitepaper §10)
+**R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or signs a pay-on-fetch authorisation (R4.30), and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3, §54.1; whitepaper §10)
 
 **R3.11** A server releases a body only against a voucher that covers the fee at the price the entry's schedule gives that payer. Before releasing, it checks through any Arc RPC that the payer has a funded deposit, no pending withdrawal that would empty it, and an authorised, unexpired, unrevoked agent key, and whether the payer holds the refund right (R4.21). *(client)* (whitepaper §10, §17 step five)
 

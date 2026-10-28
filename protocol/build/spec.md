@@ -224,7 +224,7 @@
 
 **R3.9** The client reads an entry's content identifier from the contributor-signed listing, checked against a posted root, never from the node that serves the body. It fetches the body from the entry's server (R7.1), checks its hash, and discards a body that does not match. If the server sends no body, the try is a failed use and the client tries the next entry (R3.19, R7.9). *(client)* (whitepaper §6; spec §51.1 items 1 and 3)
 
-**R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or pays on fetch, and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3; whitepaper §10)
+**R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or signs a pay-on-fetch authorisation (R4.30), and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3, §54.1; whitepaper §10)
 
 **R3.11** A server releases a body only against a voucher that covers the fee at the price the entry's schedule gives that payer. Before releasing, it checks through any Arc RPC that the payer has a funded deposit, no pending withdrawal that would empty it, and an authorised, unexpired, unrevoked agent key, and whether the payer holds the refund right (R4.21). *(client)* (whitepaper §10, §17 step five)
 
@@ -353,7 +353,7 @@
 
 **R4.23** A failed skill or execute line from a payer with the right pays nothing; from a payer without it, it pays as a passed line. Whether this holds for execute lines is OPEN (owner): the Settlement interface applies R4.22 to every line, while whitepaper §10 makes an execute price payable only for a call that passed. (whitepaper §10, §17)
 
-**R4.24** A payer without the record pays on fetch: every line pays in full, passed or failed. A payer over the cap steps back to pay on fetch, is still served at the listed price, and regains the right once paid lines bring its rate back to the cap or under. The right is never a ban. *(contract)* (A23; spec §38.4 item one)
+**R4.24** A payer without the record pays on fetch: every line pays in full, passed or failed. A payer over the cap steps back to pay on fetch, is still served at the listed price, and regains the right once paid lines bring its rate back to the cap or under. The right is never a ban. It pays by voucher, or by an authorisation at fetch (R4.30). *(contract)* (A23; spec §38.4 item one, §54.1)
 
 **R4.25** Adding passed lines never removes the right, and while a payer holds it, what it avoids is bounded: `f_j·(p − h(p)) ≤ ρ·n_j·p`. *(contract)* (A23; `Unb.passed_lines_keep_right`, `Unb.refund_avoidance_bounded`)
 
@@ -365,7 +365,7 @@
 
 **R4.27** Servers and contributors that apply the gate refuse the refund right to a payer whose estimated false-fail rate is above `τ` = 10%, or that has misreported a canary within the suspension period (`rating.canary_penalty`: not set); that payer pays on fetch with them. `τ` is a client default. The suspension after a canary misreport is OPEN (owner). *(client)* (spec §47.1 items two and three; Annex B)
 
-**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). OPEN (owner). (spec §47.1 item three; whitepaper §17)
+**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). An authorisation at fetch (R4.30) is a way to do it; whether a server may ask it of a payer that holds the right is OPEN (owner). (spec §47.1 item three, §54.2; whitepaper §17)
 
 **R4.29** The gate is not in the contract. The contract keeps only the cap `ρ` as a backstop: over the cap the payer pays on fetch whatever the estimate, and the gate never grants a right the contract would not. *(contract)* (spec §47.1 item three; A23; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
 
@@ -374,6 +374,12 @@
 *Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1; `UnbLaunch.wash_route_and_server`). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
 
 *Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.
+
+### 4.8 Pay on fetch
+
+**R4.30** A payer MAY pay a line at the moment of fetch with a USDC EIP-3009 `receiveWithAuthorization` it signs from its wallet, naming the Settlement contract as payee and the line's price as value. The serving node submits the authorisation with the line through `payOnFetch`. The contract pulls the USDC, pays the line at once in full under this chapter's split, and counts it in the payer's record as a paid line that can't be marked failed. The authorisation's nonce commits to the entry's content identifier, the payer, the server and a per-fetch value, so it pays for one fetch, and its `validBefore` is at most 1 epoch after signing. The payer needs no deposit. *(contract)* (spec §54.1 item 2)
+
+**R4.31** The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status `402` and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)
 
 
 ## 5. Reports, ratings and ranking
@@ -548,7 +554,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 **R7.4** The server sees which body a payer fetches. A client MAY fetch through a relay or an index node standing in between. How that is done is OPEN (owner) (`privacy.relay`: not set). *(client)* (spec §51.3)
 
-**R7.5** A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right; or against pay on fetch for a payer without the right. *(client)* (spec §51.1 item 1; whitepaper §6, §10)
+**R7.5** A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right; or against a pay-on-fetch authorisation (R4.30), which the server submits before it releases the body. *(client)* (spec §51.1 item 1, §54.1; whitepaper §6, §10)
 
 **R7.6** The node that served a passed line is paid 5% of its fee (R4.3). On a failed line from a payer with the refund right that share is burned and nobody is paid (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser. (spec §51.1 item 2; `UnbLaunch.failed_line_pays_nobody`)
 
@@ -949,6 +955,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `fees.skill_platform` | 5% | constant | 2026-10-24 | spec §33 | skill call and execute price: platform |
 | `fees.smallest_unit` | $0.000001 | constant | 2026-10-27 | spec §41 | USDC's smallest unit; the only price floor |
 | `fees.suggested_detail` | $0.01 | client | 2026-10-27 | spec §41 | client's suggested detail-fee price; each contributor sets its own |
+| `fees.fetch_authorisation` | 1 epoch | proposed | 2026-10-28 | spec §54 | longest a pay-on-fetch USDC authorisation stays valid after signing (its validBefore) |
 | `refund.min_lines` | 20 | proposed | 2026-10-26 | spec §38, A23 | paid lines a payer needs for the refund right |
 | `refund.min_sites` | 3 | proposed | 2026-10-26 | spec §38, A23 | distinct sites among them |
 | `refund.min_epochs` | 2 epochs | proposed | 2026-10-26 | spec §38, A23 | epochs since the payer's first line |

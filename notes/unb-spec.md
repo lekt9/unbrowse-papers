@@ -2440,3 +2440,39 @@ Why: §25.3 and R2.26 had every full node, or an index node, hold the whole regi
 ### 53.4 Propagation
 
 `protocol/` (new `[dht]` parameters; new §7.8 with R7.21–R7.27; R1.15, R1.6, R2.26, R3.1, R3.7 and R7.9 amended), the whitepaper (§3, Table 5), the selection companion (§4, Table 2), the X article, arXiv, README and CONSOLIDATION.md.
+
+## 54. No x402 in the protocol: pay on fetch is a USDC authorisation the contract splits (owner, 2026-10-28; values proposed)
+
+Owner, 28 Oct 2026, on the Arc standards plan's question "pay on fetch over x402?": "do we need x402 if we're calling endpoints direclty lol".
+
+Why: an agent's call goes from its own machine to the site's API, and no protocol payment rides on that hop. The protocol pays for one hop only: a node fetching an entry's body from another node. Both ends run the protocol's client, so x402's selling point, letting any x402 wallet pay any HTTP server, buys nothing there. Running EIP-712 vouchers already put nothing on chain per fetch and carry the passed and failed marks the refund right needs (R4.20). A body is fetched once, then cached and seeded (R3.12, R7.18), so fetches are rare.
+
+### 54.1 Adopted (proposed values)
+
+1. **The protocol uses no x402.** No 402 handshake sits on any protocol path. A website that answers HTTP 402 with its own price is outside the protocol: a client MAY learn to pay it later, and the protocol still pays sites their share through escrow (R4.13).
+2. **Pay on fetch is a USDC EIP-3009 authorisation to the Settlement contract.**
+   - The payer signs `receiveWithAuthorization` for the line's price, from its wallet, with the Settlement contract as payee.
+   - The serving node submits it with the line through `payOnFetch`. EIP-3009 lets only the payee execute `receiveWithAuthorization`, so only the contract can pull the USDC, and nobody who sees the authorisation can redirect it.
+   - The contract pays the line at once and in full, under chapter 4's split, and counts it in the payer's record as a paid line. It can't be marked failed later, since the payer paid before the use.
+   - The authorisation's nonce commits to the fetch: the entry's content identifier, the payer, the server and a per-fetch value. One authorisation pays for one fetch.
+   - `validBefore` lies at most `fees.fetch_authorisation` (1 epoch, proposed) after signing.
+   - The payer needs USDC in its wallet and no deposit, so a new agent can buy its first details before it funds a deposit.
+3. **Paying the serving node directly was rejected.** A transfer to the server would skip the contributor's, the website's, the burn's and the platform's shares and the payer's record (R4.1, R3.23, R3.25). The contract has to receive the money to split it.
+4. **This settles owner question 1 of the Arc standards plan** (`notes/arc-standards-plan.md`, branch `notes/arc-standards-protocol-2026-10-28`).
+
+Evidence, measured on Arc testnet (chain 5042002) on 28 Oct 2026, at USDC `0x3600000000000000000000000000000000000000`:
+- `decimals()` 6, `version()` "2" (Circle's FiatToken v2);
+- `TRANSFER_WITH_AUTHORIZATION_TYPEHASH` `0x7c7c6cdb…2267`, `RECEIVE_WITH_AUTHORIZATION_TYPEHASH` `0xd099cc98…3de8`, `CANCEL_AUTHORIZATION_TYPEHASH` `0x158b0a9e…7429`, each equal to the EIP-3009 hash of its type string;
+- `authorizationState(address, bytes32)` answers.
+
+So EIP-3009 works on Arc's USDC directly, outside Circle Gateway.
+
+### 54.2 Costs and open items
+
+- **One chain write per pay-on-fetch fetch.** The server submits it and pays its gas in USDC. At the client's suggested detail fee of $0.01 (`fees.suggested_detail`), gas could take a large part of a small line. Whether servers batch submissions, or the client suggests a floor for pay-on-fetch prices, is OPEN; a pilot measures Arc's gas per `payOnFetch`.
+- **R4.28 stays OPEN.** §54 gives a server that applies the false-fail gate a way to make a payer pay at fetch (ask for an authorisation instead of a voucher). Whether a server may demand it from a payer that holds the contract's right is still the owner's call.
+- **Vouchers stay the default.** A payer with a deposit still pays by voucher, and a payer without the right pays every line in full that way too (R4.24). The authorisation is for a payer with no deposit, and for a server that will release a body only against money already moved.
+
+### 54.3 Propagation
+
+`protocol/` (new `fees.fetch_authorisation`; new §4.8 with R4.30–R4.31; R3.10, R4.24, R4.28 and R7.5 amended), the whitepaper (§5), README and CONSOLIDATION.md. arXiv names x402 only in related work and needs no change.

@@ -135,7 +135,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 2.</strong> Ostrom's eight principles [5, 8] as protocol rules.</p>
 <p>Two principles from outside Ostrom shape the rest. <strong>Credible neutrality</strong> [15]: the rules name no winners, so nobody has to trust whoever runs them. <strong>Exit over voice</strong>: there is no token vote, because coin votes go to whoever can buy or borrow the most coins [16]. A user who disagrees leaves, or forks the code. Of Ostrom's eight principles, the third fits worst: users choose by leaving, not by voting.</p>
 <h2 id="5-using-the-map-paid-in-dollars">5. Using the map: paid in dollars</h2>
-<p>A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt.</p>
+<p>A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt. A caller with no deposit can instead sign a USDC authorisation at the moment of fetch; the serving node submits it, and the contract pulls the money and splits it at once. The call to the site carries no payment, and the fetch is paid between two nodes running the same client, so the protocol has no use for x402's payment handshake.</p>
 <table>
 <thead>
 <tr>
