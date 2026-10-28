@@ -8,6 +8,8 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 
 `UnbLaunch.lean` proves the launch rules of spec §47.1 and §48 (27 October 2026): the supply ledger with a founder majority and the 20% reserve, distribution schedules, the bond priced in UNB, the pool's buy cost, reserve bounty rewards and the C16 rules that are exact statements; and three proposed rules of the same day (sections 7–9, nothing adopted): the seat bond tied to the UNB its route burned, starter bonds lent from the reserve, and the founder's UNB split into a part earmarked for indexers and its own vested part; and section 10, the rules adopted by spec §50 (28 October 2026): seats need the full bond, the whole 41% earmarked, onboarding within a daily budget and a lifetime cap, and removal of withholding holders; and section 11, serving as a market (spec §51, 28 October 2026). It imports `UnbEconomy.lean`, so `sh formal/run_mc.sh` checks it. 190 theorems, standard axioms only (see "Launch" below).
 
+`UnbContest.lean` proves the settlement of contests on results (spec §56, 28 October 2026; proposed, nothing adopted): conservation, the loser losing exactly the matched stake and its half fee, the unmatched stake never at risk, the winner gaining at most the matched stake, a self-contest always losing the burn and the fee, and the verdict keeping the switch test's properties. It imports `UnbLaunch.lean`, and `sh formal/run_mc.sh` checks it. 13 theorems, standard axioms only. They aren't in the 309 count until §56 is adopted.
+
 ## What is proved
 
 | Area | Theorem | Statement |

@@ -12,5 +12,7 @@ echo "proofs: UnbSeats.lean checks ($(grep -c '^theorem' UnbSeats.lean) theorems
 echo "proofs: UnbDesign.lean checks ($(grep -c '^theorem' UnbDesign.lean) theorems)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbLaunch.lean -o "$OUT/UnbLaunch.olean" > /dev/null
 echo "proofs: UnbLaunch.lean checks ($(grep -c '^theorem' UnbLaunch.lean) theorems)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbContest.lean > /dev/null
+echo "proofs: UnbContest.lean checks ($(grep -c '^theorem' UnbContest.lean) theorems; proposed, spec §56, not in the adopted count)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
 rm -rf "$OUT"

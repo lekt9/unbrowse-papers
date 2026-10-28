@@ -95,6 +95,7 @@ The full per-hunk log was kept in the working notes of the merge; every OPEN tag
 
 15. **Spec §50 (28 Oct), still open** (the sabotage part superseded by §51). Onboarding at 50,000 UNB a day or 20,000 (same 20M cap; 20k halves the modelled price effect). Sabotage CoC/PfC below 1.5 from about month 17 even with withholders removed (§50.2); a 200k-UNB floor holds to about month 33. Detection lag of one epoch is assumed.
 16. **Spec §51 (28 Oct): serving is a market.** Holder sets, key shares and founder seats are gone, so the §50 sabotage gap no longer applies. Open: re-size the bond (it was sized for seat capture), privacy (the server sees fetches), hosts (bond or record, how named), how fast liveness is detected.
+17. **Spec §56 (28 Oct; proposed): contests on results.** A reason to stake more than the bond: contest stake, apart from the bond, that a contributor puts against another entry of the same public route; both are re-run and R5.17's test decides; the winner takes the loser's matched stake less a 5% burn. The verdict moves no default. Lean `UnbContest.lean` (13 theorems); `sim/contest-2026-10-28/`. To decide: adopt or not; R5.21's wording ("More stake than the bond does nothing"); who re-runs and the re-run fee (R5.15); barring the site's escrow claimant. In the model, winnings follow skill rather than stake: the most skilled wallets earn about the same at 400k as at 50k.
 
 ## Checks
 

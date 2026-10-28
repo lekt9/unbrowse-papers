@@ -2329,3 +2329,98 @@ Findings:
 ### 51.4 Propagation
 
 Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (309 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).
+
+## 56. Contests on results: a reason to stake more than the bond (2026-10-28; proposed, nothing adopted)
+
+Owner, 28 Oct 2026: "i want a reason for people to stake more than the minimum". The owner chose contests on results: "A challenger stakes UNB against an incumbent route; whichever wins the existing pass-rate test takes the loser's contest stake, minus a burn."
+
+This section is numbered after §52–§55, which are proposed on `dev` (PR #11) and aren't on staging.
+
+### 56.1 The problem
+
+- **Today, UNB beyond the bond does nothing.** R5.21 (permanent) says so in those words. R10.6 and R10.16 add that stake never buys rank, picks, capacity, pay or a vote.
+- **That is on purpose.** Ethereum pays more stake more because stake buys a bigger share of the work. Here, stake would buy market share, and rented stake would buy it cheaply: §7.3, EOS REX and Hive. §20.2's delegated stake was removed for the same reason (C11).
+- **So the reward can't come from fees, the reserve or picks.** It has to come from someone who loses.
+
+### 56.2 Proposed
+
+1. **Contest stake.**
+   - A wallet MAY lock UNB as contest stake, apart from its bond.
+   - It isn't a bond, so fraud doesn't forfeit it. R6.17 and R10.10 are untouched.
+   - No rule reads it to rank, pick, size capacity or pay fees.
+   - Free contest stake can be withdrawn at any time. Stake committed to an open contest is locked until the contest settles.
+2. **Opening.**
+   - The contributor of an entry may challenge another entry of the same public route. It commits `x` UNB and a hash of half the test inputs.
+   - The other contributor may answer within 1 epoch with `y` UNB and a hash of the other half.
+   - `m = min(x, y)` is at risk on each side, and any excess returns at once. An unanswered challenge lapses.
+   - Both entries are fixed at the versions they had when the answer was committed.
+   - Signed-in routes aren't eligible, because no third party can re-run them (R5.15).
+3. **Re-run.**
+   - A block hash taken after the answer draws 5 re-runners from bonded wallets that aren't linked to either side within 2 hops.
+   - Within 1 epoch, each re-runner runs both entries on every revealed input and signs each call's pass or fail. Each call counts as the majority result.
+   - Either side may escalate under R5.15, which doubles the re-runners.
+4. **Verdict.**
+   - The verdict is R5.17's test on the re-run counts. The challenger wins only if `P(θ_c − θ_i > δ) ≥ 0.95`, with δ = 0.02 and the Beta(2, 2) prior. Otherwise the other entry wins, ties included.
+   - The verdict moves no default entry. R5.17 on payer evidence stays the only way the default changes.
+5. **Settlement.**
+   - The winner gets its `m` back plus `(1 − β)·m` of the loser's, and `β·m` is burned, with β = 5%.
+   - Each side pays half the re-run fee.
+   - Nothing else enters a contest: no reserve, earmark, fee or bond.
+
+**As rules, on adoption** (not in `protocol/` until then):
+- R5.21's sentence "More stake than the bond does nothing" becomes: "UNB beyond the bond buys no rank, pick, capacity or pay. It can be put at risk only as contest stake (R5.23), which no pick reads."
+- R5.23–R5.27 are items 1–5.
+- The parameters are `contest.burn` (0.05), `contest.answer_window` (1 epoch), `contest.window` (1 epoch), `contest.calls` (50 per entry) and `contest.rerunners` (5), all proposed. `contest.rerun_fee` is open.
+- R10.16 says contest stake is not a bond.
+
+### 56.3 Why it gives a reason to stake
+
+- **A contributor that tests routes well wins contests.**
+  - As a challenger, it finds a default entry that broke before payer evidence moves the default.
+  - As the default, it beats a challenger that overrates its own entry.
+  - A contest risks at most the smaller side's stake, so winning more needs more contest stake.
+- **It isn't yield.** Holding contest stake pays nothing. Every contest burns 5% and costs a fee, so a staker no better than its rivals loses on average.
+- **A self-contest always loses** the burn and the whole fee, whichever side wins (Lean).
+- **It fits the owner's natural-selection design (§51).** Entries already compete on results, and contests let contributors back their results with UNB.
+- **The reading pack supports the shape.**
+  - Gans and Holden (2/09): a staked dispute with an objective resolution makes honest play the equilibrium.
+  - Augur (2/20) ran staked reporting the same way.
+  - Truebit (2/21) is the warning: verifiers stop when there is nothing to find.
+
+### 56.4 Evidence
+
+- **Lean:** `formal/UnbContest.lean`, 13 theorems, standard axioms only. They aren't in the 309 count until adoption.
+  - `contest_conserves`: winner + loser + burn + re-runners is unchanged.
+  - `loser_loses_matched` and `excess_never_at_risk`: the loser loses exactly `m` and its half fee, whatever it committed beyond the match.
+  - `winner_gain_le`: the winner gains at most `m`.
+  - `self_contest_loses` and `self_contest_loses_pos`: one owner on both sides ends lower by the burn plus the fee, at least one unit.
+  - `contest_passes_never_lose`, `incumbent_failures_help` and `contest_tie_to_incumbent`: the verdict keeps the switch test's properties.
+- **Simulation:** `sim/contest-2026-10-28/` (400 routes, 120 wallets, 365 epochs, 8 seeds; assumed inputs).
+  - There were 0.21 contests a month per route, and 92% of verdicts picked the truly better entry.
+  - The most skilled wallets netted +176k UNB a year on 50k of contest stake and +216k on 400k.
+  - Wallets of equal skill went from +27% at 50k to −23% at 400k.
+  - Low-skill wallets lost 85% a year.
+  - About 0.86M UNB was burned a year.
+
+### 56.5 What it doesn't do, costs and open items
+
+1. **It doesn't make stake pay for most holders.** In the model, winnings follow skill and are capped by what the people who are wrong put up. Making every holder's extra stake earn more needs yield or stake-bought work, and the constitution rules out both (R5.21, R10.6).
+2. **Contests may be rare.** They need two sides that disagree. The model's losers never learn; real ones would stop, and contests would dry up toward the no-trade case (Milgrom–Stokey 1982). The model's rates are an upper bound.
+3. **Money on a verdict invites rigging.**
+   - Re-runners: an attacker holding 10% of eligible re-runners draws a majority of 5 with chance 0.86%, and of 7 with chance 0.27%. At 20% the chances are 5.8% and 3.3%. Escalation makes a captured verdict survive a larger draw.
+   - The site: a contestant that controls the site can make the other recipe fail during the re-run. Barring the site's escrow claimant from contests on its site is proposed, but the contract would have to know who that is. OPEN.
+4. **Re-runs depend on R5.15's open items:** who re-runs, how results reach the contract, and the fee.
+5. **It changes the wording of a permanent rule.** R5.21's "More stake than the bond does nothing" would no longer be true. Its substance, that no pick reads stake, stays. The owner decides.
+6. **Gas:** about four writes per contest (open, answer, results, settle). Unmeasured.
+7. **Legal:** a contest is a stake by two parties on an outcome. Whether that counts as a wager anywhere is unassessed. The legal-opinion gate (§50.1) should cover it.
+
+### 56.6 Considered and not proposed
+
+- **Stake buys capacity or work slots.** This is the Ethereum shape. It breaks R5.21, R6.13 and R10.16: stake would buy picks, and rented stake would buy them cheaply (§7.3).
+- **Stake shortens vesting.** Extra stake could stand in for the 14-epoch holdback, but the benefit stops at a wallet's earnings over that window. Owner: "it doesn't scale".
+- **Open-sided contests.** Any holder could back either entry, so more stake could earn more. But that is a betting market for people who do no work on the route.
+- **The verdict moves the default.** Then whoever can afford a contest buys a re-run that payers can't, and stake decides the pick (R5.21).
+
+### 56.7 Propagation
+
+Proposed, nothing adopted. Written to this log, `formal/UnbContest.lean`, `formal/run_mc.sh`, `formal/README.md`, `sim/contest-2026-10-28/`, README and CONSOLIDATION.md. On adoption, it goes to R5.21, the new R5.23–R5.27 and R10.16 in `protocol/`, the `contest.*` parameters, and then the whitepaper, economy paper, proposal paper, X article and arXiv.
