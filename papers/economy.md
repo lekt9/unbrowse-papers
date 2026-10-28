@@ -78,7 +78,7 @@ A caller whose request no entry answers posts a **part**: the intent, an amount 
 
 **The match.** After the first year the reserve adds to each paid part at most {{bounty.match_max}} of the UNB it bought, under a daily budget not yet set. The farmer set this bound. The earlier draft matched on later use by other wallets, capped per bounty, and a red team posted 100 small bounties for about $3.30 and collected $500. A funder that is also the builder, and even the platform, still loses the burn share and the pool fee. A match up to the burn share keeps self-funding a loss (`Unb.bounty_self_funding_loses`); anything above it pays (`Unb.bounty_match_over_burn_profits`). The contract measures the match on the UNB bought. Measured on the USDC posted, a funder that is also the pool's only liquidity provider recovers the pool fee and gains 0.2% a bounty (`Unb.bounty_posted_match_leaks`). Appendix A works a $20 bounty through.
 
-Open: the minimum part, the deadline range, cover for the builder's risk, whether bounty UNB vests, and whether buyer-funded bounties ship first.
+Bounty UNB beyond the bond vests for {{claims.vest}}, like a claim, so fraud found late still costs the builder its reward. Open: the minimum part, the deadline range, cover for the builder's risk, and whether buyer-funded bounties ship first.
 
 ## 8. The reserve's two phases
 
@@ -104,13 +104,15 @@ with floor *F* = {{bond.floor}}, α = {{bond.alpha}}, *J*<sub>t</sub> the epoch'
 
 **What it prices.** Identities in bulk [7]: each wallet fills or buys its own bond, and buying many at once climbs the price rule and the pool's convex cost [2] (`UnbLaunch.sybil_bonds_cost`). And provable fraud, which forfeits the filled bond and every unvested claim, all burned. Nothing else forfeits it. A wallet never paid has no bond to lose; for a working wallet, most of what fraud costs is unvested USDC, which a fall in UNB leaves alone.
 
+**What can't be sold.** An identity is a token and can change hands, and without a rule its bond, capacity and refund right would go with it: renting control is cheaper than buying stake [16]. So an identity that moves counts as having left. Its bond unbonds back to the seller, its unvested claims stay forfeitable, and the buyer starts with no record and a bond to fill. Rotating the wallet's keys moves nothing. An owner can still let someone else run its nodes, and that operator's fraud burns the owner's bond.
+
 **Its size is open.** The opening price and floor were sized for a superseded design in which assigned holder sets served each route (whitepaper Appendix C): the floor made capturing those sets cost more than capture earned (modelled). With serving a market, the bond prices fake identities, listing spam and fraud only, and the values stand until the owner re-sizes them. Pay, picks and capacity don't read the bond, so a re-size moves three things: what a fake identity costs, what fraud forfeits, and how long a new wallet's earnings are withheld.
 
 ## 10. Allocation and the earmark
 
 The founder holds {{allocation.founder}}: a {{allocation.pool_seed}} pool seed, locked for a term not yet set, and {{allocation.earmarked}} **earmarked** for indexers, meaning any wallet other than the founder's, the reserve's and the pool. Its own stake inside the allocation is {{allocation.founder_own}}; its personal stake sits in the treasury's team share. The reserve holds {{allocation.reserve}}, and treasury and investors {{allocation.treasury}} (whitepaper Table 3).
 
-Earmarked UNB moves only to indexers as bounty rewards, never to the pool, and nothing enters it (`UnbLaunch.earmarked_only_to_indexers`, `UnbLaunch.earmark_never_to_pool`), so the founder has nothing of its own to release (`UnbLaunch.full_earmark_releases_nothing`). The founder releases {{allocation.earmark_release:n}} UNB per UNB of bounty reward an indexer delivers, never on a clock: a clock pushes UNB into a thin pool through its recipients' sales (Appendix B).
+Earmarked UNB moves only to indexers as bounty rewards, never to the pool, and nothing enters it (`UnbLaunch.earmarked_only_to_indexers`, `UnbLaunch.earmark_never_to_pool`), so the founder has nothing of its own to release (`UnbLaunch.full_earmark_releases_nothing`). The founder releases {{allocation.earmark_release:n}} UNB per UNB of reserve bounty reward paid for a route accepted under review, never on a clock: a clock pushes UNB into a thin pool through its recipients' sales (Appendix B). Buyer-funded bounties release none, because a builder can fund its own: counted, they paid it $1.78 back per $1, the farming Ocean recorded [17]. On them the earmark pays only the match, inside the wash bound. The contract makes each release with the payout it rides on, so the founder never chooses who receives earmarked UNB [18].
 
 The bounties that count are still open, and the wash bound limits the choice. A one-for-one release on buyer-funded parts would pay a self-funding builder far more than the burn share, so if those parts count, their release must stay within it, as the match does.
 
@@ -151,7 +153,7 @@ The handover needs no contract change. Others' listings overtake the founder's, 
 | Borrowed bonds | The project won't list UNB on lending markets or provide liquidity there. | Anyone else can. A fake identity could then rent its bond. |
 | Thin float | Most supply is earmarked, vesting or locked. Modelled: in months 6–12, holders other than the founder hold 15–31% of what an 80% sell-off needs. | The protection fades as the treasury vests and the earmark distributes, and a crash refills the pool. |
 | Founder trust | Contract earmark, reasons on chain, a second reviewer group, disclosure. | Sole judge in year one, earmark holder, liquidity provider. A junk route it accepts goes unchecked until the second group joins. |
-| Small revenue for a long time | Nothing pays for volume; budgets cap the reserve's spending. | The burn, the match and the handover scale with paid use. On a low-demand path the model finds few builders and most of the earmark undistributed at month 48. |
+| Small revenue for a long time | Nothing pays for volume; budgets cap the reserve's spending. | The burn, the match and the handover scale with paid use. After the first year the earmark moves only as matches, so the model leaves most of it undistributed at month 48. Whether judged bounties continue is open. |
 
 **Table 3.** Economic risks. Numbers marked modelled rest on assumed inputs (Appendix B).
 
@@ -198,7 +200,7 @@ Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, se
 
 **Release schedule.** A clock pushes UNB through its recipients' sales into a thin pool. A 24-month linear release left the month-12 price about 69% below release against delivered bounties.
 
-**Distribution.** With the whole 410M UNB earmarked and no seats, about 12% is distributed by month 12 and 75% (about 309M) by month 48, leaving about 101M (means). On a low-demand path built from production telemetry, builders stayed few and only 11–18% of the distribution pot moved by month 48 (earlier grid). The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.
+**Distribution.** With the whole 410M UNB earmarked and only judged bounties releasing it, about 12% is distributed by month 12 and 14% (about 58M) by month 48, leaving about 352M (means). Counting buyer-funded bounties too gave 75% by month 48, in a model with no self-funding buyers. On a low-demand path built from production telemetry, builders stayed few and only 11–18% of the distribution pot moved by month 48 (earlier grid). The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.
 
 **Reserve phases.** The adopted design, twelve founder-judged months and then the match alone, spends about 25% of the reserve by month 12 and 31% by month 48 on bounties, and about 42% with onboarding. The match alone from the start pays almost nothing before buyers arrive: 10 builders at month 12 against 54, and no newcomer bond filled from bounties. Founder-judged bounties for all 48 months fill far more newcomers' bonds (73% against 2% of the month-12 cohort) but keep the founder as sole judge for four years and spend the reserve by month 48.
 
@@ -276,6 +278,9 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 13. C. Catalini, J. S. Gans. "Initial Coin Offerings and the Value of Crypto Tokens." NBER WP 24418, 2018.
 14. L. W. Cong, Y. Li, N. Wang. "Tokenomics: Dynamic Adoption and Valuation." NBER WP 27222, 2020.
 15. D. Petkanics, E. Tang. "Livepeer Whitepaper: Protocol and Economic Incentives for a Decentralized Live Video Streaming Network." 2017.
+16. J. Bonneau. "Why Buy When You Can Rent? Bribery Attacks on Bitcoin-Style Consensus." FC Workshops, 2016.
+17. Ocean Protocol. "Ocean Protocol Data Farming and Wash Trading." 2022.
+18. V. Buterin. "Credible Neutrality as a Guiding Principle." 2020.
 
 
 **Code and data.** The protocol specification, the Lean proofs and the simulation code are available from the author on request.

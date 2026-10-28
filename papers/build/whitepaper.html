@@ -287,6 +287,11 @@ a { color: var(--accent); text-decoration: none; }
 <td>Anyone else can. That can't be enforced.</td>
 </tr>
 <tr>
+<td>Sold identities</td>
+<td>An identity that changes owner has left: its bond returns to the seller and its record stays behind</td>
+<td>An owner can still let someone run its nodes; their fraud burns the owner's bond.</td>
+</tr>
+<tr>
 <td>Hiding a site</td>
 <td>Table positions fixed by registration; listings compared across 2 identities</td>
 <td>An attacker with many registered identities can still hide a site's holders; the seeker falls back to an index node or the browser.</td>
@@ -374,7 +379,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Launch</strong> (48 months, 24 seeds per scenario).
 - Without the review rules, one farmer with 200 wallets took 75–96% of the founder's bounty UNB; with record-first review and the deposit, farming failed.
 - Without the earmark, a founder could sell its share into the pool; the model showed that weakens every other protection, so the contract forbids it.
-- The earmarked 410M UNB is about 75% distributed by month 48.
+- Only judged bounties release the earmark at the full rate: counting buyer-funded ones paid a builder that funded its own $1.78 per $1. The earmarked 410M UNB is then about 14% distributed by month 48; whether judged bounties continue after year one is open.
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.
 - A bond tied to the UNB a route burns priced newcomers out (about 14 times the entry cost by month 36), and starter loans from the reserve never helped. Both were rejected.</p>
 <p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). An earlier design assigned five holders to each route, any three of which could serve it. It served 99.8% of calls with no attacker; the serving market of §6 served 99.5%. When an attacker controlled half, the market served 99.0% against 98.6%. Under the earlier design the attacker controlled half the holders; under the market, half the original entries. The market depends on relearning: without it, 16–29% of calls went to the browser. The assigned-holder design was dropped because a hash, not results, chose who served each route.</p>

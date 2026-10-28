@@ -508,6 +508,8 @@ _p("front_share", 0.5, "ASSUMPTION", "front-loaded schedule: share released by f
    "test vector uses 50% by month 12 of 48)")
 _p("front_T1", 12, "ASSUMPTION", "front-loaded schedule: months to release front_share; the rest is linear to month 48")
 _p("matched_k", 1.0, "ASSUMPTION", "founder UNB released per bounty UNB delivered under the matched schedule")
+_p("judged_only", False, "MODEL", "spec §55.3: the matched release counts only reviewed reserve bounty rewards, and "
+   "on buyer-funded parts the earmark pays the match first, within m (False: every bounty UNB counts, as before)")
 _p("founder_sell_month", 0.0, "MODEL", "variant: founder sells this share of its wallet a month into the pool")
 # indexers (calc flywheel contributor model)
 _p("C0", CP["market.contributors"] - 1, _cls("market.contributors"), "calc market.contributors - 1 (founder plus ~19)")
@@ -1273,7 +1275,20 @@ def run(p, seed, attacks=True):
             reward_honest += 0.9 * U
             honest_routes += deliver
             cap -= deliver
-            if matching:
+            if matching and p["judged_only"]:
+                # §55.3: the match comes from the earmark first, then the reserve; together at most m of U
+                mt = max(0.0, min(p["match_m"] * U, budget - spent))
+                me = min(mt, max(0.0, D_total - fdist), L["founder_wallet"])
+                ledger_move(L, "founder_wallet", "indexers", me)
+                fdist += me
+                reward_honest += me
+                mt = max(0.0, min(mt - me, res_avail))
+                res_avail -= mt
+                ledger_move(L, "reserve", "indexers", mt)
+                reserve_out += mt
+                spent += mt + me
+                reward_honest += mt
+            elif matching:
                 mt = max(0.0, min(p["match_m"] * U, budget - spent, res_avail))
                 res_avail -= mt
                 ledger_move(L, "reserve", "indexers", mt)
@@ -1285,6 +1300,7 @@ def run(p, seed, attacks=True):
         farmer_routes = 0.0
         posted = 0.0
         res_routes = 0.0
+        judged_h = judged_f = 0.0                     # §55.3: reviewed reserve bounty rewards paid today
         if founder_directed:
             posted = max(0.0, min((budget - spent) / A, res_avail / A))
             f_del, h_del = farm_share(p["review_order"], e, farmer_W, posted, cap)
@@ -1298,6 +1314,7 @@ def run(p, seed, attacks=True):
             reward_honest += pay_h
             honest_routes += h_del
             farmer_rew += pay_f
+            judged_h, judged_f = pay_h, pay_f
             farmer_routes += f_del
             posted = h_del + f_del
             res_routes = posted
@@ -1348,7 +1365,9 @@ def run(p, seed, attacks=True):
                 loan_amt[i] = 0.0
 
         # ---- founder distribution: grants to deliverers, pro rata to routes delivered today
-        if p["schedule"] == "matched":
+        if p["schedule"] == "matched" and p["judged_only"]:
+            fpending = min(D_total - fdist, p["matched_k"] * (judged_h + judged_f))
+        elif p["schedule"] == "matched":
             fpending = min(D_total - fdist, p["matched_k"] * (reward_honest + farmer_rew))
         else:
             Tsch = {"linear24": 24, "linear48": 48, "front": 48}[p["schedule"]] * DAYS_M
@@ -1361,15 +1380,22 @@ def run(p, seed, attacks=True):
         fpending = min(fpending, L["founder_wallet"], D_total - fdist)
         tot_routes = honest_routes + farmer_routes
         grant_res = 0.0
+        if p["schedule"] == "matched" and p["judged_only"]:
+            # grants ride on today's judged deliveries only, pro rata to the rewards they were paid
+            tot_routes = judged_h + judged_f
+            honest_routes_g = judged_h
+        else:
+            honest_routes_g = honest_routes
         if tot_routes > 0 and fpending > 0:
-            gh = fpending * honest_routes / tot_routes
+            gh = fpending * honest_routes_g / tot_routes
             gf = fpending - gh
             ledger_move(L, "founder_wallet", "indexers", gh)
             ledger_move(L, "founder_wallet", "farmer", gf)
             fdist += fpending
             reward_honest += gh
             farmer_rew += gf
-            grant_res = fpending * res_routes / tot_routes   # grants riding on founder-directed deliveries
+            # grants riding on founder-directed deliveries (all of them under §55.3)
+            grant_res = fpending if (p["schedule"] == "matched" and p["judged_only"]) else fpending * res_routes / tot_routes
             fpending = 0.0
         res_hist.append((posted * A if founder_directed else 0.0) + grant_res)
 

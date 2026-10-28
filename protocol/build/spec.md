@@ -50,7 +50,7 @@
 
 **R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` (not set), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is OPEN (owner). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
 
-**R1.8** The founder holds 51% of supply at launch, keeps the earmark, which moves only as bounty rewards (R9.5), and posts and judges the reserve's bounties in their first phase (12 months). Its calls to the distribution contract are a disclosed trust point, not protocol authority. On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §50.1, §51.1 item 5; whitepaper §17)
+**R1.8** The founder holds 51% of supply at launch, keeps the earmark, which moves only as bounty rewards (R9.5), and posts and judges the reserve's bounties in their first phase (12 months). It makes no call to release earmarked UNB: the Distribution contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §50.1, §51.1 item 5; whitepaper §17)
 
 **R1.9** The rewards reserve holds 20% of supply. It pays bounty rewards and onboarding within their budgets, lends partner bonds, and posts one listing root every 1 hour (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2; whitepaper §7 constitution)
 
@@ -64,7 +64,7 @@
 
 **R1.13** Any wallet will do, and the protocol treats every kind alike: a passkey smart wallet created by the node app (by default a Circle Modular Wallet on Arc), a wallet the person brings, or an embedded wallet created through Privy on the website. No contract, node or route depends on Privy, and a Privy wallet can be exported or replaced. *(client)* (spec §10; whitepaper §13)
 
-**R1.14** Each wallet registers exactly one ERC-8004 identity (an ERC-721 token with its `agentId`) in Arc's Identity Registry. Agents are not registered individually: every call traces from agent key to wallet to identity. (spec §25.4)
+**R1.14** Each wallet registers exactly one ERC-8004 identity (an ERC-721 token with its `agentId`) in Arc's Identity Registry. The token can be transferred, but a bond and a record cannot move with it: a moved identity has left (R6.21). Agents are not registered individually: every call traces from agent key to wallet to identity. (spec §25.4)
 
 **R1.15** The identity's on-chain metadata, set with `setMetadata`, holds its nodes' libp2p peer IDs and addresses under the keys `unbrowse.peerId`, `unbrowse.addrs` and `unbrowse.version`. Its registration file lists, under `services`, each node's libp2p endpoint and optionally an MCP endpoint, and declares `supportedTrust: ["reputation", "crypto-economic"]`. Clients find peers, and the nodes that serve a contributor's entries, from this metadata; there is no bootstrap list. A node joins and admits peers as R7.24 and R7.26 say. *(client)* (spec §25.4; whitepaper §8, §13)
 
@@ -529,6 +529,18 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R6.19** The write fees for a claim batch come out of that batch's payout; what the payout does not cover waits for the next batch. A wallet with an empty deposit can therefore claim, and its first batch pays its first write fees. *(contract)* (whitepaper §10, A18; `Unb.fee_from_payout_conserves`)
 
+### 6.7 A moved identity
+
+**R6.21** The Settlement contract records the owner of a wallet's identity token, `ownerOf(agentId)`, the first time the wallet posts bond, lists, pays or claims. It checks the owner on every bond, listing-root, claim and payout write. If the owner differs from the recorded one, the identity has moved and the wallet has left (R6.14):
+- its entries stop being live;
+- its filled bond and withheld UNB unbond over 30 epochs and return to the recorded owner;
+- its claims and bounty UNB still vesting vest to the recorded owner, and a fraud proof before they vest still forfeits them (R6.16);
+- nothing of its record passes to the new owner: not its clean fees `V_a` or the capacity above `K_0` they bought (R6.12), its refund right (R4.20), its rating weight (R5.4) or its delivery record (R8.22). The new owner starts as a new wallet and fills a bond at the current price.
+
+Clients check the owner before ranking an entry. Changing the identity's agent wallet without a change of owner is key rotation and moves nothing. *(contract, client)* (spec §55.1 item 1)
+
+*Informative.* An identity is an ERC-721 token (R1.14), so without this rule a bonded wallet with a good record could be sold, and with it the right to work without paying the join price (R6.5). An owner can still let someone else run its nodes; that operator's fraud burns the owner's bond.
+
 
 ## 7. Serving
 
@@ -662,9 +674,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.9** The UNB bought is split: 90% to the builder, 5% to the platform, and the remainder, at least 5% of `x`, burned. In integers: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
 
-**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold. A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
+**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
 
-**R8.11** Whether a builder's bounty UNB vests over the claim vesting window (14 epochs) like a claim is OPEN (owner). Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). (whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives beyond its bond vests for 14 epochs, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and an earmark release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
 
 **R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
 
@@ -678,9 +690,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
 
-**R8.17** For each paid part, the reserve adds a match `M = ⌊m·x⌋` to the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. *(contract)* (spec §42.4; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the founder's earmark while the earmark lasts, then from the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
 
-**R8.18** `m` MUST NOT exceed the burn share of R8.9. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
+**R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
 
 **R8.19** Matches paid in one epoch MUST NOT exceed the match budget not set. Matches are granted in payout order until the budget is reached, and a part paid after that gets no match. The budget is OPEN (owner). *(contract)* (spec §42.3; whitepaper A22)
 
@@ -741,9 +753,11 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.7** The founder's personal stake comes from the team share of the treasury and vests as the treasury does (R9.12). How the treasury divides between team and investors is a cap-table matter, not a protocol rule. (spec §50.1; `UnbLaunch.own_released_le_vested`)
 
-**R9.8** Earmarked UNB is released to indexers only against delivered bounties, never on a clock: 1 UNB for each UNB of bounty reward an indexer delivers. *(contract)* (spec §49.1; `UnbLaunch.demandRelease`)
+**R9.8** Earmarked UNB is released to indexers only against judged work, never on a clock: 1 UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the earmark pays only the match (R8.17), within `m ≤ b` (R8.18). The Distribution contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
 
-**R9.9** Which delivered bounties count for R9.8 (reserve bounties, buyer-funded parts or both), and whether the Distribution contract ties each release to a recorded payout or leaves the founder to call it, are OPEN (owner). (spec §49.1)
+**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the earmark moves only as matches. Whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.earmark_after_phase1`: not set). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+
+*Informative.* In the launch simulation the earmark distributes about as fast as before through the first phase and slowly after it; most of it is left after four years (spec §55.2, modelled).
 
 ### 9.4 Genesis seats
 
@@ -759,7 +773,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
+**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the earmark is spent (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, 20% of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_outflow_le_fifth`, `UnbLaunch.reserve_rewards_le_reserve`)
 
@@ -880,7 +894,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.6** At token launch the following MUST be disclosed: the founder's allocation and its earmark; its locked liquidity position; its routes and the entries it serves; and any purchase of UNB by the founder. (whitepaper §17)
 
-**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against delivered bounties (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
+**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
 ### 11.2 Token gates
 
@@ -913,12 +927,12 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.12** Early on, one operator, the founder included, MAY list and serve most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)
 
-**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3; whitepaper §12, §17)
+**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1; whitepaper §12, §17)
 
 - sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
 - holder of the earmark, which moves only as bounty rewards (R9.5);
 - launch liquidity provider of the only pool (R9.4);
-- caller of the Distribution contract, whose calls are a disclosed trust point and not a protocol authority (R9.9).
+- judge of the work that releases the earmark, since only reviewed reserve bounties release it at the full rate (R9.8).
 
 **R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)
 
@@ -940,7 +954,8 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `allocation.founder_own` | 0% | launch | 2026-10-28 | spec §50.1 item 1 | founder's own stake inside the 51% (its personal stake comes from the team share of the treasury) |
 | `allocation.reserve` | 20% | constant | 2026-10-24 | spec §48.1, §49.1a | rewards reserve: bounty rewards, onboarding |
 | `allocation.treasury` | 29% | launch | 2026-10-28 | spec §49.1a | treasury and investors, team share included |
-| `allocation.earmark_release` | 1 | proposed | 2026-10-28 | spec §49.1 | earmarked UNB released to an indexer per UNB of bounty reward it delivers (the launch simulation's matched schedule, sim/launch-2026-10-27 README; adopted with §49's recommended set) |
+| `allocation.earmark_release` | 1 | proposed | 2026-10-28 | spec §49.1, §55.1 item 3 | earmarked UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the earmark pays only their match) |
+| `allocation.earmark_after_phase1` | not set | open | 2026-10-28 | spec §55.3 | whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group; without them about 352M of the 410M earmarked UNB is left at month 48 (modelled) |
 | `treasury.cliff` | 12 months | constant | 2026-10-26 | spec §38, A24 | nothing vests before the cliff |
 | `treasury.linear` | 36 months | constant | 2026-10-26 | spec §38, A24 | then linear over this many months |
 | `time.epoch` | 24 hours | launch | 2026-10-19 | spec §26 | one epoch; timing only |
@@ -1086,6 +1101,7 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | Parameter | What it is | Decided in |
 |---|---|---|
 | `supply.decimals` | UNB decimals | spec Annex B |
+| `allocation.earmark_after_phase1` | whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group; without them about 352M of the 410M earmarked UNB is left at month 48 (modelled) | spec §55.3 |
 | `rating.rebuttal_window` | window for the shape-hash rebuttal (the simulation used 6 hours) | spec §47.1 item 4 |
 | `rating.escalation_start` | starting escalation bond for a re-run | spec §47.1 item 6 |
 | `rating.canary_penalty` | how long a payer that misreports a canary has its rating weight cut and is refused the refund right | spec §47.1, Annex B |

@@ -168,6 +168,7 @@ Table 5 lists what remains.
 | Fake identities | The bond prices each identity; ratings need paid receipts | Priced, not prevented. Identities are wallets, not people. |
 | Price moves | Fraud also forfeits unvested earnings, which are dollars | The bond is a number of UNB: an 80% fall cuts its dollar value to about a fifth. |
 | Borrowed tokens | The project won't list UNB on lending markets or provide liquidity there | Anyone else can. That can't be enforced. |
+| Sold identities | An identity that changes owner has left: its bond returns to the seller and its record stays behind | An owner can still let someone run its nodes; their fraud burns the owner's bond. |
 | Hiding a site | Table positions fixed by registration; listings compared across {{dht.listing_sources:n}} identities | An attacker with many registered identities can still hide a site's holders; the seeker falls back to an index node or the browser. |
 | Privacy | Logins never leave the caller | The node that serves a recipe sees who fetched it, and a site's holders see who looked it up. Relays are not designed yet. |
 | The founder | Contract earmark, public decisions, a second reviewer group | The main point of trust in year one. |
@@ -223,7 +224,7 @@ The void rule also cancels 61% of true catches, so it is safe only alongside pla
 **Launch** (48 months, 24 seeds per scenario).
 - Without the review rules, one farmer with 200 wallets took 75–96% of the founder's bounty UNB; with record-first review and the deposit, farming failed.
 - Without the earmark, a founder could sell its share into the pool; the model showed that weakens every other protection, so the contract forbids it.
-- The earmarked 410M UNB is about 75% distributed by month 48.
+- Only judged bounties release the earmark at the full rate: counting buyer-funded ones paid a builder that funded its own $1.78 per $1. The earmarked 410M UNB is then about 14% distributed by month 48; whether judged bounties continue after year one is open.
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.
 - A bond tied to the UNB a route burns priced newcomers out (about 14 times the entry cost by month 36), and starter loans from the reserve never helped. Both were rejected.
 

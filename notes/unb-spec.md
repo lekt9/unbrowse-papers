@@ -2476,3 +2476,47 @@ So EIP-3009 works on Arc's USDC directly, outside Circle Gateway.
 ### 54.3 Propagation
 
 `protocol/` (new `fees.fetch_authorisation`; new §4.8 with R4.30–R4.31; R3.10, R4.24, R4.28 and R7.5 amended), the whitepaper (§5), README and CONSOLIDATION.md. arXiv names x402 only in related work and needs no change.
+
+## 55. UNB where the reading pack says it belongs: a moved identity leaves, bounty UNB vests, the earmark pays only for judged work (owner, 2026-10-28; values proposed)
+
+Owner, 28 Oct 2026, after checking the design against the reading pack of 26 Oct: "okay update the design where we're not using it properly". On the earmark, the owner chose "judged bounties only".
+
+Why: §41 already moved payment to USDC because the pack says a token used only to pay holds no value (Buterin 1/07, Samani 2/15, Liu, Makarov and Schoar 2/27). The rest of the design follows the pack: UNB carries no vote (Buterin 1/11), holding pays nothing, no price feed sizes the bond (Mackinga 2/12), and fees and forfeits burn (Buterin 1/07 on sinks). Three places did not:
+- **The bond and the record could be sold.** An identity is an ERC-721 token (R1.14), and the bond, payouts, clean fees and the refund right are all keyed by its `agentId` (R1.16). Selling the token sold all of them. Bonneau (2/06): renting control beats buying stake. Chitra and Evans (2/10): stake that can change hands loses its security. Lloyd (2/24): locked stake turns into a market. Douceur (2/01): a per-identity cost only works if each identity pays it.
+- **Bounty UNB was liquid at once.** Claims vest for 14 epochs, so fraud found late still costs the earner, but bounty UNB beyond the bond did not (R8.11 was OPEN). Buterin (1/04): the cost of corruption must be lost in the attack. Messias (2/23): recipients of free tokens sell at once. Optimism (2/25): pay for work once its result is seen.
+- **The earmark would have paid for washing.** R9.8 released one earmarked UNB per UNB of bounty reward delivered, and R9.9 left open whether buyer-funded parts count. If they do, a builder that funds its own part gets back the bounty's 90%, the match and the earmark's 90%. Ocean (2/22) and Park and Stinner (2/26) record this farming. `Unb.bounty_match_over_burn_profits`: any bonus above the burn share makes self-funding profitable.
+
+### 55.1 Adopted (proposed values)
+
+1. **A moved identity has left.**
+   - The Settlement contract records the owner of the identity's token (`ownerOf(agentId)`) the first time the wallet posts bond, lists, pays or claims.
+   - If `ownerOf(agentId)` later differs from the recorded owner, the identity has moved, and the contract treats the wallet as having left (R6.14). Its entries stop being live. Its filled bond and withheld UNB unbond over `claims.unbond` and return to the recorded owner. Claims still vesting vest to the recorded owner, and fraud proven before they vest still forfeits them.
+   - Nothing of the record moves to the new owner: not the clean fees and the capacity above the base they bought, the refund right, the rating weight or the delivery record (R8.22). The new owner starts as a new wallet, with a bond to fill at the current price.
+   - The contract checks the owner on every bond, listing-root, claim and payout write. Clients check it before ranking an entry. A moved identity's nodes may still join the hash table as peers (R7.26), since admission needs no bond.
+   - Changing the identity's agent wallet without a change of owner is key rotation and moves nothing.
+2. **Bounty UNB vests like a claim.**
+   - Every UNB a builder receives for a bounty vests for `claims.vest` before it can be withdrawn. That covers the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and an earmark release (R9.8).
+   - What fills the builder's bond first (R8.10) is locked in the bond and does not vest again.
+   - A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back.
+3. **The earmark pays only for judged work.**
+   - The earmark releases `allocation.earmark_release` (1) UNB per UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21–R8.24). Buyer-funded parts release nothing under this rule.
+   - On a buyer-funded part, the match (R8.17) is paid from the earmark while it lasts, then from the reserve. The source changes nothing else: the match stays at most `bounty.match_max` of the UNB the part bought, and `m ≤ b` (R8.18) holds for the sum.
+   - Each release is made by the Distribution contract with the payout it rides on, which R8.23 records on-chain. The founder makes no call to release earmarked UNB. This follows credible neutrality (Buterin 1/10): a mechanism should not leave its operator to name the winners.
+
+### 55.2 What it changes, measured
+
+- **Self-funding.** A builder that funds its own $1 part at the 4% pool fee got back $1.776, a profit of $0.776, when buyer-funded parts counted for the earmark. Under §55.3 it gets back $0.912, a loss of $0.088 (`sim/launch-2026-10-27/s55.py`).
+- **Distribution.** In the launch simulation (S51 base, 24 seeds, means), the 410M earmarked UNB was 12% distributed by month 12, 16% by month 24 and 75% (309M) by month 48. That counted buyer-funded parts, and the model had no self-funding buyers. Under §55.3: 12% by month 12, 12% by month 24 and 14% (58M) by month 48, leaving 352M. After the first phase the earmark moves only as matches, at most 5% of the UNB that buyers' bounties buy.
+- **Unchanged.** First-year distribution, the reserve's budgets, the bond rule, price and every Lean theorem. Vesting of bounty UNB is not modelled; it delays a builder's sales by `claims.vest`.
+
+### 55.3 Costs and open items
+
+- **The earmark drains slowly after month 12.** Whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.earmark_after_phase1`). Continuing them distributes the earmark but keeps a judge in place; ending them leaves most of it undistributed until buyer demand is large.
+- **An honest move loses its record.** A wallet that moves its identity to a new owner, such as a company buying a contributor's business, starts again. Key rotation through the agent wallet keeps the record.
+- **Renting without a transfer stays possible.** An owner can let someone else run its nodes. The bond burned for that operator's fraud is still the owner's, which is the point of the bond. Disclose it as a residual.
+- **Builders wait** `claims.vest` for bounty UNB beyond their bond.
+- **One external read per write.** The contract reads `ownerOf` from Arc's Identity Registry on each protocol write.
+
+### 55.4 Propagation
+
+`protocol/` (R1.8, R1.14, R6.21 new, R8.10, R8.11, R8.17, R9.8, R9.9, R9.14, R11.7 and the trust-point list amended; new `allocation.earmark_after_phase1`; `allocation.earmark_release` restated), the whitepaper (§8 and Appendix C), the economy companion (§8, §9, §10, §13 and the simulation notes), arXiv (§7, the nested start), `sim/launch-2026-10-27/` (`judged_only` switch, `s55.py`), README and CONSOLIDATION.md. No Lean theorem changes: the match's bound (`Unb.bounty_bought_match_never_profits`, `UnbDesign.wash_bound`) holds whatever pays it, and `Unb.bounty_match_over_burn_profits` is the case §55.3 closes.
