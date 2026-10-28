@@ -56,7 +56,11 @@ Small, self-contained, and the only current weakness that touches money. Ship it
 **Found while building it: a remote call pays nobody.** The per-call voucher is checked, then dropped. The serving node writes the call as a receipt under its own agent key (`api.rs`, `serve_remote_call`), so claiming it would draw on the server's own deposit. The calling node writes its receipt against `remote:<entry id>`, which is no listed entry. So step 1 has two parts:
 
 - **1a (done on branch `arc-standards`, `bfcbc26`):** the per-call voucher is EIP-712 under Settlement's domain, as its own `RemoteCall` type, with an integer amount. The serving node checks it pays for the entry being called, and refuses a nonce it has already served.
-- **1b:** remote calls are paid by the caller's running voucher, so the serving node claims from the caller's deposit as §27.1 step 5 describes. A line is marked passed in the payer's next voucher (§27.8), so the server is paid one voucher later.
+- **1b (done on `arc-standards`, `a503f2b`):** remote calls are paid by the caller's running voucher, from the caller's deposit (§27.1 step 5).
+  - The caller's line names the served entry and the serving node as holder. A passed line goes to that node with its proof, and the node checks it and claims it in its next batch.
+  - The caller's own claims also carry these lines. Only the caller always holds the latest voucher, and a payee holding an older one is refused once later lines exceed that voucher's `cumulative`.
+  - A line's holders are fixed the first time a voucher covers it, so it can't hash two ways and be claimed twice.
+  - Open: a payer that is served and never sends the line pays nothing. §27.3's answer is reputation, and serving nodes don't yet track payers who owe a line.
 
 ### 2. ERC-8004 identity, as §25.4 defines it
 
