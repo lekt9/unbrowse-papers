@@ -55,7 +55,7 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 ## A join wave (spec §58; `run_wave.py`, `tables-wave.md`)
 
 ```
-~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 8 scenarios x 6 seeds
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 12 scenarios x 6 seeds
 ```
 
 - **Setup:** the bond follows R6.4. It opens at 250,000 UNB, α = 0.125, it falls at most 12.5% an epoch, and the mean is taken over 30 epochs with a minimum of 20 joins. 300 wallets join over days 180–184, listing from zero stake (R6.8), and the bond peaks at 156,000.
@@ -75,4 +75,4 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 4. **The lowest price since joining matters too.** With the adopted reference, it cuts incumbents' withholding from 8.1% to 3.1%. The plain lower of join price and price now doesn't protect the first wallets, which joined at the 250,000 opening.
 5. **Where it still bites:** newcomers that post real stake at once raise incumbents' targets as under the mean. That is the rule: someone added real stake.
 
-Rules tried and rejected (runs in the session, not in the tables): a mean over wallets older than one window, or one that falls at most 2% an epoch, left incumbents at 29–31%. A mean over wallets above a fee threshold dropped the top earner to 0.3–4% of the stake.
+Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets older than one window, or one that falls at most 2% an epoch, left incumbents at 29.0% and 30.5%. A mean over wallets earning at least 25% of it held incumbents to 2.5%, but the top earner fell to 2.0% of the stake. If newcomers post real stake at once, incumbents had 35.0% withheld under per filled bond.

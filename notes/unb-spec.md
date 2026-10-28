@@ -2526,7 +2526,7 @@ UNB has no claim on fees, no redemption and no floor. Holding it pays nothing, a
 | **Bounties:** buyers' USDC is swapped into UNB | Spending on new routes. Builders receive 90%, and may sell it. |
 | **Forfeits:** burned | Fraud |
 
-- **Bonds don't scale with calls.** §57 sets who holds the bonds, not how many there are. With `F̄` the mean, the targets add up to at most `(1 + m)·N·B`. In the model (`tables.md`, 6 seeds), 20,000 calls a day locked 10.5M UNB and 200,000 locked 10.7M. Indexers locking UNB is the link to supply-side adoption, and the burn is the link to usage.
+- **Bonds don't scale with calls.** §57 sets who holds the bonds, not how many there are. With the reference as the mean, or per filled bond (58.3), the targets add up to at most `(1 + m)·N·B` when wallets share a base price. In the model (`tables.md`, 6 seeds), 20,000 calls a day locked 10.5M UNB and 200,000 locked 10.7M. Indexers locking UNB is the link to supply-side adoption, and the burn is the link to usage.
 - **Earlier is better for building, not for holding.** The earliest listing wins ties, a copy always ties its original, and the default is sticky (δ at 95%). Records compound into capacity, rating weight and the refund right. Onboarding credits and phase-1 bounty budgets run out. Nothing favours early holders. Public copy must not say "get in early" about UNB; the honest version is "build early and your listing wins ties".
 - **Fee-growth term rejected for now.** Making the bond price rise with total clean fees would tie bonds to volume without a price feed. But it would loop usage, the UNB price and the bond's dollar cost together (Terra, 2/27), so the burn stays the volume link.
 
@@ -2556,7 +2556,7 @@ Owner, 28 Oct 2026: "ok go", on the proposal below. It replaces the fee-weighted
 4. **Why not the fee-weighted median.** It held incumbents to 5.5% in the wave, but it breaks proportionality.
    - The top earner, with 27% of fees, held 2.9% of the stake, against 8.9% under the mean (no wave).
    - A wallet earning more than half of all fees becomes the median, so it owes one bond.
-5. **Two other rules tried and rejected.** A mean over wallets older than one window, and a mean that falls at most 2% an epoch, left incumbents at 29–31%. A mean over wallets above a fee threshold cut withholding but dropped the top earner to 0.3–4% of the stake.
+5. **Other rules tried and rejected** (`tables-wave.md`). A mean over wallets older than one window, and a mean that falls at most 2% an epoch, left incumbents at 29.0% and 30.5%. A mean over wallets earning at least 25% of it cut incumbents' withholding to 2.5%, but dropped the top earner to 2.0% of the stake.
 6. **Evidence for per filled bond.**
    - With no wave it behaves like the mean: the top earner holds 8.8% of the stake against 8.9%, and 11.4% of claims are withheld against 12.1%.
    - In the wave, incumbents had 3.1% withheld, below the no-wave 5.9%, because the newcomers' fees count before their bonds do. This is `sim/stake-share-2026-10-28/tables-wave.md`.
@@ -2576,8 +2576,8 @@ Owner, 28 Oct 2026: "ok go", on the proposal below. It replaces the fee-weighted
 4. **Withholding swaps move the pool.** The model holds the UNB price fixed. A wave's bond fills buy through a thin pool just as the bond price rises.
 5. **Excess unbonding when the price falls.** A falling `B_a` frees stake above target, which can be sold. This happens when joins are slow.
 6. **The bond's dollar value after a UNB crash** (R6.2 forbids rescaling) and re-sizing the bond (`bond.resize`, OPEN): the cost of a fake identity falls with the token.
-7. **The payer audit (R6.13, OPEN).** Clean fees underpin capacity, §57 targets and `F̄`, and link recall is unmeasured.
-8. **The contract's epoch close.** Something has to update `B_a`, the fee window and `F̄` for every wallet each epoch: who triggers it, and the gas. Unmeasured.
+7. **The payer audit (R6.13, OPEN).** Clean fees underpin capacity, §57 targets and `φ̄`, and link recall is unmeasured.
+8. **The contract's epoch close.** Something has to update `B_a`, the fee window and `φ̄` for every wallet each epoch: who triggers it, and the gas. Unmeasured.
 9. **§56 contests:** proposed and undecided. They depend on R5.15's open items.
 10. **Drift:** the calculator's bond model (CONSOLIDATION item 10) and the website.
 
