@@ -2540,18 +2540,37 @@ UNB has no claim on fees, no redemption and no floor. Holding it pays nothing, a
    - `wave_never_raises_target`: a rise never raises an existing wallet's target.
    - `rise_leaves_base`
    - `fall_lowers_base`: a fall lowers it.
-5. **Simulation** (`sim/stake-share-2026-10-28/run_wave.py`): 300 wallets join over five days, and the bond peaks at 156,000. With the fee-weighted median of 58.3, using the lowest price since joining cuts incumbents' withheld claims from 9.1% to 5.5% over the 60 days after the wave.
+5. **Simulation** (`sim/stake-share-2026-10-28/run_wave.py`): 300 wallets join over five days, listing from zero stake (R6.8), and the bond peaks at 156,000. With the reference of 58.3, using the lowest price since joining cuts incumbents' withheld claims from 8.1% to 3.1% over the 60 days after the wave.
 
-### 58.3 Recommended, not adopted: `F̄` as a fee-weighted median
+### 58.3 Adopted: the reference is clean fees per filled bond
 
-- **Definition:** the fee level at which wallets at or below it earn half of all clean fees.
-- **Why:** with the mean, the same wave pulls `F̄` down 72%. Every incumbent's multiple jumps, and incumbents had **36%** of their claims withheld under every price rule. With the median, `F̄` fell 37% and incumbents had 5.5% withheld. The median gives little weight to small earners. This also closes §57.5 item 3: many tiny earning wallets can no longer pull the reference down.
-- **Cost:** less UNB is locked (33.7M against 45.1M at day 365), because fewer wallets sit above the reference.
-- **Decision for the owner and steefpls:** `bond.share_reference`.
+Owner, 28 Oct 2026: "ok go", on the proposal below. It replaces the fee-weighted median first recommended here, which the owner never adopted.
+
+1. **The rule.** `φ̄` is the earning wallets' clean fees over the window, divided by the number of filled bonds among them. Each wallet counts as `min(1, S_b / B_b)`, the share of its base price it has filled.
+   - A wallet whose bond is empty counts as no bond.
+   - Stake above a full bond never counts.
+   - If no bond is filled, every target is one bond.
+   - This is the owner's "proportion of ownership to all other stakers": a wallet's share of the required stake follows its share of the fees, measured against the stake the others have actually posted.
+2. **Notation.** From here, `φ_a` and `φ̄` replace §57's `F_a` and `F̄`, because `F` is the bond floor in `protocol/` and in the arXiv paper (which already used φ).
+3. **Why not the mean.** In a join wave of 300 wallets listing from zero, the mean fell 72%. Incumbents had 36% of their claims withheld, against 6.2% with no wave. Wallets that hadn't posted any stake were moving every incumbent's target.
+4. **Why not the fee-weighted median.** It held incumbents to 5.5% in the wave, but it breaks proportionality.
+   - The top earner, with 27% of fees, held 2.9% of the stake, against 8.9% under the mean (no wave).
+   - A wallet earning more than half of all fees becomes the median, so it owes one bond.
+5. **Two other rules tried and rejected.** A mean over wallets older than one window, and a mean that falls at most 2% an epoch, left incumbents at 29–31%. A mean over wallets above a fee threshold cut withholding but dropped the top earner to 0.3–4% of the stake.
+6. **Evidence for per filled bond.**
+   - With no wave it behaves like the mean: the top earner holds 8.8% of the stake against 8.9%, and 11.4% of claims are withheld against 12.1%.
+   - In the wave, incumbents had 3.1% withheld, below the no-wave 5.9%, because the newcomers' fees count before their bonds do. This is `sim/stake-share-2026-10-28/tables-wave.md`.
+   - **Where it still bites:** if newcomers post real stake at once, incumbents are withheld about as under the mean (35%). That is the rule working: someone added real stake, so keeping a proportional share means adding too. Withheld UNB stays the wallet's.
+7. **Lean** (`formal/UnbShare.lean`, 4 theorems; 19 in the file, 328 in all):
+   - `excess_never_counts`
+   - `target_anti_ref`: a higher reference never raises a target.
+   - `empty_bond_never_raises_target`
+   - `nothing_filled_one_bond`
+8. **`bond.share_reference` is removed.** The rule is in R6.22.
 
 ### 58.4 What else is missing
 
-1. **`F̄` reference** (58.3). This is the largest effect found.
+1. **The reference** was the largest effect found. 58.3 settles it.
 2. **Identity sale.** Bigger bonds and records make an ERC-721 identity worth more to sell. The fix (a moved identity counts as leaving, R6.21) is on `dev` (§55, PR #11), not on staging. So are bounty UNB vesting and the earmark paying only for judged work.
 3. **Net UNB flow is unmodelled.** The launch simulation assumes treasury and investors never sell, and doesn't include §57 or §58. What's missing is the buys (burn, bond fills, bounty swaps) against the sells (earmark, reserve, treasury from the month-12 cliff, builders), at pilot volumes, through the pool.
 4. **Withholding swaps move the pool.** The model holds the UNB price fixed. A wave's bond fills buy through a thin pool just as the bond price rises.
@@ -2564,4 +2583,4 @@ UNB has no claim on fees, no redemption and no floor. Holding it pays nothing, a
 
 ### 58.5 Propagation
 
-Protocol: R6.10 settled, R6.22 uses `B_a`, `bond.share_reference` gets the recommendation. Then `formal/UnbShare.lean` (15 theorems, 324 in all), `sim/stake-share-2026-10-28/` (`run_wave.py`, `tables-wave.md`), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article (no claim there changes), arXiv, README and CONSOLIDATION.md.
+Protocol: R6.10 settled; R6.22 uses `B_a`, `φ_a` and clean fees per filled bond; `bond.share_reference` removed. Then `formal/UnbShare.lean` (19 theorems, 328 in all), `sim/stake-share-2026-10-28/` (`run_wave.py`, `tables-wave.md`), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article (no claim there changes), arXiv, README and CONSOLIDATION.md.

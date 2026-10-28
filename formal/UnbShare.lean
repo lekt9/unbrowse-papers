@@ -18,7 +18,7 @@
   total target; and withholding fills toward the target without passing it.
 
   Adopted with §57 and §58 (the target's price is the wallet's base price, the
-  lowest bond price since it joined): counted in the model's 324 theorems.
+  lowest bond price since it joined): counted in the model's 328 theorems.
 
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/
@@ -181,6 +181,73 @@ theorem fall_lowers_base (joined current current' m Fbar F : Nat) (h : current' 
   apply target_mono_bond _ _ m Fbar F _ hb
   unfold basePrice; omega
 
+/-! ## The reference: clean fees per filled bond (spec §58.3)
+
+`φ̄` is the earning wallets' clean fees divided by the number of filled bonds
+among them. Each wallet counts as the share of its base price it has filled,
+at most one (in basis points here). A wallet whose bond is empty counts as
+nothing, and stake above a full bond never counts, so idle stake can't raise
+anyone's target and a wave of wallets that haven't posted stake can't either.
+If no bond is filled the reference is 0 and every target is one bond. -/
+
+/-- How much of a wallet counts toward the number of filled bonds, in basis
+points: the share of its base price `B` it has filled, at most 10000. -/
+def fillWeight (S B : Nat) : Nat := if B = 0 then 10000 else min 10000 (S * 10000 / B)
+
+/-- An earning wallet: its clean fees, its filled bond and its base price. -/
+structure Earner where
+  fees : Nat
+  stake : Nat
+  base : Nat
+
+def feesSum (ws : List Earner) : Nat := (ws.map (·.fees)).sum
+def weightSum (ws : List Earner) : Nat := (ws.map fun w => fillWeight w.stake w.base).sum
+
+/-- The reference `φ̄`: clean fees per filled bond (0 if no bond is filled). -/
+def refFees (ws : List Earner) : Nat := feesSum ws * 10000 / weightSum ws
+
+/-- **Stake above a full bond never counts.** -/
+theorem excess_never_counts (S x B : Nat) (h : B ≤ S) (hB : 0 < B) :
+    fillWeight (S + x) B = fillWeight S B := by
+  unfold fillWeight
+  have h1 : 10000 ≤ S * 10000 / B := by
+    rw [Nat.le_div_iff_mul_le hB, Nat.mul_comm 10000 B]; exact Nat.mul_le_mul_right _ h
+  have h2 : 10000 ≤ (S + x) * 10000 / B := by
+    rw [Nat.le_div_iff_mul_le hB, Nat.mul_comm 10000 B]; exact Nat.mul_le_mul_right _ (by omega)
+  simp only [Nat.ne_of_gt hB, ite_false]
+  omega
+
+/-- A higher reference never raises a target. -/
+theorem target_anti_ref (B m Fbar Fbar' F : Nat) (h : Fbar ≤ Fbar') (hb : 0 < Fbar) :
+    target B m Fbar' F ≤ target B m Fbar F := by
+  unfold target
+  have hd : 0 < 10000 * Fbar := Nat.mul_pos (by decide) hb
+  have hd' : 0 < 10000 * Fbar' := Nat.mul_pos (by decide) (by omega)
+  have : ceilDiv (B * m * F) (10000 * Fbar') ≤ ceilDiv (B * m * F) (10000 * Fbar) := by
+    rw [ceilDiv_le_iff _ _ _ hd']
+    exact Nat.le_trans (le_ceilDiv_mul _ _ hd) (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h))
+  omega
+
+/-- **A wallet with an empty bond never raises anyone's target**: adding an
+earning wallet that has filled nothing leaves the number of filled bonds as it
+was and can only add fees, so the reference can only rise. -/
+theorem empty_bond_never_raises_target (ws : List Earner) (f base B m F : Nat)
+    (hbase : 0 < base) (hr : 0 < refFees ws) :
+    target B m (refFees (⟨f, 0, base⟩ :: ws)) F ≤ target B m (refFees ws) F := by
+  apply target_anti_ref _ _ _ _ _ _ hr
+  unfold refFees feesSum weightSum
+  simp only [List.map_cons, List.sum_cons, fillWeight, Nat.ne_of_gt hbase, ite_false,
+    Nat.zero_mul, Nat.zero_div, Nat.min_eq_right (Nat.zero_le _), Nat.zero_add]
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right _ (Nat.le_add_left _ _))
+
+/-- **With no bond filled, every target is one bond.** -/
+theorem nothing_filled_one_bond (ws : List Earner) (B m F : Nat) (h : weightSum ws = 0) :
+    target B m (refFees ws) F = B := by
+  unfold target refFees
+  rw [h, Nat.div_zero, Nat.mul_zero]
+  unfold ceilDiv
+  simp
+
 /-- **Withholding fills toward the target and never past it**, and a wallet at
 its target is paid in full: R6.9's rule with the target as the requirement. -/
 theorem withhold_to_target (claim filled B m Fbar F : Nat) :
@@ -202,3 +269,7 @@ end UnbShare
 #print axioms UnbShare.wave_never_raises_target
 #print axioms UnbShare.rise_leaves_base
 #print axioms UnbShare.fall_lowers_base
+#print axioms UnbShare.excess_never_counts
+#print axioms UnbShare.target_anti_ref
+#print axioms UnbShare.empty_bond_never_raises_target
+#print axioms UnbShare.nothing_filled_one_bond

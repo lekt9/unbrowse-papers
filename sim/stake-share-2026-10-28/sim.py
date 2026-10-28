@@ -42,6 +42,10 @@ class Params:
     # otherwise B follows R6.4 and each wallet's target uses
     # "current": B_t; "join": min(join price, B_t); "lower": the lowest B since it joined.
     bond_mode: str = "fixed"
+    zero_start_wave: bool = False  # wave wallets start with an empty bond (R6.8) and no capital
+    target_rise: float = 0.0    # most a wallet's target may rise in one epoch (0: no limit)
+    ref_min: float = 0.1        # "floor": wallets below this share of the reference don't count
+    ref_fall: float = 0.02      # "clamped": most F̄ may fall in one epoch
     reference: str = "mean"     # F̄: "mean" over earning wallets, or "wmedian" (fee-weighted median)
     bond_open: float = 250_000.0
     alpha: float = 0.125
@@ -68,6 +72,7 @@ class Wallet:
     short_days: int = 0
     total_fees: float = 0.0
     join_price: float = 0.0
+    prev_target: float = 0.0
     base: float = 0.0
     wave_withheld: float = 0.0
     wave_claimed: float = 0.0
@@ -100,6 +105,9 @@ def rate(e):
 
 def run(p: Params):
     rng = random.Random(p.seed)
+    run._fbar_prev = None
+    if hasattr(run, "_fbar_prev"):
+        del run._fbar_prev
     w_demand = [1 / (i + 1) ** p.zipf_s for i in range(p.routes)]
     tot = sum(w_demand)
     demand = [p.calls_day * x / tot for x in w_demand]
@@ -118,6 +126,8 @@ def run(p: Params):
         w.join_price = w.base = price[0]
         joins[0] += 1
         w.stake = max(p.bond, capital) if p.design == "buys" else min(capital, p.bond)
+        if p.zero_start_wave and p.wave_day >= 0 and day >= p.wave_day:
+            w.stake, w.capital = 0.0, 0.0   # R6.8: lists from zero, fills only from claims
         wallets.append(w)
         for r in rng.sample(range(p.routes), rng.randint(p.entries_lo, p.entries_hi)):
             q = min(0.995, max(0.3, rng.gauss(w.mu, 0.03)))
@@ -213,6 +223,28 @@ def run(p: Params):
                 if run_ >= half:
                     fbar = x
                     break
+        elif p.reference == "seasoned" and earning:
+            # Mean over wallets that have been listed for a full vesting window.
+            old_ = [w for w in earning if day - w.joined >= p.window] or earning
+            fbar = sum(sum(w.fees) for w in old_) / len(old_)
+        elif p.reference == "floor" and earning:
+            # Mean over wallets earning at least `ref_min` of the last epoch's reference.
+            prev = getattr(run, "_fbar_prev", None)
+            pool = [w for w in earning if prev is None or sum(w.fees) >= p.ref_min * prev] or earning
+            fbar = sum(sum(w.fees) for w in pool) / len(pool)
+            run._fbar_prev = fbar
+        elif p.reference == "bonded" and earning:
+            # Mean per filled bond: each earning wallet counts as the share of
+            # its base price it has filled (at most 1), so a wallet whose bond
+            # is still empty doesn't dilute anyone yet.
+            n_b = sum(min(1.0, w.stake / max(w.base, p.bond)) for w in earning)
+            fbar = sum(sum(w.fees) for w in earning) / max(n_b, 1e-9)
+        elif p.reference == "clamped" and earning:
+            # Mean, but it falls at most `ref_fall` an epoch.
+            m_ = sum(sum(w.fees) for w in earning) / len(earning)
+            prev = getattr(run, "_fbar_prev", m_)
+            fbar = max(m_, prev * (1 - p.ref_fall))
+            run._fbar_prev = fbar
         else:
             fbar = (sum(sum(w.fees) for w in earning) / len(earning)) if earning else 0.0
         if day == (p.wave_day - 1 if p.wave_day > 0 else -9):
@@ -249,6 +281,9 @@ def run(p: Params):
                 target = base * max(1.0, p.multiple * f / fbar)
             else:
                 target = base
+            if p.target_rise > 0 and w.prev_target > 0:
+                target = min(target, w.prev_target * (1 + p.target_rise))
+            w.prev_target = target
             # Post what capital allows up front; the rest fills from withholding.
             if w.stake < target and w.capital > w.stake:
                 w.stake = min(target, w.capital)
@@ -288,6 +323,8 @@ def summarise(p, wallets, acc, last90, fees90, orig, allc):
         "withheld_share_of_claims": sum(w.withheld_usd for w in wallets) / claimed,
         "top10_short_days": sum(w.short_days for w in top) / len(top),
         "earners": len(earners),
+        "top1_fee_share": fees90.get(by[0].wid, 0.0) / tot90,
+        "top1_stake_share": by[0].stake / stake_tot,
         **wave_stats(p, wallets),
     }
 

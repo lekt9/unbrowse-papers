@@ -9,7 +9,9 @@
   "unb_locked_m": 6.6154723689242,
   "withheld_share_of_claims": 0.022574833774253622,
   "top10_short_days": 7.690476190476191,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.27173166321088293,
+  "top1_stake_share": 0.007559095821262954
  },
  "stake buys share": {
   "fail_rate_90": 0.11002638143128063,
@@ -21,7 +23,9 @@
   "unb_locked_m": 372.8239065947584,
   "withheld_share_of_claims": 0.0,
   "top10_short_days": 0.0,
-  "earners": 139.66666666666669
+  "earners": 139.66666666666669,
+  "top1_fee_share": 0.2000338806199179,
+  "top1_stake_share": 0.06323113357399375
  },
  "stake backs share (m = 1)": {
   "fail_rate_90": 0.09184063798689451,
@@ -33,7 +37,23 @@
   "unb_locked_m": 10.545069948266212,
   "withheld_share_of_claims": 0.12051839074738058,
   "top10_short_days": 66.77380952380952,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.27173166321088293,
+  "top1_stake_share": 0.14853961673284322
+ },
+ "stake backs share (m = 1, per filled bond)": {
+  "fail_rate_90": 0.09184063798689451,
+  "top10_fee_share": 0.7123166324267238,
+  "top10_stake_share": 0.38445050045909757,
+  "entrant_fee_share": 0.23611711296893273,
+  "capitalist_fee_share": 0.0458978938510531,
+  "original_share_on_copied": 0.9563929149204685,
+  "unb_locked_m": 10.280528677631262,
+  "withheld_share_of_claims": 0.11358496916445972,
+  "top10_short_days": 66.83333333333334,
+  "earners": 140.0,
+  "top1_fee_share": 0.27173166321088293,
+  "top1_stake_share": 0.1451801675971581
  },
  "stake backs share (m = 0.5)": {
   "fail_rate_90": 0.09184063798689451,
@@ -45,7 +65,9 @@
   "unb_locked_m": 8.245005934080316,
   "withheld_share_of_claims": 0.05935396281352829,
   "top10_short_days": 27.428571428571427,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.27173166321088293,
+  "top1_stake_share": 0.09514559232095371
  },
  "stake backs share (m = 1, UNB 10x dearer)": {
   "fail_rate_90": 0.09184063798689451,
@@ -57,7 +79,9 @@
   "unb_locked_m": 8.119856071283245,
   "withheld_share_of_claims": 0.3257104806309462,
   "top10_short_days": 196.3095238095238,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.27173166321088293,
+  "top1_stake_share": 0.06402554515386685
  },
  "stake backs share (m = 1, no capitalists)": {
   "fail_rate_90": 0.09289628355131516,
@@ -69,7 +93,9 @@
   "unb_locked_m": 10.132386812564,
   "withheld_share_of_claims": 0.11405161043748277,
   "top10_short_days": 73.78571428571428,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.2401030206876231,
+  "top1_stake_share": 0.13909616916690823
  },
  "stake buys share (no capitalists)": {
   "fail_rate_90": 0.10618271882521312,
@@ -81,7 +107,9 @@
   "unb_locked_m": 44.90796874452121,
   "withheld_share_of_claims": 0.0,
   "top10_short_days": 0.0,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.17628266010051724,
+  "top1_stake_share": 0.01851507868684202
  },
  "today (200,000 calls a day)": {
   "fail_rate_90": 0.0952916041122104,
@@ -93,7 +121,9 @@
   "unb_locked_m": 6.76330487586825,
   "withheld_share_of_claims": 0.0033213319689637225,
   "top10_short_days": 1.1547619047619049,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.2569261315919017,
+  "top1_stake_share": 0.00739372418402631
  },
  "stake backs share (m = 1, 200,000 calls a day)": {
   "fail_rate_90": 0.0952916041122104,
@@ -105,6 +135,8 @@
   "unb_locked_m": 10.703956492865151,
   "withheld_share_of_claims": 0.013075824082682434,
   "top10_short_days": 12.75,
-  "earners": 140.0
+  "earners": 140.0,
+  "top1_fee_share": 0.2569261315919017,
+  "top1_stake_share": 0.13454213136081897
  }
 }

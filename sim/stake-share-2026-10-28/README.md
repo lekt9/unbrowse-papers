@@ -55,20 +55,24 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 ## A join wave (spec §58; `run_wave.py`, `tables-wave.md`)
 
 ```
-~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 5 scenarios x 6 seeds
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 7 scenarios x 6 seeds
 ```
 
-- **Setup:** the bond follows R6.4. It opens at 250,000 UNB, α = 0.125, it falls at most 12.5% an epoch, and the mean is taken over 30 epochs with a minimum of 20 joins. 300 wallets join over days 180–184, and the bond peaks at 156,000.
+- **Setup:** the bond follows R6.4. It opens at 250,000 UNB, α = 0.125, it falls at most 12.5% an epoch, and the mean is taken over 30 epochs with a minimum of 20 joins. 300 wallets join over days 180–184, listing from zero stake (R6.8), and the bond peaks at 156,000.
 - **Reproducible:** the §57 tables above run with the bond fixed at the floor and reproduce unchanged.
 
-| | price now | lower of join price and price now | lowest price since joining | lowest since joining, fee-weighted median | price now, fee-weighted median |
-|---|---|---|---|---|---|
-| Fall in `F̄`, day 179 to 190 | 72% | 72% | 72% | 37% | 37% |
-| Incumbents' claims withheld, 60 days from the wave | 36.7% | 36.5% | 36.0% | **5.5%** | 9.1% |
-| Days an incumbent spent short | 21.2 | 20.7 | 19.5 | 8.1 | 11.4 |
-| Newcomers' claims withheld | 25.5% | 25.1% | 25.1% | 10.4% | 10.9% |
-| UNB locked at day 365 | 59.7M | 46.9M | 45.1M | 33.7M | 47.3M |
+| | price now, mean | lowest since joining, mean | lowest since joining, fee-weighted median | price now, per filled bond | **lowest since joining, per filled bond** | no wave, per filled bond | no wave, mean |
+|---|---|---|---|---|---|---|---|
+| Change in the reference, day 179 to 190 | −72% | −72% | −37% | +15% | +17% | −4% | −4% |
+| Incumbents' claims withheld, 60 days from the wave | 36.7% | 36.0% | 5.5% | 8.1% | **3.1%** | 5.9% | 6.2% |
+| Top earner's share of stake, day 365 | 10.5% | 12.1% | 3.0% | 5.1% | 7.0% | 8.8% | 8.9% |
+| Claims withheld, whole year | 32.7% | 32.6% | 10.2% | 14.9% | 18.2% | 11.4% | 12.1% |
+| UNB locked at day 365 | 26.8M | 23.2M | 15.0M | 18.3M | 17.8M | 16.9M | 17.6M |
 
-1. **The mean is what hurts incumbents in a wave.** 300 newcomers with small fees pull the mean down 72%, so every incumbent's multiple jumps, whatever the price. The fee-weighted median gives little weight to small earners and falls 37%.
-2. **Lower of join price and price now barely helps the first wallets.** They joined at the 250,000 opening, above the wave's 156,000 peak. The lowest price since joining protects them.
-3. **With the median, the price rule matters.** Using the lowest price since joining cuts incumbents' withholding from 9.1% to 5.5%. A wave is then paid for mostly by the wallets in it.
+1. **The mean lets wallets that haven't posted stake move everyone's target.** 300 newcomers with small fees and empty bonds pull it down 72%, and incumbents had 36% of their claims withheld.
+2. **The fee-weighted median protects incumbents but breaks proportionality.** With no wave, the top earner held 2.9% of the stake on 27% of fees (`run.py` runs aside). A wallet with more than half the fees would owe one bond.
+3. **Per filled bond (adopted, spec §58.3) does both.** Newcomers count only as they fill their bonds, so incumbents had 3.1% withheld in the wave. With no wave it tracks the mean: the top earner holds 8.8% of the stake against 8.9%.
+4. **The lowest price since joining matters too.** With the adopted reference, it cuts incumbents' withholding from 8.1% to 3.1%. The plain lower of join price and price now doesn't protect the first wallets, which joined at the 250,000 opening.
+5. **Where it still bites:** newcomers that post real stake at once raise incumbents' targets as under the mean. That is the rule: someone added real stake.
+
+Rules tried and rejected (runs in the session, not in the tables): a mean over wallets older than one window, or one that falls at most 2% an epoch, left incumbents at 29–31%. A mean over wallets above a fee threshold dropped the top earner to 0.3–4% of the stake.
