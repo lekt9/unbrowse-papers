@@ -1,12 +1,12 @@
 # Unbrowse papers
 
-**The whitepaper is the single source of truth.** `src/whitepaper.html` (Draft 58, 27 October 2026), built to `unbrowse-whitepaper-v58.pdf`. Every rule, number, decision and open question lives there:
+**The whitepaper is the single source of truth.** `src/whitepaper.html` (Draft 61, 28 October 2026), built to `unbrowse-whitepaper-v61.pdf`. Every rule, number, decision and open question lives there:
 
 - Parameters: Annex B. Decisions and what they replaced: Annex C. Open decisions and proposals: Annex D. Pilot, measurement and Arc operations: Annex E.
 - Text marked **Proposed** or **OPEN** is not adopted, on any branch.
 - If anything outside the whitepaper disagrees with it, the whitepaper wins.
 
-Draft 58 applies spec §42 (27 October 2026): using the map is paid in USDC, growing it is paid in UNB through bounties that buyers fund (USDC escrow, paid on fetch to the earliest entry, swapped for UNB and split 90 / 5 / 5, a reserve match of at most 5%); D-own is settled. Draft 57 applied spec §41 (27 October 2026): prices in dollars, paid in USDC; UNB is the entry bond, forfeits burned, the buy-and-burn, bounties (since Draft 58) and ownership. Draft 56 merged every branch that was ahead of staging on 26 October 2026 (PR #1, #2, #3, `whitepaper/v50-ssot`, `sim/calculator`, `paper/maintenance`). What came from where, every conflict and how it was settled, and the list of open items for the owner: `CONSOLIDATION.md`.
+Draft 61 applies spec §50 (28 October 2026): the founder's remaining 41% is all earmarked for indexers (its own stake comes from the team share of the 29%); listing needs no bond and a holder seat needs the full bond (settles D-bond); the token launches on four gates, not a date (settles D-tge); onboarding is at most 50,000 UNB a day and 20M UNB in all; removal of withholding holders is modelled. Draft 60 applied §48–§49: limits in pure UNB, the launch settings, allocation 51 / 20 / 29. Draft 59 applied §47: the C16 rating and refund rules and the 55 / 30 / 5 / 5 / 5 split. Draft 58 applied spec §42 (27 October 2026): using the map is paid in USDC, growing it is paid in UNB through bounties that buyers fund (USDC escrow, paid on fetch to the earliest entry, swapped for UNB and split 90 / 5 / 5, a reserve match of at most 5%); D-own is settled. Draft 57 applied spec §41 (27 October 2026): prices in dollars, paid in USDC; UNB is the entry bond, forfeits burned, the buy-and-burn, bounties (since Draft 58) and ownership. Draft 56 merged every branch that was ahead of staging on 26 October 2026 (PR #1, #2, #3, `whitepaper/v50-ssot`, `sim/calculator`, `paper/maintenance`). What came from where, every conflict and how it was settled, and the list of open items for the owner: `CONSOLIDATION.md`.
 
 ## What is where
 
@@ -14,14 +14,17 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 
 | What | Where | Version |
 |---|---|---|
-| Whitepaper (source of truth) | `src/whitepaper.html`, `unbrowse-whitepaper-v58.pdf` | Draft 58, 27 Oct 2026. What changed: `CHANGES-v58.md` (and `CHANGES-v57.md`) |
-| Working spec, decision log | `notes/unb-spec.md` | §1–§43; later sections win; §38 the 26 Oct rules, §39 PR #3 (proposed), §40 the consolidation and OPEN list, §41 USDC is the operating currency (27 Oct), §42 ownership through bounties (27 Oct; settles D-own), §43 the proposal paper (27 Oct) |
-| Economy paper | `src/economy.html`, `unb-economy.pdf` | Draft 45, 27 Oct 2026 |
-| arXiv paper "Mining the Machine Web" | `arxiv/main.tex`, `arxiv/main.pdf`, `arxiv/arxiv-upload.tar.gz`, `arxiv/SUBMISSION.md` | 27 Oct 2026 |
+| Whitepaper (source of truth) | `src/whitepaper.html`, `unbrowse-whitepaper-v61.pdf` | Draft 61, 28 Oct 2026. What changed: `CHANGES-v61.md` (and `CHANGES-v57.md` to `CHANGES-v60.md`) |
+| Working spec, decision log | `notes/unb-spec.md` | §1–§50; later sections win; §38 the 26 Oct rules, §39 PR #3 (proposed), §40 the consolidation and OPEN list, §41 USDC is the operating currency (27 Oct), §42 ownership through bounties (27 Oct; settles D-own), §43 the proposal paper (27 Oct), §44–§46 rating and gap simulations, §47 C16 and 55/30/5/5/5, §48 limits in pure UNB, §49 launch settings (28 Oct), §50 the four launch decisions and withholder removal (28 Oct; settles D-bond, D-tge) |
+| Economy paper | `src/economy.html`, `unb-economy.pdf` | Draft 48, 28 Oct 2026 |
+| Proposal paper "On Indexing the Entire Internet for Agents" (public) and X article | `src/proposal.html`, `unbrowse-proposal.pdf`, `notes/x-article-2026-10-27.md` | 28 Oct 2026 |
+| arXiv paper "Mining the Machine Web" | `arxiv/main.tex`, `arxiv/main.pdf`, `arxiv/arxiv-upload.tar.gz`, `arxiv/SUBMISSION.md` | 28 Oct 2026 |
 | arXiv:2604.00694 v2 (the published Internal APIs paper, older and separate) | `arxiv/internal-apis-v2/` | v2 replacement |
 | Sequel paper "Internal APIs Drift" (maintenance) | `paper/` | draft, its own paper |
-| Proofs and Monte Carlo | `formal/` (`UnbEconomy.lean` 81 theorems, `UnbSeats.lean` 19, `UnbDesign.lean` 19, `UnbMonteCarlo.lean`, `run_mc.sh`; README inside) | Draft 58 |
+| Proofs and Monte Carlo | `formal/` (`UnbEconomy.lean` 81 theorems, `UnbSeats.lean` 19, `UnbDesign.lean` 19, `UnbLaunch.lean` 185, 304 in all; `UnbMonteCarlo.lean`, `run_mc.sh`, `launch_defs.json`; README inside) | Draft 61 |
 | Economy calculator | `calc/` (`MODULE.md`, `params.toml`, `REPORT.md`, `index.html`) | defaults = Draft 57 Annex B |
+| Launch simulation (spec §48–§50) | `sim/launch-2026-10-27/` (`run.py`, `s50.py`, `crosscheck.py` against `formal/launch_defs.json`; README inside) | 28 Oct 2026 |
+| Rating and refund mechanism simulation (spec §44–§47) | `sim/rating-2026-10-27/` | 27 Oct 2026 |
 | Measured rebuild cost of a route (PR #3) | `sim/rebuild-2026-10-26/` | 26 Oct 2026 |
 | Brand | `brand/` (`brand-guide.md`, assets) | v2 |
 | Tools | `tools/` (`wpmath.py`, `wp2md.py`, `md2html.py`) | |
@@ -30,8 +33,9 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 
 ## Commands
 
-- Render the whitepaper: `cd src && npm ci && node render.mjs <abs src/whitepaper.html> <abs unbrowse-whitepaper-v58.pdf> "A Drop-in Browser for Agents · Draft 58"`. Economy: same with `src/economy.html`, `unb-economy.pdf`, `"The UNB Economy · Draft 45"`. render.mjs adds "Unbrowse · " in front of the footer.
+- Render the whitepaper: `cd src && npm ci && node render.mjs <abs src/whitepaper.html> <abs unbrowse-whitepaper-v61.pdf> "A Drop-in Browser for Agents · Draft 61"`. Economy: same with `src/economy.html`, `unb-economy.pdf`, `"The UNB Economy · Draft 48"`. render.mjs adds "Unbrowse · " in front of the footer.
 - arXiv paper: `sh arxiv/build.sh` (pdflatex + bibtex); without TeX Live, `tectonic arxiv/main.tex`.
+- Launch simulation: `uv run sim/launch-2026-10-27/run.py` (everything, about 11 min), `uv run sim/launch-2026-10-27/s50.py` (§50, about 40 s), `uv run sim/launch-2026-10-27/crosscheck.py` (prints `CROSSCHECK_OK`).
 - Proofs and Monte Carlo: `sh formal/run_mc.sh` (Lean 4.35.0, core only; no `sorry`; 0 mismatches).
 - Economy calculator (Python 3.11 or later): `python3 -I calc check` (prints `CALC_CHECK_PASSED`), `python3 -I calc ask Q5`, `python3 -I calc run --set pool.depth_usd=10000 Q5`, `python3 -I calc all` (writes `calc/REPORT.md`); open `calc/index.html` for sliders. See `calc/MODULE.md`.
 - Market simulation (history, cited in Annex E): `python3 archive/sim/market_mc.py`. Red-team numbers S1 to S8: `python3 -I archive/sim/redteam_sim.py`.
