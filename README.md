@@ -55,7 +55,7 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 - Every proposal, draft or sweep is a short-lived branch cut from `staging`, with one PR into `staging`. Open the PR the day the branch starts.
 - No long-lived side branches, and no second draft line: the whitepaper has one draft number at a time. Before starting, `git fetch` and branch from `origin/staging`; before asking for review, merge `origin/staging` in again.
 - A branch changes the documents it needs and nothing else; it does not archive or rename what another open PR is editing.
-- Agents never push to `staging` or `main` and never merge a PR. The owner merges.
+- Agents never push to `staging` or `main` directly. They merge their own PR into `staging` when the task is done and its checks pass, then remove the task's worktree (owner, 28 Oct 2026). See `AGENTS.md`.
 
 ## How changes land
 
