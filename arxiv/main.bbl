@@ -1,9 +1,14 @@
-\begin{thebibliography}{95}
+\begin{thebibliography}{96}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Adams et~al.(2020)Adams, Zinsmeister, and Robinson]{uniswapv2}
+Hayden Adams, Noah Zinsmeister, and Dan Robinson.
+\newblock Uniswap v2 core.
+\newblock White paper, 2020.
 
 \bibitem[Allen(2025)]{paypercrawl}
 Will Allen.
@@ -85,6 +90,14 @@ Vitalik Buterin.
 \newblock A shallow dive into formal verification, May 2026.
 \newblock URL \url{https://vitalik.eth.limo/general/2026/05/18/fv.html}.
 
+\bibitem[Buterin et~al.(2019)Buterin, Conner, Dudley, Slipper, Norden, and
+  Bakhta]{eip1559}
+Vitalik Buterin, Eric Conner, Rick Dudley, Matthew Slipper, Ian Norden, and
+  Abdelhamid Bakhta.
+\newblock {EIP-1559}: Fee market change for {ETH} 1.0 chain.
+\newblock Ethereum Improvement Proposals, no. 1559, 2019.
+\newblock URL \url{https://eips.ethereum.org/EIPS/eip-1559}.
+
 \bibitem[Chang et~al.(2025)Chang, Lin, Yuan, et~al.]{chang2025anp}
 Gaowei Chang, Eidan Lin, Chengxuan Yuan, et~al.
 \newblock Agent network protocol technical white paper, 2025.
@@ -116,6 +129,13 @@ Davide Crapis and Vitalik Buterin.
 \newblock Ethereum Research forum,
   \url{https://ethresear.ch/t/zk-api-usage-credits-llms-and-beyond/24104},
   February 2026.
+
+\bibitem[Dawid and Skene(1979)]{dawidskene1979}
+A.~P. Dawid and A.~M. Skene.
+\newblock Maximum likelihood estimation of observer error-rates using the {EM}
+  algorithm.
+\newblock \emph{Journal of the Royal Statistical Society, Series C (Applied
+  Statistics)}, 28\penalty0 (1):\penalty0 20--28, 1979.
 
 \bibitem[Dean and Barroso(2013)]{tailatscale}
 Jeffrey Dean and Luiz~Andr{\'e} Barroso.
@@ -303,19 +323,6 @@ Michael Luca and Georgios Zervas.
 Elizabeth Lui and Jiahao Sun.
 \newblock Bittensor protocol: The {Bitcoin} in decentralized artificial
   intelligence? {A} critical and empirical analysis, 2025.
-
-\bibitem[Maram et~al.(2019)Maram, Zhang, Wang, et~al.]{churp}
-Sai Krishna~Deepak Maram, Fan Zhang, Lun Wang, et~al.
-\newblock {CHURP}: Dynamic-committee proactive secret sharing.
-\newblock In \emph{Proceedings of the 2019 {ACM} {SIGSAC} Conference on
-  Computer and Communications Security ({CCS})}, 2019.
-
-\bibitem[Maymounkov and Mazi{\`e}res(2002)]{kademlia}
-Petar Maymounkov and David Mazi{\`e}res.
-\newblock Kademlia: A peer-to-peer information system based on the {XOR}
-  metric.
-\newblock In \emph{Peer-to-Peer Systems: First International Workshop
-  ({IPTPS})}, volume 2429 of \emph{LNCS}, pages 53--65. Springer, 2002.
 
 \bibitem[Merkle(1987)]{merkle1987}
 Ralph~C. Merkle.
