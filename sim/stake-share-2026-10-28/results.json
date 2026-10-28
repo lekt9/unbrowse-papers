@@ -1,0 +1,86 @@
+{
+ "today": {
+  "fail_rate_90": 0.09184063798689451,
+  "top10_fee_share": 0.7123166324267238,
+  "top10_stake_share": 0.10582734149768136,
+  "entrant_fee_share": 0.23611711296893273,
+  "capitalist_fee_share": 0.0458978938510531,
+  "original_share_on_copied": 0.9563929149204685,
+  "unb_locked_m": 6.6154723689242,
+  "withheld_share_of_claims": 0.022574833774253622,
+  "top10_short_days": 7.690476190476191,
+  "earners": 140.0
+ },
+ "stake buys share": {
+  "fail_rate_90": 0.11002638143128063,
+  "top10_fee_share": 0.7739943491240708,
+  "top10_stake_share": 0.4975562175243148,
+  "entrant_fee_share": 0.6603177665125031,
+  "capitalist_fee_share": 0.7117215219079068,
+  "original_share_on_copied": 0.008174297753038004,
+  "unb_locked_m": 372.8239065947584,
+  "withheld_share_of_claims": 0.0,
+  "top10_short_days": 0.0,
+  "earners": 139.66666666666669
+ },
+ "stake backs share (m = 1)": {
+  "fail_rate_90": 0.09184063798689451,
+  "top10_fee_share": 0.7123166324267238,
+  "top10_stake_share": 0.39398700212014326,
+  "entrant_fee_share": 0.23611711296893273,
+  "capitalist_fee_share": 0.0458978938510531,
+  "original_share_on_copied": 0.9563929149204685,
+  "unb_locked_m": 10.545069948266212,
+  "withheld_share_of_claims": 0.12051839074738058,
+  "top10_short_days": 66.77380952380952,
+  "earners": 140.0
+ },
+ "stake backs share (m = 0.5)": {
+  "fail_rate_90": 0.09184063798689451,
+  "top10_fee_share": 0.7123166324267238,
+  "top10_stake_share": 0.25965830381698074,
+  "entrant_fee_share": 0.23611711296893273,
+  "capitalist_fee_share": 0.0458978938510531,
+  "original_share_on_copied": 0.9563929149204685,
+  "unb_locked_m": 8.245005934080316,
+  "withheld_share_of_claims": 0.05935396281352829,
+  "top10_short_days": 27.428571428571427,
+  "earners": 140.0
+ },
+ "stake backs share (m = 1, UNB 10x dearer)": {
+  "fail_rate_90": 0.09184063798689451,
+  "top10_fee_share": 0.7123166324267238,
+  "top10_stake_share": 0.2708228842654283,
+  "entrant_fee_share": 0.23611711296893273,
+  "capitalist_fee_share": 0.0458978938510531,
+  "original_share_on_copied": 0.9563929149204685,
+  "unb_locked_m": 8.119856071283245,
+  "withheld_share_of_claims": 0.3257104806309462,
+  "top10_short_days": 196.3095238095238,
+  "earners": 140.0
+ },
+ "stake backs share (m = 1, no capitalists)": {
+  "fail_rate_90": 0.09289628355131516,
+  "top10_fee_share": 0.7011103591207059,
+  "top10_stake_share": 0.4023670313995328,
+  "entrant_fee_share": 0.18995520964917892,
+  "capitalist_fee_share": 0.0,
+  "original_share_on_copied": NaN,
+  "unb_locked_m": 10.132386812564,
+  "withheld_share_of_claims": 0.11405161043748277,
+  "top10_short_days": 73.78571428571428,
+  "earners": 140.0
+ },
+ "stake buys share (no capitalists)": {
+  "fail_rate_90": 0.10618271882521312,
+  "top10_fee_share": 0.6101075939251795,
+  "top10_stake_share": 0.10757235345038985,
+  "entrant_fee_share": 0.24913729190833542,
+  "capitalist_fee_share": 0.0,
+  "original_share_on_copied": NaN,
+  "unb_locked_m": 44.90796874452121,
+  "withheld_share_of_claims": 0.0,
+  "top10_short_days": 0.0,
+  "earners": 140.0
+ }
+}

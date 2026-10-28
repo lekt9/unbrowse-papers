@@ -10,6 +10,8 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 
 `UnbContest.lean` proves the settlement of contests on results (spec §56, 28 October 2026; proposed, nothing adopted): conservation, the loser losing exactly the matched stake and its half fee, the unmatched stake never at risk, the winner gaining at most the matched stake, a self-contest always losing the burn and the fee, and the verdict keeping the switch test's properties. It imports `UnbLaunch.lean`, and `sh formal/run_mc.sh` checks it. 13 theorems, standard axioms only. They aren't in the 309 count until §56 is adopted.
 
+`UnbShare.lean` proves the bond target of spec §57 (28 October 2026; proposed, nothing adopted), under which stake backs the market share a wallet earns: the target is at least the bond and rises with fees; it is scale-free, so no price enters; splitting a wallet never lowers the total target; a wallet at `k` times the mean fees owes at least `k` bonds; and withholding fills toward the target. It imports `UnbEconomy.lean`, and `sh formal/run_mc.sh` checks it. 11 theorems, standard axioms only. They aren't in the 309 count until §57 is adopted.
+
 ## What is proved
 
 | Area | Theorem | Statement |
