@@ -17,7 +17,8 @@
   splitting a wallet's fees across any number of wallets never lowers the
   total target; and withholding fills toward the target without passing it.
 
-  Adopted with §57: counted in the model's 320 theorems.
+  Adopted with §57 and §58 (the target's price is the lower of the join price and
+  the price now): counted in the model's 324 theorems.
 
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/
@@ -126,6 +127,46 @@ theorem target_at_multiple (B Fbar k : Nat) (hb : 0 < Fbar) :
   have := Nat.le_of_mul_le_mul_right h hd
   omega
 
+/-! ## The price a wallet's target uses (spec §58, settles R6.10)
+
+A wallet's target uses `min(joined, current)`: the lower of the bond price its
+join paid (R6.5) and the price now. A join wave raises the price only for the
+wallets that join in it; every wallet gains when the price falls. -/
+
+/-- The bond price in a wallet's target. -/
+def basePrice (joined current : Nat) : Nat := min joined current
+
+/-- **A higher bond price never lowers a target.** -/
+theorem target_mono_bond (B B' m Fbar F : Nat) (hB : B ≤ B') (hb : 0 < Fbar) :
+    target B m Fbar F ≤ target B' m Fbar F := by
+  unfold target
+  have hd : 0 < 10000 * Fbar := Nat.mul_pos (by decide) hb
+  have : ceilDiv (B * m * F) (10000 * Fbar) ≤ ceilDiv (B' * m * F) (10000 * Fbar) := by
+    rw [ceilDiv_le_iff _ _ _ hd]
+    have h1 : B * m * F ≤ B' * m * F := Nat.mul_le_mul_right F (Nat.mul_le_mul_right m hB)
+    exact Nat.le_trans h1 (le_ceilDiv_mul _ _ hd)
+  omega
+
+/-- **A join wave never raises an existing wallet's target**: however high the
+price goes after a wallet joined, its target is at most what it was at the
+price it joined at. -/
+theorem wave_never_raises_target (joined current m Fbar F : Nat) (hb : 0 < Fbar) :
+    target (basePrice joined current) m Fbar F ≤ target joined m Fbar F :=
+  target_mono_bond _ _ m Fbar F (Nat.min_le_left _ _) hb
+
+/-- **A price rise reaches only newcomers**: for a wallet that joined at or
+below the current price, the base is its join price, whatever the price now. -/
+theorem rise_leaves_base (joined current : Nat) (h : joined ≤ current) :
+    basePrice joined current = joined := Nat.min_eq_left h
+
+/-- **Every wallet gains when the price falls**: below a wallet's join price,
+its base is the price now, and a lower price never raises its target. -/
+theorem fall_lowers_base (joined current current' m Fbar F : Nat) (h : current' ≤ current)
+    (hb : 0 < Fbar) :
+    target (basePrice joined current') m Fbar F ≤ target (basePrice joined current) m Fbar F := by
+  apply target_mono_bond _ _ m Fbar F _ hb
+  unfold basePrice; omega
+
 /-- **Withholding fills toward the target and never past it**, and a wallet at
 its target is paid in full: R6.9's rule with the target as the requirement. -/
 theorem withhold_to_target (claim filled B m Fbar F : Nat) :
@@ -143,3 +184,7 @@ end UnbShare
 #print axioms UnbShare.split_never_lowers
 #print axioms UnbShare.target_at_multiple
 #print axioms UnbShare.withhold_to_target
+#print axioms UnbShare.target_mono_bond
+#print axioms UnbShare.wave_never_raises_target
+#print axioms UnbShare.rise_leaves_base
+#print axioms UnbShare.fall_lowers_base

@@ -2510,3 +2510,58 @@ This follows Ostrom's design principles as refined by Cox et al. 2010 (reading p
 ### 57.7 Propagation
 
 Adopted 28 Oct 2026. `protocol/` gets new R6.22 (numbered after `dev`'s R6.21), R6.8, R6.9, R5.21 and R10.16, plus `bond.share_multiple` and `bond.share_reference`. Then: `formal/UnbShare.lean` joins the adopted count (309 → 320), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article, arXiv, README and CONSOLIDATION.md. The calculator's bond model is already known drift (CONSOLIDATION item 10) and is not updated. §56 (contests) stays proposed.
+
+## 58. Where UNB demand comes from; the target's price (settles R6.10); what's missing (owner, 2026-10-28)
+
+Owner, 28 Oct 2026: "is value oftoken intrinsically backed by adoption of product", then "what about people wanting to index locking in", then "document this and what else are we missing and lets do lower of the two".
+
+### 58.1 Where demand for UNB comes from (documented; no rule changes)
+
+UNB has no claim on fees, no redemption and no floor. Holding it pays nothing, and the market sets its price. The protocol ties demand for it to activity in four ways:
+
+| Source | What it scales with |
+|---|---|
+| **Buy-and-burn:** 5% of every fee buys UNB and burns it; supply is fixed (R10.2) | Dollar volume of calls. This is the only direct link. |
+| **Bonds:** each indexing wallet locks one, filled from half of each claim swapped through the pool (R6.8) | The number of indexing wallets and the bond price. A wave of joins raises the price (R6.4). |
+| **Bounties:** buyers' USDC is swapped into UNB | Spending on new routes. Builders receive 90%, and may sell it. |
+| **Forfeits:** burned | Fraud |
+
+- **Bonds don't scale with calls.** §57 sets who holds the bonds, not how many there are. With `F̄` the mean, the targets add up to at most `(1 + m)·N·B`. In the model, 20,000 calls a day locked 10.7M UNB and 200,000 locked 10.8M. Indexers locking UNB is the link to supply-side adoption, and the burn is the link to usage.
+- **Earlier is better for building, not for holding.** The earliest listing wins ties, a copy always ties its original, and the default is sticky (δ at 95%). Records compound into capacity, rating weight and the refund right. Onboarding credits and phase-1 bounty budgets run out. Nothing favours early holders. Public copy must not say "get in early" about UNB; the honest version is "build early and your listing wins ties".
+- **Fee-growth term rejected for now.** Making the bond price rise with total clean fees would tie bonds to volume without a price feed. But it would loop usage, the UNB price and the bond's dollar cost together (Terra, 2/27), so the burn stays the volume link.
+
+### 58.2 Adopted: the target's price is the lowest since joining (settles R6.10)
+
+1. **Joining.** A wallet joins in the epoch its first entry is listed. Its join price is what R6.5 gives a join in that epoch.
+2. **Base price.** Its base price `B_a` starts at the join price. At each epoch close, `B_a ← min(B_a, B_t)`. R6.22's target uses `B_a`.
+3. **Why "lowest since joining" and not just the lower of the join price and the price now.** The bond opens at 250,000 UNB. In the model a later wave peaked at 156,000, so the first wallets would have paid for it under the plain lower of the two. Applied every epoch, the lower of the two puts a wave's price only on the wallets that join in it. That is what the join-rate rule is for: pricing waves of new identities (spam, fake wallets, fraud).
+4. **Lean,** in `formal/UnbShare.lean`, 4 theorems; 324 in all:
+   - `target_mono_bond`
+   - `wave_never_raises_target`: a rise never raises an existing wallet's target.
+   - `rise_leaves_base`
+   - `fall_lowers_base`: a fall lowers it.
+5. **Simulation** (`sim/stake-share-2026-10-28/run_wave.py`): 300 wallets join over five days, and the bond peaks at 156,000. With the fee-weighted median of 58.3, using the lowest price since joining cuts incumbents' withheld claims from 9.1% to 5.5% over the 60 days after the wave.
+
+### 58.3 Recommended, not adopted: `F̄` as a fee-weighted median
+
+- **Definition:** the fee level at which wallets at or below it earn half of all clean fees.
+- **Why:** with the mean, the same wave pulls `F̄` down 72%. Every incumbent's multiple jumps, and incumbents had **36%** of their claims withheld under every price rule. With the median, `F̄` fell 37% and incumbents had 5.5% withheld. The median gives little weight to small earners. This also closes §57.5 item 3: many tiny earning wallets can no longer pull the reference down.
+- **Cost:** less UNB is locked (33.7M against 45.1M at day 365), because fewer wallets sit above the reference.
+- **Decision for the owner and steefpls:** `bond.share_reference`.
+
+### 58.4 What else is missing
+
+1. **`F̄` reference** (58.3). This is the largest effect found.
+2. **Identity sale.** Bigger bonds and records make an ERC-721 identity worth more to sell. The fix (a moved identity counts as leaving, R6.21) is on `dev` (§55, PR #11), not on staging. So are bounty UNB vesting and the earmark paying only for judged work.
+3. **Net UNB flow is unmodelled.** The launch simulation assumes treasury and investors never sell, and doesn't include §57 or §58. What's missing is the buys (burn, bond fills, bounty swaps) against the sells (earmark, reserve, treasury from the month-12 cliff, builders), at pilot volumes, through the pool.
+4. **Withholding swaps move the pool.** The model holds the UNB price fixed. A wave's bond fills buy through a thin pool just as the bond price rises.
+5. **Excess unbonding when the price falls.** A falling `B_a` frees stake above target, which can be sold. This happens when joins are slow.
+6. **The bond's dollar value after a UNB crash** (R6.2 forbids rescaling) and re-sizing the bond (`bond.resize`, OPEN): the cost of a fake identity falls with the token.
+7. **The payer audit (R6.13, OPEN).** Clean fees underpin capacity, §57 targets and `F̄`, and link recall is unmeasured.
+8. **The contract's epoch close.** Something has to update `B_a`, the fee window and `F̄` for every wallet each epoch: who triggers it, and the gas. Unmeasured.
+9. **§56 contests:** proposed and undecided. They depend on R5.15's open items.
+10. **Drift:** the calculator's bond model (CONSOLIDATION item 10) and the website.
+
+### 58.5 Propagation
+
+Protocol: R6.10 settled, R6.22 uses `B_a`, `bond.share_reference` gets the recommendation. Then `formal/UnbShare.lean` (15 theorems, 324 in all), `sim/stake-share-2026-10-28/` (`run_wave.py`, `tables-wave.md`), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article (no claim there changes), arXiv, README and CONSOLIDATION.md.

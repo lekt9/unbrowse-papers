@@ -51,3 +51,24 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 - No site changes or contests, and payers don't learn. The same seeds drive every design, so the differences come from the designs.
 - The UNB price is fixed. In "backs", withholding swaps at that price; nothing else reads it.
 - Wallets don't split or self-pay. `formal/UnbShare.lean` proves that splitting never lowers the total target. Self-paid fees aren't clean (R6.12), so they don't count toward `F_a`.
+
+## A join wave (spec §58; `run_wave.py`, `tables-wave.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 5 scenarios x 6 seeds
+```
+
+- **Setup:** the bond follows R6.4. It opens at 250,000 UNB, α = 0.125, it falls at most 12.5% an epoch, and the mean is taken over 30 epochs with a minimum of 20 joins. 300 wallets join over days 180–184, and the bond peaks at 156,000.
+- **Reproducible:** the §57 tables above run with the bond fixed at the floor and reproduce unchanged.
+
+| | price now | lower of join price and price now | lowest price since joining | lowest since joining, fee-weighted median | price now, fee-weighted median |
+|---|---|---|---|---|---|
+| Fall in `F̄`, day 179 to 190 | 72% | 72% | 72% | 37% | 37% |
+| Incumbents' claims withheld, 60 days from the wave | 36.7% | 36.5% | 36.0% | **5.5%** | 9.1% |
+| Days an incumbent spent short | 21.2 | 20.7 | 19.5 | 8.1 | 11.4 |
+| Newcomers' claims withheld | 25.5% | 25.1% | 25.1% | 10.4% | 10.9% |
+| UNB locked at day 365 | 59.7M | 46.9M | 45.1M | 33.7M | 47.3M |
+
+1. **The mean is what hurts incumbents in a wave.** 300 newcomers with small fees pull the mean down 72%, so every incumbent's multiple jumps, whatever the price. The fee-weighted median gives little weight to small earners and falls 37%.
+2. **Lower of join price and price now barely helps the first wallets.** They joined at the 250,000 opening, above the wave's 156,000 peak. The lowest price since joining protects them.
+3. **With the median, the price rule matters.** Using the lowest price since joining cuts incumbents' withholding from 9.1% to 5.5%. A wave is then paid for mostly by the wallets in it.

@@ -38,6 +38,19 @@ class Params:
     withheld_share: float = 0.5
     explore: float = 0.05
     delta: float = 0.02
+    # Bond price (spec §58): "fixed" keeps B at the floor (the §57 runs);
+    # otherwise B follows R6.4 and each wallet's target uses
+    # "current": B_t; "join": min(join price, B_t); "lower": the lowest B since it joined.
+    bond_mode: str = "fixed"
+    reference: str = "mean"     # F̄: "mean" over earning wallets, or "wmedian" (fee-weighted median)
+    bond_open: float = 250_000.0
+    alpha: float = 0.125
+    max_fall: float = 0.125
+    join_window: int = 30
+    min_mean_joins: float = 20.0
+    wave_day: int = -1
+    wave_days: int = 5
+    wave_per_day: int = 0
     seed: int = 1
 
 
@@ -54,6 +67,11 @@ class Wallet:
     claimed_usd: float = 0.0
     short_days: int = 0
     total_fees: float = 0.0
+    join_price: float = 0.0
+    base: float = 0.0
+    wave_withheld: float = 0.0
+    wave_claimed: float = 0.0
+    wave_short: int = 0
 
 
 @dataclass
@@ -86,6 +104,10 @@ def run(p: Params):
     tot = sum(w_demand)
     demand = [p.calls_day * x / tot for x in w_demand]
     wallets, routes, defaults = [], [[] for _ in range(p.routes)], [None] * p.routes
+    price = [p.bond if p.bond_mode == "fixed" else p.bond_open]
+    joins = [0]
+    join_hist = []
+    peak = 0.0
 
     def add_wallet(day):
         cap = rng.random() < p.capitalists
@@ -93,6 +115,8 @@ def run(p: Params):
         capital = (rng.lognormvariate(math.log(20_000_000), 0.5) if cap
                    else rng.lognormvariate(math.log(100_000), 1.5))
         w = Wallet(len(wallets), day, mu, capital, cap)
+        w.join_price = w.base = price[0]
+        joins[0] += 1
         w.stake = max(p.bond, capital) if p.design == "buys" else min(capital, p.bond)
         wallets.append(w)
         for r in rng.sample(range(p.routes), rng.randint(p.entries_lo, p.entries_hi)):
@@ -116,8 +140,12 @@ def run(p: Params):
     fee_by_wallet_90 = {}
     orig_on_copied, all_on_copied = 0.0, 0.0
     for day in range(p.days):
+        joins[0] = 0
         if day and day % 30 == 0:
             for _ in range(p.entrants_month):
+                add_wallet(day)
+        if p.wave_day >= 0 and p.wave_day <= day < p.wave_day + p.wave_days:
+            for _ in range(p.wave_per_day):
                 add_wallet(day)
         today = {}
         for r in range(p.routes):
@@ -176,7 +204,31 @@ def run(p: Params):
                 w.fees.pop(0)
             if sum(w.fees) > 0:
                 earning.append(w)
-        fbar = (sum(sum(w.fees) for w in earning) / len(earning)) if earning else 0.0
+        if p.reference == "wmedian" and earning:
+            fs = sorted(sum(w.fees) for w in earning)
+            half, run_ = sum(fs) / 2, 0.0
+            fbar = fs[-1]
+            for x in fs:
+                run_ += x
+                if run_ >= half:
+                    fbar = x
+                    break
+        else:
+            fbar = (sum(sum(w.fees) for w in earning) / len(earning)) if earning else 0.0
+        if day == (p.wave_day - 1 if p.wave_day > 0 else -9):
+            run.fbar_before = fbar
+        if p.wave_day > 0 and day == p.wave_day + 10:
+            run.fbar_after = fbar
+        # R6.4 at the epoch close.
+        if p.bond_mode != "fixed":
+            jbar = max(p.min_mean_joins, sum(join_hist[-p.join_window:]) / max(1, len(join_hist[-p.join_window:])))
+            b = price[0]
+            nb = max(p.bond, b * (1 + p.alpha * (joins[0] - jbar) / jbar), b * (1 - p.max_fall))
+            price[0] = max(p.bond, nb)
+            if p.wave_day >= 0 and day >= p.wave_day:
+                peak = max(peak, price[0])
+            join_hist.append(joins[0])
+        in_wave = p.wave_day >= 0 and p.wave_day <= day < p.wave_day + 60
         for w in wallets:
             c = today.get(w.wid, 0.0)
             w.total_fees += c
@@ -184,18 +236,34 @@ def run(p: Params):
             if p.design == "buys":
                 continue
             f = sum(w.fees)
-            if p.design == "backs" and fbar > 0:
-                target = p.bond * max(1.0, p.multiple * f / fbar)
+            if p.bond_mode == "fixed":
+                base = p.bond
+            elif p.bond_mode == "current":
+                base = price[0]
+            elif p.bond_mode == "join":
+                base = min(w.join_price, price[0])
             else:
-                target = p.bond
+                w.base = min(w.base, price[0])
+                base = w.base
+            if p.design == "backs" and fbar > 0:
+                target = base * max(1.0, p.multiple * f / fbar)
+            else:
+                target = base
             # Post what capital allows up front; the rest fills from withholding.
             if w.stake < target and w.capital > w.stake:
                 w.stake = min(target, w.capital)
+            wh = 0.0
             if w.stake < target:
                 w.short_days += 1
                 wh = min(p.withheld_share * c, (target - w.stake) * p.unb_usd)
                 w.withheld_usd += wh
                 w.stake += wh / p.unb_usd
+                if in_wave:
+                    w.wave_short += 1
+            if in_wave:
+                w.wave_claimed += c
+                w.wave_withheld += wh
+    run.peak = peak
     return wallets, acc, last90, fee_by_wallet_90, orig_on_copied, all_on_copied
 
 
@@ -220,4 +288,22 @@ def summarise(p, wallets, acc, last90, fees90, orig, allc):
         "withheld_share_of_claims": sum(w.withheld_usd for w in wallets) / claimed,
         "top10_short_days": sum(w.short_days for w in top) / len(top),
         "earners": len(earners),
+        **wave_stats(p, wallets),
+    }
+
+
+def wave_stats(p, wallets):
+    if p.wave_day < 0:
+        return {}
+    inc = [w for w in wallets if w.joined < p.wave_day and w.wave_claimed > 0]
+    new = [w for w in wallets if p.wave_day <= w.joined < p.wave_day + p.wave_days and w.wave_claimed > 0]
+    def share(ws):
+        c = sum(w.wave_claimed for w in ws)
+        return sum(w.wave_withheld for w in ws) / c if c else 0.0
+    return {
+        "peak_bond_k": getattr(run, "peak", 0.0) / 1e3,
+        "fbar_drop": 1 - getattr(run, "fbar_after", 0.0) / getattr(run, "fbar_before", 1.0),
+        "incumbent_withheld_wave": share(inc),
+        "incumbent_short_days_wave": sum(w.wave_short for w in inc) / max(1, len(inc)),
+        "newcomer_withheld_wave": share(new),
     }
