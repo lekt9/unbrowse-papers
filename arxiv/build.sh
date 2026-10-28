@@ -19,7 +19,9 @@ if [ "$1" = "v2" ]; then
 fi
 # Ancillary files (arXiv serves anc/ next to the paper): the Lean proofs and the Monte Carlo, copied fresh.
 rm -rf anc && mkdir -p anc
-cp ../formal/UnbEconomy.lean ../formal/UnbSeats.lean ../formal/UnbDesign.lean ../formal/UnbLaunch.lean ../formal/UnbMonteCarlo.lean ../formal/run_mc.sh anc/
+cp ../formal/UnbEconomy.lean ../formal/UnbSeats.lean ../formal/UnbDesign.lean ../formal/UnbLaunch.lean ../formal/UnbShare.lean ../formal/UnbMonteCarlo.lean anc/
+# The proposed UnbContest.lean (spec §56) doesn't ship, so the bundled run_mc.sh skips it.
+grep -v 'UnbContest' ../formal/run_mc.sh > anc/run_mc.sh
 TEX="pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error"
 $TEX main >/dev/null
 bibtex main >/dev/null
@@ -27,7 +29,7 @@ $TEX main >/dev/null
 $TEX main >/dev/null
 if grep -E 'undefined|Rerun to get' main.log; then echo "build.sh: unresolved references in main.log" >&2; exit 1; fi
 rm -f arxiv-upload.tar.gz
-COPYFILE_DISABLE=1 tar czf arxiv-upload.tar.gz main.tex main.bbl references.bib anc/UnbEconomy.lean anc/UnbSeats.lean anc/UnbDesign.lean anc/UnbLaunch.lean anc/UnbMonteCarlo.lean anc/run_mc.sh
+COPYFILE_DISABLE=1 tar czf arxiv-upload.tar.gz main.tex main.bbl references.bib anc/UnbEconomy.lean anc/UnbSeats.lean anc/UnbDesign.lean anc/UnbLaunch.lean anc/UnbShare.lean anc/UnbMonteCarlo.lean anc/run_mc.sh
 # Prove the tarball compiles on its own, as arXiv will (pdflatex only; bibliography from main.bbl).
 T=$(mktemp -d)
 tar xzf arxiv-upload.tar.gz -C "$T"
