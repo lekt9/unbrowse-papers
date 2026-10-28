@@ -26,3 +26,12 @@ med = np.median(a, axis=0)
 first = [lambda thr: [int(np.argmax(x < thr)) if (x < thr).any() else -1 for x in a]][0]
 print("median founder share of listings, months 0-12:", " ".join(f"{v:.3f}" for v in med[:13]))
 print(f"first month below 50%: median m{np.median(first(0.5)):.0f}; below 33%: median m{np.median(first(1 / 3)):.0f}")
+
+# no founder genesis seats (§51.1 item 5): the 25M stays earmarked and is released through bounties
+p51 = {**p, "founder_seats": 0, "handover": False}
+for name, q in (("S50 (500 genesis seats)", p), ("S51 (no genesis seats)", p51)):
+    rs = [sim.run(q, s, attacks=False) for s in range(24)]
+    fd = np.mean([r["founder_dist_share"] for r in rs], axis=0)
+    D = rs[0]["_final"]["D_total"]
+    print(f"{name}: earmarked pot {D / 1e6:.0f}M UNB; distributed (mean) m12 {100 * fd[12]:.0f}%, "
+          f"m48 {100 * fd[48]:.0f}% ({fd[48] * D / 1e6:.0f}M), left {(1 - fd[48]) * D / 1e6:.0f}M")

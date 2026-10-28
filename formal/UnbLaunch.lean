@@ -2724,6 +2724,18 @@ theorem failed_line_pays_nobody (p : Nat) :
     failedLineCost true p = p / 20 ∧ failedLineServer true p = 0 := by
   simp [failedLineCost, failedLineServer, Unb.holderShare]; omega
 
+/-- **Paying yourself when you serve your own route**: since §51 the
+contributor usually serves its own entry, so a self-payer owning the route
+gets the serving share back too (`ownsHolders` in `Unb.selfPayGain` is now
+"owns the server"). It still loses at least 40% of every fake fee on a site it
+doesn't own, and at least 10% owning the site as well (`Unb.wash_own_site_holders`). -/
+theorem wash_route_and_server (p : Nat) :
+    5 * Unb.selfPayGain p false false true ≤ -(2 * p : Int) := by
+  have := Unb.split_conserves p
+  have : 20 * (Unb.contribShare p + Unb.holderShare p) ≤ 12 * p := by
+    unfold Unb.contribShare Unb.holderShare; omega
+  simp [Unb.selfPayGain]; omega
+
 /-- Failures never raise an entry's shrunk rate (with at least one use or
 pseudo-use; at zero, `n / 0 = 0` in Lean). -/
 theorem failures_lower_rate (c p u f : Nat) (h : 0 < u + c) :
@@ -2826,3 +2838,4 @@ end UnbLaunch
 #print axioms UnbLaunch.failures_lower_rate
 #print axioms UnbLaunch.dark_incumbent_loses
 #print axioms UnbLaunch.dark_incumbent_eventually_loses
+#print axioms UnbLaunch.wash_route_and_server

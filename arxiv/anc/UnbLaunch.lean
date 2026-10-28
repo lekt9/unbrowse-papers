@@ -2698,6 +2698,86 @@ theorem down_month : downEpochs 1 30 = 5 ∧ downEpochs 2 30 = 10 ∧ downEpochs
 theorem down_year : downEpochs 1 365 = 15 ∧ downEpochs 2 365 = 30 ∧ downEpochs 3 365 = 45 ∧
     downEpochs 7 365 = 91 := by decide
 
+/-! ## 11. Serving is a market (spec §51, 28 October 2026)
+
+No assigned holder sets and no key shares. Each entry is served by its
+contributor or the hosts it chooses; the 5% serving share goes to the node
+that served a passed line. A failed line under the refund right pays only that
+5%, and it is burned: nobody is paid for a failure, and claiming one still
+costs the payer. An entry that serves nothing is off the ranking for 1, 2, 4
+… 32 epochs (the schedule of section 10.4, `downEpochs`), and a dark default
+entry loses the default once its failures pull its rate below a challenger's
+bound by δ. -/
+
+/-- What a payer pays on a failed line: with the refund right, the serving
+share only; without it, the whole price. -/
+def failedLineCost (right : Bool) (p : Nat) : Nat := if right then Unb.holderShare p else p
+
+/-- What the serving node is paid on a failed line under the refund right:
+nothing; the serving share is burned. -/
+def failedLineServer (right : Bool) (p : Nat) : Nat := if right then 0 else Unb.holderShare p
+
+/-- **Failing is never free and never pays the server**: under the refund
+right a failed line costs the payer exactly the 5% serving share (rounded
+down), and the server gets nothing from it. -/
+theorem failed_line_pays_nobody (p : Nat) :
+    failedLineCost true p = p / 20 ∧ failedLineServer true p = 0 := by
+  simp [failedLineCost, failedLineServer, Unb.holderShare]; omega
+
+/-- **Paying yourself when you serve your own route**: since §51 the
+contributor usually serves its own entry, so a self-payer owning the route
+gets the serving share back too (`ownsHolders` in `Unb.selfPayGain` is now
+"owns the server"). It still loses at least 40% of every fake fee on a site it
+doesn't own, and at least 10% owning the site as well (`Unb.wash_own_site_holders`). -/
+theorem wash_route_and_server (p : Nat) :
+    5 * Unb.selfPayGain p false false true ≤ -(2 * p : Int) := by
+  have := Unb.split_conserves p
+  have : 20 * (Unb.contribShare p + Unb.holderShare p) ≤ 12 * p := by
+    unfold Unb.contribShare Unb.holderShare; omega
+  simp [Unb.selfPayGain]; omega
+
+/-- Failures never raise an entry's shrunk rate (with at least one use or
+pseudo-use; at zero, `n / 0 = 0` in Lean). -/
+theorem failures_lower_rate (c p u f : Nat) (h : 0 < u + c) :
+    shrunkRate c p (u + f) ≤ shrunkRate c p u := by
+  unfold shrunkRate
+  exact Nat.div_le_div_left (by omega) h
+
+/-- **A dark default entry loses the default**: if its passes `p` over
+`u + f` uses (f of them failures while it served nothing) give a shrunk rate
+whose gap to the challenger's bound exceeds δ, the challenger switches in.
+Concretely: once `p · 10000 < (L − δ) · (u + f + c)`, where `L` is the
+challenger's bound, which every further failure of the incumbent only helps
+(`failures_lower_rate`). -/
+theorem dark_incumbent_loses (lcb : Nat → Nat → Nat) (c p u f δ : Nat) (us : List Use)
+    (h : p * 10000 < (lcb (countedPasses us) (countedUses us) - δ) * (u + f + c)) :
+    switches lcb (shrunkRate c p (u + f)) δ us = true := by
+  have hpos : 0 < u + f + c := by
+    rcases Nat.eq_zero_or_pos (u + f + c) with h0 | h0
+    · rw [h0, Nat.mul_zero] at h; omega
+    · exact h0
+  have hlt : shrunkRate c p (u + f) < lcb (countedPasses us) (countedUses us) - δ := by
+    unfold shrunkRate
+    rw [show u + f + c = u + f + c from rfl] at h
+    exact (Nat.div_lt_iff_lt_mul hpos).2 h
+  simp only [switches, decide_eq_true_eq]
+  omega
+
+/-- With a fixed challenger bound above δ, enough failures always suffice:
+for every incumbent record there is a number of failures after which the
+challenger switches in. -/
+theorem dark_incumbent_eventually_loses (lcb : Nat → Nat → Nat) (c p u δ : Nat) (us : List Use)
+    (hL : δ < lcb (countedPasses us) (countedUses us)) :
+    ∃ f, switches lcb (shrunkRate c p (u + f)) δ us = true := by
+  refine ⟨p * 10000 + 1, dark_incumbent_loses lcb c p u _ δ us ?_⟩
+  have : 1 ≤ lcb (countedPasses us) (countedUses us) - δ := by omega
+  have h2 : p * 10000 + 1 ≤ (lcb (countedPasses us) (countedUses us) - δ) * (p * 10000 + 1) :=
+    Nat.le_mul_of_pos_left _ (by omega)
+  have h3 : (lcb (countedPasses us) (countedUses us) - δ) * (p * 10000 + 1)
+      ≤ (lcb (countedPasses us) (countedUses us) - δ) * (u + (p * 10000 + 1) + c) :=
+    Nat.mul_le_mul_left _ (by omega)
+  omega
+
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
@@ -2754,3 +2834,8 @@ end UnbLaunch
 #print axioms UnbLaunch.downF_le
 #print axioms UnbLaunch.down_month
 #print axioms UnbLaunch.down_year
+#print axioms UnbLaunch.failed_line_pays_nobody
+#print axioms UnbLaunch.failures_lower_rate
+#print axioms UnbLaunch.dark_incumbent_loses
+#print axioms UnbLaunch.dark_incumbent_eventually_loses
+#print axioms UnbLaunch.wash_route_and_server

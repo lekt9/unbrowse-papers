@@ -4,7 +4,7 @@
 
 ## 0. Conventions
 
-**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 61 and the economy paper Draft 48 are frozen history from the day this specification is adopted.
+**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 62 and the economy paper Draft 49 are frozen history from the day this specification is adopted.
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 
@@ -371,7 +371,7 @@
 
 ### 4.7 Paying yourself
 
-*Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
+*Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1; `UnbLaunch.wash_route_and_server`). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
 
 *Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.
 
@@ -1082,8 +1082,8 @@ Onboarding at 20,000 UNB per epoch, under the same lifetime cap of 20,000,000 UN
 *Informative.* These explain this specification; none of them is a source of rules (R0.1).
 
 - **The proposal paper**, "On Indexing the Entire Internet for Agents" (`src/proposal.html`): the case for the design, for a general reader.
-- **The economy paper**, "The UNB Economy", Draft 48 (`src/economy.html`): the token's jobs and the market. Frozen from the day this specification is adopted.
-- **The whitepaper**, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 61 (`src/whitepaper.html`): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.
+- **The economy paper**, "The UNB Economy", Draft 49 (`src/economy.html`): the token's jobs and the market. Frozen from the day this specification is adopted.
+- **The whitepaper**, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 62 (`src/whitepaper.html`): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.
 - **The arXiv paper**, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (`arxiv/main.tex`).
 - **`formal/`**: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (`formal/README.md`).
 - **`sim/`**: the simulations behind the values marked as modelled, among them the launch simulation (`sim/launch-2026-10-27/`) and the rating simulation (`sim/rating-2026-10-27/`).
