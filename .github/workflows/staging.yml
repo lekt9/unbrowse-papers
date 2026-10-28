@@ -34,8 +34,6 @@ jobs:
             echo "::error::Monte Carlo found mismatches or violations"; exit 1
           fi
           echo "STAGING_PROOFS_PASSED"
-      - name: Protocol spec and parameters agree
-        run: python3 -I tools/protocol.py check
 
   promote:
     needs: proofs

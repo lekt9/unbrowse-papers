@@ -37,7 +37,6 @@ Owner, 2026-10-16:
 - "three ways to map".
 
 ## 2. Money
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the FDRY airdrop promise was removed and its 10% is in the rewards reserve (C4).
 
 1. **Calls are priced in dollars and paid over x402** (USDC or UNB), or by card through Stripe.
    - The routing contract converts every payment into UNB at settlement. UNB is the network's currency.
@@ -69,7 +68,6 @@ Owner, 2026-10-16:
    - It costs about 16% (the nodes' 10% plus the pool fee each way) when the faker also controls the site and the skill.
 
 ## 3. Phone approval and slashing (decided 2026-10-16, unchanged)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - **D1.** A tap is needed only for:
   - payments over the key's threshold ($25 by default);
@@ -80,7 +78,6 @@ Owner, 2026-10-16:
 - **D2.** Slashed stake always goes to the network share.
 
 ## 4. Pool fee and fake volume (decided 2026-10-16, replaces earlier figures)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - **Pool fee: 4% per trade.** This includes the conversion of every payment at settlement. It replaces 3% everywhere.
 - **Fake volume handles itself.**
@@ -91,12 +88,10 @@ Owner, 2026-10-16:
   - Use these figures in place of "45%", "about 16%", "16 cents" and "3% pool fee each way".
 
 ## 5. Pricing: search free, details paid, execution free unless the site opts in (decided 2026-10-16, supersedes per-call pricing)
-> Superseded by §33/§34 (2026-10-24): $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 Owner: "there's no execute cost unless the site wants to opt in, only search free then detail instruction costs."
 
 ### 5.1 The three steps
-> Superseded by §33/§34 (2026-10-24): $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 1. **Search is free.** Finding routes and skills (semantic search, ranking, candidate lists, descriptions) costs nothing.
 2. **Route details are paid.** The paid unit is the **detail fee**: an agent pays each time it fetches a route's detail instructions, the body it needs to run the route (request recipe, parameters, headers, response schema and extraction rules).
@@ -114,7 +109,6 @@ Owner: "there's no execute cost unless the site wants to opt in, only search fre
    - Opted-in sites enforce it with the receipt rule: they admit agent traffic only with a signed receipt naming a paid execute.
 
 ### 5.2 Pay only for what works
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - The detail payment is signed when the details are fetched. The route server releases the body (its key) against that signed authorisation.
 - The settler submits the authorisation to Gateway only when that use's signed receipt shows the call passed its mechanical check. If the call failed, the authorisation is dropped and never charged.
@@ -131,7 +125,6 @@ Owner: "there's no execute cost unless the site wants to opt in, only search fre
 - At an opted-in site it cannot skip the execute price: the site's receipt rule admits only paid executes.
 
 ### 5.4 Wording
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 - Words to use: "search", "route details" / "the details", "detail fee", "running the route" / "executing", "execute price" (opt-in).
 - Avoid: "per-call price" or "every call pays" for the protocol fee. "Failed calls are free" becomes "you never pay for details whose call failed; search and running the route are free".
@@ -142,7 +135,6 @@ Owner: "there's no execute cost unless the site wants to opt in, only search fre
 - The live hosted service today still meters verified calls (500 free a month, then $10 per 10,000; x402 $0.001 a call). That describes what exists, not the protocol: leave such "what exists today" statements as they are.
 
 ### 5.5 Strategy and site numbers (2026-10-16)
-> Superseded by §33/§34 (2026-10-24): $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9).
 
 - Owner: "plan is to commoditise website API scraping by making infrastructure super cheap."
 - Site cost card, Unbrowse per 1,000 tasks: route details at an illustrative $0.0001 = $0.10, plus the model reading ~500 tokens of JSON ≈ $1.50, so **≈ $1.60**.
@@ -152,12 +144,10 @@ Owner: "there's no execute cost unless the site wants to opt in, only search fre
 - The live hosted service's current x402 price ($0.001 a call) is today's product; leave it where it is described as such.
 
 ## 6. Only nodes and the chain: Unbrowse is a hosted node (decided 2026-10-16)
-> Superseded by §33/§34 (2026-10-24): the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 Owner: "is there a way to not make it rely on that, keep it node and chain based" → "ok so central is just a hosted node."
 
 ### 6.1 Principle
-> Superseded by §33/§34 (2026-10-24): the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 - The protocol relies only on the Arc chain (its contracts) and on nodes. There is no privileged operator.
 - Unbrowse runs a **hosted node** (or several) under the same rules and with the same software as anyone. Like any node, it can store bodies and key shares, relay, index, post epochs, verify when staked, and run the hosted client.
@@ -166,7 +156,6 @@ Owner: "is there a way to not make it rely on that, keep it node and chain based
 - This applies from launch, not "Phase 2". Until others join, the hosted node does most of the work, and that is disclosed.
 
 ### 6.2 Payments: on-chain vouchers on Arc
-> Superseded by §33/§34 (2026-10-24): the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 Circle Gateway is optional, not the base rail.
 
@@ -178,7 +167,6 @@ Circle Gateway is optional, not the base rail.
 - **Gateway's role.** Circle Gateway or CCTP is an optional way to fund a deposit from another chain, and the hosted node sells its hosted client over x402 with Gateway. Nothing in the protocol depends on it.
 
 ### 6.3 Route details: threshold keys held by storing nodes
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 - The contributor encrypts each version's body under a fresh key and splits the key t-of-n (proposed 3 of 5) across storing nodes chosen by distance from the route identifier in the hash table. The contributor's own node is one of them, and each share is encrypted to its holder.
 - **Releasing a share.** A node releases its share to a client that presents a voucher covering the detail fee, after checking on-chain through any Arc RPC that the payer has a funded deposit and an authorised key. The client recombines t shares and decrypts locally.
@@ -188,14 +176,12 @@ Circle Gateway is optional, not the base rail.
 - **Unbrowse.** There is no key server. The hosted node simply holds shares like others.
 
 ### 6.4 Reaching home nodes: peer relays
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - Nodes behind home routers stay reachable through peer relays and NAT hole-punching (libp2p circuit relay with DCUtR).
 - Any node with a public address can relay, paid per GB from the nodes' 10%.
 - A home node's address record sits in the hash table, signed by its key and tied to its ERC-8004 identity.
 
 ### 6.5 Epochs: permissionless posting, panel challenges
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 - **Posting.** Any staked identity may post an epoch's result (receipt root, redeemed total, contributor, domain and network roots) with a posting bond. The epoch's data goes to the hash table or IPFS, with only its hash on-chain.
 - **Challenges.** Anyone can recompute the result and challenge it within the window. A challenge is decided by a panel of staked verifiers drawn at random. A wrong poster's bond is slashed, part to the challenger and the rest to the network share. The first post that survives the window is final.
@@ -209,37 +195,31 @@ Circle Gateway is optional, not the base rail.
 - drand may be mixed in, but is not required.
 
 ### 6.7 Search
-> Superseded by §33/§34 (2026-10-24): the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - Already open: any node can index the public registry and check it against the chain root.
 - The hosted node runs one index. Index nodes are paid per query from the nodes' 10%.
 
 ### 6.8 What remains outside nodes and the chain
-> Superseded by §33/§34 (2026-10-24): the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 - **Arc itself.** Validators are a permissioned set, and USDC can be blocklisted or paused, gas included.
 - **The hosted node's own x402 sales** through Circle Gateway, which are a service, not the protocol.
 
 ### 6.9 Wording
-> Superseded by §33/§34 (2026-10-24): the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 - Replace "Unbrowse posts each epoch", "council co-signs", "Unbrowse runs replays and decides disputes", "route server" and "releases version keys" with the node-based mechanisms above.
 - The trust table becomes "What the hosted node does / What nobody can do".
 - Gateway-first payment text becomes the on-chain voucher rail, with Gateway as optional funding.
 
 ### 6.10 Unspent network share (2026-10-16)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the hosted node as a protocol role was removed, since Unbrowse runs no service on the network's path (C20, §8.1).
 
 - Any part of the nodes' 10% not spent in an epoch rolls over to the next epoch's node budget, held in the Settlement contract.
 - No operator keeps a remainder. The hosted node is paid only for services it performs, at published prices.
 
 ## 7. Breadth needs stake: the anti-copy rule (decided 2026-10-16)
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 Public framing: a fair-use rule against bulk copying. Never state the strategy behind it (see the private note).
 
 ### 7.1 Rule
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 - Detail fees stay in dollars and cheap. The rule limits **breadth**: the number of *distinct* routes an identity fetches details for in one epoch. Repeat use of the same routes is never limited.
 - **Free allowance.** Each identity may fetch up to **A distinct routes per epoch** without breadth stake.
@@ -254,7 +234,6 @@ Public framing: a fair-use rule against bulk copying. Never state the strategy b
 - Breadth stake is part of the identity's one stake. It is slashable for exceeding quota and for the identity's other proven faults.
 
 ### 7.2 Enforcement: nodes and the chain only
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 - **Primary: after the fact, from vouchers.**
   - Every detail fetch is in a signed voucher, because key shares are released only against one. So the distinct routes per identity per epoch can be counted from the redeemed vouchers.
@@ -266,7 +245,6 @@ Public framing: a fair-use rule against bulk copying. Never state the strategy b
   - This enforces the quota at fetch time without revealing which routes an identity used. It costs a zk circuit to build and audit, so it is not in Phase 1.
 
 ### 7.3 Precedents to cite
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 - **Solana stake-weighted quality of service:** leaders allot transaction bandwidth in proportion to stake.
 - **Hive Resource Credits and EOS CPU/NET staking:** capacity in proportion to tokens staked, refilling, never burned.
@@ -276,7 +254,6 @@ Public framing: a fair-use rule against bulk copying. Never state the strategy b
 - **Lesson from the EOS resource-rental market (REX) and Hive delegation:** rented stake defeats capacity staking, hence the warm-up K and unbonding U.
 
 ### 7.4 Honest limits
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 - **Splitting across identities** is bounded by the deposit D and the free allowance A, but not prevented.
 - **A patient, well-funded copier** can still mirror the map over many epochs. It is slowed, and freshness means a slow copy is always behind.
@@ -284,7 +261,6 @@ Public framing: a fair-use rule against bulk copying. Never state the strategy b
 - **Parameters to fix:** A, D, s (and its curve), K, U, the epoch length, and whether breadth stake is UNB-denominated or dollar-denominated (proposed: dollars at the time-weighted price, like other minimums).
 
 ## 7b. Breadth by share of stake: supersedes the fixed s in §7.1 (decided 2026-10-16)
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 Owner: "a cleaner, more natural way, where because the token needs to be bought, buying the whole thing means buying the whole supply."
 
@@ -307,7 +283,6 @@ Owner: "a cleaner, more natural way, where because the token needs to be bought,
 - **Public framing:** fair use and anti-abuse. Never "pushes UNB" or the strategy.
 
 ## 7c. Breadth as a share of total supply, plus no-rental rules (decided 2026-10-16; supersedes the S_total/S_min form in §7b)
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
 
 - **Quota.** Fixed at the start of each epoch:
   `q_i = A + R × S_i / Supply`
@@ -331,9 +306,9 @@ Owner: "a cleaner, more natural way, where because the token needs to be bought,
 Owner: "can we not have arbitrary limitations but let it be dictated by market forces and economies naturally" → chose "contributors price it".
 
 - **Removed:**
-  - removed: the protocol breadth quota, the free allowance A, the minimum deposit D, warm-up K and unbonding U for breadth;
-  - removed: breadth stake as a separate use of UNB, and quota slashing;
-  - removed: the quota formula, `breadthRoot` / `breadthQuota` / `lockBreadth`, and the breadth build gate.
+  - the protocol breadth quota, the free allowance A, the minimum deposit D, warm-up K and unbonding U for breadth;
+  - breadth stake as a separate use of UNB, and quota slashing;
+  - the quota formula, `breadthRoot` / `breadthQuota` / `lockBreadth`, and the breadth build gate.
 - **The one neutral protocol duty.** Each payer's **breadth** (how many distinct routes it fetched details for this epoch) is countable from redeemed vouchers.
   - The protocol publishes each payer's running breadth for the current epoch, so storing nodes and clients can show it.
   - It is published as a signal, not a limit.
@@ -354,7 +329,6 @@ Owner: "can we not have arbitrary limitations but let it be dictated by market f
 - **Keep everywhere else:** §5 (free search, detail fee per fetch with no protocol default, free execution unless the site opts in, the failure cap), §6 (nodes and chain), and the pricing floor ($0.000001, USDC's smallest unit).
 
 ## 8. Phase 1 is decentralised from launch (decided 2026-10-16; supersedes the hosted-node parts of §6)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already."
 
@@ -393,7 +367,6 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - **Known residual dependency (state honestly in limitations):** Arc's validator set is run by Circle (permissioned at launch), and USDC can be frozen by its issuer. The contracts are immutable and settlement is chain-agnostic in design, so a later move to another chain is possible, but that is a limitation, not a solved problem.
 
 ### 8.2 One earning party: nodes (owner, 2026-10-17: "verifiers are contributors are skill authors are nodes")
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - Contributor, skill author, storer, relay, index, poster and verifier are not separate parties. They are **roles one node plays**. A node is a person's Unbrowse (a browser or a computer).
   - It **learns** routes as its owner browses (the contributor role).
@@ -410,7 +383,6 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - One identity, one stake, one reputation across all roles. An agent may itself run a node.
 
 ### 8.3 The agent runs the node (owner, 2026-10-17: "the agent runs the node"; refines §8.1 and §8.2)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - **Every agent runs a node.** The Unbrowse CLI/SDK an agent uses *is* the node. There is no separate "light client" party: a node with little disk or uptime runs in light mode (it searches, pays and learns, but doesn't store or serve), and it is still a node.
 - **So there are three parties:**
@@ -431,7 +403,6 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - **Wording:** "Every agent runs a node. Nodes pay each other for routes and are paid when theirs are used." Replace "agent without a node / light client" with "a node in light mode".
 
 ## 9. Positioning (owner, 2026-10-17: "position this as the entire machine callable internet, decentralised")
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - **Category line:** Unbrowse is **the machine-callable internet, decentralised.**
 - **Expanded:** every website's internal APIs, mapped by the nodes agents run, and callable by any agent in one request, with no central server and no owner.
@@ -446,7 +417,6 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - Never state the commoditisation goal. The positioning describes what it is, not who it displaces.
 
 ### 9.1 Headline changed (owner, 2026-10-17: "maybe the agentic internet owned by everyone"; supersedes the §9 hero)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 - **Category line / hero:** "The agentic internet, owned by everyone."
 - **Sub:** "Every website, callable by any agent in one request. Mapped and served by the nodes agents run, and paid to the people who run them. No central server, no owner."
@@ -464,7 +434,6 @@ Owner: "phase 1 shouldn't [be a] hosted node, it should be decentralised already
 - **Honesty:** this is the design. Today's site sign-in is the email magic link. Say "planned" or "coming" wherever the current state matters.
 
 ## 11. Review updates (2026-10-17: Jon + Nick reviews)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the old supply table is replaced by 50% public pool / 30% treasury / 20% rewards reserve, the FDRY 10% having moved into the reserve (C4), and the FDRY airdrop promise was removed and its 10% is in the rewards reserve (C4).
 
 These economics supersede earlier fee and allocation descriptions; the node roles, positioning and wallet sign-in in §§8–10 remain unchanged. Nodes earn 70% of route detail fees by role (60% contributor, 10% services), while separate skill fees split 90% author node / 10% service nodes.
 
@@ -473,15 +442,11 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - Repeat demand comes naturally: an agent cannot know in advance which routes across the web it will need next, and websites' internal APIs drift over time. When a cached route breaks, the client falls back and fetches the current working entry from the index.
 
 ### 11.2 Skills are derived workflow layers with a separate fee
-
-> Superseded by §33/§34 (2026-10-24): the 60 / 30 / 10 split and 90 / 10 skill split (now 60 / 30 / 5 / 5 and 90 / 5 / 5, no holder payout).
 - **What a skill is:** a derived workflow layer indexed on top of routes (multi-step workflows learned and published by nodes as they work, not an external skills marketplace).
 - **Separate fee:** fetching a skill's workflow definition carries its own **skill fee** set in dollars by the skill's author, paid only when an agent fetches that skill and split **90% to the skill author, 10% to the nodes**.
 - **Detail fee split (60 / 30 / 10):** because skills have their own fee, each route detail fee splits cleanly **60% to the contributor** whose route entry was fetched, **30% to the website** (held in domain escrow for the relying party to claim per transaction later), and **10% to the nodes and verifiers**.
 
 ### 11.3 Token allocation (50 / 30 / 10 / 10), routed default AMM LP, and burned slashes
-
-> Superseded by §33/§34 (2026-10-24): the 10% FDRY migration airdrop (moved into a 20% rewards reserve, and no FDRY airdrop) and the treasury milestones (now counting only unlinked, audited payers).
 - **Supply (1,000,000,000 UNB minted once at launch):**
   - **50% public pool** at launch;
   - **30% Treasury** (covering team and investors, vested);
@@ -491,11 +456,23 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - **Market maker / LP revenue:** the Settlement contract converts every USDC payment into UNB through the **routed default AMM pool**. As the launch liquidity provider (market maker), Unbrowse earns the pool's trading fee on every settlement conversion and cash-out, alongside the 30% Treasury allocation and any nodes or routes it operates.
 
 ### 11.4 Diagrams and paper structure
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
-
 - **Figure 2 (Proposition diagram):** shows **Supply side** vs **Demand side**, the three angles (**Issuing/contributing** routes & skills, **Operating the agent** node with local cache and session, **Receiving as the relying party** where the website serves the call and claims its per-transaction payout from the Settlement contract), and **Verifiers + UNB staking** (random staked panels re-test routes; honest checks earn from the 10% node share, faults burn stake).
 - **Figure 5 (Flywheel diagram):** shows **Supply**, **Demand**, and **Monetisation touch points** (detail fee 60/30/10, separate skill fee 90/10, opt-in site execute fee 90/10, and routed AMM pool conversion).
 - **Annex A:** hypothetical mathematical models (energy-based ranking, contributor utility, binomial panel probabilities, breakeven inequality) live in an Annex so the main paper stays readable.
+
+## 13. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
+
+A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
+
+Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.)
+
+Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
+
+- The node's browser keeps a persistent per-site profile (`~/.unbrowse/profiles/<host>`), so reputation accumulates across mints: a warm profile passes doors a fresh one is challenged on.
+- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge.
+- Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
+- The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
+- Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
 
 ## 12. Chain → node storage, passive indexing, protected sites (2026-10-17)
 
@@ -516,26 +493,10 @@ These economics supersede earlier fee and allocation descriptions; the node role
 - **Protected sites (e.g. Cloudflare).**
   - They are learned in the owner's own browser, where the check is already passed. The route is marked "protected".
   - Calls go out from the calling node's own browser context, carrying only that domain's cookies.
-  - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
+  - If the site challenges, the call runs inside the browser and any human challenge goes to the person. The node never solves CAPTCHAs.
   - A site can opt out; its routes then leave the next root.
 
-## 13. Sites behind bot protection, as implemented (2026-10-17; source: whitepaper §7, PRD FR-27 and FR-27a)
-
-A site behind bot protection such as Cloudflare's is learned in the owner's own browser, where the check has already been passed. The route is marked "protected".
-
-Calls to a protected route go out from the calling node's own browser context, with that browser's network profile and only that domain's cookies, as the page itself would send them. If the site challenges, the call runs inside the node's browser, and a human challenge goes to the person. The node never solves CAPTCHAs and uses no CAPTCHA-solving service. (An earlier amendment allowing a paid solver when no human is present is withdrawn, 2026-10-17: the SISTIC run passed Queue-it and Turnstile without one, so the design needs none.) *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
-
-Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile, Stripe 3DS; paid order 2026-10-17):
-
-- The node's browser keeps a persistent per-site profile (`~/.unbrowse/profiles/<host>`), so reputation accumulates across mints: a warm profile passes doors a fresh one is challenged on.
-- Chrome's own `--disable-blink-features=AutomationControlled` is set (a browser setting, not a spoof); it is what lets a Turnstile checkbox pass without a challenge. *(Superseded by §32, 2026-10-24: the reference implementation can now pass bot challenges without a person; see there.)*
-- Plain HTTP first, always: the minted session (cookies, `cf_clearance`, queue tokens, rolling `x-csrf-token`) carries the calls, and the browser is only re-entered when the site insists.
-- The bank's 3DS OTP step is itself API-callable: the issuer's ACS (CardinalCommerce) accepts the code as a plain HTTP form POST; only the final cres handoff needs the live page. Wallet payments (Apple Pay / Google Pay) remove the OTP structurally: the device biometric is the SCA.
-- Routes self-heal across site drift: on failure the browser re-walks the root page with capture on (two passes, so the capture sidecar is attached before the page's own requests fire), the chain is recomputed from that sighting, and the call retries once.
-
 ## 14. Paid in dollars, staked in UNB: self-sustaining with a token flywheel (owner approved 2026-10-18; supersedes "every payment converts into UNB")
-
-> Superseded by §33/§34 (2026-10-24): the 0.5% pool fee (now 4%, 3% at 20,000 daily agents), and also the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d).
 
 **Payouts**
 - Contributor (60% of detail fees), website (30%) and skill author (90% of skill fees) are paid in **USDC** by default. Any of them may opt to receive UNB, bought through the pool at settlement.
@@ -592,7 +553,6 @@ Implementation notes, all proven live on SISTIC (Queue-it, Cloudflare Turnstile,
 | Cold start | Reserve bounded and time-limited |
 
 ## 15. Transacted in UNB; skill calls; free and open source; every site (owner, 2026-10-18, later the same day; supersedes the USDC payouts in §14)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6), and UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9).
 
 Owner: "people transact in UNB: you pay in UNB after you earn it, or you can just pay for it right off the bat", "you can make money / UNB to use it later", "it's 100% free and open source", "it works for every site", "skills should be a separate call because they're not always called with the API details", and on sign-in "it's wallet based for identity, but if Privy is used we can send to their emails".
 
@@ -625,12 +585,10 @@ Owner: "people transact in UNB: you pay in UNB after you earn it, or you can jus
 3. Whitepaper Draft 41, Phase 1 spec Draft 35 and Economy Draft 28 still describe USDC payouts and "skill fee"; they need a pass.
 
 ## 16. Precedents: Sia, and how other networks made their token the one you need (research note, 2026-10-18; no rule changes)
-> Superseded by §33/§34 (2026-10-24): the old supply table is replaced by 50% public pool / 30% treasury / 20% rewards reserve, the FDRY 10% having moved into the reserve (C4), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6).
 
 Owner asked: what made Sia work, why forks didn't beat it, what its business model was, and which protocols made their token the one token and stopped the network being copied.
 
 ### 16.1 Sia
-> Superseded by §33/§34 (2026-10-24): the old supply table is replaced by 50% public pool / 30% treasury / 20% rewards reserve, the FDRY 10% having moved into the reserve (C4).
 
 - **What worked.**
   - Storage contracts the chain enforces: a host locks collateral in SC, proves at the end that it still holds the data, and loses the collateral if it can't.
@@ -657,7 +615,6 @@ Owner asked: what made Sia work, why forks didn't beat it, what its business mod
 | Paid in SC | Paid in UNB, earned or bought, and staked in UNB (§15, §17). This brings back Sia's demand risk; see §16.3 |
 
 ### 16.2 Other networks: what made the token required, and what a fork cannot take
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
 
 | Network | Token required for | What a fork cannot take | Lesson |
 |---|---|---|---|
@@ -673,7 +630,6 @@ Owner asked: what made Sia work, why forks didn't beat it, what its business mod
 **The pattern.** The token became the one token where (1) the network's asset cannot leave without the token's holders, and (2) earning needs the token locked against that asset. Being the payment currency alone (SC, STORJ) does not do it: customers route around it through wrappers.
 
 ### 16.3 What it means for UNB
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6).
 
 - **(1) The asset can't leave without the network.** Route details are encrypted per version and their keys are split 3-of-5 among staked nodes (§6.3, §12), so a fork gets the code and the public listings but has to buy the details (§7d). Opted-in sites admit only this network's receipts (§5.1). This is the line between UNB and GRT: keep details encrypted and released only against a voucher.
 - **(2) Earning needs locked UNB.** The earning cap (stake ÷ k, §14, §17) and the auto-staked service share that vests over 30 epochs make leaving costly, as Sia's collateral and Filecoin's pledge do.
@@ -689,7 +645,6 @@ Owner asked: what made Sia work, why forks didn't beat it, what its business mod
 - **Public framing.** Cite Filecoin's pledge, Livepeer's work stake, Helium's dollar pricing and Sia's contracts as precedents for the design. Describe copy-resistance as freshness, encrypted details and paid websites; never as a strategy against forks or for the token price.
 
 ## 17. Prices set in UNB; stability re-derived (owner, 2026-10-18; answers §15 open questions 1 and 2)
-> Superseded by §33/§34 (2026-10-24): UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9), and $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6).
 
 Owner chose: prices are **set in UNB**, and the stability argument is **rewritten honestly** for UNB payouts.
 
@@ -741,7 +696,6 @@ Owner chose: prices are **set in UNB**, and the stability argument is **rewritte
 **Supersedes:** §14's dollar-priced detail fees, its USDC payouts (already replaced by §15), "stake valued at the time-weighted price" in the cap, the "Why it is stable" bullets, and the "Wash trading" and "Price crash" rows of the §14 checks. §15's open item 3 (bringing the papers up to date) is done in the same pass as this section.
 
 ## 18. Network walkthrough, roles and launch posture (meeting, 2026-10-19; no rule changes)
-> Superseded by §33/§34 (2026-10-24): the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6), and UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9).
 
 From a whiteboard session with an outside advisor. Diagram redrawn as `brand/assets/diagram-network-abcd.svg` and README §6.0; the site's `/network` carries the same picture without naming the chain.
 
@@ -772,7 +726,6 @@ The advisor's point: they're "two different functions" and the copy has to make 
 - **Formal check found the pilot's likeliest exploit:** see §19.
 
 ## 19. Cost-floor top-ups pay only randomly assigned work (owner, 2026-10-19; amends §14 cost floor and reserve)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
 
 Found by the Lean proofs in `formal/UnbEconomy.lean` (`wash_free_with_service_capture`, `reserve_drain`, `reserve_drain_rounds`; fix: `fix_no_profit`, `fix_loss_replay_part`).
 
@@ -797,21 +750,16 @@ A self-payer that owns the route and the site and runs the nodes it chooses to p
 **Parameters:** ρ (proposed 50% of the network share), and the seed used to place key-share holders.
 
 ## 20. Tokenomics meeting: dollars on screen, delegated stake, launch guardrails (owner, 2026-10-19)
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6).
 
 Source: Granola notes "Tokenomics and utility insights" (19 October 2026, AI-summarised; it writes UNB as "UMB"). Owner's decisions on the points where the notes conflicted with §§14–19 are marked **Decided**.
 
 ### 20.1 Paying: dollars on screen, UNB underneath
-> Superseded by §33/§34 (2026-10-24): UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9).
-
 - **Decided:** prices stay **set in UNB** (§17 stands). Earners stay **paid in UNB** (§15 stands).
 - **Decided:** builders and enterprises fund in dollars, by card or USDC. The node **buys the UNB it needs automatically** through the pool. This was "recommended, not decided" in §17 and is now the design.
 - **Decided:** apps and docs show prices and balances as **dollar estimates** at the pool's time-weighted price, labelled as estimates. UNB is the settlement layer.
 - **Honest limit:** the notes' "builders never think about UNB fluctuations" is the aim of the interface, not a property. With prices set in UNB, a call's dollar cost moves with UNB until contributors reprice (§17). Budgets and agent caps can be entered as dollar estimates and are converted when set. Never claim stable dollar prices.
 
 ### 20.2 Delegated stake (decided; parameters proposed)
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
-
 Agreed as the answer to the seeding and trust problem: a new contributor or verifier can be backed by others' stake.
 - **What delegation does:** any staked node may accept delegated UNB. Delegated stake counts, with the node's own, toward:
   - its earning cap: E ≤ a + (S_own + S_delegated) / k;
@@ -830,8 +778,6 @@ Agreed as the answer to the seeding and trust problem: a new contributor or veri
 - **Legal:** a share of earnings for delegated stake is a yield. The Singapore legal opinion must cover delegation before launch.
 
 ### 20.3 Launch guardrails
-> Superseded by §33/§34 (2026-10-24): the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6).
-
 - **Decided:** **no buyback and no price floor** (unchanged). The notes' buy-back guardrail is not adopted. It stays an idea pending the action item below. The earlier Foundry launch needed a buyback of about $1.5M, which consumed significant runway.
 - **Decided:** a market maker at launch **provides liquidity only**: two-sided quotes and pool depth, disclosed. It **never generates volume**, and there is no coordinated buying (whitepaper §18, "Promotion"). The notes' "~$20k of volume" plan is replaced by this.
 - **Internal planning figures (never public):** about $1M market cap at launch; the company holds the 30% treasury going in; VC outreach is deprioritised for now.
@@ -843,14 +789,11 @@ Agreed as the answer to the seeding and trust problem: a new contributor or veri
 - **Route discovery fee:** "enterprises pay to be discoverable on-chain, then earn from traffic". Read consistently with the spec, an enterprise publishes its own routes, paying the gas to commit them, and earns as contributor (60%) and as the website (30%). Any separate listing fee must never buy ranking. To be specified.
 
 ### 20.5 Action items
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
-
 1. **Legal:** check Singapore precedent on token buy-back guardrails, and add delegated-stake yield and market-making terms to the legal opinion's scope.
 2. **Delegated stake:** specified above. Contract functions and build gates in the Phase 1 spec; proofs in `formal/`.
 3. **Dollar-facing interface:** auto-buy UNB from a card or USDC balance, with dollar estimates throughout the node app (PRD).
 
 ## 21. Friction review in Lean (research note, 2026-10-19; one proposal for the owner)
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6).
 
 Where honest participants pay in money, capital or time under §§14–20, proved or computed in `formal/UnbEconomy.lean` §9. The numbers are model results in dollars at a steady price, not measurements.
 
@@ -890,7 +833,6 @@ Each wait is a guard against a specific attack (§9, §19, §20). The pilot shou
 **Decide:** whether to adopt "lock, don't lapse" (item 1). If adopted, it amends §14's "after that they roll into the nodes' budget".
 
 ## 22. Earning cap removed (owner, 2026-10-19; supersedes the §14 cap, §17 and §20.2 where they use it, and §21 item 1)
-> Superseded by §33/§34 (2026-10-24): the protocol anti-copy quota was removed along with the free allowance, minimum deposit and breadth stake, and contributors price bulk buying instead (C8, §7d), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
 
 Owner: "remove earnings cap", after the friction review (§21) showed it costs a successful newcomer most of its first year's earnings.
 
@@ -924,7 +866,6 @@ Owner: "remove earnings cap", after the friction review (§21) showed it costs a
 **Parameters removed:** k as the earning-cap divisor (k = 3 remains only as the verifier bar), the free allowance a, and the 30-day hold.
 
 ## 23. Arbitrary caps removed (owner, 2026-10-19: "remove these arbitrary caps", "all of them")
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
 
 With the earning cap (§22), four more caps go. Each is listed with what changes, stated plainly.
 
@@ -950,19 +891,14 @@ Say if any of these should go too.
 **Removed parameters:** `panelWeightCapBps`, `minSelfStakeBps`, `minOperators`, `maxOperatorShareBps`, the per-payer rating cap.
 
 ## 24. Stake gates capacity, never earnings; on-chain writes paid in UNB (owner, 2026-10-19)
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and the proposed 10% relayer margin was replaced by an open margin counted $0 (C13).
 
 Owner: nodes that earn or serve must stake; stake "scales proportionate to discovery and by proxy earnings"; on-chain writes are paid in UNB, to the relayer at cost plus a margin.
 
 ### 24.1 The principle
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - **Stake buys capacity to do paid work. It never holds back earnings.** A node with too little stake cannot take on more work (list more routes, hold more routes, relay or index more), but everything it has earned is paid in full at settlement (§22 stands).
 - This is how storage networks bind the token to their asset: Filecoin pledges per sector stored, Sia locks collateral per contract (§16). It brings back §16's second condition, that earning needs the token locked against the asset, without the earning cap's newcomer losses (§21).
 
 ### 24.2 Who stakes, and how much
-
-> Superseded by §33/§34 (2026-10-24): listing and holding pledges (now one network-priced entry bond per agent), and also passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
 - **Listing a route (discovery).** Every entry a node makes discoverable in the live set needs a **listing pledge** P_list, locked while the entry is live (proposed: worth $1 per entry, dollar-anchored at the pool's TWAP).
   - A node's stake therefore scales with how much it makes discoverable, and so, indirectly, with what it earns.
   - The pledge is released, after unbonding, when the entry leaves the live set.
@@ -989,8 +925,6 @@ Owner: nodes that earn or serve must stake; stake "scales proportionate to disco
 - The write fee also prices out spam, which committing a route's gas used to do (§5).
 
 ### 24.4 Consequences
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and the proposed 10% relayer margin was replaced by an open margin counted $0 (C13).
-
 - **What holds UNB:**
   - listing and holding pledges, which grow with the map (a million live entries at $1 is about $1M of locked UNB, plus holdings);
   - verifier stake and stake for risky work;
@@ -1005,13 +939,10 @@ Owner: nodes that earn or serve must stake; stake "scales proportionate to disco
 **Parameters (proposed, set from the pilot):** P_list ($1 a listed entry), P_hold ($0.10 a held route), relay and index capacity per staked dollar, the relayer margin (10%), and the unbonding period for released pledges (U, as for delegation).
 
 ## 25. Onboarding, the on-chain registry and ERC-8004 in detail (owner, 2026-10-19)
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and the FDRY airdrop promise was removed and its 10% is in the rewards reserve (C4), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
 
 Owner: sponsored gas and delegated staking for newcomers, small seeded amounts so they can stake and call; skill calls need no cap; solve the registry gaps with precedent or Arc-native features.
 
 ### 25.1 Onboarding: usable, never sellable
-
-> Superseded by §33/§34 (2026-10-24): trial credits paying holders (credit calls now pay nobody) and reserve-lent stake for any newcomer (bonds now lent only to named partners), and also the FDRY airdrop promise was removed and its 10% is in the rewards reserve (C4), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
 Random airdrops of liquid UNB are not used. Every fake identity is one more ticket, and farmers sell at once; the large airdrops that went partly to farmers (Arbitrum, LayerZero) are the lesson. What newcomers get can be used for the network but not sold.
 
 1. **Sponsored first writes.** A new identity's first writes (registering its node, its first deposit) are gas-sponsored. Precedents: Circle Gas Station, which is Arc-native and already in the default passkey wallet; ERC-4337 paymasters; Cosmos fee grants.
@@ -1039,8 +970,6 @@ The cap on skill-call payouts per payer and author is removed. The self-payment 
 - **Snapshot sync.** Arc caps `eth_getLogs` at 10,000 blocks. A new node starts from a registry snapshot at some epoch, published by any index node and checked against that epoch's root, then reads only newer logs. Precedents: Ethereum checkpoint sync, Bitcoin assumeutxo.
 
 ### 25.4 ERC-8004, used as the standard defines it
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - **Identity:** one ERC-8004 identity (an ERC-721 `agentId`) per **wallet**. Agents are not registered individually: an agent key is authorised by the wallet with a cap and expiry, so a call traces agent key → wallet → identity.
 - **On-chain metadata** (`setMetadata`) holds the node's libp2p peer ID and addresses, so finding a node needs nothing off-chain. Keys: `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`.
 - **Registration file** (`agentURI`): `services` lists each node's libp2p endpoint and, optionally, an MCP endpoint, so other ERC-8004 tools can find Unbrowse nodes. `supportedTrust: ["reputation", "crypto-economic"]`.
@@ -1057,16 +986,11 @@ The cap on skill-call payouts per payer and author is removed. The self-payment 
 **Parameters (proposed):** sponsorship budget per epoch; seed stake per node; recall window; taper rule; trial credit per identity and budget per epoch; the size of the personhood bonus.
 
 ## 26. Values: epoch, onboarding, holder lookup (owner confirmed, 2026-10-19; the pilot may tune them)
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
 
 ### 26.1 Epoch
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
-
 - **Epoch = 24 hours.** The 7-day challenge window is 7 epochs; unbonding and auto-stake vesting (30 epochs) are 30 days.
 
 ### 26.2 Onboarding (§25), sized against the reserve
-
-> Superseded by §33/§34 (2026-10-24): the starter pledge (removed, and bonds lent only to named partners), and also passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
 At an illustrative $1M launch market cap, the 10% reserve is about $100k, and it also pays cost-floor top-ups for up to 24 months. So onboarding must be cheap per newcomer, and spent help must be small. Seed stake is lent, not spent.
 
 | Parameter | Value | Why |
@@ -1084,8 +1008,6 @@ At an illustrative $1M launch market cap, the 10% reserve is about $100k, and it
 Rough reserve use over 24 months at these budgets: about $51k spent on sponsorship and credits, plus up to $30k lent out as seed stake at any time. The rest covers cost-floor top-ups. If the launch value is lower, scale the budgets down with it.
 
 ### 26.3 Holder lookup (answers README §6.1 L-Q4 and L-Q5; Rach may refine the implementation)
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - **L-Q4, hash-table records.**
   - Provider records last 2 epochs and are refreshed every epoch, after the go-libp2p Kademlia defaults (48-hour validity, roughly daily re-provide).
   - Return up to 20 providers (k = 20).
@@ -1101,15 +1023,12 @@ Rough reserve use over 24 months at these budgets: about $51k spent on sponsorsh
   - Only panels can challenge, so nobody can grief holders with spam challenges.
 
 ## 27. The lean design: let the market select on reputation (owner, 2026-10-20; supersedes the mechanisms listed below)
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and the old supply table is replaced by 50% public pool / 30% treasury / 20% rewards reserve, the FDRY 10% having moved into the reserve (C4), and UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9), and the 0.5% pool fee was replaced by 4% dropping to 3% at 20,000 daily agents (C6), and $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9).
 
 Owner: "so much bloat in the design where the free market could just naturally select based on rep. Parallel the world more and remove the fluff."
 
 This section is the canonical design. Where an earlier section conflicts, this one wins. Each step is listed with its real-world parallel.
 
 ### 27.1 The whole protocol in six steps
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
-
 1. **List.** A node publishes a route (or skill) by paying a write fee in UNB, relayed (§24.3), and a refundable **listing pledge** ($1 at TWAP, §24).
    - The commit/reveal event carries the description and response shape (§25.3).
    - The first to commit an identical body is credited.
@@ -1137,8 +1056,6 @@ This section is the canonical design. Where an earlier section conflicts, this o
    - *Parallel: bad sellers sink; fraud loses the deposit.*
 
 ### 27.2 Holders
-
-> Superseded by §33/§34 (2026-10-24): the holders' 10% and the per-route holding pledge (holders are now bonded agents, unpaid until decided).
 - Nodes **choose** which routes to hold. A holder locks a holding pledge ($0.10 per route) and is paid the 10% on fetches it serves.
 - A route version's key is split 3-of-5 among the five pledged holders closest to H(route id ∥ version). They also store the body, so a client computes whom to contact from chain data (§25.5).
 - When a holder leaves, the next-closest pledged node takes its share. The key is re-dealt only when the set changes.
@@ -1151,8 +1068,6 @@ This section is the canonical design. Where an earlier section conflicts, this o
 - **No protocol failure cap.**
 
 ### 27.4 Self-payment (fake volume, fake ratings)
-
-> Superseded by §33/§34 (2026-10-24): the 60 / 30 / 10 bounds (now ≥ 40% / ≥ 10% / the 5% burn, and never free).
 - Paying your own route from another wallet loses the website's 30% on any site you don't own, plus the holders' 10% unless you also run its holders. That is at least 30% of every fake fee on a real site.
 - Ratings from such a payer count only as far as its record does.
 - On your own domain it is cheap, but it only boosts your own site's routes.
@@ -1164,12 +1079,10 @@ This section is the canonical design. Where an earlier section conflicts, this o
 - The cost floor c_net, the replay floor ρ, reserve top-ups, and "top-ups fund random work" (§19).
 - Availability challenges (§26.3); unreliable holders lose reputation instead.
 - The ERC-8004 Validation Registry use; the failed-call cap; the published breadth signal.
-- Removed: delegation inside the protocol (§20.2); anyone may build "back a node for a share of its earnings" on top.
+- Delegation inside the protocol (§20.2): anyone may build "back a node for a share of its earnings" on top.
 - The panel-weight analysis as part of the design (the arXiv paper may keep it as related analysis).
 
 ### 27.6 Kept
-
-> Superseded by §33/§34 (2026-10-24): the starter pledge, credit calls paying holders and the 0.5% pool fee, and also the old supply table is replaced by 50% public pool / 30% treasury / 20% rewards reserve, the FDRY 10% having moved into the reserve (C4), and UNB-count pricing was rejected on 16 Oct and replaced by dollar prices that settle in UNB (C9).
 - Fixed supply of 1B UNB, minted once (50/30/10/10); no buyback, no price floor, no yield for holding; slashes and forfeits burned.
 - Prices set in UNB, dollars on screen with auto-buy (§20.1); 0.5% pool fee; treasury milestones; partner allocation from the treasury.
 - Write fees through relayers (§24.3); listing and holding pledges (the reason to hold UNB, §24); payouts never depend on stake.
@@ -1183,16 +1096,12 @@ This section is the canonical design. Where an earlier section conflicts, this o
 - Epoch = 24 hours, used only for timing (withdrawals, unbonding, onboarding windows).
 
 ### 27.7 What it costs, honestly
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - **Wrong but well-formed data** is caught only by callers' own checks and ratings; nobody re-runs calls independently.
 - **Ratings can be bought** with real fees on real sites.
 - **Holders** are policed by reputation, not proofs.
 - **In return:** a contract with five jobs (deposits, vouchers and receipts, claims, pledges, write relaying), far fewer ways to attack it, a design you can explain in a minute, and a pilot that can start much sooner.
 
 ### 27.8 Details filled in while writing the papers (proposed, 2026-10-20; owner to confirm)
-> Superseded by §33/§34 (2026-10-24): $0.0001 a fetch was replaced as the illustrative price by the recommended client default of 1c ($0.01) per fetch, not a protocol rule (C9), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 §27 doesn't settle these. The papers use the values below, and each one is marked proposed.
 - **Receipt lines name the holders that served them** (`servedBy`, the three whose key shares were used), so the 10% goes to the nodes that actually served.
 - **Vouchers count `lines` and `passedLines`.** This is what makes each payer's failure rate public.
@@ -1239,7 +1148,6 @@ Run: `sh formal/run_mc.sh` (38 proofs, then 450,000 random scenarios through the
 5. **Credit crowd-out.** A farmer can take most of the $20 a day and shut out honest newcomers. **Options:** personhood for credits, a lottery, or paying holders for credit calls only after the newcomer pays for something itself.
 
 ## 29. Fixes from the real world for the §28 findings (proposed 2026-10-20; owner to confirm)
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
 
 Owner: "how do we solve that by paralleling irl". Each fix copies what markets already do. Tested where possible in `sim/market_mc.py` (E8, E9); tables in `sim/RESULTS.md`.
 
@@ -1269,15 +1177,11 @@ Owner: "how do we solve that by paralleling irl". Each fix copies what markets a
 
 ## 30. Pledges scale with earnings; stake is pass/fail (owner, 2026-10-21; amends the pledge amounts of §24 and §27)
 
-> Superseded by §33/§34 (2026-10-24): all of it: listing and holding pledges, withholding, demotion and top-ups are replaced by the entry bond, and also passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5), and the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2).
-
 Owner (Lewis), with stif, 2026-10-21: every pledge was a fixed dollar amount, so UNB locked was the number of entries times $1, not the value moving through them. A route earning $1,000 a month was backed by $1. Agreed in chat: a linear pledge with no tiers; stake as a pass/fail bar, never a ranking weight; under-staked routes keep earning; the papers say plainly that the bigger pledge is a lock, not extra security.
 
 Where the chat assumed mechanisms that §27 removed (verifier panels, delegation in the protocol), this section applies the rule to the lean design and records the rest for the owner (§30.8).
 
 ### 30.1 The listing pledge
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - **Rule:** for each listed entry or skill e, in each epoch,
 
   `P_list(e) = max(P_floor, k × E_W(e))`
@@ -1296,8 +1200,6 @@ Where the chat assumed mechanisms that §27 removed (verifier panels, delegation
 - More stake than the requirement does nothing. Capital cannot outrank a better route.
 
 ### 30.3 Under-staked entries keep earning
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - **Withheld share s = 50%.** While an entry's pledge is below its requirement, half of each claim the contributor makes for it goes into that entry's own pledge, up to the shortfall. The rest is paid as usual.
   - The withheld UNB is still the contributor's: locked, released after unbonding (30 epochs) when the entry leaves the live set or when the requirement falls below it, and never forfeited except for provable fraud like any pledge.
   - Nobody needs capital up front. A contributor may also top up from its own balance at any time (auto-buy).
@@ -1316,20 +1218,14 @@ Where the chat assumed mechanisms that §27 removed (verifier panels, delegation
   - **Honest consequence:** a fast-growing route facing a close, staked rival must lock one month of its earnings within 14 days to keep the default, from the withheld half or its own pocket.
 
 ### 30.4 Top-ups
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - Anyone may add UNB to any entry's pledge (`topUpPledge`). It counts toward the requirement, is refunded to whoever added it when released, and is burned with the pledge on provable fraud.
 - Sharing the entry's earnings with whoever topped up is not in the protocol (§27.5 removed delegation); anyone may build it on top.
 
 ### 30.5 Holding pledges, same rule
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - For each holder h and each route r it holds: `P_hold(h, r) = max($0.10, k × H_W(h, r))`, where H_W is what h claimed as holder of r over the last W epochs; k = 1, W = 30.
 - The same withheld share (50% of the holder's claims for r, up to the shortfall), the same 14-epoch grace, and the same demotion: past grace, the client fetches from fully pledged holders of r first, when at least 3 of them answer. An under-staked holder is never removed from the five; it is only asked last.
 
 ### 30.6 Honesty: the big pledge is a lock, not extra security
-> Superseded by §33/§34 (2026-10-24): per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 - Forfeits cover provable fraud only (§27.1 step 6). A route that merely breaks keeps its pledge.
 - So a bigger listing pledge does **not** protect callers more. Callers are protected because they pay only for uses that passed, and because bad routes stop being picked.
 - What the scaled pledge does is take UNB out of circulation in proportion to paid use: locked value grows with traffic, not with the entry count (Lean: `pledge_monotone_in_earnings`, `total_pledge_at_least_k_earnings`).
@@ -1339,8 +1235,6 @@ Where the chat assumed mechanisms that §27 removed (verifier panels, delegation
 - Provable fraud only: two conflicting signed statements, or a published body containing a credential. Forfeits are burned.
 
 ### 30.8 Not applied: verifier stake and in-protocol delegation (for the owner)
-> Superseded by §33/§34 (2026-10-24): passive stake-to-earn was removed, so delegated stake and auto-staked shares are gone, holding UNB pays nothing, and staking means stake to verify and earn from usage (C11, §27.5).
-
 The chat assumed the Draft 47 design, where staked verifiers checked calls in panels and delegated stake shared earnings. §27 removed both on 2026-10-20. So this section does not bring them back.
 - **Verifier stake, if independent checking returns** (for example as §28.2 option (a)). The rule, ready to use:
   - Each verifier v locks `S_v ≥ max(S_floor, (σ / m) × V_W(v))`.
@@ -1356,8 +1250,6 @@ The chat assumed the Draft 47 design, where staked verifiers checked calls in pa
 - **Owner to decide:** bring back staked checking (and with it this rule), or keep the lean design, where there is no verifier stake and security rests on paying only for passed uses, reputation and fraud forfeits.
 
 ### 30.9 What it changes, worked example
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 10,000 live routes; $1M a month of route calls; 60% to contributors ($600k a month), 10% to holders ($100k a month), five holders per route.
 
 | | Before (§27) | After (§30) |
@@ -1373,7 +1265,6 @@ The chat assumed the Draft 47 design, where staked verifiers checked calls in pa
 **Parameters (proposed, set from the pilot):** k = 1, W = 30 epochs, P_floor = $1, holding floor $0.10, s = 50%, grace 14 epochs, similarity margin 0.05 of reputation. If checking returns: σ = 3, m = 2, S_floor = $10.
 
 ## 31. Private payments: anonymous mode after the pilot, records proven in zero knowledge later (proposed 2026-10-24; owner asked for it to be written up; details for the owner to confirm)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
 
 Owner, 2026-10-24, after reviewing zkAPI: "can we redesign everything to use zkapi?", then "is this the better design though", then "okay yes" to writing up the staged version below.
 
@@ -1388,8 +1279,6 @@ Background: zkAPI (Ethereum Foundation with the Open Anonymity Project, Ethereum
 - No change to §27. The pilot exists to measure reputation (pilot plan measures 5–7, 11), and anonymous payers would make those numbers unmeasurable.
 
 ### 31.3 Stage 2: anonymous mode (proposed, after the pilot's go/no-go is met)
-> Superseded by §33/§34 (2026-10-24): the old split paying nodes or holders a share is replaced by 60/30/5/5 (contributor / site escrow / buy-and-burn / platform) with no holder payout, and skill calls and execute prices split 90/5/5 (C1, C2), and per-route pledges were replaced by one refundable entry bond per agent priced by the network (C3, §33.2).
-
 A payer may choose to pay from a shielded note instead of a public deposit. Real-world parallel: paying cash. The shop serves you, but gives no refund without a receipt and no weight to your review.
 - **Deposit.** The payer deposits UNB into a shielded pool in Settlement; the note's commitment goes into an on-chain Merkle tree.
 - **Fetch.** For each detail fetch the payer's node proves, in zero knowledge: the note is in the tree; ticket i is covered, (i + 1) × price ≤ deposit; and the rate-limit share and nullifier for ticket i are computed correctly. A holder checks the proof off-chain against the current root and releases its key share. Nothing goes on-chain per fetch.
@@ -1425,907 +1314,6 @@ Owner chose to disclose rather than change the implementation: "2" (disclose), t
 - **What changed.** The papers said the node never solves CAPTCHAs, never forges what a browser would report, and hands every human check to the person. The reference implementation now can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Those claims are removed everywhere.
 - **Disclosure wording** (use it as is): the reference implementation can pass bot challenges without a person, including through a third-party solving service, and its browserless client presents a browser-like network handshake. Sites may treat both as circumventing their access controls, and whether that is lawful is a question for counsel.
 - **Where it is disclosed:** whitepaper §3, §5 (sign-up), §8, §14, §16, §19; Phase 1 spec; README §8, §15 and the bot-protection note; PRD US-012a and FR-27/27a; investor memo; arXiv paper (node section and limitations).
-- **Carried into the 24 October papers** (staging merged into the Draft 54 branch, 2026-10-24): whitepaper Draft 54 §3, §8 (including sign-up; the list above says §5, but sign-up sits in §8), §14, §16, §19; the arXiv source, regenerated from it; Phase 1 spec Draft 46; README; PRD US-012a, FR-18d, FR-27/27a and the fallback rule in §9; investor memo §1, §4 and a new risk in §10. Economy Draft 42 and the one-pager make neither claim. The economy decisions that were §32–§35 on the Draft 54 branch are now §33–§36.
 - **Kept as history:** the 17 October SISTIC run used no solving service. That statement describes that run only.
 - **Legal review.** Added to the pre-launch legal scope alongside the token: passing bot protection without a person may breach site terms, and some jurisdictions restrict circumvention of access controls.
 - **Still the owner's to weigh:** this sits against paying sites 30%, identifying agents under Web Bot Auth, and credible neutrality. The alternative, keeping challenge passing off the protocol path so that challenges go to a person, would let the earlier claims stand again.
-
-## 33. Economy decisions of 24 October 2026 (Steve decided, Lewis approved; supersedes the parts of §11, §14, §24–§27 and §30 marked "Superseded by §33")
-
-Steve (stif), who owns economy decisions, made these calls on 2026-10-24 at 02:03 SGT; Lewis approved ("go ham"). These were first written into whitepaper Draft 50, Phase 1 spec Draft 45 and economy Draft 38; whitepaper Draft 54 and economy Draft 42 now carry them. Values marked *proposed* are for the pilot to tune. Worked numbers and fake-agent checks: "Staking: per-agent entry bond, with fake-agent checks" (24 Oct 2026).
-
-### 33.1 The decisions
-
-1. **Detail-fee split 60 / 30 / 5 / 5:** contributor / site escrow / buy-and-burn / platform. **No holder payout.** `Split.sol`, the whitepaper and the blogs must match. The old 60 / 30 / 10 split (10% to holders or nodes) is gone; the holders' 10% of §27 is removed (C1).
-2. **Skill calls and opt-in execute prices split 90 / 5 / 5:** author or site / burn / platform. This follows the new split (C2). The settlement branch `feat/split-60-30-5-5` still carves a skill's 5% out of the contributor's 60%; code and papers must agree (§33.5 #2).
-3. **Pool fee 4%**, dropping to **3% at 20,000 daily active agents** (supersedes the 0.5% of §14 and §27.6) (C6). **Open against the company's flat 3% of all UNB volume (§35.1 #1, C7): both are in the papers, neither resolved.**
-4. **The 30% treasury unlocks on paid volume from unlinked, audited payers** (thirds at $100k / $1M / $10M a month of paid detail fees): fees from payers an audit cannot link to each other, the team or contributors. This fixes the insider wash-unlock, where insiders could pay themselves to reach a milestone. **Open (D1):** whether the team's 30% is this usage-unlocked treasury or a dev-wallet purchase locked at launch (§33.5 #6) (C5).
-5. **FDRY's 10% moves into the rewards reserve** (now 20%); **the FDRY airdrop promise is removed**. Supply: 50% public pool / 30% treasury / 20% rewards reserve (C4).
-6. **Per-route pledges removed, replaced by one refundable entry bond per agent, priced by the network** (rises with the join rate and proven fraud). Capacity grows with a clean record; recent earnings vest 14 epochs; proven fraud forfeits the bond and unvested earnings, burned. Proposed start $10. **Stake never ranks routes.** Rules in §33.2 (C3, C12).
-7. **Dates:** token launch **Thursday 29 October 2026**; product launch **Tuesday 3 November 2026** (replacing 23 and 26 October) (C24). Mon 26 Oct still appears in the launch folder name, the 22 Oct fact sheet and the Eden "ready Monday" CLI commitment: unresolved, flagged, not picked.
-
-### 33.2 The entry bond (proposed values)
-
-- **Who bonds:** an agent (ERC-8004 `agentId`) that lists routes or skills, or holds and serves them. Call-only nodes and websites bond nothing. One bond covers every entry the agent lists.
-- **Price rule, one reaction parameter:**
-  - B_t = max(F, B_{t−1} × (1 + α × (J_t − J̄_t) / J̄_t)), with **start B_0 = $10, floor F = $2, α = 0.125**.
-  - J_t = joins in epoch t + 10 × proven frauds in epoch t (one fraud counts as ten joins).
-  - J̄_t = mean of J over the last 30 epochs, at least 20.
-  - Within a wave, each join pays the price the wave has already pushed up, never less than the epoch's opening price. A quiet epoch lowers the price by at most 12.5% (the EIP-1559 base-fee shape), never below $2.
-  - Dollar-anchored, converted to UNB at the pool TWAP when posted.
-- **Capacity:** an agent's entries take paid calls up to **$2 a day in fees + 0.2 × clean fees**, where clean fees are fees from payers an audit cannot link to the agent, on uses that passed and finished vesting with no fraud. Over the cap, calls go to the next entry; the entry stays listed. Capacity is per agent across its entries. An agent always at its cap: $2/day for 14 days, about $8 by day 30, $73 by day 60, $619 by day 90 (doubles about every 8 days once vesting starts). A larger bond buys no capacity.
-- **Vesting:** each claim is withdrawable **14 epochs** after it is made. Vested earnings are never clawed back.
-- **Unbonding:** **30 epochs** after the agent leaves, longer than vesting, so fraud found late still finds the bond.
-- **Forfeit:** provable fraud (unchanged definition: two conflicting statements signed by the same key, or a published body containing a credential) forfeits the **whole bond and all unvested earnings on every entry of that agent**, burned. All its entries stop being live. **Fraud on one route of many costs the agent everything unvested**, so no route is disposable. An accidental credential leak counts as fraud, so the node must scan bodies before publishing.
-- **Ranking:** stake and bonds never enter ranking (§27.1 stands).
-
-### 33.3 Sybil economics (simulation, 20 organic joins a day)
-
-| Event | Result |
-|---|---|
-| +100 agents in one day | about $12.58 each ($1.3k locked); next day's price about $16 |
-| +1,000 in one day | about $41 each ($41k locked); next day about $73 |
-| +10,000 in one day | about $322 each ($3.2M locked); next day about $635 |
-| 3 proven frauds in a day | +18.75%, to about $11.88 |
-| Quiet, 5 joins a day | $10 → $5 in 7 days → $2 floor by about day 16 |
-
-- Splitting into N agents buys N × $2 a day of fresh capacity for N bonds: capacity per bond dollar is constant, so splitting gains nothing.
-- Credit calls pay nobody, so trial credits give a fake agent nothing to extract. Sponsored first writes go only to agents that post a bond. Self-paid volume does not grow capacity (unlinked payers only).
-- **Honest limit:** the bond is refundable, so a patient fake agent that never commits provable fraud loses only locked capital and price risk. It prices identities; it does not punish unprovable harm.
-
-**Partner onboarding (Eden, 4,000–5,000 agents; 4,500 used):** at launch J̄ is small, so a partner's agents are a Sybil wave to the rule. All 4,500 on day 1 lock about $675k (about $150 each); 500 a day for 9 days about $177k (about $39); **150 a day over 30 days about $86k, about $19 an agent**. Organic joiners also pay up to about $19 during such a ramp. The reserve may instead lend bonds to a named partner under a disclosed agreement, the partner liable for forfeits, recalled after 14 idle epochs, at most 30% of the reserve lent.
-
-### 33.4 What it supersedes
-
-- Replaced: §30 in full (listing and holding pledges scaled to earnings, withholding, demotion, top-ups) and the pledge amounts of §24 and §27.
-- Removed: the holders' 10% (§11.2, §27.2, §27.4) and credit calls paying holders (§25.1, §27.6), so **credit-funded calls pay nobody**.
-- Replaced: the starter pledge (§26.2, §27.6) by bonds lent only to named, disclosed partners.
-- The 0.5% pool fee (§14, §27.6): now 4%, 3% at 20,000 daily agents.
-- The FDRY migration airdrop (§11.3): removed; its 10% is in the rewards reserve.
-- Self-payment bounds (§27.4): on a site it does not own a faker loses ≥ 40%; owning route and site ≥ 10%; the platform owning both loses the 5% burn, which takes the rounding remainder, so paying yourself is never free.
-
-### 33.5 Open
-
-1. **Holding, serving and checking pay.** With the holders' 10% gone, nothing pays for holding and serving bodies and key shares, and no line pays a checker. Unpaid duty of the contributor, paid from its 60%, or a per-fetch price of its own? Who pays checkers? Open.
-2. **Code mismatch on 90 / 5 / 5.** The call is made (§33.1 #2); the settlement branch `feat/split-60-30-5-5` carves a skill's 5% out of the contributor's 60% instead; papers and code must agree.
-3. **Bond after a crash.** Posted bonds are fixed in UNB, so their deterrent shrinks when UNB falls. Re-price on top-up, or accept?
-4. **Fake-failure takeover (sim E3) is not fixed by the bond.** Fake failures come from payers, who post no bond (E3: 240 fake failures a day take the best entry from 96% to 2% of picks). The fix is §29.1: a failure counts in shared reputation only from a payer verified as a person, once per route per day. Still owner to confirm.
-5. **Proofs and simulation.** `formal/UnbEconomy.lean` restated for §33 on 24 Oct 2026: 50 theorems (split with burn ≥ 5%, `wash_never_free`, bond floor and reaction, capacity ignores stake, vesting and forfeit, `credit_pays_nobody`, `round_trip_cost` at 4%), Monte Carlo 0 mismatches. `sim/market_mc.py` is out of date: it still encodes 60/30/10 and per-entry pledges, both removed by §33; re-run for §33.
-6. **The team's 30% (Lewis to decide, not decided here).** Version A: the treasury unlocks with paid usage from unlinked, audited payers; disclose milestones, beneficiaries and audit method; counsel to say whether unlock-on-revenue is profit from others' efforts. Version B: the team buys through the dev wallet at launch and locks (said 20 Oct); disclose wallet, amount, price, lock and timing; it leaves the 30% treasury unowned and creates insider-buying exposure. Both cannot be true; the paper must state one.
-7. **What counts as an audited payer:** KYC, an attestation, or link analysis.
-8. **Vesting length:** 14 epochs vs 30; the fraud-detection window is not measured.
-9. **Counsel:** the Singapore opinion must cover the 5% buy-and-burn and the 5% platform share.
-
-## 34. Price and market (2026-10-24; Lewis: "write it down in all docs")
-> Superseded by §35 (2026-10-24, later the same day): the $15k a month cost, the 3% trading fee as company revenue and the FDRY 12-month reference replace the figures below, and 33.1 and 33.3 are restated exactly here.
-
-In the papers as whitepaper Draft 52 (§20, "Price and market") and economy Draft 40 (§16, §14). Comparables, charts and scripts: `sim/price_market/` (sources in `benchmarks.md`, accessed 2026-10-24). Company figures use the why-the-token v4.1 model (`sim/price_market/unit_econ_v41.py`: take 10.6% of fees with no own routes and 100% LP; relayer margin $0). No protocol rule changes.
-
-### 34.1 Decided or kept
-
-1. **Detail fee: no protocol default, free market, priced in dollars** by each contributor, and it settles in UNB. UNB-count pricing was rejected on 16 Oct (Lewis, 2026-10-16; 22 Oct free-market) (C9).
-2. **Recommended client default: 1c ($0.01) per detail fetch**, a client recommendation and not a protocol rule (C9). At 5 uses per fetch (assumption, range 1–20, not measured) that is 0.2c ($0.002) a use: inside the $0.0006–$0.016/page band for scraping and browser services, equal to the median x402 listing ($0.01, n = 27,803, 21 Oct 2026) and Cloudflare pay-per-crawl's docs example ($0.01). Treat it as a ceiling: open supply drifts price to cost (The Graph $4 → $2 per 100k queries).
-3. **Company takes a flat 3% of ALL UNB trading volume, staking buys included** (Lewis, 2026-10-24), counted as company revenue, not side income (C7; the "for the company-income model" qualifier is superseded by §35.1 #1). **Open against the pool fee** (4% to 3% at 20,000 daily agents, times the liquidity Unbrowse supplies, C6): flagged, not resolved (§34.5 #1, §35.3 #1).
-4. **Relayer margin: gas plus an open margin, counted as $0** of company income (Lewis, 19 Oct: "a margin", no number; the 10% was an agent proposal, never set) (C13).
-5. **Search is free; running a route is free** unless the site opts in to an execute price (Lewis, 2026-10-16) (C10).
-6. **Staking is stake to verify and earn from usage, never from holding: holding UNB pays nothing** (Lewis, 2026-10-15) (C11).
-7. **Stake is optional for callers:** a node that only calls routes needs no bond, and stake never ranks routes (Lewis, 2026-10-14) (C12).
-8. **The protocol anti-copy quota was removed**, and contributors price bulk buying. Removed with it: the breadth quota, the free allowance (500), the $5 minimum deposit, the breadth stake and quota slashing (Lewis, 2026-10-16) (C8, §7d).
-9. **Bounties funded by our own supply don't work** (simulation: median lift x1.00); **customer-funded epoch bounties are untested**: advice, not adopted (C16).
-
-### 34.2 Numbers
-> Superseded by §35 (2026-10-24): costs of $15,000 a month are replacing $28k, the FDRY first 12 months ($10.99M, 3% = $330k a year) are replacing the last-180-day $891k, and break-even at 1c is now 15.8M fetches in place of 26M.
-
-| | $0.01 / fetch | $0.001 / fetch |
-|---|---|---|
-| Break-even, no own routes, 100% LP ($260k fees/mo) | 26M fetches (130M uses) | 260M (1.3B uses) |
-| Break-even, own routes 10%, LP 30% ($209k fees/mo) | 21M fetches | 209M |
-| From 10k fetches/mo, +25%/mo | 36 months, $0.87M burned | 46 months, $1.15M |
-| Benchmarked High (x402 #1 seller start, Exa 22%/mo) | month 8, raise $0.10M | month 22, $0.46M |
-| Benchmarked Mid (StableEnrich, 9%/mo) / Low (top-50 median, 6.4%/mo) | never in 10 yrs ($1.5M / $1.7M by m60) | never |
-
-- **Share vs price** (year-3 profit; market $1.17B/yr 2026, +18%/yr; rivals ~$0.0015/request; company keeps ~23% of fees incl. own routes diluting and 3% of trading): 1c $4.3M / $22.8M / $92.1M at 1 / 5 / 20% share; 0.1c $0.1M / $2.0M / $8.9M; 0.01c −$0.3M / −$0.1M / $0.6M. Every 10x price cut needs ~10x share. Near-zero cost per fetch is a moat, not a reason to price low. Win on access: same price as rivals, works where they can't.
-- **Trading fees, FDRY reference:** FDRY/SOL on Meteora, last 180 days (Apr–Oct 2026) $891k → $27k at 3%. Cash to raise at 1c, 25%/mo growth, own routes and LP diluting: $0.77M → $0.75M (×1 FDRY volume), $0.50M (×10), $0 (×100). **FDRY's first 12 months: pending** (separate fetch; not used).
-- **Staking:** 20 joins/day × $10 bond ≈ $200/mo to the company. Covering $28k/mo from staking fees alone needs ~$930k/mo of staking buys.
-- **Customers are not scarce:** Browserbase >$3M revenue (Jun 2025), Exa ~$10M ARR (Sep 2025, Sacra est.), Apify $13.3M (2024). Unbrowse: 0 payers, because card payments are off ("Free while we're in beta" on the pricing page).
-
-### 34.3 Failure mode and demand
-
-- **The Graph:** GRT −64% in a year; query fees ~$446k/yr against ~$8M/yr of indexing rewards; fees fell from $66k to $19k a month. Token-funded supply without paid demand.
-- **Demand-mechanism sim (24 Oct 2026, `launch-2026-10-26/sim/demand-mechanisms-2026-10-24.md`, not in this repo):** the token cannot create demand alone. Best of those simulated, not adopted: 10% integrator grant on paid volume from unrelated accounts + site opt-in with escrow in USDC (P(lift ≥1.5x) 13.6%, ≥1.1x 69.7%). Bounties funded by our own supply (median lift x1.00), caller rebates and hold-to-discount do not create lasting demand; customer-funded epoch bounties are untested (C16).
-
-### 34.4 Corrections to Draft 51 §20 and Economy Draft 39 §15
-> Superseded by §35 (2026-10-24): costs of $15,000 a month are replacing $28k, and the take of 9.4% of fetch fees at the flat 3% (10.6% or 6.9% on the open pool-fee reading) is replacing the 10.6% and ~$260k break-even below.
-
-- Take is 10.6% of fees (no own routes, 100% LP), not ~9%; break-even ~$260k fees/mo, not $311k.
-- The treasury's first third unlocks after the 12-month cliff and 3 months at $100k/mo of fees, about when break-even arrives anyway; the burn before break-even needs equity, not the treasury.
-
-### 34.5 Open
-
-1. **3% flat vs the pool fee.** §33.1 #2 keeps a 4% pool fee (3% at 20K daily agents) that Unbrowse earns only in proportion to the liquidity it supplies. Lewis's rule takes 3% of all volume. Supplying all liquidity, a protocol fee routed to the company, or both? Counsel to review either.
-2. **Relayer margin** size (keep, lower, zero): Lewis.
-3. **FDRY first-12-month volume:** fill in when the fetch lands.
-4. **Turn card payments on.** Pricing does not matter while no one can pay.
-
-## 35. $15k/mo costs, the 3% trading fee as company revenue, FDRY 12-month reference (2026-10-24; Lewis)
-
-These were first written into whitepaper Draft 53 (§20) and economy Draft 41 (§15, §16, §14); whitepaper Draft 54 and economy Draft 42 now carry them. Model and scripts: `sim/price_market/v43/` (`unit_econ.py`, `econ15.py`, `profit_v2.py`, `curve_v2.py`; `profit_v2.json` is the saved output). No protocol rule changes.
-
-### 35.1 Decided (Lewis, 2026-10-24)
-
-1. **The flat 3% on all UNB trading volume is company revenue**: the revenue model, not side income and not a token mechanic. Supersedes 33.1 #3's "for the company-income model" qualifier.
-2. **Survival cost is $15,000 a month for a team of 3**, all-in (team $12,000, infrastructure $500, audit and legal $2,500), replacing $28,000.
-3. **FDRY reference is its first 12 months** (Jun 2025–May 2026, 20 pools): $10.99M volume, 3% = $330k/yr = $27.5k/mo, launch month $4.46M (41%). Replaces the last-180-day $891k / $27k. Data: `sim/price_market/v43/fdry_first12.json`, `fdry-first12.md`.
-
-### 35.2 Numbers (all at $15k/mo)
-
-| | $0.01 / fetch | $0.001 / fetch | $0.0001 / fetch |
-|---|---|---|---|
-| Break-even, flat 3%, no own routes ($158k fees/mo) | 15.8M fetches (79M uses) | 158M | 1.6B |
-| Fetch fees alone ($273k fees/mo) | 27M | | |
-| Own routes 10% / 90% | 9.1M / 2.1M | | |
-| Papers' pool fee, no own routes, 100% LP / 30% LP | 14M / 22M | 138M / 217M | |
-| Papers' pool fee, own routes 10%, LP 30% | 11M | 110M | |
-| Burn from 10k fetches/mo, +25%/mo, no own routes | 34 months, $0.43M | 44 months, $0.58M | 54 months, $0.73M |
-| Same, own routes diluting 90% to 10% | 29 months, $0.35M | 40 months, $0.52M | 51 months, $0.68M |
-
-- **Raise at $0.01, +25%/mo, own routes diluting:** $0.35M with no outside trading, $0.02M at FDRY's first-year volume, $0 at 10x. Pool-fee reading: $0.35M / $0 / $0.
-- **Launch anchors (profit_v2.json):** High month 4, $0.01M (FDRY volume: month 2, $0); at $0.001 month 18, $0.18M. Mid and Low never within 72 months: cash −$0.64M / −$0.89M at month 60, −$0.72M / −$1.06M at month 72, still falling; at FDRY's volume −$0.39M / −$0.73M by month 72; $0 at 10x.
-- **Revenue split at $0.01, +25%/mo:** year 1 fetch $2.6k + trading on fetch-caused volume $2.9k (+ $330k on outside FDRY-level volume); year 3 fetch $244k + trading $44k against $180k of cost.
-- **Staking:** about $180/mo to the company; covering $15k/mo needs about $500k/mo of staking buys.
-- **Table 7 / Table 21 (hosted vs network) recomputed at $15k:** hosted 19.8M / 481M / 549M / 13.4B calls to break even; network, pool-fee reading (5% platform plus 4% pool fee, open against the flat 3%) 167M at $0.001, 1.7B at $0.0001; flat-3% reading 158M and 1.6B; calls back to the browser 43% / 65%; 16.7M calls keep 2,168 sites (89 at $0.0001) where Drafts 51–52 had 31M and 4,045.
-
-### 35.3 Open (for Lewis)
-
-1. **Flat 3% of all volume vs the pool fee (§33.1 #2, §34.5 #1): conflict, not resolved.** The model carries both readings. Choose: supply all liquidity, a protocol fee routed to the company, or the pool fee alone. Counsel to review.
-2. Share-vs-price: Economy Draft 42 redraws Figure 5 at $15k (`sim/price_market/v43/share-vs-price-15k.png`, from the 24 Oct 21:35 market-share rerun), replacing the $28k chart; the whitepaper's Figure 9 follows in Draft 54.
-3. Relayer margin stays open, counted as $0.
-
-## 36. 24 Oct drift sweep (Whitepaper Draft 54, Economy Draft 42; 2026-10-24)
-
-Why: the papers and this log still carried mechanisms that Lewis's decisions removed or replaced (the old split, per-route pledges, the FDRY airdrop, UNB-count pricing, the $28k cost basis). This sweep makes the papers match the calls in `CANON-2026-10-24.md` (section 0, C1 to C25) and flags every older section here that contradicts them. No new decisions. The slot the sweep brief called "§35" was already taken by the $15k section above, so this is §36.
-
-### 36.1 What changed
-
-- **Whitepaper Draft 54 and its arXiv build** (`arxiv/main.tex`, generated from `src/whitepaper.html`) carried the same calls (Draft 54 was superseded by Draft 55, §37). Not edited here.
-- **Economy Draft 42** (`src/economy.html`, `unb-economy.pdf`, 28 pages, was 35):
-  - Detail fees are priced in dollars by the contributor and settle in UNB; the text that set prices in UNB is rewritten (§1, §4, §7, the stability paragraphs of §9, the checks of §11). Recommended client default is 1c ($0.01) a fetch, not a protocol rule, and it replaced the $0.0001 example price, which stays only as a comparison rung (C9).
-  - Relayer margin is open and counted $0; the proposed 10% is gone from §2, §9, §11, §12, §14 (C13).
-  - No holder payout anywhere: Figure 3's holder chips now read "not in the split (open)"; Table 6, §6 and §10 no longer cite "Draft 38" (C1).
-  - Rephrased "airdrop" outside "no FDRY airdrop"; a trial credit of $0.10 is about 10 fetches at 1c (C4).
-  - When no route fits, the agent drives the browser itself through its node and the route is mapped on the fly (C17).
-  - §13: the 24 per-draft "Changed in / Removed in Draft N" paragraphs are cut; a present-tense "Decided on 24 October 2026" paragraph and a short Revision history at the end (each line a removal) replace them. §13 flags D1.
-  - §14: new open item "Holding, serving and checking pay"; flat 3% vs pool fee, relayer margin and D1 stay open.
-  - §15: take at the flat 3% is 9.4% of fetch fees; the pool-fee reading is 10.6% at 100% LP and 6.9% at 30% (open). Table 7's network column is on the flat 3% (158M fetches at $0.001, 1.6B at the lowest rung; burn $0.58M and $0.73M); the pool-fee reading (167M, 1.7B) is shown beside it. "about 9%" and "311M" are gone.
-  - §16: Figure 5 redrawn at $15k (`sim/price_market/v43/share-vs-price-15k.png`, copied from the 24 Oct 21:35 market-share rerun); year-3 profit at 1c is $4.4M / $22.9M / $92.3M at 1 / 5 / 20% share, at $0.001 $0.3M / $2.1M / $9.1M, at the lowest rung −$0.1M / $0.1M / $0.7M. Bounties note restated (C16).
-- **Phase 1 spec Draft 46** (`src/mvp.html`, `unb-phase1-mvp.pdf`, 23 pages): prices in dollars, settled in UNB, client suggests $0.01 (C9); `relayerMarginBps` value left open, $0 company income (C13); illustrative $0.0001 fee removed; Draft 43/44 changelogs collapsed to superseded notes. One-pager then cited Draft 54 (Draft 55 since §37).
-- **README** and `UNBROWSE-FULL-CONTEXT.md`: Draft 54 / 46 / 42; arXiv row points at the generated paper; dated change entries sit under a `> Superseded where it differs` change log; live sections (§10, §11, §12, §13, §14, §21, §22) rewritten to dollar prices, entry bond and open relayer margin.
-- **This log:** banners `> Superseded by §33/§34 (2026-10-24): ...` under every older heading (80, from §2 to §31) whose text carries a replaced rule; the old "Superseded by §33" notes are in the same form. §33.1 restates C1 to C7 exactly, §34.1 restates C8 to C13 and C16, §34 and its stale subsections point to §35 for the $15k, flat-3% and FDRY 12-month figures.
-
-### 36.2 Still open (not resolved by the sweep)
-
-1. Flat 3% of all UNB volume (C7) vs pool fee 4% to 3% times the LP share (C6).
-2. Team 30% form (D1): usage-unlocked treasury vs dev-wallet buy locked at launch.
-3. Relayer margin size (counted $0).
-4. Holding and serving pay; who pays checkers.
-5. Launch date: Mon 26 Oct still appears next to Thu 29 Oct / Tue 3 Nov.
-6. `formal/UnbEconomy.lean` still states `dollar_cost_follows_price` for UNB-priced calls; Economy Draft 42 no longer cites it. Restate or drop.
-
-## 37. Whitepaper Draft 55 and the full-repo sweep (2026-10-24, before midnight)
-
-Why: the whitepaper's text changed after the Draft 54 PDF was sent (the staging merge carried §32, the bot-challenge disclosure, into it), and the 24 Oct sweep (§36) had not reached the investor memo, the PRD, the brand guide or several notes. `check_drift.py` had scanned only a fixed list of papers files, so it missed them. No new rules; every change applies a decided call (CANON C1–C26).
-
-### 37.1 What changed
-
-- **Whitepaper Draft 55** (`src/whitepaper.html`, `unbrowse-whitepaper-v55.pdf`; `unbrowse-whitepaper-v54.pdf` moved to `archive/pdf/`): Draft 54 plus §32's disclosure (already merged); Figure 2's fee-split line shortened so it fits its box, and the "signed UNB voucher" label moved off its arrow; a site's opt-in execute price is set in dollars and settles in UNB like every price (C9; §11 said "in UNB"); Table 23's caption says a bond is priced in dollars when posted and held as UNB, so a crash cuts a posted bond's deterrent (C3). `arxiv/main.tex`, `main.pdf` and `arxiv-upload.tar.gz` regenerated by `arxiv/build.sh`.
-- **Investor memo** (`investor/`): prices in dollars with a $0.01 suggested client default, settled in UNB (C9; the "decided 18 October: prices set in UNB" line is replaced); relayer margin open, counted $0 (C13); company figures at $15,000 a month (C14), break-even 15.8M paid fetches at $0.01 with the flat 3% (C7) and the pool-fee reading as an open item (C6 vs C7); FDRY's first 12 months, $10.99M, 3% = $330k (C15); raise $0.35M / $0.02M / $0; §8 table at $0.01 (10M / 100M / 1B fetches); cites Draft 55.
-- **PRD** (`prd/`): per-route listing and holding pledges, under-staked withholding, the starter pledge and `topUpPledge` replaced by one entry bond per agent with capacity, 14-epoch vesting, forfeit and 30-epoch unbonding (C3); holders' 10% removed, holding unpaid and open (C1); dollar prices with a $0.01 suggested default (C9); pool fee 4% → 3% (C6); relayer margin open (C13); built on whitepaper Draft 55, Phase 1 spec Draft 46, economy Draft 42.
-- **Notes and other docs:** `notes/how-to-explain.md` and `notes/parties.md` say prices are set in dollars; `notes/econ-2026-10-24/why-the-token-2026-10-24.md` synced with the explainer for Sam (v4.5); `notes/lewis-points-2026-10-24.md`, `sim/RESULTS.md` and the brand guide's dated parts carry the HISTORICAL banner or are rewritten; `sim/price_market/README.md` points at the current drafts.
-- **References:** README, `arxiv/SUBMISSION.md`, economy Draft 42 (§15 note), Phase 1 spec and one-pager companion lines, and the launch docs cite Draft 55.
-- **`check_drift.py`** scans every non-archive md / html / tex / pdf in this repo and lists the excluded `archive/` docs; new bans: relayer margin 10%, prices set in UNB, a whitepaper PDF or Draft 40–54 cited as current, pledges everywhere.
-
-### 37.2 Still open
-
-Unchanged from §36.2: flat 3% vs the pool fee; team 30% form (D1); relayer margin size; holding, serving and checking pay; the launch-date conflict; `formal/UnbEconomy.lean`'s `dollar_cost_follows_price` still models UNB-count prices (no paper cites it).
-
-## 38. Rules of 26 October 2026: whitepaper Drafts 50 and 51 (owner, 2026-10-26; carried into Draft 56)
-
-Written into the whitepaper on branch `whitepaper/v50-ssot` (Draft 50 at 17:08 SGT, Draft 51 at 17:26 SGT), which archived this spec; the consolidation (§40) brings the spec back as the working decision log and records them here. Where these rules and §33 (24 Oct) touch the same thing, the later date wins, except where §40.3 lists the point as open. Full text, tables and simulations: whitepaper Draft 56 (§6, §7, §10, §12, §14, §17, §18, Annexes B–E).
-
-### 38.1 Positioning (Lewis, 26 Oct)
-- Unbrowse is **a drop-in browser for agents** first; the shared index and network are the second line. Comparison set: browser tools (Browserbase, Browser Use, Playwright MCP). Public condition: first runs on unindexed sites must work out of the box.
-- Registry count **641 sites (26 Oct 2026)**, replacing 703 (13 Oct) and 633 (22 Oct).
-
-### 38.2 Free listing (Draft 50)
-- A listing is a contributor-signed record spread between nodes; no per-listing chain write.
-- Any node posts Merkle roots of new listing hashes; no bond; earliest root wins; the node posts its own root at first listing, fee from its first claim (Draft 51); the reserve posts roots hourly (Draft 51). The payout contract learns a listing at claim time.
-- Commit/reveal and the running hash are gone.
-
-### 38.3 Zero-stake start (Draft 50; applied to the per-wallet entry bond of §33.2 by §40)
-- Nothing is locked before a wallet earns. Its bond fills from the withheld half of its payouts until it reaches the network bond price; write fees come out of the first claim batch.
-- Honest cost: fraud by a wallet that was never paid has no bond to burn.
-- The $10 starter pledge is retired.
-
-### 38.4 Governing the commons (Draft 51, Lewis approved the five red-team fixes as rules)
-The design is mapped onto Ostrom's eight principles, plus a one-page constitution (a permanent list and redeploy-only parameters).
-1. **Earned refund right.** New payers pay on fetch. Not paying for a failed use needs 20 paid lines on 3 sites over 2 epochs and a failure rate of at most 25%; above it the payer steps back to pay-on-fetch, never banned. **Failed lines always pay the holders 10%.**
-2. **Holder seats earned.** A key-share seat needs a payer record, not cash. Ring position H(agentId) is fixed at registration; receipts name silent holders; withholders leave the ring for 1, 2, 4 up to 32 epochs. Secrecy is stated as raising copying cost, not a promise.
-3. **Treasury vests by time:** 12-month cliff, then 36 months linear; permanent in the constitution. **Supersedes the paid-volume milestone unlock of §33.1 #4** (fakeable for about $87 of gas plus recycled capital, red team S3).
-4. **Cold start, nested.** The hosted browser, sold in USD, is the outer layer; the network starts as a closed testnet pilot with named node runners and a test token; mainnet token only after one measured month of outside payers. Illustrative fee about $0.01 a fetch.
-5. **Copies.** Travelling reputation only from payers with a record, on domains whose escrow another wallet claimed; exploration share only on gaps; the 14-epoch stake demotion is removed, so stake never affects a pick.
-6. **Disputes.** Failure reports in shared reputation start with one verified person, one complaint per route per day.
-
-### 38.5 Moved to proposals (Annex D)
-- Bounties for missed requests (with the red team's farm S4 and never-pay S4b findings).
-- 5% newcomer share; dropping the $5 deposit; a written constitution beyond the one page; site-level rules; retroactive funding from leftover reserve.
-- Kept: the $5 eligibility deposit.
-
-### 38.6 Evidence
-- Red team of Draft 50: `archive/reviews/redteam-2026-10-26-draft50.md`; `python3 -I archive/sim/redteam_sim.py` reproduces S1–S8.
-- Capture audit of the archived companion docs: `capture-audit.md`.
-- Proofs: `formal/UnbEconomy.lean` section 4c (zero-stake start) and section 10 (refund right, picks, time vesting, reputation domains); Monte Carlo T7–T9.
-
-## 39. Earned-only UNB with proof-of-stake seats (proposed 2026-10-26; owner asked for it as a PR; nothing here is decided)
-
-*Numbering:* written as §33 on branch `proposal/earned-unb-2026-10-26` (PR #3) and renumbered §39 in the consolidation (§40); its subsections 33.1-33.11 are 39.1-39.11 here. It sits after §38 (the decided rules of 26 Oct) and changes none of them.
-
-Owner, 2026-10-26, after the token thread, the red team, the economy calculator and a precedent study: "why is it a better design, can you pr the better design proposal", then "you need to specify these things and more context and why - also what about small cost like btc to enter", then "or gradient staking/bonding from 0".
-
-**Sources.** Baseline is whitepaper Draft 51 (branch `whitepaper/v50-ssot`, not yet on staging); §n below means Draft 51. Numbers marked Q, X or F come from the economy calculator (branch `sim/calculator`, `calc/REPORT.md`, 26 tests passing). S-numbers are the Draft 50 red team (`archive/reviews/redteam-2026-10-26-draft50.md` on the Draft 51 branch). The precedent study is outside this repo (Helium, Filecoin, Bitcoin, Ethereum staking, Arbitrum and LayerZero airdrops). Seat claims are proved in `formal/UnbSeats.lean` (theorem names below; `sh formal/run_mc.sh` checks them and simulates the real ring). Rebuild cost is measured in `sim/rebuild-2026-10-26/`.
-
-### 39.1 The problem this answers
-Three questions were open after Draft 51:
-1. **Who pays the people who build supply before there is revenue?** Draft 51 mints 1B UNB once, and its only spending budget is a 10% onboarding reserve worth about $51k over 24 months (§12). That pays for gas and trial credits, not for mapping or upkeep.
-2. **What stops someone copying the map?** A route body is encrypted, and its key is split 3 of 5 among five seat holders (§6). Whoever holds 3 seats on a route can read it. Draft 51 seats need a payer record (20 paid lines on 3 sites over 2 epochs), which costs about $0.20 of fees. Among 200 honest holders, 200 attacker identities take 3 of 5 seats on exactly half of all routes, and 1,000 take them on about 96% (S2; exact figures from `formal/UnbSeats.lean`: half by `capture_half`, 96.5% by the exact law). That costs about $41 and $206. Security wants the attacker's cost to be at least 1.5 times their gain (the margin from Durvasula and Roughgarden).
-
-**What a copy is worth (measured 2026-10-26; replaces the earlier $1.52 a route).** Owner: "why is the copy of a map 100k shouldnt it get more difficult as you buy more relative to the entire internet". The calculator's $100k was a placeholder. Nobody pays more to steal routes than to learn them, so a copy is worth at most what rebuilding it costs. The first draft priced that at $1.52 a route from assumed inputs (Q9: 3 attempts of 60 browser steps at $0.50 of model each). Owner, 2026-10-26: "stop guessing and actually proof it". It is now measured (`sim/rebuild-2026-10-26/`):
-- **Scripted engine.** The merged engine (34 CLI on unbrowse-core, `contingency/core-merge` db3ad68) learned 35 public sites, every no-login case in its own eval list, one attempt each. It kept a working route on 26 (74%): asked again with the browser off, they answered with real data. It made no model calls; learning is a scripted browser walk. A median learn took 23 s (p25–p75 10–32 s). Per kept route, failures included, it used 12.3 CPU-seconds and 36 s: **$0.00017** at AWS Fargate prices, or **$0.0010** at a cloud-browser price ($0.10 an hour, Browserbase).
-- **Model-driven.** If a frontier model drives each learn instead, earlier runs (Claude Sonnet on the Unbrowse MCP, n = 26, 23 Sep 2026) cost a median **$0.126** a cold task ($0.05–0.25).
-- **Registry.** The public API lists 641 sites today. The first 200 listed carry 318 routes; the total route count is not public (UNMEASURED). Every site's tool names and inputs are public, so an attacker gets the list of what to rebuild for free.
-- **Upkeep.** How often a route breaks and must be relearned is UNMEASURED. A relearn costs about what a learn costs; the $0.67 a route a month was an assumption.
-
-So a route costs between a hundredth of a cent and 13 cents to rebuild, not $1.52. Rebuilding 1,000 routes costs $0.17 to $1.00 of compute, or about $126 with a model driving. The reachable web (1M sites at 3.12 routes each, both assumed) would cost about $530 to $3,100 of compute, or about $390k with a model. The prize grows with the map route by route, but from a much smaller base than the first draft said. The sample leans towards developer and reference sites with JSON APIs; login sites and hard walls are not in it.
-
-**Who a seat holder is.** A node that stores a route's encrypted details and keeps one of the five pieces of its key. Any three pieces unlock the route. Seat holders are paid 10% of each fetch they serve (§6, §10). Copying the map means getting three of the five pieces on many routes.
-3. **Does a token belong here at all?** The red team, the calculator and the precedent study agree it does two jobs dollars cannot, and no others (39.2).
-
-### 39.2 What the token does, and what it does not
-- **Job 1: pay supply before revenue.** A token can promise a share of future revenue now. Dollars cannot do that without a raise.
-- **Job 2: ownership.** Builders end up owning part of the network they built, by record, not by purchase.
-- **Not security.** A UNB bond is weakest exactly when the network is attacked, because an attack lowers the price. After an 80% fall a UNB bond is worth 22% of a USDC bond (calculator). A dollar bond keeps its value.
-- **Not payments.** Signed receipts and direct claims work in any currency, and the Lean proofs cover them in any currency.
-- **Not ranking.** Draft 51 already keeps stake out of every pick (§9). Ranking by stake lets capital beat quality.
-
-### 39.3 Three designs compared
-| Test | Draft 51: fixed 1B, no issuance, record seats | Token-bond thesis: issued grants bond routes, bought UNB bonds seats | This proposal |
-|---|---|---|---|
-| Pays supply before revenue | No. Onboarding reserve only, about $51k | Yes, but $20 grants are farmed: a farmer nets $18 per identity (X4) | Yes, and only per verified paid dollar, so nothing goes to supply nobody pays for |
-| Cost to take seats on half the routes | About $41 (S2 at 200 honest) | About $2.5k bought, with an exit loss near $1.7k (Q8, X1) | At least 1.5 times the rebuild cost of whatever is read, for any placement (39.6, proved). Measured rebuild cost is cents or less, so this is a small number |
-| Bond value after an 80% fall | n/a | 22% of a USDC bond | Seat weight is earned, not priced. No dollar promise rests on UNB's price |
-| Insiders holding seats | n/a | Most seats (Q11) | Banned, so Q11 holds |
-| Rented or borrowed stake | n/a | Works for an attacker (Q10) | Seat weight comes from a non-transferable earned bond, so there is nothing to rent |
-| Market before use | None until §18's measured month | Launch on Thu 29 Oct was on the table | None until the gate in 39.8 |
-| Buyer touches UNB | Fees set in UNB (§10) | No | No |
-| Stake ranks routes | No | No | No |
-
-**Why it is better.** Draft 51 is safe on markets, but it cannot pay early builders and its seats cost tens of dollars to take. The token-bond thesis pays builders, but rests security on a price that falls during an attack, and its grants and bought bonds are farmed, rented or captured by insiders. This proposal uses the token only for its two jobs and ties every unit of issuance and every unit of seat weight to something an attacker has to pay real dollars for: paid use from other people, or a burned entry fee.
-
-### 39.4 Supply: fixed cap, halving, paid only per verified paid dollar
-**Rule.**
-- **Cap.** 1,000,000,000 UNB, the same total as Table 14. No mint at launch beyond the founder share (39.7). Everything else is released by use.
-- **Schedule.** Release runs in periods of 48 months. Period k (from 0) may release at most cap / 2^(k+1): 500M in the first 4 years, 250M in the next, and so on, like Bitcoin's halving.
-- **Rate.** In period k a verified paid dollar releases at most r_k = r_0 / 2^k UNB. Proposed r_0 = 100 UNB per dollar (owner to set).
-- **Burn.** Each epoch has a budget of the period's cap spread evenly over its epochs. What the paid dollars of that epoch do not earn is burned, never rolled forward and never sent to a treasury.
-- **Split.** Release follows the paid line's fee split among contributor, website and holders (the split is open, 39.10).
-
-**Why.**
-- *Paid only per paid dollar:* Helium paid for coverage and got about 900,000 hotspots with little paying demand. Paying for paid use makes issuance a function of demand (F4 shows the stalled case: contributors come, paid demand does not, and nothing is secured).
-- *Halving:* early builders take more risk, so they get more per dollar. A schedule fixed in code cannot be raised by a vote.
-- *Burn unearned:* rolling it forward lets a later wash spree collect what honest use did not earn. Sending it to a treasury makes the team the beneficiary of low use.
-- *r_0 = 100:* the first period's budget of about 10.4M UNB a month is fully earned only at about $104k a month of verified paid use. Below that, most of the budget is burned, so issuance stays below demand (thesis KPI C2: paid dollars over issued value above 1).
-
-**Definitions.**
-- **Verified paid dollar:** one dollar of fees on receipt lines marked passed and claimed on-chain, from a payer that funded its deposit through the dollar edge (card or USDC).
-- **Unrelated payer:** a payer whose deposit did not come from the earner's wallets or from wallets funded by them within two hops, with a payer record (20 paid lines on 3 sites over 2 epochs, §6). Lines between related wallets earn fees but release nothing. *Why:* wash trading, paying yourself to mint, is the first attack on any use-based issuance (X3 breaks without this rule). Two hops is a start that the pilot can measure, not a proof.
-
-### 39.5 Buyer edge
-**Rule.** Buyers are quoted and pay in USD or USDC. UNB is never on the buyer path. Who converts dollars to what earners are paid in, and under which licence, is a question for the legal opinion.
-
-**Why.** Buyers will not hold a volatile token to make an API call. Selling them UNB is also the licensed activity in Singapore (MAS digital payment token rules). Draft 51 still sets fees in UNB (§10). This rule reverses that.
-
-### 39.6 Key-share seats: how to enter
-**Corrected 2026-10-26 after proof and measurement** (`formal/UnbSeats.lean`, 19 theorems, Lean 4.35; `sim/rebuild-2026-10-26/`). Three things in the first draft were wrong:
-- **Ring position does not stop placement.** The first draft said a position H(agentId), fixed at registration, means nobody can place an identity next to a chosen route. It does not: agentId is free to choose, so an attacker tries ids offline until H lands beside the routes it wants. In the simulation (S3), 30 such ids read all 10 chosen routes among 400 honest ids in 200 of 200 rings. At random positions the same 30 read a route with chance 0.0028. Positions are random only if they come from randomness drawn after registration (a beacon) or are assigned by the registry.
-- **The capture formula is a large-ring limit.** A route's five seats go to five *different* identities, so they are not independent draws. With random positions the exact chance that A attackers among N holders read a route is hypergeometric: [C(A,3)C(H,2) + C(A,4)C(H,1) + C(A,5)] / C(N,5) (`exact_capture`; a simulated ring matches it with 0 mismatches, S1 and S2). The binomial c(p) = 10p³(1−p)² + 5p⁴(1−p) + p⁵ (`capture_formula`) is close from about 100 holders up and off on small rings: with 4 attackers among 10 it says 0.317, the exact chance is 0.262. Routes near each other share holders, so captures are correlated: up to 2.9 times the variance of independent routes on a 10-holder ring, about 1 at 400.
-- **The fee formula did not add up, and k is not free.** f = 1.5 × rebuild × 1.996 × k/5 with k = 100 gives about $91, not $0.91. And k, routes per holder, is set by the map: five seats per route makes the average k = 5R/N (`seats_per_holder`).
-
-What does hold, proved:
-- Equal numbers read exactly half the routes (`capture_half`). Nine attacker identities per honest one read at least 99%, eight read less (`capture_nine_to_one`, `capture_eight_to_one_short`; exact law at 200 honest: 99% takes 1,686, 8.4 times). More identities never read fewer routes (`capture_monotone`).
-- Identities needed grow at least in step with the share of the map read: reading a fraction c of routes takes at least 1.9·c attacker identities per honest one, at every share (`identities_per_fraction`; the true minimum is about 1.996, near half the map). The exact law agrees from 8 holders up (S4).
-- These need random placement. The fee bound below does not.
-
-**Option A: a burned fee per seat.**
-- *Rule:* every seat costs a one-time, non-refundable fee f, paid when the seat is assigned, including seats an identity picks up later as routes are added or holders leave. A key share goes only to a paid seat, and shares from before a re-key cannot be combined with shares after it. Paid in USDC, to the commons upkeep budget, never to a person.
-- *Bound:* reading a route needs 3 pieces from 3 different identities, so 3 paid seats. Reading any set of routes costs at least 3·f per route read (`attack_cost_ge_three_fees`). With f at least half a route's rebuild cost, that is at least 1.5 times the cost of rebuilding them (`fee_half_rebuild_secures`). This holds for any placement, ground ids included, any overlap between routes and any map size. It is tight: 3 ground ids per route pay exactly 3·f (`fee_bound_tight`). With beacon placement an attacker also pays for seats on routes it does not read, on average at least 4·f per route read (`capture_le_five_quarters_share`; exact law from 20 holders up, S4), but the rule does not rely on that.
-- *Hypotheses, said plainly:* the fee is paid on every seat ever held; shares are per seat and per key version; honest holders do not sell their pieces (a bribed holder is outside the bound); and the route cannot be got another way.
-- *Cost to honest holders:* every seat pays, so the holders of R routes pay 5·f·R, which at f = rebuild/2 is 2.5 times the map's rebuild cost (`honest_fee_total`). A holder earns it back only when its share of the route's fees passes f.
-- *Size, measured:* half the rebuild cost of 39.1 is $0.0001 to $0.0005 a seat against the scripted engine, and $0.063 against a model-driven rebuild. The first draft's $0.91 a route was about 2,000 to 10,000 times too high against a scripted rebuilder and 14 times too high against a model-driven one.
-- *Why a flat fee per identity does not do this:* one identity holds about k = 5R/N seats, so as routes per holder grow, a flat fee per identity buys an attacker more seats. A flat fee works only per seat. The earlier flat-fee table (H × F against a $150k placeholder) also assumed random placement, and is withdrawn.
-- *Also fixes:* grant and credit farming needs a cost per identity of its own. A $20 minimum per identity stays for that: a farmer nets G × P(vest) − F = $20 × 0.9 − $20 < 0 (X4). It does nothing for map secrecy.
-
-**Option B: a bond that grows from zero.**
-- *Rule:* a seat holder's selection weight is its earned seat bond. The bond starts at 0 and fills from half of its holding income, as Draft 51's holding pledge already does (§9, A18). It is non-transferable and locked to the route upkeep it came from. It unbonds over 30 epochs, and any single operator is capped at 2% of total weight.
-- *What it buys:* anyone can enter with nothing. An attacker must earn weight the way honest holders do, by serving paid fetches from unrelated payers, so wash trading does not count (39.4). There is nothing to buy or rent (Q10).
-- *Numbers:* honest total bond is about one month of holder income, 10% of monthly fees. Against $150k:
-
-| Monthly paid fees | Honest bond | Ratio to $150k target |
-|---|---|---|
-| $0 | $0 | 0 |
-| $25k (the launch gate) | $2.5k | 0.02 |
-| $250k | $25k | 0.17 |
-| $1.5M | $150k | 1.0 |
-
-- *Limit:* zero security at zero revenue. This is the flywheel result in another form (39.9).
-
-**Option C: bought, staked UNB.** Rejected. Bonds fall with price, stake is rented (Q10), insiders take most seats (Q11), and the slow-accumulation and dump-then-stake attacks work (Q13, X2).
-
-**Proposed: A and B together.** Every seat pays f once, and every identity the $20 minimum (A). Among those who have paid, selection weight is the earned bond (B), with a floor so that a new holder can be picked before it has earned. A sets a dollar floor on attack cost from day one. B makes that cost grow with paid use without any market.
-
-**Said plainly:** measured, a route costs well under a cent of compute to rebuild with the engine, and about 13 cents with a model driving it. At those prices secrecy is not what protects the map, and no seat fee can make it so without charging honest holders 2.5 times the rebuild cost of every route they hold. The per-seat fee is worth having only against a model-driven rebuilder, at about $0.063 a seat. It does not cover an attacker who values a copy above its rebuild cost: to get there sooner, or to get routes that are hard to learn (9 of the 35 sites failed in one attempt), and bond B alone covers nothing at launch. Two honest responses:
-- **(i)** keep Draft 51's line that secrecy raises copying cost and is not promised (§14), and say so to buyers and contributors. Recommended: the measured rebuild cost makes the map's value its upkeep and its paid use, not its secrecy; or
-- **(ii)** have honest seat holders post a USDC fraud bond, burned only on provable fraud. Privately recombining a key is not provable (calculator p_detect_read = 0), so this bond deters faults, not reading.
-
-### 39.7 Insiders and the founder share
-- **Insider ban.** UNB held by the treasury, the founders, the foundry, the reserve or a liquidity pool never counts toward a seat, and those wallets cannot hold seats. *Why:* without the ban, insiders hold most seats (Q11), and one party with most seats can read the map.
-- **Founder share.** The founders get a capped share of the cap, vested, with no seat rights. The cap is the owner's to set: 5%, 10% or 20%. *Why capped:* every point given to founders is a point not earned by builders, and F6 found that UNB nobody stakes lowers the value of the UNB that is staked.
-
-### 39.8 Launch gate
-**Rule.** No UNB market (no sale, no pool, no listing) until all of these hold:
-- $25k a month of verified paid use from at least 25 unrelated outside payers, for three consecutive months;
-- a Singapore legal opinion covering the release, the buyer edge and the entry fee;
-- a published audit of the release and seat contracts.
-
-Earning and release may run before then, as non-transferable balances.
-
-**Why.** A market before use prices only hope. Draft 51 §18 asks for one measured month. Three months and 25 payers rule out a single friendly buyer. A launchpad float with allies buying early breaks the earned-only rule, and Shai Perednik's warning was that "no launchpad is ever going to give you full distribution". This gate replaces §18 if adopted.
-
-### 39.9 Where it still fails: the flywheel test (calculator F1-F6, 2026-10-26)
-The owner's assumption is that the token flywheel fills the map. The test bears that out for the map and not for security.
-- **Early:** earned seat weight stays below 1.5 times map-copy value for months 0 to 29 at base. The lowest after month 12 is 0.049 (F1).
-- **Middle:** it peaks at 3.03 around month 43, lifted by momentum (F1, F2).
-- **Mature:** growth slows, the premium goes, and the ratio falls again (F1).
-- **What would hold it:** 1.5 from month 12 needs about 795 times the price band, against 10-30x expected. No single lever gets above 0.91 (F5, F6).
-- **What follows:** seat weight must be locked to route upkeep, not to a person, because a faster flywheel splits a halving release among more contributors, pay falls and leavers take their stake (F1). Option A's fee floor (39.6) is what makes the early months better than zero.
-- **Rebuild cost was assumed.** F1–F6 priced the map copy at $1.52 a route. Measured, it is $0.00017 to $0.126 (39.1): 12 to 9,000 times lower. If copy value is routes times rebuild cost, as in Q9, every ratio above rises by that factor. The calculator has not been re-run with the measured value.
-- **Inputs nobody has measured:** agent market (1M assumed), reachable sites (1M), contributor reservation pay ($100 a month), routes kept up per contributor (500; at 50, the map decays without any crash).
-
-### 39.10 KPIs
-- **Money:** dollars a month of verified paid use from unrelated payers. Baseline $0 (26 Oct 2026). Target $25k from 25 payers for 3 months. Owner: Lewis.
-- **Security:** attack cost to read half the routes, over the cost of rebuilding that half. Baseline (Draft 51 seats, about $41 for half at 200 honest, S2; rebuild measured in 39.1) for 500 of 1,000 routes: 82 to 480 against a scripted rebuilder ($0.09–0.50), 0.65 against a model-driven one ($63). Target 1.5 against a model-driven rebuild. The first draft's baseline of 0.03 used the assumed $1.52 a route and an unmeasured 2,000 routes.
-- **Issuance:** verified paid dollars over the dollar value of UNB released, per month. Target above 1.
-
-### 39.11 Open for the owner
-- Entry: A, B, or A and B (proposed). Fee per seat: half a route's rebuild cost ($0.063 against a model-driven rebuild; under a tenth of a cent against the scripted engine), or none and response (i). $20 minimum per identity, for farming.
-- Placement: a beacon after registration or registry-assigned positions. Needed for every random-placement figure in 39.6, not for the per-seat fee bound.
-- Response to the launch gap: (i) say secrecy is not promised, or (ii) a USDC fraud bond, and its size.
-- r_0, the release per paid dollar (100 proposed).
-- Founder share cap: 5%, 10% or 20%.
-- Fee split: 60/30/10, 60/30/5/5 or 60/35/5.
-- Rebuild cost is measured (39.1). Still UNMEASURED: how often routes break (upkeep), the total route count, rebuild cost on login and hard-walled sites, and the four flywheel inputs in 39.9.
-- Whether this replaces Draft 51's permanent rule "no UNB is minted after launch" (constitution §7). That would make it a new deployment under Draft 51's own terms.
-
-
-## 40. Consolidation of 26 October 2026: one version of each document (Lewis: "too many versions across branches", 2026-10-26)
-
-Branch `proposal/unb-consolidated-2026-10-26`, cut from staging (61d43bb), merges every branch that was ahead of staging. Full record, conflict by conflict: `CONSOLIDATION.md` at the repo root. Rule: the later dated decision wins; where it is unclear, both stay, marked OPEN (40.3).
-
-### 40.1 What came in
-
-- `docs/econ-network-2026-10-24` (PR #2, includes PR #1 `docs/economy-2026-10-24`): whitepaper Drafts 51-55 of 24 Oct, economy Draft 42, arXiv "Mining the Machine Web", Phase 1 spec Draft 46, §33-§37 here.
-- `whitepaper/v50-ssot` (26 Oct): its own Drafts 50 and 51 (drop-in browser, free listing with Merkle roots, zero-stake start, Ostrom rules). Recorded as §38.
-- `sim/calculator`: `calc/`, defaults moved from Draft 51 to Draft 56 Annex B (split 60/30/5/5, pool fee 4%, company flat 3%, reserve 20%, prices in dollars).
-- `proposal/earned-unb-2026-10-26` (PR #3): its §33 is §39 here (proposed); `formal/UnbSeats.lean`; `sim/rebuild-2026-10-26/`.
-- `paper/maintenance`: the sequel paper "Internal APIs Drift" in `paper/`, its own paper, no content merge.
-
-One version of each: whitepaper Draft 56 (`src/whitepaper.html`, the single source of truth), this spec, economy Draft 43 (`src/economy.html`), the arXiv paper (`arxiv/main.tex`), one calculator (`calc/`), one `formal/` tree. Where this spec and the whitepaper differ, the whitepaper wins.
-
-### 40.2 How the two Draft 50/51 lines were reconciled
-
-- Split: 24 Oct 60/30/5/5 stands; the 26 Oct line left 60/30/10 "open", which was not a decision. §39.11's list of split options is therefore settled by §33 for the current design; it stays open only inside the PR #3 proposal.
-- Bond: 24/25 Oct one entry bond per wallet; the 26 Oct zero-stake start fills that bond (§38.3).
-- Treasury: 26 Oct time vesting replaces the 24 Oct paid-volume milestones (§33 superseded on this point).
-- Companion docs: the 26 Oct line archived this spec and the economy paper; the consolidation brings both back live, because Lewis asked for one spec and one economy doc. The Phase 1 spec, one-pager, investor memo, PRD and old sims stay in `archive/` as Draft 50 decided.
-
-### 40.3 OPEN for the owner (also whitepaper Annex D)
-
-1. **D-holders.** Passed lines pay holders nothing (24 Oct); failed lines pay holders 10% (26 Oct). Nothing pays holding on passed lines. Calculator N2/E6: no holder share leaves keys unheld.
-2. **D-bond** (settled by §50.1: listing at zero, seats need the full bond). Post the wallet bond up front (24 Oct, $10 reference) or start at zero and fill from payouts (26 Oct).
-3. **D-team.** Team's 30% = the time-vested treasury, or a dev-wallet purchase at launch, locked.
-4. **D-fee3.** Flat 3% of all UNB volume as company revenue vs the pool fee paid pro rata to liquidity providers. Break-even at $0.001 a fetch: 158M fetches flat, 138M at 4% with 100% of liquidity, 217M at 30%.
-5. **D-tge** (settled by §50.1: four gates, no date). Token launch Thu 29 Oct 2026 (24 Oct plan) vs mainnet token only after one measured month of outside payers (26 Oct rule).
-6. Skill/execute split in code: settlement branch `feat/split-60-30-5-5` takes the skill's 5% from the contributor's 60%; paper says 90/5/5.
-7. Bond re-pricing after a UNB crash; what counts as an audited, unlinked payer; claim vesting 14 vs 30 epochs.
-8. PR #3 itself (§39): earned-only UNB with proof-of-stake seats, not decided; it would replace the 50/30/20 distribution and the "no mint after launch" constitution rule.
-9. Archived companion docs (Phase 1 spec, one-pager, investor memo, PRD): keep archived per Draft 50, or restore any.
-10. Calculator: the per-route pledge model in `calc/` (`pledge.*`) predates the per-wallet bond; its numbers for listing/holding pledges are history until a bond model is added.
-11. **D-story: settled by §41** (27 Oct). USDC is the operating currency; UNB is the bond a wallet locks to work.
-12. **D-own (new, §41.4).** With pay in USDC, a contributor gets no UNB from its work unless it buys some. Whether the rewards reserve, or PR #3's earned-only release, gives earners UNB for paid use from unrelated payers.
-
-## 41. USDC is the operating currency; UNB is the bond you lock to work (owner, 2026-10-27; settles D-story; supersedes "settled in UNB" in §33, §34 and Draft 56)
-
-Owner, 27 Oct 2026: "okay update it yes", on the recommendation "make USDC the operating currency and UNB the bond you lock to do work". The question was whether UNB should be the only operating currency, judged against the reading pack of 26 Oct 2026 (Ostrom; Buterin; token-economics papers 01–27). Draft 56 already set prices in dollars and settled them in UNB, and its Table 23 already found that USDC fees and a USDC bond do fraud deterrence, Sybil pricing and paying sites as well or better than UNB. This rule moves payment to where that table points, and returns to the §14 model, "paid in anything, staked in the token" (Livepeer, §16.2).
-
-### 41.1 The rule
-
-- **Prices** for route details, skill calls and opt-in execute prices are set in dollars and **paid in USDC**. Nothing is converted and no price feed sits on the payment path. The floor is USDC's smallest unit ($0.000001); the client's suggested default of about $0.01 a detail fetch stays a recommendation.
-- **Deposits, agent caps, vouchers, receipt lines and claims are in USDC.** The Settlement contract holds USDC (the ERC-20 on Arc) deposits; withdrawals still wait two epochs.
-- **Splits unchanged:** 60 / 30 / 5 / 5 for detail fees (contributor / website escrow / buy-and-burn / platform) and 90 / 5 / 5 for skill calls and execute prices. Contributors, website escrow, skill authors and the platform are paid in USDC. Shares round down to USDC's smallest unit and the burn takes the remainder, as before.
-- **The burn share** is paid in USDC, swapped for UNB through the routed pool at claim time, and the UNB is burned. Funded from fees, this is a buyback: disclose it as one, and take the legal check of §20.5 before launch.
-- **Holders' 10% of a failed line** (§38) is paid in USDC. D-holders stays open.
-- **Write fees** are paid in USDC, from the writer's deposit or its first claim batch: gas at cost plus the relayer's margin. Arc's gas is USDC, so reimbursement is exact and needs no time-weighted price.
-- **UNB has four jobs:**
-  1. the **entry bond**: one per wallet that lists or holds routes, in UNB, priced by the network as decided (§33.2, §38.3); seats need it;
-  2. **forfeits**: a bond forfeited for provable fraud is burned;
-  3. the **buy-and-burn** above;
-  4. **ownership**: the treasury, the reserve and the public pool.
-  Holding UNB pays nothing. Pay goes to work, never to stake (`payout_ignores_stake`, unchanged).
-- **Zero-stake start (§38.3) in USDC:** while a wallet is short of its bond, half of each USDC claim is withheld, swapped for UNB through the pool and locked in its bond until the bond's price is met.
-- **Claim vesting (14 epochs, §33):** claims vest in USDC. Unvested USDC forfeited for proven fraud is swapped for UNB and burned, so that nobody profits from a forfeit. Proposed detail; the owner may prefer refunding the payers.
-- **Onboarding:** trial credits and sponsored writes are denominated in dollars and paid in USDC, funded by the reserve selling UNB under the same daily budgets.
-- **Auto-buy** is needed only for a bond posted up front and for anyone who wants UNB. Paying for calls never touches the pool.
-- **On screen:** prices, balances, budgets and caps are exact dollar amounts, not estimates. Only the bond is shown as a dollar estimate at the pool's time-weighted price.
-- **Wording.** Say "workers are paid in USDC, and lock UNB to be allowed to work." Never "a staking token whose stakers are paid in USDC": that is passive yield, which the design does not have and which reads as a return promise.
-
-### 41.2 Why (the reading pack)
-
-1. **Spending creates almost no lasting demand.** A token used only to pay is held for seconds (Buterin 2017, "On medium-of-exchange token valuations", pack 1/07; Samani 2017 on velocity, 2/15). Auto-buy makes velocity close to infinite: every call is buy, pay, claim, sell.
-2. **Value and security come from locked capital, not payment flow** (Gans and Gandal 2019, 2/04; Samani's velocity sinks). UNB's job is the bond.
-3. **UNB-only makes everything reflexive.** Payments, earnings and bonds in one token rise and fall together: in a crash, income falls, earners sell, and the price falls further (Liu, Makarov and Schoar 2023 on Terra, 2/27). `calc` Q1: a UNB bond is worth 22% of a dollar bond after an 80% fall. Paying workers in USDC takes their income out of that loop.
-4. **Friction on the hot path.** At the 4% pool fee, a buy-pay-cash-out round trip keeps at most 92.16% (`round_trip_cost`), and every payment moves a thin pool. USDC payment removes both, and removes the "never claim stable dollar prices" disclaimer.
-5. **No oracle on the payment path.** Multi-block manipulation of a thin pool's time-weighted price is cheap (Mackinga et al. 2022, 2/12). The price feed now matters only for sizing the bond.
-6. **Catalini and Gans (2018, 2/14):** the test is what the token does that USDC cannot. Paying for things isn't it; bonding the commons and giving its builders ownership is.
-7. **Our own precedent work said the same** (§16.1): Sia's demand failed because users had to hold a volatile token, and real use came through wrappers that billed in dollars.
-
-### 41.3 What this reverses
-
-§15 (18 Oct) moved payment to UNB so that a node could "make money / UNB to use it later". The same loop works in USDC: a node spends its USDC earnings on its own calls. §17's "prices set in UNB" was already replaced by dollar prices (§33/§34, C9); this rule removes the remaining UNB settlement.
-
-### 41.4 Costs, and what stays open
-
-- **USDC can be frozen by its issuer.** Payments now depend on Circle, as Arc's gas and validators already do. Disclose it with the other residual dependencies.
-- **Less pool volume.** The pool fee and the company's flat 3% (D-fee3) now earn only on bond buys, burns, onboarding sales, cash-outs and trading, not on every call. The company's main income becomes the 5% platform share, in USDC. **Conflict of interest, recorded:** a fee on UNB volume must never be a reason to route payments through UNB. D-fee3 (flat 3% vs the pool fee paid pro rata to liquidity providers) is narrowed, not settled.
-- **Measured with `calc` (unit = usdc, 27 Oct):** the company's take falls from 17.60% to 5.35% of paid volume, so covering $15k a month needs about $280k a month of paid fees instead of $85k (P5). With less paid demand buying UNB, Q2's deadline for paid demand moves from month 29 to month 20. A customer's $1,000 top-up now loses nothing (P6 holds). Bond buys, onboarding sales and cash-outs are not counted, so the take is a floor.
-- **D-own (new).** Draft 56 Table 23: "USDC pays for work; it cannot give a share." With pay in USDC, contributors get no UNB from their work unless they buy it. Whether the reserve, or PR #3's earned-only release (§39), gives earners UNB for paid use from unrelated payers is open. If PR #3 is taken, its release must stay bounded by the burn as `wash_bound` requires.
-- **The bond is still in UNB,** so its deterrent falls with the price (Q1). Re-pricing after a crash, and sizing from earnings rather than price (Mackinga), stay open (§40.3 item 7).
-- **Proofs.** The split, claims, self-payment, bond and supply theorems in `formal/UnbEconomy.lean` are over integer units and now read in USDC's smallest unit for payments; none changes. Self-payment no longer pays the pool fee each way, so the wash bounds are exactly the shares lost (`wash_never_free` still holds: the burn is always lost). `dollar_cost_follows_price` and `round_trip_cost` no longer describe calls; they describe the bond and cash-outs.
-- **Code (not in this repo).** Settlement deposits become USDC; the `feat/split-60-30-5-5` branch in the client repository needs the same pass.
-- **Website.** Update after this lands on main; publishing is a separate step.
-
-## 42. Ownership through bounties: UNB reaches builders when buyers pay for the map to grow (owner, 2026-10-27; settles D-own; values proposed)
-
-Owner, 27 Oct 2026, on how contributors come to own part of the map now that work is paid in USDC (§41.4, D-own): "it should be fixed supply 1B but dependent on bounties circulated and rewarded initially by buyers." Read as follows. Using the map is paid in USDC (§41). Growing the map is paid in UNB, through bounties that buyers fund. The fixed supply of 1,000,000,000 UNB stays. Nothing is minted. The rewards reserve releases UNB only as bounties are paid. This brings back Draft 50's bounty proposal with the fixes its red team named (whitepaper Annex D, "Bounties for missed requests"; `archive/reviews/redteam-2026-10-26-draft50.md`, S4 and S4b).
-
-### 42.1 The rule
-
-- **Posting.** A buyer whose request no entry answers can post a bounty: the intent, the site if known, an amount and a deadline. The amount is in **USDC**, held in escrow in Settlement. Bounties on the same intent stack, each funder's part with its own deadline.
-- **Paid on fetch, to the first builder.** A funder's part is paid when that funder first fetches an entry for the intent that was listed after its bounty, whether or not the use passes. It goes to the entry with the **earliest listing root** for that route identifier, so a re-encrypted copy listed later can't take it. This fixes S4b, where the funder was its own judge and could mark the use failed and take its money back. A part not paid by its deadline is refunded to its funder **in USDC**. This fixes the customer-funds problem of refunds in UNB.
-- **Paid out in UNB.** At payout the escrowed USDC is swapped through the pool for UNB and split **90 / 5 / 5**: 90% to the builder in UNB, 5% burned, 5% to the platform. This is how buyers' money becomes builders' ownership. Buyers fund bounties at first. Builders who hold UNB may post bounties too, and that is how it circulates.
-- **The reserve's match, bounded by the wash proof.** The rewards reserve adds UNB worth at most **m = 5%** of each paid bounty, at the pool's time-weighted price, under a daily budget. With m no larger than the burn share b, a self-funded bounty never profits: the funder pays the pool fee and the 5% burn and gets back at most 5% (`wash_bound`: a release worth v per faked dollar is safe if v ≤ b). Draft 50's farmable match is gone: there is no cap per bounty to farm and no "other wallet" condition, and the rate is bounded per dollar.
-- **Bond first.** Bounty UNB fills the builder's entry bond before anything else. A wallet short of its bond gets it filled by bounties as well as by the withheld half of its USDC claims (§41.1).
-- **Constitution.** The permanent rule that "the rewards reserve never matches earnings" stands. A bounty is payment for work not yet done, not earnings, and its match is bounded by the burn. Draft 50's line "the rewards reserve never funds bounties" is replaced. The reserve now has two jobs: onboarding and the bounty match. Its life is no longer limited to 24 months; it ends when the reserve is spent.
-
-### 42.2 Why
-
-- **Ownership goes to whoever builds what is missing.** Per-use payment in USDC pays for the map that exists. A bounty pays for the map that doesn't exist yet, the under-supplied part of a commons (Samuelson 1954, Olson 1965). Paying it in the commons' own asset gives builders a share of what they built (Catalini and Gans 2016, cutting the cost of networking; Sockin and Xiong 2022 on tokens bootstrapping a two-sided network).
-- **Demand for UNB comes from work, not holding.** Each bounty buys UNB with a buyer's USDC at payout. No yield, no price floor, no return is promised.
-- **Supply follows use.** The reserve releases only against bounties that buyers paid for, at most 5% of their value. Faked bounties can't draw it profitably.
-
-### 42.3 Open
-
-- Values: m (proposed 5%, the maximum the wash bound allows), the daily match budget, the deadline range, a minimum bounty.
-- A funder can have a route mapped and never fetch it, then take its refund at the deadline. The builder bears that risk, and the route still exists for others. Options: a small non-refundable posting fee, or partial payout on listing.
-- The swap at payout pays the 4% pool fee; disclose it.
-- Proofs: `bounty_self_funding_loses` (a self-funded bounty loses at least the pool fee whenever m ≤ b) to add to `formal/UnbEconomy.lean`. The rating simulation (`sim/rating-2026-10-27/`, PR pending) should add bounty farming.
-- The new paper "Unbrowse: a proposal to index the agentic internet together" (§43, 27 Oct) presents this rule as proposed.
-
-### 42.4 The match is measured on the UNB the bounty bought (27 Oct, from the proofs)
-
-The Lean proofs (whitepaper A22, `formal/UnbEconomy.lean` §11, 80 theorems) found a leak in "5% of each paid bounty". Measured on the dollars posted, a funder that is also the builder, the platform and the pool's only liquidity provider gets back $1.002 for a $1 bounty at the 4% fee, because the pool fee comes back to it (`bounty_posted_match_leaks`). Measured on the UNB the bounty bought, no funder profits at any fee (`bounty_bought_match_never_profits`). So the match is at most 5% of the UNB bought. Example: a $20 bounty buys about $19.20 of UNB; the builder gets about $17.28, $0.96 is burned, $0.96 goes to the platform, and the match adds up to $0.96. Also proved: `bounty_self_funding_loses` (with m ≤ b, a self-funding builder loses at least the pool fee) and `bounty_match_over_burn_profits` (with m > b it profits).
-
-## 43. The proposal paper and its public versions (owner, 2026-10-27)
-
-Owner asked for "another whitepaper and article for X and unbrowse itself called Unbrowse: A proposal to collectively index the entire agentic internet", focused on the economy and the commons in Ostrom's terms, on how the incentives line up, and on proposing the token and why it is needed, "akin to how eth did theirs".
-
-- **Paper:** `src/proposal.html` → `unbrowse-proposal.pdf`, "Unbrowse: A Proposal to Index the Agentic Internet Together", 27 Oct 2026; retitled the same day by the owner to "On Indexing the Entire Internet for Agents". It argues from the commons (Ostrom), two currencies with two jobs (USDC to use the map, §41; UNB to grow it, §42), why a token is needed (ownership by builders, a bond in the commons' own asset, funding the start, a point to coordinate on) and what it is not (not money for calls, not a yield, not a vote, not a promise). It also lists the weak points. The whitepaper wins where the two differ.
-- **X article** (`notes/x-article-2026-10-27.md`, ready to paste) and a **site page** (`/commons` on unbrowse.ai, landing repo, committed and not deployed). Public copy follows the writing rules: no Arc or Circle by name, no business strategy, no return, yield or price language.
-- The paper proposes the 26 Oct launch rule: the mainnet token comes only after a measured month of outside payers. D-tge stays OPEN until the owner decides.
-
-## 44. Rating and refund mechanisms: simulated (2026-10-27; proposed, nothing adopted)
-
-The owner asked whether callers could be paid for agreeing with the consensus on whether a route works ("that way it can't attack"), then to "look at all ideas and simulate with them all, dig for more too". Branch `proposal/rating-mechanisms-2026-10-27`, folder `sim/rating-2026-10-27/`: `LITERATURE.md` (33 mechanisms with sources), `sim.py` (20 mechanisms, M0–M19, as plug-ins), `run.py`, `results.json`, `tables.md`, `README.md`. 1,870 seeded runs. Run: `~/.local/bin/uv run sim/rating-2026-10-27/run.py` (about 9 minutes; numpy and scipy through uv). The baseline matches §28: 2.1% of honest payers refused (target about 2%) and a careful cheater avoids 16.0% of fees (target 17–18%). The combination stage was re-run on 27 Oct with identical results.
-
-### 44.1 Findings (modelled, on assumed inputs)
-
-1. **No reward makes checking pay.** A semantic check costs about $0.002, 20% of a $0.01 fee. The wash bound caps any reward at 5%. Diligent callers settle at 8–18% under every mechanism and from every random start. Paying for agreement (Schelling rebates, correlated agreement) is overhead or noise, and above 5% it breaks the wash bound. Design for a lazy majority instead: weight the few who check, and add checks that don't depend on raters.
-2. **At the baseline, a lazy majority keeps wrong data on top for free.** Recommended combination C6 cuts wrong data used from 1.46% to 0.53% of calls (−64%), days a wrong entry stays on top from 8.4 to 2.1, revenue lost to false failures from 7.8% to 1.1%, and a cheater's or rotator's avoided fees from 16.0% / 20.9% to 2.7% / 5.9%. Overhead 2.6% of volume, from the platform's 5%. C6 = commit-reveal reports (M7) + canaries on 5% of public fetches (M3) + a refund gate on each payer's Dawid–Skene false-fail rate (M16, τ = 10%) + rebuttal by concurrent passes on the same shape hash (M12) + declared faults (M13) + escalation-bond re-runs for public routes (M18).
-3. **A fixed minimum count opens a rotation gap.** Chargeback-style cohort thresholds with N_min let a fresh $0.20 identity false-fail N_min lines before it is flagged: rotation avoidance rises to 35.8% (66.7% at N_min = 100). M16 plus rebuttal closes both gaps.
-4. **Backfires:** pairwise discount (M14), Peer Truth Serum (M17), distinct-payer weighting (M5), platform-funded first-dissent bounties (M4, which poisoners can farm) and caller spot checks (M19). Reasons in the README.
-5. **Bought rank is open.** Paying to push a working new entry to the top earns back about $0.22 per faked dollar in every scenario, because rank is sticky. The Lean bound covers the payment, not the rank it buys. Demoting a good signed-in route costs $0.17–$2.96, because a paid line rated bad isn't covered by the verified-person rule, which applies only to failed lines. Candidate rule change, not simulated.
-
-### 44.2 What flips the findings
-
-C6 beats M0 in every sensitivity row. A $0.005 check cost lifts C6's wrong data to 2.44%, against M0's 5.37% at that cost. With a semantic catch rate of 0.6, canaries wrongly refuse 8.1% of diligent payers. τ = 5% refuses 16.4% of diligent payers, and τ = 20% lets cheaters avoid 6%. Canaries at 10% use the whole platform share.
-
-### 44.3 Limits
-
-Drift rates are unmeasured. Attackers don't adapt to the mechanisms. Callers carry no moral cost, so 51% of failure claims are false, against about 20% friendly fraud in card disputes. Read the ordering of mechanisms, not the absolute levels. Canaries and re-runs reach public routes only.
-
-### 44.4 For the owner
-
-Whether to adopt C6 (or parts of it) into the rules; the rank-boost gap; extending the verified-person rule to paid lines rated bad. The proposal paper (§43) reports these findings as modelled.
-
-## 45. Selling key shares: what traceable secret sharing covers, and what it doesn't (research note, 2026-10-27; no rule change)
-
-Owner asked to "go all 3" on the gap fixes: write traceable key shares into the spec as research. The gap: three of a route version's five holders can collude, or be bribed, to rebuild the key and leak the route (Bonneau 2016, "why buy when you can rent"). The papers say "secrecy is not promised".
-
-### 45.1 The literature
-
-- **Goyal, Song, Srinivasan, "Traceable Secret Sharing and Applications", CRYPTO 2021** (eprint 2021/871). Introduces t-of-n secret sharing in which servers that sell their shares can be traced, with evidence a court could examine. Shares are quadratic in the size of the secret.
-- **Boneh, Partap, Rotem, "Traceable Secret Sharing: Strong Security and Efficient Constructions", CRYPTO 2024** (eprint 2024/405). Two constructions, extending Shamir and Blakley, with shares only twice the size of the secret. Tracing needs only black-box access to the reconstruction box R, one successful query in the Blakley-based scheme. **The model:** f < t corrupt servers build a box R that, given t − f more shares, outputs the secret. The tracer queries R and names the f servers.
-- Follow-ups: a scheme based on the Chinese remainder theorem (Hoffmann, 2024), general access structures, threshold VRFs. Not checked in detail.
-
-### 45.2 Fit for Unbrowse: partial
-
-- **Not covered: the attack that matters.** With t = 3 colluding holders, f = t. They rebuild the key themselves and can publish the route body. No box exists to query, and a plaintext route carries no trace of whose shares made it. This sits outside the model of both papers by construction: whoever can reconstruct a secret can publish it.
-- **Covered: partial leaks.** One or two holders selling shares to a buyer who gets the rest elsewhere would be traceable if the buyer exposes a reconstruction service. Tracing a leaked share to a holder is a signed, checkable fact, so it could count as provable fraud and burn that holder's bond. Cost: shares twice the size of the key, about 32 bytes more each. Negligible.
-- **The alternative that does fit: fingerprint each fetched body** (traitor tracing, Chor, Fiat, Naor 1994; collusion-secure fingerprinting, Boneh and Shaw 1998). Each paid fetch would get a body with harmless, payer-specific variations, such as the order of optional parameters, header case, or equivalent encodings. A leaked plaintext would then name its fetcher, though not the holders. Open questions:
-  - whether routes have enough harmless variation (many are short);
-  - whether variations stay harmless across sites;
-  - how a contract can check a trace without revealing the fingerprint key.
-  Research, not a rule.
-- **The economics stay the main defence.** What one leak reveals is what one paid fetch shows, about $0.01. The real threat is copying the whole map, and that needs control of many holder sets. Ring positions are fixed at H(agentId), and a seat needs a record built from paid receipts, so capturing many sets costs many funded identities (red team S2; seat theorems in `formal/UnbSeats.lean`).
-
-### 45.3 What changes
-
-Nothing in the rules. "Secrecy raises the cost of copying and is not promised" stays. Candidate research items for after the pilot:
-1. Boneh–Partap–Rotem shares for partial-leak tracing, with tracing counted as provable fraud.
-2. A feasibility study of per-fetch fingerprinting on the 641 registry sites: how many routes carry at least 20 bits of harmless variation.
-
-## 46. Fixes for the open gaps: simulated and calculated (2026-10-27; proposed, nothing adopted)
-
-Owner: "ok go all 3", on (1) simulating fixes for bought rank and cheap demotion, (2) calculating holder pay and capacity after a crash, (3) researching traceable key shares (§45).
-
-### 46.1 Bought rank and cheap demotion (`sim/rating-2026-10-27`, PR #6; M20, M21, C16)
-
-- **M20, rank on rate with an incumbent prior.** Rank by weighted pass rate shrunk toward a prior, never by volume or pick share. A challenger takes the default only if a one-sided test says it beats the incumbent by δ = 0.02 at 95% confidence; ties go to the earliest listing. Switch evidence counts only from wallets not linked to the contributor in the payment graph.
-- **M21, against demotion.** (a) Bad ratings on paid lines count in shared reputation only from verified persons. (b) Shape-hash rebuttal: a bad rating is void if other payers, not flagged by canaries, passed the same version with the same shape hash in the same window. (c) Hysteresis.
-- **C16 = C6 + M20 + M21(a, b), without hysteresis**, 20 seeds:
-
-| | M0 | C6 | C16 |
-|---|---|---|---|
-| Bought rank, profit per faked $ | +$0.22 | +$0.27 | −$0.00 [−0.13, +0.10] |
-| Demote a good route 7 days, signed-in / public | $1.36 / $1.36 | $1.36 / fails 55% | fails 95% / 85% (> ~$23) |
-| Wrong data used, % calls | 1.46 | 0.53 | 0.52 |
-| Days wrong entry on top (median) | 8.4 (4.8) | 2.1 (1.0) | 2.4 (0.9) |
-| Diligent refused | 2.5% | 2.2% | 2.3% |
-| Overhead | 0 | 2.6% | 2.6% |
-
-- **Real improvements still win.** A new entry truly 10 points better holds the default for 7 days after a median 43 days under C16, against 32 under M0 and 49 under C6. At 5 points better: 53 days, against 47 and 75. Hysteresis on the ranking score freezes improvements (71 and 112 days), so it is dropped.
-- **What it depends on.** The bought-rank fix needs the payment graph to link a self-payer's wallets. C16 ranges from +$0.13 per faked $ with no link detected to −$0.33 at 95%. Counting switch evidence only from exploration picks removes that dependence (−$0.39) but costs about 0.3 points of wrong data.
-- **Shape-hash rebuttal does the anti-demotion work and has a price.** It voids 61% of true catches of subtly wrong data inside C16, and 87% without canaries. On its own it doubles wrong data (1.48% → 3.14%). It is safe only alongside canaries, declared faults and re-runs.
-- **Verified-only bad ratings (M21a) alone** lift demotion cost only to $1.68: bribing verified payers (assumed $0.02 a vote) is cheaper than buying identities.
-- **Still open:** keeping a bad *signed-in* route on top costs $0 in every scenario, C16 included.
-- **Checking still doesn't pay.** No check cost from $0.0001 to $0.002 (1–20% of the fee) makes diligent checking the majority from the fixed start; it peaks at 39%. From random starts it wins in only 1–2 of 10. DMI, correlated agreement or a 5% rebate change nothing. Cheap checks still cut wrong data: at 1% of the fee it falls to 0.28% under C6. A ~$0.0001 on-node classifier is an assumption.
-
-### 46.2 Holder pay and crash-time capacity (`calc/`, `calc/PROPOSALS-2026-10-27.md`; H1, H2, B1; off by default)
-
-- **55 / 30 / 5 / 5 / 5** (contributor / website / burn / platform / serving holders). Share of fetches on held routes: 0% → 96.3% in E6's mature market. On the default demand path: 67% at month 6, 77% at 12, 94% at 24, 100% at 36; 90% from month 21 (about $5.7k a month paid). At low demand ($20 a month): about 40%. Holding cost is assumed at $0.003 per route-month (unmeasured); 90% held at month 12 needs ≤ $0.00054. Contributor pay falls 8.3%, and the map is 7,602 routes at month 60 instead of 7,910. The wash bounds hold: owning the holders now recovers 5 points. Company take is unchanged at 5.35%. Copying the map by padding costs $3.85 instead of $0.05 (N2). Variant 60/30/5/5 plus a separate holder price breaks the wash bound (burn 4.76% per paid $) unless the burn also applies to the holder price.
-- **Capacity scaled by the bond's dollar value.**
-  - The "whole" form (all capacity scaled) brings an attacker's post-crash capacity per bond dollar from 5× back to 1×. An honest fresh wallet loses 14.9 capacity-days after −80%, and a day-60 wallet refills in 2 days.
-  - The "earned" form leaves fresh wallets at 5×.
-  - Two traps:
-    - "Whole" with the zero-stake start deadlocks: no bond, no capacity, no way to fill it. It needs the $2 base exempt or a posted start (D-bond).
-    - Scaling against the network's *current* bond price can be griefed: 1,000 joins push the price to $72.50 for 25 days. Scale against the price at posting instead.
-- **The crash risk was overstated (Q1's 22%).** Since §41 most of what fraud costs a working wallet is its unvested USDC: $374 at day 60 against a $10 bond. A crash changes its deterrent about 2%. Q1's 22% applies to the bond alone, which matters mainly for fresh wallets.
-- **Spec and calculator disagree on failed lines.** Spec §41.1 says failed lines pay holders 10% (§38); the calculator reads the holder share from the split (0 under 60/30/5/5, 5% under 55/30/5/5/5). Settle with D-holders.
-
-### 46.3 For the owner
-
-1. Adopt C16 as the rating and refund rule set, with explore-only switch evidence if payment-graph linking can't be shown in the pilot.
-2. Adopt 55/30/5/5/5, which settles D-holders and the failed-line share.
-3. For crash-time capacity: "whole", scaled against the bond's price at posting, with the $2 base exempt for wallets under 30 days old, or wait for D-bond.
-4. Measure in the pilot: holding cost per route-month, payment-graph link recall, semantic check cost.
-
-## 47. Adopted: the C16 rating and refund rules, 55/30/5/5/5, capacity after a crash, pilot measures (owner, 2026-10-27; supersedes the parts of §33, §38, §41 and §42 named below)
-
-Owner, 27 Oct 2026, on §46.3's four items: "adopt all". The simulation (`sim/rating-2026-10-27`, PR #6) and the calculator (`calc/PROPOSALS-2026-10-27.md`) are the evidence. Values are proposed; the pilot tunes them.
-
-### 47.1 Rating, refund and ranking rules (C16)
-
-1. **Reports hidden until the epoch closes.** Pass/fail reports and ratings are committed during the epoch and revealed after it (commit-reveal), so nobody can copy the visible consensus.
-2. **Canaries on public routes.** 5% of fetches of public routes are known-good or known-bad responses planted on purpose. A payer that misreports a canary loses rating weight and, for a while, its refund right. Planting costs about 2.6% of paid volume and is paid from the platform's 5%, which leaves the platform about 2.4% net. The split's share is unchanged; the company's net protocol income falls by that much. Each epoch's canary set is committed on-chain before the epoch and revealed after, so anyone can check that the canaries were what they claimed. Canary operator: a disclosed role, the platform at first; a trust point, disclosed.
-3. **Refund gate on the estimated false-fail rate.** Each payer's false-fail rate is estimated from public receipts by Dawid–Skene (rater confusion matrices fitted jointly with each route version's latent truth). A payer above **τ = 10%** loses the refund right and pays on fetch. The fixed 25% failure-rate cap stays as a backstop. The estimate is computed by clients and index nodes from public receipts. Holders and contributors apply it when deciding whether to honour a payer's refund right, as merchants drop customers with too many chargebacks (§27.3); the contract keeps only the 25% cap.
-4. **Rebuttal by concurrent passes.** A contributor voids a failure claim when payers not flagged by canaries passed the same route version with the same shape hash in the same window, and the claimant had earlier passes on it (after Visa Compelling Evidence 3.0). Only hashes are compared, never content, so it works for signed-in routes.
-5. **Declared faults.** A contributor that marks its own route version broken soon after the first failure loses less reputation than one whose breakage payers catch (after Filecoin's declared vs undeclared faults). A site change is a no-fault draw; poisoning is not.
-6. **Escalation re-runs on public routes.** Anyone may challenge a public route version with a bond. Each counter-challenge doubles the bond (after Reality.eth). Once the bond exceeds the cost of re-running, the dispute is settled by re-running the call, and the loser forfeits its bond (burned).
-7. **Ranking on rate, with an incumbent prior.** Entries for a route are ranked by weighted pass rate, shrunk toward a Beta prior, never by volume or pick share. A challenger takes the default pick only when a one-sided sequential test shows it beats the incumbent by **δ = 0.02** at **95%** confidence; ties go to the earliest listing. Switch evidence counts only from payers not linked to the challenger's contributor within two hops of the payment graph. If the pilot measures link recall below about 0.5, switch evidence counts only from exploration picks.
-8. **Bad ratings need corroboration.** A bad rating on a paid line counts in shared reputation only from a verified person (extending §38's rule for failed lines). It is void under the shape-hash rebuttal of item 4. No hysteresis on scores: it froze real improvements in the simulation.
-
-Modelled effect, 20 seeds (C16 against Draft 58's rules):
-- wrong data used falls from 1.46% to 0.52% of calls;
-- a subtly wrong entry stays on top 2.4 days instead of 8.4;
-- bought rank earns −$0.00 per faked dollar instead of +$0.22;
-- demoting a good route fails in 95% (signed-in) and 85% (public) of seeds, against $1.36 before;
-- 2.3% of diligent payers are refused (2.5% before);
-- overhead is 2.6%.
-
-Known costs:
-- The rebuttal voids 61% of true catches of subtly wrong data. It is safe only with items 2, 5 and 6 in place.
-- The bought-rank fix leans on payment-graph links.
-- Keeping a bad signed-in route on top still costs $0.
-
-### 47.2 Split 55 / 30 / 5 / 5 / 5 (settles D-holders)
-
-- **Route detail fees:** 55% contributor, 30% website escrow, 5% buys and burns UNB, 5% platform, 5% the holders that served the use (split among them). Supersedes the 60 / 30 / 5 / 5 of §33 and §41.
-- **Failed lines:** a payer with the refund right pays nothing to the contributor or the site for a failed use, but still pays the serving holders their 5%. Failing is never free. This replaces §38's 10% and settles the spec/calculator conflict (§46.2).
-- **Unchanged:** skill calls and execute prices stay 90 / 5 / 5. The bounty payout stays 90 / 5 / 5 (§42).
-- **Wash bounds** (calculator; the Lean restatement follows) — the loss per fake payment by what the faker owns:
-  - route only: at least 45%;
-  - route and site: at least 15%;
-  - route, site and holders: at least 10%;
-  - everything: at least the 5% burn.
-  The burn stays 5%, so `wash_bound` and the 5% caps on any reward are unchanged.
-- **Company take** is unchanged: the platform's 5%.
-- **Modelled:** keys are held on 96% of fetches in a mature market and 90% from about month 21 on the default path. At low demand it is about 40%. Holding cost is unmeasured (assumed $0.003 per route-month).
-
-### 47.3 Capacity after a crash
-
-- **The rule.** A wallet's capacity ($2 a day plus 0.2 × its clean fees, §33) has its earned part scaled by min(1, P_now / P_posted). P_posted is the UNB price at which each part of the bond was posted or filled. P_now is the pool's time-weighted price over a **7-day** window, longer than the price feed used elsewhere, so it is harder to move.
-- **Under the zero-stake start (§38.3)** the $2 base needs no bond and is not scaled. Scaling it would leave a new wallet with no capacity and no way to fill its bond (§46.2). **If D-bond settles on a posted start, the whole capacity is scaled.**
-- **Effect.** After a crash a wallet takes less work until it tops up, from half of each USDC claim. Nothing is sold or seized. It is measured against the price at posting, never the network's current bond price, which a burst of joins can push up for weeks (§46.2).
-- **Open:** whether anyone can profit from pushing the TWAP down to cut rivals' capacity. The 7-day window and the pool's depth bound it; the pilot measures it.
-
-### 47.4 The pilot measures
-
-Holding cost per route-month; payment-graph link recall for self-payers; the semantic check's cost and catch rate; whether workers learn to spot canaries; the share of failure claims that are false; how fast contributors relearn. Each feeds a value in Annex B.
-
-### 47.5 Propagation
-
-Whitepaper Draft 59, economy Draft 46, `formal/` (the split and failed-line theorems restated for 55/30/5/5/5), `calc/` (default split), arXiv, the proposal paper, the X article, and the site.
-
-## 48. Limits in pure UNB; founder majority at launch, distributed to indexers; the 20% reserve for bounty rewards (owner, 2026-10-27; values from the launch simulation; supersedes §47.3 and the dollar anchors of §33 and §38)
-
-Owner, 27 Oct 2026:
-- asked whether limits could be "tied to tokens … reduce friction and reward earlier users";
-- on the two-part bond recommended in reply (UNB plus a small USDC deposit), answered: "nah it should be pure UNB - simulate the start of the network with me owning majority of unb and distributing it to indexers over time - so its trusted at low costs initially - i am allocating 20% to rewards for bounties".
-
-### 48.1 Decided
-
-- **Limits are in UNB, with no dollar anchor and no price feed.** The entry bond is a number of UNB, priced by the join-rate rule in UNB (§33.2's rule, unit changed). Onboarding budgets are in UNB per day. §47.3's crash scaling is dropped: with no dollar anchor there is nothing to scale against. Capacity stays as §33 sets it, measured in fees earned. Fees and prices stay in USDC (§41).
-- **The founder holds the majority of UNB at launch and distributes it to indexers over time.** Early on, trust comes from the founder's own bonded seats and listings, at low cost to everyone else. It passes to indexers as they earn UNB. Disclosed as a concentration (§23) and a trust point.
-- **The 20% rewards reserve goes to bounty rewards.** It replaces "onboarding plus the bounty match" (§42) as the reserve's main job.
-
-### 48.2 For the launch simulation to settle (`sim/launch-2026-10-27/`)
-
-- The allocation table: the founder's share at launch, the float in the public pool, the treasury.
-- The distribution schedule and how the reserve pays bounties: founder-directed bounties paid on pass with the founder as trusted evaluator, or a match on buyer-funded bounties within `wash_bound`'s 5%, or both in phases.
-- The bond size in UNB, and what a fake identity costs over time when an attacker must buy UNB from a thin pool (the AMM buy cost is convex, Adams 2020).
-- When the founder's share of bonded stake and seats falls below 50% and 33%.
-- Pump and crash behaviour without a dollar anchor: newcomers' cost in dollars after a pump, attack cost after a crash.
-
-### 48.3 Known risks, to measure rather than assume
-
-- A founder majority is a single point of trust and of failure. Holders and buyers rely on the founder until distribution is well under way.
-- Pure-UNB bonds get cheaper in dollars after a crash. What still protects them is how much UNB is on the market.
-- A rising price raises newcomers' entry cost.
-- Founder-directed bounties depend on the founder's judgment. A route the founder approves can be junk, and nobody else checks.
-- Securities exposure: a founder majority sold or distributed for work (Sia's siafunds settled with the SEC, §16.1). For counsel before launch.
-
-## 49. Launch settings adopted from the launch simulation; two proposed changes rejected (owner, 2026-10-28; settles §48.2)
-
-Owner, 27 Oct 2026, on the proposal to test three changes in the launch simulation and Lean and to "adopt as §49 if they hold": "ok". One change held and two didn't. This section adopts the simulation's recommended set plus the change that held. Evidence: `sim/launch-2026-10-27/` (README, `tables.md` §1–12; 402 + proposal scenarios × 24 seeds; crosscheck against `formal/launch_defs.json`, 0 mismatches) and `formal/UnbLaunch.lean` (174 theorems; L1–L9, 0 violations). All values are proposed; the pilot tunes them. Every number below is modelled on assumed inputs.
-
-### 49.1 Adopted
-
-1. **Founder share 51% of supply at launch**, including a 10% seed of the public pool. A higher share added concentration without adding security (the founder's share of supply doesn't change bonded stake, seats, bond cost or attack cost).
-2. **Earmark, contract-enforced.** The founder's UNB for distribution can move only to indexers, through bounty rewards and seat handovers, never to the pool. The founder's own stake vests by time like the treasury (12-month cliff, 36 months linear). Lean: `earmark_never_to_pool`, `earmarked_only_to_indexers`, `own_released_le_vested`. Without the earmark, at month 12, a founder selling 1% a month:
-   - cuts the UNB price from $0.00054 to $0.00034;
-   - cuts attack cost (50% capture) from $17k to $10k;
-   - cuts copy-only CoC/PfC from 4.58 to 2.92;
-   - brings the founder's handover forward from month 43 to month 30.
-3. **Bond floor 50,000 UNB per wallet** (one bond per wallet, §33). Opening price 250,000 UNB, the join-rate rule in UNB (§48). In practice the bond sits on its floor: organic joins stay below the rule's minimum mean of 20 a day. Newcomer cost: about $48 at month 1, $27 at month 12, $53 at month 36, at the simulation's assumed prices. With the old sizes, an attacker took seats on half the routes for about $318 at month 12.
-4. **500 founder seats** posted at the floor at launch, handed to indexers one for one as they complete bonds. The founder's bonded stake falls below 50% at about month 41 and below 33% at about month 42, measured on live (unburned) supply. Burns delay this by 0–4 months (`burn_raises_founder_live_share`). Founder seats can be slashed for provable fraud like anyone's.
-5. **Releases matched to delivered bounties**, never on a clock. Time schedules dump UNB into the pool: at month 12, founder share 80% on a 24-month linear schedule gave $0.00016, against $0.00051 matched.
-6. **The reserve's 20% pays bounty rewards in two phases.** For the first 12 months, the founder posts and judges bounties: 50,000 UNB a route, at most 137,000 UNB a day, paid on pass with the founder as evaluator. After that the reserve only matches buyer-funded bounties, at most 5% of the UNB bought (§42.4). The reserve is about 31% spent by month 48. The alternative, founder-judged bounties for all 48 months, bonds far more newcomers (73% against 2% filling from bounties at month 12), but keeps the founder as sole judge for 4 years and spends the reserve by month 48.
-7. **Bounty review by builder record, with a submission deposit of 10% of the bounty's reward (5,000 UNB on a 50,000-UNB bounty), forfeited on rejection and burned, refunded on acceptance.** Without these, at 2% junk acceptance one farmer with 200 wallets took 75–96% of founder-directed UNB and put the founder under 50% of seats from day one. With them, farming is impossible in the model.
-8. **Every founder bounty decision published on-chain** (accept or reject, with the reason), and **a second reviewer group by month 12** from the pilot's named operators.
-
-### 49.1a Allocation (replaces 50 / 30 / 20)
-
-| Holder | Share | Terms |
-|---|---|---|
-| Founder | 51% | Includes the 10% seed of the public pool (founder is the launch liquidity provider; LP position locked). The remaining 41% splits between UNB **earmarked** for indexers (contract-enforced, §49.1 item 2) and the founder's **own** stake (vests 12 + 36 months). **Settled by §50: all 41% earmarked; the founder's own stake comes from the team share of the 29%.** |
-| Rewards reserve | 20% | Bounty rewards in two phases (§49.1 item 6) |
-| Treasury and investors | 29% | Vests by time: nothing for 12 months, then 36 months linear |
-
-Fixed supply 1,000,000,000 UNB; nothing minted after launch.
-
-### 49.2 Rejected (proved in Lean, not adopted)
-
-- **Seat bond tied to the UNB the route burns** (req = max(floor, m × burned30)). It meets the sabotage target only at m ≥ about 70–100, but holders fund busy seats only at m ≤ about 13. At m = 10 the newcomer requirement at month 36 rises from $53 to $765. Its one real gain: after a crash at month 18 the requirement rises in UNB (×3.44), so its dollar value keeps 71% instead of 20%. The theorems stay in `UnbLaunch.lean` §7 as a ready option. They apply the floor per seat, but the adopted rule keeps one floor per wallet; per seat would lock 0.16B UNB at launch and 2.8B by month 36.
-- **Starter bonds lent by the reserve.** They never help: three accepted 50,000-UNB bounties already fill a 50,000-UNB bond, and under phase 2 nobody earns three after month 12. The theorems stay in §8. If loans ever return, measure the cap against the reserve's launch allocation, not its remaining balance; the latter blocks bounty rewards when loans sit at the cap (`unguarded_reward_breaks_cap`).
-
-- **Partner bonds** (lent only to named, disclosed partners; kept, separate from the rejected starter loans): the 30% cap is measured against the reserve's launch allocation (60M UNB), not its remaining balance, so bounty rewards are never blocked while loans sit at the cap (`unguarded_reward_breaks_cap`).
-
-### 49.3 Open, and disclosed
-
-- **The sabotage KPI** (modelled in §50.2: with withholders removed it crosses at about month 17). CoC/PfC for sabotage falls below 1.5 from about month 14 under every funded bond. The proxy counts a month of the captured routes' fees and ignores removal of withholding holders (C16: off the ring for 1 → 32 epochs). Next: model that removal before treating this as a failure. Slashing for withholding can't be done, because silence can't be proved.
-- **Lending markets.** If UNB can be borrowed, sabotage CoC/PfC is 0.87 at month 12. UNB stays out of lending markets by policy; that can't be enforced.
-- **The founder is the main trust point until about month 41**: sole bounty judge for 12 months, largest seat-holder, launch liquidity provider. Disclosed.
-- **Price moves.** A ×5 pump raises newcomer cost ×4.6; an 80% crash cuts the bond's dollar value ×0.21 and attack cost ×0.19.
-- **Low demand.** On the telemetry demand path, sabotage holds at 1.68–1.82 through month 36, but the handover stalls.
-- Securities exposure of a founder majority distributed for work (§48.3): counsel before launch.
-
-## 50. The four launch decisions, and removal of withholding holders modelled (owner, 2026-10-28; settles D-bond, D-tge, §49.1a's split and §48.1's onboarding budgets)
-
-The owner said "ok" on 28 Oct 2026 to four proposed settings, and to modelling the removal of withholding holders before the sabotage KPI is judged. Evidence:
-- `sim/launch-2026-10-27/s50.py` → `tables-s50.md`: 21 scenarios × 24 seeds. The REC row reproduces §49 exactly.
-- `formal/UnbLaunch.lean` §10: 11 new theorems, 185 in the file.
-- `crosscheck.py` part 4 against `formal/launch_defs.json` `adopted_s50`: 0 mismatches.
-
-Every number is modelled on assumed inputs. All values are proposed, and the pilot tunes them. **S50** is the §49 settings plus items 1, 2 and 4 below, with withholders removed after a 1-epoch detection lag.
-
-### 50.1 Adopted
-
-1. **The founder's remaining 41% is all earmarked for indexers.**
-   - That is 410M UNB, including the 25M bonded in the 500 genesis seats.
-   - It moves only as bounty rewards and seat handovers (§49.1 item 2).
-   - The founder's personal stake comes from the team share of the 29% treasury and investor allocation, and vests 12 + 36 months. The team/investor split of that 29% is a cap-table matter, not a protocol rule.
-   - Lean: `full_earmark_own_zero`, `full_earmark_releases_nothing`. With nothing of its own, the founder releases nothing to the pool or to anyone, ever.
-   - Correction, recorded: the proposal said the §49 run distributed the whole 41%. It did not. REC kept 10% of supply as the founder's own (`founder_keep` 0.10) and distributed a 285M pot.
-   - Sim (S50 vs S50 with 10% kept):
-     - the handover is unchanged: bonded stake < 50% at m41, < 33% at m42–43;
-     - security, price and bond cost are unchanged, because the earmark already stopped the 10% from being sold;
-     - the pot is 385M against 285M. 13% is distributed by m12 and 81% by m48 (about 312M UNB, against 276M), leaving about 73M undistributed at m48.
-2. **D-bond: listing needs no bond; a holder seat needs the full bond posted.**
-   - The zero-stake start (§38.3) stays for listing: bounty UNB first, then half of each USDC claim, fill the bond.
-   - A wallet takes a key-share seat only when its bond is complete.
-   - Lean: `seats_stake_ge`. m seat holders have at least m × floor at stake, all forfeitable for provable fraud.
-   - The §49 simulation already counted only full bonds as seats, so no number changes.
-   - What stays exposed: a listing wallet short of its bond has only its unvested earnings and withheld claims at stake.
-3. **D-tge: the token launches on four gates, not on a date.** All must hold:
-   - (a) at least 50 distinct paying wallets in one calendar month that neither the founder nor the named operators run or fund, with their paid volume published from claimed receipts;
-   - (b) the earmark and settlement contracts audited, and checked against the Lean definitions (`formal/launch_defs.json`);
-   - (c) a legal opinion on the founder distribution and the buy-and-burn (§48.3);
-   - (d) the pilot measures of §47.4 in, at least holding cost per route-month, payment-graph link recall, the semantic check's cost and catch rate, and whether workers learn to spot canaries.
-
-   This replaces the 24 Oct plan of a token on 29 Oct 2026.
-4. **Onboarding budgets in UNB:**
-   - at most 50,000 UNB a day in total: 35,000 for sponsored first writes and 15,000 for trial credits;
-   - a lifetime cap of 20,000,000 UNB, 10% of the reserve.
-   - Lean: `onboard_day_le_budget`, `onboard_within_cap`. It never spends past the daily budget, the cap or the reserve.
-   - Sim, assuming recipients sell it all at once:
-     - the cap is reached at about month 13;
-     - the price at m12 is 21% lower than without onboarding ($0.00042 against $0.00053);
-     - copy-only CoC/PfC at m12 falls from 4.47 to 3.60;
-     - the sabotage ratio crosses 1.5 two months earlier (m17 against m19).
-   - **OPEN for the owner:** 20,000 UNB a day with the same 20M cap halves the price effect (−9% at m12, cap reached about m33; sabotage crossing m18).
-5. **Lending markets.**
-   - The project will not list UNB on lending markets, seed them, or provide liquidity there.
-   - Published as policy, and disclosed as unenforceable: anyone can list a token.
-
-### 50.2 Removing withholding holders (the §49.3 next step)
-
-- **Rule (§38.4):** a holder that withholds leaves the ring for 1, 2, 4, 8, 16, then 32 epochs per offence, and the set is re-dealt at the next epoch boundary (§25). So a captured set keeps a route down only while each offence is being detected.
-  - Lean `down_month`: down 5 of 30 epochs at a 1-epoch detection lag, 10 at 2, 15 at 3, 23 at 7.
-  - Lean `down_year`: down 15 of 365 at a 1-epoch lag.
-- **Effect on the KPI:** the sabotage proxy now counts only the down epochs. Copy + sabotage CoC/PfC, S50, medians:
-
-| setting | m12 | m24 | m36 | first month below 1.5 | months 1–48 at or above 1.5 |
-|---|---|---|---|---|---|
-| no removal (the §49 proxy) | 1.83 | 0.16 | 0.040 | m13 | 31% |
-| removal, detection 1 epoch | **3.14** | **0.74** | **0.23** | **m17** | 42% |
-| detection 2 / 3 / 7 epochs | 2.75 / 2.42 / 2.07 | 0.43 / 0.31 / 0.21 | 0.12 / 0.079 / 0.052 | m15 / m14 / m14 | 38% / 35% / 33% |
-| demand g1 (telemetry path) | 3.56 | 1.66 | 1.56 | m22 | 74% |
-| 1,000 founder seats | 6.62 | 1.56 | 0.56 | m24 | 63% (handover slower: bonded < 50% at m43, 54% of seeds) |
-| floor 200k UNB (B0 1M) | 17.6 | 4.04 | 12.8 | m33 (88% of seeds) | 96% (newcomer bond $94 at m12, $219 at m36) |
-
-- **Finding:**
-  - Removal helps about 4–6× on the sabotage ratio and adds about four months, but it does not close the gap on the +25%-a-month demand path.
-  - Detection speed matters as much as the penalty: at 3 epochs most of the gain is gone.
-  - Raising the floor to 200k is the only tested setting that holds to about month 33.
-- **What would close it** (not adopted; for the owner):
-  - **(a)** a floor of 200k UNB, about 4× the newcomer cost;
-  - **(b)** more honest seats per route, i.e. a higher threshold;
-  - **(c)** the contributor serving its own route when its holders go silent, so withholding denies nothing while the contributor is online. Not modelled; it changes what secrecy means (§45).
-
-### 50.3 Still open, and disclosed
-
-- Sabotage CoC/PfC is below 1.5 from about month 17 on the base demand path (§50.2).
-- Detection lag: one epoch is assumed, and receipts must name silent holders within that epoch. The pilot measures it.
-- The founder is the main trust point until about month 41 (§49.3).
-- Low demand stalls the handover (g1: the founder never falls below 50% of bonded stake by m48).
-- Rising price raises newcomers' cost. At m48 on the base path, the newcomer bond is about $1,800 (median).
-
-### 50.4 Propagation
-
-Whitepaper Draft 61, economy Draft 48, the proposal paper, the X article, arXiv, `formal/` README (304 theorems), `calc/` (no default changes: limits are not in `calc`), the site (Token, Commons), README and CONSOLIDATION.md.
-
-## 51. Serving is a market: no seats, no key shares (owner, 2026-10-28; supersedes the holder sets of §25, §38.4 item 2, §49.1 item 4, §50.1 item 2's seat clause and §50.2)
-
-Owner, 28 Oct 2026: "this goes against my free market competition natural selection design where we just have as many routes of different descriptions as possible and the one that performs best gets ranked above and the ones that dont dont get selected". On the proposal to make serving a market too: "yes".
-
-Why: assigned holder sets were a planned layer under a market. A hash, not performance, chose who stores and serves each recipe. That layer created the seat-capture sabotage gap (§49.3, §50.2). It also bought no real secrecy: any 3 holders, or any paying caller, could leak a body (§45). Evidence:
-- `sim/serving-2026-10-28/` (`tables.md`; 48 scenarios × 24 seeds);
-- `formal/UnbLaunch.lean` §11 (5 theorems; 190 in the file, 309 in all);
-- `sim/launch-2026-10-27/s51.py`.
-
-Every number is modelled on assumed inputs.
-
-### 51.1 Adopted
-
-1. **No holder sets, no key splitting, no ring.**
-   - Each entry is served by its contributor, or by hosts the contributor chooses.
-   - The body is released to a payer on payment (voucher or pay on fetch), as before.
-   - Nothing is re-dealt, and nobody is assigned routes.
-2. **The 5% serving share goes to the node that served a passed line**, often the contributor. The split stays 55 / 30 / 5 / 5 / 5: contributor, website, server, burn, platform.
-   - **Proposed detail:** a failed line under the refund right costs the payer only the 5% serving share, and it is **burned**, not paid to the server. Nobody is paid for a failure, and claiming one still costs the payer.
-   - Lean: `failed_line_pays_nobody`.
-   - This replaces §47.2's "failed lines pay the holders 5%", which was fair when holders were not responsible for the body.
-   - **Paying yourself, revised.** A contributor that serves its own entry also gets the serving share back. A self-payer owning the route therefore loses at least **40%** of every fake fee, not 45%. Owning the site too, it loses at least **10%**, not 15% (Lean `wash_route_and_server`, `Unb.wash_own_site_holders`). `wash_bound` is unchanged: every payout stays within the 5% burn.
-3. **Serving quality is part of natural selection.**
-   - A try that gets no body counts as a failed use.
-   - **Liveness rule:** an entry tried in an epoch that served nothing is off the ranking for 1, 2, 4 … 32 epochs on repeats (the §50.2 schedule, now on entries; Lean `downEpochs`, `down_month`). Callers skip it and try the next entry.
-   - A default entry that stays dark loses the default once its failures pull its rate δ below a challenger's bound (Lean `dark_incumbent_loses`, `dark_incumbent_eventually_loses`, `failures_lower_rate`).
-   - Redundancy comes from competing entries and from relearning: a route on the browser is relearned and listed again. That is the product's own fallback, and it is now load-bearing.
-4. **The bond stays, for what it prices.** It prices identities, is forfeited for provable fraud, and capacity rides on it. Listing still starts at zero (§38.3). §50.1 item 2's seat clause lapses: there are no seats.
-5. **No founder genesis seats.**
-   - The 25M UNB that §49.1 item 4 bonded in 500 founder seats stays earmarked, and moves only as bounty rewards (§50.1 item 1).
-   - The earmarked pot is then 410M UNB, against 385M. It is 12% distributed by month 12 and 75% (309M) by month 48 (mean), leaving about 101M (`s51.py`; S50 with seats: 13%, 81%, 73M left).
-   - The founder's launch role is its listings, the phase-1 bounty judging (§49.1 item 6) and the earmark.
-   - The handover is measured by the founder's share of listed routes, which falls below 50% at about month 2 and below 33% at about month 3. This uses the launch simulation's map-growth path from `calc` (`s51.py`), an assumption about how fast others list. It is a listing share, not a share of paid picks; the pilot measures picks.
-
-### 51.2 Evidence (`sim/serving-2026-10-28/tables.md`; 2,000 routes, 180 days, 24 seeds)
-
-Base case: mean 2 entries per route, hosts up 99% with 1-day outages, contributors quitting 5% a month, relearning after 2 days on the browser. The attack starts on day 90:
-- **Seats:** the attacker owns a share of the ring's nodes and withholds.
-- **Market:** the attacker owns that share of the original entries, plus copies on that share of routes, and they go dark (bait and switch).
-
-| case | seats: served after the attack | market: served after the attack | browser, seats / market |
-|---|---|---|---|
-| no attacker | 99.8% | 99.5% | 0.2% / 0.5% |
-| attacker share 0.3 | 99.6% | 99.3% | 0.4% / 0.7% |
-| attacker share 0.5 | 98.6% | 99.0% | 1.4% / 1.0% |
-| market, no liveness rule (share 0.3) | – | 97.8% | – / 2.2% |
-| market, contributors quit 15% a month (share 0.3) | – | 97.2% | – / 2.8% |
-| no relearning, no attacker | 95.8% | **83.7%** | 4.2% / 16.3% |
-| no relearning, attacker share 0.3 | 96.3% | **70.6%** | 3.7% / 29.4% |
-
-Findings:
-- **Availability is about the same.**
-  - With the liveness rule and relearning, the market serves within 0.3 points of seats when nobody attacks.
-  - It serves better under a heavy attack: a dark entry costs callers one epoch before they skip it, while captured seats keep coming back.
-- **The market depends on relearning.** Contributors who quit take their entries offline. Without relearning, 16–29% of calls go to the browser.
-- **The switch test alone is slow.** Before the liveness rule was added (first pass, 4 seeds), the ranking took a median of about 33 days to move a dark default to a challenger at 2 entries per route. The liveness rule is what makes dark entries drop out at once.
-- **Seat-capture sabotage is gone** (§49.3, §50.2, §50.3).
-  - An attacker can only stop serving its own entries. That costs callers one epoch per offence and then natural selection routes around it.
-  - The CoC/PfC sabotage proxy no longer applies.
-  - What remains is a large contributor going dark, by attack, exit or failure. It is bounded by competing entries and relearning, as modelled above.
-
-### 51.3 Costs and open items
-
-- **Privacy:** the server sees what a payer fetches. Seats let a client find holders from chain data without asking anyone. Relays or index nodes can stand in between. OPEN.
-- **Copying:** unchanged.
-  - A paid fetch shows the body, as it did under seats.
-  - A copy is a later listing: it loses ties to the earliest listing and has to work better to be picked.
-  - Encryption at rest is no longer a protocol rule.
-- **Bond size:** the 50,000-UNB floor and 250,000-UNB opening were sized for seat capture with 500 honest seats (§49.1 item 3). With no seats they now price fake identities, listing spam and fraud only. **OPEN for the owner: re-size the bond.** Values stay until then.
-- **Liveness detection:** who reports "served nothing" and how fast. The model assumes the next epoch. Receipts must name an unanswered request, as they named silent holders. Pilot measure.
-- **Token gate (d) of §50.1:** "holding cost per route-month" now means the cost of serving a route for a month.
-- **Hosts:** whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing). OPEN.
-- `formal/UnbSeats.lean` (19 theorems) stays in the repo as history. It no longer describes the design.
-- The launch simulation's seat and sabotage outputs (`tables.md` §1–§12, `tables-s50.md` sab. columns) describe the superseded design. Its supply, bond-price, bounty, farming and earmark results still hold.
-
-### 51.4 Propagation
-
-Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (309 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).

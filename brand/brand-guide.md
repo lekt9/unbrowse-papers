@@ -205,7 +205,7 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 |---|---|
 | 100× faster | Only for learned, cached routes: 67 ms vs 7.1 s with a browser agent on the same task. Live: 950 ms vs 3,404 ms mean over 94 domains, 3.6× (5.4× median) [Tham, Garcia, Hahn 2026]. |
 | 1000× cheaper | Because there's no VM, no browser and no page tokens. Show the three costs. |
-| Sites mapped | 641 sites, 26 October 2026 (live registry). Always give the date. |
+| Sites mapped | 703 sites, 13 October 2026. Always give the date. |
 | Fresh sites | 42 of 100 fresh sites replay with no browser. |
 | Works on unknown sites | Learned on first use, in a browser; after that, one call. |
 | Interfaces | CLI, MCP, API. |
@@ -213,13 +213,13 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 
 ### Design (label "proposed" or "coming", or leave out)
 - The peer-to-peer network, holders, on-chain registry and settlement. Never call it fully decentralised today.
-- Detail fee split **60% contributor / 30% website escrow / 5% bought and burned / 5% platform** (decided 24 October 2026). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. A failed line pays the holders 10% (open item D-holders in whitepaper Annex D).
-- Prices set in dollars, settled in UNB; the node converts at the pool's time-weighted price.
+- Route call split **60% contributor / 30% website / 10% holders**. Skill call 90% author / 10% holders. Execute price 90% site / 10% holders.
+- Prices set in UNB; people can pay in dollars and the node buys UNB.
 - Pledges per entry: the larger of a floor ($1 listing, $0.10 holding) and one month of what the entry earns. Pledges gate capacity, never ranking or earnings.
 - x402 payments: built, not live.
 
 ### Never say
-- Any return, yield, price or price support. Holding UNB earns nothing. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support.
+- Any return, yield, price or price support. Holding UNB earns nothing. No buybacks, no price floor.
 - That the node never solves CAPTCHAs or never passes a bot check. It can (spec §32). Public copy says nothing about bot checks beyond "learned in your own browser"; papers carry the full disclosure.
 - Free-call quotas on marketing pages ("500 free calls"). It conflicts with "free and open source".
 
@@ -248,7 +248,7 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 - Social: "Pages are for people. Your agent isn't one." · "Your agent is renting a computer to read a website." · "Stop paying a model to read HTML." · "67 ms. The browser hasn't finished loading the cookie banner."
 - Homepage: "Your agent uses websites without a browser." · "Every site, as an API your agent can call."
 - Product UI: "Learning airbnb.com. About a minute the first time." · "Route saved. Next call skips the browser." · "No route for this yet. Want to learn it now?"
-- Network (volume 0): "No price floor. A bond lets you list; it never ranks you." · "Prices are in dollars, settled in UNB. Your node converts for you."
+- Network (volume 0): "No buybacks. No price floor. Stake sets capacity, not what you keep." · "Prices are set in UNB. You can pay in dollars; the node buys UNB for you."
 
 ### Tagline bank
 Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, minus the browser. · Faster than the page loads. · Built for agents. Paid to sites.
@@ -262,8 +262,8 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 
 ### Network thread (volume 0, label "proposed")
 1. Proposed: every agent runs a node. Nodes learn routes from pages they already load and list them on an open registry. *(diagram-network-abcd)*
-2. One call: search free, pay a signed voucher, unlock the route from 3 of 5 holders, call the site from your node. *(diagram-five-step-call)*
-3. Where a detail fee goes: 60% to the node that learned it, 30% to the website, 5% bought and burned, 5% to the platform. Nothing is minted for it. *(diagram-fee-split)*
+2. One call: search free, pay a signed voucher for uses that passed, unlock the route from 3 of 5 holders, call the site from your node. *(diagram-five-step-call)*
+3. Where a route call goes: 60% to the node that learned it, 30% to the website, 10% to the holders that served it. Nothing is minted for it. *(diagram-fee-split)*
 
 ---
 
@@ -283,7 +283,7 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 | `assets/og-banner-light.svg` | 1200 × 630 | Research card: "Mining the machine web." |
 | `assets/x-header-banner.svg` | 1500 × 500 | Profile header, blue band; bottom left kept clear for the avatar |
 | `assets/diagram-five-step-call.svg` | 1200 × 460 | One call in five steps (protocol design) |
-| `assets/diagram-fee-split.svg` | 1200 × 560 | 60 / 30 / 5 / 5 detail fee split (protocol design, 24 October 2026) |
+| `assets/diagram-fee-split.svg` | 1200 × 560 | 60 / 30 / 10 route call split (protocol design) |
 | `assets/diagram-network-abcd.svg` | | How a newcomer gets a route (README §6.0) |
 | `assets/card-cost-speed-benchmark.svg` | 1200 × 630 | Measured speed, with sources |
 | `assets/png/*.png` | | PNG exports of the cards and banners for upload |
