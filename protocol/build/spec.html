@@ -495,7 +495,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.18</strong> Posting, topping up and leaving a bond, and claim batches, are protocol writes and MAY be relayed under R1.7. The relayer is reimbursed in USDC at gas plus the relayer margin (not set; OPEN (owner)); no price enters the write fee. <em>(contract)</em> (spec §24.3, §41; whitepaper A18; <code>Unb.write_fee_covers_gas</code>, <code>Unb.relayer_margin</code>)</p>
 <p><strong>R6.19</strong> The write fees for a claim batch come out of that batch's payout; what the payout does not cover waits for the next batch. A wallet with an empty deposit can therefore claim, and its first batch pays its first write fees. <em>(contract)</em> (whitepaper §10, A18; <code>Unb.fee_from_payout_conserves</code>)</p>
 <h2 id="7-serving">7. Serving</h2>
-<p>Serving is a market, like listing. Each entry is served by its contributor, or by hosts the contributor chooses, and an entry that serves nothing loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, superseding the holder sets of spec §25, §38.4 and §50.2).</p>
+<p>Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines of its own (spec §52.1 item 5).</p>
 <table>
 <thead>
 <tr>
@@ -506,11 +506,15 @@ a { color: var(--accent); text-decoration: none; }
 <tbody>
 <tr>
 <td>Server</td>
-<td>The node that serves an entry's body to a payer: one of the contributor's own nodes, or a host the contributor names.</td>
+<td>The node that serves an entry's body to a payer: the contributor's own node, a host it names, or a seeder.</td>
 </tr>
 <tr>
-<td>Host</td>
-<td>A node other than the contributor's that a contributor names to serve its entries (R7.3).</td>
+<td>Seeder</td>
+<td>A node that holds an entry's body it fetched before and advertises itself as a provider of it (R7.18).</td>
+</tr>
+<tr>
+<td>Provider record</td>
+<td>A signed record in the nodes' distributed hash table saying a node holds a body, by content identifier.</td>
 </tr>
 <tr>
 <td>Dark entry</td>
@@ -523,9 +527,9 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <h3 id="71-who-serves">7.1 Who serves</h3>
-<p><strong>R7.1</strong> Each entry is served by its contributor's nodes, found from the contributor's identity metadata (R1.15), or by hosts the contributor names. No node is assigned routes, nothing is re-dealt, and no key is split. <em>(client)</em> (spec §51.1 item 1)</p>
+<p><strong>R7.1</strong> Any node that holds an entry's body MAY serve it: the contributor's nodes, found from the contributor's identity metadata (R1.15), a host the contributor names, or a seeder (R7.18). No node is assigned routes, nothing is re-dealt, and no key is split. <em>(client)</em> (spec §51.1 item 1, §52.1 item 1)</p>
 <p><strong>R7.2</strong> Removed (spec §51). It fixed a node's ring position; there is no ring.</p>
-<p><strong>R7.3</strong> A contributor MAY name hosts to serve its entries. Whether a host other than the contributor needs a bond or a record, and how a contributor names it (a signed host list in the listing is proposed), are OPEN (owner) (<code>hosts.rule</code>: not set). Until then a host is paid as a server (R7.6) and its failures count against the entry it serves (R7.11). <em>(client)</em> (spec §51.3)</p>
+<p><strong>R7.3</strong> A host or seeder needs no bond and no record to serve, because it cannot alter what it serves (R7.19). It is paid as a server (R7.6), and a provider that answers nothing is dropped from that entry's providers (R7.20). <em>(client)</em> (spec §52.1 items 2 and 4; settles spec §51.3)</p>
 <p><strong>R7.4</strong> The server sees which body a payer fetches. A client MAY fetch through a relay or an index node standing in between. How that is done is OPEN (owner) (<code>privacy.relay</code>: not set). <em>(client)</em> (spec §51.3)</p>
 <p><strong>R7.5</strong> A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right; or against pay on fetch for a payer without the right. <em>(client)</em> (spec §51.1 item 1; whitepaper §6, §10)</p>
 <p><strong>R7.6</strong> The node that served a passed line is paid 5% of its fee (R4.3). On a failed line from a payer with the refund right that share is burned and nobody is paid (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser. (spec §51.1 item 2; <code>UnbLaunch.failed_line_pays_nobody</code>)</p>
@@ -533,7 +537,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R7.7</strong> Removed (spec §51). It re-dealt keys when a holder set changed; there are no holder sets.</p>
 <p><strong>R7.8</strong> Removed (spec §51). It left open who runs and pays for a re-deal.</p>
 <h3 id="73-finding-a-server">7.3 Finding a server</h3>
-<p><strong>R7.9</strong> A client asks an entry's server for the body. If no body comes, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). <em>(client)</em> (spec §51.1 item 3)</p>
+<p><strong>R7.9</strong> A client finds an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). <em>(client)</em> (spec §51.1 item 3)</p>
 <p><strong>R7.10</strong> Removed (spec §51). It specified a hash table of nodes caching encrypted bodies; there is no holder lookup.</p>
 <h3 id="74-liveness">7.4 Liveness</h3>
 <p><strong>R7.11</strong> A try that gets no body is a failed use, and its receipt line names the unanswered request. An entry is dark for an epoch in which it was tried and served nothing. Clients detect it from receipts and take the entry off the ranking 1 epoch later. Who reports a dark entry, and how many payers' reports it takes, are OPEN (owner) (<code>liveness.reports</code>: not set). How fast detection is in practice is a pilot measure (R11.10). <em>(client)</em> (spec §51.1 item 3, §51.3)</p>
@@ -549,6 +553,11 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="77-what-secrecy-does-not-promise">7.7 What secrecy does not promise</h3>
 <p><strong>R7.15</strong> The protocol does not promise secrecy. Encryption at rest is not a protocol rule. A paid fetch shows the body, and a payer can pass on a body it paid for, so what one leak shows is what one paid fetch shows. A copy is a later listing: it loses ties to the earliest listing (R2.18, R5.17) and has to work better to be picked. (spec §45.3, §51.3; whitepaper §10)</p>
 <p><em>Informative.</em> Under the superseded holder sets any three holders of a set could also rebuild a key and publish a body; that layer bought no real secrecy (spec §45, §51). The Lean seat model (<code>UnbSeats</code> in <code>formal/</code>) stays in the repository as history and no longer describes the design.</p>
+<h3 id="77-peer-to-peer-storage">7.7 Peer-to-peer storage</h3>
+<p><strong>R7.18</strong> A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for 2 epochs and refreshed every epoch; a lookup returns at most 20 providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. <em>(client)</em> (spec §26, §52.1 item 1)</p>
+<p><strong>R7.19</strong> A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it. <em>(client)</em> (spec §52.1 item 2)</p>
+<p><strong>R7.20</strong> A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. <em>(client)</em> (spec §52.1 item 4)</p>
+<p><em>Informative.</em> The network runs no infrastructure of its own. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2)</p>
 <h2 id="8-bounties">8. Bounties</h2>
 <p>This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a route that does not exist yet: buyers fund it in USDC, the pool turns it into UNB at payout, and the rewards reserve adds to it in two phases. No UNB is minted for it.</p>
 <table>
@@ -1354,12 +1363,20 @@ a { color: var(--accent); text-decoration: none; }
 <td>who reports that an entry served nothing, and how many payers' reports it takes</td>
 </tr>
 <tr>
-<td><code>hosts.rule</code></td>
-<td>not set</td>
-<td>open</td>
+<td><code>serving.provider_record</code></td>
+<td>2 epochs</td>
+<td>launch</td>
 <td>2026-10-28</td>
-<td>spec §51.3</td>
-<td>whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing is proposed)</td>
+<td>spec §26, §52.1 item 1</td>
+<td>a seeder's signed provider record stays valid this long; refreshed every epoch</td>
+</tr>
+<tr>
+<td><code>serving.max_providers</code></td>
+<td>20</td>
+<td>launch</td>
+<td>2026-10-28</td>
+<td>spec §26, §52.1 item 1</td>
+<td>providers a hash-table lookup returns, at most</td>
 </tr>
 <tr>
 <td><code>privacy.relay</code></td>
@@ -1837,11 +1854,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>liveness.reports</code></td>
 <td>who reports that an entry served nothing, and how many payers' reports it takes</td>
-<td>spec §51.3</td>
-</tr>
-<tr>
-<td><code>hosts.rule</code></td>
-<td>whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing is proposed)</td>
 <td>spec §51.3</td>
 </tr>
 <tr>

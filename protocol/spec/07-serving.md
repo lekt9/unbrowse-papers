@@ -1,21 +1,22 @@
 ## 7. Serving
 
-Serving is a market, like listing. Each entry is served by its contributor, or by hosts the contributor chooses, and an entry that serves nothing loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, superseding the holder sets of spec §25, §38.4 and §50.2).
+Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines of its own (spec §52.1 item 5).
 
 | Term | Meaning |
 |---|---|
-| Server | The node that serves an entry's body to a payer: one of the contributor's own nodes, or a host the contributor names. |
-| Host | A node other than the contributor's that a contributor names to serve its entries (R7.3). |
+| Server | The node that serves an entry's body to a payer: the contributor's own node, a host it names, or a seeder. |
+| Seeder | A node that holds an entry's body it fetched before and advertises itself as a provider of it (R7.18). |
+| Provider record | A signed record in the nodes' distributed hash table saying a node holds a body, by content identifier. |
 | Dark entry | An entry that was tried in an epoch and served no body in it. |
 | Off the ranking | Skipped by every client for picks, defaults and exploration, while staying listed. |
 
 ### 7.1 Who serves
 
-**R7.1** Each entry is served by its contributor's nodes, found from the contributor's identity metadata (R1.15), or by hosts the contributor names. No node is assigned routes, nothing is re-dealt, and no key is split. *(client)* (spec §51.1 item 1)
+**R7.1** Any node that holds an entry's body MAY serve it: the contributor's nodes, found from the contributor's identity metadata (R1.15), a host the contributor names, or a seeder (R7.18). No node is assigned routes, nothing is re-dealt, and no key is split. *(client)* (spec §51.1 item 1, §52.1 item 1)
 
 **R7.2** Removed (spec §51). It fixed a node's ring position; there is no ring.
 
-**R7.3** A contributor MAY name hosts to serve its entries. Whether a host other than the contributor needs a bond or a record, and how a contributor names it (a signed host list in the listing is proposed), are OPEN (owner) (`hosts.rule`: {{hosts.rule}}). Until then a host is paid as a server (R7.6) and its failures count against the entry it serves (R7.11). *(client)* (spec §51.3)
+**R7.3** A host or seeder needs no bond and no record to serve, because it cannot alter what it serves (R7.19). It is paid as a server (R7.6), and a provider that answers nothing is dropped from that entry's providers (R7.20). *(client)* (spec §52.1 items 2 and 4; settles spec §51.3)
 
 **R7.4** The server sees which body a payer fetches. A client MAY fetch through a relay or an index node standing in between. How that is done is OPEN (owner) (`privacy.relay`: {{privacy.relay}}). *(client)* (spec §51.3)
 
@@ -31,7 +32,7 @@ Serving is a market, like listing. Each entry is served by its contributor, or b
 
 ### 7.3 Finding a server
 
-**R7.9** A client asks an entry's server for the body. If no body comes, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
+**R7.9** A client finds an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
 
 **R7.10** Removed (spec §51). It specified a hash table of nodes caching encrypted bodies; there is no holder lookup.
 
@@ -62,3 +63,14 @@ Serving is a market, like listing. Each entry is served by its contributor, or b
 **R7.15** The protocol does not promise secrecy. Encryption at rest is not a protocol rule. A paid fetch shows the body, and a payer can pass on a body it paid for, so what one leak shows is what one paid fetch shows. A copy is a later listing: it loses ties to the earliest listing (R2.18, R5.17) and has to work better to be picked. (spec §45.3, §51.3; whitepaper §10)
 
 *Informative.* Under the superseded holder sets any three holders of a set could also rebuild a key and publish a body; that layer bought no real secrecy (spec §45, §51). The Lean seat model (`UnbSeats` in `formal/`) stays in the repository as history and no longer describes the design.
+
+### 7.7 Peer-to-peer storage
+
+**R7.18** A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for {{serving.provider_record}} and refreshed every epoch; a lookup returns at most {{serving.max_providers:n}} providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. *(client)* (spec §26, §52.1 item 1)
+
+**R7.19** A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it. *(client)* (spec §52.1 item 2)
+
+**R7.20** A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to {{liveness.penalty_cap}}. An entry is dark (R7.11) only when none of its providers serves it. *(client)* (spec §52.1 item 4)
+
+*Informative.* The network runs no infrastructure of its own. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2)
+

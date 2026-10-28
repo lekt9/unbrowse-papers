@@ -2329,3 +2329,60 @@ Findings:
 ### 51.4 Propagation
 
 Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (309 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).
+
+## 52. The map is stored peer to peer, torrent-style, and the network runs no infrastructure (owner, 2026-10-28; settles §51.3 "hosts"; values proposed)
+
+Owner, 28 Oct 2026: "does it appropriately talk about how the routes are stored p2p torrent style as part of the intention and design to not be owned … find adjacent literature on how doing so can also make the commons unit economics make sense by not dealing with the cost of infra at all - no agent llm - no servers, no proxies, no vm".
+
+This restates an intent from the start that the short papers had dropped. Draft 51 said "the map is shared peer to peer, the way BitTorrent shares files". §26 specified a hash table of provider records. §51 removed the holder sets and, with them, the hash table. This section puts the peer-to-peer storage back, without seats.
+
+### 52.1 Adopted (proposed values)
+
+1. **Any node that holds an entry's body may serve it.**
+   - Holders include the contributor, a host it names, and any node that fetched the body before and keeps it (a **seeder**).
+   - A seeder advertises itself with a signed provider record in the nodes' distributed hash table. Each record is valid for 2 epochs and refreshed every epoch. A lookup returns at most 20 providers, and each node rate-limits provider queries per peer (the §26 values).
+   - Light-mode nodes don't seed.
+2. **Integrity by content address.**
+   - The signed listing carries the body's content identifier (R2.4). The caller checks every body it is served against it.
+   - A body that doesn't match is a failed try of that provider and is never paid. A seeder therefore cannot alter a recipe, and needs no bond or record to serve.
+   - This settles §51.3's open "hosts" item.
+3. **Pay per upload.**
+   - The 5% serving share goes to the node that served a passed line. The contributor's 55% is unchanged, whoever serves.
+   - Popular routes attract many seeders, as popular files attract swarms in BitTorrent. Each upload is paid in USDC, which answers free riding without tit-for-tat.
+4. **Liveness per provider.**
+   - A provider that answered nothing when asked is dropped from that entry's provider set by clients, on the §51 schedule of 1, 2, 4 … 32 epochs.
+   - An entry is dark only when no provider serves it. Its route then falls back to the next entry, or to the browser, which relearns it.
+5. **The network runs no infrastructure.**
+   - It runs no language model: agents learn routes with their own browsers and models, during their own tasks.
+   - It runs no servers: nodes are agents' own processes, and a recipe is a small text record.
+   - It runs no proxies: calls go from the caller's own machine and session to the site.
+   - It runs no virtual machines or hosted browsers.
+   - The chain holds pointers, listings' roots and receipts.
+   - The hosted browser, the company's product sold in dollars, does run models, browsers and proxies. It is the outer layer, not the commons.
+
+### 52.2 Why: the literature and the economics
+
+- **Peer-to-peer moves the cost of serving onto the people who use what is served.**
+  - BitTorrent made distributing a file to many people affordable by moving upload costs from one hosting server to the downloaders (Cohen 2003).
+  - On a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs dramatically (Huang, Li, Ross, SIGCOMM 2007).
+  - Volunteer computing runs a typical project on a few servers and a part-time administrator, on the order of $100k a year, against the cost of the computing it harnesses (Anderson 2004; 2019).
+- **Shareable goods.** Personal computers and connections are "lumpy" goods that their owners hold with systematic overcapacity, and pooling that spare capacity can beat both markets and firms (Benkler, "Sharing Nicely", 2004). An agent's node already runs during its task; serving a few small recipes uses capacity its owner already paid for.
+- **Knowledge as a commons.** Knowledge is non-rival. Its commons problems are about provision, maintenance and enclosure, not about running out (Hess and Ostrom 2007). A map that lives on its users' machines can't be enclosed by whoever runs the servers, because nobody does.
+- **Ownership.** Software whose data lives in one company's cloud stops working when the company does (Kleppmann et al., "Local-first software", 2019). A map spread across users' nodes and anchored by content addresses outlives any one host.
+- **Free riding is the known failure.** Most users of an unpaid file-sharing network shared nothing (Adar and Huberman, "Free Riding on Gnutella", 2000), and BitTorrent's tit-for-tat can be gamed (Piatek et al. 2007). Paying each upload from the call's fee is the answer here.
+- **Unit economics (modelled, old whitepaper §20, 24 Oct 2026, `archive/sim/unit_econ`):**
+  - a hosted operator covering a million sites spends about $481,000 a month mapping and securing routes before a single call, plus about $1M to learn them first;
+  - on the network the company's cost per call is about $0, and its break-even does not depend on how many sites the map covers;
+  - the price a call can fall to is set by the marginal cost of serving a small recipe from a node that is already running, plus a chain write per claim batch, not by browsers, models and proxies.
+
+### 52.3 Costs and open items
+
+- **Privacy:** a provider sees which body a payer fetched, and a seeder that caches many bodies sees more. Relays stay OPEN (§51.3).
+- **Copying:** unchanged. A seeder holds the body, as any payer does. A re-listed copy is a later listing.
+- **Seeders' share:** whether a seeder may also earn on a body it re-lists as a copy is already answered. A copy is a different entry with its own credit, and ties go to the earliest listing.
+- **Availability:** popular routes get swarms; a rare route may have only its contributor. The serving simulation (`sim/serving-2026-10-28/`) modelled one host per entry. More providers per entry only raise availability (pilot measure).
+- **The calculator and the hosted-versus-network model** were last run on 24 Oct, under UNB settlement. Their hosted-cost figures stand. The network company's take is overstated, since calls now pay in USDC (§41).
+
+### 52.4 Propagation
+
+`protocol/` (chapter 7: R7.1, R7.3 and R7.9 rewritten, new R7.18–R7.20, `serving.*` parameters, `hosts.rule` removed), the whitepaper (a new section on peer-to-peer storage and running no infrastructure, plus an appendix on the unit economics), the selection companion (serving), the economy companion (unit economics), README.

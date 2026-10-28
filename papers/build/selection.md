@@ -51,7 +51,7 @@ Real improvements still win, at a pace set by traffic. In simulation an entry wh
 
 The whitepaper's earlier design assigned five holders to each route by hash, any three of which could serve it. A hash of the route chose who served, whatever their results, and an attacker who captured holder places could sabotage routes. Serving is now a market like listing (Appendix B).
 
-**Who serves.** A contributor's own nodes, or hosts it names, serve its entries; nobody is assigned routes. The client reads the content identifier from the contributor-signed listing, fetches the body from the server and discards a body that doesn't match.
+**Who serves.** Any node that holds an entry's body may serve it: the contributor's own nodes, a host it names, or a seeder, a node that fetched the body before and kept it. Seeders advertise themselves in the nodes' distributed hash table, the way BitTorrent peers advertise the files they hold, and nobody is assigned routes. The client reads the content identifier from the contributor-signed listing, asks the fastest provider, and discards a body that doesn't match. A provider can pass a recipe on but can't change it, so serving needs no bond. A provider that answers nothing, or serves a body that doesn't match, drops out of that entry's providers for longer each time, and the entry is dark only when none serves it.
 
 **Release on payment.** Before releasing a body, the server checks on chain that the payer has a funded deposit with no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right. A payer without the right pays for every fetch, passed or failed.
 
