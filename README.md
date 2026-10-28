@@ -15,6 +15,7 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 | What | Where | Version |
 |---|---|---|
 | Whitepaper (source of truth) | `src/whitepaper.html`, `unbrowse-whitepaper-v61.pdf` | Draft 61, 28 Oct 2026. What changed: `CHANGES-v61.md` (and `CHANGES-v57.md` to `CHANGES-v60.md`) |
+| Protocol specification (proposed to replace the whitepaper as the source of truth) | `protocol/` (`params.toml` every parameter once; `spec/*.md` the rules; `build/spec.pdf`; `python3 -I tools/protocol.py check`) | Draft 1, 28 Oct 2026 |
 | Working spec, decision log | `notes/unb-spec.md` | §1–§50; later sections win; §38 the 26 Oct rules, §39 PR #3 (proposed), §40 the consolidation and OPEN list, §41 USDC is the operating currency (27 Oct), §42 ownership through bounties (27 Oct; settles D-own), §43 the proposal paper (27 Oct), §44–§46 rating and gap simulations, §47 C16 and 55/30/5/5/5, §48 limits in pure UNB, §49 launch settings (28 Oct), §50 the four launch decisions and withholder removal (28 Oct; settles D-bond, D-tge) |
 | Economy paper | `src/economy.html`, `unb-economy.pdf` | Draft 48, 28 Oct 2026 |
 | Proposal paper "On Indexing the Entire Internet for Agents" (public) and X article | `src/proposal.html`, `unbrowse-proposal.pdf`, `notes/x-article-2026-10-27.md` | 28 Oct 2026 |
