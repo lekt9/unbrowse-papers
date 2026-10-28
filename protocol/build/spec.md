@@ -4,7 +4,7 @@
 
 ## 0. Conventions
 
-**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 62 and the economy paper Draft 49 are frozen history from the day this specification is adopted.
+**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in `papers/` explain this specification; whitepaper Draft 62, economy Draft 49 and the proposal paper of 28 October 2026 are frozen history in `archive/`.
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 
@@ -1081,9 +1081,10 @@ Onboarding at 20,000 UNB per epoch, under the same lifetime cap of 20,000,000 UN
 
 *Informative.* These explain this specification; none of them is a source of rules (R0.1).
 
-- **The proposal paper**, "On Indexing the Entire Internet for Agents" (`src/proposal.html`): the case for the design, for a general reader.
-- **The economy paper**, "The UNB Economy", Draft 49 (`src/economy.html`): the token's jobs and the market. Frozen from the day this specification is adopted.
-- **The whitepaper**, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 62 (`src/whitepaper.html`): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.
+- **The whitepaper**, "On Indexing the Entire Internet for Agents" (`papers/whitepaper.md`): the case and the mechanism.
+- **The economy companion** (`papers/economy.md`): the two currencies, bounties, the bond, allocation and launch.
+- **The selection companion** (`papers/selection.md`): ranking, serving, liveness and the checks that keep the map true.
+- **Frozen history** (`archive/`): whitepaper Draft 62, economy Draft 49 and the proposal paper of 28 October 2026.
 - **The arXiv paper**, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (`arxiv/main.tex`).
 - **`formal/`**: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (`formal/README.md`).
 - **`sim/`**: the simulations behind the values marked as modelled, among them the launch simulation (`sim/launch-2026-10-27/`) and the rating simulation (`sim/rating-2026-10-27/`).

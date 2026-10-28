@@ -13,7 +13,7 @@
 
 ## Same-pass rules
 
-- A decision in `notes/unb-spec.md` goes to every live document in the same PR: whitepaper, economy paper, proposal paper and X article, arXiv, `protocol/`, `formal/` README, calculator, README, CONSOLIDATION.md. See README "Writing rules".
+- A decision in `notes/unb-spec.md` goes, in the same PR, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator, README and CONSOLIDATION.md where they state it. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
 

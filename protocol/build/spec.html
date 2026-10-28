@@ -20,7 +20,7 @@ a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="unbrowse-protocol-specification">Unbrowse Protocol Specification</h1>
 <p><strong>Status:</strong> draft, built from whitepaper Draft 62 and spec §1–§51 (28 October 2026). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
 <h2 id="0-conventions">0. Conventions</h2>
-<p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 62 and the economy paper Draft 49 are frozen history from the day this specification is adopted.</p>
+<p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 62, economy Draft 49 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
 <p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.floor</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
 <p><strong>R0.4</strong> Rule identifiers <code>R&lt;chapter&gt;.&lt;n&gt;</code> are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (<code>notes/unb-spec.md</code>) until each becomes an Unbrowse Improvement Proposal.</p>
@@ -1910,9 +1910,10 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="annex-d-documents">Annex D. Documents</h2>
 <p><em>Informative.</em> These explain this specification; none of them is a source of rules (R0.1).</p>
 <ul>
-<li><strong>The proposal paper</strong>, "On Indexing the Entire Internet for Agents" (<code>src/proposal.html</code>): the case for the design, for a general reader.</li>
-<li><strong>The economy paper</strong>, "The UNB Economy", Draft 49 (<code>src/economy.html</code>): the token's jobs and the market. Frozen from the day this specification is adopted.</li>
-<li><strong>The whitepaper</strong>, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 62 (<code>src/whitepaper.html</code>): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.</li>
+<li><strong>The whitepaper</strong>, "On Indexing the Entire Internet for Agents" (<code>papers/whitepaper.md</code>): the case and the mechanism.</li>
+<li><strong>The economy companion</strong> (<code>papers/economy.md</code>): the two currencies, bounties, the bond, allocation and launch.</li>
+<li><strong>The selection companion</strong> (<code>papers/selection.md</code>): ranking, serving, liveness and the checks that keep the map true.</li>
+<li><strong>Frozen history</strong> (<code>archive/</code>): whitepaper Draft 62, economy Draft 49 and the proposal paper of 28 October 2026.</li>
 <li><strong>The arXiv paper</strong>, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (<code>arxiv/main.tex</code>).</li>
 <li><strong><code>formal/</code></strong>: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (<code>formal/README.md</code>).</li>
 <li><strong><code>sim/</code></strong>: the simulations behind the values marked as modelled, among them the launch simulation (<code>sim/launch-2026-10-27/</code>) and the rating simulation (<code>sim/rating-2026-10-27/</code>).</li>

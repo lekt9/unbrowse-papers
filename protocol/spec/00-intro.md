@@ -4,7 +4,7 @@
 
 ## 0. Conventions
 
-**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 62 and the economy paper Draft 49 are frozen history from the day this specification is adopted.
+**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in `papers/` explain this specification; whitepaper Draft 62, economy Draft 49 and the proposal paper of 28 October 2026 are frozen history in `archive/`.
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 

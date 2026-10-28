@@ -264,10 +264,23 @@ def check():
         except ValueError as ex:
             errs.append(f"spec: {os.path.relpath(f, REPO)}: {ex}")
         errs += lint(f, text)
-        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign)\.([A-Za-z_][\w']*)", text):
+        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign)\.(?!lean\b)([A-Za-z_][\w']*)", text):
             n = f"{m.group(1)}.{m.group(2)}"
             if not lean_defined(n):
                 errs.append(f"lean: {os.path.relpath(f, REPO)} cites {n}, not defined in formal/")
+    # papers: every placeholder resolves (papers may state measured and modelled numbers, so no bare-number lint)
+    pdir = os.path.join(REPO, "papers")
+    papers = sorted(f for f in os.listdir(pdir) if f.endswith(".md") and f != "README.md") if os.path.isdir(pdir) else []
+    for f in papers:
+        try:
+            fill(P, open(os.path.join(pdir, f)).read())
+        except KeyError as ex:
+            errs.append(f"papers: {f} names unknown parameter {ex}")
+        except ValueError as ex:
+            errs.append(f"papers: {f}: {ex}")
+        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign)\.(?!lean\b)([A-Za-z_][\w']*)", open(os.path.join(pdir, f)).read()):
+            if not lean_defined(f"{m.group(1)}.{m.group(2)}"):
+                errs.append(f"lean: papers/{f} cites {m.group(1)}.{m.group(2)}, not defined in formal/")
     unused = sorted(set(P) - used)
     if files and unused:
         errs.append("spec: parameters the rules never name (the generated table doesn't count): " + ", ".join(unused))
@@ -279,7 +292,7 @@ def check():
             print("  " + e)
         print("PROTOCOL_CHECK_FAILED")
         return 1
-    print(f"PROTOCOL_CHECK_PASSED: {len(P)} parameters, {len(files)} spec files, {len(notes)} known calc differences")
+    print(f"PROTOCOL_CHECK_PASSED: {len(P)} parameters, {len(files)} spec files, {len(papers)} papers, {len(notes)} known calc differences")
     return 0
 
 
