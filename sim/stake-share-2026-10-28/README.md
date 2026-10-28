@@ -55,7 +55,7 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 ## A join wave (spec §58; `run_wave.py`, `tables-wave.md`)
 
 ```
-~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 7 scenarios x 6 seeds
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 8 scenarios x 6 seeds
 ```
 
 - **Setup:** the bond follows R6.4. It opens at 250,000 UNB, α = 0.125, it falls at most 12.5% an epoch, and the mean is taken over 30 epochs with a minimum of 20 joins. 300 wallets join over days 180–184, listing from zero stake (R6.8), and the bond peaks at 156,000.
@@ -70,7 +70,7 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 | UNB locked at day 365 | 26.8M | 23.2M | 15.0M | 18.3M | 17.8M | 16.9M | 17.6M |
 
 1. **The mean lets wallets that haven't posted stake move everyone's target.** 300 newcomers with small fees and empty bonds pull it down 72%, and incumbents had 36% of their claims withheld.
-2. **The fee-weighted median protects incumbents but breaks proportionality.** With no wave, the top earner held 2.9% of the stake on 27% of fees (`run.py` runs aside). A wallet with more than half the fees would owe one bond.
+2. **The fee-weighted median protects incumbents but breaks proportionality.** With no wave, the top earner held 2.9% of the stake on 27% of fees (last column of `tables-wave.md`). A wallet with more than half the fees would owe one bond.
 3. **Per filled bond (adopted, spec §58.3) does both.** Newcomers count only as they fill their bonds, so incumbents had 3.1% withheld in the wave. With no wave it tracks the mean: the top earner holds 8.8% of the stake against 8.9%.
 4. **The lowest price since joining matters too.** With the adopted reference, it cuts incumbents' withholding from 8.1% to 3.1%. The plain lower of join price and price now doesn't protect the first wallets, which joined at the 250,000 opening.
 5. **Where it still bites:** newcomers that post real stake at once raise incumbents' targets as under the mean. That is the rule: someone added real stake.

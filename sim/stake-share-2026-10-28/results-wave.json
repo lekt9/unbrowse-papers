@@ -131,5 +131,24 @@
   "incumbent_withheld_wave": 0.06164613772500808,
   "incumbent_short_days_wave": 8.495111012915261,
   "newcomer_withheld_wave": 0.14929508943690337
+ },
+ "no wave, fee-weighted median": {
+  "fail_rate_90": 0.09184063798689451,
+  "top10_fee_share": 0.7123166324267238,
+  "top10_stake_share": 0.13863090611569603,
+  "entrant_fee_share": 0.23611711296893273,
+  "capitalist_fee_share": 0.0458978938510531,
+  "original_share_on_copied": 0.9563929149204685,
+  "unb_locked_m": 14.3343357342534,
+  "withheld_share_of_claims": 0.03525891660282267,
+  "top10_short_days": 14.130952380952383,
+  "earners": 140.0,
+  "top1_fee_share": 0.27173166321088293,
+  "top1_stake_share": 0.028913546390050705,
+  "peak_bond_k": 50.00000000000001,
+  "fbar_drop": 0.015296941941107997,
+  "incumbent_withheld_wave": 0.013976009430633157,
+  "incumbent_short_days_wave": 7.806686687137686,
+  "newcomer_withheld_wave": 0.14929508943690337
  }
 }

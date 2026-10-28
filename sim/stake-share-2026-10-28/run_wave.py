@@ -22,6 +22,7 @@ SCENARIOS = {
     "lowest since joining, per filled bond": Params(bond_mode="lower", reference="bonded", **WAVE),
     "no wave, per filled bond": Params(design="backs", bond_mode="lower", reference="bonded", wave_day=180, wave_per_day=0),
     "no wave, mean": Params(design="backs", bond_mode="lower", wave_day=180, wave_per_day=0),
+    "no wave, fee-weighted median": Params(design="backs", bond_mode="lower", reference="wmedian", wave_day=180, wave_per_day=0),
 }
 ROWS = [
     ("peak_bond_k", "Peak bond price after the wave (thousand UNB)", "{:,.0f}"),
