@@ -16,18 +16,18 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 |---|---|---|
 | Whitepaper (source of truth) | `src/whitepaper.html`, `unbrowse-whitepaper-v62.pdf` | Draft 62, 28 Oct 2026. What changed: `CHANGES-v62.md` (and `CHANGES-v57.md` to `CHANGES-v61.md`) |
 | Protocol specification (proposed to replace the whitepaper as the source of truth) | `protocol/` (`params.toml` every parameter once; `spec/*.md` the rules; `build/spec.pdf`; `python3 -I tools/protocol.py check`) | Draft 2, 28 Oct 2026 |
-| Working spec, decision log | `notes/unb-spec.md` | §1–§51; later sections win; §38 the 26 Oct rules, §39 PR #3 (proposed), §40 the consolidation and OPEN list, §41 USDC is the operating currency (27 Oct), §42 ownership through bounties (27 Oct; settles D-own), §43 the proposal paper (27 Oct), §44–§46 rating and gap simulations, §47 C16 and 55/30/5/5/5, §48 limits in pure UNB, §49 launch settings (28 Oct), §50 the four launch decisions and withholder removal (28 Oct; settles D-bond, D-tge), §51 serving is a market: no seats (28 Oct), §56 contests on results, a reason to stake more than the bond (28 Oct; proposed), §57 stake backs the market share a wallet earns (28 Oct; proposed) |
+| Working spec, decision log | `notes/unb-spec.md` | §1–§51; later sections win; §38 the 26 Oct rules, §39 PR #3 (proposed), §40 the consolidation and OPEN list, §41 USDC is the operating currency (27 Oct), §42 ownership through bounties (27 Oct; settles D-own), §43 the proposal paper (27 Oct), §44–§46 rating and gap simulations, §47 C16 and 55/30/5/5/5, §48 limits in pure UNB, §49 launch settings (28 Oct), §50 the four launch decisions and withholder removal (28 Oct; settles D-bond, D-tge), §51 serving is a market: no seats (28 Oct), §56 contests on results, a reason to stake more than the bond (28 Oct; proposed), §57 stake backs the market share a wallet earns (28 Oct; adopted) |
 | Economy paper | `src/economy.html`, `unb-economy.pdf` | Draft 49, 28 Oct 2026 |
 | Proposal paper "On Indexing the Entire Internet for Agents" (public) and X article | `src/proposal.html`, `unbrowse-proposal.pdf`, `notes/x-article-2026-10-27.md` | 28 Oct 2026 |
 | arXiv paper "Mining the Machine Web" | `arxiv/main.tex`, `arxiv/main.pdf`, `arxiv/arxiv-upload.tar.gz`, `arxiv/SUBMISSION.md` | 28 Oct 2026 |
 | arXiv:2604.00694 v2 (the published Internal APIs paper, older and separate) | `arxiv/internal-apis-v2/` | v2 replacement |
 | Sequel paper "Internal APIs Drift" (maintenance) | `paper/` | draft, its own paper |
-| Proofs and Monte Carlo | `formal/` (`UnbEconomy.lean` 81 theorems, `UnbSeats.lean` 19, `UnbDesign.lean` 19, `UnbLaunch.lean` 190, 309 in all (`UnbSeats.lean` kept as history since §51); `UnbContest.lean` 13 and `UnbShare.lean` 11, proposed (§56, §57), not counted; `UnbMonteCarlo.lean`, `run_mc.sh`, `launch_defs.json`; README inside) | Draft 62 |
+| Proofs and Monte Carlo | `formal/` (`UnbEconomy.lean` 81 theorems, `UnbSeats.lean` 19, `UnbDesign.lean` 19, `UnbLaunch.lean` 190, `UnbShare.lean` 11 (§57), 320 in all (`UnbSeats.lean` kept as history since §51); `UnbContest.lean` 13, proposed (§56), not counted; `UnbMonteCarlo.lean`, `run_mc.sh`, `launch_defs.json`; README inside) | Draft 62 |
 | Economy calculator | `calc/` (`MODULE.md`, `params.toml`, `REPORT.md`, `index.html`) | defaults = Draft 57 Annex B |
 | Launch simulation (spec §48–§50) | `sim/launch-2026-10-27/` (`run.py`, `s50.py`, `crosscheck.py` against `formal/launch_defs.json`; README inside) | 28 Oct 2026 |
 | Serving simulation: seats vs a serving market (spec §51) | `sim/serving-2026-10-28/` | 28 Oct 2026 |
 | Contest simulation: contests on results (spec §56, proposed) | `sim/contest-2026-10-28/` | 28 Oct 2026 |
-| Stake and market share: today, stake buys share, stake backs share (spec §57, proposed) | `sim/stake-share-2026-10-28/` | 28 Oct 2026 |
+| Stake and market share: today, stake buys share, stake backs share (spec §57) | `sim/stake-share-2026-10-28/` | 28 Oct 2026 |
 | Rating and refund mechanism simulation (spec §44–§47) | `sim/rating-2026-10-27/` | 27 Oct 2026 |
 | Measured rebuild cost of a route (PR #3) | `sim/rebuild-2026-10-26/` | 26 Oct 2026 |
 | Brand | `brand/` (`brand-guide.md`, assets) | v2 |

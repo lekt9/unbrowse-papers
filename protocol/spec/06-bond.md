@@ -8,7 +8,9 @@
 | `n_t`, `f_t` | Bonds posted in epoch `t`; fraud proofs accepted in epoch `t`. |
 | `J_t` | Join pressure: `J_t = n_t + w_f·f_t`, with `w_f` = {{bond.fraud_weight}}. |
 | `J̄_t` | Mean of `J` over the last {{bond.join_window}}, at least {{bond.min_mean_joins}}. |
-| `S_a` | How much of wallet `a`'s bond is filled, in UNB, from zero up to its price. |
+| `S_a` | How much of wallet `a`'s bond is filled, in UNB, from zero up to its target. |
+| `T_a` | Wallet `a`'s bond target (R6.22), in UNB: at least the price, more for a wallet with more than the mean clean fees. |
+| `F̄` | The mean clean fees, over the vesting window, of the wallets that had any (R6.22). |
 | `K_a` | Wallet `a`'s capacity: detail fees a day its entries may take, in USDC. |
 | `V_a` | Wallet `a`'s clean fees (R6.12). |
 
@@ -36,13 +38,17 @@
 
 ### 6.3 Paying the bond in
 
-**R6.8** Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from {{bond.withheld_share}} of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once `S_a` reaches the price. Write fees come out of the first claim batch. The wallet MAY top up at any time. *(contract)* (spec §38.3, §50.1; whitepaper §9)
+**R6.8** Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from {{bond.withheld_share}} of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once `S_a` reaches the wallet's target `T_a` (R6.22). Write fees come out of the first claim batch. The wallet MAY top up at any time. *(contract)* (spec §38.3, §50.1; whitepaper §9)
 
-**R6.9** For a claim `c` while the bond is short, the withheld part is `w = min(⌊s·c⌋, (B − S_a)⁺)` with `s` = {{bond.withheld_share}}, and `c − w` is paid out. Paid plus withheld equals the claim; at least `c − ⌊s·c⌋` is paid; nothing is withheld beyond the shortfall; once `S_a` reaches the price, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). *(contract)* (whitepaper A18; `Unb.withhold_conserves`, `Unb.withhold_pays_at_least_half`, `Unb.withhold_within_shortfall`, `Unb.withheld_never_exceeds_claimed`, `Unb.fill_closed_form`, `Unb.zero_start_reaches_requirement`)
+**R6.9** For a claim `c` while the bond is short, the withheld part is `w = min(⌊s·c⌋, (T_a − S_a)⁺)` with `s` = {{bond.withheld_share}}, and `c − w` is paid out. Paid plus withheld equals the claim; at least `c − ⌊s·c⌋` is paid; nothing is withheld beyond the shortfall; once `S_a` reaches `T_a`, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). *(contract)* (whitepaper A18; `Unb.withhold_conserves`, `Unb.withhold_pays_at_least_half`, `Unb.withhold_within_shortfall`, `Unb.withheld_never_exceeds_claimed`, `Unb.fill_closed_form`, `Unb.zero_start_reaches_requirement`, `UnbShare.withhold_to_target`)
 
 **R6.10** Which price a zero-stake wallet fills to is OPEN (owner). A18 has a wallet pay the price of the epoch it joins in, and withholding target `B_t`; neither says when a wallet that starts at zero joins, nor whether a complete bond must be topped up when the price later rises. (whitepaper A18)
 
 **R6.11** No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. *(contract)* (spec §38.3, §51.1 item 4)
+
+**R6.22** A wallet's bond target is `T_a = max(B, ⌈B·m·F_a / F̄⌉)`, where `B` is the bond price (R6.4), `m` = {{bond.share_multiple}}, `F_a` is the wallet's clean fees (R6.12) over the last {{claims.vest}}, and `F̄` is the mean of the same over the wallets that had any. Above one bond each, a wallet's share of the required stake is its share of the clean fees. `F̄` is computed from fees, never from stake, so another wallet's stake never changes a target. The target is recomputed at each epoch close. A wallet short of its target has claims withheld under R6.9; its entries keep every pick and its capacity is unchanged. Stake above the target MAY be unbonded on request, {{claims.unbond}} after the request. Whether `F̄` stays the mean or becomes a fee-weighted median ({{bond.share_reference}}) is OPEN (owner). *(contract)* (spec §57; `UnbShare.target_ge_bond`, `UnbShare.target_mono`, `UnbShare.target_scale_free`, `UnbShare.split_never_lowers`, `UnbShare.target_at_multiple`)
+
+*Informative.* The target follows the share a wallet has earned; it never decides one. Letting stake buy share instead was modelled and rejected (spec §57.1). The fraud forfeit of R6.16 takes the whole filled bond, so it grows with the share a wallet held. The target reads no price: scaling every fee by one factor leaves every target unchanged (`UnbShare.target_scale_free`).
 
 ### 6.4 Capacity
 

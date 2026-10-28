@@ -1,5 +1,5 @@
 /-
-  Stake backs market share (spec §57, 28 October 2026; proposed, nothing adopted).
+  Stake backs market share (spec §57, adopted by the owner 28 October 2026).
 
   Picks stay by results (R5.17). A wallet's bond target grows with its share
   of the clean fees:
@@ -17,7 +17,7 @@
   splitting a wallet's fees across any number of wallets never lowers the
   total target; and withholding fills toward the target without passing it.
 
-  Not in the 309-theorem count of the adopted model until §57 is adopted.
+  Adopted with §57: counted in the model's 320 theorems.
 
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/

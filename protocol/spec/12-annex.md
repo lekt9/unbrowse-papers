@@ -40,7 +40,7 @@ Onboarding at {{onboarding.daily_alternative}} per epoch, under the same lifetim
 
 - **The proposal paper**, "On Indexing the Entire Internet for Agents" (`src/proposal.html`): the case for the design, for a general reader.
 - **The economy paper**, "The UNB Economy", Draft 49 (`src/economy.html`): the token's jobs and the market. Frozen from the day this specification is adopted.
-- **The whitepaper**, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 62 (`src/whitepaper.html`): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.
+- **The whitepaper**, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 63 (`src/whitepaper.html`): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.
 - **The arXiv paper**, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (`arxiv/main.tex`).
 - **`formal/`**: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (`formal/README.md`).
 - **`sim/`**: the simulations behind the values marked as modelled, among them the launch simulation (`sim/launch-2026-10-27/`) and the rating simulation (`sim/rating-2026-10-27/`).

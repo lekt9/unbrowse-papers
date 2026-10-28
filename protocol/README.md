@@ -25,4 +25,4 @@ python3 -I tools/protocol.py fill IN OUT         # fill placeholders in any othe
 
 1. Change `params.toml` (a number) or `spec/*.md` (a rule), citing the decision.
 2. Run `check`, then `build`.
-3. Documents that use placeholders pick up the new number when they are rebuilt. Documents that hard-code numbers (whitepaper Draft 62, economy Draft 49) are frozen history; they are not updated.
+3. Documents that use placeholders pick up the new number when they are rebuilt. Documents that hard-code numbers (whitepaper Draft 63, economy Draft 50) are frozen history; they are not updated.

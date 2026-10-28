@@ -2425,9 +2425,9 @@ This section is numbered after §52–§55, which are proposed on `dev` (PR #11)
 
 Proposed, nothing adopted. Written to this log, `formal/UnbContest.lean`, `formal/run_mc.sh`, `formal/README.md`, `sim/contest-2026-10-28/`, README and CONSOLIDATION.md. On adoption, it goes to R5.21, the new R5.23–R5.27 and R10.16 in `protocol/`, the `contest.*` parameters, and then the whitepaper, economy paper, proposal paper, X article and arXiv.
 
-## 57. Stake backs the market share a wallet earns (2026-10-28; proposed, nothing adopted)
+## 57. Stake backs the market share a wallet earns (owner, 2026-10-28; adopted)
 
-Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are aligned that way". On making stake back the share a wallet earns instead: "sounds good lets do that - proportion of ownership to all other stakers?"
+Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are aligned that way". On making stake back the share a wallet earns instead: "sounds good lets do that - proportion of ownership to all other stakers?" On the result: "okay lets go with it". Adopted as in 57.2: `m` = 1 (proposed; the pilot tunes it, 0.5 is the fallback), `F̄` the mean (OPEN: a fee-weighted median is the alternative).
 
 ### 57.1 Why stake shouldn't buy share here
 
@@ -2509,4 +2509,4 @@ This follows Ostrom's design principles as refined by Cox et al. 2010 (reading p
 
 ### 57.7 Propagation
 
-Proposed, nothing adopted. Written to this log, `formal/UnbShare.lean`, `formal/run_mc.sh`, `formal/README.md`, `sim/stake-share-2026-10-28/`, README and CONSOLIDATION.md. On adoption, it goes to R5.21, R6.9 and the new bond rule in `protocol/`, `bond.share_multiple`, and then the papers, the X article and arXiv.
+Adopted 28 Oct 2026. `protocol/` gets new R6.22 (numbered after `dev`'s R6.21), R6.8, R6.9, R5.21 and R10.16, plus `bond.share_multiple` and `bond.share_reference`. Then: `formal/UnbShare.lean` joins the adopted count (309 → 320), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article, arXiv, README and CONSOLIDATION.md. The calculator's bond model is already known drift (CONSOLIDATION item 10) and is not updated. §56 (contests) stays proposed.

@@ -1,10 +1,10 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 62 and spec §1–§51 (28 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§51 and §57 (28 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
-**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 62 and the economy paper Draft 49 are frozen history from the day this specification is adopted.
+**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 63 and the economy paper Draft 50 are frozen history from the day this specification is adopted.
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 
