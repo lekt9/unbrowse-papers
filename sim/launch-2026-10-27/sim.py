@@ -222,6 +222,30 @@ def genesis_int(S, founder_bps, reserve_bps, treasury_bps):
     return {"founder": f, "reserve": r, "treasury": t, "pool": nsub(nsub(nsub(S, f), r), t)}
 
 
+# --- adopted 28 Oct (spec §50): withholding holders leave the ring; onboarding budgets (Lean UnbLaunch §10) ---------
+def penalty(k):
+    """Epochs off the ring for the k-th offence (from 0): 1, 2, 4, 8, 16, then 32 (§38.4; Lean penalty)."""
+    return min(2 ** k, 32)
+
+
+def down_epochs(L, n):
+    """Epochs a withholding set keeps a route down within n epochs when each offence takes L epochs to detect; the
+    set is replaced at the next boundary and returns after its penalty (Lean downEpochs = downF n 0 L n)."""
+    k, down = 0, 0
+    for _ in range(n):                              # fuel, as in Lean
+        if n <= L:
+            return down + n
+        down += L
+        n = nsub(nsub(n, L), penalty(k))
+        k += 1
+    return down
+
+
+def onboard_day(budget, cap, spent, reserve, want):
+    """One day's onboarding spend (Lean onboardDay): at most the budget, what the lifetime cap leaves, the reserve."""
+    return min(want, budget, nsub(cap, spent) if isinstance(cap, int) else max(0.0, cap - spent), reserve)
+
+
 # --- change 1 (proposal, 27 Oct): seat bond tied to the UNB the route's fees burned over the last 30 days ------------
 # A seat is one (route, holder) pair; each route has 5 seats, held by the 5 ring positions nearest it, so a wallet (one
 # ring position) holds about 5R/H seats. Burn: 5% of each route fee (USDC) is swapped for UNB in the pool and burned;
@@ -534,6 +558,15 @@ _p("seat_founder_topup", True, "ASSUMPTION", "change 1: the founder tops its sea
 _p("seat_buy", True, "ASSUMPTION", "change 1: an indexer short of its requirement after using its free UNB buys the "
    "rest from the pool if the seat's holder fees pay at least capital_apr + 2 x pool fee a year on it; otherwise it "
    "lets the grace period run out")
+# adopted 28 Oct (spec §50); defaults off, so every earlier scenario is unchanged
+_p("evict", False, "DECIDED (§38.4; modelled from §50)", "withholding holders leave the ring for 1, 2, 4 ... 32 epochs "
+   "per offence; the sabotage proxy counts only the epochs the route is down (down_epochs). Off = a captured set "
+   "withholds for the whole attack.hold_months (the §49 proxy)")
+_p("evict_lag", 1, "ASSUMPTION (value swept)", "epochs to detect one offence (receipts name silent holders at epoch "
+   "close): 1; swept 2 / 3 / 7")
+_p("onboard_day", 0.0, "PROPOSED §50 (0 = off)", "onboarding budget from the reserve, UNB a day (sponsored first "
+   "writes + trial credits); recipients sell it all at once (worst case for price, ASSUMPTION)")
+_p("onboard_cap", 0.0, "PROPOSED §50", "lifetime onboarding cap, UNB (10% of the reserve = 20M)")
 # change 2: reserve-lent starter bonds (proposal 27 Oct)
 _p("loan", False, "MODEL", "proposal 27 Oct: an indexer with >= loan_min_bounties accepted bounties may borrow its "
    "first bond's shortfall from the reserve")
@@ -696,6 +729,10 @@ def attack_metrics(p, s):
     floor = p["bond_B0"] * p["bond_floor_ratio"]
     H = max(1, int(s["Hpos"]))
     out = {}
+    hold_d = int(round(p["hold_months"] * DAYS_M))
+    sab = down_epochs(int(p["evict_lag"]), hold_d) / hold_d if p["evict"] and hold_d > 0 else 1.0
+    hm = p["hold_months"] * sab          # months of the captured routes' fees the set can deny
+    out["sab_frac"] = sab
 
     def costs(U, ids):
         gross = amm_cost(x, y, U, fee)
@@ -707,7 +744,7 @@ def attack_metrics(p, s):
         return gross + extra, net
 
     def pfc(q):
-        return q * s["R"] * p["rebuild_model"] + q * s["paid_month"] * p["hold_months"]
+        return q * s["R"] * p["rebuild_model"] + q * s["paid_month"] * hm
 
     def borrow(U, ids):
         if U * pr > p["borrow_share"] * s["circ"] * pr:
@@ -734,7 +771,7 @@ def attack_metrics(p, s):
                     f"{tag}_pfc": pf, f"{tag}_ratio": n / pf, f"{tag}_ratio_gross": g / pf,
                     f"{tag}_ratio_copy": n / (share * s["R"] * p["rebuild_model"]),
                     f"{tag}_ratio_scripted": n / (share * s["R"] * p["rebuild_scripted"] + share * s["paid_month"]
-                                                  * p["hold_months"]),
+                                                  * hm),
                     f"{tag}_borrow_usd": borrow(U, m)})
     # change 1: copy + sabotage when every captured seat must hold m x its route's 30-day burn. The attacker holds
     # 3/5 on a random half of routes (by count and, in expectation, by fees) and chooses the share phi of that fee load
@@ -744,7 +781,7 @@ def attack_metrics(p, s):
     unit = p["seat_m"] * s.get("burn30", 0.0)
     Uj, ids = out["cap50_unb"], out["cap50_ids"]
     copy_v = 0.5 * s["R"] * p["rebuild_model"]
-    sab_v = 0.5 * s["paid_month"] * p["hold_months"]
+    sab_v = 0.5 * s["paid_month"] * hm
     phis = {0.0, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0}
     if unit > 0:
         phis.add(min(1.0, Uj / (1.5 * unit)))
@@ -940,6 +977,7 @@ def run(p, seed, attacks=True):
     snaps = {k: np.full(M + 1, np.nan) for k in SNAP_KEYS}
     atk = {}
     reserve_out = 0.0
+    onboard_spent = 0.0
     outside_min = 0.0
     paid_hist = deque(maxlen=30)
     A = p["reserve_bounty_unb"]
@@ -1204,6 +1242,15 @@ def run(p, seed, attacks=True):
                     rest = repay(rest)
                 free[:n_tot] += rest
         earn_usd = usdc_i.sum()
+
+        # ---- onboarding (§50): reserve -> recipients, sold at once (Lean: reward then sell)
+        if p["onboard_day"] > 0:
+            ob = onboard_day(p["onboard_day"], p["onboard_cap"], onboard_spent, L["reserve"], p["onboard_day"])
+            if ob > 0:
+                ledger_move(L, "reserve", "sell_queue", ob)
+                sell(ob, "sell_queue")
+                reserve_out += ob
+                onboard_spent += ob
 
         # ---- bounties
         cap = C * p["routes_per_indexer"] / DAYS_M
@@ -1586,7 +1633,7 @@ def run(p, seed, attacks=True):
         assert founder_sold == 0.0, "founder sold with no sell variant"
     out = {k: v for k, v in snaps.items()}
     out.update(atk)
-    out["_final"] = {"burned": L["burned"], "reserve_out": reserve_out, "fees_usdc": fees_usdc, "D_total": D_total,
+    out["_final"] = {"burned": L["burned"], "reserve_out": reserve_out, "onboard_spent": onboard_spent, "fees_usdc": fees_usdc, "D_total": D_total,
                      "farmer_rew": farmer_rew_total, "n_indexers_ever": n_tot, "outside_min": outside_min,
                      "founder_sold": founder_sold, "loans_issued": lo["issued"], "loans_n": lo["n"],
                      "loan_recalled": lo["recalled"], "loan_repaid": lo["repaid"], "loan_loss": lo["loss"] + lo["burned"],

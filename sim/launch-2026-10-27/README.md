@@ -128,6 +128,24 @@ The proposal scenarios (`prop|`) are switches that default off. With them off, e
 - KPI: CoC / PfC ≥ 1.5 (`pos.coc_pfc_margin`).
 - Lending variant: borrow the UNB at 20% APR if it is under 5% of circulating supply.
 
+## Spec §50 (28 Oct 2026): the four launch decisions and removal of withholding holders
+
+`s50.py` → `tables-s50.md`, `results-s50.json` (21 scenarios × 24 seeds, about 40 s). `results.json` and `tables.md` are untouched. The new switches default off (`evict`, `onboard_day`), so every earlier scenario is bit-identical: the REC row of `tables-s50.md` equals REC above.
+
+```
+~/.local/bin/uv run sim/launch-2026-10-27/s50.py
+```
+
+- **S50** = REC + `founder_keep` 0 (the whole 41% earmarked; REC kept 10% of supply) + onboarding 50,000 UNB a day from the reserve, capped at 20M and sold at once (ASSUMPTION, worst case for price) + withholders removed (`evict`, detection lag 1 epoch).
+- **Removal of withholding holders** (§38.4): the k-th offence takes the set off the ring for min(2^k, 32) epochs; shares are re-dealt at the next boundary, so a route is down only while each offence is detected. `down_epochs(L, n)` is Lean `downEpochs` (`UnbLaunch` §10), cross-checked in `crosscheck.py` part 4. The sabotage proxy counts the down epochs within `attack.hold_months` instead of the whole month.
+- **Seats need the full bond:** already true in REC (seats = founder seat wallets + indexers with a full bond), so D-bond changes no number.
+
+Findings (modelled, on assumed inputs; medians):
+1. Removal raises copy + sabotage CoC/PfC about 4–6× (m12 1.83 → 3.14, m24 0.16 → 0.74, m36 0.040 → 0.23) and moves the first month below 1.5 from m13 to m17. It does not close the gap on the +25%-a-month demand path. At a 3-epoch detection lag most of the gain is gone (m14).
+2. Only a 200k-UNB floor holds to about m33 (96% of months), at a newcomer bond of $94 at m12 and $219 at m36. 1,000 founder seats hold to m24 but slow the handover.
+3. Earmarking the whole 41% changes no security, price or handover number (the earmark already kept the 10% off the pool). It distributes about 312M UNB by m48 against 276M, and leaves about 73M undistributed.
+4. Onboarding at 50k a day, if sold at once, cuts the m12 price 21% (copy-only CoC/PfC 4.47 → 3.60) and reaches its cap at about m13. 20k a day halves the price effect.
+
 ## Headline (24 seeds; medians for months, CoC/PfC and shock effects, means for bond $)
 
 The grid has the anti-farming deposit on (10% of the bounty, forfeited on rejection). Otherwise: 200 founder seats at B_0 = 10k UNB (floor 2k), bounty 10k UNB, base demand path. **REC** is the recommended combination below. Full grid, as-written grid and every variant: `tables.md` §1, §2, §6.

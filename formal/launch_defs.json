@@ -1,5 +1,5 @@
 {
-  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
+  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
   "conventions": {
     "integers": "All quantities are non-negative integers in a token's smallest unit (UNB for ledger, schedules, bond and rewards; USDC for the pool's USDC side and fees). Shares are basis points (10000 = 100%).",
     "div(a, b)": "Floor division a // b, and 0 when b == 0 (Lean's Nat division).",
@@ -193,6 +193,16 @@
       "released <= treasuryVested(total, cliff, dur, now); 0 before the cliff (own_released_le_vested)"
     ]
   },
+  "adopted_s50": {
+    "status": "adopted 28 Oct 2026 (spec §50; UnbLaunch section 10)",
+    "lean": "UnbLaunch.penalty, UnbLaunch.downF, UnbLaunch.downEpochs, UnbLaunch.onboardDay, UnbLaunch.onboardRun, UnbLaunch.seatOK, UnbLaunch.splitFounder",
+    "penalty": {"params": ["k"], "expr": "min(2 ** k, 32)"},
+    "downEpochs": {"params": ["L", "n"], "rule": "downF(n, 0, L, n); downF(0, k, L, n) = 0; downF(f+1, k, L, n) = n if n <= L else L + downF(f, k+1, L, sub(sub(n, L), penalty(k)))"},
+    "onboardDay": {"params": ["budget", "cap", "spent", "reserve", "want"], "expr": "min(want, min(budget, min(sub(cap, spent), reserve)))"},
+    "seatOK": {"params": ["floor", "bond"], "expr": "floor <= bond"},
+    "full_earmark": {"earmarkBps": 10000, "own": "sub(F, div(F * 10000, 10000))", "own_is": 0},
+    "theorems": ["seats_stake_ge", "full_earmark_own_zero", "full_earmark_releases_nothing", "onboard_day_le_budget", "onboard_within_cap", "penalty_pos", "penalty_le", "downF_le", "downEpochs_le", "down_month", "down_year"]
+  },
   "test_vectors": {
     "note": "Computed by Lean (#eval / decide) from the definitions above.",
     "closePrice": [
@@ -294,6 +304,37 @@
        "earmarked_to_indexers": 21000, "earmarked_burned": 5000, "pool_in_from_wallets": 500, "pool_in_from_own": 27777, "pool_out": 100,
        "note": "ownSell 1 at month 0 and ownSell 1 at month 13 (after 27777 of 27777 vested) are refused"},
       {"splitFounder": {"F": 600000000, "earmarkBps": 5000, "earmarked": 300000000, "own": 300000000}}
+    ],
+    "downEpochs": [
+      {"L": 1, "n": 30, "out": 5},
+      {"L": 2, "n": 30, "out": 10},
+      {"L": 3, "n": 30, "out": 15},
+      {"L": 7, "n": 30, "out": 23},
+      {"L": 1, "n": 365, "out": 15},
+      {"L": 2, "n": 365, "out": 30},
+      {"L": 3, "n": 365, "out": 45},
+      {"L": 7, "n": 365, "out": 91},
+      {"L": 0, "n": 10, "out": 0},
+      {"L": 5, "n": 3, "out": 3},
+      {"L": 1, "n": 1000, "out": 35}
+    ],
+    "onboardDay": [
+      {"budget": 50000, "cap": 20000000, "spent": 0, "reserve": 200000000, "want": 50000, "out": 50000},
+      {"budget": 50000, "cap": 20000000, "spent": 19990000, "reserve": 200000000, "want": 50000, "out": 10000},
+      {"budget": 50000, "cap": 20000000, "spent": 20000000, "reserve": 200000000, "want": 50000, "out": 0},
+      {"budget": 50000, "cap": 20000000, "spent": 0, "reserve": 30000, "want": 50000, "out": 30000},
+      {"budget": 50000, "cap": 20000000, "spent": 0, "reserve": 200000000, "want": 7, "out": 7},
+      {"budget": 20000, "cap": 100, "spent": 250, "reserve": 5, "want": 100, "out": 0}
+    ],
+    "penalty": [
+      {"k": 0, "out": 1},
+      {"k": 1, "out": 2},
+      {"k": 2, "out": 4},
+      {"k": 3, "out": 8},
+      {"k": 4, "out": 16},
+      {"k": 5, "out": 32},
+      {"k": 6, "out": 32},
+      {"k": 7, "out": 32}
     ]
   }
 }

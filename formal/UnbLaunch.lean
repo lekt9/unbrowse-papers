@@ -2573,6 +2573,131 @@ theorem splitFounder_total (F b : Nat) (h : b ≤ 10000) :
     (splitFounder F b).1 + (splitFounder F b).2 = F := by
   have := share_le F b h; simp only [splitFounder]; omega
 
+/-! ## 10. Adopted 28 Oct 2026 (spec §50)
+
+Four rules.
+(a) A wallet takes a holder seat only with its full bond posted; listing needs
+none, so the zero-stake start (§38.3) stays for listing.
+(b) The founder's remaining 41% is all earmarked (`earmarkBps = 10000`): its
+own part is zero, so after the pool seed nothing of the founder's can reach the
+pool. The founder's personal stake comes from the treasury's team share.
+(c) Onboarding spends at most a daily budget, and at most a lifetime cap, of
+the reserve.
+(d) Withholding holders leave the ring for 1, 2, 4, 8, 16, then 32 epochs per
+offence (§38.4). A set that withholds a route is replaced at the next epoch
+boundary, so the route is down only while each offence is detected (`L`
+epochs) and the set is back on the ring. -/
+
+/-! ### 10.1 Seats need the full bond -/
+
+def sumN : List Nat → Nat
+  | [] => 0
+  | b :: l => b + sumN l
+
+/-- A seat needs the full bond (`floor ≤ bond`), and the join price is never
+below the floor (`joinPrice_ge_floor`). -/
+def seatOK (floor bond : Nat) : Prop := floor ≤ bond
+
+/-- **Every seat holder has at least the floor at stake**: m seat holders hold
+at least m × floor between them, all of it forfeitable for provable fraud.
+This is what the attack costs price (`sybil_bonds_cost`). -/
+theorem seats_stake_ge (floor : Nat) :
+    ∀ bonds : List Nat, (∀ b ∈ bonds, seatOK floor b) → bonds.length * floor ≤ sumN bonds
+  | [], _ => by simp [sumN]
+  | b :: l, h => by
+    have hb : floor ≤ b := h b List.mem_cons_self
+    have ih := seats_stake_ge floor l (fun c hc => h c (List.mem_cons_of_mem b hc))
+    simp only [List.length_cons, Nat.succ_mul, sumN]
+    omega
+
+/-! ### 10.2 The whole 41% earmarked -/
+
+theorem full_earmark_own_zero (F : Nat) : (splitFounder F 10000).2 = 0 := by
+  simp [splitFounder]
+
+/-- **With everything earmarked, the founder releases nothing, ever**: its own
+part starts at zero (vesting total zero), so over any sequence of operations
+nothing is released to the pool or to anyone (`own_released_le_vested`). -/
+theorem full_earmark_releases_nothing (V : Vest) (ops : List EOp) (e : ESupply)
+    (hv : V.total = 0) (h0 : e.own = 0) (hr : e.released = 0) :
+    (erun V e ops).released = 0 := by
+  have := (own_released_le_vested V ops e (by omega) hr).2.1
+  omega
+
+/-! ### 10.3 Onboarding budgets -/
+
+/-- One day's onboarding spend: what is wanted, at most the daily budget, what
+the lifetime cap leaves, and what the reserve holds. -/
+def onboardDay (budget cap spent reserve want : Nat) : Nat :=
+  min want (min budget (min (cap - spent) reserve))
+
+/-- Days of onboarding: returns (spent, reserve left). -/
+def onboardRun (budget cap : Nat) : Nat × Nat → List Nat → Nat × Nat
+  | sr, [] => sr
+  | (s, r), w :: ws =>
+    onboardRun budget cap (s + onboardDay budget cap s r w, r - onboardDay budget cap s r w) ws
+
+theorem onboard_day_le_budget (budget cap spent reserve want : Nat) :
+    onboardDay budget cap spent reserve want ≤ budget := by
+  simp only [onboardDay]; omega
+
+/-- **Onboarding never spends more than its lifetime cap, and never more than
+the reserve held**: spent + left is conserved and spent stays under the cap. -/
+theorem onboard_within_cap (budget cap : Nat) :
+    ∀ (ws : List Nat) (s r : Nat), s ≤ cap →
+      (onboardRun budget cap (s, r) ws).1 ≤ cap ∧
+      (onboardRun budget cap (s, r) ws).1 + (onboardRun budget cap (s, r) ws).2 = s + r
+  | [], s, r, h => by simp [onboardRun]; exact h
+  | w :: ws, s, r, h => by
+    simp only [onboardRun]
+    have hd : onboardDay budget cap s r w ≤ cap - s ∧ onboardDay budget cap s r w ≤ r := by
+      simp only [onboardDay]; omega
+    have := onboard_within_cap budget cap ws (s + onboardDay budget cap s r w)
+      (r - onboardDay budget cap s r w) (by omega)
+    omega
+
+/-! ### 10.4 Removing withholding holders -/
+
+/-- Epochs off the ring for the k-th offence (counting from 0): 1, 2, 4, 8,
+16, then 32. -/
+def penalty (k : Nat) : Nat := min (2 ^ k) 32
+
+theorem penalty_pos (k : Nat) : 1 ≤ penalty k := by
+  have := Nat.one_le_two_pow (n := k); simp only [penalty]; omega
+
+theorem penalty_le (k : Nat) : penalty k ≤ 32 := by simp only [penalty]; omega
+
+/-- Epochs a withholding set keeps a route down within `n` epochs, from its
+k-th offence, when each offence takes `L` epochs to detect (`f` is fuel; `n`
+is enough). -/
+def downF : Nat → Nat → Nat → Nat → Nat
+  | 0, _, _, _ => 0
+  | f + 1, k, L, n => if n ≤ L then n else L + downF f (k + 1) L (n - L - penalty k)
+
+def downEpochs (L n : Nat) : Nat := downF n 0 L n
+
+theorem downF_le : ∀ (f k L n : Nat), downF f k L n ≤ n
+  | 0, _, _, _ => by simp [downF]
+  | f + 1, k, L, n => by
+    simp only [downF]
+    split
+    · omega
+    · have := downF_le f (k + 1) L (n - L - penalty k)
+      have := penalty_pos k
+      omega
+
+/-- A route is never down longer than the window. -/
+theorem downEpochs_le (L n : Nat) : downEpochs L n ≤ n := downF_le n 0 L n
+
+/-- **A withholding set keeps a route down 5 of 30 epochs** when detection
+takes one epoch, 10 when it takes two, 15 at three, 23 at seven. Over a year
+(365 epochs): 15, 30, 45 and 91. -/
+theorem down_month : downEpochs 1 30 = 5 ∧ downEpochs 2 30 = 10 ∧ downEpochs 3 30 = 15 ∧
+    downEpochs 7 30 = 23 := by decide
+
+theorem down_year : downEpochs 1 365 = 15 ∧ downEpochs 2 365 = 30 ∧ downEpochs 3 365 = 45 ∧
+    downEpochs 7 365 = 91 := by decide
+
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
@@ -2623,3 +2748,9 @@ end UnbLaunch
 #print axioms UnbLaunch.pool_never_from_earmarked
 #print axioms UnbLaunch.earmark_never_to_pool
 #print axioms UnbLaunch.own_released_le_vested
+#print axioms UnbLaunch.seats_stake_ge
+#print axioms UnbLaunch.full_earmark_releases_nothing
+#print axioms UnbLaunch.onboard_within_cap
+#print axioms UnbLaunch.downF_le
+#print axioms UnbLaunch.down_month
+#print axioms UnbLaunch.down_year

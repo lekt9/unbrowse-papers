@@ -1839,10 +1839,10 @@ One version of each: whitepaper Draft 56 (`src/whitepaper.html`, the single sour
 ### 40.3 OPEN for the owner (also whitepaper Annex D)
 
 1. **D-holders.** Passed lines pay holders nothing (24 Oct); failed lines pay holders 10% (26 Oct). Nothing pays holding on passed lines. Calculator N2/E6: no holder share leaves keys unheld.
-2. **D-bond.** Post the wallet bond up front (24 Oct, $10 reference) or start at zero and fill from payouts (26 Oct).
+2. **D-bond** (settled by §50.1: listing at zero, seats need the full bond). Post the wallet bond up front (24 Oct, $10 reference) or start at zero and fill from payouts (26 Oct).
 3. **D-team.** Team's 30% = the time-vested treasury, or a dev-wallet purchase at launch, locked.
 4. **D-fee3.** Flat 3% of all UNB volume as company revenue vs the pool fee paid pro rata to liquidity providers. Break-even at $0.001 a fetch: 158M fetches flat, 138M at 4% with 100% of liquidity, 217M at 30%.
-5. **D-tge.** Token launch Thu 29 Oct 2026 (24 Oct plan) vs mainnet token only after one measured month of outside payers (26 Oct rule).
+5. **D-tge** (settled by §50.1: four gates, no date). Token launch Thu 29 Oct 2026 (24 Oct plan) vs mainnet token only after one measured month of outside payers (26 Oct rule).
 6. Skill/execute split in code: settlement branch `feat/split-60-30-5-5` takes the skill's 5% from the contributor's 60%; paper says 90/5/5.
 7. Bond re-pricing after a UNB crash; what counts as an audited, unlinked payer; claim vesting 14 vs 30 epochs.
 8. PR #3 itself (§39): earned-only UNB with proof-of-stake seats, not decided; it would replace the 50/30/20 distribution and the "no mint after launch" constitution rule.
@@ -2144,7 +2144,7 @@ Owner, 27 Oct 2026, on the proposal to test three changes in the launch simulati
 
 | Holder | Share | Terms |
 |---|---|---|
-| Founder | 51% | Includes the 10% seed of the public pool (founder is the launch liquidity provider; LP position locked). The remaining 41% splits between UNB **earmarked** for indexers (contract-enforced, §49.1 item 2) and the founder's **own** stake (vests 12 + 36 months). **OPEN: the split between earmarked and own.** |
+| Founder | 51% | Includes the 10% seed of the public pool (founder is the launch liquidity provider; LP position locked). The remaining 41% splits between UNB **earmarked** for indexers (contract-enforced, §49.1 item 2) and the founder's **own** stake (vests 12 + 36 months). **Settled by §50: all 41% earmarked; the founder's own stake comes from the team share of the 29%.** |
 | Rewards reserve | 20% | Bounty rewards in two phases (§49.1 item 6) |
 | Treasury and investors | 29% | Vests by time: nothing for 12 months, then 36 months linear |
 
@@ -2159,9 +2159,94 @@ Fixed supply 1,000,000,000 UNB; nothing minted after launch.
 
 ### 49.3 Open, and disclosed
 
-- **The sabotage KPI.** CoC/PfC for sabotage falls below 1.5 from about month 14 under every funded bond. The proxy counts a month of the captured routes' fees and ignores removal of withholding holders (C16: off the ring for 1 → 32 epochs). Next: model that removal before treating this as a failure. Slashing for withholding can't be done, because silence can't be proved.
+- **The sabotage KPI** (modelled in §50.2: with withholders removed it crosses at about month 17). CoC/PfC for sabotage falls below 1.5 from about month 14 under every funded bond. The proxy counts a month of the captured routes' fees and ignores removal of withholding holders (C16: off the ring for 1 → 32 epochs). Next: model that removal before treating this as a failure. Slashing for withholding can't be done, because silence can't be proved.
 - **Lending markets.** If UNB can be borrowed, sabotage CoC/PfC is 0.87 at month 12. UNB stays out of lending markets by policy; that can't be enforced.
 - **The founder is the main trust point until about month 41**: sole bounty judge for 12 months, largest seat-holder, launch liquidity provider. Disclosed.
 - **Price moves.** A ×5 pump raises newcomer cost ×4.6; an 80% crash cuts the bond's dollar value ×0.21 and attack cost ×0.19.
 - **Low demand.** On the telemetry demand path, sabotage holds at 1.68–1.82 through month 36, but the handover stalls.
 - Securities exposure of a founder majority distributed for work (§48.3): counsel before launch.
+
+## 50. The four launch decisions, and removal of withholding holders modelled (owner, 2026-10-28; settles D-bond, D-tge, §49.1a's split and §48.1's onboarding budgets)
+
+The owner said "ok" on 28 Oct 2026 to four proposed settings, and to modelling the removal of withholding holders before the sabotage KPI is judged. Evidence:
+- `sim/launch-2026-10-27/s50.py` → `tables-s50.md`: 21 scenarios × 24 seeds. The REC row reproduces §49 exactly.
+- `formal/UnbLaunch.lean` §10: 11 new theorems, 185 in the file.
+- `crosscheck.py` part 4 against `formal/launch_defs.json` `adopted_s50`: 0 mismatches.
+
+Every number is modelled on assumed inputs. All values are proposed, and the pilot tunes them. **S50** is the §49 settings plus items 1, 2 and 4 below, with withholders removed after a 1-epoch detection lag.
+
+### 50.1 Adopted
+
+1. **The founder's remaining 41% is all earmarked for indexers.**
+   - That is 410M UNB, including the 25M bonded in the 500 genesis seats.
+   - It moves only as bounty rewards and seat handovers (§49.1 item 2).
+   - The founder's personal stake comes from the team share of the 29% treasury and investor allocation, and vests 12 + 36 months. The team/investor split of that 29% is a cap-table matter, not a protocol rule.
+   - Lean: `full_earmark_own_zero`, `full_earmark_releases_nothing`. With nothing of its own, the founder releases nothing to the pool or to anyone, ever.
+   - Correction, recorded: the proposal said the §49 run distributed the whole 41%. It did not. REC kept 10% of supply as the founder's own (`founder_keep` 0.10) and distributed a 285M pot.
+   - Sim (S50 vs S50 with 10% kept):
+     - the handover is unchanged: bonded stake < 50% at m41, < 33% at m42–43;
+     - security, price and bond cost are unchanged, because the earmark already stopped the 10% from being sold;
+     - the pot is 385M against 285M. 13% is distributed by m12 and 81% by m48 (about 312M UNB, against 276M), leaving about 73M undistributed at m48.
+2. **D-bond: listing needs no bond; a holder seat needs the full bond posted.**
+   - The zero-stake start (§38.3) stays for listing: bounty UNB first, then half of each USDC claim, fill the bond.
+   - A wallet takes a key-share seat only when its bond is complete.
+   - Lean: `seats_stake_ge`. m seat holders have at least m × floor at stake, all forfeitable for provable fraud.
+   - The §49 simulation already counted only full bonds as seats, so no number changes.
+   - What stays exposed: a listing wallet short of its bond has only its unvested earnings and withheld claims at stake.
+3. **D-tge: the token launches on four gates, not on a date.** All must hold:
+   - (a) at least 50 distinct paying wallets in one calendar month that neither the founder nor the named operators run or fund, with their paid volume published from claimed receipts;
+   - (b) the earmark and settlement contracts audited, and checked against the Lean definitions (`formal/launch_defs.json`);
+   - (c) a legal opinion on the founder distribution and the buy-and-burn (§48.3);
+   - (d) the pilot measures of §47.4 in, at least holding cost per route-month, payment-graph link recall, the semantic check's cost and catch rate, and whether workers learn to spot canaries.
+
+   This replaces the 24 Oct plan of a token on 29 Oct 2026.
+4. **Onboarding budgets in UNB:**
+   - at most 50,000 UNB a day in total: 35,000 for sponsored first writes and 15,000 for trial credits;
+   - a lifetime cap of 20,000,000 UNB, 10% of the reserve.
+   - Lean: `onboard_day_le_budget`, `onboard_within_cap`. It never spends past the daily budget, the cap or the reserve.
+   - Sim, assuming recipients sell it all at once:
+     - the cap is reached at about month 13;
+     - the price at m12 is 21% lower than without onboarding ($0.00042 against $0.00053);
+     - copy-only CoC/PfC at m12 falls from 4.47 to 3.60;
+     - the sabotage ratio crosses 1.5 two months earlier (m17 against m19).
+   - **OPEN for the owner:** 20,000 UNB a day with the same 20M cap halves the price effect (−9% at m12, cap reached about m33; sabotage crossing m18).
+5. **Lending markets.**
+   - The project will not list UNB on lending markets, seed them, or provide liquidity there.
+   - Published as policy, and disclosed as unenforceable: anyone can list a token.
+
+### 50.2 Removing withholding holders (the §49.3 next step)
+
+- **Rule (§38.4):** a holder that withholds leaves the ring for 1, 2, 4, 8, 16, then 32 epochs per offence, and the set is re-dealt at the next epoch boundary (§25). So a captured set keeps a route down only while each offence is being detected.
+  - Lean `down_month`: down 5 of 30 epochs at a 1-epoch detection lag, 10 at 2, 15 at 3, 23 at 7.
+  - Lean `down_year`: down 15 of 365 at a 1-epoch lag.
+- **Effect on the KPI:** the sabotage proxy now counts only the down epochs. Copy + sabotage CoC/PfC, S50, medians:
+
+| setting | m12 | m24 | m36 | first month below 1.5 | months 1–48 at or above 1.5 |
+|---|---|---|---|---|---|
+| no removal (the §49 proxy) | 1.83 | 0.16 | 0.040 | m13 | 31% |
+| removal, detection 1 epoch | **3.14** | **0.74** | **0.23** | **m17** | 42% |
+| detection 2 / 3 / 7 epochs | 2.75 / 2.42 / 2.07 | 0.43 / 0.31 / 0.21 | 0.12 / 0.079 / 0.052 | m15 / m14 / m14 | 38% / 35% / 33% |
+| demand g1 (telemetry path) | 3.56 | 1.66 | 1.56 | m22 | 74% |
+| 1,000 founder seats | 6.62 | 1.56 | 0.56 | m24 | 63% (handover slower: bonded < 50% at m43, 54% of seeds) |
+| floor 200k UNB (B0 1M) | 17.6 | 4.04 | 12.8 | m33 (88% of seeds) | 96% (newcomer bond $94 at m12, $219 at m36) |
+
+- **Finding:**
+  - Removal helps about 4–6× on the sabotage ratio and adds about four months, but it does not close the gap on the +25%-a-month demand path.
+  - Detection speed matters as much as the penalty: at 3 epochs most of the gain is gone.
+  - Raising the floor to 200k is the only tested setting that holds to about month 33.
+- **What would close it** (not adopted; for the owner):
+  - **(a)** a floor of 200k UNB, about 4× the newcomer cost;
+  - **(b)** more honest seats per route, i.e. a higher threshold;
+  - **(c)** the contributor serving its own route when its holders go silent, so withholding denies nothing while the contributor is online. Not modelled; it changes what secrecy means (§45).
+
+### 50.3 Still open, and disclosed
+
+- Sabotage CoC/PfC is below 1.5 from about month 17 on the base demand path (§50.2).
+- Detection lag: one epoch is assumed, and receipts must name silent holders within that epoch. The pilot measures it.
+- The founder is the main trust point until about month 41 (§49.3).
+- Low demand stalls the handover (g1: the founder never falls below 50% of bonded stake by m48).
+- Rising price raises newcomers' cost. At m48 on the base path, the newcomer bond is about $1,800 (median).
+
+### 50.4 Propagation
+
+Whitepaper Draft 61, economy Draft 48, the proposal paper, the X article, arXiv, `formal/` README (304 theorems), `calc/` (no default changes: limits are not in `calc`), the site (Token, Commons), README and CONSOLIDATION.md.

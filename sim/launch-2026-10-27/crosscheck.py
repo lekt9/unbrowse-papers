@@ -240,8 +240,10 @@ def part2(n, rng):
     ntv = sum(len(x) for k, x in tv.items() if isinstance(x, list))
     skipped = [k for k in tv if k not in ("note", "bondNext", "joinPrice", "closePrice", "buyCost", "kCheck", "linear",
                                           "front_loaded", "demand_matched", "genesis", "ledger_run", "unbOut", "burnShare",
-                                          "burned30", "walletReq", "seat_run", "starter_loans", "founder_split")]
-    proposal_tv = ("unbOut", "burnShare", "burned30", "walletReq", "seat_run", "starter_loans", "founder_split")
+                                          "burned30", "walletReq", "seat_run", "starter_loans", "founder_split",
+                                          "downEpochs", "onboardDay", "penalty")]
+    proposal_tv = ("unbOut", "burnShare", "burned30", "walletReq", "seat_run", "starter_loans", "founder_split",
+                   "downEpochs", "onboardDay", "penalty")
     tick("lean test vectors", ntv - sum(len(tv[k]) for k in skipped) - sum(len(tv.get(k, [])) for k in proposal_tv))
 
     # ledger invariants Lean proves, on random lstep sequences
@@ -599,6 +601,65 @@ def part3_export(D, n, rng):
           "vectors (founder_split's ledger run is not in the sim: the sim has no separate em / own buckets, see README)")
 
 
+# ---------------------------------------------------------------------------------------------------- part 4
+def part4(n, rng):
+    """Spec §50 (adopted 28 Oct): formal/launch_defs.json `adopted_s50` against sim.penalty, sim.down_epochs and
+    sim.onboard_day: the exprs on random inputs, the Lean rule for downEpochs re-implemented from the export, every
+    test vector, and the properties Lean proves (down <= n; onboarding within budget, cap and reserve)."""
+    if not os.path.exists(DEFS):
+        print("part 4: formal/launch_defs.json absent; would check penalty, downEpochs, onboardDay")
+        return
+    D = json.load(open(DEFS))
+    a, tv = D.get("adopted_s50"), D["test_vectors"]
+    if not a:
+        print("part 4: no adopted_s50 export")
+        return
+    m0 = len(fails)
+
+    def L_downF(f, k, L, m):                       # the export's rule, literally
+        if f == 0:
+            return 0
+        if m <= L:
+            return m
+        return L + L_downF(f - 1, k + 1, L, sim.nsub(sim.nsub(m, L), ev(a["penalty"]["expr"], {"k": k})))
+
+    for _ in range(n):
+        k = rng.randint(0, 40)
+        check(ev(a["penalty"]["expr"], {"k": k}) == sim.penalty(k), f"penalty {k}")
+        L, m = rng.randint(0, 10), rng.randint(0, 800)
+        d = sim.down_epochs(L, m)
+        check(d == L_downF(m, 0, L, m), f"downEpochs {L} {m}")
+        check(d <= m, f"downEpochs_le {L} {m}")
+        env = {"budget": rng.randint(0, 10 ** 6), "cap": rng.randint(0, 10 ** 8), "spent": rng.randint(0, 10 ** 8),
+               "reserve": rng.randint(0, 10 ** 8), "want": rng.randint(0, 10 ** 6)}
+        o = sim.onboard_day(env["budget"], env["cap"], env["spent"], env["reserve"], env["want"])
+        check(o == ev(a["onboardDay"]["expr"], env), f"onboardDay {env}")
+        check(o <= env["budget"] and env["spent"] + o <= max(env["cap"], env["spent"]) and o <= env["reserve"],
+              f"onboard bounds {env}")
+    tick("§50 exprs and properties", n)
+    for v in tv.get("downEpochs", []):
+        check(sim.down_epochs(v["L"], v["n"]) == v["out"], f"tv downEpochs {v}")
+    for v in tv.get("onboardDay", []):
+        check(sim.onboard_day(v["budget"], v["cap"], v["spent"], v["reserve"], v["want"]) == v["out"], f"tv onboardDay {v}")
+    for v in tv.get("penalty", []):
+        check(sim.penalty(v["k"]) == v["out"], f"tv penalty {v}")
+    fe = a["full_earmark"]
+    for _ in range(200):
+        F = rng.randint(0, 10 ** 12)
+        check(ev(fe["own"], {"F": F}) == fe["own_is"], "full_earmark_own_zero")
+    tick("§50 test vectors", sum(len(tv.get(k, [])) for k in ("downEpochs", "onboardDay", "penalty")))
+    # lifetime cap over random runs (Lean onboard_within_cap)
+    for _ in range(max(1, n // 100)):
+        b, cap, r0 = rng.randint(0, 10 ** 5), rng.randint(0, 10 ** 7), rng.randint(0, 10 ** 7)
+        s_, r = 0, r0
+        for _d in range(rng.randint(1, 400)):
+            o = sim.onboard_day(b, cap, s_, r, rng.randint(0, 2 * b + 1))
+            s_, r = s_ + o, r - o
+            check(s_ <= cap and s_ + r == r0 and r >= 0, "onboard_within_cap")
+    tick("§50 onboarding runs", max(1, n // 100))
+    print(f"\nformal/launch_defs.json adopted_s50 (spec §50): {len(fails) - m0} mismatches")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=20_000)
@@ -608,6 +669,7 @@ def main():
     part1(a.n, rng)
     part2(a.n, rng)
     part3(a.n, rng)
+    part4(a.n, rng)
     print("checked: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
     if fails:
         print(f"\n{len(fails)} MISMATCHES / FAILED PROPERTIES; first 20:")
