@@ -17,7 +17,7 @@
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
 
-## Not covered by "merge when done"
+## Ask first
 
-- **The website** (`~/unbrowse-landing`, a separate repo): merging there can deploy it. Push the branch and ask the owner before merging or deploying.
+- **The website** (`~/unbrowse-landing`, a separate repo): merging can deploy it. Push the branch and ask before merging or deploying.
 - **Anything public** (posting the X article, arXiv submission): ask first.
