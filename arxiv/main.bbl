@@ -1,4 +1,4 @@
-\begin{thebibliography}{98}
+\begin{thebibliography}{96}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -323,19 +323,6 @@ Michael Luca and Georgios Zervas.
 Elizabeth Lui and Jiahao Sun.
 \newblock Bittensor protocol: The {Bitcoin} in decentralized artificial
   intelligence? {A} critical and empirical analysis, 2025.
-
-\bibitem[Maram et~al.(2019)Maram, Zhang, Wang, et~al.]{churp}
-Sai Krishna~Deepak Maram, Fan Zhang, Lun Wang, et~al.
-\newblock {CHURP}: Dynamic-committee proactive secret sharing.
-\newblock In \emph{Proceedings of the 2019 {ACM} {SIGSAC} Conference on
-  Computer and Communications Security ({CCS})}, 2019.
-
-\bibitem[Maymounkov and Mazi{\`e}res(2002)]{kademlia}
-Petar Maymounkov and David Mazi{\`e}res.
-\newblock Kademlia: A peer-to-peer information system based on the {XOR}
-  metric.
-\newblock In \emph{Peer-to-Peer Systems: First International Workshop
-  ({IPTPS})}, volume 2429 of \emph{LNCS}, pages 53--65. Springer, 2002.
 
 \bibitem[Merkle(1987)]{merkle1987}
 Ralph~C. Merkle.

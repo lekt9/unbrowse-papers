@@ -2257,7 +2257,7 @@ Owner, 28 Oct 2026: "this goes against my free market competition natural select
 
 Why: assigned holder sets were a planned layer under a market. A hash, not performance, chose who stores and serves each recipe. That layer created the seat-capture sabotage gap (§49.3, §50.2). It also bought no real secrecy: any 3 holders, or any paying caller, could leak a body (§45). Evidence:
 - `sim/serving-2026-10-28/` (`tables.md`; 48 scenarios × 24 seeds);
-- `formal/UnbLaunch.lean` §11 (4 theorems; 189 in the file, 308 in all);
+- `formal/UnbLaunch.lean` §11 (5 theorems; 190 in the file, 309 in all);
 - `sim/launch-2026-10-27/s51.py`.
 
 Every number is modelled on assumed inputs.
@@ -2272,6 +2272,7 @@ Every number is modelled on assumed inputs.
    - **Proposed detail:** a failed line under the refund right costs the payer only the 5% serving share, and it is **burned**, not paid to the server. Nobody is paid for a failure, and claiming one still costs the payer.
    - Lean: `failed_line_pays_nobody`.
    - This replaces §47.2's "failed lines pay the holders 5%", which was fair when holders were not responsible for the body.
+   - **Paying yourself, revised.** A contributor that serves its own entry also gets the serving share back. A self-payer owning the route therefore loses at least **40%** of every fake fee, not 45%. Owning the site too, it loses at least **10%**, not 15% (Lean `wash_route_and_server`, `Unb.wash_own_site_holders`). `wash_bound` is unchanged: every payout stays within the 5% burn.
 3. **Serving quality is part of natural selection.**
    - A try that gets no body counts as a failed use.
    - **Liveness rule:** an entry tried in an epoch that served nothing is off the ranking for 1, 2, 4 … 32 epochs on repeats (the §50.2 schedule, now on entries; Lean `downEpochs`, `down_month`). Callers skip it and try the next entry.
@@ -2280,6 +2281,7 @@ Every number is modelled on assumed inputs.
 4. **The bond stays, for what it prices.** It prices identities, is forfeited for provable fraud, and capacity rides on it. Listing still starts at zero (§38.3). §50.1 item 2's seat clause lapses: there are no seats.
 5. **No founder genesis seats.**
    - The 25M UNB that §49.1 item 4 bonded in 500 founder seats stays earmarked, and moves only as bounty rewards (§50.1 item 1).
+   - The earmarked pot is then 410M UNB, against 385M. It is 12% distributed by month 12 and 75% (309M) by month 48 (mean), leaving about 101M (`s51.py`; S50 with seats: 13%, 81%, 73M left).
    - The founder's launch role is its listings, the phase-1 bounty judging (§49.1 item 6) and the earmark.
    - The handover is measured by the founder's share of listed routes, which falls below 50% at about month 2 and below 33% at about month 3. This uses the launch simulation's map-growth path from `calc` (`s51.py`), an assumption about how fast others list. It is a listing share, not a share of paid picks; the pilot measures picks.
 
@@ -2319,10 +2321,11 @@ Findings:
   - Encryption at rest is no longer a protocol rule.
 - **Bond size:** the 50,000-UNB floor and 250,000-UNB opening were sized for seat capture with 500 honest seats (§49.1 item 3). With no seats they now price fake identities, listing spam and fraud only. **OPEN for the owner: re-size the bond.** Values stay until then.
 - **Liveness detection:** who reports "served nothing" and how fast. The model assumes the next epoch. Receipts must name an unanswered request, as they named silent holders. Pilot measure.
+- **Token gate (d) of §50.1:** "holding cost per route-month" now means the cost of serving a route for a month.
 - **Hosts:** whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing). OPEN.
 - `formal/UnbSeats.lean` (19 theorems) stays in the repo as history. It no longer describes the design.
 - The launch simulation's seat and sabotage outputs (`tables.md` §1–§12, `tables-s50.md` sab. columns) describe the superseded design. Its supply, bond-price, bounty, farming and earmark results still hold.
 
 ### 51.4 Propagation
 
-Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (308 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).
+Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (309 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).

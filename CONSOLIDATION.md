@@ -93,7 +93,8 @@ The full per-hunk log was kept in the working notes of the merge; every OPEN tag
 13. **Treasury vs company burn.** With a 12-month cliff and network break-even at 29 to 54 months in §20's base growth case (10,000 fetches a month growing 25% a month; month 4 on the top-x402-seller anchor), whether the treasury or equity funds the $15k/month is not stated.
 14. **D-own (opened 27 Oct by spec §41; settled 27 Oct by spec §42, Draft 58).** Settled: using the map is paid in USDC; growing it is paid in UNB through bounties that buyers fund in USDC, paid out in UNB (90 / 5 / 5) with a reserve match of at most 5%, bounded by the burn as `wash_bound` requires. Still open (§42.3): the match rate, the daily match budget, the deadline range, a minimum bounty, a funder that never fetches, and (found by the Lean proofs) measuring the match on the UNB bought rather than the dollars posted. PR #3's earned-only release stays a proposal.
 
-15. **Spec §50 (28 Oct), still open.** Onboarding at 50,000 UNB a day or 20,000 (same 20M cap; 20k halves the modelled price effect). Sabotage CoC/PfC below 1.5 from about month 17 even with withholders removed (§50.2); a 200k-UNB floor holds to about month 33. Detection lag of one epoch is assumed.
+15. **Spec §50 (28 Oct), still open** (the sabotage part superseded by §51). Onboarding at 50,000 UNB a day or 20,000 (same 20M cap; 20k halves the modelled price effect). Sabotage CoC/PfC below 1.5 from about month 17 even with withholders removed (§50.2); a 200k-UNB floor holds to about month 33. Detection lag of one epoch is assumed.
+16. **Spec §51 (28 Oct): serving is a market.** Holder sets, key shares and founder seats are gone, so the §50 sabotage gap no longer applies. Open: re-size the bond (it was sized for seat capture), privacy (the server sees fetches), hosts (bond or record, how named), how fast liveness is detected.
 
 ## Checks
 
