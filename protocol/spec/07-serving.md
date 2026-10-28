@@ -6,7 +6,9 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 |---|---|
 | Server | The node that serves an entry's body to a payer: the contributor's own node, a host it names, or a seeder. |
 | Seeder | A node that holds an entry's body it fetched before and advertises itself as a provider of it (R7.18). |
-| Provider record | A signed record in the nodes' distributed hash table saying a node holds a body, by content identifier. |
+| Provider record | A signed record in the nodes' distributed hash table saying a node holds a body, by content identifier, or holds listings for a site (R7.21). |
+| Site key | `/unbrowse/site/<registrable domain>`: the hash-table key under which nodes advertise a site's listings. |
+| Peer | One node in the hash table, with its own libp2p peer ID and position. One identity may run several (R7.22). |
 | Dark entry | An entry that was tried in an epoch and served no body in it. |
 | Off the ranking | Skipped by every client for picks, defaults and exploration, while staying listed. |
 
@@ -32,7 +34,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 ### 7.3 Finding a server
 
-**R7.9** A client finds an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
+**R7.9** A client finds a site's listings through the hash table (R7.21) and an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
 
 **R7.10** Removed (spec §51). It specified a hash table of nodes caching encrypted bodies; there is no holder lookup.
 
@@ -64,7 +66,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 *Informative.* Under the superseded holder sets any three holders of a set could also rebuild a key and publish a body; that layer bought no real secrecy (spec §45, §51). The Lean seat model (`UnbSeats` in `formal/`) stays in the repository as history and no longer describes the design.
 
-### 7.7 Peer-to-peer storage
+### 7.8 Peer-to-peer storage
 
 **R7.18** A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for {{serving.provider_record}} and refreshed every epoch; a lookup returns at most {{serving.max_providers:n}} providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. *(client)* (spec §26, §52.1 item 1)
 
@@ -74,3 +76,20 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 *Informative.* The network runs no infrastructure of its own. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2)
 
+### 7.9 Finding peers and sites
+
+**R7.21** Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, MAY publish a provider record under the site's key, `/unbrowse/site/<registrable domain>`, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least {{dht.listing_sources:n}} of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (R3.2). *(client)* (spec §53.1 items 2 and 3)
+
+**R7.22** A peer is a node, not a wallet. One identity MAY run up to {{dht.nodes_per_identity:n}} nodes, each with its own peer ID, position, routing table and connections, all listed in the identity's metadata (R1.15). They share the identity's reputation, bond and payouts, and any of them MAY serve the identity's entries (R7.1). *(client)* (spec §53.1 item 1)
+
+**R7.23** The hash table is Kademlia under the protocol name `/unbrowse/kad/1.0.0`, with bucket size and replication {{dht.k:n}} and {{dht.alpha:n}} queries in flight per lookup. Lookups run over disjoint paths. A node in light mode, or one that cannot be reached from outside, runs the table in client mode: it queries, stores no records and answers no queries. Nodes behind home routers are reached through circuit relays and hole punching. *(client)* (spec §53.1 items 7 and 8)
+
+**R7.24** A node joins by dialling the peers it saved when it last ran. Only when none answers does it read the identities' metadata on chain (R1.15) and dial registered nodes from it; there is no bootstrap list. After the first contact it looks up its own position, and each reply and each inbound query names more peers. *(client)* (spec §53.1 item 4)
+
+**R7.25** A node's position in the table is `SHA-256(peer ID)`. Its first {{dht.position_bits:n}} bits MUST equal those of `H(agentId ‖ registration block hash ‖ i)`, where `i` is the node's index below {{dht.nodes_per_identity:n}} and the block is the one that registered the identity. A node grinds its key once to meet this. Aiming a position at a chosen key then takes new identity registrations, each a paid write, and moving a node's position takes a new identity. *(client)* (spec §53.1 item 5)
+
+**R7.26** A peer enters a routing table, and its provider records are kept, only if its handshake proves it holds the key behind its peer ID, it names its `agentId`, that identity's metadata lists the peer ID (R1.15), and its position meets R7.25. A node caches the result for an epoch. A peer that fails MAY still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond. *(client)* (spec §53.1 item 6)
+
+**R7.27** The table gives hints. A seeker that finds no provider for a site, or no listing that checks, falls back to an index node (R3.7) and then to the browser, which relearns the route (R7.17). *(client)* (spec §53.2)
+
+*Informative.* BitTorrent's DHT has no search either: a client looks up an exact key, the infohash, and the table returns the peers holding it. The site plays the infohash here, because an agent almost always names the site it wants, and ranking by meaning runs on the seeker's own node over one site's listings. No node holds the whole map, so storage grows with what a node holds and uses. R7.25 is BitTorrent's `BEP 42`, which binds a node's ID to its IP address, with the identity's registration in place of the address: without it, a peer ID costs nothing and grinding tens of thousands of keys, seconds of work, puts one among the closest peers to any site's key, where it can hide that site's providers. (spec §53)

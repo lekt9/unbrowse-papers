@@ -112,6 +112,13 @@ reports = { v = "not set", unit = "text", status = "open", since = "2026-10-28",
 provider_record = { v = 2, unit = "epochs", status = "launch", since = "2026-10-28", src = "§26, §52.1 item 1", desc = "a seeder's signed provider record stays valid this long; refreshed every epoch" }
 max_providers = { v = 20, unit = "count", status = "launch", since = "2026-10-28", src = "§26, §52.1 item 1", desc = "providers a hash-table lookup returns, at most" }
 
+[dht]
+k           = { v = 20, unit = "count", status = "proposed", since = "2026-10-28", src = "§53.1 item 8", desc = "Kademlia bucket size, and the number of closest peers that keep each provider record" }
+alpha       = { v = 3, unit = "count", status = "client", since = "2026-10-28", src = "§53.1 item 8", desc = "queries a lookup keeps in flight" }
+position_bits = { v = 16, unit = "count", status = "proposed", since = "2026-10-28", src = "§53.1 item 5", desc = "leading bits of a node's table position that its identity's registration fixes" }
+nodes_per_identity = { v = 16, unit = "count", status = "proposed", since = "2026-10-28", src = "§53.1 items 1 and 5", desc = "nodes, each with its own peer ID and position, one identity may run" }
+listing_sources = { v = 2, unit = "count", status = "client", since = "2026-10-28", src = "§53.1 item 2", desc = "providers of distinct identities a seeker fetches a site's listings from" }
+
 [privacy]
 relay = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§51.3", desc = "how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between)" }
 

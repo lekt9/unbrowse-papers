@@ -2386,3 +2386,57 @@ This restates an intent from the start that the short papers had dropped. Draft 
 ### 52.4 Propagation
 
 `protocol/` (chapter 7: R7.1, R7.3 and R7.9 rewritten, new R7.18–R7.20, `serving.*` parameters, `hosts.rule` removed), the whitepaper (a new section on peer-to-peer storage and running no infrastructure, plus an appendix on the unit economics), the selection companion (serving), the economy companion (unit economics), README.
+
+## 53. Finding peers and routes by site: the hash table, joining and admission (owner, 2026-10-28; values proposed)
+
+Owner, 28 Oct 2026, on the full-copy search of §9 and R2.26: "i dont think we can store all routes of the internet in here lol - is there a better design parallel to what we're trying to do thats distirbuted". On this section: "can you include in all our papers and the design of our code docs and implemenet it in the code too".
+
+Why: §25.3 and R2.26 had every full node, or an index node, hold the whole registry and search it. That works for thousands of sites and fails for the whole web. BitTorrent never searched its DHT: a client looks up an exact key, the infohash, and the table returns the peers holding it. An agent almost always names the site it wants (`unbrowse_do` takes the page's URL), so the site is our infohash. The table finds who holds a site's listings, and the client ranks those listings by meaning on its own node. §52 already put provider records for bodies in the nodes' hash table; this section keys the same table by site, and says how a node joins it and which peers it trusts.
+
+### 53.1 Adopted (proposed values)
+
+1. **A peer is a node, not a wallet.**
+   - One identity (one wallet, R1.14) may run up to 16 nodes (`dht.nodes_per_identity`). Each node has its own libp2p peer ID, its own position in the table (item 5), its own routing table and its own connections.
+   - The nodes share the identity's reputation, bond and payouts, and any of them may serve the identity's entries (R7.1).
+   - The identity's metadata lists every node's peer ID (R1.15).
+2. **Listings are found by site.**
+   - A site's key is `/unbrowse/site/<registrable domain>`, the registrable domain taken from the public suffix list.
+   - A node that holds listings for a site, its own or listings it fetched and keeps, publishes a provider record under the site's key. Records follow R7.18: valid for 2 epochs, refreshed every epoch, at most 20 providers per lookup, provider queries rate-limited per peer.
+   - A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them (`dht.listing_sources`) that belong to **distinct identities**. Several nodes of one wallet count as one source, so one owner can't supply both answers.
+   - The seeker checks each listing's signature against its contributor's identity and its inclusion in a posted root (R2.15), merges the sets, and ranks the result itself by meaning, reputation, price and speed (R3.2).
+   - Bodies keep their own provider records, by content identifier (R7.18), in the same table.
+3. **Index nodes stay optional.** An ordinary full node no longer holds the whole registry. Index nodes (R1.6, R3.7, R2.26) remain for intents that name no site; their answers are checked as before.
+4. **Joining.**
+   - A node first dials the peers in the routing table it saved when it last ran. Only when none answers does it read the chain: the identities' metadata lists every registered node (R1.15), so any registered node is a seed and there is no bootstrap list.
+   - After the first contact the node meets peers the way every Kademlia node does: it looks up its own position, and each reply and each inbound query names more peers.
+5. **Fixed positions.** A node's position is `SHA-256(peer ID)`, as in stock libp2p. Its first 16 bits (`dht.position_bits`) must equal those of `H(agentId ‖ registration block hash ‖ i)`, where `i` is the node's index below `dht.nodes_per_identity` and the block is the one that registered the identity.
+   - An honest node grinds a key once, about 2^16 tries, roughly a second.
+   - Without the rule, peer IDs cost nothing, and grinding about 16 bits (about 65,000 key generations) puts an ID among the 20 closest of a million peers to any site's key, where it can hide that site's providers.
+   - With it, aiming one table slot at one chosen key costs about 2^16 identity registrations, each a paid write, and re-rolling a position takes a new identity.
+   - This is BitTorrent's BEP 42 (node IDs bound to IP addresses) with the identity's registration standing in for the address.
+6. **Admission.** A peer enters a routing table, and its provider records are kept, only if:
+   - the Noise handshake proves it holds the key behind its peer ID;
+   - it names its `agentId`, and that identity's metadata lists this peer ID (R1.15);
+   - its position passes item 5.
+   The result is cached for an epoch. A peer that fails may still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond (R7.3, R1.11), and no separate node certificate: the identity's own metadata binds its peer IDs.
+7. **Client mode.** A node in light mode, or one AutoNAT finds unreachable, runs the table in client mode: it queries, stores nothing and answers nothing.
+8. **The table.** Kademlia under the protocol name `/unbrowse/kad/1.0.0`, so it never joins the public IPFS table. Bucket size and replication k = 20 (`dht.k`); α = 3 queries in flight (`dht.alpha`); lookups run over disjoint paths. Nodes behind home routers are reached through circuit relays and hole punching (libp2p relay v2 and DCUtR).
+
+### 53.2 What BitTorrent taught, and what carries over
+
+- **Integrity by hash.** BitTorrent checks every piece against hashes the infohash commits to and bans a peer that sends a bad one. R7.19 already does this for bodies; listings carry their contributor's signature and a root.
+- **The table gives hints.** In BitTorrent the worst a lying peer can do is waste time or hide peers. Here the same holds: a seeker that finds nothing for a site falls back to an index node, then to the browser, which relearns the route (R7.17).
+- **Bind positions.** BEP 42 stopped one machine from choosing a position next to a target key. Item 5 does the same with registrations.
+- **Reputation for what hashes can't catch.** A torrent that hashes correctly can still be malware, and only comments and trusted-uploader badges on index sites caught it. A route that answers well-formed wrong data is our version; the rating rules of §47 handle it.
+
+### 53.3 Costs and open items
+
+- **Privacy:** a site's providers see which site a seeker looked up, as a body's provider sees which body. Relays stay OPEN (§51.3).
+- **Hot sites:** every lookup for a popular site ends at the same 20 peers. Seekers cache records and listings, and a popular site has many providers.
+- **Registration first:** a position needs the registration block's hash, so a node can't join the table before its identity is registered. Light-mode nodes register too (R1.11), so this costs a new node one write before it serves.
+- **Grinding cost grows with `dht.position_bits`:** 16 bits keeps an honest node's grind near a second. Raising it raises an attacker's cost per slot and the honest grind alike.
+- **Reference implementation:** the node has no ERC-8004 identity yet (`notes/arc-standards-plan.md` step 2). Until it does, the code checks admission against a devnet stand-in for the identity and its registration block.
+
+### 53.4 Propagation
+
+`protocol/` (new `[dht]` parameters; new §7.8 with R7.21–R7.27; R1.15, R1.6, R2.26, R3.1, R3.7 and R7.9 amended), the whitepaper (§3, Table 5), the selection companion (§4, Table 2), the X article, arXiv, README and CONSOLIDATION.md.

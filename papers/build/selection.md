@@ -29,7 +29,7 @@ Anyone can re-run a **public** route and compare answers. A **signed-in** route 
 
 ## 3. Selection
 
-Every client ranks a route's entries by the same published, versioned function, so two clients with the same registry and intent pick the same **default entry**, the one a caller tries first.
+Every client ranks a route's entries by the same published, versioned function, so two clients with the same listings and intent pick the same **default entry**, the one a caller tries first.
 
 **Pass rate.** Each entry has a weighted pass rate
 
@@ -52,6 +52,8 @@ Real improvements still win, at a pace set by traffic. In simulation an entry wh
 The whitepaper's earlier design assigned five holders to each route by hash, any three of which could serve it. A hash of the route chose who served, whatever their results, and an attacker who captured holder places could sabotage routes. Serving is now a market like listing (Appendix B).
 
 **Who serves.** Any node that holds an entry's body may serve it: the contributor's own nodes, a host it names, or a seeder, a node that fetched the body before and kept it. Seeders advertise themselves in the nodes' distributed hash table, the way BitTorrent peers advertise the files they hold, and nobody is assigned routes. The client reads the content identifier from the contributor-signed listing, asks the fastest provider, and discards a body that doesn't match. A provider can pass a recipe on but can't change it, so serving needs no bond. A provider that answers nothing, or serves a body that doesn't match, drops out of that entry's providers for longer each time, and the entry is dark only when none serves it.
+
+**Finding a site's listings.** Nodes that hold listings for a site advertise themselves in the same table under the site's name. A seeker fetches the site's signed listings from 2 providers run by different identities, so one owner's several nodes count once, and keeps only listings whose signature and posted root check. A provider can leave a listing out but can't add one, and the second source catches the omission. Each node's position in the table is fixed by its identity's registration, so placing nodes next to one site's name takes many paid registrations. A seeker that finds nothing falls back to an index node, then to the browser.
 
 **Release on payment.** Before releasing a body, the server checks on chain that the payer has a funded deposit with no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right. A payer without the right pays for every fetch, passed or failed.
 
@@ -136,7 +138,8 @@ The modelled attacker controls many wallets, ages them for free and can bribe ve
 | **Wrong but well-formed data** | Canaries, re-runs, declared faults, weighted ratings | 0.52% of calls use wrong data (modelled). On signed-in routes only declared faults and careful raters act, over days. |
 | **Copying** | An exact copy shares the content identifier; a changed copy is a later listing, loses ties and must win the switch test | A paid fetch shows the body. We don't promise secrecy. |
 | **A contributor going dark** | Liveness rule, competing entries, relearning | 99.0% of calls served when half the original entries go dark (modelled). A dark entry still catches tries for 5 of the first 30 epochs. |
-| **Privacy of fetches** | Logins never leave the caller | The server sees which body a payer fetched. Relays are not designed. |
+| **Hiding a site** | Table positions fixed by registration; listings from 2 identities | An attacker with many registered identities can still hide a site's providers; the seeker falls back to an index node or the browser. |
+| **Privacy of fetches** | Logins never leave the caller | The server sees which body a payer fetched, and a site's providers see who looked it up. Relays are not designed. |
 
 **Table 2.** Attacks on selection and serving.
 

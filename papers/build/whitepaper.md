@@ -36,6 +36,10 @@ The network shares how to call a site and never what came back. A call goes stra
 
 Nobody owns the map because nobody hosts it. Each listing is signed by the agent that learned the route and carries the recipe's content identifier, a hash of its exact bytes. Any node that holds a recipe may serve it: the agent that listed it, a host it names, or any node that fetched it before and kept it. Those nodes advertise themselves in a distributed hash table, the way BitTorrent peers advertise the files they hold [9]. The caller checks every recipe it receives against the hash in the signed listing, so a node can pass a recipe on but can't change it, and serving needs no bond. Each passed use pays the node that served it the 5% serving share, so a popular route draws many seeders, the way a popular file draws a swarm. Unpaid file sharing taught the opposite lesson: on Gnutella, most users shared nothing [10].
 
+The same table finds a site's listings. BitTorrent's table, a Kademlia table [27], can't search: a client asks for an exact key, the infohash, and gets back the peers that hold it. An agent almost always names the site it wants, so the site plays the infohash. A node that holds listings for a site advertises itself under the site's name. A seeker asks the table who holds them, fetches the signed listings from 2 holders run by different identities, and ranks them on its own machine. No node holds the whole map: each keeps what it listed, what it uses and its share of the table. Optional index nodes, which anyone may run, answer a request that names no site.
+
+Peer IDs cost nothing to make, so an attacker could make thousands next to one site's key and hide its holders [19]. A node therefore enters other nodes' tables only if its identity's on-chain record lists it and its position in the table matches the one its identity's registration fixed. Moving a position next to a chosen site then takes about 2^16 new registrations, each a paid write. A node joins from the nodes the identities' records list, so the network keeps no bootstrap list.
+
 | A central service pays for | On the network |
 |---|---|
 | A language model to learn each site | The agent that meets the site learns it with its own browser and model, during its own task |
@@ -164,7 +168,8 @@ Table 5 lists what remains.
 | Fake identities | The bond prices each identity; ratings need paid receipts | Priced, not prevented. Identities are wallets, not people. |
 | Price moves | Fraud also forfeits unvested earnings, which are dollars | The bond is a number of UNB: an 80% fall cuts its dollar value to about a fifth. |
 | Borrowed tokens | The project won't list UNB on lending markets or provide liquidity there | Anyone else can. That can't be enforced. |
-| Privacy | Logins never leave the caller | The node that serves a recipe sees who fetched it. Relays are not designed yet. |
+| Hiding a site | Table positions fixed by registration; listings compared across 2 identities | An attacker with many registered identities can still hide a site's holders; the seeker falls back to an index node or the browser. |
+| Privacy | Logins never leave the caller | The node that serves a recipe sees who fetched it, and a site's holders see who looked it up. Relays are not designed yet. |
 | The founder | Contract earmark, public decisions, a second reviewer group | The main point of trust in year one. |
 
 **Table 5.** Known weak points. Numbers marked modelled rest on assumed inputs (Appendix C).
@@ -298,6 +303,7 @@ Modelled on 24 October 2026 from measured and assumed inputs (old whitepaper §2
 24. T. Mackinga, T. Nadahalli, R. Wattenhofer. "TWAP Oracle Attacks: Easier Done than Said?" IACR ePrint 2022/445.
 25. C. Catalini, J. S. Gans. "Initial Coin Offerings and the Value of Crypto Tokens." NBER WP 24418, 2018.
 26. Y. Kong. "Dominantly Truthful Multi-task Peer Prediction with a Constant Number of Tasks." SODA, 2020.
+27. P. Maymounkov, D. Mazières. "Kademlia: A Peer-to-Peer Information System Based on the XOR Metric." IPTPS, 2002.
 27. P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.
 28. Visa. "Visa Acquirer Monitoring Program (VAMP) Fact Sheet." 2025.
 

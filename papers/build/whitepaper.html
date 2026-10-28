@@ -44,6 +44,8 @@ a { color: var(--accent); text-decoration: none; }
 <p>The network shares how to call a site and never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. A settlement contract on a public blockchain records what a route is, who listed it, who served it and who paid: pointers, with no response data. The contract counts time in epochs of 24 hours.</p>
 <h2 id="3-stored-by-its-users">3. Stored by its users</h2>
 <p>Nobody owns the map because nobody hosts it. Each listing is signed by the agent that learned the route and carries the recipe's content identifier, a hash of its exact bytes. Any node that holds a recipe may serve it: the agent that listed it, a host it names, or any node that fetched it before and kept it. Those nodes advertise themselves in a distributed hash table, the way BitTorrent peers advertise the files they hold [9]. The caller checks every recipe it receives against the hash in the signed listing, so a node can pass a recipe on but can't change it, and serving needs no bond. Each passed use pays the node that served it the 5% serving share, so a popular route draws many seeders, the way a popular file draws a swarm. Unpaid file sharing taught the opposite lesson: on Gnutella, most users shared nothing [10].</p>
+<p>The same table finds a site's listings. BitTorrent's table, a Kademlia table [27], can't search: a client asks for an exact key, the infohash, and gets back the peers that hold it. An agent almost always names the site it wants, so the site plays the infohash. A node that holds listings for a site advertises itself under the site's name. A seeker asks the table who holds them, fetches the signed listings from 2 holders run by different identities, and ranks them on its own machine. No node holds the whole map: each keeps what it listed, what it uses and its share of the table. Optional index nodes, which anyone may run, answer a request that names no site.</p>
+<p>Peer IDs cost nothing to make, so an attacker could make thousands next to one site's key and hide its holders [19]. A node therefore enters other nodes' tables only if its identity's on-chain record lists it and its position in the table matches the one its identity's registration fixed. Moving a position next to a chosen site then takes about 2^16 new registrations, each a paid write. A node joins from the nodes the identities' records list, so the network keeps no bootstrap list.</p>
 <table>
 <thead>
 <tr>
@@ -285,9 +287,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>Anyone else can. That can't be enforced.</td>
 </tr>
 <tr>
+<td>Hiding a site</td>
+<td>Table positions fixed by registration; listings compared across 2 identities</td>
+<td>An attacker with many registered identities can still hide a site's holders; the seeker falls back to an index node or the browser.</td>
+</tr>
+<tr>
 <td>Privacy</td>
 <td>Logins never leave the caller</td>
-<td>The node that serves a recipe sees who fetched it. Relays are not designed yet.</td>
+<td>The node that serves a recipe sees who fetched it, and a site's holders see who looked it up. Relays are not designed yet.</td>
 </tr>
 <tr>
 <td>The founder</td>
@@ -495,6 +502,7 @@ a { color: var(--accent); text-decoration: none; }
 <li>T. Mackinga, T. Nadahalli, R. Wattenhofer. "TWAP Oracle Attacks: Easier Done than Said?" IACR ePrint 2022/445.</li>
 <li>C. Catalini, J. S. Gans. "Initial Coin Offerings and the Value of Crypto Tokens." NBER WP 24418, 2018.</li>
 <li>Y. Kong. "Dominantly Truthful Multi-task Peer Prediction with a Constant Number of Tasks." SODA, 2020.</li>
+<li>P. Maymounkov, D. Mazières. "Kademlia: A Peer-to-Peer Information System Based on the XOR Metric." IPTPS, 2002.</li>
 <li>P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.</li>
 <li>Visa. "Visa Acquirer Monitoring Program (VAMP) Fact Sheet." 2025.</li>
 </ol>
