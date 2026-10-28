@@ -21,6 +21,8 @@ SCENARIOS = {
     "stake backs share (m = 1, UNB 10x dearer)": Params(design="backs", unb_usd=0.01),
     "stake backs share (m = 1, no capitalists)": Params(design="backs", capitalists=0.0),
     "stake buys share (no capitalists)": Params(design="buys", capitalists=0.0),
+    "today (200,000 calls a day)": Params(design="today", calls_day=200_000),
+    "stake backs share (m = 1, 200,000 calls a day)": Params(design="backs", calls_day=200_000),
 }
 
 ROWS = [

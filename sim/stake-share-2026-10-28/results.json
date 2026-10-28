@@ -82,5 +82,29 @@
   "withheld_share_of_claims": 0.0,
   "top10_short_days": 0.0,
   "earners": 140.0
+ },
+ "today (200,000 calls a day)": {
+  "fail_rate_90": 0.0952916041122104,
+  "top10_fee_share": 0.685599031098878,
+  "top10_stake_share": 0.10351213857636832,
+  "entrant_fee_share": 0.2613175830609985,
+  "capitalist_fee_share": 0.05953516337164795,
+  "original_share_on_copied": 0.959411273381503,
+  "unb_locked_m": 6.76330487586825,
+  "withheld_share_of_claims": 0.0033213319689637225,
+  "top10_short_days": 1.1547619047619049,
+  "earners": 140.0
+ },
+ "stake backs share (m = 1, 200,000 calls a day)": {
+  "fail_rate_90": 0.0952916041122104,
+  "top10_fee_share": 0.685599031098878,
+  "top10_stake_share": 0.36839529527095183,
+  "entrant_fee_share": 0.2613175830609985,
+  "capitalist_fee_share": 0.05953516337164795,
+  "original_share_on_copied": 0.959411273381503,
+  "unb_locked_m": 10.703956492865151,
+  "withheld_share_of_claims": 0.013075824082682434,
+  "top10_short_days": 12.75,
+  "earners": 140.0
  }
 }

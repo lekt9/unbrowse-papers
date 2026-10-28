@@ -1,6 +1,6 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§51 and §57 (28 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§51, §57 and §58 (28 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
@@ -466,7 +466,8 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 | `J_t` | Join pressure: `J_t = n_t + w_f·f_t`, with `w_f` = 10. |
 | `J̄_t` | Mean of `J` over the last 30 epochs, at least 20. |
 | `S_a` | How much of wallet `a`'s bond is filled, in UNB, from zero up to its target. |
-| `T_a` | Wallet `a`'s bond target (R6.22), in UNB: at least the price, more for a wallet with more than the mean clean fees. |
+| `B_a` | Wallet `a`'s base price (R6.10): the lowest bond price since it joined. |
+| `T_a` | Wallet `a`'s bond target (R6.22), in UNB: at least `B_a`, more for a wallet with more than the mean clean fees. |
 | `F̄` | The mean clean fees, over the vesting window, of the wallets that had any (R6.22). |
 | `K_a` | Wallet `a`'s capacity: detail fees a day its entries may take, in USDC. |
 | `V_a` | Wallet `a`'s clean fees (R6.12). |
@@ -499,11 +500,13 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R6.9** For a claim `c` while the bond is short, the withheld part is `w = min(⌊s·c⌋, (T_a − S_a)⁺)` with `s` = 50%, and `c − w` is paid out. Paid plus withheld equals the claim; at least `c − ⌊s·c⌋` is paid; nothing is withheld beyond the shortfall; once `S_a` reaches `T_a`, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). *(contract)* (whitepaper A18; `Unb.withhold_conserves`, `Unb.withhold_pays_at_least_half`, `Unb.withhold_within_shortfall`, `Unb.withheld_never_exceeds_claimed`, `Unb.fill_closed_form`, `Unb.zero_start_reaches_requirement`, `UnbShare.withhold_to_target`)
 
-**R6.10** Which price a zero-stake wallet fills to is OPEN (owner). A18 has a wallet pay the price of the epoch it joins in, and withholding target `B_t`; neither says when a wallet that starts at zero joins, nor whether a complete bond must be topped up when the price later rises. (whitepaper A18)
+**R6.10** A wallet joins in the epoch its first entry is listed, and its join price is what R6.5 gives a join in that epoch. Its base price `B_a` starts at the join price, and at each epoch close becomes the lower of `B_a` and the close price `B_t`: `B_a ← min(B_a, B_t)`. A wallet fills to the target R6.22 sets from `B_a`. A price rise therefore never raises an existing wallet's target, and a fall lowers it. *(contract)* (spec §58, settling the open item of whitepaper A18; `UnbShare.wave_never_raises_target`, `UnbShare.rise_leaves_base`, `UnbShare.fall_lowers_base`)
+
+*Informative.* The join-rate rule prices waves of new identities: spam, fake wallets and fraud. Using the lowest price since joining puts a wave's price on the wallets that join in it. The lower of only the join price and the price now would still charge the first wallets, which joined at the opening price, during a later wave (spec §58.2).
 
 **R6.11** No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. *(contract)* (spec §38.3, §51.1 item 4)
 
-**R6.22** A wallet's bond target is `T_a = max(B, ⌈B·m·F_a / F̄⌉)`, where `B` is the bond price (R6.4), `m` = 1, `F_a` is the wallet's clean fees (R6.12) over the last 14 epochs, and `F̄` is the mean of the same over the wallets that had any. Above one bond each, a wallet's share of the required stake is its share of the clean fees. `F̄` is computed from fees, never from stake, so another wallet's stake never changes a target. The target is recomputed at each epoch close. A wallet short of its target has claims withheld under R6.9; its entries keep every pick and its capacity is unchanged. Stake above the target MAY be unbonded on request, 30 epochs after the request. Whether `F̄` stays the mean or becomes a fee-weighted median (mean) is OPEN (owner). *(contract)* (spec §57; `UnbShare.target_ge_bond`, `UnbShare.target_mono`, `UnbShare.target_scale_free`, `UnbShare.split_never_lowers`, `UnbShare.target_at_multiple`)
+**R6.22** A wallet's bond target is `T_a = max(B_a, ⌈B_a·m·F_a / F̄⌉)`, where `B_a` is the wallet's base price (R6.10), `m` = 1, `F_a` is the wallet's clean fees (R6.12) over the last 14 epochs, and `F̄` is the mean of the same over the wallets that had any. Above one bond each, a wallet's share of the required stake is its share of the clean fees. `F̄` is computed from fees, never from stake, so another wallet's stake never changes a target. The target is recomputed at each epoch close. A wallet short of its target has claims withheld under R6.9; its entries keep every pick and its capacity is unchanged. Stake above the target MAY be unbonded on request, 30 epochs after the request. Whether `F̄` stays the mean or becomes a fee-weighted median (mean) is OPEN (owner). *(contract)* (spec §57; `UnbShare.target_ge_bond`, `UnbShare.target_mono`, `UnbShare.target_scale_free`, `UnbShare.split_never_lowers`, `UnbShare.target_at_multiple`, `UnbShare.target_mono_bond`)
 
 *Informative.* The target follows the share a wallet has earned; it never decides one. Letting stake buy share instead was modelled and rejected (spec §57.1). The fraud forfeit of R6.16 takes the whole filled bond, so it grows with the share a wallet held. The target reads no price: scaling every fee by one factor leaves every target unchanged (`UnbShare.target_scale_free`).
 
@@ -958,7 +961,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `bond.withheld_share` | 50% | constant | 2026-10-26 | spec §38.3 | share of each USDC claim withheld into the bond while short |
 | `bond.per_wallet` | 1 | constant | 2026-10-24 | spec §33 | bonds per wallet, covering all its keys and nodes |
 | `bond.share_multiple` | 1 | proposed | 2026-10-28 | spec §57 | m: a wallet's bond target is max(B, B·m·F_a/F̄); above one bond each, its share of the required stake is m times its share of clean fees (0.5 is the fallback if withholding slows growth) |
-| `bond.share_reference` | mean | open | 2026-10-28 | spec §57.5 item 3 | F̄ in the bond target: the mean clean fees of earning wallets until the owner decides; a fee-weighted median is the alternative |
+| `bond.share_reference` | mean | open | 2026-10-28 | spec §57.5 item 3, §58.3 | F̄ in the bond target: the mean clean fees of earning wallets until the owner decides; a fee-weighted median is recommended (§58.3: in a modelled join wave the mean fell 72% and incumbents had 36% of claims withheld, against 5.5% with the median) |
 | `bond.resize` | not set | open | 2026-10-28 | spec §51.3 | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides |
 | `claims.vest` | 14 epochs | proposed | 2026-10-24 | spec §33.2 | claims vest after this many epochs; vested earnings are never clawed back |
 | `claims.unbond` | 30 epochs | proposed | 2026-10-24 | spec §33.2 | unbonding delay after a wallet leaves |
@@ -1059,7 +1062,7 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `rating.payer_weight` | g: a payer's rating weight from its age, spend and spread; the pilot fits it | spec §27.1, A5, Annex B |
 | `rating.decay` | δ: decay of a rating's weight per epoch; the pilot fits it | spec A5, Annex B |
 | `ranking.evidence_cap` | cap on an entry's weighted uses in its pass rate (the simulation used 10) | spec A8 |
-| `bond.share_reference` | F̄ in the bond target: the mean clean fees of earning wallets until the owner decides; a fee-weighted median is the alternative | spec §57.5 item 3 |
+| `bond.share_reference` | F̄ in the bond target: the mean clean fees of earning wallets until the owner decides; a fee-weighted median is recommended (§58.3: in a modelled join wave the mean fell 72% and incumbents had 36% of claims withheld, against 5.5% with the median) | spec §57.5 item 3, §58.3 |
 | `bond.resize` | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides | spec §51.3 |
 | `liveness.reports` | who reports that an entry served nothing, and how many payers' reports it takes | spec §51.3 |
 | `hosts.rule` | whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing is proposed) | spec §51.3 |

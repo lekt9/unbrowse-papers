@@ -2526,7 +2526,7 @@ UNB has no claim on fees, no redemption and no floor. Holding it pays nothing, a
 | **Bounties:** buyers' USDC is swapped into UNB | Spending on new routes. Builders receive 90%, and may sell it. |
 | **Forfeits:** burned | Fraud |
 
-- **Bonds don't scale with calls.** §57 sets who holds the bonds, not how many there are. With `F̄` the mean, the targets add up to at most `(1 + m)·N·B`. In the model, 20,000 calls a day locked 10.7M UNB and 200,000 locked 10.8M. Indexers locking UNB is the link to supply-side adoption, and the burn is the link to usage.
+- **Bonds don't scale with calls.** §57 sets who holds the bonds, not how many there are. With `F̄` the mean, the targets add up to at most `(1 + m)·N·B`. In the model (`tables.md`, 6 seeds), 20,000 calls a day locked 10.5M UNB and 200,000 locked 10.7M. Indexers locking UNB is the link to supply-side adoption, and the burn is the link to usage.
 - **Earlier is better for building, not for holding.** The earliest listing wins ties, a copy always ties its original, and the default is sticky (δ at 95%). Records compound into capacity, rating weight and the refund right. Onboarding credits and phase-1 bounty budgets run out. Nothing favours early holders. Public copy must not say "get in early" about UNB; the honest version is "build early and your listing wins ties".
 - **Fee-growth term rejected for now.** Making the bond price rise with total clean fees would tie bonds to volume without a price feed. But it would loop usage, the UNB price and the bond's dollar cost together (Terra, 2/27), so the burn stays the volume link.
 
