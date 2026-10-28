@@ -98,6 +98,24 @@ The full per-hunk log was kept in the working notes of the merge; every OPEN tag
 17. **Spec §53 (28 Oct): finding peers and routes by site.** An ordinary node finds a site's listings through the nodes' hash table, keyed by registrable domain, and no longer holds the whole registry; index nodes serve intents that name no site. Peers join from ERC-8004 metadata, enter routing tables only when their identity lists them, and have table positions fixed by their identity's registration (`dht.position_bits`). Values proposed. Open: privacy (a site's providers see who looked it up), load on the peers nearest a popular site, and the grinding cost as `dht.position_bits` changes. The reference node checks admission against a devnet stand-in until it has ERC-8004 identities.
 18. **Spec §54 (28 Oct): no x402.** Calls go straight to the site with no protocol payment; the only paid hop is a fetch between nodes, so the protocol has no x402 handshake. Pay on fetch is a USDC EIP-3009 `receiveWithAuthorization` to the Settlement contract, submitted by the server through `payOnFetch` and split at once (R4.30); the payer needs no deposit. Verified on Arc testnet's USDC on 28 Oct. Open: gas per `payOnFetch` against a $0.01 line; R4.28 (whether a server may demand it of a payer with the right) stays OPEN.
 
+## Branches folded into `dev`, 28 October 2026
+
+Lewis Tham, 28 October 2026: "reconcile all worktrees and branches and make sure that we have the most latest work in a branch called dev and other branches deleted".
+
+`dev` is `proposal` (c439e12) plus everything no other branch held. Every other branch was then deleted. Their history stays reachable from `dev`, or by commit below.
+
+| Source | What came in | Where |
+|---|---|---|
+| `notes/arc-standards-protocol-2026-10-28` (PR #10) | Arc standards plan on the protocol spec | `notes/arc-standards-plan.md`, merged |
+| local `staging` (ac1ccfd) | Pomerado reuse plan | `notes/pomerado-reuse-plan.md` |
+| `docs/features-and-user-stories-2026-10-26` (PR #5, 24cb75e) | Features PRD, written on Draft 51 | `archive/prd/unbrowse-features-and-user-stories-2026-10-26.md` |
+| `salvage/2026-10-27-unbrowse-papers` (682f3b9) | Technical paper draft 1 and its refs, outreach and people lists (24 Oct); `UnbSettlement.lean` currency study and the knobs sweep (22 Oct); red team of 20 Oct | `archive/technical-paper-2026-10-24/`, `archive/formal/`, `archive/reviews/redteam-2026-10-20.md` |
+| `salvage/…-features` (0ddb027) | PRD working notes | `archive/prd/features-working-notes-2026-10-26/` |
+| `salvage/…-econ-1024`, `…-prop`, `…-sim` (89a1b9a, af3ac3d, 862502f) | Agent handoff notes | `archive/handoffs-2026-10-27/` |
+| main checkout: stash on 7cf0360 (24 Oct 22:53) and untracked `brand/assets/diagram-peer-network.svg` | "Protocol-first positioning" brand guide draft; brand guide v2 (61d43bb, 23:07) replaced it | `archive/brand/protocol-first-draft-2026-10-24/` |
+
+Not brought in: `notes/arc-standards-2026-10-28` (PR #9, closed); PR #10's note replaces it. `analysis/design-variables-2026-10-26`, `docs/econ-network-2026-10-24`, `docs/economy-2026-10-24`, `sim/calculator`, `whitepaper/v50-ssot` and local `arxiv-mining-machine-web` were already contained in `proposal`. Archived files are history; `protocol/` and `notes/unb-spec.md` win where they differ.
+
 ## Checks
 
 Run 26 October 2026 on this branch (Lean 4.35.0 at `~/.elan/bin/lean`, Python 3, node for the JS parity test):
