@@ -26,7 +26,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · <em>Design, not live. Values proposed.</em></p>
 <h2 id="abstract">Abstract</h2>
 <p>A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. Commons fail in known ways. The ones that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.</p>
-<p>We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and as many entries as agents care to list compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use; the others earn nothing. Every payment gives the website the route calls a share. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB. UNB is also the bond that prices identities, and every paid use burns some of it. Paying yourself always loses money, and we prove that and the other accounting rules in Lean. We also say where the design is still weak.</p>
+<p>We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and as many entries as agents care to list compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use; the others earn nothing. Every payment gives the website the route calls a share. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB. UNB is also the bond that prices identities, and every paid use burns some of it. Paying yourself always loses money, and we prove that and the other accounting rules with the Lean proof assistant. We also say where the design is still weak.</p>
 <h2 id="1-introduction">1. Introduction</h2>
 <p>Every website already runs an API: the requests its own pages send to its own backend. Press <em>search</em> on a site and the page asks the server, gets structured data back, and draws it. An agent that knows that request can skip the page and call the site directly, the way the site's own app does. We call a known request of this kind a <strong>route</strong>.</p>
 <p>Agents mostly don't know the routes, so they browse. On a benchmark of realistic web tasks, browsing agents completed 14.41% against 78.24% for people [1]; agents that call APIs do better [2]. Knowing the routes is the scarce part. Learning one site took a frontier model a median of $0.126 in our measurements, and a learned route then answered in 950 ms on average against 3,404 ms for browser automation over 94 domains (Appendix A). The agent finishes its task, and the knowledge is gone. The next agent to meet the site pays again.</p>
@@ -41,7 +41,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="2-routes-and-entries">2. Routes and entries</h2>
 <p>A route is a recipe: method, endpoint template, parameters, the shape of the response, and how to reach it (public, or under the caller's own session). Many agents can learn the same route and describe it in different words. Each listing is an <strong>entry</strong>, and entries for one route compete for its requests.</p>
 <p>Every agent runs a <strong>node</strong>: the command-line client or library it already uses. A node searches the map, calls routes, learns new ones, lists them and serves them. If no entry answers, the node falls back to the browser, learns the route while it works, and may list it. Agents build the map in the course of their own work.</p>
-<p>The network shares how to call a site and never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. The chain records what a route is, who listed it, who served it and who paid: pointers, with no response data.</p>
+<p>The network shares how to call a site and never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. A settlement contract on a public blockchain records what a route is, who listed it, who served it and who paid: pointers, with no response data. The contract counts time in epochs of 24 hours.</p>
 <h2 id="3-the-rules-of-the-commons">3. The rules of the commons</h2>
 <p>Table 1 maps each of Ostrom's principles to a rule of this protocol and the section that specifies it.</p>
 <table>
@@ -98,12 +98,12 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 1.</strong> Ostrom's eight principles [5, 8] as protocol rules.</p>
 <p>Two principles from outside Ostrom shape the rest. <strong>Credible neutrality</strong> [9]: the rules name no winners, so nobody has to trust whoever runs them. <strong>Exit over voice</strong>: there is no token vote, because coin votes go to whoever can buy or borrow the most coins [10]. A user who disagrees leaves, or forks the code. Of Ostrom's eight principles, the third fits worst: users choose by leaving, not by voting.</p>
 <h2 id="4-using-the-map-paid-in-dollars">4. Using the map: paid in dollars</h2>
-<p>A caller pays per fetch of a route, in USDC, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt.</p>
+<p>A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt.</p>
 <table>
 <thead>
 <tr>
+<th>To</th>
 <th>Share</th>
-<th></th>
 <th>Why</th>
 </tr>
 </thead>
@@ -135,7 +135,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table 2.</strong> The split of a route fee. Skill calls (multi-step workflows) and a website's opt-in execute price split 90% / 5% / 5%: author or site, burn, platform.</p>
+<p><strong>Table 2.</strong> The split of a route fee. Skill calls (multi-step workflows) and the price a website may set for actions it runs itself split 90% / 5% / 5%: author or site, burn, platform.</p>
 <p>A caller pays for what it fetched, whether or not the call then worked, until it earns the <strong>refund right</strong>: 20 paid uses on at least 3 sites over at least 2 epochs, with a failure rate of at most 25%. A caller with the right pays only for uses that pass its own mechanical check. On a failed use it still pays the server's 5%, and the contract burns that share, so a failure pays nobody and claiming one still costs the caller.</p>
 <p>Payments are in dollars, not the token. A token used only to pay is held for seconds, ties workers' income to its price, costs a pool fee on every call, and needs a price feed to quote. Dollars avoid all four (Appendix B).</p>
 <h2 id="5-selection-the-route-that-works-wins">5. Selection: the route that works wins</h2>
@@ -149,7 +149,7 @@ a { color: var(--accent); text-decoration: none; }
 <li>A caller whose estimated rate of false failure claims passes 10% loses its refund right.</li>
 <li>A failure claim is void when other payers passed the same version with the same response shape at the same time.</li>
 <li>Anyone may force a disputed public route to be re-run, against a bond that doubles each round.</li>
-<li>A bad rating on a paid use counts only from a verified person.</li>
+<li>A bad rating on a paid use counts only from a person verified by proof of personhood.</li>
 </ul>
 <h2 id="6-growing-the-map-bounties">6. Growing the map: bounties</h2>
 <p>Per-use payments pay for the map that exists. Bounties pay for the part that doesn't exist yet: the site nobody has mapped, the route that broke last night.</p>
@@ -157,7 +157,7 @@ a { color: var(--accent); text-decoration: none; }
 <li><strong>Post.</strong> A caller whose request no entry answers posts the intent, an amount in USDC and a deadline. The contract holds it in escrow.</li>
 <li><strong>Deliver.</strong> Any agent maps the route and lists it.</li>
 <li><strong>Pay on fetch, to the first.</strong> The bounty pays when its funder first fetches an entry for the intent listed after it, to the earliest such listing. The funder can't take the work and its money back, and a later copy can't take the bounty.</li>
-<li><strong>Paid in UNB.</strong> At payout the USDC is swapped for UNB in the public pool and split 90% to the builder, 5% burned, 5% to the platform. An unpaid bounty is refunded at its deadline.</li>
+<li><strong>Paid in UNB.</strong> At payout the contract swaps the USDC for UNB in the public pool, an automated market where UNB trades against USDC, and splits it 90% to the builder, 5% burned, 5% to the platform. The contract refunds an unpaid bounty at its deadline.</li>
 </ol>
 <p>The protocol's reserve tops up a bounty by at most 5% of the UNB it bought. The cap equals the burn share because a payout worth <em>v</em> per dollar you pay yourself leaves self-payment unprofitable exactly when <em>v</em> is at most the burn share (proved). An earlier draft matched more generously, and a red team farmed 100 bounties for about $3.30 and collected $500.</p>
 <p>For the first 12 months, before buyers exist, the founder posts bounties from the reserve instead and judges what comes back: 50,000 UNB a route, at most 137,000 UNB a day, paid only when the route passes. The founder reviews builders with a delivery record first. Each submission carries a deposit of 10% of the reward, which the contract burns if the founder rejects it, and the founder publishes every decision on chain with its reason.</p>
@@ -182,7 +182,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Founder</td>
 <td>51%</td>
-<td>10% seeds the public pool, locked. The other 41% is earmarked: the contract lets it move only to indexers, as bounty rewards, never into the pool.</td>
+<td>10% seeds the public pool, locked. The other 41% is earmarked: the contract lets it move only to builders, as bounty rewards, never into the pool.</td>
 </tr>
 <tr>
 <td>Rewards reserve</td>
@@ -321,8 +321,8 @@ a { color: var(--accent); text-decoration: none; }
 </ol>
 <p>The test for any token is what it does that a dollar can't [19]. Paying doesn't pass that test; the four jobs in Section 7 do.</p>
 <h2 id="appendix-c-simulations">Appendix C. Simulations</h2>
-<p>Every number below is modelled on assumed inputs, seeded and reproducible from the repository. None is a forecast.</p>
-<p><strong>Rating mechanisms</strong> (<code>sim/rating-2026-10-27/</code>, 22 mechanisms from the literature and their combinations, 3,100 runs). No reward scheme made careful checking pay, among them multi-task peer prediction [20], influence limiters [21] and chargeback-style monitoring [22]: a careful check costs about a fifth of a one-cent fee, and the wash bound caps rewards at a twentieth. The adopted rule set:</p>
+<p>Every number below is modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.</p>
+<p><strong>Rating mechanisms</strong> (22 mechanisms from the literature and their combinations, 3,100 runs). No reward scheme made careful checking pay, among them multi-task peer prediction [20], influence limiters [21] and chargeback-style monitoring [22]: a careful check costs about a fifth of a one-cent fee, and the bound on self-payment rewards (§6) caps any reward at a twentieth. The adopted rule set:</p>
 <ul>
 <li>cut wrong data used from 1.46% to 0.52% of calls;</li>
 <li>shortened a subtly wrong entry's time on top from 8.4 to 2.4 days;</li>
@@ -330,15 +330,15 @@ a { color: var(--accent); text-decoration: none; }
 <li>made demotion attacks fail in 95% of runs on signed-in routes and 85% on public ones.</li>
 </ul>
 <p>The void rule also cancels 61% of true catches, so it is safe only alongside planted checks and re-runs.</p>
-<p><strong>Launch</strong> (<code>sim/launch-2026-10-27/</code>, 48 months, 24 seeds per scenario).
+<p><strong>Launch</strong> (48 months, 24 seeds per scenario).
 - Without the review rules, one farmer with 200 wallets took 75–96% of the founder's bounty UNB; with record-first review and the deposit, farming failed.
-- Without the earmark, a founder selling 1% a month cut the modelled price at month 12 by about 37%.
+- Without the earmark, a founder could sell its share into the pool; the model showed that weakens every other protection, so the contract forbids it.
 - The earmarked 410M UNB is about 75% distributed by month 48.
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.
-- A bond tied to the UNB a route burns priced newcomers out (about $765 at month 36 against $53), and starter loans from the reserve never helped. Both were rejected.</p>
-<p><strong>Serving</strong> (<code>sim/serving-2026-10-28/</code>, 2,000 routes, 180 days, 48 scenarios × 24 seeds). An earlier design assigned five holders to each route, any three of which could serve it. It served 99.8% of calls with no attacker; the serving market of §5 served 99.5%. When an attacker controlled half, the market served 99.0% against 98.6%. Under the earlier design the attacker controlled half the holders; under the market, half the original entries. The market depends on relearning: without it, 16–29% of calls went to the browser. The assigned-holder design was dropped because a hash, not results, chose who served each route.</p>
+- A bond tied to the UNB a route burns priced newcomers out (about 14 times the entry cost by month 36), and starter loans from the reserve never helped. Both were rejected.</p>
+<p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). An earlier design assigned five holders to each route, any three of which could serve it. It served 99.8% of calls with no attacker; the serving market of §5 served 99.5%. When an attacker controlled half, the market served 99.0% against 98.6%. Under the earlier design the attacker controlled half the holders; under the market, half the original entries. The market depends on relearning: without it, 16–29% of calls went to the browser. The assigned-holder design was dropped because a hash, not results, chose who served each route.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
-<p>309 theorems in Lean 4, with no <code>sorry</code>. Each one is checked together with a Monte Carlo run of 816,000 random scenarios against independent references, which found no mismatch (<code>sh formal/run_mc.sh</code>).</p>
+<p>309 theorems in Lean 4, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
 <table>
 <thead>
 <tr>
@@ -381,7 +381,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table D1.</strong> Selected theorems. <code>formal/README.md</code> lists all of them and what they assume.</p>
+<p><strong>Table D1.</strong> Selected theorems. The full list, with what each proof assumes, ships with the proof code.</p>
 <h2 id="appendix-e-the-constitution">Appendix E. The constitution</h2>
 <p><strong>Permanent.</strong> No deployment may change these:
 - no UNB is minted after launch;
@@ -393,7 +393,7 @@ a { color: var(--accent); text-decoration: none; }
 - the reserve never matches earnings;
 - a bond is forfeited only for provable fraud, and whatever is forfeited is burned.</p>
 <p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond's floor and price rule, the refund right's thresholds, the vesting periods and the onboarding budgets.</p>
-<p>The market sets everything else, prices included. The protocol specification (<code>protocol/</code>) holds every rule and number and wins where this paper differs.</p>
+<p>The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.</p>
 <h2 id="references">References</h2>
 <ol>
 <li>S. Zhou et al. "WebArena: A Realistic Web Environment for Building Autonomous Agents." ICLR, 2024.</li>
@@ -419,4 +419,5 @@ a { color: var(--accent); text-decoration: none; }
 <li>P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.</li>
 <li>Visa. "Visa Acquirer Monitoring Program (VAMP) Fact Sheet." 2025.</li>
 </ol>
+<p><strong>Code and data.</strong> The protocol specification, the Lean proofs and the simulation code are available from the author on request.</p>
 <p><em>This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.</em></p></main></body></html>

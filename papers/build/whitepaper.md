@@ -6,7 +6,7 @@
 
 A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. Commons fail in known ways. The ones that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.
 
-We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and as many entries as agents care to list compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use; the others earn nothing. Every payment gives the website the route calls a share. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB. UNB is also the bond that prices identities, and every paid use burns some of it. Paying yourself always loses money, and we prove that and the other accounting rules in Lean. We also say where the design is still weak.
+We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and as many entries as agents care to list compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use; the others earn nothing. Every payment gives the website the route calls a share. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB. UNB is also the bond that prices identities, and every paid use burns some of it. Paying yourself always loses money, and we prove that and the other accounting rules with the Lean proof assistant. We also say where the design is still weak.
 
 ## 1. Introduction
 
@@ -30,7 +30,7 @@ A route is a recipe: method, endpoint template, parameters, the shape of the res
 
 Every agent runs a **node**: the command-line client or library it already uses. A node searches the map, calls routes, learns new ones, lists them and serves them. If no entry answers, the node falls back to the browser, learns the route while it works, and may list it. Agents build the map in the course of their own work.
 
-The network shares how to call a site and never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. The chain records what a route is, who listed it, who served it and who paid: pointers, with no response data.
+The network shares how to call a site and never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. A settlement contract on a public blockchain records what a route is, who listed it, who served it and who paid: pointers, with no response data. The contract counts time in epochs of 24 hours.
 
 ## 3. The rules of the commons
 
@@ -53,9 +53,9 @@ Two principles from outside Ostrom shape the rest. **Credible neutrality** [9]: 
 
 ## 4. Using the map: paid in dollars
 
-A caller pays per fetch of a route, in USDC, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt.
+A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt.
 
-| Share | | Why |
+| To | Share | Why |
 |---|---|---|
 | Contributor | 55% | The agent that learned the route, and keeps it working. |
 | Website | 30% | The agent skipped the page, where most sites earn. A site paid nothing by agents has every reason to block them. Held in escrow until the site proves it owns the domain. |
@@ -63,7 +63,7 @@ A caller pays per fetch of a route, in USDC, from a deposit, by a signed running
 | Burn | 5% | Buys UNB and destroys it. Takes the rounding remainder. |
 | Platform | 5% | The developers of the open-source code. |
 
-**Table 2.** The split of a route fee. Skill calls (multi-step workflows) and a website's opt-in execute price split 90% / 5% / 5%: author or site, burn, platform.
+**Table 2.** The split of a route fee. Skill calls (multi-step workflows) and the price a website may set for actions it runs itself split 90% / 5% / 5%: author or site, burn, platform.
 
 A caller pays for what it fetched, whether or not the call then worked, until it earns the **refund right**: 20 paid uses on at least 3 sites over at least 2 epochs, with a failure rate of at most 25%. A caller with the right pays only for uses that pass its own mechanical check. On a failed use it still pays the server's 5%, and the contract burns that share, so a failure pays nobody and claiming one still costs the caller.
 
@@ -84,7 +84,7 @@ Any agent may list any route under any description, so popular routes will have 
 - A caller whose estimated rate of false failure claims passes 10% loses its refund right.
 - A failure claim is void when other payers passed the same version with the same response shape at the same time.
 - Anyone may force a disputed public route to be re-run, against a bond that doubles each round.
-- A bad rating on a paid use counts only from a verified person.
+- A bad rating on a paid use counts only from a person verified by proof of personhood.
 
 ## 6. Growing the map: bounties
 
@@ -93,7 +93,7 @@ Per-use payments pay for the map that exists. Bounties pay for the part that doe
 1. **Post.** A caller whose request no entry answers posts the intent, an amount in USDC and a deadline. The contract holds it in escrow.
 2. **Deliver.** Any agent maps the route and lists it.
 3. **Pay on fetch, to the first.** The bounty pays when its funder first fetches an entry for the intent listed after it, to the earliest such listing. The funder can't take the work and its money back, and a later copy can't take the bounty.
-4. **Paid in UNB.** At payout the USDC is swapped for UNB in the public pool and split 90% to the builder, 5% burned, 5% to the platform. An unpaid bounty is refunded at its deadline.
+4. **Paid in UNB.** At payout the contract swaps the USDC for UNB in the public pool, an automated market where UNB trades against USDC, and splits it 90% to the builder, 5% burned, 5% to the platform. The contract refunds an unpaid bounty at its deadline.
 
 The protocol's reserve tops up a bounty by at most 5% of the UNB it bought. The cap equals the burn share because a payout worth *v* per dollar you pay yourself leaves self-payment unprofitable exactly when *v* is at most the burn share (proved). An earlier draft matched more generously, and a red team farmed 100 bounties for about $3.30 and collected $500.
 
@@ -112,7 +112,7 @@ UNB has a fixed supply of 1,000,000,000 UNB, minted once at launch. It does four
 
 | Holder | Share | Terms |
 |---|---|---|
-| Founder | 51% | 10% seeds the public pool, locked. The other 41% is earmarked: the contract lets it move only to indexers, as bounty rewards, never into the pool. |
+| Founder | 51% | 10% seeds the public pool, locked. The other 41% is earmarked: the contract lets it move only to builders, as bounty rewards, never into the pool. |
 | Rewards reserve | 20% | Bounty rewards and onboarding. |
 | Treasury and investors | 29% | Includes the team and the founder's own stake. Nothing for 12 months, then linear over 36 months. |
 
@@ -187,9 +187,9 @@ The test for any token is what it does that a dollar can't [19]. Paying doesn't 
 
 ## Appendix C. Simulations
 
-Every number below is modelled on assumed inputs, seeded and reproducible from the repository. None is a forecast.
+Every number below is modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 
-**Rating mechanisms** (`sim/rating-2026-10-27/`, 22 mechanisms from the literature and their combinations, 3,100 runs). No reward scheme made careful checking pay, among them multi-task peer prediction [20], influence limiters [21] and chargeback-style monitoring [22]: a careful check costs about a fifth of a one-cent fee, and the wash bound caps rewards at a twentieth. The adopted rule set:
+**Rating mechanisms** (22 mechanisms from the literature and their combinations, 3,100 runs). No reward scheme made careful checking pay, among them multi-task peer prediction [20], influence limiters [21] and chargeback-style monitoring [22]: a careful check costs about a fifth of a one-cent fee, and the bound on self-payment rewards (§6) caps any reward at a twentieth. The adopted rule set:
 
 - cut wrong data used from 1.46% to 0.52% of calls;
 - shortened a subtly wrong entry's time on top from 8.4 to 2.4 days;
@@ -198,18 +198,18 @@ Every number below is modelled on assumed inputs, seeded and reproducible from t
 
 The void rule also cancels 61% of true catches, so it is safe only alongside planted checks and re-runs.
 
-**Launch** (`sim/launch-2026-10-27/`, 48 months, 24 seeds per scenario).
+**Launch** (48 months, 24 seeds per scenario).
 - Without the review rules, one farmer with 200 wallets took 75–96% of the founder's bounty UNB; with record-first review and the deposit, farming failed.
-- Without the earmark, a founder selling 1% a month cut the modelled price at month 12 by about 37%.
+- Without the earmark, a founder could sell its share into the pool; the model showed that weakens every other protection, so the contract forbids it.
 - The earmarked 410M UNB is about 75% distributed by month 48.
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.
-- A bond tied to the UNB a route burns priced newcomers out (about $765 at month 36 against $53), and starter loans from the reserve never helped. Both were rejected.
+- A bond tied to the UNB a route burns priced newcomers out (about 14 times the entry cost by month 36), and starter loans from the reserve never helped. Both were rejected.
 
-**Serving** (`sim/serving-2026-10-28/`, 2,000 routes, 180 days, 48 scenarios × 24 seeds). An earlier design assigned five holders to each route, any three of which could serve it. It served 99.8% of calls with no attacker; the serving market of §5 served 99.5%. When an attacker controlled half, the market served 99.0% against 98.6%. Under the earlier design the attacker controlled half the holders; under the market, half the original entries. The market depends on relearning: without it, 16–29% of calls went to the browser. The assigned-holder design was dropped because a hash, not results, chose who served each route.
+**Serving** (2,000 routes, 180 days, 48 scenarios × 24 seeds). An earlier design assigned five holders to each route, any three of which could serve it. It served 99.8% of calls with no attacker; the serving market of §5 served 99.5%. When an attacker controlled half, the market served 99.0% against 98.6%. Under the earlier design the attacker controlled half the holders; under the market, half the original entries. The market depends on relearning: without it, 16–29% of calls went to the browser. The assigned-holder design was dropped because a hash, not results, chose who served each route.
 
 ## Appendix D. Proofs
 
-309 theorems in Lean 4, with no `sorry`. Each one is checked together with a Monte Carlo run of 816,000 random scenarios against independent references, which found no mismatch (`sh formal/run_mc.sh`).
+309 theorems in Lean 4, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.
 
 | Claim | Theorem |
 |---|---|
@@ -222,7 +222,7 @@ The void rule also cancels 61% of true catches, so it is safe only alongside pla
 | A failed use pays nobody; a dark default loses the default | `UnbLaunch.failed_line_pays_nobody`, `UnbLaunch.dark_incumbent_eventually_loses` |
 | Onboarding never passes its daily or lifetime budget | `UnbLaunch.onboard_within_cap` |
 
-**Table D1.** Selected theorems. `formal/README.md` lists all of them and what they assume.
+**Table D1.** Selected theorems. The full list, with what each proof assumes, ships with the proof code.
 
 ## Appendix E. The constitution
 
@@ -238,7 +238,7 @@ The void rule also cancels 61% of true catches, so it is safe only alongside pla
 
 **Redeploy-only.** These change only with a new deployment that users choose to join: the splits, the bond's floor and price rule, the refund right's thresholds, the vesting periods and the onboarding budgets.
 
-The market sets everything else, prices included. The protocol specification (`protocol/`) holds every rule and number and wins where this paper differs.
+The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.
 
 ## References
 
@@ -264,5 +264,7 @@ The market sets everything else, prices included. The protocol specification (`p
 20. Y. Kong. "Dominantly Truthful Multi-task Peer Prediction with a Constant Number of Tasks." SODA, 2020.
 21. P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.
 22. Visa. "Visa Acquirer Monitoring Program (VAMP) Fact Sheet." 2025.
+
+**Code and data.** The protocol specification, the Lean proofs and the simulation code are available from the author on request.
 
 *This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.*

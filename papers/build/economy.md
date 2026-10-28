@@ -188,7 +188,7 @@ A caller posts a $20 part for a route nobody has listed. A builder maps the rout
 
 ## Appendix B. The launch simulation
 
-Source: `sim/launch-2026-10-27/` (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its follow-ups `s50.py` and `s51.py`. A cross-check evaluates the simulation's contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation was built while serving used assigned holder sets; its seat and sabotage outputs describe that superseded design and are omitted. Its supply, bond-price, bounty, farming and earmark results still hold.
+Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates the simulation's contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation was built while serving used assigned holder sets; its seat and sabotage outputs describe that superseded design and are omitted. Its supply, bond-price, bounty, farming and earmark results still hold.
 
 **Farming.** Founder-judged bounties as first written were farmable. With no deposit and 2% of junk accepted, one farmer running 200 wallets took 75% of founder-judged UNB by month 12 when the founder reviewed in random order, and 96% when junk was reviewed first; at 10% acceptance, 90–99%. A deposit of at least 5% of the reward (at 2% acceptance) or 10% (at 10%) cut the farmer's take to 0–9%. Reviewing builders with a delivery record first cut it to zero, because junk then competes only for bounties no honest builder delivered. Both rules were adopted.
 
@@ -204,7 +204,7 @@ Source: `sim/launch-2026-10-27/` (48 months, daily steps, 24 seeds per scenario,
 
 **Bond and price.** Organic joins stay below the rule's minimum mean, so the bond reaches its floor within about two weeks. An 80% crash at month 6 cut a bond's dollar value to 0.21 of its level; a five-fold rise raised it 4.57 times. Holders other than the founder held 15% (month 6) to 31% (month 12) of the UNB an 80% sell-off would need.
 
-**Rejected: a bond tied to the burn.** The proposal set a holder's bond at the larger of the floor and *m* times the UNB its route's fees burned over 30 epochs, so busy routes need bigger bonds and a crash, by making the same fees burn more UNB, raises the bond in UNB. Holders could afford busy routes only for *m* up to about 13, while the security target needed *m* of about 70–100. At *m* = 10 a newcomer's median requirement at month 36 rose about fourteen-fold. Its one gain: after a crash at month 18 the requirement kept 71% of its dollar value against 20%. It was rejected; with no holder sets, it no longer applies. The theorems stay in `formal/UnbLaunch.lean` as an option.
+**Rejected: a bond tied to the burn.** The proposal set a holder's bond at the larger of the floor and *m* times the UNB its route's fees burned over 30 epochs, so busy routes need bigger bonds and a crash, by making the same fees burn more UNB, raises the bond in UNB. Holders could afford busy routes only for *m* up to about 13, while the security target needed *m* of about 70–100. At *m* = 10 a newcomer's median requirement at month 36 rose about fourteen-fold. Its one gain: after a crash at month 18 the requirement kept 71% of its dollar value against 20%. It was rejected; with no holder sets, it no longer applies. The theorems stay with the proofs as an option.
 
 **Rejected: starter loans.** The proposal lent a newcomer its bond's shortfall from the reserve after three accepted bounties, repaid from later earnings. It never helped. Three accepted first-phase bounties already fill a floor bond, and after month 12 nobody can earn three. About 6% of the month-12 cohort bonded within 30 days with or without loans; the caps never bound and the reserve lost nothing. If buyer-funded bounties had counted toward eligibility, a farmer could have earned each loan by funding its own bounties, at about $10.50 a loan. The Lean model also showed a cap measured against the reserve's remaining balance would block bounty rewards once loans reach it (`UnbLaunch.unguarded_reward_breaks_cap`), so partner bonds measure their cap against the launch allocation.
 
@@ -230,7 +230,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 
 ## Appendix D. Theorems for the economics
 
-309 theorems in Lean 4 across four files, none using `sorry`. A Monte Carlo run of 816,000 random scenarios checks them against independent references (`sh formal/run_mc.sh`). Amounts are integers in each currency's smallest unit, rounded as the contracts round.
+309 theorems in Lean 4 across four files, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks them against independent references. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
 
 | Claim | Theorem |
 |---|---|
@@ -255,7 +255,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 | The treasury vests by time, never by volume | `Unb.vest_ignores_volume` |
 | A token round trip through the pool keeps at most 92.16% | `Unb.round_trip_cost` |
 
-**Table D1.** Theorems behind this paper. `formal/README.md` lists every theorem and its assumptions. The proofs cover the accounting. They don't show that accepted routes are good, that linked wallets are detected, or anything about price.
+**Table D1.** Theorems behind this paper. The full list, with each theorem's assumptions, ships with the proof code. The proofs cover the accounting. They don't show that accepted routes are good, that linked wallets are detected, or anything about price.
 
 ## References
 
@@ -274,5 +274,8 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 13. C. Catalini, J. S. Gans. "Initial Coin Offerings and the Value of Crypto Tokens." NBER WP 24418, 2018.
 14. L. W. Cong, Y. Li, N. Wang. "Tokenomics: Dynamic Adoption and Valuation." NBER WP 27222, 2020.
 15. D. Petkanics, E. Tang. "Livepeer Whitepaper: Protocol and Economic Incentives for a Decentralized Live Video Streaming Network." 2017.
+
+
+**Code and data.** The protocol specification, the Lean proofs and the simulation code are available from the author on request.
 
 *This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.*

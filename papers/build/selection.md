@@ -12,7 +12,7 @@ An entry in the map can go bad in three ways. It can break: the site changes, an
 
 A directory with an editor handles all three by hand: the editor tests listings, removes dead ones and rules on complaints. The map is a commons with no owner [1], so it has no editor. Three groups of rules do the editor's work. Callers' paid uses decide which entry of a route gets its requests (§3). Contributors serve their own entries, earn only when the entries work, and lose their place when they stop serving (§4, §5). Most callers will never check whether data is right (§6), so the rules add checks whose answer depends on no rater (§7). In Ostrom's terms [2], these are monitoring by the users, graduated sanctions and cheap resolution of disputes.
 
-The network is a design and is not live. Protocol values are proposed and come from the specification (`protocol/`), which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A and B); Appendix C states the theorems.
+The network is a design and is not live. Protocol values are proposed and come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A and B); Appendix C states the theorems.
 
 ## 2. Routes, entries and evidence
 
@@ -158,7 +158,7 @@ Without an editor, the map stays true if the entry that works gets the requests 
 
 ## Appendix A. The rating simulation
 
-`sim/rating-2026-10-27/`. Every number is modelled on assumed inputs, seeded and reproducible; read the ordering of mechanisms, not the levels.
+The rating simulation. Every number is modelled on assumed inputs, seeded and reproducible; read the ordering of mechanisms, not the levels.
 
 **Setup.** 180 daily epochs (the first 30 excluded), 60 sites, 300 routes with 4 competing entries each, 70% of routes public. 2,000 callers make about 6,000 paid fetches a day at $0.01. An entry is good, broken, wrong but well-formed, or delisted. A site change hits a route with a daily chance of 0.5% (assumed; drift is unmeasured). A new version returns well-formed wrong data with probability 2/35, and a break leaves data well-formed and wrong with probability 2/9 (measured proxies, Appendix D). 5% of entries belong to poisoners. Callers pick one of five strategies (careful, lazy, copier, false-failer, spot-checker) and switch by imitating better payoffs, which approximates replicator dynamics. A careful check costs $0.002 and catches 85% of wrong data. Sybil wallets cost $0.10 each. 20 seeds for main rows. 22 mechanisms over two rounds, 3,100 runs.
 
@@ -202,7 +202,7 @@ Without an editor, the map stays true if the entry that works gets the requests 
 
 ## Appendix B. The serving simulation
 
-`sim/serving-2026-10-28/`. Modelled on assumed inputs; nothing measured.
+The serving simulation. Modelled on assumed inputs; nothing measured.
 
 **Setup.** 2,000 routes over 180 days, 20,000 calls a day spread by a Zipf law (s = 1.1). Each route has 1 + Poisson(*m* − 1) entries, *m* = 2 in the rows below, with quality drawn from Beta(18, 2). Callers try the default, then the next live entries by rate, up to three tries, then the browser. A challenger takes the default when its one-sided Wilson lower bound, at the proposed confidence, beats the default's rate by the proposed margin.
 
@@ -230,7 +230,7 @@ Without an editor, the map stays true if the entry that works gets the requests 
 
 ## Appendix C. Formal statements
 
-Lean 4, `formal/UnbLaunch.lean`, part of the 309 theorems checked by `sh formal/run_mc.sh` with no `sorry`. The theorems prove the rules' logic and arithmetic for every input. They take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs, and prove nothing about their accuracy.
+Lean 4, part of the 309 theorems, with no unproved steps. The theorems prove the rules' logic and arithmetic for every input. They take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs, and prove nothing about their accuracy.
 
 **The switch rule.** A challenger's uses `us` each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound `lcb`, the incumbent's rate `r` and margin `δ`:
 
@@ -266,7 +266,7 @@ and `defaultPick` returns the later listing if `switches` holds, else the earlie
 
 ## Appendix D. The measured wrong-data rate
 
-Measured on 26 October 2026 (`sim/rebuild-2026-10-26/`). We took the 35 public, no-login sites in our engine's evaluation files, chosen before this test, and ran one scripted learning attempt on each with no model. A route counted as kept only if a second node, with its browser off, answered the same task with real data carrying one of the case's expected fields.
+Measured on 26 October 2026. We took the 35 public, no-login sites in our engine's evaluation files, chosen before this test, and ran one scripted learning attempt on each with no model. A route counted as kept only if a second node, with its browser off, answered the same task with real data carrying one of the case's expected fields.
 
 26 of 35 were kept. Of the 9 failures, 5 produced no usable route, 2 a shortlist with no pick, and 2 returned well-formed data that answered the wrong question: a news site's route returned station recommendations, and a literature search returned a banner feed. The evaluation caught those 2 only because it looked for task-specific fields. The protocol's code check compares a response with the shape the route itself declares, and would pass them.
 
@@ -286,5 +286,8 @@ That gives 2 of 35 learned routes (5.7%) and 2 of 9 failures (22%). The rating s
 10. A. P. Dawid, A. M. Skene. "Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm." *Journal of the Royal Statistical Society C* 28(1), 1979.
 11. Visa. "Compelling Evidence 3.0." Dispute rules for condition 10.4, 2023.
 12. P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.
+
+
+**Code and data.** The protocol specification, the Lean proofs and the simulation code are available from the author on request.
 
 *This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.*
