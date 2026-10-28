@@ -33,7 +33,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>Share the map, and one agent learns each site for all the others. The hard part is upkeep. Sites rename fields and move sign-in flows, and a route can keep answering <code>200</code> with the wrong data. Keeping the map true costs whoever does it and benefits every caller. Private payment under-supplies goods like that [3, 4]. The map is a common-pool resource [5], and it fails the way commons fail: it is used until it is stale, and then everyone relearns alone.</p>
 <p>The obvious ways to keep it each fail:</p>
 <ul>
-<li><strong>A company keeps it.</strong> It works; we run one. But the company sees every request, holds its users' logins, and can change terms once others depend on it [6].</li>
+<li><strong>A company keeps it.</strong> It works, but the company sees every request, holds its users' logins, and can change terms once others depend on it [6].</li>
 <li><strong>Every agent keeps its own.</strong> No sharing. Every agent relearns every site.</li>
 <li><strong>Publish it all.</strong> Nobody pays anyone to keep it fresh or to learn the next route.</li>
 </ul>
@@ -47,7 +47,7 @@ a { color: var(--accent); text-decoration: none; }
 <table>
 <thead>
 <tr>
-<th>A hosted service pays for</th>
+<th>A central service pays for</th>
 <th>On the network</th>
 </tr>
 </thead>
@@ -74,8 +74,8 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table 1.</strong> The infrastructure the network doesn't run. Unbrowse's hosted browser, the company's product, does run models, browsers and proxies, and sells them in dollars. The network inside it runs none of them.</p>
-<p>That changes the unit economics of the commons. Peer-to-peer distribution moves the cost of serving onto the users who already hold the content. BitTorrent did it for files [9], and on a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs sharply [11]. The capacity it draws on is already paid for: an agent's machine is running during its task anyway, and personal computers are goods their owners hold with spare capacity to share [12]. A hosted operator that maps and secures a million sites spends about $481,000 a month before it serves a single call (modelled, Appendix F). The network spends nothing per call, so a call's price can fall toward the cost of sending a small text record from a machine that is already on.</p>
+<p><strong>Table 1.</strong> The infrastructure the network doesn't run.</p>
+<p>That changes the unit economics of the commons. Peer-to-peer distribution moves the cost of serving onto the users who already hold the content. BitTorrent did it for files [9], and on a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs sharply [11]. The capacity it draws on is already paid for: an agent's machine is running during its task anyway, and personal computers are goods their owners hold with spare capacity to share [12]. A central operator that maps and secures a million sites spends about $481,000 a month before it serves a single call (modelled, Appendix F). The network spends nothing per call, so a call's price can fall toward the cost of sending a small text record from a machine that is already on.</p>
 <p>Knowledge is non-rival, and a knowledge commons fails by enclosure and neglect, not by being used up [13]. Software whose data lives on one company's servers stops when the company does [14]. A map spread across its users' machines and anchored by content hashes can't be enclosed by whoever runs the servers, because nobody runs them.</p>
 <h2 id="4-the-rules-of-the-commons">4. The rules of the commons</h2>
 <p>Table 2 maps each of Ostrom's principles to a rule of this protocol and the section that specifies it.</p>
@@ -125,7 +125,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Nested enterprises</td>
-<td>The network starts inside a hosted product and a closed pilot, and passes from the founder to the builders.</td>
+<td>The network starts as a closed pilot and passes from the founder to the builders.</td>
 <td>9</td>
 </tr>
 </tbody>
@@ -234,9 +234,8 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 4.</strong> Allocation at launch. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.</p>
 <p>The rules no version may change are listed in Appendix E.</p>
 <h2 id="9-launch-and-handover">9. Launch and handover</h2>
-<p>The network starts nested inside a working product, the way Ostrom's commons often started inside an outer layer that held the rules until the users organised [5, 7].</p>
+<p>The network starts small and held by its founder, the way Ostrom's commons often started inside an outer layer that held the rules until the users organised [5, 7].</p>
 <ol>
-<li><strong>The hosted browser, today.</strong> It learns routes and fills the map, which held verified routes for 641 sites on 26 October 2026.</li>
 <li><strong>A closed pilot.</strong> Named node operators, about 1,000 agents and a test token, with a bounty for anyone who breaks the protocol before real money is on it.</li>
 <li><strong>The token, on four gates, not a date.</strong> At least 50 paying wallets in one calendar month that neither the founder nor the named operators run or fund, their volume published from receipts. The contracts audited and checked against the definitions the proofs use. A legal opinion on the founder's distribution and the burn. The pilot's measurements in.</li>
 <li><strong>The handover.</strong> The founder lists the first routes, and they compete like anyone's. It judges bounties alone for the first year; a second group of reviewers from the pilot's operators joins by month 12. Its earmarked UNB moves to builders only as bounty rewards. In the launch model its share of listed routes falls below half at about month 2 (Appendix C).</li>
@@ -302,7 +301,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part is keeping it true. A company can keep it, at the price of seeing everything and owning the terms. Each agent can keep its own, at the price of relearning everything. We propose a commons instead. Its users can check its rules and can't change them on their own; the agents that pay for it monitor it; and results decide which routes win. Using the map costs dollars, shared with the sites it calls. Growing it earns UNB, which reaches the people who build the map because the people who needed it paid them. With a shared map, an agent skips the browser on any site another agent has already learned.</p>
 <hr />
 <h2 id="appendix-a-measurements">Appendix A. Measurements</h2>
-<p>All measured on Unbrowse's hosted registry and benchmark harness. Live.</p>
+<p>All measured on Unbrowse's route registry and benchmark harness.</p>
 <table>
 <thead>
 <tr>
@@ -429,14 +428,14 @@ a { color: var(--accent); text-decoration: none; }
 - a bond is forfeited only for provable fraud, and whatever is forfeited is burned.</p>
 <p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond's floor and price rule, the refund right's thresholds, the vesting periods and the onboarding budgets.</p>
 <p>The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.</p>
-<h2 id="appendix-f-what-a-hosted-operator-would-pay">Appendix F. What a hosted operator would pay</h2>
+<h2 id="appendix-f-what-a-central-operator-would-pay">Appendix F. What a central operator would pay</h2>
 <p>Modelled on 24 October 2026 from measured and assumed inputs (old whitepaper §20). Every input is labelled in the model; none of this is a forecast.</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Hosted, 10,000 sites</th>
-<th>Hosted, 1,000,000 sites</th>
+<th>Central, 10,000 sites</th>
+<th>Central, 1,000,000 sites</th>
 <th>Network</th>
 </tr>
 </thead>
@@ -467,7 +466,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table F1.</strong> The hosted columns count card fees, serving, a free tier and the cost of checking routes with nothing at stake; the million-site column assumes every site is mapped from the first month. The network's fallback rate assumes 20% of routes break a month and each break costs one browser visit to relearn.</p>
+<p><strong>Table F1.</strong> The central columns count card fees, serving, a free tier and the cost of checking routes with nothing at stake; the million-site column assumes every site is mapped from the first month. The network's fallback rate assumes 20% of routes break a month and each break costs one browser visit to relearn.</p>
 <h2 id="references">References</h2>
 <ol>
 <li>S. Zhou et al. "WebArena: A Realistic Web Environment for Building Autonomous Agents." ICLR, 2024.</li>

@@ -774,10 +774,6 @@ a { color: var(--accent); text-decoration: none; }
 </thead>
 <tbody>
 <tr>
-<td>Hosted browser</td>
-<td>Unbrowse's hosted product, sold in dollars.</td>
-</tr>
-<tr>
 <td>Pilot</td>
 <td>The closed testnet run of the whole protocol before the token.</td>
 </tr>
@@ -796,8 +792,8 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <h3 id="111-phases">11.1 Phases</h3>
-<p><strong>R11.1</strong> The network starts in four phases, in this order: the hosted browser; the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1; whitepaper §18)</p>
-<p><strong>R11.2</strong> The hosted browser is the outer layer and the first revenue, sold in dollars. Its customers' prices do not depend on UNB. It MAY buy route details from the network like any payer, and is one of the pilot's payers. (spec §38.4; whitepaper §17, §18)</p>
+<p><strong>R11.1</strong> The network starts in three phases, in this order: the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1)</p>
+<p><strong>R11.2</strong> Removed (owner, 28 October 2026). It described a product outside the protocol.</p>
 <p><strong>R11.3</strong> The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the earmark and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)</p>
 <p><strong>R11.4</strong> The pilot is closed. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). The test token is handed out freely; real UNB is not. (spec §38.4; whitepaper Annex E)</p>
 <p><strong>R11.5</strong> The token launches only when all four gates of R11.8 hold, not on a date. At token launch UNB is minted once (R9.1) and the Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1; whitepaper §18)</p>

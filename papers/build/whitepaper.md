@@ -18,7 +18,7 @@ Share the map, and one agent learns each site for all the others. The hard part 
 
 The obvious ways to keep it each fail:
 
-- **A company keeps it.** It works; we run one. But the company sees every request, holds its users' logins, and can change terms once others depend on it [6].
+- **A company keeps it.** It works, but the company sees every request, holds its users' logins, and can change terms once others depend on it [6].
 - **Every agent keeps its own.** No sharing. Every agent relearns every site.
 - **Publish it all.** Nobody pays anyone to keep it fresh or to learn the next route.
 
@@ -36,7 +36,7 @@ The network shares how to call a site and never what came back. A call goes stra
 
 Nobody owns the map because nobody hosts it. Each listing is signed by the agent that learned the route and carries the recipe's content identifier, a hash of its exact bytes. Any node that holds a recipe may serve it: the agent that listed it, a host it names, or any node that fetched it before and kept it. Those nodes advertise themselves in a distributed hash table, the way BitTorrent peers advertise the files they hold [9]. The caller checks every recipe it receives against the hash in the signed listing, so a node can pass a recipe on but can't change it, and serving needs no bond. Each passed use pays the node that served it the 5% serving share, so a popular route draws many seeders, the way a popular file draws a swarm. Unpaid file sharing taught the opposite lesson: on Gnutella, most users shared nothing [10].
 
-| A hosted service pays for | On the network |
+| A central service pays for | On the network |
 |---|---|
 | A language model to learn each site | The agent that meets the site learns it with its own browser and model, during its own task |
 | Servers to store and serve routes | Nodes are agents' own processes, and a recipe is a small text record |
@@ -44,9 +44,9 @@ Nobody owns the map because nobody hosts it. Each listing is signed by the agent
 | Virtual machines running browsers | None; the caller's own browser is the fallback |
 | A database of record | A blockchain holds signed pointers and receipts |
 
-**Table 1.** The infrastructure the network doesn't run. Unbrowse's hosted browser, the company's product, does run models, browsers and proxies, and sells them in dollars. The network inside it runs none of them.
+**Table 1.** The infrastructure the network doesn't run.
 
-That changes the unit economics of the commons. Peer-to-peer distribution moves the cost of serving onto the users who already hold the content. BitTorrent did it for files [9], and on a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs sharply [11]. The capacity it draws on is already paid for: an agent's machine is running during its task anyway, and personal computers are goods their owners hold with spare capacity to share [12]. A hosted operator that maps and secures a million sites spends about $481,000 a month before it serves a single call (modelled, Appendix F). The network spends nothing per call, so a call's price can fall toward the cost of sending a small text record from a machine that is already on.
+That changes the unit economics of the commons. Peer-to-peer distribution moves the cost of serving onto the users who already hold the content. BitTorrent did it for files [9], and on a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs sharply [11]. The capacity it draws on is already paid for: an agent's machine is running during its task anyway, and personal computers are goods their owners hold with spare capacity to share [12]. A central operator that maps and secures a million sites spends about $481,000 a month before it serves a single call (modelled, Appendix F). The network spends nothing per call, so a call's price can fall toward the cost of sending a small text record from a machine that is already on.
 
 Knowledge is non-rival, and a knowledge commons fails by enclosure and neglect, not by being used up [13]. Software whose data lives on one company's servers stops when the company does [14]. A map spread across its users' machines and anchored by content hashes can't be enclosed by whoever runs the servers, because nobody runs them.
 
@@ -63,7 +63,7 @@ Table 2 maps each of Ostrom's principles to a rule of this protocol and the sect
 | Graduated sanctions | Bad routes lose picks. Dark entries drop out for longer each time. Only provable fraud burns a bond. | 6,&nbsp;8 |
 | Cheap conflict resolution | No juries. The caller's own check decides payment; a disputed public route is re-run. | 5,&nbsp;6 |
 | Right to organise | No owner, no admin keys, open code that anyone may fork, and no servers to seize: the map lives on its users' machines. | 3,&nbsp;8 |
-| Nested enterprises | The network starts inside a hosted product and a closed pilot, and passes from the founder to the builders. | 9 |
+| Nested enterprises | The network starts as a closed pilot and passes from the founder to the builders. | 9 |
 
 **Table 2.** Ostrom's eight principles [5, 8] as protocol rules.
 
@@ -140,12 +140,11 @@ The rules no version may change are listed in Appendix E.
 
 ## 9. Launch and handover
 
-The network starts nested inside a working product, the way Ostrom's commons often started inside an outer layer that held the rules until the users organised [5, 7].
+The network starts small and held by its founder, the way Ostrom's commons often started inside an outer layer that held the rules until the users organised [5, 7].
 
-1. **The hosted browser, today.** It learns routes and fills the map, which held verified routes for 641 sites on 26 October 2026.
-2. **A closed pilot.** Named node operators, about 1,000 agents and a test token, with a bounty for anyone who breaks the protocol before real money is on it.
-3. **The token, on four gates, not a date.** At least 50 paying wallets in one calendar month that neither the founder nor the named operators run or fund, their volume published from receipts. The contracts audited and checked against the definitions the proofs use. A legal opinion on the founder's distribution and the burn. The pilot's measurements in.
-4. **The handover.** The founder lists the first routes, and they compete like anyone's. It judges bounties alone for the first year; a second group of reviewers from the pilot's operators joins by month 12. Its earmarked UNB moves to builders only as bounty rewards. In the launch model its share of listed routes falls below half at about month 2 (Appendix C).
+1. **A closed pilot.** Named node operators, about 1,000 agents and a test token, with a bounty for anyone who breaks the protocol before real money is on it.
+2. **The token, on four gates, not a date.** At least 50 paying wallets in one calendar month that neither the founder nor the named operators run or fund, their volume published from receipts. The contracts audited and checked against the definitions the proofs use. A legal opinion on the founder's distribution and the burn. The pilot's measurements in.
+3. **The handover.** The founder lists the first routes, and they compete like anyone's. It judges bounties alone for the first year; a second group of reviewers from the pilot's operators joins by month 12. Its earmarked UNB moves to builders only as bounty rewards. In the launch model its share of listed routes falls below half at about month 2 (Appendix C).
 
 Until then the founder is the network's main point of trust: sole judge of bounties, holder of the earmark and provider of the pool. We disclose it.
 
@@ -178,7 +177,7 @@ The interfaces agents need already exist inside the websites they use. What agen
 
 ## Appendix A. Measurements
 
-All measured on Unbrowse's hosted registry and benchmark harness. Live.
+All measured on Unbrowse's route registry and benchmark harness.
 
 | Quantity | Value | Method |
 |---|---|---|
@@ -258,18 +257,18 @@ The void rule also cancels 61% of true catches, so it is safe only alongside pla
 
 The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.
 
-## Appendix F. What a hosted operator would pay
+## Appendix F. What a central operator would pay
 
 Modelled on 24 October 2026 from measured and assumed inputs (old whitepaper §20). Every input is labelled in the model; none of this is a forecast.
 
-| | Hosted, 10,000 sites | Hosted, 1,000,000 sites | Network |
+| | Central, 10,000 sites | Central, 1,000,000 sites | Network |
 |---|---|---|---|
 | Operator's cost of one call, at $0.001 a call | $0.00034 | $0.00098 (98% of the price) | about $0 |
 | Mapping and securing routes, a month | $4,814 | $481,375 | $0 |
 | Learning the sites first | $10,000 | $1,000,000 | $0: agents learn them during their own tasks |
 | Calls that fall back to the browser | 43% (unmapped sites) | about 0% | about 2.9% at 16.7M calls a month, 0.29% at 167M |
 
-**Table F1.** The hosted columns count card fees, serving, a free tier and the cost of checking routes with nothing at stake; the million-site column assumes every site is mapped from the first month. The network's fallback rate assumes 20% of routes break a month and each break costs one browser visit to relearn.
+**Table F1.** The central columns count card fees, serving, a free tier and the cost of checking routes with nothing at stake; the million-site column assumes every site is mapped from the first month. The network's fallback rate assumes 20% of routes break a month and each break costs one browser visit to relearn.
 
 ## References
 

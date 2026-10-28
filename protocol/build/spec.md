@@ -836,7 +836,6 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 | Term | Meaning |
 |---|---|
-| Hosted browser | Unbrowse's hosted product, sold in dollars. |
 | Pilot | The closed testnet run of the whole protocol before the token. |
 | Named operators | The node runners admitted to the pilot, each known to Unbrowse and listed in the pilot's published report. |
 | Outside wallet | A paying wallet that neither the founder, Unbrowse nor any named operator runs or funds. |
@@ -844,9 +843,9 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 ### 11.1 Phases
 
-**R11.1** The network starts in four phases, in this order: the hosted browser; the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1; whitepaper §18)
+**R11.1** The network starts in three phases, in this order: the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1)
 
-**R11.2** The hosted browser is the outer layer and the first revenue, sold in dollars. Its customers' prices do not depend on UNB. It MAY buy route details from the network like any payer, and is one of the pilot's payers. (spec §38.4; whitepaper §17, §18)
+**R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
 **R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the earmark and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
 
