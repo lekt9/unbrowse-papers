@@ -1,25 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img">
-  <title>Route call split: 60% contributor, 30% website, 10% holders</title>
+  <title>Detail fee split: 60% contributor, 30% website escrow, 5% bought and burned, 5% platform</title>
   <style>@import url('https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&amp;family=Funnel+Sans:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400&amp;display=swap');</style>
   <rect width="1200" height="560" fill="#FFFFFF"/>
   <rect x="64" y="64.84" width="18" height="8.1" fill="#1F5EFF"/>
   <text x="93.7" y="76" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="14.0" font-weight="500" letter-spacing="1.68" fill="#4A5163">WHERE A ROUTE CALL GOES · PROTOCOL DESIGN</text>
-  <text x="64" y="150" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="500" fill="#0A0D16" letter-spacing="-1.2">Paid only for uses that passed. Split three ways.</text>
-  <rect x="64.0" y="200" width="639.2" height="120" rx="4" fill="#1F5EFF"/>
+  <text x="64" y="150" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="500" fill="#0A0D16" letter-spacing="-1.2">Every paid detail fee splits four ways.</text>
+  <rect x="64" y="200" width="636" height="120" rx="4" fill="#1F5EFF"/>
   <text x="84" y="282" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="500" fill="#FFFFFF" letter-spacing="-1.6">60%</text>
+  <rect x="704" y="200" width="318" height="120" rx="4" fill="#0A0D16"/>
+  <text x="724" y="282" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="500" fill="#FFFFFF" letter-spacing="-1.6">30%</text>
+  <rect x="1026" y="200" width="53" height="120" rx="4" fill="#7AA2FF"/>
+  <text x="1032" y="272" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.6">5%</text>
+  <rect x="1083" y="200" width="53" height="120" rx="4" fill="#4A5163"/>
+  <text x="1089" y="272" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" letter-spacing="-0.6">5%</text>
   <rect x="64" y="354" width="18" height="8" fill="#1F5EFF"/>
   <text x="92" y="364" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#0A0D16">The node that learned it</text>
-  <text x="92" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Listed the route that was picked</text>
-  <rect x="707.2" y="200" width="317.6" height="120" rx="4" fill="#0A0D16"/>
-  <text x="727.2" y="282" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="500" fill="#FFFFFF" letter-spacing="-1.6">30%</text>
-  <rect x="424" y="354" width="18" height="8" fill="#0A0D16"/>
-  <text x="452" y="364" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#0A0D16">The website it calls</text>
-  <text x="452" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Held per domain until the owner proves it</text>
-  <rect x="1028.8" y="200" width="103.2" height="120" rx="4" fill="#7AA2FF"/>
-  <text x="1048.8000000000002" y="282" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="500" fill="#0A0D16" letter-spacing="-1.6">10%</text>
-  <rect x="784" y="354" width="18" height="8" fill="#7AA2FF"/>
-  <text x="812" y="364" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#0A0D16">The holders that served it</text>
-  <text x="812" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Stored the body and key shares</text>
+  <text x="92" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#4A5163">Listed the route that was picked</text>
+  <rect x="372" y="354" width="18" height="8" fill="#0A0D16"/>
+  <text x="400" y="364" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#0A0D16">The website it calls</text>
+  <text x="400" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#4A5163">Held per domain until claimed</text>
+  <rect x="660" y="354" width="18" height="8" fill="#7AA2FF"/>
+  <text x="688" y="364" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#0A0D16">Bought and burned</text>
+  <text x="688" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#4A5163">Burned at settlement</text>
+  <rect x="920" y="354" width="18" height="8" fill="#4A5163"/>
+  <text x="948" y="364" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="600" fill="#0A0D16">The platform</text>
+  <text x="948" y="392" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#4A5163">Disclosed platform share</text>
   <line x1="64" y1="452" x2="1136" y2="452" stroke="#E1E4EA"/>
-  <text x="64" y="492" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#4A5163">Skill call: 90% author, 10% holders. Execute price (site opts in): 90% site, 10% holders. Settled in UNB.</text>
+  <text x="64" y="492" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="400" fill="#4A5163">Skill call and execute price (site opts in): 90% author or site, 5% burned, 5% platform. Prices in dollars, settled in UNB.</text>
+  <text x="64" y="520" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#4A5163">Decided 24 October 2026 (whitepaper Draft 56, Annex B). A failed line pays the holders 10% (open item D-holders).</text>
 </svg>

@@ -1,0 +1,116 @@
+site                               pass  learn_s  cpu_s  memMB walks calls routes wall
+github-search-repositories         True      7.5    3.4    584     1    13      1 
+reddit-programming-posts           False    29.8    8.3    666     3     3      1 
+hacker-news-search                 True      3.3    2.0    308     1     3      3 
+npm-search-packages                True     23.0   10.3    816     3     1      3 Y
+npm-package-info                   True     26.9   12.2    811     3     3      3 Y
+pypi-package-info                  True     17.0    6.8    740     3    10      3 
+gitlab-search-projects             True     31.2    9.4    789     3    10      3 
+docker-image-tags                  False    58.2   15.8   1024     2    33      5 
+stack-overflow-tag-questions       True     26.5   15.7    795     3     4      1 Y
+mdn-search-docs                    True      3.6    2.7    288     1     3      4 
+devto-tag-posts                    True     15.4    3.1    332     1     2      1 
+crates-search-packages             True     16.6    2.3    298     1     3      2 
+rubygems-package-info              True     26.7    5.3    558     3     1      3 
+pubdev-package-info                True     17.9    6.8    662     3     2      8 
+lobsters-frontpage                 True     32.1    5.5    542     3     0      2 
+arxiv-search-papers                True     14.2    2.0    275     1     3      1 
+huggingface-search-models          True     32.4    9.0    819     3     6      5 Y
+allrecipes-search-recipes          True     39.0   18.8   1126     3    29      1 
+foodnetwork-search-recipes         False    23.9   18.9   1126     3    22      1 
+epicurious-search-recipes          True     42.3   20.6   1536     2    17      4 
+coursera-search-courses            True      5.1    4.0    459     1    10      2 
+cambridge-get-definition           True     21.9   17.4   1024     3    19      2 Y
+jmail-search                       True      7.9    3.0    399     1     3      2 
+hn-search-param-seeded             True     10.0    2.4    319     1     4      3 
+openlibrary-search-books           False    50.9    8.5    644     3     2      1 
+pubmed-search-papers               False    40.7    4.7    366     1     2      2 
+companiesmarketcap-stock-quote     False    23.5   18.2   1229     3    45      0 
+merriam-get-definition             False    48.1   28.1   1741     2   114      4 Y
+wiktionary-get-definition          True      3.0    4.1    426     1     3      2 
+npr-search-news                    False    17.8    9.3    661     1    28      3 
+bbcgoodfood-search-recipes         True      5.0    3.7    463     1     8      4 
+books-to-scrape-products           True     19.4    5.4    553     3     0      1 
+hex-package-info                   False    28.7    7.3    596     3     1      1 
+packagist-package-info             True      3.2    3.0    323     1     3      1 
+mvnrepository-artifact-info        True     33.0   22.3   1024     3    22      1 Y
+{
+ "sites": 35,
+ "passed": 26,
+ "walled_sites": 7,
+ "model_calls_total": 0,
+ "learn_s_all": {
+  "n": 35,
+  "median": 22.97,
+  "p25": 9.96,
+  "p75": 32.09,
+  "min": 2.95,
+  "max": 58.22,
+  "sum": 805.65
+ },
+ "learn_s_passed": {
+  "n": 26,
+  "median": 17.43,
+  "p25": 6.92,
+  "p75": 28.01,
+  "min": 2.95,
+  "max": 42.28,
+  "sum": 484.08
+ },
+ "unit_cpu_s_all": {
+  "n": 35,
+  "median": 6.8,
+  "p25": 3.42,
+  "p75": 15.66,
+  "min": 1.98,
+  "max": 28.05,
+  "sum": 320.56
+ },
+ "unit_cpu_s_passed": {
+  "n": 26,
+  "median": 5.35,
+  "p25": 3.02,
+  "p75": 10.8,
+  "min": 1.98,
+  "max": 22.35,
+  "sum": 201.47
+ },
+ "unit_wall_s_all": {
+  "n": 35,
+  "median": 25.52,
+  "p25": 13.04,
+  "p75": 35.4,
+  "min": 5.39,
+  "max": 60.0,
+  "sum": 930.69
+ },
+ "mem_peak_mb_all": {
+  "n": 35,
+  "median": 643.6,
+  "p25": 399.3,
+  "p75": 819.3,
+  "min": 275.0,
+  "max": 1740.8,
+  "sum": 24323.9
+ },
+ "browser_walks_all": {
+  "n": 35,
+  "median": 3,
+  "p25": 1.0,
+  "p75": 3.0,
+  "min": 1,
+  "max": 3,
+  "sum": 74
+ },
+ "page_calls_all": {
+  "n": 35,
+  "median": 3,
+  "p25": 2.0,
+  "p75": 17.0,
+  "min": 0,
+  "max": 114,
+  "sum": 432
+ },
+ "cpu_s_per_kept_route": 12.33,
+ "wall_s_per_kept_route": 35.8
+}
