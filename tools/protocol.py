@@ -213,7 +213,7 @@ def check():
             if not lean_defined(n):
                 errs.append(f"lean: {k} names {n}, not defined in formal/")
     # sums that the rules require
-    s = sum(P[f"fees.{x}"]["v"] for x in ("contributor", "website", "holders", "burn", "platform"))
+    s = sum(P[f"fees.{x}"]["v"] for x in ("contributor", "website", "server", "burn", "platform"))
     if not same(s, 1.0):
         errs.append(f"params: detail-fee split sums to {s}")
     s = sum(P[f"fees.{x}"]["v"] for x in ("skill_author", "skill_burn", "skill_platform"))
@@ -235,7 +235,7 @@ def check():
     # calc
     with open(CALC, "rb") as fh:
         calc = tomllib.load(fh)
-    split = "/".join(f"{round(P[f'fees.{x}']['v'] * 100)}" for x in ("contributor", "website", "burn", "platform", "holders"))
+    split = "/".join(f"{round(P[f'fees.{x}']['v'] * 100)}" for x in ("contributor", "website", "burn", "platform", "server"))
     if calc_value(calc, "fees.split") != split:
         errs.append(f"calc: fees.split is {calc_value(calc, 'fees.split')}, protocol {split}")
     for k, e in P.items():

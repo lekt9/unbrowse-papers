@@ -6,7 +6,7 @@
 |---|---|---|
 | {{fees.contributor}} | the contributor credited for the entry (R2.18) | `φ_c` |
 | {{fees.website}} | the escrow of the route's domain (R4.13) | `φ_s` |
-| {{fees.holders}} | the holders named in the line, in equal parts | `φ_h` |
+| {{fees.server}} | the serving share: the node that served the line, often the contributor (R4.3) | `φ_h` |
 | {{fees.platform}} | the platform | `φ_q` |
 | {{fees.burn}} and the rounding remainder | swapped for UNB and burned (R4.6) | `φ_b` |
 
@@ -14,7 +14,7 @@
 
 **R4.2** The parts add up to the price exactly, the burn is at least `φ_b·p`, and the burn is at least one unit whenever `p` is positive. Rounding costs the contributor less than one unit per line. *(contract)* (A16; `Unb.split_conserves`, `Unb.burn_at_least_twentieth`, `Unb.burn_pos`, `Unb.contrib_rounding`)
 
-**R4.3** The holders' part `h(p)` is split in equal parts among the holders named in the line, rounding down; the remainder goes to the burn. Holders are paid on passed and failed lines alike (R4.22). *(contract)* (A16; spec §47.2)
+**R4.3** The serving share `h(p)` of a passed line is paid to the node the line names as its server (R3.14), often the contributor. On a failed line it is paid to nobody (R4.22). *(contract)* (A16; spec §47.2, §51.1 item 2)
 
 **R4.4** The split is {{fees.contributor:status}}: fixed in the immutable contracts, and changed only by a new deployment that users choose to move to. That the website whose API a route calls has a share of every detail fee is permanent. *(contract)* (spec §47.2; whitepaper §7 constitution, §11)
 
@@ -58,9 +58,9 @@
 
 **R4.20** A payer `j` holds the refund right `R(j)` when, over the last {{refund.window}}, `n_j ≥ N`, `S_j ≥ S`, `a_j ≥ A` and `f_j ≤ ρ·n_j`, where `n_j` is its paid lines, `f_j` how many of them it marked failed, `S_j` the distinct sites among them, `a_j` the epochs since its first line, `N` = {{refund.min_lines:n}}, `S` = {{refund.min_sites:n}}, `A` = {{refund.min_epochs}} and `ρ` = {{refund.max_fail_rate}}. The thresholds are {{refund.min_lines:status}}; the failure-rate cap is {{refund.max_fail_rate:status}}. *(contract)* (A23; spec §38.4 item one; `Unb.refundRight`)
 
-**R4.21** The contract keeps each payer's record from claimed lines: first epoch, lines and failed lines as totals over the window, and sites counted up to `S`. It evaluates `R(j)` from the record at the start of the voucher's epoch, through `refundRight(agentId, epoch)`, which holders also read before releasing shares. *(contract)* (whitepaper §10, §17)
+**R4.21** The contract keeps each payer's record from claimed lines: first epoch, lines and failed lines as totals over the window, and sites counted up to `S`. It evaluates `R(j)` from the record at the start of the voucher's epoch, through `refundRight(agentId, epoch)`, which servers also read before releasing a body. *(contract)* (whitepaper §10, §17)
 
-**R4.22** A failed detail line of price `p` from a payer that holds the right pays only `h(p)`, split under R4.3, and nothing to the contributor, the website or the platform. A failed line from a payer without the right pays as a passed line. A failed line therefore always pays its holders. *(contract)* (A23; spec §47.2; `Unb.failed_line_pays_holders`, `Unb.fresh_payer_pays_on_fetch`, `Unb.over_threshold_pays_on_fetch`, `Unb.failed_lines_pay_nothing`)
+**R4.22** A failed detail line of price `p` from a payer that holds the right costs the payer only `h(p)`, and that part is swapped for UNB and burned (R4.6): the server, the contributor, the website and the platform are paid nothing. A failed line from a payer without the right pays as a passed line. Nobody is paid for a failure, and claiming one still costs the payer. Burning the serving share is a proposed detail; it replaces the rule that failed lines paid the holders (spec §47.2), superseded by spec §51. *(contract)* (A23; spec §51.1 item 2; `UnbLaunch.failed_line_pays_nobody`, `Unb.fresh_payer_pays_on_fetch`, `Unb.over_threshold_pays_on_fetch`, `Unb.failed_lines_pay_nothing`)
 
 **R4.23** A failed skill or execute line from a payer with the right pays nothing; from a payer without it, it pays as a passed line. Whether this holds for execute lines is OPEN (owner): the Settlement interface applies R4.22 to every line, while whitepaper §10 makes an execute price payable only for a call that passed. (whitepaper §10, §17)
 
@@ -74,14 +74,14 @@
 
 **R4.26** Each payer's false-fail rate is estimated from public receipts by Dawid–Skene: each payer's error rates are fitted jointly with the latent truth of each route version. Clients and index nodes compute it. *(client)* (spec §47.1 item three)
 
-**R4.27** Holders and contributors that apply the gate refuse the refund right to a payer whose estimated false-fail rate is above `τ` = {{refund.false_fail_gate}}, or that has misreported a canary within the suspension period (`rating.canary_penalty`: {{rating.canary_penalty}}); that payer pays on fetch with them. `τ` is a {{refund.false_fail_gate:status}} default. The suspension after a canary misreport is OPEN (owner). *(client)* (spec §47.1 items two and three; Annex B)
+**R4.27** Servers and contributors that apply the gate refuse the refund right to a payer whose estimated false-fail rate is above `τ` = {{refund.false_fail_gate}}, or that has misreported a canary within the suspension period (`rating.canary_penalty`: {{rating.canary_penalty}}); that payer pays on fetch with them. `τ` is a {{refund.false_fail_gate:status}} default. The suspension after a canary misreport is OPEN (owner). *(client)* (spec §47.1 items two and three; Annex B)
 
-**R4.28** How a holder or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). OPEN (owner). (spec §47.1 item three; whitepaper §17)
+**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). OPEN (owner). (spec §47.1 item three; whitepaper §17)
 
 **R4.29** The gate is not in the contract. The contract keeps only the cap `ρ` as a backstop: over the cap the payer pays on fetch whatever the estimate, and the gate never grants a right the contract would not. *(contract)* (spec §47.1 item three; A23; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
 
 ### 4.7 Paying yourself
 
-*Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. Owning only the route, it loses at least `s + h + q + b` of every fake fee; owning the route and its key-share seats, at least `s + q + b`; owning the route and the site, `h + q + b`; owning the route, the site and the holders, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
+*Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
 
 *Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.

@@ -14,11 +14,11 @@
 
 ### 6.1 One bond per wallet
 
-**R6.1** A wallet that lists routes or skills, or holds and serves them, has {{bond.per_wallet:n}} refundable entry bond. It covers every agent key and node under the wallet and every entry they list. A wallet that only calls routes, and a website receiving its share or execute price, bond nothing. *(contract)* (spec §33.2, §38.3; whitepaper §9)
+**R6.1** A wallet that lists routes or skills has {{bond.per_wallet:n}} refundable entry bond. It covers every agent key and node under the wallet, every entry they list and the serving of those entries. A wallet that only calls routes, and a website receiving its share or execute price, bond nothing. Whether a host that serves only other wallets' entries needs a bond is OPEN (owner) (R7.3). *(contract)* (spec §33.2, §38.3, §51.1 item 4; whitepaper §9)
 
 **R6.2** The bond is a number of UNB, held in the Settlement contract keyed by the wallet's ERC-8004 `agentId`. No rule converts it to or from dollars, and no rule reads a price feed or a time-weighted price for it. Nothing is scaled after a price fall. *(contract)* (spec §48.1, superseding §47.3; R0.6)
 
-**R6.3** Per-route listing and holding pledges do not exist. A wallet's one bond stands behind all its entries and seats. *(contract)* (spec §33.1, §33.4)
+**R6.3** Per-route listing and holding pledges do not exist. A wallet's one bond stands behind all its entries. *(contract)* (spec §33.1, §33.4)
 
 ### 6.2 The price rule
 
@@ -30,6 +30,8 @@
 
 **R6.7** The contract computes the rule in integers, in UNB's smallest unit (UNB decimals: {{supply.decimals}}; OPEN), with `α` and the daily fall as fixed-point constants. With `α` no greater than the fall limit, the fall clamp never binds and the close is the formula. *(contract)* (whitepaper A18; `UnbLaunch.closePrice_eq_formula`)
 
+**R6.20** The opening price and the floor were sized for seat capture. With no seats, the bond prices fake identities, listing spam and fraud only. Whether to re-size it is OPEN (owner) (`bond.resize`: {{bond.resize}}); the values of R6.4 stand until then. (spec §51.1 item 4, §51.3)
+
 *Informative.* Organic joins are expected below the minimum mean of {{bond.min_mean_joins}} a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).
 
 ### 6.3 Paying the bond in
@@ -40,7 +42,7 @@
 
 **R6.10** Which price a zero-stake wallet fills to is OPEN (owner). A18 has a wallet pay the price of the epoch it joins in, and withholding target `B_t`; neither says when a wallet that starts at zero joins, nor whether a complete bond must be topped up when the price later rises. (whitepaper A18)
 
-**R6.11** A wallet takes a key-share seat only with its bond posted in full: `S_a` at least the price, and so at least `F`. Then `m` seat-holders have at least `m·F` at stake between them, all forfeitable for provable fraud. A listing wallet short of its bond has only its unvested claims and withheld UNB at stake; fraud by a wallet never paid has no bond to burn. *(contract)* (spec §50.1; `UnbLaunch.seats_stake_ge`)
+**R6.11** No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. *(contract)* (spec §38.3, §51.1 item 4)
 
 ### 6.4 Capacity
 
@@ -54,9 +56,9 @@
 
 **R6.15** Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential, shown by revealing a body that matches its content identifier on-chain. Anyone MAY submit the proof. An accidental credential leak is fraud, so a node MUST scan a body for secrets before publishing it. How the contract decides mechanically that a body holds a live secret is OPEN (owner); until it is specified, the proof needs the open compiler's output as evidence. *(contract)* (spec §33.2; whitepaper §9, Annex D)
 
-**R6.16** A fraud proof forfeits the wallet's whole filled bond `S_a`, which is burned, and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). Nobody is paid for proving fraud. Founder genesis seats are forfeitable like any other. *(contract)* (spec §33.2, §49.1; whitepaper §9, A18; `Unb.forfeit_takes_recent`, `Unb.forfeit_spares_vested`)
+**R6.16** A fraud proof forfeits the wallet's whole filled bond `S_a`, which is burned, and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). Nobody is paid for proving fraud. *(contract)* (spec §33.2, §49.1; whitepaper §9, A18; `Unb.forfeit_takes_recent`, `Unb.forfeit_spares_vested`)
 
-**R6.17** Nothing but provable fraud forfeits a bond. Wrong data, silence and overselling are handled by ratings (R5.4) and seat removal (R7.12). Whatever is forfeited is burned. This rule is permanent (constitution). *(contract)* (spec §27.1, §38.4; whitepaper §7)
+**R6.17** Nothing but provable fraud forfeits a bond. Wrong data, silence and overselling are handled by ratings (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned. This rule is permanent (constitution). *(contract)* (spec §27.1, §38.4, §51.1 item 3; whitepaper §7)
 
 ### 6.6 Relayed writes
 

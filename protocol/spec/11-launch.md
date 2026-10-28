@@ -16,15 +16,15 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.2** The hosted browser is the outer layer and the first revenue, sold in dollars. Its customers' prices do not depend on UNB. It MAY buy route details from the network like any payer, and is one of the pilot's payers. (spec §38.4; whitepaper §17, §18)
 
-**R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, seats, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the genesis seats and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
+**R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the earmark and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
 
 **R11.4** The pilot is closed. Its full-node operators are named operators. About {{launch.pilot_agents:n}} agents take part, most in light mode. Its length is {{launch.pilot_length}}, OPEN (owner). The test token is handed out freely; real UNB is not. (spec §38.4; whitepaper Annex E)
 
 **R11.5** The token launches only when all four gates of R11.8 hold, not on a date. At token launch UNB is minted once (R9.1) and the Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1; whitepaper §18)
 
-**R11.6** At token launch the following MUST be disclosed: the founder's allocation and its earmark; its genesis seats; its locked liquidity position; its routes and holdings; and any purchase of UNB by the founder. (whitepaper §17)
+**R11.6** At token launch the following MUST be disclosed: the founder's allocation and its earmark; its locked liquidity position; its routes and the entries it serves; and any purchase of UNB by the founder. (whitepaper §17)
 
-**R11.7** The handover runs from token launch. Genesis seats pass to indexers one for one (R9.11), earmarked UNB is released against delivered bounties (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1; whitepaper §12, §18)
+**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against delivered bounties (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
 ### 11.2 Token gates
 
@@ -39,9 +39,10 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 ### 11.3 Pilot measures
 
-**R11.10** The pilot measures, and reports: *(client)* (spec §47.4, §50.1)
+**R11.10** The pilot measures, and reports: *(client)* (spec §47.4, §50.1, §51.3)
 
-- holding cost per route-month;
+- serving cost per route-month;
+- how fast an entry that served nothing is detected and taken off the ranking (R7.11);
 - payment-graph link recall for self-payers;
 - the semantic check's cost and catch rate;
 - whether workers learn to spot canaries;
@@ -54,15 +55,15 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 ### 11.4 The founder's trust role
 
-**R11.12** Early on, one operator, the founder included, MAY list and hold most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)
+**R11.12** Early on, one operator, the founder included, MAY list and serve most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)
 
 **R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3; whitepaper §12, §17)
 
 - sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
-- largest holder of seats, through its genesis seats (R9.10);
+- holder of the earmark, which moves only as bounty rewards (R9.5);
 - launch liquidity provider of the only pool (R9.4);
 - caller of the Distribution contract, whose calls are a disclosed trust point and not a protocol authority (R9.9).
 
-**R11.14** Low demand slows the handover; the founder's share of bonded stake may then stay above half for years. This MUST be disclosed. (spec §49.3, §50.3)
+**R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)
 
-*Informative.* In the launch simulation, at the adopted settings, the founder's share of bonded stake fell below half in the fourth year, and never did on the low-demand path (spec §49.1, §50.1). These are modelled on assumed inputs, not forecasts.
+*Informative.* In the launch simulation, on the calculator's map-growth path (an assumption about how fast others list), the founder's share of listed routes fell below half at about month two and below a third at about month three (spec §51.1 item 5; `sim/launch-2026-10-27/s51.py`). These are modelled on assumed inputs, not forecasts.

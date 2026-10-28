@@ -1,6 +1,6 @@
 ## 9. Supply, allocation and distribution
 
-This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards, seat handovers, onboarding, partner bonds, vesting and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
+This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards, onboarding, partner bonds, vesting and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
 
 | Term | Meaning |
 |---|---|
@@ -9,7 +9,6 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Pool seed | The founder's UNB placed in the pool at genesis. |
 | Earmark | The founder's UNB outside the pool seed, which may reach only indexers. |
 | Indexer | Any wallet other than the founder's, the reserve's and the pool. |
-| Genesis seats | The key-share seats the founder bonds at genesis (R9.10). |
 | Rewards reserve | The allocation that pays bounty rewards and onboarding. |
 | Treasury | The allocation for the development company, core contributors and investors, the team share included. |
 
@@ -33,7 +32,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.3 The founder's earmark
 
-**R9.5** Earmarked UNB moves only to indexers, as bounty rewards and seat handovers, or is burned by a fraud proof against a genesis seat. No call moves earmarked UNB to the pool or to any other wallet, and no operation moves UNB into the earmark. *(contract)* (spec §49.1, §50.1; `UnbLaunch.earmarked_only_to_indexers`, `UnbLaunch.earmark_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
+**R9.5** Earmarked UNB moves only to indexers, as bounty rewards. No call moves earmarked UNB to the pool or to any other wallet, and no operation moves UNB into the earmark. *(contract)* (spec §49.1, §50.1, §51.1 item 5; `UnbLaunch.earmarked_only_to_indexers`, `UnbLaunch.earmark_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
 
 **R9.6** The founder's own stake inside its allocation is {{allocation.founder_own}}. With all of it earmarked, the founder releases nothing of its own, to the pool or to anyone. *(contract)* (spec §50.1; `UnbLaunch.full_earmark_own_zero`, `UnbLaunch.full_earmark_releases_nothing`)
 
@@ -45,9 +44,9 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.4 Genesis seats
 
-**R9.10** At genesis the founder bonds {{seats.founder_genesis:n}} key-share seats at the bond floor ({{bond.floor}}) each, from earmarked UNB: `seats.founder_genesis × bond.floor` UNB in all. A genesis seat follows every seat rule (R7.14), and its bond is forfeited and burned for provable fraud like anyone's. *(contract)* (spec §49.1, §50.1)
+**R9.10** Removed (spec §51). The founder bonds no genesis seats; the UNB they would have bonded stays earmarked and moves only as bounty rewards (R9.5).
 
-**R9.11** Genesis seats are handed over one for one: for each indexer that completes its own bond, the founder ends one genesis seat, so the honest seat count holds while seats pass to indexers. Whether that seat's bond passes to an indexer (`emHandover` in the formal model) or returns to the free earmark ("unbonds", whitepaper §12) is OPEN (owner); either way R9.5 holds. *(contract)* (spec §49.1; whitepaper §12, A26)
+**R9.11** Removed (spec §51). It handed genesis seats to indexers one for one; the handover is now measured by the founder's share of listed routes (R11.14).
 
 ### 9.5 Treasury
 
@@ -75,7 +74,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.21** A registered ERC-8004 identity that has posted the eligibility deposit MAY receive trial credit of {{onboarding.credit}} in USDC, or {{onboarding.credit_times:n}} times that with an optional proof of personhood, within the trial-credits budget. Credit is non-transferable and pays only route calls. *(contract)* (spec §26, §41.1; whitepaper A19)
 
-**R9.22** A call paid from trial credit pays nobody: no contributor, website, holder, burn or platform share. The contributor serves it unpaid and MAY decline it. This restates R3.35. *(contract)* (spec §33.4; whitepaper A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`, `Unb.funding_conserves`)
+**R9.22** A call paid from trial credit pays nobody: no contributor, website, server, burn or platform share. The contributor serves it unpaid and MAY decline it. This restates R3.35. *(contract)* (spec §33.4; whitepaper A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`, `Unb.funding_conserves`)
 
 **R9.23** The eligibility deposit for trial credits is {{onboarding.eligibility_deposit}}. It stays the node's own and is kept as its call deposit. A contributor that only lists and earns needs no deposit. *(contract)* (spec §26, §38.5; whitepaper §12)
 

@@ -38,11 +38,11 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R5.9** The canary operator is a disclosed role, the platform at first, and a trust point: it knows which fetches are canaries. Canaries are paid from the platform's share of detail fees ({{fees.platform}}); the split does not change. Who runs canaries later is OPEN (owner). (spec §47.1; whitepaper Annex D)
 
-**R5.10** A payer that misreports a canary (passes a known-bad response or fails a known-good one) has its `w(j)` cut and is refused the refund right by holders and contributors that apply the gate, for a period whose length ({{rating.canary_penalty}}) is OPEN (owner). *(client)* (spec §47.1; whitepaper A5)
+**R5.10** A payer that misreports a canary (passes a known-bad response or fails a known-good one) has its `w(j)` cut and is refused the refund right by servers and contributors that apply the gate, for a period whose length ({{rating.canary_penalty}}) is OPEN (owner). *(client)* (spec §47.1; whitepaper A5)
 
 ### 5.4 The refund gate, as it reads reports
 
-**R5.11** Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Holders and contributors that apply the gate refuse the refund right to a payer whose estimate is above {{refund.false_fail_gate}}, or that misreported a canary within R5.10's period. The contract keeps only its failure-rate cap ({{refund.max_fail_rate}}), which holds whatever the estimate says; the gate never grants a right the contract would not. The refund right itself is specified in the refund chapter. *(client)* (spec §47.1; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
+**R5.11** Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Servers and contributors that apply the gate refuse the refund right to a payer whose estimate is above {{refund.false_fail_gate}}, or that misreported a canary within R5.10's period. The contract keeps only its failure-rate cap ({{refund.max_fail_rate}}), which holds whatever the estimate says; the gate never grants a right the contract would not. The refund right itself is specified in the refund chapter. *(client)* (spec §47.1; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
 
 ### 5.5 Rebuttal, declared faults and re-runs
 
@@ -72,6 +72,6 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 ### 5.7 No stake in picks
 
-**R5.21** No rule reads stake or bonds when ranking entries, choosing the default entry, choosing holders or making any pick. More stake than the bond does nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter). This rule is permanent (constitution). *(client)* (spec §27.1, §33.2, §38.4; `Unb.pick_ignores_stake`)
+**R5.21** No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. More stake than the bond does nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter). This rule is permanent (constitution). *(client)* (spec §27.1, §33.2, §38.4; `Unb.pick_ignores_stake`)
 
 **R5.22** An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is picked (R6.12). This is the only way the bond chapter touches a pick, and it reads fees earned, never stake. *(client)* (whitepaper A8)
