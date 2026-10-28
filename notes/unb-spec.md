@@ -2250,3 +2250,79 @@ Every number is modelled on assumed inputs. All values are proposed, and the pil
 ### 50.4 Propagation
 
 Whitepaper Draft 61, economy Draft 48, the proposal paper, the X article, arXiv, `formal/` README (304 theorems), `calc/` (no default changes: limits are not in `calc`), the site (Token, Commons), README and CONSOLIDATION.md.
+
+## 51. Serving is a market: no seats, no key shares (owner, 2026-10-28; supersedes the holder sets of §25, §38.4 item 2, §49.1 item 4, §50.1 item 2's seat clause and §50.2)
+
+Owner, 28 Oct 2026: "this goes against my free market competition natural selection design where we just have as many routes of different descriptions as possible and the one that performs best gets ranked above and the ones that dont dont get selected". On the proposal to make serving a market too: "yes".
+
+Why: assigned holder sets were a planned layer under a market. A hash, not performance, chose who stores and serves each recipe. That layer created the seat-capture sabotage gap (§49.3, §50.2). It also bought no real secrecy: any 3 holders, or any paying caller, could leak a body (§45). Evidence:
+- `sim/serving-2026-10-28/` (`tables.md`; 48 scenarios × 24 seeds);
+- `formal/UnbLaunch.lean` §11 (4 theorems; 189 in the file, 308 in all);
+- `sim/launch-2026-10-27/s51.py`.
+
+Every number is modelled on assumed inputs.
+
+### 51.1 Adopted
+
+1. **No holder sets, no key splitting, no ring.**
+   - Each entry is served by its contributor, or by hosts the contributor chooses.
+   - The body is released to a payer on payment (voucher or pay on fetch), as before.
+   - Nothing is re-dealt, and nobody is assigned routes.
+2. **The 5% serving share goes to the node that served a passed line**, often the contributor. The split stays 55 / 30 / 5 / 5 / 5: contributor, website, server, burn, platform.
+   - **Proposed detail:** a failed line under the refund right costs the payer only the 5% serving share, and it is **burned**, not paid to the server. Nobody is paid for a failure, and claiming one still costs the payer.
+   - Lean: `failed_line_pays_nobody`.
+   - This replaces §47.2's "failed lines pay the holders 5%", which was fair when holders were not responsible for the body.
+3. **Serving quality is part of natural selection.**
+   - A try that gets no body counts as a failed use.
+   - **Liveness rule:** an entry tried in an epoch that served nothing is off the ranking for 1, 2, 4 … 32 epochs on repeats (the §50.2 schedule, now on entries; Lean `downEpochs`, `down_month`). Callers skip it and try the next entry.
+   - A default entry that stays dark loses the default once its failures pull its rate δ below a challenger's bound (Lean `dark_incumbent_loses`, `dark_incumbent_eventually_loses`, `failures_lower_rate`).
+   - Redundancy comes from competing entries and from relearning: a route on the browser is relearned and listed again. That is the product's own fallback, and it is now load-bearing.
+4. **The bond stays, for what it prices.** It prices identities, is forfeited for provable fraud, and capacity rides on it. Listing still starts at zero (§38.3). §50.1 item 2's seat clause lapses: there are no seats.
+5. **No founder genesis seats.**
+   - The 25M UNB that §49.1 item 4 bonded in 500 founder seats stays earmarked, and moves only as bounty rewards (§50.1 item 1).
+   - The founder's launch role is its listings, the phase-1 bounty judging (§49.1 item 6) and the earmark.
+   - The handover is measured by the founder's share of listed routes, which falls below 50% at about month 2 and below 33% at about month 3. This uses the launch simulation's map-growth path from `calc` (`s51.py`), an assumption about how fast others list. It is a listing share, not a share of paid picks; the pilot measures picks.
+
+### 51.2 Evidence (`sim/serving-2026-10-28/tables.md`; 2,000 routes, 180 days, 24 seeds)
+
+Base case: mean 2 entries per route, hosts up 99% with 1-day outages, contributors quitting 5% a month, relearning after 2 days on the browser. The attack starts on day 90:
+- **Seats:** the attacker owns a share of the ring's nodes and withholds.
+- **Market:** the attacker owns that share of the original entries, plus copies on that share of routes, and they go dark (bait and switch).
+
+| case | seats: served after the attack | market: served after the attack | browser, seats / market |
+|---|---|---|---|
+| no attacker | 99.8% | 99.5% | 0.2% / 0.5% |
+| attacker share 0.3 | 99.6% | 99.3% | 0.4% / 0.7% |
+| attacker share 0.5 | 98.6% | 99.0% | 1.4% / 1.0% |
+| market, no liveness rule (share 0.3) | – | 97.8% | – / 2.2% |
+| market, contributors quit 15% a month (share 0.3) | – | 97.2% | – / 2.8% |
+| no relearning, no attacker | 95.8% | **83.7%** | 4.2% / 16.3% |
+| no relearning, attacker share 0.3 | 96.3% | **70.6%** | 3.7% / 29.4% |
+
+Findings:
+- **Availability is about the same.**
+  - With the liveness rule and relearning, the market serves within 0.3 points of seats when nobody attacks.
+  - It serves better under a heavy attack: a dark entry costs callers one epoch before they skip it, while captured seats keep coming back.
+- **The market depends on relearning.** Contributors who quit take their entries offline. Without relearning, 16–29% of calls go to the browser.
+- **The switch test alone is slow.** Before the liveness rule was added (first pass, 4 seeds), the ranking took a median of about 33 days to move a dark default to a challenger at 2 entries per route. The liveness rule is what makes dark entries drop out at once.
+- **Seat-capture sabotage is gone** (§49.3, §50.2, §50.3).
+  - An attacker can only stop serving its own entries. That costs callers one epoch per offence and then natural selection routes around it.
+  - The CoC/PfC sabotage proxy no longer applies.
+  - What remains is a large contributor going dark, by attack, exit or failure. It is bounded by competing entries and relearning, as modelled above.
+
+### 51.3 Costs and open items
+
+- **Privacy:** the server sees what a payer fetches. Seats let a client find holders from chain data without asking anyone. Relays or index nodes can stand in between. OPEN.
+- **Copying:** unchanged.
+  - A paid fetch shows the body, as it did under seats.
+  - A copy is a later listing: it loses ties to the earliest listing and has to work better to be picked.
+  - Encryption at rest is no longer a protocol rule.
+- **Bond size:** the 50,000-UNB floor and 250,000-UNB opening were sized for seat capture with 500 honest seats (§49.1 item 3). With no seats they now price fake identities, listing spam and fraud only. **OPEN for the owner: re-size the bond.** Values stay until then.
+- **Liveness detection:** who reports "served nothing" and how fast. The model assumes the next epoch. Receipts must name an unanswered request, as they named silent holders. Pilot measure.
+- **Hosts:** whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing). OPEN.
+- `formal/UnbSeats.lean` (19 theorems) stays in the repo as history. It no longer describes the design.
+- The launch simulation's seat and sabotage outputs (`tables.md` §1–§12, `tables-s50.md` sab. columns) describe the superseded design. Its supply, bond-price, bounty, farming and earmark results still hold.
+
+### 51.4 Propagation
+
+Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (308 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).
