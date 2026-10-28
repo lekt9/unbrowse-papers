@@ -1116,7 +1116,7 @@ Onboarding at 20,000 UNB per epoch, under the same lifetime cap of 20,000,000 UN
 
 *Informative.* These explain this specification; none of them is a source of rules (R0.1).
 
-- **The whitepaper**, "On Indexing the Entire Internet for Agents" (`papers/whitepaper.md`): the case and the mechanism.
+- **The whitepaper**, "On Indexing the Entire Internet's APIs for Agents" (`papers/whitepaper.md`): the case and the mechanism.
 - **The economy companion** (`papers/economy.md`): the two currencies, bounties, the bond, allocation and launch.
 - **The selection companion** (`papers/selection.md`): ranking, serving, liveness and the checks that keep the map true.
 - **Frozen history** (`archive/`): whitepaper Draft 62, economy Draft 49 and the proposal paper of 28 October 2026.

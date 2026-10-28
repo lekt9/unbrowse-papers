@@ -1,6 +1,6 @@
 # Two Currencies for a Commons: The UNB Economy
 
-**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · *Design, not live. Values proposed.* · A companion to "On Indexing the Entire Internet for Agents"
+**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · *Design, not live. Values proposed.* · A companion to "On Indexing the Entire Internet's APIs for Agents"
 
 ## Abstract
 
@@ -261,7 +261,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 
 ## References
 
-1. L. Tham. "On Indexing the Entire Internet for Agents." Unbrowse, 2026.
+1. L. Tham. "On Indexing the Entire Internet's APIs for Agents." Unbrowse, 2026.
 2. G. Angeris, T. Chitra. "Improved Price Oracles: Constant Function Market Makers." ACM AFT, 2020.
 3. C. Catalini, J. S. Gans. "Some Simple Economics of the Blockchain." NBER WP 22952, 2016.
 4. M. Sockin, W. Xiong. "Decentralization through Tokenization." NBER WP 29720, 2022.

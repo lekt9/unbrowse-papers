@@ -23,7 +23,7 @@ hr { border: 0; break-after: page; margin: 0; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="keeping-the-map-true-selection-checks-and-serving">Keeping the Map True: Selection, Checks and Serving</h1>
-<p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · <em>Design, not live. Values proposed.</em> · A companion to <em>On Indexing the Entire Internet for Agents</em> [1]</p>
+<p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · <em>Design, not live. Values proposed.</em> · A companion to <em>On Indexing the Entire Internet's APIs for Agents</em> [1]</p>
 <h2 id="abstract">Abstract</h2>
 <p>Anyone may list a route in the Unbrowse map under any description, and nobody reviews the listing. Entries go bad in three ways: they break, they go dark, or they return well-formed data that answers the wrong question. We give the rules that keep the map true without a curator. Clients rank a route's entries by pass rate on paid use, and a challenger takes over only when a one-sided test shows it is better by a margin. Contributors serve their own entries and earn only on passed uses. An entry that serves nothing drops out for one epoch, then two, then four, and the browser relearns any route left unserved. Few callers will check whether data is right, and no safe reward changes that, so the rules add checks that need no raters. In simulation the set cut wrong data used from 1.46% to 0.52% of calls. Keeping a bad signed-in route on top still costs nothing.</p>
 <h2 id="1-introduction">1. Introduction</h2>
@@ -467,7 +467,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>That gives 2 of 35 learned routes (5.7%) and 2 of 9 failures (22%). The rating simulation uses them as proxies for the share of new versions, and of breaks, that leave data well-formed and wrong. The sample is small and leans toward developer and reference sites with JSON APIs, with no signed-in sites, and how often routes break over time is not measured.</p>
 <h2 id="references">References</h2>
 <ol>
-<li>L. Tham. "On Indexing the Entire Internet for Agents." Unbrowse, 2026.</li>
+<li>L. Tham. "On Indexing the Entire Internet's APIs for Agents." Unbrowse, 2026.</li>
 <li>E. Ostrom. <em>Governing the Commons.</em> Cambridge University Press, 1990.</li>
 <li>A. Wald. "Sequential Tests of Statistical Hypotheses." <em>Annals of Mathematical Statistics</em> 16(2), 1945.</li>
 <li>N. Miller, P. Resnick, R. Zeckhauser. "Eliciting Informative Feedback: The Peer-Prediction Method." <em>Management Science</em> 51(9), 2005.</li>

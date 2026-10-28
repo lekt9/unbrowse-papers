@@ -1,6 +1,6 @@
 # Keeping the Map True: Selection, Checks and Serving
 
-**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · *Design, not live. Values proposed.* · A companion to *On Indexing the Entire Internet for Agents* [1]
+**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · *Design, not live. Values proposed.* · A companion to *On Indexing the Entire Internet's APIs for Agents* [1]
 
 ## Abstract
 
@@ -277,7 +277,7 @@ That gives 2 of 35 learned routes (5.7%) and 2 of 9 failures (22%). The rating s
 
 ## References
 
-1. L. Tham. "On Indexing the Entire Internet for Agents." Unbrowse, 2026.
+1. L. Tham. "On Indexing the Entire Internet's APIs for Agents." Unbrowse, 2026.
 2. E. Ostrom. *Governing the Commons.* Cambridge University Press, 1990.
 3. A. Wald. "Sequential Tests of Statistical Hypotheses." *Annals of Mathematical Statistics* 16(2), 1945.
 4. N. Miller, P. Resnick, R. Zeckhauser. "Eliciting Informative Feedback: The Peer-Prediction Method." *Management Science* 51(9), 2005.

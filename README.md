@@ -3,7 +3,7 @@
 **The protocol specification is the single source of truth** (`protocol/`): every rule in `protocol/spec/`, every number once in `protocol/params.toml`. The papers explain it and fill their numbers from it, so they can't drift. `python3 -I tools/protocol.py check` must pass.
 
 Three papers, one concern each, written short with detail in appendices (`papers/README.md`, 28 October 2026):
-- **Whitepaper:** *On Indexing the Entire Internet for Agents* (`papers/whitepaper.md`), the case and the mechanism.
+- **Whitepaper:** *On Indexing the Entire Internet's APIs for Agents* (`papers/whitepaper.md`), the case and the mechanism.
 - **Companion, the money:** `papers/economy.md`.
 - **Companion, keeping the map true:** `papers/selection.md`.
 
@@ -35,7 +35,7 @@ One version of each document. Older drafts and PDFs are in `archive/`.
 
 ## Commands
 
-- Build a paper: `uv run tools/paper.py papers/whitepaper.md`, then `cd src && npm ci && node render.mjs <abs papers/build/whitepaper.html> <abs papers/build/whitepaper.pdf> "On Indexing the Entire Internet for Agents"`. render.mjs adds "Unbrowse · " in front of the footer. Protocol spec: `uv run tools/protocol.py build`.
+- Build a paper: `uv run tools/paper.py papers/whitepaper.md`, then `cd src && npm ci && node render.mjs <abs papers/build/whitepaper.html> <abs papers/build/whitepaper.pdf> "On Indexing the Entire Internet's APIs for Agents"`. render.mjs adds "Unbrowse · " in front of the footer. Protocol spec: `uv run tools/protocol.py build`.
 - arXiv paper: `sh arxiv/build.sh` (pdflatex + bibtex); without TeX Live, `tectonic arxiv/main.tex`.
 - Launch simulation: `uv run sim/launch-2026-10-27/run.py` (everything, about 11 min), `uv run sim/launch-2026-10-27/s50.py` (§50, about 40 s), `uv run sim/launch-2026-10-27/crosscheck.py` (prints `CROSSCHECK_OK`).
 - Proofs and Monte Carlo: `sh formal/run_mc.sh` (Lean 4.35.0, core only; no `sorry`; 0 mismatches).

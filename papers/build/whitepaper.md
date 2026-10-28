@@ -1,4 +1,4 @@
-# On Indexing the Entire Internet for Agents
+# On Indexing the Entire Internet's APIs for Agents
 
 **Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · *Design, not live. Values proposed.*
 

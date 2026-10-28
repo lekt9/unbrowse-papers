@@ -6,7 +6,7 @@ Owner, 28 Oct 2026: keep the papers focused and concise, move unnecessary detail
 
 | Document | Job | Modelled on | Length |
 |---|---|---|---|
-| `whitepaper.md`: *On Indexing the Entire Internet for Agents* | The case and the mechanism, for crypto researchers and agent builders. Thesis: the map of the web's internal APIs is a commons, and Ostrom's rules make it last. | Bitcoin, Sia | body about 3.2k words; appendices for measurements, simulations, proofs, the constitution |
+| `whitepaper.md`: *On Indexing the Entire Internet's APIs for Agents* | The case and the mechanism, for crypto researchers and agent builders. Thesis: the map of the web's internal APIs is a commons, and Ostrom's rules make it last. | Bitcoin, Sia | body about 3.2k words; appendices for measurements, simulations, proofs, the constitution |
 | `economy.md` (companion) | The money: two currencies, the split, bounties, the bond, allocation, launch. | Morpheus's compute paper (one subsystem) | body ≤ 3.5k words + appendices |
 | `selection.md` (companion) | Keeping the map true: ranking, serving, liveness, checks without raters, attacks. | Same | body ≤ 3.5k words + appendices |
 | `../protocol/` | Every rule and number, normative. The papers fill their numbers from it. | Morpheus's yellow paper, Ethereum's specs | – |
@@ -30,7 +30,7 @@ Retired and frozen in `archive/`:
 
 ```
 ~/.local/bin/uv run tools/paper.py papers/whitepaper.md      # papers/build/whitepaper.{md,html}; fails on an unknown placeholder
-cd src && node render.mjs <abs papers/build/whitepaper.html> <abs papers/build/whitepaper.pdf> "On Indexing the Entire Internet for Agents"
+cd src && node render.mjs <abs papers/build/whitepaper.html> <abs papers/build/whitepaper.pdf> "On Indexing the Entire Internet's APIs for Agents"
 ```
 
 ## What the reference papers do (measured 28 Oct 2026)
