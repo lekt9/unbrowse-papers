@@ -1,0 +1,16 @@
+#!/bin/sh
+# Check the proofs, then run the Monte Carlo over the Lean model.
+set -e
+cd "$(dirname "$0")"
+LEAN=${LEAN:-$(command -v lean || echo "$HOME/.elan/bin/lean")}
+OUT=$(mktemp -d)
+"$LEAN" UnbEconomy.lean -o "$OUT/UnbEconomy.olean" > /dev/null
+echo "proofs: UnbEconomy.lean checks ($(grep -c '^theorem' UnbEconomy.lean) theorems)"
+"$LEAN" UnbSeats.lean -o "$OUT/UnbSeats.olean" > /dev/null
+echo "proofs: UnbSeats.lean checks ($(grep -c '^theorem' UnbSeats.lean) theorems)"
+"$LEAN" UnbDesign.lean > /dev/null
+echo "proofs: UnbDesign.lean checks ($(grep -c '^theorem' UnbDesign.lean) theorems)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbLaunch.lean -o "$OUT/UnbLaunch.olean" > /dev/null
+echo "proofs: UnbLaunch.lean checks ($(grep -c '^theorem' UnbLaunch.lean) theorems)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
+rm -rf "$OUT"
