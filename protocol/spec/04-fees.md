@@ -22,11 +22,11 @@
 
 ### 4.2 The burn
 
-**R4.6** The burn share is paid in USDC, swapped for UNB through the routed pool at claim time, and the UNB is burned. The swap pays the pool fee ({{pool.fee}} at launch). The burn pays no one; no share is paid for holding UNB. *(contract)* (spec §41.1, §47.2; whitepaper §11)
+**R4.6** The burn share is paid in USDC into the contract's burn buffer at claim time. Once per epoch anyone MAY call `burnBatch`, which swaps the buffer for UNB through the routed pool, at most {{fees.burn_batch_max_share}} of the pool's USDC reserve at a time, and burns the UNB. What the cap leaves stays in the buffer for the next epoch. The caller is reimbursed from the buffer at gas plus the relayer margin (R1.7). The swap pays the pool fee ({{pool.fee}} at launch). The burn pays no one; no share is paid for holding UNB. *(contract)* (spec §41.1, §47.2, §63; whitepaper §11)
 
 **R4.7** The burn is a buyback funded from fees and is disclosed as one. (spec §41.1)
 
-**R4.8** How the burn swap bounds its price (a minimum output, or batching of small amounts) is not specified. OPEN (owner). (spec §41.1)
+**R4.8** The burn swap is batched once per epoch and sized against the pool's own reserves (R4.6), so no price feed is read and a claim of a few cents never pays for a swap of its own. Whether the batch also sets a minimum output is OPEN (owner). (spec §41.1, §63)
 
 ### 4.3 Skill calls and execute prices
 
@@ -49,6 +49,10 @@
 **R4.16** What happens to escrow that is never claimed, {{escrow.unclaimed}}, is OPEN (owner). (whitepaper §11; Annex B)
 
 **R4.17** A verified owner MAY, with `setSitePolicy`, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most {{routes.site_hosts_max:n}} entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with `/`, with no wildcards. The default client honours the floor and the delisting; a delisted route leaves the live set. *(contract stores; client honours)* (whitepaper §11, §17)
+
+**R4.30** A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most {{routes.optout_recheck}} apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). *(client)* (spec §63)
+
+*Informative.* Opting out should cost a site nothing, while releasing money to it needs proof of who controls the domain. Only a group naming `Unbrowse` counts here, not the `*` group: a call is made for a user, as a browser makes it. Learning a route also follows the site's robots rules (R2.12).
 
 **R4.18** A site owner MAY list its own routes like any contributor; when its entries are picked it earns both the contributor's and the website's share. *(contract)* (whitepaper §11)
 
