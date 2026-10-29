@@ -14,6 +14,7 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 14 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
 | The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | about 20 pages |
+| How to use and build on Unbrowse: install, first call, guides, the code's four parts | `docs/` (GitBook; `docs/SUMMARY.md`, start at `docs/README.md`). Product docs for builders and users, not normative | 26 short pages |
 
 The papers explain the protocol and take their numbers from `protocol/params.toml`, so they can't drift from it. `papers/README.md` sets their rules: one concern per paper, a body of about 3.5k words, evidence in appendices.
 
