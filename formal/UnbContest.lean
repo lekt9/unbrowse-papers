@@ -17,7 +17,7 @@
   report truthfully, or that the test's bound is accurate (an input here, as
   in `UnbLaunch` §6.2).
 
-  Not in the 332-theorem count of the adopted model until §56 is adopted.
+  Not in the 335-theorem count of the adopted model until §56 is adopted.
 
   Check:  sh formal/run_mc.sh   (imports UnbLaunch; Lean 4 core only)
 -/

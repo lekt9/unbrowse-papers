@@ -2632,3 +2632,43 @@ Owner, 29 Oct 2026: "okay what else are we missing", then "okay fix it" on the h
 ### 59.5 Propagation
 
 Protocol: R6.22 (claims counted when made, the epoch-close order, the claim counted before its withholding), R6.9, the `φ_a` and `φ̄` symbol rows, and 00-intro. No parameter changes. Then `formal/UnbShare.lean` (23 theorems, 332 in all), `sim/stake-share-2026-10-28/` (`run_claims.py`, `tables-claims.md`), whitepaper Draft 63 (`CHANGES-v63.md` item 14), economy Draft 50, the proposal paper, arXiv, the X article (no claim there changes), the formal README, README and CONSOLIDATION.md.
+
+## 60. Backing another wallet's bond (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "o solv it too", on the gap §59.4 left: who may fund another wallet's bond, and what a backer then has.
+
+### 60.1 The gap
+
+- §57.3 says rented stake is harmless because borrowed UNB can only back share already earned. Nothing said whether another address may fund a wallet's bond, whose UNB it then is, or what happens to it on fraud.
+- Left open, backers would need the protocol to track them to get their UNB back, and the next step is a protocol cut for backers: stake-to-earn by another name (§57.6, R5.21).
+
+### 60.2 Adopted (R6.23)
+
+1. **A top-up is the wallet's own signed write** (R6.18). The UNB for it MAY come from any address.
+2. **Once posted, the UNB is the wallet's.** It counts in `S_a` like any other stake. A fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14, R6.22) releases it to the wallet alone.
+3. **The contract records no backer.** A backer has no claim on the bond, the wallet's claims or fees, a pick, capacity or any decision, and the contract pays a backer nothing.
+4. **Private arrangements stay private.** A loan, or a share of the wallet's USDC, is between the backer and the wallet; the protocol neither enforces nor reads it.
+5. R6.8's "The wallet MAY top up at any time" now adds "with UNB from any address (R6.23)".
+
+### 60.3 Why
+
+- **Backed stake does what any stake does:** it fills the bond toward the target, so less of the wallet's claims is withheld. It buys no picks (R5.21), no capacity (R6.13) and no lower target (R6.22 reads no stake but the reference's fill weights).
+- **A backer bears the wallet's fraud risk for no protocol reward,** so it must judge the wallet by its record. That is Buterin's security deposit (reading pack 1/02) with a third party choosing to post it: the deposit is still lost on provable misbehaviour.
+- **The signature requirement** stops anyone filling another wallet's bond unasked. Filling empty bonds raises the number of filled bonds in `φ̄` and so the other wallets' targets; with the signature, only a wallet can choose to count as filled.
+- **Rejected: a protocol backer registry** (backers recorded, repaid on unbonding ahead of the wallet, or paid a share). It would make backing a yield product and give capital a voice in the bond that R5.21 denies it.
+
+### 60.4 Evidence
+
+- **Lean** (`formal/UnbShare.lean`, 3 theorems; 26 in the file, 335 in all): `backer_part_forfeited` (every top-up, whoever supplied it, is part of what a fraud proof burns), `topup_never_raises_withholding` (backing only ever lowers withholding) and `fill_at_most_one` (however much a wallet is backed, it counts as at most one filled bond toward `φ̄`). With `Unb.capacity_ignores_stake`, nothing a backer adds buys capacity.
+- Not proved: that the contract pays unbonded stake to the wallet alone and records no backer. The model has no backer to pay, so this is a contract property to test.
+- **Simulation:** the §57 runs already give capital-rich wallets (borrowed or owned) unlimited stake; with picks by results they took 4.6% of fees, as with no extra stake.
+
+### 60.5 Still missing
+
+- **When the payer audit finds a link** (R6.13, OPEN (owner)): this decides when a linked claim drops out of `φ_a` (§59.4).
+- The other §58.4 items stand.
+
+### 60.6 Propagation
+
+Protocol: new R6.23, R6.8 amended, 00-intro. No parameter changes. Then `formal/UnbShare.lean` (26 theorems, 335 in all), whitepaper Draft 63 (`CHANGES-v63.md` item 15), economy Draft 50, the proposal paper, arXiv, the formal README, README and CONSOLIDATION.md. The X article makes no claim about backing and is unchanged.
+

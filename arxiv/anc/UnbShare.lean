@@ -20,7 +20,9 @@
   Adopted with §57 and §58 (the target's price is the wallet's base price, the
   lowest bond price since it joined) and §59 (a claim counts toward the
   target when it is made, before its own withholding, so claiming in batches
-  never withholds less): counted in the model's 332 theorems.
+  never withholds less) and §60 (anyone may supply the UNB for a wallet's
+  top-up, but it becomes the wallet's and is forfeited with the bond):
+  counted in the model's 335 theorems.
 
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/
@@ -315,6 +317,45 @@ theorem batch_never_withholds_less_target (B m Fbar φ S : Nat) (cs : List Nat) 
     (claimRun (target B m Fbar) (φ, S) cs).2 ≤ (claimStep (target B m Fbar) (φ, S) cs.sum).2 :=
   batch_never_withholds_less _ (fun x y h => target_mono B m Fbar x y h hb) φ S cs
 
+/-! ## Backing another wallet's bond (spec §60)
+
+Any address may supply the UNB for a wallet's top-up, but the top-up is the
+wallet's own signed write and the UNB becomes the wallet's. The bond is one
+number: what the wallet posted plus every backed top-up. Nothing reads who
+supplied it, a fraud proof burns all of it (R6.16), and unbonding pays the
+wallet alone. Nothing a backer adds buys picks, capacity or a lower target
+(`target` takes no stake; `Unb.capacity_ignores_stake`). -/
+
+/-- The bond of a wallet that posted `own` and took top-ups `ups`, each a
+funder and an amount. The funders are dropped. -/
+def backed (own : Nat) (ups : List (Nat × Nat)) : Nat := own + (ups.map (·.2)).sum
+
+/-- **A backer's UNB is forfeited with the bond**: every top-up, whoever
+supplied it, is part of what a fraud proof burns. -/
+theorem backer_part_forfeited (own : Nat) (ups : List (Nat × Nat)) (u : Nat × Nat) (h : u ∈ ups) :
+    u.2 ≤ backed own ups := by
+  unfold backed
+  have : u.2 ≤ (ups.map (·.2)).sum := by
+    induction ups with
+    | nil => cases h
+    | cons v vs ih =>
+      simp only [List.map_cons, List.sum_cons]
+      rcases List.mem_cons.1 h with rfl | h'
+      · omega
+      · have := ih h'; omega
+  omega
+
+/-- **Backing only ever lowers the wallet's withholding**: a top-up never
+makes a claim withhold more. -/
+theorem topup_never_raises_withholding (c S x T : Nat) :
+    Unb.withheld c (S + x) T ≤ Unb.withheld c S T := by
+  unfold Unb.withheld; omega
+
+/-- **Backing counts for at most one bond in the reference**: however much a
+wallet is backed, it counts as at most one filled bond toward `φ̄`. -/
+theorem fill_at_most_one (S B : Nat) : fillWeight S B ≤ 10000 := by
+  unfold fillWeight; split <;> omega
+
 end UnbShare
 
 /-! ## Axioms used: Lean's standard ones only, never sorryAx -/
@@ -337,3 +378,6 @@ end UnbShare
 #print axioms UnbShare.claimRun_bound
 #print axioms UnbShare.batch_never_withholds_less
 #print axioms UnbShare.batch_never_withholds_less_target
+#print axioms UnbShare.backer_part_forfeited
+#print axioms UnbShare.topup_never_raises_withholding
+#print axioms UnbShare.fill_at_most_one
