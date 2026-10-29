@@ -24,6 +24,6 @@ A route that later fails to replay is **healed**: the node walks the site again,
 
 ## Listing it
 
-A route you learned can be **listed** so other nodes can fetch and use it — and pay you 60% of each call. List it from **My routes** in the app. Listing locks a small refundable pledge (see [Payments and UNB](../concepts/payments-and-unb.md)); a route not yet fully backed covers itself out of what it earns.
+A route you learned can be **listed** so other nodes can fetch and use it — and pay you the contributor's share, about 55–60% of each call. List it from **My routes** in the app. Listing locks a small refundable pledge (see [Payments and UNB](../concepts/payments-and-unb.md)); a route not yet fully backed covers itself out of what it earns.
 
 Related: [Unbrowse a site](unbrowse-a-site.md) · [Routes and the registry](../concepts/routes-and-registry.md).

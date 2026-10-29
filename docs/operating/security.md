@@ -17,7 +17,7 @@ Unbrowse holds real things — a wallet, sessions, logins, an identity — on th
 
 ## On chain
 
-* **The contracts have no owner and no admin keys.** Nobody can freeze a wallet or seize funds, including Unbrowse.
+* **No role can mint, freeze or seize funds** — not Unbrowse, not the admin, poster, council or arbiter. The Phase 1 contract's admin can only rotate operational roles and tune bond sizes, through a 7-day timelock; the split, the caps and the vesting are constants. The mainnet target (notes §27) is a fully immutable contract with no admin and no council.
 * **Only provable fraud forfeits a pledge** — two conflicting signed statements, or a listed route containing a credential — and the pledge is burned. Bad-but-well-formed data is **not** slashed; it's caught off-chain by callers' checks and ratings.
 * **The money arithmetic is machine-checked in Lean** (`formal/`), including that a voucher can never be paid twice.
 

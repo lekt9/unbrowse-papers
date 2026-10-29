@@ -43,13 +43,13 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 - **Sub:** "Every website, callable by any agent in one request. Mapped and served by the nodes agents run, and paid to the people who run them. No central server, no owner."
 - **"Owned by everyone" means:**
   - anyone can run a node;
-  - nodes do the work and take 70% of each route call (60 contributor + 10 holders), paid in UNB;
+  - nodes do the work and take 70% of each route call (55 contributor + 5 skill author, which the contributor keeps when no skill is used, + 10 holders), paid in UNB;
   - websites take 30%;
-  - contracts have no owner and no admin keys;
+  - no role in the contracts can mint, freeze or seize funds; the Phase 1 pilot keeps a 7-day-timelocked admin that only rotates operational roles and tunes bond sizes, and mainnet (notes §27) is fully immutable with no admin and no council;
   - the software (client, node, contracts) is 100% free and open source, and forkable. "Free" means the software; using a route another node learned costs a little UNB.
 
   It does **not** mean equal token ownership.
-- **Why you'd want it:** an agent that needs something from a website opens a browser, waits, clicks, and reads it off the screen — seconds of work for data the page got in one internal API call. Unbrowse makes that call directly: **one request, ~67 ms**, no browser. You get a fast local endpoint for the web; if you learned a route first, you're **paid 60%** when other agents reuse it; there's **no company on the path** and no admin keys; and when a route breaks the network heals or falls back, so it degrades to "slow," never "broken." The honest other side: nobody re-runs calls to prove answers, holding UNB alone earns nothing, and settlement depends on the chain. Full "why" in [`docs/concepts/why-unbrowse.md`](docs/concepts/why-unbrowse.md).
+- **Why you'd want it:** an agent that needs something from a website opens a browser, waits, clicks, and reads it off the screen — seconds of work for data the page got in one internal API call. Unbrowse makes that call directly: **one request, ~67 ms**, no browser. You get a fast local endpoint for the web; if you learned a route first, you're **paid the contributor's share (~55–60%)** when other agents reuse it; there's **no company on the path**, and no role in the contracts can touch your funds; and when a route breaks the network heals or falls back, so it degrades to "slow," never "broken." The honest other side: nobody re-runs calls to prove answers, holding UNB alone earns nothing, and settlement depends on the chain. Full "why" in [`docs/concepts/why-unbrowse.md`](docs/concepts/why-unbrowse.md).
 - **Scope and coverage:** "the whole web" is the scope of the design. Public wording: "works on every website". That holds because of fallback: a site with no route is learned with a browser on first use, and every agent after skips the browser. Measured browserless success on a fresh site is **42 of 100 (September 2026)**; keep that number wherever coverage is discussed. Today's public registry holds **703 sites (13 October 2026)**. Always present coverage as a start.
 
 ## 2. The documents

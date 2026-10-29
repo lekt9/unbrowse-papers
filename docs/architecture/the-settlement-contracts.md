@@ -18,7 +18,9 @@ The contract enforces what it can **see**: only signed, well-formed vouchers wit
 
 ## No owner
 
-The contract has **no owner and no admin keys**. Nobody can freeze a wallet or seize funds, including Unbrowse. The roles it does name (a poster that batches vouchers, a council that approves epochs) can act only within the rules above; they cannot mint, take or freeze balances.
+**No one can mint, freeze or seize anyone's funds** — not the admin, the poster, the council or Unbrowse; the contract has no such power. The roles it names are bounded: the **poster** batches vouchers, the **council** co-signs an epoch and can void a bad one before claims open, an **arbiter** rules on disputes, and an **admin** can only rotate those operational roles and tune bond and challenge sizes — and only through a **7-day timelock**. The split, the 10% network cap, the 30% website cap and the vesting rules are **constants** no role can change.
+
+This is the **Phase 1** contract (it matches the Phase 1 spec and economy §1). The papers' lean design (notes §27) is the mainnet direction: a fully **immutable** contract with no admin and no council, where payees claim directly and nothing is posted per epoch. Today's contract is the pilot step toward it, not that end state — the docs say which is which rather than claim the goal as the present.
 
 ## Which chain
 
