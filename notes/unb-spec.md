@@ -3108,6 +3108,8 @@ The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor s
 
 ## 65. Unbrowse owns 40%, unlocked over time (owner, 2026-10-29; replaces §49.1a and §50.1 item 1)
 
+> Superseded by §68 (2026-10-29): the allocation numbers below no longer apply.
+
 > Corrected by §66 (2026-10-29): the old token is abandoned, so the line this section set aside for its holders is gone and builders are 30%, not 25%. The tables and items below are restated with that correction.
 
 Owner, 29 Oct 2026: "tokenomics are wrong - should be 40% owned by us unlocked over time rmb some on tge etc refer to andrew seb - no more 10%".
@@ -3165,6 +3167,8 @@ The vesting part follows `treasuryVested(300M, 12, 36, t)`: 0 through month 12, 
 `protocol/params.toml` ([allocation], [vesting], [pool]), `protocol/spec/01-accounts.md`, `08-bounties.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `tools/protocol.py` sums; `formal/UnbLaunch.lean` §9, §10.2 retired, §12 added; `formal/UnbMonteCarlo.lean` L1, L9, L10; `formal/launch_defs.json`; `formal/README.md`; calc `supply.*`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `arxiv/anc/`; the X article draft; rebuilt PDFs.
 
 ## 66. The old token is abandoned; builders are 30% (owner, 2026-10-29; corrects §65)
+
+> Allocation numbers superseded by §68 (2026-10-29). Item 1 (the old token is abandoned) stands.
 
 Owner, 29 Oct 2026: "why's there fdry migration - we're abandoning it entirely".
 
@@ -3254,3 +3258,79 @@ The "holding UNB pays nothing" clause in the §33/§34 banners, C11 and §27.5, 
 ### 67.5 Propagation
 
 `papers/abstract.md`, `economy.md`, `whitepaper.md`, `selection.md`, `README.md`; `README.md`; `protocol/spec/00-intro.md`, `11-launch.md`; `arxiv/main.tex`, `SUBMISSION.md`; `notes/x-article-2026-10-27.md`; `formal/README.md`; `brand/brand-guide.md`, `brand-guide.html`, `assets/diagram-fee-split.svg`; rebuilt papers and spec. `protocol/params.toml` is unchanged: no number moved. `arxiv/main.pdf` is not rebuilt (no TeX on the build machine).
+
+## 68. The Argus allocation: rewards 10%, treasury 15%, team 8%, no airdrop (owner, 2026-10-29; replaces the §65 and §66 allocation numbers)
+
+Owner, 29 Oct 2026, agreeing the token's launch terms with the launch partner Andrew Seb (Argus). Source: Andrew's final message, 29 Oct 2026 21:01 SGT, confirmed by the owner. On the airdrop, owner 20:54: "ok then no airdrop". Restated by the owner 21:28 SGT: Unbrowse's wallets take 33% (10 minting and rewards, 5 + 10 treasury, 8 team), the team buys up to 7% across themselves, and the remaining 60% is fair launched and bought by the market. The owner answered the tax, pool and reserve questions at 21:33 SGT (items 1, 5 and 6).
+
+### 68.1 The gap
+
+§65 and §66 gave Unbrowse 40% (10% at TGE, 30% vesting from a 12-month cliff), a 20% rewards reserve, a 30% builders allocation and 10% for liquidity and the market maker. The launch partner's terms are smaller insider lines, short locks and a large public pool.
+
+### 68.2 Adopted
+
+| Line | Share | Terms | Status |
+|---|---|---|---|
+| Minting and rewards | 10% | locked in the utility contract; pays indexer sponsorships (delegated staking), later the bounties Unbrowse runs | launch |
+| Treasury, tranche 1 | 5% | locked 3 months, then unlocked | launch |
+| Treasury, tranche 2 | 10% | locked 6 months, then unlocked | launch |
+| Team (investors inside) | 8% | locked 3 months, then unlocked | launch |
+| Airdrop | 0% | none | launch |
+| Public launch pool / open market | 67% | the rest; launched on Argus, run by the launchpad | proposed |
+
+1. **Minting and rewards, 10%.** One line, locked in the utility contract. It stays at 10% (owner, 21:33). It pays indexer sponsorships in delegated staking (UNB lent as bonds to indexers, R9.24) and, later, the bounties Unbrowse runs itself. It replaces both the 20% rewards reserve and the 30% builders allocation, and it also pays indexer seeding (the builders allocation's job: releases against judged bounties, then matches). The spec keeps the word "reserve" for this line. The indexer-seeding part stays held apart inside it under the old builders rules (R9.5 to R9.9: only to indexers, never to the pool), so `UnbLaunch.builders_only_to_indexers` and `builders_never_to_pool` still hold for that part. How the 10% divides between indexer seeding and the other reserve uses is OPEN.
+2. **Treasury, 15%, in two tranches:** 5% locked 3 months, 10% locked 6 months. A lock is a cliff: nothing moves before the month, all of it may after.
+3. **Team, 8%, locked 3 months.** Nothing unlocks at TGE. Investors, if any, sit inside the team line.
+4. **No airdrop.** A discretionary airdrop was rejected: without a standard rule, people would say the team airdropped to itself. This keeps C4 (§33) and §66: nothing goes to the old token's holders either.
+5. **The other 67% is the public launch pool / open market, proposed.** It is launched on Argus and run by the launchpad (owner, 21:33). Unbrowse adds its own liquidity pool later; when, and how large, is OPEN. The LP lock is the launchpad's term and is not yet written down (OPEN).
+6. **Trade tax, 4%, proposed.** A new parameter (`pool.trade_tax`). It goes to Unbrowse, to fund the company (owner, 21:33; `pool.trade_tax_to`). That is the company's share of UNB volume of D-fee3 (Annex C.3). Whether it is the existing 4% pool fee (R9.28, §33) under another name or a charge on top of it is OPEN.
+7. **The team's launch buy is disclosed.** The team intends to buy up to 7% of supply on the open market at launch. It is not an allocation. Those buys are team-held and made from disclosed wallets; the papers say so in the allocation and risk sections and never count them as outside demand. R11.6 already requires any purchase of UNB by Unbrowse to be disclosed. The §20.3 guardrail stands as restated: no buying coordinated with others and no volume generation; the team's own buy, capped at 7% and from disclosed wallets, is the one insider purchase and is disclosed as one. The team's bought UNB is insider UNB for every insider bound (calc Q11 counts it).
+8. **Unbrowse's own UNB** is the team and treasury lines: 23% of supply, all locked at TGE, 13% unlocked from month 3, 23% from month 6. With the launch buy, insiders may hold up to 30% from launch day, of which up to 7% is liquid.
+9. **Retired:** `allocation.unbrowse`, `unbrowse_tge`, `unbrowse_vested`, `builders`, `liquidity`, `tge_liquid_max`; `vesting.cliff` and `vesting.linear` (replaced by `vesting.lock_short` 3 and `lock_long` 6); rule R9.12a; the Lean `adoptedVest` and `unbrowse_schedule_values`. Calc `supply.unbrowse_tge_share` and `builders_share` are removed; `supply.team_launch_buy_share` (7%) is added. The market maker's separate inventory line is gone; whether a market maker is engaged, and from which line, is OPEN.
+
+### 68.3 Numbers derived from the old reserve
+
+These were set when the reserve was 20% (200M UNB). They shrink with the reserve (owner, 21:33), but no new figure was given, so each keeps its old value, marked `open`, until the owner sets it. No new figure is computed here (owner, 29 Oct 2026: token numbers change only on the owner's written word).
+
+| Parameter | Old value (kept) | Derivation when set |
+|---|---|---|
+| `bounty.phase1_daily` | 137,000 UNB a day | 137,000 × 365 = 50.0M a year, 25% of the 200M reserve |
+| `onboarding.lifetime_cap` | 20M UNB | 10% of the 200M reserve |
+| `partner.loan_cap` | 30% of the reserve | 60M of the 200M reserve |
+
+At the old rates the 10% line runs short. Phase-1 rewards at the cap spend 50.0M in 12 months. Each reserve reward also released one builders UNB (`allocation.builders_release`, 1), and the launch simulation modelled about 49M of releases by month 12 and 58M by month 48 (S55), and the reserve about 31% spent (62M) by month 48 (§49.1 item 6). The modelled draw, about 120M by month 48, is above 100M. Reported, not resolved: either the caps change, or the line runs out earlier than the simulation assumed. Not re-simulated.
+
+### 68.4 Decided and open (the owner decides)
+
+Decided by the owner, 29 Oct 2026 21:33 SGT: the 4% trade tax goes to Unbrowse, to fund the company; the public launch pool is launched on Argus and run by the launchpad; the rewards line stays at 10% and pays indexer sponsorships in delegated staking, later Unbrowse's own bounties.
+
+Still open:
+
+- Whether the trade tax is the pool fee (R9.28) or on top of it.
+- When Unbrowse adds its own liquidity pool, and how large (`pool.own_lp`); the launchpad's LP lock (`pool.seed_lock`).
+- The new values of the reserve-derived caps (68.3): they shrink with the reserve, but no new figure is set. How the 10% divides between sponsorships, indexer seeding and bounties.
+- Whether a market maker is engaged, and from which line.
+
+### 68.5 Unlocked supply by month (UNB, millions; scheduled lines exact)
+
+| Holder | TGE | 2 | 3 | 6 | 48 |
+|---|---|---|---|---|---|
+| Team | 0 | 0 | 80 | 80 | 80 |
+| Treasury, tranche 1 | 0 | 0 | 50 | 50 | 50 |
+| Treasury, tranche 2 | 0 | 0 | 0 | 100 | 100 |
+| **Unbrowse, scheduled** | **0** | **0** | **130** | **230** | **230** |
+| Team launch buy (bought, not allocated) | up to 70 | up to 70 | up to 70 | up to 70 | up to 70 |
+| Public launch pool | 670 | 670 | 670 | 670 | 670 |
+| Minting and rewards, paid only as earned | 0 | – | – | – | at most 100 |
+
+### 68.6 Proved
+
+`formal/UnbLaunch.lean` §12: a lock of `L` months is a `Vest` with TGE part 0, cliff `L − 1` and duration 1; such a line releases nothing up to month `L − 1` under any sequence of operations (`locked_releases_nothing`, via `lock_sched_zero`). `team_release_bounds`, `treasury1_release_bounds` and `treasury2_release_bounds`: each releases nothing before its lock ends and never more than its 8%, 5% or 10%. `argus_schedule_values` and `insiders_unlocked_values`: 0, 0, 130M, 130M, 230M, 230M at months 0, 2, 3, 5, 6 and 48. `allocation_sums`: 1000 + 500 + 1000 + 800 + 6700 = 10000 basis points, and the genesis amounts at S = 10⁹ add up to S. Monte Carlo L10 rewritten for the team and treasury schedules (0 violations).
+
+### 68.7 Propagation
+
+`protocol/params.toml` ([allocation], [vesting], [pool], derived caps marked open), `protocol/spec/01-accounts.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `tools/protocol.py` sums; `formal/UnbLaunch.lean` §12, `UnbMonteCarlo.lean` L10, `launch_defs.json`, `formal/README.md` and the `arxiv/anc/` copy; calc `supply.*` and `treasury.*`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `SUBMISSION.md`; the X article draft; rebuilt PDFs. §65 and §66 are history and are not edited beyond a pointer.
+
+### 68.8 Rule for token numbers
+
+Owner, 29 Oct 2026 21:31 SGT: token numbers change only on the owner's written word. Simulations and checks report a problem; they never change an allocation, lock, tax, fee split, price, cap or emission rate. Recorded in `AGENTS.md`.

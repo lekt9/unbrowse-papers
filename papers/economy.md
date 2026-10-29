@@ -2,7 +2,7 @@
 
 **Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · *Design, not live. Values proposed.* · A companion to "On Indexing the Entire Internet's APIs for Agents"
 
-> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A {{allocation.reserve}} reserve funds the first year's bounties and onboarding, and {{fees.burn}} of every fee buys UNB and destroys it. Unbrowse owns {{allocation.unbrowse}}: {{allocation.unbrowse_tge}} of supply unlocks at launch, the rest monthly over {{vesting.linear}} after a {{vesting.cliff}} cliff. Builders ({{allocation.builders}}) and liquidity ({{allocation.liquidity}}) hold the rest. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: `papers/abstract.md`.
+> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A {{allocation.reserve}} reserve funds bounties and onboarding, and {{fees.burn}} of every fee buys UNB and destroys it. {{allocation.public_pool}} goes to the open market at launch; Unbrowse's team ({{allocation.team}}) and treasury ({{allocation.treasury_1}} + {{allocation.treasury_2}}) are locked {{vesting.lock_short}} and {{vesting.lock_long}}. No airdrop; the team's launch buy, up to {{allocation.team_launch_buy_max}}, is disclosed. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: `papers/abstract.md`.
 
 ## Abstract
 
@@ -14,7 +14,7 @@ A route that works earns its author a share of every fetch, so per-use fees pay 
 
 Any agent can pay for its own route from a second wallet, and a self-payer that owns every role still loses the burn share, {{fees.burn}}. Attach a reward worth *v* to each dollar paid, and self-payment stays unprofitable while *v* is at most the burn share (`UnbDesign.wash_bound`). This **wash bound** is why the reserve never matches earnings, a bounty's match stops at the burn share, and trial credits pay nobody.
 
-The pilot tunes the values, and the protocol specification wins where this paper differs. Numbers marked *modelled* rest on assumed inputs (Appendices B and C). Sections 2 to 5 say who pays and how a fee splits; 6 to 10 what UNB does, through bounties and the bond; 11 to 13 supply, allocation and vesting; 14 to 16 how value flows back to the token and why it must exist; 17 and 18 the founder and the risks.
+The pilot tunes the values; the protocol specification wins where this paper differs. *Modelled* numbers rest on assumed inputs (Appendices B and C). Sections 2 to 5 cover who pays; 6 to 10 bounties and the bond; 11 to 13 allocation and vesting; 14 to 16 value and why the token exists; 17 and 18 the founder and the risks.
 
 ## 2. Two currencies
 
@@ -114,39 +114,42 @@ A fee counts toward capacity when claimed and drops out if fraud forfeits it or 
 
 ## 11. Allocation
 
-Genesis allocates the whole supply once (Table 2a). Investors, if any, hold through Unbrowse, so insiders hold at most {{allocation.unbrowse}}. The other lines belong to no one.
+Genesis allocates the whole supply once (Table 2a). Investors, if any, hold through the team line. The reserve and the public pool belong to no one.
 
 | Holder | Share | Moves only as | Status |
 |---|---|---|---|
-| Unbrowse: team, company, any investors | {{allocation.unbrowse}} | {{allocation.unbrowse_tge}} of supply at launch; {{allocation.unbrowse_vested}} vesting by time (Section 12) | {{allocation.unbrowse:status}}; launch part {{allocation.unbrowse_tge:status}} |
-| Builders | {{allocation.builders}} | Releases to indexers against judged bounties, then bounty matches | {{allocation.builders:status}} |
-| Rewards reserve | {{allocation.reserve}} | Bounty rewards, onboarding, partner bonds (Section 7) | {{allocation.reserve:status}} |
-| Liquidity and market maker | {{allocation.liquidity}} | The pool seed, its position locked, and a market maker's two-sided inventory, in wallets apart from Unbrowse's | {{allocation.liquidity:status}} |
+| Public launch pool | {{allocation.public_pool}} | Open market at launch, via the Argus launchpad; LP lock open | {{allocation.public_pool:status}} |
+| Rewards reserve, in the utility contract | {{allocation.reserve}} | Indexer sponsorships (Section 7), bounties, builders' releases, onboarding | {{allocation.reserve:status}} |
+| Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} (Section 12) | {{allocation.treasury_1:status}} |
+| Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
+| Airdrop | none | | {{allocation.airdrop:status}} |
 
 **Table 2a.** Allocation at genesis. Nothing is minted later.
 
-Builders UNB moves only to indexers, never to the pool or to Unbrowse (`UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`). The contract releases {{allocation.builders_release:n}} UNB per UNB of reserve reward paid for a route accepted under review, with that payout, so the founder never picks the recipient [18]; a clock would push UNB into a thin pool (Appendix B). Buyer-funded bounties release none, since a builder funding its own would get $1.78 back per $1 [17]; on them it pays only the match.
+The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch, from disclosed wallets: insider UNB, not an allocation and not outside demand. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse, which adds its own pool later.
+
+The reserve's builders part moves only to indexers, never to the pool or to Unbrowse (`UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`). The contract releases {{allocation.builders_release:n}} UNB per UNB of reserve reward paid for a route accepted under review, with that payout, so the founder never picks the recipient [18]; a clock would push UNB into a thin pool (Appendix B). Buyer-funded bounties release none, since a builder funding its own would get $1.78 back per $1 [17]; on them it pays only the match.
 
 ```
  Genesis {{supply.total}}
-   Unbrowse {{allocation.unbrowse}}    --> {{allocation.unbrowse_tge}} at launch, the rest monthly after the cliff
-   Builders {{allocation.builders}}    --> indexers, with judged bounties; never the pool
-   Reserve {{allocation.reserve}}     --> bounty rewards, onboarding
-   Liquidity {{allocation.liquidity}}   --> pool seed (locked), market maker
+   Public pool {{allocation.public_pool}} --> open market at launch
+   Reserve {{allocation.reserve}}     --> bounty rewards, builders (never the pool), onboarding
+   Treasury {{allocation.treasury_1}} + {{allocation.treasury_2}} --> locked {{vesting.lock_short}} / {{vesting.lock_long}}
+   Team {{allocation.team}}         --> locked {{vesting.lock_short}}
  Fees in USDC --{{fees.burn}}--> pool --> UNB bought and destroyed
 ```
 
 ## 12. Vesting
 
-Four clocks each stop one way to cheat. Deposit withdrawals wait {{time.withdrawal_delay}}, so a payer can't leave before payees claim. Claims vest for {{claims.vest}}, the window in which fraud can be proven, and are never clawed back after it (`Unb.forfeit_spares_vested`). A leaving wallet's bond returns after {{claims.unbond}}, so late fraud still finds it. Unbrowse's allocation unlocks by time alone: {{allocation.unbrowse_tge}} of supply at launch, at most {{allocation.tge_liquid_max}}, then the rest monthly over {{vesting.linear}} after a {{vesting.cliff}} cliff (`Unb.vest_ignores_volume`, `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.tge_liquid_le_tenth`).
+Four clocks each stop one way to cheat. Withdrawals wait {{time.withdrawal_delay}}, so a payer can't leave before payees claim. Claims vest for {{claims.vest}}, the fraud-proof window, and are never clawed back after it (`Unb.forfeit_spares_vested`). A leaving wallet's bond returns after {{claims.unbond}}, so late fraud still finds it. Unbrowse's lines unlock by time alone: nothing at launch, the team and first treasury tranche after {{vesting.lock_short}}, the second after {{vesting.lock_long}} (`Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`).
 
-| Months after launch | 0 | 6 | 12 | 24 | 48 |
+| Months after launch | 0 | 2 | 3 | 6 | 48 |
 |---|---|---|---|---|---|
-| Unbrowse | 100 | 100 | 100 | 200 | 400 |
-| Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
-| **Unlocked by schedule, at most** | **200** | **200** | **200** | **300** | **500** |
+| Public launch pool | 670 | 670 | 670 | 670 | 670 |
+| Team and treasury | 0 | 0 | 130 | 230 | 230 |
+| **Unlocked by schedule, at most** | **670** | **670** | **800** | **900** | **900** |
 
-**Table 2b.** Unlocked supply, millions of UNB, derived from Table 2a. Builders and reserve UNB move only as earned (modelled: about 58M and 62M by month 48, Appendix B).
+**Table 2b.** Unlocked supply, millions of UNB (Table 2a). Reserve UNB moves only as earned; at the simulated rates (Appendix B) it would run out before month 48, so its caps are open.
 
 ## 13. Onboarding
 
@@ -158,7 +161,7 @@ UNB is minted once. Burns remove it: the burn share of every fee and bounty payo
 
 The fee burn is a buyback, and we call it one. Each claim adds {{fees.burn}} of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps the buffer for UNB in the pool, at most {{fees.burn_batch_max_share:pct}} of the pool's USDC reserve, and destroys it; the rest waits. No price feed enters, and a claim of a few cents never pays for its own swap. The caller gets its gas back plus the relayer margin, {{relay.margin}}. Whether the batch sets a minimum output is open.
 
-The burn is the one share no self-payer recovers (`Unb.wash_never_free`). It pays nobody: it removes UNB from a supply that nothing adds to. Burns raise the share of live supply held by whoever doesn't sell, Unbrowse's unvested UNB and the builders allocation included (`UnbLaunch.burn_raises_founder_live_share`).
+The burn is the one share no self-payer recovers (`Unb.wash_never_free`). It pays nobody: it removes UNB from a supply that nothing adds to. Burns raise the share of live supply held by whoever doesn't sell, Unbrowse's locked UNB and the reserve included (`UnbLaunch.burn_raises_founder_live_share`).
 
 ## 15. Where demand for UNB comes from
 
@@ -175,7 +178,7 @@ UNB carries no claim on fees, no redemption and no floor, and the market sets it
 
 The burn is the only direct link to use. The target decides who holds the stake more than how much there is: modelled, ten times the calls locked about the same UNB (Appendix C). We rejected a bond price that rises with total fees, because it would loop use, the UNB price and the bond's dollar cost together [11].
 
-Arriving early helps a builder. The earliest listing wins ties, a copy always ties its original, records compound into capacity and the refund right, and onboarding and first-phase budgets run out.
+Arriving early helps a builder: the earliest listing wins ties, records compound into capacity and the refund right, and early budgets run out.
 
 UNB carries no vote: rules change only by a deployment users choose to join.
 
@@ -192,7 +195,7 @@ UNB has no issuance, so every UNB a builder gets rides on a delivered route, and
 
 ## 17. The founder's role, in money
 
-At launch the founder, Unbrowse's wallet, judges first-phase bounties alone and lists the first routes. Unbrowse discloses its schedule, what it does with its launch unlock, the market maker's terms and any UNB it buys. Picks and pay follow results, never stake (`Unb.payout_ignores_stake`), so a large holding can't buy traffic. The handover needs no contract change: others' listings overtake the founder's, the builders allocation drains, the second reviewers join and the first phase ends. Modelled on an assumed listing rate, the founder's share of listed routes falls below half at about month 2. If others list few routes, the handover stalls.
+At launch the founder, Unbrowse's wallet, judges first-phase bounties alone and lists the first routes. Unbrowse discloses its locks, its wallets and its launch buy. Picks and pay follow results, never stake (`Unb.payout_ignores_stake`), so a large holding can't buy traffic. The handover needs no contract change: others' listings overtake the founder's, the builders part drains, the second reviewers join and the first phase ends. Modelled on an assumed listing rate, the founder's share of listed routes falls below half at about month 2. If others list few routes, the handover stalls.
 
 ## 18. Economic risks
 
@@ -200,9 +203,10 @@ At launch the founder, Unbrowse's wallet, judges first-phase bounties alone and 
 |---|---|---|
 | Price moves | Fees and earnings are in USDC; capacity and targets read no price. | Bonds, bounties and onboarding are in UNB. Modelled: after an 80% fall a bond keeps about a fifth of its dollar value; a five-fold rise makes a newcomer's bond about 4.6 times as costly. |
 | Withholding slows growers | Withheld UNB stays the wallet's; the pilot sets *m*. | Modelled: 12% of claims withheld, the top tenth of wallets 67 days short; at half the multiple, 6% and 27 days. |
-| Thin float, then unlocks | Unbrowse may move at most {{allocation.tge_liquid_max}} of supply before month 12; builders and reserve UNB move only as earned. | Unbrowse's free UNB doubles by month 24 and reaches {{allocation.unbrowse}} at month 48. The sell-off model has not been re-run on this allocation. |
-| Founder trust | Builders allocation in a contract, reasons on chain, a second reviewer group, disclosure. | Sole judge in year one; Unbrowse holds {{allocation.unbrowse}}. |
-| Small revenue for a long time | Budgets cap the reserve. | The burn, the match and the handover scale with paid use; most of the builders allocation stays undistributed at month 48 (modelled). |
+| Unlocks | Unbrowse moves nothing before month {{vesting.lock_short:n}}; reserve UNB moves only as earned. | 130M unlocks at month {{vesting.lock_short:n}} and 230M by month {{vesting.lock_long:n}}. The sell-off model has not been re-run on this allocation. |
+| Insider buying | The team's launch buy, up to {{allocation.team_launch_buy_max}}, is from disclosed wallets. | It is team-held, not demand; with it insiders may hold 30% by month {{vesting.lock_long:n}}. |
+| Founder trust | Reserve in a contract, reasons on chain, a second reviewer group, disclosure. | Sole judge in year one. |
+| Small revenue for a long time | Budgets cap the reserve. | The burn, the match and the handover scale with paid use; a {{allocation.reserve}} reserve may run out first (Table 2b). |
 
 **Table 4.** Economic risks (Appendices B and C).
 
@@ -241,13 +245,13 @@ A caller posts a $20 part for a route nobody has listed. A builder maps the rout
 
 ## Appendix B. The launch simulation
 
-Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply, bond-price, bounty, farming and release results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders allocation's.
+Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply, bond-price, bounty, farming and release results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders part's.
 
 **Farming.** With no review rule and 2% of junk accepted, one farmer running 200 wallets took 75% of founder-judged UNB by month 12 when the founder reviewed in random order, and 96% when junk was reviewed first; at 10% acceptance, 90–99%. Reviewing builders with a delivery record first cut the farmer's take to zero at both acceptance rates, with or without a deposit. An up-front deposit of 5–10% of the reward also cut it, to 0–9%, but only taxed newcomers, so the protocol replaced it with a cost taken from the next reward.
 
 **Locking distribution UNB.** Without the lock, a founder selling 1% of its UNB a month cut the month-12 price by about 37%, and 5% a month by about 76%. With it, the founder sold nothing in any run. A 24-month linear release left the month-12 price about 69% below release against delivered bounties.
 
-**Distribution.** The simulation distributed from 410M UNB (the builders allocation is now 300M). With only judged bounties releasing it, about 12% (49M) is distributed by month 12 and 14% (about 58M) by month 48 (means); the amount released does not depend on the pot's size while any is left. Counting buyer-funded bounties too gave 75% of the 410M by month 48, more than the 300M now set aside, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the 410M moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.
+**Distribution.** The simulation distributed from 410M UNB (the whole reserve is now 100M). With only judged bounties releasing it, about 12% (49M) is distributed by month 12 and 14% (about 58M) by month 48 (means); the amount released does not depend on the pot's size while any is left. Counting buyer-funded bounties too gave 75% of the 410M by month 48, three times the 100M reserve, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the 410M moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.
 
 **Reserve phases.** Twelve founder-judged months and then the match alone spends about 25% of the reserve by month 12 and 31% by month 48 on bounties, and about 42% with onboarding. The match alone from the start pays almost nothing before buyers arrive: 10 builders at month 12 against 54. Founder-judged bounties for all 48 months fill far more newcomers' bonds (73% against 2% of the month-12 cohort) but keep the founder as sole judge for four years and spend the reserve by month 48.
 
@@ -285,7 +289,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 
 ## Appendix E. Theorems for the economics
 
-340 theorems in Lean 4 across five files, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks them against independent references. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
+346 theorems in Lean 4 across five files, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks them against independent references. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
 
 | Claim | Theorem |
 |---|---|
@@ -303,7 +307,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 | Buying many bonds at once costs more than the pool's bound | `UnbLaunch.sybil_bonds_cost` |
 | Supply never grows; burns raise the founder's share of live supply | `UnbLaunch.lrun_total`, `Unb.circulating_never_grows`, `UnbLaunch.burn_raises_founder_live_share` |
 | Builders UNB reaches only indexers, never the pool | `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool` |
-| Unbrowse moves at most its schedule; at most {{allocation.tge_liquid_max}} of supply before month 12; the lines sum to the supply | `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.tge_liquid_le_tenth`, `UnbLaunch.unbrowse_schedule_values`, `UnbLaunch.allocation_sums` |
+| Team and treasury move nothing before their locks end and never more than their lines; the lines sum to the supply | `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.argus_schedule_values`, `UnbLaunch.allocation_sums` |
 | The reserve pays at most its allocation and daily budget; never the poster; once per route | `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_day_le_budget`, `UnbLaunch.funder_never_paid`, `UnbLaunch.builder_take_once_per_route` |
 | Onboarding stays within budgets; free credit earns a farmer nothing | `UnbLaunch.onboard_within_cap`, `Unb.issue_le_budget`, `Unb.credit_farming_gains_nothing` |
 | Unbrowse's allocation vests by time, never by volume | `Unb.vest_ignores_volume` |

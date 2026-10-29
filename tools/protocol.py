@@ -207,8 +207,10 @@ def check():
             errs.append(f"params: {k} unit '{e.get('unit')}' not in {sorted(UNITS)}")
         if e.get("unit") == "share" and isinstance(e.get("v"), (int, float)) and not 0 <= e["v"] <= 1:
             errs.append(f"params: {k} is a share outside [0, 1]")
-        if isinstance(e.get("v"), str) and e.get("status") != "open":
+        if e.get("v") == "not set" and e.get("status") != "open":
             errs.append(f"params: {k} has no value but is not 'open'")
+        if isinstance(e.get("v"), str) and e.get("v") != "not set" and e.get("unit") != "text":
+            errs.append(f"params: {k} has a text value but unit '{e.get('unit')}'")
         for n in e.get("lean", []):
             if not lean_defined(n):
                 errs.append(f"lean: {k} names {n}, not defined in formal/")
@@ -222,13 +224,13 @@ def check():
     s = sum(P[f"bounty.{x}"]["v"] for x in ("builder", "burn", "platform"))
     if not same(s, 1.0):
         errs.append(f"params: bounty split sums to {s}")
-    s = sum(P[f"allocation.{x}"]["v"] for x in ("unbrowse", "reserve", "builders", "liquidity"))
+    s = sum(P[f"allocation.{x}"]["v"] for x in ("reserve", "treasury_1", "treasury_2", "team", "public_pool", "airdrop"))
     if not same(s, 1.0):
         errs.append(f"params: allocation sums to {s}")
-    if not same(P["allocation.unbrowse_tge"]["v"] + P["allocation.unbrowse_vested"]["v"], P["allocation.unbrowse"]["v"]):
-        errs.append("params: Unbrowse's TGE part + vesting part != its allocation")
-    if P["allocation.unbrowse_tge"]["v"] > P["allocation.tge_liquid_max"]["v"] + 1e-12:
-        errs.append("params: Unbrowse's TGE part above tge_liquid_max (tge_liquid_le_tenth)")
+    if P["allocation.airdrop"]["v"] != 0:
+        errs.append("params: allocation.airdrop must be 0 (spec §68.2 item 4)")
+    if not (P["vesting.lock_short"]["v"] < P["vesting.lock_long"]["v"]):
+        errs.append("params: vesting.lock_short must be shorter than vesting.lock_long")
     if not same(P["onboarding.writes_daily"]["v"] + P["onboarding.credits_daily"]["v"], P["onboarding.daily"]["v"]):
         errs.append("params: onboarding writes + credits != daily")
     if P["bounty.match_max"]["v"] > P["fees.burn"]["v"]:

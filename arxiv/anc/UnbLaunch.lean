@@ -8,9 +8,10 @@
   Sections 7-9 (proposed 27 October 2026, nothing adopted): the seat bond tied
   to the UNB its route's fees burned, starter bonds lent from the reserve, and
   the split between UNB earmarked for indexers and an own, time-vested part.
-  Since spec §65 (29 October 2026) the earmarked part is the builders
-  allocation, which nobody owns, and the own part is Unbrowse's 40%: 10% of
-  supply at the token launch, 30% by time (section 12).
+  Since spec §68 (29 October 2026) the earmarked part is the indexer-seeding
+  part of the 10% minting and rewards line, and the own lines are the team
+  (8%, locked 3 months) and the treasury (5% locked 3 months, 10% locked 6
+  months), nothing at the token launch (section 12).
 
   Values are not set yet (the launch simulation, `sim/launch-2026-10-27/`,
   proposes them), so every value is a parameter with the hypotheses it needs:
@@ -2581,8 +2582,8 @@ theorem estep_burned (V : Vest) (e : ESupply) (op : EOp) : e.burned ≤ (estep V
   cases op <;> simp only [estep] <;> (try split) <;> (try dsimp only) <;> omega
 
 /-- A launch allocation split: `earmarkBps` of it earmarked, the rest own.
-Generic; since spec §65 there is no such split of Unbrowse's 40% (the builders
-allocation is a separate line nobody owns). -/
+Generic; since spec §65 no insider line is split this way (under spec §68 the
+indexer-seeding part sits inside the minting and rewards line). -/
 def splitFounder (F earmarkBps : Nat) : Nat × Nat := (F * earmarkBps / 10000, F - F * earmarkBps / 10000)
 
 theorem splitFounder_total (F b : Nat) (h : b ≤ 10000) :
@@ -2782,34 +2783,41 @@ theorem dark_incumbent_eventually_loses (lcb : Nat → Nat → Nat) (c p u δ : 
     Nat.mul_le_mul_left _ (by omega)
   omega
 
-/-! ## 12. Unbrowse's 40%: 10% at TGE, 30% vesting (spec §65, adopted 29 Oct 2026)
+/-! ## 12. The Argus allocation (spec §68, 29 Oct 2026; replaces the §65 and §66 numbers)
 
-Unbrowse (team and company, any investors inside it) owns 40% of supply. 10%
-of supply unlocks at the token launch (TGE); the other 30% unlocks by time,
-nothing for 12 months and then linear over 36 (`unlockSched`, section 9). The
-other 60% is the rewards reserve (20%), the builders allocation (30%, the
-earmarked part of section 9) and liquidity and the market maker (10%); the last
-two are proposed sizes. Shares are basis points. -/
+Spec §68 replaces Unbrowse's 40% (10% at TGE, 30% vesting from a 12-month
+cliff), the 20% rewards reserve, the 30% builders allocation and the 10%
+liquidity line with the split agreed with the launch partner (Argus): minting
+and rewards 10% (locked in the utility contract; it also pays indexer seeding,
+and holds what section 9 calls the earmarked part and what sections 3 to 5 call
+the reserve), treasury 5% (locked 3 months) and 10% (locked 6 months), team 8%
+(locked 3 months), and the other 67% the public launch pool (proposed). There
+is no airdrop and nothing unlocks at TGE. Shares are basis points. Unbrowse's
+own lines are team and treasury, 23% in all. A lock of `L` months is a `Vest`
+with TGE part 0, cliff `L - 1` and duration 1: nothing before month `L`, all of
+it at month `L`. -/
 
 /-- **Unbrowse's unlocked amount never exceeds its schedule**: over any
-sequence of operations, what Unbrowse has released is at most the TGE part
-plus what has vested by the current month. -/
+sequence of operations, what a line has released is at most its TGE part
+plus what has vested by the current month. Holds for each of the team and
+treasury lines. -/
 theorem unbrowse_released_le_schedule (V : Vest) (ops : List EOp) (e : ESupply)
     (h0 : e.own = V.tge + V.total) (hr : e.released = 0) :
     (erun V e ops).released ≤ unlockSched V (erun V e ops).now :=
   (own_released_le_vested V ops e h0 hr).1
 
-/-- **Unbrowse never releases more than its 40%**. -/
-theorem unbrowse_le_allocation (S : Nat) (V : Vest) (ops : List EOp) (e : ESupply)
-    (hV : V.tge + V.total = S * 4000 / 10000)
+/-- **A line never releases more than its allocation** of `bps` basis points. -/
+theorem unbrowse_le_allocation (S bps : Nat) (V : Vest) (ops : List EOp) (e : ESupply)
+    (hV : V.tge + V.total = S * bps / 10000)
     (h0 : e.own = V.tge + V.total) (hr : e.released = 0) :
-    (erun V e ops).released ≤ S * 4000 / 10000 := by
+    (erun V e ops).released ≤ S * bps / 10000 := by
   have := (own_released_le_vested V ops e h0 hr).2.1; omega
 
-/-- **At most 10% of supply is liquid from Unbrowse's 40% at TGE, and until the
+/-- **At most 10% of supply is liquid from a line at TGE, and until its
 cliff**: with the TGE part at `tgeBps ≤ 1000` basis points of supply `S`,
-whatever Unbrowse has released at any month before the cliff, the TGE month
-included, is at most ⌊S · 1000 / 10000⌋, a tenth of supply. -/
+whatever the line has released at any month before the cliff, the TGE month
+included, is at most ⌊S · 1000 / 10000⌋. Under §68 every insider line has a
+TGE part of 0 (`locked_releases_nothing`). -/
 theorem tge_liquid_le_tenth (S tgeBps : Nat) (V : Vest) (ops : List EOp) (e : ESupply)
     (hb : tgeBps ≤ 1000) (ht : V.tge = S * tgeBps / 10000)
     (h0 : e.own = V.tge + V.total) (hr : e.released = 0)
@@ -2820,35 +2828,97 @@ theorem tge_liquid_le_tenth (S tgeBps : Nat) (V : Vest) (ops : List EOp) (e : ES
     Nat.div_le_div_right (Nat.mul_le_mul_left _ hb)
   omega
 
-/-- The adopted schedule on 1,000,000,000 UNB: 100M at TGE, 300M vesting from
-month 12 over 36 months. -/
-def adoptedVest : Vest := { tge := 100000000, total := 300000000, cliff := 12, dur := 36 }
+/-- A lock has vested nothing through its cliff month. -/
+theorem lock_sched_zero (V : Vest) (ht : V.tge = 0) (hd : V.dur = 1) (t : Nat)
+    (hc : t ≤ V.cliff) : unlockSched V t = 0 := by
+  simp only [unlockSched, treasuryVested, ht, hd]
+  by_cases h : t < V.cliff
+  · simp [h]
+  · have : t - V.cliff = 0 := by omega
+    simp [h, this]
 
-/-- **The adopted schedule's values**: Unbrowse may have released at most 100M
-UNB at TGE, month 6 and month 12; 200M at month 24; all 400M at month 48. -/
-theorem unbrowse_schedule_values :
-    unlockSched adoptedVest 0 = 100000000 ∧ unlockSched adoptedVest 6 = 100000000 ∧
-    unlockSched adoptedVest 12 = 100000000 ∧ unlockSched adoptedVest 24 = 200000000 ∧
-    unlockSched adoptedVest 48 = 400000000 := by decide
+/-- **A locked line releases nothing before its lock ends**: a line with no
+TGE part, cliff `L - 1` and duration 1 has released 0 UNB at every month up to
+`L - 1`, under any sequence of operations. -/
+theorem locked_releases_nothing (V : Vest) (ops : List EOp) (e : ESupply)
+    (ht : V.tge = 0) (hd : V.dur = 1)
+    (h0 : e.own = V.tge + V.total) (hr : e.released = 0)
+    (hc : (erun V e ops).now ≤ V.cliff) :
+    (erun V e ops).released = 0 := by
+  have h := (own_released_le_vested V ops e h0 hr).1
+  rw [lock_sched_zero V ht hd _ hc] at h
+  omega
 
-/-- **The four lines sum to the supply**: Unbrowse 4000 (TGE 1000 + vesting
-3000), reserve 2000, builders 3000, liquidity 1000 basis points; at
+/-- The team: 80M (8%) locked 3 months. -/
+def teamVest : Vest := { tge := 0, total := 80000000, cliff := 2, dur := 1 }
+/-- Treasury tranche 1: 50M (5%) locked 3 months. -/
+def treasury1Vest : Vest := { tge := 0, total := 50000000, cliff := 2, dur := 1 }
+/-- Treasury tranche 2: 100M (10%) locked 6 months. -/
+def treasury2Vest : Vest := { tge := 0, total := 100000000, cliff := 5, dur := 1 }
+
+/-- **The adopted schedules' values**: the team has nothing through month 2
+and 80M from month 3; treasury tranche 1 nothing through month 2 and 50M from
+month 3; tranche 2 nothing through month 5 and 100M from month 6. -/
+theorem argus_schedule_values :
+    unlockSched teamVest 0 = 0 ∧ unlockSched teamVest 2 = 0 ∧
+    unlockSched teamVest 3 = 80000000 ∧ unlockSched teamVest 48 = 80000000 ∧
+    unlockSched treasury1Vest 2 = 0 ∧ unlockSched treasury1Vest 3 = 50000000 ∧
+    unlockSched treasury2Vest 5 = 0 ∧ unlockSched treasury2Vest 6 = 100000000 ∧
+    unlockSched treasury2Vest 48 = 100000000 := by decide
+
+/-- **Unbrowse's unlocked UNB by month** (team plus both treasury tranches):
+nothing at TGE and through month 2, 130M (13% of supply) from month 3, all
+230M (23%) from month 6. -/
+theorem insiders_unlocked_values :
+    unlockSched teamVest 0 + unlockSched treasury1Vest 0 + unlockSched treasury2Vest 0 = 0 ∧
+    unlockSched teamVest 2 + unlockSched treasury1Vest 2 + unlockSched treasury2Vest 2 = 0 ∧
+    unlockSched teamVest 3 + unlockSched treasury1Vest 3 + unlockSched treasury2Vest 3 = 130000000 ∧
+    unlockSched teamVest 5 + unlockSched treasury1Vest 5 + unlockSched treasury2Vest 5 = 130000000 ∧
+    unlockSched teamVest 6 + unlockSched treasury1Vest 6 + unlockSched treasury2Vest 6 = 230000000 ∧
+    unlockSched teamVest 48 + unlockSched treasury1Vest 48 + unlockSched treasury2Vest 48 = 230000000 := by decide
+
+/-- **The team releases nothing before month 3** and never more than its 8%. -/
+theorem team_release_bounds (ops : List EOp) (e : ESupply)
+    (h0 : e.own = 80000000) (hr : e.released = 0) :
+    ((erun teamVest e ops).now ≤ 2 → (erun teamVest e ops).released = 0) ∧
+    (erun teamVest e ops).released ≤ 1000000000 * 800 / 10000 :=
+  ⟨fun hc => locked_releases_nothing teamVest ops e rfl rfl h0 hr hc,
+   unbrowse_le_allocation 1000000000 800 teamVest ops e (by decide) h0 hr⟩
+
+/-- **Treasury tranche 1 releases nothing before month 3** and never more than its 5%. -/
+theorem treasury1_release_bounds (ops : List EOp) (e : ESupply)
+    (h0 : e.own = 50000000) (hr : e.released = 0) :
+    ((erun treasury1Vest e ops).now ≤ 2 → (erun treasury1Vest e ops).released = 0) ∧
+    (erun treasury1Vest e ops).released ≤ 1000000000 * 500 / 10000 :=
+  ⟨fun hc => locked_releases_nothing treasury1Vest ops e rfl rfl h0 hr hc,
+   unbrowse_le_allocation 1000000000 500 treasury1Vest ops e (by decide) h0 hr⟩
+
+/-- **Treasury tranche 2 releases nothing before month 6** and never more than its 10%. -/
+theorem treasury2_release_bounds (ops : List EOp) (e : ESupply)
+    (h0 : e.own = 100000000) (hr : e.released = 0) :
+    ((erun treasury2Vest e ops).now ≤ 5 → (erun treasury2Vest e ops).released = 0) ∧
+    (erun treasury2Vest e ops).released ≤ 1000000000 * 1000 / 10000 :=
+  ⟨fun hc => locked_releases_nothing treasury2Vest ops e rfl rfl h0 hr hc,
+   unbrowse_le_allocation 1000000000 1000 treasury2Vest ops e (by decide) h0 hr⟩
+
+/-- **The four lines sum to the supply**: minting and rewards 1000, treasury
+500 + 1000, team 800, public launch pool 6700 basis points; at
 S = 1,000,000,000 the genesis amounts add up to S exactly. -/
 theorem allocation_sums :
-    4000 + 2000 + 3000 + 1000 = 10000 ∧ 1000 + 3000 = 4000 ∧
-    1000000000 * 4000 / 10000 + 1000000000 * 2000 / 10000 + 1000000000 * 3000 / 10000 +
-      1000000000 * 1000 / 10000 = 1000000000 := by decide
+    1000 + 500 + 1000 + 800 + 6700 = 10000 ∧
+    1000000000 * 1000 / 10000 + 1000000000 * 500 / 10000 + 1000000000 * 1000 / 10000 +
+      1000000000 * 800 / 10000 + 1000000000 * 6700 / 10000 = 1000000000 := by decide
 
-/-- **Builders UNB reaches only indexers**: section 9's earmarked part, now the
-builders allocation, ends + what went to indexers + what a fraud proof burned
-= what it started with (`earmarked_only_to_indexers`). -/
+/-- **Rewards UNB released to indexers reaches only indexers**: section 9's
+earmarked part, now the indexer part of the 10% rewards line, ends + what went
+to indexers + what a fraud proof burned = what it started with (`earmarked_only_to_indexers`). -/
 theorem builders_only_to_indexers (V : Vest) (ops : List EOp) (e : ESupply) :
     (erun V e ops).earmarked + emToIndexersTotal V e ops + emBurnedTotal V e ops = e.earmarked :=
   earmarked_only_to_indexers V ops e
 
-/-- **Builders UNB never fills the pool**: everything the pool receives is
+/-- **Rewards UNB never fills the pool**: everything the pool receives is
 other wallets' sells or Unbrowse's unlocked UNB (`pool_never_from_earmarked`),
-and no single step both lowers the builders allocation and fills the pool
+and no single step both lowers the rewards line's indexer part and fills the pool
 (`earmark_never_to_pool`). -/
 theorem builders_never_to_pool (V : Vest) (ops : List EOp) (e : ESupply) :
     (erun V e ops).pool + poolOutTotal V e ops
@@ -2920,7 +2990,13 @@ end UnbLaunch
 #print axioms UnbLaunch.unbrowse_released_le_schedule
 #print axioms UnbLaunch.unbrowse_le_allocation
 #print axioms UnbLaunch.tge_liquid_le_tenth
-#print axioms UnbLaunch.unbrowse_schedule_values
+#print axioms UnbLaunch.argus_schedule_values
+#print axioms UnbLaunch.insiders_unlocked_values
+#print axioms UnbLaunch.lock_sched_zero
+#print axioms UnbLaunch.locked_releases_nothing
+#print axioms UnbLaunch.team_release_bounds
+#print axioms UnbLaunch.treasury1_release_bounds
+#print axioms UnbLaunch.treasury2_release_bounds
 #print axioms UnbLaunch.allocation_sums
 #print axioms UnbLaunch.builders_only_to_indexers
 #print axioms UnbLaunch.builders_never_to_pool

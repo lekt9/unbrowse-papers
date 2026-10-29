@@ -1,6 +1,6 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§55 and §57–§67 (29 October 2026; §56 is proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§55 and §57–§68 (29 October 2026; §56 is proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
@@ -32,8 +32,8 @@
 | Website | the controller of a route's domain | serves its own API, unchanged | 30% of each detail fee on its domain, in escrow; 90% of its own execute price |
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
 | Relayer | anyone | submits signed protocol writes and pays their gas | gas at cost plus a margin |
-| Founder | one disclosed wallet, Unbrowse's | holds Unbrowse's allocation as it unlocks, lists routes, judges the first phase of reserve bounties | as any wallet, for work it does |
-| Rewards reserve | the reserve allocation | pays bounty rewards and onboarding, posts listing roots | nothing |
+| Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, judges the first phase of reserve bounties | as any wallet, for work it does |
+| Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards, onboarding and builders releases, posts listing roots | nothing |
 | Platform | Unbrowse | writes the open-source code; runs the canaries at first | 5% of each detail fee, 5% of each skill call and execute price |
 
 **R1.1** Contributor, skill author, server, relayer and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
@@ -50,9 +50,9 @@
 
 **R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` (10%), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
 
-**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns 40% of supply, of which it may move at most what has unlocked (R9.12). The founder posts and judges the reserve's bounties in their first phase (12 months). It holds no builders UNB and makes no call to release it: the Distribution contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §65.2; whitepaper §17)
+**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line (8% of supply) and the treasury (5% and 10%), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase (12 months). It holds no builders UNB and makes no call to release it: the Distribution contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
 
-**R1.9** The rewards reserve holds 20% of supply. It pays bounty rewards and onboarding within their budgets, lends partner bonds, and posts one listing root every 1 hour (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2; whitepaper §7 constitution)
+**R1.9** The rewards reserve holds 10% of supply. It pays bounty rewards and onboarding within their budgets, lends partner bonds, and posts one listing root every 1 hour (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2; whitepaper §7 constitution)
 
 **R1.10** The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. *(contract)* (whitepaper §17; spec §47.1 item two)
 
@@ -725,7 +725,7 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
 
-**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the builders allocation while it lasts, then from the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the reserve's builders part while it lasts, then from the rest of the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
 
 **R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
 
@@ -752,17 +752,17 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 ## 9. Supply, allocation and distribution
 
-This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, onboarding, partner bonds, the pool seed, vesting and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
+This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, onboarding, partner bonds, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
 
 | Term | Meaning |
 |---|---|
 | Genesis | The single mint of UNB at token launch. |
 | Pool | The UNB–USDC pool named in the Settlement contract (R9.27). |
-| Pool seed | UNB from the liquidity allocation placed in the pool at genesis. |
-| Unbrowse | The development company and its team, through one disclosed wallet (the founder's). Any investors hold through Unbrowse's allocation. |
-| Builders allocation | UNB that may reach only indexers, against judged bounties and as bounty matches. Nobody owns it. |
-| Indexer | Any wallet other than Unbrowse's, the reserve's, the builders allocation's and the pool. |
-| Rewards reserve | The allocation that pays bounty rewards and onboarding. |
+| Public launch pool | The allocation placed on the open market at genesis. |
+| Unbrowse | The development company and its team, through disclosed wallets (the founder's and the treasury's). Any investors hold through the team line. |
+| Builders part | The indexer-seeding part of the reserve: UNB that may reach only indexers, against judged bounties and as bounty matches. Nobody owns it. |
+| Indexer | Any wallet other than Unbrowse's, the reserve's and the pool. |
+| Rewards reserve | The minting and rewards allocation, locked in the utility contract: indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs, onboarding and the builders part. |
 
 ### 9.1 Supply
 
@@ -772,30 +772,34 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.2 Allocation at genesis
 
-**R9.3** Genesis allocates the whole supply, and nothing else is allocated later: *(contract)* (spec §65.2; `UnbLaunch.allocation_sums`)
+**R9.3** Genesis allocates the whole supply, and nothing else is allocated later: *(contract)* (spec §68.2; `UnbLaunch.allocation_sums`)
 
 | Holder | Share of supply | Terms |
 |---|---|---|
-| Unbrowse (team and company; investors inside) | 40% | 10% at genesis; 30% vests by time (R9.12) |
-| Rewards reserve | 20% | R9.14 to R9.26 |
-| Builders | 30% | Only to indexers (R9.5 to R9.9). PROPOSED size |
-| Liquidity and market maker | 10% | Pool seed and market-maker inventory (R9.4). PROPOSED size |
+| Rewards reserve (minting and rewards) | 10% | Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.26 |
+| Treasury, first tranche | 5% | Locked 3 months (R9.12) |
+| Treasury, second tranche | 10% | Locked 6 months (R9.12) |
+| Team (investors inside) | 8% | Locked 3 months (R9.12) |
+| Airdrop | 0% | None |
+| Public launch pool | 67% | The open market (R9.4). PROPOSED |
 
-**R9.4** The pool seed comes from the liquidity allocation and is placed in the pool at genesis. Its LP position is locked for not set; the length is OPEN (owner). The rest of the liquidity allocation is the market maker's two-sided inventory, held in wallets apart from Unbrowse's under a disclosed agreement; the market maker provides liquidity only and never generates volume. Unbrowse does not sell from the liquidity allocation. (spec §49.1a, §65.2 item 4)
+**R9.4** The public launch pool goes to the open market at genesis, launched on Argus launchpad, which runs it. Its LP lock is not set, OPEN (owner). Unbrowse adds its own liquidity pool later; when and how large is not set, OPEN (owner). Unbrowse does not sell from the public launch pool. There is no airdrop. (spec §49.1a, §68.2 items 4-5)
 
-### 9.3 The builders allocation
+**R9.4a** The team intends to buy up to 7% of supply on the open market at launch. Those buys are not an allocation: they are team-held, from disclosed wallets, disclosed under R11.6, and MUST NOT be presented as outside demand. They count as insider UNB wherever insiders are bounded. (spec §68.2 item 7)
 
-**R9.5** Builders UNB moves only to indexers, as bounty releases and matches. No call moves builders UNB to the pool, to Unbrowse or to any other wallet, and no operation moves UNB into it. *(contract)* (spec §49.1, §51.1 item 5, §65.2 item 4; `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
+### 9.3 The builders part
 
-**R9.6** Removed (spec §65). It set the founder's own stake at zero inside a founder allocation that was all earmarked for indexers; Unbrowse now owns its allocation (R9.12).
+**R9.5** The builders part is held apart inside the reserve; how much of the reserve it is is OPEN (spec §68.4). Builders UNB moves only to indexers, as bounty releases and matches. No call moves builders UNB to the pool, to Unbrowse or to any other wallet, and no operation moves UNB into it. *(contract)* (spec §49.1, §51.1 item 5, §68.2 item 1; `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
 
-**R9.7** Removed (spec §65). The team's stake is Unbrowse's allocation; how it divides between team, company and investors is a cap-table matter, not a protocol rule.
+**R9.6** Removed (spec §65). It set the founder's own stake at zero inside a founder allocation that was all earmarked for indexers; Unbrowse now owns its team and treasury lines (R9.12).
 
-**R9.8** Builders UNB is released to indexers only against judged work, never on a clock: 1 UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the builders allocation pays only the match (R8.17), within `m ≤ b` (R8.18). The Distribution contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
+**R9.7** Removed (spec §65). The team's stake is the team line (spec §68); how it divides between team, company and investors is a cap-table matter, not a protocol rule.
 
-**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the builders allocation moves only as matches. Whether judged bounties funded from it continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.builders_after_phase1`: not set). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+**R9.8** Builders UNB is released to indexers only against judged work, never on a clock: 1 UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the builders part pays only the match (R8.17), within `m ≤ b` (R8.18). The Distribution contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
 
-*Informative.* In the launch simulation, judged bounties released a small part of the old earmark by the end of the first phase and little after it (spec §55.2, §65.2, modelled); the release rate does not depend on the allocation's size while any is left.
+**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the builders part moves only as matches. Whether judged bounties funded from it continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.builders_after_phase1`: not set). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+
+*Informative.* At the launch simulation's modelled rates, builders releases plus the reserve's own rewards over the simulated four years exceed the 10% line, so the line runs out earlier than simulated; the derived caps are OPEN (spec §68.3).
 
 ### 9.4 Genesis seats
 
@@ -803,19 +807,19 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.11** Removed (spec §51). It handed genesis seats to indexers one for one; the handover is now measured by the founder's share of listed routes (R11.14).
 
-### 9.5 Unbrowse's allocation
+### 9.5 Unbrowse's lines
 
-**R9.12** Unbrowse's allocation unlocks as `U(t) = G + V(t)`, where `G` is 10% of supply, unlocked at genesis, and `V(t) = 0` for `t < c`, `V(t) = min(T, ⌊T·(t − c)/d⌋)` for `t ≥ c`, with `T` = 30% of supply, cliff `c` of 12 months and duration `d` of 36 months, counted in months from genesis. Unbrowse MUST NOT move more than `U(t)` by month `t`. Paid volume, price and usage are not inputs. Investor UNB comes out of this allocation and unlocks no faster. *(contract)* (spec §38.4, §65.2; whitepaper A24; `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.unbrowse_schedule_values`, `Unb.treasuryVested`, `Unb.vest_zero_before_cliff`, `Unb.vest_le_total`, `Unb.vest_monotone`, `Unb.vest_full_at_end`, `Unb.vest_ignores_volume`)
+**R9.12** The team and treasury lines unlock by locks: a line locked `L` months moves nothing before month `L` and may move all of itself from month `L`, counted from genesis. The team (8%) and the treasury's first tranche (5%) are locked 3 months; the second tranche (10%) is locked 6 months. Nothing unlocks at genesis. Paid volume, price and usage are not inputs. Investor UNB comes out of the team line and unlocks no faster. *(contract)* (spec §68.2; `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.argus_schedule_values`, `UnbLaunch.insiders_unlocked_values`, `Unb.vest_ignores_volume`)
 
-**R9.12a** `G` MUST NOT exceed 10% of supply, so before the cliff Unbrowse has at most that share of supply to move. *(contract)* (spec §65.2 item 3; `UnbLaunch.tge_liquid_le_tenth`)
+**R9.12a** Removed (spec §68). It capped Unbrowse's genesis unlock; nothing unlocks at genesis now.
 
 **R9.13** Removed (spec §66).
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders allocation is spent (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
+**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
 
-**R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, 20% of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_outflow_le_fifth`, `UnbLaunch.reserve_rewards_le_reserve`)
+**R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, 10% of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_rewards_le_reserve`)
 
 **R9.16** The reserve has no time limit. It ends when it is spent. Real UNB is never handed out free in the pilot; the pilot uses a test token (R11.4). (spec §42.1; whitepaper Annex E)
 
@@ -849,6 +853,8 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.28** The pool charges 4% on every swap, paid to liquidity providers in proportion to the liquidity they supply, falling to 3% once the network has 20,000 daily active agents. How daily active agents are counted, and by whom, is not specified. Whether the company instead takes a flat share of UNB volume (D-fee3) is OPEN (owner) (Annex C). (spec §33.1, §35.1, §40.3)
 
+**R9.28a** A trade tax of 4% on UNB trades is PROPOSED. It goes to Unbrowse, to fund the company. Whether it is the fee of R9.28 or on top of it is OPEN (owner). (spec §68.2 item 6)
+
 *Informative.* Buying `k` bonds of `N` UNB at once from a pool holding `x` UNB and `y` USDC costs more than `y·kN/(x − kN)`, however the purchase is split, while nobody else trades in between (`UnbLaunch.accepted_ge_bound`, `UnbLaunch.sybil_bonds_cost`, `UnbLaunch.split_buys_cost`).
 
 ### 9.10 The burn
@@ -876,9 +882,9 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.6** Stake never decides what a node is paid or which entry is picked. *(contract)* *(client)* (whitepaper §7; spec §30.2, §33.2; `Unb.payout_ignores_stake`)
 
-**R10.7** Unbrowse's allocation unlocks by time only: 10% of supply at genesis, at most 10%, and the rest after a cliff of 12 months and then 36 months linear, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §65.2; `Unb.vest_ignores_volume`, `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.tge_liquid_le_tenth`)
+**R10.7** Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after 3 months, the second tranche after 6 months, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §68.2; `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`)
 
-**R10.8** The builders allocation (30% of supply) moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §65.2; `UnbLaunch.builders_never_to_pool`)
+**R10.8** The reserve's builders part moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §68.2 item 1; `UnbLaunch.builders_never_to_pool`)
 
 **R10.9** The rewards reserve never matches earnings. Bounty rewards and the bounty match are not earnings (R8.20). *(contract)* (whitepaper §7; spec §42.1)
 
@@ -926,15 +932,15 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
-**R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the builders allocation and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
+**R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
 
 **R11.4** The pilot is closed. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). The test token is handed out freely; real UNB is not. (spec §38.4; whitepaper Annex E)
 
 **R11.5** The token launches only when all four gates of R11.8 hold, not on a date. At token launch UNB is minted once (R9.1) and the Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1; whitepaper §18)
 
-**R11.6** At token launch the following MUST be disclosed: Unbrowse's allocation, its unlock schedule and what it does with the part unlocked at genesis; the builders and liquidity allocations and their wallets; the locked liquidity position and the market maker's terms; the founder's routes and the entries it serves; and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5)
+**R11.6** At token launch the following MUST be disclosed: Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the launchpad's terms for the public launch pool and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2)
 
-**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), builders UNB is released against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
+**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), builders UNB is released from the reserve against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
 ### 11.2 Token gates
 
@@ -945,7 +951,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 - (c) a legal opinion covering at least the founder distribution and the buy-and-burn;
 - (d) the pilot measures of R11.10 reported, at least the first four.
 
-**R11.9** The legal opinion of R11.8(c) SHOULD also cover the pool seed, the pool fee, card payments, the market maker's terms, reserve-funded onboarding and bounty rewards, the securities exposure of Unbrowse's allocation and of the builders allocation distributed for work, the public description of UNB's value (spec §67), and automatic bot-challenge passing. (spec §48.3; whitepaper §17, §18)
+**R11.9** The legal opinion of R11.8(c) SHOULD also cover the public launch pool's seeding, the pool fee, card payments, the market maker's terms, reserve-funded onboarding and bounty rewards, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of the reserve's UNB distributed for work, the public description of UNB's value (spec §67), and automatic bot-challenge passing. (spec §48.3; whitepaper §17, §18)
 
 ### 11.3 Pilot measures
 
@@ -970,8 +976,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 **R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1; whitepaper §12, §17)
 
 - sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
-- holder of 40% of supply, 10% of it unlocked at genesis (R9.12);
-- operator of the liquidity allocation's pool seed, with its LP position locked (R9.4);
+- holder of the team line (8%) and the treasury (5% and 10%), all locked at genesis (R9.12), and of up to 7% bought at launch (R9.4a);
 - judge of the work that releases builders UNB, since only reviewed reserve bounties release it at the full rate (R9.8).
 
 **R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)
@@ -988,17 +993,17 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `supply.total` | 1,000,000,000 UNB | constant | 2026-10-14 | spec §7, §12 | fixed supply, minted once at launch |
 | `supply.minted_after_launch` | 0 UNB | constant | 2026-10-14 | spec §7 constitution | UNB minted after launch |
 | `supply.decimals` | not set | open | 2026-10-26 | spec Annex B | UNB decimals |
-| `allocation.unbrowse` | 40% | launch | 2026-10-29 | spec §65.2 item 1 | Unbrowse (team and company; any investors inside it): owned outright, unlocked over time |
-| `allocation.unbrowse_tge` | 10% | proposed | 2026-10-29 | spec §65.2 items 2-3 | Unbrowse's part unlocked at token launch: at most 10% of supply ('no more 10%', reading to be confirmed by the owner) |
-| `allocation.unbrowse_vested` | 30% | proposed | 2026-10-29 | spec §65.2 item 2 | Unbrowse's part that vests by time (vesting.cliff, then vesting.linear) |
-| `allocation.reserve` | 20% | constant | 2026-10-24 | spec §48.1, §65.2 item 4 | rewards reserve: bounty rewards, onboarding |
-| `allocation.builders` | 30% | proposed | 2026-10-29 | spec §65.2 item 4, §66 | builders allocation: released to indexers only against judged bounties, then as bounty matches (the old earmark's rules); nobody owns it |
-| `allocation.liquidity` | 10% | proposed | 2026-10-29 | spec §65.2 item 4 | liquidity and market maker: the pool seed (LP locked) and the market maker's inventory, in wallets apart from Unbrowse's (adviser range 5-10%) |
-| `allocation.tge_liquid_max` | 10% | launch | 2026-10-29 | spec §65.2 item 3 | most of Unbrowse's 40% that may be liquid at token launch, as a share of supply |
-| `allocation.builders_release` | 1 | proposed | 2026-10-28 | spec §49.1, §55.1 item 3, §65 | builders UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the builders allocation pays only their match) |
-| `allocation.builders_after_phase1` | not set | open | 2026-10-28 | spec §55.3 | whether judged bounties funded from the builders allocation continue after the first phase, judged with the second reviewer group |
-| `vesting.cliff` | 12 months | constant | 2026-10-26 | spec §38, A24, §65.2 item 2 | nothing of Unbrowse's vesting part unlocks before the cliff |
-| `vesting.linear` | 36 months | constant | 2026-10-26 | spec §38, A24, §65.2 item 2 | then monthly, linear, over this many months |
+| `allocation.reserve` | 10% | launch | 2026-10-29 | spec §68.2 item 1 | minting and rewards: locked in the utility contract; pays indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs itself, plus onboarding and indexer seeding (the old builders allocation's job); replaces the 20% reserve and the 30% builders allocation |
+| `allocation.treasury_1` | 5% | launch | 2026-10-29 | spec §68.2 item 2 | treasury, tranche 1: locked 3 months from genesis, then unlocked in full |
+| `allocation.treasury_2` | 10% | launch | 2026-10-29 | spec §68.2 item 2 | treasury, tranche 2: locked 6 months from genesis, then unlocked in full |
+| `allocation.team` | 8% | launch | 2026-10-29 | spec §68.2 item 3 | team (any investors inside it): locked 3 months from genesis, then unlocked in full |
+| `allocation.public_pool` | 67% | proposed | 2026-10-29 | spec §68.2 item 5 | public launch pool / open market: the rest of supply; launched on Argus and run by the launchpad (pool.seeding) |
+| `allocation.airdrop` | 0% | launch | 2026-10-29 | spec §68.2 item 4 | no airdrop: a discretionary one was rejected because without a standard rule it would read as the team airdropping to itself |
+| `allocation.team_launch_buy_max` | 7% | launch | 2026-10-29 | spec §68.2 item 7 | most of supply the team intends to buy on the open market at launch; not an allocation; team-held, wallets disclosed, never counted as outside demand |
+| `allocation.builders_release` | 1 | proposed | 2026-10-28 | spec §49.1, §55.1 item 3, §65, §68.2 item 1 | indexer-seeding UNB released from the minting and rewards line to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (they get only the match) |
+| `allocation.builders_after_phase1` | not set | open | 2026-10-28 | spec §55.3 | whether judged bounties funded from the indexer-seeding part continue after the first phase, judged with the second reviewer group |
+| `vesting.lock_short` | 3 months | launch | 2026-10-29 | spec §68.2 items 2-3 | lock on the team line and treasury tranche 1: nothing moves before this month, all of it may after |
+| `vesting.lock_long` | 6 months | launch | 2026-10-29 | spec §68.2 item 2 | lock on treasury tranche 2 |
 | `time.epoch` | 24 hours | launch | 2026-10-19 | spec §26 | one epoch; timing only |
 | `time.withdrawal_delay` | 2 epochs | constant | 2026-10-19 | spec Annex B | delay on deposit withdrawals |
 | `fees.contributor` | 55% | constant | 2026-10-27 | spec §47.2 | detail fee: the route's contributor |
@@ -1069,7 +1074,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `bounty.match_max` | 5% | proposed | 2026-10-27 | spec §42.4 | reserve match, at most this share of the UNB the bounty bought |
 | `bounty.phase1` | 12 months | launch | 2026-10-28 | spec §49.1 item 6 | founder-posted, founder-judged reserve bounties run this long |
 | `bounty.phase1_reward` | 50,000 UNB | launch | 2026-10-28 | spec §49.1 item 6 | phase-1 reward per accepted route |
-| `bounty.phase1_daily` | 137,000 UNB | launch | 2026-10-28 | spec §49.1 item 6 | phase-1 reserve spend per day, at most |
+| `bounty.phase1_daily` | 137,000 UNB | open | 2026-10-28 | spec §49.1 item 6, §68.3 | phase-1 reserve spend per day, at most; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3) |
 | `bounty.deposit` | 10% | launch | 2026-10-28 | spec §49.1 item 7, §63 | cost of a rejected submission, share of the bounty's reward, taken from the builder's next reserve reward and burned; nothing is posted up front (§63) |
 | `bounty.second_reviewers_by` | 12 months | launch | 2026-10-28 | spec §49.1 item 8 | a second reviewer group joins by this month |
 | `bounty.match_daily` | not set | open | 2026-10-27 | spec §42.3 | daily match budget |
@@ -1078,18 +1083,22 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `onboarding.daily` | 50,000 UNB | launch | 2026-10-28 | spec §50.1 item 4 | onboarding spend per day, in all |
 | `onboarding.writes_daily` | 35,000 UNB | launch | 2026-10-28 | spec §50.1 item 4 | of which sponsored first writes |
 | `onboarding.credits_daily` | 15,000 UNB | launch | 2026-10-28 | spec §50.1 item 4 | of which trial credits |
-| `onboarding.lifetime_cap` | 20,000,000 UNB | launch | 2026-10-28 | spec §50.1 item 4 | onboarding spend over the network's life (10% of the reserve) |
+| `onboarding.lifetime_cap` | 20,000,000 UNB | open | 2026-10-28 | spec §50.1 item 4, §68.3 | onboarding spend over the network's life; set at 10% of the old 20% (200M) reserve; old value kept, OPEN for the owner (§68.3) |
 | `onboarding.sponsored_writes` | 3 | launch | 2026-10-19 | spec §26 | sponsored writes per identity |
 | `onboarding.credit` | $0.10 | launch | 2026-10-19 | spec §26 | trial credit per identity |
 | `onboarding.credit_times` | 5 | launch | 2026-10-19 | spec §26 | trial credits per identity with proof of personhood |
 | `onboarding.eligibility_deposit` | $5.00 | launch | 2026-10-19 | spec §26 | deposit for trial credits, kept as the call deposit |
 | `onboarding.daily_alternative` | 20,000 UNB | open | 2026-10-28 | spec §50.1 | alternative onboarding budget per day under the same lifetime cap; halves the modelled price effect (OPEN for the owner) |
-| `partner.loan_cap` | 30% | launch | 2026-10-24 | spec §49.2 | partner bonds lent, at most this share of the reserve's launch allocation |
+| `partner.loan_cap` | 30% | open | 2026-10-24 | spec §49.2, §68.3 | partner bonds lent, at most this share of the reserve's launch allocation; set when the reserve was 200M (60M UNB); old value kept, OPEN for the owner (§68.3) |
 | `partner.idle_recall` | 14 epochs | launch | 2026-10-24 | spec §33 | a partner bond idle this long is recalled |
 | `pool.fee` | 4% | launch | 2026-10-24 | spec §33 | pool fee per trade |
 | `pool.fee_later` | 3% | launch | 2026-10-24 | spec §33 | pool fee from 20,000 daily active agents |
 | `pool.fee_later_agents` | 20,000 | launch | 2026-10-24 | spec §33 | daily active agents at which the fee falls |
-| `pool.seed_lock` | not set | open | 2026-10-28 | spec §49.1a, §65.5 | how long the pool seed's LP position (from the liquidity allocation) stays locked (sources say only 'locked') |
+| `pool.seed_lock` | not set | open | 2026-10-28 | spec §49.1a, §65.5, §68.4 | how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down |
+| `pool.seeding` | Argus launchpad | launch | 2026-10-29 | spec §68.2 item 5 | how the public launch pool (allocation.public_pool) is launched: on Argus, run by the launchpad (owner, 29 Oct 2026 21:33 SGT) |
+| `pool.own_lp` | not set | open | 2026-10-29 | spec §68.2 item 5, §68.4 | Unbrowse adds its own liquidity pool after launch; when, and how large |
+| `pool.trade_tax` | 4% | proposed | 2026-10-29 | spec §68.2 item 6 | trade tax on every UNB trade (launch partner's term); goes to Unbrowse (trade_tax_to); whether it is the pool fee above or on top of it is OPEN (§68.4) |
+| `pool.trade_tax_to` | Unbrowse | launch | 2026-10-29 | spec §68.2 item 6 | where the trade tax goes: to Unbrowse, to fund the company (owner, 29 Oct 2026 21:33 SGT) |
 | `agent.confirm_over` | $25.00 | client | 2026-10-19 | spec Annex B | payments above this need a confirmation in the node app |
 | `agent.confirm_timeout` | 5 minutes | client | 2026-10-19 | spec Annex B | an unanswered confirmation counts as declined |
 | `launch.gate_payers` | 50 | launch | 2026-10-28 | spec §50.1 item 3 | distinct outside paying wallets in one calendar month before the token |
@@ -1110,15 +1119,14 @@ Parameters and the Lean definitions and theorems in `formal/` that use them.
 
 | Parameter | Lean |
 |---|---|
-| `allocation.unbrowse` | `UnbLaunch.allocation_sums`, `UnbLaunch.unbrowse_le_allocation` |
-| `allocation.unbrowse_tge` | `UnbLaunch.tge_liquid_le_tenth`, `UnbLaunch.unbrowse_schedule_values` |
-| `allocation.unbrowse_vested` | `UnbLaunch.unbrowse_released_le_schedule` |
-| `allocation.reserve` | `UnbLaunch.reserve_outflow_le_allocation` |
-| `allocation.builders` | `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool` |
-| `allocation.tge_liquid_max` | `UnbLaunch.tge_liquid_le_tenth` |
+| `allocation.reserve` | `UnbLaunch.allocation_sums`, `UnbLaunch.reserve_outflow_le_allocation` |
+| `allocation.treasury_1` | `UnbLaunch.treasury1_release_bounds` |
+| `allocation.treasury_2` | `UnbLaunch.treasury2_release_bounds` |
+| `allocation.team` | `UnbLaunch.team_release_bounds`, `UnbLaunch.argus_schedule_values` |
+| `allocation.public_pool` | `UnbLaunch.allocation_sums` |
 | `allocation.builders_release` | `UnbLaunch.demandRelease` |
-| `vesting.cliff` | `Unb.treasuryVested`, `UnbLaunch.unbrowse_released_le_schedule` |
-| `vesting.linear` | `Unb.treasuryVested` |
+| `vesting.lock_short` | `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.locked_releases_nothing` |
+| `vesting.lock_long` | `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.locked_releases_nothing` |
 | `fees.contributor` | `Unb.split_conserves` |
 | `fees.server` | `UnbLaunch.failed_line_pays_nobody` |
 | `refund.min_lines` | `Unb.refundRight` |
@@ -1152,7 +1160,7 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | Parameter | What it is | Decided in |
 |---|---|---|
 | `supply.decimals` | UNB decimals | spec Annex B |
-| `allocation.builders_after_phase1` | whether judged bounties funded from the builders allocation continue after the first phase, judged with the second reviewer group | spec §55.3 |
+| `allocation.builders_after_phase1` | whether judged bounties funded from the indexer-seeding part continue after the first phase, judged with the second reviewer group | spec §55.3 |
 | `rating.rebuttal_window` | window for the shape-hash rebuttal (the simulation used 6 hours) | spec §47.1 item 4 |
 | `rating.escalation_start` | starting escalation bond for a re-run | spec §47.1 item 6 |
 | `rating.canary_penalty` | how long a payer that misreports a canary has its rating weight cut and is refused the refund right | spec §47.1, Annex B |
@@ -1163,11 +1171,15 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `bond.resize` | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides | spec §51.3 |
 | `liveness.reports` | who reports that an entry served nothing, and how many payers' reports it takes | spec §51.3 |
 | `privacy.relay` | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) | spec §51.3 |
+| `bounty.phase1_daily` | phase-1 reserve spend per day, at most; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3) (candidate: 137,000 UNB) | spec §49.1 item 6, §68.3 |
 | `bounty.match_daily` | daily match budget | spec §42.3 |
 | `bounty.deadline_range` | bounty deadline range | spec §42.3 |
 | `bounty.minimum` | minimum bounty | spec §42.3 |
+| `onboarding.lifetime_cap` | onboarding spend over the network's life; set at 10% of the old 20% (200M) reserve; old value kept, OPEN for the owner (§68.3) (candidate: 20,000,000 UNB) | spec §50.1 item 4, §68.3 |
 | `onboarding.daily_alternative` | alternative onboarding budget per day under the same lifetime cap; halves the modelled price effect (OPEN for the owner) (candidate: 20,000 UNB) | spec §50.1 |
-| `pool.seed_lock` | how long the pool seed's LP position (from the liquidity allocation) stays locked (sources say only 'locked') | spec §49.1a, §65.5 |
+| `partner.loan_cap` | partner bonds lent, at most this share of the reserve's launch allocation; set when the reserve was 200M (60M UNB); old value kept, OPEN for the owner (§68.3) (candidate: 30%) | spec §49.2, §68.3 |
+| `pool.seed_lock` | how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down | spec §49.1a, §65.5, §68.4 |
+| `pool.own_lp` | Unbrowse adds its own liquidity pool after launch; when, and how large | spec §68.2 item 5, §68.4 |
 | `launch.pilot_length` | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) | spec Annex E |
 | `routes.description_max` | description length limit, published with the ranking function | spec §25.3, Annex B |
 | `escrow.wait` | waiting period before a claimed domain's escrow is released to its wallet | spec A11, §27.8, Annex B |
@@ -1175,11 +1187,11 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 
 ### C.2 D-team: the team's share (settled 29 October 2026)
 
-Settled by spec §65: the team's share is Unbrowse's 40%, owned outright, 10% unlocked at genesis and the rest vesting by time (R9.12); any investors hold through it. The split between team, company and investors is a cap-table matter. Still OPEN (owner): the owner's reading of the words behind the genesis unlock (10% at most), and the sizes of the builders and liquidity lines (spec §65.5, §66). (spec §33.5, §40.3, §50.1, §65, §66)
+Settled by spec §68: the team line is 8%, locked 3 months, and the treasury 5% (locked 3 months) and 10% (locked 6 months); nothing unlocks at genesis (R9.12); any investors hold through the team line, a cap-table matter. The team may buy up to 7% on the open market at launch, disclosed (R9.4a). The trade tax goes to Unbrowse; the public launch pool runs on the Argus launchpad. Still OPEN (owner): whether the tax is the pool fee or on top of it, the LP lock, when and how large Unbrowse's own pool is, and the new values of the reserve-derived caps, which shrink with the reserve (spec §68.3, §68.4). (spec §33.5, §40.3, §50.1, §65, §66, §68)
 
 ### C.3 D-fee3: the company's share of UNB volume
 
-On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, bounty swaps, onboarding sales, cash-outs and trading, and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)
+On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, bounty swaps, onboarding sales, cash-outs and trading, and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the proposed 4% trade tax goes to Unbrowse, which is such a share; whether it replaces R9.28's fee to liquidity providers is OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)
 
 ### C.4 Onboarding at the alternative budget
 

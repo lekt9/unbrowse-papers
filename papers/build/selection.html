@@ -349,7 +349,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Why seats were dropped.</strong> Availability came out within 0.3 points with no attacker, and better for the market under heavy attack, because a dark entry drops out while captured seats keep coming back. Under seats a hash picked who served, whatever their record, so seizing seats was a path to sabotage. The market depends on relearning.</p>
 <p><strong>Limits.</strong> Read each row as "that share goes dark", not as equal-cost attacks. Host failures are independent. Copying and privacy are not modelled.</p>
 <h2 id="appendix-c-formal-statements">Appendix C. Formal statements</h2>
-<p>Lean 4, part of the 340 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
+<p>Lean 4, part of the 346 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
 <p><strong>The switch rule.</strong> A challenger's uses <code>us</code> each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound <code>lcb</code>, the incumbent's rate <code>r</code> and margin <code>δ</code>:</p>
 <p><code>switches lcb r δ us := r + δ &lt; lcb (countedPasses us) (countedUses us)</code></p>
 <p>and <code>defaultPick</code> returns the later listing if <code>switches</code> holds, else the earlier one.</p>

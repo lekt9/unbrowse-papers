@@ -15,10 +15,9 @@
 [supply]
 total_unb      = { v = 1_000_000_000, cls = "DOCUMENTED", src = "§12 Table 14" }
 pool_share     = { v = 0.50, cls = "DOCUMENTED", src = "§12 Table 14 (public pool)" }
-treasury_share = { v = 0.30, cls = "DECIDED", src = "spec §65 (29 Oct 2026): Unbrowse's vesting part, 30% of supply, 12-month cliff then 36 months linear (was the Draft 56 30% treasury)" }
-unbrowse_tge_share = { v = 0.10, cls = "DECIDED", src = "spec §65 (29 Oct 2026): Unbrowse's part unlocked at token launch, at most 10% of supply (reading of 'no more 10%' to be confirmed)" }
-builders_share = { v = 0.30, cls = "DECIDED", src = "spec §65 (29 Oct 2026, proposed size): builders allocation, released only against judged bounties and as matches" }
-reserve_share  = { v = 0.20, cls = "DOCUMENTED", src = "Annex B Draft 56: 20% rewards reserve (24 Oct 2026)", was = "0.10 (Draft 51)" }
+treasury_share = { v = 0.23, cls = "DECIDED", src = "spec §68 (29 Oct 2026, Argus): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months", was = "0.30 (spec §65: Unbrowse's vesting part, 12-month cliff then 36 months)" }
+team_launch_buy_share = { v = 0.07, cls = "DECIDED", src = "spec §68.2 item 7 (29 Oct 2026): the team intends to buy up to 7% of supply on the open market at launch; not an allocation; team-held and liquid, so it counts as insider UNB" }
+reserve_share  = { v = 0.10, cls = "DECIDED", src = "spec §68.2 item 1 (29 Oct 2026, Argus): minting and rewards, locked in the utility contract; also pays indexer seeding (replaces the 20% reserve and the 30% builders allocation)", was = "0.20 (Annex B Draft 56, 24 Oct 2026)" }
 launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV planning value, never public" }
 issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: no UNB minted after launch" }
 
@@ -99,8 +98,8 @@ upkeep_usd_route_month = { v = 0.67, cls = "UNMEASURED", lo = 0.1, hi = 5.0, set
 team_cost_month = { v = 15_000, cls = "DECIDED", src = "memory 24 Oct: team of 3 (owner-stated)" }
 
 [treasury]
-cliff_months   = { v = 12, cls = "DOCUMENTED", src = "A24" }
-linear_months  = { v = 36, cls = "DOCUMENTED", src = "A24" }
+cliff_months   = { v = 3, cls = "DECIDED", src = "spec §68 (29 Oct 2026): team and treasury tranche 1 unlock at month 3, tranche 2 at month 6; modelled as nothing before month 3 then linear to month 6 (exact from month 6; at months 3-5 between the step schedule's 130M and 230M)", was = "12 (A24, spec §65)" }
+linear_months  = { v = 3, cls = "DECIDED", src = "spec §68 (29 Oct 2026): see treasury.cliff_months", was = "36 (A24, spec §65)" }
 
 [reserve]
 spend_usd_24m  = { v = 51_000, cls = "DOCUMENTED", src = "§12: about $51k over 24 months" }
