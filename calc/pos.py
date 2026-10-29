@@ -12,9 +12,7 @@ def draft51_insiders(P, month, vested_only=True):
     """UNB each insider block could stake in month `month` under Table 14."""
     T = P["supply.total_unb"]
     tre = vested(P["supply.treasury_share"] * T, month, P["treasury.cliff_months"], P["treasury.linear_months"])
-    fdry_total = P["supply.fdry_share"] * T
-    fdry = fdry_total * min(1.0, max(0.0, (month - 6) / 6)) if vested_only else fdry_total
-    return {"treasury (vested, A24)": tre, "FDRY 10% (vests 6-12 mo)": fdry,
+    return {"treasury (vested, A24)": tre,
             "reserve 10%": P["supply.reserve_share"] * T, "LP (UNB side of the pool)": P["pool.depth_usd"] / P["supply.launch_price"]}
 
 

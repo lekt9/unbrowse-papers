@@ -7,8 +7,10 @@
 
   Sections 7-9 (proposed 27 October 2026, nothing adopted): the seat bond tied
   to the UNB its route's fees burned, starter bonds lent from the reserve, and
-  the founder's UNB split into a part earmarked for indexers and its own,
-  time-vested part.
+  the split between UNB earmarked for indexers and an own, time-vested part.
+  Since spec §65 (29 October 2026) the earmarked part is the builders
+  allocation, which nobody owns, and the own part is Unbrowse's 40%: 10% of
+  supply at the token launch, 30% by time (section 12).
 
   Values are not set yet (the launch simulation, `sim/launch-2026-10-27/`,
   proposes them), so every value is a parameter with the hypotheses it needs:
@@ -2326,16 +2328,19 @@ theorem book_on_ledger (R : LoanRules) (b : Book) (l : LSupply) (ev : BEv)
   | active w => simp [BEv.toOps, bstep, llrun, rewardsPaidL, hr, hl, hb]
   | day => simp [BEv.toOps, bstep, llrun, rewardsPaidL, hr, hl, hb]
 
-/-! ## 9. The founder's UNB split: earmarked for indexers, and its own (proposed 27 Oct 2026)
+/-! ## 9. Builders UNB and Unbrowse's own UNB (proposed 27 Oct 2026; re-read by spec §65, 29 Oct 2026)
 
-The founder's account is split in two. The **earmarked** part (free, or bonded
-in the founder's own seats) exists to reach indexers: it leaves only as a
-bounty reward to an indexer or by handing a bonded seat over to one (the bond
-becomes the new holder's). A fraud proof against a founder seat burns that
-seat's bond, as for any seat. The founder's **own** part vests like the
-treasury (`Unb.treasuryVested`: a cliff, then linear) and may be released, to
-the pool or to anyone, only as it vests. Other wallets trade, bond and burn as
-in section 1. No operation moves UNB into the earmarked part. -/
+Two accounts. The **earmarked** part is, since spec §65, the **builders
+allocation** (30% of supply, proposed): nobody owns it, and it exists to reach
+indexers. It leaves only as a bounty reward to an indexer or by handing a
+bonded seat over to one (the bond becomes the new holder's); a fraud proof
+against such a seat burns its bond, as for any seat. The **own** part is
+**Unbrowse's allocation** (40% of supply): a part `tge` unlocked at the token
+launch, the rest vesting like the old treasury (`Unb.treasuryVested`: a cliff,
+then linear); it may be released, to the pool or to anyone, only as it
+unlocks (`unlockSched`). Other wallets trade, bond and burn as in section 1.
+No operation moves UNB into the earmarked part. The names `em`, `own`,
+`earmarked` are kept from the 27 Oct proposal. -/
 
 structure ESupply where
   em : Nat          -- earmarked, free
@@ -2353,13 +2358,18 @@ def ESupply.earmarked (e : ESupply) : Nat := e.em + e.emBonded
 def ESupply.total (e : ESupply) : Nat :=
   e.em + e.emBonded + e.own + e.pool + e.indexers + e.bonded + e.burned
 
-/-- The own part's vesting: total, cliff and duration in months (the
-treasury's are 12 and 36). -/
+/-- The own part's unlock: `tge` at the token launch, then `total` vesting
+over `cliff` and `dur` months (spec §65: 10% and 30% of supply, 12 and 36). -/
 structure Vest where
+  tge : Nat
   total : Nat
   cliff : Nat
   dur : Nat
 deriving Repr
+
+/-- What the own part may have released by month `t`: the TGE part plus what
+has vested (`Unb.treasuryVested`). -/
+def unlockSched (V : Vest) (t : Nat) : Nat := V.tge + treasuryVested V.total V.cliff V.dur t
 
 inductive EOp
   | emReward (x : Nat)     -- earmarked → an indexer: a bounty reward
@@ -2375,7 +2385,7 @@ inductive EOp
 deriving Repr
 
 def ownOK (V : Vest) (e : ESupply) (x : Nat) : Prop :=
-  x ≤ e.own ∧ e.released + x ≤ treasuryVested V.total V.cliff V.dur e.now
+  x ≤ e.own ∧ e.released + x ≤ unlockSched V e.now
 
 instance (V : Vest) (e : ESupply) (x : Nat) : Decidable (ownOK V e x) := by
   unfold ownOK; exact inferInstance
@@ -2513,9 +2523,10 @@ theorem pool_never_from_earmarked (V : Vest) (ops : List EOp) : ∀ e : ESupply,
     simp only [erun, List.foldl_cons, poolOutTotal, poolInTotal] at *
     omega
 
-/-- The own part's invariant: own + released = its total, and released ≤ vested. -/
+/-- The own part's invariant: own + released = its allocation (TGE part plus
+vesting part), and released ≤ what has unlocked. -/
 def OwnInv (V : Vest) (e : ESupply) : Prop :=
-  e.own + e.released = V.total ∧ e.released ≤ treasuryVested V.total V.cliff V.dur e.now
+  e.own + e.released = V.tge + V.total ∧ e.released ≤ unlockSched V e.now
 
 theorem estep_own (V : Vest) (e : ESupply) (op : EOp) (h : OwnInv V e) : OwnInv V (estep V e op) := by
   obtain ⟨h1, h2⟩ := h
@@ -2533,7 +2544,10 @@ theorem estep_own (V : Vest) (e : ESupply) (op : EOp) (h : OwnInv V e) : OwnInv 
       exact ⟨by dsimp only; omega, hok.2⟩
     · exact ⟨h1, h2⟩
   | tick =>
-    exact ⟨h1, Nat.le_trans h2 (vest_monotone _ _ _ _ _ (Nat.le_succ _))⟩
+    refine ⟨h1, ?_⟩
+    simp only [unlockSched, estep] at h2 ⊢
+    have := vest_monotone V.total V.cliff V.dur e.now (e.now + 1) (Nat.le_succ _)
+    omega
   | _ x => simp only [estep]; split <;> exact ⟨h1, h2⟩
 
 theorem erun_own (V : Vest) (ops : List EOp) : ∀ e : ESupply, OwnInv V e → OwnInv V (erun V e ops) := by
@@ -2541,19 +2555,20 @@ theorem erun_own (V : Vest) (ops : List EOp) : ∀ e : ESupply, OwnInv V e → O
   | nil => intro e h; exact h
   | cons op ops ih => intro e h; exact ih _ (estep_own V e op h)
 
-/-- **The founder's own part follows the treasury's vesting**: starting with
+/-- **Unbrowse's own part follows its unlock schedule**: starting with
 nothing released, over any sequence, what has been released is at most what
-has vested (`Unb.treasuryVested`), so nothing before the cliff
-(`vest_zero_before_cliff`) and never more than its total (`vest_le_total`). -/
+has unlocked (`unlockSched`: the TGE part plus `Unb.treasuryVested`), never
+more than its allocation, and before the cliff never more than the TGE part
+(`vest_zero_before_cliff`). -/
 theorem own_released_le_vested (V : Vest) (ops : List EOp) (e : ESupply)
-    (h0 : e.own = V.total) (hr : e.released = 0) :
-    (erun V e ops).released ≤ treasuryVested V.total V.cliff V.dur (erun V e ops).now ∧
-    (erun V e ops).released ≤ V.total ∧
-    ((erun V e ops).now < V.cliff → (erun V e ops).released = 0) := by
+    (h0 : e.own = V.tge + V.total) (hr : e.released = 0) :
+    (erun V e ops).released ≤ unlockSched V (erun V e ops).now ∧
+    (erun V e ops).released ≤ V.tge + V.total ∧
+    ((erun V e ops).now < V.cliff → (erun V e ops).released ≤ V.tge) := by
   have h := erun_own V ops e ⟨by omega, by rw [hr]; exact Nat.zero_le _⟩
   refine ⟨h.2, by have := h.1; omega, fun hc => ?_⟩
   have := vest_zero_before_cliff V.total V.cliff V.dur _ hc
-  have := h.2; omega
+  have := h.2; simp only [unlockSched] at this; omega
 
 /-- Nothing moves UNB into the earmarked part, and the founder's own part
 never receives either. -/
@@ -2565,8 +2580,9 @@ theorem founder_parts_never_receive (V : Vest) (e : ESupply) (op : EOp) :
 theorem estep_burned (V : Vest) (e : ESupply) (op : EOp) : e.burned ≤ (estep V e op).burned := by
   cases op <;> simp only [estep] <;> (try split) <;> (try dsimp only) <;> omega
 
-/-- The founder's launch allocation split: `earmarkBps` of it earmarked, the
-rest its own. -/
+/-- A launch allocation split: `earmarkBps` of it earmarked, the rest own.
+Generic; since spec §65 there is no such split of Unbrowse's 40% (the builders
+allocation is a separate line nobody owns). -/
 def splitFounder (F earmarkBps : Nat) : Nat × Nat := (F * earmarkBps / 10000, F - F * earmarkBps / 10000)
 
 theorem splitFounder_total (F b : Nat) (h : b ≤ 10000) :
@@ -2578,9 +2594,9 @@ theorem splitFounder_total (F b : Nat) (h : b ≤ 10000) :
 Four rules.
 (a) A wallet takes a holder seat only with its full bond posted; listing needs
 none, so the zero-stake start (§38.3) stays for listing.
-(b) The founder's remaining 41% is all earmarked (`earmarkBps = 10000`): its
-own part is zero, so after the pool seed nothing of the founder's can reach the
-pool. The founder's personal stake comes from the treasury's team share.
+(b) Retired by spec §65 (29 Oct 2026): the founder's remaining 41% was all
+earmarked, with an own part of zero. Unbrowse now owns 40% outright, unlocked
+on a schedule (section 12); the builders allocation is a separate line.
 (c) Onboarding spends at most a daily budget, and at most a lifetime cap, of
 the reserve.
 (d) Withholding holders leave the ring for 1, 2, 4, 8, 16, then 32 epochs per
@@ -2610,19 +2626,7 @@ theorem seats_stake_ge (floor : Nat) :
     simp only [List.length_cons, Nat.succ_mul, sumN]
     omega
 
-/-! ### 10.2 The whole 41% earmarked -/
-
-theorem full_earmark_own_zero (F : Nat) : (splitFounder F 10000).2 = 0 := by
-  simp [splitFounder]
-
-/-- **With everything earmarked, the founder releases nothing, ever**: its own
-part starts at zero (vesting total zero), so over any sequence of operations
-nothing is released to the pool or to anyone (`own_released_le_vested`). -/
-theorem full_earmark_releases_nothing (V : Vest) (ops : List EOp) (e : ESupply)
-    (hv : V.total = 0) (h0 : e.own = 0) (hr : e.released = 0) :
-    (erun V e ops).released = 0 := by
-  have := (own_released_le_vested V ops e (by omega) hr).2.1
-  omega
+/-! ### 10.2 Retired by spec §65 (29 Oct 2026): `full_earmark_own_zero` and `full_earmark_releases_nothing` -/
 
 /-! ### 10.3 Onboarding budgets -/
 
@@ -2778,6 +2782,81 @@ theorem dark_incumbent_eventually_loses (lcb : Nat → Nat → Nat) (c p u δ : 
     Nat.mul_le_mul_left _ (by omega)
   omega
 
+/-! ## 12. Unbrowse's 40%: 10% at TGE, 30% vesting (spec §65, adopted 29 Oct 2026)
+
+Unbrowse (team and company, any investors inside it) owns 40% of supply. 10%
+of supply unlocks at the token launch (TGE); the other 30% unlocks by time,
+nothing for 12 months and then linear over 36 (`unlockSched`, section 9). The
+other 60% is the rewards reserve (20%), the builders allocation (30%, the
+earmarked part of section 9) and liquidity and the market maker (10%); the last
+two are proposed sizes. Shares are basis points. -/
+
+/-- **Unbrowse's unlocked amount never exceeds its schedule**: over any
+sequence of operations, what Unbrowse has released is at most the TGE part
+plus what has vested by the current month. -/
+theorem unbrowse_released_le_schedule (V : Vest) (ops : List EOp) (e : ESupply)
+    (h0 : e.own = V.tge + V.total) (hr : e.released = 0) :
+    (erun V e ops).released ≤ unlockSched V (erun V e ops).now :=
+  (own_released_le_vested V ops e h0 hr).1
+
+/-- **Unbrowse never releases more than its 40%**. -/
+theorem unbrowse_le_allocation (S : Nat) (V : Vest) (ops : List EOp) (e : ESupply)
+    (hV : V.tge + V.total = S * 4000 / 10000)
+    (h0 : e.own = V.tge + V.total) (hr : e.released = 0) :
+    (erun V e ops).released ≤ S * 4000 / 10000 := by
+  have := (own_released_le_vested V ops e h0 hr).2.1; omega
+
+/-- **At most 10% of supply is liquid from Unbrowse's 40% at TGE, and until the
+cliff**: with the TGE part at `tgeBps ≤ 1000` basis points of supply `S`,
+whatever Unbrowse has released at any month before the cliff, the TGE month
+included, is at most ⌊S · 1000 / 10000⌋, a tenth of supply. -/
+theorem tge_liquid_le_tenth (S tgeBps : Nat) (V : Vest) (ops : List EOp) (e : ESupply)
+    (hb : tgeBps ≤ 1000) (ht : V.tge = S * tgeBps / 10000)
+    (h0 : e.own = V.tge + V.total) (hr : e.released = 0)
+    (hc : (erun V e ops).now < V.cliff) :
+    (erun V e ops).released ≤ S * 1000 / 10000 := by
+  have h := (own_released_le_vested V ops e h0 hr).2.2 hc
+  have : S * tgeBps / 10000 ≤ S * 1000 / 10000 :=
+    Nat.div_le_div_right (Nat.mul_le_mul_left _ hb)
+  omega
+
+/-- The adopted schedule on 1,000,000,000 UNB: 100M at TGE, 300M vesting from
+month 12 over 36 months. -/
+def adoptedVest : Vest := { tge := 100000000, total := 300000000, cliff := 12, dur := 36 }
+
+/-- **The adopted schedule's values**: Unbrowse may have released at most 100M
+UNB at TGE, month 6 and month 12; 200M at month 24; all 400M at month 48. -/
+theorem unbrowse_schedule_values :
+    unlockSched adoptedVest 0 = 100000000 ∧ unlockSched adoptedVest 6 = 100000000 ∧
+    unlockSched adoptedVest 12 = 100000000 ∧ unlockSched adoptedVest 24 = 200000000 ∧
+    unlockSched adoptedVest 48 = 400000000 := by decide
+
+/-- **The four lines sum to the supply**: Unbrowse 4000 (TGE 1000 + vesting
+3000), reserve 2000, builders 3000, liquidity 1000 basis points; at
+S = 1,000,000,000 the genesis amounts add up to S exactly. -/
+theorem allocation_sums :
+    4000 + 2000 + 3000 + 1000 = 10000 ∧ 1000 + 3000 = 4000 ∧
+    1000000000 * 4000 / 10000 + 1000000000 * 2000 / 10000 + 1000000000 * 3000 / 10000 +
+      1000000000 * 1000 / 10000 = 1000000000 := by decide
+
+/-- **Builders UNB reaches only indexers**: section 9's earmarked part, now the
+builders allocation, ends + what went to indexers + what a fraud proof burned
+= what it started with (`earmarked_only_to_indexers`). -/
+theorem builders_only_to_indexers (V : Vest) (ops : List EOp) (e : ESupply) :
+    (erun V e ops).earmarked + emToIndexersTotal V e ops + emBurnedTotal V e ops = e.earmarked :=
+  earmarked_only_to_indexers V ops e
+
+/-- **Builders UNB never fills the pool**: everything the pool receives is
+other wallets' sells or Unbrowse's unlocked UNB (`pool_never_from_earmarked`),
+and no single step both lowers the builders allocation and fills the pool
+(`earmark_never_to_pool`). -/
+theorem builders_never_to_pool (V : Vest) (ops : List EOp) (e : ESupply) :
+    (erun V e ops).pool + poolOutTotal V e ops
+      = e.pool + (poolInTotal V e ops).1 + (poolInTotal V e ops).2 ∧
+    ∀ (e' : ESupply) (op : EOp),
+      ((estep V e' op).earmarked < e'.earmarked → (estep V e' op).pool = e'.pool) :=
+  ⟨pool_never_from_earmarked V ops e, fun e' op => (earmark_never_to_pool V e' op).1⟩
+
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
@@ -2829,7 +2908,6 @@ end UnbLaunch
 #print axioms UnbLaunch.earmark_never_to_pool
 #print axioms UnbLaunch.own_released_le_vested
 #print axioms UnbLaunch.seats_stake_ge
-#print axioms UnbLaunch.full_earmark_releases_nothing
 #print axioms UnbLaunch.onboard_within_cap
 #print axioms UnbLaunch.downF_le
 #print axioms UnbLaunch.down_month
@@ -2839,3 +2917,10 @@ end UnbLaunch
 #print axioms UnbLaunch.dark_incumbent_loses
 #print axioms UnbLaunch.dark_incumbent_eventually_loses
 #print axioms UnbLaunch.wash_route_and_server
+#print axioms UnbLaunch.unbrowse_released_le_schedule
+#print axioms UnbLaunch.unbrowse_le_allocation
+#print axioms UnbLaunch.tge_liquid_le_tenth
+#print axioms UnbLaunch.unbrowse_schedule_values
+#print axioms UnbLaunch.allocation_sums
+#print axioms UnbLaunch.builders_only_to_indexers
+#print axioms UnbLaunch.builders_never_to_pool

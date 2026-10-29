@@ -59,11 +59,11 @@ def s2_rows(seed=2026):
     return [dict(N=N, M=M, cost=M * GAS, cap=c, one=o) for N, M in S2_CASES for c, o in [capture_mc(rng, N, M)]]
 
 
-def s7_price(D, s, demand, months=9, fdry=100e6, p0=0.001, earner=0.8, reach=0.7):
+def s7_price(D, s, demand, months=9, block=100e6, p0=0.001, earner=0.8, reach=0.7):
     pool = Pool.at(p0, D, 0.0)
     for _ in range(months):
         pool.buy_usd(demand)
-        sell = fdry / months * s + (demand * reach * earner) / pool.price
+        sell = block / months * s + (demand * reach * earner) / pool.price
         pool.sell_unb(sell)
     return pool.price
 

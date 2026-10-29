@@ -3085,3 +3085,172 @@ The owner asked what this was.
 
 Protocol: R6.12, R6.22's informative note, R4.6, R4.8, new R4.32, R8.21, R1.7 and R6.18; new `fees.burn_batch_max_share` and `routes.optout_recheck`; `relay.margin` set; `bounty.deposit` redescribed; 00-intro. No Lean theorem changes (`Unb.capacity_monotone` holds). The calculator's capacity model is known drift. Then whitepaper Draft 63 (`CHANGES-v63.md` item 19), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
 
+
+## 64. How the papers are structured (owner, 2026-10-29; no rule or number changes)
+
+Owner, 29 Oct 2026: "the papers aren't structured well enough. Think of what technical people and investors want to see. Put what the token is used for, and the tokenomics simplified, as an abstract on top. Reference the best docs and papers."
+
+### 64.1 Done (structure only)
+
+1. **`papers/abstract.md`, *Unbrowse in one page*.** In order: what Unbrowse does; who pays and in what; what UNB is used for, one line per use; supply, allocation, unlocks, where fees go and why a token is needed, with one flow diagram; the top risks; what is TBD. Every number is a `params.toml` placeholder filled by `tools/paper.py`. README links to it at the top.
+2. **A "UNB in brief" block** (7 sentences) above the abstract of `whitepaper.md` and `economy.md`.
+3. **Whitepaper order:** problem (§1), model (§2), storage and discovery (§3), payment, selection, bounties, the token, the bond (§4–§8), governance and handover (§9, the Ostrom table moved here so it points back to rules already introduced), security and threat model (§10, with an attacker statement), evaluation (§11, one table of measured, modelled and proved results), limits (§12), conclusion. Modelled numbers moved out of the mechanism sections into §11 and the appendices.
+4. **Economy order:** who pays (§2–§5), what UNB does (§6 bounties, §7 reserve phases, §8–§10 bond, target, capacity), supply (§11–§13), value flow (§14–§15), risks (§16–§17).
+5. **`papers/STRUCTURE.md`:** the structure engineers and investors expect, the one chosen, and the paper or docs site each choice comes from, with links.
+
+### 64.2 Not decided (listed in the abstract as TBD; owner's call)
+
+The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget, minimum bounty and deadline range; judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
+
+### 64.3 Propagation
+
+`papers/abstract.md` (new), `papers/STRUCTURE.md` (new), `papers/whitepaper.md`, `papers/economy.md`, `papers/README.md`, `README.md`, rebuilt `papers/build/`. Protocol, proofs, calculator and arXiv unchanged: no rule or number moved.
+
+## 65. Unbrowse owns 40%, unlocked over time (owner, 2026-10-29; replaces §49.1a and §50.1 item 1)
+
+> Corrected by §66 (2026-10-29): the old token is abandoned, so the line this section set aside for its holders is gone and builders are 30%, not 25%. The tables and items below are restated with that correction.
+
+Owner, 29 Oct 2026: "tokenomics are wrong - should be 40% owned by us unlocked over time rmb some on tge etc refer to andrew seb - no more 10%".
+
+Andrew Seb, launch adviser (calls of 12, 20 and 23 Oct 2026, memory-index Unbrowse observations): about 40% in a developer wallet for incentives and holder compensation; 5–10% of supply for the market maker, held apart from the developer wallet; locks applied when the token leaves stealth.
+
+### 65.1 The gap
+
+§49.1a and §50.1 gave the founder 51%: a 10% pool seed plus 41% earmarked for indexers, with nothing of its own (`founder_own` 0); the team's stake came from a 29% treasury and investor line. The owner reads that as wrong on two counts: Unbrowse should own its share outright, and the 10% pool-seed line should go.
+
+### 65.2 Adopted
+
+1. **Unbrowse (the team and the company) owns 40% of supply.** It is Unbrowse's, not earmarked away. Investors, if any, sit **inside** this 40%: investor UNB comes out of Unbrowse's share and unlocks no faster than it. There is no separate treasury or investor line, so insiders hold at most 40% in all. How the 40% divides between team, company and investors is a cap-table matter.
+2. **The unlock: 10% of supply at the token launch (TGE), the other 30% by time:** nothing for 12 months, then monthly, linear, over 36 months. These are the treasury's existing cliff and duration (§38, A24); nothing in the spec argues for others. Usage, paid volume and price are not inputs.
+3. **"No more 10%" is read as two things.** (a) At most 10% of total supply is liquid at TGE from Unbrowse's 40%, so the TGE unlock is set at that ceiling. (b) The old 10% pool-seed line is gone as a separate founder line. **Unconfirmed: the owner must confirm this reading.** If "no more 10%" meant something else (for example, no 10% pool seed at all, with less unlocked at TGE), only `allocation.unbrowse_tge` and `allocation.unbrowse_vested` change.
+4. **The rest, 60%, is not Unbrowse's:**
+
+| Line | Share | Moves only as | Status |
+|---|---|---|---|
+| Rewards reserve | 20% | bounty rewards, onboarding, partner bonds (R9.14), unchanged | adopted (§48.1) |
+| Builders | 30% | releases to indexers against judged bounties, then bounty matches: the old earmark's rules (§49.1, §55), now in a contract nobody owns | proposed |
+| Liquidity and market maker | 10% | the pool seed (LP position locked) and the market maker's two-sided inventory, in wallets apart from Unbrowse's; never sold by Unbrowse | proposed; Andrew's range 5–10%, set at the top so pool depth matches the old 10% seed |
+
+Builders absorbs the remainder. The old earmark was 41% and the launch simulation released about 49M UNB by month 12 and 58M by month 48 under judged bounties only (S55, modelled), so 30% (300M) is not the constraint.
+
+5. **Retired:** `allocation.founder` (51%), `allocation.pool_seed` (10%), `allocation.earmarked` (41%), `allocation.founder_own` (0), `allocation.treasury` (29%); the Lean theorems `full_earmark_own_zero` and `full_earmark_releases_nothing`. D-team (Annex C.2) is settled: the team's share is Unbrowse's 40%.
+
+### 65.3 Unlocked supply by month (UNB, millions; scheduled lines exact, earned lines modelled)
+
+| Holder | TGE | 6 | 12 | 24 | 48 |
+|---|---|---|---|---|---|
+| Unbrowse: TGE part | 100 | 100 | 100 | 100 | 100 |
+| Unbrowse: vesting part | 0 | 0 | 0 | 100 | 300 |
+| Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
+| **Scheduled, at most** | **200** | **200** | **200** | **300** | **500** |
+| Rewards reserve, paid only as earned (modelled, §49.1 item 6) | 0 | – | – | – | about 62 |
+| Builders, released only as earned (modelled, S55) | 0 | – | about 49 | – | about 58 |
+
+The vesting part follows `treasuryVested(300M, 12, 36, t)`: 0 through month 12, then 8.33M a month, 100M at month 24, all 300M at month 48. Unbrowse's unlocked amount is 10% of supply from TGE to month 12, 20% at month 24 and 40% at month 48. "Unlocked" means Unbrowse may move it; it does not mean sold.
+
+### 65.4 Proved
+
+`formal/UnbLaunch.lean` §12: Unbrowse's released UNB never exceeds its schedule (TGE part plus `treasuryVested`) under any sequence of operations; before the cliff it never exceeds the TGE part; with the TGE part at most 10% of supply, nothing Unbrowse releases before month 12 exceeds 10% of supply; the adopted numbers give 100M, 100M, 100M, 200M and 400M at months 0, 6, 12, 24 and 48; the four lines sum to the supply. Monte Carlo L9 (now with a TGE part) and L10 (the adopted schedule).
+
+### 65.5 Open (owner)
+
+- Confirm the "no more 10%" reading (65.2 item 3).
+- Builders 30% and liquidity and market maker 10%: proposed sizes. Andrew's range for the market maker: 5–10%.
+- The pool seed's lock term (`pool.seed_lock`) and the market maker's terms.
+- What Unbrowse does with its TGE 10%, disclosed at launch (R11.6).
+- Investor terms inside the 40%.
+
+### 65.6 Propagation
+
+`protocol/params.toml` ([allocation], [vesting], [pool]), `protocol/spec/01-accounts.md`, `08-bounties.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `tools/protocol.py` sums; `formal/UnbLaunch.lean` §9, §10.2 retired, §12 added; `formal/UnbMonteCarlo.lean` L1, L9, L10; `formal/launch_defs.json`; `formal/README.md`; calc `supply.*`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `arxiv/anc/`; the X article draft; rebuilt PDFs.
+
+## 66. The old token is abandoned; builders are 30% (owner, 2026-10-29; corrects §65)
+
+Owner, 29 Oct 2026: "why's there fdry migration - we're abandoning it entirely".
+
+### 66.1 The gap
+
+§65 added a 5% line for holders of the old token (FDRY), paid from a snapshot. That was the drafting agent's error. It also reversed the 24 Oct decision (C4, §33) that already removed the old token's airdrop and allocation. The owner has not changed that decision.
+
+### 66.2 Adopted
+
+1. **FDRY is abandoned entirely.** There is no migration, airdrop, snapshot, swap bonus or any allocation to its holders, and none is planned. The old token is not touched.
+2. **The 5% moves to builders.** Builders go from 25% to 30%, still `proposed`. The rest of §65.2 is unchanged:
+
+| Line | Share | Status |
+|---|---|---|
+| Unbrowse (team and company; investors inside) | 40%: 10% at launch, 30% vesting (12-month cliff, then 36 months) | launch 40% as §65; the 10% reading unconfirmed |
+| Rewards reserve | 20% | adopted (§48.1) |
+| Builders | 30% | proposed |
+| Liquidity and market maker | 10% | proposed |
+
+3. **Retired:** `allocation.fdry`; rule R9.13 (a tombstone stays so rule numbers do not move); calc input `supply.fdry_share` (it stood at 0 before §65, and its Q11 insider block goes with it).
+
+### 66.3 Unlocked supply by month (UNB, millions)
+
+| Holder | TGE | 6 | 12 | 24 | 48 |
+|---|---|---|---|---|---|
+| Unbrowse | 100 | 100 | 100 | 200 | 400 |
+| Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
+| **Scheduled, at most** | **200** | **200** | **200** | **300** | **500** |
+| Rewards reserve, paid only as earned (modelled) | 0 | – | – | – | about 62 |
+| Builders, released only as earned (modelled, S55) | 0 | – | about 49 | – | about 58 |
+
+The builders pot is 300M. The launch simulation ran on an earlier 410M pot and released about 49M by month 12 and 58M by month 48; the rate does not depend on the pot's size while any is left, so the 300M is not the constraint.
+
+### 66.4 Proved
+
+`formal/UnbLaunch.lean` §12 `allocation_sums`: 4000 + 2000 + 3000 + 1000 = 10000 basis points; at S = 10⁹ the genesis amounts sum to S exactly (`decide`). The other §12 theorems do not depend on the builders' size.
+
+### 66.5 Open (owner)
+
+- Builders 30% and liquidity and market maker 10%: proposed sizes.
+- Everything still open in §65.5 except the old token's terms, which no longer exist.
+
+### 66.6 Propagation
+
+`protocol/params.toml` (`allocation.fdry` removed, `allocation.builders` 0.30), `protocol/spec/09-supply.md`, `11-launch.md`, `12-annex.md`, `tools/protocol.py`; `formal/UnbLaunch.lean` §12, `launch_defs.json`, `README.md` and the `arxiv/anc/` copy; calc `supply.fdry_share` and `supply.builders_share`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `SUBMISSION.md`; the X article draft; §65 corrected in place; rebuilt PDFs. Dated mentions of the old token in earlier sections of this log are history (its volume as a market reference, the C4 removal) and are not edited.
+
+## 67. Contradiction sweep; holding UNB to stake matters (owner, 2026-10-29; reverses the "holding earns nothing" framing, no rule or number changes)
+
+Owner, 29 Oct 2026: "review staging of unbrowse papers and remove any old contradictions". The same day the owner reversed the public framing that holding UNB earns nothing: holding UNB to stake (the bond) is important, and UNB can appreciate as usage grows.
+
+### 67.1 Adopted
+
+1. **No more "holding earns nothing".** Papers, abstract, README, the arXiv source, the X draft and the brand guide no longer say that holding UNB earns or pays nothing, that UNB "is not a yield", or that "pay never depends on stake". Holding UNB is how a wallet takes part: it is the bond.
+2. **UNB's value is explained through its mechanism.** Supply is fixed at genesis and only falls; 5% of every fee and bounty payout buys UNB and burns it; each listing wallet's bond target grows with the share of clean fees it earns (§57); bounties turn buyers' dollars into builders' UNB. So UNB can appreciate as paid use grows, and it can fall. No guaranteed return, no price target, no price floor, no price support.
+3. **Writing rule.** `README.md` and `papers/README.md` now read: "Explain UNB's value through its mechanism (stake, burn, fixed supply, use); no guaranteed returns or price targets." (was "No return, yield or price promises about UNB").
+4. **Unchanged.** Nothing is paid to holders for holding: no fee claim, no emissions, no dividend. R10.6 (stake never decides pay or pick) stays in the constitution, and the theorems `Unb.payout_ignores_stake`, `Unb.capacity_ignores_stake` and `Unb.pick_ignores_stake` keep their names; only the prose around them changed.
+5. **Caveat kept in the papers.** The bond target grows with a wallet's *share* of clean fees and reads no price (§57, `UnbShare.target_scale_free`). Total UNB locked follows the number of earning wallets and the bond price more than call volume (economy Appendix C, modelled: ten times the calls locked about the same UNB). Copy says "a wallet's bond grows with the fees it earns", never "bonds grow with total volume".
+6. **Counsel.** The 26 Oct legal research leaned partly on "holding alone earns nothing". The legal opinion of R11.8(c) now also covers the public description of UNB's value (R11.9).
+
+### 67.2 Contradictions removed
+
+| Class | Where | Old | Now |
+|---|---|---|---|
+| Holding earns nothing | economy brief, §14, §15, §16; whitepaper brief, §7; abstract; README; arXiv §7; X draft; brand guide (md, html) | "Holding UNB earns nothing", "not a yield", "pay never depends on stake", "where paying holders would be a yield" | Mechanism wording (67.1 item 2) |
+| Writing rule | `README.md`, `papers/README.md`, X draft header, brand guide "Never say" | No return, yield or price promises | 67.1 item 3 |
+| Settlement currency | brand guide (md, html, fee-split diagram) | "settled in UNB; the node converts" | Paid in dollars (USDC) (§41) |
+| Fee split | brand guide and `assets/diagram-fee-split.svg` | 60/30/5/5, holders 10% on a failed line | 55/30/5/5/5 (§47.2); a failed line under the refund right pays nobody |
+| Bond | brand guide | per-entry pledges ($1 listing, $0.10 holding) | one bond per wallet in UNB (§33, §57) |
+| Founder majority | spec R11.9, arXiv §9 Trust, `formal/README.md` | "a founder majority distributed for work" | Unbrowse's 40% and the builders allocation (§65, §66) |
+| Public sale | spec R11.9 | legal opinion covers "the public sale" | the pool seed (no sale in the §65/§66 allocation) |
+| Up-front bounty deposit | X draft | "each submission carries a 10% deposit" | nothing up front; 10% taken from the next reward (§63) |
+| Founder holds the set-aside UNB | X draft (three places) | founder holds and hands over the earmark | the builders allocation, which nobody owns, released by judged bounties (§65) |
+| Serving share status | X draft | serving share burned "(proposed)" | `fees.server` is constant (§51) |
+| Allocation history | `arxiv/SUBMISSION.md` | "the 51/20/29 allocation with the 41% earmark" as current | marked superseded by §65, §66 |
+| Theorem counts | README (335), economy App. E (335), whitepaper App. D (335, UnbLaunch 190), selection (309), `formal/README.md` (328, 335) | stale counts | 340 (81 + 19 + 19 + 195 + 26) |
+| Page counts | README | abstract "2 pages", whitepaper "13 pages" | from the rebuilt PDFs |
+| Spec status line | `protocol/spec/00-intro.md` | built from §57–§63 | §57–§67 |
+
+### 67.3 Superseded framings in this log
+
+The "holding UNB pays nothing" clause in the §33/§34 banners, C11 and §27.5, and the later lines that repeat it (§34 item 6, §41, §55, §57, §58 and others) are history. They are not edited; this section supersedes their public framing. The mechanism they describe (no passive stake-to-earn, no payout to holders) is unchanged.
+
+### 67.4 Why the token must exist
+
+`papers/economy.md` §16 and the abstract's "Why a token" now carry the argument: like Bitcoin's coin, UNB pays builders before revenue exists; dollars can't pay before revenue, leave builders owning part of the map, back a bond no issuer can freeze, or stop a fork taking the bonds and the market; the burn ties use to supply, as Ethereum's base-fee burn does.
+
+### 67.5 Propagation
+
+`papers/abstract.md`, `economy.md`, `whitepaper.md`, `selection.md`, `README.md`; `README.md`; `protocol/spec/00-intro.md`, `11-launch.md`; `arxiv/main.tex`, `SUBMISSION.md`; `notes/x-article-2026-10-27.md`; `formal/README.md`; `brand/brand-guide.md`, `brand-guide.html`, `assets/diagram-fee-split.svg`; rebuilt papers and spec. `protocol/params.toml` is unchanged: no number moved. `arxiv/main.pdf` is not rebuilt (no TeX on the build machine).

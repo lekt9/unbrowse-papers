@@ -1,6 +1,6 @@
 # Unbrowse economy calculator: report
 
-Generated 2026-10-27 from commit f6388e1 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-10-29 from commit 6a30995 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -8,7 +8,7 @@ Status comes from the UNDECIDED pass (calc/undecided.py): every input in params.
 
 Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 512 registry hosts (month 0 only; the API's 641-643 counts tools) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B hostnames) by the two-sided growth model fitted to prod telemetry (G1: published sites draw agents, agents' learns and paid calls add routes, routes break), or along the old logistic curve (M1). Every map-dependent question reports months 0, 6, 12, 24, 36, 48, 60 and the ceiling. The per-seat fee (`seats.fee_rule` = least, a proposal) is in R2, G2 and F1-F6. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 (Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, spec §39). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay byte-identical to the archived runs; the re-run questions use R(t).
 
-18 FIRM breaks, 2 FIRM depends, 15 FIRM holds, 30 UNDECIDED of 65 questions swept.
+19 FIRM breaks, 2 FIRM depends, 14 FIRM holds, 30 UNDECIDED of 65 questions swept.
 
 | id | question | verdict at defaults | status | settle first |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | Q5 | 'If they attack, it gets harder as they drive UNB up' | breaks | UNDECIDED | measure `seats.honest_seats` |
 | Q6 | Cold start as the map grows: who earns what, and does any claim pay its gas? | breaks (from month 7 as the map grows) | UNDECIDED | measure `flywheel.web_zipf_s` |
 | Q7 | USDC settlement plus a contribution ledger and a token trigger, vs UNB now | holds | FIRM holds |  |
-| S0 | Do the red team's S1-S8 numbers reproduce? | holds | FIRM holds |  |
+| S0 | Do the red team's S1-S8 numbers reproduce? | breaks | FIRM breaks |  |
 | S1 | Cold start, re-run at Draft 51's illustrative fee | depends on agents accepting a 100x higher fee (A10) | UNDECIDED | measure `market.agents` |
 | S2 | Key-share seat capture under Draft 51 (seat needs a payer record) | breaks | FIRM breaks |  |
 | S3 | Treasury unlock: faked milestone vs Draft 51 time vesting | holds | FIRM holds |  |
@@ -32,7 +32,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | S5 | Free-riding by fail-marking under the earned refund right | breaks | FIRM breaks |  |
 | S6 | UNB falls 80%: pledge re-trigger under Draft 51 | breaks | FIRM breaks |  |
 | S6b | Unbonding sell wall, after a crash and after a pump | breaks | UNDECIDED | decide `pool.depth_usd` |
-| S7 | FDRY airdrop sell pressure with Draft 51's 6-12 month vest | depends on paid demand above ~$10k/month | FIRM depends |  |
+| S7 | Sell pressure from 100M UNB vesting over 6-12 months (Draft 51 sizes) | depends on paid demand above ~$10k/month | FIRM depends |  |
 | S8 | Listing priority race under Draft 51 | holds | FIRM holds |  |
 | E0 | Do E1-E9 reproduce? | holds | not swept (slow) |  |
 | E1 | Selection and breakage under Draft 51 (exploration only on gaps, verified complaints) | holds | FIRM holds |  |
@@ -61,7 +61,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | Q8 | pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | breaks at $50,000 of seat stake; depends on honest seat stake >= $84,491 | UNDECIDED | measure `pos.honest_stake_usd` |
 | Q9 | Map-copy value as the map grows, and the seat stake that makes copying it unprofitable | holds | UNDECIDED | measure `flywheel.routes_per_contributor_month` |
 | Q10 | Rented stake: lending market and liquid staking | holds | UNDECIDED | measure `flywheel.routes_per_contributor_month` |
-| Q11 | Insider capture: treasury, FDRY, reserve and LP staking seats | breaks without the insider ban | UNDECIDED | measure `pos.honest_stake_usd` |
+| Q11 | Insider capture: treasury, reserve and LP staking seats | breaks without the insider ban | UNDECIDED | measure `pos.honest_stake_usd` |
 | Q12 | Withholding under an inactivity leak vs Draft 51 benching | holds (bench + leak) | FIRM holds |  |
 | Q13 | Slow accumulation and dump-then-stake against pos_seats | breaks | UNDECIDED | measure `pool.panic_follow` |
 | Q14 | Start small: security over 24 months when seat stake is only earned UNB | depends on agents: first month 1,000: 1, 10,000: 1, 100,000: 1 | UNDECIDED | measure `flywheel.routes_per_contributor_month` |
@@ -120,7 +120,7 @@ Each row: the knob, its default, the value where the question's threshold is cro
 | N4 TWAP manipulation of dollar anchors | `pool.depth_usd` | 100000 | 343,484 | above | 10000 to 1e+07 |
 | Q8 pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | `pos.honest_stake_usd` | 50000 | 84,491 | above | 10000 to 1e+08 |
 | Q8 pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes | `pos.unbond_epochs` | 30 | 329 | above | 0 to 365 |
-| Q11 Insider capture: treasury, FDRY, reserve and LP staking seats | `pos.honest_stake_usd` | 50000 | 3,386,451 | above | 10000 to 1e+09 |
+| Q11 Insider capture: treasury, reserve and LP staking seats | `pos.honest_stake_usd` | 50000 | 3,386,451 | above | 10000 to 1e+09 |
 | Q13 Slow accumulation and dump-then-stake against pos_seats | `pool.panic_follow` | 0.5 | 0.4617 | below | 0 to 2 |
 | Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 36,143 | below | 1000 to 1e+06 |
 | Q13 Slow accumulation and dump-then-stake against pos_seats | `pos.honest_stake_usd` | 50000 | 71,612 | above | 1000 to 1e+06 |
@@ -140,7 +140,7 @@ Found while building (registered as N1-N4 and in the Draft 51 re-runs):
 - **N4 TWAP manipulation of dollar anchors.** Doubling the price takes buying 41% of the pool's USDC; held for an epoch and sold back it costs $2,911 at $100,000 depth (fees only, if nobody trades against it; arbitrage makes it dearer). Doubling TWAP halves every UNB pledge requirement and doubles what a dollar of relayer pay buys in UNB.
 - **Q4 Bond = k x trailing 30-day UNB earnings, all in UNB.** Only if contributors never reprice. With fees in UNB and no repricing the ratio never moves (1.00) and nothing is withheld (0 days). But the paper's answer to a crash is repricing, and once contributors restore their dollar income the trailing UNB earnings jump 5x, the bond is short again for 49 days at half pay, and bond/gain dips to 0.22 (dollar-anchored Draft 51: 60 days, 0.26). With USD-quoted buyers it is the same (49 days) and it is countercyclical in UNB: 5.0x the UNB is locked after the crash. k must be about 4.9 months of earnings (paper: 1) to keep the ratio above 1 through the crash, and a bigger k is short for longer.
 - **S6b Unbonding sell wall, after a crash and after a pump.** After -80% and half the contributors leaving, $70,000 unlocks into a $100,000 pool: a further 65% fall if sold at once. New: after a 5x pump, dollar-anchored pledges need a fifth of the UNB, so $2,800,000 of UNB is released 30 epochs later into a pool about $223,607 deep: a 99% fall if sold. The pledge rule sells the top.
-- **P4 Is the rewards reserve big enough, and is selling it 'a small sale'?.** At a $1M FDV the reserve is worth $100k and the budgets use about half. At an FDRY-like $172k FDV it is worth $17k: the budgets scale down to a third. Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'.
+- **P4 Is the rewards reserve big enough, and is selling it 'a small sale'?.** At a $1M FDV the reserve is worth $100k and the budgets use about half. At a $172k FDV (a small launch) it is worth $17k: the budgets scale down to a third. Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'.
 - **Q3 Can locked, issued starter grants secure early routes?.** No. To deter a $20.00 fraud on a never-paid route the grant must be worth at least $40.00 when it unlocks; any grant worth more than one extra identity is farmed. An identity with a record costs $0.04 when the record is self-paid (own routes, own 3 domains, own holders lose nothing, A16) and $0.24 when paid to others; only personhood ($5.04) leaves a window. A grant that never unlocks costs the attacker nothing to burn, so it secures nothing.
 
 Found while modelling pos_seats (Q8-Q14) and the analysis run's questions (X1-X4):
@@ -195,11 +195,10 @@ Found by sweeping split x fee x pool depth (48 combinations) over every fast que
 | Annex D 'Funding development' | "the pool fee yields at most about $10k a month at $1M a month" | $9,000 at $1M with 80% of payouts cashed out; $10,000 if all are. | P5 | holds |
 | §7 constitution (permanent) vs Annex D split forks | "every failed line pays the holders' share" | Under 60/30/5/5 or 60/35/5 the holders' share is zero, so the permanent rule pays nothing and E6 finds no holders. 55/30/5/5/5 (adopted, spec §47.2) pays them 5% of every failed line. | N2 | holds under 55/30/5/5/5; conflicts with the 60/30/5/5 and 60/35/5 forks |
 | §9 'An entry short of its pledge keeps earning' | "a route earning steadily from nothing meets its pledge in about two months" | Pledge = 30 days of earnings, filled at half of each day's claim: 60 days. | Q4 | holds |
-| Annex B Supply; §12 Table 14 | "10% FDRY airdrop (vested 6 to 12 months)" | Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; S7 shows its sell pressure is set by paid demand, not vest length. | S7 | drift between paper and decision log |
 | Memory 26 Oct PoS proposal (not in the paper) | "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with the network" | Capital yes: the attacker must match the honest stake ($50,000 at default). Loss no: reading is not slashable, so it loses $5,918. CoC/PfC >= 1.5 needs 7.5x the map's rebuild value, which grows with the map: $9.71 / $6,991 at month 60, $293,829 / $217,779,173 at the ceiling (scripted / model-driven); the default $50,000 falls short from never (to month 1,200) / never (to month 1,200). For a static month-0 map earned-only stake first reaches it in month (1,000 agents: 1, 10,000 agents: 1, 100,000 agents: 1). | Q8, Q9, Q14 | true for capital, false for loss: reading is not slashable, and a fixed stake loses to a map that grows toward the indexable web |
 | §13 ring placement | "a ring position is fixed at H(agentId), so an identity cannot be ground close to a route it wants" | ERC-8004 agentId is sequential registry counter (not chosen, not offline-grindable); register-and-discard still reads a chosen route in 217 registrations, $1.30 with paid writes (7676.07 / 10.36x the measured rebuild cost, scripted / model-driven). | R1 | partly contradicted: not offline, but online grinding is bounded only by write cost |
 | Memory / spec §39 working figure (not in the paper) | "the map is worth about $100k to copy" | Rebuild cost bounds it and it is not one number: the map grows, so its value (scripted / model-driven) is $0.11 / $81.03 at month 0, $1.29 / $957.79 at month 60 and $46,270 / $34,294,075 at the indexable-web ceiling; $100k was a placeholder. | Q9 | contradicted as a fixed figure (placeholder; the measured value is a curve over time) |
-| §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%, FDRY 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 98.8% of routes; even at month 0 the reserve and LP alone take 97.7%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
+| §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 98.8% of routes; even at month 0 the reserve and LP alone take 97.7%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
 | Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper) | "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake" | holds; holds. | F1-F6 | true for the map, false for security early: earned stake trails the map for years and the middle depends on momentum |
 | Memory 26 Oct agreed direction (not yet in the paper) | "bought, locked UNB for key-share seats" | 200 seats at $10.00 cost $2,604 bought in one day from a $10k pool, $2,084 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $961.68 once the bond is sold back. | Q5, N3 | would not reach the $10k target at launch depth |
 
@@ -884,11 +883,11 @@ Source: chat 26 Oct
 
 **Metric.** lines that differ. **Pass threshold:** 0.
 
-**Result.** 117 lines recomputed, 0 differ from the recorded output (S2 uses the same seed 2026 and the same ring sampler; the rest are closed forms).
+**Result.** 117 lines recomputed, 3 differ from the recorded output (S2 uses the same seed 2026 and the same ring sampler; the rest are closed forms).
 
-**Verdict at defaults: holds.**
+**Verdict at defaults: breaks.**
 
-**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+**Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
 Unmeasured inputs it reads (97 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
@@ -956,7 +955,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 **Assumptions.**
 - `treasury.cliff_months` = 12 (A24)
 - `treasury.linear_months` = 36 (A24)
-- `supply.treasury_share` = 0.3 (§12 Table 14)
+- `supply.treasury_share` = 0.3 (spec §65 (29 Oct 2026): Unbrowse's vesting part, 30% of supply, 12-month cliff then 36 months linear (was the Draft 56 30% treasury))
 - `supply.total_unb` = 1000000000 (§12 Table 14)
 
 **Metric.** UNB unlocked by fake volume. **Pass threshold:** 0.
@@ -1075,9 +1074,9 @@ Unmeasured inputs it reads (97 swept): `pool.depth_usd`.
 Settle it first: decide `pool.depth_usd`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
-### S7. FDRY airdrop sell pressure with Draft 51's 6-12 month vest
+### S7. Sell pressure from 100M UNB vesting over 6-12 months (Draft 51 sizes)
 
-**Question.** Re-run S7 with the paper's 6 and 12 month vests (S7 used 9).
+**Question.** Re-run S7 with 6 and 12 month vests (S7 used 9). A stress test of a block size, not a plan.
 
 **Assumptions.**
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k)
@@ -1107,7 +1106,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 **Status: FIRM depends.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
 Unmeasured inputs it reads (97 swept): none.
-Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py; memory 24 Oct says the airdrop was dropped, the paper still has it
+Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py; no such block is planned
 
 ### S8. Listing priority race under Draft 51
 
@@ -1445,7 +1444,7 @@ Source: §9, A18
 
 **Metric.** price fall from 24 months of sponsorship sales with no buyers. **Pass threshold:** < 10% to call it small.
 
-**Result.** At a $1M FDV the reserve is worth $100k and the budgets use about half. At an FDRY-like $172k FDV it is worth $17k: the budgets scale down to a third. Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'.
+**Result.** At a $1M FDV the reserve is worth $100k and the budgets use about half. At a $172k FDV (a small launch) it is worth $17k: the budgets scale down to a third. Selling $36,210 of UNB for gas over 24 months into a $100,000 pool with no offsetting buyers moves the price 46%; the paper calls it 'a small sale'.
 
 | launch FDV | reserve value | budgets as share | reserve after -80% |
 |---|---|---|---|
@@ -2012,14 +2011,14 @@ Unmeasured inputs it reads (97 swept): `attack.hold_months`, `flywheel.agent_mar
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 
-### Q11. Insider capture: treasury, FDRY, reserve and LP staking seats
+### Q11. Insider capture: treasury, reserve and LP staking seats
 
-**Question.** Share of routes the 30% treasury (after cliff), FDRY 10%, the reserve and the LP could capture if allowed to stake seats, under Draft 51 supply vs an earned-only fixed-cap halving release; with and without an insider ban.
+**Question.** Share of routes the 30% treasury (after cliff), the reserve and the LP could capture if allowed to stake seats, under Draft 51 supply vs an earned-only fixed-cap halving release; with and without an insider ban.
 
 **Assumptions.**
 - `supply.total_unb` = 1000000000 (§12 Table 14)
-- `supply.treasury_share` = 0.3 (§12 Table 14)
-- `supply.fdry_share` = 0.0 (Annex B Draft 56: FDRY 10% folded into the rewards reserve, no airdrop (24 Oct 2026))
+- `supply.treasury_share` = 0.3 (spec §65 (29 Oct 2026): Unbrowse's vesting part, 30% of supply, 12-month cliff then 36 months linear (was the Draft 56 30% treasury))
+- `supply.unbrowse_tge_share` = 0.1 (spec §65 (29 Oct 2026): Unbrowse's part unlocked at token launch, at most 10% of supply (reading of 'no more 10%' to be confirmed))
 - `supply.reserve_share` = 0.2 (Annex B Draft 56: 20% rewards reserve (24 Oct 2026))
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
 - `treasury.cliff_months` = 12 (A24)
@@ -2033,7 +2032,7 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 - `issuance.per_paid_usd` = 1.0 (assumption: paid_use / earned release mints $1 of UNB per $1 paid)
 - `market.founder_share` = 1.0 (memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct)
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the holders that served the use; a failed line with the refund right pays the serving holders their 5% and nothing else (replaces §38's 10%). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
-- Only vested UNB can stake ('bought or earned'); FDRY vests linearly from month 6 to 12 and is counted as one block (worst case: it moved to the reserve, memory 24 Oct, or its holders coordinate). The LP's UNB is the pool's UNB side, which it can withdraw.
+- Only vested UNB can stake ('bought or earned'). The LP's UNB is the pool's UNB side, which it can withdraw.
 - Honest public stake is `pos.honest_stake_usd` at the launch price.
 - Earned-only: each month releases issuance.per_paid_usd of UNB (at the launch price) per verified paid dollar, up to a halving budget; the rest burns. The founder, as top contributor, earns founder_share of the contributor 60% and stakes all of it.
 - A ban binds wallets the chain can name (vesting contract, reserve, LP); UNB already paid out cannot be traced.
@@ -2048,20 +2047,20 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 | all insiders, month 24 | 98.8% |
 | founder under earned-only, month 24 | 99.8% |
 
-| supply | month | insider ban | treasury alone | FDRY alone | reserve alone | LP alone | company (treasury+reserve+LP) | all insiders |
-|---|---|---|---|---|---|---|---|---|
-| Draft 51 | 0 | no | 0.0% | 0.0% | 94.2% | 79.0% | 97.7% | 97.7% |
-| Draft 51 | 0 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Draft 51 | 12 | no | 0.0% | 0.0% | 94.2% | 79.0% | 97.7% | 97.7% |
-| Draft 51 | 12 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Draft 51 | 24 | no | 79.0% | 0.0% | 94.2% | 79.0% | 98.8% | 98.8% |
-| Draft 51 | 24 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| Draft 51 | 48 | no | 97.7% | 0.0% | 94.2% | 79.0% | 99.6% | 99.6% |
-| Draft 51 | 48 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
-| earned-only, 1,000 agents | 24 | no | - | - | - | - | 99.8% (founder) | 99.8% |
-| earned-only, 1,000 agents | 24 | yes | - | - | - | - | 0.0% (founder) | 0.0% |
-| earned-only, 100,000 agents | 24 | no | - | - | - | - | 99.8% (founder) | 99.8% |
-| earned-only, 100,000 agents | 24 | yes | - | - | - | - | 0.0% (founder) | 0.0% |
+| supply | month | insider ban | treasury alone | reserve alone | LP alone | company (treasury+reserve+LP) | all insiders |
+|---|---|---|---|---|---|---|---|
+| Draft 51 | 0 | no | 0.0% | 94.2% | 79.0% | 97.7% | 97.7% |
+| Draft 51 | 0 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Draft 51 | 12 | no | 0.0% | 94.2% | 79.0% | 97.7% | 97.7% |
+| Draft 51 | 12 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Draft 51 | 24 | no | 79.0% | 94.2% | 79.0% | 98.8% | 98.8% |
+| Draft 51 | 24 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Draft 51 | 48 | no | 97.7% | 94.2% | 79.0% | 99.6% | 99.6% |
+| Draft 51 | 48 | yes | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| earned-only, 1,000 agents | 24 | no | - | - | - | 99.8% (founder) | 99.8% |
+| earned-only, 1,000 agents | 24 | yes | - | - | - | 0.0% (founder) | 0.0% |
+| earned-only, 100,000 agents | 24 | no | - | - | - | 99.8% (founder) | 99.8% |
+| earned-only, 100,000 agents | 24 | yes | - | - | - | 0.0% (founder) | 0.0% |
 
 **Verdict at defaults: breaks without the insider ban.**
 

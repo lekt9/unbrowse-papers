@@ -35,7 +35,7 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
 
-**R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and an earmark release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and a builders release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
 
 **R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
 
@@ -49,7 +49,7 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
 
-**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is {{bounty.match_max}}. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the founder's earmark while the earmark lasts, then from the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is {{bounty.match_max}}. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the builders allocation while it lasts, then from the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
 
 **R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
 

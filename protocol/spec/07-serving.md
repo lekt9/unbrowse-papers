@@ -58,7 +58,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 ### 7.6 Founder genesis seats
 
-**R7.14** Removed (spec §51). There are no genesis seats; the founder's earmark is in the supply chapter (R9.5).
+**R7.14** Removed (spec §51). There are no genesis seats; the builders allocation is in the supply chapter (R9.5).
 
 ### 7.7 What secrecy does not promise
 

@@ -1,13 +1,16 @@
 # Unbrowse papers
 
+> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once, is the bond a route lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. Holding it is how a wallet stakes; paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Unbrowse (team and company, any investors inside) owns 40%: 10% of supply unlocks at launch, 30% after a 12-month cliff, monthly over 36 months. The rest: rewards reserve 20%, builders 30% and liquidity and market maker 10% (those two sizes proposed, spec §65, §66). The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
+
 Unbrowse turns websites into API calls for agents. Each route is learned once in a browser, shared, and paid for per use in dollars. This repo holds the design: three short papers, the normative protocol spec, the proofs and simulations behind them, and the decision log.
 
 ## Start here
 
 | If you want | Read | Length |
 |---|---|---|
-| The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 13 pages, about 8 of them body |
-| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 14 pages, about 8 of them body |
+| What it is, who pays, what UNB is for, the tokenomics and the risks | `papers/abstract.md`, *Unbrowse in one page* | 1 page |
+| The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 14 pages, about 8 of them body (problem, model, mechanism, governance, threat model, evaluation, limits) |
+| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 15 pages, about 9 of them body |
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 14 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
 | The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | about 20 pages |
@@ -18,7 +21,7 @@ The papers explain the protocol and take their numbers from `protocol/params.tom
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (335 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (340 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 
@@ -45,5 +48,5 @@ Every change is a branch from `staging` with one PR into `staging`. When the pro
 
 - Plain words, short sentences, numbers with units, and built versus design labelled. No em dashes.
 - Never name Arc or Circle on the public site.
-- No return, yield or price promises about UNB.
+- Explain UNB's value through its mechanism (stake, burn, fixed supply, use); no guaranteed returns or price targets.
 - A decision lands in `notes/unb-spec.md`, then in `protocol/`, then in any paper whose argument it changes, all in the same PR.

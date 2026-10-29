@@ -91,7 +91,7 @@ def p4(P):
     for fdv in (172_000, 1_000_000):
         val = P["supply.reserve_share"] * fdv
         rows.append((usd(fdv), usd(val), pct(P["reserve.spend_usd_24m"] / val), usd(val * (1 + P["shock.crash"]))))
-    return Result(answer=(f"At a $1M FDV the reserve is worth $100k and the budgets use about half. At an FDRY-like $172k FDV it "
+    return Result(answer=(f"At a $1M FDV the reserve is worth $100k and the budgets use about half. At a $172k FDV (a small launch) it "
                           f"is worth $17k: the budgets scale down to a third. Selling {usd(sale)} of UNB for gas over 24 months into a "
                           f"{usd(P['pool.depth_usd'])} pool with no offsetting buyers moves the price {pct(imp)}; the paper calls it "
                           f"'a small sale'."),

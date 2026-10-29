@@ -251,9 +251,6 @@ def paper_claims(results):
         add("§9 'An entry short of its pledge keeps earning'",
             "a route earning steadily from nothing meets its pledge in about two months",
             "Q4", "Pledge = 30 days of earnings, filled at half of each day's claim: 60 days.", "holds")
-    add("Annex B Supply; §12 Table 14", "10% FDRY airdrop (vested 6 to 12 months)", "S7",
-        "Memory-index records the airdrop dropped on 24 Oct (FDRY 10% to the rewards reserve). The paper still has it; "
-        "S7 shows its sell pressure is set by paid demand, not vest length.", "drift between paper and decision log")
     if g("Q9"):
         add("Memory 26 Oct PoS proposal (not in the paper)",
             "key holders sampled by staked UNB, so capture needs a large share of all seat stake and security grows with "
@@ -277,7 +274,7 @@ def paper_claims(results):
             f"60 and {n['map value scripted / model, ceiling']} at the indexable-web ceiling; $100k was a placeholder.",
             "contradicted as a fixed figure (placeholder; the measured value is a curve over time)")
     if g("Q11"):
-        add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%, FDRY 10%", "Q11",
+        add("§12 Table 14 vs a stake-weighted seat rule", "treasury 30%, reserve 10%", "Q11",
             g("Q11").answer.split(". ")[0] + ".", "needs an insider-eligibility ban before any stake-weighted seat")
     if g("F1"):
         add("Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper)",

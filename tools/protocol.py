@@ -222,12 +222,13 @@ def check():
     s = sum(P[f"bounty.{x}"]["v"] for x in ("builder", "burn", "platform"))
     if not same(s, 1.0):
         errs.append(f"params: bounty split sums to {s}")
-    s = sum(P[f"allocation.{x}"]["v"] for x in ("founder", "reserve", "treasury"))
+    s = sum(P[f"allocation.{x}"]["v"] for x in ("unbrowse", "reserve", "builders", "liquidity"))
     if not same(s, 1.0):
         errs.append(f"params: allocation sums to {s}")
-    if not same(P["allocation.pool_seed"]["v"] + P["allocation.earmarked"]["v"] + P["allocation.founder_own"]["v"],
-                P["allocation.founder"]["v"]):
-        errs.append("params: pool seed + earmarked + own != founder")
+    if not same(P["allocation.unbrowse_tge"]["v"] + P["allocation.unbrowse_vested"]["v"], P["allocation.unbrowse"]["v"]):
+        errs.append("params: Unbrowse's TGE part + vesting part != its allocation")
+    if P["allocation.unbrowse_tge"]["v"] > P["allocation.tge_liquid_max"]["v"] + 1e-12:
+        errs.append("params: Unbrowse's TGE part above tge_liquid_max (tge_liquid_le_tenth)")
     if not same(P["onboarding.writes_daily"]["v"] + P["onboarding.credits_daily"]["v"], P["onboarding.daily"]["v"]):
         errs.append("params: onboarding writes + credits != daily")
     if P["bounty.match_max"]["v"] > P["fees.burn"]["v"]:

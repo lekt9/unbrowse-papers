@@ -213,13 +213,13 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 
 ### Design (label "proposed" or "coming", or leave out)
 - The peer-to-peer network, holders, on-chain registry and settlement. Never call it fully decentralised today.
-- Detail fee split **60% contributor / 30% website escrow / 5% bought and burned / 5% platform** (decided 24 October 2026). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. A failed line pays the holders 10% (open item D-holders in whitepaper Annex D).
-- Prices set in dollars, settled in UNB; the node converts at the pool's time-weighted price.
-- Pledges per entry: the larger of a floor ($1 listing, $0.10 holding) and one month of what the entry earns. Pledges gate capacity, never ranking or earnings.
+- Detail fee split **55% contributor / 30% website escrow / 5% serving node / 5% platform / 5% bought and burned** (decided 27 October 2026, spec §47.2). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. Under the refund right a failed line pays nobody: the serving share is burned.
+- Prices set and paid in dollars (USDC). UNB is the bond and what bounties pay builders in; no rule reads a price feed.
+- One refundable bond per listing wallet, in UNB. It fills from bounty rewards and withheld earnings, grows with the fees the wallet earns, and never ranks it.
 - x402 payments: built, not live.
 
 ### Never say
-- Any return, yield, price or price support. Holding UNB earns nothing. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support.
+- A guaranteed return, a price target or price support. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support. Do explain UNB's value through its mechanism: it is staked as the bond, paid use burns it, supply is fixed and only falls, so it can appreciate as use grows, and it can fall.
 - That the node never solves CAPTCHAs or never passes a bot check. It can (spec §32). Public copy says nothing about bot checks beyond "learned in your own browser"; papers carry the full disclosure.
 - Free-call quotas on marketing pages ("500 free calls"). It conflicts with "free and open source".
 
@@ -248,7 +248,7 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 - Social: "Pages are for people. Your agent isn't one." · "Your agent is renting a computer to read a website." · "Stop paying a model to read HTML." · "67 ms. The browser hasn't finished loading the cookie banner."
 - Homepage: "Your agent uses websites without a browser." · "Every site, as an API your agent can call."
 - Product UI: "Learning airbnb.com. About a minute the first time." · "Route saved. Next call skips the browser." · "No route for this yet. Want to learn it now?"
-- Network (volume 0): "No price floor. A bond lets you list; it never ranks you." · "Prices are in dollars, settled in UNB. Your node converts for you."
+- Network (volume 0): "No price floor. A bond lets you list; it never ranks you." · "Prices are in dollars, paid in dollars. UNB is the bond you stake to list."
 
 ### Tagline bank
 Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, minus the browser. · Faster than the page loads. · Built for agents. Paid to sites.
