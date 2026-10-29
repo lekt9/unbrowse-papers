@@ -27,7 +27,7 @@ Retired and frozen in `archive/`:
 - **No protocol number is typed.** Write `{{key}}`, `{{key:n}}` or `{{key:pct}}` for a parameter in `protocol/params.toml`. Measured and modelled numbers are written inline, labelled, and sourced in an appendix.
 - **Ground before you lean.** The reader may rely on what the paper has already introduced, nothing more (the `writing-shape` method).
 - **Edit with `stop-slop`**: no em dashes, active voice, no "not X, it's Y", no quotable one-liners, no meta-joiners.
-- **Public by default.** Never name Arc or Circle; no strategy; no return, yield or price promises.
+- **Public by default.** Never name Arc or Circle; no strategy. Explain UNB's value through its mechanism (stake, burn, fixed supply, use); no guaranteed returns or price targets.
 
 ## Build
 

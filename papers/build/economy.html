@@ -25,14 +25,14 @@ a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="two-currencies-for-a-commons-the-unb-economy">Two Currencies for a Commons: The UNB Economy</h1>
 <p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · <em>Design, not live. Values proposed.</em> · A companion to "On Indexing the Entire Internet's APIs for Agents"</p>
 <blockquote>
-<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: <code>papers/abstract.md</code>.</p>
+<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: <code>papers/abstract.md</code>.</p>
 </blockquote>
 <h2 id="abstract">Abstract</h2>
 <p>A shared map of the web's internal APIs needs money for two jobs: paying for each use of a route that exists, and paying for routes that don't exist yet. We pay for use in dollars (USDC) and for growth in a fixed-supply token, UNB. Workers are paid in USDC and lock UNB to be allowed to work, in a bond that fills from their earnings and grows with the share of fees they earn; stake never buys a pick. One bound shapes every subsidy: a reward per dollar of use may not exceed the burned share of that dollar, or paying yourself turns a profit. We prove the accounting in Lean and model the launch on assumed inputs.</p>
 <h2 id="1-introduction">1. Introduction</h2>
 <p>A route that works earns its author a share of every fetch, so per-use fees pay for the map that exists. They pay nothing for the site no agent has learned or the route that broke last night. A caller wants a stable price; a builder who maps a missing site has a claim to own part of what every agent will use. The whitepaper [1] therefore uses USDC, a dollar stablecoin, for use, and UNB, with a fixed supply of 1,000,000,000 UNB, for bounties and for each listing wallet's refundable bond.</p>
 <p>Any agent can pay for its own route from a second wallet, and a self-payer that owns every role still loses the burn share, 5%. Attach a reward worth <em>v</em> to each dollar paid, and self-payment stays unprofitable while <em>v</em> is at most the burn share (<code>UnbDesign.wash_bound</code>). This <strong>wash bound</strong> is why the reserve never matches earnings, a bounty's match stops at the burn share, and trial credits pay nobody.</p>
-<p>The pilot tunes the values, and the protocol specification wins where this paper differs. Numbers marked <em>modelled</em> rest on assumed inputs (Appendices B and C). Sections 2 to 5 say who pays and how a fee splits; 6 to 10 what UNB does, through bounties and the bond; 11 to 13 supply, allocation and vesting; 14 and 15 how value flows back to the token; 16 and 17 the risks.</p>
+<p>The pilot tunes the values, and the protocol specification wins where this paper differs. Numbers marked <em>modelled</em> rest on assumed inputs (Appendices B and C). Sections 2 to 5 say who pays and how a fee splits; 6 to 10 what UNB does, through bounties and the bond; 11 to 13 supply, allocation and vesting; 14 to 16 how value flows back to the token and why it must exist; 17 and 18 the founder and the risks.</p>
 <h2 id="2-two-currencies">2. Two currencies</h2>
 <table>
 <thead>
@@ -66,7 +66,7 @@ a { color: var(--accent); text-decoration: none; }
 </table>
 <p><strong>Table 1.</strong> Which currency each flow uses.</p>
 <p>The currencies meet only in the <strong>pool</strong>, one automated market maker of UNB against USDC named in the settlement contract [2]. Every protocol swap goes through it: the burn, bounty payouts, earnings withheld into bonds, and the reserve's onboarding sales. Its liquidity providers take a fee of 4% a trade, 3% once the network has 20,000 daily active agents. Payments for calls never touch it, and no rule reads a price feed.</p>
-<p>Paying in USDC keeps workers' income off the token's price and a pool fee off every call (Appendix D). UNB gives builders a share of what they build, bought with buyers' dollars [3, 4]. It funds trust before there is revenue, since newcomers fill their bonds from bounty rewards. And forfeits and burns shrink a fixed supply instead of paying anyone. A dollar bond would deter fraud as well and keep its value in a crash (§17).</p>
+<p>Paying in USDC keeps workers' income off the token's price and a pool fee off every call (Appendix D). A dollar bond would deter fraud as well and keep its value in a crash; §16 says why the bond and bounties are UNB anyway.</p>
 <h2 id="3-the-per-use-split">3. The per-use split</h2>
 <p>Each contributor prices its route in dollars; the client suggests about $0.01 a fetch. The contract splits a price <em>p</em>, counted in that unit: 55% to the contributor, 30% to the website, 5% to the node that served the use, 5% to the platform and 5% to the burn. It rounds each paid share down and gives the burn the remainder, so the parts add to <em>p</em> and any positive price burns at least one unit (<code>Unb.split_conserves</code>, <code>Unb.burn_pos</code>). Skill calls and a site's execute price split 90% to the author or site, 5% to the platform and the rest to the burn.</p>
 <p>A self-payer loses every share it doesn't own (Table 2).</p>
@@ -109,14 +109,14 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 2.</strong> What paying yourself costs. At launch values the rows lose 45%, 40%, 15%, 10% and 5%.</p>
 <h2 id="4-the-website-escrow">4. The website escrow</h2>
 <p>Each route fee adds the website's share to its domain's escrow, whether or not the site has heard of the protocol. The site needs no bond. Its owner collects by proving control of the domain on chain with a DNSSEC-signed record naming its wallet; after a waiting period the contract releases the escrow. Most domains lack DNSSEC and their proof is open, so their escrow waits. A verified owner may also set a fee floor, set an execute price, or delist its routes.</p>
-<p>Opting out needs no proof: default clients skip routes whose paths a robots group naming <code>Unbrowse</code> disallows, and the escrow stays. The share pays the site for the page view the agent skipped [1], and keeps 30% of each fake fee out of reach on any domain the faker doesn't own. Open: the waiting period and escrow nobody claims.</p>
+<p>Opting out needs no proof: default clients skip routes whose paths a robots group naming <code>Unbrowse</code> disallows, and the escrow stays. The share pays the site for the page view the agent skipped [1], and keeps 30% of each fake fee out of reach on any domain the faker doesn't own.</p>
 <h2 id="5-the-refund-right">5. The refund right</h2>
 <p>A new caller pays for each fetch, pass or fail. It earns the <strong>refund right</strong> with a record over the last 30 epochs: at least 20 paid uses on at least 3 sites, a first use at least 2 epochs back, and failures on at most 25% of its uses. With the right, a failed use costs only the serving share, 5%, which the contract burns, so nobody is paid for a failure (<code>UnbLaunch.failed_line_pays_nobody</code>).</p>
 <p>The right is Ostrom's clear boundary [5] around who may withhold payment. Earning it costs real fees paid to other wallets on several sites, and what a holder avoids stays within the cap's share of what it paid (<code>Unb.refund_avoidance_bounded</code>). Over the cap, a caller pays on fetch again.</p>
 <h2 id="6-bounties">6. Bounties</h2>
 <p>A bounty pays for a route before it exists. A caller whose request no entry answers posts a <strong>part</strong>: the intent, an amount in USDC held in escrow, and a deadline. It pays when its funder first fetches an entry listed after it, pass or fail, so the funder can't take the work and mark it failed, and it pays the earliest listing, so a copy takes nothing. The contract swaps the USDC for UNB in the pool and splits it: 90% to the builder, whose bond fills first, 5% to the platform, and the rest, at least 5%, burned. A part unpaid at its deadline is refunded in USDC.</p>
-<p><strong>The match.</strong> After the first year (§7) the reserve adds to each paid part at most 5% of the UNB it bought, under a daily budget not yet set. A funder that is also the builder, and even the platform, still loses the burn share and the pool fee, so a match up to the burn share keeps self-funding a loss (<code>Unb.bounty_self_funding_loses</code>); anything above it pays (<code>Unb.bounty_match_over_burn_profits</code>). Measured on USDC posted, it would leak to a funder that is also the pool's only liquidity provider (Appendix A).</p>
-<p>Bounty UNB beyond the bond vests for 14 epochs, so fraud found late still costs the reward. Open: the minimum part, the deadline range, cover for the builder's risk, and whether buyer-funded bounties ship first.</p>
+<p><strong>The match.</strong> After the first year (§7) the reserve adds to each paid part at most 5% of the UNB it bought, under a daily budget not yet set. A funder that is also the builder, and even the platform, still loses the burn share and the pool fee, so a match up to the burn share keeps self-funding a loss (<code>Unb.bounty_self_funding_loses</code>); anything above it pays (<code>Unb.bounty_match_over_burn_profits</code>).</p>
+<p>Bounty UNB beyond the bond vests for 14 epochs, so fraud found late still costs the reward.</p>
 <h2 id="7-the-reserves-two-phases">7. The reserve's two phases</h2>
 <p>The reserve holds 20% of supply. It pays bounty rewards, the match, onboarding, partner bonds and listing roots. It never matches earnings, never hands out liquid UNB, and never pays out more than its allocation (<code>UnbLaunch.reserve_outflow_le_allocation</code>).</p>
 <p>A match needs buyers, and at launch there are none. In the <strong>first phase</strong>, 12 months from token launch, the founder alone posts reserve bounties for routes the map lacks. Each pays 50,000 UNB for a route the founder accepts and that passes, at most 137,000 UNB a day, once per route, never to the poster (<code>UnbLaunch.reserve_day_le_budget</code>, <code>UnbLaunch.builder_take_once_per_route</code>, <code>UnbLaunch.funder_never_paid</code>). A year of it is about a quarter of the reserve. In the <strong>second phase</strong> the reserve only matches.</p>
@@ -128,7 +128,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>with floor <em>F</em> = 50,000 UNB, α = 0.125, <em>J</em><sub>t</sub> the epoch's joins plus 10 per proven fraud, and <em>J̄</em><sub>t</sub> their mean over 30 epochs, at least 20. The price falls at most 12.5% an epoch and never below the floor (<code>UnbLaunch.closePrice_ge_floor</code>, <code>UnbLaunch.closePrice_fall_le</code>). Each join within an epoch pays the price the joins so far have pushed up, so a wave prices itself (<code>UnbLaunch.joinPrice_mono_joins</code>), as fee markets raise a base price with demand [6]. Organic joins stay below the minimum mean, so the price sits at the floor (modelled).</p>
 <p><strong>Filling it.</strong> Listing needs nothing up front. Bounty UNB fills the bond first; then the contract withholds 50% of each USDC claim, swaps it into the bond, and stops at the wallet's target (§9) (<code>Unb.withhold_pays_at_least_half</code>, <code>UnbShare.withhold_to_target</code>). Withheld UNB stays the wallet's. One accepted first-phase bounty fills a floor bond.</p>
 <p><strong>What it prices.</strong> Identities in bulk [7], since buying many bonds at once climbs the price rule and the pool's convex cost [2] (<code>UnbLaunch.sybil_bonds_cost</code>); and provable fraud, which forfeits the filled bond and every unvested claim, all burned. Nothing else forfeits it. The opening price and floor were sized for a superseded design with assigned holder sets (whitepaper Appendix C), and they stand until the owner re-sizes them.</p>
-<p><strong>What can't be sold.</strong> An identity is a token, and renting control is cheaper than buying stake [16]. So an identity that moves counts as having left: its bond unbonds to the seller, its unvested claims stay forfeitable, and the buyer starts with no record. Rotating keys moves nothing.</p>
+<p><strong>What can't be sold.</strong> Renting control is cheaper than buying stake [16], so an identity that changes owner counts as having left: its bond unbonds to the seller and the buyer starts with no record.</p>
 <h2 id="9-the-bond-target">9. The bond target</h2>
 <p>Stake backs the market share a wallet earns and never buys picks. A wallet that takes more of the fees can harm more callers, so it owes a larger bond and fraud forfeits more. Wallet <em>a</em>'s target is</p>
 <p><em>T</em><sub>a</sub> = max(<em>B</em><sub>a</sub>, ⌈<em>B</em><sub>a</sub> · <em>m</em> · φ<sub>a</sub> / φ̄⌉), with <em>m</em> = 1.</p>
@@ -138,7 +138,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Why stake doesn't buy share.</strong> Only fraud is provable, so a weak route forfeits nothing, and borrowed UNB would make share cheap. Anyone may back a wallet's top-up; the UNB becomes the wallet's (Appendix C).</p>
 <h2 id="10-capacity">10. Capacity</h2>
 <p>A wallet's entries take paid fees up to $2.00 a day plus 0.2 times its clean fees to date, those from unlinked payers on passed uses. Capacity reads no stake (<code>Unb.capacity_ignores_stake</code>).</p>
-<p>A fee counts toward capacity when claimed and drops out if fraud forfeits it or its payer is later found linked; vesting still holds what the wallet can withdraw. Counting only vested fees kept a new wallet's capacity flat for 14 epochs and sent demand over its cap to worse entries (Appendix C).</p>
+<p>A fee counts toward capacity when claimed and drops out if fraud forfeits it or its payer is later found linked; vesting still holds what the wallet can withdraw (Appendix C).</p>
 <h2 id="11-allocation">11. Allocation</h2>
 <p>Genesis allocates the whole supply once (Table 2a). Investors, if any, hold through Unbrowse, so insiders hold at most 40%. The other lines belong to no one.</p>
 <table>
@@ -228,11 +228,11 @@ a { color: var(--accent); text-decoration: none; }
 </table>
 <p><strong>Table 2b.</strong> Unlocked supply, millions of UNB, derived from Table 2a. Builders and reserve UNB move only as earned (modelled: about 58M and 62M by month 48, Appendix B).</p>
 <h2 id="13-onboarding">13. Onboarding</h2>
-<p>The reserve pays for newcomers' first steps under budgets in UNB: at most 50,000 UNB a day, 35,000 UNB of it for sponsored first writes and 15,000 UNB for trial credits, and 20,000,000 UNB in all. It sells UNB in the pool to pay in USDC, disclosed. A new identity gets its first 3 writes sponsored. After an eligibility deposit of $5.00, which stays its own, it may get trial credit of $0.10, or 5 times that with proof of personhood. A call paid from credit pays nobody, so farming it gains nothing (<code>Unb.credit_farming_gains_nothing</code>). A budget of 20,000 UNB a day, still open, would halve the modelled price effect (Appendix B).</p>
+<p>The reserve pays for newcomers' first steps under budgets in UNB: at most 50,000 UNB a day, 35,000 UNB of it for sponsored first writes and 15,000 UNB for trial credits, and 20,000,000 UNB in all. It sells UNB in the pool to pay in USDC, disclosed. A new identity gets its first 3 writes sponsored. After an eligibility deposit of $5.00, which stays its own, it may get trial credit of $0.10, or 5 times that with proof of personhood. A call paid from credit pays nobody, so farming it gains nothing (<code>Unb.credit_farming_gains_nothing</code>).</p>
 <h2 id="14-the-burn-and-the-supply">14. The burn and the supply</h2>
 <p>UNB is minted once. Burns remove it: the burn share of every fee and bounty payout, the serving share of failed uses under the refund right, forfeited bonds and claims, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (<code>UnbLaunch.lrun_total</code>, <code>Unb.circulating_never_grows</code>).</p>
 <p>The fee burn is a buyback, and we call it one. Each claim adds 5% of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps the buffer for UNB in the pool, at most 0.5% of the pool's USDC reserve, and destroys it; the rest waits. No price feed enters, and a claim of a few cents never pays for its own swap. The caller gets its gas back plus the relayer margin, 10%. Whether the batch sets a minimum output is open.</p>
-<p>The burn is the one share no self-payer recovers (<code>Unb.wash_never_free</code>), and it pays nobody, where paying holders would be a yield. Burns raise the share of live supply held by whoever doesn't sell, Unbrowse's unvested UNB and the builders allocation included (<code>UnbLaunch.burn_raises_founder_live_share</code>).</p>
+<p>The burn is the one share no self-payer recovers (<code>Unb.wash_never_free</code>). It pays nobody: it removes UNB from a supply that nothing adds to. Burns raise the share of live supply held by whoever doesn't sell, Unbrowse's unvested UNB and the builders allocation included (<code>UnbLaunch.burn_raises_founder_live_share</code>).</p>
 <h2 id="15-where-demand-for-unb-comes-from">15. Where demand for UNB comes from</h2>
 <p>UNB carries no claim on fees, no redemption and no floor, and the market sets its price. The protocol ties demand for it to activity in four ways (Table 3).</p>
 <table>
@@ -249,7 +249,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Bonds</td>
-<td>The number of indexing wallets and the bond price, not calls</td>
+<td>Earning wallets, each one's share of clean fees, and the bond price</td>
 </tr>
 <tr>
 <td>Bounties, swapped from USDC</td>
@@ -263,11 +263,20 @@ a { color: var(--accent); text-decoration: none; }
 </table>
 <p><strong>Table 3.</strong> What ties demand for UNB to activity.</p>
 <p>The burn is the only direct link to use. The target decides who holds the stake more than how much there is: modelled, ten times the calls locked about the same UNB (Appendix C). We rejected a bond price that rises with total fees, because it would loop use, the UNB price and the bond's dollar cost together [11].</p>
-<p>Arriving early helps a builder. The earliest listing wins ties, a copy always ties its original, records compound into capacity and the refund right, and onboarding and first-phase budgets run out. Nothing favours an early holder.</p>
-<p>Holding UNB earns nothing, and UNB carries no vote: rules change only by a deployment users choose to join.</p>
-<h2 id="16-the-founders-role-in-money">16. The founder's role, in money</h2>
-<p>At launch the founder, Unbrowse's wallet, judges first-phase bounties alone and lists the first routes. Unbrowse discloses its schedule, what it does with its launch unlock, the market maker's terms and any UNB it buys. Stake decides no pay or pick (<code>Unb.payout_ignores_stake</code>), so a large holding buys no share of the map. The handover needs no contract change: others' listings overtake the founder's, the builders allocation drains, the second reviewers join and the first phase ends. Modelled on an assumed listing rate, the founder's share of listed routes falls below half at about month 2. If others list few routes, the handover stalls.</p>
-<h2 id="17-economic-risks">17. Economic risks</h2>
+<p>Arriving early helps a builder. The earliest listing wins ties, a copy always ties its original, records compound into capacity and the refund right, and onboarding and first-phase budgets run out.</p>
+<p>UNB carries no vote: rules change only by a deployment users choose to join.</p>
+<h2 id="16-why-the-token-must-exist">16. Why the token must exist</h2>
+<p>Bitcoin pays strangers in its own coin to keep a ledger nobody owns, before there is revenue, and lets fees take over later [19]. A shared map has the same problem: the sites agents will need next year have no buyers yet. Dollars carry use well and fail four jobs.</p>
+<ol>
+<li><strong>Paying before revenue.</strong> With no buyers there are no fees to pay builders from. The reserve pays them in UNB (§7).</li>
+<li><strong>Ownership.</strong> Wages end with the job. Bounty UNB leaves builders holding part of what the map becomes [3, 4].</li>
+<li><strong>A bond the network controls.</strong> A stablecoin's issuer can freeze an address, so a bond held in it isn't the network's to burn. UNB's supply is fixed by the contracts, and a forfeit burns it.</li>
+<li><strong>A point to coordinate on.</strong> Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.</li>
+</ol>
+<p>UNB has no issuance, so every UNB a builder gets rides on a delivered route, and the burn ties use to supply as Ethereum's base-fee burn does [20]. Holding UNB is how a wallet takes part, and its value follows paid use: the burn grows with the dollar volume of calls, bounties turn buyers' dollars into builders' UNB, each listing wallet's bond grows with the fees it earns, and supply only falls. UNB can appreciate as paid use grows and fall when it doesn't. The protocol promises no price and no return (§18).</p>
+<h2 id="17-the-founders-role-in-money">17. The founder's role, in money</h2>
+<p>At launch the founder, Unbrowse's wallet, judges first-phase bounties alone and lists the first routes. Unbrowse discloses its schedule, what it does with its launch unlock, the market maker's terms and any UNB it buys. Picks and pay follow results, never stake (<code>Unb.payout_ignores_stake</code>), so a large holding can't buy traffic. The handover needs no contract change: others' listings overtake the founder's, the builders allocation drains, the second reviewers join and the first phase ends. Modelled on an assumed listing rate, the founder's share of listed routes falls below half at about month 2. If others list few routes, the handover stalls.</p>
+<h2 id="18-economic-risks">18. Economic risks</h2>
 <table>
 <thead>
 <tr>
@@ -305,8 +314,8 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <p><strong>Table 4.</strong> Economic risks (Appendices B and C).</p>
-<p>Clean fees set capacity and every target, and the payer audit that defines them is open. Nobody has modelled net UNB flow through the pool at pilot volumes. Anyone could lend UNB, letting a fake identity rent a bond. USDC's issuer can freeze it. A legal opinion on the distribution and the burn is a gate before the token (whitepaper §9). Contests, in which two contributors stake UNB on whose entry passes more, are proposed and not adopted.</p>
-<h2 id="18-conclusion">18. Conclusion</h2>
+<p>Clean fees set capacity and every target, and the payer audit that defines them is open. Nobody has modelled net UNB flow through the pool at pilot volumes. Anyone could lend UNB, letting a fake identity rent a bond. A legal opinion on the distribution and the burn is a gate before the token (whitepaper §9).</p>
+<h2 id="19-conclusion">19. Conclusion</h2>
 <p>Dollars carry use, where a price has to hold still, and UNB carries growth and the bond. The bond follows the fees a wallet has earned, and every subsidy stays inside the burned share of each dollar.</p>
 <hr />
 <h2 id="appendix-a-a-bounty-worked-through">Appendix A. A bounty, worked through</h2>
@@ -376,12 +385,12 @@ a { color: var(--accent); text-decoration: none; }
 <p>The network first transacted in UNB. It moved payment to USDC for these reasons.</p>
 <p><strong>Velocity.</strong> A token used only to pay is held for seconds. With automatic buying, each call becomes buy, pay, claim, sell, and the token's value from payments falls as its velocity rises [8, 9].</p>
 <p><strong>Where security comes from.</strong> The security of an open system scales with the capital locked against misbehaviour, a stock, and not with the flow of payments through it [10]. UNB's job is the stock: the bond, and the share of the map builders hold.</p>
-<p><strong>Reflexivity.</strong> If payments, earnings and bonds are one token, they fall together. In a crash, workers' income falls, they sell, and the price falls further; that loop drove the collapse studied in [11]. Paying workers in USDC takes their income out of the loop; the bond stays in it (§17).</p>
+<p><strong>Reflexivity.</strong> If payments, earnings and bonds are one token, they fall together. In a crash, workers' income falls, they sell, and the price falls further; that loop drove the collapse studied in [11]. Paying workers in USDC takes their income out of the loop; the bond stays in it (§18).</p>
 <p><strong>Friction.</strong> At the pool's 4% fee, a buy-pay-sell round trip keeps at most 92.16% of the money (<code>Unb.round_trip_cost</code>), and each payment moves a thin pool.</p>
 <p><strong>Price feeds.</strong> Quoting a dollar price in tokens needs a feed, and a thin pool's time-weighted price is cheap to manipulate over a few blocks [12]. With payments in USDC and bonds counted in UNB, no rule needs one.</p>
 <p><strong>The test.</strong> The question for any token is what it does that a dollar can't [13]. Paying for calls fails it. Giving the builders of a commons a share of it [3, 4, 14] and pricing identities from a supply the network already holds pass it. A video-transcoding network splits the same way, taking payment in a common currency and stake in its own token [15].</p>
 <h2 id="appendix-e-theorems-for-the-economics">Appendix E. Theorems for the economics</h2>
-<p>335 theorems in Lean 4 across five files, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks them against independent references. Amounts are integers in each currency's smallest unit, rounded as the contracts round.</p>
+<p>340 theorems in Lean 4 across five files, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks them against independent references. Amounts are integers in each currency's smallest unit, rounded as the contracts round.</p>
 <table>
 <thead>
 <tr>
@@ -489,6 +498,8 @@ a { color: var(--accent); text-decoration: none; }
 <li>J. Bonneau. "Why Buy When You Can Rent? Bribery Attacks on Bitcoin-Style Consensus." FC Workshops, 2016.</li>
 <li>Ocean Protocol. "Ocean Protocol Data Farming and Wash Trading." 2022.</li>
 <li>V. Buterin. "Credible Neutrality as a Guiding Principle." 2020.</li>
+<li>S. Nakamoto. "Bitcoin: A Peer-to-Peer Electronic Cash System." 2008, §6.</li>
+<li>V. Buterin, E. Conner, R. Dudley, M. Slipper, I. Norden, A. Bakhta. "EIP-1559: Fee market change for ETH 1.0 chain." 2019.</li>
 </ol>
 <p><strong>Code and data.</strong> The protocol specification, the Lean proofs and the simulation code are available from the author on request.</p>
 <p><em>This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.</em></p></main></body></html>

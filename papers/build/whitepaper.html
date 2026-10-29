@@ -25,7 +25,7 @@ a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="on-indexing-the-entire-internets-apis-for-agents">On Indexing the Entire Internet's APIs for Agents</h1>
 <p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · <em>Design, not live. Values proposed.</em></p>
 <blockquote>
-<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: <code>papers/abstract.md</code>.</p>
+<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: <code>papers/abstract.md</code>.</p>
 </blockquote>
 <h2 id="abstract">Abstract</h2>
 <p>A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. The commons that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.</p>
@@ -112,7 +112,7 @@ a { color: var(--accent); text-decoration: none; }
 <li><strong>Funding the start.</strong> A reserve of 20% pays bounty rewards (§6) and onboarding, within budgets.</li>
 <li><strong>A point to coordinate on.</strong> Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.</li>
 </ol>
-<p><strong>What UNB is not.</strong> Pay depends on work, never on stake (proved), so it is not a yield. It has no price floor and no promise of any return. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.</p>
+<p><strong>Holding UNB.</strong> UNB is held to stake: each listing wallet's bond grows with the fees it earns, while picks and pay follow results, never stake (proved), so a large holding can't buy traffic. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall. There is no price floor and no promise of any return. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.</p>
 <table>
 <thead>
 <tr>
@@ -443,7 +443,7 @@ a { color: var(--accent); text-decoration: none; }
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.</p>
 <p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). The serving market served 99.5% of calls with no attacker and 99.0% when an attacker owning half the original entries went dark. It depends on relearning: without it, 16–29% of calls went to the browser.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
-<p>335 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 190, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
+<p>340 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 195, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
 <table>
 <thead>
 <tr>

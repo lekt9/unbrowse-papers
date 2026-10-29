@@ -3210,3 +3210,47 @@ The builders pot is 300M. The launch simulation ran on an earlier 410M pot and r
 ### 66.6 Propagation
 
 `protocol/params.toml` (`allocation.fdry` removed, `allocation.builders` 0.30), `protocol/spec/09-supply.md`, `11-launch.md`, `12-annex.md`, `tools/protocol.py`; `formal/UnbLaunch.lean` §12, `launch_defs.json`, `README.md` and the `arxiv/anc/` copy; calc `supply.fdry_share` and `supply.builders_share`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `SUBMISSION.md`; the X article draft; §65 corrected in place; rebuilt PDFs. Dated mentions of the old token in earlier sections of this log are history (its volume as a market reference, the C4 removal) and are not edited.
+
+## 67. Contradiction sweep; holding UNB to stake matters (owner, 2026-10-29; reverses the "holding earns nothing" framing, no rule or number changes)
+
+Owner, 29 Oct 2026: "review staging of unbrowse papers and remove any old contradictions". The same day the owner reversed the public framing that holding UNB earns nothing: holding UNB to stake (the bond) is important, and UNB can appreciate as usage grows.
+
+### 67.1 Adopted
+
+1. **No more "holding earns nothing".** Papers, abstract, README, the arXiv source, the X draft and the brand guide no longer say that holding UNB earns or pays nothing, that UNB "is not a yield", or that "pay never depends on stake". Holding UNB is how a wallet takes part: it is the bond.
+2. **UNB's value is explained through its mechanism.** Supply is fixed at genesis and only falls; 5% of every fee and bounty payout buys UNB and burns it; each listing wallet's bond target grows with the share of clean fees it earns (§57); bounties turn buyers' dollars into builders' UNB. So UNB can appreciate as paid use grows, and it can fall. No guaranteed return, no price target, no price floor, no price support.
+3. **Writing rule.** `README.md` and `papers/README.md` now read: "Explain UNB's value through its mechanism (stake, burn, fixed supply, use); no guaranteed returns or price targets." (was "No return, yield or price promises about UNB").
+4. **Unchanged.** Nothing is paid to holders for holding: no fee claim, no emissions, no dividend. R10.6 (stake never decides pay or pick) stays in the constitution, and the theorems `Unb.payout_ignores_stake`, `Unb.capacity_ignores_stake` and `Unb.pick_ignores_stake` keep their names; only the prose around them changed.
+5. **Caveat kept in the papers.** The bond target grows with a wallet's *share* of clean fees and reads no price (§57, `UnbShare.target_scale_free`). Total UNB locked follows the number of earning wallets and the bond price more than call volume (economy Appendix C, modelled: ten times the calls locked about the same UNB). Copy says "a wallet's bond grows with the fees it earns", never "bonds grow with total volume".
+6. **Counsel.** The 26 Oct legal research leaned partly on "holding alone earns nothing". The legal opinion of R11.8(c) now also covers the public description of UNB's value (R11.9).
+
+### 67.2 Contradictions removed
+
+| Class | Where | Old | Now |
+|---|---|---|---|
+| Holding earns nothing | economy brief, §14, §15, §16; whitepaper brief, §7; abstract; README; arXiv §7; X draft; brand guide (md, html) | "Holding UNB earns nothing", "not a yield", "pay never depends on stake", "where paying holders would be a yield" | Mechanism wording (67.1 item 2) |
+| Writing rule | `README.md`, `papers/README.md`, X draft header, brand guide "Never say" | No return, yield or price promises | 67.1 item 3 |
+| Settlement currency | brand guide (md, html, fee-split diagram) | "settled in UNB; the node converts" | Paid in dollars (USDC) (§41) |
+| Fee split | brand guide and `assets/diagram-fee-split.svg` | 60/30/5/5, holders 10% on a failed line | 55/30/5/5/5 (§47.2); a failed line under the refund right pays nobody |
+| Bond | brand guide | per-entry pledges ($1 listing, $0.10 holding) | one bond per wallet in UNB (§33, §57) |
+| Founder majority | spec R11.9, arXiv §9 Trust, `formal/README.md` | "a founder majority distributed for work" | Unbrowse's 40% and the builders allocation (§65, §66) |
+| Public sale | spec R11.9 | legal opinion covers "the public sale" | the pool seed (no sale in the §65/§66 allocation) |
+| Up-front bounty deposit | X draft | "each submission carries a 10% deposit" | nothing up front; 10% taken from the next reward (§63) |
+| Founder holds the set-aside UNB | X draft (three places) | founder holds and hands over the earmark | the builders allocation, which nobody owns, released by judged bounties (§65) |
+| Serving share status | X draft | serving share burned "(proposed)" | `fees.server` is constant (§51) |
+| Allocation history | `arxiv/SUBMISSION.md` | "the 51/20/29 allocation with the 41% earmark" as current | marked superseded by §65, §66 |
+| Theorem counts | README (335), economy App. E (335), whitepaper App. D (335, UnbLaunch 190), selection (309), `formal/README.md` (328, 335) | stale counts | 340 (81 + 19 + 19 + 195 + 26) |
+| Page counts | README | abstract "2 pages", whitepaper "13 pages" | from the rebuilt PDFs |
+| Spec status line | `protocol/spec/00-intro.md` | built from §57–§63 | §57–§67 |
+
+### 67.3 Superseded framings in this log
+
+The "holding UNB pays nothing" clause in the §33/§34 banners, C11 and §27.5, and the later lines that repeat it (§34 item 6, §41, §55, §57, §58 and others) are history. They are not edited; this section supersedes their public framing. The mechanism they describe (no passive stake-to-earn, no payout to holders) is unchanged.
+
+### 67.4 Why the token must exist
+
+`papers/economy.md` §16 and the abstract's "Why a token" now carry the argument: like Bitcoin's coin, UNB pays builders before revenue exists; dollars can't pay before revenue, leave builders owning part of the map, back a bond no issuer can freeze, or stop a fork taking the bonds and the market; the burn ties use to supply, as Ethereum's base-fee burn does.
+
+### 67.5 Propagation
+
+`papers/abstract.md`, `economy.md`, `whitepaper.md`, `selection.md`, `README.md`; `README.md`; `protocol/spec/00-intro.md`, `11-launch.md`; `arxiv/main.tex`, `SUBMISSION.md`; `notes/x-article-2026-10-27.md`; `formal/README.md`; `brand/brand-guide.md`, `brand-guide.html`, `assets/diagram-fee-split.svg`; rebuilt papers and spec. `protocol/params.toml` is unchanged: no number moved. `arxiv/main.pdf` is not rebuilt (no TeX on the build machine).

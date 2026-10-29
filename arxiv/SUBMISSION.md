@@ -27,7 +27,7 @@ Every website runs an API for machines: the requests its own pages send to its b
 
 ## Spec decisions the paper reflects
 
-- §41–§51: payments in USDC and UNB as the bond; the 55/30/5/5/5 split, with the serving share burned on a failed line under the refund right; the rating and refund rules (hidden reports, canaries, the Dawid–Skene gate, rebuttal, declared faults, re-runs, shared failures only from verified persons); the bond in UNB with no dollar anchor (floor 50,000, opening 250,000); the 51/20/29 allocation with the 41% earmark; the four token gates; serving as a market with no seats.
+- §41–§51: payments in USDC and UNB as the bond; the 55/30/5/5/5 split, with the serving share burned on a failed line under the refund right; the rating and refund rules (hidden reports, canaries, the Dawid–Skene gate, rebuttal, declared faults, re-runs, shared failures only from verified persons); the bond in UNB with no dollar anchor (floor 50,000, opening 250,000); the 20% reserve (the 51/20/29 allocation of that time is superseded by §65 and §66); the four token gates; serving as a market with no seats.
 - §52–§53: the map stored peer to peer, torrent-style, with seeders checked by content identifier and no network infrastructure; listings found by site through a Kademlia table, positions bound to identity registrations (BEP 42 style), no bootstrap list (§4).
 - §54: no x402; pay on fetch is a USDC EIP-3009 authorisation to the settlement contract, which splits it at once (§6).
 - §55: a moved identity has left; bounty UNB vests for 14 epochs; the earmark releases only against judged reserve bounties, so the modelled distribution is 12% by month 12 and 14% by month 48 (§7, §8).
@@ -36,6 +36,7 @@ Every website runs an API for machines: the requests its own pages send to its b
 - §61: unverified entries shown and tagged, exploration on every intent (§5).
 - §62: hosts bound to the site by registrable domain, the site's declaration or the client's own observation; measured on 235 pages (§9.3).
 - §63: capacity counted when claimed, the robots opt-out, `burnBatch`, the 10% relayer margin, no up-front bounty deposit (§6, §7, §8).
+- §67: UNB's value described through its mechanism (stake, burn, fixed supply, use); "holding earns nothing" and "pay never depends on stake" dropped, the rule that stake buys no picks kept (§7).
 - §56 (contests) is proposed and not in the paper.
 
 ## Stated as open or as limits

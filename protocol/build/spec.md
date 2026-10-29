@@ -1,6 +1,6 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§55 and §57–§63 (29 October 2026; §56 is proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§55 and §57–§67 (29 October 2026; §56 is proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
@@ -945,7 +945,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 - (c) a legal opinion covering at least the founder distribution and the buy-and-burn;
 - (d) the pilot measures of R11.10 reported, at least the first four.
 
-**R11.9** The legal opinion of R11.8(c) SHOULD also cover the public sale, the pool fee, card payments, the market maker's terms, reserve-funded onboarding and bounty rewards, the securities exposure of a founder majority distributed for work, and automatic bot-challenge passing. (spec §48.3; whitepaper §17, §18)
+**R11.9** The legal opinion of R11.8(c) SHOULD also cover the pool seed, the pool fee, card payments, the market maker's terms, reserve-funded onboarding and bounty rewards, the securities exposure of Unbrowse's allocation and of the builders allocation distributed for work, the public description of UNB's value (spec §67), and automatic bot-challenge passing. (spec §48.3; whitepaper §17, §18)
 
 ### 11.3 Pilot measures
 

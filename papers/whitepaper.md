@@ -2,7 +2,7 @@
 
 **Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · *Design, not live. Values proposed.*
 
-> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A {{allocation.reserve}} reserve funds the first year's bounties and onboarding, and {{fees.burn}} of every fee buys UNB and destroys it. Unbrowse owns {{allocation.unbrowse}}: {{allocation.unbrowse_tge}} of supply unlocks at launch, the rest monthly over {{vesting.linear}} after a {{vesting.cliff}} cliff. Builders ({{allocation.builders}}) and liquidity ({{allocation.liquidity}}) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: `papers/abstract.md`.
+> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A {{allocation.reserve}} reserve funds the first year's bounties and onboarding, and {{fees.burn}} of every fee buys UNB and destroys it. Unbrowse owns {{allocation.unbrowse}}: {{allocation.unbrowse_tge}} of supply unlocks at launch, the rest monthly over {{vesting.linear}} after a {{vesting.cliff}} cliff. Builders ({{allocation.builders}}) and liquidity ({{allocation.liquidity}}) hold the rest. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: `papers/abstract.md`.
 
 ## Abstract
 
@@ -96,7 +96,7 @@ UNB has a fixed supply of {{supply.total}}, minted once at launch. It does four 
 3. **Funding the start.** A reserve of {{allocation.reserve}} pays bounty rewards (§6) and onboarding, within budgets.
 4. **A point to coordinate on.** Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.
 
-**What UNB is not.** Pay depends on work, never on stake (proved), so it is not a yield. It has no price floor and no promise of any return. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.
+**Holding UNB.** UNB is held to stake: each listing wallet's bond grows with the fees it earns, while picks and pay follow results, never stake (proved), so a large holding can't buy traffic. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall. There is no price floor and no promise of any return. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.
 
 | Holder | Share | Terms |
 |---|---|---|
@@ -253,7 +253,7 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 
 ## Appendix D. Proofs
 
-335 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 190, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.
+340 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 195, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.
 
 | Claim | Theorem |
 |---|---|

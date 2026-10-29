@@ -18,7 +18,7 @@ Agents pay per use in USDC, a dollar stablecoin, never in UNB; the client sugges
 - **Bounties.** A caller posts USDC for a missing route; on delivery it is swapped for UNB and 90% goes to the builder. In the first 12 months the founder posts bounties from the reserve: 50,000 UNB per accepted route.
 - **Onboarding and the burn.** The reserve pays newcomers' first writes and trial credits. 5% of every fee and bounty buys UNB and destroys it.
 
-UNB carries no vote and no share of fees. Holding it earns nothing.
+UNB carries no vote. Holding it is how a wallet stakes, and each wallet's bond grows with the fees it earns. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall, and nothing promises a price.
 
 ## Tokenomics, simplified
 
@@ -48,7 +48,7 @@ Unlocked supply, millions of UNB, derived from the shares above (builders and re
  Unbrowse 40% --> 10% at launch, then monthly after the cliff     Liquidity 10% --> pool seed, market maker
 ```
 
-**Why a token.** Dollars carry use, where a price must hold still. UNB gives builders a share of the map, prices identities from a supply the network holds, funds bounties before revenue, and can't be forked with the code.
+**Why a token.** Bitcoin paid strangers in its own coin to keep a ledger nobody owned, before there were fees. A shared map has the same problem. Dollars carry use, where a price must hold still, but they can't pay builders before buyers exist, leave builders owning part of the map, back a bond no issuer can freeze, or stop a fork taking the bonds and the market. UNB does those jobs, so its value comes from use of the network.
 
 ## Top risks
 
