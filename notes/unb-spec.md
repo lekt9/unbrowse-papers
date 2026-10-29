@@ -2672,3 +2672,102 @@ Owner, 29 Oct 2026: "o solv it too", on the gap §59.4 left: who may fund anothe
 
 Protocol: new R6.23, R6.8 amended, 00-intro. No parameter changes. Then `formal/UnbShare.lean` (26 theorems, 335 in all), whitepaper Draft 63 (`CHANGES-v63.md` item 15), economy Draft 50, the proposal paper, arXiv, the formal README, README and CONSOLIDATION.md. The X article makes no claim about backing and is unchanged.
 
+## 61. Unverified entries stay visible and usable; exploration on every route (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "what if routes are still visible and usable just tagged unverified", then "okay lets do that - and we can mitigate damages by having a security layer where the endpoints that the client calls when fetching routes from another must match the domain they asked for".
+
+### 61.1 The gap
+
+- Listings are public and only accumulate (R2.16), so routes were never hidden. What a new entry lacked was picks: exploration went only to gaps, intents where no candidate passed anything in the last epoch (R3.4).
+- So on a route with a working default, a better challenger got no uses, collected no evidence and could never pass the switch test (R5.17). R5.18's informative note said this was unspecified.
+- The §57–§60 simulations gave 5% of every route's picks to new entries, which the protocol didn't allow. Their figures assumed the rule adopted here.
+
+### 61.2 Adopted
+
+1. **Every live entry is shown, tagged** (R3.36). The default comes first. An entry with fewer than `ranking.unverified_uses` (30, proposed) counted uses is tagged unverified. An entry off the ranking (R7.12) is shown as unavailable and not called. An entry ended by fraud (R6.16), or on a route its site delisted (R4.17), is not callable.
+2. **Agents may use unverified entries** (R3.37): by naming one, or on a retry after the default failed.
+3. **Exploration on every intent** (R3.4): `ε` = `ranking.exploration_share` (5%, proposed) of picks goes to unverified entries, whether or not a working entry exists.
+4. **Damage limits:**
+   - Exploration picks are made only for payers with the refund right (R4.22), so a failed one costs the payer only the serving share, and the contributor bears the rest.
+   - Never on an entry that changes state (R1.25) or needs a sign-in. An unverified entry that changes state is called only when the agent names it.
+   - The owner's security layer, in its adopted part: an unverified entry that needs a sign-in is called only if every host its request and its redirects go to has the same registrable domain (Public Suffix List) as the site the agent asked for. Hosts on other domains are §62, proposed.
+5. Evidence from all these uses counts under R5.18 like any other, so friends opting in to a contributor's entry don't count.
+
+### 61.3 Evidence
+
+`sim/stake-share-2026-10-28/run_explore.py`, `tables-explore.md` (6 seeds, 300 routes, 365 days; assumed inputs; every payer has the refund right and nobody self-pays). A better entrant lists after day 0 with a pass rate above its route's default by more than δ.
+
+| | Gaps only (before) | Challenge 2% | **Challenge 5% (adopted)** | Challenge 10% | 5%, unverified up to 300 uses |
+|---|---|---|---|---|---|
+| Better entrants that took the default within 60 days | 0% | 16% | **33%** | 33% | 43% |
+| Median days to take it | – | 29.8 | **20.3** | 11.3 | 24.8 |
+| Routes whose default is the best entry, day 365 | 67% | 75% | **77%** | 77% | 87% |
+| Failed calls, last 90 days | 11.0% | 9.9% | **9.2%** | 9.8% | 9.4% |
+| Original builders' fees on copied routes | 96.6% | 94.8% | **95.6%** | 93.2% | 91.0% |
+
+- Gaps-only exploration behaved exactly like no exploration: no better entrant ever took a default.
+- At 5%, failed calls fall from 11.0% to 9.2% because better routes take over.
+- 10% switches faster but spends more picks on weak entries.
+- A higher unverified cap leaves more routes with the best default (87%), but exploration keeps feeding changed copies that can never win (ties go to the earlier listing), so builders keep less (91.0%). The cap stays at 30 for the pilot to fit.
+- Not modelled: self-payment, which R5.18's link filter handles; payers without the refund right; state-changing routes.
+
+### 61.4 Propagation
+
+Protocol: R3.4 rewritten; new R3.36 and R3.37; R5.18's informative note; `ranking.exploration_share` description; new `ranking.unverified_uses`; 00-intro. No new Lean theorems: R5.17's switch theorems already cover what evidence does. Then whitepaper Draft 63 (`CHANGES-v63.md` item 16), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
+
+## 62. Which hosts a route may call for a site (proposed, 2026-10-29; nothing adopted)
+
+Owner, 29 Oct 2026: "sometimes there may be a different url for the api vs the domain/subdomain, this one needs to be verified over time or osmehting - how would you solve this bit?"
+
+### 62.1 The problem
+
+- A route records the host it calls (`d`, R2.1), and R2.7 sends a request only there. But `d` is the contributor's claim. Nothing binds it to the site the agent asked for.
+- A route filed under `example.com` that calls `attacker.net` could take the user's session tokens (a route's derivations rebuild bearer headers from stored values, R2.9), take the user's inputs, or return fake data.
+- Legitimate sites often call other hosts: `api.example.com` (same site), `example-api.net` (their own other domain), or shared services such as `xyz-dsn.algolia.net`, `*.cloudfront.net` or `firestore.googleapis.com`.
+
+### 62.2 Proposed: a host is bound to a site by one of three kinds of evidence
+
+A client sends a route's request, and any session value, only to hosts bound to the site the agent asked for. Bindings, from strongest:
+
+1. **Same site (immediate).** The host's registrable domain under the Public Suffix List equals the site's. `api.example.com` is bound to `example.com`. The list's private section makes each tenant of a shared host its own site (`x.herokuapp.com`, `x.cloudfront.net`), so a tenant never binds its neighbours.
+2. **Declared by the site (immediate, checked by the client).** Any one of:
+   - the site's verified owner lists the host in its on-chain site policy (`setSitePolicy`, R4.17);
+   - the site serves a well-known file listing its API hosts. Chrome's Related Website Sets (`/.well-known/related-website-set.json`) is the existing format for "these domains are one party";
+   - the site's own HTTPS pages send a `Content-Security-Policy` whose `connect-src` names the host. That is the site telling browsers which hosts its own scripts may call.
+3. **Seen in use (the "verified over time" part).** The site's own top-level page, loaded by the client's own browser, sends a request to the host. A node has a browser, so each client can check this itself rather than trust anyone:
+   - The check loads the site's page and records the requests its own scripts make: the request's `Origin` is the site and its initiator is a script served by the site or a bound host.
+   - It runs cookieless for public routes, and under the owner's own sign-in for signed-in ones. That is the user's own browser on the real site, so nothing leaks.
+   - A binding seen this way holds for a window (proposed 30 epochs) and is re-checked when it expires, when the route fails, or when the site's scripts change. A host the site stops calling drops out.
+   - Nodes MAY publish signed observations (the page URL, the initiating script's URL and content hash, and the host) so other clients know which hosts to check first. An observation is a hint, never a binding: a client binds only what it, or the site, confirms. A thousand fake observations bind nothing.
+
+Shared hosts need the narrowest binding: the full host name, never a wildcard. Where the tenant is in the path (for example `googleapis.com/…/projects/x`), the binding is to the host and a path prefix, and only by evidence of kinds 2 or 3.
+
+### 62.3 What a client does with it
+
+| Host | Public route | Signed-in route |
+|---|---|---|
+| Bound (any kind) | Called | Called, with the session values the site's own page would send to that host |
+| Not bound | Called only when the agent names it, with no session value and no user input marked sensitive; tagged "host not verified" | Refused |
+
+On every call, bound or not:
+- every redirect hop is checked the same way;
+- the resolved address must be public (no private, loopback, link-local or cloud-metadata addresses, checked after DNS resolution so rebinding fails), extending R2.12 from publishing to calling;
+- HTTPS only;
+- a derivation script (R2.9) must come from the site or a bound host and match its pinned hash.
+
+### 62.4 Why this shape
+
+- **The client checks for itself.** The strongest evidence about which hosts a site uses is the site's own page in the user's own browser, which a node already has.
+- **Crowd votes would be gameable.** Observations from many unlinked nodes are only hints, and binding on them would let a Sybil set bind anything. That is why kind 3 is self-checked.
+- **It uses web standards sites already publish:** the Public Suffix List, CSP `connect-src` and Related Website Sets.
+- **It fails closed for signed-in calls,** where the damage is session theft, and stays open for public reads, where the damage is a bad response that the pass check (R3.17) and the refund right already price.
+
+### 62.5 Open
+
+- The window length, and how often a client re-checks.
+- Sites that build API hosts at run time, such as regional shards.
+- Whether R4.17's site policy gains an `apiHosts` field.
+- Whether a failed host check should count as a failed use of the entry.
+- Clients without a browser: they would need a site declaration or a trusted node's check.
+- **Evidence still to gather:** what share of routes call a host outside the site's registrable domain, and how many of those each kind of evidence binds. The 35 sites of `sim/rebuild-2026-10-26/` are the natural set, but their records hold page URLs, not the hosts each route calls, so this needs a new run that logs request hosts, CSP headers and well-known files.
+

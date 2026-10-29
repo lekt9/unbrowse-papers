@@ -18,7 +18,7 @@ tr { break-inside: avoid; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="unbrowse-protocol-specification">Unbrowse Protocol Specification</h1>
-<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§51 and §57–§60 (29 October 2026). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
+<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§51 and §57–§61 (29 October 2026). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 63 and the economy paper Draft 50 are frozen history from the day this specification is adopted.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
@@ -226,11 +226,13 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R3.1</strong> An agent with an intent tries, in order: its own cache and its own routes; the shared registry, through candidate selection (R3.3); and its own browser, through the node. A route learned in the browser is listed as a new entry (R2.15). <em>(client)</em> (whitepaper §3, §10)</p>
 <p><strong>R3.2</strong> Candidate selection runs in four stages: scope (domain or URL match), recall (BM25 and embeddings, merged by reciprocal rank fusion, over routes and skills), rank (the energy score of A9) and tie-break (a judge model, only when the top candidates are close). Candidates below a confidence threshold are dropped. The ranking function is part of this specification and is versioned, so two clients holding the same registry and the same intent rank the same way. <em>(client)</em> (whitepaper §10)</p>
 <p><strong>R3.3</strong> Among recalled candidates <code>C(x)</code> for intent <code>x</code> whose price fits the agent's budget <code>p̄</code>, the client picks <code>r* = argmin_{r ∈ C(x), p_r ≤ p̄} E(x, r)</code>. The client never pays more than the agent's maximum price. <em>(client)</em> (A8, A9)</p>
-<p><strong>R3.4</strong> An exploration share <code>ε</code> of picks (5%) goes to entries without a record, in proportion to their contributor's reputation, and only when <code>x</code> is a gap: no candidate in <code>C(x)</code> had a passed line in the last epoch. Where a working entry exists, no pick is given to exploration. <em>(client)</em> (A8; spec §38.4 item five; Annex B)</p>
+<p><strong>R3.4</strong> On every intent, whether or not a working entry exists, an exploration share <code>ε</code> of picks (5%) goes to unverified entries (R3.36), in proportion to their contributor's reputation. Exploration picks are made only for payers that hold the refund right (R4.22), so a failed one costs the payer only the serving share, and never on an entry that changes state (R1.25) or needs a sign-in. When an intent has no unverified entry, every pick follows R3.3 and R3.8. <em>(client)</em> (A8; spec §38.4 item five, §61; Annex B)</p>
 <p><strong>R3.5</strong> No rule reads stake or bonds when ranking or picking an entry or a server. Stake never enters <code>E</code>. <em>(client)</em> (A8; whitepaper §7 constitution; <code>Unb.pick_ignores_stake</code>)</p>
 <p><strong>R3.6</strong> An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is chosen. <em>(client)</em> (A8, A18; spec §33.2)</p>
 <p><strong>R3.7</strong> A client that queries an index node treats it as untrusted: every candidate MUST come with its signed listing and its proof against a posted root, and the client re-ranks the top candidates itself with the reputation and prices it reads. Querying a second index node, or checking a root's leaf list, catches omissions. <em>(client)</em> (whitepaper §10)</p>
 <p><strong>R3.8</strong> Among the entries of one route, the default pick follows the weighted pass rate with an incumbent prior, never volume or pick share. <em>(client)</em> (A8; spec §47.1 item seven)</p>
+<p><strong>R3.36</strong> A client shows every live entry of a route, not only the default, with the default first. An entry with fewer than 30 counted uses (R5.18) is tagged unverified. An entry off the ranking (R7.12) is shown as unavailable and is not called. An entry ended by a fraud proof (R6.16), or on a route its site has delisted (R4.17), is not live and is not shown as callable. <em>(client)</em> (spec §61)</p>
+<p><strong>R3.37</strong> An agent MAY call an unverified entry by naming it, or on a retry after the default failed. A client calls an unverified entry that changes state (R1.25) only when the agent names it, never as an exploration pick or a retry. It calls an unverified entry that needs a sign-in only if every host its request and its redirects go to has the same registrable domain, under the Public Suffix List, as the site the agent asked for. Evidence from these uses counts under R5.18 like any other. <em>(client)</em> (spec §61)</p>
 <p><em>Informative.</em> An agent gains from a route only when <code>f_r &lt; (1 − p_r)·c_b</code>: the incremental fee is below the browser discovery cost <code>c_b</code> times the probability that a candidate succeeds. Summed over calls, the network cannot earn more than it saves the agents that use it (A10; <code>Unb.revenue_below_savings</code>).</p>
 <h3 id="32-fetching-route-details">3.2 Fetching route details</h3>
 <p><strong>R3.9</strong> The client reads an entry's content identifier from the contributor-signed listing, checked against a posted root, never from the node that serves the body. It fetches the body from the entry's server (R7.1), checks its hash, and discards a body that does not match. If the server sends no body, the try is a failed use and the client tries the next entry (R3.19, R7.9). <em>(client)</em> (whitepaper §6; spec §51.1 items 1 and 3)</p>
@@ -416,7 +418,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R5.18</strong> Evidence for a switch (<code>P_c</code>, <code>F_c</code> in R5.17) counts only from payers not linked to the challenger's contributor within 2 hops of the payment graph. Uses whose evidence does not count never change the switch decision. If the pilot measures link recall for self-payers below 50%, switch evidence counts only from exploration picks. <em>(client)</em> (spec §47.1; <code>UnbLaunch.uncounted_uses_change_nothing</code>)</p>
 <p><strong>R5.19</strong> No hysteresis is applied to <code>θ̂</code> or to the switch. <em>(client)</em> (spec §46.1, §47.1)</p>
 <p><strong>R5.20</strong> The ranking function, R5.16 to R5.19 included, is part of this specification and is versioned, so two clients with the same registry and intent pick the same default entry. <em>(client)</em> (whitepaper §10)</p>
-<p><em>Informative.</em> R5.18's fallback counts only exploration picks, and exploration goes only to gaps (intents with no passed line in the last epoch). How a challenger collects evidence where a working entry exists, under that fallback, is not specified (whitepaper Annex D). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.</p>
+<p><em>Informative.</em> Since spec §61, exploration covers every intent, not only gaps (R3.4), so a challenger collects evidence where a working entry exists, and under R5.18's fallback that evidence still counts. With exploration on gaps only, no better entrant ever took a default in the model (spec §61). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.</p>
 <h3 id="57-no-stake-in-picks">5.7 No stake in picks</h3>
 <p><strong>R5.21</strong> No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. More stake than the bond target (R6.22) buys nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter); the target follows the clean fees a wallet has earned, never the reverse. This rule is permanent (constitution). <em>(client)</em> (spec §27.1, §33.2, §38.4, §57; <code>Unb.pick_ignores_stake</code>)</p>
 <p><strong>R5.22</strong> An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is picked (R6.12). This is the only way the bond chapter touches a pick, and it reads fees earned, never stake. <em>(client)</em> (whitepaper A8)</p>
@@ -1211,8 +1213,16 @@ a { color: var(--accent); text-decoration: none; }
 <td>5%</td>
 <td>proposed</td>
 <td>2026-10-26</td>
-<td>spec A8, §38.5, Annex B, Annex D</td>
-<td>ε: share of picks given to entries without a record, on gaps only; proposed in Annex D, the pilot fits it</td>
+<td>spec A8, §38.5, Annex B, Annex D, §61</td>
+<td>ε: share of picks given to unverified entries on every intent, only for payers with the refund right (§61); the pilot fits it</td>
+</tr>
+<tr>
+<td><code>ranking.unverified_uses</code></td>
+<td>30</td>
+<td>proposed</td>
+<td>2026-10-29</td>
+<td>spec §61</td>
+<td>counted uses (R5.18) below which an entry is tagged unverified and can get exploration picks; the pilot fits it</td>
 </tr>
 <tr>
 <td><code>ranking.link_hops</code></td>

@@ -8,7 +8,7 @@
 
 **R3.3** Among recalled candidates `C(x)` for intent `x` whose price fits the agent's budget `p̄`, the client picks `r* = argmin_{r ∈ C(x), p_r ≤ p̄} E(x, r)`. The client never pays more than the agent's maximum price. *(client)* (A8, A9)
 
-**R3.4** An exploration share `ε` of picks ({{ranking.exploration_share}}) goes to entries without a record, in proportion to their contributor's reputation, and only when `x` is a gap: no candidate in `C(x)` had a passed line in the last epoch. Where a working entry exists, no pick is given to exploration. *(client)* (A8; spec §38.4 item five; Annex B)
+**R3.4** On every intent, whether or not a working entry exists, an exploration share `ε` of picks ({{ranking.exploration_share}}) goes to unverified entries (R3.36), in proportion to their contributor's reputation. Exploration picks are made only for payers that hold the refund right (R4.22), so a failed one costs the payer only the serving share, and never on an entry that changes state (R1.25) or needs a sign-in. When an intent has no unverified entry, every pick follows R3.3 and R3.8. *(client)* (A8; spec §38.4 item five, §61; Annex B)
 
 **R3.5** No rule reads stake or bonds when ranking or picking an entry or a server. Stake never enters `E`. *(client)* (A8; whitepaper §7 constitution; `Unb.pick_ignores_stake`)
 
@@ -17,6 +17,10 @@
 **R3.7** A client that queries an index node treats it as untrusted: every candidate MUST come with its signed listing and its proof against a posted root, and the client re-ranks the top candidates itself with the reputation and prices it reads. Querying a second index node, or checking a root's leaf list, catches omissions. *(client)* (whitepaper §10)
 
 **R3.8** Among the entries of one route, the default pick follows the weighted pass rate with an incumbent prior, never volume or pick share. *(client)* (A8; spec §47.1 item seven)
+
+**R3.36** A client shows every live entry of a route, not only the default, with the default first. An entry with fewer than {{ranking.unverified_uses:n}} counted uses (R5.18) is tagged unverified. An entry off the ranking (R7.12) is shown as unavailable and is not called. An entry ended by a fraud proof (R6.16), or on a route its site has delisted (R4.17), is not live and is not shown as callable. *(client)* (spec §61)
+
+**R3.37** An agent MAY call an unverified entry by naming it, or on a retry after the default failed. A client calls an unverified entry that changes state (R1.25) only when the agent names it, never as an exploration pick or a retry. It calls an unverified entry that needs a sign-in only if every host its request and its redirects go to has the same registrable domain, under the Public Suffix List, as the site the agent asked for. Evidence from these uses counts under R5.18 like any other. *(client)* (spec §61)
 
 *Informative.* An agent gains from a route only when `f_r < (1 − p_r)·c_b`: the incremental fee is below the browser discovery cost `c_b` times the probability that a candidate succeeds. Summed over calls, the network cannot earn more than it saves the agents that use it (A10; `Unb.revenue_below_savings`).
 
