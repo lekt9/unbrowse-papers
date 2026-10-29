@@ -49,6 +49,7 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
   - the software (client, node, contracts) is 100% free and open source, and forkable. "Free" means the software; using a route another node learned costs a little UNB.
 
   It does **not** mean equal token ownership.
+- **Why you'd want it:** an agent that needs something from a website opens a browser, waits, clicks, and reads it off the screen — seconds of work for data the page got in one internal API call. Unbrowse makes that call directly: **one request, ~67 ms**, no browser. You get a fast local endpoint for the web; if you learned a route first, you're **paid 60%** when other agents reuse it; there's **no company on the path** and no admin keys; and when a route breaks the network heals or falls back, so it degrades to "slow," never "broken." The honest other side: nobody re-runs calls to prove answers, holding UNB alone earns nothing, and settlement depends on the chain. Full "why" in [`docs/concepts/why-unbrowse.md`](docs/concepts/why-unbrowse.md).
 - **Scope and coverage:** "the whole web" is the scope of the design. Public wording: "works on every website". That holds because of fallback: a site with no route is learned with a browser on first use, and every agent after skips the browser. Measured browserless success on a fresh site is **42 of 100 (September 2026)**; keep that number wherever coverage is discussed. Today's public registry holds **703 sites (13 October 2026)**. Always present coverage as a start.
 
 ## 2. The documents
@@ -56,6 +57,7 @@ Every website already has internal APIs: the requests its own pages make. Unbrow
 | Doc | Source | PDF | What it's for |
 |---|---|---|---|
 | **Everything in one file** | `UNBROWSE-FULL-CONTEXT.md` | n/a | README + whitepaper + Phase 1 spec + economy + PRD. Rebuild: `sh tools/build_full_context.sh` |
+| **Product docs (GitBook)** | `docs/` (`SUMMARY.md`) | n/a | How to use and build on Unbrowse: why it exists, how it works, the code's four parts, guides and reference. For builders and users, not the formal spec. Start at `docs/README.md`. |
 | Whitepaper, Draft 49 | `src/whitepaper.html` | `unbrowse-whitepaper-v49.pdf` | The protocol, with reasons and references. Annex A holds the maths. |
 | One-pager | `src/onepager.html` | `unbrowse-one-pager.pdf` | Parties, one call, where $1 goes |
 | Phase 1 spec, Draft 44 | `src/mvp.html` | `unb-phase1-mvp.pdf` | Exactly what ships in Phase 1, the contract interface and build gates |
