@@ -47,6 +47,12 @@ class Params:
     ref_min: float = 0.1        # "floor": wallets below this share of the reference don't count
     ref_fall: float = 0.02      # "clamped": most F̄ may fall in one epoch
     reference: str = "mean"     # F̄: "mean" over earning wallets, or "wmedian" (fee-weighted median)
+    # Claim timing (spec §59): "claimed" counts a claim's fees in φ_a when it is
+    # made, with the claim counted before its withholding; "vested" counts them
+    # only once they vest, `window` epochs later (the reading §59 replaces).
+    count: str = "claimed"
+    batch_every: int = 1        # batching wallets claim once every this many epochs
+    batchers: float = 0.0       # share of wallets that batch; the rest claim every epoch
     bond_open: float = 250_000.0
     alpha: float = 0.125
     max_fall: float = 0.125
@@ -77,6 +83,9 @@ class Wallet:
     wave_withheld: float = 0.0
     wave_claimed: float = 0.0
     wave_short: int = 0
+    batcher: bool = False
+    pending: float = 0.0        # earned, not yet claimed
+    vestq: list = field(default_factory=list)   # (vest day, amount) under count="vested"
 
 
 @dataclass
@@ -123,6 +132,7 @@ def run(p: Params):
         capital = (rng.lognormvariate(math.log(20_000_000), 0.5) if cap
                    else rng.lognormvariate(math.log(100_000), 1.5))
         w = Wallet(len(wallets), day, mu, capital, cap)
+        w.batcher = p.batchers > 0 and rng.random() < p.batchers
         w.join_price = w.base = price[0]
         joins[0] += 1
         w.stake = max(p.bond, capital) if p.design == "buys" else min(capital, p.bond)
@@ -208,8 +218,21 @@ def run(p: Params):
                     defaults[r] = best
         # Claims, the bond target and withholding.
         earning = []
+        claims = {}
         for w in wallets:
-            w.fees.append(today.get(w.wid, 0.0))
+            w.pending += today.get(w.wid, 0.0)
+            every = p.batch_every if w.batcher else 1
+            if (day - w.joined) % every == every - 1:
+                claims[w.wid], w.pending = w.pending, 0.0
+            c = claims.get(w.wid, 0.0)
+            if p.count == "vested":
+                if c:
+                    w.vestq.append((day + p.window, c))
+                counted = sum(a for d, a in w.vestq if d == day)
+                w.vestq = [(d, a) for d, a in w.vestq if d > day]
+            else:
+                counted = c
+            w.fees.append(counted)
             if len(w.fees) > p.window:
                 w.fees.pop(0)
             if sum(w.fees) > 0:
@@ -262,7 +285,7 @@ def run(p: Params):
             join_hist.append(joins[0])
         in_wave = p.wave_day >= 0 and p.wave_day <= day < p.wave_day + 60
         for w in wallets:
-            c = today.get(w.wid, 0.0)
+            c = claims.get(w.wid, 0.0)
             w.total_fees += c
             w.claimed_usd += c
             if p.design == "buys":
@@ -326,6 +349,22 @@ def summarise(p, wallets, acc, last90, fees90, orig, allc):
         "top1_fee_share": fees90.get(by[0].wid, 0.0) / tot90,
         "top1_stake_share": by[0].stake / stake_tot,
         **wave_stats(p, wallets),
+        **claim_stats(p, wallets, fees90),
+    }
+
+
+def claim_stats(p, wallets, fees90):
+    """Withholding by claim habit (spec §59): wallets that batch against those that don't."""
+    def share(ws):
+        c = sum(w.claimed_usd for w in ws)
+        return sum(w.withheld_usd for w in ws) / c if c else float("nan")
+    top = sorted(wallets, key=lambda w: fees90.get(w.wid, 0.0), reverse=True)[:max(1, len(wallets) // 10)]
+    stake_tot = sum(w.stake for w in wallets) or 1.0
+    return {
+        "withheld_batchers": share([w for w in wallets if w.batcher]),
+        "withheld_daily": share([w for w in wallets if not w.batcher]),
+        "withheld_top10": share(top),
+        "top10_batcher_stake_share": sum(w.stake for w in top if w.batcher) / stake_tot,
     }
 
 

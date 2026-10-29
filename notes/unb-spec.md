@@ -2584,3 +2584,51 @@ Owner, 28 Oct 2026: "ok go", on the proposal below. It replaces the fee-weighted
 ### 58.5 Propagation
 
 Protocol: R6.10 settled; R6.22 uses `B_a`, `φ_a` and clean fees per filled bond; `bond.share_reference` removed. Then `formal/UnbShare.lean` (19 theorems, 328 in all), `sim/stake-share-2026-10-28/` (`run_wave.py`, `tables-wave.md`), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article (no claim there changes), arXiv, README and CONSOLIDATION.md.
+
+## 59. Fees count toward the target when claimed, not when vested (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "okay what else are we missing", then "okay fix it" on the hole below.
+
+### 59.1 The hole
+
+- Withholding acts only on a claim, when it is made (R6.9).
+- R6.22 built the target from clean fees over the vesting window, and R6.12's clean fees are fees on uses that finished vesting. So the target trailed claims by up to 14 epochs.
+- A wallet claiming in large, infrequent batches was always judged against its old, low target. Its big claim was paid in full because the target hadn't risen yet. By the time those fees vested and raised the target, no claim was left to withhold from, and then the fees aged out of the window.
+- Only R3.28 limits it: a payer may withdraw after 2 epochs, so the trick works wherever payers leave their deposits in place.
+- R6.22 also didn't say whether its window counted from the use, the claim or the vest.
+- The §57 and §58 simulations claimed every epoch with no lag, so they didn't see it.
+
+### 59.2 Adopted
+
+1. **A claim counts in `φ_a` when it is made.** `φ_a` is the wallet's claims made in the last `claims.vest` from payers an audit cannot link to the wallet. A claim later found to be from a linked payer drops out at the next epoch close.
+2. **The claim counts before its own withholding.** R6.9 reads the target with the claim included, at the `B_a` and `φ̄` of the last epoch close.
+3. **Order at the epoch close.** `B_a` is updated first (R6.10), then `φ̄` is computed from the stakes as they stand at the close.
+4. **Capacity is unchanged.** R6.12's clean fees for capacity still count only once vested. A benefit is counted late and an obligation early: counting a claim before it vests can only raise the wallet's own target sooner, and fraud forfeits the unvested claim with the bond anyway (R6.16).
+
+### 59.3 Evidence
+
+- **Lean** (`formal/UnbShare.lean`, 4 theorems; 23 in the file, 332 in all):
+  - `claim_counts_at_once`: a claim that takes a wallet past its filled bond is withheld from at once, whatever the target was before it.
+  - `claimRun_bound`: separate claims fill at most half their total, and never past the target that all of them together give.
+  - `batch_never_withholds_less` and `batch_never_withholds_less_target`: one claim of a batch fills the bond at least as far as the same fees claimed separately, for any target that rises with fees, and for R6.22's.
+- **Simulation** (`sim/stake-share-2026-10-28/run_claims.py`, `tables-claims.md`; 6 seeds; the same market in every column, with a randomly drawn half of the wallets claiming every 1, 15 or 30 epochs; payers never withdraw, which is the batcher's best case):
+
+| Fees count | Batching half claims every epoch | every 15 | every 30 |
+|---|---|---|---|
+| When vested (the old reading): batching half's claims withheld | 8.1% | 8.3% | **2.2%** |
+| When claimed (adopted): batching half's claims withheld | 8.3% | 8.3% | **11.8%** |
+
+- Under the old reading, batching every 30 epochs cut the batching half's withholding by about three quarters. Under the adopted rule, it raises it.
+- Batching every 15 epochs gains nothing under either reading, because the previous batch is still in the 14-epoch window when the next arrives.
+- **A side effect.** With 30-epoch batching under the adopted rule, the other half's withholding fell from 11.4% to 9.5%. A batcher's fees count at a high level for 14 epochs and not at all for the next 16, and while they don't count its bond leaves `φ̄`'s denominator. That costs the batcher more than it saves the others. An owner splitting into batching and non-batching wallets loses on the batching side (+3.5 points) more than it saves on the other (−1.9).
+- The adopted rule changes the §57 and §58 figures very little: with every wallet claiming every epoch it reproduces them exactly (the simulation's default always counted claims at once).
+
+### 59.4 Still missing
+
+- Item 2's "drops out at the next epoch close" needs the payer audit (R6.13, OPEN) to say when a link is found.
+- Who may fund another wallet's bond, and that a backer then has no claim on it, is unwritten (§58.4 follow-up).
+- The other §58.4 items stand.
+
+### 59.5 Propagation
+
+Protocol: R6.22 (claims counted when made, the epoch-close order, the claim counted before its withholding), R6.9, the `φ_a` and `φ̄` symbol rows, and 00-intro. No parameter changes. Then `formal/UnbShare.lean` (23 theorems, 332 in all), `sim/stake-share-2026-10-28/` (`run_claims.py`, `tables-claims.md`), whitepaper Draft 63 (`CHANGES-v63.md` item 14), economy Draft 50, the proposal paper, arXiv, the X article (no claim there changes), the formal README, README and CONSOLIDATION.md.

@@ -76,3 +76,24 @@ Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are 
 5. **Where it still bites:** newcomers that post real stake at once raise incumbents' targets as under the mean. That is the rule: someone added real stake.
 
 Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets older than one window, or one that falls at most 2% an epoch, left incumbents at 29.0% and 30.5%. A mean over wallets earning at least 25% of it held incumbents to 2.5%, but the top earner fell to 2.0% of the stake. If newcomers post real stake at once, incumbents had 35.0% withheld under per filled bond.
+
+## Claim timing (spec §59; `run_claims.py`, `tables-claims.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_claims.py    # 6 scenarios x 6 seeds, about 6 s
+```
+
+- **Setup:** R6.22 with the lowest price since joining and clean fees per filled bond, no wave. A random half of the wallets claims every 1, 15 or 30 epochs; the rest claim every epoch. The half is the same wallets in every column, so each row compares like with like. Payers never withdraw (R3.28), which is the batcher's best case.
+- **Two readings of `φ_a`.** "When vested" counts a claim's fees only once they vest, 14 epochs later (the reading §59 replaces). "When claimed" counts them when the claim is made, before its own withholding (adopted). The default (`count="claimed"`, everyone claiming every epoch) reproduces every table above exactly.
+
+| Fees count | every epoch | every 15 epochs | every 30 epochs |
+|---|---|---|---|
+| When vested: batching half's claims withheld | 8.1% | 8.3% | **2.2%** |
+| When claimed (adopted): batching half's claims withheld | 8.3% | 8.3% | **11.8%** |
+| When claimed: the other half's claims withheld | 11.4% | 11.0% | 9.5% |
+
+1. **Counted when vested, batching gets around withholding.** Claiming every 30 epochs cut the batching wallets' withholding by about three quarters. Each big claim was read against a target that didn't yet include it, and by the time it did, no claim was left to withhold from.
+2. **Counted when claimed, batching costs more.** A 30-epoch batch counts in full for 14 epochs, so the target at the claim is higher. `formal/UnbShare.lean` proves that one claim of a batch never withholds less than the same fees claimed separately.
+3. **15-epoch batching gains nothing under either reading,** because the previous batch is still in the 14-epoch window when the next one arrives.
+4. **Side effect:** while a batcher's window is empty, its bond leaves `φ̄`'s denominator, which lowers the other wallets' targets a little (11.4% to 9.5%). That saves the others less than it costs the batcher.
+

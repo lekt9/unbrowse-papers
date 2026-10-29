@@ -18,7 +18,9 @@
   total target; and withholding fills toward the target without passing it.
 
   Adopted with §57 and §58 (the target's price is the wallet's base price, the
-  lowest bond price since it joined): counted in the model's 328 theorems.
+  lowest bond price since it joined) and §59 (a claim counts toward the
+  target when it is made, before its own withholding, so claiming in batches
+  never withholds less): counted in the model's 332 theorems.
 
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/
@@ -255,6 +257,64 @@ theorem withhold_to_target (claim filled B m Fbar F : Nat) :
     (target B m Fbar F ≤ filled → Unb.withheld claim filled (target B m Fbar F) = 0) :=
   Unb.withhold_within_shortfall claim filled _
 
+/-! ## Fees count when claimed (spec §59)
+
+A claim's fees enter `φ_a` when the claim is made, and what is withheld from
+that claim is read against the target with the claim already counted. Read
+from vested fees instead, the target trailed claims by a vesting window: a
+wallet claiming in large batches was always judged against its old target.
+`claimStep` is one claim `c` on fees `φ` and filled bond `S`, with the target
+a function `T` of the wallet's fees (the epoch's base price and reference held
+fixed). -/
+
+/-- One claim: its fees count at once, and the withholding reads the target
+with them counted. -/
+def claimStep (T : Nat → Nat) (st : Nat × Nat) (c : Nat) : Nat × Nat :=
+  (st.1 + c, st.2 + Unb.withheld c st.2 (T (st.1 + c)))
+
+/-- A run of claims. -/
+def claimRun (T : Nat → Nat) (st : Nat × Nat) (cs : List Nat) : Nat × Nat :=
+  cs.foldl (claimStep T) st
+
+/-- **A claim that takes a wallet past its filled bond is withheld from at
+once**, whatever the target was before the claim. -/
+theorem claim_counts_at_once (T : Nat → Nat) (φ S c : Nat) (hS : S < T (φ + c)) (hc : 2 ≤ c) :
+    S < (claimStep T (φ, S) c).2 := by
+  simp only [claimStep, Unb.withheld]; omega
+
+/-- Separate claims fill at most half their total, and never past the target
+that all of them together give. -/
+theorem claimRun_bound (T : Nat → Nat) (hT : ∀ x y, x ≤ y → T x ≤ T y) (cs : List Nat) (φ S : Nat) :
+    (claimRun T (φ, S) cs).2 ≤ S + cs.sum * 5000 / 10000 ∧
+    (claimRun T (φ, S) cs).2 ≤ max S (T (φ + cs.sum)) := by
+  induction cs generalizing φ S with
+  | nil =>
+    simp only [claimRun, List.foldl_nil, List.sum_nil, Nat.add_zero]; omega
+  | cons c rest ih =>
+    have h := ih (φ + c) (S + Unb.withheld c S (T (φ + c)))
+    have hw := Unb.withhold_within_shortfall c S (T (φ + c))
+    have hm := hT (φ + c) (φ + c + rest.sum) (by omega)
+    have e : φ + (c + rest.sum) = φ + c + rest.sum := by omega
+    simp only [claimRun, List.foldl_cons, claimStep, List.sum_cons] at *
+    rw [e]
+    simp only [Unb.withheld] at *
+    omega
+
+/-- **Claiming in batches never withholds less**: one claim of a batch fills
+the bond at least as far as the same fees claimed separately. So delaying
+claims can't get around withholding. -/
+theorem batch_never_withholds_less (T : Nat → Nat) (hT : ∀ x y, x ≤ y → T x ≤ T y)
+    (φ S : Nat) (cs : List Nat) :
+    (claimRun T (φ, S) cs).2 ≤ (claimStep T (φ, S) cs.sum).2 := by
+  have h := claimRun_bound T hT cs φ S
+  simp only [claimStep, Unb.withheld]
+  omega
+
+/-- The same, for R6.22's target. -/
+theorem batch_never_withholds_less_target (B m Fbar φ S : Nat) (cs : List Nat) (hb : 0 < Fbar) :
+    (claimRun (target B m Fbar) (φ, S) cs).2 ≤ (claimStep (target B m Fbar) (φ, S) cs.sum).2 :=
+  batch_never_withholds_less _ (fun x y h => target_mono B m Fbar x y h hb) φ S cs
+
 end UnbShare
 
 /-! ## Axioms used: Lean's standard ones only, never sorryAx -/
@@ -273,3 +333,7 @@ end UnbShare
 #print axioms UnbShare.target_anti_ref
 #print axioms UnbShare.empty_bond_never_raises_target
 #print axioms UnbShare.nothing_filled_one_bond
+#print axioms UnbShare.claim_counts_at_once
+#print axioms UnbShare.claimRun_bound
+#print axioms UnbShare.batch_never_withholds_less
+#print axioms UnbShare.batch_never_withholds_less_target
