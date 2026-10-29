@@ -25,7 +25,7 @@ a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="on-indexing-the-entire-internets-apis-for-agents">On Indexing the Entire Internet's APIs for Agents</h1>
 <p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · <em>Design, not live. Values proposed.</em></p>
 <blockquote>
-<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: <code>papers/abstract.md</code>.</p>
+<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 10% reserve funds bounties and onboarding, and 5% of every fee buys UNB and destroys it. 67% goes to the open market at launch; Unbrowse's team (8%) and treasury (5% + 10%) are locked 3 months and 6 months. No airdrop; the team's launch buy, up to 7%, is disclosed. UNB is held to stake and carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: <code>papers/abstract.md</code>.</p>
 </blockquote>
 <h2 id="abstract">Abstract</h2>
 <p>A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. The commons that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.</p>
@@ -109,7 +109,7 @@ a { color: var(--accent); text-decoration: none; }
 <ol>
 <li><strong>Ownership by the builders.</strong> Builders paid only wages hold nothing, and the map's value beyond their wages goes to whoever controls it [6, 17, 18]. Bounties pay builders in UNB, so builders hold part of the network.</li>
 <li><strong>A bond</strong> that prices identities and backs the share of the market each wallet earns (§8).</li>
-<li><strong>Funding the start.</strong> A reserve of 20% pays bounty rewards (§6) and onboarding, within budgets.</li>
+<li><strong>Funding the start.</strong> A reserve of 10%, locked in the utility contract, pays bounty rewards (§6), builders' releases and onboarding, within budgets.</li>
 <li><strong>A point to coordinate on.</strong> Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.</li>
 </ol>
 <p><strong>Holding UNB.</strong> UNB is held to stake: each listing wallet's bond grows with the fees it earns, while picks and pay follow results, never stake (proved), so a large holding can't buy traffic. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall. There is no price floor and no promise of any return. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.</p>
@@ -123,29 +123,29 @@ a { color: var(--accent); text-decoration: none; }
 </thead>
 <tbody>
 <tr>
-<td>Unbrowse: team, company, any investors</td>
-<td>40%</td>
-<td>Owned. 10% of supply at launch; 30% after a 12 months cliff, monthly over 36 months.</td>
-</tr>
-<tr>
-<td>Builders</td>
-<td>30%</td>
-<td>Only to builders, released with judged bounties and as matches; never into the pool or to Unbrowse.</td>
+<td>Public launch pool</td>
+<td>67%</td>
+<td>The open market at launch, on the Argus launchpad; LP lock open.</td>
 </tr>
 <tr>
 <td>Rewards reserve</td>
-<td>20%</td>
-<td>Bounty rewards and onboarding.</td>
+<td>10%</td>
+<td>Indexer sponsorships, bounties, onboarding, builders' releases (never into the pool or to Unbrowse).</td>
 </tr>
 <tr>
-<td>Liquidity and market maker</td>
-<td>10%</td>
-<td>The pool seed, locked, and a market maker's inventory, apart from Unbrowse's wallets.</td>
+<td>Treasury</td>
+<td>5% + 10%</td>
+<td>Locked 3 months and 6 months.</td>
+</tr>
+<tr>
+<td>Team, any investors</td>
+<td>8%</td>
+<td>Locked 3 months.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table 2.</strong> Allocation at launch; the builders and liquidity sizes are proposed. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.</p>
-<p>Unbrowse can move 100M UNB from launch to month 12, 200M at month 24 and 400M at month 48, and never more than its schedule (proved); builders and reserve UNB move only as earned. Unlocks by month and the flows are in the economy companion, §11–§12.</p>
+<p><strong>Table 2.</strong> Allocation at launch; no airdrop; the public pool is proposed. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.</p>
+<p>Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, never more (proved). The team intends to buy up to 7% of supply at launch from disclosed wallets: insider UNB, not demand. A 4% trade tax (proposed) funds Unbrowse. Details: economy companion, §11–§12.</p>
 <h2 id="8-the-bond">8. The bond</h2>
 <p>Each wallet that lists routes has one refundable bond in UNB, held by the contract. Listing needs nothing up front: the bond fills from bounty rewards and, while it is short, from 50% of each claim, which the contract withholds and swaps for UNB. The bond price opens at 250,000 UNB, never falls below 50,000 UNB, and rises when many wallets join at once, so a wave of fake identities pays for itself [19]. No price feed sets it.</p>
 <p><strong>The target.</strong> Stake backs the market share a wallet earns and never buys picks. A wallet fills its bond to T<sub>a</sub> = max(B<sub>a</sub>, ⌈B<sub>a</sub>·m·φ<sub>a</sub>/φ̄⌉), with m = 1. B<sub>a</sub> is the lowest bond price since the wallet joined, so a later wave of joins never raises its target. φ<sub>a</sub> is its clean fees over the last 14 epochs, from payers an audit can't link to it, and φ̄ is the clean fees per filled bond across earning wallets. A claim counts toward the target when the wallet makes it, before its own withholding, so claiming in batches never withholds less. A shortfall is withheld from claims, never skipped, and the wallet's entries keep every pick. We modelled letting stake buy share and rejected it (§11).</p>
@@ -314,10 +314,10 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 6.</strong> What is measured, modelled and proved, with the appendix that holds the method.</p>
 <h2 id="12-limits">12. Limits</h2>
 <ul>
-<li><strong>The founder is the main point of trust</strong> until the handover: sole judge of bounties, and Unbrowse holds 40%. If others list few routes, the handover stalls (modelled: the founder's share of listed routes falls below half at about month 2).</li>
+<li><strong>The founder is the main point of trust</strong> until the handover: sole judge of bounties; Unbrowse holds its team and treasury lines plus its launch buy (disclosed wallets; insider UNB, never outside demand). If others list few routes, the handover stalls (modelled: the founder's share of listed routes falls below half at about month 2).</li>
 <li><strong>The proofs cover accounting</strong>, not route quality, link detection or price.</li>
 <li><strong>Not measured:</strong> host binding on signed-in pages, the payer audit's recall, net UNB flow through the pool at pilot volumes.</li>
-<li><strong>Not decided:</strong> the open parameters in the protocol specification, among them the pool seed's lock term and the daily match budget. Unbrowse's launch unlock rests on a reading of the owner's words not yet confirmed, and the builders and liquidity sizes are proposed.</li>
+<li><strong>Not decided:</strong> the open parameters in the protocol specification, among them the LP lock, Unbrowse's own pool and new reserve caps.</li>
 </ul>
 <h2 id="13-conclusion">13. Conclusion</h2>
 <p>Agents lack a shared, current map of the interfaces inside the websites they use. We propose keeping that map as a commons: its users can check its rules and can't change them alone, the agents that pay for it monitor it, and results decide which routes win. Using the map costs dollars, shared with the sites it calls. Growing it earns UNB, paid by the agents that needed the map to the ones that built it.</p>
@@ -443,7 +443,7 @@ a { color: var(--accent); text-decoration: none; }
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.</p>
 <p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). The serving market served 99.5% of calls with no attacker and 99.0% when an attacker owning half the original entries went dark. It depends on relearning: without it, 16–29% of calls went to the browser.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
-<p>340 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 195, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
+<p>346 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 201, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
 <table>
 <thead>
 <tr>
@@ -477,8 +477,8 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbShare.target_scale_free</code>, <code>UnbShare.wave_never_raises_target</code>, <code>UnbShare.batch_never_withholds_less_target</code>, <code>UnbShare.backer_part_forfeited</code></td>
 </tr>
 <tr>
-<td>Builders UNB never reaches the pool; Unbrowse moves at most its schedule, at most 10% of supply before month 12</td>
-<td><code>UnbLaunch.builders_never_to_pool</code>, <code>UnbLaunch.unbrowse_released_le_schedule</code>, <code>UnbLaunch.tge_liquid_le_tenth</code></td>
+<td>Builders UNB never reaches the pool; team and treasury move nothing before their locks end, never more than their lines</td>
+<td><code>UnbLaunch.builders_never_to_pool</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code></td>
 </tr>
 <tr>
 <td>Supply never grows; the reserve pays at most its allocation</td>
@@ -498,8 +498,8 @@ a { color: var(--accent); text-decoration: none; }
 - a caller with the refund right pays only for uses that passed;
 - the website a route calls has a share of every call;
 - stake never decides pay or picks;
-- Unbrowse's allocation unlocks by time only;
-- the builders allocation moves only to builders, never to the pool;
+- Unbrowse's team and treasury lines unlock by time only;
+- the reserve's builders part moves only to builders, never to the pool;
 - the reserve never matches earnings;
 - a bond is forfeited only for provable fraud, and whatever is forfeited is burned.</p>
 <p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond's floor, price rule and target multiple, the capacity rule, the refund right's thresholds, the vesting periods, the bounty split and match, and the onboarding budgets.</p>

@@ -1106,43 +1106,45 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"L9 builders and Unbrowse {n} sequences x 60 random operations (builders and Unbrowse's TGE and vesting parts up to 100M each, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, builders UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the builders part growing, pool inflow not wallets' sells plus Unbrowse's sells, or Unbrowse's UNB released beyond its TGE part plus vesting); {toIdx} builders UNB handed to indexers as rewards, {ownSold} Unbrowse UNB sold to the pool as unlocked"
   return r
 
-/-- L10. The adopted schedule (spec §65): Unbrowse's 400M of 1,000,000,000 UNB,
-100M at TGE, 300M vesting over 36 months from a 12-month cliff. Checks the
-five table values, monthly monotonicity to month 60, never above 400M, at most
-100M (10% of supply) every month before the cliff; then random sequences of
-Unbrowse sells and gifts under the adopted `Vest`, against the schedule. -/
+/-- L10. The adopted schedules (spec §68, Argus): the team's 80M of
+1,000,000,000 UNB locked 3 months; treasury tranches of 50M (locked 3 months)
+and 100M (locked 6 months); nothing at TGE. Checks the table values, monthly
+monotonicity to month 60, the team never above 80M, Unbrowse (team plus
+treasury) never above 230M and at 0 before month 3; then random sequences of
+team sells and gifts under `teamVest`, against the schedule. -/
 def l10 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut r := r0
   let mut bad := 0
-  let V := UnbLaunch.adoptedVest
-  let S := 1000000000
+  let V := UnbLaunch.teamVest
   let sch := UnbLaunch.unlockSched V
-  if sch 0 != 100000000 || sch 6 != 100000000 || sch 12 != 100000000
-     || sch 24 != 200000000 || sch 48 != 400000000 then bad := bad + 1
+  let ins := fun m => sch m + UnbLaunch.unlockSched UnbLaunch.treasury1Vest m
+    + UnbLaunch.unlockSched UnbLaunch.treasury2Vest m
+  if sch 0 != 0 || sch 2 != 0 || sch 3 != 80000000
+     || ins 0 != 0 || ins 3 != 130000000 || ins 6 != 230000000 then bad := bad + 1
   for m in [0:61] do
-    if sch m > sch (m + 1) || sch m > 400000000 then bad := bad + 1
-    if m < 12 && sch m > S / 10 then bad := bad + 1
+    if sch m > sch (m + 1) || sch m > 80000000 || ins m > ins (m + 1) || ins m > 230000000 then bad := bad + 1
+    if m < 3 && ins m != 0 then bad := bad + 1
   let mut maxPre := 0
   let mut sold := 0
   for _ in [0:n] do
-    let e0 : UnbLaunch.ESupply := ⟨0, 0, 400000000, 0, 50000000, 0, 0, 0, 0⟩
+    let e0 : UnbLaunch.ESupply := ⟨0, 0, 80000000, 0, 50000000, 0, 0, 0, 0⟩
     let mut ops : List UnbLaunch.EOp := []
     let mut e := e0
     for _ in [0:80] do
       let (kind, r1) := r.below 4; r := r1
       let (big, r2) := r.chance 10; r := r2
-      let (x, r3) := r.below (if big then 400000000 else 30000000); r := r3
+      let (x, r3) := r.below (if big then 80000000 else 30000000); r := r3
       let op : UnbLaunch.EOp := match kind with
         | 0 => .ownSell x | 1 => .ownGive x | 2 => .buy x | _ => .tick
       e := UnbLaunch.estep V e op
       ops := ops ++ [op]
-      if e.released > sch e.now || e.released > 400000000 then bad := bad + 1
-      if e.now < 12 && e.released > S / 10 then bad := bad + 1
-      if e.now < 12 && e.released > maxPre then maxPre := e.released
+      if e.released > sch e.now || e.released > 80000000 then bad := bad + 1
+      if e.now < 3 && e.released != 0 then bad := bad + 1
+      if e.now < 3 && e.released > maxPre then maxPre := e.released
     let fin := UnbLaunch.erun V e0 ops
-    if fin != e || fin.total != e0.total || fin.own + fin.released != 400000000 then bad := bad + 1
+    if fin != e || fin.total != e0.total || fin.own + fin.released != 80000000 then bad := bad + 1
     sold := sold + fin.released
-  IO.println s!"L10 Unbrowse 40%   schedule at months 0-61 and {n} sequences x 80 random operations (adopted: 100M at TGE, 300M from month 12 over 36): {bad} violations (a table value off, the schedule going backwards or above 400M, more than 10% of supply before month 12, or Unbrowse's released UNB above its schedule); most released before month 12: {maxPre} UNB"
+  IO.println s!"L10 Argus team and treasury schedule at months 0-61 and {n} sequences x 80 random operations (adopted: team 80M at month 3; treasury 50M at month 3, 100M at month 6; nothing at TGE): {bad} violations (a table value off, a schedule going backwards or above its line, any team or treasury UNB unlocked before month 3, or the team's released UNB above its schedule); most team UNB released before month 3: {maxPre} UNB"
   return r
 
 def main : IO Unit := do
