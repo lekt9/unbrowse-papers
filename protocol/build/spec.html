@@ -18,9 +18,9 @@ tr { break-inside: avoid; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="unbrowse-protocol-specification">Unbrowse Protocol Specification</h1>
-<p><strong>Status:</strong> draft, built from whitepaper Draft 62 and spec §1–§51 (28 October 2026). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
+<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§51 and §57–§60 (29 October 2026). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
 <h2 id="0-conventions">0. Conventions</h2>
-<p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 62 and the economy paper Draft 49 are frozen history from the day this specification is adopted.</p>
+<p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 63 and the economy paper Draft 50 are frozen history from the day this specification is adopted.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
 <p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.floor</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
 <p><strong>R0.4</strong> Rule identifiers <code>R&lt;chapter&gt;.&lt;n&gt;</code> are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (<code>notes/unb-spec.md</code>) until each becomes an Unbrowse Improvement Proposal.</p>
@@ -418,7 +418,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R5.20</strong> The ranking function, R5.16 to R5.19 included, is part of this specification and is versioned, so two clients with the same registry and intent pick the same default entry. <em>(client)</em> (whitepaper §10)</p>
 <p><em>Informative.</em> R5.18's fallback counts only exploration picks, and exploration goes only to gaps (intents with no passed line in the last epoch). How a challenger collects evidence where a working entry exists, under that fallback, is not specified (whitepaper Annex D). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.</p>
 <h3 id="57-no-stake-in-picks">5.7 No stake in picks</h3>
-<p><strong>R5.21</strong> No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. More stake than the bond does nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter). This rule is permanent (constitution). <em>(client)</em> (spec §27.1, §33.2, §38.4; <code>Unb.pick_ignores_stake</code>)</p>
+<p><strong>R5.21</strong> No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. More stake than the bond target (R6.22) buys nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter); the target follows the clean fees a wallet has earned, never the reverse. This rule is permanent (constitution). <em>(client)</em> (spec §27.1, §33.2, §38.4, §57; <code>Unb.pick_ignores_stake</code>)</p>
 <p><strong>R5.22</strong> An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is picked (R6.12). This is the only way the bond chapter touches a pick, and it reads fees earned, never stake. <em>(client)</em> (whitepaper A8)</p>
 <h2 id="6-the-entry-bond-capacity-and-forfeit">6. The entry bond, capacity and forfeit</h2>
 <table>
@@ -455,7 +455,23 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>S_a</code></td>
-<td>How much of wallet <code>a</code>'s bond is filled, in UNB, from zero up to its price.</td>
+<td>How much of wallet <code>a</code>'s bond is filled, in UNB, from zero up to its target.</td>
+</tr>
+<tr>
+<td><code>B_a</code></td>
+<td>Wallet <code>a</code>'s base price (R6.10): the lowest bond price since it joined.</td>
+</tr>
+<tr>
+<td><code>T_a</code></td>
+<td>Wallet <code>a</code>'s bond target (R6.22), in UNB: at least <code>B_a</code>, more for a wallet whose clean fees are above the clean fees per filled bond.</td>
+</tr>
+<tr>
+<td><code>φ_a</code></td>
+<td>Wallet <code>a</code>'s claims over the last vesting window from payers an audit cannot link to it, counted when each claim is made, in USDC (R6.22).</td>
+</tr>
+<tr>
+<td><code>φ̄</code></td>
+<td>Clean fees per filled bond: the earning wallets' <code>φ_b</code>, divided by the number of filled bonds among them (R6.22).</td>
 </tr>
 <tr>
 <td><code>K_a</code></td>
@@ -479,10 +495,15 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.20</strong> The opening price and the floor were sized for seat capture. With no seats, the bond prices fake identities, listing spam and fraud only. Whether to re-size it is OPEN (owner) (<code>bond.resize</code>: not set); the values of R6.4 stand until then. (spec §51.1 item 4, §51.3)</p>
 <p><em>Informative.</em> Organic joins are expected below the minimum mean of 20 a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).</p>
 <h3 id="63-paying-the-bond-in">6.3 Paying the bond in</h3>
-<p><strong>R6.8</strong> Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from 50% of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once <code>S_a</code> reaches the price. Write fees come out of the first claim batch. The wallet MAY top up at any time. <em>(contract)</em> (spec §38.3, §50.1; whitepaper §9)</p>
-<p><strong>R6.9</strong> For a claim <code>c</code> while the bond is short, the withheld part is <code>w = min(⌊s·c⌋, (B − S_a)⁺)</code> with <code>s</code> = 50%, and <code>c − w</code> is paid out. Paid plus withheld equals the claim; at least <code>c − ⌊s·c⌋</code> is paid; nothing is withheld beyond the shortfall; once <code>S_a</code> reaches the price, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). <em>(contract)</em> (whitepaper A18; <code>Unb.withhold_conserves</code>, <code>Unb.withhold_pays_at_least_half</code>, <code>Unb.withhold_within_shortfall</code>, <code>Unb.withheld_never_exceeds_claimed</code>, <code>Unb.fill_closed_form</code>, <code>Unb.zero_start_reaches_requirement</code>)</p>
-<p><strong>R6.10</strong> Which price a zero-stake wallet fills to is OPEN (owner). A18 has a wallet pay the price of the epoch it joins in, and withholding target <code>B_t</code>; neither says when a wallet that starts at zero joins, nor whether a complete bond must be topped up when the price later rises. (whitepaper A18)</p>
+<p><strong>R6.8</strong> Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from 50% of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once <code>S_a</code> reaches the wallet's target <code>T_a</code> (R6.22). Write fees come out of the first claim batch. The wallet MAY top up at any time, with UNB from any address (R6.23). <em>(contract)</em> (spec §38.3, §50.1; whitepaper §9)</p>
+<p><strong>R6.9</strong> For a claim <code>c</code> while the bond is short, the withheld part is <code>w = min(⌊s·c⌋, (T_a − S_a)⁺)</code>, where <code>s</code> = 50% and <code>T_a</code> is read with <code>c</code> already counted (R6.22). <code>c − w</code> is paid out. Paid plus withheld equals the claim; at least <code>c − ⌊s·c⌋</code> is paid; nothing is withheld beyond the shortfall; once <code>S_a</code> reaches <code>T_a</code>, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). <em>(contract)</em> (whitepaper A18; <code>Unb.withhold_conserves</code>, <code>Unb.withhold_pays_at_least_half</code>, <code>Unb.withhold_within_shortfall</code>, <code>Unb.withheld_never_exceeds_claimed</code>, <code>Unb.fill_closed_form</code>, <code>Unb.zero_start_reaches_requirement</code>, <code>UnbShare.withhold_to_target</code>)</p>
+<p><strong>R6.10</strong> A wallet joins in the epoch its first entry is listed, and its join price is what R6.5 gives a join in that epoch. Its base price <code>B_a</code> starts at the join price, and at each epoch close becomes the lower of <code>B_a</code> and the close price <code>B_t</code>: <code>B_a ← min(B_a, B_t)</code>. A wallet fills to the target R6.22 sets from <code>B_a</code>. A price rise therefore never raises an existing wallet's target, and a fall lowers it. <em>(contract)</em> (spec §58, settling the open item of whitepaper A18; <code>UnbShare.wave_never_raises_target</code>, <code>UnbShare.rise_leaves_base</code>, <code>UnbShare.fall_lowers_base</code>)</p>
+<p><em>Informative.</em> The join-rate rule prices waves of new identities: spam, fake wallets and fraud. Using the lowest price since joining puts a wave's price on the wallets that join in it. The lower of only the join price and the price now would still charge the first wallets, which joined at the opening price, during a later wave (spec §58.2).</p>
 <p><strong>R6.11</strong> No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. <em>(contract)</em> (spec §38.3, §51.1 item 4)</p>
+<p><strong>R6.22</strong> A wallet's bond target is <code>T_a = max(B_a, ⌈B_a·m·φ_a / φ̄⌉)</code>, where <code>B_a</code> is the wallet's base price (R6.10), <code>m</code> = 1, and <code>φ_a</code> is the wallet's claims made in the last 14 epochs from payers an audit cannot link to the wallet (R6.12, R6.13). A claim counts in <code>φ_a</code> when it is made, not when it vests, and one later found to be from a linked payer drops out at the next epoch close. <code>φ̄</code> is the clean fees per filled bond: the sum of <code>φ_b</code> over the wallets with any, divided by the sum over the same wallets of <code>min(1, S_b / B_b)</code>, the share of its base price each has filled. A wallet whose bond is empty counts as no bond, and stake above a full bond never counts, so idle stake never raises a target and neither does a wallet that has not posted stake. If no bond is filled, every target is one bond. Above one bond each, a wallet's share of the required stake follows its share of the clean fees, against the stake the others have actually posted. At each epoch close, <code>B_a</code> is updated first (R6.10), then <code>φ̄</code> is computed from the stakes as they stand at the close. Each claim is counted in <code>φ_a</code> before its withholding: R6.9 reads the target with the claim included, at the <code>B_a</code> and <code>φ̄</code> of the last close, so claiming in batches never withholds less than claiming as fees come in. A wallet short of its target has claims withheld under R6.9; its entries keep every pick and its capacity is unchanged. Stake above the target MAY be unbonded on request, 30 epochs after the request. <em>(contract)</em> (spec §57, §58.3; <code>UnbShare.target_ge_bond</code>, <code>UnbShare.target_mono</code>, <code>UnbShare.target_scale_free</code>, <code>UnbShare.split_never_lowers</code>, <code>UnbShare.target_at_multiple</code>, <code>UnbShare.target_mono_bond</code>, <code>UnbShare.excess_never_counts</code>, <code>UnbShare.target_anti_ref</code>, <code>UnbShare.empty_bond_never_raises_target</code>, <code>UnbShare.nothing_filled_one_bond</code>, <code>UnbShare.claim_counts_at_once</code>, <code>UnbShare.batch_never_withholds_less_target</code>)</p>
+<p><em>Informative.</em> The target follows the share a wallet has earned; it never decides one. Letting stake buy share instead was modelled and rejected (spec §57.1). The fraud forfeit of R6.16 takes the whole filled bond, so it grows with the share a wallet held. The target reads no price: scaling every fee by one factor leaves every target unchanged (<code>UnbShare.target_scale_free</code>). The reference counts filled bonds rather than wallets, so a wave of wallets listing from zero (R6.8) changes nobody's target until they post stake, and a wallet with more than half the fees still owes in proportion; a fee-weighted median was modelled and rejected because it fails that (spec §58.3). Claims count when made, unlike capacity's clean fees (R6.12), which count only once vested: a benefit is counted late and an obligation early. Counted only once vested, the target trailed claims by a vesting window, so a wallet that claimed in large, infrequent batches was always judged against its old target and had far less withheld (spec §59).</p>
+<p><strong>R6.23</strong> A top-up is the wallet's own signed write (R6.18); the UNB for it MAY come from any address. Once posted, the UNB is the wallet's: it counts in <code>S_a</code> like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14, R6.22) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. <em>(contract)</em> (spec §60; <code>UnbShare.backer_part_forfeited</code>, <code>UnbShare.topup_never_raises_withholding</code>, <code>UnbShare.fill_at_most_one</code>, <code>Unb.capacity_ignores_stake</code>)</p>
+<p><em>Informative.</em> Backed stake does what any stake does: it fills the bond toward the target, so less of the wallet's claims is withheld, and nothing more (R5.21, R6.13). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record, and borrowed stake can only back share the wallet has already earned (spec §57.3). Because a top-up needs the wallet's signature, nobody can fill another wallet's bond unasked, which would raise the other wallets' targets through <code>φ̄</code> (R6.22) at the giver's cost.</p>
 <h3 id="64-capacity">6.4 Capacity</h3>
 <p><strong>R6.12</strong> A wallet's entries take paid detail fees up to <code>K_a = K_0 + γ·V_a</code> a day, with <code>K_0</code> = $2.00 and <code>γ</code> = 0.2. <code>V_a</code> is the wallet's clean fees to date: fees from payers that an audit cannot link to the wallet, on uses that passed and finished vesting with no fraud. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed. <em>(client)</em> (spec §33.2, §48.1; whitepaper A8, A18; <code>Unb.capacity_monotone</code>)</p>
 <p><strong>R6.13</strong> Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), and whether the Settlement contract also refuses claims above capacity, are OPEN (owner). (spec §33.2, §33.5, §48.1; <code>Unb.capacity_ignores_stake</code>)</p>
@@ -749,7 +770,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="103-what-the-protocol-does-not-have">10.3 What the protocol does not have</h3>
 <p><strong>R10.14</strong> Rules change only by a new deployment that users choose to move to. There is no council, no vote and no party that decides disagreements. UNB carries no vote. (whitepaper §7, §17)</p>
 <p><strong>R10.15</strong> The node and contracts are open source and may be forked by anyone. Unbrowse writes the code and is not a party to the protocol. (whitepaper §7, §14, §17)</p>
-<p><strong>R10.16</strong> Stake neither ranks nor votes. Listing needs no bond, and no role needs the bond posted in full (R6.11). A bond's size buys no rank, no pick, no capacity and no vote. <em>(contract)</em> <em>(client)</em> (spec §30.2, §33.2, §51.1 item 4)</p>
+<p><strong>R10.16</strong> Stake neither ranks nor votes. Listing needs no bond, and no role needs the bond posted in full (R6.11). A bond's size buys no rank, no pick, no capacity and no vote. The bond target grows with the clean fees a wallet has earned (R6.22); stake never buys the fees. <em>(contract)</em> <em>(client)</em> (spec §30.2, §33.2, §51.1 item 4, §57)</p>
 <p><strong>R10.17</strong> No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds, bounty payouts and onboarding budgets are counted in UNB; payments, deposits and claims in USDC; no rule converts between them (R0.6). <em>(contract)</em> <em>(client)</em> (spec §41.1, §48.1)</p>
 <h3 id="104-policies-outside-the-protocol">10.4 Policies outside the protocol</h3>
 <p><em>Informative.</em> The items below are policies of the project, not rules of the protocol. No contract enforces them.</p>
@@ -1290,6 +1311,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>bonds per wallet, covering all its keys and nodes</td>
 </tr>
 <tr>
+<td><code>bond.share_multiple</code></td>
+<td>1</td>
+<td>proposed</td>
+<td>2026-10-28</td>
+<td>spec §57</td>
+<td>m: a wallet's bond target is max(B_a, B_a·m·φ_a/φ̄), φ̄ the clean fees per filled bond; above one bond each, its share of the required stake is m times its share of clean fees (0.5 is the fallback if withholding slows growth)</td>
+</tr>
+<tr>
 <td><code>bond.resize</code></td>
 <td>not set</td>
 <td>open</td>
@@ -1746,6 +1775,10 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>Unb.withhold_pays_at_least_half</code></td>
 </tr>
 <tr>
+<td><code>bond.share_multiple</code></td>
+<td><code>UnbShare.target</code>, <code>UnbShare.target_at_multiple</code></td>
+</tr>
+<tr>
 <td><code>liveness.penalty_cap</code></td>
 <td><code>UnbLaunch.penalty</code>, <code>UnbLaunch.penalty_le</code>, <code>UnbLaunch.downEpochs</code>, <code>UnbLaunch.down_month</code></td>
 </tr>
@@ -1912,7 +1945,7 @@ a { color: var(--accent); text-decoration: none; }
 <ul>
 <li><strong>The proposal paper</strong>, "On Indexing the Entire Internet for Agents" (<code>src/proposal.html</code>): the case for the design, for a general reader.</li>
 <li><strong>The economy paper</strong>, "The UNB Economy", Draft 49 (<code>src/economy.html</code>): the token's jobs and the market. Frozen from the day this specification is adopted.</li>
-<li><strong>The whitepaper</strong>, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 62 (<code>src/whitepaper.html</code>): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.</li>
+<li><strong>The whitepaper</strong>, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 63 (<code>src/whitepaper.html</code>): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.</li>
 <li><strong>The arXiv paper</strong>, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (<code>arxiv/main.tex</code>).</li>
 <li><strong><code>formal/</code></strong>: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (<code>formal/README.md</code>).</li>
 <li><strong><code>sim/</code></strong>: the simulations behind the values marked as modelled, among them the launch simulation (<code>sim/launch-2026-10-27/</code>) and the rating simulation (<code>sim/rating-2026-10-27/</code>).</li>

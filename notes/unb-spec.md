@@ -2329,3 +2329,346 @@ Findings:
 ### 51.4 Propagation
 
 Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (309 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).
+
+## 56. Contests on results: a reason to stake more than the bond (2026-10-28; proposed, nothing adopted)
+
+Owner, 28 Oct 2026: "i want a reason for people to stake more than the minimum". The owner chose contests on results: "A challenger stakes UNB against an incumbent route; whichever wins the existing pass-rate test takes the loser's contest stake, minus a burn."
+
+This section is numbered after §52–§55, which are proposed on `dev` (PR #11) and aren't on staging.
+
+### 56.1 The problem
+
+- **Today, UNB beyond the bond does nothing.** R5.21 (permanent) says so in those words. R10.6 and R10.16 add that stake never buys rank, picks, capacity, pay or a vote.
+- **That is on purpose.** Ethereum pays more stake more because stake buys a bigger share of the work. Here, stake would buy market share, and rented stake would buy it cheaply: §7.3, EOS REX and Hive. §20.2's delegated stake was removed for the same reason (C11).
+- **So the reward can't come from fees, the reserve or picks.** It has to come from someone who loses.
+
+### 56.2 Proposed
+
+1. **Contest stake.**
+   - A wallet MAY lock UNB as contest stake, apart from its bond.
+   - It isn't a bond, so fraud doesn't forfeit it. R6.17 and R10.10 are untouched.
+   - No rule reads it to rank, pick, size capacity or pay fees.
+   - Free contest stake can be withdrawn at any time. Stake committed to an open contest is locked until the contest settles.
+2. **Opening.**
+   - The contributor of an entry may challenge another entry of the same public route. It commits `x` UNB and a hash of half the test inputs.
+   - The other contributor may answer within 1 epoch with `y` UNB and a hash of the other half.
+   - `m = min(x, y)` is at risk on each side, and any excess returns at once. An unanswered challenge lapses.
+   - Both entries are fixed at the versions they had when the answer was committed.
+   - Signed-in routes aren't eligible, because no third party can re-run them (R5.15).
+3. **Re-run.**
+   - A block hash taken after the answer draws 5 re-runners from bonded wallets that aren't linked to either side within 2 hops.
+   - Within 1 epoch, each re-runner runs both entries on every revealed input and signs each call's pass or fail. Each call counts as the majority result.
+   - Either side may escalate under R5.15, which doubles the re-runners.
+4. **Verdict.**
+   - The verdict is R5.17's test on the re-run counts. The challenger wins only if `P(θ_c − θ_i > δ) ≥ 0.95`, with δ = 0.02 and the Beta(2, 2) prior. Otherwise the other entry wins, ties included.
+   - The verdict moves no default entry. R5.17 on payer evidence stays the only way the default changes.
+5. **Settlement.**
+   - The winner gets its `m` back plus `(1 − β)·m` of the loser's, and `β·m` is burned, with β = 5%.
+   - Each side pays half the re-run fee.
+   - Nothing else enters a contest: no reserve, earmark, fee or bond.
+
+**As rules, on adoption** (not in `protocol/` until then):
+- R5.21's sentence "More stake than the bond does nothing" becomes: "UNB beyond the bond buys no rank, pick, capacity or pay. It can be put at risk only as contest stake (R5.23), which no pick reads."
+- R5.23–R5.27 are items 1–5.
+- The parameters are `contest.burn` (0.05), `contest.answer_window` (1 epoch), `contest.window` (1 epoch), `contest.calls` (50 per entry) and `contest.rerunners` (5), all proposed. `contest.rerun_fee` is open.
+- R10.16 says contest stake is not a bond.
+
+### 56.3 Why it gives a reason to stake
+
+- **A contributor that tests routes well wins contests.**
+  - As a challenger, it finds a default entry that broke before payer evidence moves the default.
+  - As the default, it beats a challenger that overrates its own entry.
+  - A contest risks at most the smaller side's stake, so winning more needs more contest stake.
+- **It isn't yield.** Holding contest stake pays nothing. Every contest burns 5% and costs a fee, so a staker no better than its rivals loses on average.
+- **A self-contest always loses** the burn and the whole fee, whichever side wins (Lean).
+- **It fits the owner's natural-selection design (§51).** Entries already compete on results, and contests let contributors back their results with UNB.
+- **The reading pack supports the shape.**
+  - Gans and Holden (2/09): a staked dispute with an objective resolution makes honest play the equilibrium.
+  - Augur (2/20) ran staked reporting the same way.
+  - Truebit (2/21) is the warning: verifiers stop when there is nothing to find.
+
+### 56.4 Evidence
+
+- **Lean:** `formal/UnbContest.lean`, 13 theorems, standard axioms only. They aren't in the 309 count until adoption.
+  - `contest_conserves`: winner + loser + burn + re-runners is unchanged.
+  - `loser_loses_matched` and `excess_never_at_risk`: the loser loses exactly `m` and its half fee, whatever it committed beyond the match.
+  - `winner_gain_le`: the winner gains at most `m`.
+  - `self_contest_loses` and `self_contest_loses_pos`: one owner on both sides ends lower by the burn plus the fee, at least one unit.
+  - `contest_passes_never_lose`, `incumbent_failures_help` and `contest_tie_to_incumbent`: the verdict keeps the switch test's properties.
+- **Simulation:** `sim/contest-2026-10-28/` (400 routes, 120 wallets, 365 epochs, 8 seeds; assumed inputs).
+  - There were 0.21 contests a month per route, and 92% of verdicts picked the truly better entry.
+  - The most skilled wallets netted +176k UNB a year on 50k of contest stake and +216k on 400k.
+  - Wallets of equal skill went from +27% at 50k to −23% at 400k.
+  - Low-skill wallets lost 85% a year.
+  - About 0.86M UNB was burned a year.
+
+### 56.5 What it doesn't do, costs and open items
+
+1. **It doesn't make stake pay for most holders.** In the model, winnings follow skill and are capped by what the people who are wrong put up. Making every holder's extra stake earn more needs yield or stake-bought work, and the constitution rules out both (R5.21, R10.6).
+2. **Contests may be rare.** They need two sides that disagree. The model's losers never learn; real ones would stop, and contests would dry up toward the no-trade case (Milgrom–Stokey 1982). The model's rates are an upper bound.
+3. **Money on a verdict invites rigging.**
+   - Re-runners: an attacker holding 10% of eligible re-runners draws a majority of 5 with chance 0.86%, and of 7 with chance 0.27%. At 20% the chances are 5.8% and 3.3%. Escalation makes a captured verdict survive a larger draw.
+   - The site: a contestant that controls the site can make the other recipe fail during the re-run. Barring the site's escrow claimant from contests on its site is proposed, but the contract would have to know who that is. OPEN.
+4. **Re-runs depend on R5.15's open items:** who re-runs, how results reach the contract, and the fee.
+5. **It changes the wording of a permanent rule.** R5.21's "More stake than the bond does nothing" would no longer be true. Its substance, that no pick reads stake, stays. The owner decides.
+6. **Gas:** about four writes per contest (open, answer, results, settle). Unmeasured.
+7. **Legal:** a contest is a stake by two parties on an outcome. Whether that counts as a wager anywhere is unassessed. The legal-opinion gate (§50.1) should cover it.
+
+### 56.6 Considered and not proposed
+
+- **Stake buys capacity or work slots.** This is the Ethereum shape. It breaks R5.21, R6.13 and R10.16: stake would buy picks, and rented stake would buy them cheaply (§7.3).
+- **Stake shortens vesting.** Extra stake could stand in for the 14-epoch holdback, but the benefit stops at a wallet's earnings over that window. Owner: "it doesn't scale".
+- **Open-sided contests.** Any holder could back either entry, so more stake could earn more. But that is a betting market for people who do no work on the route.
+- **The verdict moves the default.** Then whoever can afford a contest buys a re-run that payers can't, and stake decides the pick (R5.21).
+
+### 56.7 Propagation
+
+Proposed, nothing adopted. Written to this log, `formal/UnbContest.lean`, `formal/run_mc.sh`, `formal/README.md`, `sim/contest-2026-10-28/`, README and CONSOLIDATION.md. On adoption, it goes to R5.21, the new R5.23–R5.27 and R10.16 in `protocol/`, the `contest.*` parameters, and then the whitepaper, economy paper, proposal paper, X article and arXiv.
+
+## 57. Stake backs the market share a wallet earns (owner, 2026-10-28; adopted)
+
+Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are aligned that way". On making stake back the share a wallet earns instead: "sounds good lets do that - proportion of ownership to all other stakers?" On the result: "okay lets go with it". Adopted as in 57.2: `m` = 1 (proposed; the pilot tunes it, 0.5 is the fallback), `F̄` the mean (OPEN: a fee-weighted median is the alternative).
+
+### 57.1 Why stake shouldn't buy share here
+
+Buying share aligns incentives only when three things hold. Ethereum meets them; Unbrowse doesn't.
+
+1. **The work is interchangeable.** One validator's attestation is as good as another's, so picking by stake costs users nothing. Routes differ in quality, and here stake would buy picks for worse entries. The owner's own rule (§51) is "the one that performs best gets ranked above".
+2. **The harm that share can cause puts the stake at risk.** Only provable fraud forfeits a bond (R6.17), and a bad route can't be proven on-chain. A big staker running a mediocre route loses nothing itself; every holder pays through the token.
+3. **Stake can't be rented cheaply.** If UNB can be borrowed, buying share costs only the borrowing rate (Bonneau 2/06, Chitra–Evans 2/10; EOS REX and Hive, §7.3).
+
+In the model (`sim/stake-share-2026-10-28/`), letting stake buy share had these effects:
+- Capital-rich wallets with weaker routes took 71% of fees, against 4.6% today.
+- Failed calls rose from 9.2% to 11.0%.
+- On copied routes, original builders kept 0.8% of fees, against 95.6% today. A funded copier ties with the original, and stake would decide the tie.
+
+### 57.2 Proposed
+
+1. **The bond target grows with the wallet's share of fees.** It is `target_a = B · max(1, m·F_a / F̄)`, rounded up.
+   - `B` is the bond price (R6.4).
+   - `F_a` is the wallet's clean fees (R6.12) over the vesting window.
+   - `F̄` is the mean over wallets with clean fees in that window.
+   - `m` = 1, proposed.
+   - Above one bond each, a wallet's share of the required stake equals its share of the fees.
+   - The denominator is fees, not stake, so other wallets' idle stake can't raise anyone's target.
+2. **A shortfall is withheld, never skipped.** A wallet below its target has claims withheld into its bond as in R6.9, with the target in place of the price. Its entries keep their picks and its capacity is unchanged (R6.12).
+3. **Top-ups and unbonding.** A wallet MAY top up at any time, and posting ahead of growth avoids withholding. Stake above the target MAY be unbonded on request after `claims.unbond`.
+4. **Forfeit grows with reach.** A fraud proof forfeits the whole filled bond (R6.16), so it costs more the more share the wallet held.
+5. **Timing.** The target is recomputed at each epoch close.
+
+**As rules, on adoption** (not in `protocol/` until then):
+- R6.9's requirement becomes the target.
+- A new rule in §6.3 states items 1–5. It is numbered after `dev`'s R6.21.
+- The new parameter is `bond.share_multiple` (`m` = 1, proposed).
+- R5.21's "More stake than the bond does nothing" becomes "More stake than the bond target buys nothing", with §56 as the one exception if it is adopted.
+- R10.6, R10.16 and R10.17 stand unchanged. No pick reads stake, and the target reads no price (Lean `target_scale_free`).
+
+### 57.3 How it aligns incentives in the commons
+
+This follows Ostrom's design principles as refined by Cox et al. 2010 (reading pack 3/03).
+
+| Principle | Today | Stake buys share | Stake backs share |
+|---|---|---|---|
+| 2B. Benefits in proportion to inputs | Share follows passes; capacity follows clean fees | Share follows capital | Share follows results, and collateral follows share |
+| 4. Monitoring by users | Payers, canaries and re-runs set the rank | Stake can override them | Unchanged |
+| 5. Graduated sanctions | Liveness penalties, demotion, fraud forfeit | A big staker buys rank back | Forfeit grows with share |
+| 3. Collective choice | No votes; users can leave by moving to a fork | Stake becomes power over picks (Buterin, 1/11) | Unchanged |
+
+- **Precedent:** Filecoin posts collateral "proportional to the storage hardware committed" (2/18). Power comes from proven work, and collateral scales with it. This rule does the same with fees in place of storage.
+- **Security deposits (Buterin, 1/02):** a deposit lost on provable misbehaviour is what makes a role safe to hand out. Here what a wallet can lose grows with the traffic it could harm.
+- **Rented stake is harmless.** Borrowed UNB can only back share that was already earned.
+- **UNB locked grows with traffic,** and holding still pays nothing. In Samani's terms (2/15) it is a work token sink, not a stake-to-earn token.
+
+### 57.4 Evidence
+
+- **Lean:** `formal/UnbShare.lean`, 11 theorems, standard axioms only. They aren't in the 309 count until adoption.
+  - `target_ge_bond` and `target_mono`.
+  - `target_scale_free`: multiplying every fee by the same factor leaves every target unchanged, so no price enters.
+  - `split_two` and `split_never_lowers`: splitting a wallet's fees across any number of wallets never lowers the total target.
+  - `target_at_multiple`: a wallet at `k` times the mean owes at least `k` bonds.
+  - `withhold_to_target`: R6.9 fills toward the target, never past it.
+- **Simulation:** `sim/stake-share-2026-10-28/` (300 routes, 365 days, 6 seeds; assumed inputs).
+  - Picks, failed calls (9.2%) and builders' share on copied routes (95.6%) are the same as today's.
+  - The top 10% of wallets hold 39% of the stake, against 11% today.
+  - UNB locked is 10.5M, against 6.6M.
+  - 12% of claims were withheld, and the top 10% spent 67 days short of target. At `m` = 0.5 this falls to 6% and 27 days. With UNB 10× dearer it rises to 33% and 196 days.
+
+### 57.5 Costs and open items
+
+1. **Withholding slows the fastest growers.** How much depends on the bond in UNB against fees in dollars, which no rule links. The pilot sets `m`, and 0.5 is the fallback.
+2. **Clean fees depend on the payer audit (R6.13, OPEN).** Fees from linked payers don't count, so self-paying can't move a target.
+3. **The mean can be pushed down.** Many earning wallets with tiny clean fees lower `F̄`, which raises big wallets' targets. Each needs a bond and fees from unlinked payers. Whether to use a different reference, such as the fee-weighted median, is OPEN.
+4. **It doesn't pay idle holders.** That remains the design: holding pays nothing.
+5. **R6.10 is still open:** which bond price a wallet fills to.
+6. **Gas:** the contract keeps a running sum of clean fees and a count of earning wallets per window. Unmeasured.
+
+### 57.6 Rejected
+
+- **Stake buys share** (57.1).
+- **Stake breaks ties.** Ties are where copies sit: a copy performs exactly like its original. If stake broke ties, a funded copier would take the builder's traffic. Ties stay with the earliest listing.
+
+### 57.7 Propagation
+
+Adopted 28 Oct 2026. `protocol/` gets new R6.22 (numbered after `dev`'s R6.21), R6.8, R6.9, R5.21 and R10.16, plus `bond.share_multiple` and `bond.share_reference`. Then: `formal/UnbShare.lean` joins the adopted count (309 → 320), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article, arXiv, README and CONSOLIDATION.md. The calculator's bond model is already known drift (CONSOLIDATION item 10) and is not updated. §56 (contests) stays proposed.
+
+## 58. Where UNB demand comes from; the target's price (settles R6.10); what's missing (owner, 2026-10-28)
+
+Owner, 28 Oct 2026: "is value oftoken intrinsically backed by adoption of product", then "what about people wanting to index locking in", then "document this and what else are we missing and lets do lower of the two".
+
+### 58.1 Where demand for UNB comes from (documented; no rule changes)
+
+UNB has no claim on fees, no redemption and no floor. Holding it pays nothing, and the market sets its price. The protocol ties demand for it to activity in four ways:
+
+| Source | What it scales with |
+|---|---|
+| **Buy-and-burn:** 5% of every fee buys UNB and burns it; supply is fixed (R10.2) | Dollar volume of calls. This is the only direct link. |
+| **Bonds:** each indexing wallet locks one, filled from half of each claim swapped through the pool (R6.8) | The number of indexing wallets and the bond price. A wave of joins raises the price (R6.4). |
+| **Bounties:** buyers' USDC is swapped into UNB | Spending on new routes. Builders receive 90%, and may sell it. |
+| **Forfeits:** burned | Fraud |
+
+- **Bonds don't scale with calls.** §57 sets who holds the bonds, not how many there are. With the reference as the mean, or per filled bond (58.3), the targets add up to at most `(1 + m)·N·B` when wallets share a base price. In the model (`tables.md`, 6 seeds), 20,000 calls a day locked 10.5M UNB and 200,000 locked 10.7M. Indexers locking UNB is the link to supply-side adoption, and the burn is the link to usage.
+- **Earlier is better for building, not for holding.** The earliest listing wins ties, a copy always ties its original, and the default is sticky (δ at 95%). Records compound into capacity, rating weight and the refund right. Onboarding credits and phase-1 bounty budgets run out. Nothing favours early holders. Public copy must not say "get in early" about UNB; the honest version is "build early and your listing wins ties".
+- **Fee-growth term rejected for now.** Making the bond price rise with total clean fees would tie bonds to volume without a price feed. But it would loop usage, the UNB price and the bond's dollar cost together (Terra, 2/27), so the burn stays the volume link.
+
+### 58.2 Adopted: the target's price is the lowest since joining (settles R6.10)
+
+1. **Joining.** A wallet joins in the epoch its first entry is listed. Its join price is what R6.5 gives a join in that epoch.
+2. **Base price.** Its base price `B_a` starts at the join price. At each epoch close, `B_a ← min(B_a, B_t)`. R6.22's target uses `B_a`.
+3. **Why "lowest since joining" and not just the lower of the join price and the price now.** The bond opens at 250,000 UNB. In the model a later wave peaked at 156,000, so the first wallets would have paid for it under the plain lower of the two. Applied every epoch, the lower of the two puts a wave's price only on the wallets that join in it. That is what the join-rate rule is for: pricing waves of new identities (spam, fake wallets, fraud).
+4. **Lean,** in `formal/UnbShare.lean`, 4 theorems; 324 in all:
+   - `target_mono_bond`
+   - `wave_never_raises_target`: a rise never raises an existing wallet's target.
+   - `rise_leaves_base`
+   - `fall_lowers_base`: a fall lowers it.
+5. **Simulation** (`sim/stake-share-2026-10-28/run_wave.py`): 300 wallets join over five days, listing from zero stake (R6.8), and the bond peaks at 156,000. With the reference of 58.3, using the lowest price since joining cuts incumbents' withheld claims from 8.1% to 3.1% over the 60 days after the wave.
+
+### 58.3 Adopted: the reference is clean fees per filled bond
+
+Owner, 28 Oct 2026: "ok go", on the proposal below. It replaces the fee-weighted median first recommended here, which the owner never adopted.
+
+1. **The rule.** `φ̄` is the earning wallets' clean fees over the window, divided by the number of filled bonds among them. Each wallet counts as `min(1, S_b / B_b)`, the share of its base price it has filled.
+   - A wallet whose bond is empty counts as no bond.
+   - Stake above a full bond never counts.
+   - If no bond is filled, every target is one bond.
+   - This is the owner's "proportion of ownership to all other stakers": a wallet's share of the required stake follows its share of the fees, measured against the stake the others have actually posted.
+2. **Notation.** From here, `φ_a` and `φ̄` replace §57's `F_a` and `F̄`, because `F` is the bond floor in `protocol/` and in the arXiv paper (which already used φ).
+3. **Why not the mean.** In a join wave of 300 wallets listing from zero, the mean fell 72%. Incumbents had 36% of their claims withheld, against 6.2% with no wave. Wallets that hadn't posted any stake were moving every incumbent's target.
+4. **Why not the fee-weighted median.** It held incumbents to 5.5% in the wave, but it breaks proportionality.
+   - The top earner, with 27% of fees, held 2.9% of the stake, against 8.9% under the mean (no wave).
+   - A wallet earning more than half of all fees becomes the median, so it owes one bond.
+5. **Other rules tried and rejected** (`tables-wave.md`). A mean over wallets older than one window, and a mean that falls at most 2% an epoch, left incumbents at 29.0% and 30.5%. A mean over wallets earning at least 25% of it cut incumbents' withholding to 2.5%, but dropped the top earner to 2.0% of the stake.
+6. **Evidence for per filled bond.**
+   - With no wave it behaves like the mean: the top earner holds 8.8% of the stake against 8.9%, and 11.4% of claims are withheld against 12.1%.
+   - In the wave, incumbents had 3.1% withheld, below the no-wave 5.9%, because the newcomers' fees count before their bonds do. This is `sim/stake-share-2026-10-28/tables-wave.md`.
+   - **Where it still bites:** if newcomers post real stake at once, incumbents are withheld about as under the mean (35%). That is the rule working: someone added real stake, so keeping a proportional share means adding too. Withheld UNB stays the wallet's.
+7. **Lean** (`formal/UnbShare.lean`, 4 theorems; 19 in the file, 328 in all):
+   - `excess_never_counts`
+   - `target_anti_ref`: a higher reference never raises a target.
+   - `empty_bond_never_raises_target`
+   - `nothing_filled_one_bond`
+8. **`bond.share_reference` is removed.** The rule is in R6.22.
+
+### 58.4 What else is missing
+
+1. **The reference** was the largest effect found. 58.3 settles it.
+2. **Identity sale.** Bigger bonds and records make an ERC-721 identity worth more to sell. The fix (a moved identity counts as leaving, R6.21) is on `dev` (§55, PR #11), not on staging. So are bounty UNB vesting and the earmark paying only for judged work.
+3. **Net UNB flow is unmodelled.** The launch simulation assumes treasury and investors never sell, and doesn't include §57 or §58. What's missing is the buys (burn, bond fills, bounty swaps) against the sells (earmark, reserve, treasury from the month-12 cliff, builders), at pilot volumes, through the pool.
+4. **Withholding swaps move the pool.** The model holds the UNB price fixed. A wave's bond fills buy through a thin pool just as the bond price rises.
+5. **Excess unbonding when the price falls.** A falling `B_a` frees stake above target, which can be sold. This happens when joins are slow.
+6. **The bond's dollar value after a UNB crash** (R6.2 forbids rescaling) and re-sizing the bond (`bond.resize`, OPEN): the cost of a fake identity falls with the token.
+7. **The payer audit (R6.13, OPEN).** Clean fees underpin capacity, §57 targets and `φ̄`, and link recall is unmeasured.
+8. **The contract's epoch close.** Something has to update `B_a`, the fee window and `φ̄` for every wallet each epoch: who triggers it, and the gas. Unmeasured.
+9. **§56 contests:** proposed and undecided. They depend on R5.15's open items.
+10. **Drift:** the calculator's bond model (CONSOLIDATION item 10) and the website.
+
+### 58.5 Propagation
+
+Protocol: R6.10 settled; R6.22 uses `B_a`, `φ_a` and clean fees per filled bond; `bond.share_reference` removed. Then `formal/UnbShare.lean` (19 theorems, 328 in all), `sim/stake-share-2026-10-28/` (`run_wave.py`, `tables-wave.md`), whitepaper Draft 63, economy Draft 50, the proposal paper, the X article (no claim there changes), arXiv, README and CONSOLIDATION.md.
+
+## 59. Fees count toward the target when claimed, not when vested (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "okay what else are we missing", then "okay fix it" on the hole below.
+
+### 59.1 The hole
+
+- Withholding acts only on a claim, when it is made (R6.9).
+- R6.22 built the target from clean fees over the vesting window, and R6.12's clean fees are fees on uses that finished vesting. So the target trailed claims by up to 14 epochs.
+- A wallet claiming in large, infrequent batches was always judged against its old, low target. Its big claim was paid in full because the target hadn't risen yet. By the time those fees vested and raised the target, no claim was left to withhold from, and then the fees aged out of the window.
+- Only R3.28 limits it: a payer may withdraw after 2 epochs, so the trick works wherever payers leave their deposits in place.
+- R6.22 also didn't say whether its window counted from the use, the claim or the vest.
+- The §57 and §58 simulations claimed every epoch with no lag, so they didn't see it.
+
+### 59.2 Adopted
+
+1. **A claim counts in `φ_a` when it is made.** `φ_a` is the wallet's claims made in the last `claims.vest` from payers an audit cannot link to the wallet. A claim later found to be from a linked payer drops out at the next epoch close.
+2. **The claim counts before its own withholding.** R6.9 reads the target with the claim included, at the `B_a` and `φ̄` of the last epoch close.
+3. **Order at the epoch close.** `B_a` is updated first (R6.10), then `φ̄` is computed from the stakes as they stand at the close.
+4. **Capacity is unchanged.** R6.12's clean fees for capacity still count only once vested. A benefit is counted late and an obligation early: counting a claim before it vests can only raise the wallet's own target sooner, and fraud forfeits the unvested claim with the bond anyway (R6.16).
+
+### 59.3 Evidence
+
+- **Lean** (`formal/UnbShare.lean`, 4 theorems; 23 in the file, 332 in all):
+  - `claim_counts_at_once`: a claim that takes a wallet past its filled bond is withheld from at once, whatever the target was before it.
+  - `claimRun_bound`: separate claims fill at most half their total, and never past the target that all of them together give.
+  - `batch_never_withholds_less` and `batch_never_withholds_less_target`: one claim of a batch fills the bond at least as far as the same fees claimed separately, for any target that rises with fees, and for R6.22's.
+- **Simulation** (`sim/stake-share-2026-10-28/run_claims.py`, `tables-claims.md`; 6 seeds; the same market in every column, with a randomly drawn half of the wallets claiming every 1, 15 or 30 epochs; payers never withdraw, which is the batcher's best case):
+
+| Fees count | Batching half claims every epoch | every 15 | every 30 |
+|---|---|---|---|
+| When vested (the old reading): batching half's claims withheld | 8.1% | 8.3% | **2.2%** |
+| When claimed (adopted): batching half's claims withheld | 8.3% | 8.3% | **11.8%** |
+
+- Under the old reading, batching every 30 epochs cut the batching half's withholding by about three quarters. Under the adopted rule, it raises it.
+- Batching every 15 epochs gains nothing under either reading, because the previous batch is still in the 14-epoch window when the next arrives.
+- **A side effect.** With 30-epoch batching under the adopted rule, the other half's withholding fell from 11.4% to 9.5%. A batcher's fees count at a high level for 14 epochs and not at all for the next 16, and while they don't count its bond leaves `φ̄`'s denominator. That costs the batcher more than it saves the others. An owner splitting into batching and non-batching wallets loses on the batching side (+3.5 points) more than it saves on the other (−1.9).
+- The adopted rule changes the §57 and §58 figures very little: with every wallet claiming every epoch it reproduces them exactly (the simulation's default always counted claims at once).
+
+### 59.4 Still missing
+
+- Item 2's "drops out at the next epoch close" needs the payer audit (R6.13, OPEN) to say when a link is found.
+- Who may fund another wallet's bond, and that a backer then has no claim on it, is unwritten (§58.4 follow-up).
+- The other §58.4 items stand.
+
+### 59.5 Propagation
+
+Protocol: R6.22 (claims counted when made, the epoch-close order, the claim counted before its withholding), R6.9, the `φ_a` and `φ̄` symbol rows, and 00-intro. No parameter changes. Then `formal/UnbShare.lean` (23 theorems, 332 in all), `sim/stake-share-2026-10-28/` (`run_claims.py`, `tables-claims.md`), whitepaper Draft 63 (`CHANGES-v63.md` item 14), economy Draft 50, the proposal paper, arXiv, the X article (no claim there changes), the formal README, README and CONSOLIDATION.md.
+
+## 60. Backing another wallet's bond (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "o solv it too", on the gap §59.4 left: who may fund another wallet's bond, and what a backer then has.
+
+### 60.1 The gap
+
+- §57.3 says rented stake is harmless because borrowed UNB can only back share already earned. Nothing said whether another address may fund a wallet's bond, whose UNB it then is, or what happens to it on fraud.
+- Left open, backers would need the protocol to track them to get their UNB back, and the next step is a protocol cut for backers: stake-to-earn by another name (§57.6, R5.21).
+
+### 60.2 Adopted (R6.23)
+
+1. **A top-up is the wallet's own signed write** (R6.18). The UNB for it MAY come from any address.
+2. **Once posted, the UNB is the wallet's.** It counts in `S_a` like any other stake. A fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14, R6.22) releases it to the wallet alone.
+3. **The contract records no backer.** A backer has no claim on the bond, the wallet's claims or fees, a pick, capacity or any decision, and the contract pays a backer nothing.
+4. **Private arrangements stay private.** A loan, or a share of the wallet's USDC, is between the backer and the wallet; the protocol neither enforces nor reads it.
+5. R6.8's "The wallet MAY top up at any time" now adds "with UNB from any address (R6.23)".
+
+### 60.3 Why
+
+- **Backed stake does what any stake does:** it fills the bond toward the target, so less of the wallet's claims is withheld. It buys no picks (R5.21), no capacity (R6.13) and no lower target (R6.22 reads no stake but the reference's fill weights).
+- **A backer bears the wallet's fraud risk for no protocol reward,** so it must judge the wallet by its record. That is Buterin's security deposit (reading pack 1/02) with a third party choosing to post it: the deposit is still lost on provable misbehaviour.
+- **The signature requirement** stops anyone filling another wallet's bond unasked. Filling empty bonds raises the number of filled bonds in `φ̄` and so the other wallets' targets; with the signature, only a wallet can choose to count as filled.
+- **Rejected: a protocol backer registry** (backers recorded, repaid on unbonding ahead of the wallet, or paid a share). It would make backing a yield product and give capital a voice in the bond that R5.21 denies it.
+
+### 60.4 Evidence
+
+- **Lean** (`formal/UnbShare.lean`, 3 theorems; 26 in the file, 335 in all): `backer_part_forfeited` (every top-up, whoever supplied it, is part of what a fraud proof burns), `topup_never_raises_withholding` (backing only ever lowers withholding) and `fill_at_most_one` (however much a wallet is backed, it counts as at most one filled bond toward `φ̄`). With `Unb.capacity_ignores_stake`, nothing a backer adds buys capacity.
+- Not proved: that the contract pays unbonded stake to the wallet alone and records no backer. The model has no backer to pay, so this is a contract property to test.
+- **Simulation:** the §57 runs already give capital-rich wallets (borrowed or owned) unlimited stake; with picks by results they took 4.6% of fees, as with no extra stake.
+
+### 60.5 Still missing
+
+- **When the payer audit finds a link** (R6.13, OPEN (owner)): this decides when a linked claim drops out of `φ_a` (§59.4).
+- The other §58.4 items stand.
+
+### 60.6 Propagation
+
+Protocol: new R6.23, R6.8 amended, 00-intro. No parameter changes. Then `formal/UnbShare.lean` (26 theorems, 335 in all), whitepaper Draft 63 (`CHANGES-v63.md` item 15), economy Draft 50, the proposal paper, arXiv, the formal README, README and CONSOLIDATION.md. The X article makes no claim about backing and is unchanged.
+

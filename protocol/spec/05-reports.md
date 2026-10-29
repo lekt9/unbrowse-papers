@@ -72,6 +72,6 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 ### 5.7 No stake in picks
 
-**R5.21** No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. More stake than the bond does nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter). This rule is permanent (constitution). *(client)* (spec §27.1, §33.2, §38.4; `Unb.pick_ignores_stake`)
+**R5.21** No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. More stake than the bond target (R6.22) buys nothing. A wallet's bond decides only how much of its claims is withheld (bond chapter); the target follows the clean fees a wallet has earned, never the reverse. This rule is permanent (constitution). *(client)* (spec §27.1, §33.2, §38.4, §57; `Unb.pick_ignores_stake`)
 
 **R5.22** An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is picked (R6.12). This is the only way the bond chapter touches a pick, and it reads fees earned, never stake. *(client)* (whitepaper A8)
