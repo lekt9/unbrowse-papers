@@ -29,7 +29,8 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 
 ## Same-pass rules
 
-- A decision in `notes/unb-spec.md` goes, in the same commit series on `dev`, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator, README and CONSOLIDATION.md where they state it. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- A decision in `notes/unb-spec.md` goes, in the same PR, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator and README where they state it. Old drafts in `archive/` are frozen and are never updated. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- **Keep the papers short.** Each paper's body stays at about 3.5k words, with evidence in appendices (`papers/README.md`). A new decision replaces text rather than adding to it: if a paper grows past its budget, cut before merging.
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
 
