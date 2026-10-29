@@ -1,6 +1,6 @@
 # Contributing
 
-Unbrowse is free, open and forkable. The code lives in `unbrowse-ai/unbrowse-core`; the papers (whitepaper, spec, economy) live alongside.
+Unbrowse is free, open and forkable. The code lives in `unbrowse-ai/unbrowse-core`; the papers (`papers/`) and the protocol spec (`protocol/`) live in this repository.
 
 ## The one rule that shapes the code
 

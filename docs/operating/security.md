@@ -17,8 +17,8 @@ Unbrowse holds real things — a wallet, sessions, logins, an identity — on th
 
 ## On chain
 
-* **The settlement contract is immutable, and no role can mint, freeze or seize funds** — no owner, no council, no upgrade, not even by Unbrowse. Payees claim directly from the payer's deposit. The one privileged action is an immutable, devnet-only admin that binds domain ownership by hand until DNSSEC replaces it on mainnet; it can't touch a balance.
-* **Only provable fraud forfeits a pledge** — two conflicting signed statements, or a listed route containing a credential — and the pledge is burned. Bad-but-well-formed data is **not** slashed; it's caught off-chain by callers' checks and ratings.
+* **The settlement contract is immutable, and no role can mint UNB or seize a balance**: no owner, no council, no upgrade, not even by Unbrowse. (Fees are in USDC, whose issuer can freeze it.) Payees claim directly from the payer's deposit. The one privileged action is an immutable, devnet-only admin that binds domain ownership by hand until DNSSEC replaces it on mainnet; it can't touch a balance.
+* **Only provable fraud forfeits a bond**, such as two conflicting statements signed by one key, and the whole bond and every claim still vesting are burned. Bad-but-well-formed data is **not** slashed; it's caught off-chain by callers' checks and ratings.
 * **The money arithmetic is machine-checked in Lean** (`formal/`), including that a voucher can never be paid twice.
 
 ## The limits, stated plainly

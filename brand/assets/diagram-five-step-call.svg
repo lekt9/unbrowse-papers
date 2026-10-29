@@ -37,7 +37,7 @@
   <rect x="960" y="220" width="32" height="32" rx="4" fill="#1F5EFF"/>
   <text x="976" y="242" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#FFFFFF" text-anchor="middle">5</text>
   <text x="960" y="296" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.5">Claim</text>
-  <text x="960" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">60 / 30 / 10, from</text>
+  <text x="960" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">60 / 30 / 5 / 5, from</text>
   <text x="960" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">the payer's receipt.</text>
   <text x="64" y="428" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Search and running the route are free unless the site opts in to an execute price.</text>
 </svg>

@@ -6,5 +6,15 @@ LEAN=${LEAN:-$(command -v lean || echo "$HOME/.elan/bin/lean")}
 OUT=$(mktemp -d)
 "$LEAN" UnbEconomy.lean -o "$OUT/UnbEconomy.olean" > /dev/null
 echo "proofs: UnbEconomy.lean checks ($(grep -c '^theorem' UnbEconomy.lean) theorems)"
+"$LEAN" UnbSeats.lean -o "$OUT/UnbSeats.olean" > /dev/null
+echo "proofs: UnbSeats.lean checks ($(grep -c '^theorem' UnbSeats.lean) theorems)"
+"$LEAN" UnbDesign.lean > /dev/null
+echo "proofs: UnbDesign.lean checks ($(grep -c '^theorem' UnbDesign.lean) theorems)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbLaunch.lean -o "$OUT/UnbLaunch.olean" > /dev/null
+echo "proofs: UnbLaunch.lean checks ($(grep -c '^theorem' UnbLaunch.lean) theorems)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbShare.lean > /dev/null
+echo "proofs: UnbShare.lean checks ($(grep -c '^theorem' UnbShare.lean) theorems; spec §57–§60)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbContest.lean > /dev/null
+echo "proofs: UnbContest.lean checks ($(grep -c '^theorem' UnbContest.lean) theorems; proposed, spec §56, not in the adopted count)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
 rm -rf "$OUT"

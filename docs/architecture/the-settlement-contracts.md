@@ -1,6 +1,8 @@
 # The settlement contract
 
-`unbrowse-settlement/` — the on-chain ledger that pays contributors and holders. The canonical contract is **`LeanSettlement`** (the papers' lean design, spec §27): the one the node embeds and deploys. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
+`unbrowse-settlement/`: the on-chain ledger that pays contributors and servers. The contract in the code today is **`LeanSettlement`**, the one the node embeds and deploys.
+
+> **Built versus design.** `LeanSettlement` implements an earlier design: deposits and fees in UNB, split 60% contributor, 30% website, 10% holders, with a pledge per entry. The current design (`papers/`, `protocol/`) pays fees in **USDC**, split 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought and burned as UNB, with **one UNB bond per wallet**. This page describes the code as it is; [Payments and UNB](../concepts/payments-and-unb.md) describes the design. The contract has not yet been updated to it. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
 
 > The repo also carries an older `Settlement.sol` (a Phase-1 design with epochs, a poster and a council). It is **superseded** by `LeanSettlement` and kept only for reference. Everything below describes `LeanSettlement`, which is what ships.
 
@@ -31,6 +33,6 @@ Not yet built in this contract (and noted in its source): the starter pledge and
 
 ## Which chain
 
-The chain sits **under** every node, run by its own validators, not by Unbrowse — today, Arc. Unbrowse runs no server on the settlement path. If the chain were compromised, settlement would be too, and new-route lookups that need a voucher check; calls to routes a node already holds go straight to the site and keep working. The contract can be redeployed to another chain. (This is stated plainly, not claimed solved.)
+The chain sits **under** every node, run by its own validators, not by Unbrowse. Unbrowse runs no server on the settlement path. If the chain were compromised, settlement would be too, and new-route lookups that need a voucher check; calls to routes a node already holds go straight to the site and keep working. The contract can be redeployed to another chain. (This is stated plainly, not claimed solved.)
 
 Related: [Payments and UNB](../concepts/payments-and-unb.md) · [Decentralised from launch](../concepts/decentralised.md).

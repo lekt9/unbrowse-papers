@@ -25,6 +25,6 @@ Honestly:
 * **Calls to routes a node already holds keep working** — they go straight to the site and never touch the chain.
 * **The contracts can move** to another chain as a new deployment; identities carry over.
 
-We say this plainly and don't call it solved. The chain sits under every node, run by its own validators (today, Arc), not by Unbrowse.
+We say this plainly and don't call it solved. The chain sits under every node, run by its own validators, not by Unbrowse.
 
 Related: [The node](../architecture/the-node.md) · [The settlement contracts](../architecture/the-settlement-contracts.md).

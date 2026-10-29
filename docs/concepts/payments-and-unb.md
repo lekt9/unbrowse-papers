@@ -1,37 +1,56 @@
 # Payments and UNB
 
-UNB is the settlement layer underneath Unbrowse. Agents spend it, contributors earn it, and listing a route locks a refundable pledge. This page is deliberately plain about what UNB does and does not do.
+Agents pay for routes in dollars (USDC, a dollar stablecoin), never in UNB. UNB is a fixed-supply token with three jobs: the bond a wallet locks to list routes, the currency bounties pay builders in, and what a share of every fee buys and burns. This page is deliberately plain about what UNB does and does not do.
 
-## The split
+*Design, not live. Every number here comes from `protocol/params.toml`; where this page and the protocol spec disagree, the spec wins. The one-page summary is [`papers/abstract.md`](../../papers/abstract.md).*
 
-Every route call divides its fee:
+## Who pays, and in what
 
-* **60%** to the **contributor** who learned the route;
-* **30%** to the **website** whose data it is;
-* **10%** to the **holders** that served it.
+A call costs what its contributor charges, in USDC. The client suggests about **$0.01** a fetch; each contributor sets its own price. Each fee splits:
 
-A payee claims its share **directly** from the payer's deposit, with the agent's voucher and a Merkle proof — paid at once, no epoch to wait for.
+* **55%** to the **contributor** who learned the route;
+* **30%** to the **website** whose data it is (held in escrow until the site proves its domain);
+* **5%** to the **node that served** it (often the contributor itself);
+* **5%** to the **platform**;
+* **5%** buys UNB and **destroys** it.
 
-There is **no protocol cut**. Unbrowse the company earns only as a participant — it runs nodes, provides liquidity (a market maker that only quotes depth, never generates volume), and holds a treasury released at paid-volume milestones.
+Skill calls split 90% to the author, 5% burn, 5% platform. All shares are fixed in the contracts.
 
-## You don't have to touch a token
+Only uses that passed are paid. A use the caller marks failed pays nobody, and the serving node's share of it is burned.
 
-Builders fund with a **card or USDC**; the node buys the UNB it needs automatically, and prices show as dollar estimates. UNB is the plumbing. Because prices are set in UNB, a call's dollar cost can drift until contributors reprice — so the docs never promise stable dollar prices.
+## The bond
 
-## Pledges, not deposits
+A wallet that lists routes locks **one refundable bond** in UNB, covering all its keys and nodes. Listing needs nothing up front: the bond fills first from bounty rewards and then, while it is short, from **50%** of each dollar claim, which the contract withholds and swaps for UNB. The bond's floor is **50,000 UNB**; its price opens at 250,000 UNB and rises when many wallets join at once.
 
-Listing a route locks a **refundable pledge** that scales with what the route earns — about one month of its earnings, never less than **$1** (bought for you). Holding a route for others works the same way, with a **$0.10** floor.
+A bond grows with the fees its wallet earns, but stake **never** buys picks or pay: ranking follows results only. Claims vest after 14 epochs (an epoch is 24 hours). Only **provable fraud**, such as two conflicting statements signed by one key, forfeits a bond, and it burns the whole bond plus every claim still vesting.
 
-You need **no capital** to start. A new node is lent a small **starter pledge ($10)**, enough for the $1 floors of its first entries; it can't be sold and is taken back after 14 idle days. While a route is under its requirement, half of each payment it earns goes into its own pledge — still yours, still refundable — until it's covered. You also get a few **trial credits** for calls; calls paid with credits pay no contributor or site, so farming them earns nothing.
+## Bounties
 
-## What a pledge is for
+A caller who needs a route nobody has listed posts a bounty in USDC. On delivery it is swapped for UNB and split **90%** to the builder (filling its bond first), 5% burned, 5% platform. For the first **12 months** the founder posts bounties from the rewards reserve: **50,000 UNB** per accepted route. A second reviewer group joins by month 12.
 
-A pledge is mainly a **lock**: it takes UNB out of circulation in proportion to paid use. It is **not** extra security — only **provable fraud** forfeits a pledge (and only the pledge on the entry involved), and forfeited UNB is **burned**, out of supply for good. More stake does not rank you higher and does not make callers safer. We state this to head off the drift that "betting on the token secures the network" — it does not; reputation and pledges on real listings do.
+## Getting started costs nothing
+
+The rewards reserve pays a newcomer's first writes and a few **trial credits** ($0.10 each). You need no capital to list your first route: the bond fills out of what you earn.
+
+## Supply and allocation
+
+**1,000,000,000 UNB**, minted once. Nothing is minted later; burns only remove UNB.
+
+| Holder | Share | When it can move |
+|---|---|---|
+| Unbrowse: team and company, any investors inside | 40% | 10% of supply at launch; 30% after a 12-month cliff, monthly over 36 months |
+| Builders | 30% (proposed) | Only to builders, against judged bounties, then as bounty matches. Never into the pool |
+| Rewards reserve | 20% | Only as bounty rewards and onboarding, within budgets |
+| Liquidity and market maker | 10% (proposed) | Pool seed and market-maker inventory, in wallets apart from Unbrowse's |
 
 ## The honest caveats
 
-* **Holding UNB alone earns nothing and secures nothing.** It is one token with two roles — nodes earn and spend it; holders hold it — and the roles must be explained apart.
-* **Nothing guarantees a price.** Use creates demand (agents need UNB to pay; pledges grow with earnings), but there is no price floor, no buyback, and the price can fall. "Every time this happens you get more money" is a return promise and is never said.
-* **Burns shrink supply, they don't drive a price.** If the price rises, calls cost more in dollars until contributors reprice.
+* **UNB carries no vote.** Holding it is how a wallet stakes, and each wallet's bond grows with the fees it earns.
+* **It can rise and it can fall.** Paid use burns UNB and supply only falls, so UNB can appreciate as use grows. Nothing promises a price: there is no price floor, and a thin early pool moves on small swaps. A fall also cuts what a bond costs a cheater.
+* **The burn is a buyback, and we call it one.** It grows only with paid use.
+* **USDC's issuer can freeze it.** Fees are in dollars, so that risk is real.
+* **A legal opinion is a gate before the token launches.** The token launches on gates, not a date.
+
+Nothing here is an offer of any token or a promise of any price or return.
 
 Related: [The settlement contracts](../architecture/the-settlement-contracts.md) · [Search and ranking](search-and-ranking.md).

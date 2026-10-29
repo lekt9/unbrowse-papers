@@ -1,26 +1,87 @@
 # arXiv submission sheet
 
-Upload `arxiv-upload.tar.gz` (built by `./build.sh`; the `.bbl` is included). The source is written for arXiv's pdfLaTeX (ASCII only, standard TeX Live packages) but was test-compiled here with Tectonic (XeTeX), since pdfLaTeX isn't installed; check arXiv's processed PDF before announcing. All three figures are drawn in TikZ inside `main.tex`, so the tarball needs no figure files. The tarball also carries `formal/UnbEconomy.lean`, `formal/UnbMonteCarlo.lean` and `formal/run_mc.sh`, copied from the repository's `formal/` by `build.sh` at each build. They are UTF-8 (Lean syntax) and not part of the TeX build. `lean formal/UnbEconomy.lean` checks the proofs (Lean 4 core, tested with 4.35.0); `sh formal/run_mc.sh` checks them and runs the 450,000-scenario Monte Carlo.
+**THE arXiv paper is "Mining the Machine Web"** (Lewis, 24 October 2026, "okay lets do that"). Trimmed on 29 October 2026 (branch `docs/restructure-2026-10-29`) from 56 pages and about 30,000 words of prose to 21 pages and about 9,200 words, appendices included (body about 6,700 words of prose), on the structure of `../papers/whitepaper.md`: one mechanism per section, the argument in the body, evidence in the appendices, the token in one section near the end. The design history, the full parameter and open-item tables, the long theorem and simulation tables, the Phase 1 trust table and figure, and the full contract interface were cut; the paper points to the protocol specification for every rule and number, and the protocol wins where they differ. It is its own paper, written by hand in `main.tex` + `references.bib`, not generated from the whitepaper. `./build.sh` compiles it with pdfLaTeX + BibTeX (no shell-escape, as arXiv does), copies the Lean files into `anc/`, packs `arxiv-upload.tar.gz` and checks that the tarball compiles on its own. **Run `./build.sh` before uploading:** the trim was checked with Tectonic only, and the committed `main.bbl` predates it (it still lists references the trimmed text no longer cites).
 
 **Title:** Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance
 
-**Authors:** Lewis Tham
+**Authors:** Lewis Tham (Unbrowse, lewis@unbrowse.ai). Confirm before submitting.
 
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.DC, cs.GT, cs.MA, cs.AI
 
-**Comments:** 37 pages, 3 figures, 10 tables. Includes Lean 4 proofs of the economy's arithmetic (formal/UnbEconomy.lean, 46 theorems) and a Monte Carlo check of the Lean model against an independent reference (formal/UnbMonteCarlo.lean).
+**Comments:** 21 pages, 4 figures, 7 tables. Ancillary files: Lean 4 proofs, core Lean only, no sorry: anc/UnbEconomy.lean (81 theorems: the split, self-payment, claims, the bond, vesting and forfeit, the refund right, supply, onboarding, bounty matches), anc/UnbLaunch.lean (195: allocation and Unbrowse's unlock schedule, the builders allocation, reserve and onboarding budgets, the bond in UNB, the off-ranking schedule, serving as a market), anc/UnbShare.lean (26: the bond target of spec §57–§60), anc/UnbDesign.lean (19: design settings), anc/UnbSeats.lean (19: seats of an earlier design, kept as history); 340 theorems in all. A Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean, 816,000 scenarios: 510,000 on the economy, 306,000 on the launch rules; 0 mismatches; run `sh run_mc.sh`).
 
 **License (suggested):** CC BY 4.0
 
-**Abstract (plain text for the form, 1807 characters; the limit is 1,920):**
+**Abstract (plain text for the form, 1,833 characters; the limit is 1,920; same text as the paper):**
 
-Every website already runs an API for machines: the requests its own pages send to its backend. What the machine web lacks is an index of those interfaces that stays true as sites change. We present Unbrowse, a protocol in which that index is mined by the agents that use it. Each agent runs a node that learns routes from pages it already loads, lists them in an append-only registry on a chain, holds and serves them for others, and calls sites directly under its owner's session. Mining here is useful work with no issuance. Nothing is minted; a node is paid only when another agent fetches its route and the call passes the caller's own check, split 60% to the node that learned it, 30% to the website it calls and 10% to the nodes that hold it. Ranking reads ratings bound to paid receipts, never stake. Pledges scale with what each entry earns, so the token the network requires locked is at least one month of what its nodes are paid: a meter of the index's paid, working use, not of its size. We prove in Lean 4, in 46 theorems, that claims never exceed what passed and was signed for, that supply never grows, that paying yourself on a site you do not own loses at least 30%, and that required pledges never fall below one month of node earnings, and we state where each bound stops. In simulation, reputation sends 96% of picks to the best of six entries and drops a broken one within 11 hours, and buying good ratings loses money; free false failure reports, however, can sink a competitor, which we report as the main open problem with the rule we are testing. On the reference implementation, route reuse is 3.6x faster than browser automation, 42 of 100 fresh sites replay with no browser, and a purchase behind bot protection replays over HTTP. The decentralised protocol is not yet deployed.
+Every website runs an API for machines: the requests its own pages send to its backend. Agents lack an index of those interfaces that stays true as sites change. We present Unbrowse, a protocol in which the agents that use the index build it. Each agent runs a node that learns routes from the pages it loads, lists them as signed records, and calls sites from its owner's machine under its owner's session. The map lives on the nodes, torrent-style: a hash table keyed by site finds a site's listings, any node that holds a route may serve it, and callers check what they receive against a content hash, so the network runs no servers of its own. Nothing is minted. A contributor is paid only when another agent fetches its route, in USDC, and a caller with an earned record pays only for uses that pass its own check. Each fee splits 55% to the contributor, 30% to the website, and 5% each to the serving node, a token burn and the platform. Ranking reads pass rates on paid use, never stake. The token, UNB, prices identities through one bond per wallet, filled from withheld earnings and growing with the wallet's share of fees, and bounties for missing routes pay out in it. We prove in Lean 4, in 340 theorems, that claims never exceed what passed and was signed for, that supply never grows, that paying yourself always loses money, and that a fraud forfeit never takes vested earnings. In simulation, reputation sends 96% of picks to the best of six entries and drops a broken one within 11 hours. False failure reports are the main open problem: counted only from verified persons they did not sink a competitor, but a paid farm of verified people remains. On the reference implementation, route reuse is 3.6x faster than browser automation and 42 of 100 fresh sites replay with no browser. The protocol is not yet deployed.
 
-## Before submitting
+## Outline
 
-- Confirm the author list and affiliation. Reference [Tham, Garcia, Hahn 2026] lists co-authors on the earlier paper; add anyone who contributed here.
-- Endorsement: arXiv may ask for an endorser for a first submission to cs.CR. Your earlier paper (arXiv:2604.00694) may already cover it.
-- Measured figures in Section 11 come from the hosted service and the reference node; the paper says sources are available on request. Have them ready, along with `sim/market_mc.py`, which the paper says reproduces Table 7 exactly.
-- Proposed rules the paper presents as proposed, not adopted: the personhood-gated complaint rule and the other fixes in Section 9 (spec §29), and private payments in Section 5.5 (spec §31). Confirm or change them before submitting, or keep them labelled as proposed.
-- The bibliography's web sources were checked on 24 October 2026. Re-check any that may have moved, especially the Internet-Drafts and blog posts.
+1 Introduction · 2 System model and goals · 3 Mining routes (Prop. 1, discovery paid once per version) · 4 The map, stored by its users (listings and roots, the site-keyed hash table, seeders, admission, liveness; Figure 2) · 5 Selection (reputation, ranking, the switch test, exploration, checks that need no raters) · 6 Payment (vouchers, pay on fetch, the split, Prop. 2 claims, the refund right, Prop. 3 participation; Figure 3) · 7 The token and the entry bond (Eq. 3 price, Eq. 4 target, Prop. 4) · 8 Bounties and launch (Table 1 allocation) · 9 Security analysis (Prop. 5 self-payment, false failures, the client, Table 2 threats) · 10 Evaluation (measurements, simulation with Figure 4, Lean with Table 3) · 11 Related work (Table 4) · 12 Limitations · 13 Conclusion. Appendices: A Measurements (Table 5), B Simulations (Tables 6–7), C Proofs, D Contract sketch. Figure 1 (system overview) sits in §2.
+
+## Upload bundle
+
+`arxiv-upload.tar.gz`: `main.tex`, `main.bbl`, `references.bib`, `anc/UnbEconomy.lean`, `anc/UnbSeats.lean`, `anc/UnbDesign.lean`, `anc/UnbLaunch.lean`, `anc/UnbShare.lean`, `anc/UnbMonteCarlo.lean`, `anc/run_mc.sh` (`UnbLaunch.lean` and `UnbShare.lean` import `UnbEconomy.lean`; the bundled `run_mc.sh` leaves out the repository's proposed `UnbContest.lean`, spec §56). No figures directory: the four figures are TikZ inside `main.tex`.
+
+## Spec decisions the paper reflects
+
+- §41–§51: payments in USDC and UNB as the bond; the 55/30/5/5/5 split, with the serving share burned on a failed line under the refund right; the rating and refund rules (hidden reports, canaries, the Dawid–Skene gate, rebuttal, declared faults, re-runs, shared failures only from verified persons); the bond in UNB with no dollar anchor (floor 50,000, opening 250,000); the 20% reserve (the 51/20/29 allocation of that time is superseded by §65 and §66); the four token gates; serving as a market with no seats.
+- §52–§53: the map stored peer to peer, torrent-style, with seeders checked by content identifier and no network infrastructure; listings found by site through a Kademlia table, positions bound to identity registrations (BEP 42 style), no bootstrap list (§4).
+- §54: no x402; pay on fetch is a USDC EIP-3009 authorisation to the settlement contract, which splits it at once (§6).
+- §55: a moved identity has left; bounty UNB vests for 14 epochs; the earmark releases only against judged reserve bounties, so the modelled distribution is 12% by month 12 and 14% by month 48 (§7, §8).
+- §65: Unbrowse owns 40%, 10% of supply at launch and 30% vesting 12 + 36 months; builders 30% and liquidity 10% proposed (§66 moved the 5% to builders); the builders allocation keeps the earmark's release rules (allocation table).
+- §57–§60: stake backs earned share (Eq. 4), base price the lowest since joining, reference per filled bond, claims counted when made, top-ups with no recorded backer (§7, Prop. 4(d)).
+- §61: unverified entries shown and tagged, exploration on every intent (§5).
+- §62: hosts bound to the site by registrable domain, the site's declaration or the client's own observation; measured on 235 pages (§9.3).
+- §63: capacity counted when claimed, the robots opt-out, `burnBatch`, the 10% relayer margin, no up-front bounty deposit (§6, §7, §8).
+- §67: UNB's value described through its mechanism (stake, burn, fixed supply, use); "holding earns nothing" and "pay never depends on stake" dropped, the rule that stake buys no picks kept (§7).
+- §56 (contests) is proposed and not in the paper.
+
+## Stated as open or as limits
+
+False failure reports by a paid farm of verified people (the main open problem); the unlinked-payer test; serving cost and liveness reporting; the bond's values (sized for an earlier design) and its dollar value after a crash (×0.21, modelled); withholding under the target; net UNB flow through the pool; privacy of receipts and fetches; the founder as the main trust point at launch; the built contract's poster, arbiter and admin roles; the permissioned chain and freezable USDC; immutability; site terms and automatic challenge passing (disclosed in §9.3); whether judged bounties continue after year one. The paper points to the protocol specification for the rest (skill split, unclaimed escrow, onboarding eligibility, vesting and other proposed values).
+
+## Before submitting (needs Lewis)
+
+- Lewis reads the trimmed paper end to end and approves it as the arXiv text.
+- Run `./build.sh` to regenerate `main.bbl` and the tarball with pdfLaTeX, and check the page count it reports.
+- Author list and affiliation. The earlier paper [Tham, Garcia, Hahn 2026, arXiv:2604.00694] has co-authors; add anyone who contributed here.
+- arXiv account and endorsement: a first cs.CR submission may need an endorser.
+- Confirm the competing-interests wording (the author and Unbrowse may hold UNB).
+- Have sources ready for the measurements in Appendix A, which come from the hosted service and the reference node.
+
+---
+
+# arXiv:2604.00694 v2 (replacement), prepared 24 October 2026, NOT submitted
+
+A separate paper from `main.tex` above. `main.tex` ("Mining the Machine Web") is a new, unsubmitted paper; uploading it as a replacement of 2604.00694 would overwrite a different paper. The v2 below is a revision of the paper already on arXiv.
+
+**Upload:** `arxiv-upload-v2.tar.gz` (built by `./build.sh v2`; contains `00README.json`, `unbrowse.tex`, `anc/coverage_model.py`). Use arXiv's *Replace* on 2604.00694, not a new submission. `arxiv-upload.tar.gz` is untouched by this build.
+
+**Source:** `internal-apis-v2/unbrowse.tex`. Base is the v1 source as downloaded from `arxiv.org/e-print/2604.00694v1` on 24 October 2026, kept unmodified as `internal-apis-v2/unbrowse-v1.tex` (`diff internal-apis-v2/unbrowse-v1.tex internal-apis-v2/unbrowse.tex` shows every v2 change). v1 was processed with pdfLaTeX (TeX Live 2025, per `00README.json`); v2 was test-compiled here with Tectonic only: 18 pages (v1: 17), no undefined references. Non-ASCII characters are unchanged from v1 and sit in comments.
+
+**Title (unchanged):** Internal APIs Are All You Need: Shadow APIs, Shared Discovery, and the Case Against Browser-First Agent Architectures
+
+**Authors (unchanged):** Lewis Tham, Nicholas Mac Gregor Garcia, Jungpil Hahn. Confirm both NUS co-authors approve the replacement before uploading.
+
+**Comments field (suggested):** v2: adds Section 4.4, a cost model of coverage for drop-in agent web interfaces (single hosted indexer vs shared discovery); model script as ancillary file. 18 pages.
+
+## v2 changelog
+
+- **New Section 4.4, "Coverage Economics of a Drop-In Interface"** (`\label{sec:coverage}`), with Equation 3 (expected latency as a mix of route hits and browser misses, using v1's 950 ms / 3,404 ms means) and Table 2 (coverage under three discovery models). Argues: a drop-in, browser-replacing interface needs near-total, fresh coverage; publisher-written interfaces cover little (37 of 726 reachable Tranco top-1,000 sites ran an MCP server on 1 Oct 2026; 59.5% of 425 surveyed sites had no official API, 85% none covering the task; authors' measurements, footnoted as not part of the v1 benchmark); a single hosted indexer covers only sites whose demand pays their upkeep (about 4,045 sites and 38% of calls back to the browser at $0.001, 166 sites at $0.0001; $481k a month for 10^6 sites); shared discovery inside agents' own sessions makes coverage follow demand (about 1.5% misses at 31M calls, 0.15% at 10x). All modelled; a "Limits" paragraph lists which inputs are assumptions. Research tone; no token or payment-network content.
+- Abstract: one added sentence describing the v2 section. Contributions: one added item.
+- `\label{sec:related}` and `\label{sec:design}` added for cross-references.
+- Two references added: Le Pochat et al., Tranco (NDSS 2019); Breslau et al., Web caching and Zipf-like distributions (INFOCOM 1999).
+- Ancillary file `anc/coverage_model.py`: standard-library Python, a self-contained subset of the repository's `archive/sim/unit_econ/unit_econ.py` with the same inputs and formulas and no payment-network terms; it asserts its numbers match `unit_econ.py`'s `out.json` when run inside the repository.
+
+## Before replacing
+
+- Co-author sign-off (Garcia, Hahn).
+- The 37/726 MCP probe and the 425-site survey are unpublished authors' measurements; have the raw rows ready if a reader asks.
+- Check arXiv's pdfLaTeX output of v2 before announcing; it was compiled here with Tectonic only.
+
+## Also fixed 24 October 2026 (Mining the Machine Web, now retired)
+
+`references.bib` entry `tham2026internal` had the wrong subtitle ("Shared Route Graphs for Autonomous Web Agents"); it was corrected before that paper was retired. The `references.bib` and its tarball are in `../archive/arxiv-mining-the-machine-web-retired-2026-10-24/`; the same reference is correct in the whitepaper's ref [1].

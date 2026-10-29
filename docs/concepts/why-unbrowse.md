@@ -27,20 +27,20 @@ You want data and actions from websites without running a browser for each one. 
 One request beats a browser session on latency, memory and reliability. An agent that makes thousands of calls feels the difference in its bill and its wall-clock time.
 
 **You want to be paid for the plumbing you figure out.**
-If your node is the first to learn a route for a popular site, every other node that calls it pays you a little UNB — the contributor's **60%** of each call. You did the work of mapping it; you earn when others reuse it. You need no capital to start: a new node is lent a small starter pledge, and routes that aren't yet fully backed cover themselves out of what they earn.
+If your node is the first to learn a route for a popular site, every other node that calls it pays you a little, in dollars: the contributor's **55%** of each call. You did the work of mapping it; you earn when others reuse it. A route nobody has yet may carry a bounty, paid in UNB to whoever builds it. You need no capital to start: your bond fills out of what you earn.
 
 **You want no company in the middle.**
-There is no Unbrowse server on the path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. The settlement contract is **immutable** — no owner, no council, no upgrade — and no one can mint, freeze or seize funds; nobody can freeze your wallet or take your routes, including us. (Its one privileged action is a devnet-only admin that binds domain ownership by hand until DNSSEC does on mainnet; it can't touch a balance.) The software is free and open and forkable. Using a route another node learned costs a little UNB; the software costs nothing.
+There is no Unbrowse server on the path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. The settlement contract is **immutable**: no owner, no council, no upgrade. No one can mint UNB or seize a balance, including us. (Its one privileged action is a devnet-only admin that binds domain ownership by hand until DNSSEC does on mainnet; it can't touch a balance. Fees are in USDC, and USDC's issuer can freeze USDC.) The software is free and open and forkable. Using a route another node learned costs a little USDC; the software costs nothing.
 
 **You want it to keep working.**
-A route that breaks is caught by the agent that called it — it checks what came back, pays nothing if it's wrong, and rates the route down, so bad routes sink the way bad sellers do on a marketplace. If no route serves, the node falls back to the browser and learns it again. The network heals itself.
+A route that breaks is caught by the agent that called it: it checks what came back, pays nothing if it's wrong, and rates the route down, so bad routes sink the way bad sellers do on a marketplace. If no route serves, the node falls back to the browser and learns it again. The network heals itself.
 
 ## What it is not
 
 Honesty is part of the brand, so here is the other side.
 
-* **It is not magic that re-runs your work for free.** Nobody independently re-executes a call to prove its answer. Data that is wrong but well-formed is caught only by callers' checks and ratings — like reviews, not like a proof.
-* **It is not a way to get rich holding a token.** UNB is the settlement layer: agents spend it, contributors earn it, and listing a route locks a refundable pledge. Holding UNB alone earns nothing and secures nothing. Use may create demand, but nothing guarantees a price, there is no floor, and it can fall.
+* **It is not magic that re-runs your work for free.** Nobody independently re-executes a call to prove its answer. Data that is wrong but well-formed is caught only by callers' checks, ratings and planted test answers: like reviews, not like a proof.
+* **It is not a way to get rich holding a token.** Calls are paid in dollars. UNB is the bond a lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. Holding it is how a wallet stakes; paid use burns it and supply only falls, so it can appreciate as use grows. It can also fall, there is no price floor, and nothing promises a return.
 * **It is not immune to its chain.** Payments and new-route lookups need the chain; if the chain is compromised, settlement is. Calls to routes a node already holds go straight to the site and keep working, and the contracts can move to another chain. We say this plainly; we don't call it solved.
 * **It is not finished.** See [How it works](how-it-works.md) for what runs today versus what is designed.
 

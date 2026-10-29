@@ -1,0 +1,40 @@
+# Agents working in this repo
+
+## One branch: `dev`
+
+1. **Start:** `git fetch`, then cut one branch from `origin/staging` in its own worktree: `git worktree add ../unbrowse-papers-<task> -b <type>/<task>-<date> origin/staging`. Never work in the main checkout (`~/work/unbrowse-papers`): the owner keeps uncommitted work there.
+2. **One task, one worktree, one PR into `staging`.** Open the PR the day the branch starts. Don't start a second worktree for the same task, and don't stack a new task on an unmerged branch unless it can't wait. If you must stack, merge the lower PR first.
+3. **Done means merged, unless it needs steefpls's decision.** When the task is finished, it has been reviewed, and the checks pass (`sh formal/run_mc.sh`, `python3 -I tools/protocol.py check`, `python3 -I calc check`, and CI's `proofs` job), merge the PR into `staging` yourself with `gh pr merge <n> --merge`. Staging moves to main on its own when the proofs pass. A core change waits for steefpls (see "Review: when to merge, when to ping steefpls" below).
+4. **Clean up:**
+   - After the merge, remove the task's worktree: `git worktree remove ../unbrowse-papers-<task>`, then `git branch -d <branch>`.
+   - Fast-forward the main checkout: `git -C ~/work/unbrowse-papers pull --ff-only`. That leaves its uncommitted files alone.
+   - Leave no merged worktree behind.
+5. **Never** push to `staging` or `main` directly, and never force-push them.
+
+## Review: when to merge, when to ping steefpls
+
+steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, merge. If its product direction, ping me." The owner: steefpls is pinged only for core changes.
+
+- **Reviewed** means the owner has approved the change (in the session or on the PR), or a reviewer has approved the PR.
+- **Not core: merge it yourself** once it's reviewed and the checks pass. Don't request steefpls's review or @-mention him. Not core covers:
+  - carrying an adopted decision into the papers, `protocol/`, proofs and simulations;
+  - measurements, simulations, proofs and other evidence;
+  - consistency fixes, drift, typos, rebuilt PDFs, tooling, docs and process notes.
+- **Core: ping steefpls and don't merge.** Request his review and @-mention him with the decision you need from him, then wait. Core covers:
+  - product direction: what Unbrowse builds or sells, for whom, the launch phases and gates, and customer-facing prices;
+  - token and money rules: supply, allocation, the fee split, the bond, the burn, bounties and rewards, and who pays or earns what;
+  - the constitution (chapter 10), and reversing a decision already adopted;
+  - anything that changes what a payer, contributor or website must do or may do.
+- **If you're unsure, treat it as core.**
+
+## Same-pass rules
+
+- A decision in `notes/unb-spec.md` goes, in the same PR, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator and README where they state it. Old drafts in `archive/` are frozen and are never updated. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- **Keep the papers short.** Each paper's body stays at about 3.5k words, with evidence in appendices (`papers/README.md`). A new decision replaces text rather than adding to it: if a paper grows past its budget, cut before merging.
+- Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
+- Commits carry no Co-Authored-By or "Generated with" trailer.
+
+## Ask first
+
+- **The website** (`~/unbrowse-landing`, a separate repo): merging can deploy it. Push the branch and ask before merging or deploying.
+- **Anything public** (posting the X article, arXiv submission): ask first.

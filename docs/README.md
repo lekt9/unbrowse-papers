@@ -38,4 +38,4 @@ It runs on macOS, Linux and Windows. See [Platforms](guides/platforms.md).
 
 ## The honest version
 
-Unbrowse is young. Some of what the papers describe is built and running; some is designed and not yet shipped. Where this matters, the docs say so plainly rather than selling the plan as the present. The deepest source of truth is the whitepaper and the spec in this repository; where a doc and a paper disagree, the paper wins.
+Unbrowse is young. Some of what the papers describe is built and running; some is designed and not yet shipped. Where this matters, the docs say so plainly rather than selling the plan as the present. The deepest source of truth is the protocol spec (`protocol/`, numbers in `protocol/params.toml`), then the papers (`papers/`, starting with [`papers/abstract.md`](../papers/abstract.md)); where a doc and either of them disagree, they win.

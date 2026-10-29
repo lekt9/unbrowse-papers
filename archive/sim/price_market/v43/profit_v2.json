@@ -1,0 +1,209 @@
+{
+ "cost": 15000,
+ "fee": 0.03,
+ "fdry_total": 10993457.592013478,
+ "trading_1c_fast_0x": {
+  "be": 29,
+  "first_profit": 29,
+  "raise_": 350499.53134642803,
+  "cum60": 59068812.93168644
+ },
+ "trading_1c_fast_1x": {
+  "be": 29,
+  "first_profit": 0,
+  "raise_": 20695.80358602369,
+  "cum60": 59398616.65944684
+ },
+ "trading_1c_fast_10x": {
+  "be": 29,
+  "first_profit": 0,
+  "raise_": -0.0,
+  "cum60": 62366850.20929048
+ },
+ "profit_by_when": {
+  "0.01_0.25": {
+   "be": 29,
+   "first_profit": 29,
+   "raise_": 350499.53134642803,
+   "cum60": 59068812.93168644
+  },
+  "0.001_0.25": {
+   "be": 40,
+   "first_profit": 40,
+   "raise_": 519866.81925294315,
+   "cum60": 5095733.7931686435
+  },
+  "0.01_0.15": {
+   "be": 48,
+   "first_profit": 48,
+   "raise_": 589129.0415601125,
+   "cum60": -264539.67847028805
+  },
+  "0.001_0.15": {
+   "be": 65,
+   "first_profit": 65,
+   "raise_": 852367.8250117742,
+   "cum60": -837601.4678470287
+  }
+ },
+ "hml": {
+  "high": {
+   "0x": {
+    "be": 4,
+    "first_profit": 4,
+    "raise_": 14462.308264927438,
+    "cum60": 124533154.41517967
+   },
+   "1x": {
+    "be": 2,
+    "first_profit": 0,
+    "raise_": -0.0,
+    "cum60": 124862958.14294007
+   },
+   "10x": {
+    "be": 0,
+    "first_profit": 0,
+    "raise_": -0.0,
+    "cum60": 127831191.6927837
+   }
+  },
+  "mid": {
+   "0x": {
+    "be": null,
+    "first_profit": null,
+    "raise_": 718315.5994551799,
+    "cum60": -636397.3658297011
+   },
+   "1x": {
+    "be": null,
+    "first_profit": 0,
+    "raise_": 388511.87169477483,
+    "cum60": -306593.63806929626
+   },
+   "10x": {
+    "be": null,
+    "first_profit": 0,
+    "raise_": -0.0,
+    "cum60": 2661639.911774343
+   }
+  },
+  "low": {
+   "0x": {
+    "be": null,
+    "first_profit": null,
+    "raise_": 1058727.3547521047,
+    "cum60": -885808.6259558724
+   },
+   "1x": {
+    "be": null,
+    "first_profit": 0,
+    "raise_": 728923.6269917007,
+    "cum60": -556004.8981954684
+   },
+   "10x": {
+    "be": null,
+    "first_profit": 0,
+    "raise_": -0.0,
+    "cum60": 2412228.651648171
+   }
+  }
+ },
+ "fetches_to_cover_15k": {
+  "no_own_routes": {
+   "fetch_take": 0.05500000000000001,
+   "fetch_only_fees": 272727.2727272727,
+   "fetch_only_fetches_1c": 27272727.27272727,
+   "take_with_flat3": 0.09355000000000001,
+   "fees_with_flat3": 160342.06306787813,
+   "fetches_with_flat3_1c": 16034206.306787813
+  },
+  "own10": {
+   "fetch_take": 0.124,
+   "fetch_only_fees": 120967.74193548388,
+   "fetch_only_fetches_1c": 12096774.193548387,
+   "take_with_flat3": 0.16151500000000002,
+   "fees_with_flat3": 92870.63121072346,
+   "fetches_with_flat3_1c": 9287063.121072344
+  },
+  "own90": {
+   "fetch_take": 0.676,
+   "fetch_only_fees": 22189.349112426033,
+   "fetch_only_fetches_1c": 2218934.9112426033,
+   "take_with_flat3": 0.7052350000000001,
+   "fees_with_flat3": 21269.505909377724,
+   "fetches_with_flat3_1c": 2126950.5909377723
+  }
+ },
+ "paper_reading_1c_fast": {
+  "0x": {
+   "be": 29,
+   "first_profit": 29,
+   "raise_": 350499.53134642803,
+   "cum60": 59068812.93168644
+  },
+  "1x": {
+   "be": 29,
+   "first_profit": 0,
+   "raise_": -0.0,
+   "cum60": 59458880.088964514
+  },
+  "10x": {
+   "be": 29,
+   "first_profit": 0,
+   "raise_": -0.0,
+   "cum60": 62969484.504467204
+  }
+ },
+ "split_year1_1c_fast": {
+  "fetch": 2598.483334019091,
+  "trade_net": 2874.465414836491,
+  "revenue": 5472.948748855582,
+  "cost": 180000,
+  "profit": -174527.0512511444,
+  "trade_out_fdry1x": 329803.72776040435
+ },
+ "split_year3_1c_fast": {
+  "fetch": 244316.50618079898,
+  "trade_net": 44233.49477603255,
+  "revenue": 288550.00095683156,
+  "cost": 180000,
+  "profit": 108550.00095683154,
+  "trade_out_fdry1x": 0.0
+ },
+ "split_year1_high": {
+  "fetch": 268382.37643950625,
+  "trade_net": 20502.163172386638,
+  "profit": 108884.53961189286,
+  "trade_out_fdry1x": 329803.72776040435
+ },
+ "split_year3_high": {
+  "fetch": 10950924.725328872,
+  "trade_net": 1828051.0231070847,
+  "profit": 12598975.748435955,
+  "trade_out_fdry1x": 0.0
+ },
+ "split_year1_mid": {
+  "fetch": 14284.213253887729,
+  "trade_net": 3587.7569291544887,
+  "profit": -162128.02981695777,
+  "trade_out_fdry1x": 329803.72776040435
+ },
+ "split_year3_mid": {
+  "fetch": 44724.21390973953,
+  "trade_net": 9962.869658860543,
+  "profit": -125312.91643139994,
+  "trade_out_fdry1x": 0.0
+ },
+ "split_year1_low": {
+  "fetch": 1525.1101053408422,
+  "trade_net": 2793.3356850573136,
+  "profit": -175681.55420960183,
+  "trade_out_fdry1x": 329803.72776040435
+ },
+ "split_year3_low": {
+  "fetch": 2736.4797171414566,
+  "trade_net": 3141.7183938824955,
+  "profit": -174121.80188897604,
+  "trade_out_fdry1x": 0.0
+ }
+}

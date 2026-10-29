@@ -6,7 +6,7 @@ Settings live in `~/.unbrowse/settings.json` and are changed in the app's **Sett
 | --- | --- | --- |
 | `paused` | off | A paused node gives agents a clear refusal until you resume. |
 | `map_while_browsing` | on | Walks the node's browser makes can be kept as routes. Off: browsing teaches nothing. |
-| `hold_routes` | off | Whether this node pledges to hold other nodes' routes for the network. |
+| `hold_routes` | off | Whether this node holds and serves other nodes' routes for the network. |
 | `signed_in_calls` | on | Whether calls run with the vault's session for the site. |
 | `api_port` | 7788 | The port agents reach the node on (`127.0.0.1`). Takes effect next start. |
 | `private_network` | off | Let a call follow a public name to an address **inside** your network, for an intranet. Off: such a name is refused. |

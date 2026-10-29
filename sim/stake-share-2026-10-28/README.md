@@ -1,0 +1,120 @@
+# Stake and market share (28 Oct 2026, spec §57, proposed)
+
+Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are aligned that way", and then, on making stake back the share a wallet earns: "proportion of ownership to all other stakers?" This compares three designs on one market.
+
+- **today:** picks by results (R5.17), and every wallet posts one bond.
+- **stake buys share:** a route's calls are split across its entries in proportion to their wallets' stake, and wallets stake everything they can.
+- **stake backs share:** picks by results, as today. A wallet's bond target is `B · max(1, m·F_a / F̄)`.
+  - `F_a` is the wallet's clean fees over the 14-epoch vesting window, and `F̄` is the mean over earning wallets.
+  - A wallet's share of the required stake therefore equals its share of the fees, above one bond each.
+  - The denominator is built from fees, so other wallets' idle stake can't raise anyone's target.
+  - A wallet short of its target has half of each claim withheld into its bond (R6.9). It is never skipped for picks.
+
+**Status:** modelled on assumed inputs. Nothing is measured.
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run.py     # 7 scenarios x 6 seeds, about 10 s
+```
+
+## Model (daily; `sim.py`)
+
+- **Routes.** 300 routes, with 20,000 calls a day spread by Zipf (s = 1.1). A fee is $0.01, and the contributor gets 55% of a passed one.
+- **Wallets.** 80 at the start, plus 5 a month. Each lists 1–6 entries on random routes.
+- **Route quality.** Each wallet's pass rate is drawn from U(0.80, 0.98).
+- **Capital.** Lognormal with a median of 100k UNB.
+- **Capitalists.** 10% of wallets have large capital (median 20M UNB, owned or borrowed) and weaker routes (U(0.75, 0.88)). Each also copies the default entry of the top 30 routes.
+- **Picks by results.** The default takes 95% of a route's calls. 5% goes to entries with fewer than 30 uses. A challenger whose 95% Wilson bound beats the default's rate by 0.02 takes over, and ties go to the earliest listing.
+- **Bond.** The bond is 50,000 UNB. UNB is $0.001 for the withholding swap.
+
+## Results (`tables.md`)
+
+| | today | stake buys share | stake backs share |
+|---|---|---|---|
+| Failed calls, last 90 days | 9.2% | 11.0% | 9.2% |
+| Fees to capital-rich wallets with weaker routes | 4.6% | 71.2% | 4.6% |
+| Original builders' fees on routes that were copied | 95.6% | 0.8% | 95.6% |
+| Fees to the top 10% of wallets | 71.2% | 77.4% | 71.2% |
+| Stake held by those wallets | 10.6% | 49.8% | 39.4% |
+| UNB locked at day 365 | 6.6M | 372.8M | 10.5M |
+| Claims withheld into bonds | 2.3% | 0% | 12.1% |
+| Days the top 10% spent short of target | 8 | 0 | 67 |
+
+1. **Buying share moves the market to capital.** Wallets with capital and weaker routes took 71% of fees, against 4.6% when picks follow results. Failed calls rose from 9.2% to 11.0%. Even with no capitalists, splitting by stake raised failures to 10.6%, because calls spread across worse entries.
+2. **Buying share lets a funded copier take the builder's traffic.** On routes that were copied, original builders kept 95.6% of fees when ties go to the earliest listing, and 0.8% when stake splits the calls.
+3. **Buying share locks far more UNB:** 373M against 7M. That's the real pull of the design: it is a demand for the token, paid for by payers' failed calls and the builders' traffic.
+4. **Backing share changes nothing for payers or builders.** Picks are identical to today's. The top 10% of wallets hold 39% of the stake, against 11% today, and UNB locked rises 60%.
+5. **The cost is withholding.** 12% of claims were withheld, and the top wallets spent 67 days short of target. At m = 0.5 this falls to 6% and 27 days. With UNB 10× dearer, it rises to 33% and 196 days.
+
+## Limits
+
+- Capital is exogenous, and nobody's capital has a cost. Borrowing costs, and what wallets give up by locking UNB, aren't modelled.
+- No site changes or contests, and payers don't learn. The same seeds drive every design, so the differences come from the designs.
+- The UNB price is fixed. In "backs", withholding swaps at that price; nothing else reads it.
+- Wallets don't split or self-pay. `formal/UnbShare.lean` proves that splitting never lowers the total target. Self-paid fees aren't clean (R6.12), so they don't count toward `F_a`.
+
+## A join wave (spec §58; `run_wave.py`, `tables-wave.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py    # 12 scenarios x 6 seeds
+```
+
+- **Setup:** the bond follows R6.4. It opens at 250,000 UNB, α = 0.125, it falls at most 12.5% an epoch, and the mean is taken over 30 epochs with a minimum of 20 joins. 300 wallets join over days 180–184, listing from zero stake (R6.8), and the bond peaks at 156,000.
+- **Reproducible:** the §57 tables above run with the bond fixed at the floor and reproduce unchanged.
+
+| | price now, mean | lowest since joining, mean | lowest since joining, fee-weighted median | price now, per filled bond | **lowest since joining, per filled bond** | no wave, per filled bond | no wave, mean |
+|---|---|---|---|---|---|---|---|
+| Change in the reference, day 179 to 190 | −72% | −72% | −37% | +15% | +17% | −4% | −4% |
+| Incumbents' claims withheld, 60 days from the wave | 36.7% | 36.0% | 5.5% | 8.1% | **3.1%** | 5.9% | 6.2% |
+| Top earner's share of stake, day 365 | 10.5% | 12.1% | 3.0% | 5.1% | 7.0% | 8.8% | 8.9% |
+| Claims withheld, whole year | 32.7% | 32.6% | 10.2% | 14.9% | 18.2% | 11.4% | 12.1% |
+| UNB locked at day 365 | 26.8M | 23.2M | 15.0M | 18.3M | 17.8M | 16.9M | 17.6M |
+
+1. **The mean lets wallets that haven't posted stake move everyone's target.** 300 newcomers with small fees and empty bonds pull it down 72%, and incumbents had 36% of their claims withheld.
+2. **The fee-weighted median protects incumbents but breaks proportionality.** With no wave, the top earner held 2.9% of the stake on 27% of fees (last column of `tables-wave.md`). A wallet with more than half the fees would owe one bond.
+3. **Per filled bond (adopted, spec §58.3) does both.** Newcomers count only as they fill their bonds, so incumbents had 3.1% withheld in the wave. With no wave it tracks the mean: the top earner holds 8.8% of the stake against 8.9%.
+4. **The lowest price since joining matters too.** With the adopted reference, it cuts incumbents' withholding from 8.1% to 3.1%. The plain lower of join price and price now doesn't protect the first wallets, which joined at the 250,000 opening.
+5. **Where it still bites:** newcomers that post real stake at once raise incumbents' targets as under the mean. That is the rule: someone added real stake.
+
+Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets older than one window, or one that falls at most 2% an epoch, left incumbents at 29.0% and 30.5%. A mean over wallets earning at least 25% of it held incumbents to 2.5%, but the top earner fell to 2.0% of the stake. If newcomers post real stake at once, incumbents had 35.0% withheld under per filled bond.
+
+## Claim timing (spec §59; `run_claims.py`, `tables-claims.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_claims.py    # 6 scenarios x 6 seeds, about 6 s
+```
+
+- **Setup:** R6.22 with the lowest price since joining and clean fees per filled bond, no wave. A random half of the wallets claims every 1, 15 or 30 epochs; the rest claim every epoch. The half is the same wallets in every column, so each row compares like with like. Payers never withdraw (R3.28), which is the batcher's best case.
+- **Two readings of `φ_a`.** "When vested" counts a claim's fees only once they vest, 14 epochs later (the reading §59 replaces). "When claimed" counts them when the claim is made, before its own withholding (adopted). The default (`count="claimed"`, everyone claiming every epoch) reproduces every table above exactly.
+
+| Fees count | every epoch | every 15 epochs | every 30 epochs |
+|---|---|---|---|
+| When vested: batching half's claims withheld | 8.1% | 8.3% | **2.2%** |
+| When claimed (adopted): batching half's claims withheld | 8.3% | 8.3% | **11.8%** |
+| When claimed: the other half's claims withheld | 11.4% | 11.0% | 9.5% |
+
+1. **Counted when vested, batching gets around withholding.** Claiming every 30 epochs cut the batching wallets' withholding by about three quarters. Each big claim was read against a target that didn't yet include it, and by the time it did, no claim was left to withhold from.
+2. **Counted when claimed, batching costs more.** A 30-epoch batch counts in full for 14 epochs, so the target at the claim is higher. `formal/UnbShare.lean` proves that one claim of a batch never withholds less than the same fees claimed separately.
+3. **15-epoch batching gains nothing under either reading,** because the previous batch is still in the 14-epoch window when the next one arrives.
+4. **Side effect:** while a batcher's window is empty, its bond leaves `φ̄`'s denominator, which lowers the other wallets' targets a little (11.4% to 9.5%). That saves the others less than it costs the batcher.
+
+## Exploration on every route (spec §61; `run_explore.py`, `tables-explore.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_explore.py    # 7 scenarios x 6 seeds
+```
+
+- **Modes:**
+  - "gaps": exploration only where the default passed nothing the epoch before (the rule §61 replaces);
+  - "all": `explore` of every route's picks goes to unverified entries with fewer than `verified_uses` uses (adopted in §61, and what every table above assumed);
+  - "none".
+- **Better entrant:** an entry listed after day 0 whose pass rate beats its route's default by more than δ when it lists.
+
+| | gaps only | challenge 5% (adopted) | 5%, up to 300 uses |
+|---|---|---|---|
+| Better entrants that took the default within 60 days | 0% | 33% | 43% |
+| Routes whose default is the best entry, day 365 | 67% | 77% | 87% |
+| Failed calls, last 90 days | 11.0% | 9.2% | 9.4% |
+| Original builders' fees on copied routes | 96.6% | 95.6% | 91.0% |
+
+Gaps-only exploration is the same as none: on a route with a working default, a better entrant never got the evidence to switch.
+

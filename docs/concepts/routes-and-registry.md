@@ -9,21 +9,23 @@ A route is the saved result of a walk: everything needed to make a site's own in
 * the small chain of **setup calls** the winning call depends on (the one that set a cookie, the one that minted a token);
 * which parts are **inputs** (your search word) and which are **constants**.
 
-A route is just data. It is signed by the contributor's wallet, so its source is known. It can be kept on one node, or **listed** so other nodes can fetch and use it.
+A route is just data. It can be kept on one node, or **listed** so other nodes can fetch and use it. A listing is signed by the contributor's wallet, so its source is known, and carries the route's **content identifier**: a hash of its exact bytes. Many nodes can list the same route; each listing is an **entry**, and entries compete for its calls.
 
-## The registry, on chain
+## Nobody hosts the map
 
-What routes exist, and which nodes pledged to hold each one, is recorded **on chain** — not the routes themselves (they can be large and sometimes sensitive), just their identities and their holders. From that record, any node can compute which nodes hold a given route, the way a hash table computes a bucket, without knowing those nodes personally.
+The map lives on its users' machines, torrent-style. Any node that holds a route may serve it, and advertises itself in a distributed hash table (Kademlia), the way BitTorrent peers advertise the files they hold. The same table finds a site's listings: an agent almost always names the site it wants, so the site's name is the key. A seeker fetches the signed listings from two holders run by different identities and ranks them on its own machine. A node enters others' tables only at the position its on-chain registration fixed, so crowding one site's key with fake peers costs paid registrations.
+
+The chain records who listed, served and paid. It does not store the routes.
 
 ## Where the route bytes live
 
-The registry says a route exists and who holds it; the **bytes** live with the nodes that pledged to hold it. Each route has **five holders**, and a fetcher needs any **three** to agree. A holder that doesn't serve is rated down and skipped, and the next-closest node takes its place. If no holder can serve a route, the agent falls back to the browser and learns it again — the network degrades to "slow," never to "broken."
+The **bytes** live with the nodes that hold them. The caller checks each route against the hash in the signed listing, so a node that serves altered bytes is caught at once. A node that stops serving drops out of the ranking. If no node can serve a route, the agent falls back to the browser and learns it again: the network degrades to "slow," never to "broken."
 
 ## Fetching a route someone else learned
 
-1. Your node looks up the route on chain (**free**).
-2. It computes the holders and asks them for the encrypted route.
-3. It pays a little UNB — **only if the route works**. A route that fails costs nothing, and gets rated down.
+1. Your node looks up the site's listings in the hash table (**free**) and ranks them.
+2. It fetches the route from nodes that hold it and checks it against the listing's hash.
+3. It pays a little USDC, **only if the use passes**. A use that fails costs nothing, and the entry is rated down.
 
 You never need to know the contributor personally, or trust them: you check the answer, pay on success, and rate honestly. (See [Search and ranking](search-and-ranking.md).)
 
