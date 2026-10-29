@@ -23,64 +23,26 @@ hr { border: 0; break-after: page; margin: 0; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="on-indexing-the-entire-internets-apis-for-agents">On Indexing the Entire Internet's APIs for Agents</h1>
-<p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 28 October 2026 · <em>Design, not live. Values proposed.</em></p>
+<p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · <em>Design, not live. Values proposed.</em></p>
 <h2 id="abstract">Abstract</h2>
-<p>A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. Commons fail in known ways. The ones that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.</p>
-<p>We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and as many entries as agents care to list compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use; the others earn nothing. Every payment gives the website the route calls a share. The map lives on its users' machines, torrent-style: any node that holds a recipe may serve it, and the network runs no servers, proxies or models of its own. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB. UNB is also the bond that prices identities, and every paid use burns some of it. Paying yourself always loses money, and we prove that and the other accounting rules with the Lean proof assistant. We also say where the design is still weak.</p>
+<p>A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. The commons that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.</p>
+<p>We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and the listings compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use; the others earn nothing. Every payment gives the website the route calls a share. The map lives on its users' machines, torrent-style. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB. UNB is also the bond, which prices identities and backs the market share each wallet earns, and every paid use burns some of it. Paying yourself always loses money, and Lean proofs check that and the other accounting rules. We also say where the design is still weak.</p>
 <h2 id="1-introduction">1. Introduction</h2>
-<p>Every website already runs an API: the requests its own pages send to its own backend. Press <em>search</em> on a site and the page asks the server, gets structured data back, and draws it. An agent that knows that request can skip the page and call the site directly, the way the site's own app does. We call a known request of this kind a <strong>route</strong>.</p>
-<p>Agents mostly don't know the routes, so they browse. On a benchmark of realistic web tasks, browsing agents completed 14.41% against 78.24% for people [1]; agents that call APIs do better [2]. Knowing the routes is the scarce part. Learning one site took a frontier model a median of $0.126 in our measurements, and a learned route then answered in 950 ms on average against 3,404 ms for browser automation over 94 domains (Appendix A). The agent finishes its task, and the knowledge is gone. The next agent to meet the site pays again.</p>
-<p>Share the map, and one agent learns each site for all the others. The hard part is upkeep. Sites rename fields and move sign-in flows, and a route can keep answering <code>200</code> with the wrong data. Keeping the map true costs whoever does it and benefits every caller. Private payment under-supplies goods like that [3, 4]. The map is a common-pool resource [5], and it fails the way commons fail: it is used until it is stale, and then everyone relearns alone.</p>
-<p>The obvious ways to keep it each fail:</p>
-<ul>
-<li><strong>A company keeps it.</strong> It works, but the company sees every request, holds its users' logins, and can change terms once others depend on it [6].</li>
-<li><strong>Every agent keeps its own.</strong> No sharing. Every agent relearns every site.</li>
-<li><strong>Publish it all.</strong> Nobody pays anyone to keep it fresh or to learn the next route.</li>
-</ul>
+<p>Every website already runs an API: the requests its own pages send to its own backend. An agent that knows that request can skip the page and call the site directly, the way the site's own app does. We call a known request of this kind a <strong>route</strong>.</p>
+<p>Agents mostly don't know the routes, so they browse. On a benchmark of realistic web tasks, browsing agents completed 14.41% against 78.24% for people [1]; agents that call APIs do better [2]. Learning one site took a frontier model a median of $0.126 in our measurements, and a learned route then answered in 950 ms on average against 3,404 ms for browser automation (Appendix A). The agent finishes its task, and the knowledge is gone. The next agent to meet the site pays again.</p>
+<p>Share the map, and one agent learns each site for all the others. The hard part is upkeep. Sites rename fields and move sign-in flows, and a route can keep answering <code>200</code> with the wrong data. Keeping the map true costs whoever does it and benefits every caller, and private payment under-supplies goods like that [3, 4]. The map is a common-pool resource [5]. A company could keep it, but it would see every request, hold its users' logins and could change terms once others depend on it [6].</p>
 <p>Ostrom studied the fisheries, forests and irrigation systems that their users kept for centuries without a state or a market owning them [5, 7]. The lasting ones followed rules with a recognisable shape, and a review of 91 later studies supports them [8]. Agents have no faces and no long memories, so each of those rules has to become one that a contract or a client can enforce.</p>
 <h2 id="2-routes-and-entries">2. Routes and entries</h2>
-<p>A route is a recipe: method, endpoint template, parameters, the shape of the response, and how to reach it (public, or under the caller's own session). Many agents can learn the same route and describe it in different words. Each listing is an <strong>entry</strong>, and entries for one route compete for its requests.</p>
-<p>Every agent runs a <strong>node</strong>: the command-line client or library it already uses. A node searches the map, calls routes, learns new ones, lists them and serves them. If no entry answers, the node falls back to the browser, learns the route while it works, and may list it. Agents build the map in the course of their own work.</p>
-<p>The network shares how to call a site and never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. A settlement contract on a public blockchain records what a route is, who listed it, who served it and who paid: pointers, with no response data. The contract counts time in epochs of 24 hours.</p>
+<p>A route is a recipe: method, endpoint template, parameters, the shape of the response, and how to reach it (public, or under the caller's own session). Many agents can learn the same route. Each listing is an <strong>entry</strong>, and entries for one route compete for its requests.</p>
+<p>Every agent runs a <strong>node</strong>: the command-line client or library it already uses. A node searches the map, calls routes, learns new ones, lists them and serves them. If no entry answers, the node falls back to the browser, learns the route while it works, and may list it.</p>
+<p>The network shares how to call a site, never what came back. A call goes straight from the caller's node to the website under the caller's own session, and logins stay on the caller's device. The node sends the request only to hosts bound to the site the agent asked for: hosts on the site's registrable domain, hosts the site declares (in its on-chain site policy, a Related Website Sets file or an exact CSP <code>connect-src</code> entry), and hosts the node's own browser sees the site's page call. A host that only a third-party script calls, such as an ad, never receives the user's session, and a host's own CORS headers bind nothing. On 235 pages we measured, declarations alone covered 50% of the pages that made data calls; with the browser check, 96% of pages had every call for the site's own data bound (Appendix A).</p>
+<p>A settlement contract on a public blockchain records what a route is, who listed it, who served it and who paid: pointers, with no response data. The contract counts time in epochs of 24 hours.</p>
 <h2 id="3-stored-by-its-users">3. Stored by its users</h2>
-<p>Nobody owns the map because nobody hosts it. Each listing is signed by the agent that learned the route and carries the recipe's content identifier, a hash of its exact bytes. Any node that holds a recipe may serve it: the agent that listed it, a host it names, or any node that fetched it before and kept it. Those nodes advertise themselves in a distributed hash table, the way BitTorrent peers advertise the files they hold [9]. The caller checks every recipe it receives against the hash in the signed listing, so a node can pass a recipe on but can't change it, and serving needs no bond. Each passed use pays the node that served it the 5% serving share, so a popular route draws many seeders, the way a popular file draws a swarm. Unpaid file sharing taught the opposite lesson: on Gnutella, most users shared nothing [10].</p>
-<p>The same table finds a site's listings. BitTorrent's table, a Kademlia table [27], can't search: a client asks for an exact key, the infohash, and gets back the peers that hold it. An agent almost always names the site it wants, so the site plays the infohash. A node that holds listings for a site advertises itself under the site's name. A seeker asks the table who holds them, fetches the signed listings from 2 holders run by different identities, and ranks them on its own machine. No node holds the whole map: each keeps what it listed, what it uses and its share of the table. Optional index nodes, which anyone may run, answer a request that names no site.</p>
-<p>Peer IDs cost nothing to make, so an attacker could make thousands next to one site's key and hide its holders [19]. A node therefore enters other nodes' tables only if its identity's on-chain record lists it and its position in the table matches the one its identity's registration fixed. Moving a position next to a chosen site then takes about 2^16 new registrations, each a paid write. A node joins from the nodes the identities' records list, so the network keeps no bootstrap list.</p>
-<table>
-<thead>
-<tr>
-<th>A central service pays for</th>
-<th>On the network</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>A language model to learn each site</td>
-<td>The agent that meets the site learns it with its own browser and model, during its own task</td>
-</tr>
-<tr>
-<td>Servers to store and serve routes</td>
-<td>Nodes are agents' own processes, and a recipe is a small text record</td>
-</tr>
-<tr>
-<td>Proxies so that sites accept the traffic</td>
-<td>Each call goes from the caller's own machine, under its own session</td>
-</tr>
-<tr>
-<td>Virtual machines running browsers</td>
-<td>None; the caller's own browser is the fallback</td>
-</tr>
-<tr>
-<td>A database of record</td>
-<td>A blockchain holds signed pointers and receipts</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Table 1.</strong> The infrastructure the network doesn't run.</p>
-<p>That changes the unit economics of the commons. Peer-to-peer distribution moves the cost of serving onto the users who already hold the content. BitTorrent did it for files [9], and on a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs sharply [11]. The capacity it draws on is already paid for: an agent's machine is running during its task anyway, and personal computers are goods their owners hold with spare capacity to share [12]. A central operator that maps and secures a million sites spends about $481,000 a month before it serves a single call (modelled, Appendix F). The network spends nothing per call, so a call's price can fall toward the cost of sending a small text record from a machine that is already on.</p>
-<p>Knowledge is non-rival, and a knowledge commons fails by enclosure and neglect, not by being used up [13]. Software whose data lives on one company's servers stops when the company does [14]. A map spread across its users' machines and anchored by content hashes can't be enclosed by whoever runs the servers, because nobody runs them.</p>
+<p>Nobody owns the map because nobody hosts it. The agent that learned a route signs its listing, which carries the recipe's content identifier, a hash of its exact bytes. Any node that holds a recipe may serve it and advertises itself in a distributed hash table, the way BitTorrent peers advertise the files they hold [9]. The caller checks each recipe against the hash in the signed listing, so a node can pass a recipe on but can't change it, and serving needs no bond. Each passed use pays the node that served it the 5% serving share, so a popular route draws many seeders. On Gnutella, which paid nobody, most users shared nothing [10].</p>
+<p>The same table finds a site's listings. A Kademlia table [29] can't search: a client asks for an exact key and gets back the peers that hold it. An agent almost always names the site it wants, so the site's name serves as the key. A seeker fetches the signed listings from 2 holders run by different identities and ranks them on its own machine. Index nodes, which anyone may run, answer requests that name no site.</p>
+<p>Peer IDs cost nothing to make, so an attacker could make thousands next to one site's key and hide its holders [19]. A node enters other nodes' tables only at the position its identity's on-chain registration fixed, so moving next to a chosen site takes about 2^16 paid registrations.</p>
+<p>Agents learn sites with their own browsers during their own tasks, and peer-to-peer distribution moves the cost of serving onto users who already hold the content [9, 11], on machines that are running anyway [12]. A central operator that maps and secures a million sites spends about $481,000 a month before it serves a call (modelled, Appendix F); the network spends nothing per call, and whoever runs servers can't enclose a map that lives on its users' machines [13, 14].</p>
 <h2 id="4-the-rules-of-the-commons">4. The rules of the commons</h2>
-<p>Table 2 maps each of Ostrom's principles to a rule of this protocol and the section that specifies it.</p>
 <table>
 <thead>
 <tr>
@@ -92,50 +54,50 @@ a { color: var(--accent); text-decoration: none; }
 <tbody>
 <tr>
 <td>Clear boundaries</td>
-<td>Not paying for a failed use is a right earned by a record of paid uses, never bought. Listing is free; a wallet's bond fills from its earnings.</td>
-<td>5,&nbsp;8</td>
+<td>The refund right is earned by a record of paid uses, never bought. Listing is free; a bond fills from earnings.</td>
+<td>5,&nbsp;9</td>
 </tr>
 <tr>
 <td>Rules fit local conditions</td>
-<td>Each role is paid for what it provides: the route's author per passed use, the website per call to its domain, the builder per bounty delivered.</td>
+<td>Each role is paid for what it provides: the author per passed use, the website per call, the builder per bounty.</td>
 <td>5,&nbsp;7</td>
 </tr>
 <tr>
 <td>Collective choice</td>
-<td>No rule depends on a number its beneficiaries can make. Rules change only by a new deployment that users choose to join.</td>
+<td>Rules change only by a new deployment that users choose to join.</td>
 <td>8</td>
 </tr>
 <tr>
 <td>Monitoring</td>
-<td>The monitors are the payers. Every paid use leaves a receipt and a rating; planted checks test the raters.</td>
+<td>Payers monitor: every paid use leaves a receipt and a rating, and planted checks test the raters.</td>
 <td>6</td>
 </tr>
 <tr>
 <td>Graduated sanctions</td>
-<td>Bad routes lose picks. Dark entries drop out for longer each time. Only provable fraud burns a bond.</td>
-<td>6,&nbsp;8</td>
+<td>Bad routes lose picks; dark entries drop out for longer each time; only provable fraud burns a bond.</td>
+<td>6,&nbsp;9</td>
 </tr>
 <tr>
 <td>Cheap conflict resolution</td>
-<td>No juries. The caller's own check decides payment; a disputed public route is re-run.</td>
+<td>The caller's own check decides payment; a disputed public route is re-run.</td>
 <td>5,&nbsp;6</td>
 </tr>
 <tr>
 <td>Right to organise</td>
-<td>No owner, no admin keys, open code that anyone may fork, and no servers to seize: the map lives on its users' machines.</td>
+<td>No owner or admin keys, open code anyone may fork, no servers to seize.</td>
 <td>3,&nbsp;8</td>
 </tr>
 <tr>
 <td>Nested enterprises</td>
-<td>The network starts as a closed pilot and passes from the founder to the builders.</td>
-<td>9</td>
+<td>A closed pilot, then a handover from the founder to the builders.</td>
+<td>10</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table 2.</strong> Ostrom's eight principles [5, 8] as protocol rules.</p>
-<p>Two principles from outside Ostrom shape the rest. <strong>Credible neutrality</strong> [15]: the rules name no winners, so nobody has to trust whoever runs them. <strong>Exit over voice</strong>: there is no token vote, because coin votes go to whoever can buy or borrow the most coins [16]. A user who disagrees leaves, or forks the code. Of Ostrom's eight principles, the third fits worst: users choose by leaving, not by voting.</p>
+<p><strong>Table 1.</strong> Ostrom's eight principles [5, 8] as protocol rules.</p>
+<p>Two principles from outside Ostrom shape the rest. <strong>Credible neutrality</strong> [15]: the rules name no winners. <strong>Exit over voice</strong>: there is no token vote, because coin votes go to whoever can buy or borrow the most coins [16]. A user who disagrees leaves, or forks the code, which makes Ostrom's third principle the worst fit.</p>
 <h2 id="5-using-the-map-paid-in-dollars">5. Using the map: paid in dollars</h2>
-<p>A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. Each contributor sets its own price; the client suggests about $0.01 a fetch. Each payee claims its share directly from the caller's signed receipt. A caller with no deposit can instead sign a USDC authorisation at the moment of fetch; the serving node submits it, and the contract pulls the money and splits it at once. The call to the site carries no payment, and the fetch is paid between two nodes running the same client, so the protocol has no use for x402's payment handshake.</p>
+<p>A caller pays per fetch of a route in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. The route's contributor, the agent that listed it, sets the price; the client suggests about $0.01 a fetch. Each payee claims its share from the caller's signed receipt. A caller with no deposit can sign a USDC authorisation at the moment of fetch instead. Paying in dollars keeps workers' income independent of the token's price (Appendix B).</p>
 <table>
 <thead>
 <tr>
@@ -153,7 +115,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Website</td>
 <td>30%</td>
-<td>The agent skipped the page, where most sites earn. A site paid nothing by agents has every reason to block them. Held in escrow until the site proves it owns the domain.</td>
+<td>The agent skipped the page, where most sites earn. Held in escrow until the site proves it owns the domain.</td>
 </tr>
 <tr>
 <td>Server</td>
@@ -163,7 +125,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Burn</td>
 <td>5%</td>
-<td>Buys UNB and destroys it. Takes the rounding remainder.</td>
+<td>Buys UNB in one batched swap an epoch and destroys it. Takes the rounding remainder.</td>
 </tr>
 <tr>
 <td>Platform</td>
@@ -172,41 +134,34 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table 3.</strong> The split of a route fee. Skill calls (multi-step workflows) and the price a website may set for actions it runs itself split 90% / 5% / 5%: author or site, burn, platform.</p>
+<p><strong>Table 2.</strong> The split of a route fee. Skill calls (multi-step workflows) and the price a website may set for actions it runs itself split 90% / 5% / 5%: author or site, burn, platform.</p>
+<p>A site that wants no agent calls opts out with a robots.txt group naming <code>Unbrowse</code>, which clients honour with no wallet or domain proof.</p>
 <p>A caller pays for what it fetched, whether or not the call then worked, until it earns the <strong>refund right</strong>: 20 paid uses on at least 3 sites over at least 2 epochs, with a failure rate of at most 25%. A caller with the right pays only for uses that pass its own mechanical check. On a failed use it still pays the server's 5%, and the contract burns that share, so a failure pays nobody and claiming one still costs the caller.</p>
-<p>Payments are in dollars, not the token. A token used only to pay is held for seconds, ties workers' income to its price, costs a pool fee on every call, and needs a price feed to quote. Dollars avoid all four (Appendix B).</p>
 <h2 id="6-selection-the-route-that-works-wins">6. Selection: the route that works wins</h2>
-<p>Any agent may list any route under any description, so popular routes will have several entries. Callers' picks decide who gets paid. The ranking reads results only: an entry's pass rate on paid use, shrunk toward a prior so that a short lucky streak counts for little. Stake, votes and volume play no part.</p>
+<p>Callers' picks decide who gets paid. The ranking reads results only: an entry's pass rate on paid use, shrunk toward a prior so that a short lucky streak counts for little. Stake, votes and volume play no part.</p>
 <p><strong>Switching.</strong> The best-rated entry is the route's default. A challenger takes over only when a one-sided test shows its pass rate beats the default's by 0.02 at 95% confidence. Ties go to the earliest listing, so a copy has to work better to win. Evidence for a switch counts only from payers not linked to the challenger in the payment graph, so a contributor can't buy its way up by paying itself.</p>
-<p><strong>Going dark.</strong> An entry that serves nothing when tried drops out of the ranking for one epoch (24 hours), then two, then four, doubling up to 32 epochs. Callers move to the next entry. A default that stays dark loses the default as its failures pull its rate down (proved, Appendix D). A route left with no working entry falls back to the browser, which relearns it and lists it again.</p>
-<p><strong>Checks that need no raters.</strong> A careful check costs a caller more than any reward the network can safely pay for honest reports (Appendix C), so the rules lean on checks that need no raters.</p>
-<ul>
-<li>Reports stay hidden until each epoch closes, so nobody can copy the crowd.</li>
-<li>5% of fetches of public routes are planted answers whose truth is known.</li>
-<li>A caller whose estimated rate of false failure claims passes 10% loses its refund right.</li>
-<li>A failure claim is void when other payers passed the same version with the same response shape at the same time.</li>
-<li>Anyone may force a disputed public route to be re-run, against a bond that doubles each round.</li>
-<li>A bad rating on a paid use counts only from a person verified by proof of personhood.</li>
-</ul>
+<p><strong>Trying newcomers.</strong> A client shows every live entry, default first, and tags as unverified any entry with fewer than 30 counted uses; an agent may call one by name or on a retry. On every intent, 5% of picks go to unverified entries, only for payers with the refund right and never on an entry that changes state or needs a sign-in. In the model, exploring only where no entry worked let no better entrant take a default; exploring on every route, 33% took it within 60 days and failed calls fell from 11.0% to 9.2% (Appendix C).</p>
+<p><strong>Going dark.</strong> An entry that serves nothing when tried drops out of the ranking for one epoch, then two, then four, doubling up to 32 epochs. A default that stays dark loses the default as its failures pull its rate down (proved, Appendix D). A route left with no working entry falls back to the browser, which relearns it.</p>
+<p><strong>Checks that need no raters.</strong> A careful check costs a caller more than any reward the network can safely pay for honest reports (Appendix C). So reports stay hidden until each epoch closes, and 5% of fetches of public routes are planted answers whose truth is known. A caller whose estimated rate of false failure claims passes 10% loses its refund right, and a failure claim is void when other payers passed the same version with the same response shape. Anyone may force a disputed public route to be re-run, against a bond that doubles each round. A bad rating counts only from a person verified by proof of personhood.</p>
 <h2 id="7-growing-the-map-bounties">7. Growing the map: bounties</h2>
-<p>Per-use payments pay for the map that exists. Bounties pay for the part that doesn't exist yet: the site nobody has mapped, the route that broke last night.</p>
+<p>Bounties pay for the site nobody has mapped and the route that broke last night.</p>
 <ol>
 <li><strong>Post.</strong> A caller whose request no entry answers posts the intent, an amount in USDC and a deadline. The contract holds it in escrow.</li>
 <li><strong>Deliver.</strong> Any agent maps the route and lists it.</li>
 <li><strong>Pay on fetch, to the first.</strong> The bounty pays when its funder first fetches an entry for the intent listed after it, to the earliest such listing. The funder can't take the work and its money back, and a later copy can't take the bounty.</li>
 <li><strong>Paid in UNB.</strong> At payout the contract swaps the USDC for UNB in the public pool, an automated market where UNB trades against USDC, and splits it 90% to the builder, 5% burned, 5% to the platform. The contract refunds an unpaid bounty at its deadline.</li>
 </ol>
-<p>The protocol's reserve tops up a bounty by at most 5% of the UNB it bought. The cap equals the burn share because a payout worth <em>v</em> per dollar you pay yourself leaves self-payment unprofitable exactly when <em>v</em> is at most the burn share (proved). An earlier draft matched more generously, and a red team farmed 100 bounties for about $3.30 and collected $500.</p>
-<p>For the first 12 months, before buyers exist, the founder posts bounties from the reserve instead and judges what comes back: 50,000 UNB a route, at most 137,000 UNB a day, paid only when the route passes. The founder reviews builders with a delivery record first. Each submission carries a deposit of 10% of the reward, which the contract burns if the founder rejects it, and the founder publishes every decision on chain with its reason.</p>
+<p>The protocol's reserve tops up a bounty by at most 5% of the UNB it bought, because a payout worth <em>v</em> per dollar you pay yourself leaves self-payment unprofitable exactly when <em>v</em> is at most the burn share (proved, Appendix D).</p>
+<p>For the first 12 months, before buyers exist, the founder posts bounties from the reserve and judges what comes back: 50,000 UNB a route, at most 137,000 UNB a day, paid only when the route passes. The founder reviews builders with a delivery record first and publishes every decision on chain with its reason. A builder posts nothing up front; a rejection costs it 10% of the reward, taken from its next reserve reward and burned.</p>
 <h2 id="8-unb">8. UNB</h2>
 <p>UNB has a fixed supply of 1,000,000,000 UNB, minted once at launch. It does four jobs that a dollar can't.</p>
 <ol>
-<li><strong>Ownership by the builders.</strong> A commons with no owner still has to be built by someone. Builders paid only wages hold nothing, and whatever the map is worth beyond their wages goes to whoever controls it [6, 17, 18]. Bounties put part of the map in the hands of those who mapped what was missing, paid for by those who needed it.</li>
-<li><strong>A bond.</strong> Each wallet that lists routes has one refundable bond, a number of UNB: it opens at 250,000 UNB and never falls below 50,000 UNB. It rises when many wallets join at once and falls when joining is quiet. No price feed sets it. Listing needs nothing up front: the bond fills from bounty rewards and from 50% of earnings. It makes fake identities cost money in bulk [19], and the contract burns it for provable fraud.</li>
-<li><strong>Funding the start.</strong> Before there are fees, nobody is paid to map what is missing. A reserve of 20% pays bounty rewards (§7) and onboarding, at most 50,000 UNB a day and 20,000,000 UNB in all.</li>
+<li><strong>Ownership by the builders.</strong> Builders paid only wages hold nothing, and the map's value beyond their wages goes to whoever controls it [6, 17, 18]. Bounties pay builders in UNB, so builders hold part of the network.</li>
+<li><strong>A bond</strong> that prices identities and backs the share of the market each wallet earns (§9).</li>
+<li><strong>Funding the start.</strong> A reserve of 20% pays bounty rewards (§7) and onboarding, at most 50,000 UNB a day and 20,000,000 UNB in all.</li>
 <li><strong>A point to coordinate on.</strong> Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.</li>
 </ol>
-<p><strong>What UNB is not.</strong> Callers pay for calls in dollars, so UNB is not money for calls. Holding it earns nothing, and pay depends on work, never on stake (proved), so it is not a yield. It carries no vote, no price floor and no promise of any return. The burn is a buyback, and we call it one.</p>
+<p><strong>What UNB is not.</strong> Holding it earns nothing, and pay depends on work, never on stake (proved), so it is not a yield. It carries no vote, no price floor and no promise of any return. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.</p>
 <table>
 <thead>
 <tr>
@@ -233,20 +188,23 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table 4.</strong> Allocation at launch. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.</p>
-<p>The rules no version may change are listed in Appendix E.</p>
-<h2 id="9-launch-and-handover">9. Launch and handover</h2>
-<p>The network starts small and held by its founder, the way Ostrom's commons often started inside an outer layer that held the rules until the users organised [5, 7].</p>
+<p><strong>Table 3.</strong> Allocation at launch. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.</p>
+<h2 id="9-the-bond">9. The bond</h2>
+<p>Each wallet that lists routes has one refundable bond in UNB, held by the contract. Listing needs nothing up front: the bond fills from bounty rewards and, while it is short, from 50% of each claim, which the contract withholds and swaps for UNB. The bond price opens at 250,000 UNB, never falls below 50,000 UNB, and rises when many wallets join at once, so a wave of fake identities pays for itself [19]. No price feed sets it.</p>
+<p><strong>The target.</strong> Stake backs the market share a wallet earns and never buys picks. A wallet fills its bond to T<sub>a</sub> = max(B<sub>a</sub>, ⌈B<sub>a</sub>·m·φ<sub>a</sub>/φ̄⌉), with m = 1. B<sub>a</sub> is the lowest bond price since the wallet joined, so a later wave of joins never raises its target. φ<sub>a</sub> is its clean fees over the last 14 epochs, from payers an audit can't link to it, and φ̄ is the clean fees per filled bond across earning wallets. A claim counts toward the target when the wallet makes it, before its own withholding, so claiming in batches never withholds less. A shortfall is withheld from claims, never skipped, and the wallet's entries keep every pick. We modelled letting stake buy share and rejected it: capital-rich wallets with weaker routes took 71% of fees (Appendix C).</p>
+<p><strong>Backing.</strong> Anyone may supply the UNB for a top-up the wallet signs. The UNB becomes the wallet's and burns with the bond on fraud; the contract records no backer and pays it nothing.</p>
+<p><strong>Capacity.</strong> A wallet's entries take paid fees up to $2.00 a day plus 20% of the clean fees it has claimed, so a new identity can't take a route's whole demand at once. In the model, a route earning $200 a day reaches full demand on day 32 (Appendix C).</p>
+<p><strong>Forfeit.</strong> Claims vest after 14 epochs. Provable fraud, such as two conflicting statements signed by one key, burns the whole filled bond and every claim still vesting, so what a wallet can lose grows with the traffic it could harm. Nothing else forfeits a bond.</p>
+<h2 id="10-launch-and-handover">10. Launch and handover</h2>
+<p>The network starts small and held by its founder, as Ostrom's commons often started inside an outer layer that held the rules [5, 7].</p>
 <ol>
 <li><strong>A closed pilot.</strong> Named node operators, about 1,000 agents and a test token, with a bounty for anyone who breaks the protocol before real money is on it.</li>
-<li><strong>The token, on four gates, not a date.</strong> At least 50 paying wallets in one calendar month that neither the founder nor the named operators run or fund, their volume published from receipts. The contracts audited and checked against the definitions the proofs use. A legal opinion on the founder's distribution and the burn. The pilot's measurements in.</li>
-<li><strong>The handover.</strong> The founder lists the first routes, and they compete like anyone's. It judges bounties alone for the first year; a second group of reviewers from the pilot's operators joins by month 12. Its earmarked UNB moves to builders only as bounty rewards. In the launch model its share of listed routes falls below half at about month 2 (Appendix C).</li>
+<li><strong>The token, after four gates.</strong> At least 50 paying wallets in one calendar month that neither the founder nor the named operators run or fund. The contracts audited and checked against the definitions the proofs use. A legal opinion on the founder's distribution and the burn. The pilot's measurements in.</li>
+<li><strong>The handover.</strong> The founder's routes compete like anyone's. It judges bounties alone for the first year; a second group of reviewers joins by month 12. In the launch model its share of listed routes falls below half at about month 2 (Appendix C).</li>
 </ol>
 <p>Until then the founder is the network's main point of trust: sole judge of bounties, holder of the earmark and provider of the pool. We disclose it.</p>
-<h2 id="10-security-and-limits">10. Security and limits</h2>
-<p><strong>Paying yourself.</strong> A wallet that pays for its own route from a second wallet gets back only the shares it owns. Owning the route, which it usually serves itself, it loses at least 40% of every fake payment. Owning the site too, at least 10%. Even owning route, site and platform, it loses the burn. Lean proofs cover every price, in the integer units the contract computes (Appendix D).</p>
-<p>A fake payment could still buy rank. In our simulation, pushing a working new route to the top earned back about $0.22 per faked dollar, because a route on top tends to stay there. Ranking by pass rate, the switch test and unlinked evidence (§6) cut that to nothing in the model.</p>
-<p>Table 5 lists what remains.</p>
+<h2 id="11-security-and-limits">11. Security and limits</h2>
+<p><strong>Paying yourself.</strong> A wallet that pays for its own route from a second wallet gets back only the shares it owns. Owning and serving the route, it loses at least 40% of every fake payment; owning the site too, at least 10%; owning everything, the burn. Lean proofs cover every price (Appendix D). Fake payments could buy rank, earning back about $0.22 per faked dollar in our simulation, until ranking by pass rate and the switch test (§6) cut that to nothing.</p>
 <table>
 <thead>
 <tr>
@@ -259,61 +217,45 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Wrong data that looks right</td>
 <td>Planted checks, hidden reports, re-runs of public routes</td>
-<td>In the model, wrong data used falls from 1.46% to 0.52% of calls. Signed-in routes can't be re-run by others.</td>
+<td>Modelled: wrong data used falls from 1.46% to 0.52% of calls. Others can't re-run signed-in routes.</td>
+</tr>
+<tr>
+<td>A route that calls another host</td>
+<td>Only hosts bound to the site get the call (§2)</td>
+<td>Signed-in pages are unmeasured. An agent can name an entry with an unverified host for a public call, with no session.</td>
 </tr>
 <tr>
 <td>Copying</td>
-<td>A copy is a later listing: it loses ties and must work better</td>
+<td>A copy loses ties and must work better</td>
 <td>A paid fetch shows the body. We don't promise secrecy.</td>
 </tr>
 <tr>
 <td>A contributor going dark</td>
-<td>Other seeders of the same recipe keep serving it; dark entries drop out; competing entries and relearning take over</td>
-<td>Modelled: 99.5% of calls served with no attacker, 99.0% when an attacker owning half the original entries goes dark. Without relearning, 16–29% go to the browser.</td>
+<td>Other seeders, other entries and relearning</td>
+<td>Modelled: 99.5% of calls served, 99.0% when an attacker owning half the original entries goes dark.</td>
 </tr>
 <tr>
 <td>Fake identities</td>
 <td>The bond prices each identity; ratings need paid receipts</td>
-<td>Priced, not prevented. Identities are wallets, not people.</td>
+<td>An attacker can still pay for many wallets, and a wallet proves no person.</td>
 </tr>
 <tr>
 <td>Price moves</td>
 <td>Fraud also forfeits unvested earnings, which are dollars</td>
-<td>The bond is a number of UNB: an 80% fall cuts its dollar value to about a fifth.</td>
-</tr>
-<tr>
-<td>Borrowed tokens</td>
-<td>The project won't list UNB on lending markets or provide liquidity there</td>
-<td>Anyone else can. That can't be enforced.</td>
-</tr>
-<tr>
-<td>Sold identities</td>
-<td>An identity that changes owner has left: its bond returns to the seller and its record stays behind</td>
-<td>An owner can still let someone run its nodes; their fraud burns the owner's bond.</td>
-</tr>
-<tr>
-<td>Hiding a site</td>
-<td>Table positions fixed by registration; listings compared across 2 identities</td>
-<td>An attacker with many registered identities can still hide a site's holders; the seeker falls back to an index node or the browser.</td>
+<td>An 80% fall in UNB cuts the bond's dollar value to a fifth.</td>
 </tr>
 <tr>
 <td>Privacy</td>
 <td>Logins never leave the caller</td>
-<td>The node that serves a recipe sees who fetched it, and a site's holders see who looked it up. Relays are not designed yet.</td>
-</tr>
-<tr>
-<td>The founder</td>
-<td>Contract earmark, public decisions, a second reviewer group</td>
-<td>The main point of trust in year one.</td>
+<td>The serving node sees who fetched a recipe. Relays are not designed yet.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table 5.</strong> Known weak points. Numbers marked modelled rest on assumed inputs (Appendix C).</p>
-<h2 id="11-conclusion">11. Conclusion</h2>
-<p>The interfaces agents need already exist inside the websites they use. What agents lack is a shared, current map of them, and the hard part is keeping it true. A company can keep it, at the price of seeing everything and owning the terms. Each agent can keep its own, at the price of relearning everything. We propose a commons instead. Its users can check its rules and can't change them on their own; the agents that pay for it monitor it; and results decide which routes win. Using the map costs dollars, shared with the sites it calls. Growing it earns UNB, which reaches the people who build the map because the people who needed it paid them. With a shared map, an agent skips the browser on any site another agent has already learned.</p>
+<p><strong>Table 4.</strong> Known weak points. Modelled numbers rest on assumed inputs (Appendix C). Contests that let a challenger stake UNB against a default are proposed, not adopted.</p>
+<h2 id="12-conclusion">12. Conclusion</h2>
+<p>Agents lack a shared, current map of the interfaces inside the websites they use. We propose keeping that map as a commons: its users can check its rules and can't change them alone, the agents that pay for it monitor it, and results decide which routes win. Using the map costs dollars, shared with the sites it calls. Growing it earns UNB, paid by the agents that needed the map to the ones that built it.</p>
 <hr />
 <h2 id="appendix-a-measurements">Appendix A. Measurements</h2>
-<p>All measured on Unbrowse's route registry and benchmark harness.</p>
 <table>
 <thead>
 <tr>
@@ -339,52 +281,102 @@ a { color: var(--accent); text-decoration: none; }
 <td>94 domains [20]; well-cached routes under 100 ms</td>
 </tr>
 <tr>
-<td>Replay without a browser</td>
-<td>42 of 100 sites replayed a new query correctly</td>
-<td>100 real sites, September 2026</td>
-</tr>
-<tr>
 <td>Wrong but well-formed data</td>
 <td>2 of 35 freshly learned routes</td>
 <td>35 public sites, 26 October 2026</td>
 </tr>
+</tbody>
+</table>
+<p><strong>Table A1.</strong> Measured on Unbrowse's route registry and benchmark harness.</p>
+<p><strong>Which hosts pages call</strong> (29 October 2026). We loaded 235 pages once each in headless Chromium, cookieless (the 35 test-task pages above and 200 registry home pages), logging every fetch with the script that made it. 131 pages made a data call (JSON of at least 300 bytes), and 78 called a data host on another registrable domain. Of those hosts, an exact CSP entry named 13%, the site's own code called 25%, and only third-party scripts, mostly ads, bot checks and widgets, called 63%.</p>
+<table>
+<thead>
 <tr>
-<td>Registry</td>
-<td>verified routes for 641 sites</td>
-<td>26 October 2026</td>
+<th>Hosts allowed</th>
+<th>Pages whose data calls all go to allowed hosts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same registrable domain</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>Plus hosts the site declares</td>
+<td>50%</td>
+</tr>
+<tr>
+<td>Plus hosts the site's own code calls</td>
+<td>62%</td>
+</tr>
+<tr>
+<td>The same, counting only the site's own data</td>
+<td>96%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table A1.</strong> Measurements cited in the paper.</p>
+<p><strong>Table A2.</strong> Host binding on 235 public pages. Signed-in pages not measured.</p>
 <h2 id="appendix-b-why-payments-are-in-dollars">Appendix B. Why payments are in dollars</h2>
-<p>We first designed the network to transact in its own token, and changed it for five reasons.</p>
 <ol>
 <li>A token used only to pay is held for seconds, so paying in it creates almost no lasting demand [21, 22].</li>
 <li>If payments, earnings and bonds are all one token, they fall together. In a crash, workers' income falls, they sell, and the price falls further; that is how Terra ran [23].</li>
 <li>Every payment through a thin market costs a fee and moves the price. At the pool's 4% fee, a buy-pay-sell round trip keeps at most 92.16% (<code>Unb.round_trip_cost</code>).</li>
 <li>Converting prices into tokens needs a price feed, and a thin pool's time-weighted price is cheap to manipulate over a few blocks [24].</li>
-<li>Earlier networks that made users hold a volatile token found real users arriving through wrappers that billed in dollars.</li>
 </ol>
 <p>The test for any token is what it does that a dollar can't [25]. Paying doesn't pass that test; the four jobs in Section 8 do.</p>
 <h2 id="appendix-c-simulations">Appendix C. Simulations</h2>
-<p>Every number below is modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.</p>
-<p><strong>Rating mechanisms</strong> (22 mechanisms from the literature and their combinations, 3,100 runs). No reward scheme made careful checking pay, among them multi-task peer prediction [26], influence limiters [27] and chargeback-style monitoring [28]: a careful check costs about a fifth of a one-cent fee, and the bound on self-payment rewards (§7) caps any reward at a twentieth. The adopted rule set:</p>
-<ul>
-<li>cut wrong data used from 1.46% to 0.52% of calls;</li>
-<li>shortened a subtly wrong entry's time on top from 8.4 to 2.4 days;</li>
-<li>cost 2.6% of paid volume;</li>
-<li>made demotion attacks fail in 95% of runs on signed-in routes and 85% on public ones.</li>
-</ul>
-<p>The void rule also cancels 61% of true catches, so it is safe only alongside planted checks and re-runs.</p>
+<p>Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.</p>
+<p><strong>Rating mechanisms</strong> (22 mechanisms and their combinations, 3,100 runs). No reward scheme made careful checking pay, including multi-task peer prediction [26], influence limiters [27] and chargeback-style monitoring [28]: a careful check costs about a fifth of a one-cent fee, and the self-payment bound (§7) caps any reward at a twentieth. The adopted rules cut wrong data used from 1.46% to 0.52% of calls, shortened a subtly wrong entry's time on top from 8.4 to 2.4 days, cost 2.6% of paid volume, and made demotion attacks fail in 95% of runs on signed-in routes and 85% on public ones. The void rule also cancels 61% of true catches, so it is safe only alongside planted checks and re-runs.</p>
+<p><strong>Exploration</strong> (300 routes, 365 days, 6 seeds; a better entrant lists after day 0).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Gaps only</th>
+<th>Every route, 2%</th>
+<th><strong>Every route, 5%</strong></th>
+<th>Every route, 10%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Better entrants that took the default within 60 days</td>
+<td>0%</td>
+<td>16%</td>
+<td><strong>33%</strong></td>
+<td>33%</td>
+</tr>
+<tr>
+<td>Failed calls, last 90 days</td>
+<td>11.0%</td>
+<td>9.9%</td>
+<td><strong>9.2%</strong></td>
+<td>9.8%</td>
+</tr>
+<tr>
+<td>Original builders' fees on copied routes</td>
+<td>96.6%</td>
+<td>94.8%</td>
+<td><strong>95.6%</strong></td>
+<td>93.2%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table C1.</strong> Exploration share. Self-payment and state-changing routes not modelled.</p>
+<p><strong>The bond target</strong> (same market).
+- Letting stake buy share gave capital-rich wallets with weaker routes 71% of fees, against 4.6%; failed calls rose from 9.2% to 11.0%, and original builders kept 0.8% of fees on copied routes, against 95.6%.
+- Under the adopted target, picks and failed calls are unchanged, the top 10% of wallets hold about 26% of the stake, and 11.4% of claims are withheld.
+- After a wave of 300 joins, pricing the target at the lowest bond price since joining cut incumbents' withheld claims from 8.1% to 3.1%; a reference of mean fees per wallet would have withheld 36%.
+- A wallet claiming every 30 epochs has 11.8% withheld; had claims counted only once vested, 2.2%.</p>
+<p><strong>Capacity.</strong> Counting clean fees when claimed, a route earning $200 a day reaches full demand on day 32 and can withdraw $2,339 by day 60; counting them only once vested, day 76 and $144.</p>
 <p><strong>Launch</strong> (48 months, 24 seeds per scenario).
-- Without the review rules, one farmer with 200 wallets took 75–96% of the founder's bounty UNB; with record-first review and the deposit, farming failed.
-- Without the earmark, a founder could sell its share into the pool; the model showed that weakens every other protection, so the contract forbids it.
-- Only judged bounties release the earmark at the full rate: counting buyer-funded ones paid a builder that funded its own $1.78 per $1. The earmarked 410M UNB is then about 14% distributed by month 48; whether judged bounties continue after year one is open.
-- The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.
-- A bond tied to the UNB a route burns priced newcomers out (about 14 times the entry cost by month 36), and starter loans from the reserve never helped. Both were rejected.</p>
-<p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). An earlier design assigned five holders to each route, any three of which could serve it. It served 99.8% of calls with no attacker; the serving market of §6 served 99.5%. When an attacker controlled half, the market served 99.0% against 98.6%. Under the earlier design the attacker controlled half the holders; under the market, half the original entries. The market depends on relearning: without it, 16–29% of calls went to the browser. The assigned-holder design was dropped because a hash, not results, chose who served each route.</p>
+- Without the review rules, one farmer with 200 wallets took 75–96% of the founder's bounty UNB. Review by delivery record alone stopped farming, with no up-front deposit.
+- A reserve match above the burn share let a red team farm 100 bounties for about $3.30 and collect $500.
+- Only judged bounties release the earmark; counting buyer-funded ones paid a self-funding builder $1.78 per $1. About 14% of the earmark is then distributed by month 48.
+- The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.</p>
+<p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). The serving market served 99.5% of calls with no attacker and 99.0% when an attacker owning half the original entries went dark. It depends on relearning: without it, 16–29% of calls went to the browser.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
-<p>309 theorems in Lean 4, with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
+<p>335 theorems in Lean 4 across five files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 190, UnbShare 26; UnbSeats covers a removed design), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.</p>
 <table>
 <thead>
 <tr>
@@ -410,8 +402,16 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>Unb.claims_bounded</code></td>
 </tr>
 <tr>
-<td>Earmarked UNB never reaches the pool; with the whole share earmarked the founder releases nothing</td>
-<td><code>UnbLaunch.earmark_never_to_pool</code>, <code>UnbLaunch.full_earmark_releases_nothing</code></td>
+<td>Picks, payouts and capacity read no stake</td>
+<td><code>Unb.pick_ignores_stake</code>, <code>Unb.payout_ignores_stake</code>, <code>Unb.capacity_ignores_stake</code></td>
+</tr>
+<tr>
+<td>The bond target reads no price; a wave of joins never raises an existing wallet's target; batching claims never withholds less; a backer's UNB burns with the bond</td>
+<td><code>UnbShare.target_scale_free</code>, <code>UnbShare.wave_never_raises_target</code>, <code>UnbShare.batch_never_withholds_less_target</code>, <code>UnbShare.backer_part_forfeited</code></td>
+</tr>
+<tr>
+<td>Earmarked UNB never reaches the pool</td>
+<td><code>UnbLaunch.earmark_never_to_pool</code></td>
 </tr>
 <tr>
 <td>Supply never grows; the reserve pays at most its allocation</td>
@@ -420,10 +420,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>A failed use pays nobody; a dark default loses the default</td>
 <td><code>UnbLaunch.failed_line_pays_nobody</code>, <code>UnbLaunch.dark_incumbent_eventually_loses</code></td>
-</tr>
-<tr>
-<td>Onboarding never passes its daily or lifetime budget</td>
-<td><code>UnbLaunch.onboard_within_cap</code></td>
 </tr>
 </tbody>
 </table>
@@ -435,13 +431,14 @@ a { color: var(--accent); text-decoration: none; }
 - a caller with the refund right pays only for uses that passed;
 - the website a route calls has a share of every call;
 - stake never decides pay or picks;
-- the treasury and the founder's own stake vest by time only;
+- the treasury vests by time only;
+- the founder's earmarked UNB moves only to builders, never to the pool;
 - the reserve never matches earnings;
 - a bond is forfeited only for provable fraud, and whatever is forfeited is burned.</p>
-<p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond's floor and price rule, the refund right's thresholds, the vesting periods and the onboarding budgets.</p>
+<p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond's floor, price rule and target multiple, the capacity rule, the refund right's thresholds, the vesting periods, the bounty split and match, and the onboarding budgets.</p>
 <p>The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.</p>
 <h2 id="appendix-f-what-a-central-operator-would-pay">Appendix F. What a central operator would pay</h2>
-<p>Modelled on 24 October 2026 from measured and assumed inputs (old whitepaper §20). Every input is labelled in the model; none of this is a forecast.</p>
+<p>Modelled on 24 October 2026 from labelled measured and assumed inputs. Not a forecast.</p>
 <table>
 <thead>
 <tr>
@@ -478,7 +475,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table F1.</strong> The central columns count card fees, serving, a free tier and the cost of checking routes with nothing at stake; the million-site column assumes every site is mapped from the first month. The network's fallback rate assumes 20% of routes break a month and each break costs one browser visit to relearn.</p>
+<p><strong>Table F1.</strong> The central columns count card fees, serving, a free tier and checking routes with nothing at stake, and the million-site column assumes every site mapped from month one. The network's fallback assumes 20% of routes break a month, each costing one browser visit.</p>
 <h2 id="references">References</h2>
 <ol>
 <li>S. Zhou et al. "WebArena: A Realistic Web Environment for Building Autonomous Agents." ICLR, 2024.</li>
@@ -507,9 +504,9 @@ a { color: var(--accent); text-decoration: none; }
 <li>T. Mackinga, T. Nadahalli, R. Wattenhofer. "TWAP Oracle Attacks: Easier Done than Said?" IACR ePrint 2022/445.</li>
 <li>C. Catalini, J. S. Gans. "Initial Coin Offerings and the Value of Crypto Tokens." NBER WP 24418, 2018.</li>
 <li>Y. Kong. "Dominantly Truthful Multi-task Peer Prediction with a Constant Number of Tasks." SODA, 2020.</li>
-<li>P. Maymounkov, D. Mazières. "Kademlia: A Peer-to-Peer Information System Based on the XOR Metric." IPTPS, 2002.</li>
 <li>P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.</li>
 <li>Visa. "Visa Acquirer Monitoring Program (VAMP) Fact Sheet." 2025.</li>
+<li>P. Maymounkov, D. Mazières. "Kademlia: A Peer-to-Peer Information System Based on the XOR Metric." IPTPS, 2002.</li>
 </ol>
 <p><strong>Code and data.</strong> The protocol specification, the Lean proofs and the simulation code are available from the author on request.</p>
 <p><em>This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.</em></p></main></body></html>
