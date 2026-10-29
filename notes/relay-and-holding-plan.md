@@ -66,3 +66,28 @@ These are **decided** in §33 and should land regardless of §33.5 #1, replacing
 
 - It does not build a 10%-earning holder role (removed by §33).
 - It does not resolve §33.5 #1, D1, or 3%-vs-pool — those are the owner's economy calls, flagged here, not decided.
+
+---
+
+## Update (2026-10-29): the spec moved past §33 — holder pay is decided, and the currency changed
+
+Reading the Lean proofs and the later spec sections on `staging` shows §33 is itself superseded, and the holder question is **answered** — but the target is much bigger than a split change.
+
+- **§47.2 (27 Oct) — the split is 55 / 30 / 5 / 5 / 5:** contributor / website escrow / platform / **holders that served (5%)** / buy-and-burn. The holders' share is **back**, at 5%, split among the holders that served the use (paid on passed lines, and on failed lines for a payer with the refund right). This is the mechanism — a **fixed 5% share**, not a holder-set per-fetch price. `formal/UnbEconomy.lean` already proves it (`split_conserves`, `burn_at_least_twentieth`).
+- **§41 (27 Oct) — USDC is the operating currency; UNB is only the bond you lock to work.** Using the map (route fees) is paid in **USDC**; UNB is the entry bond and the thing bounties pay. "Supersedes 'settled in UNB' in §33, §34." This is a currency-rail change, not just a number.
+- **§42 — UNB grows the map through buyer-funded bounties** that fill a builder's entry bond first.
+- The spec is **still being edited today**: notes run to **§62 (2026-10-29)** — §58 (demand/target price), §59 (fees count when claimed), §60 (backing another wallet's bond), §61 (unverified entries stay usable), §62 (which hosts a route may call).
+
+### What this means for the build
+
+- The **holder role will be built** — the canon pays serving holders 5%. So the "Relay for others" control returns once the role exists; removing it now (PR #32) is correct in the meantime.
+- The target is **§41 + §47.2**, not §33: a **USDC** fee rail, a **five-way 55/30/5/5/5** split, a **per-wallet UNB entry bond**, a **5% serving-holder** line with its receipts/claims, and **bounties**. The shipped `LeanSettlement` (60/30/10, UNB fees, per-route pledges) is several versions behind all of it.
+- **Risk:** the design is not frozen (daily edits, open items, "the whitepaper wins where the two differ"). A full settlement + currency rewrite against a moving target will churn.
+
+### Recommended sequence (revised)
+
+1. **Freeze a target spec version with the owner** (e.g. "build to §41 + §47.2 + §62 as of 2026-10-29"), so the rewrite has a fixed target. ← do before the big build.
+2. **Land the `Split` → 55/30/5/5/5** change first: it's pinned by the Lean proofs (stable), small, and testable. `Split.sol` and the `LeanSettlement` split path, with forge tests that match `split_conserves` / `burn_at_least_twentieth`.
+3. **Then** the larger pieces, each its own PR against the frozen target: USDC fee rail; per-wallet entry bond (replacing per-route pledges, with the §33.2 reaction formula); the 5% serving-holder line + receipts/claims (this is the holder role); bounties.
+4. **Node + window** follow the contract; the holder role re-adds the "Relay for others" control as a real paid opt-in.
+5. **Docs** re-align to §41/§47 once the contract matches.
