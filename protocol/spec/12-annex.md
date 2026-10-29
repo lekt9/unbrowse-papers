@@ -22,9 +22,9 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 
 {{open-table}}
 
-### C.2 D-team: the team's share of the treasury
+### C.2 D-team: the team's share (settled 29 October 2026)
 
-Version A: the team's share is part of the treasury, vesting by time (R9.12). Version B: the team buys UNB through a disclosed dev wallet at launch and locks it; this leaves the treasury unowned and creates insider-buying exposure. Both cannot be true. Since 28 October 2026 the founder's personal stake comes from the team share of the treasury (R9.7), and the team/investor split is a cap-table matter. OPEN (owner). (spec §33.5, §40.3, §50.1; CONSOLIDATION.md)
+Settled by spec §65: the team's share is Unbrowse's {{allocation.unbrowse}}, owned outright, {{allocation.unbrowse_tge}} unlocked at genesis and the rest vesting by time (R9.12); any investors hold through it. The split between team, company and investors is a cap-table matter. Still OPEN (owner): the owner's reading of the words behind the genesis unlock ({{allocation.tge_liquid_max}} at most), and the sizes of the builders, liquidity and FDRY migration lines (spec §65.5). (spec §33.5, §40.3, §50.1, §65)
 
 ### C.3 D-fee3: the company's share of UNB volume
 

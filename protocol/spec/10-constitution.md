@@ -16,9 +16,9 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.6** Stake never decides what a node is paid or which entry is picked. *(contract)* *(client)* (whitepaper §7; spec §30.2, §33.2; `Unb.payout_ignores_stake`)
 
-**R10.7** The treasury vests by time only, with a cliff of {{treasury.cliff}} and then {{treasury.linear}} linear, never by paid volume. *(contract)* (whitepaper §7; spec §38.4; `Unb.vest_ignores_volume`)
+**R10.7** Unbrowse's allocation unlocks by time only: {{allocation.unbrowse_tge}} of supply at genesis, at most {{allocation.tge_liquid_max}}, and the rest after a cliff of {{vesting.cliff}} and then {{vesting.linear}} linear, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §65.2; `Unb.vest_ignores_volume`, `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.tge_liquid_le_tenth`)
 
-**R10.8** The founder's allocation outside the pool seed ({{allocation.earmarked}} of supply) is all earmarked, and moves only to indexers, never to the pool. *(contract)* (whitepaper §7; spec §50.1; `UnbLaunch.earmark_never_to_pool`)
+**R10.8** The builders allocation ({{allocation.builders}} of supply) moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §65.2; `UnbLaunch.builders_never_to_pool`)
 
 **R10.9** The rewards reserve never matches earnings. Bounty rewards and the bounty match are not earnings (R8.20). *(contract)* (whitepaper §7; spec §42.1)
 

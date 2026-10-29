@@ -354,7 +354,7 @@ def _earned_insider(P, agents, month, ban):
 @question("Q11", "pos", "Insider capture: treasury, FDRY, reserve and LP staking seats",
           "Share of routes the 30% treasury (after cliff), FDRY 10%, the reserve and the LP could capture if allowed to "
           "stake seats, under Draft 51 supply vs an earned-only fixed-cap halving release; with and without an insider ban.",
-          ["supply.total_unb", "supply.treasury_share", "supply.fdry_share", "supply.reserve_share", "supply.launch_price",
+          ["supply.total_unb", "supply.treasury_share", "supply.unbrowse_tge_share", "supply.fdry_share", "supply.reserve_share", "supply.launch_price",
            "treasury.cliff_months", "treasury.linear_months", "pool.depth_usd", "pos.honest_stake_usd", "pos.insider_ban",
            "earned.cap_unb", "earned.halving_months", "earned.stake_share", "issuance.per_paid_usd", "market.founder_share",
            "fees.split"],

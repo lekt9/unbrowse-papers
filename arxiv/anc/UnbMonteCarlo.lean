@@ -543,8 +543,7 @@ def l1 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut cap := 0
   for _ in [0:n] do
     let (S, r1) := r.price; r := r1
-    let (fb, r2) := r.below 3000; r := r2
-    let fb := fb + 5001                  -- a founder majority, 50.01% to 80%, beside the 20% reserve
+    let (fb, r2) := r.below 8001; r := r2  -- the founder account at 0% to 80%, beside the 20% reserve (Unbrowse 40% since spec §65)
     let (tb, r3) := r.below (10000 - fb - 2000 + 1); r := r3
     let g := UnbLaunch.genesis S fb 2000 tb
     if g.total != S then bad := bad + 1
@@ -585,7 +584,7 @@ def l1 (n : Nat) (r0 : Rng) : IO Rng := do
        || UnbLaunch.founderShareBps fin > UnbLaunch.founderShareBps g then bad := bad + 1
     paidOut := paidOut + refReward
     cap := cap + g.reserve
-  IO.println s!"L1 launch ledger    {n} genesis allocations (founder 50.01-80%, reserve 20%) x up to 60 random operations: {bad} violations (supply changed, a mismatch with the reference, burned shrinking, the founder gaining, circulating growing beyond distribution, or the reserve paying over its 20%); reserve paid out {if cap == 0 then 0 else paidOut * 100 / cap}% of its allocations in all"
+  IO.println s!"L1 launch ledger    {n} genesis allocations (founder account 0-80%, Unbrowse 40% inside the range; reserve 20%) x up to 60 random operations: {bad} violations (supply changed, a mismatch with the reference, burned shrinking, the founder gaining, circulating growing beyond distribution, or the reserve paying over its 20%); reserve paid out {if cap == 0 then 0 else paidOut * 100 / cap}% of its allocations in all"
   return r
 
 /-- L2. The bond price rule in UNB. Reference in Int arithmetic, rounding the
@@ -1039,8 +1038,8 @@ def l8 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"L8 starter bonds    {n} loan books x 80 random events, about 25 days each (reserve to 10M, cap 0-50%, min 3 accepted, recall after 0-14 idle days): {bad} violations (a mismatch with the reference or the ledger, outstanding over the cap, a day over budget, a debt held under 3 accepted bounties, outstanding not the sum of debts, a repayment over the debt, or reserve + outstanding + burned from loans != reserve - rewards); {issued} loans issued, {repaidFull} repaid in full, {recalled} recalled, {burnedN} burned, {blocked} rewards held back (cap or reserve)"
   return r
 
-/-- L9. The founder's UNB split (UnbLaunch section 9): random operation
-sequences. Reference: an array of seven balances, the vesting rule written
+/-- L9. Builders UNB and Unbrowse's own UNB (UnbLaunch section 9; spec §65):
+random operation sequences, the own part with a TGE part and a vesting part. Reference: an array of seven balances, the vesting rule written
 out, and a log of where each unit leaving the earmarked part went. -/
 def l9 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut r := r0
@@ -1049,15 +1048,16 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut ownSold := 0
   for _ in [0:n] do
     let (own, r1) := r.below 100000000; r := r1
+    let (tge, r1b) := r.below 100000000; r := r1b
     let (cliff, r2) := r.below 25; r := r2
     let (dur, r3) := r.below 48; r := r3
-    let V : UnbLaunch.Vest := ⟨own, cliff, dur + 1⟩
+    let V : UnbLaunch.Vest := ⟨tge, own, cliff, dur + 1⟩
     let (em, r4) := r.below 100000000; r := r4
     let (pool, r5) := r.below 100000000; r := r5
     let (idx, r6) := r.below 10000000; r := r6
-    let e0 : UnbLaunch.ESupply := ⟨em, 0, own, 0, pool, idx, 0, 0, 0⟩
-    -- reference: em, emBonded, own, pool, indexers, bonded, burned
-    let mut a : Array Nat := #[em, 0, own, pool, idx, 0, 0]
+    let e0 : UnbLaunch.ESupply := ⟨em, 0, tge + own, 0, pool, idx, 0, 0, 0⟩
+    -- reference: em, emBonded, own (TGE part + vesting part), pool, indexers, bonded, burned
+    let mut a : Array Nat := #[em, 0, tge + own, pool, idx, 0, 0]
     let mut released := 0
     let mut now := 0
     let mut ops : List UnbLaunch.EOp := []
@@ -1078,7 +1078,7 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
       let before := a
       if kind == 13 then now := now + 1
       else
-        let vested := if now < cliff then 0 else min own (own * (now - cliff) / (dur + 1))
+        let vested := tge + (if now < cliff then 0 else min own (own * (now - cliff) / (dur + 1)))
         let allowed := x ≤ a[src]! && (src != 2 || released + x ≤ vested)
         if allowed then
           a := (a.set! src (a[src]! - x)).set! dst (a[dst]! + x)
@@ -1091,7 +1091,7 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
         -- where earmarked UNB may go: indexers, their bonds, or burned
         if a[0]! + a[1]! < before[0]! + before[1]! && (dst == 3 || a[3]! != before[3]!) then ok := false
         if a[3]! > before[3]! && src ≤ 1 then ok := false
-        let vestedNow := if now < cliff then 0 else min own (own * (now - cliff) / (dur + 1))
+        let vestedNow := tge + (if now < cliff then 0 else min own (own * (now - cliff) / (dur + 1)))
         if released > vestedNow then ok := false
       ops := ops ++ [op]
     let fin := UnbLaunch.erun V e0 ops
@@ -1101,8 +1101,48 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
        || fin.earmarked + UnbLaunch.emToIndexersTotal V e0 ops + UnbLaunch.emBurnedTotal V e0 ops != e0.earmarked
        || e0.earmarked - fin.earmarked != emOut
        || pin.1 + pin.2 != poolIn || UnbLaunch.poolOutTotal V e0 ops != poolOut
-       || fin.released > treasuryVested own cliff (dur + 1) fin.now || !ok then bad := bad + 1
-  IO.println s!"L9 founder split    {n} sequences x 60 random operations (earmarked and own up to 100M, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, earmarked UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the earmarked part growing, pool inflow not wallets' sells plus own sells, or own UNB released beyond vesting); {toIdx} earmarked UNB handed to indexers as rewards, {ownSold} own UNB sold to the pool as vested"
+       || fin.released > tge + treasuryVested own cliff (dur + 1) fin.now
+       || fin.released > UnbLaunch.unlockSched V fin.now || !ok then bad := bad + 1
+  IO.println s!"L9 builders and Unbrowse {n} sequences x 60 random operations (builders and Unbrowse's TGE and vesting parts up to 100M each, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, builders UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the builders part growing, pool inflow not wallets' sells plus Unbrowse's sells, or Unbrowse's UNB released beyond its TGE part plus vesting); {toIdx} builders UNB handed to indexers as rewards, {ownSold} Unbrowse UNB sold to the pool as unlocked"
+  return r
+
+/-- L10. The adopted schedule (spec §65): Unbrowse's 400M of 1,000,000,000 UNB,
+100M at TGE, 300M vesting over 36 months from a 12-month cliff. Checks the
+five table values, monthly monotonicity to month 60, never above 400M, at most
+100M (10% of supply) every month before the cliff; then random sequences of
+Unbrowse sells and gifts under the adopted `Vest`, against the schedule. -/
+def l10 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let V := UnbLaunch.adoptedVest
+  let S := 1000000000
+  let sch := UnbLaunch.unlockSched V
+  if sch 0 != 100000000 || sch 6 != 100000000 || sch 12 != 100000000
+     || sch 24 != 200000000 || sch 48 != 400000000 then bad := bad + 1
+  for m in [0:61] do
+    if sch m > sch (m + 1) || sch m > 400000000 then bad := bad + 1
+    if m < 12 && sch m > S / 10 then bad := bad + 1
+  let mut maxPre := 0
+  let mut sold := 0
+  for _ in [0:n] do
+    let e0 : UnbLaunch.ESupply := ⟨0, 0, 400000000, 0, 50000000, 0, 0, 0, 0⟩
+    let mut ops : List UnbLaunch.EOp := []
+    let mut e := e0
+    for _ in [0:80] do
+      let (kind, r1) := r.below 4; r := r1
+      let (big, r2) := r.chance 10; r := r2
+      let (x, r3) := r.below (if big then 400000000 else 30000000); r := r3
+      let op : UnbLaunch.EOp := match kind with
+        | 0 => .ownSell x | 1 => .ownGive x | 2 => .buy x | _ => .tick
+      e := UnbLaunch.estep V e op
+      ops := ops ++ [op]
+      if e.released > sch e.now || e.released > 400000000 then bad := bad + 1
+      if e.now < 12 && e.released > S / 10 then bad := bad + 1
+      if e.now < 12 && e.released > maxPre then maxPre := e.released
+    let fin := UnbLaunch.erun V e0 ops
+    if fin != e || fin.total != e0.total || fin.own + fin.released != 400000000 then bad := bad + 1
+    sold := sold + fin.released
+  IO.println s!"L10 Unbrowse 40%   schedule at months 0-61 and {n} sequences x 80 random operations (adopted: 100M at TGE, 300M from month 12 over 36): {bad} violations (a table value off, the schedule going backwards or above 400M, more than 10% of supply before month 12, or Unbrowse's released UNB above its schedule); most released before month 12: {maxPre} UNB"
   return r
 
 def main : IO Unit := do
@@ -1126,7 +1166,8 @@ def main : IO Unit := do
   let l ← l6 5000 l
   let l ← l7 3000 l
   let l ← l8 3000 l
-  let _ ← l9 5000 l
+  let l ← l9 5000 l
+  let _ ← l10 5000 l
   s1
   let s : Rng := ⟨20261026⟩
   let s ← s2 s

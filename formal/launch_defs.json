@@ -1,5 +1,5 @@
 {
-  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
+  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026; section 12, Unbrowse's 40%, by spec §65, 29 Oct 2026), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
   "conventions": {
     "integers": "All quantities are non-negative integers in a token's smallest unit (UNB for ledger, schedules, bond and rewards; USDC for the pool's USDC side and fees). Shares are basis points (10000 = 100%).",
     "div(a, b)": "Floor division a // b, and 0 when b == 0 (Lean's Nat division).",
@@ -167,14 +167,15 @@
     "notes": "A reward is paid only if the cap still holds after it (unguarded_reward_breaks_cap): while loans sit at the cap, rewards wait for repayments or recalls."
   },
   "founder_split": {
-    "status": "proposed 27 Oct 2026 (UnbLaunch section 9); nothing adopted",
-    "lean": "UnbLaunch.ESupply, UnbLaunch.estep, UnbLaunch.erun, UnbLaunch.splitFounder, Unb.treasuryVested",
+    "status": "proposed 27 Oct 2026 (UnbLaunch section 9); re-read by spec §65 (29 Oct 2026): 'em' is the builders allocation (nobody owns it), 'own' is Unbrowse's 40% with a TGE part (Vest.tge) and a vesting part",
+    "lean": "UnbLaunch.ESupply, UnbLaunch.estep, UnbLaunch.erun, UnbLaunch.Vest, UnbLaunch.unlockSched, UnbLaunch.splitFounder, Unb.treasuryVested",
     "accounts": ["em", "emBonded", "own", "pool", "indexers", "bonded", "burned"],
     "counters": "released (own UNB released so far), now (month)",
     "splitFounder": {"params": ["F (founder allocation)", "earmarkBps"], "earmarked": "div(F * earmarkBps, 10000)", "own": "sub(F, div(F * earmarkBps, 10000))"},
     "treasuryVested": {"params": ["total", "cliff", "dur", "t"], "expr": "0 if t < cliff else min(total, div(total * (t - cliff), dur))"},
+    "unlockSched": {"params": ["tge", "total", "cliff", "dur", "t"], "expr": "tge + (0 if t < cliff else min(total, div(total * (t - cliff), dur)))"},
     "operations": {
-      "rule": "Each moves x from 'from' to 'to' if x <= balance[from], else nothing; own releases also need released + x <= treasuryVested(total, cliff, dur, now), and add x to released",
+      "rule": "Each moves x from 'from' to 'to' if x <= balance[from], else nothing; own releases also need released + x <= unlockSched(tge, total, cliff, dur, now) = tge + treasuryVested(total, cliff, dur, now), and add x to released; own starts at tge + total",
       "emReward":   {"from": "em",       "to": "indexers", "counts_as": "earmarked to indexers"},
       "emLock":     {"from": "em",       "to": "emBonded"},
       "emUnlock":   {"from": "emBonded", "to": "em"},
@@ -190,7 +191,7 @@
       "total constant (erun_total)",
       "earmarked(end) + to indexers + burned = earmarked(start); earmarked never grows (earmarked_only_to_indexers, earmarked_never_grows)",
       "pool(end) + pool out = pool(start) + wallets' sells + own sells: nothing from earmarked (pool_never_from_earmarked, earmark_never_to_pool)",
-      "released <= treasuryVested(total, cliff, dur, now); 0 before the cliff (own_released_le_vested)"
+      "released <= tge + treasuryVested(total, cliff, dur, now); at most tge before the cliff; at most tge + total (own_released_le_vested, unbrowse_released_le_schedule)"
     ]
   },
   "adopted_s50": {
@@ -200,8 +201,17 @@
     "downEpochs": {"params": ["L", "n"], "rule": "downF(n, 0, L, n); downF(0, k, L, n) = 0; downF(f+1, k, L, n) = n if n <= L else L + downF(f, k+1, L, sub(sub(n, L), penalty(k)))"},
     "onboardDay": {"params": ["budget", "cap", "spent", "reserve", "want"], "expr": "min(want, min(budget, min(sub(cap, spent), reserve)))"},
     "seatOK": {"params": ["floor", "bond"], "expr": "floor <= bond"},
-    "full_earmark": {"earmarkBps": 10000, "own": "sub(F, div(F * 10000, 10000))", "own_is": 0},
-    "theorems": ["seats_stake_ge", "full_earmark_own_zero", "full_earmark_releases_nothing", "onboard_day_le_budget", "onboard_within_cap", "penalty_pos", "penalty_le", "downF_le", "downEpochs_le", "down_month", "down_year"]
+    "full_earmark": {"retired": "spec §65, 29 Oct 2026: Unbrowse owns 40% outright; full_earmark_own_zero and full_earmark_releases_nothing are removed from UnbLaunch.lean. The arithmetic below stays for the cross-check only.", "earmarkBps": 10000, "own": "sub(F, div(F * 10000, 10000))", "own_is": 0},
+    "theorems": ["seats_stake_ge", "onboard_day_le_budget", "onboard_within_cap", "penalty_pos", "penalty_le", "downF_le", "downEpochs_le", "down_month", "down_year"]
+  },
+  "adopted_s65": {
+    "status": "adopted 29 Oct 2026 (spec §65; UnbLaunch section 12): Unbrowse 40% (10% at TGE, 30% vesting); reserve 20% adopted; builders, liquidity and FDRY sizes proposed",
+    "lean": "UnbLaunch.adoptedVest, UnbLaunch.unlockSched",
+    "S": 1000000000,
+    "bps": {"unbrowse": 4000, "unbrowse_tge": 1000, "unbrowse_vested": 3000, "reserve": 2000, "builders": 2500, "liquidity": 1000, "fdry": 500},
+    "vest": {"tge": 100000000, "total": 300000000, "cliff": 12, "dur": 36},
+    "unlockSched_at": {"0": 100000000, "6": 100000000, "12": 100000000, "24": 200000000, "48": 400000000},
+    "theorems": ["unbrowse_released_le_schedule", "unbrowse_le_allocation", "tge_liquid_le_tenth", "unbrowse_schedule_values", "allocation_sums", "builders_only_to_indexers", "builders_never_to_pool"]
   },
   "test_vectors": {
     "note": "Computed by Lean (#eval / decide) from the definitions above.",
@@ -296,7 +306,7 @@
        "with_fraud(4)_instead_of_recall": {"loanBurned": 200, "owed[4]": 0}}
     ],
     "founder_split": [
-      {"vest": {"total": 1000000, "cliff": 12, "dur": 36},
+      {"vest": {"tge": 0, "total": 1000000, "cliff": 12, "dur": 36},
        "treasuryVested_t0_to_t19": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27777, 55555, 83333, 111111, 138888, 166666, 194444],
        "start": {"em": 5000000, "emBonded": 0, "own": 1000000, "released": 0, "pool": 2000000, "indexers": 0, "bonded": 0, "burned": 0, "now": 0},
        "ops": "emReward 1000, emLock 50000, emHandover 20000, emForfeit 5000, ownSell 1, tick x13, ownSell 27777, ownSell 1, tick, ownGive 27778, sell 500, buy 100",

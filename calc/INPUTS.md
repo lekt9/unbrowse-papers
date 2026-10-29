@@ -27,6 +27,8 @@ Before = params.toml at 4316407, the commit before map size became a function of
 
 | input | was | now | source |
 |---|---|---|---|
+| `supply.fdry_share` | 0 (Draft 56) | DECIDED 0.05 | spec §65 (29 Oct 2026, proposed size): FDRY holder migration from a snapshot |
+| `supply.treasury_share` | 0.3 treasury (Draft 56) | DECIDED 0.3 | spec §65: now Unbrowse's vesting part; Unbrowse's 0.1 TGE part is `supply.unbrowse_tge_share` |
 | `supply.fdry_share` | 0.10 (Draft 51) | DOCUMENTED 0 | Annex B Draft 56: FDRY 10% folded into the rewards reserve, no airdrop (24 Oct 2026) |
 | `supply.reserve_share` | 0.10 (Draft 51) | DOCUMENTED 0.2 | Annex B Draft 56: 20% rewards reserve (24 Oct 2026) |
 | `fees.split` | 60/30/5/5 (Draft 56-58; 60/30/10 in Draft 51) | DOCUMENTED 55/30/5/5/5 | spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the holders that served the use; a failed line with the refund right pays the serving holders their 5% and nothing else (replaces §38's 10%). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top) |
@@ -78,8 +80,10 @@ Before = params.toml at 4316407, the commit before map size became a function of
 |---|---|---|---|---|---|---|---|
 | `supply.total_unb` | 1,000,000,000 | DOCUMENTED |  |  |  |  | §12 Table 14 |
 | `supply.pool_share` | 0.5 | DOCUMENTED |  |  |  |  | §12 Table 14 (public pool) |
-| `supply.treasury_share` | 0.3 | DOCUMENTED |  |  |  |  | §12 Table 14 |
-| `supply.fdry_share` | 0 | DOCUMENTED |  |  |  |  | Annex B Draft 56: FDRY 10% folded into the rewards reserve, no airdrop (24 Oct 2026) |
+| `supply.treasury_share` | 0.3 | DECIDED |  |  |  |  | spec §65 (29 Oct 2026): Unbrowse's vesting part, 30% of supply, 12-month cliff then 36 months linear (was the Draft 56 30% treasury) |
+| `supply.unbrowse_tge_share` | 0.1 | DECIDED |  |  |  |  | spec §65 (29 Oct 2026): Unbrowse's part unlocked at token launch, at most 10% of supply (reading of 'no more 10%' to be confirmed) |
+| `supply.builders_share` | 0.25 | DECIDED |  |  |  |  | spec §65 (29 Oct 2026, proposed size): builders allocation, released only against judged bounties and as matches |
+| `supply.fdry_share` | 0.05 | DECIDED |  |  |  |  | spec §65 (29 Oct 2026, proposed size): FDRY holder migration from a snapshot; modelled here as liquid at launch (upper bound) |
 | `supply.reserve_share` | 0.2 | DOCUMENTED |  |  |  |  | Annex B Draft 56: 20% rewards reserve (24 Oct 2026) |
 | `supply.launch_price` | 0.001 | DOCUMENTED |  |  |  |  | spec §20.3: $1M FDV planning value, never public |
 | `supply.issuance_after_launch` | 0 | DOCUMENTED |  |  |  |  | §7 constitution: no UNB minted after launch |

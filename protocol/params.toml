@@ -26,18 +26,20 @@ minted_after_launch = { v = 0, unit = "UNB", status = "constant", since = "2026-
 decimals    = { v = "not set", unit = "text", status = "open", since = "2026-10-26", src = "Annex B", desc = "UNB decimals" }
 
 [allocation]
-founder     = { v = 0.51, unit = "share", status = "launch", since = "2026-10-28", src = "§49.1a", desc = "founder at launch, including the pool seed" }
-pool_seed   = { v = 0.10, unit = "share", status = "launch", since = "2026-10-28", src = "§49.1a", calc = "supply.pool_share", calc_note = "calc still models the Draft 56 50% public pool (CONSOLIDATION open item 10 family); the launch simulation reads pool depth in USDC instead", desc = "founder's seed of the public pool; LP position locked" }
-earmarked   = { v = 0.41, unit = "share", status = "launch", since = "2026-10-28", src = "§50.1 item 1, §51.1 item 5", lean = ["UnbLaunch.full_earmark_own_zero", "UnbLaunch.full_earmark_releases_nothing", "UnbLaunch.earmark_never_to_pool", "UnbLaunch.earmarked_only_to_indexers"], desc = "founder UNB earmarked for indexers: moves only as bounty rewards" }
-founder_own = { v = 0.0, unit = "share", status = "launch", since = "2026-10-28", src = "§50.1 item 1", lean = ["UnbLaunch.full_earmark_own_zero"], desc = "founder's own stake inside the 51% (its personal stake comes from the team share of the treasury)" }
-reserve     = { v = 0.20, unit = "share", status = "constant", since = "2026-10-24", src = "§48.1, §49.1a", calc = "supply.reserve_share", lean = ["UnbLaunch.reserve_outflow_le_allocation"], desc = "rewards reserve: bounty rewards, onboarding" }
-treasury    = { v = 0.29, unit = "share", status = "launch", since = "2026-10-28", src = "§49.1a", calc = "supply.treasury_share", calc_note = "calc still models the Draft 56 30% treasury", desc = "treasury and investors, team share included" }
-earmark_release = { v = 1, unit = "ratio", status = "proposed", since = "2026-10-28", src = "§49.1, §55.1 item 3", lean = ["UnbLaunch.demandRelease"], desc = "earmarked UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the earmark pays only their match)" }
-earmark_after_phase1 = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§55.3", desc = "whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group; without them about 352M of the 410M earmarked UNB is left at month 48 (modelled)" }
+unbrowse    = { v = 0.40, unit = "share", status = "launch", since = "2026-10-29", src = "§65.2 item 1", lean = ["UnbLaunch.allocation_sums", "UnbLaunch.unbrowse_le_allocation"], desc = "Unbrowse (team and company; any investors inside it): owned outright, unlocked over time" }
+unbrowse_tge = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 items 2-3", lean = ["UnbLaunch.tge_liquid_le_tenth", "UnbLaunch.unbrowse_schedule_values"], desc = "Unbrowse's part unlocked at token launch: at most 10% of supply ('no more 10%', reading to be confirmed by the owner)" }
+unbrowse_vested = { v = 0.30, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 2", calc = "supply.treasury_share", lean = ["UnbLaunch.unbrowse_released_le_schedule"], desc = "Unbrowse's part that vests by time (vesting.cliff, then vesting.linear)" }
+reserve     = { v = 0.20, unit = "share", status = "constant", since = "2026-10-24", src = "§48.1, §65.2 item 4", calc = "supply.reserve_share", lean = ["UnbLaunch.reserve_outflow_le_allocation"], desc = "rewards reserve: bounty rewards, onboarding" }
+builders    = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 4", calc = "supply.builders_share", lean = ["UnbLaunch.builders_only_to_indexers", "UnbLaunch.builders_never_to_pool"], desc = "builders allocation: released to indexers only against judged bounties, then as bounty matches (the old earmark's rules); nobody owns it" }
+liquidity   = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 4", calc = "supply.pool_share", calc_note = "calc still models the Draft 56 50% public pool for the past-results re-run; the launch simulation reads pool depth in USDC instead", desc = "liquidity and market maker: the pool seed (LP locked) and the market maker's inventory, in wallets apart from Unbrowse's (adviser range 5-10%)" }
+fdry        = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 4", calc = "supply.fdry_share", desc = "FDRY holder migration from a snapshot; terms and vesting TBD; reverses the 24 Oct removal (C4), owner's call" }
+tge_liquid_max = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§65.2 item 3", lean = ["UnbLaunch.tge_liquid_le_tenth"], desc = "most of Unbrowse's 40% that may be liquid at token launch, as a share of supply" }
+builders_release = { v = 1, unit = "ratio", status = "proposed", since = "2026-10-28", src = "§49.1, §55.1 item 3, §65", lean = ["UnbLaunch.demandRelease"], desc = "builders UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the builders allocation pays only their match)" }
+builders_after_phase1 = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§55.3", desc = "whether judged bounties funded from the builders allocation continue after the first phase, judged with the second reviewer group" }
 
-[treasury]
-cliff       = { v = 12, unit = "months", status = "constant", since = "2026-10-26", src = "§38, A24", calc = "treasury.cliff_months", lean = ["Unb.treasuryVested", "UnbLaunch.own_released_le_vested"], desc = "nothing vests before the cliff" }
-linear      = { v = 36, unit = "months", status = "constant", since = "2026-10-26", src = "§38, A24", calc = "treasury.linear_months", lean = ["Unb.treasuryVested"], desc = "then linear over this many months" }
+[vesting]
+cliff       = { v = 12, unit = "months", status = "constant", since = "2026-10-26", src = "§38, A24, §65.2 item 2", calc = "treasury.cliff_months", lean = ["Unb.treasuryVested", "UnbLaunch.unbrowse_released_le_schedule"], desc = "nothing of Unbrowse's vesting part unlocks before the cliff" }
+linear      = { v = 36, unit = "months", status = "constant", since = "2026-10-26", src = "§38, A24, §65.2 item 2", calc = "treasury.linear_months", lean = ["Unb.treasuryVested"], desc = "then monthly, linear, over this many months" }
 
 [time]
 epoch       = { v = 24, unit = "hours", status = "launch", since = "2026-10-19", src = "§26", desc = "one epoch; timing only" }
@@ -160,7 +162,7 @@ idle_recall = { v = 14, unit = "epochs", status = "launch", since = "2026-10-24"
 fee         = { v = 0.04, unit = "share", status = "launch", since = "2026-10-24", src = "§33", calc = "fees.pool_fee", desc = "pool fee per trade" }
 fee_later   = { v = 0.03, unit = "share", status = "launch", since = "2026-10-24", src = "§33", desc = "pool fee from 20,000 daily active agents" }
 fee_later_agents = { v = 20_000, unit = "count", status = "launch", since = "2026-10-24", src = "§33", desc = "daily active agents at which the fee falls" }
-seed_lock = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§49.1a", desc = "how long the founder's pool-seed LP position stays locked (sources say only 'locked')" }
+seed_lock = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§49.1a, §65.5", desc = "how long the pool seed's LP position (from the liquidity allocation) stays locked (sources say only 'locked')" }
 
 [agent]
 confirm_over = { v = 25, unit = "USDC", status = "client", since = "2026-10-19", src = "Annex B", desc = "payments above this need a confirmation in the node app" }
