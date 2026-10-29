@@ -1,4 +1,4 @@
-\begin{thebibliography}{98}
+\begin{thebibliography}{59}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -26,26 +26,11 @@ Will Allen.
 Aditya Asgaonkar and Bhaskar Krishnamachari.
 \newblock Token curated registries -- a game theoretic approach, 2018.
 
-\bibitem[Baack(2024)]{baack2024commoncrawl}
-Stefan Baack.
-\newblock A critical analysis of the largest source for generative {AI}
-  training data: {Common Crawl}.
-\newblock In \emph{Proceedings of the 2024 ACM Conference on Fairness,
-  Accountability, and Transparency (FAccT)}, pages 2199--2208, 2024.
-\newblock \doi{10.1145/3630106.3659033}.
-
 \bibitem[Ball et~al.(2017)Ball, Rosen, Sabin, and Vasudevan]{ball2017pouw}
 Marshall Ball, Alon Rosen, Manuel Sabin, and Prashant~Nalini Vasudevan.
 \newblock Proofs of useful work.
 \newblock Cryptology ePrint Archive, Paper 2017/203, 2017.
 \newblock URL \url{https://eprint.iacr.org/2017/203}.
-
-\bibitem[Ball et~al.(2018)Ball, Rosen, Sabin, and Vasudevan]{ball2018worstcase}
-Marshall Ball, Alon Rosen, Manuel Sabin, and Prashant~Nalini Vasudevan.
-\newblock Proofs of work from worst-case assumptions.
-\newblock In \emph{Advances in Cryptology -- {CRYPTO} 2018}, Lecture Notes in
-  Computer Science, pages 789--819. Springer, 2018.
-\newblock \doi{10.1007/978-3-319-96884-1_26}.
 
 \bibitem[Berners-Lee et~al.(2001)Berners-Lee, Hendler, and
   Lassila]{bernerslee2001semantic}
@@ -66,25 +51,6 @@ Vitalik Buterin.
 \newblock Nakamoto, 3 January 2020. Mirror:
   \url{https://balajis.com/p/credible-neutrality}, January 2020.
 
-\bibitem[Buterin(2024{\natexlab{a}})]{buterin2024alignment}
-Vitalik Buterin.
-\newblock Making {Ethereum} alignment legible.
-\newblock \url{https://vitalik.eth.limo/general/2024/09/28/alignment.html},
-  September 2024{\natexlab{a}}.
-
-\bibitem[Buterin(2024{\natexlab{b}})]{buterin2024cryptoai}
-Vitalik Buterin.
-\newblock The promise and challenges of crypto + {AI} applications.
-\newblock \url{https://vitalik.eth.limo/general/2024/01/30/cryptoai.html},
-  January 2024{\natexlab{b}}.
-
-\bibitem[Buterin(2025)]{buterin2025balance}
-Vitalik Buterin.
-\newblock Balance of power.
-\newblock
-  \url{https://vitalik.eth.limo/general/2025/12/30/balance_of_power.html},
-  December 2025.
-
 \bibitem[Buterin(2026)]{buterin2026fv}
 Vitalik Buterin.
 \newblock A shallow dive into formal verification, May 2026.
@@ -98,23 +64,12 @@ Vitalik Buterin, Eric Conner, Rick Dudley, Matthew Slipper, Ian Norden, and
 \newblock Ethereum Improvement Proposals, no. 1559, 2019.
 \newblock URL \url{https://eips.ethereum.org/EIPS/eip-1559}.
 
-\bibitem[Chang et~al.(2025)Chang, Lin, Yuan, et~al.]{chang2025anp}
-Gaowei Chang, Eidan Lin, Chengxuan Yuan, et~al.
-\newblock Agent network protocol technical white paper, 2025.
-\newblock URL \url{https://arxiv.org/abs/2508.00007}.
-
 \bibitem[Cheng and Friedman(2005)]{cheng2005sybilproof}
 Alice Cheng and Eric Friedman.
 \newblock Sybilproof reputation mechanisms.
 \newblock In \emph{Proceedings of the 2005 ACM SIGCOMM Workshop on Economics of
   Peer-to-Peer Systems (P2PECON '05)}, pages 128--132. ACM, 2005.
 \newblock \doi{10.1145/1080192.1080202}.
-
-\bibitem[{Circle}(2026)]{arcdocs}
-{Circle}.
-\newblock {Arc} documentation: {EVM} differences, deterministic finality,
-  stablecoin-native model.
-\newblock \url{https://docs.arc.io}, 2026.
 
 \bibitem[Cormack et~al.(2009)Cormack, Clarke, and B{\"u}ttcher]{rrf}
 Gordon~V. Cormack, Charles L.~A. Clarke, and Stefan B{\"u}ttcher.
@@ -136,12 +91,6 @@ A.~P. Dawid and A.~M. Skene.
   algorithm.
 \newblock \emph{Journal of the Royal Statistical Society, Series C (Applied
   Statistics)}, 28\penalty0 (1):\penalty0 20--28, 1979.
-
-\bibitem[Dean and Barroso(2013)]{tailatscale}
-Jeffrey Dean and Luiz~Andr{\'e} Barroso.
-\newblock The tail at scale.
-\newblock \emph{Communications of the {ACM}}, 56\penalty0 (2):\penalty0 74--80,
-  2013.
 
 \bibitem[Deng et~al.(2023)Deng, Gu, Zheng, et~al.]{mind2web}
 Xiang Deng, Yu~Gu, Boyuan Zheng, et~al.
@@ -176,60 +125,12 @@ Abul Ehtesham, Aditi Singh, Gaurav~Kumar Gupta, and Saket Kumar.
   \url{https://medium.com/ethereum-optimism/retroactive-public-goods-funding-33c9b7d00f0c},
   July 2021.
 
-\bibitem[Fielding et~al.(2022)Fielding, Nottingham, and Reschke]{rfc9110}
-Roy~T. Fielding, Mark Nottingham, and Julian Reschke.
-\newblock {HTTP} semantics.
-\newblock RFC 9110, Internet Engineering Task Force, June 2022.
-\newblock URL \url{https://www.rfc-editor.org/rfc/rfc9110.html}.
-
-\bibitem[Fisch(2019)]{fisch2019tight}
-Ben Fisch.
-\newblock Tight proofs of space and replication.
-\newblock In \emph{Advances in Cryptology -- {EUROCRYPT} 2019}, Lecture Notes
-  in Computer Science, pages 324--348. Springer, 2019.
-\newblock \doi{10.1007/978-3-030-17656-3_12}.
-
-\bibitem[Fitzi et~al.(2022)Fitzi, Kiayias, Panagiotakos, and
-  Russell]{fitzi2022ofelimos}
-Matthias Fitzi, Aggelos Kiayias, Giorgos Panagiotakos, and Alexander Russell.
-\newblock Ofelimos: Combinatorial optimization via proof-of-useful-work.
-\newblock In \emph{Advances in Cryptology -- {CRYPTO} 2022}, volume 13508 of
-  \emph{Lecture Notes in Computer Science}, pages 339--369. Springer, 2022.
-\newblock \doi{10.1007/978-3-031-15979-4_12}.
-
-\bibitem[Friedman et~al.(2007)Friedman, Resnick, and
-  Sami]{friedman2007manipulation}
-Eric Friedman, Paul Resnick, and Rahul Sami.
-\newblock Manipulation-resistant reputation systems.
-\newblock In Noam Nisan, Tim Roughgarden, {\'E}va Tardos, and Vijay~V.
-  Vazirani, editors, \emph{Algorithmic Game Theory}, pages 677--698. Cambridge
-  University Press, 2007.
-\newblock \doi{10.1017/CBO9780511800481.029}.
-
-\bibitem[{Grass Foundation}(2026)]{grass2026docs}
-{Grass Foundation}.
-\newblock Grass documentation: Getting started.
-\newblock \url{https://grass-foundation.gitbook.io/grass-docs}, 2026.
-
 \bibitem[He et~al.(2024)He, Yao, Ma, et~al.]{webvoyager}
 Hongliang He, Wenlin Yao, Kaixin Ma, et~al.
 \newblock {WebVoyager}: Building an end-to-end web agent with large multimodal
   models.
 \newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
   for Computational Linguistics ({ACL})}, 2024.
-
-\bibitem[He et~al.(2022)He, Hollenbeck, and Proserpio]{he2022fakereviews}
-Sherry He, Brett Hollenbeck, and Davide Proserpio.
-\newblock The market for fake reviews.
-\newblock \emph{Marketing Science}, 41\penalty0 (5):\penalty0 896--921, 2022.
-\newblock \doi{10.1287/mksc.2022.1353}.
-
-\bibitem[{Helium community}(2021)]{helium2021hip40}
-{Helium community}.
-\newblock {HIP}-40: Validator denylist.
-\newblock Helium Improvement Proposal,
-  \url{https://github.com/helium/HIP/blob/main/0040-validator-denylist.md},
-  2021.
 
 \bibitem[Hogan(2020)]{hogan2020twodecades}
 Aidan Hogan.
@@ -253,18 +154,6 @@ Dhananjay Jagtap, Alex Yen, Huanlei Wu, Aaron Schulman, and Pat Pannuto.
   (IMC '21)}, pages 22--36. ACM, 2021.
 \newblock \doi{10.1145/3487552.3487846}.
 
-\bibitem[Kamvar et~al.(2003)Kamvar, Schlosser, and Garcia-Molina]{eigentrust}
-Sepandar~D. Kamvar, Mario~T. Schlosser, and Hector Garcia-Molina.
-\newblock The {EigenTrust} algorithm for reputation management in {P2P}
-  networks.
-\newblock In \emph{Proceedings of the 12th International Conference on World
-  Wide Web ({WWW})}, pages 640--651, 2003.
-
-\bibitem[King(2013)]{king2013primecoin}
-Sunny King.
-\newblock Primecoin: Cryptocurrency with prime number proof-of-work.
-\newblock \url{https://primecoin.io/primecoin-paper.pdf}, July 2013.
-
 \bibitem[LeCun et~al.(2006)LeCun, Chopra, Hadsell, Ranzato, and
   Huang]{lecun2006}
 Yann LeCun, Sumit Chopra, Raia Hadsell, Marc'Aurelio Ranzato, and Fu~Jie Huang.
@@ -277,47 +166,10 @@ Yann LeCun, Sumit Chopra, Raia Hadsell, Marc'Aurelio Ranzato, and Fu~Jie Huang.
   (DCUtR)}.
 \newblock libp2p specifications, \url{https://github.com/libp2p/specs}, 2026.
 
-\bibitem[{Lightning Labs}(2023)]{lightning2023l402}
-{Lightning Labs}.
-\newblock {L402}: Lightning {HTTP} 402 protocol (formerly {LSAT}), 2023.
-\newblock URL
-  \url{https://docs.lightning.engineering/the-lightning-network/l402}.
-
-\bibitem[Liu et~al.(2025)Liu, Luo, Shan, Voelker, Zhao, and
-  Savage]{liu2025somesite}
-Enze Liu, Elisa Luo, Shawn Shan, Geoffrey~M. Voelker, Ben~Y. Zhao, and Stefan
-  Savage.
-\newblock Somesite {I} used to crawl: Awareness, agency and efficacy in
-  protecting content creators from {AI} crawlers.
-\newblock In \emph{Proceedings of the 2025 ACM Internet Measurement Conference
-  (IMC)}, 2025.
-\newblock \doi{10.1145/3730567.3732913}.
-\newblock URL \url{https://arxiv.org/abs/2411.15091}.
-
-\bibitem[Longpre et~al.(2024)Longpre, Mahari, Lee, et~al.]{longpre2024consent}
-Shayne Longpre, Robert Mahari, Ariel Lee, et~al.
-\newblock Consent in crisis: The rapid decline of the {AI} data commons.
-\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS),
-  Datasets and Benchmarks Track}, 2024.
-\newblock URL \url{https://arxiv.org/abs/2407.14933}.
-
 \bibitem[Lou et~al.(2026)Lou, Peng, Yao, et~al.]{lou2026toolillusion}
 Renze Lou, Baolin Peng, Wenlin Yao, et~al.
 \newblock The tool illusion: Rethinking tool use in web agents, 2026.
 \newblock URL \url{https://arxiv.org/abs/2604.03465}.
-
-\bibitem[L{\`u} et~al.(2025)L{\`u}, Kamath, Mosbach, and Reddy]{lu2025awi}
-Xing~Han L{\`u}, Gaurav Kamath, Marius Mosbach, and Siva Reddy.
-\newblock Build the web for agents, not agents for the web, 2025.
-\newblock URL \url{https://arxiv.org/abs/2506.10953}.
-
-\bibitem[Luca and Zervas(2016)]{luca2016fake}
-Michael Luca and Georgios Zervas.
-\newblock Fake it till you make it: Reputation, competition, and {Yelp} review
-  fraud.
-\newblock \emph{Management Science}, 62\penalty0 (12):\penalty0 3412--3427,
-  2016.
-\newblock \doi{10.1287/mnsc.2015.2304}.
 
 \bibitem[Lui and Sun(2025)]{lui2025bittensor}
 Elizabeth Lui and Jiahao Sun.
@@ -340,14 +192,6 @@ Ralph~C. Merkle.
 \bibitem[Messias et~al.(2023)Messias, Yaish, and Livshits]{messias2023airdrops}
 Johnnatan Messias, Aviv Yaish, and Benjamin Livshits.
 \newblock Airdrops: Giving money away is harder than it seems, 2023.
-
-\bibitem[Meunier and Major(2026)]{webbotauth}
-Thibault Meunier and Sonia Major.
-\newblock {HTTP} message signatures for automated traffic.
-\newblock Internet-Draft draft-meunier-webbotauth-httpsig-protocol-00, IETF,
-  June 2026.
-\newblock URL
-  \url{https://www.ietf.org/archive/id/draft-meunier-webbotauth-httpsig-protocol-00.html}.
 
 \bibitem[{Microsoft}(2025)]{microsoft2025nlweb}
 {Microsoft}.
@@ -380,13 +224,6 @@ Mark Nottingham.
 \newblock {Well-Known Uniform Resource Identifiers (URIs)}.
 \newblock RFC 8615, 2019.
 
-\bibitem[{Ocean Protocol Foundation} and {BigchainDB
-  GmbH}(2022)]{ocean2022whitepaper}
-{Ocean Protocol Foundation} and {BigchainDB GmbH}.
-\newblock Ocean protocol: Tools for the {Web3} data economy.
-\newblock Technical whitepaper, Ocean Protocol Foundation, September 2022.
-\newblock URL \url{https://oceanprotocol.com/tech-whitepaper.pdf}.
-
 \bibitem[Ostrom(1990)]{ostrom1990}
 Elinor Ostrom.
 \newblock \emph{Governing the Commons: The Evolution of Institutions for
@@ -399,16 +236,6 @@ Stavan Parikh and Rao Surapaneni.
 \newblock Google Cloud Blog, September 2025.
 \newblock URL
   \url{https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol}.
-
-\bibitem[Pass(2026)]{pass2026pouw}
-Rafael Pass.
-\newblock The economics of proof-of-useful-work, 2026.
-
-\bibitem[Petkanics and Tang(2017)]{livepeer}
-Doug Petkanics and Eric Tang.
-\newblock Livepeer whitepaper: Protocol and economic incentives for a
-  decentralized live video streaming network.
-\newblock White paper, 2017.
 
 \bibitem[Pigou(1920)]{pigou1920}
 Arthur~C. Pigou.
@@ -428,29 +255,12 @@ Viraj Prabhu, Yutong Dai, Matthew Fernandez, et~al.
   (ICLR)}, 2026.
 \newblock URL \url{https://arxiv.org/abs/2510.01524}.
 
-\bibitem[Prelec(2004)]{prelec2004bts}
-Dra{\v{z}}en Prelec.
-\newblock A {Bayesian} truth serum for subjective data.
-\newblock \emph{Science}, 306\penalty0 (5695):\penalty0 462--466, 2004.
-\newblock \doi{10.1126/science.1102081}.
-
 \bibitem[{Protocol Labs}(2017)]{filecoin}
 {Protocol Labs}.
 \newblock Filecoin: A decentralized storage network.
 \newblock Technical report, Protocol Labs, July 2017.
 \newblock URL
   \url{https://research.protocol.ai/publications/filecoin-a-decentralized-storage-network/}.
-
-\bibitem[Rao et~al.(2020)Rao, Steeves, Shaabana, Attevelt, and
-  McAteer]{rao2020bittensor}
-Yuma Rao, Jacob Steeves, Ala Shaabana, Daniel Attevelt, and Matthew McAteer.
-\newblock {BitTensor}: A peer-to-peer intelligence market, 2020.
-
-\bibitem[Raskar et~al.(2025)Raskar, Chari, Zinky, et~al.]{raskar2025nanda}
-Ramesh Raskar, Pradyumna Chari, John Zinky, et~al.
-\newblock Beyond {DNS}: Unlocking the internet of {AI} agents via the {NANDA}
-  index and verified {AgentFacts}, 2025.
-\newblock URL \url{https://arxiv.org/abs/2507.14263}.
 
 \bibitem[Reppel et~al.(2025)Reppel, Caspers, Leffew, Organ, Kim, and
   Dalal]{x402}
@@ -467,12 +277,6 @@ Paul Resnick, Richard Zeckhauser, Eric Friedman, and Ko~Kuwabara.
 \newblock \emph{Communications of the {ACM}}, 43\penalty0 (12):\penalty0
   45--48, 2000.
 
-\bibitem[Rivabella(2026)]{ef2026zkapi}
-Vittorio Rivabella.
-\newblock Introducing {zkAPI}: Private usage credits for any {API}.
-\newblock Ethereum Foundation Blog, October 2026.
-\newblock URL \url{https://blog.ethereum.org/en/2026/10/01/introducing-zkapi}.
-
 \bibitem[Robertson and Zaragoza(2009)]{bm25}
 Stephen Robertson and Hugo Zaragoza.
 \newblock The probabilistic relevance framework: {BM25} and beyond.
@@ -486,26 +290,11 @@ Marco~De Rossi, Davide Crapis, Jordan Ellis, and Erik Reppel.
   2025.
 \newblock URL \url{https://eips.ethereum.org/EIPS/eip-8004}.
 
-\bibitem[Rozas et~al.(2021)Rozas, Tenorio-Forn{\'e}s, D{\'\i}az-Molina, and
-  Hassan]{rozas2021ostrom}
-David Rozas, Antonio Tenorio-Forn{\'e}s, Silvia D{\'\i}az-Molina, and Samer
-  Hassan.
-\newblock When {Ostrom} meets blockchain: Exploring the potentials of
-  blockchain for commons governance.
-\newblock \emph{SAGE Open}, 11\penalty0 (1), 2021.
-\newblock \doi{10.1177/21582440211002526}.
-
 \bibitem[Samuelson(1954)]{samuelson1954}
 Paul~A. Samuelson.
 \newblock The pure theory of public expenditure.
 \newblock \emph{The Review of Economics and Statistics}, 36\penalty0
   (4):\penalty0 387--389, 1954.
-
-\bibitem[Shamir(1979)]{shamir1979}
-Adi Shamir.
-\newblock How to share a secret.
-\newblock \emph{Communications of the {ACM}}, 22\penalty0 (11):\penalty0
-  612--613, 1979.
 
 \bibitem[Song et~al.(2025)Song, Xu, Zhou, and Neubig]{song2025beyond}
 Yueqi Song, Frank~F. Xu, Shuyan Zhou, and Graham Neubig.
@@ -522,10 +311,6 @@ Rao Surapaneni, Miku Jha, Michael Vakoc, and Todd Segal.
 \newblock URL
   \url{https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/}.
 
-\bibitem[Teutsch and Reitwie{\ss}ner(2019)]{truebit}
-Jason Teutsch and Christian Reitwie{\ss}ner.
-\newblock A scalable verification solution for blockchains, 2019.
-
 \bibitem[Tham et~al.(2026)Tham, Garcia, and Hahn]{tham2026internal}
 L.~Tham, N.~M.~G. Garcia, and J.~Hahn.
 \newblock Internal {API}s are all you need: Shared route graphs for autonomous
@@ -536,23 +321,10 @@ L.~Tham, N.~M.~G. Garcia, and J.~Hahn.
 \newblock {TLSNotary}.
 \newblock \url{https://tlsnotary.org}, 2026.
 
-\bibitem[Toma{\v{s}}ev et~al.(2025)Toma{\v{s}}ev, Franklin, Leibo, Jacobs,
-  Cunningham, Gabriel, and Osindero]{tomasev2025virtual}
-Nenad Toma{\v{s}}ev, Matija Franklin, Joel~Z. Leibo, Julian Jacobs, William~A.
-  Cunningham, Iason Gabriel, and Simon Osindero.
-\newblock Virtual agent economies, 2025.
-\newblock URL \url{https://arxiv.org/abs/2509.10147}.
-
 \bibitem[Vorick and Champine(2014)]{sia}
 David Vorick and Luke Champine.
 \newblock Sia: Simple decentralized storage.
 \newblock White paper, 2014.
-
-\bibitem[{W3C}(2021)]{webauthn2}
-{W3C}.
-\newblock {Web Authentication}: An {API} for accessing public key credentials,
-  level 2.
-\newblock W3C Recommendation, 2021.
 
 \bibitem[Walderman et~al.(2026)Walderman, Sagar, Farolino, and
   Dallstream]{webmcp2026}
@@ -562,12 +334,6 @@ Brandon Walderman, Khushal Sagar, Dominic Farolino, and Samuel Dallstream.
   Group, October 2026.
 \newblock URL \url{https://webmachinelearning.github.io/webmcp/}.
 \newblock W3C Community Group draft, not a W3C Standard.
-
-\bibitem[Wang et~al.(2024)Wang, Xie, Jiang, et~al.]{wang2024voyager}
-Guanzhi Wang, Yuqi Xie, Yunfan Jiang, et~al.
-\newblock Voyager: An open-ended embodied agent with large language models.
-\newblock \emph{Transactions on Machine Learning Research}, 2024.
-\newblock URL \url{https://arxiv.org/abs/2305.16291}.
 
 \bibitem[Wang et~al.(2026)Wang, Yao, Sun, et~al.]{wang2026skillcorpus}
 Yanze Wang, Pengfei Yao, Tianyi Sun, et~al.
@@ -581,31 +347,9 @@ Zora~Zhiruo Wang, Jiayuan Mao, Daniel Fried, and Graham Neubig.
 \newblock In \emph{International Conference on Machine Learning (ICML)}, 2025.
 \newblock URL \url{https://arxiv.org/abs/2409.07429}.
 
-\bibitem[Xiong et~al.(2026)Xiong, Li, Wei, Wang, Knottenbelt, and
-  Wang]{xiong2026erc8004}
-Xihan Xiong, Zelin Li, Wei Wei, Qin Wang, William Knottenbelt, and Zhipeng
-  Wang.
-\newblock Can trustless agents be trusted? {A}n empirical study of the
-  {ERC-8004} decentralized {AI} agent ecosystem, 2026.
-\newblock URL \url{https://arxiv.org/abs/2606.26028}.
-
-\bibitem[Yang et~al.(2026)Yang, Zhong, Han, et~al.]{yang2026apisensor}
-Yanjing Yang, Chenxing Zhong, Ke~Han, et~al.
-\newblock {APISENSOR}: Robust discovery of web {API} from runtime traffic logs,
-  2026.
-\newblock URL \url{https://arxiv.org/abs/2603.23852}.
-
-\bibitem[Yang et~al.(2025{\natexlab{a}})Yang, Chai, Song,
-  et~al.]{yang2025protocolsurvey}
-Yingxuan Yang, Huacan Chai, Yuanyi Song, et~al.
-\newblock A survey of {AI} agent protocols, 2025{\natexlab{a}}.
-\newblock URL \url{https://arxiv.org/abs/2504.16736}.
-
-\bibitem[Yang et~al.(2025{\natexlab{b}})Yang, Ma, Huang,
-  et~al.]{yang2025agenticweb}
+\bibitem[Yang et~al.(2025)Yang, Ma, Huang, et~al.]{yang2025agenticweb}
 Yingxuan Yang, Mulei Ma, Yuxuan Huang, et~al.
-\newblock Agentic web: Weaving the next web with {AI} agents,
-  2025{\natexlab{b}}.
+\newblock Agentic web: Weaving the next web with {AI} agents, 2025.
 \newblock URL \url{https://arxiv.org/abs/2507.21206}.
 
 \bibitem[Yao et~al.(2023)Yao, Zhao, Yu, et~al.]{react}
