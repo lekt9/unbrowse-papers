@@ -26,19 +26,19 @@ minted_after_launch = { v = 0, unit = "UNB", status = "constant", since = "2026-
 decimals    = { v = "not set", unit = "text", status = "open", since = "2026-10-26", src = "Annex B", desc = "UNB decimals" }
 
 [allocation]
-unbrowse    = { v = 0.40, unit = "share", status = "launch", since = "2026-10-29", src = "§65.2 item 1", lean = ["UnbLaunch.allocation_sums", "UnbLaunch.unbrowse_le_allocation"], desc = "Unbrowse (team and company; any investors inside it): owned outright, unlocked over time" }
-unbrowse_tge = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 items 2-3", lean = ["UnbLaunch.tge_liquid_le_tenth", "UnbLaunch.unbrowse_schedule_values"], desc = "Unbrowse's part unlocked at token launch: at most 10% of supply ('no more 10%', reading to be confirmed by the owner)" }
-unbrowse_vested = { v = 0.30, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 2", calc = "supply.treasury_share", lean = ["UnbLaunch.unbrowse_released_le_schedule"], desc = "Unbrowse's part that vests by time (vesting.cliff, then vesting.linear)" }
-reserve     = { v = 0.20, unit = "share", status = "constant", since = "2026-10-24", src = "§48.1, §65.2 item 4", calc = "supply.reserve_share", lean = ["UnbLaunch.reserve_outflow_le_allocation"], desc = "rewards reserve: bounty rewards, onboarding" }
-builders    = { v = 0.30, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 4, §66", calc = "supply.builders_share", lean = ["UnbLaunch.builders_only_to_indexers", "UnbLaunch.builders_never_to_pool"], desc = "builders allocation: released to indexers only against judged bounties, then as bounty matches (the old earmark's rules); nobody owns it" }
-liquidity   = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§65.2 item 4", calc = "supply.pool_share", calc_note = "calc still models the Draft 56 50% public pool for the past-results re-run; the launch simulation reads pool depth in USDC instead", desc = "liquidity and market maker: the pool seed (LP locked) and the market maker's inventory, in wallets apart from Unbrowse's (adviser range 5-10%)" }
-tge_liquid_max = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§65.2 item 3", lean = ["UnbLaunch.tge_liquid_le_tenth"], desc = "most of Unbrowse's 40% that may be liquid at token launch, as a share of supply" }
-builders_release = { v = 1, unit = "ratio", status = "proposed", since = "2026-10-28", src = "§49.1, §55.1 item 3, §65", lean = ["UnbLaunch.demandRelease"], desc = "builders UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the builders allocation pays only their match)" }
-builders_after_phase1 = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§55.3", desc = "whether judged bounties funded from the builders allocation continue after the first phase, judged with the second reviewer group" }
+reserve     = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 1", calc = "supply.reserve_share", lean = ["UnbLaunch.allocation_sums", "UnbLaunch.reserve_outflow_le_allocation"], desc = "minting and rewards: locked in the utility contract; pays indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs itself, plus onboarding and indexer seeding (the old builders allocation's job); replaces the 20% reserve and the 30% builders allocation" }
+treasury_1  = { v = 0.05, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 2", lean = ["UnbLaunch.treasury1_release_bounds"], desc = "treasury, tranche 1: locked 3 months from genesis, then unlocked in full" }
+treasury_2  = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 2", lean = ["UnbLaunch.treasury2_release_bounds"], desc = "treasury, tranche 2: locked 6 months from genesis, then unlocked in full" }
+team        = { v = 0.08, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 3", lean = ["UnbLaunch.team_release_bounds", "UnbLaunch.argus_schedule_values"], desc = "team (any investors inside it): locked 3 months from genesis, then unlocked in full" }
+public_pool = { v = 0.67, unit = "share", status = "proposed", since = "2026-10-29", src = "§68.2 item 5", calc = "supply.pool_share", calc_note = "calc still models the Draft 56 50% public pool for the past-results re-run", lean = ["UnbLaunch.allocation_sums"], desc = "public launch pool / open market: the rest of supply; launched on Argus and run by the launchpad (pool.seeding)" }
+airdrop     = { v = 0, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 4", desc = "no airdrop: a discretionary one was rejected because without a standard rule it would read as the team airdropping to itself" }
+team_launch_buy_max = { v = 0.07, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 7", calc = "supply.team_launch_buy_share", desc = "most of supply the team intends to buy on the open market at launch; not an allocation; team-held, wallets disclosed, never counted as outside demand" }
+builders_release = { v = 1, unit = "ratio", status = "proposed", since = "2026-10-28", src = "§49.1, §55.1 item 3, §65, §68.2 item 1", lean = ["UnbLaunch.demandRelease"], desc = "indexer-seeding UNB released from the minting and rewards line to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (they get only the match)" }
+builders_after_phase1 = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§55.3", desc = "whether judged bounties funded from the indexer-seeding part continue after the first phase, judged with the second reviewer group" }
 
 [vesting]
-cliff       = { v = 12, unit = "months", status = "constant", since = "2026-10-26", src = "§38, A24, §65.2 item 2", calc = "treasury.cliff_months", lean = ["Unb.treasuryVested", "UnbLaunch.unbrowse_released_le_schedule"], desc = "nothing of Unbrowse's vesting part unlocks before the cliff" }
-linear      = { v = 36, unit = "months", status = "constant", since = "2026-10-26", src = "§38, A24, §65.2 item 2", calc = "treasury.linear_months", lean = ["Unb.treasuryVested"], desc = "then monthly, linear, over this many months" }
+lock_short  = { v = 3, unit = "months", status = "launch", since = "2026-10-29", src = "§68.2 items 2-3", lean = ["UnbLaunch.team_release_bounds", "UnbLaunch.treasury1_release_bounds", "UnbLaunch.locked_releases_nothing"], desc = "lock on the team line and treasury tranche 1: nothing moves before this month, all of it may after" }
+lock_long   = { v = 6, unit = "months", status = "launch", since = "2026-10-29", src = "§68.2 item 2", lean = ["UnbLaunch.treasury2_release_bounds", "UnbLaunch.locked_releases_nothing"], desc = "lock on treasury tranche 2" }
 
 [time]
 epoch       = { v = 24, unit = "hours", status = "launch", since = "2026-10-19", src = "§26", desc = "one epoch; timing only" }
@@ -135,7 +135,7 @@ platform    = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-
 match_max   = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-27", src = "§42.4", lean = ["UnbDesign.wash_bound", "Unb.bounty_self_funding_loses"], desc = "reserve match, at most this share of the UNB the bounty bought" }
 phase1      = { v = 12, unit = "months", status = "launch", since = "2026-10-28", src = "§49.1 item 6", desc = "founder-posted, founder-judged reserve bounties run this long" }
 phase1_reward = { v = 50_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 6", desc = "phase-1 reward per accepted route" }
-phase1_daily = { v = 137_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 6", lean = ["UnbLaunch.reserve_day_le_budget"], desc = "phase-1 reserve spend per day, at most" }
+phase1_daily = { v = 137_000, unit = "UNB", status = "open", since = "2026-10-28", src = "§49.1 item 6, §68.3", lean = ["UnbLaunch.reserve_day_le_budget"], desc = "phase-1 reserve spend per day, at most; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3)" }
 deposit     = { v = 0.10, unit = "share", status = "launch", since = "2026-10-28", src = "§49.1 item 7, §63", desc = "cost of a rejected submission, share of the bounty's reward, taken from the builder's next reserve reward and burned; nothing is posted up front (§63)" }
 second_reviewers_by = { v = 12, unit = "months", status = "launch", since = "2026-10-28", src = "§49.1 item 8", desc = "a second reviewer group joins by this month" }
 match_daily = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3", desc = "daily match budget" }
@@ -146,7 +146,7 @@ minimum     = { v = "not set", unit = "text", status = "open", since = "2026-10-
 daily       = { v = 50_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§50.1 item 4", lean = ["UnbLaunch.onboard_day_le_budget"], desc = "onboarding spend per day, in all" }
 writes_daily = { v = 35_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§50.1 item 4", calc = "identity.sponsor_budget_day", calc_note = "calc still budgets $50 a day in dollars (pre-§48)", desc = "of which sponsored first writes" }
 credits_daily = { v = 15_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§50.1 item 4", calc = "identity.credit_budget_day", calc_note = "calc still budgets $20 a day in dollars (pre-§48)", desc = "of which trial credits" }
-lifetime_cap = { v = 20_000_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§50.1 item 4", lean = ["UnbLaunch.onboard_within_cap"], desc = "onboarding spend over the network's life (10% of the reserve)" }
+lifetime_cap = { v = 20_000_000, unit = "UNB", status = "open", since = "2026-10-28", src = "§50.1 item 4, §68.3", lean = ["UnbLaunch.onboard_within_cap"], desc = "onboarding spend over the network's life; set at 10% of the old 20% (200M) reserve; old value kept, OPEN for the owner (§68.3)" }
 sponsored_writes = { v = 3, unit = "count", status = "launch", since = "2026-10-19", src = "§26", calc = "identity.sponsored_writes", desc = "sponsored writes per identity" }
 credit      = { v = 0.10, unit = "USDC", status = "launch", since = "2026-10-19", src = "§26", calc = "identity.credit_usd", desc = "trial credit per identity" }
 credit_times = { v = 5, unit = "count", status = "launch", since = "2026-10-19", src = "§26", desc = "trial credits per identity with proof of personhood" }
@@ -154,14 +154,18 @@ eligibility_deposit = { v = 5.0, unit = "USDC", status = "launch", since = "2026
 daily_alternative = { v = 20_000, unit = "UNB", status = "open", since = "2026-10-28", src = "§50.1", desc = "alternative onboarding budget per day under the same lifetime cap; halves the modelled price effect (OPEN for the owner)" }
 
 [partner]
-loan_cap    = { v = 0.30, unit = "share", status = "launch", since = "2026-10-24", src = "§49.2", lean = ["UnbLaunch.loans_within_cap"], desc = "partner bonds lent, at most this share of the reserve's launch allocation" }
+loan_cap    = { v = 0.30, unit = "share", status = "open", since = "2026-10-24", src = "§49.2, §68.3", lean = ["UnbLaunch.loans_within_cap"], desc = "partner bonds lent, at most this share of the reserve's launch allocation; set when the reserve was 200M (60M UNB); old value kept, OPEN for the owner (§68.3)" }
 idle_recall = { v = 14, unit = "epochs", status = "launch", since = "2026-10-24", src = "§33", desc = "a partner bond idle this long is recalled" }
 
 [pool]
 fee         = { v = 0.04, unit = "share", status = "launch", since = "2026-10-24", src = "§33", calc = "fees.pool_fee", desc = "pool fee per trade" }
 fee_later   = { v = 0.03, unit = "share", status = "launch", since = "2026-10-24", src = "§33", desc = "pool fee from 20,000 daily active agents" }
 fee_later_agents = { v = 20_000, unit = "count", status = "launch", since = "2026-10-24", src = "§33", desc = "daily active agents at which the fee falls" }
-seed_lock = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§49.1a, §65.5", desc = "how long the pool seed's LP position (from the liquidity allocation) stays locked (sources say only 'locked')" }
+seed_lock = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§49.1a, §65.5, §68.4", desc = "how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down" }
+seeding = { v = "Argus launchpad", unit = "text", status = "launch", since = "2026-10-29", src = "§68.2 item 5", desc = "how the public launch pool (allocation.public_pool) is launched: on Argus, run by the launchpad (owner, 29 Oct 2026 21:33 SGT)" }
+own_lp = { v = "not set", unit = "text", status = "open", since = "2026-10-29", src = "§68.2 item 5, §68.4", desc = "Unbrowse adds its own liquidity pool after launch; when, and how large" }
+trade_tax = { v = 0.04, unit = "share", status = "proposed", since = "2026-10-29", src = "§68.2 item 6", desc = "trade tax on every UNB trade (launch partner's term); goes to Unbrowse (trade_tax_to); whether it is the pool fee above or on top of it is OPEN (§68.4)" }
+trade_tax_to = { v = "Unbrowse", unit = "text", status = "launch", since = "2026-10-29", src = "§68.2 item 6", desc = "where the trade tax goes: to Unbrowse, to fund the company (owner, 29 Oct 2026 21:33 SGT)" }
 
 [agent]
 confirm_over = { v = 25, unit = "USDC", status = "client", since = "2026-10-19", src = "Annex B", desc = "payments above this need a confirmation in the node app" }

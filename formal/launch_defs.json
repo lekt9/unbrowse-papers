@@ -1,5 +1,5 @@
 {
-  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026; section 12, Unbrowse's 40%, by spec §65, 29 Oct 2026), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
+  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026; section 12, Unbrowse's 40%, by spec §65, 29 Oct 2026, rewritten for the Argus allocation by spec §68 the same day), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
   "conventions": {
     "integers": "All quantities are non-negative integers in a token's smallest unit (UNB for ledger, schedules, bond and rewards; USDC for the pool's USDC side and fees). Shares are basis points (10000 = 100%).",
     "div(a, b)": "Floor division a // b, and 0 when b == 0 (Lean's Nat division).",
@@ -205,13 +205,28 @@
     "theorems": ["seats_stake_ge", "onboard_day_le_budget", "onboard_within_cap", "penalty_pos", "penalty_le", "downF_le", "downEpochs_le", "down_month", "down_year"]
   },
   "adopted_s65": {
-    "status": "adopted 29 Oct 2026 (spec §65; UnbLaunch section 12): Unbrowse 40% (10% at TGE, 30% vesting); reserve 20% adopted; builders (30%) and liquidity sizes proposed",
-    "lean": "UnbLaunch.adoptedVest, UnbLaunch.unlockSched",
+    "status": "superseded 29 Oct 2026 by spec §68 (adopted_s68); kept as history. Was: Unbrowse 40% (10% at TGE, 30% vesting); reserve 20%; builders (30%) and liquidity proposed",
+    "lean": "UnbLaunch.unlockSched (adoptedVest retired by spec §68)",
     "S": 1000000000,
     "bps": {"unbrowse": 4000, "unbrowse_tge": 1000, "unbrowse_vested": 3000, "reserve": 2000, "builders": 3000, "liquidity": 1000},
     "vest": {"tge": 100000000, "total": 300000000, "cliff": 12, "dur": 36},
     "unlockSched_at": {"0": 100000000, "6": 100000000, "12": 100000000, "24": 200000000, "48": 400000000},
-    "theorems": ["unbrowse_released_le_schedule", "unbrowse_le_allocation", "tge_liquid_le_tenth", "unbrowse_schedule_values", "allocation_sums", "builders_only_to_indexers", "builders_never_to_pool"]
+    "theorems": ["unbrowse_released_le_schedule", "unbrowse_le_allocation", "tge_liquid_le_tenth", "builders_only_to_indexers", "builders_never_to_pool"]
+  },
+  "adopted_s68": {
+    "status": "29 Oct 2026 (spec §68, the Argus allocation; UnbLaunch section 12): reserve 10%, treasury 5% + 10%, team 8% adopted for launch; public launch pool 67% proposed; no airdrop; nothing at TGE",
+    "lean": "UnbLaunch.teamVest, UnbLaunch.treasury1Vest, UnbLaunch.treasury2Vest, UnbLaunch.unlockSched",
+    "S": 1000000000,
+    "bps": {"reserve": 1000, "treasury_1": 500, "treasury_2": 1000, "team": 800, "public_pool": 6700, "airdrop": 0},
+    "lock": "a lock of L months is a Vest with tge 0, cliff L - 1, dur 1: unlockSched is 0 for t <= L - 1 and the whole line from t = L",
+    "vests": {
+      "team": {"tge": 0, "total": 80000000, "cliff": 2, "dur": 1},
+      "treasury_1": {"tge": 0, "total": 50000000, "cliff": 2, "dur": 1},
+      "treasury_2": {"tge": 0, "total": 100000000, "cliff": 5, "dur": 1}
+    },
+    "insiders_unlocked_at": {"0": 0, "2": 0, "3": 130000000, "5": 130000000, "6": 230000000, "48": 230000000},
+    "not_allocated": {"team_launch_buy_max_bps": 700, "note": "team buys on the open market at launch, from disclosed wallets; not an allocation and not in the bps above"},
+    "theorems": ["lock_sched_zero", "locked_releases_nothing", "team_release_bounds", "treasury1_release_bounds", "treasury2_release_bounds", "argus_schedule_values", "insiders_unlocked_values", "allocation_sums", "unbrowse_le_allocation", "builders_only_to_indexers", "builders_never_to_pool"]
   },
   "test_vectors": {
     "note": "Computed by Lean (#eval / decide) from the definitions above.",

@@ -26,32 +26,35 @@ UNB carries no vote. Holding it is how a wallet stakes, and each wallet's bond g
 
 | Holder | Share | When it can move | Status |
 |---|---|---|---|
-| Unbrowse: team and company, any investors inside | {{allocation.unbrowse}} | {{allocation.unbrowse_tge}} of supply at launch; {{allocation.unbrowse_vested}} after a {{vesting.cliff}} cliff, monthly over {{vesting.linear}} | {{allocation.unbrowse:status}}; launch part {{allocation.unbrowse_tge:status}} |
-| Builders | {{allocation.builders}} | Only to builders: {{allocation.builders_release:n}} UNB per UNB of judged reserve reward, then bounty matches. Never into the pool | {{allocation.builders:status}} |
-| Rewards reserve | {{allocation.reserve}} | Only as bounty rewards and onboarding, within budgets | {{allocation.reserve:status}} |
-| Liquidity and market maker | {{allocation.liquidity}} | Pool seed (position locked, term TBD) and market-maker inventory, in wallets apart from Unbrowse's | {{allocation.liquidity:status}} |
+| Public launch pool | {{allocation.public_pool}} | At launch, on the Argus launchpad; LP lock TBD | {{allocation.public_pool:status}} |
+| Rewards reserve, in the utility contract | {{allocation.reserve}} | Indexer sponsorships, bounties, builders releases (never into the pool) and onboarding, within budgets | {{allocation.reserve:status}} |
+| Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} | {{allocation.treasury_1:status}} |
+| Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
+| Airdrop | none | | {{allocation.airdrop:status}} |
 
-Unlocked supply, millions of UNB, derived from the shares above (builders and reserve move only as earned and are left out):
+The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: team-held UNB, not outside demand or an allocation. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse.
 
-| Months after launch | 0 | 6 | 12 | 24 | 48 |
+Unlocked supply, millions of UNB (reserve excluded):
+
+| Months after launch | 0 | 2 | 3 | 6 | 48 |
 |---|---|---|---|---|---|
-| Unbrowse | 100 | 100 | 100 | 200 | 400 |
-| Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
-| **Total, at most** | **200** | **200** | **200** | **300** | **500** |
+| Public launch pool | 670 | 670 | 670 | 670 | 670 |
+| Team and treasury | 0 | 0 | 130 | 230 | 230 |
+| **Total, at most** | **670** | **670** | **800** | **900** | **900** |
 
 ```
  Agent --USDC--> Settlement --> contributor {{fees.contributor}}, website {{fees.website}}, node {{fees.server}}, platform {{fees.platform}}   (USDC)
                      |
                      +--{{fees.burn}} USDC--> UNB/USDC pool --> UNB bought --> destroyed
  Bounty USDC --> pool --> UNB --> builder {{bounty.builder}} (fills its bond first), burn {{bounty.burn}}, platform {{bounty.platform}}
- Reserve {{allocation.reserve}} --> first-year bounties, onboarding        Builders {{allocation.builders}} --> builders, with judged bounties
- Unbrowse {{allocation.unbrowse}} --> {{allocation.unbrowse_tge}} at launch, then monthly after the cliff     Liquidity {{allocation.liquidity}} --> pool seed, market maker
+ Reserve {{allocation.reserve}} --> bounties, builders releases, onboarding     Public pool {{allocation.public_pool}} --> open market at launch
+ Team {{allocation.team}} + treasury {{allocation.treasury_1}}/{{allocation.treasury_2}} --> locked {{vesting.lock_short}} / {{vesting.lock_long}}
 ```
 
 **Why a token.** Bitcoin paid strangers in its own coin to keep a ledger nobody owned, before there were fees. A shared map has the same problem. Dollars carry use, where a price must hold still, but they can't pay builders before buyers exist, leave builders owning part of the map, back a bond no issuer can freeze, or stop a fork taking the bonds and the market. UNB does those jobs, so its value comes from use of the network.
 
 ## Top risks
 
-**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
+**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
 
-Nothing here is an offer of any token or a promise of any price or return. **TBD:** the reading of Unbrowse's launch unlock; the builders and liquidity sizes; the pool seed's lock; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.
+Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; new reserve caps; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.

@@ -1,6 +1,6 @@
 # Unbrowse papers
 
-> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once, is the bond a route lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. Holding it is how a wallet stakes; paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Unbrowse (team and company, any investors inside) owns 40%: 10% of supply unlocks at launch, 30% after a 12-month cliff, monthly over 36 months. The rest: rewards reserve 20%, builders 30% and liquidity and market maker 10% (those two sizes proposed, spec §65, §66). The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
+> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once, is the bond a route lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. Holding it is how a wallet stakes; paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Allocation (spec §68): public launch pool 67% (proposed), rewards reserve 10% in the utility contract (it also pays builders), treasury 5% locked 3 months and 10% locked 6 months, team 8% locked 3 months, no airdrop. The team intends to buy up to 7% of supply at launch from disclosed wallets; that is insider UNB, not outside demand. A 4% trade tax is proposed; where it goes is open. The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
 
 Unbrowse turns websites into API calls for agents. Each route is learned once in a browser, shared, and paid for per use in dollars. This repo holds the design: three short papers, the normative protocol spec, the proofs and simulations behind them, and the decision log.
 
@@ -22,7 +22,7 @@ The papers explain the protocol and take their numbers from `protocol/params.tom
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (340 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (346 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 
