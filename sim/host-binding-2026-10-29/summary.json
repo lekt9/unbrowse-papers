@@ -1,0 +1,1929 @@
+{
+ "counts": {
+  "pages": 235,
+  "pages_with_csp": 103,
+  "pages_with_connect_or_default_src": 74,
+  "calls_all": 2375,
+  "calls_failed_cors": 14,
+  "pages_with_data": 131,
+  "data_hosts": 346,
+  "data_hosts_same_site": 142,
+  "pages_with_cross_data": 78,
+  "pages_status_4xx5xx": 47,
+  "data_hosts_telemetry": 62,
+  "pages_error": 19,
+  "pages_with_rws": 1
+ },
+ "pair_kinds": {
+  "c": 35,
+  "b-csp": 18,
+  "c-chain-only": 89
+ },
+ "pair_csp": {
+  "None": 117,
+  "exact": 18,
+  "wildcard": 7
+ },
+ "page_coverage": {
+  "abc": 81,
+  "abc-chain": 131,
+  "abc-own": 126,
+  "ab": 65,
+  "a": 53
+ },
+ "tenant_pairs": 6,
+ "sister_pairs": 7,
+ "top_cross_sites": [
+  [
+   "adtrafficquality.google",
+   10,
+   {
+    "c-chain-only": 10
+   }
+  ],
+  [
+   "awswaf.com",
+   7,
+   {
+    "c-chain-only": 7
+   }
+  ],
+  [
+   "algolia.net",
+   6,
+   {
+    "c": 6
+   }
+  ],
+  [
+   "qualtrics.com",
+   5,
+   {
+    "c-chain-only": 1,
+    "c": 3,
+    "b-csp": 1
+   }
+  ],
+  [
+   "google.com",
+   4,
+   {
+    "c-chain-only": 2,
+    "b-csp": 1,
+    "c": 1
+   }
+  ],
+  [
+   "openai.com",
+   4,
+   {
+    "c-chain-only": 3,
+    "c": 1
+   }
+  ],
+  [
+   "hubapi.com",
+   4,
+   {
+    "c-chain-only": 4
+   }
+  ],
+  [
+   "jnn-pa.googleapis.com",
+   4,
+   {
+    "c-chain-only": 4
+   }
+  ],
+  [
+   "github.com",
+   3,
+   {
+    "b-csp": 3
+   }
+  ],
+  [
+   "yimg.com",
+   3,
+   {
+    "b-csp": 2,
+    "c-chain-only": 1
+   }
+  ],
+  [
+   "statuspage.io",
+   2,
+   {
+    "b-csp": 2
+   }
+  ],
+  [
+   "zi-scripts.com",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "rust-lang.org",
+   2,
+   {
+    "b-csp": 2
+   }
+  ],
+  [
+   "algolianet.com",
+   2,
+   {
+    "c": 2
+   }
+  ],
+  [
+   "privacymanager.io",
+   2,
+   {
+    "c": 1,
+    "c-chain-only": 1
+   }
+  ],
+  [
+   "zdassets.com",
+   2,
+   {
+    "c-chain-only": 1,
+    "b-csp": 1
+   }
+  ],
+  [
+   "msn.com",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "privacy-mgmt.com",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "crwdcntrl.net",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "tiktokv.com",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "adthrive.com",
+   2,
+   {
+    "c": 2
+   }
+  ],
+  [
+   "wonderpush.com",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "newsroom.bi",
+   2,
+   {
+    "c-chain-only": 2
+   }
+  ],
+  [
+   "gitlab.net",
+   1,
+   {
+    "b-csp": 1
+   }
+  ],
+  [
+   "6sense.com",
+   1,
+   {
+    "c-chain-only": 1
+   }
+  ]
+ ],
+ "pairs": [
+  {
+   "page": "task:hacker-news-search",
+   "site": "algolia.com",
+   "host": "c3-de-1.algolia.net",
+   "host_site": "algolia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:hacker-news-search",
+   "site": "algolia.com",
+   "host": "t32-usw-1.algolia.net",
+   "host_site": "algolia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:hacker-news-search",
+   "site": "algolia.com",
+   "host": "uj5wyc0l7x-dsn.algolia.net",
+   "host_site": "algolia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:pypi-package-info",
+   "site": "pypi.org",
+   "host": "2p66nmmycsj3.statuspage.io",
+   "host_site": "statuspage.io",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "pypi.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:pypi-package-info",
+   "site": "pypi.org",
+   "host": "api.github.com",
+   "host_site": "github.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "pypi.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:gitlab-search-projects",
+   "site": "gitlab.com",
+   "host": "new-sentry.gitlab.net",
+   "host_site": "gitlab.net",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "gitlab.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:docker-image-tags",
+   "site": "docker.com",
+   "host": "epsilon.6sense.com",
+   "host_site": "6sense.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "dockerstatic.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:docker-image-tags",
+   "site": "docker.com",
+   "host": "js.zi-scripts.com",
+   "host_site": "zi-scripts.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "dockerstatic.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:docker-image-tags",
+   "site": "docker.com",
+   "host": "siteintercept.qualtrics.com",
+   "host_site": "qualtrics.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "dockerstatic.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:crates-search-packages",
+   "site": "crates.io",
+   "host": "play.rust-lang.org",
+   "host_site": "rust-lang.org",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "crates.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:rubygems-package-info",
+   "site": "rubygems.org",
+   "host": "api.github.com",
+   "host_site": "github.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "rubygems.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:huggingface-search-models",
+   "site": "huggingface.co",
+   "host": "de5282c3ca0c.edge.sdk.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "de5282c3ca0c.edge.sdk.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:hn-search-param-seeded",
+   "site": "algolia.com",
+   "host": "uj5wyc0l7x-2.algolianet.com",
+   "host_site": "algolianet.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:pubmed-search-papers",
+   "site": "nih.gov",
+   "host": "siteintercept.qualtrics.com",
+   "host_site": "qualtrics.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "cdn.ncbi.nlm.nih.gov"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "task:packagist-package-info",
+   "site": "packagist.org",
+   "host": "m58222sh95-2.algolianet.com",
+   "host_site": "algolianet.com",
+   "kind": "c",
+   "csp": "wildcard",
+   "initiators": [
+    "packagist.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:pypi.org",
+   "site": "pypi.org",
+   "host": "2p66nmmycsj3.statuspage.io",
+   "host_site": "statuspage.io",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "pypi.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:poshmark.com",
+   "site": "poshmark.com",
+   "host": "accounts.google.com",
+   "host_site": "google.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "www.gstatic.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:poshmark.com",
+   "site": "poshmark.com",
+   "host": "api.tx4.pw.adn.cloud",
+   "host_site": "adn.cloud",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "d2gjrq7hs8he14.cloudfront.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:poshmark.com",
+   "site": "poshmark.com",
+   "host": "bzrcdn.openai.com",
+   "host_site": "openai.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "d2gjrq7hs8he14.cloudfront.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:hn.algolia.com",
+   "site": "algolia.com",
+   "host": "c3-de-1.algolia.net",
+   "host_site": "algolia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:hn.algolia.com",
+   "site": "algolia.com",
+   "host": "t5-in-1.algolia.net",
+   "host_site": "algolia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:hn.algolia.com",
+   "site": "algolia.com",
+   "host": "uj5wyc0l7x-dsn.algolia.net",
+   "host_site": "algolia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:ted.europa.eu",
+   "site": "europa.eu",
+   "host": "9f484e0e443e.1dee568c.us-west-1.token.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": "wildcard",
+   "initiators": [
+    "9f484e0e443e.1dee568c.us-west-1.token.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:semanticscholar.org",
+   "site": "semanticscholar.org",
+   "host": "api.hubapi.com",
+   "host_site": "hubapi.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "js.hsadspixel.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:semanticscholar.org",
+   "site": "semanticscholar.org",
+   "host": "c09bc9c04079.edge.sdk.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "c09bc9c04079.edge.sdk.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:dailymed.nlm.nih.gov",
+   "site": "nih.gov",
+   "host": "siteintercept.qualtrics.com",
+   "host_site": "qualtrics.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "siteintercept.qualtrics.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:amazon.com",
+   "site": "amazon.com",
+   "host": "1c5c1ecf7303.0b384439.ap-southeast-1.token.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "1c5c1ecf7303.0b384439.ap-southeast-1.token.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:freightos.com",
+   "site": "freightos.com",
+   "host": "api.vadoo.tv",
+   "host_site": "vadoo.tv",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "api.vadoo.tv"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:shop.singtel.com",
+   "site": "singtel.com",
+   "host": "accdn.lpsnmedia.net",
+   "host_site": "lpsnmedia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "shop.singtel.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:shop.singtel.com",
+   "site": "singtel.com",
+   "host": "api.trafficguard.ai",
+   "host_site": "trafficguard.ai",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "shop.singtel.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:shop.singtel.com",
+   "site": "singtel.com",
+   "host": "dc.oracleinfinity.io",
+   "host_site": "oracleinfinity.io",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "shop.singtel.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:mycareersfuture.gov.sg",
+   "site": "mycareersfuture.gov.sg",
+   "host": "s.yimg.com",
+   "host_site": "yimg.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:caniuse.com",
+   "site": "caniuse.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:caniuse.com",
+   "site": "caniuse.com",
+   "host": "www.browserstack.com",
+   "host_site": "browserstack.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "caniuse.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eventbrite.sg",
+   "site": "eventbrite.sg",
+   "host": "api.hubapi.com",
+   "host_site": "hubapi.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "js.hsadspixel.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eventbrite.sg",
+   "site": "eventbrite.sg",
+   "host": "apps.rokt-api.com",
+   "host_site": "rokt-api.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "rkt.eventbrite.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eventbrite.sg",
+   "site": "eventbrite.sg",
+   "host": "bzrcdn.openai.com",
+   "host_site": "openai.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "bzrcdn.openai.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eventbrite.sg",
+   "site": "eventbrite.sg",
+   "host": "cdntranscend.eventbrite.com",
+   "host_site": "eventbrite.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdntranscend.eventbrite.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eventbrite.sg",
+   "site": "eventbrite.sg",
+   "host": "js.zi-scripts.com",
+   "host_site": "zi-scripts.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "js.zi-scripts.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eventbrite.sg",
+   "site": "eventbrite.sg",
+   "host": "pixels.spotify.com",
+   "host_site": "spotify.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pixel.byspotify.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:zillow.com",
+   "site": "zillow.com",
+   "host": "collector-pxhyx10rg3.px-cloud.net",
+   "host_site": "px-cloud.net",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "client.px-cloud.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:fairprice.com.sg",
+   "site": "fairprice.com.sg",
+   "host": "api.link.sg",
+   "host_site": "link.sg",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "media.nedigital.sg"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:fairprice.com.sg",
+   "site": "fairprice.com.sg",
+   "host": "api.sprig.com",
+   "host_site": "sprig.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "media.nedigital.sg"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:fairprice.com.sg",
+   "site": "fairprice.com.sg",
+   "host": "asia.creativecdn.com",
+   "host_site": "creativecdn.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "media.nedigital.sg",
+    "www.fairprice.com.sg"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:fairprice.com.sg",
+   "site": "fairprice.com.sg",
+   "host": "s.yimg.com",
+   "host_site": "yimg.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:desenvolvedor.cvcrm.com.br",
+   "site": "cvcrm.com.br",
+   "host": "cvcrm.smartbase.openclick.ai",
+   "host_site": "openclick.ai",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.readme.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:desenvolvedor.cvcrm.com.br",
+   "site": "cvcrm.com.br",
+   "host": "jnn-pa.googleapis.com",
+   "host_site": "jnn-pa.googleapis.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "www.youtube.com"
+   ],
+   "tenant_host": true
+  },
+  {
+   "page": "home:vuejs.org",
+   "site": "vuejs.org",
+   "host": "media.bitterbrains.com",
+   "host_site": "bitterbrains.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "media.bitterbrains.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:southwest.com",
+   "site": "southwest.com",
+   "host": "aswpapius.com",
+   "host_site": "aswpapius.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.southwest.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:southwest.com",
+   "site": "southwest.com",
+   "host": "geo.privacymanager.io",
+   "host_site": "privacymanager.io",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.southwest.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:southwest.com",
+   "site": "southwest.com",
+   "host": "siteintercept.qualtrics.com",
+   "host_site": "qualtrics.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.southwest.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:sam.gov",
+   "site": "sam.gov",
+   "host": "jnn-pa.googleapis.com",
+   "host_site": "jnn-pa.googleapis.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "www.youtube.com"
+   ],
+   "tenant_host": true
+  },
+  {
+   "page": "home:hts.usitc.gov",
+   "site": "usitc.gov",
+   "host": "gov1.siteintercept.qualtrics.com",
+   "host_site": "qualtrics.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "hts.usitc.gov"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:metacpan.org",
+   "site": "metacpan.org",
+   "host": "perl-ads.perlhacks.com",
+   "host_site": "perlhacks.com",
+   "kind": "c",
+   "csp": "wildcard",
+   "initiators": [
+    "metacpan.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eatigo.com",
+   "site": "eatigo.com",
+   "host": "cdn.myfunnow.com",
+   "host_site": "myfunnow.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.myfunnow.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:eatigo.com",
+   "site": "eatigo.com",
+   "host": "ekr.zdassets.com",
+   "host_site": "zdassets.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.myfunnow.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:instructables.com",
+   "site": "instructables.com",
+   "host": "cdn.contentful.com",
+   "host_site": "contentful.com",
+   "kind": "c-chain-only",
+   "csp": "wildcard",
+   "initiators": [
+    "js-cdn.dynatrace.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:futurepedia.io",
+   "site": "futurepedia.io",
+   "host": "a.plerdy.com",
+   "host_site": "plerdy.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.futurepedia.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:catalog.data.gov",
+   "site": "data.gov",
+   "host": "api.github.com",
+   "host_site": "github.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "catalog.data.gov"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:catalog.data.gov",
+   "site": "data.gov",
+   "host": "ekr.zdassets.com",
+   "host_site": "zdassets.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "catalog.data.gov"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:catalog.data.gov",
+   "site": "data.gov",
+   "host": "gsa-solutionshelp.zendesk.com",
+   "host_site": "zendesk.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "static.zdassets.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:alibaba.com",
+   "site": "alibaba.com",
+   "host": "s.alicdn.com",
+   "host_site": "alicdn.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "aeis.alicdn.com",
+    "s.alicdn.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:bugcrowd.com",
+   "site": "bugcrowd.com",
+   "host": "jnn-pa.googleapis.com",
+   "host_site": "jnn-pa.googleapis.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "www.youtube.com"
+   ],
+   "tenant_host": true
+  },
+  {
+   "page": "home:openlibrary.org",
+   "site": "openlibrary.org",
+   "host": "sink.archive.org",
+   "host_site": "archive.org",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "openlibrary.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:linkedin.com",
+   "site": "linkedin.com",
+   "host": "accounts.google.com",
+   "host_site": "google.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "static.licdn.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:discord.com",
+   "site": "discord.com",
+   "host": "hubspotonwebflow.com",
+   "host_site": "hubspotonwebflow.com",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "discord.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:bing.com",
+   "site": "bing.com",
+   "host": "assets.msn.com",
+   "host_site": "msn.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "assets.msn.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:bing.com",
+   "site": "bing.com",
+   "host": "www.msn.com",
+   "host_site": "msn.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "assets.msn.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:crates.io",
+   "site": "crates.io",
+   "host": "play.rust-lang.org",
+   "host_site": "rust-lang.org",
+   "kind": "b-csp",
+   "csp": "exact",
+   "initiators": [
+    "crates.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:bbcgoodfood.com",
+   "site": "bbcgoodfood.com",
+   "host": "media-api-prod.greenvideo.io",
+   "host_site": "greenvideo.io",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.greenvideo.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:huggingface.co",
+   "site": "huggingface.co",
+   "host": "de5282c3ca0c.edge.sdk.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "de5282c3ca0c.edge.sdk.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:zoominfo.com",
+   "site": "zoominfo.com",
+   "host": "events.navattic.com",
+   "host_site": "navattic.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.zoominfo.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:zoominfo.com",
+   "site": "zoominfo.com",
+   "host": "experience.ninetailed.co",
+   "host_site": "ninetailed.co",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.zoominfo.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:zoominfo.com",
+   "site": "zoominfo.com",
+   "host": "play.vidyard.com",
+   "host_site": "vidyard.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "assets.vidyard.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:icims.com",
+   "site": "icims.com",
+   "host": "bzrcdn.openai.com",
+   "host_site": "openai.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.icims.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:icims.com",
+   "site": "icims.com",
+   "host": "fast.wistia.net",
+   "host_site": "wistia.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.icims.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:sport1.de",
+   "site": "sport1.de",
+   "host": "cdn-adm.pbstck.com",
+   "host_site": "pbstck.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:sport1.de",
+   "site": "sport1.de",
+   "host": "cdn.privacy-mgmt.com",
+   "host_site": "privacy-mgmt.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.privacy-mgmt.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:sport1.de",
+   "site": "sport1.de",
+   "host": "v1.oddsserve.com",
+   "host_site": "oddsserve.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "v1.oddsserve.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:thefinance.sg",
+   "site": "thefinance.sg",
+   "host": "bcp.crwdcntrl.net",
+   "host_site": "crwdcntrl.net",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "tags.crwdcntrl.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:thefinance.sg",
+   "site": "thefinance.sg",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "securepubads.g.doubleclick.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:cnet.com",
+   "site": "cnet.com",
+   "host": "frugalfiestas.com",
+   "host_site": "frugalfiestas.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "frugalfiestas.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:cnet.com",
+   "site": "cnet.com",
+   "host": "gurgle.zdbb.net",
+   "host_site": "zdbb.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:moneyspade.com",
+   "site": "moneyspade.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:twmanga.com",
+   "site": "twmanga.com",
+   "host": "cdn.ampproject.org",
+   "host_site": "ampproject.org",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.ampproject.org"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:info.runsignup.com",
+   "site": "runsignup.com",
+   "host": "bzrcdn.openai.com",
+   "host_site": "openai.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "bzrcdn.openai.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:lapost.com",
+   "site": "lapost.com",
+   "host": "opt.gravitycybertech.com",
+   "host_site": "gravitycybertech.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "opt.gravitycybertech.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:bkn.go.id",
+   "site": "bkn.go.id",
+   "host": "mcs-sg.tiktokv.com",
+   "host_site": "tiktokv.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "sf16-website-login.neutral.ttwstatic.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:bkn.go.id",
+   "site": "bkn.go.id",
+   "host": "mon.tiktokv.com",
+   "host_site": "tiktokv.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "sf16-website-login.neutral.ttwstatic.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:recipetineats.com",
+   "site": "recipetineats.com",
+   "host": "ads.adthrive.com",
+   "host_site": "adthrive.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "ads.adthrive.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:recipetineats.com",
+   "site": "recipetineats.com",
+   "host": "bd.raptivecdn.com",
+   "host_site": "raptivecdn.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "ads.adthrive.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:recipetineats.com",
+   "site": "recipetineats.com",
+   "host": "c01f.app.slickstream.com",
+   "host_site": "slickstream.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "(page code)"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:recipetineats.com",
+   "site": "recipetineats.com",
+   "host": "logger.adthrive.com",
+   "host_site": "adthrive.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "ads.adthrive.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:twz.com",
+   "site": "twz.com",
+   "host": "api.id5-sync.com",
+   "host_site": "id5-sync.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.id5-sync.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:twz.com",
+   "site": "twz.com",
+   "host": "bcp.crwdcntrl.net",
+   "host_site": "crwdcntrl.net",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "tags.crwdcntrl.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:twz.com",
+   "site": "twz.com",
+   "host": "cdn.api.btloader.com",
+   "host_site": "btloader.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "btloader.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:twz.com",
+   "site": "twz.com",
+   "host": "cdn.privacy-mgmt.com",
+   "host_site": "privacy-mgmt.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.privacy-mgmt.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:twz.com",
+   "site": "twz.com",
+   "host": "config.playwire.com",
+   "host_site": "playwire.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.intergient.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:airbnb.co.in",
+   "site": "airbnb.co.in",
+   "host": "www.google.com",
+   "host_site": "google.com",
+   "kind": "c-chain-only",
+   "csp": "wildcard",
+   "initiators": [
+    "d0a7e.airbnb.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:liveramp.com",
+   "site": "liveramp.com",
+   "host": "accounts.finsweet.com",
+   "host_site": "finsweet.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.jsdelivr.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:liveramp.com",
+   "site": "liveramp.com",
+   "host": "api.intellimize.co",
+   "host_site": "intellimize.co",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.intellimize.co"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:liveramp.com",
+   "site": "liveramp.com",
+   "host": "cdn.prod.website-files.com",
+   "host_site": "website-files.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.prod.website-files.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:liveramp.com",
+   "site": "liveramp.com",
+   "host": "fast.wistia.com",
+   "host_site": "wistia.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "fast.wistia.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:liveramp.com",
+   "site": "liveramp.com",
+   "host": "geo.privacymanager.io",
+   "host_site": "privacymanager.io",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "middleware.rampedup.us"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:liveramp.com",
+   "site": "liveramp.com",
+   "host": "global.ketchcdn.com",
+   "host_site": "ketchcdn.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.ketchjs.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:shiningawards.com",
+   "site": "shiningawards.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:orangeclove.com.sg",
+   "site": "orangeclove.com.sg",
+   "host": "api.bird.com",
+   "host_site": "bird.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "embeddables.p.mbirdcdn.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:orangeclove.com.sg",
+   "site": "orangeclove.com.sg",
+   "host": "api.hubapi.com",
+   "host_site": "hubapi.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "js.hsadspixel.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:orangeclove.com.sg",
+   "site": "orangeclove.com.sg",
+   "host": "cdn.by.wonderpush.com",
+   "host_site": "wonderpush.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "embeddables.p.mbirdcdn.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:orangeclove.com.sg",
+   "site": "orangeclove.com.sg",
+   "host": "graph.instagram.com",
+   "host_site": "instagram.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.orangeclove.com.sg"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:orangeclove.com.sg",
+   "site": "orangeclove.com.sg",
+   "host": "measurements-api.wonderpush.com",
+   "host_site": "wonderpush.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.by.wonderpush.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:orangeclove.com.sg",
+   "site": "orangeclove.com.sg",
+   "host": "www.wishpond.com",
+   "host_site": "wishpond.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cdn.wishpond.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:ugr.es",
+   "site": "ugr.es",
+   "host": "api.1millionbot.com",
+   "host_site": "1millionbot.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "chat.1millionbot.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:themoviedb.org",
+   "site": "themoviedb.org",
+   "host": "0692f8bdd7b5.edge.sdk.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "0692f8bdd7b5.edge.sdk.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:ndr.de",
+   "site": "ndr.de",
+   "host": "storage.googleapis.com",
+   "host_site": "storage.googleapis.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "www.ndr.de"
+   ],
+   "tenant_host": true
+  },
+  {
+   "page": "home:corp.kaltura.com",
+   "site": "kaltura.com",
+   "host": "cookie-cdn.cookiepro.com",
+   "host_site": "cookiepro.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cookie-cdn.cookiepro.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:corp.kaltura.com",
+   "site": "kaltura.com",
+   "host": "d766f5c13c54.fb7ef22a.ap-southeast-1.token.awswaf.com",
+   "host_site": "awswaf.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "d766f5c13c54.fb7ef22a.ap-southeast-1.token.awswaf.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:so-net.ne.jp",
+   "site": "so-net.ne.jp",
+   "host": "s.mp.marsflag.com",
+   "host_site": "marsflag.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "ce.mf.marsflag.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:search.seznam.cz",
+   "site": "seznam.cz",
+   "host": "fapi.seznamdiskuze.cz",
+   "host_site": "seznamdiskuze.cz",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "d21-a.sdn.cz"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:search.seznam.cz",
+   "site": "seznam.cz",
+   "host": "v451-a.sdn.cz",
+   "host_site": "sdn.cz",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "d53-a.sdn.cz"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:currently.att.yahoo.com",
+   "site": "yahoo.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "securepubads.g.doubleclick.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:currently.att.yahoo.com",
+   "site": "yahoo.com",
+   "host": "exchange.kueezrtb.com",
+   "host_site": "kueezrtb.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:currently.att.yahoo.com",
+   "site": "yahoo.com",
+   "host": "prebid.cootlogix.com",
+   "host_site": "cootlogix.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:currently.att.yahoo.com",
+   "site": "yahoo.com",
+   "host": "s.yimg.com",
+   "host_site": "yimg.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:currently.att.yahoo.com",
+   "site": "yahoo.com",
+   "host": "tlx.3lift.com",
+   "host_site": "3lift.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:currently.att.yahoo.com",
+   "site": "yahoo.com",
+   "host": "ucm-us.verint-cdn.com",
+   "host_site": "verint-cdn.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "s.yimg.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:24.hu",
+   "site": "24.hu",
+   "host": "cmp.inmobi.com",
+   "host_site": "inmobi.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "cmp.inmobi.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:24.hu",
+   "site": "24.hu",
+   "host": "events.newsroom.bi",
+   "host_site": "newsroom.bi",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "sdk.mrf.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:24.hu",
+   "site": "24.hu",
+   "host": "experiences.newsroom.bi",
+   "host_site": "newsroom.bi",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "sdk.mrf.io"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:toytheater.com",
+   "site": "toytheater.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:spaggiari.eu",
+   "site": "spaggiari.eu",
+   "host": "api-eu1.hubapi.com",
+   "host_site": "hubapi.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "js-eu1.hsadspixel.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:ey.com",
+   "site": "ey.com",
+   "host": "edge.api.brightcove.com",
+   "host_site": "brightcove.com",
+   "kind": "c",
+   "csp": "wildcard",
+   "initiators": [
+    "www.ey.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:monochrome-watches.com",
+   "site": "monochrome-watches.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "securepubads.g.doubleclick.net"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:monochrome-watches.com",
+   "site": "monochrome-watches.com",
+   "host": "www.shareaholic.net",
+   "host_site": "shareaholic.net",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "monochrome-watches.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:nomadette.com",
+   "site": "nomadette.com",
+   "host": "app.yamidoo.ai",
+   "host_site": "yamidoo.ai",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "app.yamidoo.ai"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:ratemyprofessors.com",
+   "site": "ratemyprofessors.com",
+   "host": "d3hb14vkzrxvla.cloudfront.net",
+   "host_site": "d3hb14vkzrxvla.cloudfront.net",
+   "kind": "c-chain-only",
+   "csp": "wildcard",
+   "initiators": [
+    "beacon-v2.helpscout.net"
+   ],
+   "tenant_host": true
+  },
+  {
+   "page": "home:crazyshit.com",
+   "site": "crazyshit.com",
+   "host": "api.sinparty.com",
+   "host_site": "sinparty.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "content.spmediacdn.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:mobizil.com",
+   "site": "mobizil.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:landtransportguru.net",
+   "site": "landtransportguru.net",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:landtransportguru.net",
+   "site": "landtransportguru.net",
+   "host": "jnn-pa.googleapis.com",
+   "host_site": "jnn-pa.googleapis.com",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "www.youtube.com"
+   ],
+   "tenant_host": true
+  },
+  {
+   "page": "home:goodyfeed.com",
+   "site": "goodyfeed.com",
+   "host": "ep1.adtrafficquality.google",
+   "host_site": "adtrafficquality.google",
+   "kind": "c-chain-only",
+   "csp": null,
+   "initiators": [
+    "pagead2.googlesyndication.com"
+   ],
+   "tenant_host": false
+  },
+  {
+   "page": "home:betalist.com",
+   "site": "betalist.com",
+   "host": "www.google.com",
+   "host_site": "google.com",
+   "kind": "c",
+   "csp": null,
+   "initiators": [
+    "betalist.com"
+   ],
+   "tenant_host": false
+  }
+ ]
+}

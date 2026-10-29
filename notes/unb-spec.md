@@ -2775,14 +2775,47 @@ On every call, bound or not:
 
 ### 62.5 Open
 
-- The window length, and how often a client re-checks.
-- Sites that build API hosts at run time, such as regional shards.
-- R4.17's site policy now lists hosts (adopted). The field's encoding is not specified.
-- Whether a failed host check should count as a failed use of the entry.
-- Clients without a browser: they would need a site declaration or a trusted node's check.
+- Settled in 62.8: hosts built at run time, the site policy's encoding, whether a refused call is a failed use, and clients without a browser. Measured in 62.7. What remains is in 62.9.
 - **Evidence still to gather:** what share of routes call a host outside the site's registrable domain, and how many of those each kind of evidence binds. The 35 sites of `sim/rebuild-2026-10-26/` are the natural set, but their records hold page URLs, not the hosts each route calls, so this needs a new run that logs request hosts, CSP headers and well-known files.
 
 ### 62.6 Propagation
 
 Protocol: new R2.27 and R2.28; R2.7 (requests and session values only to bound hosts), R3.17 (a line passes only if its final URL is on a bound host), R3.37 and R4.17 (site policy lists hosts) amended; new `routes.binding_window` (30 epochs, proposed); 00-intro. No Lean theorems: binding is a client check on evidence from outside the contract. Then whitepaper Draft 63 (`CHANGES-v63.md` item 17), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
+
+### 62.7 Measured: which hosts real pages call (29 Oct 2026)
+
+Owner, 29 Oct 2026: "can you measure and fill gaps". `sim/host-binding-2026-10-29/`: 235 pages (the 35 test-task pages of `sim/rebuild-2026-10-26/` and the home pages of the 200 registry sites), each loaded once in headless Chromium, cookieless, with every fetch and XHR logged alongside the script that made it, the CSP and the Related Website Sets file. Query strings were dropped before writing.
+
+- **Pages:** 131 made at least one data call (2xx JSON, at least 300 bytes), and 78 of them called a data host on another registrable domain.
+- **Data hosts:** 41% are on the page's own registrable domain, 18% are telemetry, and 41% are on another domain.
+- **How the other-domain hosts would be bound:**
+  - an exact CSP entry: 13%; a wildcard or scheme source covers 5% more, and binds nothing;
+  - a Related Website Sets file: none (one page served a valid file);
+  - seen, called by the site's own code: 25%;
+  - called only by a third-party script the page loaded: 63%. Of that, 58% are ads, bot checks (AWS WAF), consent managers and chat or video widgets, and 5% are the site's own sister domains (Yahoo `yimg.com`, Alibaba `alicdn.com`, Seznam `sdn.cz`, `eventbrite.sg` via `eventbrite.com`, Bing via `msn.com`; labelled by hand).
+  - Tenants of shared hosts: 4%.
+- **Pages whose data calls all go to bound hosts:**
+
+| Binding allowed | Share |
+|---|---|
+| Same site only | 40% |
+| Plus declarations | 50% |
+| Plus kind (c) from the site's own code | 62% |
+| The same, counting only the site's own data | 96% |
+| Plus kind (c) from any script the page ran | 100% |
+
+### 62.8 Gaps filled (adopted with the measurement)
+
+1. **Third-party scripts** (R2.27(c)). A request seen from any script the page ran binds the host for public calls. It binds the host for signed-in calls only if the site's own code made it: a script served by the site or by a host bound for signed-in calls, or code such a script evaluated. So an ad, a bot check or a widget can never receive the site's session. The site's own data hosts are still bound on 96% of pages.
+2. **Session values** (R2.28). To a host bound only by kind (c), a client sends only the session values the site's page was seen sending to that host.
+3. **Hosts built at call time** (R2.28), such as Algolia's per-app `<app>-dsn.algolia.net`, seen on 6 sites: the concrete host is checked before the call.
+4. **A refused call isn't a failed use** (R2.28). It is never made, so it makes no line and no rating. The client skips the entry for that site until the host is bound.
+5. **Clients without a browser** (new R2.29) bind by kinds (a) and (b). They may accept a kind-(c) binding checked by another node of the same owner (its R1.18 certificate), never another owner's.
+6. **The site policy's host list** (R4.17): at most `routes.site_hosts_max` (64, proposed) exact host names, in lowercase ASCII (IDNA A-labels), each optionally with a path prefix, and no wildcards. This is how the 5% of sister domains get bound for signed-in calls.
+
+### 62.9 Still open
+
+- The window length, `routes.binding_window` (30 epochs, proposed). One load per page can't tell how often sites change their API hosts; it needs repeated loads over weeks.
+- Signed-in pages weren't measured.
+- How a client resolves the script behind eval'd or bundled code (`webpack-internal://` frames), which decides "the site's own code".
 
