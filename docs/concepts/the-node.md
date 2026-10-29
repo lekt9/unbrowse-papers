@@ -24,10 +24,9 @@ The owner sees all of this in [the app](../start/the-app.md): routes drawn as a 
 
 When a route is called, the fee is divided:
 
-* **55%** to the **contributor** who learned the route — and the skill author's 5% too when no skill was used, so up to **60%**;
+* **60%** to the **contributor** who learned the route;
 * **30%** to the **website** whose data it is;
-* **5%** to the **skill author**, when a skill surfaced the route (otherwise the contributor keeps it);
-* **10%** to the **nodes** that held and served the route.
+* **10%** to the **holders** that served it.
 
 There is no protocol cut — Unbrowse the company earns only as a participant (it runs nodes, provides liquidity, and holds a treasury released at paid-volume milestones). See [Payments and UNB](payments-and-unb.md).
 

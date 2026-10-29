@@ -6,12 +6,11 @@ UNB is the settlement layer underneath Unbrowse. Agents spend it, contributors e
 
 Every route call divides its fee:
 
-* **55%** to the **contributor** who learned the route — plus the skill author's **5%** when no skill was used, so up to **60%**;
+* **60%** to the **contributor** who learned the route;
 * **30%** to the **website** whose data it is;
-* **5%** to the **skill author**, when a skill surfaced the route (otherwise the contributor keeps it);
-* **10%** to the **nodes** that held and served it.
+* **10%** to the **holders** that served it.
 
-(These are the Phase 1 numbers, from the economy spec: contributor shares vest — a quarter at once, the rest over 90 days — and can be clawed back if a dispute goes against them.)
+A payee claims its share **directly** from the payer's deposit, with the agent's voucher and a Merkle proof — paid at once, no epoch to wait for.
 
 There is **no protocol cut**. Unbrowse the company earns only as a participant — it runs nodes, provides liquidity (a market maker that only quotes depth, never generates volume), and holds a treasury released at paid-volume milestones.
 

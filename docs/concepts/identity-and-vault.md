@@ -4,7 +4,7 @@
 
 A participant is a **wallet**, not a machine. A node's identity, reputation and admissions travel with its wallet, using the **ERC-8004** identity standard, so one person can run many nodes under one identity and the network treats them as one party.
 
-The node's **root key** is the seed of that identity and of every agent token derived from it. It lives in the OS keystore — the **Keychain** on macOS, the **Credential Manager** on Windows, the **Secret Service** on Linux — or, on a headless Linux box with no keystore, in a file only its user can read. Nobody can freeze or seize an identity, and no role in the contract can touch your funds.
+The node's **root key** is the seed of that identity and of every agent token derived from it. It lives in the OS keystore — the **Keychain** on macOS, the **Credential Manager** on Windows, the **Secret Service** on Linux — or, on a headless Linux box with no keystore, in a file only its user can read. Nobody can freeze or seize an identity, and the settlement contract is immutable — no role can touch your funds.
 
 ### Agent keys
 

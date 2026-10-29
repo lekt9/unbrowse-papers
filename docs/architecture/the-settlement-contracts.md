@@ -1,29 +1,36 @@
-# The settlement contracts
+# The settlement contract
 
-`unbrowse-settlement/` — the on-chain ledger that pays contributors and holders. One contract, `Settlement.sol`, with the money-sensitive arithmetic machine-checked in Lean (`formal/` in the papers repo, dozens of theorems).
+`unbrowse-settlement/` — the on-chain ledger that pays contributors and holders. The canonical contract is **`LeanSettlement`** (the papers' lean design, spec §27): the one the node embeds and deploys. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
+
+> The repo also carries an older `Settlement.sol` (a Phase-1 design with epochs, a poster and a council). It is **superseded** by `LeanSettlement` and kept only for reference. Everything below describes `LeanSettlement`, which is what ships.
 
 ## What it does
 
 Nodes don't settle every call on chain — that would be slow and costly. Instead:
 
-* An agent **deposits** UNB it can spend, and **authorises** its agent key up to a cap and an expiry (`authorizeAgent`).
-* Calls are paid off-chain with **signed vouchers**. A node collects the vouchers it was paid and the poster batches them per **epoch** (`postEpoch`), committing the batch as Merkle roots (`postRoots`).
-* A council **approves** an epoch (`approveEpoch`) after a challenge window; a provably bad epoch can be **voided** (`voidEpoch`).
-* A contributor **claims** what an approved epoch owes it with a Merkle proof (`claim`). The Lean proofs include that a voucher can never be paid twice.
-* Withdrawals are two-step (`requestWithdraw` then `withdraw`) so balances can't be pulled mid-settlement.
+* A payer **deposits** UNB it can spend, and **authorises** its agent key up to a per-epoch cap and an expiry (`authorizeAgent`); it can **revoke** it.
+* Calls are paid off-chain with **running vouchers** the agent signs (EIP-712). Each voucher's `receiptsRoot` covers every receipt line so far, so the latest voucher proves every line before it.
+* A payee **claims directly**: it presents a passed receipt line with its Merkle proof and the agent's voucher signature, and is **paid from the payer's deposit at once**. There are **no epochs to post**, no poster and no council — the epoch is only a clock, for withdrawal delays and unbonding.
+* Withdrawals are two-step and delayed (`requestWithdraw` then `withdraw`), so a payer can't leave ahead of vouchers it has signed; `spendable()` gives route servers the credits net of pending withdrawals.
+
+Each paid call splits **60% to the contributor** who learned the entry, **30% to the website** (held in escrow, released to the domain's bound owner), and **10% to the holders** that served it.
+
+## Stake gates capacity, never earnings
+
+Listing an entry (`listEntry`, `setFee`) and holding a route (`holdRoute`) each lock a **pledge** (`pledge`): a pledge limits **how many** entries an identity may list and how many routes it may hold — it plays **no part in what a claim pays**. Unpledging unbonds over a delay (`requestUnpledge`, `unpledge`, `release`). Everything you earn is yours.
 
 ## What it enforces, and what it doesn't
 
-The contract enforces what it can **see**: only signed, well-formed vouchers within a spender's authorised cap and window are paid, and a claim needs a valid proof against an approved root. It does **not** judge whether a route's *answer* was correct — no one re-runs calls on chain. Bad-but-well-formed data is caught off-chain by callers' checks and ratings, not here. Only **provable fraud** (two conflicting signed statements, or a listed route that contains a credential) forfeits the contributor's pledge, which is burned.
+The contract enforces what it can **see**: a credit moves only against a voucher the payer's agent signed, within the agent's cap and the payer's balance, and a claim needs a valid Merkle proof. It does **not** judge whether a route's *answer* was correct — no one re-runs calls on chain. Bad-but-well-formed data is caught off-chain by callers' checks and ratings.
 
-## No owner
+## No owner, immutable
 
-**No one can mint, freeze or seize anyone's funds** — not the admin, the poster, the council or Unbrowse; the contract has no such power. The roles it names are bounded: the **poster** batches vouchers, the **council** co-signs an epoch and can void a bad one before claims open, an **arbiter** rules on disputes, and an **admin** can only rotate those operational roles and tune bond and challenge sizes — and only through a **7-day timelock**. The split, the 10% network cap, the 30% website cap and the vesting rules are **constants** no role can change.
+`LeanSettlement` is **immutable** — no owner, no council, no admin over funds, and no upgrade. Its parameters (the UNB token, epoch length, pledge floors, unbonding delay) are set once in the constructor and never change. **No one can mint, freeze or seize anyone's funds**, including Unbrowse. The one privileged action is an **immutable, devnet-only** `bindDomain`: on a devnet the admin binds a domain to its owner by hand, which **DNSSEC** replaces on mainnet. It cannot touch a balance.
 
-This is the **Phase 1** contract (it matches the Phase 1 spec and economy §1). The papers' lean design (notes §27) is the mainnet direction: a fully **immutable** contract with no admin and no council, where payees claim directly and nothing is posted per epoch. Today's contract is the pilot step toward it, not that end state — the docs say which is which rather than claim the goal as the present.
+Not yet built in this contract (and noted in its source): the starter pledge and trial credits, the ERC-8004 identity and reputation registries, forfeiture for provable fraud, and the DNSSEC domain proofs.
 
 ## Which chain
 
-The chain sits **under** every node, run by its own validators, not by Unbrowse — today, Arc. Unbrowse runs no server on the settlement path. If the chain were compromised, settlement would be too, and new-route lookups that need a voucher check; calls to routes a node already holds go straight to the site and keep working. The contracts can be redeployed to another chain. (This is stated plainly, not claimed solved.)
+The chain sits **under** every node, run by its own validators, not by Unbrowse — today, Arc. Unbrowse runs no server on the settlement path. If the chain were compromised, settlement would be too, and new-route lookups that need a voucher check; calls to routes a node already holds go straight to the site and keep working. The contract can be redeployed to another chain. (This is stated plainly, not claimed solved.)
 
 Related: [Payments and UNB](../concepts/payments-and-unb.md) · [Decentralised from launch](../concepts/decentralised.md).
