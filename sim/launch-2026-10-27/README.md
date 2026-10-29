@@ -146,6 +146,21 @@ Findings (modelled, on assumed inputs; medians):
 3. Earmarking the whole 41% changes no security, price or handover number (the earmark already kept the 10% off the pool). It distributes about 312M UNB by m48 against 276M, and leaves about 73M undistributed.
 4. Onboarding at 50k a day, if sold at once, cuts the m12 price 21% (copy-only CoC/PfC 4.47 → 3.60) and reaches its cap at about m13. 20k a day halves the price effect.
 
+## Spec §55 (28 Oct 2026): the earmark pays only for judged work
+
+`judged_only` (default off, so every earlier table reproduces): the matched release counts only reviewed reserve bounty rewards, and on buyer-funded parts the earmark pays the match first, within m.
+
+```
+~/.local/bin/uv run sim/launch-2026-10-27/s55.py      # ~30 s
+```
+
+| S51 base, 24 seeds, means | m12 | m24 | m48 | left at m48 |
+|---|---|---|---|---|
+| Every bounty UNB counts (S51) | 12% | 16% | 75% (309M) | 101M |
+| Judged bounties only (S55) | 12% | 12% | 14% (58M) | 352M |
+
+Self-funded $1 part at the 4% pool fee: $1.776 back when buyer parts count (profit $0.776); $0.912 under §55 (loss $0.088). The model has no self-funding buyers, so the S51 row is the honest-buyer case only. Vesting of bounty UNB (§55.1 item 2) is not modelled.
+
 ## Headline (24 seeds; medians for months, CoC/PfC and shock effects, means for bond $)
 
 The grid has the anti-farming deposit on (10% of the bounty, forfeited on rejection). Otherwise: 200 founder seats at B_0 = 10k UNB (floor 2k), bounty 10k UNB, base demand path. **REC** is the recommended combination below. Full grid, as-written grid and every variant: `tables.md` §1, §2, §6.

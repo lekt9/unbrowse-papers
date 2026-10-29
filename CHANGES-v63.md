@@ -42,7 +42,7 @@ Draft 63 carries three owner decisions of the same day: stake backs the market s
 19. **Spec §63: payment points, friction and adoption (adopted in part).** Owner, 29 October 2026: "1 looks good. 2. looks good - whats 3? 4 looks good 5 looks good - take it out".
     - *Rules:*
       - R6.12: capacity grows from claimed clean fees, not vested ones;
-      - new R4.30: sites opt out by a robots group naming `Unbrowse`, with no DNSSEC;
+      - new R4.32: sites opt out by a robots group naming `Unbrowse`, with no DNSSEC;
       - R4.6 and R4.8: burn swaps batched once per epoch, capped at 0.5% of the pool's USDC reserve;
       - `relay.margin` = 10%, proposed;
       - R8.21: no up-front bounty deposit; a rejection costs 10% of the builder's next reward.

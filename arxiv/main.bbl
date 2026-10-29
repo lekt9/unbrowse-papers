@@ -1,4 +1,4 @@
-\begin{thebibliography}{96}
+\begin{thebibliography}{98}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -324,6 +324,13 @@ Elizabeth Lui and Jiahao Sun.
 \newblock Bittensor protocol: The {Bitcoin} in decentralized artificial
   intelligence? {A} critical and empirical analysis, 2025.
 
+\bibitem[Maymounkov and Mazi{\`e}res(2002)]{kademlia}
+Petar Maymounkov and David Mazi{\`e}res.
+\newblock Kademlia: A peer-to-peer information system based on the {XOR}
+  metric.
+\newblock In \emph{Peer-to-Peer Systems: First International Workshop
+  ({IPTPS})}, volume 2429 of \emph{LNCS}, pages 53--65. Springer, 2002.
+
 \bibitem[Merkle(1987)]{merkle1987}
 Ralph~C. Merkle.
 \newblock A digital signature based on a conventional encryption function.
@@ -361,6 +368,12 @@ Nolan Miller, Paul Resnick, and Richard Zeckhauser.
 \newblock \emph{Management Science}, 51\penalty0 (9):\penalty0 1359--1373,
   2005.
 \newblock \doi{10.1287/mnsc.1050.0379}.
+
+\bibitem[Norberg(2014)]{bep42}
+Arvid Norberg.
+\newblock {BEP} 42: {DHT} security extension.
+\newblock BitTorrent Enhancement Proposal, 2014.
+\newblock URL \url{https://www.bittorrent.org/beps/bep_0042.html}.
 
 \bibitem[Nottingham(2019)]{rfc8615}
 Mark Nottingham.

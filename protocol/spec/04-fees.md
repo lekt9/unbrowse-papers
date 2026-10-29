@@ -50,7 +50,7 @@
 
 **R4.17** A verified owner MAY, with `setSitePolicy`, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most {{routes.site_hosts_max:n}} entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with `/`, with no wildcards. The default client honours the floor and the delisting; a delisted route leaves the live set. *(contract stores; client honours)* (whitepaper §11, §17)
 
-**R4.30** A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most {{routes.optout_recheck}} apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). *(client)* (spec §63)
+**R4.32** A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most {{routes.optout_recheck}} apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). *(client)* (spec §63)
 
 *Informative.* Opting out should cost a site nothing, while releasing money to it needs proof of who controls the domain. Only a group naming `Unbrowse` counts here, not the `*` group: a call is made for a user, as a browser makes it. Learning a route also follows the site's robots rules (R2.12).
 
@@ -68,7 +68,7 @@
 
 **R4.23** A failed skill or execute line from a payer with the right pays nothing; from a payer without it, it pays as a passed line. Whether this holds for execute lines is OPEN (owner): the Settlement interface applies R4.22 to every line, while whitepaper §10 makes an execute price payable only for a call that passed. (whitepaper §10, §17)
 
-**R4.24** A payer without the record pays on fetch: every line pays in full, passed or failed. A payer over the cap steps back to pay on fetch, is still served at the listed price, and regains the right once paid lines bring its rate back to the cap or under. The right is never a ban. *(contract)* (A23; spec §38.4 item one)
+**R4.24** A payer without the record pays on fetch: every line pays in full, passed or failed. A payer over the cap steps back to pay on fetch, is still served at the listed price, and regains the right once paid lines bring its rate back to the cap or under. The right is never a ban. It pays by voucher, or by an authorisation at fetch (R4.30). *(contract)* (A23; spec §38.4 item one, §54.1)
 
 **R4.25** Adding passed lines never removes the right, and while a payer holds it, what it avoids is bounded: `f_j·(p − h(p)) ≤ ρ·n_j·p`. *(contract)* (A23; `Unb.passed_lines_keep_right`, `Unb.refund_avoidance_bounded`)
 
@@ -80,7 +80,7 @@
 
 **R4.27** Servers and contributors that apply the gate refuse the refund right to a payer whose estimated false-fail rate is above `τ` = {{refund.false_fail_gate}}, or that has misreported a canary within the suspension period (`rating.canary_penalty`: {{rating.canary_penalty}}); that payer pays on fetch with them. `τ` is a {{refund.false_fail_gate:status}} default. The suspension after a canary misreport is OPEN (owner). *(client)* (spec §47.1 items two and three; Annex B)
 
-**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). OPEN (owner). (spec §47.1 item three; whitepaper §17)
+**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). An authorisation at fetch (R4.30) is a way to do it; whether a server may ask it of a payer that holds the right is OPEN (owner). (spec §47.1 item three, §54.2; whitepaper §17)
 
 **R4.29** The gate is not in the contract. The contract keeps only the cap `ρ` as a backstop: over the cap the payer pays on fetch whatever the estimate, and the gate never grants a right the contract would not. *(contract)* (spec §47.1 item three; A23; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
 
@@ -89,3 +89,9 @@
 *Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1; `UnbLaunch.wash_route_and_server`). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
 
 *Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.
+
+### 4.8 Pay on fetch
+
+**R4.30** A payer MAY pay a line at the moment of fetch with a USDC EIP-3009 `receiveWithAuthorization` it signs from its wallet, naming the Settlement contract as payee and the line's price as value. The serving node submits the authorisation with the line through `payOnFetch`. The contract pulls the USDC, pays the line at once in full under this chapter's split, and counts it in the payer's record as a paid line that can't be marked failed. The authorisation's nonce commits to the entry's content identifier, the payer, the server and a per-fetch value, so it pays for one fetch, and its `validBefore` is at most {{fees.fetch_authorisation}} after signing. The payer needs no deposit. *(contract)* (spec §54.1 item 2)
+
+**R4.31** The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status `402` and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)

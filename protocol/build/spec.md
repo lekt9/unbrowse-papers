@@ -1,10 +1,10 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§51 and §57–§63 (29 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§55 and §57–§63 (29 October 2026; §56 is proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
-**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Whitepaper Draft 63 and the economy paper Draft 50 are frozen history from the day this specification is adopted.
+**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in `papers/` explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in `archive/`.
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 
@@ -46,11 +46,11 @@
 
 **R1.5** A website is the relying party: the controller of the domain a route calls. It posts no bond, needs to do nothing for its routes to be usable, and earns whether or not it has heard of the protocol (§4.4). *(contract)* (whitepaper §11; A11)
 
-**R1.6** An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). *(client)* (whitepaper §10; spec §25.3)
+**R1.6** An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). An ordinary node finds listings by site through the hash table (R7.21) and does not hold the whole registry; index nodes serve intents that name no site. *(client)* (whitepaper §10; spec §25.3, §53.1 item 3)
 
 **R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` (10%), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
 
-**R1.8** The founder holds 51% of supply at launch, keeps the earmark, which moves only as bounty rewards (R9.5), and posts and judges the reserve's bounties in their first phase (12 months). Its calls to the distribution contract are a disclosed trust point, not protocol authority. On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §50.1, §51.1 item 5; whitepaper §17)
+**R1.8** The founder holds 51% of supply at launch, keeps the earmark, which moves only as bounty rewards (R9.5), and posts and judges the reserve's bounties in their first phase (12 months). It makes no call to release earmarked UNB: the Distribution contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §50.1, §51.1 item 5; whitepaper §17)
 
 **R1.9** The rewards reserve holds 20% of supply. It pays bounty rewards and onboarding within their budgets, lends partner bonds, and posts one listing root every 1 hour (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2; whitepaper §7 constitution)
 
@@ -64,9 +64,9 @@
 
 **R1.13** Any wallet will do, and the protocol treats every kind alike: a passkey smart wallet created by the node app (by default a Circle Modular Wallet on Arc), a wallet the person brings, or an embedded wallet created through Privy on the website. No contract, node or route depends on Privy, and a Privy wallet can be exported or replaced. *(client)* (spec §10; whitepaper §13)
 
-**R1.14** Each wallet registers exactly one ERC-8004 identity (an ERC-721 token with its `agentId`) in Arc's Identity Registry. Agents are not registered individually: every call traces from agent key to wallet to identity. (spec §25.4)
+**R1.14** Each wallet registers exactly one ERC-8004 identity (an ERC-721 token with its `agentId`) in Arc's Identity Registry. The token can be transferred, but a bond and a record cannot move with it: a moved identity has left (R6.21). Agents are not registered individually: every call traces from agent key to wallet to identity. (spec §25.4)
 
-**R1.15** The identity's on-chain metadata, set with `setMetadata`, holds its nodes' libp2p peer IDs and addresses under the keys `unbrowse.peerId`, `unbrowse.addrs` and `unbrowse.version`. Its registration file lists, under `services`, each node's libp2p endpoint and optionally an MCP endpoint, and declares `supportedTrust: ["reputation", "crypto-economic"]`. Clients find peers, and the nodes that serve a contributor's entries, from this metadata; there is no bootstrap list. *(client)* (spec §25.4; whitepaper §8, §13)
+**R1.15** The identity's on-chain metadata, set with `setMetadata`, holds its nodes' libp2p peer IDs and addresses under the keys `unbrowse.peerId`, `unbrowse.addrs` and `unbrowse.version`. Its registration file lists, under `services`, each node's libp2p endpoint and optionally an MCP endpoint, and declares `supportedTrust: ["reputation", "crypto-economic"]`. Clients find peers, and the nodes that serve a contributor's entries, from this metadata; there is no bootstrap list. A node joins and admits peers as R7.24 and R7.26 say. *(client)* (spec §25.4; whitepaper §8, §13)
 
 **R1.16** Bonds and deposits are held in the Settlement contract, keyed by `agentId`. Every payout goes to `getAgentWallet(agentId)`. The identity registry holds no money. The protocol does not use ERC-8004's Validation Registry. *(contract)* (spec §25.4; whitepaper §13)
 
@@ -208,14 +208,14 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R2.25** A client passes a description that contains instructions to a model only as quoted data. *(client)* (whitepaper §17 step two)
 
-**R2.26** A new node MAY start from a registry snapshot published by any index node, checked against the posted roots and their leaf lists, and then follow new listings and roots. *(client)* (spec §25.3; whitepaper §10)
+**R2.26** An index node, or any node that wants the whole registry, MAY start from a registry snapshot published by any index node, checked against the posted roots and their leaf lists, and then follow new listings and roots. An ordinary node needs no snapshot: it finds listings by site (R7.21). *(client)* (spec §25.3, §53.1 item 3; whitepaper §10)
 
 
 ## 3. Calling and paying
 
 ### 3.1 Finding an entry
 
-**R3.1** An agent with an intent tries, in order: its own cache and its own routes; the shared registry, through candidate selection (R3.3); and its own browser, through the node. A route learned in the browser is listed as a new entry (R2.15). *(client)* (whitepaper §3, §10)
+**R3.1** An agent with an intent tries, in order: its own cache and its own routes; the listings for the intent's site, found through the hash table (R7.21), or an index node when the intent names no site, through candidate selection (R3.3); and its own browser, through the node. A route learned in the browser is listed as a new entry (R2.15). *(client)* (whitepaper §3, §10)
 
 **R3.2** Candidate selection runs in four stages: scope (domain or URL match), recall (BM25 and embeddings, merged by reciprocal rank fusion, over routes and skills), rank (the energy score of A9) and tie-break (a judge model, only when the top candidates are close). Candidates below a confidence threshold are dropped. The ranking function is part of this specification and is versioned, so two clients holding the same registry and the same intent rank the same way. *(client)* (whitepaper §10)
 
@@ -227,7 +227,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R3.6** An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is chosen. *(client)* (A8, A18; spec §33.2)
 
-**R3.7** A client that queries an index node treats it as untrusted: every candidate MUST come with its signed listing and its proof against a posted root, and the client re-ranks the top candidates itself with the reputation and prices it reads. Querying a second index node, or checking a root's leaf list, catches omissions. *(client)* (whitepaper §10)
+**R3.7** A client that queries an index node treats it as untrusted: every candidate MUST come with its signed listing and its proof against a posted root, and the client re-ranks the top candidates itself with the reputation and prices it reads. Querying a second index node, or checking a root's leaf list, catches omissions. The same holds for a site's providers (R7.21). *(client)* (whitepaper §10; spec §53.1 item 2)
 
 **R3.8** Among the entries of one route, the default pick follows the weighted pass rate with an incumbent prior, never volume or pick share. *(client)* (A8; spec §47.1 item seven)
 
@@ -241,7 +241,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R3.9** The client reads an entry's content identifier from the contributor-signed listing, checked against a posted root, never from the node that serves the body. It fetches the body from the entry's server (R7.1), checks its hash, and discards a body that does not match. If the server sends no body, the try is a failed use and the client tries the next entry (R3.19, R7.9). *(client)* (whitepaper §6; spec §51.1 items 1 and 3)
 
-**R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or pays on fetch, and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3; whitepaper §10)
+**R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or signs a pay-on-fetch authorisation (R4.30), and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3, §54.1; whitepaper §10)
 
 **R3.11** A server releases a body only against a voucher that covers the fee at the price the entry's schedule gives that payer. Before releasing, it checks through any Arc RPC that the payer has a funded deposit, no pending withdrawal that would empty it, and an authorised, unexpired, unrevoked agent key, and whether the payer holds the refund right (R4.21). *(client)* (whitepaper §10, §17 step five)
 
@@ -356,7 +356,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R4.17** A verified owner MAY, with `setSitePolicy`, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most 64 entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with `/`, with no wildcards. The default client honours the floor and the delisting; a delisted route leaves the live set. *(contract stores; client honours)* (whitepaper §11, §17)
 
-**R4.30** A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most 1 epoch apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). *(client)* (spec §63)
+**R4.32** A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most 1 epoch apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). *(client)* (spec §63)
 
 *Informative.* Opting out should cost a site nothing, while releasing money to it needs proof of who controls the domain. Only a group naming `Unbrowse` counts here, not the `*` group: a call is made for a user, as a browser makes it. Learning a route also follows the site's robots rules (R2.12).
 
@@ -374,7 +374,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R4.23** A failed skill or execute line from a payer with the right pays nothing; from a payer without it, it pays as a passed line. Whether this holds for execute lines is OPEN (owner): the Settlement interface applies R4.22 to every line, while whitepaper §10 makes an execute price payable only for a call that passed. (whitepaper §10, §17)
 
-**R4.24** A payer without the record pays on fetch: every line pays in full, passed or failed. A payer over the cap steps back to pay on fetch, is still served at the listed price, and regains the right once paid lines bring its rate back to the cap or under. The right is never a ban. *(contract)* (A23; spec §38.4 item one)
+**R4.24** A payer without the record pays on fetch: every line pays in full, passed or failed. A payer over the cap steps back to pay on fetch, is still served at the listed price, and regains the right once paid lines bring its rate back to the cap or under. The right is never a ban. It pays by voucher, or by an authorisation at fetch (R4.30). *(contract)* (A23; spec §38.4 item one, §54.1)
 
 **R4.25** Adding passed lines never removes the right, and while a payer holds it, what it avoids is bounded: `f_j·(p − h(p)) ≤ ρ·n_j·p`. *(contract)* (A23; `Unb.passed_lines_keep_right`, `Unb.refund_avoidance_bounded`)
 
@@ -386,7 +386,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R4.27** Servers and contributors that apply the gate refuse the refund right to a payer whose estimated false-fail rate is above `τ` = 10%, or that has misreported a canary within the suspension period (`rating.canary_penalty`: not set); that payer pays on fetch with them. `τ` is a client default. The suspension after a canary misreport is OPEN (owner). *(client)* (spec §47.1 items two and three; Annex B)
 
-**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). OPEN (owner). (spec §47.1 item three; whitepaper §17)
+**R4.28** How a server or contributor that applies the gate makes a payer that holds the contract's right pay on fetch is not specified: the contract applies only `R(j)` at claim time (R4.21). An authorisation at fetch (R4.30) is a way to do it; whether a server may ask it of a payer that holds the right is OPEN (owner). (spec §47.1 item three, §54.2; whitepaper §17)
 
 **R4.29** The gate is not in the contract. The contract keeps only the cap `ρ` as a backstop: over the cap the payer pays on fetch whatever the estimate, and the gate never grants a right the contract would not. *(contract)* (spec §47.1 item three; A23; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
 
@@ -395,6 +395,12 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 *Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1; `UnbLaunch.wash_route_and_server`). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
 
 *Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.
+
+### 4.8 Pay on fetch
+
+**R4.30** A payer MAY pay a line at the moment of fetch with a USDC EIP-3009 `receiveWithAuthorization` it signs from its wallet, naming the Settlement contract as payee and the line's price as value. The serving node submits the authorisation with the line through `payOnFetch`. The contract pulls the USDC, pays the line at once in full under this chapter's split, and counts it in the payer's record as a paid line that can't be marked failed. The authorisation's nonce commits to the entry's content identifier, the payer, the server and a per-fetch value, so it pays for one fetch, and its `validBefore` is at most 1 epoch after signing. The payer needs no deposit. *(contract)* (spec §54.1 item 2)
+
+**R4.31** The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status `402` and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)
 
 
 ## 5. Reports, ratings and ranking
@@ -558,29 +564,44 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R6.19** The write fees for a claim batch come out of that batch's payout; what the payout does not cover waits for the next batch. A wallet with an empty deposit can therefore claim, and its first batch pays its first write fees. *(contract)* (whitepaper §10, A18; `Unb.fee_from_payout_conserves`)
 
+### 6.7 A moved identity
+
+**R6.21** The Settlement contract records the owner of a wallet's identity token, `ownerOf(agentId)`, the first time the wallet posts bond, lists, pays or claims. It checks the owner on every bond, listing-root, claim and payout write. If the owner differs from the recorded one, the identity has moved and the wallet has left (R6.14):
+- its entries stop being live;
+- its filled bond and withheld UNB unbond over 30 epochs and return to the recorded owner;
+- its claims and bounty UNB still vesting vest to the recorded owner, and a fraud proof before they vest still forfeits them (R6.16);
+- nothing of its record passes to the new owner: not its clean fees `V_a` or the capacity above `K_0` they bought (R6.12), its refund right (R4.20), its rating weight (R5.4) or its delivery record (R8.22). The new owner starts as a new wallet and fills a bond at the current price.
+
+Clients check the owner before ranking an entry. Changing the identity's agent wallet without a change of owner is key rotation and moves nothing. *(contract, client)* (spec §55.1 item 1)
+
+*Informative.* An identity is an ERC-721 token (R1.14), so without this rule a bonded wallet with a good record could be sold, and with it the right to work without paying the join price (R6.5). An owner can still let someone else run its nodes; that operator's fraud burns the owner's bond.
+
 
 ## 7. Serving
 
-Serving is a market, like listing. Each entry is served by its contributor, or by hosts the contributor chooses, and an entry that serves nothing loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, superseding the holder sets of spec §25, §38.4 and §50.2).
+Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines of its own (spec §52.1 item 5).
 
 | Term | Meaning |
 |---|---|
-| Server | The node that serves an entry's body to a payer: one of the contributor's own nodes, or a host the contributor names. |
-| Host | A node other than the contributor's that a contributor names to serve its entries (R7.3). |
+| Server | The node that serves an entry's body to a payer: the contributor's own node, a host it names, or a seeder. |
+| Seeder | A node that holds an entry's body it fetched before and advertises itself as a provider of it (R7.18). |
+| Provider record | A signed record in the nodes' distributed hash table saying a node holds a body, by content identifier, or holds listings for a site (R7.21). |
+| Site key | `/unbrowse/site/<registrable domain>`: the hash-table key under which nodes advertise a site's listings. |
+| Peer | One node in the hash table, with its own libp2p peer ID and position. One identity may run several (R7.22). |
 | Dark entry | An entry that was tried in an epoch and served no body in it. |
 | Off the ranking | Skipped by every client for picks, defaults and exploration, while staying listed. |
 
 ### 7.1 Who serves
 
-**R7.1** Each entry is served by its contributor's nodes, found from the contributor's identity metadata (R1.15), or by hosts the contributor names. No node is assigned routes, nothing is re-dealt, and no key is split. *(client)* (spec §51.1 item 1)
+**R7.1** Any node that holds an entry's body MAY serve it: the contributor's nodes, found from the contributor's identity metadata (R1.15), a host the contributor names, or a seeder (R7.18). No node is assigned routes, nothing is re-dealt, and no key is split. *(client)* (spec §51.1 item 1, §52.1 item 1)
 
 **R7.2** Removed (spec §51). It fixed a node's ring position; there is no ring.
 
-**R7.3** A contributor MAY name hosts to serve its entries. Whether a host other than the contributor needs a bond or a record, and how a contributor names it (a signed host list in the listing is proposed), are OPEN (owner) (`hosts.rule`: not set). Until then a host is paid as a server (R7.6) and its failures count against the entry it serves (R7.11). *(client)* (spec §51.3)
+**R7.3** A host or seeder needs no bond and no record to serve, because it cannot alter what it serves (R7.19). It is paid as a server (R7.6), and a provider that answers nothing is dropped from that entry's providers (R7.20). *(client)* (spec §52.1 items 2 and 4; settles spec §51.3)
 
 **R7.4** The server sees which body a payer fetches. A client MAY fetch through a relay or an index node standing in between. How that is done is OPEN (owner) (`privacy.relay`: not set). *(client)* (spec §51.3)
 
-**R7.5** A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right; or against pay on fetch for a payer without the right. *(client)* (spec §51.1 item 1; whitepaper §6, §10)
+**R7.5** A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether it holds the refund right; or against a pay-on-fetch authorisation (R4.30), which the server submits before it releases the body. *(client)* (spec §51.1 item 1, §54.1; whitepaper §6, §10)
 
 **R7.6** The node that served a passed line is paid 5% of its fee (R4.3). On a failed line from a payer with the refund right that share is burned and nobody is paid (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser. (spec §51.1 item 2; `UnbLaunch.failed_line_pays_nobody`)
 
@@ -592,7 +613,7 @@ Serving is a market, like listing. Each entry is served by its contributor, or b
 
 ### 7.3 Finding a server
 
-**R7.9** A client asks an entry's server for the body. If no body comes, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
+**R7.9** A client finds a site's listings through the hash table (R7.21) and an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 item 3)
 
 **R7.10** Removed (spec §51). It specified a hash table of nodes caching encrypted bodies; there is no holder lookup.
 
@@ -623,6 +644,34 @@ Serving is a market, like listing. Each entry is served by its contributor, or b
 **R7.15** The protocol does not promise secrecy. Encryption at rest is not a protocol rule. A paid fetch shows the body, and a payer can pass on a body it paid for, so what one leak shows is what one paid fetch shows. A copy is a later listing: it loses ties to the earliest listing (R2.18, R5.17) and has to work better to be picked. (spec §45.3, §51.3; whitepaper §10)
 
 *Informative.* Under the superseded holder sets any three holders of a set could also rebuild a key and publish a body; that layer bought no real secrecy (spec §45, §51). The Lean seat model (`UnbSeats` in `formal/`) stays in the repository as history and no longer describes the design.
+
+### 7.8 Peer-to-peer storage
+
+**R7.18** A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for 2 epochs and refreshed every epoch; a lookup returns at most 20 providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. *(client)* (spec §26, §52.1 item 1)
+
+**R7.19** A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it. *(client)* (spec §52.1 item 2)
+
+**R7.20** A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. *(client)* (spec §52.1 item 4)
+
+*Informative.* The network runs no infrastructure of its own. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2)
+
+### 7.9 Finding peers and sites
+
+**R7.21** Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, MAY publish a provider record under the site's key, `/unbrowse/site/<registrable domain>`, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (R3.2). *(client)* (spec §53.1 items 2 and 3)
+
+**R7.22** A peer is a node, not a wallet. One identity MAY run up to 16 nodes, each with its own peer ID, position, routing table and connections, all listed in the identity's metadata (R1.15). They share the identity's reputation, bond and payouts, and any of them MAY serve the identity's entries (R7.1). *(client)* (spec §53.1 item 1)
+
+**R7.23** The hash table is Kademlia under the protocol name `/unbrowse/kad/1.0.0`, with bucket size and replication 20 and 3 queries in flight per lookup. Lookups run over disjoint paths. A node in light mode, or one that cannot be reached from outside, runs the table in client mode: it queries, stores no records and answers no queries. Nodes behind home routers are reached through circuit relays and hole punching. *(client)* (spec §53.1 items 7 and 8)
+
+**R7.24** A node joins by dialling the peers it saved when it last ran. Only when none answers does it read the identities' metadata on chain (R1.15) and dial registered nodes from it; there is no bootstrap list. After the first contact it looks up its own position, and each reply and each inbound query names more peers. *(client)* (spec §53.1 item 4)
+
+**R7.25** A node's position in the table is `SHA-256(peer ID)`. Its first 16 bits MUST equal those of `H(agentId ‖ registration block hash ‖ i)`, where `i` is the node's index below 16 and the block is the one that registered the identity. A node grinds its key once to meet this. Aiming a position at a chosen key then takes new identity registrations, each a paid write, and moving a node's position takes a new identity. *(client)* (spec §53.1 item 5)
+
+**R7.26** A peer enters a routing table, and its provider records are kept, only if its handshake proves it holds the key behind its peer ID, it names its `agentId`, that identity's metadata lists the peer ID (R1.15), and its position meets R7.25. A node caches the result for an epoch. A peer that fails MAY still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond. *(client)* (spec §53.1 item 6)
+
+**R7.27** The table gives hints. A seeker that finds no provider for a site, or no listing that checks, falls back to an index node (R3.7) and then to the browser, which relearns the route (R7.17). *(client)* (spec §53.2)
+
+*Informative.* BitTorrent's DHT has no search either: a client looks up an exact key, the infohash, and the table returns the peers holding it. The site plays the infohash here, because an agent almost always names the site it wants, and ranking by meaning runs on the seeker's own node over one site's listings. No node holds the whole map, so storage grows with what a node holds and uses. R7.25 is BitTorrent's `BEP 42`, which binds a node's ID to its IP address, with the identity's registration in place of the address: without it, a peer ID costs nothing and grinding tens of thousands of keys, seconds of work, puts one among the closest peers to any site's key, where it can hide that site's providers. (spec §53)
 
 
 ## 8. Bounties
@@ -660,9 +709,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.9** The UNB bought is split: 90% to the builder, 5% to the platform, and the remainder, at least 5% of `x`, burned. In integers: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
 
-**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold. A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
+**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
 
-**R8.11** Whether a builder's bounty UNB vests over the claim vesting window (14 epochs) like a claim is OPEN (owner). Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). (whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives beyond its bond vests for 14 epochs, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and an earmark release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
 
 **R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
 
@@ -676,9 +725,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
 
-**R8.17** For each paid part, the reserve adds a match `M = ⌊m·x⌋` to the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. *(contract)* (spec §42.4; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the founder's earmark while the earmark lasts, then from the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
 
-**R8.18** `m` MUST NOT exceed the burn share of R8.9. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
+**R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
 
 **R8.19** Matches paid in one epoch MUST NOT exceed the match budget not set. Matches are granted in payout order until the budget is reached, and a part paid after that gets no match. The budget is OPEN (owner). *(contract)* (spec §42.3; whitepaper A22)
 
@@ -741,9 +790,11 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.7** The founder's personal stake comes from the team share of the treasury and vests as the treasury does (R9.12). How the treasury divides between team and investors is a cap-table matter, not a protocol rule. (spec §50.1; `UnbLaunch.own_released_le_vested`)
 
-**R9.8** Earmarked UNB is released to indexers only against delivered bounties, never on a clock: 1 UNB for each UNB of bounty reward an indexer delivers. *(contract)* (spec §49.1; `UnbLaunch.demandRelease`)
+**R9.8** Earmarked UNB is released to indexers only against judged work, never on a clock: 1 UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the earmark pays only the match (R8.17), within `m ≤ b` (R8.18). The Distribution contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
 
-**R9.9** Which delivered bounties count for R9.8 (reserve bounties, buyer-funded parts or both), and whether the Distribution contract ties each release to a recorded payout or leaves the founder to call it, are OPEN (owner). (spec §49.1)
+**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the earmark moves only as matches. Whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.earmark_after_phase1`: not set). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+
+*Informative.* In the launch simulation the earmark distributes about as fast as before through the first phase and slowly after it; most of it is left after four years (spec §55.2, modelled).
 
 ### 9.4 Genesis seats
 
@@ -759,7 +810,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
+**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the earmark is spent (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, 20% of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_outflow_le_fifth`, `UnbLaunch.reserve_rewards_le_reserve`)
 
@@ -861,7 +912,6 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 | Term | Meaning |
 |---|---|
-| Hosted browser | Unbrowse's hosted product, sold in dollars. |
 | Pilot | The closed testnet run of the whole protocol before the token. |
 | Named operators | The node runners admitted to the pilot, each known to Unbrowse and listed in the pilot's published report. |
 | Outside wallet | A paying wallet that neither the founder, Unbrowse nor any named operator runs or funds. |
@@ -869,9 +919,9 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 ### 11.1 Phases
 
-**R11.1** The network starts in four phases, in this order: the hosted browser; the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1; whitepaper §18)
+**R11.1** The network starts in three phases, in this order: the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1)
 
-**R11.2** The hosted browser is the outer layer and the first revenue, sold in dollars. Its customers' prices do not depend on UNB. It MAY buy route details from the network like any payer, and is one of the pilot's payers. (spec §38.4; whitepaper §17, §18)
+**R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
 **R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the earmark and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
 
@@ -881,7 +931,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.6** At token launch the following MUST be disclosed: the founder's allocation and its earmark; its locked liquidity position; its routes and the entries it serves; and any purchase of UNB by the founder. (whitepaper §17)
 
-**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against delivered bounties (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
+**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
 ### 11.2 Token gates
 
@@ -914,12 +964,12 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.12** Early on, one operator, the founder included, MAY list and serve most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)
 
-**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3; whitepaper §12, §17)
+**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1; whitepaper §12, §17)
 
 - sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
 - holder of the earmark, which moves only as bounty rewards (R9.5);
 - launch liquidity provider of the only pool (R9.4);
-- caller of the Distribution contract, whose calls are a disclosed trust point and not a protocol authority (R9.9).
+- judge of the work that releases the earmark, since only reviewed reserve bounties release it at the full rate (R9.8).
 
 **R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)
 
@@ -941,7 +991,8 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `allocation.founder_own` | 0% | launch | 2026-10-28 | spec §50.1 item 1 | founder's own stake inside the 51% (its personal stake comes from the team share of the treasury) |
 | `allocation.reserve` | 20% | constant | 2026-10-24 | spec §48.1, §49.1a | rewards reserve: bounty rewards, onboarding |
 | `allocation.treasury` | 29% | launch | 2026-10-28 | spec §49.1a | treasury and investors, team share included |
-| `allocation.earmark_release` | 1 | proposed | 2026-10-28 | spec §49.1 | earmarked UNB released to an indexer per UNB of bounty reward it delivers (the launch simulation's matched schedule, sim/launch-2026-10-27 README; adopted with §49's recommended set) |
+| `allocation.earmark_release` | 1 | proposed | 2026-10-28 | spec §49.1, §55.1 item 3 | earmarked UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the earmark pays only their match) |
+| `allocation.earmark_after_phase1` | not set | open | 2026-10-28 | spec §55.3 | whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group; without them about 352M of the 410M earmarked UNB is left at month 48 (modelled) |
 | `treasury.cliff` | 12 months | constant | 2026-10-26 | spec §38, A24 | nothing vests before the cliff |
 | `treasury.linear` | 36 months | constant | 2026-10-26 | spec §38, A24 | then linear over this many months |
 | `time.epoch` | 24 hours | launch | 2026-10-19 | spec §26 | one epoch; timing only |
@@ -956,6 +1007,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `fees.skill_platform` | 5% | constant | 2026-10-24 | spec §33 | skill call and execute price: platform |
 | `fees.smallest_unit` | $0.000001 | constant | 2026-10-27 | spec §41 | USDC's smallest unit; the only price floor |
 | `fees.suggested_detail` | $0.01 | client | 2026-10-27 | spec §41 | client's suggested detail-fee price; each contributor sets its own |
+| `fees.fetch_authorisation` | 1 epoch | proposed | 2026-10-28 | spec §54 | longest a pay-on-fetch USDC authorisation stays valid after signing (its validBefore) |
 | `fees.burn_batch_max_share` | 0.5% | proposed | 2026-10-29 | spec §63 | most of the pool's USDC reserve one burnBatch swaps (R4.6); the rest waits for the next epoch |
 | `refund.min_lines` | 20 | proposed | 2026-10-26 | spec §38, A23 | paid lines a payer needs for the refund right |
 | `refund.min_sites` | 3 | proposed | 2026-10-26 | spec §38, A23 | distinct sites among them |
@@ -999,7 +1051,13 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `liveness.penalty_cap` | 32 epochs | launch | 2026-10-28 | spec §51.1 item 3 (the §38.4, §50.2 schedule, now on entries) | longest time an entry that served nothing stays off the ranking (1, 2, 4 … doubling to this) |
 | `liveness.detection_lag` | 1 epoch | client | 2026-10-28 | spec §51.1 item 3, §51.3 | epochs before an entry that served nothing is off the ranking; the model assumes the next epoch, the pilot measures it |
 | `liveness.reports` | not set | open | 2026-10-28 | spec §51.3 | who reports that an entry served nothing, and how many payers' reports it takes |
-| `hosts.rule` | not set | open | 2026-10-28 | spec §51.3 | whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing is proposed) |
+| `serving.provider_record` | 2 epochs | launch | 2026-10-28 | spec §26, §52.1 item 1 | a seeder's signed provider record stays valid this long; refreshed every epoch |
+| `serving.max_providers` | 20 | launch | 2026-10-28 | spec §26, §52.1 item 1 | providers a hash-table lookup returns, at most |
+| `dht.k` | 20 | proposed | 2026-10-28 | spec §53.1 item 8 | Kademlia bucket size, and the number of closest peers that keep each provider record |
+| `dht.alpha` | 3 | client | 2026-10-28 | spec §53.1 item 8 | queries a lookup keeps in flight |
+| `dht.position_bits` | 16 | proposed | 2026-10-28 | spec §53.1 item 5 | leading bits of a node's table position that its identity's registration fixes |
+| `dht.nodes_per_identity` | 16 | proposed | 2026-10-28 | spec §53.1 items 1 and 5 | nodes, each with its own peer ID and position, one identity may run |
+| `dht.listing_sources` | 2 | client | 2026-10-28 | spec §53.1 item 2 | providers of distinct identities a seeker fetches a site's listings from |
 | `privacy.relay` | not set | open | 2026-10-28 | spec §51.3 | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) |
 | `bounty.builder` | 90% | proposed | 2026-10-27 | spec §42 | bounty payout: builder |
 | `bounty.burn` | 5% | proposed | 2026-10-27 | spec §42 | bounty payout: burned |
@@ -1037,7 +1095,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `listing.reserve_root_interval` | 1 hour | launch | 2026-10-26 | spec §38.2, Annex B | the rewards reserve posts one listing root this often |
 | `routes.description_max` | not set | open | 2026-10-19 | spec §25.3, Annex B | description length limit, published with the ranking function |
 | `routes.binding_window` | 30 epochs | proposed | 2026-10-29 | spec §62 | how long a host binding seen by the client's own browser holds before it is re-checked (R2.27) |
-| `routes.optout_recheck` | 1 epoch | proposed | 2026-10-29 | spec §63 | most time between a client's reads of a host's robots rules for the Unbrowse token (R4.30) |
+| `routes.optout_recheck` | 1 epoch | proposed | 2026-10-29 | spec §63 | most time between a client's reads of a host's robots rules for the Unbrowse token (R4.32) |
 | `routes.site_hosts_max` | 64 | proposed | 2026-10-29 | spec §62 | most hosts a site's policy may list (R4.17) |
 | `escrow.wait` | not set | open | 2026-10-20 | spec A11, §27.8, Annex B | waiting period before a claimed domain's escrow is released to its wallet |
 | `escrow.unclaimed` | not set | open | 2026-10-20 | spec Annex B | what happens to site escrow that is never claimed |
@@ -1087,6 +1145,7 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | Parameter | What it is | Decided in |
 |---|---|---|
 | `supply.decimals` | UNB decimals | spec Annex B |
+| `allocation.earmark_after_phase1` | whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group; without them about 352M of the 410M earmarked UNB is left at month 48 (modelled) | spec §55.3 |
 | `rating.rebuttal_window` | window for the shape-hash rebuttal (the simulation used 6 hours) | spec §47.1 item 4 |
 | `rating.escalation_start` | starting escalation bond for a re-run | spec §47.1 item 6 |
 | `rating.canary_penalty` | how long a payer that misreports a canary has its rating weight cut and is refused the refund right | spec §47.1, Annex B |
@@ -1096,7 +1155,6 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `ranking.evidence_cap` | cap on an entry's weighted uses in its pass rate (the simulation used 10) | spec A8 |
 | `bond.resize` | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides | spec §51.3 |
 | `liveness.reports` | who reports that an entry served nothing, and how many payers' reports it takes | spec §51.3 |
-| `hosts.rule` | whether hosts other than the contributor need a bond or a record, and how a contributor names them (a signed host list in the listing is proposed) | spec §51.3 |
 | `privacy.relay` | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) | spec §51.3 |
 | `bounty.match_daily` | daily match budget | spec §42.3 |
 | `bounty.deadline_range` | bounty deadline range | spec §42.3 |
@@ -1124,9 +1182,10 @@ Onboarding at 20,000 UNB per epoch, under the same lifetime cap of 20,000,000 UN
 
 *Informative.* These explain this specification; none of them is a source of rules (R0.1).
 
-- **The proposal paper**, "On Indexing the Entire Internet for Agents" (`src/proposal.html`): the case for the design, for a general reader.
-- **The economy paper**, "The UNB Economy", Draft 49 (`src/economy.html`): the token's jobs and the market. Frozen from the day this specification is adopted.
-- **The whitepaper**, "A Drop-in Browser for Agents, and a Shared Map of the Web's Internal APIs", Draft 63 (`src/whitepaper.html`): the design with its reasons, evidence, annexes and history. Frozen from the day this specification is adopted.
+- **The whitepaper**, "On Indexing the Entire Internet's APIs for Agents" (`papers/whitepaper.md`): the case and the mechanism.
+- **The economy companion** (`papers/economy.md`): the two currencies, bounties, the bond, allocation and launch.
+- **The selection companion** (`papers/selection.md`): ranking, serving, liveness and the checks that keep the map true.
+- **Frozen history** (`archive/`): whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026.
 - **The arXiv paper**, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (`arxiv/main.tex`).
 - **`formal/`**: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (`formal/README.md`).
 - **`sim/`**: the simulations behind the values marked as modelled, among them the launch simulation (`sim/launch-2026-10-27/`) and the rating simulation (`sim/rating-2026-10-27/`).
