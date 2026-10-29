@@ -97,3 +97,24 @@ Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets olde
 3. **15-epoch batching gains nothing under either reading,** because the previous batch is still in the 14-epoch window when the next one arrives.
 4. **Side effect:** while a batcher's window is empty, its bond leaves `φ̄`'s denominator, which lowers the other wallets' targets a little (11.4% to 9.5%). That saves the others less than it costs the batcher.
 
+## Exploration on every route (spec §61; `run_explore.py`, `tables-explore.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_explore.py    # 7 scenarios x 6 seeds
+```
+
+- **Modes:**
+  - "gaps": exploration only where the default passed nothing the epoch before (the rule §61 replaces);
+  - "all": `explore` of every route's picks goes to unverified entries with fewer than `verified_uses` uses (adopted in §61, and what every table above assumed);
+  - "none".
+- **Better entrant:** an entry listed after day 0 whose pass rate beats its route's default by more than δ when it lists.
+
+| | gaps only | challenge 5% (adopted) | 5%, up to 300 uses |
+|---|---|---|---|
+| Better entrants that took the default within 60 days | 0% | 33% | 43% |
+| Routes whose default is the best entry, day 365 | 67% | 77% | 87% |
+| Failed calls, last 90 days | 11.0% | 9.2% | 9.4% |
+| Original builders' fees on copied routes | 96.6% | 95.6% | 91.0% |
+
+Gaps-only exploration is the same as none: on a route with a working default, a better entrant never got the evidence to switch.
+

@@ -37,6 +37,12 @@ class Params:
     window: int = 14            # vesting window, epochs
     withheld_share: float = 0.5
     explore: float = 0.05
+    # Where exploration picks go (spec §61): "all" gives `explore` of every
+    # route's picks to unverified entries (fewer than `verified_uses` uses), the
+    # §61 rule and what every earlier table assumed; "gaps" only where the
+    # default passed nothing the epoch before (the rule §61 replaces); "none".
+    explore_mode: str = "all"
+    verified_uses: int = 30
     delta: float = 0.02
     # Bond price (spec §58): "fixed" keeps B at the floor (the §57 runs);
     # otherwise B follows R6.4 and each wallet's target uses
@@ -96,6 +102,7 @@ class Entry:
     passes: int = 0
     uses: int = 0
     copy_of: int = -1
+    passes_yday: int = 1
 
 
 def wilson_lb(p, n, z=1.6448536269514722):
@@ -123,6 +130,7 @@ def run(p: Params):
     wallets, routes, defaults = [], [[] for _ in range(p.routes)], [None] * p.routes
     price = [p.bond if p.bond_mode == "fixed" else p.bond_open]
     joins = [0]
+    better = []   # [entry, route, listed day, day it took the default]
     join_hist = []
     peak = 0.0
 
@@ -141,7 +149,10 @@ def run(p: Params):
         wallets.append(w)
         for r in rng.sample(range(p.routes), rng.randint(p.entries_lo, p.entries_hi)):
             q = min(0.995, max(0.3, rng.gauss(w.mu, 0.03)))
-            routes[r].append(Entry(w.wid, q, day))
+            e = Entry(w.wid, q, day)
+            routes[r].append(e)
+            if day > 0 and defaults[r] is not None and q > defaults[r].q + p.delta:
+                better.append([e, r, day, None])
         if cap:
             for r in range(p.copy_top):
                 d = defaults[r]
@@ -180,8 +191,9 @@ def run(p: Params):
                 alloc = [(e, n_calls * wallets[e.wallet].stake / tot_s) for e in es]
             else:
                 inc = defaults[r]
-                fresh = [e for e in es if e.uses < 30 and e is not inc]
-                share = p.explore if fresh else 0.0
+                fresh = [e for e in es if e.uses < p.verified_uses and e is not inc]
+                open_ = p.explore_mode == "all" or (p.explore_mode == "gaps" and inc.passes_yday == 0)
+                share = p.explore if fresh and open_ else 0.0
                 alloc = [(inc, n_calls * (1 - share))]
                 alloc += [(e, n_calls * share / len(fresh)) for e in fresh]
             copied = any(e.copy_of >= 0 for e in es)
@@ -191,6 +203,7 @@ def run(p: Params):
                     continue
                 ps = rng.binomialvariate(k, e.q)
                 e.passes += ps
+                e.passes_today = getattr(e, "passes_today", 0) + ps
                 e.uses += k
                 fee = ps * p.price * p.contrib
                 today[e.wallet] = today.get(e.wallet, 0.0) + fee
@@ -216,6 +229,11 @@ def run(p: Params):
                             best = e
                 if best is not None:
                     defaults[r] = best
+            for e in es:
+                e.passes_yday, e.passes_today = getattr(e, "passes_today", 0), 0
+        for b in better:
+            if b[3] is None and defaults[b[1]] is b[0]:
+                b[3] = day
         # Claims, the bond target and withholding.
         earning = []
         claims = {}
@@ -322,6 +340,7 @@ def run(p: Params):
                 w.wave_claimed += c
                 w.wave_withheld += wh
     run.peak = peak
+    run.better, run.defaults, run.routes, run.days = better, defaults, routes, p.days
     return wallets, acc, last90, fee_by_wallet_90, orig_on_copied, all_on_copied
 
 
@@ -350,6 +369,22 @@ def summarise(p, wallets, acc, last90, fees90, orig, allc):
         "top1_stake_share": by[0].stake / stake_tot,
         **wave_stats(p, wallets),
         **claim_stats(p, wallets, fees90),
+        **explore_stats(p),
+    }
+
+
+def explore_stats(p):
+    """Whether better entrants take the default (spec §61)."""
+    bs = [b for b in getattr(run, "better", []) if b[2] <= p.days - 60]
+    won = [b[3] - b[2] for b in bs if b[3] is not None and b[3] - b[2] <= 60]
+    won.sort()
+    live = [(r, es) for r, es in enumerate(getattr(run, "routes", [])) if es]
+    best_def = sum(1 for r, es in live if run.defaults[r].q >= max(e.q for e in es) - 0.01) / max(1, len(live))
+    return {
+        "better_entrants": len(bs),
+        "better_took_default_60d": len(won) / len(bs) if bs else float("nan"),
+        "better_median_days": won[len(won) // 2] if won else float("nan"),
+        "best_is_default": best_def,
     }
 
 

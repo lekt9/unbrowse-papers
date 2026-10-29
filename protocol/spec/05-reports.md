@@ -68,7 +68,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R5.20** The ranking function, R5.16 to R5.19 included, is part of this specification and is versioned, so two clients with the same registry and intent pick the same default entry. *(client)* (whitepaper §10)
 
-*Informative.* R5.18's fallback counts only exploration picks, and exploration goes only to gaps (intents with no passed line in the last epoch). How a challenger collects evidence where a working entry exists, under that fallback, is not specified (whitepaper Annex D). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.
+*Informative.* Since spec §61, exploration covers every intent, not only gaps (R3.4), so a challenger collects evidence where a working entry exists, and under R5.18's fallback that evidence still counts. With exploration on gaps only, no better entrant ever took a default in the model (spec §61). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.
 
 ### 5.7 No stake in picks
 

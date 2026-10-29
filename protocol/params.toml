@@ -78,7 +78,8 @@ switch_margin = { v = 0.02, unit = "ratio", status = "proposed", since = "2026-1
 switch_confidence = { v = 0.95, unit = "share", status = "proposed", since = "2026-10-27", src = "§47.1 item 7", desc = "confidence of the one-sided sequential test" }
 prior_a     = { v = 2, unit = "count", status = "proposed", since = "2026-10-27", src = "A8", lean = ["UnbLaunch.shrunkRate_mono"], desc = "Beta prior a₀ for the weighted pass rate" }
 prior_b     = { v = 2, unit = "count", status = "proposed", since = "2026-10-27", src = "A8", desc = "Beta prior b₀" }
-exploration_share = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-26", src = "A8, §38.5, Annex B, Annex D", desc = "ε: share of picks given to entries without a record, on gaps only; proposed in Annex D, the pilot fits it" }
+exploration_share = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-26", src = "A8, §38.5, Annex B, Annex D, §61", desc = "ε: share of picks given to unverified entries on every intent, only for payers with the refund right (§61); the pilot fits it" }
+unverified_uses = { v = 30, unit = "count", status = "proposed", since = "2026-10-29", src = "§61", desc = "counted uses (R5.18) below which an entry is tagged unverified and can get exploration picks; the pilot fits it" }
 link_hops   = { v = 2, unit = "count", status = "proposed", since = "2026-10-27", src = "§47.1", desc = "switch evidence counts only from payers not linked to the challenger's contributor within this many hops of the payment graph" }
 link_recall_min = { v = 0.5, unit = "share", status = "proposed", since = "2026-10-27", src = "§47.1", desc = "if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks" }
 evidence_cap = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "A8", desc = "cap on an entry's weighted uses in its pass rate (the simulation used 10)" }
@@ -168,6 +169,8 @@ reserve_root_interval = { v = 1, unit = "hours", status = "launch", since = "202
 
 [routes]
 description_max = { v = "not set", unit = "text", status = "open", since = "2026-10-19", src = "§25.3, Annex B", desc = "description length limit, published with the ranking function" }
+binding_window = { v = 30, unit = "epochs", status = "proposed", since = "2026-10-29", src = "§62", desc = "how long a host binding seen by the client's own browser holds before it is re-checked (R2.27)" }
+site_hosts_max = { v = 64, unit = "count", status = "proposed", since = "2026-10-29", src = "§62", desc = "most hosts a site's policy may list (R4.17)" }
 
 [escrow]
 wait        = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A11, §27.8, Annex B", desc = "waiting period before a claimed domain's escrow is released to its wallet" }

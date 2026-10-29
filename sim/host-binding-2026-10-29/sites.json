@@ -1,0 +1,942 @@
+[
+{
+"id": "task:github-search-repositories",
+"url": "https://github.com/search?q=openai&type=repositories"
+},
+{
+"id": "task:reddit-programming-posts",
+"url": "https://www.reddit.com/r/programming/"
+},
+{
+"id": "task:hacker-news-search",
+"url": "https://hn.algolia.com/?q=openai"
+},
+{
+"id": "task:npm-search-packages",
+"url": "https://www.npmjs.com/search?q=openai"
+},
+{
+"id": "task:npm-package-info",
+"url": "https://www.npmjs.com/package/openai"
+},
+{
+"id": "task:pypi-package-info",
+"url": "https://pypi.org/project/openai/"
+},
+{
+"id": "task:gitlab-search-projects",
+"url": "https://gitlab.com/explore/projects?name=openai"
+},
+{
+"id": "task:docker-image-tags",
+"url": "https://hub.docker.com/r/library/nginx/tags"
+},
+{
+"id": "task:stack-overflow-tag-questions",
+"url": "https://stackoverflow.com/questions/tagged/javascript"
+},
+{
+"id": "task:mdn-search-docs",
+"url": "https://developer.mozilla.org/en-US/search?q=fetch"
+},
+{
+"id": "task:devto-tag-posts",
+"url": "https://dev.to/t/javascript"
+},
+{
+"id": "task:crates-search-packages",
+"url": "https://crates.io/search?q=tokio"
+},
+{
+"id": "task:rubygems-package-info",
+"url": "https://rubygems.org/gems/rails"
+},
+{
+"id": "task:pubdev-package-info",
+"url": "https://pub.dev/packages/http"
+},
+{
+"id": "task:lobsters-frontpage",
+"url": "https://lobste.rs/"
+},
+{
+"id": "task:arxiv-search-papers",
+"url": "https://arxiv.org/search/?query=openai&searchtype=all&source=header"
+},
+{
+"id": "task:huggingface-search-models",
+"url": "https://huggingface.co/models?search=openai"
+},
+{
+"id": "task:allrecipes-search-recipes",
+"url": "https://www.allrecipes.com/search?q=lasagna"
+},
+{
+"id": "task:foodnetwork-search-recipes",
+"url": "https://www.foodnetwork.com/search/lasagna-"
+},
+{
+"id": "task:epicurious-search-recipes",
+"url": "https://www.epicurious.com/search?q=lasagna"
+},
+{
+"id": "task:coursera-search-courses",
+"url": "https://www.coursera.org/search?query=machine%20learning"
+},
+{
+"id": "task:cambridge-get-definition",
+"url": "https://dictionary.cambridge.org/dictionary/english/agent"
+},
+{
+"id": "task:jmail-search",
+"url": "https://jmail.world/search?q=clinton"
+},
+{
+"id": "task:hn-search-param-seeded",
+"url": "https://hn.algolia.com/"
+},
+{
+"id": "task:openlibrary-search-books",
+"url": "https://openlibrary.org/search?q=dune"
+},
+{
+"id": "task:pubmed-search-papers",
+"url": "https://pubmed.ncbi.nlm.nih.gov/?term=machine+learning"
+},
+{
+"id": "task:companiesmarketcap-stock-quote",
+"url": "https://companiesmarketcap.com/apple/stock-price-history/"
+},
+{
+"id": "task:merriam-get-definition",
+"url": "https://www.merriam-webster.com/dictionary/agent"
+},
+{
+"id": "task:wiktionary-get-definition",
+"url": "https://en.wiktionary.org/wiki/agent"
+},
+{
+"id": "task:npr-search-news",
+"url": "https://www.npr.org/search?query=climate"
+},
+{
+"id": "task:bbcgoodfood-search-recipes",
+"url": "https://www.bbcgoodfood.com/search?q=lasagna"
+},
+{
+"id": "task:books-to-scrape-products",
+"url": "https://books.toscrape.com/"
+},
+{
+"id": "task:hex-package-info",
+"url": "https://hex.pm/packages/phoenix"
+},
+{
+"id": "task:packagist-package-info",
+"url": "https://packagist.org/packages/monolog/monolog"
+},
+{
+"id": "task:mvnrepository-artifact-info",
+"url": "https://mvnrepository.com/artifact/com.squareup.okhttp3/okhttp"
+},
+{
+"id": "home:gutenberg.org",
+"url": "https://gutenberg.org/"
+},
+{
+"id": "home:pypi.org",
+"url": "https://pypi.org/"
+},
+{
+"id": "home:arxiv.org",
+"url": "https://arxiv.org/"
+},
+{
+"id": "home:poshmark.com",
+"url": "https://poshmark.com/"
+},
+{
+"id": "home:sistic.com.sg",
+"url": "https://sistic.com.sg/"
+},
+{
+"id": "home:ikea.com",
+"url": "https://ikea.com/"
+},
+{
+"id": "home:sec.gov",
+"url": "https://sec.gov/"
+},
+{
+"id": "home:rss.bloople.net",
+"url": "https://rss.bloople.net/"
+},
+{
+"id": "home:eutils.ncbi.nlm.nih.gov",
+"url": "https://eutils.ncbi.nlm.nih.gov/"
+},
+{
+"id": "home:hn.algolia.com",
+"url": "https://hn.algolia.com/"
+},
+{
+"id": "home:airbnb.com",
+"url": "https://airbnb.com/"
+},
+{
+"id": "home:medium.com",
+"url": "https://medium.com/"
+},
+{
+"id": "home:search.sanctions.un.org",
+"url": "https://search.sanctions.un.org/"
+},
+{
+"id": "home:ted.europa.eu",
+"url": "https://ted.europa.eu/"
+},
+{
+"id": "home:courtlistener.com",
+"url": "https://courtlistener.com/"
+},
+{
+"id": "home:leboncoin.fr",
+"url": "https://leboncoin.fr/"
+},
+{
+"id": "home:alternativeto.net",
+"url": "https://alternativeto.net/"
+},
+{
+"id": "home:carousell.sg",
+"url": "https://carousell.sg/"
+},
+{
+"id": "home:semanticscholar.org",
+"url": "https://semanticscholar.org/"
+},
+{
+"id": "home:dailymed.nlm.nih.gov",
+"url": "https://dailymed.nlm.nih.gov/"
+},
+{
+"id": "home:sfbay.craigslist.org",
+"url": "https://sfbay.craigslist.org/"
+},
+{
+"id": "home:docs.konnectbot.com",
+"url": "https://docs.konnectbot.com/"
+},
+{
+"id": "home:freightos.com",
+"url": "https://freightos.com/"
+},
+{
+"id": "home:amazon.com",
+"url": "https://amazon.com/"
+},
+{
+"id": "home:jsr.io",
+"url": "https://jsr.io/"
+},
+{
+"id": "home:mycareersfuture.gov.sg",
+"url": "https://mycareersfuture.gov.sg/"
+},
+{
+"id": "home:eventbrite.sg",
+"url": "https://eventbrite.sg/"
+},
+{
+"id": "home:sso.agc.gov.sg",
+"url": "https://sso.agc.gov.sg/"
+},
+{
+"id": "home:shop.singtel.com",
+"url": "https://shop.singtel.com/"
+},
+{
+"id": "home:developer.mozilla.org",
+"url": "https://developer.mozilla.org/"
+},
+{
+"id": "home:cf.yb.tl",
+"url": "https://cf.yb.tl/"
+},
+{
+"id": "home:patents.google.com",
+"url": "https://patents.google.com/"
+},
+{
+"id": "home:caniuse.com",
+"url": "https://caniuse.com/"
+},
+{
+"id": "home:sgx.com",
+"url": "https://sgx.com/"
+},
+{
+"id": "home:archive.org",
+"url": "https://archive.org/"
+},
+{
+"id": "home:pubmed.ncbi.nlm.nih.gov",
+"url": "https://pubmed.ncbi.nlm.nih.gov/"
+},
+{
+"id": "home:hsa.gov.sg",
+"url": "https://hsa.gov.sg/"
+},
+{
+"id": "home:wikidata.org",
+"url": "https://wikidata.org/"
+},
+{
+"id": "home:tenders.gov.au",
+"url": "https://tenders.gov.au/"
+},
+{
+"id": "home:konnectbot.com",
+"url": "https://konnectbot.com/"
+},
+{
+"id": "home:zillow.com",
+"url": "https://zillow.com/"
+},
+{
+"id": "home:tradingview.com",
+"url": "https://tradingview.com/"
+},
+{
+"id": "home:udemy.com",
+"url": "https://udemy.com/"
+},
+{
+"id": "home:fairprice.com.sg",
+"url": "https://fairprice.com.sg/"
+},
+{
+"id": "home:docs.djangoproject.com",
+"url": "https://docs.djangoproject.com/"
+},
+{
+"id": "home:scholar.google.com",
+"url": "https://scholar.google.com/"
+},
+{
+"id": "home:desenvolvedor.cvcrm.com.br",
+"url": "https://desenvolvedor.cvcrm.com.br/"
+},
+{
+"id": "home:youtube.com",
+"url": "https://youtube.com/"
+},
+{
+"id": "home:pinterest.com",
+"url": "https://pinterest.com/"
+},
+{
+"id": "home:discogs.com",
+"url": "https://discogs.com/"
+},
+{
+"id": "home:ryanair.com",
+"url": "https://ryanair.com/"
+},
+{
+"id": "home:rubygems.org",
+"url": "https://rubygems.org/"
+},
+{
+"id": "home:anthropic.com",
+"url": "https://anthropic.com/"
+},
+{
+"id": "home:levels.fyi",
+"url": "https://levels.fyi/"
+},
+{
+"id": "home:propertyguru.com.sg",
+"url": "https://propertyguru.com.sg/"
+},
+{
+"id": "home:craigslist.org",
+"url": "https://craigslist.org/"
+},
+{
+"id": "home:capterra.com",
+"url": "https://capterra.com/"
+},
+{
+"id": "home:uneed.best",
+"url": "https://uneed.best/"
+},
+{
+"id": "home:promptsref.com",
+"url": "https://promptsref.com/"
+},
+{
+"id": "home:food.com",
+"url": "https://food.com/"
+},
+{
+"id": "home:onemotoring.lta.gov.sg",
+"url": "https://onemotoring.lta.gov.sg/"
+},
+{
+"id": "home:southwest.com",
+"url": "https://southwest.com/"
+},
+{
+"id": "home:vuejs.org",
+"url": "https://vuejs.org/"
+},
+{
+"id": "home:google.com",
+"url": "https://google.com/"
+},
+{
+"id": "home:airbnb.com.sg",
+"url": "https://airbnb.com.sg/"
+},
+{
+"id": "home:api.data.gov.sg",
+"url": "https://api.data.gov.sg/"
+},
+{
+"id": "home:data.gov.sg",
+"url": "https://data.gov.sg/"
+},
+{
+"id": "home:gov.uk",
+"url": "https://gov.uk/"
+},
+{
+"id": "home:search.jd.com",
+"url": "https://search.jd.com/"
+},
+{
+"id": "home:nexusmods.com",
+"url": "https://nexusmods.com/"
+},
+{
+"id": "home:timeanddate.com",
+"url": "https://timeanddate.com/"
+},
+{
+"id": "home:gebiz.gov.sg",
+"url": "https://gebiz.gov.sg/"
+},
+{
+"id": "home:accessdata.fda.gov",
+"url": "https://accessdata.fda.gov/"
+},
+{
+"id": "home:data.sec.gov",
+"url": "https://data.sec.gov/"
+},
+{
+"id": "home:hts.usitc.gov",
+"url": "https://hts.usitc.gov/"
+},
+{
+"id": "home:sam.gov",
+"url": "https://sam.gov/"
+},
+{
+"id": "home:eatigo.com",
+"url": "https://eatigo.com/"
+},
+{
+"id": "home:metacpan.org",
+"url": "https://metacpan.org/"
+},
+{
+"id": "home:genius.com",
+"url": "https://genius.com/"
+},
+{
+"id": "home:scanner.tradingview.com",
+"url": "https://scanner.tradingview.com/"
+},
+{
+"id": "home:aerlingus.com",
+"url": "https://aerlingus.com/"
+},
+{
+"id": "home:instructables.com",
+"url": "https://instructables.com/"
+},
+{
+"id": "home:tracxn.com",
+"url": "https://tracxn.com/"
+},
+{
+"id": "home:tvmaze.com",
+"url": "https://tvmaze.com/"
+},
+{
+"id": "home:porkbun.com",
+"url": "https://porkbun.com/"
+},
+{
+"id": "home:qq.com",
+"url": "https://qq.com/"
+},
+{
+"id": "home:futurepedia.io",
+"url": "https://futurepedia.io/"
+},
+{
+"id": "home:hex.pm",
+"url": "https://hex.pm/"
+},
+{
+"id": "home:catalog.data.gov",
+"url": "https://catalog.data.gov/"
+},
+{
+"id": "home:elitigation.sg",
+"url": "https://elitigation.sg/"
+},
+{
+"id": "home:alibaba.com",
+"url": "https://alibaba.com/"
+},
+{
+"id": "home:imdb.com",
+"url": "https://imdb.com/"
+},
+{
+"id": "home:luma.com",
+"url": "https://luma.com/"
+},
+{
+"id": "home:bugcrowd.com",
+"url": "https://bugcrowd.com/"
+},
+{
+"id": "home:docs.luciaprotocol.com",
+"url": "https://docs.luciaprotocol.com/"
+},
+{
+"id": "home:skyscanner.net",
+"url": "https://skyscanner.net/"
+},
+{
+"id": "home:linkedin.com",
+"url": "https://linkedin.com/"
+},
+{
+"id": "home:openlibrary.org",
+"url": "https://openlibrary.org/"
+},
+{
+"id": "home:doordash.com",
+"url": "https://doordash.com/"
+},
+{
+"id": "home:apple.com",
+"url": "https://apple.com/"
+},
+{
+"id": "home:api-production.data.gov.sg",
+"url": "https://api-production.data.gov.sg/"
+},
+{
+"id": "home:judiciary.gov.sg",
+"url": "https://judiciary.gov.sg/"
+},
+{
+"id": "home:discord.com",
+"url": "https://discord.com/"
+},
+{
+"id": "home:bing.com",
+"url": "https://bing.com/"
+},
+{
+"id": "home:npmjs.com",
+"url": "https://npmjs.com/"
+},
+{
+"id": "home:datos.gob.ar",
+"url": "https://datos.gob.ar/"
+},
+{
+"id": "home:crates.io",
+"url": "https://crates.io/"
+},
+{
+"id": "home:bbcgoodfood.com",
+"url": "https://bbcgoodfood.com/"
+},
+{
+"id": "home:search.crossref.org",
+"url": "https://search.crossref.org/"
+},
+{
+"id": "home:dev.to",
+"url": "https://dev.to/"
+},
+{
+"id": "home:researchgate.net",
+"url": "https://researchgate.net/"
+},
+{
+"id": "home:nuget.org",
+"url": "https://nuget.org/"
+},
+{
+"id": "home:search.rakuten.co.jp",
+"url": "https://search.rakuten.co.jp/"
+},
+{
+"id": "home:trustradius.com",
+"url": "https://trustradius.com/"
+},
+{
+"id": "home:palantir.com",
+"url": "https://palantir.com/"
+},
+{
+"id": "home:zoominfo.com",
+"url": "https://zoominfo.com/"
+},
+{
+"id": "home:huggingface.co",
+"url": "https://huggingface.co/"
+},
+{
+"id": "home:rwth-aachen.de",
+"url": "https://rwth-aachen.de/"
+},
+{
+"id": "home:icims.com",
+"url": "https://icims.com/"
+},
+{
+"id": "home:docs.rs",
+"url": "https://docs.rs/"
+},
+{
+"id": "home:sport1.de",
+"url": "https://sport1.de/"
+},
+{
+"id": "home:thefinance.sg",
+"url": "https://thefinance.sg/"
+},
+{
+"id": "home:thomasnet.com",
+"url": "https://thomasnet.com/"
+},
+{
+"id": "home:indexexchange.com",
+"url": "https://indexexchange.com/"
+},
+{
+"id": "home:cnet.com",
+"url": "https://cnet.com/"
+},
+{
+"id": "home:1gb.ru",
+"url": "https://1gb.ru/"
+},
+{
+"id": "home:moneyspade.com",
+"url": "https://moneyspade.com/"
+},
+{
+"id": "home:twmanga.com",
+"url": "https://twmanga.com/"
+},
+{
+"id": "home:whymobile.com",
+"url": "https://whymobile.com/"
+},
+{
+"id": "home:en.wikivoyage.org",
+"url": "https://en.wikivoyage.org/"
+},
+{
+"id": "home:sqwk.io",
+"url": "https://sqwk.io/"
+},
+{
+"id": "home:bkn.go.id",
+"url": "https://bkn.go.id/"
+},
+{
+"id": "home:zougla.gr",
+"url": "https://zougla.gr/"
+},
+{
+"id": "home:info.runsignup.com",
+"url": "https://info.runsignup.com/"
+},
+{
+"id": "home:spbo.com",
+"url": "https://spbo.com/"
+},
+{
+"id": "home:lapost.com",
+"url": "https://lapost.com/"
+},
+{
+"id": "home:recipetineats.com",
+"url": "https://recipetineats.com/"
+},
+{
+"id": "home:twz.com",
+"url": "https://twz.com/"
+},
+{
+"id": "home:flightradar24.com",
+"url": "https://flightradar24.com/"
+},
+{
+"id": "home:airbnb.co.in",
+"url": "https://airbnb.co.in/"
+},
+{
+"id": "home:uni-freiburg.de",
+"url": "https://uni-freiburg.de/"
+},
+{
+"id": "home:liveramp.com",
+"url": "https://liveramp.com/"
+},
+{
+"id": "home:therantingpanda.com",
+"url": "https://therantingpanda.com/"
+},
+{
+"id": "home:orangeclove.com.sg",
+"url": "https://orangeclove.com.sg/"
+},
+{
+"id": "home:ugr.es",
+"url": "https://ugr.es/"
+},
+{
+"id": "home:shiningawards.com",
+"url": "https://shiningawards.com/"
+},
+{
+"id": "home:api.weather.gov",
+"url": "https://api.weather.gov/"
+},
+{
+"id": "home:redfin.com",
+"url": "https://redfin.com/"
+},
+{
+"id": "home:themoviedb.org",
+"url": "https://themoviedb.org/"
+},
+{
+"id": "home:simple.wikipedia.org",
+"url": "https://simple.wikipedia.org/"
+},
+{
+"id": "home:avtub.net",
+"url": "https://avtub.net/"
+},
+{
+"id": "home:ndr.de",
+"url": "https://ndr.de/"
+},
+{
+"id": "home:chicagotribune.com",
+"url": "https://chicagotribune.com/"
+},
+{
+"id": "home:2gis.kz",
+"url": "https://2gis.kz/"
+},
+{
+"id": "home:so-net.ne.jp",
+"url": "https://so-net.ne.jp/"
+},
+{
+"id": "home:corp.kaltura.com",
+"url": "https://corp.kaltura.com/"
+},
+{
+"id": "home:acggw.me",
+"url": "https://acggw.me/"
+},
+{
+"id": "home:docs.python.org",
+"url": "https://docs.python.org/"
+},
+{
+"id": "home:ec.europa.eu",
+"url": "https://ec.europa.eu/"
+},
+{
+"id": "home:seacliffesiberians.com",
+"url": "https://seacliffesiberians.com/"
+},
+{
+"id": "home:search.seznam.cz",
+"url": "https://search.seznam.cz/"
+},
+{
+"id": "home:24.hu",
+"url": "https://24.hu/"
+},
+{
+"id": "home:currently.att.yahoo.com",
+"url": "https://currently.att.yahoo.com/"
+},
+{
+"id": "home:spaggiari.eu",
+"url": "https://spaggiari.eu/"
+},
+{
+"id": "home:rtl.de",
+"url": "https://rtl.de/"
+},
+{
+"id": "home:toytheater.com",
+"url": "https://toytheater.com/"
+},
+{
+"id": "home:digistrone.com",
+"url": "https://digistrone.com/"
+},
+{
+"id": "home:countryliving.com",
+"url": "https://countryliving.com/"
+},
+{
+"id": "home:eropuru.com",
+"url": "https://eropuru.com/"
+},
+{
+"id": "home:thinkbettertoday.com",
+"url": "https://thinkbettertoday.com/"
+},
+{
+"id": "home:drmgnyo.com",
+"url": "https://drmgnyo.com/"
+},
+{
+"id": "home:academy.nansen.ai",
+"url": "https://academy.nansen.ai/"
+},
+{
+"id": "home:redwhitemobile.com",
+"url": "https://redwhitemobile.com/"
+},
+{
+"id": "home:turkiye.gov.tr",
+"url": "https://turkiye.gov.tr/"
+},
+{
+"id": "home:ey.com",
+"url": "https://ey.com/"
+},
+{
+"id": "home:sqlite.org",
+"url": "https://sqlite.org/"
+},
+{
+"id": "home:monochrome-watches.com",
+"url": "https://monochrome-watches.com/"
+},
+{
+"id": "home:imgflip.com",
+"url": "https://imgflip.com/"
+},
+{
+"id": "home:grants.gobusiness.gov.sg",
+"url": "https://grants.gobusiness.gov.sg/"
+},
+{
+"id": "home:ratemyprofessors.com",
+"url": "https://ratemyprofessors.com/"
+},
+{
+"id": "home:nomadette.com",
+"url": "https://nomadette.com/"
+},
+{
+"id": "home:crazyshit.com",
+"url": "https://crazyshit.com/"
+},
+{
+"id": "home:search.zol.com.cn",
+"url": "https://search.zol.com.cn/"
+},
+{
+"id": "home:telenor.se",
+"url": "https://telenor.se/"
+},
+{
+"id": "home:mdr.de",
+"url": "https://mdr.de/"
+},
+{
+"id": "home:abebooks.com",
+"url": "https://abebooks.com/"
+},
+{
+"id": "home:mobizil.com",
+"url": "https://mobizil.com/"
+},
+{
+"id": "home:landtransportguru.net",
+"url": "https://landtransportguru.net/"
+},
+{
+"id": "home:dnevno.hr",
+"url": "https://dnevno.hr/"
+},
+{
+"id": "home:examiner.com",
+"url": "https://examiner.com/"
+},
+{
+"id": "home:dstillery.com",
+"url": "https://dstillery.com/"
+},
+{
+"id": "home:up.nic.in",
+"url": "https://up.nic.in/"
+},
+{
+"id": "home:goodyfeed.com",
+"url": "https://goodyfeed.com/"
+},
+{
+"id": "home:betalist.com",
+"url": "https://betalist.com/"
+},
+{
+"id": "home:stackoverflow.com",
+"url": "https://stackoverflow.com/"
+},
+{
+"id": "home:ec-lyon.fr",
+"url": "https://ec-lyon.fr/"
+},
+{
+"id": "home:baltimoresun.com",
+"url": "https://baltimoresun.com/"
+},
+{
+"id": "home:naijaprey.tv",
+"url": "https://naijaprey.tv/"
+},
+{
+"id": "home:wallhaven.cc",
+"url": "https://wallhaven.cc/"
+},
+{
+"id": "home:en.rockfish-weatherwear.co.kr",
+"url": "https://en.rockfish-weatherwear.co.kr/"
+}
+]
