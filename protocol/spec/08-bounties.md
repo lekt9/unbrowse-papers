@@ -59,7 +59,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 ### 8.3 Review of reserve bounties
 
-**R8.21** A builder claims a reserve bounty by a submission. Each submission posts a deposit of {{bounty.deposit}} of the bounty's reward, in UNB. The deposit is refunded on acceptance, and forfeited and burned on rejection. *(contract)* (spec §49.1)
+**R8.21** A builder claims a reserve bounty by a submission, which posts nothing up front. A rejected submission costs its builder {{bounty.deposit}} of the bounty's reward, taken from the builder's next reserve bounty reward and burned. A builder with such a cost still unpaid has at most one submission pending. *(contract)* (spec §49.1, §63)
+
+*Informative.* Review by delivery record (R8.22) is what stops farming in the launch simulation: with it, no farmer wallet won anything even with no deposit and the highest junk acceptance rate modelled. The up-front deposit only made newcomers buy UNB before they could earn any (spec §63). That makes "what counts as a delivery record" load-bearing.
 
 **R8.22** The reviewer considers submissions from builders with a delivery record first. Junk competes only for bounties nobody honest delivered. What counts as a delivery record is not specified. (spec §49.1; whitepaper §12)
 

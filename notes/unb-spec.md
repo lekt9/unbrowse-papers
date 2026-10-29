@@ -2819,3 +2819,78 @@ Owner, 29 Oct 2026: "can you measure and fill gaps". `sim/host-binding-2026-10-2
 - Signed-in pages weren't measured.
 - How a client resolves the script behind eval'd or bundled code (`webpack-internal://` frames), which decides "the site's own code".
 
+## 63. Payment points, friction and adoption (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "can you identify payment points and friction points in the network and protocol design and see if adoption is easy", then on the five changes proposed: "1 looks good. 2. looks good - whats 3? 4 looks good 5 looks good - take it out".
+
+### 63.1 Where money moves
+
+| Payment point | Who pays whom | Asset | Settles |
+|---|---|---|---|
+| Funding a deposit (card, USDC on Arc, or bridged in) | owner → Settlement | USDC | withdrawals after 2 epochs |
+| Agent key grant (`authorizeAgent`) | an on-chain write | gas | once per key |
+| Detail fetch (voucher, off-chain) | payer → contributor 55%, site escrow 30%, server 5%, platform 5%, burn 5% | USDC | at claim |
+| Skill call, execute price | payer → author or site 90%, platform 5%, burn 5% | USDC | at claim; the site enforces its execute price |
+| Claim batch, through a relayer | payee; relayer fee from the payout | USDC | final at once; vests 14 epochs |
+| Withholding while short | half of each claim → pool (4%) → bond | USDC → UNB | released 30 epochs after unbonding |
+| Burn | 5% → pool (4%) → burned | USDC → UNB | per claim (per epoch from §63) |
+| Failed line | with the refund right: the serving share, burned; without: the full price | USDC | at claim |
+| Site escrow | escrow → site after a DNSSEC proof | USDC | after the waiting period (not set) |
+| Onboarding | reserve sells UNB for trial credit and 3 sponsored writes | UNB → USDC | daily budget |
+| Buyer bounty | funder → escrow → on the funder's fetch → pool (4%) → builder 90% | USDC → UNB | fills the bond first |
+| Reserve bounty (first year) | reserve → builder 50,000 UNB, founder-judged | UNB | on acceptance |
+| Listing root, relaying | gas, repaid from the first claim; the reserve posts a root hourly | USDC | per write |
+| Fraud forfeit | bond and unvested claims, burned | UNB, USDC | on proof |
+
+Nobody needs UNB to pay, and a contributor never buys UNB: the bond fills from its own earnings. Before §63 the one exception was the reserve-bounty deposit.
+
+### 63.2 Friction, by role
+
+- **Contributors (the main blocker).**
+  - A new contributor was barely paid for two months, whatever its route's quality. Capacity started at $2 a day and grew only from vested clean fees, so it was flat for 14 epochs, and on top of that came vesting and half of each claim withheld. A $200-a-day route reached full demand on day 76 and could withdraw $144 by day 60 (`sim/adoption-2026-10-29/`). The demand over the cap went to worse entries, partly undoing §61.
+  - A contributor must keep a node online to serve its entries, or they go dark (R7.1). Naming a host is open (`hosts.rule`).
+  - Claims are tiny (about $0.0055 a fetch to the contributor) and should be made within 2 epochs. Each claim swapped its own few-cent burn (R4.8 open), and the relayer margin was unset.
+  - A reserve-bounty submission needed a 5,000 UNB deposit, so a newcomer had to buy UNB first.
+- **Websites.** Being used costs nothing, but both claiming escrow and delisting needed a DNSSEC proof (R4.14, R4.17). Most domains have no DNSSEC, and the alternative is open (R4.15). So most sites could neither be paid nor say no.
+- **Payers.**
+  - Moderate if direct: a wallet, USDC on Arc and an agent-key grant (the fourth write; three are sponsored).
+  - New payers pay for failed calls until they have 20 paid calls on 3 sites.
+  - Easy through the hosted browser, which is sold in dollars.
+- **Operators.** Index nodes are unpaid, the relayer margin was unset, and everything sits on one stack (Arc, ERC-8004, Circle wallets) and one pool at a 4% fee.
+
+### 63.3 Adopted
+
+1. **Capacity grows from claimed clean fees** (R6.12). A line counts when claimed, and drops out if forfeited or if its payer is later found linked. Vesting still holds what can be withdrawn, and a forfeit still takes unvested claims.
+   - Modelled: a $200-a-day route reaches full demand on day 32 instead of 76, and can withdraw $2,339 by day 60 instead of $144.
+   - A $10 starting capacity would bring that to day 21; it was shown and not adopted.
+   - This revises §59.2 item 4: claims now count when made for both the target and capacity, and vesting protects payouts, not counts.
+2. **Sites can opt out without DNSSEC** (new R4.30). A client honours a robots group naming the product token `Unbrowse` (RFC 9309) on the host a route calls, re-read at most `routes.optout_recheck` (1 epoch, proposed) apart. Releasing escrow still needs a domain proof. The `*` group doesn't count, because a call is made for a user, as a browser makes it.
+3. **Burn swaps batched; relayer margin set** (R4.6, R4.8, R1.7, R6.18).
+   - Burn USDC accrues in a buffer. Anyone may call `burnBatch` once per epoch, which swaps at most `fees.burn_batch_max_share` (0.5%, proposed) of the pool's USDC reserve and is reimbursed at gas plus the margin. No price feed is read.
+   - `relay.margin` = 10%, proposed.
+   - Whether the batch sets a minimum output stays open.
+4. **No up-front bounty deposit** (R8.21). A rejection costs the builder 10% of the reward, taken from its next reserve reward and burned. A builder with that cost unpaid has at most one submission pending.
+   - The launch simulation's farming table (section 7) shows review by record alone stopping farming: no farmer wallet won, even with no deposit, at 2% and 10% junk acceptance. So the deposit only taxed newcomers.
+   - "What counts as a delivery record" (R8.22) is now load-bearing.
+
+### 63.4 Proposed, not adopted: hosts a contributor names (item 3; `hosts.rule`)
+
+The owner asked what this was.
+- A contributor's signed host list, in its listing or identity metadata, names nodes that serve its entries. Each host is paid the 5% serving share of the passed lines it serves.
+- Hosts need no bond: a host can't change a body, because clients check it against the contributor-signed content identifier. It can only go down, and the liveness rule already takes the entry off the ranking, so contributors pick reliable hosts.
+- The cost is privacy: a host sees which payer fetches what, as a contributor's own node does today (`privacy.relay`, open).
+- It would let a contributor list from a laptop. Awaiting the owner's decision.
+
+### 63.5 Still open
+
+- A non-DNSSEC proof for releasing escrow (R4.15).
+- The escrow wait and unclaimed escrow.
+- Payers paying for failures before the refund right.
+- The fourth write (`authorizeAgent`) being unsponsored.
+- Unpaid index nodes.
+- What counts as a delivery record (R8.22).
+
+### 63.6 Propagation
+
+Protocol: R6.12, R6.22's informative note, R4.6, R4.8, new R4.30, R8.21, R1.7 and R6.18; new `fees.burn_batch_max_share` and `routes.optout_recheck`; `relay.margin` set; `bounty.deposit` redescribed; 00-intro. No Lean theorem changes (`Unb.capacity_monotone` holds). The calculator's capacity model is known drift. Then whitepaper Draft 63 (`CHANGES-v63.md` item 19), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
+

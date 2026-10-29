@@ -1,0 +1,110 @@
+{
+ "$10/day | before \u00a763: capacity from vested fees": {
+  "fees_30": 108.0,
+  "withdrawable_30": 8.91,
+  "demand_30": 300,
+  "full_day": 34,
+  "fees_60": 405.20000000000005,
+  "withdrawable_60": 93.77666666666667,
+  "demand_60": 600,
+  "fees_90": 705.2,
+  "withdrawable_90": 258.7766666666667,
+  "demand_90": 900
+ },
+ "$10/day | \u00a763: capacity from claimed fees": {
+  "full_day": 13,
+  "fees_30": 237.79968000000002,
+  "withdrawable_30": 26.894912,
+  "demand_30": 300,
+  "fees_60": 537.7996800000001,
+  "withdrawable_60": 166.70649066666667,
+  "demand_60": 600,
+  "fees_90": 837.7996800000001,
+  "withdrawable_90": 331.7064906666667,
+  "demand_90": 900
+ },
+ "$10/day | \u00a763 with a $10 starting capacity (not adopted)": {
+  "full_day": 1,
+  "fees_30": 300,
+  "withdrawable_30": 44.0,
+  "demand_30": 300,
+  "fees_60": 600,
+  "withdrawable_60": 200.91666666666666,
+  "demand_60": 600,
+  "fees_90": 900,
+  "withdrawable_90": 365.9166666666667,
+  "demand_90": 900
+ },
+ "$50/day | before \u00a763: capacity from vested fees": {
+  "fees_30": 108.0,
+  "withdrawable_30": 8.91,
+  "demand_30": 1500,
+  "full_day": 56,
+  "fees_60": 933.44,
+  "withdrawable_60": 143.5494666666667,
+  "demand_60": 3000,
+  "fees_90": 2433.44,
+  "withdrawable_90": 901.3086666666668,
+  "demand_90": 4500
+ },
+ "$50/day | \u00a763: capacity from claimed fees": {
+  "full_day": 23,
+  "fees_30": 718.1938415616,
+  "withdrawable_30": 32.286559360000005,
+  "demand_30": 1500,
+  "fees_60": 2218.1938415616,
+  "withdrawable_60": 782.9232795255468,
+  "demand_60": 3000,
+  "fees_90": 3718.1938415616,
+  "withdrawable_90": 1607.9232795255468,
+  "demand_90": 4500
+ },
+ "$50/day | \u00a763 with a $10 starting capacity (not adopted)": {
+  "full_day": 13,
+  "fees_30": 1188.9984,
+  "withdrawable_30": 216.8657866666667,
+  "demand_30": 1500,
+  "fees_60": 2688.9984,
+  "withdrawable_60": 1041.8657866666667,
+  "demand_60": 3000,
+  "fees_90": 4188.9984,
+  "withdrawable_90": 1866.865786666667,
+  "demand_90": 4500
+ },
+ "$200/day | before \u00a763: capacity from vested fees": {
+  "fees_30": 108.0,
+  "withdrawable_30": 8.91,
+  "demand_30": 6000,
+  "fees_60": 979.7600000000001,
+  "withdrawable_60": 143.5494666666667,
+  "demand_60": 12000,
+  "full_day": 76,
+  "fees_90": 5871.129600000001,
+  "withdrawable_90": 1637.0379466666673,
+  "demand_90": 18000
+ },
+ "$200/day | \u00a763: capacity from claimed fees": {
+  "fees_30": 1148.9178553928912,
+  "withdrawable_30": 32.286559360000005,
+  "demand_30": 6000,
+  "full_day": 32,
+  "fees_60": 7146.884659195479,
+  "withdrawable_60": 2338.70322922418,
+  "demand_60": 12000,
+  "fees_90": 13146.884659195479,
+  "withdrawable_90": 5638.70322922418,
+  "demand_90": 18000
+ },
+ "$200/day | \u00a763 with a $10 starting capacity (not adopted)": {
+  "full_day": 21,
+  "fees_30": 3147.07090432,
+  "withdrawable_30": 270.7822602666667,
+  "demand_30": 6000,
+  "fees_60": 9147.07090432,
+  "withdrawable_60": 3438.805664042667,
+  "demand_60": 12000,
+  "fees_90": 15147.07090432,
+  "withdrawable_90": 6738.805664042668,
+  "demand_90": 18000
+ }
+}

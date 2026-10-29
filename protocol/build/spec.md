@@ -1,6 +1,6 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§51 and §57–§62 (29 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§51 and §57–§63 (29 October 2026). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
@@ -48,7 +48,7 @@
 
 **R1.6** An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). *(client)* (whitepaper §10; spec §25.3)
 
-**R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` (not set), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is OPEN (owner). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
+**R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` (10%), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
 
 **R1.8** The founder holds 51% of supply at launch, keeps the earmark, which moves only as bounty rewards (R9.5), and posts and judges the reserve's bounties in their first phase (12 months). Its calls to the distribution contract are a disclosed trust point, not protocol authority. On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §50.1, §51.1 item 5; whitepaper §17)
 
@@ -328,11 +328,11 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 ### 4.2 The burn
 
-**R4.6** The burn share is paid in USDC, swapped for UNB through the routed pool at claim time, and the UNB is burned. The swap pays the pool fee (4% at launch). The burn pays no one; no share is paid for holding UNB. *(contract)* (spec §41.1, §47.2; whitepaper §11)
+**R4.6** The burn share is paid in USDC into the contract's burn buffer at claim time. Once per epoch anyone MAY call `burnBatch`, which swaps the buffer for UNB through the routed pool, at most 0.5% of the pool's USDC reserve at a time, and burns the UNB. What the cap leaves stays in the buffer for the next epoch. The caller is reimbursed from the buffer at gas plus the relayer margin (R1.7). The swap pays the pool fee (4% at launch). The burn pays no one; no share is paid for holding UNB. *(contract)* (spec §41.1, §47.2, §63; whitepaper §11)
 
 **R4.7** The burn is a buyback funded from fees and is disclosed as one. (spec §41.1)
 
-**R4.8** How the burn swap bounds its price (a minimum output, or batching of small amounts) is not specified. OPEN (owner). (spec §41.1)
+**R4.8** The burn swap is batched once per epoch and sized against the pool's own reserves (R4.6), so no price feed is read and a claim of a few cents never pays for a swap of its own. Whether the batch also sets a minimum output is OPEN (owner). (spec §41.1, §63)
 
 ### 4.3 Skill calls and execute prices
 
@@ -355,6 +355,10 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 **R4.16** What happens to escrow that is never claimed, not set, is OPEN (owner). (whitepaper §11; Annex B)
 
 **R4.17** A verified owner MAY, with `setSitePolicy`, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most 64 entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with `/`, with no wildcards. The default client honours the floor and the delisting; a delisted route leaves the live set. *(contract stores; client honours)* (whitepaper §11, §17)
+
+**R4.30** A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most 1 epoch apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). *(client)* (spec §63)
+
+*Informative.* Opting out should cost a site nothing, while releasing money to it needs proof of who controls the domain. Only a group naming `Unbrowse` counts here, not the `*` group: a call is made for a user, as a browser makes it. Learning a route also follows the site's robots rules (R2.12).
 
 **R4.18** A site owner MAY list its own routes like any contributor; when its entries are picked it earns both the contributor's and the website's share. *(contract)* (whitepaper §11)
 
@@ -526,7 +530,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R6.22** A wallet's bond target is `T_a = max(B_a, ⌈B_a·m·φ_a / φ̄⌉)`, where `B_a` is the wallet's base price (R6.10), `m` = 1, and `φ_a` is the wallet's claims made in the last 14 epochs from payers an audit cannot link to the wallet (R6.12, R6.13). A claim counts in `φ_a` when it is made, not when it vests, and one later found to be from a linked payer drops out at the next epoch close. `φ̄` is the clean fees per filled bond: the sum of `φ_b` over the wallets with any, divided by the sum over the same wallets of `min(1, S_b / B_b)`, the share of its base price each has filled. A wallet whose bond is empty counts as no bond, and stake above a full bond never counts, so idle stake never raises a target and neither does a wallet that has not posted stake. If no bond is filled, every target is one bond. Above one bond each, a wallet's share of the required stake follows its share of the clean fees, against the stake the others have actually posted. At each epoch close, `B_a` is updated first (R6.10), then `φ̄` is computed from the stakes as they stand at the close. Each claim is counted in `φ_a` before its withholding: R6.9 reads the target with the claim included, at the `B_a` and `φ̄` of the last close, so claiming in batches never withholds less than claiming as fees come in. A wallet short of its target has claims withheld under R6.9; its entries keep every pick and its capacity is unchanged. Stake above the target MAY be unbonded on request, 30 epochs after the request. *(contract)* (spec §57, §58.3; `UnbShare.target_ge_bond`, `UnbShare.target_mono`, `UnbShare.target_scale_free`, `UnbShare.split_never_lowers`, `UnbShare.target_at_multiple`, `UnbShare.target_mono_bond`, `UnbShare.excess_never_counts`, `UnbShare.target_anti_ref`, `UnbShare.empty_bond_never_raises_target`, `UnbShare.nothing_filled_one_bond`, `UnbShare.claim_counts_at_once`, `UnbShare.batch_never_withholds_less_target`)
 
-*Informative.* The target follows the share a wallet has earned; it never decides one. Letting stake buy share instead was modelled and rejected (spec §57.1). The fraud forfeit of R6.16 takes the whole filled bond, so it grows with the share a wallet held. The target reads no price: scaling every fee by one factor leaves every target unchanged (`UnbShare.target_scale_free`). The reference counts filled bonds rather than wallets, so a wave of wallets listing from zero (R6.8) changes nobody's target until they post stake, and a wallet with more than half the fees still owes in proportion; a fee-weighted median was modelled and rejected because it fails that (spec §58.3). Claims count when made, unlike capacity's clean fees (R6.12), which count only once vested: a benefit is counted late and an obligation early. Counted only once vested, the target trailed claims by a vesting window, so a wallet that claimed in large, infrequent batches was always judged against its old target and had far less withheld (spec §59).
+*Informative.* The target follows the share a wallet has earned; it never decides one. Letting stake buy share instead was modelled and rejected (spec §57.1). The fraud forfeit of R6.16 takes the whole filled bond, so it grows with the share a wallet held. The target reads no price: scaling every fee by one factor leaves every target unchanged (`UnbShare.target_scale_free`). The reference counts filled bonds rather than wallets, so a wave of wallets listing from zero (R6.8) changes nobody's target until they post stake, and a wallet with more than half the fees still owes in proportion; a fee-weighted median was modelled and rejected because it fails that (spec §58.3). Claims count when made, for the target and, since spec §63, for capacity (R6.12): vesting protects payouts, not counts. Counted only once vested, the target trailed claims by a vesting window, so a wallet that claimed in large, infrequent batches was always judged against its old target and had far less withheld (spec §59).
 
 **R6.23** A top-up is the wallet's own signed write (R6.18); the UNB for it MAY come from any address. Once posted, the UNB is the wallet's: it counts in `S_a` like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14, R6.22) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. *(contract)* (spec §60; `UnbShare.backer_part_forfeited`, `UnbShare.topup_never_raises_withholding`, `UnbShare.fill_at_most_one`, `Unb.capacity_ignores_stake`)
 
@@ -534,7 +538,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 ### 6.4 Capacity
 
-**R6.12** A wallet's entries take paid detail fees up to `K_a = K_0 + γ·V_a` a day, with `K_0` = $2.00 and `γ` = 0.2. `V_a` is the wallet's clean fees to date: fees from payers that an audit cannot link to the wallet, on uses that passed and finished vesting with no fraud. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed. *(client)* (spec §33.2, §48.1; whitepaper A8, A18; `Unb.capacity_monotone`)
+**R6.12** A wallet's entries take paid detail fees up to `K_a = K_0 + γ·V_a` a day, with `K_0` = $2.00 and `γ` = 0.2. `V_a` is the wallet's clean fees to date: fees from payers that an audit cannot link to the wallet, on lines that passed, counted when they are claimed. A line drops out if it is forfeited by a fraud proof (R6.16) or its payer is later found linked; vesting (R6.14) still holds what the wallet can withdraw. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed. *(client)* (spec §33.2, §48.1, §63; whitepaper A8, A18; `Unb.capacity_monotone`)
 
 **R6.13** Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), and whether the Settlement contract also refuses claims above capacity, are OPEN (owner). (spec §33.2, §33.5, §48.1; `Unb.capacity_ignores_stake`)
 
@@ -550,7 +554,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 ### 6.6 Relayed writes
 
-**R6.18** Posting, topping up and leaving a bond, and claim batches, are protocol writes and MAY be relayed under R1.7. The relayer is reimbursed in USDC at gas plus the relayer margin (not set; OPEN (owner)); no price enters the write fee. *(contract)* (spec §24.3, §41; whitepaper A18; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
+**R6.18** Posting, topping up and leaving a bond, and claim batches, are protocol writes and MAY be relayed under R1.7. The relayer is reimbursed in USDC at gas plus the relayer margin (10%); no price enters the write fee. *(contract)* (spec §24.3, §41; whitepaper A18; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
 
 **R6.19** The write fees for a claim batch come out of that batch's payout; what the payout does not cover waits for the next batch. A wallet with an empty deposit can therefore claim, and its first batch pays its first write fees. *(contract)* (whitepaper §10, A18; `Unb.fee_from_payout_conserves`)
 
@@ -682,7 +686,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 ### 8.3 Review of reserve bounties
 
-**R8.21** A builder claims a reserve bounty by a submission. Each submission posts a deposit of 10% of the bounty's reward, in UNB. The deposit is refunded on acceptance, and forfeited and burned on rejection. *(contract)* (spec §49.1)
+**R8.21** A builder claims a reserve bounty by a submission, which posts nothing up front. A rejected submission costs its builder 10% of the bounty's reward, taken from the builder's next reserve bounty reward and burned. A builder with such a cost still unpaid has at most one submission pending. *(contract)* (spec §49.1, §63)
+
+*Informative.* Review by delivery record (R8.22) is what stops farming in the launch simulation: with it, no farmer wallet won anything even with no deposit and the highest junk acceptance rate modelled. The up-front deposit only made newcomers buy UNB before they could earn any (spec §63). That makes "what counts as a delivery record" load-bearing.
 
 **R8.22** The reviewer considers submissions from builders with a delivery record first. Junk competes only for bounties nobody honest delivered. What counts as a delivery record is not specified. (spec §49.1; whitepaper §12)
 
@@ -950,6 +956,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `fees.skill_platform` | 5% | constant | 2026-10-24 | spec §33 | skill call and execute price: platform |
 | `fees.smallest_unit` | $0.000001 | constant | 2026-10-27 | spec §41 | USDC's smallest unit; the only price floor |
 | `fees.suggested_detail` | $0.01 | client | 2026-10-27 | spec §41 | client's suggested detail-fee price; each contributor sets its own |
+| `fees.burn_batch_max_share` | 0.5% | proposed | 2026-10-29 | spec §63 | most of the pool's USDC reserve one burnBatch swaps (R4.6); the rest waits for the next epoch |
 | `refund.min_lines` | 20 | proposed | 2026-10-26 | spec §38, A23 | paid lines a payer needs for the refund right |
 | `refund.min_sites` | 3 | proposed | 2026-10-26 | spec §38, A23 | distinct sites among them |
 | `refund.min_epochs` | 2 epochs | proposed | 2026-10-26 | spec §38, A23 | epochs since the payer's first line |
@@ -1001,7 +1008,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `bounty.phase1` | 12 months | launch | 2026-10-28 | spec §49.1 item 6 | founder-posted, founder-judged reserve bounties run this long |
 | `bounty.phase1_reward` | 50,000 UNB | launch | 2026-10-28 | spec §49.1 item 6 | phase-1 reward per accepted route |
 | `bounty.phase1_daily` | 137,000 UNB | launch | 2026-10-28 | spec §49.1 item 6 | phase-1 reserve spend per day, at most |
-| `bounty.deposit` | 10% | launch | 2026-10-28 | spec §49.1 item 7 | submission deposit, share of the bounty's reward; burned on rejection |
+| `bounty.deposit` | 10% | launch | 2026-10-28 | spec §49.1 item 7, §63 | cost of a rejected submission, share of the bounty's reward, taken from the builder's next reserve reward and burned; nothing is posted up front (§63) |
 | `bounty.second_reviewers_by` | 12 months | launch | 2026-10-28 | spec §49.1 item 8 | a second reviewer group joins by this month |
 | `bounty.match_daily` | not set | open | 2026-10-27 | spec §42.3 | daily match budget |
 | `bounty.deadline_range` | not set | open | 2026-10-27 | spec §42.3 | bounty deadline range |
@@ -1026,10 +1033,11 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `launch.gate_payers` | 50 | launch | 2026-10-28 | spec §50.1 item 3 | distinct outside paying wallets in one calendar month before the token |
 | `launch.pilot_agents` | 1,000 | proposed | 2026-10-19 | spec Annex E | agents in the closed testnet pilot, most in light mode (about) |
 | `launch.pilot_length` | not set | open | 2026-10-26 | spec Annex E | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) |
-| `relay.margin` | not set | open | 2026-10-24 | spec §24.3, §33 (C13), Annex B | relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero) |
+| `relay.margin` | 10% | proposed | 2026-10-29 | spec §24.3, §33 (C13), Annex B, §63 | relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero) |
 | `listing.reserve_root_interval` | 1 hour | launch | 2026-10-26 | spec §38.2, Annex B | the rewards reserve posts one listing root this often |
 | `routes.description_max` | not set | open | 2026-10-19 | spec §25.3, Annex B | description length limit, published with the ranking function |
 | `routes.binding_window` | 30 epochs | proposed | 2026-10-29 | spec §62 | how long a host binding seen by the client's own browser holds before it is re-checked (R2.27) |
+| `routes.optout_recheck` | 1 epoch | proposed | 2026-10-29 | spec §63 | most time between a client's reads of a host's robots rules for the Unbrowse token (R4.30) |
 | `routes.site_hosts_max` | 64 | proposed | 2026-10-29 | spec §62 | most hosts a site's policy may list (R4.17) |
 | `escrow.wait` | not set | open | 2026-10-20 | spec A11, §27.8, Annex B | waiting period before a claimed domain's escrow is released to its wallet |
 | `escrow.unclaimed` | not set | open | 2026-10-20 | spec Annex B | what happens to site escrow that is never claimed |
@@ -1096,7 +1104,6 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `onboarding.daily_alternative` | alternative onboarding budget per day under the same lifetime cap; halves the modelled price effect (OPEN for the owner) (candidate: 20,000 UNB) | spec §50.1 |
 | `pool.seed_lock` | how long the founder's pool-seed LP position stays locked (sources say only 'locked') | spec §49.1a |
 | `launch.pilot_length` | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) | spec Annex E |
-| `relay.margin` | relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero) | spec §24.3, §33 (C13), Annex B |
 | `routes.description_max` | description length limit, published with the ranking function | spec §25.3, Annex B |
 | `escrow.wait` | waiting period before a claimed domain's escrow is released to its wallet | spec A11, §27.8, Annex B |
 | `escrow.unclaimed` | what happens to site escrow that is never claimed | spec Annex B |

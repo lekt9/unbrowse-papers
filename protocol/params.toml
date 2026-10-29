@@ -54,6 +54,7 @@ skill_platform = { v = 0.05, unit = "share", status = "constant", since = "2026-
 smallest_unit = { v = 0.000001, unit = "USDC", status = "constant", since = "2026-10-27", src = "§41", desc = "USDC's smallest unit; the only price floor" }
 suggested_detail = { v = 0.01, unit = "USDC", status = "client", since = "2026-10-27", src = "§41", calc = "fees.fee_usd", desc = "client's suggested detail-fee price; each contributor sets its own" }
 
+burn_batch_max_share = { v = 0.005, unit = "share", status = "proposed", since = "2026-10-29", src = "§63", desc = "most of the pool's USDC reserve one burnBatch swaps (R4.6); the rest waits for the next epoch" }
 [refund]
 min_lines   = { v = 20, unit = "count", status = "proposed", since = "2026-10-26", src = "§38, A23", calc = "refund.min_lines", lean = ["Unb.refundRight"], desc = "paid lines a payer needs for the refund right" }
 min_sites   = { v = 3, unit = "count", status = "proposed", since = "2026-10-26", src = "§38, A23", calc = "refund.min_sites", desc = "distinct sites among them" }
@@ -124,7 +125,7 @@ match_max   = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-
 phase1      = { v = 12, unit = "months", status = "launch", since = "2026-10-28", src = "§49.1 item 6", desc = "founder-posted, founder-judged reserve bounties run this long" }
 phase1_reward = { v = 50_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 6", desc = "phase-1 reward per accepted route" }
 phase1_daily = { v = 137_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 6", lean = ["UnbLaunch.reserve_day_le_budget"], desc = "phase-1 reserve spend per day, at most" }
-deposit     = { v = 0.10, unit = "share", status = "launch", since = "2026-10-28", src = "§49.1 item 7", desc = "submission deposit, share of the bounty's reward; burned on rejection" }
+deposit     = { v = 0.10, unit = "share", status = "launch", since = "2026-10-28", src = "§49.1 item 7, §63", desc = "cost of a rejected submission, share of the bounty's reward, taken from the builder's next reserve reward and burned; nothing is posted up front (§63)" }
 second_reviewers_by = { v = 12, unit = "months", status = "launch", since = "2026-10-28", src = "§49.1 item 8", desc = "a second reviewer group joins by this month" }
 match_daily = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3", desc = "daily match budget" }
 deadline_range = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3", desc = "bounty deadline range" }
@@ -162,7 +163,7 @@ pilot_length = { v = "not set", unit = "text", status = "open", since = "2026-10
 
 
 [relay]
-margin      = { v = "not set", unit = "text", status = "open", since = "2026-10-24", src = "§24.3, §33 (C13), Annex B", desc = "relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero)" }
+margin      = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§24.3, §33 (C13), Annex B, §63", desc = "relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero)" }
 
 [listing]
 reserve_root_interval = { v = 1, unit = "hours", status = "launch", since = "2026-10-26", src = "§38.2, Annex B", desc = "the rewards reserve posts one listing root this often" }
@@ -170,6 +171,7 @@ reserve_root_interval = { v = 1, unit = "hours", status = "launch", since = "202
 [routes]
 description_max = { v = "not set", unit = "text", status = "open", since = "2026-10-19", src = "§25.3, Annex B", desc = "description length limit, published with the ranking function" }
 binding_window = { v = 30, unit = "epochs", status = "proposed", since = "2026-10-29", src = "§62", desc = "how long a host binding seen by the client's own browser holds before it is re-checked (R2.27)" }
+optout_recheck = { v = 1, unit = "epochs", status = "proposed", since = "2026-10-29", src = "§63", desc = "most time between a client's reads of a host's robots rules for the Unbrowse token (R4.30)" }
 site_hosts_max = { v = 64, unit = "count", status = "proposed", since = "2026-10-29", src = "§62", desc = "most hosts a site's policy may list (R4.17)" }
 
 [escrow]
