@@ -351,18 +351,16 @@ def _earned_insider(P, agents, month, ban):
     return committee_capture(f / (f + path["others"]) if f + path["others"] > 0 else 0.0), path
 
 
-@question("Q11", "pos", "Insider capture: treasury, FDRY, reserve and LP staking seats",
-          "Share of routes the 30% treasury (after cliff), FDRY 10%, the reserve and the LP could capture if allowed to "
+@question("Q11", "pos", "Insider capture: treasury, reserve and LP staking seats",
+          "Share of routes the 30% treasury (after cliff), the reserve and the LP could capture if allowed to "
           "stake seats, under Draft 51 supply vs an earned-only fixed-cap halving release; with and without an insider ban.",
-          ["supply.total_unb", "supply.treasury_share", "supply.unbrowse_tge_share", "supply.fdry_share", "supply.reserve_share", "supply.launch_price",
+          ["supply.total_unb", "supply.treasury_share", "supply.unbrowse_tge_share", "supply.reserve_share", "supply.launch_price",
            "treasury.cliff_months", "treasury.linear_months", "pool.depth_usd", "pos.honest_stake_usd", "pos.insider_ban",
            "earned.cap_unb", "earned.halving_months", "earned.stake_share", "issuance.per_paid_usd", "market.founder_share",
            "fees.split"],
           "routes all company-controlled blocks capture at month 24, Draft 51 supply, no ban", "0% (< 1%)",
           assumptions=[
-              "Only vested UNB can stake ('bought or earned'); FDRY vests linearly from month 6 to 12 and is counted as one "
-              "block (worst case: it moved to the reserve, memory 24 Oct, or its holders coordinate). The LP's UNB is the "
-              "pool's UNB side, which it can withdraw.",
+              "Only vested UNB can stake ('bought or earned'). The LP's UNB is the pool's UNB side, which it can withdraw.",
               "Honest public stake is `pos.honest_stake_usd` at the launch price.",
               "Earned-only: each month releases issuance.per_paid_usd of UNB (at the launch price) per verified paid dollar, "
               "up to a halving budget; the rest burns. The founder, as top contributor, earns founder_share of the "
@@ -375,15 +373,15 @@ def q11(P):
     for m in (0, 12, 24, 48):
         for ban in (False, True):
             d = _q11_d51(P, m, ban)
-            rows.append(("Draft 51", m, "yes" if ban else "no", pct(d["treasury"], 1), pct(d["fdry"], 1),
+            rows.append(("Draft 51", m, "yes" if ban else "no", pct(d["treasury"], 1),
                          pct(d["reserve"], 1), pct(d["lp"], 1), pct(d["company"], 1), pct(d["all"], 1)))
     for ag in (1000, 100_000):
         for m in (24,):
             for ban in (False, True):
                 c, path = _earned_insider(P, ag, m, ban)
-                rows.append((f"earned-only, {ag:,} agents", m, "yes" if ban else "no", "-", "-", "-", "-",
+                rows.append((f"earned-only, {ag:,} agents", m, "yes" if ban else "no", "-", "-", "-",
                              pct(c, 1) + " (founder)", pct(c, 1)))
-    t = table(["supply", "month", "insider ban", "treasury alone", "FDRY alone", "reserve alone", "LP alone",
+    t = table(["supply", "month", "insider ban", "treasury alone", "reserve alone", "LP alone",
                "company (treasury+reserve+LP)", "all insiders"], rows)
     d24 = _q11_d51(P, 24, False)
     c24, path = _earned_insider(P, 1000, 24, False)
@@ -405,12 +403,12 @@ def q11(P):
 def _q11_d51(P, month, ban):
     H = P["pos.honest_stake_usd"] / P["supply.launch_price"]
     b = draft51_insiders(P, month)
-    tre, fdry, res, lp = b.values()
+    tre, res, lp = b.values()
 
     def cap(x):
         return 0.0 if ban else committee_capture(x / (x + H))
-    return {"treasury": cap(tre), "fdry": cap(fdry), "reserve": cap(res), "lp": cap(lp), "company": cap(tre + res + lp),
-            "all": cap(tre + fdry + res + lp)}
+    return {"treasury": cap(tre), "reserve": cap(res), "lp": cap(lp), "company": cap(tre + res + lp),
+            "all": cap(tre + res + lp)}
 
 
 # ------------------------------------------------------------ Q12

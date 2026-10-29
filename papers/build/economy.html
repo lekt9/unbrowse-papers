@@ -25,7 +25,7 @@ a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="two-currencies-for-a-commons-the-unb-economy">Two Currencies for a Commons: The UNB Economy</h1>
 <p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · <em>Design, not live. Values proposed.</em> · A companion to "On Indexing the Entire Internet's APIs for Agents"</p>
 <blockquote>
-<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (25%), liquidity (10%) and FDRY holders (5%) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: <code>papers/abstract.md</code>.</p>
+<p><strong>UNB in brief.</strong> Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: <code>papers/abstract.md</code>.</p>
 </blockquote>
 <h2 id="abstract">Abstract</h2>
 <p>A shared map of the web's internal APIs needs money for two jobs: paying for each use of a route that exists, and paying for routes that don't exist yet. We pay for use in dollars (USDC) and for growth in a fixed-supply token, UNB. Workers are paid in USDC and lock UNB to be allowed to work, in a bond that fills from their earnings and grows with the share of fees they earn; stake never buys a pick. One bound shapes every subsidy: a reward per dollar of use may not exceed the burned share of that dollar, or paying yourself turns a profit. We prove the accounting in Lean and model the launch on assumed inputs.</p>
@@ -159,7 +159,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Builders</td>
-<td>25%</td>
+<td>30%</td>
 <td>Releases to indexers against judged bounties, then bounty matches</td>
 <td>proposed</td>
 </tr>
@@ -175,22 +175,15 @@ a { color: var(--accent); text-decoration: none; }
 <td>The pool seed, its position locked, and a market maker's two-sided inventory, in wallets apart from Unbrowse's</td>
 <td>proposed</td>
 </tr>
-<tr>
-<td>FDRY holder migration</td>
-<td>5%</td>
-<td>To FDRY holders from a snapshot; terms not yet set</td>
-<td>proposed</td>
-</tr>
 </tbody>
 </table>
 <p><strong>Table 2a.</strong> Allocation at genesis. Nothing is minted later.</p>
 <p>Builders UNB moves only to indexers, never to the pool or to Unbrowse (<code>UnbLaunch.builders_only_to_indexers</code>, <code>UnbLaunch.builders_never_to_pool</code>). The contract releases 1 UNB per UNB of reserve reward paid for a route accepted under review, with that payout, so the founder never picks the recipient [18]; a clock would push UNB into a thin pool (Appendix B). Buyer-funded bounties release none, since a builder funding its own would get $1.78 back per $1 [17]; on them it pays only the match.</p>
 <pre><code> Genesis 1,000,000,000 UNB
    Unbrowse 40%    --&gt; 10% at launch, the rest monthly after the cliff
-   Builders 25%    --&gt; indexers, with judged bounties; never the pool
+   Builders 30%    --&gt; indexers, with judged bounties; never the pool
    Reserve 20%     --&gt; bounty rewards, onboarding
    Liquidity 10%   --&gt; pool seed (locked), market maker
-   FDRY 5%         --&gt; FDRY holders, from a snapshot
  Fees in USDC --5%--&gt; pool --&gt; UNB bought and destroyed
 </code></pre>
 <h2 id="12-vesting">12. Vesting</h2>
@@ -224,20 +217,12 @@ a { color: var(--accent); text-decoration: none; }
 <td>100</td>
 </tr>
 <tr>
-<td>FDRY migration, at most</td>
-<td>50</td>
-<td>50</td>
-<td>50</td>
-<td>50</td>
-<td>50</td>
-</tr>
-<tr>
 <td><strong>Unlocked by schedule, at most</strong></td>
-<td><strong>250</strong></td>
-<td><strong>250</strong></td>
-<td><strong>250</strong></td>
-<td><strong>350</strong></td>
-<td><strong>550</strong></td>
+<td><strong>200</strong></td>
+<td><strong>200</strong></td>
+<td><strong>200</strong></td>
+<td><strong>300</strong></td>
+<td><strong>500</strong></td>
 </tr>
 </tbody>
 </table>
@@ -377,7 +362,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply, bond-price, bounty, farming and release results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders allocation's.</p>
 <p><strong>Farming.</strong> With no review rule and 2% of junk accepted, one farmer running 200 wallets took 75% of founder-judged UNB by month 12 when the founder reviewed in random order, and 96% when junk was reviewed first; at 10% acceptance, 90–99%. Reviewing builders with a delivery record first cut the farmer's take to zero at both acceptance rates, with or without a deposit. An up-front deposit of 5–10% of the reward also cut it, to 0–9%, but only taxed newcomers, so the protocol replaced it with a cost taken from the next reward.</p>
 <p><strong>Locking distribution UNB.</strong> Without the lock, a founder selling 1% of its UNB a month cut the month-12 price by about 37%, and 5% a month by about 76%. With it, the founder sold nothing in any run. A 24-month linear release left the month-12 price about 69% below release against delivered bounties.</p>
-<p><strong>Distribution.</strong> With 410M UNB to distribute (the builders allocation is now 250M) and only judged bounties releasing it, about 12% is distributed by month 12 and 14% (about 58M) by month 48 (means). Counting buyer-funded bounties too gave 75% by month 48, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the distribution pot moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.</p>
+<p><strong>Distribution.</strong> The simulation distributed from 410M UNB (the builders allocation is now 300M). With only judged bounties releasing it, about 12% (49M) is distributed by month 12 and 14% (about 58M) by month 48 (means); the amount released does not depend on the pot's size while any is left. Counting buyer-funded bounties too gave 75% of the 410M by month 48, more than the 300M now set aside, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the 410M moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.</p>
 <p><strong>Reserve phases.</strong> Twelve founder-judged months and then the match alone spends about 25% of the reserve by month 12 and 31% by month 48 on bounties, and about 42% with onboarding. The match alone from the start pays almost nothing before buyers arrive: 10 builders at month 12 against 54. Founder-judged bounties for all 48 months fill far more newcomers' bonds (73% against 2% of the month-12 cohort) but keep the founder as sole judge for four years and spend the reserve by month 48.</p>
 <p><strong>Onboarding.</strong> At the full daily budget, with recipients selling at once, the month-12 price falls about 21% and the lifetime cap is reached near month 13. At 20,000 UNB a day the price falls about 9% and the cap is reached near month 33.</p>
 <p><strong>Bond and price.</strong> Organic joins stay below the rule's minimum mean, so the bond reaches its floor within about two weeks. An 80% crash at month 6 cut a bond's dollar value to 0.21 of its level; a five-fold rise raised it 4.57 times. Holders other than the founder held 15% (month 6) to 31% (month 12) of the UNB an 80% sell-off would need.</p>

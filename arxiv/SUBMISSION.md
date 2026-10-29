@@ -31,7 +31,7 @@ Every website runs an API for machines: the requests its own pages send to its b
 - §52–§53: the map stored peer to peer, torrent-style, with seeders checked by content identifier and no network infrastructure; listings found by site through a Kademlia table, positions bound to identity registrations (BEP 42 style), no bootstrap list (§4).
 - §54: no x402; pay on fetch is a USDC EIP-3009 authorisation to the settlement contract, which splits it at once (§6).
 - §55: a moved identity has left; bounty UNB vests for 14 epochs; the earmark releases only against judged reserve bounties, so the modelled distribution is 12% by month 12 and 14% by month 48 (§7, §8).
-- §65: Unbrowse owns 40%, 10% of supply at launch and 30% vesting 12 + 36 months; builders 25%, liquidity 10%, FDRY migration 5% proposed; the builders allocation keeps the earmark's release rules (allocation table).
+- §65: Unbrowse owns 40%, 10% of supply at launch and 30% vesting 12 + 36 months; builders 30% and liquidity 10% proposed (§66 moved the 5% to builders); the builders allocation keeps the earmark's release rules (allocation table).
 - §57–§60: stake backs earned share (Eq. 4), base price the lowest since joining, reference per filled bond, claims counted when made, top-ups with no recorded backer (§7, Prop. 4(d)).
 - §61: unverified entries shown and tagged, exploration on every intent (§5).
 - §62: hosts bound to the site by registrable domain, the site's declaration or the client's own observation; measured on 235 pages (§9.3).

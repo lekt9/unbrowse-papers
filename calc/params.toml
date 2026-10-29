@@ -17,8 +17,7 @@ total_unb      = { v = 1_000_000_000, cls = "DOCUMENTED", src = "§12 Table 14" 
 pool_share     = { v = 0.50, cls = "DOCUMENTED", src = "§12 Table 14 (public pool)" }
 treasury_share = { v = 0.30, cls = "DECIDED", src = "spec §65 (29 Oct 2026): Unbrowse's vesting part, 30% of supply, 12-month cliff then 36 months linear (was the Draft 56 30% treasury)" }
 unbrowse_tge_share = { v = 0.10, cls = "DECIDED", src = "spec §65 (29 Oct 2026): Unbrowse's part unlocked at token launch, at most 10% of supply (reading of 'no more 10%' to be confirmed)" }
-builders_share = { v = 0.25, cls = "DECIDED", src = "spec §65 (29 Oct 2026, proposed size): builders allocation, released only against judged bounties and as matches" }
-fdry_share     = { v = 0.05, cls = "DECIDED", src = "spec §65 (29 Oct 2026, proposed size): FDRY holder migration from a snapshot; modelled here as liquid at launch (upper bound)", was = "0.0 (Draft 56: folded into the reserve, 24 Oct 2026)" }
+builders_share = { v = 0.30, cls = "DECIDED", src = "spec §65 (29 Oct 2026, proposed size): builders allocation, released only against judged bounties and as matches" }
 reserve_share  = { v = 0.20, cls = "DOCUMENTED", src = "Annex B Draft 56: 20% rewards reserve (24 Oct 2026)", was = "0.10 (Draft 51)" }
 launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV planning value, never public" }
 issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: no UNB minted after launch" }

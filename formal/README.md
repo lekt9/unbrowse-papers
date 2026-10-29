@@ -169,7 +169,7 @@ The launch rules of 27 October 2026: limits in pure UNB, a founder majority dist
 | | **`tge_liquid_le_tenth`** | With the TGE part at most 1,000 bps of supply S, Unbrowse's released UNB at any month before the cliff, the TGE month included, is at most ⌊S·1000/10000⌋: at most 10% of supply is liquid from Unbrowse's 40% at TGE and until month 12 | tgeBps ≤ 1000 |
 | | `unbrowse_le_allocation` | Unbrowse never releases more than ⌊S·4000/10000⌋ | TGE part + vesting part = ⌊S·4000/10000⌋ |
 | | `unbrowse_schedule_values` | The adopted schedule (`adoptedVest`: 100M at TGE, 300M over 36 months from month 12): 100M at months 0, 6 and 12; 200M at 24; 400M at 48 | `decide` |
-| | `allocation_sums` | Unbrowse 4000 (1000 + 3000) + reserve 2000 + builders 2500 + liquidity 1000 + FDRY 500 = 10000 bps; at S = 10⁹ the genesis amounts sum to S exactly | `decide` |
+| | `allocation_sums` | Unbrowse 4000 (1000 + 3000) + reserve 2000 + builders 3000 + liquidity 1000 = 10000 bps; at S = 10⁹ the genesis amounts sum to S exactly | `decide` |
 | | `builders_only_to_indexers`, `builders_never_to_pool` | The builders allocation leaves only to indexers, their bonds or a fraud burn, and never fills the pool (restating `earmarked_only_to_indexers`, `pool_never_from_earmarked`, `earmark_never_to_pool`) | |
 
 Sections 7–9 are proposals: nothing in them is adopted, and the values (floor, m, grace, the 3 accepted bounties, 30%, the daily budget, 14 days, the earmarked share, the own part's cliff and duration) are parameters.

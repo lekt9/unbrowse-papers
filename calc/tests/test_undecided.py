@@ -69,8 +69,9 @@ class Audit(unittest.TestCase):
         self.assertEqual(sum(before.values()), 155)                 # 4316407 had 155 entries
         # ba4f95e added 10 and removed 7; the growth model added 11 (growth.*, seats.fee_rule) and removed 1;
         # the 27 Oct proposals (H1, H2, B1) added 11 (holding.*, capacity.*); spec §65 (29 Oct) added 2
-        # (supply.unbrowse_tge_share, supply.builders_share)
-        self.assertEqual(sum(after.values()) - sum(before.values()), 34 - len(inputs.REMOVED))
+        # (supply.unbrowse_tge_share, supply.builders_share); spec §66 (29 Oct) removed 1 (a zero-valued share
+        # for the old token's holders, which was in the 155)
+        self.assertEqual(sum(after.values()) - sum(before.values()), 33 - len(inputs.REMOVED))
         self.assertEqual(sum(after.values()), len(load()))
         self.assertIn("## Count per class", inputs.render(load()))
 

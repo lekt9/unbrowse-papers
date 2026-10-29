@@ -21,7 +21,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.5** The token launches only when all four gates of R11.8 hold, not on a date. At token launch UNB is minted once (R9.1) and the Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1; whitepaper §18)
 
-**R11.6** At token launch the following MUST be disclosed: Unbrowse's allocation, its unlock schedule and what it does with the part unlocked at genesis; the builders, liquidity and FDRY migration allocations and their wallets; the locked liquidity position and the market maker's terms; the founder's routes and the entries it serves; and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5)
+**R11.6** At token launch the following MUST be disclosed: Unbrowse's allocation, its unlock schedule and what it does with the part unlocked at genesis; the builders and liquidity allocations and their wallets; the locked liquidity position and the market maker's terms; the founder's routes and the entries it serves; and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5)
 
 **R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), builders UNB is released against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 

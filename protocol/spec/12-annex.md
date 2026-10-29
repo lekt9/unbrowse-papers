@@ -24,7 +24,7 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 
 ### C.2 D-team: the team's share (settled 29 October 2026)
 
-Settled by spec §65: the team's share is Unbrowse's {{allocation.unbrowse}}, owned outright, {{allocation.unbrowse_tge}} unlocked at genesis and the rest vesting by time (R9.12); any investors hold through it. The split between team, company and investors is a cap-table matter. Still OPEN (owner): the owner's reading of the words behind the genesis unlock ({{allocation.tge_liquid_max}} at most), and the sizes of the builders, liquidity and FDRY migration lines (spec §65.5). (spec §33.5, §40.3, §50.1, §65)
+Settled by spec §65: the team's share is Unbrowse's {{allocation.unbrowse}}, owned outright, {{allocation.unbrowse_tge}} unlocked at genesis and the rest vesting by time (R9.12); any investors hold through it. The split between team, company and investors is a cap-table matter. Still OPEN (owner): the owner's reading of the words behind the genesis unlock ({{allocation.tge_liquid_max}} at most), and the sizes of the builders and liquidity lines (spec §65.5, §66). (spec §33.5, §40.3, §50.1, §65, §66)
 
 ### C.3 D-fee3: the company's share of UNB volume
 

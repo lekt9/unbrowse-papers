@@ -205,10 +205,10 @@
     "theorems": ["seats_stake_ge", "onboard_day_le_budget", "onboard_within_cap", "penalty_pos", "penalty_le", "downF_le", "downEpochs_le", "down_month", "down_year"]
   },
   "adopted_s65": {
-    "status": "adopted 29 Oct 2026 (spec §65; UnbLaunch section 12): Unbrowse 40% (10% at TGE, 30% vesting); reserve 20% adopted; builders, liquidity and FDRY sizes proposed",
+    "status": "adopted 29 Oct 2026 (spec §65; UnbLaunch section 12): Unbrowse 40% (10% at TGE, 30% vesting); reserve 20% adopted; builders (30%) and liquidity sizes proposed",
     "lean": "UnbLaunch.adoptedVest, UnbLaunch.unlockSched",
     "S": 1000000000,
-    "bps": {"unbrowse": 4000, "unbrowse_tge": 1000, "unbrowse_vested": 3000, "reserve": 2000, "builders": 2500, "liquidity": 1000, "fdry": 500},
+    "bps": {"unbrowse": 4000, "unbrowse_tge": 1000, "unbrowse_vested": 3000, "reserve": 2000, "builders": 3000, "liquidity": 1000},
     "vest": {"tge": 100000000, "total": 300000000, "cliff": 12, "dur": 36},
     "unlockSched_at": {"0": 100000000, "6": 100000000, "12": 100000000, "24": 200000000, "48": 400000000},
     "theorems": ["unbrowse_released_le_schedule", "unbrowse_le_allocation", "tge_liquid_le_tenth", "unbrowse_schedule_values", "allocation_sums", "builders_only_to_indexers", "builders_never_to_pool"]

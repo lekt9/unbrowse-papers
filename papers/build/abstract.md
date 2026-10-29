@@ -27,10 +27,9 @@ UNB carries no vote and no share of fees. Holding it earns nothing.
 | Holder | Share | When it can move | Status |
 |---|---|---|---|
 | Unbrowse: team and company, any investors inside | 40% | 10% of supply at launch; 30% after a 12 months cliff, monthly over 36 months | launch; launch part proposed |
-| Builders | 25% | Only to builders: 1 UNB per UNB of judged reserve reward, then bounty matches. Never into the pool | proposed |
+| Builders | 30% | Only to builders: 1 UNB per UNB of judged reserve reward, then bounty matches. Never into the pool | proposed |
 | Rewards reserve | 20% | Only as bounty rewards and onboarding, within budgets | constant |
 | Liquidity and market maker | 10% | Pool seed (position locked, term TBD) and market-maker inventory, in wallets apart from Unbrowse's | proposed |
-| FDRY holder migration | 5% | To FDRY holders from a snapshot; terms TBD | proposed |
 
 Unlocked supply, millions of UNB, derived from the shares above (builders and reserve move only as earned and are left out):
 
@@ -38,15 +37,14 @@ Unlocked supply, millions of UNB, derived from the shares above (builders and re
 |---|---|---|---|---|---|
 | Unbrowse | 100 | 100 | 100 | 200 | 400 |
 | Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
-| FDRY migration, at most | 50 | 50 | 50 | 50 | 50 |
-| **Total, at most** | **250** | **250** | **250** | **350** | **550** |
+| **Total, at most** | **200** | **200** | **200** | **300** | **500** |
 
 ```
  Agent --USDC--> Settlement --> contributor 55%, website 30%, node 5%, platform 5%   (USDC)
                      |
                      +--5% USDC--> UNB/USDC pool --> UNB bought --> destroyed
  Bounty USDC --> pool --> UNB --> builder 90% (fills its bond first), burn 5%, platform 5%
- Reserve 20% --> first-year bounties, onboarding        Builders 25% --> builders, with judged bounties
+ Reserve 20% --> first-year bounties, onboarding        Builders 30% --> builders, with judged bounties
  Unbrowse 40% --> 10% at launch, then monthly after the cliff     Liquidity 10% --> pool seed, market maker
 ```
 
@@ -56,4 +54,4 @@ Unlocked supply, millions of UNB, derived from the shares above (builders and re
 
 **Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month 12. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
 
-Nothing here is an offer of any token or a promise of any price or return. **TBD:** the reading of Unbrowse's launch unlock; the builders, liquidity and FDRY sizes and FDRY terms; the pool seed's lock; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: 50 outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.
+Nothing here is an offer of any token or a promise of any price or return. **TBD:** the reading of Unbrowse's launch unlock; the builders and liquidity sizes; the pool seed's lock; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: 50 outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.

@@ -30,7 +30,6 @@ UNB carries no vote and no share of fees. Holding it earns nothing.
 | Builders | {{allocation.builders}} | Only to builders: {{allocation.builders_release:n}} UNB per UNB of judged reserve reward, then bounty matches. Never into the pool | {{allocation.builders:status}} |
 | Rewards reserve | {{allocation.reserve}} | Only as bounty rewards and onboarding, within budgets | {{allocation.reserve:status}} |
 | Liquidity and market maker | {{allocation.liquidity}} | Pool seed (position locked, term TBD) and market-maker inventory, in wallets apart from Unbrowse's | {{allocation.liquidity:status}} |
-| FDRY holder migration | {{allocation.fdry}} | To FDRY holders from a snapshot; terms TBD | {{allocation.fdry:status}} |
 
 Unlocked supply, millions of UNB, derived from the shares above (builders and reserve move only as earned and are left out):
 
@@ -38,8 +37,7 @@ Unlocked supply, millions of UNB, derived from the shares above (builders and re
 |---|---|---|---|---|---|
 | Unbrowse | 100 | 100 | 100 | 200 | 400 |
 | Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
-| FDRY migration, at most | 50 | 50 | 50 | 50 | 50 |
-| **Total, at most** | **250** | **250** | **250** | **350** | **550** |
+| **Total, at most** | **200** | **200** | **200** | **300** | **500** |
 
 ```
  Agent --USDC--> Settlement --> contributor {{fees.contributor}}, website {{fees.website}}, node {{fees.server}}, platform {{fees.platform}}   (USDC)
@@ -56,4 +54,4 @@ Unlocked supply, millions of UNB, derived from the shares above (builders and re
 
 **Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
 
-Nothing here is an offer of any token or a promise of any price or return. **TBD:** the reading of Unbrowse's launch unlock; the builders, liquidity and FDRY sizes and FDRY terms; the pool seed's lock; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.
+Nothing here is an offer of any token or a promise of any price or return. **TBD:** the reading of Unbrowse's launch unlock; the builders and liquidity sizes; the pool seed's lock; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.

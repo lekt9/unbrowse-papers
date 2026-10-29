@@ -161,10 +161,10 @@ def s6b(P):
                   verdict="breaks", metric=i1)
 
 
-@question("S7", "redteam", "FDRY airdrop sell pressure with Draft 51's 6-12 month vest",
-          "Re-run S7 with the paper's 6 and 12 month vests (S7 used 9).",
+@question("S7", "redteam", "Sell pressure from 100M UNB vesting over 6-12 months (Draft 51 sizes)",
+          "Re-run S7 with 6 and 12 month vests (S7 used 9). A stress test of a block size, not a plan.",
           ["pool.depth_usd", "supply.launch_price"], "price after the vest, $100k depth, $2k/mo demand, 30% sold", ">= 0.8x",
-          source=SRC + "; memory 24 Oct says the airdrop was dropped, the paper still has it")
+          source=SRC + "; no such block is planned")
 def s7(P):
     rows = []
     for months in (6, 9, 12):

@@ -2,7 +2,7 @@
 
 **Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · *Design, not live. Values proposed.*
 
-> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A {{allocation.reserve}} reserve funds the first year's bounties and onboarding, and {{fees.burn}} of every fee buys UNB and destroys it. Unbrowse owns {{allocation.unbrowse}}: {{allocation.unbrowse_tge}} of supply unlocks at launch, the rest monthly over {{vesting.linear}} after a {{vesting.cliff}} cliff. Builders ({{allocation.builders}}), liquidity ({{allocation.liquidity}}) and FDRY holders ({{allocation.fdry}}) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: `papers/abstract.md`.
+> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A {{allocation.reserve}} reserve funds the first year's bounties and onboarding, and {{fees.burn}} of every fee buys UNB and destroys it. Unbrowse owns {{allocation.unbrowse}}: {{allocation.unbrowse_tge}} of supply unlocks at launch, the rest monthly over {{vesting.linear}} after a {{vesting.cliff}} cliff. Builders ({{allocation.builders}}) and liquidity ({{allocation.liquidity}}) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: `papers/abstract.md`.
 
 ## Abstract
 
@@ -104,9 +104,8 @@ UNB has a fixed supply of {{supply.total}}, minted once at launch. It does four 
 | Builders | {{allocation.builders}} | Only to builders, released with judged bounties and as matches; never into the pool or to Unbrowse. |
 | Rewards reserve | {{allocation.reserve}} | Bounty rewards and onboarding. |
 | Liquidity and market maker | {{allocation.liquidity}} | The pool seed, locked, and a market maker's inventory, apart from Unbrowse's wallets. |
-| FDRY holder migration | {{allocation.fdry}} | To FDRY holders from a snapshot; terms not yet set. |
 
-**Table 2.** Allocation at launch; the builders, liquidity and FDRY sizes are {{allocation.builders:status}}. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.
+**Table 2.** Allocation at launch; the builders and liquidity sizes are {{allocation.builders:status}}. Supply only shrinks: every paid use, every bounty and every forfeited bond burns UNB.
 
 Unbrowse can move 100M UNB from launch to month 12, 200M at month 24 and 400M at month 48, and never more than its schedule (proved); builders and reserve UNB move only as earned. Unlocks by month and the flows are in the economy companion, §11–§12.
 
@@ -181,7 +180,7 @@ Results are measured on live sites, modelled in seeded simulations on assumed in
 - **The founder is the main point of trust** until the handover: sole judge of bounties, and Unbrowse holds {{allocation.unbrowse}}. If others list few routes, the handover stalls (modelled: the founder's share of listed routes falls below half at about month 2).
 - **The proofs cover accounting**, not route quality, link detection or price.
 - **Not measured:** host binding on signed-in pages, the payer audit's recall, net UNB flow through the pool at pilot volumes.
-- **Not decided:** the open parameters in the protocol specification, among them the pool seed's lock term and the daily match budget. Unbrowse's launch unlock rests on a reading of the owner's words not yet confirmed, and the builders, liquidity and FDRY sizes are proposed.
+- **Not decided:** the open parameters in the protocol specification, among them the pool seed's lock term and the daily match budget. Unbrowse's launch unlock rests on a reading of the owner's words not yet confirmed, and the builders and liquidity sizes are proposed.
 
 ## 13. Conclusion
 

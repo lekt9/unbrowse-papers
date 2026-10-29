@@ -700,7 +700,7 @@ def pos_headline(P):
     pf50 = V * read_share(committee_capture(s50 / (H + s50) if H > 0 else 0.0, t, n), rs, hold)
     tre = P["supply.treasury_share"] * P["supply.total_unb"]
     vest24 = 0.0 if 24 < P["treasury.cliff_months"] else min(tre, tre * (24 - P["treasury.cliff_months"]) / P["treasury.linear_months"])
-    ins = vest24 + (P["supply.unbrowse_tge_share"] + P["supply.fdry_share"] + P["supply.reserve_share"]) * P["supply.total_unb"] + depth / price
+    ins = vest24 + (P["supply.unbrowse_tge_share"] + P["supply.reserve_share"]) * P["supply.total_unb"] + depth / price
     ins_p = 0.0 if P["pos.insider_ban"] else ins / (ins + H / price)
     nets = {"record": record, "bond": bond_net,
             "pos": exit_loss(s50, depth, fee, apr, days, otc, P["pos.p_detect_read"], 0.0)}

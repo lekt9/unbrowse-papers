@@ -2,7 +2,7 @@
 
 **Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · *Design, not live. Values proposed.* · A companion to "On Indexing the Entire Internet's APIs for Agents"
 
-> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (25%), liquidity (10%) and FDRY holders (5%) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: `papers/abstract.md`.
+> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB has a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 20% reserve funds the first year's bounties and onboarding, and 5% of every fee buys UNB and destroys it. Unbrowse owns 40%: 10% of supply unlocks at launch, the rest monthly over 36 months after a 12 months cliff. Builders (30%) and liquidity (10%) hold the rest. Holding UNB earns nothing and carries no vote. One-page summary: `papers/abstract.md`.
 
 ## Abstract
 
@@ -119,10 +119,9 @@ Genesis allocates the whole supply once (Table 2a). Investors, if any, hold thro
 | Holder | Share | Moves only as | Status |
 |---|---|---|---|
 | Unbrowse: team, company, any investors | 40% | 10% of supply at launch; 30% vesting by time (Section 12) | launch; launch part proposed |
-| Builders | 25% | Releases to indexers against judged bounties, then bounty matches | proposed |
+| Builders | 30% | Releases to indexers against judged bounties, then bounty matches | proposed |
 | Rewards reserve | 20% | Bounty rewards, onboarding, partner bonds (Section 7) | constant |
 | Liquidity and market maker | 10% | The pool seed, its position locked, and a market maker's two-sided inventory, in wallets apart from Unbrowse's | proposed |
-| FDRY holder migration | 5% | To FDRY holders from a snapshot; terms not yet set | proposed |
 
 **Table 2a.** Allocation at genesis. Nothing is minted later.
 
@@ -131,10 +130,9 @@ Builders UNB moves only to indexers, never to the pool or to Unbrowse (`UnbLaunc
 ```
  Genesis 1,000,000,000 UNB
    Unbrowse 40%    --> 10% at launch, the rest monthly after the cliff
-   Builders 25%    --> indexers, with judged bounties; never the pool
+   Builders 30%    --> indexers, with judged bounties; never the pool
    Reserve 20%     --> bounty rewards, onboarding
    Liquidity 10%   --> pool seed (locked), market maker
-   FDRY 5%         --> FDRY holders, from a snapshot
  Fees in USDC --5%--> pool --> UNB bought and destroyed
 ```
 
@@ -146,8 +144,7 @@ Four clocks each stop one way to cheat. Deposit withdrawals wait 2 epochs, so a 
 |---|---|---|---|---|---|
 | Unbrowse | 100 | 100 | 100 | 200 | 400 |
 | Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
-| FDRY migration, at most | 50 | 50 | 50 | 50 | 50 |
-| **Unlocked by schedule, at most** | **250** | **250** | **250** | **350** | **550** |
+| **Unlocked by schedule, at most** | **200** | **200** | **200** | **300** | **500** |
 
 **Table 2b.** Unlocked supply, millions of UNB, derived from Table 2a. Builders and reserve UNB move only as earned (modelled: about 58M and 62M by month 48, Appendix B).
 
@@ -239,7 +236,7 @@ Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, se
 
 **Locking distribution UNB.** Without the lock, a founder selling 1% of its UNB a month cut the month-12 price by about 37%, and 5% a month by about 76%. With it, the founder sold nothing in any run. A 24-month linear release left the month-12 price about 69% below release against delivered bounties.
 
-**Distribution.** With 410M UNB to distribute (the builders allocation is now 250M) and only judged bounties releasing it, about 12% is distributed by month 12 and 14% (about 58M) by month 48 (means). Counting buyer-funded bounties too gave 75% by month 48, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the distribution pot moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.
+**Distribution.** The simulation distributed from 410M UNB (the builders allocation is now 300M). With only judged bounties releasing it, about 12% (49M) is distributed by month 12 and 14% (about 58M) by month 48 (means); the amount released does not depend on the pot's size while any is left. Counting buyer-funded bounties too gave 75% of the 410M by month 48, more than the 300M now set aside, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the 410M moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.
 
 **Reserve phases.** Twelve founder-judged months and then the match alone spends about 25% of the reserve by month 12 and 31% by month 48 on bounties, and about 42% with onboarding. The match alone from the start pays almost nothing before buyers arrive: 10 builders at month 12 against 54. Founder-judged bounties for all 48 months fill far more newcomers' bonds (73% against 2% of the month-12 cohort) but keep the founder as sole judge for four years and spend the reserve by month 48.
 

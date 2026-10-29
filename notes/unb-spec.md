@@ -3108,9 +3108,11 @@ The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor s
 
 ## 65. Unbrowse owns 40%, unlocked over time (owner, 2026-10-29; replaces §49.1a and §50.1 item 1)
 
+> Corrected by §66 (2026-10-29): the old token is abandoned, so the line this section set aside for its holders is gone and builders are 30%, not 25%. The tables and items below are restated with that correction.
+
 Owner, 29 Oct 2026: "tokenomics are wrong - should be 40% owned by us unlocked over time rmb some on tge etc refer to andrew seb - no more 10%".
 
-Andrew Seb, launch adviser (calls of 12, 20 and 23 Oct 2026, memory-index Unbrowse observations): about 40% in a developer wallet for incentives and holder compensation; 5–10% of supply for the market maker, held apart from the developer wallet; FDRY holders compensated from a snapshot of the new supply (a direct allocation, or bonus UNB through a separate swap), with the old FDRY token left alone; locks applied when the token leaves stealth.
+Andrew Seb, launch adviser (calls of 12, 20 and 23 Oct 2026, memory-index Unbrowse observations): about 40% in a developer wallet for incentives and holder compensation; 5–10% of supply for the market maker, held apart from the developer wallet; locks applied when the token leaves stealth.
 
 ### 65.1 The gap
 
@@ -3126,11 +3128,10 @@ Andrew Seb, launch adviser (calls of 12, 20 and 23 Oct 2026, memory-index Unbrow
 | Line | Share | Moves only as | Status |
 |---|---|---|---|
 | Rewards reserve | 20% | bounty rewards, onboarding, partner bonds (R9.14), unchanged | adopted (§48.1) |
-| Builders | 25% | releases to indexers against judged bounties, then bounty matches: the old earmark's rules (§49.1, §55), now in a contract nobody owns | proposed |
+| Builders | 30% | releases to indexers against judged bounties, then bounty matches: the old earmark's rules (§49.1, §55), now in a contract nobody owns | proposed |
 | Liquidity and market maker | 10% | the pool seed (LP position locked) and the market maker's two-sided inventory, in wallets apart from Unbrowse's; never sold by Unbrowse | proposed; Andrew's range 5–10%, set at the top so pool depth matches the old 10% seed |
-| FDRY holder migration | 5% | to FDRY holders from a snapshot; direct allocation or bonus UNB through a separate swap; vesting TBD | proposed; reverses the 24 Oct removal of the FDRY airdrop (C4), so the owner decides |
 
-Builders absorbs the remainder. The old earmark was 41% and the launch simulation released about 49M UNB by month 12 and 58M by month 48 under judged bounties only (S55, modelled), so 25% (250M) is not the constraint.
+Builders absorbs the remainder. The old earmark was 41% and the launch simulation released about 49M UNB by month 12 and 58M by month 48 under judged bounties only (S55, modelled), so 30% (300M) is not the constraint.
 
 5. **Retired:** `allocation.founder` (51%), `allocation.pool_seed` (10%), `allocation.earmarked` (41%), `allocation.founder_own` (0), `allocation.treasury` (29%); the Lean theorems `full_earmark_own_zero` and `full_earmark_releases_nothing`. D-team (Annex C.2) is settled: the team's share is Unbrowse's 40%.
 
@@ -3141,8 +3142,7 @@ Builders absorbs the remainder. The old earmark was 41% and the launch simulatio
 | Unbrowse: TGE part | 100 | 100 | 100 | 100 | 100 |
 | Unbrowse: vesting part | 0 | 0 | 0 | 100 | 300 |
 | Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
-| FDRY migration (upper bound: all claimable at TGE; terms TBD) | ≤ 50 | ≤ 50 | ≤ 50 | ≤ 50 | ≤ 50 |
-| **Scheduled, at most** | **250** | **250** | **250** | **350** | **550** |
+| **Scheduled, at most** | **200** | **200** | **200** | **300** | **500** |
 | Rewards reserve, paid only as earned (modelled, §49.1 item 6) | 0 | – | – | – | about 62 |
 | Builders, released only as earned (modelled, S55) | 0 | – | about 49 | – | about 58 |
 
@@ -3150,13 +3150,12 @@ The vesting part follows `treasuryVested(300M, 12, 36, t)`: 0 through month 12, 
 
 ### 65.4 Proved
 
-`formal/UnbLaunch.lean` §12: Unbrowse's released UNB never exceeds its schedule (TGE part plus `treasuryVested`) under any sequence of operations; before the cliff it never exceeds the TGE part; with the TGE part at most 10% of supply, nothing Unbrowse releases before month 12 exceeds 10% of supply; the adopted numbers give 100M, 100M, 100M, 200M and 400M at months 0, 6, 12, 24 and 48; the five lines sum to the supply. Monte Carlo L9 (now with a TGE part) and L10 (the adopted schedule).
+`formal/UnbLaunch.lean` §12: Unbrowse's released UNB never exceeds its schedule (TGE part plus `treasuryVested`) under any sequence of operations; before the cliff it never exceeds the TGE part; with the TGE part at most 10% of supply, nothing Unbrowse releases before month 12 exceeds 10% of supply; the adopted numbers give 100M, 100M, 100M, 200M and 400M at months 0, 6, 12, 24 and 48; the four lines sum to the supply. Monte Carlo L9 (now with a TGE part) and L10 (the adopted schedule).
 
 ### 65.5 Open (owner)
 
 - Confirm the "no more 10%" reading (65.2 item 3).
-- Builders 25%, liquidity and market maker 10%, FDRY 5%: proposed sizes. Andrew's ranges: market maker 5–10%; the 20 Oct plan had 10% for FDRY holders; Draft 38 had 5–7%.
-- FDRY terms: direct allocation or swap bonus, and vesting.
+- Builders 30% and liquidity and market maker 10%: proposed sizes. Andrew's range for the market maker: 5–10%.
 - The pool seed's lock term (`pool.seed_lock`) and the market maker's terms.
 - What Unbrowse does with its TGE 10%, disclosed at launch (R11.6).
 - Investor terms inside the 40%.
@@ -3164,3 +3163,50 @@ The vesting part follows `treasuryVested(300M, 12, 36, t)`: 0 through month 12, 
 ### 65.6 Propagation
 
 `protocol/params.toml` ([allocation], [vesting], [pool]), `protocol/spec/01-accounts.md`, `08-bounties.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `tools/protocol.py` sums; `formal/UnbLaunch.lean` §9, §10.2 retired, §12 added; `formal/UnbMonteCarlo.lean` L1, L9, L10; `formal/launch_defs.json`; `formal/README.md`; calc `supply.*`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `arxiv/anc/`; the X article draft; rebuilt PDFs.
+
+## 66. The old token is abandoned; builders are 30% (owner, 2026-10-29; corrects §65)
+
+Owner, 29 Oct 2026: "why's there fdry migration - we're abandoning it entirely".
+
+### 66.1 The gap
+
+§65 added a 5% line for holders of the old token (FDRY), paid from a snapshot. That was the drafting agent's error. It also reversed the 24 Oct decision (C4, §33) that already removed the old token's airdrop and allocation. The owner has not changed that decision.
+
+### 66.2 Adopted
+
+1. **FDRY is abandoned entirely.** There is no migration, airdrop, snapshot, swap bonus or any allocation to its holders, and none is planned. The old token is not touched.
+2. **The 5% moves to builders.** Builders go from 25% to 30%, still `proposed`. The rest of §65.2 is unchanged:
+
+| Line | Share | Status |
+|---|---|---|
+| Unbrowse (team and company; investors inside) | 40%: 10% at launch, 30% vesting (12-month cliff, then 36 months) | launch 40% as §65; the 10% reading unconfirmed |
+| Rewards reserve | 20% | adopted (§48.1) |
+| Builders | 30% | proposed |
+| Liquidity and market maker | 10% | proposed |
+
+3. **Retired:** `allocation.fdry`; rule R9.13 (a tombstone stays so rule numbers do not move); calc input `supply.fdry_share` (it stood at 0 before §65, and its Q11 insider block goes with it).
+
+### 66.3 Unlocked supply by month (UNB, millions)
+
+| Holder | TGE | 6 | 12 | 24 | 48 |
+|---|---|---|---|---|---|
+| Unbrowse | 100 | 100 | 100 | 200 | 400 |
+| Liquidity and market maker | 100 | 100 | 100 | 100 | 100 |
+| **Scheduled, at most** | **200** | **200** | **200** | **300** | **500** |
+| Rewards reserve, paid only as earned (modelled) | 0 | – | – | – | about 62 |
+| Builders, released only as earned (modelled, S55) | 0 | – | about 49 | – | about 58 |
+
+The builders pot is 300M. The launch simulation ran on an earlier 410M pot and released about 49M by month 12 and 58M by month 48; the rate does not depend on the pot's size while any is left, so the 300M is not the constraint.
+
+### 66.4 Proved
+
+`formal/UnbLaunch.lean` §12 `allocation_sums`: 4000 + 2000 + 3000 + 1000 = 10000 basis points; at S = 10⁹ the genesis amounts sum to S exactly (`decide`). The other §12 theorems do not depend on the builders' size.
+
+### 66.5 Open (owner)
+
+- Builders 30% and liquidity and market maker 10%: proposed sizes.
+- Everything still open in §65.5 except the old token's terms, which no longer exist.
+
+### 66.6 Propagation
+
+`protocol/params.toml` (`allocation.fdry` removed, `allocation.builders` 0.30), `protocol/spec/09-supply.md`, `11-launch.md`, `12-annex.md`, `tools/protocol.py`; `formal/UnbLaunch.lean` §12, `launch_defs.json`, `README.md` and the `arxiv/anc/` copy; calc `supply.fdry_share` and `supply.builders_share`; `papers/abstract.md`, `economy.md`, `whitepaper.md`; `README.md`; `arxiv/main.tex` and `SUBMISSION.md`; the X article draft; §65 corrected in place; rebuilt PDFs. Dated mentions of the old token in earlier sections of this log are history (its volume as a market reference, the C4 removal) and are not edited.

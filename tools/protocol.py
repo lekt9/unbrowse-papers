@@ -222,7 +222,7 @@ def check():
     s = sum(P[f"bounty.{x}"]["v"] for x in ("builder", "burn", "platform"))
     if not same(s, 1.0):
         errs.append(f"params: bounty split sums to {s}")
-    s = sum(P[f"allocation.{x}"]["v"] for x in ("unbrowse", "reserve", "builders", "liquidity", "fdry"))
+    s = sum(P[f"allocation.{x}"]["v"] for x in ("unbrowse", "reserve", "builders", "liquidity"))
     if not same(s, 1.0):
         errs.append(f"params: allocation sums to {s}")
     if not same(P["allocation.unbrowse_tge"]["v"] + P["allocation.unbrowse_vested"]["v"], P["allocation.unbrowse"]["v"]):

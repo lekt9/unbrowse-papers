@@ -2331,7 +2331,7 @@ theorem book_on_ledger (R : LoanRules) (b : Book) (l : LSupply) (ev : BEv)
 /-! ## 9. Builders UNB and Unbrowse's own UNB (proposed 27 Oct 2026; re-read by spec §65, 29 Oct 2026)
 
 Two accounts. The **earmarked** part is, since spec §65, the **builders
-allocation** (25% of supply, proposed): nobody owns it, and it exists to reach
+allocation** (30% of supply, proposed): nobody owns it, and it exists to reach
 indexers. It leaves only as a bounty reward to an indexer or by handing a
 bonded seat over to one (the bond becomes the new holder's); a fraud proof
 against such a seat burns its bond, as for any seat. The **own** part is
@@ -2787,10 +2787,9 @@ theorem dark_incumbent_eventually_loses (lcb : Nat → Nat → Nat) (c p u δ : 
 Unbrowse (team and company, any investors inside it) owns 40% of supply. 10%
 of supply unlocks at the token launch (TGE); the other 30% unlocks by time,
 nothing for 12 months and then linear over 36 (`unlockSched`, section 9). The
-other 60% is the rewards reserve (20%), the builders allocation (25%, the
-earmarked part of section 9), liquidity and the market maker (10%) and the FDRY
-holder migration (5%); the last three are proposed sizes. Shares are basis
-points. -/
+other 60% is the rewards reserve (20%), the builders allocation (30%, the
+earmarked part of section 9) and liquidity and the market maker (10%); the last
+two are proposed sizes. Shares are basis points. -/
 
 /-- **Unbrowse's unlocked amount never exceeds its schedule**: over any
 sequence of operations, what Unbrowse has released is at most the TGE part
@@ -2832,13 +2831,13 @@ theorem unbrowse_schedule_values :
     unlockSched adoptedVest 12 = 100000000 ∧ unlockSched adoptedVest 24 = 200000000 ∧
     unlockSched adoptedVest 48 = 400000000 := by decide
 
-/-- **The five lines sum to the supply**: Unbrowse 4000 (TGE 1000 + vesting
-3000), reserve 2000, builders 2500, liquidity 1000, FDRY 500 basis points; at
+/-- **The four lines sum to the supply**: Unbrowse 4000 (TGE 1000 + vesting
+3000), reserve 2000, builders 3000, liquidity 1000 basis points; at
 S = 1,000,000,000 the genesis amounts add up to S exactly. -/
 theorem allocation_sums :
-    4000 + 2000 + 2500 + 1000 + 500 = 10000 ∧ 1000 + 3000 = 4000 ∧
-    1000000000 * 4000 / 10000 + 1000000000 * 2000 / 10000 + 1000000000 * 2500 / 10000 +
-      1000000000 * 1000 / 10000 + 1000000000 * 500 / 10000 = 1000000000 := by decide
+    4000 + 2000 + 3000 + 1000 = 10000 ∧ 1000 + 3000 = 4000 ∧
+    1000000000 * 4000 / 10000 + 1000000000 * 2000 / 10000 + 1000000000 * 3000 / 10000 +
+      1000000000 * 1000 / 10000 = 1000000000 := by decide
 
 /-- **Builders UNB reaches only indexers**: section 9's earmarked part, now the
 builders allocation, ends + what went to indexers + what a fraud proof burned

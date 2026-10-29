@@ -778,9 +778,8 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 |---|---|---|
 | Unbrowse (team and company; investors inside) | 40% | 10% at genesis; 30% vests by time (R9.12) |
 | Rewards reserve | 20% | R9.14 to R9.26 |
-| Builders | 25% | Only to indexers (R9.5 to R9.9). PROPOSED size |
+| Builders | 30% | Only to indexers (R9.5 to R9.9). PROPOSED size |
 | Liquidity and market maker | 10% | Pool seed and market-maker inventory (R9.4). PROPOSED size |
-| FDRY holder migration | 5% | From a snapshot; terms OPEN (R9.13). PROPOSED size |
 
 **R9.4** The pool seed comes from the liquidity allocation and is placed in the pool at genesis. Its LP position is locked for not set; the length is OPEN (owner). The rest of the liquidity allocation is the market maker's two-sided inventory, held in wallets apart from Unbrowse's under a disclosed agreement; the market maker provides liquidity only and never generates volume. Unbrowse does not sell from the liquidity allocation. (spec §49.1a, §65.2 item 4)
 
@@ -804,13 +803,13 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.11** Removed (spec §51). It handed genesis seats to indexers one for one; the handover is now measured by the founder's share of listed routes (R11.14).
 
-### 9.5 Unbrowse's allocation and the FDRY migration
+### 9.5 Unbrowse's allocation
 
 **R9.12** Unbrowse's allocation unlocks as `U(t) = G + V(t)`, where `G` is 10% of supply, unlocked at genesis, and `V(t) = 0` for `t < c`, `V(t) = min(T, ⌊T·(t − c)/d⌋)` for `t ≥ c`, with `T` = 30% of supply, cliff `c` of 12 months and duration `d` of 36 months, counted in months from genesis. Unbrowse MUST NOT move more than `U(t)` by month `t`. Paid volume, price and usage are not inputs. Investor UNB comes out of this allocation and unlocks no faster. *(contract)* (spec §38.4, §65.2; whitepaper A24; `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.unbrowse_schedule_values`, `Unb.treasuryVested`, `Unb.vest_zero_before_cliff`, `Unb.vest_le_total`, `Unb.vest_monotone`, `Unb.vest_full_at_end`, `Unb.vest_ignores_volume`)
 
 **R9.12a** `G` MUST NOT exceed 10% of supply, so before the cliff Unbrowse has at most that share of supply to move. *(contract)* (spec §65.2 item 3; `UnbLaunch.tge_liquid_le_tenth`)
 
-**R9.13** The FDRY holder migration pays FDRY holders from a snapshot. Whether as a direct allocation or as bonus UNB through a separate swap, its vesting and the snapshot date are OPEN (owner). The old FDRY token is not touched. Unclaimed migration UNB is not Unbrowse's. (spec §65.2 item 4, §65.5)
+**R9.13** Removed (spec §66).
 
 ### 9.6 Rewards reserve
 
@@ -879,7 +878,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.7** Unbrowse's allocation unlocks by time only: 10% of supply at genesis, at most 10%, and the rest after a cliff of 12 months and then 36 months linear, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §65.2; `Unb.vest_ignores_volume`, `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.tge_liquid_le_tenth`)
 
-**R10.8** The builders allocation (25% of supply) moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §65.2; `UnbLaunch.builders_never_to_pool`)
+**R10.8** The builders allocation (30% of supply) moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §65.2; `UnbLaunch.builders_never_to_pool`)
 
 **R10.9** The rewards reserve never matches earnings. Bounty rewards and the bounty match are not earnings (R8.20). *(contract)* (whitepaper §7; spec §42.1)
 
@@ -933,7 +932,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.5** The token launches only when all four gates of R11.8 hold, not on a date. At token launch UNB is minted once (R9.1) and the Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1; whitepaper §18)
 
-**R11.6** At token launch the following MUST be disclosed: Unbrowse's allocation, its unlock schedule and what it does with the part unlocked at genesis; the builders, liquidity and FDRY migration allocations and their wallets; the locked liquidity position and the market maker's terms; the founder's routes and the entries it serves; and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5)
+**R11.6** At token launch the following MUST be disclosed: Unbrowse's allocation, its unlock schedule and what it does with the part unlocked at genesis; the builders and liquidity allocations and their wallets; the locked liquidity position and the market maker's terms; the founder's routes and the entries it serves; and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5)
 
 **R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), builders UNB is released against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
@@ -993,9 +992,8 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `allocation.unbrowse_tge` | 10% | proposed | 2026-10-29 | spec §65.2 items 2-3 | Unbrowse's part unlocked at token launch: at most 10% of supply ('no more 10%', reading to be confirmed by the owner) |
 | `allocation.unbrowse_vested` | 30% | proposed | 2026-10-29 | spec §65.2 item 2 | Unbrowse's part that vests by time (vesting.cliff, then vesting.linear) |
 | `allocation.reserve` | 20% | constant | 2026-10-24 | spec §48.1, §65.2 item 4 | rewards reserve: bounty rewards, onboarding |
-| `allocation.builders` | 25% | proposed | 2026-10-29 | spec §65.2 item 4 | builders allocation: released to indexers only against judged bounties, then as bounty matches (the old earmark's rules); nobody owns it |
+| `allocation.builders` | 30% | proposed | 2026-10-29 | spec §65.2 item 4, §66 | builders allocation: released to indexers only against judged bounties, then as bounty matches (the old earmark's rules); nobody owns it |
 | `allocation.liquidity` | 10% | proposed | 2026-10-29 | spec §65.2 item 4 | liquidity and market maker: the pool seed (LP locked) and the market maker's inventory, in wallets apart from Unbrowse's (adviser range 5-10%) |
-| `allocation.fdry` | 5% | proposed | 2026-10-29 | spec §65.2 item 4 | FDRY holder migration from a snapshot; terms and vesting TBD; reverses the 24 Oct removal (C4), owner's call |
 | `allocation.tge_liquid_max` | 10% | launch | 2026-10-29 | spec §65.2 item 3 | most of Unbrowse's 40% that may be liquid at token launch, as a share of supply |
 | `allocation.builders_release` | 1 | proposed | 2026-10-28 | spec §49.1, §55.1 item 3, §65 | builders UNB released to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (the builders allocation pays only their match) |
 | `allocation.builders_after_phase1` | not set | open | 2026-10-28 | spec §55.3 | whether judged bounties funded from the builders allocation continue after the first phase, judged with the second reviewer group |
@@ -1177,7 +1175,7 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 
 ### C.2 D-team: the team's share (settled 29 October 2026)
 
-Settled by spec §65: the team's share is Unbrowse's 40%, owned outright, 10% unlocked at genesis and the rest vesting by time (R9.12); any investors hold through it. The split between team, company and investors is a cap-table matter. Still OPEN (owner): the owner's reading of the words behind the genesis unlock (10% at most), and the sizes of the builders, liquidity and FDRY migration lines (spec §65.5). (spec §33.5, §40.3, §50.1, §65)
+Settled by spec §65: the team's share is Unbrowse's 40%, owned outright, 10% unlocked at genesis and the rest vesting by time (R9.12); any investors hold through it. The split between team, company and investors is a cap-table matter. Still OPEN (owner): the owner's reading of the words behind the genesis unlock (10% at most), and the sizes of the builders and liquidity lines (spec §65.5, §66). (spec §33.5, §40.3, §50.1, §65, §66)
 
 ### C.3 D-fee3: the company's share of UNB volume
 

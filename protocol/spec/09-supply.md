@@ -28,7 +28,6 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Rewards reserve | {{allocation.reserve}} | R9.14 to R9.26 |
 | Builders | {{allocation.builders}} | Only to indexers (R9.5 to R9.9). PROPOSED size |
 | Liquidity and market maker | {{allocation.liquidity}} | Pool seed and market-maker inventory (R9.4). PROPOSED size |
-| FDRY holder migration | {{allocation.fdry}} | From a snapshot; terms OPEN (R9.13). PROPOSED size |
 
 **R9.4** The pool seed comes from the liquidity allocation and is placed in the pool at genesis. Its LP position is locked for {{pool.seed_lock}}; the length is OPEN (owner). The rest of the liquidity allocation is the market maker's two-sided inventory, held in wallets apart from Unbrowse's under a disclosed agreement; the market maker provides liquidity only and never generates volume. Unbrowse does not sell from the liquidity allocation. (spec §49.1a, §65.2 item 4)
 
@@ -52,13 +51,13 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.11** Removed (spec §51). It handed genesis seats to indexers one for one; the handover is now measured by the founder's share of listed routes (R11.14).
 
-### 9.5 Unbrowse's allocation and the FDRY migration
+### 9.5 Unbrowse's allocation
 
 **R9.12** Unbrowse's allocation unlocks as `U(t) = G + V(t)`, where `G` is {{allocation.unbrowse_tge}} of supply, unlocked at genesis, and `V(t) = 0` for `t < c`, `V(t) = min(T, ⌊T·(t − c)/d⌋)` for `t ≥ c`, with `T` = {{allocation.unbrowse_vested}} of supply, cliff `c` of {{vesting.cliff}} and duration `d` of {{vesting.linear}}, counted in months from genesis. Unbrowse MUST NOT move more than `U(t)` by month `t`. Paid volume, price and usage are not inputs. Investor UNB comes out of this allocation and unlocks no faster. *(contract)* (spec §38.4, §65.2; whitepaper A24; `UnbLaunch.unbrowse_released_le_schedule`, `UnbLaunch.unbrowse_schedule_values`, `Unb.treasuryVested`, `Unb.vest_zero_before_cliff`, `Unb.vest_le_total`, `Unb.vest_monotone`, `Unb.vest_full_at_end`, `Unb.vest_ignores_volume`)
 
 **R9.12a** `G` MUST NOT exceed {{allocation.tge_liquid_max}} of supply, so before the cliff Unbrowse has at most that share of supply to move. *(contract)* (spec §65.2 item 3; `UnbLaunch.tge_liquid_le_tenth`)
 
-**R9.13** The FDRY holder migration pays FDRY holders from a snapshot. Whether as a direct allocation or as bonus UNB through a separate swap, its vesting and the snapshot date are OPEN (owner). The old FDRY token is not touched. Unclaimed migration UNB is not Unbrowse's. (spec §65.2 item 4, §65.5)
+**R9.13** Removed (spec §66).
 
 ### 9.6 Rewards reserve
 
