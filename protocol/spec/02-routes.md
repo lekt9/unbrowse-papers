@@ -87,4 +87,4 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R2.25** A client passes a description that contains instructions to a model only as quoted data. *(client)* (whitepaper §17 step two)
 
-**R2.26** A new node MAY start from a registry snapshot published by any index node, checked against the posted roots and their leaf lists, and then follow new listings and roots. *(client)* (spec §25.3; whitepaper §10)
+**R2.26** An index node, or any node that wants the whole registry, MAY start from a registry snapshot published by any index node, checked against the posted roots and their leaf lists, and then follow new listings and roots. An ordinary node needs no snapshot: it finds listings by site (R7.21). *(client)* (spec §25.3, §53.1 item 3; whitepaper §10)

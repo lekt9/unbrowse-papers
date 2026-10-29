@@ -2330,6 +2330,197 @@ Findings:
 
 Whitepaper Draft 62, economy Draft 49, the proposal paper, the X article, arXiv, `formal/` README (309 theorems), the site, README and CONSOLIDATION.md, and the protocol spec (PR #7: chapter 7 rewritten, `seats.*` parameters removed).
 
+## 52. The map is stored peer to peer, torrent-style, and the network runs no infrastructure (owner, 2026-10-28; settles §51.3 "hosts"; values proposed)
+
+Owner, 28 Oct 2026: "does it appropriately talk about how the routes are stored p2p torrent style as part of the intention and design to not be owned … find adjacent literature on how doing so can also make the commons unit economics make sense by not dealing with the cost of infra at all - no agent llm - no servers, no proxies, no vm".
+
+This restates an intent from the start that the short papers had dropped. Draft 51 said "the map is shared peer to peer, the way BitTorrent shares files". §26 specified a hash table of provider records. §51 removed the holder sets and, with them, the hash table. This section puts the peer-to-peer storage back, without seats.
+
+### 52.1 Adopted (proposed values)
+
+1. **Any node that holds an entry's body may serve it.**
+   - Holders include the contributor, a host it names, and any node that fetched the body before and keeps it (a **seeder**).
+   - A seeder advertises itself with a signed provider record in the nodes' distributed hash table. Each record is valid for 2 epochs and refreshed every epoch. A lookup returns at most 20 providers, and each node rate-limits provider queries per peer (the §26 values).
+   - Light-mode nodes don't seed.
+2. **Integrity by content address.**
+   - The signed listing carries the body's content identifier (R2.4). The caller checks every body it is served against it.
+   - A body that doesn't match is a failed try of that provider and is never paid. A seeder therefore cannot alter a recipe, and needs no bond or record to serve.
+   - This settles §51.3's open "hosts" item.
+3. **Pay per upload.**
+   - The 5% serving share goes to the node that served a passed line. The contributor's 55% is unchanged, whoever serves.
+   - Popular routes attract many seeders, as popular files attract swarms in BitTorrent. Each upload is paid in USDC, which answers free riding without tit-for-tat.
+4. **Liveness per provider.**
+   - A provider that answered nothing when asked is dropped from that entry's provider set by clients, on the §51 schedule of 1, 2, 4 … 32 epochs.
+   - An entry is dark only when no provider serves it. Its route then falls back to the next entry, or to the browser, which relearns it.
+5. **The network runs no infrastructure.**
+   - It runs no language model: agents learn routes with their own browsers and models, during their own tasks.
+   - It runs no servers: nodes are agents' own processes, and a recipe is a small text record.
+   - It runs no proxies: calls go from the caller's own machine and session to the site.
+   - It runs no virtual machines or hosted browsers.
+   - The chain holds pointers, listings' roots and receipts.
+   - The hosted browser, the company's product sold in dollars, does run models, browsers and proxies. It is the outer layer, not the commons.
+
+### 52.2 Why: the literature and the economics
+
+- **Peer-to-peer moves the cost of serving onto the people who use what is served.**
+  - BitTorrent made distributing a file to many people affordable by moving upload costs from one hosting server to the downloaders (Cohen 2003).
+  - On a nine-month trace of MSN Video, peer assistance cut the operator's server bandwidth costs dramatically (Huang, Li, Ross, SIGCOMM 2007).
+  - Volunteer computing runs a typical project on a few servers and a part-time administrator, on the order of $100k a year, against the cost of the computing it harnesses (Anderson 2004; 2019).
+- **Shareable goods.** Personal computers and connections are "lumpy" goods that their owners hold with systematic overcapacity, and pooling that spare capacity can beat both markets and firms (Benkler, "Sharing Nicely", 2004). An agent's node already runs during its task; serving a few small recipes uses capacity its owner already paid for.
+- **Knowledge as a commons.** Knowledge is non-rival. Its commons problems are about provision, maintenance and enclosure, not about running out (Hess and Ostrom 2007). A map that lives on its users' machines can't be enclosed by whoever runs the servers, because nobody does.
+- **Ownership.** Software whose data lives in one company's cloud stops working when the company does (Kleppmann et al., "Local-first software", 2019). A map spread across users' nodes and anchored by content addresses outlives any one host.
+- **Free riding is the known failure.** Most users of an unpaid file-sharing network shared nothing (Adar and Huberman, "Free Riding on Gnutella", 2000), and BitTorrent's tit-for-tat can be gamed (Piatek et al. 2007). Paying each upload from the call's fee is the answer here.
+- **Unit economics (modelled, old whitepaper §20, 24 Oct 2026, `archive/sim/unit_econ`):**
+  - a hosted operator covering a million sites spends about $481,000 a month mapping and securing routes before a single call, plus about $1M to learn them first;
+  - on the network the company's cost per call is about $0, and its break-even does not depend on how many sites the map covers;
+  - the price a call can fall to is set by the marginal cost of serving a small recipe from a node that is already running, plus a chain write per claim batch, not by browsers, models and proxies.
+
+### 52.3 Costs and open items
+
+- **Privacy:** a provider sees which body a payer fetched, and a seeder that caches many bodies sees more. Relays stay OPEN (§51.3).
+- **Copying:** unchanged. A seeder holds the body, as any payer does. A re-listed copy is a later listing.
+- **Seeders' share:** whether a seeder may also earn on a body it re-lists as a copy is already answered. A copy is a different entry with its own credit, and ties go to the earliest listing.
+- **Availability:** popular routes get swarms; a rare route may have only its contributor. The serving simulation (`sim/serving-2026-10-28/`) modelled one host per entry. More providers per entry only raise availability (pilot measure).
+- **The calculator and the hosted-versus-network model** were last run on 24 Oct, under UNB settlement. Their hosted-cost figures stand. The network company's take is overstated, since calls now pay in USDC (§41).
+
+### 52.4 Propagation
+
+`protocol/` (chapter 7: R7.1, R7.3 and R7.9 rewritten, new R7.18–R7.20, `serving.*` parameters, `hosts.rule` removed), the whitepaper (a new section on peer-to-peer storage and running no infrastructure, plus an appendix on the unit economics), the selection companion (serving), the economy companion (unit economics), README.
+
+## 53. Finding peers and routes by site: the hash table, joining and admission (owner, 2026-10-28; values proposed)
+
+Owner, 28 Oct 2026, on the full-copy search of §9 and R2.26: "i dont think we can store all routes of the internet in here lol - is there a better design parallel to what we're trying to do thats distirbuted". On this section: "can you include in all our papers and the design of our code docs and implemenet it in the code too".
+
+Why: §25.3 and R2.26 had every full node, or an index node, hold the whole registry and search it. That works for thousands of sites and fails for the whole web. BitTorrent never searched its DHT: a client looks up an exact key, the infohash, and the table returns the peers holding it. An agent almost always names the site it wants (`unbrowse_do` takes the page's URL), so the site is our infohash. The table finds who holds a site's listings, and the client ranks those listings by meaning on its own node. §52 already put provider records for bodies in the nodes' hash table; this section keys the same table by site, and says how a node joins it and which peers it trusts.
+
+### 53.1 Adopted (proposed values)
+
+1. **A peer is a node, not a wallet.**
+   - One identity (one wallet, R1.14) may run up to 16 nodes (`dht.nodes_per_identity`). Each node has its own libp2p peer ID, its own position in the table (item 5), its own routing table and its own connections.
+   - The nodes share the identity's reputation, bond and payouts, and any of them may serve the identity's entries (R7.1).
+   - The identity's metadata lists every node's peer ID (R1.15).
+2. **Listings are found by site.**
+   - A site's key is `/unbrowse/site/<registrable domain>`, the registrable domain taken from the public suffix list.
+   - A node that holds listings for a site, its own or listings it fetched and keeps, publishes a provider record under the site's key. Records follow R7.18: valid for 2 epochs, refreshed every epoch, at most 20 providers per lookup, provider queries rate-limited per peer.
+   - A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them (`dht.listing_sources`) that belong to **distinct identities**. Several nodes of one wallet count as one source, so one owner can't supply both answers.
+   - The seeker checks each listing's signature against its contributor's identity and its inclusion in a posted root (R2.15), merges the sets, and ranks the result itself by meaning, reputation, price and speed (R3.2).
+   - Bodies keep their own provider records, by content identifier (R7.18), in the same table.
+3. **Index nodes stay optional.** An ordinary full node no longer holds the whole registry. Index nodes (R1.6, R3.7, R2.26) remain for intents that name no site; their answers are checked as before.
+4. **Joining.**
+   - A node first dials the peers in the routing table it saved when it last ran. Only when none answers does it read the chain: the identities' metadata lists every registered node (R1.15), so any registered node is a seed and there is no bootstrap list.
+   - After the first contact the node meets peers the way every Kademlia node does: it looks up its own position, and each reply and each inbound query names more peers.
+5. **Fixed positions.** A node's position is `SHA-256(peer ID)`, as in stock libp2p. Its first 16 bits (`dht.position_bits`) must equal those of `H(agentId ‖ registration block hash ‖ i)`, where `i` is the node's index below `dht.nodes_per_identity` and the block is the one that registered the identity.
+   - An honest node grinds a key once, about 2^16 tries, roughly a second.
+   - Without the rule, peer IDs cost nothing, and grinding about 16 bits (about 65,000 key generations) puts an ID among the 20 closest of a million peers to any site's key, where it can hide that site's providers.
+   - With it, aiming one table slot at one chosen key costs about 2^16 identity registrations, each a paid write, and re-rolling a position takes a new identity.
+   - This is BitTorrent's BEP 42 (node IDs bound to IP addresses) with the identity's registration standing in for the address.
+6. **Admission.** A peer enters a routing table, and its provider records are kept, only if:
+   - the Noise handshake proves it holds the key behind its peer ID;
+   - it names its `agentId`, and that identity's metadata lists this peer ID (R1.15);
+   - its position passes item 5.
+   The result is cached for an epoch. A peer that fails may still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond (R7.3, R1.11), and no separate node certificate: the identity's own metadata binds its peer IDs.
+7. **Client mode.** A node in light mode, or one AutoNAT finds unreachable, runs the table in client mode: it queries, stores nothing and answers nothing.
+8. **The table.** Kademlia under the protocol name `/unbrowse/kad/1.0.0`, so it never joins the public IPFS table. Bucket size and replication k = 20 (`dht.k`); α = 3 queries in flight (`dht.alpha`); lookups run over disjoint paths. Nodes behind home routers are reached through circuit relays and hole punching (libp2p relay v2 and DCUtR).
+
+### 53.2 What BitTorrent taught, and what carries over
+
+- **Integrity by hash.** BitTorrent checks every piece against hashes the infohash commits to and bans a peer that sends a bad one. R7.19 already does this for bodies; listings carry their contributor's signature and a root.
+- **The table gives hints.** In BitTorrent the worst a lying peer can do is waste time or hide peers. Here the same holds: a seeker that finds nothing for a site falls back to an index node, then to the browser, which relearns the route (R7.17).
+- **Bind positions.** BEP 42 stopped one machine from choosing a position next to a target key. Item 5 does the same with registrations.
+- **Reputation for what hashes can't catch.** A torrent that hashes correctly can still be malware, and only comments and trusted-uploader badges on index sites caught it. A route that answers well-formed wrong data is our version; the rating rules of §47 handle it.
+
+### 53.3 Costs and open items
+
+- **Privacy:** a site's providers see which site a seeker looked up, as a body's provider sees which body. Relays stay OPEN (§51.3).
+- **Hot sites:** every lookup for a popular site ends at the same 20 peers. Seekers cache records and listings, and a popular site has many providers.
+- **Registration first:** a position needs the registration block's hash, so a node can't join the table before its identity is registered. Light-mode nodes register too (R1.11), so this costs a new node one write before it serves.
+- **Grinding cost grows with `dht.position_bits`:** 16 bits keeps an honest node's grind near a second. Raising it raises an attacker's cost per slot and the honest grind alike.
+- **Reference implementation:** the node has no ERC-8004 identity yet (`notes/arc-standards-plan.md` step 2). Until it does, the code checks admission against a devnet stand-in for the identity and its registration block.
+
+### 53.4 Propagation
+
+`protocol/` (new `[dht]` parameters; new §7.8 with R7.21–R7.27; R1.15, R1.6, R2.26, R3.1, R3.7 and R7.9 amended), the whitepaper (§3, Table 5), the selection companion (§4, Table 2), the X article, arXiv, README and CONSOLIDATION.md.
+
+## 54. No x402 in the protocol: pay on fetch is a USDC authorisation the contract splits (owner, 2026-10-28; values proposed)
+
+Owner, 28 Oct 2026, on the Arc standards plan's question "pay on fetch over x402?": "do we need x402 if we're calling endpoints direclty lol".
+
+Why: an agent's call goes from its own machine to the site's API, and no protocol payment rides on that hop. The protocol pays for one hop only: a node fetching an entry's body from another node. Both ends run the protocol's client, so x402's selling point, letting any x402 wallet pay any HTTP server, buys nothing there. Running EIP-712 vouchers already put nothing on chain per fetch and carry the passed and failed marks the refund right needs (R4.20). A body is fetched once, then cached and seeded (R3.12, R7.18), so fetches are rare.
+
+### 54.1 Adopted (proposed values)
+
+1. **The protocol uses no x402.** No 402 handshake sits on any protocol path. A website that answers HTTP 402 with its own price is outside the protocol: a client MAY learn to pay it later, and the protocol still pays sites their share through escrow (R4.13).
+2. **Pay on fetch is a USDC EIP-3009 authorisation to the Settlement contract.**
+   - The payer signs `receiveWithAuthorization` for the line's price, from its wallet, with the Settlement contract as payee.
+   - The serving node submits it with the line through `payOnFetch`. EIP-3009 lets only the payee execute `receiveWithAuthorization`, so only the contract can pull the USDC, and nobody who sees the authorisation can redirect it.
+   - The contract pays the line at once and in full, under chapter 4's split, and counts it in the payer's record as a paid line. It can't be marked failed later, since the payer paid before the use.
+   - The authorisation's nonce commits to the fetch: the entry's content identifier, the payer, the server and a per-fetch value. One authorisation pays for one fetch.
+   - `validBefore` lies at most `fees.fetch_authorisation` (1 epoch, proposed) after signing.
+   - The payer needs USDC in its wallet and no deposit, so a new agent can buy its first details before it funds a deposit.
+3. **Paying the serving node directly was rejected.** A transfer to the server would skip the contributor's, the website's, the burn's and the platform's shares and the payer's record (R4.1, R3.23, R3.25). The contract has to receive the money to split it.
+4. **This settles owner question 1 of the Arc standards plan** (`notes/arc-standards-plan.md`, branch `notes/arc-standards-protocol-2026-10-28`).
+
+Evidence, measured on Arc testnet (chain 5042002) on 28 Oct 2026, at USDC `0x3600000000000000000000000000000000000000`:
+- `decimals()` 6, `version()` "2" (Circle's FiatToken v2);
+- `TRANSFER_WITH_AUTHORIZATION_TYPEHASH` `0x7c7c6cdb…2267`, `RECEIVE_WITH_AUTHORIZATION_TYPEHASH` `0xd099cc98…3de8`, `CANCEL_AUTHORIZATION_TYPEHASH` `0x158b0a9e…7429`, each equal to the EIP-3009 hash of its type string;
+- `authorizationState(address, bytes32)` answers.
+
+So EIP-3009 works on Arc's USDC directly, outside Circle Gateway.
+
+### 54.2 Costs and open items
+
+- **One chain write per pay-on-fetch fetch.** The server submits it and pays its gas in USDC. At the client's suggested detail fee of $0.01 (`fees.suggested_detail`), gas could take a large part of a small line. Whether servers batch submissions, or the client suggests a floor for pay-on-fetch prices, is OPEN; a pilot measures Arc's gas per `payOnFetch`.
+- **R4.28 stays OPEN.** §54 gives a server that applies the false-fail gate a way to make a payer pay at fetch (ask for an authorisation instead of a voucher). Whether a server may demand it from a payer that holds the contract's right is still the owner's call.
+- **Vouchers stay the default.** A payer with a deposit still pays by voucher, and a payer without the right pays every line in full that way too (R4.24). The authorisation is for a payer with no deposit, and for a server that will release a body only against money already moved.
+
+### 54.3 Propagation
+
+`protocol/` (new `fees.fetch_authorisation`; new §4.8 with R4.30–R4.31; R3.10, R4.24, R4.28 and R7.5 amended), the whitepaper (§5), README and CONSOLIDATION.md. arXiv names x402 only in related work and needs no change.
+
+## 55. UNB where the reading pack says it belongs: a moved identity leaves, bounty UNB vests, the earmark pays only for judged work (owner, 2026-10-28; values proposed)
+
+Owner, 28 Oct 2026, after checking the design against the reading pack of 26 Oct: "okay update the design where we're not using it properly". On the earmark, the owner chose "judged bounties only".
+
+Why: §41 already moved payment to USDC because the pack says a token used only to pay holds no value (Buterin 1/07, Samani 2/15, Liu, Makarov and Schoar 2/27). The rest of the design follows the pack: UNB carries no vote (Buterin 1/11), holding pays nothing, no price feed sizes the bond (Mackinga 2/12), and fees and forfeits burn (Buterin 1/07 on sinks). Three places did not:
+- **The bond and the record could be sold.** An identity is an ERC-721 token (R1.14), and the bond, payouts, clean fees and the refund right are all keyed by its `agentId` (R1.16). Selling the token sold all of them. Bonneau (2/06): renting control beats buying stake. Chitra and Evans (2/10): stake that can change hands loses its security. Lloyd (2/24): locked stake turns into a market. Douceur (2/01): a per-identity cost only works if each identity pays it.
+- **Bounty UNB was liquid at once.** Claims vest for 14 epochs, so fraud found late still costs the earner, but bounty UNB beyond the bond did not (R8.11 was OPEN). Buterin (1/04): the cost of corruption must be lost in the attack. Messias (2/23): recipients of free tokens sell at once. Optimism (2/25): pay for work once its result is seen.
+- **The earmark would have paid for washing.** R9.8 released one earmarked UNB per UNB of bounty reward delivered, and R9.9 left open whether buyer-funded parts count. If they do, a builder that funds its own part gets back the bounty's 90%, the match and the earmark's 90%. Ocean (2/22) and Park and Stinner (2/26) record this farming. `Unb.bounty_match_over_burn_profits`: any bonus above the burn share makes self-funding profitable.
+
+### 55.1 Adopted (proposed values)
+
+1. **A moved identity has left.**
+   - The Settlement contract records the owner of the identity's token (`ownerOf(agentId)`) the first time the wallet posts bond, lists, pays or claims.
+   - If `ownerOf(agentId)` later differs from the recorded owner, the identity has moved, and the contract treats the wallet as having left (R6.14). Its entries stop being live. Its filled bond and withheld UNB unbond over `claims.unbond` and return to the recorded owner. Claims still vesting vest to the recorded owner, and fraud proven before they vest still forfeits them.
+   - Nothing of the record moves to the new owner: not the clean fees and the capacity above the base they bought, the refund right, the rating weight or the delivery record (R8.22). The new owner starts as a new wallet, with a bond to fill at the current price.
+   - The contract checks the owner on every bond, listing-root, claim and payout write. Clients check it before ranking an entry. A moved identity's nodes may still join the hash table as peers (R7.26), since admission needs no bond.
+   - Changing the identity's agent wallet without a change of owner is key rotation and moves nothing.
+2. **Bounty UNB vests like a claim.**
+   - Every UNB a builder receives for a bounty vests for `claims.vest` before it can be withdrawn. That covers the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and an earmark release (R9.8).
+   - What fills the builder's bond first (R8.10) is locked in the bond and does not vest again.
+   - A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back.
+3. **The earmark pays only for judged work.**
+   - The earmark releases `allocation.earmark_release` (1) UNB per UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21–R8.24). Buyer-funded parts release nothing under this rule.
+   - On a buyer-funded part, the match (R8.17) is paid from the earmark while it lasts, then from the reserve. The source changes nothing else: the match stays at most `bounty.match_max` of the UNB the part bought, and `m ≤ b` (R8.18) holds for the sum.
+   - Each release is made by the Distribution contract with the payout it rides on, which R8.23 records on-chain. The founder makes no call to release earmarked UNB. This follows credible neutrality (Buterin 1/10): a mechanism should not leave its operator to name the winners.
+
+### 55.2 What it changes, measured
+
+- **Self-funding.** A builder that funds its own $1 part at the 4% pool fee got back $1.776, a profit of $0.776, when buyer-funded parts counted for the earmark. Under §55.3 it gets back $0.912, a loss of $0.088 (`sim/launch-2026-10-27/s55.py`).
+- **Distribution.** In the launch simulation (S51 base, 24 seeds, means), the 410M earmarked UNB was 12% distributed by month 12, 16% by month 24 and 75% (309M) by month 48. That counted buyer-funded parts, and the model had no self-funding buyers. Under §55.3: 12% by month 12, 12% by month 24 and 14% (58M) by month 48, leaving 352M. After the first phase the earmark moves only as matches, at most 5% of the UNB that buyers' bounties buy.
+- **Unchanged.** First-year distribution, the reserve's budgets, the bond rule, price and every Lean theorem. Vesting of bounty UNB is not modelled; it delays a builder's sales by `claims.vest`.
+
+### 55.3 Costs and open items
+
+- **The earmark drains slowly after month 12.** Whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.earmark_after_phase1`). Continuing them distributes the earmark but keeps a judge in place; ending them leaves most of it undistributed until buyer demand is large.
+- **An honest move loses its record.** A wallet that moves its identity to a new owner, such as a company buying a contributor's business, starts again. Key rotation through the agent wallet keeps the record.
+- **Renting without a transfer stays possible.** An owner can let someone else run its nodes. The bond burned for that operator's fraud is still the owner's, which is the point of the bond. Disclose it as a residual.
+- **Builders wait** `claims.vest` for bounty UNB beyond their bond.
+- **One external read per write.** The contract reads `ownerOf` from Arc's Identity Registry on each protocol write.
+
+### 55.4 Propagation
+
+`protocol/` (R1.8, R1.14, R6.21 new, R8.10, R8.11, R8.17, R9.8, R9.9, R9.14, R11.7 and the trust-point list amended; new `allocation.earmark_after_phase1`; `allocation.earmark_release` restated), the whitepaper (§8 and Appendix C), the economy companion (§8, §9, §10, §13 and the simulation notes), arXiv (§7, the nested start), `sim/launch-2026-10-27/` (`judged_only` switch, `s55.py`), README and CONSOLIDATION.md. No Lean theorem changes: the match's bound (`Unb.bounty_bought_match_never_profits`, `UnbDesign.wash_bound`) holds whatever pays it, and `Unb.bounty_match_over_burn_profits` is the case §55.3 closes.
+
 ## 56. Contests on results: a reason to stake more than the bond (2026-10-28; proposed, nothing adopted)
 
 Owner, 28 Oct 2026: "i want a reason for people to stake more than the minimum". The owner chose contests on results: "A challenger stakes UNB against an incumbent route; whichever wins the existing pass-rate test takes the loser's contest stake, minus a burn."
@@ -2818,4 +3009,79 @@ Owner, 29 Oct 2026: "can you measure and fill gaps". `sim/host-binding-2026-10-2
 - The window length, `routes.binding_window` (30 epochs, proposed). One load per page can't tell how often sites change their API hosts; it needs repeated loads over weeks.
 - Signed-in pages weren't measured.
 - How a client resolves the script behind eval'd or bundled code (`webpack-internal://` frames), which decides "the site's own code".
+
+## 63. Payment points, friction and adoption (owner, 2026-10-29)
+
+Owner, 29 Oct 2026: "can you identify payment points and friction points in the network and protocol design and see if adoption is easy", then on the five changes proposed: "1 looks good. 2. looks good - whats 3? 4 looks good 5 looks good - take it out".
+
+### 63.1 Where money moves
+
+| Payment point | Who pays whom | Asset | Settles |
+|---|---|---|---|
+| Funding a deposit (card, USDC on Arc, or bridged in) | owner → Settlement | USDC | withdrawals after 2 epochs |
+| Agent key grant (`authorizeAgent`) | an on-chain write | gas | once per key |
+| Detail fetch (voucher, off-chain) | payer → contributor 55%, site escrow 30%, server 5%, platform 5%, burn 5% | USDC | at claim |
+| Skill call, execute price | payer → author or site 90%, platform 5%, burn 5% | USDC | at claim; the site enforces its execute price |
+| Claim batch, through a relayer | payee; relayer fee from the payout | USDC | final at once; vests 14 epochs |
+| Withholding while short | half of each claim → pool (4%) → bond | USDC → UNB | released 30 epochs after unbonding |
+| Burn | 5% → pool (4%) → burned | USDC → UNB | per claim (per epoch from §63) |
+| Failed line | with the refund right: the serving share, burned; without: the full price | USDC | at claim |
+| Site escrow | escrow → site after a DNSSEC proof | USDC | after the waiting period (not set) |
+| Onboarding | reserve sells UNB for trial credit and 3 sponsored writes | UNB → USDC | daily budget |
+| Buyer bounty | funder → escrow → on the funder's fetch → pool (4%) → builder 90% | USDC → UNB | fills the bond first |
+| Reserve bounty (first year) | reserve → builder 50,000 UNB, founder-judged | UNB | on acceptance |
+| Listing root, relaying | gas, repaid from the first claim; the reserve posts a root hourly | USDC | per write |
+| Fraud forfeit | bond and unvested claims, burned | UNB, USDC | on proof |
+
+Nobody needs UNB to pay, and a contributor never buys UNB: the bond fills from its own earnings. Before §63 the one exception was the reserve-bounty deposit.
+
+### 63.2 Friction, by role
+
+- **Contributors (the main blocker).**
+  - A new contributor was barely paid for two months, whatever its route's quality. Capacity started at $2 a day and grew only from vested clean fees, so it was flat for 14 epochs, and on top of that came vesting and half of each claim withheld. A $200-a-day route reached full demand on day 76 and could withdraw $144 by day 60 (`sim/adoption-2026-10-29/`). The demand over the cap went to worse entries, partly undoing §61.
+  - A contributor must keep a node online to serve its entries, or they go dark (R7.1). Naming a host is open (`hosts.rule`).
+  - Claims are tiny (about $0.0055 a fetch to the contributor) and should be made within 2 epochs. Each claim swapped its own few-cent burn (R4.8 open), and the relayer margin was unset.
+  - A reserve-bounty submission needed a 5,000 UNB deposit, so a newcomer had to buy UNB first.
+- **Websites.** Being used costs nothing, but both claiming escrow and delisting needed a DNSSEC proof (R4.14, R4.17). Most domains have no DNSSEC, and the alternative is open (R4.15). So most sites could neither be paid nor say no.
+- **Payers.**
+  - Moderate if direct: a wallet, USDC on Arc and an agent-key grant (the fourth write; three are sponsored).
+  - New payers pay for failed calls until they have 20 paid calls on 3 sites.
+  - Easy through the hosted browser, which is sold in dollars.
+- **Operators.** Index nodes are unpaid, the relayer margin was unset, and everything sits on one stack (Arc, ERC-8004, Circle wallets) and one pool at a 4% fee.
+
+### 63.3 Adopted
+
+1. **Capacity grows from claimed clean fees** (R6.12). A line counts when claimed, and drops out if forfeited or if its payer is later found linked. Vesting still holds what can be withdrawn, and a forfeit still takes unvested claims.
+   - Modelled: a $200-a-day route reaches full demand on day 32 instead of 76, and can withdraw $2,339 by day 60 instead of $144.
+   - A $10 starting capacity would bring that to day 21; it was shown and not adopted.
+   - This revises §59.2 item 4: claims now count when made for both the target and capacity, and vesting protects payouts, not counts.
+2. **Sites can opt out without DNSSEC** (new R4.32; numbered after §54's R4.30–R4.31). A client honours a robots group naming the product token `Unbrowse` (RFC 9309) on the host a route calls, re-read at most `routes.optout_recheck` (1 epoch, proposed) apart. Releasing escrow still needs a domain proof. The `*` group doesn't count, because a call is made for a user, as a browser makes it.
+3. **Burn swaps batched; relayer margin set** (R4.6, R4.8, R1.7, R6.18).
+   - Burn USDC accrues in a buffer. Anyone may call `burnBatch` once per epoch, which swaps at most `fees.burn_batch_max_share` (0.5%, proposed) of the pool's USDC reserve and is reimbursed at gas plus the margin. No price feed is read.
+   - `relay.margin` = 10%, proposed.
+   - Whether the batch sets a minimum output stays open.
+4. **No up-front bounty deposit** (R8.21). A rejection costs the builder 10% of the reward, taken from its next reserve reward and burned. A builder with that cost unpaid has at most one submission pending.
+   - The launch simulation's farming table (section 7) shows review by record alone stopping farming: no farmer wallet won, even with no deposit, at 2% and 10% junk acceptance. So the deposit only taxed newcomers.
+   - "What counts as a delivery record" (R8.22) is now load-bearing.
+
+### 63.4 Proposed, not adopted: hosts a contributor names (item 3; `hosts.rule`)
+
+The owner asked what this was.
+- A contributor's signed host list, in its listing or identity metadata, names nodes that serve its entries. Each host is paid the 5% serving share of the passed lines it serves.
+- Hosts need no bond: a host can't change a body, because clients check it against the contributor-signed content identifier. It can only go down, and the liveness rule already takes the entry off the ranking, so contributors pick reliable hosts.
+- The cost is privacy: a host sees which payer fetches what, as a contributor's own node does today (`privacy.relay`, open).
+- It would let a contributor list from a laptop. Awaiting the owner's decision.
+
+### 63.5 Still open
+
+- A non-DNSSEC proof for releasing escrow (R4.15).
+- The escrow wait and unclaimed escrow.
+- Payers paying for failures before the refund right.
+- The fourth write (`authorizeAgent`) being unsponsored.
+- Unpaid index nodes.
+- What counts as a delivery record (R8.22).
+
+### 63.6 Propagation
+
+Protocol: R6.12, R6.22's informative note, R4.6, R4.8, new R4.32, R8.21, R1.7 and R6.18; new `fees.burn_batch_max_share` and `routes.optout_recheck`; `relay.margin` set; `bounty.deposit` redescribed; 00-intro. No Lean theorem changes (`Unb.capacity_monotone` holds). The calculator's capacity model is known drift. Then whitepaper Draft 63 (`CHANGES-v63.md` item 19), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
 

@@ -33,9 +33,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.9** The UNB bought is split: {{bounty.builder}} to the builder, {{bounty.platform}} to the platform, and the remainder, at least {{bounty.burn}} of `x`, burned. In integers: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
 
-**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold. A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
+**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
 
-**R8.11** Whether a builder's bounty UNB vests over the claim vesting window ({{claims.vest}}) like a claim is OPEN (owner). Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). (whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and an earmark release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
 
 **R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
 
@@ -49,9 +49,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
 
-**R8.17** For each paid part, the reserve adds a match `M = ⌊m·x⌋` to the builder, where `x` is the UNB the part bought (R8.8) and `m` is {{bounty.match_max}}. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. *(contract)* (spec §42.4; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is {{bounty.match_max}}. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the founder's earmark while the earmark lasts, then from the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
 
-**R8.18** `m` MUST NOT exceed the burn share of R8.9. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
+**R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
 
 **R8.19** Matches paid in one epoch MUST NOT exceed the match budget {{bounty.match_daily}}. Matches are granted in payout order until the budget is reached, and a part paid after that gets no match. The budget is OPEN (owner). *(contract)* (spec §42.3; whitepaper A22)
 
@@ -59,7 +59,9 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 ### 8.3 Review of reserve bounties
 
-**R8.21** A builder claims a reserve bounty by a submission. Each submission posts a deposit of {{bounty.deposit}} of the bounty's reward, in UNB. The deposit is refunded on acceptance, and forfeited and burned on rejection. *(contract)* (spec §49.1)
+**R8.21** A builder claims a reserve bounty by a submission, which posts nothing up front. A rejected submission costs its builder {{bounty.deposit}} of the bounty's reward, taken from the builder's next reserve bounty reward and burned. A builder with such a cost still unpaid has at most one submission pending. *(contract)* (spec §49.1, §63)
+
+*Informative.* Review by delivery record (R8.22) is what stops farming in the launch simulation: with it, no farmer wallet won anything even with no deposit and the highest junk acceptance rate modelled. The up-front deposit only made newcomers buy UNB before they could earn any (spec §63). That makes "what counts as a delivery record" load-bearing.
 
 **R8.22** The reviewer considers submissions from builders with a delivery record first. Junk competes only for bounties nobody honest delivered. What counts as a delivery record is not specified. (spec §49.1; whitepaper §12)
 

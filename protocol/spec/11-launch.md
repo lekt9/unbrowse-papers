@@ -4,7 +4,6 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 | Term | Meaning |
 |---|---|
-| Hosted browser | Unbrowse's hosted product, sold in dollars. |
 | Pilot | The closed testnet run of the whole protocol before the token. |
 | Named operators | The node runners admitted to the pilot, each known to Unbrowse and listed in the pilot's published report. |
 | Outside wallet | A paying wallet that neither the founder, Unbrowse nor any named operator runs or funds. |
@@ -12,9 +11,9 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 ### 11.1 Phases
 
-**R11.1** The network starts in four phases, in this order: the hosted browser; the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1; whitepaper §18)
+**R11.1** The network starts in three phases, in this order: the closed pilot; the token; the handover. No phase starts before the one before it has run with real work. (spec §38.4, §50.1)
 
-**R11.2** The hosted browser is the outer layer and the first revenue, sold in dollars. Its customers' prices do not depend on UNB. It MAY buy route details from the network like any payer, and is one of the pilot's payers. (spec §38.4; whitepaper §17, §18)
+**R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
 **R11.3** The pilot runs the whole protocol on Arc testnet, end to end, with a test token: settlement, claims, the refund right, serving and the liveness rule, relays, relayed writes, listing roots, bonds, onboarding, partner bonds, the earmark and the reserve's bounty rewards, site escrow, ratings and ranking with fallback. (spec §38.4; whitepaper §18)
 
@@ -24,7 +23,7 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.6** At token launch the following MUST be disclosed: the founder's allocation and its earmark; its locked liquidity position; its routes and the entries it serves; and any purchase of UNB by the founder. (whitepaper §17)
 
-**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against delivered bounties (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
+**R11.7** The handover runs from token launch. Others' listings take over from the founder's (R11.14), earmarked UNB is released against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
 ### 11.2 Token gates
 
@@ -57,12 +56,12 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 **R11.12** Early on, one operator, the founder included, MAY list and serve most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)
 
-**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3; whitepaper §12, §17)
+**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1; whitepaper §12, §17)
 
 - sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
 - holder of the earmark, which moves only as bounty rewards (R9.5);
 - launch liquidity provider of the only pool (R9.4);
-- caller of the Distribution contract, whose calls are a disclosed trust point and not a protocol authority (R9.9).
+- judge of the work that releases the earmark, since only reviewed reserve bounties release it at the full rate (R9.8).
 
 **R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)
 

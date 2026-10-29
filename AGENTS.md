@@ -1,6 +1,6 @@
 # Agents working in this repo
 
-## One worktree per task, merged when done
+## One branch: `dev`
 
 1. **Start:** `git fetch`, then cut one branch from `origin/staging` in its own worktree: `git worktree add ../unbrowse-papers-<task> -b <type>/<task>-<date> origin/staging`. Never work in the main checkout (`~/work/unbrowse-papers`): the owner keeps uncommitted work there.
 2. **One task, one worktree, one PR into `staging`.** Open the PR the day the branch starts. Don't start a second worktree for the same task, and don't stack a new task on an unmerged branch unless it can't wait. If you must stack, merge the lower PR first.
@@ -29,11 +29,12 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 
 ## Same-pass rules
 
-- A decision in `notes/unb-spec.md` goes to every live document in the same PR: whitepaper, economy paper, proposal paper and X article, arXiv, `protocol/`, `formal/` README, calculator, README, CONSOLIDATION.md. See README "Writing rules".
+- A decision in `notes/unb-spec.md` goes, in the same PR, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator and README where they state it. Old drafts in `archive/` are frozen and are never updated. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- **Keep the papers short.** Each paper's body stays at about 3.5k words, with evidence in appendices (`papers/README.md`). A new decision replaces text rather than adding to it: if a paper grows past its budget, cut before merging.
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
 
-## Not covered by "merge when done"
+## Ask first
 
-- **The website** (`~/unbrowse-landing`, a separate repo): merging there can deploy it. Push the branch and ask the owner before merging or deploying.
+- **The website** (`~/unbrowse-landing`, a separate repo): merging can deploy it. Push the branch and ask before merging or deploying.
 - **Anything public** (posting the X article, arXiv submission): ask first.

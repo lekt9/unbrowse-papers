@@ -38,9 +38,11 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.7** The founder's personal stake comes from the team share of the treasury and vests as the treasury does (R9.12). How the treasury divides between team and investors is a cap-table matter, not a protocol rule. (spec §50.1; `UnbLaunch.own_released_le_vested`)
 
-**R9.8** Earmarked UNB is released to indexers only against delivered bounties, never on a clock: {{allocation.earmark_release:n}} UNB for each UNB of bounty reward an indexer delivers. *(contract)* (spec §49.1; `UnbLaunch.demandRelease`)
+**R9.8** Earmarked UNB is released to indexers only against judged work, never on a clock: {{allocation.earmark_release:n}} UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the earmark pays only the match (R8.17), within `m ≤ b` (R8.18). The Distribution contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
 
-**R9.9** Which delivered bounties count for R9.8 (reserve bounties, buyer-funded parts or both), and whether the Distribution contract ties each release to a recorded payout or leaves the founder to call it, are OPEN (owner). (spec §49.1)
+**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the earmark moves only as matches. Whether judged bounties funded from the earmark continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.earmark_after_phase1`: {{allocation.earmark_after_phase1}}). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+
+*Informative.* In the launch simulation the earmark distributes about as fast as before through the first phase and slowly after it; most of it is left after four years (spec §55.2, modelled).
 
 ### 9.4 Genesis seats
 
@@ -56,7 +58,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
+**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the earmark is spent (R8.17); onboarding (R9.17 to R9.23); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, {{allocation.reserve}} of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_outflow_le_fifth`, `UnbLaunch.reserve_rewards_le_reserve`)
 
