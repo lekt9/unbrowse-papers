@@ -26,7 +26,7 @@
 
 **R2.6** A version never changes once published. A fixed or changed route is a new entry with a new identifier. A contributor's new version of its own entry records the version it supersedes. Caches MAY keep a version indefinitely. (whitepaper §5, §6)
 
-**R2.7** A route body is data, never code. A client refuses a body that targets a domain other than the route's registered domain or that carries code, and sends a route's request only to its registered domain, with only that domain's cookies. *(client)* (whitepaper §13, §17 step two)
+**R2.7** A route body is data, never code. A client refuses a body that carries code, and sends a route's request, and any session value, only to hosts bound to the site the agent asked for (R2.27, R2.28), with only those hosts' cookies. The site of a call is the site the agent's intent names (R3.2's scope stage). *(client)* (whitepaper §13, §17 step two; spec §62)
 
 ### 2.2 Learning and publishing
 
@@ -41,6 +41,17 @@
 **R2.12** The node re-checks each recording in a cookieless context before publishing, using public hosts only and refusing private and loopback addresses. It checks robots rules before and during a run and applies a per-site rate limit. *(client)* (whitepaper §8)
 
 **R2.13** Routes learned behind a sign-in, and routes that change state, are listed like any other. Another user calls a signed-in route under its own sign-in. *(client)* (whitepaper §5, §13)
+
+**R2.27** A host is bound to a site when one of these holds:
+- (a) **Same site.** The host has the site's registrable domain under the Public Suffix List, its private section included, in the version the client release pins. A tenant of a shared host (`x.herokuapp.com`) is its own site and binds no other tenant.
+- (b) **Declared by the site.** The site's verified owner lists the host in its site policy (R4.17); or the site serves a Related Website Sets file (`/.well-known/related-website-set.json`) that lists it; or a top-level page of the site, served over HTTPS, sends a `Content-Security-Policy` whose `connect-src` names the host exactly. A wildcard or scheme source in `connect-src` binds nothing on its own.
+- (c) **Seen by the client's own browser.** The client loads a top-level page of the site in its own browser, cookieless for a public route and under the owner's own sign-in for a signed-in one, and sees a script served by the site, or by a host already bound to it, send a request to the host that succeeds. Such a binding holds for {{routes.binding_window}} and is re-checked when it lapses, when a call through the host fails, or when the script that made the request changes. On a shared host whose tenant is in the path, it binds the host and the path prefix seen, never the whole host.
+
+A host's own CORS headers bind nothing: the host is the party under test, and `Access-Control-Allow-Origin` is its own claim. Observations published by other nodes bind nothing either. A client MAY use them to choose which hosts to check. *(client)* (spec §62)
+
+**R2.28** To a host not bound to the site, a client refuses a call that needs a sign-in. It sends a public call there only when the agent names the entry, with no session value and no input the agent marks sensitive, and tags the result "host not verified". On every call, bound or not, the client checks each redirect hop under R2.27, uses HTTPS only, refuses a host that resolves to a private, loopback, link-local or cloud-metadata address after DNS resolution, and fetches a derivation's script (R2.9) only from the site or a bound host, matching its pinned hash. *(client)* (spec §62)
+
+*Informative.* Binding needs evidence from the site, the one party an attacker cannot stand in for: its domain, its own declaration, or its own page seen calling the host. Kind (c) carries the host's CORS check with it, since the request only succeeds in the browser if the host accepted the site's origin. Most sites declare nothing, so kind (c) is what binds most APIs on other domains.
 
 ### 2.3 Listings
 

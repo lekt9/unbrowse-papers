@@ -169,6 +169,7 @@ reserve_root_interval = { v = 1, unit = "hours", status = "launch", since = "202
 
 [routes]
 description_max = { v = "not set", unit = "text", status = "open", since = "2026-10-19", src = "§25.3, Annex B", desc = "description length limit, published with the ranking function" }
+binding_window = { v = 30, unit = "epochs", status = "proposed", since = "2026-10-29", src = "§62", desc = "how long a host binding seen by the client's own browser holds before it is re-checked (R2.27)" }
 
 [escrow]
 wait        = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A11, §27.8, Annex B", desc = "waiting period before a claimed domain's escrow is released to its wallet" }

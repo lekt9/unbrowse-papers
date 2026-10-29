@@ -2715,7 +2715,7 @@ Owner, 29 Oct 2026: "what if routes are still visible and usable just tagged unv
 
 Protocol: R3.4 rewritten; new R3.36 and R3.37; R5.18's informative note; `ranking.exploration_share` description; new `ranking.unverified_uses`; 00-intro. No new Lean theorems: R5.17's switch theorems already cover what evidence does. Then whitepaper Draft 63 (`CHANGES-v63.md` item 16), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
 
-## 62. Which hosts a route may call for a site (proposed, 2026-10-29; nothing adopted)
+## 62. Which hosts a route may call for a site (owner, 2026-10-29; adopted the same day)
 
 Owner, 29 Oct 2026: "sometimes there may be a different url for the api vs the domain/subdomain, this one needs to be verified over time or osmehting - how would you solve this bit?"
 
@@ -2725,7 +2725,9 @@ Owner, 29 Oct 2026: "sometimes there may be a different url for the api vs the d
 - A route filed under `example.com` that calls `attacker.net` could take the user's session tokens (a route's derivations rebuild bearer headers from stored values, R2.9), take the user's inputs, or return fake data.
 - Legitimate sites often call other hosts: `api.example.com` (same site), `example-api.net` (their own other domain), or shared services such as `xyz-dsn.algolia.net`, `*.cloudfront.net` or `firestore.googleapis.com`.
 
-### 62.2 Proposed: a host is bound to a site by one of three kinds of evidence
+Adopted 29 Oct 2026: the owner first suggested using the declared kind alone, "perfect we can use the declared version since cors requires it". After 62.6 below, the owner answered "yes" to adopting all three kinds. Rules: R2.27 and R2.28, amended R2.7, R3.37 and R4.17, and `routes.binding_window` (30 epochs, proposed).
+
+### 62.2 A host is bound to a site by one of three kinds of evidence
 
 A client sends a route's request, and any session value, only to hosts bound to the site the agent asked for. Bindings, from strongest:
 
@@ -2762,12 +2764,25 @@ On every call, bound or not:
 - **It uses web standards sites already publish:** the Public Suffix List, CSP `connect-src` and Related Website Sets.
 - **It fails closed for signed-in calls,** where the damage is session theft, and stays open for public reads, where the damage is a bad response that the pass check (R3.17) and the refund right already price.
 
+### 62.5a CORS, and why it binds nothing on its own
+
+- The owner's suggestion was that CORS already requires a declaration. It does, but the declaration comes from the API host: `Access-Control-Allow-Origin` is the host saying which sites may call it.
+- In the attack this rule guards against, the host is the attacker's. A route filed under `example.com` that calls `attacker.net` gets whatever CORS answer `attacker.net` chooses to send, including `Access-Control-Allow-Origin: https://example.com`. CORS protects an API host from other sites; it doesn't protect a user from a host that claims to serve a site.
+- The node also replays calls directly, not from a page, so CORS never applies to its own calls.
+- So binding needs evidence from the site, the one party an attacker can't stand in for. Kind 3 carries the CORS check with it: only the site's real page can make the request, and it succeeds only if the host's CORS accepted the site's origin.
+- Declarations alone (kinds 1 and 2) were considered. Most sites send no CSP `connect-src`, and almost none will have an on-chain policy or a Related Website Sets file at launch. Without kind 3, most signed-in routes whose API is on another domain would be refused.
+- CSP wildcards (`*.algolia.net`) and scheme sources (`https:`) bind nothing on their own (R2.27(b)). A wildcard over a shared service would bind every tenant of it, the attacker's included.
+
 ### 62.5 Open
 
 - The window length, and how often a client re-checks.
 - Sites that build API hosts at run time, such as regional shards.
-- Whether R4.17's site policy gains an `apiHosts` field.
+- R4.17's site policy now lists hosts (adopted). The field's encoding is not specified.
 - Whether a failed host check should count as a failed use of the entry.
 - Clients without a browser: they would need a site declaration or a trusted node's check.
 - **Evidence still to gather:** what share of routes call a host outside the site's registrable domain, and how many of those each kind of evidence binds. The 35 sites of `sim/rebuild-2026-10-26/` are the natural set, but their records hold page URLs, not the hosts each route calls, so this needs a new run that logs request hosts, CSP headers and well-known files.
+
+### 62.6 Propagation
+
+Protocol: new R2.27 and R2.28; R2.7 (requests and session values only to bound hosts), R3.17 (a line passes only if its final URL is on a bound host), R3.37 and R4.17 (site policy lists hosts) amended; new `routes.binding_window` (30 epochs, proposed); 00-intro. No Lean theorems: binding is a client check on evidence from outside the contract. Then whitepaper Draft 63 (`CHANGES-v63.md` item 17), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
 
