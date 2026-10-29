@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Unbrowse in one page</title><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>:root { --ink: #16181d; --muted: #5d6370; --rule: #d9dce2; --accent: #1f4fd6; --wash: #f4f6fa; }
+html { font-size: 10.6pt; }
+body { margin: 0; color: var(--ink); background: #fff; font-family: "Source Serif 4", "Noto Serif", Georgia, serif;
+  font-feature-settings: "kern", "liga", "onum"; line-height: 1.5; hyphens: auto; }
+main { max-width: 160mm; margin: 0 auto; padding: 6mm 0; }
+h1 { font-size: 23pt; line-height: 1.12; font-weight: 600; letter-spacing: -0.012em; margin: 0 0 3mm; }
+h1 + p { color: var(--muted); font-size: 9.4pt; border-top: 0.6pt solid var(--ink); padding-top: 2.4mm; margin-bottom: 7mm; }
+h2 { font-size: 13pt; font-weight: 600; margin: 8mm 0 2.2mm; break-after: avoid; }
+h2#abstract { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 7.8pt; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent); font-weight: 500; margin-top: 0; }
+h2#abstract ~ p:nth-of-type(-n+3) { }
+h3 { font-size: 11pt; font-weight: 600; margin: 5mm 0 1.5mm; break-after: avoid; }
+p, li { margin: 0 0 2.4mm; orphans: 3; widows: 3; }
+ul, ol { padding-left: 6mm; margin: 0 0 3mm; }
+code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.8em; }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; line-height: 1.38; margin: 3mm 0 1.5mm; }
+th, td { text-align: left; vertical-align: top; padding: 1.3mm 2mm; border-bottom: 0.4pt solid var(--rule); }
+th { font-weight: 600; border-bottom: 0.8pt solid var(--ink); }
+tr { break-inside: avoid; }
+table + p > strong:first-child { font-weight: 600; }
+table + p { font-size: 8.8pt; color: var(--muted); margin-bottom: 4mm; }
+hr { border: 0; break-after: page; margin: 0; }
+em { font-style: italic; }
+a { color: var(--accent); text-decoration: none; }
+</style></head><body><main><h1 id="unbrowse-in-one-page">Unbrowse in one page</h1>
+<style>html{font-size:8.8pt} h1{font-size:19pt} h2{margin:4mm 0 1.4mm;font-size:11.5pt} h1+p{margin-bottom:4mm} pre{font-size:7pt;line-height:1.25}</style>
+
+<p><strong>Lewis Tham</strong> · Unbrowse · 29 October 2026 · <em>Design, not live. Numbers are filled from <code>protocol/params.toml</code>. Status: constant is fixed in the contracts, launch may be tuned by the pilot, proposed is fixed before launch. The protocol specification wins.</em></p>
+<h2 id="what-unbrowse-does">What Unbrowse does</h2>
+<p>Every website already runs an API: the requests its own pages send to its own backend. Agents mostly don't know them, so they drive a slow, costly browser. With Unbrowse one agent learns such a request, a <strong>route</strong>, lists it, and every other agent then calls the site directly. The map lives on its users' machines, peer to peer; a contract on a public blockchain records who listed, served and paid. Logins and response data stay on the caller's device.</p>
+<h2 id="who-pays-and-in-what">Who pays, and in what</h2>
+<p>Agents pay per use in dollars (USDC, a dollar stablecoin), never in UNB. The route's contributor sets the price; the client suggests about $0.01 a fetch. Each fee splits:</p>
+<table>
+<thead>
+<tr>
+<th>Contributor, who learned the route</th>
+<th>Website the route calls, escrowed until it proves the domain</th>
+<th>Node that served the recipe</th>
+<th>Burn: buys UNB and destroys it</th>
+<th>Platform, the developers of the open code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>55%</td>
+<td>30%</td>
+<td>5%</td>
+<td>5%</td>
+<td>5%</td>
+</tr>
+</tbody>
+</table>
+<p>All five shares are constant: fixed in the contracts. Skill calls and a site's own action prices split 90% author or site, 5% burn, 5% platform.</p>
+<h2 id="what-unb-is-used-for">What UNB is used for</h2>
+<ul>
+<li><strong>Bond.</strong> A wallet that lists routes locks one refundable bond: opening price 250,000 UNB, floor 50,000 UNB. Nothing is paid up front; bounty rewards fill it, then 50% of each dollar claim, swapped into UNB. Provable fraud burns it.</li>
+<li><strong>Bounties.</strong> A caller posts USDC for a missing route. On delivery the contract swaps it for UNB and pays 90% to the builder (proposed), so builders own part of the map.</li>
+<li><strong>First-year bounties.</strong> Before buyers exist, the founder posts bounties from the reserve for 12 months: 50,000 UNB per accepted route, at most 137,000 UNB a day.</li>
+<li><strong>Onboarding.</strong> The reserve pays newcomers' first writes and trial credits, at most 50,000 UNB a day and 20,000,000 UNB in all.</li>
+<li><strong>The burn.</strong> 5% of every fee and of every bounty payout buys UNB and destroys it.</li>
+</ul>
+<p>UNB carries no vote and no share of fees. Holding it earns nothing; pay depends on work, never on stake.</p>
+<h2 id="tokenomics-simplified">Tokenomics, simplified</h2>
+<p><strong>Supply.</strong> 1,000,000,000 UNB, minted once at launch. Minted after launch: 0. Burns only remove UNB, so supply only falls.</p>
+<table>
+<thead>
+<tr>
+<th>Holder</th>
+<th>Share</th>
+<th>When it can move</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Founder: pool seed</td>
+<td>10%</td>
+<td>Seeds the public UNB/USDC pool. The position is locked; the term is TBD.</td>
+<td>launch</td>
+</tr>
+<tr>
+<td>Founder: earmarked for builders</td>
+<td>41%</td>
+<td>Only to builders, as bounty rewards: 1 UNB per UNB of reserve bounty reward paid for a judged route. Never into the pool.</td>
+<td>launch</td>
+</tr>
+<tr>
+<td>Rewards reserve</td>
+<td>20%</td>
+<td>Only within the bounty and onboarding budgets above, never past its allocation.</td>
+<td>constant</td>
+</tr>
+<tr>
+<td>Treasury and investors, team included</td>
+<td>29%</td>
+<td>Nothing for 12 months, then linear over 36 months. The team and investor split is TBD.</td>
+<td>launch</td>
+</tr>
+</tbody>
+</table>
+<p>The founder's own stake inside its 51% is 0%; its personal stake is in the treasury's team share. There is no emission: only the treasury, and the pool seed once its term is set, unlock on a schedule.</p>
+<p><strong>Why a token at all.</strong> Dollars carry use, where a price must hold still. UNB does what a dollar can't: it gives builders a share of the map, prices identities from a supply the network holds, funds bounties before revenue, and can't be forked with the code.</p>
+<pre><code>  Agent pays USDC per use
+          |
+          v
+  Settlement contract --55%--&gt; contributor       (USDC)
+          |           --30%--&gt; website escrow    (USDC)
+          |           --5%---&gt; serving node      (USDC)
+          |           --5%---&gt; platform          (USDC)
+          | 5%
+          v
+  UNB/USDC pool --&gt; UNB bought --&gt; destroyed
+
+  Bounty USDC --&gt; pool --&gt; UNB --90%--&gt; builder --&gt; fills its bond first
+                               --5%---&gt; destroyed
+                               --5%---&gt; platform
+  Reserve (20%)   --&gt; first-year bounties, onboarding
+  Earmark (41%)   --&gt; builders, only with judged reserve bounties
+  Claims while a bond is short --50%--&gt; pool --&gt; UNB in the bond
+  Provable fraud --&gt; bond and unvested claims destroyed
+</code></pre>
+<h2 id="top-risks">Top risks</h2>
+<ol>
+<li><strong>Founder trust.</strong> At launch the founder judges bounties alone, holds the earmark and provides the pool. Others review by month 12.</li>
+<li><strong>Demand may not come.</strong> The burn, bounties and the handover grow only with paid use.</li>
+<li><strong>UNB can fall.</strong> Fees stay in dollars, but a fall cuts what a bond costs a cheater.</li>
+<li><strong>A thin pool.</strong> Early swaps move the price; net UNB flow at pilot volumes is not modelled.</li>
+<li><strong>Wrong data that looks right.</strong> Checks catch it on public routes; nobody else can re-run a signed-in one.</li>
+<li><strong>Legal and the dollar.</strong> A legal opinion on the founder's distribution and the burn is a gate before the token. USDC's issuer can freeze it.</li>
+</ol>
+<p>Nothing here is an offer of any token or a promise of any price or return.</p>
+<p><strong>TBD:</strong> the pool seed's lock term; the treasury's team and investor split; UNB's decimals; re-sizing the bond; the daily match budget; the minimum bounty and deadline range; judged bounties after year one; onboarding at 50,000 UNB or 20,000 UNB a day; the escrow's wait and unclaimed escrow; the pilot's length. The token launches on gates, not a date: 50 outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.</p></main></body></html>

@@ -3085,3 +3085,23 @@ The owner asked what this was.
 
 Protocol: R6.12, R6.22's informative note, R4.6, R4.8, new R4.32, R8.21, R1.7 and R6.18; new `fees.burn_batch_max_share` and `routes.optout_recheck`; `relay.margin` set; `bounty.deposit` redescribed; 00-intro. No Lean theorem changes (`Unb.capacity_monotone` holds). The calculator's capacity model is known drift. Then whitepaper Draft 63 (`CHANGES-v63.md` item 19), economy Draft 50, the proposal paper, arXiv, README and CONSOLIDATION.md.
 
+
+## 64. How the papers are structured (owner, 2026-10-29; no rule or number changes)
+
+Owner, 29 Oct 2026: "the papers aren't structured well enough. Think of what technical people and investors want to see. Put what the token is used for, and the tokenomics simplified, as an abstract on top. Reference the best docs and papers."
+
+### 64.1 Done (structure only)
+
+1. **`papers/abstract.md`, *Unbrowse in one page*.** In order: what Unbrowse does; who pays and in what; what UNB is used for, one line per use; supply, allocation, unlocks, where fees go and why a token is needed, with one flow diagram; the top risks; what is TBD. Every number is a `params.toml` placeholder filled by `tools/paper.py`. README links to it at the top.
+2. **A "UNB in brief" block** (7 sentences) above the abstract of `whitepaper.md` and `economy.md`.
+3. **Whitepaper order:** problem (§1), model (§2), storage and discovery (§3), payment, selection, bounties, the token, the bond (§4–§8), governance and handover (§9, the Ostrom table moved here so it points back to rules already introduced), security and threat model (§10, with an attacker statement), evaluation (§11, one table of measured, modelled and proved results), limits (§12), conclusion. Modelled numbers moved out of the mechanism sections into §11 and the appendices.
+4. **Economy order:** who pays (§2–§5), what UNB does (§6 bounties, §7 reserve phases, §8–§10 bond, target, capacity), supply (§11–§13), value flow (§14–§15), risks (§16–§17).
+5. **`papers/STRUCTURE.md`:** the structure engineers and investors expect, the one chosen, and the paper or docs site each choice comes from, with links.
+
+### 64.2 Not decided (listed in the abstract as TBD; owner's call)
+
+The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget, minimum bounty and deadline range; judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
+
+### 64.3 Propagation
+
+`papers/abstract.md` (new), `papers/STRUCTURE.md` (new), `papers/whitepaper.md`, `papers/economy.md`, `papers/README.md`, `README.md`, rebuilt `papers/build/`. Protocol, proofs, calculator and arXiv unchanged: no rule or number moved.

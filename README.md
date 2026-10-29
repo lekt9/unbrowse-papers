@@ -1,13 +1,16 @@
 # Unbrowse papers
 
+> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once, is the bond a route lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. It is never used to pay for calls, earns nothing when held, and carries no vote. The page gives the fee split, the allocation, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
+
 Unbrowse turns websites into API calls for agents. Each route is learned once in a browser, shared, and paid for per use in dollars. This repo holds the design: three short papers, the normative protocol spec, the proofs and simulations behind them, and the decision log.
 
 ## Start here
 
 | If you want | Read | Length |
 |---|---|---|
-| The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 13 pages, about 8 of them body |
-| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 14 pages, about 8 of them body |
+| What it is, who pays, what UNB is for, the tokenomics and the risks | `papers/abstract.md`, *Unbrowse in one page* | 2 pages |
+| The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 13 pages, about 8 of them body (problem, model, mechanism, governance, threat model, evaluation, limits) |
+| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 15 pages, about 9 of them body |
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 14 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
 | The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | about 20 pages |
