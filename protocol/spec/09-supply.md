@@ -83,7 +83,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.21** At sign-up the sponsor grants the node {{onboarding.credit_per_signup}} of fee credit in Settlement. Credit pays only route fees, is spent before the deposit, and is never withdrawn or transferred. *(contract)* (spec §70.1 item 6)
 
-**R9.22** A call paid from fee credit pays nobody: no contributor, website, server, burn or platform share. The contributor serves it unpaid and MAY decline it. So steering credit to one's own listings earns nothing. This restates R3.35. *(contract)* (spec §33.4, §70.1 item 6; whitepaper A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`, `Unb.funding_conserves`)
+**R9.22** A call paid from fee credit pays nobody: no contributor, website, server, burn or platform share. The contributor serves it unpaid and MAY decline it. So steering credit to one's own listings earns nothing. The spent credit's USDC goes back to the platform (R3.35): the sponsor's own money returns to Unbrowse, and a wallet that grants credit to itself only hands its USDC over. This restates R3.35. *(contract)* (spec §33.4, §70.1 item 6; whitepaper A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`, `Unb.funding_conserves`)
 
 **R9.23** Removed (owner, 31 October 2026; spec §70.1 item 6). It set an eligibility deposit for trial credits; the one-per-person sign-up replaces it. A contributor that only lists and earns needs no deposit.
 

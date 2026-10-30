@@ -86,6 +86,6 @@
 
 **R3.34** Search is free. Running a route is free unless its site has opted in to an execute price (R4.11). A skill call is paid only when the agent fetches the skill's workflow definition. *(client)* (whitepaper §9, §10)
 
-**R3.35** A line paid from fee credit (R9.21) pays nobody: no contributor, website, server, burn or platform share. *(contract)* (A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`)
+**R3.35** A line paid from fee credit (R9.21) pays nobody: no contributor, website, server, burn or platform share. The credit's USDC goes back to the platform, never to whoever granted it: otherwise a wallet could grant itself credit and fetch for free without end. *(contract)* (A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`)
 
 *Informative.* A fee fixed as a count of UNB was considered and rejected: it would move customers' costs with the token (whitepaper §10).
