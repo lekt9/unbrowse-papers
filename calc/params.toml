@@ -15,9 +15,9 @@
 [supply]
 total_unb      = { v = 1_000_000_000, cls = "DOCUMENTED", src = "§12 Table 14" }
 pool_share     = { v = 0.50, cls = "DOCUMENTED", src = "§12 Table 14 (public pool)" }
-treasury_share = { v = 0.23, cls = "DECIDED", src = "spec §68 (29 Oct 2026, Argus): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months", was = "0.30 (spec §65: Unbrowse's vesting part, 12-month cliff then 36 months)" }
+treasury_share = { v = 0.23, cls = "DECIDED", src = "spec §68 (29 Oct 2026): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months", was = "0.30 (spec §65: Unbrowse's vesting part, 12-month cliff then 36 months)" }
 team_launch_buy_share = { v = 0.07, cls = "DECIDED", src = "spec §68.2 item 7 (29 Oct 2026): the team intends to buy up to 7% of supply on the open market at launch; not an allocation; team-held and liquid, so it counts as insider UNB" }
-reserve_share  = { v = 0.10, cls = "DECIDED", src = "spec §68.2 item 1 (29 Oct 2026, Argus): minting and rewards, locked in the utility contract; also pays indexer seeding (replaces the 20% reserve and the 30% builders allocation)", was = "0.20 (Annex B Draft 56, 24 Oct 2026)" }
+reserve_share  = { v = 0.10, cls = "DECIDED", src = "spec §68.2 item 1 (29 Oct 2026): minting and rewards, locked in the utility contract; also pays indexer seeding (replaces the 20% reserve and the 30% builders allocation)", was = "0.20 (Annex B Draft 56, 24 Oct 2026)" }
 launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV planning value, never public" }
 issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: no UNB minted after launch" }
 
@@ -65,7 +65,7 @@ fixed_bond_usd = { v = 50.0, cls = "DECIDED", src = "Lewis 26 Oct PoS brief: the
 fee_rule       = { v = "least", cls = "UNMEASURED", alts = ["least", "none"], settle = "decide", src = "proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee)", was = "new" }
 
 [pool]
-depth_usd      = { v = 100_000, cls = "UNMEASURED", lo = 5_000, hi = 1_000_000, settle = "decide", src = "assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k" }
+depth_usd      = { v = 100_000, cls = "UNMEASURED", lo = 5_000, hi = 1_000_000, settle = "decide", src = "assumption: red team S6b/S7 low case; memory: launch partner $5-10k, settlement sim $500k" }
 twap_days      = { v = 1.0, cls = "UNMEASURED", lo = 0.04, hi = 7, settle = "decide", src = "assumption: TWAP window not set in paper" }
 revert_per_day = { v = 0.10, cls = "UNMEASURED", lo = 0.01, hi = 0.5, settle = "measure", src = "assumption: share of a price gap other traders close per day" }
 panic_follow   = { v = 0.5, cls = "UNMEASURED", lo = 0.0, hi = 2.0, settle = "measure", src = "assumption: UNB others sell per UNB the attacker dumps" }

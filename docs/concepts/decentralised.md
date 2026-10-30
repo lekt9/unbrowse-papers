@@ -17,14 +17,15 @@ A network nobody controls still has to evolve. Two mechanisms let it:
 * **Versioned protocols.** Peers tell each other their release; the protocol identifiers carry versions, so old and new nodes can run side by side while a change rolls out. A node older than the network's **minimum version** stays off the peer network until it updates, and its peers refuse it — the closest thing to "forcing" an upgrade that a decentralised network allows. (See [Updates and versions](../guides/updates.md).)
 * **Self-updating nodes.** Released nodes fetch newer releases, verify them against Unbrowse's signing key, and restart into them. The update path trusts a **signature**, not a server or a certificate authority: whoever answers for the package registry can at most withhold an update, never install one.
 
-## What Unbrowse does run
+## Core infrastructure
 
-Two services sit beside the network, not on the call path:
+The network runs no infrastructure on the call path: calls, route bodies, listings and payments go node to node and to the chain. Unbrowse runs **core infrastructure** beside it:
 
 * **The sponsor, for a new owner's start.** A new owner signs in with Privy. The sponsor then grants the node a fee credit in Settlement that only route fees can spend, and pays the gas of the node's own Unbrowse writes (its identity, listings, fee, claims) within a budget per sign-up. It never moves the owner's money in or out. A node that pays its own gas never touches it.
 * **Usage telemetry.** A release node reports how it is used, says so when it starts, and turns off with `unbrowse-node telemetry off`.
+* **The release channel.** Signed releases the node updates from (below).
 
-Calls, route bodies and payments never pass through either.
+None of it can move a balance or change a route.
 
 ## If the chain is compromised
 

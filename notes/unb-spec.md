@@ -3337,6 +3337,8 @@ Owner, 29 Oct 2026 21:31 SGT: token numbers change only on the owner's written w
 
 ## 69. Drift sweep against unbrowse-core, and the 30 October product decisions (2026-10-31; proposed, nothing adopted)
 
+> Settled by §70 (owner, 31 Oct 2026): every question in 69.2 now has an answer.
+
 Owner, 31 Oct 2026: "check for any contradicting docs or drifting docs and tell me whats drifting and whats mismatched from the unbrowse-core repo ... ping stif when done ... prio latest decisions". Compared against unbrowse-core `main` at `cb03925a` (30 Oct 2026, 17:10 UTC) and the owner's messages of 30 Oct 2026 in the unbrowse-core sessions. Nothing here changes `protocol/` or the papers; the decisions in 69.2 are steefpls's and the owner's (core under `AGENTS.md`).
 
 ### 69.1 What the owner said on 30 October (in the unbrowse-core sessions)
@@ -3378,3 +3380,44 @@ GitBook `docs/`: allocation carried to §68 and the bond to §57/§60; failed us
 ### 69.5 Propagation
 
 None until 69.2 is decided. Each answer that changes a rule goes to `protocol/`, the papers and the GitBook in the same PR.
+
+## 70. The token is live; failed calls are free; routes are shared by default; onboarding that can't be farmed (owner, 2026-10-31; settles §69.2)
+
+Owner, 31 Oct 2026, answering §69.2: "figure out what makes sense UNB is on ARC mainnet already but we dont need to share it with people in the repo for now - its alredy on the pool - dont mention argus. say core infrastructure - D7 whatevers more efficient - failed call free. routes are shared by default. list entry does it have to be? i thought we dhting on peer to peer - D3 - whatever is less exploitable".
+
+### 70.1 Adopted
+
+1. **The token is live (D1, D2).** UNB's genesis has happened on Arc mainnet: 1,000,000,000 UNB, 18 decimals, no minter. It trades in its public UNB–USDC pool. The repo does not give its address for now. The launch order becomes: the token (done); the closed pilot of the protocol, with named operators and unannounced; opening the network to everyone; the handover. The four gates of R11.8 now gate opening the network, not the token. The token launched before two of them (the audit and the legal opinion), which is disclosed as a risk; both stay gates before the network opens. The pilot may run on mainnet, with Settlement holding only the named operators' and their agents' funds.
+2. **Failed calls are free (D6).** A failed line pays nobody and costs its payer nothing, as long as the payer's failed lines over the window stay within `ρ·max(n, N)`: `ρ` = 25%, `N` = 20, `n` its paid lines over 30 epochs. A failed line beyond that pays as a passed line until the payer's rate is back under. No record is needed: a fresh identity fails for free at most 5 times before it has 20 lines, and nobody gets more than a quarter of their fetches free. This replaces the earned refund right (§38, A23), its site and age thresholds, and the burned serving share on a failed line (§51.1 item 2). Servers' false-fail gate (R4.27) stays: a server MAY decline a payer whose estimated false-fail rate is above `τ`.
+3. **Routes are shared by default (D5).** A node lists a route it learned once the route has proved itself, unless its owner opted out: on 3 different days or 5 passed runs (`used`, the default), or after its first passed run (`all`, opt-in). The owner opts out for every route, for a site or for one route. Turning sharing off delists nothing; delisting is its own command. The node says so once on first run. Nothing of the owner's session goes with a listing (R2.10).
+4. **Listing stays peer to peer (D4).** It doesn't have to be on chain, and the spec never put it there: a listing is a signed record spread over the hash table (R2.14, R2.15). The chain sees only Merkle roots, where one write covers any number of listings and the reserve posts one every hour so a contributor need not pay gas (R2.17 to R2.20), and, at a listing's first claim, the listing with its proof. unbrowse-core's on-chain `listEntry` is a stand-in to be replaced. Once it is, sharing costs no gas and the daily listing limits are only pacing.
+5. **The burn is batched (D7).** R4.6 stands: the burn share waits in a buffer and is swapped once an epoch. That is cheaper (one swap a day instead of one per claim, so less gas and less price impact per swap), and a swap that can't run waits instead of sending USDC to a dead address. unbrowse-core follows.
+6. **Onboarding that can't be farmed (D3).** Of the two designs, the less exploitable one is adopted:
+   - **One sign-up per person.** A new owner signs up once. The sponsor allows one sign-up per sign-in account, per node address and per owner wallet, ever, and at most 3 a day from one network address.
+   - **Gas for its own writes.** The sponsor pays the gas of the node's own Unbrowse writes (its identity, listings, fee, roots, claims, vested withdrawals), up to 0.25 USDC a sign-up for the node's life. It never relays a write that moves money in or out.
+   - **A fee credit that pays nobody.** 0.50 USDC of credit in Settlement, spendable only on route fees and never withdrawn. A credit-paid line pays nobody (R3.35), so steering credit to one's own listings earns nothing. In today's core code it pays the full split, so each fake sign-up can turn up to 0.30 USDC of credit into earnings; that is the exploit this closes.
+   - **A daily cap.** At most 100 USDC a day in credit and gas together.
+   - **Paid by Unbrowse in USDC, not by the reserve.** The one-per-person check runs off chain at sign-up, which a reserve contract can't do. The reserve no longer pays onboarding, so onboarding leaves the §68.3 shortfall.
+   - **Retired:** the reserve's onboarding budgets (`onboarding.daily`, `writes_daily`, `credits_daily`, `lifetime_cap`, `daily_alternative`), the 3 sponsored writes, the 0.10 USDC credit, credit times 5 with proof of personhood, and the 5 USDC eligibility deposit.
+7. **The pool (D8).** The protocol pool of R9.27 is UNB's existing public pool. Settlement names it with `setPool`. A mainnet deploy names that pool and seeds none of its own. Unbrowse's own liquidity later stays OPEN, and so does the trade tax's relation to the pool fee (§68.4).
+8. **No launch partner named (D9).** The papers, GitBook, spec rules, README, arXiv and the X draft name no launch partner. The Lean section and theorem that carried its name are renamed (`launch_schedule_values`). This log's earlier sections are history and are not edited.
+9. **Core infrastructure (D10).** The network runs no infrastructure on the call path: calls, route bodies, listings and payments go node to node and to the chain. Unbrowse runs **core infrastructure** beside it: the sponsor and its sign-up page, usage telemetry (on by default in a release, off with one command), and the release channel. None of it can move a balance or change a route.
+
+### 70.2 Parameters
+
+Set: `supply.decimals` 18. New: `onboarding.gas_per_signup` 0.25 USDC, `onboarding.credit_per_signup` 0.50 USDC, `onboarding.daily_cap` 100 USDC, `onboarding.signups_per_address` 3 (unbrowse-core's shipped values, status `proposed`); `sharing.days` 3, `sharing.runs` 5, `sharing.list_per_day` 5, `sharing.list_per_day_all` 20 (client defaults). Retired: `refund.min_sites`, `refund.min_epochs`, and the onboarding keys of 70.1 item 6. `refund.min_lines` is now the floor `N` of the free-failure cap.
+
+### 70.3 Proved
+
+`formal/UnbLaunch.lean` §13: `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`, `free_failures_bounded` (avoided value at most `ρ·max(n, N)` lines at full price), `fresh_payer_free_failures` (5 free, never a 6th, at 25% and 20), and `passed_lines_keep_free`. 351 theorems in all. The refund-right theorems of `UnbEconomy.lean` §10 and the burned-serving-share theorem `UnbLaunch.failed_line_pays_nobody` model the replaced rules and stay as history.
+
+### 70.4 Open (owner)
+
+- How UNB's genesis supply is held today against §68's lines (the reserve in the utility contract, the treasury and team locks), and which wallets hold them. Disclosure before the network opens (R11.6).
+- The trade tax's relation to the pool fee; Unbrowse's own liquidity; the reserve-derived caps (§68.3, §68.4).
+- The pilot's length, and whether it runs on testnet first.
+- **Who may name the pool.** R1.10 says no Settlement function is callable only by the platform, so R9.27 now has the pool named at deployment. unbrowse-core's `setPool` lets the platform replace the pool later (asked for on 30 Oct so a stand-in pool can be swapped for the real one). Either the pool becomes a constructor argument, or R1.10 gains one exception for `setPool`, which can't touch a balance but decides where every swap goes (steefpls).
+
+### 70.5 Propagation
+
+`protocol/params.toml`; `protocol/spec/00-intro.md`, `01-accounts.md`, `02-routes.md`, `03-calling.md`, `04-fees.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `formal/UnbLaunch.lean` §13, `formal/README.md`; `papers/abstract.md`, `whitepaper.md`, `economy.md`, `selection.md`; `docs/`; `README.md`; `arxiv/main.tex`, `SUBMISSION.md`, `anc/`; the X draft; calc notes; rebuilt papers and spec. unbrowse-core changes to follow: credit lines pay nobody, failed lines counted against the cap, batched burn, listings as signed records with roots, the mainnet deploy naming the existing pool.

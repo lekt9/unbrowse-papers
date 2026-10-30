@@ -16,7 +16,7 @@ A call costs what its contributor charges, in USDC. The client suggests about **
 
 Skill calls split 90% to the author, 5% burn, 5% platform. All shares are fixed in the contracts.
 
-Nobody is paid for a failure. A caller with the refund right (a record of at least 20 paid uses on 3 sites over 2 epochs, with at most a quarter marked failed) pays only a small part of a failed use, and that part is bought as UNB and burned. A new caller without that record pays on fetch: every use pays in full, passed or failed, until it has one.
+A failed call is free: it pays nobody and costs the caller nothing. The one limit is a cap against callers who mark good calls failed: over the last 30 epochs, a caller's failed calls may be at most a quarter of its paid calls, or of 20 if it has made fewer. So a new caller gets at most 5 free failures before its 20th paid call. A failed call beyond the cap pays as a passed one until the caller is back under it.
 
 ## The bond
 
@@ -36,16 +36,23 @@ A caller who needs a route nobody has listed posts a bounty in USDC. On delivery
 
 ## Getting started costs nothing
 
-The rewards reserve pays a newcomer's first writes and a few **trial credits** ($0.10 each). You need no capital to list your first route: the bond fills out of what you earn.
+A new owner signs up once, and Unbrowse's sponsor covers the start, in USDC:
+
+* **One sign-up per person.** One per sign-in account, per node address and per owner wallet, ever, and at most 3 a day from one network address.
+* **Gas for the node's own writes.** Its identity, listings, fee, roots, claims and vested withdrawals, up to **0.25 USDC** a sign-up for the node's life. The sponsor never relays a write that moves money in or out.
+* **A 0.50 USDC fee credit.** It pays route fees only and is never withdrawn. A call paid from credit pays nobody, so steering credit to your own listings earns nothing.
+* **A daily cap** of 100 USDC on credit and gas together.
+
+Unbrowse pays for this, not the rewards reserve: the one-per-person check runs at sign-up, off chain. You need no capital to list your first route: the bond fills out of what you earn.
 
 ## Supply and allocation
 
-**1,000,000,000 UNB**, minted once. Nothing is minted later; burns only remove UNB.
+**1,000,000,000 UNB**, minted once, with 18 decimals. UNB is live on Arc mainnet and trades in its public UNB–USDC pool. Nothing is minted later: the token has no minter, and burns only remove UNB.
 
 | Holder | Share | When it can move |
 |---|---|---|
-| Public launch pool | 67% (proposed) | The open market at launch, run by the launchpad; its LP lock isn't set yet |
-| Rewards reserve, locked in the utility contract | 10% | Only as indexer sponsorships (partner bonds), bounty rewards and matches, builders' releases and onboarding, within budgets. Builders' UNB never goes into the pool or to Unbrowse |
+| Public pool | 67% (proposed) | The open market, in UNB's public pool; its LP lock isn't set yet |
+| Rewards reserve, locked in the utility contract | 10% | Only as indexer sponsorships (partner bonds), bounty rewards and matches, and builders' releases, within budgets. Builders' UNB never goes into the pool or to Unbrowse |
 | Treasury | 5% + 10% | Locked 3 months and 6 months, then unlocked |
 | Team, any investors inside | 8% | Locked 3 months, then unlocked |
 | Airdrop | none | |
@@ -54,11 +61,11 @@ Unbrowse's own UNB is the team and treasury lines, 23%: nothing moves at launch,
 
 | Unlocked, millions of UNB | Launch | Month 3 | Month 6 | Month 48 |
 |---|---|---|---|---|
-| Public launch pool | 670 | 670 | 670 | 670 |
+| Public pool | 670 | 670 | 670 | 670 |
 | Team and treasury | 0 | 130 | 230 | 230 |
 | **At most** | **670** | **800** | **900** | **900** |
 
-The reserve moves only as it's earned. Its budgets (the first-phase bounty cap, the onboarding cap, the partner-loan cap) were set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open.
+The reserve moves only as it's earned. Its budgets (the first-phase bounty cap, the partner-loan cap) were set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open. Onboarding no longer draws on it.
 
 ## The honest caveats
 
@@ -67,7 +74,7 @@ The reserve moves only as it's earned. Its budgets (the first-phase bounty cap, 
 * **The burn is a buyback, and we call it one.** It grows only with paid use.
 * **The team's launch buy is insider UNB.** Up to 7% of supply, bought from disclosed wallets, is never counted as outside demand.
 * **USDC's issuer can freeze it.** Fees are in dollars, so that risk is real.
-* **A legal opinion is a gate before the token launches.** The token launches on gates, not a date.
+* **The token launched before two of its gates.** UNB went live before the contract audit and the legal opinion. Both still gate opening the network to everyone, as does paid use from outside wallets; the network opens on gates, not a date.
 
 Nothing here is an offer of any token or a promise of any price or return.
 

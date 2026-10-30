@@ -13,7 +13,7 @@ Settings live in `~/.unbrowse/settings.json` and are changed in the app's **Sett
 | `api_port` | 7788 | The port agents reach the node on (`127.0.0.1`). Takes effect next start. |
 | `private_network` | off | Let a call follow a public name to an address **inside** your network, for an intranet. Off: such a name is refused. |
 | `auto_update` | on | Fetch newer releases and restart into them (a release build only). See [Updates](../guides/updates.md). |
-| `share_routes` | `used` | Which routes the node lists on the network by itself: `used` (routes its agents keep using; at most 5 listings a day), `all` (every route once it has run successfully; at most 20 a day) or `off`. Turning it off delists nothing. `list_per_day` overrides the daily number. |
+| `share_routes` | `used` | Routes are shared by default. Which routes the node lists on the network by itself: `used` (routes that passed on 3 different days or 5 times; at most 5 listings a day), `all` (every route once it has run successfully; at most 20 a day) or `off`. Turning it off delists nothing. `list_per_day` overrides the daily number. |
 | `peer_network` | on | Whether the node advertises itself and joins the peer network. |
 | `light` | off | Light mode: the node only asks the peer network. It answers no lookups and seeds no body it fetched, but still serves the routes it lists itself. |
 | `passkeys` / `passkeys_never` | on / — | Whether the vault keeps website passkeys and signs in with them, and the sites it never uses one on. |

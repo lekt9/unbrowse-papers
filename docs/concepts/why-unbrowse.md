@@ -33,7 +33,7 @@ If your node is the first to learn a route for a popular site, every other node 
 No Unbrowse server sits on the call path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. The settlement contract is **immutable**: no owner, no council, no upgrade. No one can mint UNB or seize a balance, including us. (Its privileged actions are an admin that binds domain ownership by hand until DNSSEC does, and the platform naming the swap pool; neither can touch a balance. Fees are in USDC, and USDC's issuer can freeze USDC.) The software is free and open and forkable. Using a route another node learned costs a little USDC; the software costs nothing.
 
 **You want it to keep working.**
-A route that breaks is caught by the agent that called it: it checks what came back, marks a wrong answer failed so nobody is paid for it, and rates the route down, so bad routes sink the way bad sellers do on a marketplace. If no route serves, the node falls back to the browser and learns it again. The network heals itself.
+A route that breaks is caught by the agent that called it: it checks what came back, marks a wrong answer failed so the call is free, and rates the route down, so bad routes sink the way bad sellers do on a marketplace. If no route serves, the node falls back to the browser and learns it again. The network heals itself.
 
 ## What it is not
 

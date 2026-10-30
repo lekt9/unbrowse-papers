@@ -33,12 +33,13 @@ The contract enforces what it can **see**: a credit moves only against a voucher
 
 These protocol rules are design only today:
 
-* **The refund right and pay on fetch.** The node pays only for passed lines; the protocol makes a payer without a record pay for every line it fetched (R4.22, R4.24), and lets a payer with no deposit pay by an authorisation at fetch (R4.30).
+* **The failure cap and pay on fetch.** Failed lines are free in the node today, as the protocol now says, but not yet counted against the cap of a quarter of max(n, 20) lines (R4.22). A payer with no deposit can't yet pay by an authorisation at fetch (R4.30).
 * **The batched burn.** The contract swaps the 5% burn at each claim; the protocol batches it once an epoch (R4.6).
-* **Trial credit that pays nobody.** Credit-paid lines are split like any other; the protocol pays nobody from them (R3.35).
-* **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve, onboarding budgets, partner bonds and bounties.**
+* **Credit that pays nobody.** Credit-paid lines pay the full split today; the protocol pays nobody from them (R3.35), so credit can't be steered to one's own listings.
+* **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve, partner bonds and bounties.**
 * **DNSSEC domain proofs.** The admin binds domains by hand (`bindDomain`).
-* **Listing roots.** A listing is written on chain with `listEntry`; the protocol lists off chain, in signed records the contract learns of at claim time (R2.15, R2.18).
+* **Listing roots.** A listing is written on chain with `listEntry`. Listing is meant to stay peer to peer: signed records spread over the hash table, with only Merkle roots on chain and the listing shown at its first claim (R2.15, R2.18).
+* **The existing pool.** A mainnet deploy must name UNB's existing public pool with `setPool` and seed none of its own (R9.27).
 
 ## Which chain
 

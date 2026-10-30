@@ -116,7 +116,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `seats.mode` | record | DOCUMENTED |  |  |  |  | Annex B: Draft 51 seat needs a payer record (alternatives bond = fixed seat bond, pos = pos_seats) |
 | `seats.fixed_bond_usd` | 50 | DECIDED |  |  |  |  | Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against |
 | `seats.fee_rule` | least | UNMEASURED | least / none | decide | G2 | 7 | proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee) |
-| `pool.depth_usd` | 100,000 | UNMEASURED | 5,000 to 1,000,000 | decide | Q2, S6b, P4, N4, Q13, X1 | 16 | assumption: red team S6b/S7 low case; memory: Argus launch $5-10k, settlement sim $500k |
+| `pool.depth_usd` | 100,000 | UNMEASURED | 5,000 to 1,000,000 | decide | Q2, S6b, P4, N4, Q13, X1 | 16 | assumption: red team S6b/S7 low case; memory: launch partner $5-10k, settlement sim $500k |
 | `pool.twap_days` | 1 | UNMEASURED | 0.04 to 7 | decide |  | 1 | assumption: TWAP window not set in paper |
 | `pool.revert_per_day` | 0.1 | UNMEASURED | 0.01 to 0.5 | measure |  | 4 | assumption: share of a price gap other traders close per day |
 | `pool.panic_follow` | 0.5 | UNMEASURED | 0 to 2 | measure | N3, Q13 | 2 | assumption: UNB others sell per UNB the attacker dumps |

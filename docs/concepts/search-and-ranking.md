@@ -13,7 +13,7 @@ When more than one node has learned a route for the same thing, something has to
 
 ## If a pick fails
 
-The caller tries the next-ranked copy, then the next, and finally its own browser. Nobody is paid for the copies that failed (a caller without a record still pays for what it fetched), and it rates them down. So a route that stops working stops being picked, quickly — the way bad sellers sink on a marketplace.
+The caller tries the next-ranked copy, then the next, and finally its own browser. The copies that failed are free (within a cap against false failures), and it rates them down. So a route that stops working stops being picked, quickly — the way bad sellers sink on a marketplace.
 
 ## Gaming, honestly
 
