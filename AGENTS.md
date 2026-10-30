@@ -13,19 +13,20 @@
 
 ## Review: when to merge, when to ping steefpls
 
-steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, merge. If its product direction, ping me." The owner: steefpls is pinged only for core changes.
+steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, merge. If its product direction, ping me." The owner: steefpls is pinged only for core changes. The owner, 31 October 2026: ping him only for important things, not over and over.
 
 - **Reviewed** means the owner has approved the change (in the session or on the PR), or a reviewer has approved the PR.
 - **Not core: merge it yourself** once it's reviewed and the checks pass. Don't request steefpls's review or @-mention him. Not core covers:
-  - carrying an adopted decision into the papers, `protocol/`, proofs and simulations;
+  - carrying a decision Lewis has already made (an adopted spec section, or his word in a session) into the papers, `protocol/`, proofs, simulations, the node or the contracts, even when it changes who pays what;
   - measurements, simulations, proofs and other evidence;
   - consistency fixes, drift, typos, rebuilt PDFs, tooling, docs and process notes.
-- **Core: ping steefpls and don't merge.** Request his review and @-mention him with the decision you need from him, then wait. Core covers:
+- **Core: ping steefpls and don't merge.** A change is core only when it needs a decision that is still open and that Lewis hasn't made. Core covers:
   - product direction: what Unbrowse builds or sells, for whom, the launch phases and gates, and customer-facing prices;
   - token and money rules: supply, allocation, the fee split, the bond, the burn, bounties and rewards, and who pays or earns what;
   - the constitution (chapter 10), and reversing a decision already adopted;
   - anything that changes what a payer, contributor or website must do or may do.
-- **If you're unsure, treat it as core.**
+- **If you're unsure, ask Lewis in the session.** Don't ping steefpls to find out. A question Lewis can answer (how to build a decision, a design trade-off, a gap you found) goes to Lewis, not steefpls.
+- **One ping per PR.** @-mention steefpls once, in the PR's description, with every question he needs to answer listed there, and request his review. Never @-mention him in a follow-up comment, a rebase note, a status update or another PR about the same decision. When something changes, edit the description: an edit doesn't notify him again. Write his name without the `@` anywhere else.
 
 ## Same-pass rules
 
