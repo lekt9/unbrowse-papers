@@ -3334,3 +3334,47 @@ Still open:
 ### 68.8 Rule for token numbers
 
 Owner, 29 Oct 2026 21:31 SGT: token numbers change only on the owner's written word. Simulations and checks report a problem; they never change an allocation, lock, tax, fee split, price, cap or emission rate. Recorded in `AGENTS.md`.
+
+## 69. Drift sweep against unbrowse-core, and the 30 October product decisions (2026-10-31; proposed, nothing adopted)
+
+Owner, 31 Oct 2026: "check for any contradicting docs or drifting docs and tell me whats drifting and whats mismatched from the unbrowse-core repo ... ping stif when done ... prio latest decisions". Compared against unbrowse-core `main` at `cb03925a` (30 Oct 2026, 17:10 UTC) and the owner's messages of 30 Oct 2026 in the unbrowse-core sessions. Nothing here changes `protocol/` or the papers; the decisions in 69.2 are steefpls's and the owner's (core under `AGENTS.md`).
+
+### 69.1 What the owner said on 30 October (in the unbrowse-core sessions)
+
+1. "route fee is dynamically priced in USDC but BONDING is UNB" (06:48 UTC). Matches §41, §57 and R0.6; no change. The node now moves its fee once an epoch between the owner's floor and ceiling (core `store.rs` `Pricing`), within R3.30.
+2. "remove this need for approval it should just spend autonomously whatever usdc ... with the user being able to set the max theyre willing to spend on fetch" (04:58 UTC). Built as `max_fetch_usdc`, default 0.05 USDC: an entry priced above it is passed over (R3.3).
+3. "sharing a route should be automatic with permissions to opt out" (08:54 UTC). Built as `share_routes`, default `used`: a route is listed once it has worked on 3 days or 5 times, at most 5 listings a day (20 in `all`), with a global switch, excluded sites and a per-route toggle.
+4. Onboarding through a Privy sign-up and a sponsor (08:54 to 12:28 UTC): "we can airdrop them the minimum amount if they sign up an account via privy", then "a more seamless way to register them via our server side ... without giving the usdc". Built as a sponsor that pays the gas of a new node's own Unbrowse writes (0.25 USDC a sign-up, via EIP-7702 `UnbrowseAccount`) and grants a 0.5 USDC fee credit in Settlement that only route fees can spend. The owner also asked "can we allow registration into agent identity in UNB so that they can have a single currency airdropped" (09:18 UTC); not built.
+5. "okay lets use this as the UNB token ... and go to mainnet" (14:36 UTC). The token is on Arc mainnet: 18 decimals, a fixed supply of 1,000,000,000, no minter. Its address stays out of every repo (owner, 15:02 UTC). The mainnet network file is on a local core branch; nothing is deployed.
+6. For the landing site: "dont mention trade tax, launch partner dont mention for now" (09:27 UTC).
+
+### 69.2 Where code or the 30 October decisions contradict the adopted spec (decision needed)
+
+| # | Adopted spec | Code or 30 Oct decision | Question |
+|---|---|---|---|
+| D1 | R11.1, R11.3, R11.8: closed testnet pilot, then the token; no mainnet token until the four gates hold | UNB exists on Arc mainnet; core targets mainnet next (69.1 item 5) | Do the pilot gates still come first? Is this token R9.1's genesis, and who holds its supply now, before the §68 lines are distributed? |
+| D2 | `supply.decimals` OPEN (§64.2) | 18, and core refuses any other | Set `supply.decimals` = 18? |
+| D3 | R9.17 to R9.23: onboarding paid from the reserve under UNB budgets; 3 sponsored writes; trial credit 0.10 USDC (5 times with proof of personhood) behind a 5 USDC deposit; R3.35 a credit-paid line pays nobody | Unbrowse's sponsor pays 0.25 USDC of gas for every node write and a 0.5 USDC credit, no deposit; credit-paid lines split 55/30/5/5/5 like any fee (core `docs/MONEY.md` lists the steering risk) | Which rule? Is onboarding paid by the reserve (UNB, R9.14) or by the company? Should credit lines pay nobody? |
+| D4 | R2.15: listing writes nothing to the chain; roots (R2.17 to R2.20) | `listEntry` is an on-chain write (108k to 183k gas); auto-sharing is rate-limited because of that gas | Keep on-chain listing for the pilot, or build roots? |
+| D5 | R2.14: a contributor lists; nothing says by default | Nodes list by default (69.1 item 3) | Adopt default-on sharing with opt-outs as a rule of what a contributor's node does? |
+| D6 | R4.22, R4.24: a payer without the refund right pays every line it fetched, passed or failed | The node writes failed lines at 0 and the contract refuses them, so every failure is free | Code to spec, or spec to code? |
+| D7 | R4.6 (§63): the burn is buffered and swapped once an epoch, at most 0.5% of the pool's USDC | Swapped at each claim, refused above 1% price impact, sent to a dead address if the swap fails | Code to spec? |
+| D8 | §68.2 item 5: the public launch pool is on the launchpad; Unbrowse's own pool later; 4% trade tax (proposed) | A mainnet deploy stands up and seeds its own pool; no trade tax; the 4% pool fee never steps to 3% | Which pool do the burn and the bond swaps use at launch (R9.27)? |
+| D9 | The papers, abstract and arXiv name the launchpad (Argus) and the 4% trade tax | Landing: mention neither for now (69.1 item 6); the X draft now follows that | Do the public papers drop the launch partner and the tax for now too? |
+| D10 | §52.1: the network runs no infrastructure | Unbrowse runs the sponsor relay and the Privy `/link` page, and release nodes send usage telemetry by default | Record these as Unbrowse services beside the network (the GitBook now does), or move them? |
+
+### 69.3 Code behind the spec (no decision needed; tracked for unbrowse-core)
+
+Not built or partly built: the refund right and `payOnFetch` (R4.20 to R4.30); ranking by pass rate, default and challenger, unverified tags and exploration (R3.x, §61); host binding beyond the same-site check on session-carrying steps (R2.x, §62); the robots opt-out (R4.32: `robots::allowed` is never called and treats `*` as a fallback); capacity (R6.x), fraud forfeit, moved identities (R6.21); DNSSEC escrow (the admin binds domains); site policy, skill and execute lines; the reserve, partner bonds and bounties; recall by embeddings and rank fusion (BM25 only).
+
+Shape differences: `Voucher` and `Line` lack `lines`, `passedLines`, `kind`, `domainHash`, `unanswered` and `credit` (R3.14); the server share is split over a `holders[]` array, not one server; epochs are counted by timestamp, not blocks (R1.28); a lookup returns up to 32 providers, against `serving.max_providers` 20, and a single-identity answer is used.
+
+Core's own docs that are stale against core or the spec: `LeanSettlement.sol:23-24` and `MIGRATION.md:13-14` ("earns nothing", "holders that served", against §51 and §67); `unbrowse-settlement/README.md:581` (relayed writes "paid in UNB", against R1.7); `docs/ARCHITECTURE.md:79` (pays holders) and `:262` ("ranking by meaning" for BM25); `docs/NETWORK.md:275-279` (`holdRoute` as the serving role, against §51); `docs/SHARING.md:10` (cites R7.1 to R7.20); the legacy `Settlement.sol` (60/30/10 in UNB, a council) is still built and tested.
+
+### 69.4 Drift fixed in this pass (no rule or number changed)
+
+GitBook `docs/`: allocation carried to §68 and the bond to §57/§60; failed uses described by R4.22/R4.24; latency stated as measured (950 ms vs 3,404 ms, under 100 ms when well cached); the settlement page brought to the shipped USDC contract with its gaps listed; node settings brought to core; discovery by site key; re-runs and canaries labelled design; the sponsor and telemetry described; "registry" retired from titles. `protocol/spec`: R1.8, R9.8 ("utility contract"), R11.8(c), R11.9 wording. `formal/README.md` and `UnbLaunch.lean` comments: the 346 count, pre-§51 theorems marked history, L1 and L9 against §68. `protocol/params.toml` calc notes marked historical, and the trade tax linked to calc's 3% company fee as a known difference. `AGENTS.md` heading. Papers, brand guide, arXiv and the X draft: see the PR.
+
+### 69.5 Propagation
+
+None until 69.2 is decided. Each answer that changes a rule goes to `protocol/`, the papers and the GitBook in the same PR.

@@ -4,7 +4,7 @@ Unbrowse has no central server on the path. Nodes find each other and pay each o
 
 ## Finding each other
 
-Nodes join a **peer network** — a Kademlia distributed hash table **keyed by site**. To find a route for a site, a node computes which nodes should hold it (from the on-chain registry) and asks them. New peers are discovered through the ones already known; there is no directory server.
+Nodes join a **peer network** — a Kademlia distributed hash table **keyed by site**. To find a route for a site, a node looks up the site's key and asks the nodes that advertise it, preferring answers from two different identities. New peers are discovered through the ones already known; there is no directory server.
 
 ## Who's allowed in
 
@@ -16,6 +16,15 @@ A network nobody controls still has to evolve. Two mechanisms let it:
 
 * **Versioned protocols.** Peers tell each other their release; the protocol identifiers carry versions, so old and new nodes can run side by side while a change rolls out. A node older than the network's **minimum version** stays off the peer network until it updates, and its peers refuse it — the closest thing to "forcing" an upgrade that a decentralised network allows. (See [Updates and versions](../guides/updates.md).)
 * **Self-updating nodes.** Released nodes fetch newer releases, verify them against Unbrowse's signing key, and restart into them. The update path trusts a **signature**, not a server or a certificate authority: whoever answers for the package registry can at most withhold an update, never install one.
+
+## What Unbrowse does run
+
+Two services sit beside the network, not on the call path:
+
+* **The sponsor, for a new owner's start.** A new owner signs in with Privy. The sponsor then grants the node a fee credit in Settlement that only route fees can spend, and pays the gas of the node's own Unbrowse writes (its identity, listings, fee, claims) within a budget per sign-up. It never moves the owner's money in or out. A node that pays its own gas never touches it.
+* **Usage telemetry.** A release node reports how it is used, says so when it starts, and turns off with `unbrowse-node telemetry off`.
+
+Calls, route bodies and payments never pass through either.
 
 ## If the chain is compromised
 

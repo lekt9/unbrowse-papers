@@ -2,7 +2,7 @@
 
 `unbrowse-settlement/`: the on-chain ledger that pays contributors and servers. The contract in the code today is **`LeanSettlement`**, the one the node embeds and deploys.
 
-> **Built versus design.** `LeanSettlement` implements an earlier design: deposits and fees in UNB, split 60% contributor, 30% website, 10% holders, with a pledge per entry. The current design (`papers/`, `protocol/`) pays fees in **USDC**, split 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought and burned as UNB, with **one UNB bond per wallet**. This page describes the code as it is; [Payments and UNB](../concepts/payments-and-unb.md) describes the design. The contract has not yet been updated to it. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
+> **Built versus design.** `LeanSettlement` (in `unbrowse-core`, 30 October 2026) takes fees in **USDC** and splits them 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought as UNB and burned, with **one UNB bond per wallet** (floor 50,000 UNB, opening price 250,000 UNB). That split and the bond numbers match the protocol. Several protocol rules are not in the contract yet; they are listed at the end of this page. Where the code and the protocol spec disagree, the spec is the design and the code is what runs. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
 
 > The repo also carries an older `Settlement.sol` (a Phase-1 design with epochs, a poster and a council). It is **superseded** by `LeanSettlement` and kept only for reference. Everything below describes `LeanSettlement`, which is what ships.
 
@@ -10,16 +10,16 @@
 
 Nodes don't settle every call on chain — that would be slow and costly. Instead:
 
-* A payer **deposits** UNB it can spend, and **authorises** its agent key up to a per-epoch cap and an expiry (`authorizeAgent`); it can **revoke** it.
+* A payer **deposits** USDC it can spend, and **authorises** its agent key up to a per-epoch cap and an expiry (`authorizeAgent`); it can **revoke** it.
 * Calls are paid off-chain with **running vouchers** the agent signs (EIP-712). Each voucher's `receiptsRoot` covers every receipt line so far, so the latest voucher proves every line before it.
 * A payee **claims directly**: it presents a passed receipt line with its Merkle proof and the agent's voucher signature, and is **paid from the payer's deposit at once**. There are **no epochs to post**, no poster and no council — the epoch is only a clock, for withdrawal delays and unbonding.
 * Withdrawals are two-step and delayed (`requestWithdraw` then `withdraw`), so a payer can't leave ahead of vouchers it has signed; `spendable()` gives route servers the credits net of pending withdrawals.
 
-Each paid call splits **60% to the contributor** who learned the entry, **30% to the website** (held in escrow, released to the domain's bound owner), and **10% to the holders** that served it.
+Each paid call splits **55% to the contributor** who learned the entry, **30% to the website** (held in escrow, released to the domain's bound owner), **5% to the node that served it**, **5% to the platform**, and **5%** that is swapped for UNB and burned.
 
-## Stake gates capacity, never earnings
+## The bond
 
-Listing an entry (`listEntry`, `setFee`) and holding a route (`holdRoute`) each lock a **pledge** (`pledge`): a pledge limits **how many** entries an identity may list and how many routes it may hold — it plays **no part in what a claim pays**. Unpledging unbonds over a delay (`requestUnpledge`, `unpledge`, `release`). Everything you earn is yours.
+A wallet that lists routes has one bond in UNB. While it is short of its target, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. Stake above the target unbonds after 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
 
 ## What it enforces, and what it doesn't
 
@@ -27,9 +27,18 @@ The contract enforces what it can **see**: a credit moves only against a voucher
 
 ## No owner, immutable
 
-`LeanSettlement` is **immutable** — no owner, no council, no admin over funds, and no upgrade. Its parameters (the UNB token, epoch length, pledge floors, unbonding delay) are set once in the constructor and never change. **No one can mint, freeze or seize anyone's funds**, including Unbrowse. The one privileged action is an **immutable, devnet-only** `bindDomain`: on a devnet the admin binds a domain to its owner by hand, which **DNSSEC** replaces on mainnet. It cannot touch a balance.
+`LeanSettlement` is **immutable** — no owner, no council, no admin over funds, and no upgrade. Its parameters (the USDC and UNB tokens, epoch length, bond floor and opening price, unbonding delay) are set once in the constructor and never change. **No one can mint, freeze or seize anyone's funds**, including Unbrowse. Two actions are privileged: `bindDomain`, by which the admin binds a domain to its owner by hand until **DNSSEC** proofs replace it, and `setPool`, by which the platform address names the pool the burn and bond swaps go through. Neither can touch a balance.
 
-Not yet built in this contract (and noted in its source): the starter pledge and trial credits, the ERC-8004 identity and reputation registries, forfeiture for provable fraud, and the DNSSEC domain proofs.
+## Not yet in the contract
+
+These protocol rules are design only today:
+
+* **The refund right and pay on fetch.** The node pays only for passed lines; the protocol makes a payer without a record pay for every line it fetched (R4.22, R4.24), and lets a payer with no deposit pay by an authorisation at fetch (R4.30).
+* **The batched burn.** The contract swaps the 5% burn at each claim; the protocol batches it once an epoch (R4.6).
+* **Trial credit that pays nobody.** Credit-paid lines are split like any other; the protocol pays nobody from them (R3.35).
+* **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve, onboarding budgets, partner bonds and bounties.**
+* **DNSSEC domain proofs.** The admin binds domains by hand (`bindDomain`).
+* **Listing roots.** A listing is written on chain with `listEntry`; the protocol lists off chain, in signed records the contract learns of at claim time (R2.15, R2.18).
 
 ## Which chain
 

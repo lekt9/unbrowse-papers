@@ -15,7 +15,7 @@ process    + bodies     the site     description      browser
 4. **route** — that graph is saved as a route: a method, a URL template with your inputs as holes, the headers and body shape, and the small chain of setup calls it depends on. A route is just data. It can be kept locally, and it can be listed so other nodes can fetch it.
 5. **call** — to use a route, the node fills the holes with your inputs and sends the request directly, over a transport shaped to look like the browser the route was learned in (so bot-walls that judge the handshake still let it through). The site answers with JSON. No browser runs.
 
-The payoff is the gap between step 1 and step 5: learning a route costs one browser walk (seconds); calling it costs one HTTP request (**~67 ms** against **~7.1 s** for a browser agent).
+The payoff is the gap between step 1 and step 5: learning a route costs one browser walk (seconds); calling it costs one HTTP request (**950 ms** on average against **3,404 ms** for browser automation, under 100 ms when well cached).
 
 ## Why link the engine instead of driving a daemon
 

@@ -9,11 +9,11 @@ When more than one node has learned a route for the same thing, something has to
 * **Speed** — how quickly the route answers.
 * **A newcomer's share** — new entries get a small slice of picks so they can earn a first rating and prove themselves. Reputation is a pass/fail-and-rank signal earned by use, not bought.
 
-**Stake is not a ranking weight.** Picks and pay follow results, never stake, so a large UNB holding can't buy traffic. The best-rated entry is a route's default; a challenger takes over only when its pass rate is shown to beat the default's, and ties go to the earliest listing, so a copy has to work better to win.
+**Stake is not a ranking weight.** Picks and pay follow results, so a large UNB holding can't buy traffic; a wallet's bond backs the share its results earned. The best-rated entry is a route's default; a challenger takes over only when its pass rate is shown to beat the default's, and ties go to the earliest listing, so a copy has to work better to win.
 
 ## If a pick fails
 
-The caller tries the next-ranked copy, then the next, and finally its own browser. It **pays nothing** for the copies that failed, and rates them down. So a route that stops working stops being picked, quickly — the way bad sellers sink on a marketplace.
+The caller tries the next-ranked copy, then the next, and finally its own browser. Nobody is paid for the copies that failed (a caller without a record still pays for what it fetched), and it rates them down. So a route that stops working stops being picked, quickly — the way bad sellers sink on a marketplace.
 
 ## Gaming, honestly
 
@@ -23,6 +23,6 @@ Ratings can be influenced, at a cost, the way fake reviews can on any marketplac
 * Paying yourself to look popular always loses money: the platform's 5% and the 5% burn leave every call you buy from yourself, and so does the website's 30% on any site you don't own.
 * Payers who claim everything failed have their failure rate on show, and contributors can refuse them.
 
-What the network does **not** do is independently re-run a call to prove its answer. Well-formed but wrong data is caught by callers' checks and ratings, not by a proof. We say this plainly.
+Nothing proves a call's answer on chain. Well-formed but wrong data is caught by callers' checks and ratings; the design adds bonded re-runs and planted test answers (canaries), which are not built yet. We say this plainly.
 
-Related: [Routes and the registry](routes-and-registry.md) · [Payments and UNB](payments-and-unb.md).
+Related: [Routes and the map](routes-and-registry.md) · [Payments and UNB](payments-and-unb.md).

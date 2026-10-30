@@ -475,7 +475,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table E1.</strong> The earlier rule, exploration on gaps only, against shares of every intent's picks; adopted column in bold.</p>
 <p>A 10% share switches faster but spends more picks on weak entries. Not modelled: self-payment, payers without the refund right, and state-changing routes.</p>
 <h2 id="appendix-f-which-hosts-real-pages-call">Appendix F. Which hosts real pages call</h2>
-<p>Measured on 29 October 2026: 235 pages, each loaded once in headless Chromium, cookieless (the 35 pages of Appendix D and the home pages of 200 registry sites). We logged every fetch and XHR with the script that made it, the CSP and any Related Website Sets file, dropping query strings. A data call is a 2xx JSON response of at least 300 bytes.</p>
+<p>Measured on 29 October 2026: 235 pages, each loaded once in headless Chromium, cookieless (the 35 pages of Appendix D and the home pages of 200 sites from Unbrowse's earlier hosted route index). We logged every fetch and XHR with the script that made it, the CSP and any Related Website Sets file, dropping query strings. A data call is a 2xx JSON response of at least 300 bytes.</p>
 <p>131 pages made a data call, and 78 called a data host on another registrable domain. Of all data hosts, 41% were on the page's own registrable domain, 18% telemetry and 41% elsewhere. Of the other-domain hosts, an exact CSP entry named 13% (a wildcard covered 5% more, and binds nothing), no Related Website Sets file named any, the site's own code called 25%, and third-party scripts called 63%: 58% ads, bot checks, consent managers and widgets, and 5% the site's own sister domains.</p>
 <table>
 <thead>

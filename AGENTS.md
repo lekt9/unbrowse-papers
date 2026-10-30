@@ -1,6 +1,6 @@
 # Agents working in this repo
 
-## One branch: `dev`
+## One task, one branch from `staging`
 
 1. **Start:** `git fetch`, then cut one branch from `origin/staging` in its own worktree: `git worktree add ../unbrowse-papers-<task> -b <type>/<task>-<date> origin/staging`. Never work in the main checkout (`~/work/unbrowse-papers`): the owner keeps uncommitted work there.
 2. **One task, one worktree, one PR into `staging`.** Open the PR the day the branch starts. Don't start a second worktree for the same task, and don't stack a new task on an unmerged branch unless it can't wait. If you must stack, merge the lower PR first.

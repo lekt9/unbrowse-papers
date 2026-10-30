@@ -31,10 +31,10 @@ This chapter fixes the order in which the network starts, the gates before the t
 
 - (a) in one calendar month of the pilot, at least {{launch.gate_payers:n}} distinct outside wallets paid for route details, with their paid volume measured from claimed receipts and published;
 - (b) the distribution, vesting and settlement contracts audited, with findings published and resolved, and checked against the Lean definitions (`formal/launch_defs.json`);
-- (c) a legal opinion covering at least the founder distribution and the buy-and-burn;
+- (c) a legal opinion covering at least the team, treasury and reserve lines and the buy-and-burn;
 - (d) the pilot measures of R11.10 reported, at least the first four.
 
-**R11.9** The legal opinion of R11.8(c) SHOULD also cover the public launch pool's seeding, the pool fee, card payments, the market maker's terms, reserve-funded onboarding and bounty rewards, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of the reserve's UNB distributed for work, the public description of UNB's value (spec §67), and automatic bot-challenge passing. (spec §48.3; whitepaper §17, §18)
+**R11.9** The legal opinion of R11.8(c) SHOULD also cover the public launch pool's seeding, the pool fee, card payments, any market maker's terms, reserve-funded onboarding and bounty rewards, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of the reserve's UNB distributed for work, the public description of UNB's value (spec §67), and automatic bot-challenge passing. (spec §48.3; whitepaper §17, §18)
 
 ### 11.3 Pilot measures
 

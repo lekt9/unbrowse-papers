@@ -32,7 +32,7 @@ UNB carries no vote. Holding it is how a wallet stakes, and each wallet's bond g
 | Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
 | Airdrop | none | | {{allocation.airdrop:status}} |
 
-The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: team-held UNB, not outside demand or an allocation. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse.
+The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: team-held UNB, not outside demand or an allocation. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
 
 Unlocked supply, millions of UNB (reserve excluded):
 
@@ -55,6 +55,6 @@ Unlocked supply, millions of UNB (reserve excluded):
 
 ## Top risks
 
-**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
+**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **The reserve may run short:** at the old caps the modelled draw, about 120M UNB by month 48, exceeds the {{allocation.reserve}} line. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
 
-Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; new reserve caps; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.
+Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; whether the trade tax is the pool fee or on top of it; whether a market maker is engaged; new reserve caps, and how the reserve divides between sponsorships, indexer seeding and bounties; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.

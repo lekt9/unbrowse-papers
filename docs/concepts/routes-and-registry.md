@@ -1,4 +1,4 @@
-# Routes and the registry
+# Routes and the map
 
 ## A route
 
@@ -25,7 +25,7 @@ The **bytes** live with the nodes that hold them. The caller checks each route a
 
 1. Your node looks up the site's listings in the hash table (**free**) and ranks them.
 2. It fetches the route from nodes that hold it and checks it against the listing's hash.
-3. It pays a little USDC, **only if the use passes**. A use that fails costs nothing, and the entry is rated down.
+3. It pays a little USDC, **only if the use passes**. Nobody is paid for a use that fails; a caller with a record pays only a small part, which is burned, and the entry is rated down.
 
 You never need to know the contributor personally, or trust them: you check the answer, pay on success, and rate honestly. (See [Search and ranking](search-and-ranking.md).)
 

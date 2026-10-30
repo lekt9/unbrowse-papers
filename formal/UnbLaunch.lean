@@ -1,6 +1,7 @@
 /-
   UNB at launch (spec §47.1 and §48, 27 October 2026): the supply ledger with
-  a founder majority and a 20% rewards reserve, distribution schedules, the
+  a founder account and a rewards reserve (20% here; 10% since spec §68, and
+  every bound holds for any reserve share), distribution schedules, the
   entry bond priced in UNB by the join-rate rule, the pool's buy cost, reserve
   bounty rewards, and the C16 rating and refund rules that are exact
   statements. Proved for every input.
@@ -72,8 +73,8 @@ theorem nodup_filter {α : Type} (p : α → Bool) :
 
 /-! ## 1. The supply ledger at launch (spec §48.1)
 
-Accounts: the founder's free UNB and its bonded seats, the 20% rewards
-reserve, the treasury, the public pool's UNB, every other wallet (indexers,
+Accounts: the founder's free UNB and its bonded seats, the rewards
+reserve (20% when written; 10% since spec §68), the treasury, the public pool's UNB, every other wallet (indexers,
 builders and buyers, `indexers`), their bonds, and the burned. Operations:
 the founder distributes to an indexer, the reserve pays a bounty reward, a
 swap with the pool in either direction (a buy takes UNB out of the pool; a

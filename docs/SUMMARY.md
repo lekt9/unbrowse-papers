@@ -7,7 +7,7 @@
 * [Why Unbrowse](concepts/why-unbrowse.md)
 * [How it works](concepts/how-it-works.md)
 * [Three parties, one node](concepts/the-node.md)
-* [Routes and the registry](concepts/routes-and-registry.md)
+* [Routes and the map](concepts/routes-and-registry.md)
 * [Search and ranking](concepts/search-and-ranking.md)
 * [Payments and UNB](concepts/payments-and-unb.md)
 * [Identity and the vault](concepts/identity-and-vault.md)

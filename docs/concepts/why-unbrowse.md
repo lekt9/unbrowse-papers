@@ -13,7 +13,7 @@ The catch is that these internal APIs are undocumented, unstable, and guarded: y
 Unbrowse does it once, and then never makes anyone do it again.
 
 * The **first** time you want something from a site, the node's browser walks the page a single time and records every request and response. It keeps the one call that actually answered you, works out which parts of it were your inputs, and saves that as a **route**.
-* **Every** time after, the node calls that route directly — a plain HTTP request shaped like the site's own — and hands you JSON. No browser. About **67 ms** instead of about **7.1 s**.
+* **Every** time after, the node calls that route directly — a plain HTTP request shaped like the site's own — and hands you JSON. No browser. 950 ms on average instead of 3,404 ms for browser automation, and under 100 ms for a well-cached route.
 * And because a route is just data, your node can **list** it so that other agents' nodes can use it too, and be **paid** a little when they do.
 
 So the web stops being a thing agents scrape and starts being a thing agents call. The map of how to call it is built by everyone who uses it, and owned by everyone who built it.
@@ -30,10 +30,10 @@ One request beats a browser session on latency, memory and reliability. An agent
 If your node is the first to learn a route for a popular site, every other node that calls it pays you a little, in dollars: the contributor's **55%** of each call. You did the work of mapping it; you earn when others reuse it. A route nobody has yet may carry a bounty, paid in UNB to whoever builds it. You need no capital to start: your bond fills out of what you earn.
 
 **You want no company in the middle.**
-There is no Unbrowse server on the path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. The settlement contract is **immutable**: no owner, no council, no upgrade. No one can mint UNB or seize a balance, including us. (Its one privileged action is a devnet-only admin that binds domain ownership by hand until DNSSEC does on mainnet; it can't touch a balance. Fees are in USDC, and USDC's issuer can freeze USDC.) The software is free and open and forkable. Using a route another node learned costs a little USDC; the software costs nothing.
+No Unbrowse server sits on the call path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. The settlement contract is **immutable**: no owner, no council, no upgrade. No one can mint UNB or seize a balance, including us. (Its privileged actions are an admin that binds domain ownership by hand until DNSSEC does, and the platform naming the swap pool; neither can touch a balance. Fees are in USDC, and USDC's issuer can freeze USDC.) The software is free and open and forkable. Using a route another node learned costs a little USDC; the software costs nothing.
 
 **You want it to keep working.**
-A route that breaks is caught by the agent that called it: it checks what came back, pays nothing if it's wrong, and rates the route down, so bad routes sink the way bad sellers do on a marketplace. If no route serves, the node falls back to the browser and learns it again. The network heals itself.
+A route that breaks is caught by the agent that called it: it checks what came back, marks a wrong answer failed so nobody is paid for it, and rates the route down, so bad routes sink the way bad sellers do on a marketplace. If no route serves, the node falls back to the browser and learns it again. The network heals itself.
 
 ## What it is not
 

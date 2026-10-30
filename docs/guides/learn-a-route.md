@@ -26,4 +26,4 @@ A route that later fails to replay is **healed**: the node walks the site again,
 
 A route you learned can be **listed** so other nodes can fetch and use it, and pay you the contributor's 55% of each call, in USDC. List it from **My routes** in the app. Listing needs nothing up front: your wallet's one refundable UNB bond fills out of what your routes earn (see [Payments and UNB](../concepts/payments-and-unb.md)).
 
-Related: [Unbrowse a site](unbrowse-a-site.md) · [Routes and the registry](../concepts/routes-and-registry.md).
+Related: [Unbrowse a site](unbrowse-a-site.md) · [Routes and the map](../concepts/routes-and-registry.md).

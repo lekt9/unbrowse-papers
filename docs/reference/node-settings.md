@@ -1,5 +1,7 @@
 # Node settings
 
+*Mirrors `unbrowse-core` (`unbrowse-node/app/src/store.rs`) as of 30 October 2026.*
+
 Settings live in `~/.unbrowse/settings.json` and are changed in the app's **Settings** screen; each control saves itself. The fields:
 
 | Setting | Default | What it does |
@@ -11,7 +13,14 @@ Settings live in `~/.unbrowse/settings.json` and are changed in the app's **Sett
 | `api_port` | 7788 | The port agents reach the node on (`127.0.0.1`). Takes effect next start. |
 | `private_network` | off | Let a call follow a public name to an address **inside** your network, for an intranet. Off: such a name is refused. |
 | `auto_update` | on | Fetch newer releases and restart into them (a release build only). See [Updates](../guides/updates.md). |
-| `auto_buy` / `auto_buy_level` | on | Buy the UNB the node needs automatically, up to a level, so you fund with a card or USDC and never touch a token. |
+| `share_routes` | `used` | Which routes the node lists on the network by itself: `used` (routes its agents keep using; at most 5 listings a day), `all` (every route once it has run successfully; at most 20 a day) or `off`. Turning it off delists nothing. `list_per_day` overrides the daily number. |
+| `peer_network` | on | Whether the node advertises itself and joins the peer network. |
+| `light` | off | Light mode: the node only asks the peer network. It answers no lookups and seeds no body it fetched, but still serves the routes it lists itself. |
+| `passkeys` / `passkeys_never` | on / — | Whether the vault keeps website passkeys and signs in with them, and the sites it never uses one on. |
+| `chain` | build's default | The chain the node runs on: `devnet` (its own Anvil) or a live network by name. |
+| `max_fetch_usdc` | 0.05 | The most the node pays, in USDC, to fetch one route another contributor lists. A dearer entry is passed over. Agents spend up to it on their own, with nothing to approve. 0: only free entries and the node's own routes. |
+| `deposit_floor_usdc` / `gas_reserve_usdc` | 0.5 / 0.25 | On a live chain, the deposit the node keeps topped up for its agents' fetches, and the USDC it always leaves in the wallet for its own writes. |
+| `claim_gas_share` | 0.1 | The node claims a batch by itself once its gas is at most this share of what the batch pays. |
 | `storage_gb` | 4 | How much disk the node may use for what it holds. |
 | `excluded` | — | Sites the node never learns from: a walk there is refused before the browser opens. |
 

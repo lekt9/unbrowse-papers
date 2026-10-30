@@ -36,4 +36,4 @@ Fees are in USDC, never UNB. See [Payments and UNB](payments-and-unb.md).
 
 A participant is a **wallet**, not a machine. One person can run several nodes under one identity; the network treats them by their on-chain identity, not their address or hardware. Identity uses the [ERC-8004](identity-and-vault.md) standard, so a node's reputation and admissions travel with its wallet.
 
-Next: [Routes and the registry](routes-and-registry.md).
+Next: [Routes and the map](routes-and-registry.md).
