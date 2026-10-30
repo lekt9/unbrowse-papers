@@ -231,8 +231,6 @@ def check():
         errs.append("params: allocation.airdrop must be 0 (spec §68.2 item 4)")
     if not (P["vesting.lock_short"]["v"] < P["vesting.lock_long"]["v"]):
         errs.append("params: vesting.lock_short must be shorter than vesting.lock_long")
-    if not same(P["onboarding.writes_daily"]["v"] + P["onboarding.credits_daily"]["v"], P["onboarding.daily"]["v"]):
-        errs.append("params: onboarding writes + credits != daily")
     if P["bounty.match_max"]["v"] > P["fees.burn"]["v"]:
         errs.append("params: bounty match above the burn share (wash_bound)")
     # calc

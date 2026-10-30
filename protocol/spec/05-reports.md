@@ -1,6 +1,6 @@
 ## 5. Reports, ratings and ranking
 
-This chapter fixes what a payer's report of a use counts for, how ratings become reputation, and which entry of a route is its default pick. It does not decide payment: the mechanical check and the refund right do (refund chapter). Ratings never decide what a line pays.
+This chapter fixes what a payer's report of a use counts for, how ratings become reputation, and which entry of a route is its default pick. It does not decide payment: the mechanical check and the free-failure cap do (fees chapter, R4.20 to R4.25). Ratings never decide what a line pays.
 
 | Term | Meaning |
 |---|---|
@@ -9,7 +9,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 | Bad rating | A rating on a paid line judging that the use did not answer its intent. Where on `o_k` a rating becomes bad is not specified. |
 | Public route | A route whose call needs no sign-in, so a third party can re-run it. |
 | Verified person | A payer that holds a proof of personhood (for example World ID or Gitcoin Passport). Optional for every payer. |
-| Payer with a record | A payer that meets the refund right's line, site and epoch counts (`refund.min_lines`, `refund.min_sites`, `refund.min_epochs`), with or without the failure-rate test as each rule says. |
+| Payer with a record | A payer with at least {{refund.min_lines:n}} paid lines over the last {{refund.window}} (`refund.min_lines`), with or without the free-failure cap (R4.20) as each rule says. The site and age counts of the old refund right were retired by spec §70. |
 | Canary | A fetch of a public route whose response is known-good or known-bad, planted on purpose. |
 | Shape hash | A structural hash of a response: sorted path and type pairs, no values. |
 | Default entry | The entry a client picks for a route when no exploration pick applies. |
@@ -38,11 +38,11 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R5.9** The canary operator is a disclosed role, the platform at first, and a trust point: it knows which fetches are canaries. Canaries are paid from the platform's share of detail fees ({{fees.platform}}); the split does not change. Who runs canaries later is OPEN (owner). (spec §47.1; whitepaper Annex D)
 
-**R5.10** A payer that misreports a canary (passes a known-bad response or fails a known-good one) has its `w(j)` cut and is refused the refund right by servers and contributors that apply the gate, for a period whose length ({{rating.canary_penalty}}) is OPEN (owner). *(client)* (spec §47.1; whitepaper A5)
+**R5.10** A payer that misreports a canary (passes a known-bad response or fails a known-good one) has its `w(j)` cut and MAY be declined by servers and contributors that apply the gate (R4.27), for a period whose length ({{rating.canary_penalty}}) is OPEN (owner). *(client)* (spec §47.1; whitepaper A5)
 
 ### 5.4 The refund gate, as it reads reports
 
-**R5.11** Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Servers and contributors that apply the gate refuse the refund right to a payer whose estimate is above {{refund.false_fail_gate}}, or that misreported a canary within R5.10's period. The contract keeps only its failure-rate cap ({{refund.max_fail_rate}}), which holds whatever the estimate says; the gate never grants a right the contract would not. The refund right itself is specified in the refund chapter. *(client)* (spec §47.1; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
+**R5.11** Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Servers and contributors that apply the gate MAY decline a payer whose estimate is above {{refund.false_fail_gate}}, or that misreported a canary within R5.10's period. The contract keeps only its free-failure cap ({{refund.max_fail_rate}}), which holds whatever the estimate says; the gate never grants free failures the contract would not. The cap itself is in the fees chapter (R4.20). *(client)* (spec §47.1; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
 
 ### 5.5 Rebuttal, declared faults and re-runs
 

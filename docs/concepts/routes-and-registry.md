@@ -1,4 +1,4 @@
-# Routes and the registry
+# Routes and the map
 
 ## A route
 
@@ -9,7 +9,7 @@ A route is the saved result of a walk: everything needed to make a site's own in
 * the small chain of **setup calls** the winning call depends on (the one that set a cookie, the one that minted a token);
 * which parts are **inputs** (your search word) and which are **constants**.
 
-A route is just data. It can be kept on one node, or **listed** so other nodes can fetch and use it. A listing is signed by the contributor's wallet, so its source is known, and carries the route's **content identifier**: a hash of its exact bytes. Many nodes can list the same route; each listing is an **entry**, and entries compete for its calls.
+A route is just data. It can be kept on one node, or **listed** so other nodes can fetch and use it. Nodes **share routes by default**: a learned route is listed once it has passed on 3 different days or 5 times. An owner can opt out for every route, for a site or for one route, or opt in to list every route after its first passed run. Turning sharing off delists nothing; delisting is its own command. A listing is signed by the contributor's wallet, so its source is known, and carries the route's **content identifier**: a hash of its exact bytes. Many nodes can list the same route; each listing is an **entry**, and entries compete for its calls.
 
 ## Nobody hosts the map
 
@@ -25,7 +25,7 @@ The **bytes** live with the nodes that hold them. The caller checks each route a
 
 1. Your node looks up the site's listings in the hash table (**free**) and ranks them.
 2. It fetches the route from nodes that hold it and checks it against the listing's hash.
-3. It pays a little USDC, **only if the use passes**. A use that fails costs nothing, and the entry is rated down.
+3. It pays a little USDC, **only if the use passes**. A use that fails is free, within a cap against false failures (see [Payments and UNB](payments-and-unb.md)), and the entry is rated down.
 
 You never need to know the contributor personally, or trust them: you check the answer, pay on success, and rate honestly. (See [Search and ranking](search-and-ranking.md).)
 

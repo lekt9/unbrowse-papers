@@ -2,7 +2,7 @@
 
 **The agentic internet, owned by everyone.**
 
-Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request — about **67 ms**, against about **7.1 s** for an agent driving a browser. The mapping and the serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs, and is paid when its own routes are used. There is no central server and no owner.
+Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request: 950 ms on average against 3,404 ms for browser automation across 94 domains, and as little as **67 ms** for a well-cached route. The mapping and the serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs, and is paid when its own routes are used. No Unbrowse server sits on the call path, and nobody owns the map.
 
 ```
 You say what you want, with a URL.

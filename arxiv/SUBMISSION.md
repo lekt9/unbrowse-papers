@@ -9,7 +9,7 @@
 **Primary category (suggested):** cs.CR (Cryptography and Security)
 **Cross-lists (suggested):** cs.DC, cs.GT, cs.MA, cs.AI
 
-**Comments:** 21 pages, 4 figures, 7 tables. Ancillary files: Lean 4 proofs, core Lean only, no sorry: anc/UnbEconomy.lean (81 theorems: the split, self-payment, claims, the bond, vesting and forfeit, the refund right, supply, onboarding, bounty matches), anc/UnbLaunch.lean (201: allocation and Unbrowse's unlock schedule, the builders allocation, reserve and onboarding budgets, the bond in UNB, the off-ranking schedule, serving as a market), anc/UnbShare.lean (26: the bond target of spec §57–§60), anc/UnbDesign.lean (19: design settings), anc/UnbSeats.lean (19: seats of an earlier design, kept as history); 346 theorems in all. A Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean, 816,000 scenarios: 510,000 on the economy, 306,000 on the launch rules; 0 mismatches; run `sh run_mc.sh`).
+**Comments:** 22 pages, 4 figures, 7 tables. Ancillary files: Lean 4 proofs, core Lean only, no sorry: anc/UnbEconomy.lean (81 theorems: the split, self-payment, claims, the bond, vesting and forfeit, the refund right, supply, onboarding, bounty matches), anc/UnbLaunch.lean (206: the launch allocation, the team and treasury locks, the reserve's builders part, reserve and onboarding budgets, free failures within a cap, the bond in UNB, the off-ranking schedule, serving as a market), anc/UnbShare.lean (26: the bond target of spec §57–§60), anc/UnbDesign.lean (19: design settings), anc/UnbSeats.lean (19: seats of an earlier design, kept as history); 351 theorems in all. A Lean Monte Carlo against an independent reference (anc/UnbMonteCarlo.lean, 816,000 scenarios: 510,000 on the economy, 306,000 on the launch rules; 0 mismatches; run `sh run_mc.sh`).
 
 **License (suggested):** CC BY 4.0
 
@@ -27,17 +27,18 @@ Every website runs an API for machines: the requests its own pages send to its b
 
 ## Spec decisions the paper reflects
 
-- §41–§51: payments in USDC and UNB as the bond; the 55/30/5/5/5 split, with the serving share burned on a failed line under the refund right; the rating and refund rules (hidden reports, canaries, the Dawid–Skene gate, rebuttal, declared faults, re-runs, shared failures only from verified persons); the bond in UNB with no dollar anchor (floor 50,000, opening 250,000); the 20% reserve (the 51/20/29 allocation of that time is superseded by §65 and §66); the four token gates; serving as a market with no seats.
+- §41–§51: payments in USDC and UNB as the bond; the 55/30/5/5/5 split, with the serving share burned on a failed line under the refund right (replaced by free failures within a cap, §70); the rating and refund rules (hidden reports, canaries, the Dawid–Skene gate, rebuttal, declared faults, re-runs, shared failures only from verified persons); the bond in UNB with no dollar anchor (floor 50,000, opening 250,000); the 20% reserve (the 51/20/29 allocation of that time is superseded by §65 and §66); the four token gates (now gates for opening the network, §70); serving as a market with no seats.
 - §52–§53: the map stored peer to peer, torrent-style, with seeders checked by content identifier and no network infrastructure; listings found by site through a Kademlia table, positions bound to identity registrations (BEP 42 style), no bootstrap list (§4).
 - §54: no x402; pay on fetch is a USDC EIP-3009 authorisation to the settlement contract, which splits it at once (§6).
 - §55: a moved identity has left; bounty UNB vests for 14 epochs; the earmark releases only against judged reserve bounties, so the modelled distribution is 12% by month 12 and 14% by month 48 (§7, §8).
 - §65, §66: Unbrowse 40%, builders 30%, liquidity 10% (superseded by §68).
-- §68: rewards reserve 10% (also pays builders, keeping the earmark's release rules), treasury 5% + 10% locked 3 and 6 months, team 8% locked 3 months, no airdrop, public launch pool 67% (proposed); team launch buy up to 7% disclosed; 4% trade tax proposed, to Unbrowse; pool on the Argus launchpad (allocation table).
+- §68: rewards reserve 10% (also pays builders, keeping the earmark's release rules), treasury 5% + 10% locked 3 and 6 months, team 8% locked 3 months, no airdrop, public launch pool 67% (proposed); team launch buy up to 7% disclosed; 4% trade tax proposed, to Unbrowse.
 - §57–§60: stake backs earned share (Eq. 4), base price the lowest since joining, reference per filled bond, claims counted when made, top-ups with no recorded backer (§7, Prop. 4(d)).
 - §61: unverified entries shown and tagged, exploration on every intent (§5).
 - §62: hosts bound to the site by registrable domain, the site's declaration or the client's own observation; measured on 235 pages (§9.3).
 - §63: capacity counted when claimed, the robots opt-out, `burnBatch`, the 10% relayer margin, no up-front bounty deposit (§6, §7, §8).
 - §67: UNB's value described through its mechanism (stake, burn, fixed supply, use); "holding earns nothing" and "pay never depends on stake" dropped, the rule that stake buys no picks kept (§7).
+- §70: UNB live on Arc mainnet in its public pool, 18 decimals, launched before the audit and legal opinion, which now gate opening; failed calls free within a 25% cap of max(n, 20) lines; routes shared by default; onboarding paid by Unbrowse in USDC with credit that pays nobody; core infrastructure beside the call path; no launch partner named (§6, §7, §9).
 - §56 (contests) is proposed and not in the paper.
 
 ## Stated as open or as limits

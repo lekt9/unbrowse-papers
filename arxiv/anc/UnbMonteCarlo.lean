@@ -1106,7 +1106,7 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"L9 builders and Unbrowse {n} sequences x 60 random operations (builders and Unbrowse's TGE and vesting parts up to 100M each, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, builders UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the builders part growing, pool inflow not wallets' sells plus Unbrowse's sells, or Unbrowse's UNB released beyond its TGE part plus vesting); {toIdx} builders UNB handed to indexers as rewards, {ownSold} Unbrowse UNB sold to the pool as unlocked"
   return r
 
-/-- L10. The adopted schedules (spec §68, Argus): the team's 80M of
+/-- L10. The adopted schedules (spec §68): the team's 80M of
 1,000,000,000 UNB locked 3 months; treasury tranches of 50M (locked 3 months)
 and 100M (locked 6 months); nothing at TGE. Checks the table values, monthly
 monotonicity to month 60, the team never above 80M, Unbrowse (team plus
@@ -1144,7 +1144,7 @@ def l10 (n : Nat) (r0 : Rng) : IO Rng := do
     let fin := UnbLaunch.erun V e0 ops
     if fin != e || fin.total != e0.total || fin.own + fin.released != 80000000 then bad := bad + 1
     sold := sold + fin.released
-  IO.println s!"L10 Argus team and treasury schedule at months 0-61 and {n} sequences x 80 random operations (adopted: team 80M at month 3; treasury 50M at month 3, 100M at month 6; nothing at TGE): {bad} violations (a table value off, a schedule going backwards or above its line, any team or treasury UNB unlocked before month 3, or the team's released UNB above its schedule); most team UNB released before month 3: {maxPre} UNB"
+  IO.println s!"L10 launch team and treasury schedule at months 0-61 and {n} sequences x 80 random operations (adopted: team 80M at month 3; treasury 50M at month 3, 100M at month 6; nothing at TGE): {bad} violations (a table value off, a schedule going backwards or above its line, any team or treasury UNB unlocked before month 3, or the team's released UNB above its schedule); most team UNB released before month 3: {maxPre} UNB"
   return r
 
 def main : IO Unit := do

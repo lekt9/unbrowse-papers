@@ -24,15 +24,21 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 
 ### C.2 D-team: the team's share (settled 29 October 2026)
 
-Settled by spec §68: the team line is {{allocation.team}}, locked {{vesting.lock_short}}, and the treasury {{allocation.treasury_1}} (locked {{vesting.lock_short}}) and {{allocation.treasury_2}} (locked {{vesting.lock_long}}); nothing unlocks at genesis (R9.12); any investors hold through the team line, a cap-table matter. The team may buy up to {{allocation.team_launch_buy_max}} on the open market at launch, disclosed (R9.4a). The trade tax goes to Unbrowse; the public launch pool runs on the Argus launchpad. Still OPEN (owner): whether the tax is the pool fee or on top of it, the LP lock, when and how large Unbrowse's own pool is, and the new values of the reserve-derived caps, which shrink with the reserve (spec §68.3, §68.4). (spec §33.5, §40.3, §50.1, §65, §66, §68)
+Settled by spec §68: the team line is {{allocation.team}}, locked {{vesting.lock_short}}, and the treasury {{allocation.treasury_1}} (locked {{vesting.lock_short}}) and {{allocation.treasury_2}} (locked {{vesting.lock_long}}); nothing unlocks at genesis (R9.12); any investors hold through the team line, a cap-table matter. The team may buy up to {{allocation.team_launch_buy_max}} on the open market at launch, disclosed (R9.4a). The trade tax goes to Unbrowse; the public launch pool trades in UNB's existing public pool (spec §70.1 item 7). Still OPEN (owner): whether the tax is the pool fee or on top of it, the LP lock, when and how large Unbrowse's own pool is, and the new values of the reserve-derived caps, which shrink with the reserve (spec §68.3, §68.4). (spec §33.5, §40.3, §50.1, §65, §66, §68)
 
 ### C.3 D-fee3: the company's share of UNB volume
 
-On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, bounty swaps, onboarding sales, cash-outs and trading, and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the proposed {{pool.trade_tax}} trade tax goes to Unbrowse, which is such a share; whether it replaces R9.28's fee to liquidity providers is OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)
+On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, bounty swaps, cash-outs and trading, and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the proposed {{pool.trade_tax}} trade tax goes to Unbrowse, which is such a share; whether it replaces R9.28's fee to liquidity providers is OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)
 
-### C.4 Onboarding at the alternative budget
+### C.4 Onboarding at the alternative budget (retired 31 October 2026)
 
-Onboarding at {{onboarding.daily_alternative}} per epoch, under the same lifetime cap of {{onboarding.lifetime_cap}}, in place of {{onboarding.daily}}. Modelled: it halves the effect on UNB's price and reaches the cap much later. OPEN (owner). (spec §50.1)
+Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. The sponsor's limits are in R9.18 to R9.21.
+
+### C.5 Open since the token went live (spec §70.4)
+
+- How UNB's genesis supply is held today against the lines of R9.3, and in which wallets; disclosed before the opening (R11.6).
+- The pilot's length (`launch.pilot_length`), and whether it runs on testnet before mainnet (R11.3).
+- The trade tax's relation to the pool fee; Unbrowse's own liquidity (`pool.own_lp`); the reserve-derived caps (spec §68.3, §68.4).
 
 ## Annex D. Documents
 

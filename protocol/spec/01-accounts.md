@@ -12,8 +12,8 @@
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
 | Relayer | anyone | submits signed protocol writes and pays their gas | gas at cost plus a margin |
 | Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, judges the first phase of reserve bounties | as any wallet, for work it does |
-| Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards, onboarding and builders releases, posts listing roots | nothing |
-| Platform | Unbrowse | writes the open-source code; runs the canaries at first | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
+| Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards and builders releases, lends partner bonds, posts listing roots | nothing |
+| Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
 
 **R1.1** Contributor, skill author, server, relayer and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
 
@@ -29,11 +29,11 @@
 
 **R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` ({{relay.margin}}), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
 
-**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line ({{allocation.team}} of supply) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase ({{bounty.phase1}}). It holds no builders UNB and makes no call to release it: the Distribution contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
+**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line ({{allocation.team}} of supply) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase ({{bounty.phase1}}). It holds no builders UNB and makes no call to release it: the utility contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
 
-**R1.9** The rewards reserve holds {{allocation.reserve}} of supply. It pays bounty rewards and onboarding within their budgets, lends partner bonds, and posts one listing root every {{listing.reserve_root_interval}} (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2; whitepaper §7 constitution)
+**R1.9** The rewards reserve holds {{allocation.reserve}} of supply. It pays bounty rewards within their budgets, lends partner bonds, and posts one listing root every {{listing.reserve_root_interval}} (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2, §70.1 item 6; whitepaper §7 constitution)
 
-**R1.10** The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. *(contract)* (whitepaper §17; spec §47.1 item two)
+**R1.10** The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: the onboarding sponsor and its sign-up page (R9.17), usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). *(contract)* (whitepaper §17; spec §47.1 item two, §70.1 item 9)
 
 **R1.11** A node in light mode searches, pays and learns, but serves nothing for others. It has the same wallet, identity and vouchers as any node, and while it only pays it posts no bond. (whitepaper §8, §10)
 
@@ -77,7 +77,7 @@
 
 **R1.27** A withdrawal is paid {{time.withdrawal_delay}} after it is requested, after the lines claimed against the deposit in that time. What is left of a deposit after a key is revoked is withdrawable on the same delay. The delay is {{time.withdrawal_delay:status}}. *(contract)* (Annex B; spec §41.1; whitepaper §13)
 
-**R1.28** One epoch is {{time.epoch}}, counted in blocks, never in timestamps. Epochs are used only for timing: the withdrawal delay, vesting and unbonding, the refund right's window, onboarding windows and daily budgets, and the liveness schedule (R7.12). *(contract)* (spec §26.1; whitepaper §10, §17)
+**R1.28** One epoch is {{time.epoch}}, counted in blocks, never in timestamps. Epochs are used only for timing: the withdrawal delay, vesting and unbonding, the free-failure cap's window, and the liveness schedule (R7.12). *(contract)* (spec §26.1; whitepaper §10, §17)
 
 **R1.29** A node funds its deposit from what it earns or from its owner, by card or with USDC on Arc; USDC from another chain MAY come through Circle Gateway or CCTP, and nothing in the protocol depends on either. Paying for calls never touches the pool. The node buys UNB only for an entry bond posted up front or when its owner asks. *(client)* (spec §41.1; whitepaper §10)
 
@@ -91,7 +91,7 @@
 
 ### 1.6 Proof of personhood
 
-**R1.33** Proof of personhood is optional for every participant. Two rules use it: a failure report, or a bad rating on a paid line, counts in shared reputation only from a payer verified as a person, at most {{rating.complaints_per_day:n}} per route per day; and an identity with proof of personhood may receive trial credit {{onboarding.credit_times:n}} times. *(client for reputation; contract for credits)* (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)
+**R1.33** Proof of personhood is optional for every participant. One rule uses it: a failure report, or a bad rating on a paid line, counts in shared reputation only from a payer verified as a person, at most {{rating.complaints_per_day:n}} per route per day. (Its use for extra trial credit was removed by spec §70.1 item 6.) *(client)* (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)
 
 **R1.34** Which proofs of personhood count (spec §25.1 names Gitcoin Passport and World ID), and how a verified person is bound to a wallet, is OPEN (owner). (spec §25.1)
 
