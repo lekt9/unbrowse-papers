@@ -3417,7 +3417,8 @@ Set: `supply.decimals` 18. New: `onboarding.gas_per_signup` 0.25 USDC, `onboardi
 - How UNB's genesis supply is held today against §68's lines (the reserve in the utility contract, the treasury and team locks), and which wallets hold them. Disclosure before the network opens (R11.6).
 - The trade tax's relation to the pool fee; Unbrowse's own liquidity; the reserve-derived caps (§68.3, §68.4).
 - The pilot's length, and whether it runs on testnet first.
-- **Who may name the pool.** R1.10 says no Settlement function is callable only by the platform, so R9.27 now has the pool named at deployment. unbrowse-core's `setPool` lets the platform replace the pool later (asked for on 30 Oct so a stand-in pool can be swapped for the real one). Either the pool becomes a constructor argument, or R1.10 gains one exception for `setPool`, which can't touch a balance but decides where every swap goes (steefpls).
+- **Who may name the pool: settled.** unbrowse-core PR #94 (30 Oct 2026) made Settlement's pool immutable, named at deployment, and removed the admin, so R1.10 and R9.27 hold as written.
+- **unbrowse-core's `papers/` copies** (`papers/protocol.md`, `economy.md` and the rest) predate §70; they are re-copied from this repo once this lands.
 
 ### 70.5 Propagation
 
