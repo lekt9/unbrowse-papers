@@ -3709,3 +3709,21 @@ Asked whether signing in lists and earns automatically, leaving "Earn from route
 - The one switch is "Earn from routes I use" (§74), because verifying is the step that puts stake at risk (R6.31).
 
 Written to R1.35, `docs/`, the papers, arXiv and the X draft.
+
+### 75.4 Arc's own contracts first (owner, 31 October 2026)
+
+The owner: "use arc native contracts whenever possible to do our things so we dont rewrite". unbrowse-core deploys only what Arc lacks: Settlement, the bond, listing roots, route stakes and fraud proofs, and the DNSSEC check for site escrow. Everything else uses the contract Arc already runs, from Arc's contract list (docs.arc.io, "Contract addresses"):
+
+| Need | Arc's contract | Use |
+|---|---|---|
+| Identity | ERC-8004 IdentityRegistry | The app registers the wallet's identity at sign-in (R1.14, §75.1 item 3) |
+| Money and gas | USDC, native, with a 6-decimal ERC-20 interface | Deposits, fees, claims and gas in one asset (R1.26) |
+| Paying without an approval | USDC's EIP-3009 authorisations; Permit2 | Pay-on-fetch (R4.30), and deposits with no separate approve |
+| USDC from other chains | CCTP v2, Gateway | Funding a deposit (R1.29); no bridge of our own |
+| Batching a wallet's writes | Multicall3From | Rebalancing stake across routes and collecting pools in one transaction, as the same sender |
+| Deterministic deploys | The CREATE2 factory | The same addresses on testnet and mainnet |
+| UNB and its pool | UNB's live token and its existing public pool | A mainnet deploy refuses to create its own (the stand-ins are for devnets only) |
+
+Proposed, for the owner:
+- **Verifier checks as ERC-8004 validation responses, and route ratings as reputation feedback.** This would let other agent ecosystems read Unbrowse's verification. Money would still follow Settlement only. It changes R1.16, which says the protocol doesn't use the Validation Registry.
+- **Sponsored gas through EntryPoint v0.7 with a bundler,** if Privy's embedded wallets need it. The EIP-7702 delegate core already has covers its own keys.
