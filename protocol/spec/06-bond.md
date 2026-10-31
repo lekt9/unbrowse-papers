@@ -1,5 +1,7 @@
 ## 6. The entry bond, capacity and forfeit
 
+*Terms.* A wallet's **bond** is the UNB it locks behind its identity: the floor that prices a new identity, and what a fraud proof takes. Its **stake** on a route is the part of the bond it assigns there (R6.24), which earns from that route's pool and backs it. To **verify** a route is to keep stake there and check it (R6.27). Product copy says "verify", not "stake to earn": verifiers are paid for checking, from route fees, never from issuance. (spec §74.3)
+
 | Symbol | Meaning |
 |---|---|
 | `B_t` | The bond price at the close of epoch `t`, in UNB. |

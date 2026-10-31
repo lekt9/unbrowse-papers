@@ -3665,3 +3665,12 @@ The contract already counts ordinary use. A passed detail line that pays another
 - **On by default?** Auto-staking puts the bond at risk for entries the agent used, so it is off by default until the owner decides.
 - **Payers without UNB.** Staking needs a bond. A payer that holds only USDC can top up a bond (R6.23) or delegate (R6.30). Turning a share of spend into stake automatically would change token flow, so it is the owner's decision with steefpls.
 - **Stake backed by use, in the contract.** Capping a wallet's counted stake on a route by its own paid uses there would make every staker a user. It isn't modelled; the simulation would come first.
+
+### 74.3 Terms (owner, 31 October 2026; adopted)
+
+The owner asked whether "bonding" or "staking" is the better term now, and agreed ("sounds good") to keep both, each with one meaning, plus a verb for product copy:
+- **Bond:** the UNB a listing wallet locks behind its identity. It is the floor that prices a new identity, and what a fraud proof takes.
+- **Stake:** the part of the bond put on a route. It earns from that route's pool and backs it.
+- **Verify:** the activity, and the word product copy uses: "Verify routes, earn their fees", never "stake to earn" or "staking rewards". Verifiers are paid for checking, from route fees, never from issuance.
+
+Code and contract names (`bond.*`, `Bond.sol`, `stakeOn`) stay as they are. Written to `protocol/spec/06-bond.md` (a terms note), `docs/` and the landing site.

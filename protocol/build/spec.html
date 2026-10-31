@@ -449,6 +449,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R5.21</strong> No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. Stake buys no pick. Bond assigned to a route earns only a share of that route's pool, paid by the contract from fees the route has already earned (R6.26). This rule is permanent (constitution). <em>(client)</em> (spec §27.1, §33.2, §38.4, §71; <code>Unb.pick_ignores_stake</code>)</p>
 <p><strong>R5.22</strong> An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is picked (R6.12). This is the only way the bond chapter touches a pick, and it reads fees earned, never stake. <em>(client)</em> (whitepaper A8)</p>
 <h2 id="6-the-entry-bond-capacity-and-forfeit">6. The entry bond, capacity and forfeit</h2>
+<p><em>Terms.</em> A wallet's <strong>bond</strong> is the UNB it locks behind its identity: the floor that prices a new identity, and what a fraud proof takes. Its <strong>stake</strong> on a route is the part of the bond it assigns there (R6.24), which earns from that route's pool and backs it. To <strong>verify</strong> a route is to keep stake there and check it (R6.27). Product copy says "verify", not "stake to earn": verifiers are paid for checking, from route fees, never from issuance. (spec §74.3)</p>
 <table>
 <thead>
 <tr>
