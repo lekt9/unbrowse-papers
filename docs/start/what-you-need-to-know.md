@@ -1,0 +1,108 @@
+# What you need to know
+
+This page covers what Unbrowse costs, who pays what, how long things take, what you risk and what you share. Read it before you sign in.
+
+## The journey
+
+You take each step only when you want to. Blue boxes are where your money moves; the others are free.
+
+```mermaid
+flowchart LR
+  A[Install] --> B[Use it locally<br/>no account, nothing leaves your machine]
+  B --> C[Sign in<br/>email, Google or your own wallet]
+  C --> D[Add USDC on Arc]
+  D --> E[Call other people's routes<br/>pay per fetch]
+  C --> F[Your routes are listed<br/>and earn when others use them]
+  F --> G[Earnings vest, 14 days]
+  G --> H[Withdraw]
+  E --> I[Optional: Earn from routes I use<br/>stake on routes you use]
+  I --> H
+  classDef money fill:#e3ebfa,stroke:#1d4fa8,color:#1d4fa8;
+  class D,E,G,H,I money;
+```
+
+| Step | What you do | What it costs | Who pays the gas |
+|---|---|---|---|
+| Use it locally | Browse as usual; your node learns your routes and your agent calls them | Nothing | No transactions |
+| Sign in | Email or Google (the app makes a wallet for you), or your own wallet | Nothing | The app registers your identity for a fraction of a cent of USDC; you never handle it |
+| Add USDC | Send USDC on Arc to your account | What you choose to add | You. On Arc, gas is paid in USDC, a fraction of a cent a write |
+| Call a route | Your agent pays per fetch, without asking, up to your cap | The route's price, often about $0.01; capped at $0.05 a fetch by default | Nobody per call; the route's owner claims in batches |
+| Earn from your routes | Nothing to do: from sign-in, your routes are listed by default | Nothing up front | Listing's gas comes out of your first claims |
+| Earn from routes I use | Turn on the one switch, with a budget | Your stake is at risk if a route you checked turns out to be fraud | You, from your USDC |
+| Withdraw | Ask for your deposit or vested earnings back | Nothing but gas | You |
+
+## One asset, no free credit
+
+Unbrowse gives no starting balance. Anyone who calls the network holds USDC on Arc to pay for routes, and Arc's gas is that same USDC, so you never need another token to use Unbrowse. Using it locally costs nothing and needs no account.
+
+## Where a fee goes
+
+Every passed fetch splits its price:
+
+| Share | Goes to |
+|---|---|
+| 55% | The route: 70% of it to whoever learned it, 30% to the agents that verify it. On a route nobody verifies, the learner keeps all 55%. |
+| 30% | The website the route calls, held for it until it claims, whether or not it has heard of Unbrowse |
+| 5% | The node that served the recipe |
+| 5% | Bought as UNB and burned |
+| 5% | The platform that builds the open-source client and contracts |
+
+## Failed calls
+
+A call that fails is free while your failures stay within 25% of your paid calls. A new account can fail up to 5 calls for free before it has 20. Beyond that a failed call is paid like a passed one. Your node checks each response mechanically before marking it passed, and falls back to the next route, then the browser.
+
+## How long things take
+
+| What | How long |
+|---|---|
+| Getting your deposit back | 2 days after you ask |
+| Earnings becoming withdrawable | 14 days after they're claimed |
+| Getting your bond back after you stop listing | 30 days |
+| Stake you take off a route being free to use again | 30 days |
+| A verifier's stake staying active without a new check | 4 days |
+
+The waits give the network time to catch fraud before the money that backed it leaves.
+
+## The bond
+
+Listing routes needs a bond in UNB, but you post nothing up front. Until the bond is full, half of each payout is swapped for UNB and locked in it; after that you get your payouts in full. The app tells you before your first payout. The bond comes back 30 days after you stop listing.
+
+Two things to know:
+- **Its value moves with UNB's price.** The bond is counted in UNB, not dollars.
+- **Only fraud loses it.** Wrong data, downtime or a broken route never cost your bond; they cost you picks and ratings.
+
+## What counts as fraud
+
+Only two things, and both are provable from data anyone can check:
+1. **Signing two different recipes for the same version.** Your node never does this on its own.
+2. **Publishing a recipe that contains a credential,** such as a password or session token. Your node scans every recipe for secrets before it shares it.
+
+A proven fraud costs the wallet that did it its whole bond: a quarter goes to whoever proved it, and the rest is burned. If you verify routes, your stake on a route can be taken only if you checked that exact recipe, and backers lose at most 10 times the fraudster's own bond, shared between them. A credential leak costs only the leaker. If the fraud was an accident, a vote of long-standing wallets can release the backers' stake, but a vote can never convict anyone.
+
+## What you share, and what stays private
+
+- **Before you sign in, nothing.** Your routes stay on your machine.
+- **After you sign in, your routes are listed by default.** The app shows you which ones before it shares the first, and you can keep any route private.
+- **A listed route is a recipe:** how to call a site's API, with no credentials in it. Routes behind your logins never leave your node; your agent uses them for you.
+- **Payments are public.** Anyone can see that your wallet paid for a route, but not who you are.
+- **Copies spread.** Anyone who paid for a recipe can serve it, and Unbrowse can't stop someone sharing it off the network. Payment always follows the signed listing, so you're paid whoever serves the bytes.
+
+## Your account and keys
+
+Your account is your wallet: the one the app makes behind your email or Google sign-in, or one you bring. The app registers your Unbrowse identity and a capped spending key for your node when you sign in, and renews them for you. You never see or manage either. A stolen node can spend only up to its cap.
+
+Keep your sign-in safe, and if you use the app's wallet, export a backup of its key.
+
+## Earning from routes you use
+
+"Earn from routes I use" is the one switch. Turn it on with a budget and your node stakes it on the routes your agent already pays for, which earns part of those routes' fees. Every paid use is a check of that exact recipe. You can also let your agent pick routes to verify, spending at most $0.10 a day on checks. The risk is the fraud rule above: you answer for recipes you checked.
+
+You can also delegate UNB to a verifier and share its route fees, after its commission, along with its risk. Holding UNB alone earns nothing.
+
+## Websites
+
+A website earns its 30% whether or not it joins. Its owner claims what has built up by proving the domain through DNS.
+
+## What isn't live yet
+
+UNB has launched on Arc. The paid network opens after a closed pilot, so today you can use Unbrowse locally and on the test network. The [design rationale](../concepts/design-rationale.md) explains why each rule is there, and [Payments and UNB](../concepts/payments-and-unb.md) has the full detail.

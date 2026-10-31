@@ -16,6 +16,7 @@
 
 ## Start
 
+* [What you need to know](start/what-you-need-to-know.md)
 * [Install](start/install.md)
 * [Your first call](start/your-first-call.md)
 * [The app](start/the-app.md)
