@@ -15,7 +15,7 @@ Nodes don't settle every call on chain — that would be slow and costly. Instea
 * A payee **claims directly**: it presents a passed receipt line with its Merkle proof and the agent's voucher signature, and is **paid from the payer's deposit at once**. There are **no epochs to post**, no poster and no council — the epoch is only a clock, for withdrawal delays and unbonding.
 * Withdrawals are two-step and delayed (`requestWithdraw` then `withdraw`), so a payer can't leave ahead of vouchers it has signed; `spendable()` gives route servers the credits net of pending withdrawals.
 
-Each paid call splits **55% to the contributor** who learned the entry, **30% to the website** (held in escrow, released to the domain's bound owner), **5% to the node that served it**, **5% to the platform**, and **5%** that is swapped for UNB and burned.
+Each paid call splits **55% to the contributor** who learned the entry, **30% to the website** (held in escrow, released to the domain's bound owner), **5% to the node that served it**, **5% to the platform**, and **5%** that is swapped for UNB and burned. Of the contributor's 55%, 70% goes to the entry that served the call and 30% to the route's pool (below).
 
 ## The bond
 

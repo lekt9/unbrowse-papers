@@ -5,7 +5,7 @@
 | Role | Played by | Does | Is paid |
 |---|---|---|---|
 | Payer (calling agent) | any node, through an agent key | searches, fetches route details, calls the website, rates paid uses | nothing |
-| Contributor | any node that lists an entry | learns and lists routes | {{fees.contributor}} of each detail fee for its entry |
+| Contributor | any node that lists an entry | learns and lists routes | {{fees.contributor}} of each detail fee for its entry, {{route_pool.entry_share}} of it to the entry and the rest to the route's pool (R6.25) |
 | Skill author | any node that lists a skill | lists derived workflow skills over routes | {{fees.skill_author}} of each skill call |
 | Server | a contributor's node, or a host it names | serves an entry's body to payers, on payment | {{fees.server}} of each detail fee for a passed line it served |
 | Website | the controller of a route's domain | serves its own API, unchanged | {{fees.website}} of each detail fee on its domain, in escrow; {{fees.skill_author}} of its own execute price |

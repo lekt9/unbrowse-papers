@@ -1,4 +1,6 @@
-# Stake and market share (28 Oct 2026, spec §57, proposed)
+# Stake and market share (28 Oct 2026, spec §57; §71 since 31 Oct)
+
+**Since 31 Oct 2026, spec §71 replaces §57's bond target (R6.22, "stake backs share") with the route pool: stake assigned to a route earns 30% of its contributor share, while picks stay by results. The §57 to §60 sections below describe the retired rule and are kept as evidence; the §71 section at the end is the current one.**
 
 Owner, 28 Oct 2026: "what if we just let them buy market share - incentives are aligned that way", and then, on making stake back the share a wallet earns: "proportion of ownership to all other stakers?" This compares three designs on one market.
 
@@ -131,7 +133,7 @@ Three designs where stake buys share. In each, a wallet stakes what maximises it
 - **market:** each route's calls are split by wallets' stake. Picks read stake only.
 - **cap:** picks by results. A wallet's daily fee cap is `K_0 + h·F·S_a/ΣS`, and over the cap its calls go to the next-best entry with room.
 - **gated:** the default, chosen by results, keeps `incumbent_floor` of the calls. The rest is split by stake among entries within `delta` of the default's pass rate.
-- **pool (proposed, §71):** picks by results, so no call follows stake. The serving entry gets `incumbent_floor` of each contributor share, and the rest goes to a per-route pool. The pool is paid by the bond each wallet assigns to the route, counting only wallets with an entry there that has `pool_gate` passed lines. Stake per route is a Tullock best response.
+- **pool (adopted, §71):** picks by results, so no call follows stake. The serving entry gets `incumbent_floor` of each contributor share, and the rest goes to a per-route pool. The pool is paid by the bond each wallet assigns to the route, counting only wallets with an entry there that has `pool_gate` passed lines. Stake per route is a Tullock best response.
 
 **Coverage** (`coverage=True`): 1,000 potential routes, and an uncovered route's calls go to the browser.
 - **Builders:** each month, a builder builds the most valuable uncovered route when 180 days of its fees, after what a copy would take, beat `build_cost` (2 USDC).

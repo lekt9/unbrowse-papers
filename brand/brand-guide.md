@@ -263,7 +263,7 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 ### Network thread (volume 0, label "proposed")
 1. Proposed: every agent runs a node. Nodes learn routes from pages they already load and list them on an open registry. *(diagram-network-abcd)*
 2. One call: search free, pay a signed USDC voucher, fetch the route from any node that holds it and check it against its content identifier, call the site from your node. *(diagram-five-step-call)*
-3. Where a detail fee goes: 55% to the node that learned it, 30% to the website, 5% to the node that served it, 5% bought and burned, 5% to the platform. Nothing is minted for it. *(diagram-fee-split)*
+3. Where a detail fee goes: 55% to the node that learned it (70% of that to the entry that served, 30% shared with the wallets staked on the route), 30% to the website, 5% to the node that served it, 5% bought and burned, 5% to the platform. Nothing is minted for it. *(diagram-fee-split)*
 
 ---
 

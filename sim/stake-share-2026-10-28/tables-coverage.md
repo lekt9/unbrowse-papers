@@ -2,7 +2,7 @@
 
 Modelled on assumed inputs; nothing is measured. 6 seeds, 1,000 potential routes (Zipf 1.1, 20,000 calls a day; an uncovered route's calls go to the browser), 80 wallets plus 5 a month listing among the top 300, 365 days. Builders build an uncovered route when 180 days of its fees, after what a copy would take, beat 2 USDC; capital-rich wallets copy when 180 days of a copy's fees beat 0.2 USDC. UNB at $0.001, 10% a year to hold.
 
-| | R6.22 (adopted) | stake splits calls | fee cap | gated, no floor | gated, default keeps 50% | gated, default keeps 70% | gated, default keeps 90% | fee pool, server keeps 70% | fee pool, server keeps 50% | fee pool, server keeps 90% |
+| | R6.22 (retired by §71) | stake splits calls | fee cap | gated, no floor | gated, default keeps 50% | gated, default keeps 70% | gated, default keeps 90% | fee pool, server keeps 70% | fee pool, server keeps 50% | fee pool, server keeps 90% |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Routes covered at day 365 (of 1,000) | 895 | 316 | 895 | 420 | 493 | 654 | 895 | 895 | 584 | 895 |
 | Share of calls on covered routes | 99.0% | 89.0% | 99.0% | 91.8% | 93.4% | 96.1% | 99.0% | 99.0% | 95.0% | 99.0% |

@@ -24,7 +24,7 @@ The owner sees all of this in [the app](../start/the-app.md): routes drawn as a 
 
 When a route is called, the fee is divided:
 
-* **55%** to the **contributor** who learned the route;
+* **55%** to the **contributor** who learned the route: 70% of that to the entry that served the call, 30% to the route's pool for the wallets staked on it;
 * **30%** to the **website** whose data it is;
 * **5%** to the **node that served** it;
 * **5%** to the **platform**;

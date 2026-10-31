@@ -22,7 +22,7 @@ def P(**kw):
 
 
 SCENARIOS = {
-    "R6.22 (adopted)": P(design="backs", reference="bonded"),
+    "R6.22 (retired by §71)": P(design="backs", reference="bonded"),
     "stake splits calls": P(design="market"),
     "fee cap": P(design="cap"),
     "gated, no floor": P(design="gated"),
