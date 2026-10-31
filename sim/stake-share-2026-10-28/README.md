@@ -118,3 +118,28 @@ Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets olde
 
 Gaps-only exploration is the same as none: on a route with a working default, a better entrant never got the evidence to switch.
 
+
+## A free market in stake (spec §71; `run_market.py`, `tables-market.md`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_market.py    # 8 scenarios x 6 seeds, about 35 s
+```
+
+- **Setup:** "market" splits each route's calls by wallets' stake, as "stake buys share" does. Each wallet instead stakes what maximises its contributor fees minus a yearly cost of holding the UNB (`capital_cost`, 10% unless named). It knows its entries' pass rates and the other wallets' stake, and re-chooses every 30 epochs (three rounds on day 0). It holds at least the bond, up to its capital. Picks read stake only.
+- **Reproducible:** every table above reproduces unchanged.
+
+| | today | stake all | market, 10% a year | market, 5% | market, 20% | market, UNB 10× dearer | market, no capitalists |
+|---|---|---|---|---|---|---|---|
+| Failed calls, last 90 days | 9.2% | 11.0% | 11.5% | 11.1% | 11.1% | 10.9% | 10.9% |
+| Fees to capital-rich wallets with weaker routes | 4.6% | 71.2% | 72.3% | 71.9% | 74.6% | 71.0% | 0% |
+| Stake held by those wallets | 9.7% | 87.7% | 86.0% | 84.7% | 88.3% | 75.0% | 0% |
+| Original builders' fees on copied routes | 95.6% | 0.8% | 0.7% | 0.7% | 0.4% | 0.6% | n/a |
+| UNB locked at day 365 | 6.6M | 372.8M | 129.5M | 138.9M | 86.9M | 21.3M | 17.6M |
+| Cost of holding the stake, share of contributor fees | 0% | 113% | 26% | 16% | 34% | 53% | 5% |
+
+1. **Competing to stake locks about 13% of supply** and costs wallets about a quarter of what they earn.
+2. **Capital wins it.** Wallets with large capital and weaker routes chose to hold 86% of the stake and took 72% of fees, whatever the cost of capital.
+3. **A funded copy takes the original's traffic**: builders kept under 1% on copied routes.
+4. **Failed calls rise** from 9.2% to 11.5%, because calls follow stake, not results.
+
+"today" has no holding cost in the model. "stake all" holds more than it earns (113%), which is why a rational wallet stakes less.

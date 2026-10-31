@@ -3,6 +3,9 @@
 - today:  picks by results (R5.17); every wallet posts one bond.
 - buys:   stake buys market share: a route's calls split across its entries
           in proportion to their wallets' stake; wallets stake all they can.
+- market: stake buys share as in buys (spec §71, proposed), but each wallet
+          stakes what maximises its fees minus the cost of holding the UNB
+          (`capital_cost` a year), re-chosen every `rebalance` epochs.
 - backs:  picks by results, as today; a wallet's bond target is
           B · max(1, m·F_a / F̄), where F_a is its clean fees over the vesting
           window and F̄ the mean over earning wallets. A wallet short of its
@@ -18,7 +21,9 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Params:
-    design: str = "today"       # today | buys | backs
+    design: str = "today"       # today | buys | market | backs
+    capital_cost: float = 0.10  # market: yearly cost of holding a unit of staked UNB, share of its value
+    rebalance: int = 30         # market: epochs between stake choices
     days: int = 365
     routes: int = 300
     calls_day: int = 20_000
@@ -92,6 +97,7 @@ class Wallet:
     batcher: bool = False
     pending: float = 0.0        # earned, not yet claimed
     vestq: list = field(default_factory=list)   # (vest day, amount) under count="vested"
+    capital_cost_usd: float = 0.0
 
 
 @dataclass
@@ -165,6 +171,38 @@ def run(p: Params):
     for r in range(p.routes):
         if routes[r]:
             defaults[r] = min(routes[r], key=lambda e: e.listed)
+    by_split = p.design in ("buys", "market")
+    k_cost = p.unb_usd * p.capital_cost / 365   # USDC a day per staked UNB
+
+    def choose_stakes(passes):
+        # Best response: each wallet picks the stake s that maximises
+        # sum_e A_e·s/(s + O_e) − k·s, with A_e an entry's daily contributor
+        # fees if it took every call and O_e the other wallets' stake on its route.
+        mine = {}
+        for r, es in enumerate(routes):
+            for e in es:
+                mine.setdefault(e.wallet, []).append((r, e))
+        for _ in range(passes):
+            for w in wallets:
+                terms = []
+                for r, e in mine.get(w.wid, []):
+                    o = sum(wallets[x.wallet].stake for x in routes[r] if x.wallet != w.wid)
+                    terms.append((demand[r] * p.price * p.contrib * e.q, o))
+                lo = min(w.capital, p.bond)
+                hi = max(lo, w.capital)
+
+                def marginal(s):
+                    return sum(a * o / (s + o) ** 2 if o > 0 else 0.0 for a, o in terms)
+                if marginal(lo) <= k_cost:
+                    w.stake = lo
+                elif marginal(hi) >= k_cost:
+                    w.stake = hi
+                else:
+                    a_, b_ = lo, hi
+                    for _ in range(60):
+                        m_ = (a_ + b_) / 2
+                        a_, b_ = (m_, b_) if marginal(m_) > k_cost else (a_, m_)
+                    w.stake = (a_ + b_) / 2
 
     acc = dict(calls=0.0, fails=0.0)
     last90 = dict(calls=0.0, fails=0.0)
@@ -175,6 +213,8 @@ def run(p: Params):
         if day and day % 30 == 0:
             for _ in range(p.entrants_month):
                 add_wallet(day)
+        if p.design == "market" and day % p.rebalance == 0:
+            choose_stakes(3 if day == 0 else 1)
         if p.wave_day >= 0 and p.wave_day <= day < p.wave_day + p.wave_days:
             for _ in range(p.wave_per_day):
                 add_wallet(day)
@@ -186,9 +226,12 @@ def run(p: Params):
             if defaults[r] is None:
                 defaults[r] = min(es, key=lambda e: e.listed)
             n_calls = demand[r]
-            if p.design == "buys":
+            if by_split:
                 tot_s = sum(wallets[e.wallet].stake for e in es)
-                alloc = [(e, n_calls * wallets[e.wallet].stake / tot_s) for e in es]
+                if tot_s > 0:
+                    alloc = [(e, n_calls * wallets[e.wallet].stake / tot_s) for e in es]
+                else:
+                    alloc = [(e, n_calls / len(es)) for e in es]
             else:
                 inc = defaults[r]
                 fresh = [e for e in es if e.uses < p.verified_uses and e is not inc]
@@ -217,7 +260,7 @@ def run(p: Params):
                         all_on_copied += fee
                         if e.copy_of < 0 and wallets[e.wallet].capitalist is False:
                             orig_on_copied += fee
-            if p.design != "buys":
+            if not by_split:
                 inc = defaults[r]
                 ir = rate(inc)
                 best = None
@@ -306,7 +349,8 @@ def run(p: Params):
             c = claims.get(w.wid, 0.0)
             w.total_fees += c
             w.claimed_usd += c
-            if p.design == "buys":
+            if by_split:
+                w.capital_cost_usd += w.stake * k_cost
                 continue
             f = sum(w.fees)
             if p.bond_mode == "fixed":
@@ -365,6 +409,8 @@ def summarise(p, wallets, acc, last90, fees90, orig, allc):
         "withheld_share_of_claims": sum(w.withheld_usd for w in wallets) / claimed,
         "top10_short_days": sum(w.short_days for w in top) / len(top),
         "earners": len(earners),
+        "capital_cost_share": sum(w.capital_cost_usd for w in wallets) / claimed,
+        "capitalist_stake_share": sum(w.stake for w in wallets if w.capitalist) / stake_tot,
         "top1_fee_share": fees90.get(by[0].wid, 0.0) / tot90,
         "top1_stake_share": by[0].stake / stake_tot,
         **wave_stats(p, wallets),

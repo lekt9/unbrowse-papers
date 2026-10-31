@@ -3423,3 +3423,51 @@ Set: `supply.decimals` 18. New: `onboarding.gas_per_signup` 0.25 USDC, `onboardi
 ### 70.5 Propagation
 
 `protocol/params.toml`; `protocol/spec/00-intro.md`, `01-accounts.md`, `02-routes.md`, `03-calling.md`, `04-fees.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `formal/UnbLaunch.lean` §13, `formal/README.md`; `papers/abstract.md`, `whitepaper.md`, `economy.md`, `selection.md`; `docs/`; `README.md`; `arxiv/main.tex`, `SUBMISSION.md`, `anc/`; the X draft; calc notes; rebuilt papers and spec. unbrowse-core changes to follow: credit lines pay nobody, failed lines counted against the cap, batched burn, listings as signed records with roots, the mainnet deploy naming the existing pool.
+
+## 71. Stake buys share: a free market in bonded UNB (owner, 2026-10-31; proposed, reverses §57 and constitutional rules, for steefpls)
+
+Owner, 31 Oct 2026, on R6.22: "it should be share proportion based no ? we compete based on number routes and how much we're bonding", then "yes win share - we were gonna do proportion of unb supply in bonded routes so that theres a free market that competes to stake". On the shape: share per wallet across the network, pure stake, and fraud stays the only forfeit.
+
+This reverses §57, adopted on 28 Oct 2026, where the owner chose "stake backs share" over "stake buys share". It also rewrites two rules the constitution makes permanent (R5.21, R10.6). Under AGENTS.md that is steefpls's decision. Nothing in `protocol/` changes until it is adopted.
+
+### 71.1 Proposed
+
+1. **Stake splits the calls.** A wallet's bonded UNB is its stake, `S_a`. On each route, paid calls go to the route's live entries in proportion to their wallets' stake: entry `e` of wallet `a` gets `S_a / Σ S_b` of the route's calls, the sum taken over the wallets with a live entry on the route. A wallet's share of the network's calls therefore follows its share of all bonded UNB on the routes it lists.
+2. **Pure stake.** Ratings, pass rates and the switch test (R5.17) no longer pick between live entries. An entry stops being live only as today: dark, off the ranking for serving nothing (R7.12), or forfeited.
+3. **A free market.** Any wallet MAY add or unbond stake at any time, with unbonding after `claims.unbond`. No target, no withholding: R6.9 and R6.22 retire.
+4. **Entry.** A wallet still posts the join bond of R6.4 to list. A wallet with nothing staked gets no calls, so listing from zero stake (R6.8) ends.
+5. **Forfeit unchanged.** Only provable fraud forfeits a bond (R6.15 to R6.17).
+
+**As rules, on adoption:** R5.17 to R5.21 and R10.6, R10.16 are rewritten so stake decides picks; R6.8, R6.9, R6.11 and R6.22 retire; `bond.share_multiple` and `bond.withheld_share` retire; capacity (R6.12, R6.13) is OPEN, since stake now buys calls and a per-wallet cap would cut against it.
+
+### 71.2 Evidence
+
+`sim/stake-share-2026-10-28/` gains a `market` design (`run_market.py`, `tables-market.md`; 6 seeds, assumed inputs, UNB at $0.001). §57.1's "stake buys share" had every wallet stake all its capital for free. Here each wallet stakes what maximises its fees minus a yearly cost of holding the UNB, and re-chooses every 30 epochs. The §57 tables reproduce unchanged.
+
+| | today (R6.22) | stake all (§57.1) | market, 10% a year | market, no capitalists |
+|---|---|---|---|---|
+| Failed calls, last 90 days | 9.2% | 11.0% | 11.5% | 10.9% |
+| Fees to capital-rich wallets with weaker routes | 4.6% | 71.2% | 72.3% | 0% |
+| Original builders' fees on copied routes | 95.6% | 0.8% | 0.7% | n/a |
+| UNB locked at day 365 | 6.6M | 372.8M | 129.5M | 17.6M |
+| Cost of holding the stake, share of contributor fees | 0% | 113% | 26% | 5% |
+
+1. **The market locks a lot of UNB.** 130M UNB, 13% of supply, against 10.5M under R6.22. Wallets compete until about a quarter of what they earn goes on holding stake. That is the token demand the owner wants.
+2. **Capital still wins the market.** The 10% of wallets with large capital and weaker routes chose to hold 86% of the stake and took 72% of fees. At 5% or 20% a year, or with UNB 10× dearer, they kept 71–76%.
+3. **Copiers take the builders' traffic.** On copied routes, builders kept under 1% of fees. A copy works exactly like its original, so the one with more stake wins. Routes are shared by default (§70.1 item 3), so every route can be copied.
+4. **Payers get worse routes.** Failed calls rose from 9.2% to 11.5%, because calls follow stake rather than results. Failed calls are free to payers within the §70 cap, so contributors and servers bear most of the cost.
+5. **Without capital-rich wallets** the split is mild: 10.9% failed, 17.6M UNB locked.
+
+### 71.3 Costs and open items
+
+1. **No stake is at risk for a bad route.** With fraud the only forfeit, a big staker running a poor route loses nothing but the fees its failures don't earn. A slash on failed lines past the free-failure cap would put the stake behind the harm; the owner chose fraud only for now.
+2. **Rented stake.** If UNB can be borrowed, share costs the borrowing rate. The model's capital-rich wallets stand for this case.
+3. **The commons.** §57.3's argument (Ostrom 2B: benefits in proportion to inputs) no longer holds: share follows capital, not results.
+4. **Contests (§56)** become moot: the default no longer follows evidence.
+5. **New builders** need UNB before their first call, since zero stake earns nothing (71.1 item 4).
+6. **Legal.** Stake that buys a share of fees looks more like an investment contract than an entry bond does. The legal-opinion gate (R11.8) should cover it.
+7. **The contract.** unbrowse-core's `Bond.sol` implements R6.22 and would be rewritten.
+
+### 71.4 Propagation
+
+Proposed, nothing adopted. Written to this log and `sim/stake-share-2026-10-28/` (`sim.py` design `market`, `run_market.py`, `tables-market.md`, `results-market.json`, README). On adoption: `protocol/spec/05-reports.md`, `06-bond.md`, `10-constitution.md`, `params.toml`, `formal/UnbShare.lean` and `Unb.pick_ignores_stake`, the papers, X article, arXiv, README, calc, and unbrowse-core.
