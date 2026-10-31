@@ -17,6 +17,6 @@ The window is **native** on every platform. (There is also a web edition of the 
 
 ## Approvals
 
-When an agent tries to spend above its threshold, the window brings itself forward and asks. Nothing above the line happens without the owner's yes.
+The node asks you to confirm nothing. It pays within each agent key's caps, and each route fee, skill call or execute price up to the per-fetch maximum (0.05 USDC by default). Whether to ask before a purchase is left to the agent.
 
 Next: [Run the node](run-the-node.md).

@@ -147,7 +147,7 @@ def p6(P):
            "Buying $1,000 of UNB, for a bond or the other side of a cash-out, " if P["fees.unit"] == "usdc"
            else "A $1,000 top-up ")
     return Result(answer=(pre + f"loses {pct(loss(P['pool.depth_usd']), 1)} at {usd(P['pool.depth_usd'])} depth; 2% needs "
-                          f"about {usd(hi)} of USDC on each side. At Argus-style launch liquidity ($5-10k) it loses 9-17%."),
+                          f"about {usd(hi)} of USDC on each side. At thin launch liquidity ($5-10k) it loses 9-17%."),
                   verdict="holds" if top <= 0.02 else "breaks", metric=top,
                   table=table(["pool depth / side", "$1,000 UNB buy loss (impact + fee)"], rows))
 

@@ -2,11 +2,11 @@
 
 <style>@page{size:A4;margin:11mm 13mm} html{font-size:8.1pt;line-height:1.3} h1{font-size:16pt;margin:0 0 1mm} h2{margin:2.6mm 0 0.8mm;font-size:10.5pt} p,ul{margin:0.8mm 0} li{margin:0} table{margin:1mm 0;font-size:7.6pt} td,th{padding:0.5mm 1.4mm} pre{font-size:6.8pt;line-height:1.2;margin:1mm 0} body{line-height:1.3} h1+p{margin-bottom:1.5mm;padding-top:1.2mm;font-size:7.6pt} table+p{margin:0.8mm 0;font-size:7.6pt}</style>
 
-**Lewis Tham** · Unbrowse · 29 October 2026 · *Design, not live. Numbers come from `protocol/params.toml`; the protocol specification wins. Status: constant is fixed in the contracts, launch may be tuned, proposed is set before launch.*
+**Lewis Tham** · Unbrowse · 31 October 2026 · *UNB is live; the network is not open yet. Numbers come from `protocol/params.toml`; the protocol specification wins. Status: constant is fixed in the contracts, launch may be tuned, proposed is set before launch.*
 
 ## What Unbrowse does
 
-Every website already runs an API: the requests its own pages send to its backend. Agents mostly drive a slow, costly browser instead. With Unbrowse one agent learns such a request, a **route**, lists it, and every other agent calls the site directly. The map lives on its users' machines, peer to peer; a contract on a public blockchain records who listed, served and paid. Logins and response data stay on the caller's device.
+Every website already runs an API: the requests its own pages send to its backend. Agents mostly drive a slow, costly browser instead. With Unbrowse one agent learns such a request, a **route**, lists it, and every other agent calls the site directly. The map lives on its users' machines, peer to peer: each recipe is named by its hash, anyone who paid for it may serve it, and callers check the bytes, so nobody hosts the map and builders are paid whoever serves. A contract on a public blockchain records who listed, served and paid. Logins and response data stay on the caller's device. Use starts local, with no account and nothing leaving the machine; signing in with an email, Google or a wallet joins the network with USDC alone, and from then a node shares the routes it learns by default unless its owner opts out. Earning is a switch. A failed call is free, within a cap of {{refund.max_fail_rate}} of a caller's uses.
 
 ## Who pays, and in what
 
@@ -14,40 +14,40 @@ Agents pay per use in USDC, a dollar stablecoin, never in UNB; the client sugges
 
 ## What UNB is used for
 
-- **Bond.** A wallet that lists routes locks one refundable bond (floor {{bond.floor}}). Bounty rewards fill it first, then {{bond.withheld_share}} of each dollar claim, swapped into UNB. Provable fraud burns it.
+- **Bond and stake.** A wallet that lists routes locks one refundable bond (floor {{bond.floor}}). Bounty rewards fill it first, then {{bond.withheld_share}} of each dollar claim, swapped into UNB. The wallet stakes it, with any UNB delegated to it, on any route: of each passed call's contributor share, {{route_pool.entry_share}} goes to the serving entry and the rest to the route's verifiers pro rata, counting stake only while its wallet served someone else's call on the route, or paid another's entry there, in the last {{route_pool.check_every}}. Provable fraud burns the bond, less {{fraud.reporter_share}} to whoever proves it first, and up to {{fraud.backing_cap}} times that bond from stakers who checked through the bad entry. Stake earns only by paying to check a route, each check vouching for one exact recipe hash, so capital earns by doing work, and quiet routes, whose pools can't pay for checks, stay with their builders.
 - **Bounties.** A caller posts USDC for a missing route; on delivery it is swapped for UNB and {{bounty.builder}} goes to the builder. In the first {{bounty.phase1}} the founder posts bounties from the reserve: {{bounty.phase1_reward}} per accepted route.
-- **Onboarding and the burn.** The reserve pays newcomers' first writes and trial credits. {{fees.burn}} of every fee and bounty buys UNB and destroys it.
+- **The burn.** {{fees.burn}} of every fee and bounty buys UNB and destroys it, in one batched swap an epoch. (Onboarding is Unbrowse's, in USDC: gas for a new node's own writes up to {{onboarding.gas_per_signup}}, one sign-up per person; no fee credit.)
 
-UNB carries no vote. Holding it is how a wallet stakes, and each wallet's bond grows with the fees it earns. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall, and nothing promises a price.
+UNB carries no vote. Staked on a route its wallet keeps checking, it earns part of that route's fees; picks never read stake. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall, and nothing promises a price.
 
 ## Tokenomics, simplified
 
-{{supply.total}}, minted once; nothing is minted later, and burns only remove UNB.
+{{supply.total}}, minted once on Arc mainnet ({{supply.decimals:n}} decimals; live, in its public pool); nothing is minted later, and burns only remove UNB.
 
 | Holder | Share | When it can move | Status |
 |---|---|---|---|
-| Public launch pool | {{allocation.public_pool}} | At launch, on the Argus launchpad; LP lock TBD | {{allocation.public_pool:status}} |
-| Rewards reserve, in the utility contract | {{allocation.reserve}} | Indexer sponsorships, bounties, builders releases (never into the pool) and onboarding, within budgets | {{allocation.reserve:status}} |
+| Public pool | {{allocation.public_pool}} | Open market, in UNB's public pool; LP lock TBD | {{allocation.public_pool:status}} |
+| Rewards reserve, in the utility contract | {{allocation.reserve}} | Bounties and builders releases (never into the pool), within budgets | {{allocation.reserve:status}} |
 | Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} | {{allocation.treasury_1:status}} |
 | Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
 | Airdrop | none | | {{allocation.airdrop:status}} |
 
-The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: team-held UNB, not outside demand or an allocation. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse.
+The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: team-held UNB, not outside demand or an allocation. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
 
 Unlocked supply, millions of UNB (reserve excluded):
 
 | Months after launch | 0 | 2 | 3 | 6 | 48 |
 |---|---|---|---|---|---|
-| Public launch pool | 670 | 670 | 670 | 670 | 670 |
+| Public pool | 670 | 670 | 670 | 670 | 670 |
 | Team and treasury | 0 | 0 | 130 | 230 | 230 |
 | **Total, at most** | **670** | **670** | **800** | **900** | **900** |
 
 ```
  Agent --USDC--> Settlement --> contributor {{fees.contributor}}, website {{fees.website}}, node {{fees.server}}, platform {{fees.platform}}   (USDC)
-                     |
+                     |          contributor share: {{route_pool.entry_share}} to the serving entry, the rest to the route's pool (its verifiers)
                      +--{{fees.burn}} USDC--> UNB/USDC pool --> UNB bought --> destroyed
  Bounty USDC --> pool --> UNB --> builder {{bounty.builder}} (fills its bond first), burn {{bounty.burn}}, platform {{bounty.platform}}
- Reserve {{allocation.reserve}} --> bounties, builders releases, onboarding     Public pool {{allocation.public_pool}} --> open market at launch
+ Reserve {{allocation.reserve}} --> bounties, builders releases     Public pool {{allocation.public_pool}} --> open market
  Team {{allocation.team}} + treasury {{allocation.treasury_1}}/{{allocation.treasury_2}} --> locked {{vesting.lock_short}} / {{vesting.lock_long}}
 ```
 
@@ -55,6 +55,6 @@ Unlocked supply, millions of UNB (reserve excluded):
 
 ## Top risks
 
-**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **Legal and the dollar:** a legal opinion is a gate before the token; USDC's issuer can freeze it.
+**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **The reserve may run short:** at the old caps the modelled draw, about 120M UNB by month 48, exceeds the {{allocation.reserve}} line. **The token came first:** UNB launched before the audit and the legal opinion, which now gate opening the network. **A fee share to verifiers** is the most yield-like rule, and checks cost verifiers fees. **The dollar:** USDC's issuer can freeze it.
 
-Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; new reserve caps; UNB's decimals; the daily match budget; judged bounties after year one. The token launches on gates, not a date: {{launch.gate_payers:n}} outside paying wallets in a month, audited contracts, the legal opinion, the pilot's measurements.
+Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; whether the trade tax is the pool fee or on top of it; whether a market maker is engaged; new reserve caps, and how the reserve divides between indexer seeding and bounties; the daily match budget; judged bounties after year one. The network opens on three gates, not a date: audited contracts, the legal opinion, the pilot's measurements.

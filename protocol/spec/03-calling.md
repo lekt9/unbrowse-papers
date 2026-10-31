@@ -8,7 +8,7 @@
 
 **R3.3** Among recalled candidates `C(x)` for intent `x` whose price fits the agent's budget `p̄`, the client picks `r* = argmin_{r ∈ C(x), p_r ≤ p̄} E(x, r)`. The client never pays more than the agent's maximum price. *(client)* (A8, A9)
 
-**R3.4** On every intent, whether or not a working entry exists, an exploration share `ε` of picks ({{ranking.exploration_share}}) goes to unverified entries (R3.36), in proportion to their contributor's reputation. Exploration picks are made only for payers that hold the refund right (R4.22), so a failed one costs the payer only the serving share, and never on an entry that changes state (R1.25) or needs a sign-in. When an intent has no unverified entry, every pick follows R3.3 and R3.8. *(client)* (A8; spec §38.4 item five, §61; Annex B)
+**R3.4** On every intent, whether or not a working entry exists, an exploration share `ε` of picks ({{ranking.exploration_share}}) goes to unverified entries (R3.36), in proportion to their contributor's reputation. Exploration picks are made only for payers within the free-failure cap (R4.20), so a failed one costs the payer nothing, and never on an entry that changes state (R1.25) or needs a sign-in. When an intent has no unverified entry, every pick follows R3.3 and R3.8. *(client)* (A8; spec §38.4 item five, §61; Annex B)
 
 **R3.5** No rule reads stake or bonds when ranking or picking an entry or a server. Stake never enters `E`. *(client)* (A8; whitepaper §7 constitution; `Unb.pick_ignores_stake`)
 
@@ -30,15 +30,15 @@
 
 **R3.10** To read a body, the client signs a voucher covering the detail fee (and the skill call, if it also fetches a skill), or signs a pay-on-fetch authorisation (R4.30), and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17). *(client)* (spec §51.1 items 1 and 3, §54.1; whitepaper §10)
 
-**R3.11** A server releases a body only against a voucher that covers the fee at the price the entry's schedule gives that payer. Before releasing, it checks through any Arc RPC that the payer has a funded deposit, no pending withdrawal that would empty it, and an authorised, unexpired, unrevoked agent key, and whether the payer holds the refund right (R4.21). *(client)* (whitepaper §10, §17 step five)
+**R3.11** A server releases a body only against a voucher that covers the fee at the price the entry's schedule gives that payer. Before releasing, it checks through any Arc RPC that the payer has a funded deposit, no pending withdrawal that would empty it, and an authorised, unexpired, unrevoked agent key, and whether the payer is within the free-failure cap (R4.21). *(client)* (whitepaper §10, §17 step five)
 
 **R3.12** The client caches fetched details and reuses them across tasks with no new detail payment while that version works. A detail fee is paid only on a cache miss. *(client)* (spec §11.1; whitepaper §10, §17 step five)
 
 ### 3.3 Vouchers and receipt lines
 
-**R3.13** A voucher is an EIP-712 message signed by the agent key: `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`. `receiptRoot` is a Merkle root over its receipt lines. `lines` and `passedLines` make each payer's failure rate public. Nothing goes on-chain per call. *(contract)* (whitepaper §10, §17; spec §27.8)
+**R3.13** A voucher is an EIP-712 message signed by the agent key, or by the wallet itself when it signs its own vouchers (R1.20): `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`. `receiptRoot` is a Merkle root over its receipt lines. `lines` and `passedLines` make each payer's failure rate public. Nothing goes on-chain per call. *(contract)* (whitepaper §10, §17; spec §27.8, §75.1 item 4)
 
-**R3.14** A receipt line is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, credit }`. `kind` is detail, skill or execute. `server` names the node that served the use; `unanswered` marks a request the entry's server did not answer (R7.11). Every payment carries exactly one line. *(contract)* (whitepaper §10, §17; spec §51.3)
+**R3.14** A receipt line is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered }`. `kind` is detail, skill or execute. `server` names the node that served the use; `unanswered` marks a request the entry's server did not answer (R7.11). Every payment carries exactly one line. *(contract)* (whitepaper §10, §17; spec §51.3)
 
 **R3.15** A detail fetch is added as a line when it happens; the next voucher marks whether the call passed. A line signed as passed stays claimable whatever later vouchers say. *(contract)* (spec §27.8; whitepaper §10)
 
@@ -86,6 +86,6 @@
 
 **R3.34** Search is free. Running a route is free unless its site has opted in to an execute price (R4.11). A skill call is paid only when the agent fetches the skill's workflow definition. *(client)* (whitepaper §9, §10)
 
-**R3.35** A line paid from trial credit pays nobody: no contributor, website, server, burn or platform share. *(contract)* (A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`)
+**R3.35** Removed (owner, 30 October 2026; spec §72). It made a line paid from fee credit pay nobody; there is no fee credit. `Unb.credit_pays_nobody` and `Unb.credit_farming_gains_nothing` are kept as history.
 
 *Informative.* A fee fixed as a count of UNB was considered and rejected: it would move customers' costs with the token (whitepaper §10).

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img">
-  <title>How one call works: search, pay, unlock, call the site, claim</title>
+  <title>How one call works: search, pay, fetch, call the site, claim</title>
   <style>@import url('https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500&amp;family=Funnel+Sans:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,400&amp;display=swap');</style>
   <rect width="1200" height="460" fill="#FFFFFF"/>
   <rect x="64" y="64.84" width="18" height="8.1" fill="#1F5EFF"/>
@@ -9,22 +9,22 @@
   <rect x="84" y="220" width="32" height="32" rx="4" fill="#1F5EFF"/>
   <text x="100" y="242" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#FFFFFF" text-anchor="middle">1</text>
   <text x="84" y="296" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.5">Search</text>
-  <text x="84" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Free. Ranked on rating,</text>
-  <text x="84" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">price and speed.</text>
+  <text x="84" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Free. Ranked by pass</text>
+  <text x="84" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">rate on paid use.</text>
   <path d="M263 294h15m-5 -5l5 5l-5 5" fill="none" stroke="#1F5EFF" stroke-width="2"/>
   <rect x="283" y="196" width="196" height="196" rx="8" fill="#F4F6FB" stroke="#E1E4EA"/>
   <rect x="303" y="220" width="32" height="32" rx="4" fill="#1F5EFF"/>
   <text x="319" y="242" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#FFFFFF" text-anchor="middle">2</text>
   <text x="303" y="296" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.5">Pay</text>
-  <text x="303" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Signed UNB voucher.</text>
-  <text x="303" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Passed uses only.</text>
+  <text x="303" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Signed USDC voucher.</text>
+  <text x="303" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Per use, in dollars.</text>
   <path d="M482 294h15m-5 -5l5 5l-5 5" fill="none" stroke="#1F5EFF" stroke-width="2"/>
   <rect x="502" y="196" width="196" height="196" rx="8" fill="#F4F6FB" stroke="#E1E4EA"/>
   <rect x="522" y="220" width="32" height="32" rx="4" fill="#1F5EFF"/>
   <text x="538" y="242" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#FFFFFF" text-anchor="middle">3</text>
-  <text x="522" y="296" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.5">Unlock</text>
-  <text x="522" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">3 of 5 holders</text>
-  <text x="522" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">release the key.</text>
+  <text x="522" y="296" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.5">Fetch</text>
+  <text x="522" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">From any seeder,</text>
+  <text x="522" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">checked by hash.</text>
   <path d="M701 294h15m-5 -5l5 5l-5 5" fill="none" stroke="#1F5EFF" stroke-width="2"/>
   <rect x="721" y="196" width="196" height="196" rx="8" fill="#F4F6FB" stroke="#E1E4EA"/>
   <rect x="741" y="220" width="32" height="32" rx="4" fill="#1F5EFF"/>
@@ -37,7 +37,7 @@
   <rect x="960" y="220" width="32" height="32" rx="4" fill="#1F5EFF"/>
   <text x="976" y="242" font-family="'Geist Mono', ui-monospace, Menlo, monospace" font-size="17" font-weight="500" fill="#FFFFFF" text-anchor="middle">5</text>
   <text x="960" y="296" font-family="'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="500" fill="#0A0D16" letter-spacing="-0.5">Claim</text>
-  <text x="960" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">60 / 30 / 5 / 5, from</text>
+  <text x="960" y="332" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">55/30/5/5/5, from</text>
   <text x="960" y="356" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">the payer's receipt.</text>
   <text x="64" y="428" font-family="'Funnel Sans', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#4A5163">Search and running the route are free unless the site opts in to an execute price.</text>
 </svg>

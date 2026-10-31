@@ -1,5 +1,5 @@
 {
-  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026; section 12, Unbrowse's 40%, by spec §65, 29 Oct 2026, rewritten for the Argus allocation by spec §68 the same day), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
+  "about": "Exact integer definitions proved in formal/UnbLaunch.lean (spec §47.1, §48; 27 Oct 2026; sections 7-9, the burn-tied seat bond, starter loans and the founder split, are proposals; section 10 is adopted by spec §50, 28 Oct 2026; section 12, Unbrowse's 40%, by spec §65, 29 Oct 2026, rewritten for the launch allocation by spec §68 the same day), for cross-checking the launch simulation (sim/launch-2026-10-27/) against the same formulas. Every value is a parameter; nothing here sets a value. Proposed values are listed only where the spec proposes one.",
   "conventions": {
     "integers": "All quantities are non-negative integers in a token's smallest unit (UNB for ledger, schedules, bond and rewards; USDC for the pool's USDC side and fees). Shares are basis points (10000 = 100%).",
     "div(a, b)": "Floor division a // b, and 0 when b == 0 (Lean's Nat division).",
@@ -214,7 +214,7 @@
     "theorems": ["unbrowse_released_le_schedule", "unbrowse_le_allocation", "tge_liquid_le_tenth", "builders_only_to_indexers", "builders_never_to_pool"]
   },
   "adopted_s68": {
-    "status": "29 Oct 2026 (spec §68, the Argus allocation; UnbLaunch section 12): reserve 10%, treasury 5% + 10%, team 8% adopted for launch; public launch pool 67% proposed; no airdrop; nothing at TGE",
+    "status": "29 Oct 2026 (spec §68, the launch allocation; UnbLaunch section 12): reserve 10%, treasury 5% + 10%, team 8% adopted for launch; public launch pool 67% proposed; no airdrop; nothing at TGE",
     "lean": "UnbLaunch.teamVest, UnbLaunch.treasury1Vest, UnbLaunch.treasury2Vest, UnbLaunch.unlockSched",
     "S": 1000000000,
     "bps": {"reserve": 1000, "treasury_1": 500, "treasury_2": 1000, "team": 800, "public_pool": 6700, "airdrop": 0},
@@ -226,7 +226,7 @@
     },
     "insiders_unlocked_at": {"0": 0, "2": 0, "3": 130000000, "5": 130000000, "6": 230000000, "48": 230000000},
     "not_allocated": {"team_launch_buy_max_bps": 700, "note": "team buys on the open market at launch, from disclosed wallets; not an allocation and not in the bps above"},
-    "theorems": ["lock_sched_zero", "locked_releases_nothing", "team_release_bounds", "treasury1_release_bounds", "treasury2_release_bounds", "argus_schedule_values", "insiders_unlocked_values", "allocation_sums", "unbrowse_le_allocation", "builders_only_to_indexers", "builders_never_to_pool"]
+    "theorems": ["lock_sched_zero", "locked_releases_nothing", "team_release_bounds", "treasury1_release_bounds", "treasury2_release_bounds", "launch_schedule_values", "insiders_unlocked_values", "allocation_sums", "unbrowse_le_allocation", "builders_only_to_indexers", "builders_never_to_pool"]
   },
   "test_vectors": {
     "note": "Computed by Lean (#eval / decide) from the definitions above.",

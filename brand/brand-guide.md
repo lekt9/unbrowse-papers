@@ -191,7 +191,7 @@ Mantra: **Say less. Move faster. Pick a fight with the browser.**
 ### Words
 - **Unbrowse**, capital U, one word; lowercase only in code and URLs. **UNB** for the token.
 - **×** in multipliers (100×). A space before units (67 ms, 7.1 s).
-- **Route** = one learned way to talk to a site. **Route call**, **skill call** (never "skill fee"), **execute price**, **holders**.
+- **Route** = one learned way to talk to a site. **Route call**, **skill call** (never "skill fee"), **execute price**, **serving node**.
 - Keep route, node, split and stake off the homepage; subpages can carry them.
 
 ---
@@ -212,11 +212,11 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 | Free | Free and open source. Search is free; running a route is free unless the site opts in. |
 
 ### Design (label "proposed" or "coming", or leave out)
-- The peer-to-peer network, holders, on-chain registry and settlement. Never call it fully decentralised today.
-- Detail fee split **55% contributor / 30% website escrow / 5% serving node / 5% platform / 5% bought and burned** (decided 27 October 2026, spec §47.2). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. Under the refund right a failed line pays nobody: the serving share is burned.
+- The peer-to-peer network, seeders, on-chain settlement. Never call it fully decentralised today.
+- Detail fee split **55% contributor / 30% website escrow / 5% serving node / 5% platform / 5% bought and burned** (decided 27 October 2026, spec §47.2). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. A failed line pays nobody and costs the caller nothing, within a 25% cap on its failed lines (spec §70).
 - Prices set and paid in dollars (USDC). UNB is the bond and what bounties pay builders in; no rule reads a price feed.
-- One refundable bond per listing wallet, in UNB. It fills from bounty rewards and withheld earnings, grows with the fees the wallet earns, and never ranks it.
-- x402 payments: built, not live.
+- One refundable bond per listing wallet, in UNB. It fills from bounty rewards and withheld earnings, and the wallet stakes it on routes it keeps checking, its own or others', where it earns part of their fees: 30% of each passed call's contributor share is pooled for the route's verifiers (spec §71, §73). Anyone may delegate UNB to a verifier. Stake never ranks an entry or moves a call. Never describe the pool share as a promised return.
+- x402: built in the product only, not part of the protocol (spec §54). Don't present it as protocol payments.
 
 ### Never say
 - A guaranteed return, a price target or price support. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support. Do explain UNB's value through its mechanism: it is staked as the bond, paid use burns it, supply is fixed and only falls, so it can appreciate as use grows, and it can fall.
@@ -262,8 +262,8 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 
 ### Network thread (volume 0, label "proposed")
 1. Proposed: every agent runs a node. Nodes learn routes from pages they already load and list them on an open registry. *(diagram-network-abcd)*
-2. One call: search free, pay a signed voucher, unlock the route from 3 of 5 holders, call the site from your node. *(diagram-five-step-call)*
-3. Where a detail fee goes: 60% to the node that learned it, 30% to the website, 5% bought and burned, 5% to the platform. Nothing is minted for it. *(diagram-fee-split)*
+2. One call: search free, pay a signed USDC voucher, fetch the route from any node that holds it and check it against its content identifier, call the site from your node. *(diagram-five-step-call)*
+3. Where a detail fee goes: 55% to the node that learned it (70% of that to the entry that served, 30% shared with the wallets staked on the route), 30% to the website, 5% to the node that served it, 5% bought and burned, 5% to the platform. Nothing is minted for it. *(diagram-fee-split)*
 
 ---
 
@@ -283,7 +283,7 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 | `assets/og-banner-light.svg` | 1200 × 630 | Research card: "Mining the machine web." |
 | `assets/x-header-banner.svg` | 1500 × 500 | Profile header, blue band; bottom left kept clear for the avatar |
 | `assets/diagram-five-step-call.svg` | 1200 × 460 | One call in five steps (protocol design) |
-| `assets/diagram-fee-split.svg` | 1200 × 560 | 60 / 30 / 5 / 5 detail fee split (protocol design, 24 October 2026) |
+| `assets/diagram-fee-split.svg` | 1200 × 560 | 55 / 30 / 5 / 5 / 5 detail fee split; the contributor's 55% splits 70 / 30 with the route's pool (protocol design, 31 October 2026) |
 | `assets/diagram-network-abcd.svg` | | How a newcomer gets a route (README §6.0) |
 | `assets/card-cost-speed-benchmark.svg` | 1200 × 630 | Measured speed, with sources |
 | `assets/png/*.png` | | PNG exports of the cards and banners for upload |

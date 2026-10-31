@@ -1,6 +1,7 @@
 /-
   UNB at launch (spec §47.1 and §48, 27 October 2026): the supply ledger with
-  a founder majority and a 20% rewards reserve, distribution schedules, the
+  a founder account and a rewards reserve (20% here; 10% since spec §68, and
+  every bound holds for any reserve share), distribution schedules, the
   entry bond priced in UNB by the join-rate rule, the pool's buy cost, reserve
   bounty rewards, and the C16 rating and refund rules that are exact
   statements. Proved for every input.
@@ -72,8 +73,8 @@ theorem nodup_filter {α : Type} (p : α → Bool) :
 
 /-! ## 1. The supply ledger at launch (spec §48.1)
 
-Accounts: the founder's free UNB and its bonded seats, the 20% rewards
-reserve, the treasury, the public pool's UNB, every other wallet (indexers,
+Accounts: the founder's free UNB and its bonded seats, the rewards
+reserve (20% when written; 10% since spec §68), the treasury, the public pool's UNB, every other wallet (indexers,
 builders and buyers, `indexers`), their bonds, and the burned. Operations:
 the founder distributes to an indexer, the reserve pays a bounty reward, a
 swap with the pool in either direction (a buy takes UNB out of the pool; a
@@ -2783,11 +2784,11 @@ theorem dark_incumbent_eventually_loses (lcb : Nat → Nat → Nat) (c p u δ : 
     Nat.mul_le_mul_left _ (by omega)
   omega
 
-/-! ## 12. The Argus allocation (spec §68, 29 Oct 2026; replaces the §65 and §66 numbers)
+/-! ## 12. The launch allocation (spec §68, 29 Oct 2026; replaces the §65 and §66 numbers)
 
 Spec §68 replaces Unbrowse's 40% (10% at TGE, 30% vesting from a 12-month
 cliff), the 20% rewards reserve, the 30% builders allocation and the 10%
-liquidity line with the split agreed with the launch partner (Argus): minting
+liquidity line with the split agreed with the launch partner: minting
 and rewards 10% (locked in the utility contract; it also pays indexer seeding,
 and holds what section 9 calls the earmarked part and what sections 3 to 5 call
 the reserve), treasury 5% (locked 3 months) and 10% (locked 6 months), team 8%
@@ -2859,7 +2860,7 @@ def treasury2Vest : Vest := { tge := 0, total := 100000000, cliff := 5, dur := 1
 /-- **The adopted schedules' values**: the team has nothing through month 2
 and 80M from month 3; treasury tranche 1 nothing through month 2 and 50M from
 month 3; tranche 2 nothing through month 5 and 100M from month 6. -/
-theorem argus_schedule_values :
+theorem launch_schedule_values :
     unlockSched teamVest 0 = 0 ∧ unlockSched teamVest 2 = 0 ∧
     unlockSched teamVest 3 = 80000000 ∧ unlockSched teamVest 48 = 80000000 ∧
     unlockSched treasury1Vest 2 = 0 ∧ unlockSched treasury1Vest 3 = 50000000 ∧
@@ -2927,9 +2928,116 @@ theorem builders_never_to_pool (V : Vest) (ops : List EOp) (e : ESupply) :
       ((estep V e' op).earmarked < e'.earmarked → (estep V e' op).pool = e'.pool) :=
   ⟨pool_never_from_earmarked V ops e, fun e' op => (earmark_never_to_pool V e' op).1⟩
 
+/-! ## 13. Failed calls are free, within a cap (spec §70, 31 October 2026)
+
+A failed line pays nobody and costs its payer nothing while the payer's failed
+lines over the window stay within `ρ·max(n, N)`: `ρ` is `rhoBps` basis points,
+`n` its paid lines over the window and `N` = `minLines`. A failed line beyond
+that pays as a passed line. No record is needed to fail for free; the floor `N`
+bounds what a fresh identity can take. Replaces the earned refund right
+(`Unb.refundRight`, spec §38 and §47.2) and the burned serving share of §51. -/
+
+/-- Whether a payer with `lines` paid lines over the window, `failed` of them
+marked failed (this one included), still fails for free. -/
+def failFree (rhoBps minLines lines failed : Nat) : Bool :=
+  decide (failed * 10000 ≤ rhoBps * max lines minLines)
+
+/-- What a failed line of price `p` costs its payer. -/
+def failCharge (rhoBps minLines lines failed p : Nat) : Nat :=
+  if failFree rhoBps minLines lines failed then 0 else p
+
+/-- Within the cap a failed line costs its payer nothing, so it pays nobody. -/
+theorem free_failure_costs_nothing (rhoBps minLines lines failed p : Nat)
+    (h : failFree rhoBps minLines lines failed = true) :
+    failCharge rhoBps minLines lines failed p = 0 := by
+  simp [failCharge, h]
+
+/-- Over the cap a failed line pays in full, as a passed line: still served,
+never banned. -/
+theorem over_cap_failure_pays_in_full (rhoBps minLines lines failed p : Nat)
+    (h : rhoBps * max lines minLines < failed * 10000) :
+    failCharge rhoBps minLines lines failed p = p := by
+  have hf : failFree rhoBps minLines lines failed = false := by
+    simp [failFree]; omega
+  simp [failCharge, hf]
+
+/-- What a payer avoids by marking lines failed is at most `ρ` of
+`max(n, N)` lines at full price. -/
+theorem free_failures_bounded (rhoBps minLines lines failed p : Nat)
+    (h : failFree rhoBps minLines lines failed = true) :
+    failed * p * 10000 ≤ rhoBps * max lines minLines * p := by
+  simp [failFree] at h
+  have h3 : failed * p * 10000 = failed * 10000 * p := by
+    rw [Nat.mul_assoc, Nat.mul_comm p 10000, ← Nat.mul_assoc]
+  rw [h3]
+  exact Nat.mul_le_mul_right _ h
+
+/-- At the adopted numbers (25%, 20 lines) a fresh payer fails for free at
+most 5 times before it has 20 paid lines, and never a 6th. -/
+theorem fresh_payer_free_failures :
+    (∀ lines, lines ≤ 20 → failFree 2500 20 lines 5 = true) ∧
+    (∀ lines, lines ≤ 20 → failFree 2500 20 lines 6 = false) := by
+  constructor
+  · intro lines h
+    have hm : max lines 20 = 20 := Nat.max_eq_right h
+    simp [failFree, hm]
+  · intro lines h
+    have hm : max lines 20 = 20 := Nat.max_eq_right h
+    simp [failFree, hm]
+
+/-- Paying for more lines never takes free failures away. -/
+theorem passed_lines_keep_free (rhoBps minLines lines failed k : Nat)
+    (h : failFree rhoBps minLines lines failed = true) :
+    failFree rhoBps minLines (lines + k) failed = true := by
+  simp [failFree] at h ⊢
+  have hm : max lines minLines ≤ max (lines + k) minLines := by
+    simp only [Nat.max_def]; split <;> split <;> omega
+  have := Nat.mul_le_mul_left rhoBps hm
+  omega
+
+
+/-! The false-fail gate on the free-failure cap (§70.1 item 2, R4.27, R4.29):
+a server or contributor applying the gate grants a free failure only when the
+contract's cap does and the payer's estimated false-fail rate `est` (basis
+points; abstract) is at most τ. Replaces the gate on the refund right
+(`gateRight`, §6.4), which is history. -/
+
+def failGate (rhoBps minLines tauBps lines failed est : Nat) : Bool :=
+  failFree rhoBps minLines lines failed && decide (est ≤ tauBps)
+
+/-- What a failed line of price `p` costs a payer under the gate. -/
+def gateCharge (rhoBps minLines tauBps lines failed est p : Nat) : Nat :=
+  if failGate rhoBps minLines tauBps lines failed est then 0 else p
+
+/-- **The gate never grants a free failure the contract's cap would not.** -/
+theorem fail_gate_within_cap (rhoBps minLines tauBps lines failed est : Nat)
+    (h : failGate rhoBps minLines tauBps lines failed est = true) :
+    failFree rhoBps minLines lines failed = true := by
+  simp only [failGate, Bool.and_eq_true] at h; exact h.1
+
+/-- **The cap holds whatever the estimate says**: over the cap, a failed line
+pays in full for every estimate, even an estimate of zero. -/
+theorem fail_backstop_whatever_estimate (rhoBps minLines tauBps lines failed est p : Nat)
+    (h : rhoBps * max lines minLines < failed * 10000) :
+    gateCharge rhoBps minLines tauBps lines failed est p = p := by
+  have : failFree rhoBps minLines lines failed = false := by
+    simp [failFree]; omega
+  simp [gateCharge, failGate, this]
+
+/-- Above τ, a failed line pays in full. -/
+theorem fail_over_tau_pays (rhoBps minLines tauBps lines failed est p : Nat)
+    (h : tauBps < est) :
+    gateCharge rhoBps minLines tauBps lines failed est p = p := by
+  have : decide (est ≤ tauBps) = false := by simp; omega
+  simp [gateCharge, failGate, this]
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
+#print axioms UnbLaunch.free_failures_bounded
+#print axioms UnbLaunch.passed_lines_keep_free
+#print axioms UnbLaunch.fail_gate_within_cap
+#print axioms UnbLaunch.fail_backstop_whatever_estimate
+#print axioms UnbLaunch.fail_over_tau_pays
 #print axioms UnbLaunch.lrun_total
 #print axioms UnbLaunch.lrun_burned
 #print axioms UnbLaunch.circulating_grows_only_by_distribution
@@ -2990,7 +3098,7 @@ end UnbLaunch
 #print axioms UnbLaunch.unbrowse_released_le_schedule
 #print axioms UnbLaunch.unbrowse_le_allocation
 #print axioms UnbLaunch.tge_liquid_le_tenth
-#print axioms UnbLaunch.argus_schedule_values
+#print axioms UnbLaunch.launch_schedule_values
 #print axioms UnbLaunch.insiders_unlocked_values
 #print axioms UnbLaunch.lock_sched_zero
 #print axioms UnbLaunch.locked_releases_nothing

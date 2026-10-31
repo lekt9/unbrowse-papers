@@ -2,7 +2,7 @@
 
 **The agentic internet, owned by everyone.**
 
-Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request — about **67 ms**, against about **7.1 s** for an agent driving a browser. The mapping and the serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs, and is paid when its own routes are used. There is no central server and no owner.
+Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request: 950 ms on average against 3,404 ms for browser automation across 94 domains, and as little as **67 ms** for a well-cached route. The mapping and the serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs, and is paid when its own routes are used. No Unbrowse server sits on the call path, and nobody owns the map.
 
 ```
 You say what you want, with a URL.
@@ -20,6 +20,7 @@ That is the whole idea: **drive a website once in a browser, then call it like a
 
 * **New to Unbrowse?** Read [Why Unbrowse](concepts/why-unbrowse.md), then [How it works](concepts/how-it-works.md).
 * **Want to use it now?** [Install](start/install.md) and make [your first call](start/your-first-call.md).
+* **Want to know why it's built this way?** [Design rationale](concepts/design-rationale.md) gives each mechanism's problem, the alternative it beat, and the evidence.
 * **Building on it?** The [architecture](architecture/the-browser-engine.md) section walks the code: the engine, the node, the SDK, the contracts.
 
 ## What's in the box

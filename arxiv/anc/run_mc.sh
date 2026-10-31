@@ -14,5 +14,9 @@ LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbLaunch.lean -o "$OUT/UnbLa
 echo "proofs: UnbLaunch.lean checks ($(grep -c '^theorem' UnbLaunch.lean) theorems)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbShare.lean > /dev/null
 echo "proofs: UnbShare.lean checks ($(grep -c '^theorem' UnbShare.lean) theorems; spec §57–§60)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbPool.lean -o "$OUT/UnbPool.olean" > /dev/null
+echo "proofs: UnbPool.lean checks ($(grep -c '^theorem' UnbPool.lean) theorems; spec §71)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbVerify.lean > /dev/null
+echo "proofs: UnbVerify.lean checks ($(grep -c '^theorem' UnbVerify.lean) theorems; spec §73)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
 rm -rf "$OUT"

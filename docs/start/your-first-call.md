@@ -6,7 +6,7 @@ Say what you want and a URL of a page that does it. The node calls the route tha
 unbrowse do "search Rust crates" --url "https://crates.io/search?q=tokio"
 ```
 
-The **first** time, the node walks the page in its browser (a few seconds) and keeps the one call that answered. **After** that, the same command is a single HTTP request — about 67 ms — because the route is learned.
+The **first** time, the node walks the page in its browser (a few seconds) and keeps the one call that answered. **After** that, the same command is a single HTTP request (950 ms on average, under 100 ms for a well-cached route) because the route is learned.
 
 ## From an AI agent
 

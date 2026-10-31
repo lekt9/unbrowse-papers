@@ -24,7 +24,7 @@ Unbrowse is free, open and forkable. The code lives in `unbrowse-ai/unbrowse-cor
 
 ## Working on the papers
 
-The papers repository has its own flow: work lives on a `proposal/<topic>-<date>` branch, opens a pull request into `staging`, and `staging` moves to `main` only when the Lean **proofs** check passes (no `sorry`/`admit` in `formal/`). Don't commit to `staging` or `main` directly, and don't force-push.
+The papers repository has its own flow: each task lives on one `<type>/<task>-<date>` branch cut from `staging`, opens one pull request into `staging`, and `staging` moves to `main` only when the Lean **proofs** check passes (no `sorry`/`admit` in `formal/`). Don't commit to `staging` or `main` directly, and don't force-push.
 
 ## Writing docs in Unbrowse's voice
 
