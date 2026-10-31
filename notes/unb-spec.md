@@ -3642,3 +3642,25 @@ Two independent red-team passes on §73.1 found a free route-wide burn and three
 - New R6.34 is the accident vote.
 - R6.17 and R10.10 are reworded.
 - New parameters, all proposed: `fraud.backing_cap`, `fraud.reveal_delay`, `fraud.vote_epochs`, `fraud.juror_epochs`, `fraud.juror_payers` and `fraud.quorum`.
+
+## 74. Verifying by use: the node stakes where its agent pays (owner, 2026-10-31; adopted, client)
+
+The owner, 31 Oct 2026: "can we make it so that it does verification automatically if the routes they use work or make ease of adoption and vouching based on how often they use it programmatically done".
+
+The contract already counts ordinary use. A passed detail line that pays another identity's entry its listed price is a check (R6.27, R6.29), and the line names the recipe's hash (R2.4, R7.19). So an agent that uses a route and finds it working has verified it. What a wallet lacks is stake on the routes it uses, and a check inside every window. Both are node behaviour. No contract rule changes, so a peer that doesn't run this loses nothing and harms nobody.
+
+### 74.1 Adopted
+
+1. **Earn from routes I use.** It is one setting in the CLI, SDK and app (`agent.auto_stake`, a UNB budget; 0 turns it off). The node assigns that much of its wallet's bond across the routes its agent paid for in the last `route_pool.check_every`, weighted by paid passed uses, and rebalances at each epoch close. A route the agent stops using drops out, and its stake cools (R6.24). *(client)*
+2. **Use is the vouch.** Weighting by paid uses means a wallet backs what it relies on, and every vote costs a real payment at the listed price. Its rebate from the pool is under the price (R6.28), so voting with fake use still loses money. *(client)*
+3. **Keep-alive.** A cached recipe isn't fetched again (R3.12), so a route in heavy use can still go a window without a paid line. Before staked stake would lapse, the node pays one refresh fetch, but only if the stake's expected pool take over the next window beats the price. Otherwise it lets the stake lapse and moves it. *(client)*
+4. **Self-submit.** If a check line is still unclaimed near the end of the window, the node submits it itself with `check` (R6.29). *(client)*
+5. **The risk shows.** Auto-staked stake is backing: a fraud proof on an entry the agent checked through can take it, up to the cap (R6.31), and mark the wallet (R6.33). The setting shows that before it is turned on, and the node lists the routes and entries it currently backs. *(client)*
+
+**As rules:** new R6.35 (client); new parameter `agent.auto_stake` (client, 0 by default).
+
+### 74.2 Open (owner)
+
+- **On by default?** Auto-staking puts the bond at risk for entries the agent used, so it is off by default until the owner decides.
+- **Payers without UNB.** Staking needs a bond. A payer that holds only USDC can top up a bond (R6.23) or delegate (R6.30). Turning a share of spend into stake automatically would change token flow, so it is the owner's decision with steefpls.
+- **Stake backed by use, in the contract.** Capping a wallet's counted stake on a route by its own paid uses there would make every staker a user. It isn't modelled; the simulation would come first.

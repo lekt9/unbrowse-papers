@@ -169,6 +169,7 @@ trade_tax_to = { v = "Unbrowse", unit = "text", status = "launch", since = "2026
 
 [agent]
 max_fetch = { v = 0.05, unit = "USDC", status = "client", since = "2026-10-30", src = "§72 item 2", desc = "the owner's maximum for one route fee, skill call or execute price, paid without asking" }
+auto_stake = { v = 0, unit = "UNB", status = "client", since = "2026-10-31", src = "§74.1 item 1", desc = "bond the node assigns across the routes its agent paid for, weighted by paid passed uses (R6.35); 0 turns it off, the default until the owner decides (§74.2)" }
 
 [launch]
 pilot_agents = { v = 1_000, unit = "count", status = "proposed", since = "2026-10-19", src = "Annex E", desc = "agents in the closed pilot, most in light mode (about)" }

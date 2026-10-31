@@ -31,6 +31,15 @@ A wallet that lists routes has **one refundable bond** in UNB, covering all its 
 * **What forfeits it.** Only a **fraud proof**: two conflicting statements signed by one key, or a published route that leaks a credential. The fraudster loses its whole bond, delegated UNB included, and every claim still vesting. A prover commits to its proof and reveals it an epoch later; the first commitment gets **25%** of the fraudster's own bond, in UNB, and the rest is burned, so proving your own fraud from another wallet still loses three quarters of the bond. Two conflicting statements also take the stake of **backers**, the wallets whose checks in the 4 epochs before went through the fraudulent entry: their stake on that route, cooling stake included, at most **10 times** the fraudster's own bond in all, so a wallet with an empty bond takes nobody's stake. Nobody is exempt, the prover included. A credential leak costs only the leaker's bond, and so does a version its contributor marked broken before anyone committed a proof. Backers' stake is frozen for 7 epochs while jurors vote; if 20 or more revealed votes find a majority calling it an accident, the stake is released. Otherwise it burns, and each backer is marked for **90 epochs**, during which its pool earnings on every route are burned when collected. A vote can only spare backers, never convict anyone. A backer never loses its bond or its stake on other routes. Claims vest for 14 epochs and are never clawed back after that. A weak route forfeits nothing; it just loses picks.
 * **It can't be sold.** An identity that changes owner counts as having left: its bond unbonds to the seller after 30 epochs, and the buyer starts with no record.
 
+### Verifying by use
+
+Using a route is verifying it. When your agent pays another node's entry at its listed price and the call passes, that line is a check of the route, and it names the exact recipe hash you fetched. Turn on **Earn from routes I use** (`agent.auto_stake`, a UNB budget, off by default) and your node:
+
+* stakes that budget across the routes your agent paid for in the last 4 epochs, weighted by how often it used each;
+* pays one refresh fetch before a stake would lapse, but only when the pool would repay it;
+* submits its own check if the server hasn't claimed it;
+* shows you which routes and entries you back. A fraud proof on one of them can take that stake, up to the cap, and mark your wallet.
+
 ### Why verifiers
 
 * **Builders keep quiet routes, with no fixed clock.** A route few agents call has a small pool that can't pay for checks, so outside stake stays off it and its builder keeps the whole 55%. In the model (6 seeds, assumed inputs), 895 of 1,000 routes stay covered at 20,000 calls a day, against 710 if anyone could stake without checking, and no head start is written into the rules.

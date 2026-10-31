@@ -135,3 +135,13 @@ Delegation replaces partner bonds (R9.24): the market sponsors indexers, and the
 *(contract)* (spec §73.5 item 6; `UnbVerify.vote_never_convicts`, `UnbVerify.no_quorum_no_release`)
 
 *Informative.* A wallet can list an entry, attract backers and commit fraud on purpose to burn their stake. It loses at least `1 − ρ` of its own bond (R6.32); it takes stake only from backers that checked through its entry, at most {{fraud.backing_cap}} times its own bond in all, and a fresh wallet with nothing filled takes nothing (spec §73.5). An accident, such as a node bug or a stolen key, still forfeits the fraudster's bond, and a vote can spare its backers. The mark lets delegators and verifiers see who backed fraud before, without any pick reading it.
+
+**R6.35** A node MAY verify by use. With a positive `agent.auto_stake` ({{agent.auto_stake}} by default, which is off), it:
+- assigns up to that much of its wallet's bond across the routes its agent paid for in the last {{route_pool.check_every}}, weighted by paid passed uses, and rebalances at each epoch close;
+- pays one refresh fetch on a staked route about to lapse only if the expected pool take over the next window beats the price;
+- submits its own unclaimed check lines with `check` (R6.29) before the window closes;
+- shows the owner which routes and entries it backs, and that a fraud proof on one of them can take that stake (R6.31) and mark the wallet (R6.33).
+
+The contract is unchanged: ordinary use of another identity's entry at its listed price is already a check (R6.27). *(client)* (spec §74.1)
+
+*Informative.* A wallet that turns this on backs the routes it relies on, and every vote costs a real payment. Its rebate from a pool stays under the price (R6.28), so fake use still loses money. A peer that doesn't run it loses only the pool share it could have earned.
