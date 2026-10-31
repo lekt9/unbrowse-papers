@@ -3752,3 +3752,39 @@ Where the build differs from the rules, for the owner:
 6. **Spared backers still lose that route's pool earnings for the frozen period;** only their stake and marks are released. R6.34 says the vote releases the stake and nobody is marked.
 7. **Cooled stake can't be restaked for `claims.unbond`,** so leaving takes longer while stake is assigned (R6.24 as written).
 8. **The court also accepts an equivocation against the signer's `listEntry` entry,** which is how nodes list today.
+
+### 73.7 Leaked credentials: prevent, detect, prove without revealing, take down (owner, 31 October 2026; adopted)
+
+The owner: "leaked credentials are important". Two ways to prove a leak were offered:
+- a zero-knowledge proof that shows nobody the credential;
+- a chunked hash, where the proof reveals only the chunk holding the secret. That still publishes the credential on chain, where bots scan for keys.
+
+The owner chose the zero-knowledge proof: "yes". This makes R6.15(b) mechanical.
+
+1. **Prevent.**
+   - A recipe never carries a secret (R2.2). Anything the node learned from the owner's logins becomes a placeholder, which the node fills from the vault on the owner's machine at call time.
+   - Before listing, the node runs the pinned detector (item 3) on the exact bytes it will publish, and refuses to list a recipe it flags. *(client)*
+2. **Detect.** Every check is a paid fetch of the recipe (R6.27), so a verifier's node runs the same detector on what it fetched. A node that finds a leak may prove it and win the reporter's share (R6.16). Finding leaks becomes part of verifying. *(client)*
+3. **The detector is pinned.**
+   - A versioned, open set of credential patterns: known key formats, such as cloud, payment and code-host tokens, private keys and signed session tokens, plus a randomness threshold.
+   - Each pattern has a published false-positive rate, measured before the version is pinned.
+   - It excludes documented example and test keys.
+   - Its version is `fraud.detector`. A new version applies only to listings made after it.
+   - Liveness isn't tested, because testing a credential means using it: a format match above the threshold is a leak. *(contract, client)*
+4. **Prove without revealing.**
+   - The reporter generates a zero-knowledge proof that "the body whose hash is this entry's content identifier matches pattern `k` of detector version `v`". Its public inputs are the content identifier, `k` and `v`; the body stays private.
+   - The proof follows R6.16's commit and reveal, and the contract checks it with a verifier contract for the chosen proof system (`fraud.proof_system`).
+   - Arc runs no proof verifier, so this is the one contract Unbrowse deploys that Arc could otherwise have supplied (§75.4).
+   - The penalty is the leaker's bond only (R6.16, §73.5 item 4): no backer's stake is taken and nobody is marked. *(contract)*
+5. **Take it down.**
+   - On proof the entry stops being live, the contract pays no later line on it, and clients and seeders drop the body (R7.20).
+   - An on-chain event names the site's domain hash, so the site's owner and the leaker know to rotate the credential. *(contract, client)*
+6. **What the hash covers (settles R2.5).** The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check, and proofs hash, exactly those bytes. *(contract, client)*
+
+**As rules:**
+- R6.15(b) is rewritten: the pinned detector and the proof.
+- R2.5 is settled.
+- R2.2 and R7.20 gain the placeholder rule and the takedown.
+- New R6.36: prevent, detect, prove, take down.
+- New parameters: `fraud.detector` (version, text) and `fraud.proof_system` (text). Both are proposed.
+- Lean gets bounds for the leak path: a leak takes only the leaker's bond; a takedown pays no later line.

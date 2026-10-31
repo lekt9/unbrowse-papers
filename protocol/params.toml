@@ -158,6 +158,8 @@ vote_epochs = { v = 7, unit = "epochs", status = "proposed", since = "2026-10-31
 juror_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "a juror's filled bond has been at least its base price this long (R6.34)" }
 juror_payers = { v = 10, unit = "count", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "distinct payers whose claimed passed lines a juror must have (R6.34)" }
 quorum = { v = 20, unit = "count", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", lean = ["UnbVerify.vote_never_convicts"], desc = "revealed votes, one per identity owner, needed for a majority to find an equivocation accidental and release backers' stake; otherwise the burn stands (R6.34)" }
+detector = { v = "not set", unit = "text", status = "proposed", since = "2026-10-31", src = "§73.7 item 3", desc = "the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36)" }
+proof_system = { v = "not set", unit = "text", status = "proposed", since = "2026-10-31", src = "§73.7 item 4", desc = "the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b))" }
 
 [pool]
 fee         = { v = 0.04, unit = "share", status = "launch", since = "2026-10-24", src = "§33", calc = "fees.pool_fee", desc = "the public UNB–USDC pool's own fee per trade, not set by the protocol (R9.28, §72.2)" }
