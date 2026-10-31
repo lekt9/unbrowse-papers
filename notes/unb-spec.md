@@ -3727,3 +3727,28 @@ The owner: "use arc native contracts whenever possible to do our things so we do
 Proposed, for the owner:
 - **Verifier checks as ERC-8004 validation responses, and route ratings as reputation feedback.** This would let other agent ecosystems read Unbrowse's verification. Money would still follow Settlement only. It changes R1.16, which says the protocol doesn't use the Validation Registry.
 - **Sponsored gas through EntryPoint v0.7 with a bundler,** if Privy's embedded wallets need it. The EIP-7702 delegate core already has covers its own keys.
+
+### 73.6 As built in unbrowse-core #116 (31 October 2026)
+
+Core #116 builds §73, §73.5 and §74.
+- **Tests:** 432 contract tests pass, and 12 invariants hold over 512 runs.
+- **A devnet drive with three real nodes showed:**
+  - stake with no entry earning the whole pool;
+  - lapse after 4 epochs;
+  - a 20% commission split;
+  - verifying by use, with a keep-alive that fired and one that was skipped;
+  - agent-picked routes;
+  - an equivocation proof that forfeited a 300,000 bond with a 75,000 reporter share, froze then burned a backer's stake, and marked it.
+- **Sizes:** LeanSettlement is 24,088 bytes, 488 under the limit. A steady-state claim costs 12–17k more gas.
+
+Where the build differs from the rules, for the owner:
+1. **Credential-leak proofs (R6.15(b)) aren't built.** Only equivocation is provable until deciding what counts as a live secret is settled (OPEN).
+2. **Jurors (R6.34).**
+   - "Bond at base for 90 epochs" is read as "joined 90 epochs ago and at base now", because the chain keeps no history.
+   - "No entry on the route" isn't checked; only stake on the route is.
+3. **The listed price (R6.29)** is the contributor's on-chain fee, because a signed listing carries only a hash of its terms.
+4. **Only each wallet's last check on a route is kept.** A backer whose last check before the proof went through another entry isn't reached.
+5. **A fresh payer wallet must send the check itself,** or a staker could claim anyone's lines as its checks.
+6. **Spared backers still lose that route's pool earnings for the frozen period;** only their stake and marks are released. R6.34 says the vote releases the stake and nobody is marked.
+7. **Cooled stake can't be restaked for `claims.unbond`,** so leaving takes longer while stake is assigned (R6.24 as written).
+8. **The court also accepts an equivocation against the signer's `listEntry` entry,** which is how nodes list today.
