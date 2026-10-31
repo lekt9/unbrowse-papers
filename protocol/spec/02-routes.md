@@ -16,13 +16,13 @@
 
 **R2.1** A route entry is the record `e = (d, m, u, θ, a, v, h, j)`. The body that `h` commits to holds what the call needs beyond the mapping: header recipes, the response schema, extraction rules and derivations (R2.9). A route describes how to make a call; it is never a copy of a response. (A1; whitepaper §5)
 
-**R2.2** The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. (A1; whitepaper §5)
+**R2.2** The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. Anything the node learned from its owner's logins becomes a placeholder in the recipe, which the node fills from the vault on the owner's machine at call time. *(client)* (A1; whitepaper §5; spec §73.7 item 1)
 
 **R2.3** A route is identified by `id(e) = H(d ∥ m ∥ u ∥ σ)`. Calls to the same endpoint that return the same shape are one route, whatever parameters they use. Nobody owns a route: any number of entries, from any contributors, compete for one route identity. (A2; whitepaper §5)
 
 **R2.4** An entry is named by the content identifier of its body: the hash of the body with a short prefix naming the hash function. The same body always has the same identifier and any change gives a different one. An exact copy has the same identifier and is credited to the earliest listing (R2.18). A changed copy of a body competes as a new entry, listed later than the original. (whitepaper §5, §6, §10; spec §51.3)
 
-**R2.5** Which bytes the content identifier covers is OPEN (owner): the whitepaper names an entry by the hash of its body "normalised so that reordering or reformatting does not change it" (§5), and has clients check the body they are served against the same `h` (§6). The hash `H` of R2.3, the hash in the content identifier, and the normalisation are not specified. (whitepaper §5, §6)
+**R2.5** The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check the body they are served against it (R7.20), and leak proofs hash exactly those bytes (R6.15). *(contract, client)* (whitepaper §5, §6; spec §73.7 item 6)
 
 **R2.6** A version never changes once published. A fixed or changed route is a new entry with a new identifier. A contributor's new version of its own entry records the version it supersedes. Caches MAY keep a version indefinitely. (whitepaper §5, §6)
 

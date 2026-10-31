@@ -148,13 +148,13 @@
 
 **R2.1** A route entry is the record `e = (d, m, u, θ, a, v, h, j)`. The body that `h` commits to holds what the call needs beyond the mapping: header recipes, the response schema, extraction rules and derivations (R2.9). A route describes how to make a call; it is never a copy of a response. (A1; whitepaper §5)
 
-**R2.2** The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. (A1; whitepaper §5)
+**R2.2** The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. Anything the node learned from its owner's logins becomes a placeholder in the recipe, which the node fills from the vault on the owner's machine at call time. *(client)* (A1; whitepaper §5; spec §73.7 item 1)
 
 **R2.3** A route is identified by `id(e) = H(d ∥ m ∥ u ∥ σ)`. Calls to the same endpoint that return the same shape are one route, whatever parameters they use. Nobody owns a route: any number of entries, from any contributors, compete for one route identity. (A2; whitepaper §5)
 
 **R2.4** An entry is named by the content identifier of its body: the hash of the body with a short prefix naming the hash function. The same body always has the same identifier and any change gives a different one. An exact copy has the same identifier and is credited to the earliest listing (R2.18). A changed copy of a body competes as a new entry, listed later than the original. (whitepaper §5, §6, §10; spec §51.3)
 
-**R2.5** Which bytes the content identifier covers is OPEN (owner): the whitepaper names an entry by the hash of its body "normalised so that reordering or reformatting does not change it" (§5), and has clients check the body they are served against the same `h` (§6). The hash `H` of R2.3, the hash in the content identifier, and the normalisation are not specified. (whitepaper §5, §6)
+**R2.5** The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check the body they are served against it (R7.20), and leak proofs hash exactly those bytes (R6.15). *(contract, client)* (whitepaper §5, §6; spec §73.7 item 6)
 
 **R2.6** A version never changes once published. A fixed or changed route is a new entry with a new identifier. A contributor's new version of its own entry records the version it supersedes. Caches MAY keep a version indefinitely. (whitepaper §5, §6)
 
@@ -565,7 +565,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R6.14** Each claim, in USDC, is withdrawable 14 epochs after it is made. Vested claims are never clawed back. A wallet that leaves gets its bond and withheld UNB back 30 epochs after it leaves. `claims.unbond` MUST exceed `claims.vest`, so a fraud found late still finds the bond. *(contract)* (spec §33.2; whitepaper §9, A18; `Unb.vesting_conserves`, `Unb.forfeit_spares_vested`)
 
-**R6.15** Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential, shown by revealing a body that matches its content identifier on-chain. Anyone MAY submit the proof. An accidental credential leak is fraud, so a node MUST scan a body for secrets before publishing it. How the contract decides mechanically that a body holds a live secret is OPEN (owner); until it is specified, the proof needs the open compiler's output as evidence. *(contract)* (spec §33.2; whitepaper §9, Annex D)
+**R6.15** Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential: a zero-knowledge proof that the body whose hash is the entry's content identifier (R2.5) matches pattern `k` of the pinned detector's version `v` (R6.36). A verifier contract for the chosen proof system (`fraud.proof_system`) checks the proof. Its public inputs are the content identifier, `k` and `v`; the body stays private and nothing of the credential is revealed. Anyone MAY submit a proof, under R6.16's commit and reveal. An accidental credential leak is fraud, so a node MUST run the detector on a body before publishing it (R6.36). *(contract)* (spec §33.2, §73.7 items 3 and 4; whitepaper §9, Annex D)
 
 **R6.16** A fraud proof forfeits the wallet's whole filled bond `S_a`, the UNB delegated to it included (R6.30), and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. A submitter first commits `hash(proof, submitter, salt)`, with a random salt, and reveals the proof at least 1 epoch later (`fraud.reveal_delay`) and within 14 epochs of committing; a commitment not revealed in that window is void. The submitter of the earliest commitment so revealed is paid, once no earlier commitment can still be revealed, in UNB 25% (`fraud.reporter_share`) of the wallet's own bonded UNB. The share is never taken on UNB delegated to the wallet, which is burned in full, nor on the backers' stake (R6.31). A revealed proof forfeits the wallet without a commitment, and then the share is burned too. The rest of the wallet's own bond is burned, and no submitter is exempt from R6.31. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). An equivocation also forfeits the stake that backed the fraudulent entry (R6.31). *(contract)* (spec §33.2, §49.1, §73.1 item 6, §73.5 item 3; whitepaper §9, A18; `Unb.forfeit_takes_recent`, `Unb.forfeit_spares_vested`, `UnbVerify.first_commit_wins`, `UnbVerify.uncommitted_share_burned`, `UnbVerify.reporter_from_own_bond`, `UnbVerify.fraud_burn_conserves`)
 
@@ -646,6 +646,17 @@ The contract is unchanged: ordinary use of another identity's entry at its liste
 
 *Informative.* A wallet that turns this on backs the routes it relies on, and every vote costs a real payment. Its rebate from a pool stays under the price (R6.28), so fake use still loses money. A peer that doesn't run it loses only the pool share it could have earned.
 
+### 6.10 Leaked credentials
+
+**R6.36** A leaked credential is prevented, detected, proven and taken down.
+- **Prevent.** A recipe carries placeholders, never secrets (R2.2). Before listing, the node runs the pinned detector on the exact bytes it will publish (R2.5) and refuses to list a recipe it flags. *(client)*
+- **Detect.** Every check is a paid fetch of the recipe (R6.27), so a verifier's node runs the same detector on what it fetched. A node that finds a leak MAY prove it and win the reporter's share (R6.16). *(client)*
+- **The detector.** A versioned, open set of credential patterns: known key formats, such as cloud, payment and code-host tokens, private keys and signed session tokens, plus a randomness threshold. Each pattern has a false-positive rate, measured and published before the version is pinned, and documented example and test keys are excluded. The pinned version is `fraud.detector` (not set); a new version applies only to listings made after it. Liveness isn't tested, because testing a credential means using it: a format match above the threshold is a leak. *(contract, client)*
+- **Prove.** The proof of R6.15(b), committed and revealed as R6.16 says, is checked by the verifier contract for `fraud.proof_system` (not set). Arc runs no proof verifier, so this is the one contract Unbrowse deploys that Arc could otherwise have supplied. The penalty is the leaker's bond only (R6.16): no backer's stake is taken and nobody is marked (R6.31, R6.33). *(contract)*
+- **Take down.** On proof the entry stops being live, the contract pays no later line on it, and clients and seeders drop the body (R7.20). The contract emits an event naming the site's domain hash, so the site's owner and the leaker know to rotate the credential. *(contract, client)*
+
+(spec §73.7; `UnbVerify.leak_takes_only_leaker`, `UnbVerify.leak_share_same_commit_rule`, `UnbVerify.takedown_pays_no_later_line`, `UnbVerify.credential_takes_nothing`)
+
 
 ## 7. Serving
 
@@ -721,7 +732,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 **R7.19** A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it. *(client)* (spec §52.1 item 2)
 
-**R7.20** A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. *(client)* (spec §52.1 item 4)
+**R7.20** A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. A body proven to leak a credential (R6.15(b)) is taken down: clients stop fetching it, and seeders delete it and withdraw their provider records for it (R6.36). *(client)* (spec §52.1 item 4, §73.7 item 5)
 
 *Informative.* The network runs no infrastructure on the call path; Unbrowse's core infrastructure (R11.13) sits beside it and carries no call, body, listing or payment. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2, §70.1 item 9)
 
@@ -1163,6 +1174,8 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `fraud.juror_epochs` | 90 epochs | proposed | 2026-10-31 | spec §73.5 item 6 | a juror's filled bond has been at least its base price this long (R6.34) |
 | `fraud.juror_payers` | 10 | proposed | 2026-10-31 | spec §73.5 item 6 | distinct payers whose claimed passed lines a juror must have (R6.34) |
 | `fraud.quorum` | 20 | proposed | 2026-10-31 | spec §73.5 item 6 | revealed votes, one per identity owner, needed for a majority to find an equivocation accidental and release backers' stake; otherwise the burn stands (R6.34) |
+| `fraud.detector` | not set | open | 2026-10-31 | spec §73.7 item 3 | the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36) |
+| `fraud.proof_system` | not set | open | 2026-10-31 | spec §73.7 item 4 | the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b)) |
 | `pool.fee` | 4% | launch | 2026-10-24 | spec §33 | the public UNB–USDC pool's own fee per trade, not set by the protocol (R9.28, §72.2) |
 | `pool.seed_lock` | not set | open | 2026-10-28 | spec §49.1a, §65.5, §68.4 | how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down |
 | `pool.seeding` | existing public pool | launch | 2026-10-31 | spec §68.2 item 5, §70.1 items 1 and 7 | where the public launch pool (allocation.public_pool) trades: UNB's existing public UNB–USDC pool on Arc, named in Settlement by setPool; a deploy seeds none of its own |
@@ -1250,6 +1263,8 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `bounty.match_daily` | daily match budget | spec §42.3 |
 | `bounty.deadline_range` | bounty deadline range | spec §42.3 |
 | `bounty.minimum` | minimum bounty | spec §42.3 |
+| `fraud.detector` | the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36) | spec §73.7 item 3 |
+| `fraud.proof_system` | the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b)) | spec §73.7 item 4 |
 | `pool.seed_lock` | how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down | spec §49.1a, §65.5, §68.4 |
 | `pool.own_lp` | Unbrowse adds its own liquidity pool after launch; when, and how large | spec §68.2 item 5, §68.4 |
 | `launch.pilot_length` | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) | spec Annex E |
