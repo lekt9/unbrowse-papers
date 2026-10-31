@@ -14,11 +14,11 @@ Agents pay per use in USDC, a dollar stablecoin, never in UNB; the client sugges
 
 ## What UNB is used for
 
-- **Bond and stake.** A wallet that lists routes locks one refundable bond (floor {{bond.floor}}). Bounty rewards fill it first, then {{bond.withheld_share}} of each dollar claim, swapped into UNB. The wallet stakes it on routes it lists: of each passed call's contributor share, {{route_pool.entry_share}} goes to the serving entry and the rest to the route's stakers pro rata, counting only wallets whose entry there has {{route_pool.gate:n}} passed calls, from the epoch close after they stake. Provable fraud burns it.
+- **Bond and stake.** A wallet that lists routes locks one refundable bond (floor {{bond.floor}}). Bounty rewards fill it first, then {{bond.withheld_share}} of each dollar claim, swapped into UNB. The wallet stakes it, with any UNB delegated to it, on any route: of each passed call's contributor share, {{route_pool.entry_share}} goes to the serving entry and the rest to the route's verifiers pro rata, counting stake only while its wallet served the route or paid for a call on it in the last {{route_pool.check_every}}. Provable fraud burns the bond, less {{fraud.reporter_share}} to whoever proves it, and all stake on that route.
 - **Bounties.** A caller posts USDC for a missing route; on delivery it is swapped for UNB and {{bounty.builder}} goes to the builder. In the first {{bounty.phase1}} the founder posts bounties from the reserve: {{bounty.phase1_reward}} per accepted route.
 - **The burn.** {{fees.burn}} of every fee and bounty buys UNB and destroys it, in one batched swap an epoch. (Onboarding is Unbrowse's, in USDC: gas for a new node's own writes up to {{onboarding.gas_per_signup}}, one sign-up per person; no fee credit.)
 
-UNB carries no vote. Staked on a route, it earns part of that route's fees; picks never read stake. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall, and nothing promises a price.
+UNB carries no vote. Staked on a route its wallet keeps checking, it earns part of that route's fees; picks never read stake. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall, and nothing promises a price.
 
 ## Tokenomics, simplified
 
@@ -27,7 +27,7 @@ UNB carries no vote. Staked on a route, it earns part of that route's fees; pick
 | Holder | Share | When it can move | Status |
 |---|---|---|---|
 | Public pool | {{allocation.public_pool}} | Open market, in UNB's public pool; LP lock TBD | {{allocation.public_pool:status}} |
-| Rewards reserve, in the utility contract | {{allocation.reserve}} | Indexer sponsorships, bounties, builders releases (never into the pool), within budgets | {{allocation.reserve:status}} |
+| Rewards reserve, in the utility contract | {{allocation.reserve}} | Bounties and builders releases (never into the pool), within budgets | {{allocation.reserve:status}} |
 | Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} | {{allocation.treasury_1:status}} |
 | Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
 | Airdrop | none | | {{allocation.airdrop:status}} |
@@ -44,7 +44,7 @@ Unlocked supply, millions of UNB (reserve excluded):
 
 ```
  Agent --USDC--> Settlement --> contributor {{fees.contributor}}, website {{fees.website}}, node {{fees.server}}, platform {{fees.platform}}   (USDC)
-                     |          contributor share: {{route_pool.entry_share}} to the serving entry, the rest to the route's pool (its stakers)
+                     |          contributor share: {{route_pool.entry_share}} to the serving entry, the rest to the route's pool (its verifiers)
                      +--{{fees.burn}} USDC--> UNB/USDC pool --> UNB bought --> destroyed
  Bounty USDC --> pool --> UNB --> builder {{bounty.builder}} (fills its bond first), burn {{bounty.burn}}, platform {{bounty.platform}}
  Reserve {{allocation.reserve}} --> bounties, builders releases     Public pool {{allocation.public_pool}} --> open market
@@ -55,6 +55,6 @@ Unlocked supply, millions of UNB (reserve excluded):
 
 ## Top risks
 
-**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **The reserve may run short:** at the old caps the modelled draw, about 120M UNB by month 48, exceeds the {{allocation.reserve}} line. **The token came first:** UNB launched before the audit and the legal opinion, which now gate opening the network. **A fee share to stakers** is the most yield-like rule, and its gate is cheap to fake until the payer audit is set. **The dollar:** USDC's issuer can freeze it.
+**Founder trust:** at launch the founder judges bounties alone; a second reviewer group joins by month {{bounty.second_reviewers_by:n}}. **Demand may not come:** the burn, bounties and the handover grow only with paid use. **UNB can fall,** and a thin early pool moves on small swaps; a fall cuts what a bond costs a cheater. **Insider buying:** the team's launch buy (up to {{allocation.team_launch_buy_max}}) is insider UNB, not demand. **The reserve may run short:** at the old caps the modelled draw, about 120M UNB by month 48, exceeds the {{allocation.reserve}} line. **The token came first:** UNB launched before the audit and the legal opinion, which now gate opening the network. **A fee share to verifiers** is the most yield-like rule, and checks cost verifiers fees. **The dollar:** USDC's issuer can freeze it.
 
-Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; whether the trade tax is the pool fee or on top of it; whether a market maker is engaged; new reserve caps, and how the reserve divides between sponsorships, indexer seeding and bounties; the daily match budget; judged bounties after year one. The network opens on three gates, not a date: audited contracts, the legal opinion, the pilot's measurements.
+Nothing here is an offer of any token or a promise of any price or return. **TBD:** the LP lock; Unbrowse's own pool; whether the trade tax is the pool fee or on top of it; whether a market maker is engaged; new reserve caps, and how the reserve divides between indexer seeding and bounties; the daily match budget; judged bounties after year one. The network opens on three gates, not a date: audited contracts, the legal opinion, the pilot's measurements.

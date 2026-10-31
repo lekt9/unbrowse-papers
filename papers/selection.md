@@ -35,7 +35,7 @@ Every client ranks a route's entries by the same published, versioned function, 
 
 `θ̂ = (a₀ + P) / (a₀ + b₀ + P + F)`
 
-where *P* and *F* count its passes and non-passes on paid use, and `Beta(a₀, b₀)` is the prior, with `a₀` = {{ranking.prior_a:n}} and `b₀` = {{ranking.prior_b:n}}. Clients weight each use by its payer's record (age, spend, and how many routes and sites it has paid for), decayed over time; a payer with no record has no weight. Stake never enters: it earns a share of a route's pooled fees (economy companion, §9) and moves no pick. Nor do volume and share of picks: under a score that grew with volume, a self-payer that pushed a working new entry to the top earned back about $0.22 per faked dollar (modelled), because an entry on top collects the traffic that keeps it there.
+where *P* and *F* count its passes and non-passes on paid use, and `Beta(a₀, b₀)` is the prior, with `a₀` = {{ranking.prior_a:n}} and `b₀` = {{ranking.prior_b:n}}. Clients weight each use by its payer's record (age, spend, and how many routes and sites it has paid for), decayed over time; a payer with no record has no weight. Stake never enters; it earns from route pools (economy companion, §9) and moves no pick. Nor do volume and share of picks: under a score that grew with volume, a self-payer that pushed a working new entry to the top earned back about $0.22 per faked dollar (modelled), because an entry on top collects the traffic that keeps it there.
 
 **The switch test.** The default entry *i* keeps the default until a one-sided sequential test [3] shows, for a challenger *c*,
 
@@ -73,7 +73,7 @@ Peer prediction pays a rater by comparing its report with other raters' reports 
 
 Our simulation tried 22 mechanisms on 2,000 callers who copy whichever strategy pays better (Appendix A). Under every one, careful checkers settled at 8% to 18% of callers (modelled). Paying for agreement was overhead or noise, and bounties for the first dissent could be farmed: a poisoner lists a wrong entry, pays for it once and reports it.
 
-The design therefore assumes a lazy majority. It weights the few who check by their record on planted tests, and adds checks whose answer depends on no rater. Sanctions that pay nobody, such as lost weight, refusal by servers or a burned bond, sit outside the wash bound and can be as large as the design needs.
+The design therefore assumes a lazy majority. It weights the few who check by their record on planted tests, and adds checks whose answer depends on no rater. Sanctions that no paid use earns, such as lost weight, refusal by servers or a burned bond, sit outside the wash bound and can be as large as the design needs.
 
 ## 7. Checks that need no raters
 
@@ -230,7 +230,7 @@ Modelled on assumed inputs, seeded; read the ordering of mechanisms, not the lev
 
 ## Appendix C. Formal statements
 
-Lean 4, part of the 372 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
+Lean 4, part of the 401 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
 
 **The switch rule.** A challenger's uses `us` each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound `lcb`, the incumbent's rate `r` and margin `δ`:
 

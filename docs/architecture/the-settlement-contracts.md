@@ -19,7 +19,7 @@ Each paid call splits **55% to the contributor** who learned the entry, **30% to
 
 ## The bond
 
-A wallet that lists routes has one bond in UNB. While it is below the wallet's base price, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. The wallet stakes the bond on routes it has entries on (`stakeOn(route, amount)`), and the contract keeps the stake per route and its total. For each claimed passed line, the contract pays 70% of the contributor share to the serving entry and adds 30% to that route's pool, which it pays to the route's stake pro rata through one running sum per route, counting only wallets whose entry there has 20 passed lines claimed, from the epoch close after the stake was added, and stopping when the wallet leaves. Pool earnings become claims when collected and vest from then, and a fraud proof forfeits the stake on every route. Unbonding takes 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
+A wallet that lists routes has one bond in UNB, which may include UNB delegated to it. While it is below the wallet's base price, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. The wallet stakes the bond on any route (`stakeOn(route, amount)`), and the contract keeps the stake per route and its total. For each claimed passed line, the contract pays 70% of the contributor share to the serving entry and adds 30% to that route's pool, which it pays pro rata to the route's verifiers through one running sum per route. Stake counts from the epoch close after it was added, and only while, in the last 4 epochs, the wallet's entry there served a claimed passed line or the wallet paid for a claimed passed line on the route (a check, which the payer may claim itself). Pool earnings become claims when collected and vest from then. A fraud proof forfeits the fraudster's bond and pays 25% of its own bond to the reporter, burning the rest; it also burns all stake on the fraudulent route and marks those backers for 90 epochs, during which their pool earnings are burned. Unbonding takes 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
 
 ## What it enforces, and what it doesn't
 
@@ -34,8 +34,8 @@ The contract enforces what it can **see**: a credit moves only against a voucher
 These protocol rules are design only today:
 
 * **The failure cap and pay on fetch.** Failed lines are free in the node today, as the protocol now says, but not yet counted against the cap of a quarter of max(n, 20) lines (R4.22). A payer with no deposit can't yet pay by an authorisation at fetch (R4.30).
-* **Stake on routes and the route pool** (adopted 31 October 2026): `stakeOn`, the 70/30 split of the contributor share at claim, the per-route running sum and the 20-line gate. `LeanSettlement` is immutable, so this ships in a new deployment.
-* **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve, partner bonds and bounties.**
+* **Stake on routes and the route pool** (adopted 31 October 2026): `stakeOn`, the 70/30 split of the contributor share at claim, the per-route running sum, checks and lapses, delegation, backing forfeits, the reporter's share and marks. `LeanSettlement` is immutable, so this ships in a new deployment.
+* **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve and bounties.**
 * **Listing roots.** A listing is written on chain with `listEntry`. Listing is meant to stay peer to peer: signed records spread over the hash table, with only Merkle roots on chain and the listing shown at its first claim (R2.15, R2.18).
 * **The existing pool.** A mainnet deploy must name UNB's existing public pool in the constructor and seed none of its own (R9.27).
 

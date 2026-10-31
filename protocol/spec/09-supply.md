@@ -1,6 +1,6 @@
 ## 9. Supply, allocation and distribution
 
-This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, partner bonds, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
+This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
 
 | Term | Meaning |
 |---|---|
@@ -10,7 +10,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Unbrowse | The development company and its team, through disclosed wallets (the founder's and the treasury's). Any investors hold through the team line. |
 | Builders part | The indexer-seeding part of the reserve: UNB that may reach only indexers, against judged bounties and as bounty matches. Nobody owns it. |
 | Indexer | Any wallet other than Unbrowse's, the reserve's and the pool. |
-| Rewards reserve | The minting and rewards allocation, locked in the utility contract: indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs, and the builders part. |
+| Rewards reserve | The minting and rewards allocation, locked in the utility contract: the bounties Unbrowse runs and the builders part. It never delegates: sponsoring indexers is the market's, by delegation (R6.30). |
 
 ### 9.1 Supply
 
@@ -24,7 +24,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 | Holder | Share of supply | Terms |
 |---|---|---|
-| Rewards reserve (minting and rewards) | {{allocation.reserve}} | Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.16 and R9.24 to R9.26 |
+| Rewards reserve (minting and rewards) | {{allocation.reserve}} | Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.16 |
 | Treasury, first tranche | {{allocation.treasury_1}} | Locked {{vesting.lock_short}} (R9.12) |
 | Treasury, second tranche | {{allocation.treasury_2}} | Locked {{vesting.lock_long}} (R9.12) |
 | Team (investors inside) | {{allocation.team}} | Locked {{vesting.lock_short}} (R9.12) |
@@ -65,7 +65,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1, §70.1 item 6; whitepaper §12)
+**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, {{allocation.reserve}} of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_rewards_le_reserve`)
 
@@ -87,13 +87,13 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.23** Removed (owner, 31 October 2026; spec §70.1 item 6). It set an eligibility deposit for trial credits; the one-per-person sign-up replaces it. A contributor that only lists and earns needs no deposit.
 
-### 9.8 Partner bonds
+### 9.8 Partner bonds (retired)
 
-**R9.24** The reserve MAY lend entry bonds only to named partners, under an agreement disclosed before lending starts, with the partner liable for any forfeit. A lent bond stays the reserve's UNB: the agent cannot sell, transfer or withdraw it. No other bond is lent; starter bonds are not part of the protocol. *(contract)* (spec §33.3, §49.2)
+**R9.24** Retired by spec §73 (31 October 2026): the reserve lent entry bonds to named partners. Delegation replaces it (R6.30): the market sponsors indexers and carries the risk, and the reserve never delegates (R9.14). No bond is lent.
 
-**R9.25** Anyone MAY recall a partner bond once its agent has claimed nothing for {{partner.idle_recall}}. *(contract)* (spec §33.3; whitepaper §17)
+**R9.25** Retired by spec §73 (31 October 2026): the recall of an idle partner bond.
 
-**R9.26** Partner bonds out at any time MUST NOT exceed {{partner.loan_cap}} of the reserve's allocation at genesis, measured against that allocation and not the remaining balance, so bounty rewards are never blocked while loans sit at the cap. *(contract)* (spec §49.2; `UnbLaunch.loans_within_cap`, `UnbLaunch.unguarded_reward_breaks_cap`)
+**R9.26** Retired by spec §73 (31 October 2026): the cap on partner bonds out. `UnbLaunch.loans_within_cap` and `UnbLaunch.unguarded_reward_breaks_cap` are kept as history.
 
 ### 9.9 The pool
 
@@ -107,6 +107,6 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.10 The burn
 
-**R9.29** UNB is burned from: the burn share of every detail fee ({{fees.burn}}) and of every skill call and execute price ({{fees.skill_burn}}), swapped from USDC; the burn share of every bounty payout (R8.9); every bond forfeited for fraud; the UNB bought with unvested claims forfeited for fraud; every rejected submission's deposit (R8.21); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. *(contract)* (spec §41.1, §42.1, §47.1, §49.1; `UnbLaunch.lrun_burned`)
+**R9.29** UNB is burned from: the burn share of every detail fee ({{fees.burn}}) and of every skill call and execute price ({{fees.skill_burn}}), swapped from USDC; the burn share of every bounty payout (R8.9); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake backing a route proven fraudulent (R6.31); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); every rejected submission's deposit (R8.21); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. *(contract)* (spec §41.1, §42.1, §47.1, §49.1, §73.1 items 6 to 8; `UnbLaunch.lrun_burned`)
 
 **R9.30** Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support. (spec §41.1; whitepaper §12; `Unb.wash_never_free`)

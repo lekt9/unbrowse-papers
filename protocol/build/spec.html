@@ -70,6 +70,18 @@ a { color: var(--accent); text-decoration: none; }
 <td>30% of each detail fee on its domain, in escrow; 90% of its own execute price</td>
 </tr>
 <tr>
+<td>Verifier</td>
+<td>any wallet with stake on a route that it serves or checks (R6.27)</td>
+<td>stakes bond on a route and keeps checking it with paid fetches</td>
+<td>the route's pool, pro rata to counted stake (R6.26)</td>
+</tr>
+<tr>
+<td>Delegator</td>
+<td>any address</td>
+<td>delegates UNB to a bonded wallet (R6.30) and shares its forfeits</td>
+<td><code>1 − κ</code> of that wallet's pool earnings, pro rata to delegated UNB</td>
+</tr>
+<tr>
 <td>Index node</td>
 <td>anyone, optionally</td>
 <td>builds a search index from signed listings</td>
@@ -90,7 +102,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Rewards reserve</td>
 <td>the minting and rewards allocation, in the utility contract</td>
-<td>pays bounty rewards and builders releases, lends partner bonds, posts listing roots</td>
+<td>pays bounty rewards and builders releases, posts listing roots</td>
 <td>nothing</td>
 </tr>
 <tr>
@@ -109,7 +121,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R1.6</strong> An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). An ordinary node finds listings by site through the hash table (R7.21) and does not hold the whole registry; index nodes serve intents that name no site. <em>(client)</em> (whitepaper §10; spec §25.3, §53.1 item 3)</p>
 <p><strong>R1.7</strong> Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin <code>m</code> (10%), from the writer's deposit or from the payout of the writer's claim batch: <code>W = g·(1 + m)</code>. No price feed enters <code>W</code> and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). <em>(contract)</em> (whitepaper §17, A18; spec §24, §41.1; <code>Unb.write_fee_covers_gas</code>, <code>Unb.relayer_margin</code>)</p>
 <p><strong>R1.8</strong> The founder's wallet is Unbrowse's. Unbrowse owns the team line (8% of supply) and the treasury (5% and 10%), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase (12 months). It holds no builders UNB and makes no call to release it: the utility contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)</p>
-<p><strong>R1.9</strong> The rewards reserve holds 10% of supply. It pays bounty rewards within their budgets, lends partner bonds, and posts one listing root every 1 hour (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2, §70.1 item 6; whitepaper §7 constitution)</p>
+<p><strong>R1.9</strong> The rewards reserve holds 10% of supply. It pays bounty rewards within their budgets and posts one listing root every 1 hour (R2.20). It never matches earnings and never delegates (R6.30). (spec §42.1, §48.1, §38.2, §70.1 item 6, §73.1 item 5; whitepaper §7 constitution)</p>
 <p><strong>R1.10</strong> The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: the onboarding sponsor and its sign-up page (R9.17), usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). <em>(contract)</em> (whitepaper §17; spec §47.1 item two, §70.1 item 9)</p>
 <p><strong>R1.11</strong> A node in light mode searches, pays and learns, but serves nothing for others. It has the same wallet, identity and vouchers as any node, and while it only pays it posts no bond. (whitepaper §8, §10)</p>
 <h3 id="12-wallets-and-identity">1.2 Wallets and identity</h3>
@@ -471,7 +483,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>S_a</code></td>
-<td>How much of wallet <code>a</code>'s bond is filled, in UNB, from zero up to its base price <code>B_a</code>, or beyond it by top-up (R6.23).</td>
+<td>How much of wallet <code>a</code>'s bond is filled, in UNB, own and delegated (R6.30), from zero up to its base price <code>B_a</code>, or beyond it by top-up (R6.23) or delegation.</td>
 </tr>
 <tr>
 <td><code>B_a</code></td>
@@ -483,7 +495,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>Σ_r</code></td>
-<td>Counted stake on route <code>r</code>: the stake of wallets past the gate and the warm-up (R6.27).</td>
+<td>Counted stake on route <code>r</code>: the stake of the wallets that verify it, past the warm-up (R6.27).</td>
+</tr>
+<tr>
+<td><code>κ_a</code></td>
+<td>Wallet <code>a</code>'s commission: the share of its pool earnings it keeps from its delegators (R6.30).</td>
 </tr>
 <tr>
 <td><code>K_a</code></td>
@@ -514,15 +530,15 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.11</strong> No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. <em>(contract)</em> (spec §38.3, §51.1 item 4)</p>
 <p><strong>R6.22</strong> Retired by spec §71 (31 October 2026): the bond target <code>T_a</code>, which grew with a wallet's share of clean fees (spec §57 to §59). Withholding fills only to the base price (R6.8), and stake earns from route pools instead (R6.24 to R6.27). <code>formal/UnbShare.lean</code> keeps its theorems as history.</p>
 <p><strong>R6.23</strong> A top-up is the wallet's own signed write (R6.18); the UNB for it MAY come from any address. Once posted, the UNB is the wallet's: it counts in <code>S_a</code> like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. <em>(contract)</em> (spec §60; <code>UnbShare.backer_part_forfeited</code>, <code>UnbShare.topup_never_raises_withholding</code>, <code>Unb.capacity_ignores_stake</code>)</p>
-<p><em>Informative.</em> Backed stake does what any stake does: it fills the bond, and, assigned to a route, earns from that route's pool for the wallet, never for the backer (R6.26). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record, and borrowed stake earns only on routes where the wallet's own entry has passed the gate (R6.27), so it buys no picks. Because a top-up needs the wallet's signature, nobody can fill another wallet's bond unasked.</p>
+<p><em>Informative.</em> Backed stake does what any stake does: it fills the bond, and, assigned to a route, earns from that route's pool for the wallet, never for the backer (R6.26). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record. One that wants a share of the wallet's pool earnings delegates instead (R6.30). Stake buys no picks (R5.21). Because a top-up needs the wallet's signature, nobody can fill another wallet's bond unasked.</p>
 <h3 id="64-capacity">6.4 Capacity</h3>
 <p><strong>R6.12</strong> A wallet's entries take paid detail fees up to <code>K_a = K_0 + γ·V_a</code> a day, with <code>K_0</code> = $2.00 and <code>γ</code> = 0.2. <code>V_a</code> is the wallet's clean fees to date, counted as the contributor share <code>c</code> of the lines its entries served, whatever R6.25 pools: fees from payers that an audit cannot link to the wallet, on lines that passed, counted when they are claimed. A line drops out if it is forfeited by a fraud proof (R6.16) or its payer is later found linked; vesting (R6.14) still holds what the wallet can withdraw. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed. <em>(client)</em> (spec §33.2, §48.1, §63; whitepaper A8, A18; <code>Unb.capacity_monotone</code>)</p>
 <p><strong>R6.13</strong> Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route pools (spec §71.3), are OPEN (owner). (spec §33.2, §33.5, §48.1; <code>Unb.capacity_ignores_stake</code>)</p>
 <h3 id="65-vesting-unbonding-and-forfeit">6.5 Vesting, unbonding and forfeit</h3>
 <p><strong>R6.14</strong> Each claim, in USDC, is withdrawable 14 epochs after it is made. Vested claims are never clawed back. A wallet that leaves gets its bond and withheld UNB back 30 epochs after it leaves. <code>claims.unbond</code> MUST exceed <code>claims.vest</code>, so a fraud found late still finds the bond. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>Unb.vesting_conserves</code>, <code>Unb.forfeit_spares_vested</code>)</p>
 <p><strong>R6.15</strong> Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential, shown by revealing a body that matches its content identifier on-chain. Anyone MAY submit the proof. An accidental credential leak is fraud, so a node MUST scan a body for secrets before publishing it. How the contract decides mechanically that a body holds a live secret is OPEN (owner); until it is specified, the proof needs the open compiler's output as evidence. <em>(contract)</em> (spec §33.2; whitepaper §9, Annex D)</p>
-<p><strong>R6.16</strong> A fraud proof forfeits the wallet's whole filled bond <code>S_a</code>, which is burned, and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). Nobody is paid for proving fraud. <em>(contract)</em> (spec §33.2, §49.1; whitepaper §9, A18; <code>Unb.forfeit_takes_recent</code>, <code>Unb.forfeit_spares_vested</code>)</p>
-<p><strong>R6.17</strong> Nothing but provable fraud forfeits a bond. Wrong data, silence and overselling are handled by ratings (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned. This rule is permanent (constitution). <em>(contract)</em> (spec §27.1, §38.4, §51.1 item 3; whitepaper §7)</p>
+<p><strong>R6.16</strong> A fraud proof forfeits the wallet's whole filled bond <code>S_a</code>, the UNB delegated to it included (R6.30), and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. Of the wallet's own bonded UNB, 25% (<code>fraud.reporter_share</code>) is paid in UNB to the wallet that submitted the proof. The share is never taken on UNB delegated to the wallet, which is burned in full, nor on the backers' stake (R6.31). The rest of the wallet's own bond is burned. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). The proof also forfeits the stake backing the route (R6.31). <em>(contract)</em> (spec §33.2, §49.1, §73.1 item 6; whitepaper §9, A18; <code>Unb.forfeit_takes_recent</code>, <code>Unb.forfeit_spares_vested</code>, <code>UnbVerify.reporter_from_own_bond</code>, <code>UnbVerify.fraud_burn_conserves</code>)</p>
+<p><strong>R6.17</strong> Nothing but a proof of provable fraud forfeits a bond or any part of it: the fraudster's bond (R6.16) and the stake backing its route (R6.31). Wrong data, silence and overselling are handled by ratings (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). This rule is permanent (constitution). <em>(contract)</em> (spec §27.1, §38.4, §51.1 item 3, §73.1 item 6; whitepaper §7; <code>UnbVerify.fraud_burn_conserves</code>)</p>
 <h3 id="66-relayed-writes">6.6 Relayed writes</h3>
 <p><strong>R6.18</strong> Posting, topping up and leaving a bond, and claim batches, are protocol writes and MAY be relayed under R1.7. The relayer is reimbursed in USDC at gas plus the relayer margin (10%); no price enters the write fee. <em>(contract)</em> (spec §24.3, §41; whitepaper A18; <code>Unb.write_fee_covers_gas</code>, <code>Unb.relayer_margin</code>)</p>
 <p><strong>R6.19</strong> The write fees for a claim batch come out of that batch's payout; what the payout does not cover waits for the next batch. A wallet with an empty deposit can therefore claim, and its first batch pays its first write fees. <em>(contract)</em> (whitepaper §10, A18; <code>Unb.fee_from_payout_conserves</code>)</p>
@@ -535,15 +551,27 @@ a { color: var(--accent); text-decoration: none; }
 <p>Clients check the owner before ranking an entry. Changing the identity's agent wallet without a change of owner is key rotation and moves nothing. <em>(contract, client)</em> (spec §55.1 item 1)</p>
 <p><em>Informative.</em> An identity is an ERC-721 token (R1.14), so without this rule a bonded wallet with a good record could be sold, and with it the right to work without paying the join price (R6.5). An owner can still let someone else run its nodes; that operator's fraud burns the owner's bond.</p>
 <h3 id="68-stake-on-routes-and-the-route-pool">6.8 Stake on routes and the route pool</h3>
-<p><strong>R6.24</strong> A wallet MAY assign parts of its filled bond <code>S_a</code> to routes on which it has an entry, with <code>stakeOn(route, amount)</code>, and take them back with <code>unstakeFrom(route, amount)</code>, so that <code>Σ_r σ_{a,r} ≤ S_a</code>. Moving stake between routes needs no unbonding; only leaving the bond waits for 30 epochs (R6.14). Unassigned bond earns nothing. Assigned stake stays part of the bond: a fraud proof forfeits it with the rest (R6.16) and sets every <code>σ_{a,r}</code> to zero. Both writes are protocol writes and MAY be relayed (R6.18). UNB lent as a partner bond (R9.24) can't be staked on routes: the reserve never matches earnings (R10.9). <em>(contract)</em> (spec §71.1 item 2; <code>UnbPool.forfeit_takes_route_stake</code>)</p>
+<p><strong>R6.24</strong> A wallet MAY assign parts of its filled bond <code>S_a</code>, own and delegated (R6.30), to any route, whether or not it has an entry there, with <code>stakeOn(route, amount)</code>, so that <code>Σ_r σ_{a,r} ≤ S_a</code>. It takes them back with <code>unstakeFrom(route, amount)</code>. Stake taken off a route cools for 30 epochs: it earns nothing, a fraud proof about that route still forfeits it (R6.31), and after it the stake is free to assign again. Leaving the bond waits for 30 epochs (R6.14). Unassigned bond earns nothing. Assigned stake stays part of the bond: a fraud proof against the wallet forfeits it with the rest (R6.16) and sets every <code>σ_{a,r}</code> to zero. Both writes are protocol writes and MAY be relayed (R6.18). <em>(contract)</em> (spec §71.1 item 2, §73.1 items 2 and 7; <code>UnbPool.forfeit_takes_route_stake</code>, <code>UnbVerify.backing_loss_bounded</code>)</p>
 <p><strong>R6.25</strong> For each claimed detail line that pays, a passed line or a failed one beyond the free-failure cap (R4.22), the contributor share <code>c</code> (R4.1) is split. <code>e = ⌊φ_e·c⌋</code>, with <code>φ_e</code> = 70%, is paid to the contributor credited for the entry that served the line (R2.18), and <code>c − e</code> is added to the pool of the line's route. If no counted stake is on the route when the line is claimed, the entry's wallet is paid all of <code>c</code>. A failed line within the free-failure cap pays neither (R4.22). The other shares of R4.1 are unchanged. <em>(contract)</em> (spec §71.1 item 3; <code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code>, <code>UnbPool.no_stake_all_to_entry</code>)</p>
 <p><strong>R6.26</strong> A route's pool is paid to the counted stake on it, pro rata, through one running sum per route:
 - at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Σ_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
 - a wallet's pending pool earnings are <code>⌊σ_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted stake on the route changes.</p>
-<p>Rounding dust stays in the pool, and the stakers together are never paid more than was pooled. Pool earnings are USDC claims of the wallet: they vest over 14 epochs (R6.14), and a fraud proof forfeits them while they vest (R6.16). They become claims when the wallet collects them (<code>collectPool(route)</code>), and vest from then; uncollected earnings are forfeited with the bond too. They are not detail fees, so they count neither toward capacity (R6.12) nor in any payer's record. <em>(contract)</em> (spec §71.1 item 4; <code>UnbPool.pool_payouts_within_pool</code>, <code>UnbPool.acc_payouts_within_pool</code>)</p>
-<p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, only while the wallet has an entry on that route that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14), with at least 20 passed lines claimed (<code>route_pool.gate</code>; failed lines never count toward it). Stake added to a route counts from the epoch close after it was added; stake taken off stops counting at once. Stake on a route where the wallet has no such entry is recorded and earns nothing. Whether passed lines from payers linked to the wallet count toward the gate depends on the payer audit, OPEN (owner) (R6.13). <em>(contract)</em> (spec §71.1 item 5; <code>UnbPool.ungated_earns_nothing</code>)</p>
+<p>Rounding dust stays in the pool, and the stakers together are never paid more than was pooled. Pool earnings are USDC claims of the wallet: they vest over 14 epochs (R6.14), and a fraud proof forfeits them while they vest (R6.16). They become claims when the wallet collects them (<code>collectPool(route)</code>), and vest from then; uncollected earnings are forfeited with the bond too. On collection the delegators' part is split off (R6.30), and while the wallet is marked all of it is burned instead (R6.33). They are not detail fees, so they count neither toward capacity (R6.12) nor in any payer's record. <em>(contract)</em> (spec §71.1 item 4, §73.1 items 5 and 8; <code>UnbPool.pool_payouts_within_pool</code>, <code>UnbPool.acc_payouts_within_pool</code>, <code>UnbVerify.collect_conserves</code>)</p>
+<p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, only while the wallet verifies the route: within the last 4 epochs (<code>route_pool.check_every</code>), either its live entry on the route served a passed line that has been claimed, or it paid for a passed detail line on the route (a <em>check</em>) that has been claimed (R6.29). A live entry is one that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14). Failed lines are never checks. Stake added to a route counts from the epoch close after it was added; stake taken off stops counting at once. Stake whose last check is older than the window <em>lapses</em>: it leaves <code>Σ_r</code> at that epoch close and earns nothing after it, and a later check makes it count again from the next epoch close. The contract keeps this exact in <code>O(1)</code>: each wallet's stake is bucketed by the epoch it lapses in, and each route keeps one snapshot of <code>acc_r</code> per epoch, so lapsed stake's earnings are read at its lapse. <em>(contract)</em> (spec §71.1 item 5, §73.1 items 1 to 3; <code>UnbVerify.lapsed_earns_nothing</code>, <code>UnbVerify.warmup_earns_nothing</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.check_renews</code>, <code>UnbVerify.lapsed_stake_frozen</code>, <code>UnbVerify.verifiers_within_pool</code>)</p>
 <p><strong>R6.28</strong> What any wallet is paid on a line, as the entry that served and as a staker together, is at most the line's contributor share, so paying one's own route still loses money (§4.7). <em>(contract)</em> (spec §71; <code>UnbPool.line_pays_wallet_at_most_contrib</code>, <code>UnbPool.wash_pool_never_free</code>)</p>
-<p><em>Informative.</em> Clients still pick by results (R5.17), and no pick reads stake (R5.21). Stake moves money only, and only in the contract, so a peer running any client version picks as before and the rule holds whether or not peers update. Without the warm-up, a wallet could stake just before a large claim batch on a route, take part of its pool and leave. In the model, the pool keeps R6.22's coverage and failed-call rate, locks several times R6.22's UNB, and locks more as usage grows, where R6.22's stayed flat (spec §71.2). Its costs: the gate is cheap to meet with self-paid lines until the payer audit is settled, and Settlement is redeployed.</p>
+<p><strong>R6.29</strong> A payee could keep a verifier out by never claiming its check lines. So a payer MAY submit a passed detail line of its own, with its voucher and the line's proof, with <code>check</code>. That claims the line for its payees exactly as their own claim would (R3.22): the contract pays the line's full split (R4.1), the line is spent, and it counts as the payer's check on the route (R6.27). A check costs the checker the price and pays the route; what the checker gets back from it as a staker is under the price. <em>(contract)</em> (spec §73.1 item 4; <code>UnbVerify.check_never_free</code>)</p>
+<p><em>Informative.</em> Clients still pick by results (R5.17), and no pick reads stake or marks (R5.21). Stake moves money only, and only in the contract, so a peer running any client version picks as before and the rule holds whether or not peers update. A check is an ordinary paid fetch that any client can make; peers that don't run verifier software just don't verify. Without the warm-up, a wallet could stake just before a large claim batch on a route, take part of its pool and leave. A quiet route's pool can't pay for checks, so outside stake stays off it and its builder keeps the whole contributor share: verifiers go where the fees are. In the model, checks keep §71's coverage, but their cost grows with usage, so they have to stay rare (spec §73.2). Settlement is redeployed.</p>
+<h3 id="69-delegation-and-backing-fraud">6.9 Delegation and backing fraud</h3>
+<p><strong>R6.30</strong> Any address MAY delegate UNB to a bonded wallet and receive shares of that wallet's delegated stake. Undelegating waits 30 epochs, like leaving a bond (R6.14).
+- Delegated UNB counts in the wallet's filled bond <code>S_a</code>, the join bond included, and the wallet MAY assign it to routes (R6.24).
+- The wallet publishes a commission <code>κ_a</code>. Its delegators are paid <code>1 − κ_a</code> of the wallet's pool earnings, in proportion of delegated UNB to the wallet's whole bond, and share that part by their shares. A change of <code>κ_a</code> takes effect 30 epochs after it is published.
+- Delegators earn nothing from the wallet's entry share (R6.25). Their UNB shares the wallet's forfeits pro rata (R6.16, R6.31).
+- The reserve never delegates (R10.9).</p>
+<p>Delegation replaces partner bonds (R9.24): the market sponsors indexers, and the sponsor carries the risk. <em>(contract)</em> (spec §73.1 item 5; <code>UnbVerify.deleg_split_conserves</code>, <code>UnbVerify.delegators_within_part</code>, <code>UnbVerify.delegators_no_entry_share</code>, <code>UnbVerify.deleg_loss_le</code>)</p>
+<p><strong>R6.31</strong> A fraud proof about an entry on route <code>r</code> also forfeits all collateral backing <code>r</code>, and the contract burns it: every wallet's stake on <code>r</code> at the proof, own and delegated, and stake taken off <code>r</code> that is still cooling, so taken off within 30 epochs before the proof (R6.24). The proof's submitter keeps its own stake on <code>r</code>. A backer's unassigned bond and its stake on other routes are untouched: no wallet but the fraudster is slashed whole. <em>(contract)</em> (spec §73.1 item 7; <code>UnbVerify.backing_loss_bounded</code>, <code>UnbVerify.backing_spares_rest</code>, <code>UnbVerify.backing_forfeit_conserves</code>, <code>UnbVerify.no_wallet_slashed_whole</code>, <code>UnbVerify.submitter_keeps_stake</code>)</p>
+<p><strong>R6.32</strong> Self-reporting never pays. The reporter's share (R6.16) comes only from the fraudster's own bonded UNB, never from UNB delegated to it, and is less than all of it. So a fraudster that proves its own fraud from another wallet loses at least <code>1 − ρ</code> of its own bond, <code>ρ</code> = 25%, and every claim still vesting, however much is delegated to it. A share taken on delegated UNB too would pay a fraudster whose delegated UNB is more than <code>(1 − ρ)/ρ</code> times its own. Everything taken from backers and from the fraudster's delegators is burned, so nobody gains from burning backers' or delegators' stake. <em>(contract)</em> (spec §73.1 item 9; <code>UnbVerify.self_report_loses</code>, <code>UnbVerify.reporter_from_own_bond</code>, <code>UnbVerify.share_on_delegated_pays</code>)</p>
+<p><strong>R6.33</strong> Each wallet whose stake R6.31 forfeits gets a mark on its identity for 90 epochs (<code>fraud.mark_epochs</code>). While marked, the wallet's pool earnings on every route, its delegators' part included, are burned when collected instead of paid: the USDC is swapped for UNB through the pool and burned. The mark and the count of a wallet's marks stay public on its identity. Delegators and clients MAY read them; no pick reads them (R5.21). <em>(contract)</em> (spec §73.1 item 8; <code>UnbVerify.marked_collects_nothing</code>, <code>UnbVerify.collect_conserves</code>, <code>UnbVerify.mark_expires</code>)</p>
+<p><em>Informative.</em> A wallet can list a route, attract backers and commit fraud on purpose to burn their stake on it. It loses at least <code>1 − ρ</code> of its own bond (R6.32), and the backers lose at most their stake on that route: the backing each chose to put at risk (spec §73.3). The mark lets delegators and verifiers see who backed fraud before, without any pick reading it.</p>
 <h2 id="7-serving">7. Serving</h2>
 <p>Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines on the call path (spec §52.1 item 5). Unbrowse runs core infrastructure beside it: the onboarding sponsor, usage telemetry and releases (R1.10, R11.13; spec §70.1 item 9).</p>
 <table>
@@ -700,7 +728,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R8.25</strong> The founder's role as sole reviewer is a disclosed trust point (R11.13). The proofs do not show that accepted routes are good, or that wallets linked to a funder are detected. (spec §49.3; whitepaper A22)</p>
 <p><em>Informative.</em> Without review by record and the deposit, the launch simulation found that one farmer with many wallets took most founder-directed UNB at a small junk-acceptance rate. With both, farming failed in the model (spec §49.1). The match is bounded by the burn because a self-funded bounty must lose money at any pool fee; measured on USDC posted, a funder that is also the platform and the pool's only liquidity provider would profit (spec §42.4).</p>
 <h2 id="9-supply-allocation-and-distribution">9. Supply, allocation and distribution</h2>
-<p>This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, partner bonds, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).</p>
+<p>This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).</p>
 <table>
 <thead>
 <tr>
@@ -735,7 +763,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Rewards reserve</td>
-<td>The minting and rewards allocation, locked in the utility contract: indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs, and the builders part.</td>
+<td>The minting and rewards allocation, locked in the utility contract: the bounties Unbrowse runs and the builders part. It never delegates: sponsoring indexers is the market's, by delegation (R6.30).</td>
 </tr>
 </tbody>
 </table>
@@ -756,7 +784,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Rewards reserve (minting and rewards)</td>
 <td>10%</td>
-<td>Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.16 and R9.24 to R9.26</td>
+<td>Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.16</td>
 </tr>
 <tr>
 <td>Treasury, first tranche</td>
@@ -802,7 +830,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.12a</strong> Removed (spec §68). It capped Unbrowse's genesis unlock; nothing unlocks at genesis now.</p>
 <p><strong>R9.13</strong> Removed (spec §66).</p>
 <h3 id="96-rewards-reserve">9.6 Rewards reserve</h3>
-<p><strong>R9.14</strong> The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); partner bonds lent (R9.24); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, and MUST NOT airdrop liquid UNB. <em>(contract)</em> (spec §42.1, §48.1, §49.1, §70.1 item 6; whitepaper §12)</p>
+<p><strong>R9.14</strong> The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. <em>(contract)</em> (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)</p>
 <p><strong>R9.15</strong> Everything the reserve pays out, over any sequence of operations, is at most its allocation, 10% of supply. <em>(contract)</em> (whitepaper A22, A26; <code>UnbLaunch.reserve_outflow_le_allocation</code>, <code>UnbLaunch.reserve_rewards_le_reserve</code>)</p>
 <p><strong>R9.16</strong> The reserve has no time limit. It ends when it is spent. It pays no onboarding (R9.17). Real UNB is never handed out free, in the pilot or after it (R11.4). (spec §42.1, §70.1 items 1 and 6; whitepaper Annex E)</p>
 <h3 id="97-onboarding">9.7 Onboarding</h3>
@@ -813,17 +841,17 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.21</strong> Removed (owner, 30 October 2026; spec §72). It granted each sign-up fee credit in Settlement; the sponsor grants no credit.</p>
 <p><strong>R9.22</strong> Removed (owner, 30 October 2026; spec §72). It made a call paid from fee credit pay nobody.</p>
 <p><strong>R9.23</strong> Removed (owner, 31 October 2026; spec §70.1 item 6). It set an eligibility deposit for trial credits; the one-per-person sign-up replaces it. A contributor that only lists and earns needs no deposit.</p>
-<h3 id="98-partner-bonds">9.8 Partner bonds</h3>
-<p><strong>R9.24</strong> The reserve MAY lend entry bonds only to named partners, under an agreement disclosed before lending starts, with the partner liable for any forfeit. A lent bond stays the reserve's UNB: the agent cannot sell, transfer or withdraw it. No other bond is lent; starter bonds are not part of the protocol. <em>(contract)</em> (spec §33.3, §49.2)</p>
-<p><strong>R9.25</strong> Anyone MAY recall a partner bond once its agent has claimed nothing for 14 epochs. <em>(contract)</em> (spec §33.3; whitepaper §17)</p>
-<p><strong>R9.26</strong> Partner bonds out at any time MUST NOT exceed 30% of the reserve's allocation at genesis, measured against that allocation and not the remaining balance, so bounty rewards are never blocked while loans sit at the cap. <em>(contract)</em> (spec §49.2; <code>UnbLaunch.loans_within_cap</code>, <code>UnbLaunch.unguarded_reward_breaks_cap</code>)</p>
+<h3 id="98-partner-bonds-retired">9.8 Partner bonds (retired)</h3>
+<p><strong>R9.24</strong> Retired by spec §73 (31 October 2026): the reserve lent entry bonds to named partners. Delegation replaces it (R6.30): the market sponsors indexers and carries the risk, and the reserve never delegates (R9.14). No bond is lent.</p>
+<p><strong>R9.25</strong> Retired by spec §73 (31 October 2026): the recall of an idle partner bond.</p>
+<p><strong>R9.26</strong> Retired by spec §73 (31 October 2026): the cap on partner bonds out. <code>UnbLaunch.loans_within_cap</code> and <code>UnbLaunch.unguarded_reward_breaks_cap</code> are kept as history.</p>
 <h3 id="99-the-pool">9.9 The pool</h3>
 <p><strong>R9.27</strong> The pool is UNB's existing public UNB–USDC pool on Arc, named in the Settlement contract at deployment. A deploy names that pool and seeds none of its own. Every swap the protocol makes goes through it: bond buys, the withheld share of claims, the burn share and bounty payouts. Payments for calls never touch it. <em>(contract)</em> (spec §41.1, §70.1 item 7; whitepaper §12)</p>
 <p><strong>R9.28</strong> The public pool charges 4% on every swap, paid to its liquidity providers. That is the pool's own term, not a protocol rule: the protocol names the pool (R9.27) and sets none of its fees. Whether the company instead takes a flat share of UNB volume (D-fee3) is OPEN (owner) (Annex C). (spec §33.1, §35.1, §40.3, §72.2)</p>
 <p><strong>R9.28a</strong> A trade tax of 4% on UNB trades is PROPOSED. It goes to Unbrowse, to fund the company. Whether it is the fee of R9.28 or on top of it is OPEN (owner). (spec §68.2 item 6)</p>
 <p><em>Informative.</em> Buying <code>k</code> bonds of <code>N</code> UNB at once from a pool holding <code>x</code> UNB and <code>y</code> USDC costs more than <code>y·kN/(x − kN)</code>, however the purchase is split, while nobody else trades in between (<code>UnbLaunch.accepted_ge_bound</code>, <code>UnbLaunch.sybil_bonds_cost</code>, <code>UnbLaunch.split_buys_cost</code>).</p>
 <h3 id="910-the-burn">9.10 The burn</h3>
-<p><strong>R9.29</strong> UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every bounty payout (R8.9); every bond forfeited for fraud; the UNB bought with unvested claims forfeited for fraud; every rejected submission's deposit (R8.21); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. <em>(contract)</em> (spec §41.1, §42.1, §47.1, §49.1; <code>UnbLaunch.lrun_burned</code>)</p>
+<p><strong>R9.29</strong> UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every bounty payout (R8.9); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake backing a route proven fraudulent (R6.31); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); every rejected submission's deposit (R8.21); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. <em>(contract)</em> (spec §41.1, §42.1, §47.1, §49.1, §73.1 items 6 to 8; <code>UnbLaunch.lrun_burned</code>)</p>
 <p><strong>R9.30</strong> Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support. (spec §41.1; whitepaper §12; <code>Unb.wash_never_free</code>)</p>
 <h2 id="10-what-no-version-may-change">10. What no version may change</h2>
 <p>This chapter is the constitution: a permanent list, which no deployment of Unbrowse may change, and the redeploy-only parameters, which change only with a new deployment. It also states what the protocol does not have: owners, votes and price feeds.</p>
@@ -837,9 +865,9 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R10.7</strong> Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after 3 months, the second tranche after 6 months, never by paid volume. <em>(contract)</em> (whitepaper §7; spec §38.4, §68.2; <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code>)</p>
 <p><strong>R10.8</strong> The reserve's builders part moves only to indexers, never to the pool or to Unbrowse. <em>(contract)</em> (whitepaper §7; spec §50.1, §68.2 item 1; <code>UnbLaunch.builders_never_to_pool</code>)</p>
 <p><strong>R10.9</strong> The rewards reserve never matches earnings. Bounty rewards and the bounty match are not earnings (R8.20). <em>(contract)</em> (whitepaper §7; spec §42.1)</p>
-<p><strong>R10.10</strong> A bond is forfeited only for provable fraud, and what is forfeited is burned. <em>(contract)</em> (whitepaper §7; spec §33.2)</p>
+<p><strong>R10.10</strong> A bond, or any part of it, is forfeited only for provable fraud (R6.16, R6.31), and what is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). <em>(contract)</em> (whitepaper §7; spec §33.2, §73.1 item 6; <code>UnbVerify.fraud_burn_conserves</code>)</p>
 <h3 id="102-redeploy-only-parameters">10.2 Redeploy-only parameters</h3>
-<p><strong>R10.11</strong> These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (<code>fees.*</code>); the withdrawal delay (<code>time.withdrawal_delay</code>); the bond's opening price, floor and price rule, all in UNB (<code>bond.*</code>); the withheld share (<code>bond.withheld_share</code>); the route pool's entry share and gate (<code>route_pool.*</code>); partner bonds' loan cap and idle recall (<code>partner.*</code>); the bounty deposit, deadline range and minimum (<code>bounty.deposit</code>, <code>bounty.deadline_range</code>, <code>bounty.minimum</code>); the escrow wait (<code>escrow.wait</code>); the builders part's release (<code>allocation.builders_release</code>); the vesting and unbonding periods (<code>claims.*</code>); the free-failure cap <code>ρ</code> and its floor <code>N</code> (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>) and its window (<code>refund.window</code>); the relayer margin (R1.7); the reserve's bounty budget and phases (<code>bounty.phase1</code>, <code>bounty.phase1_reward</code>, <code>bounty.phase1_daily</code>); and the bounty split, match rate and match budget (<code>bounty.builder</code>, <code>bounty.burn</code>, <code>bounty.platform</code>, <code>bounty.match_max</code>, <code>bounty.match_daily</code>). <em>(contract)</em> (whitepaper §7, §17; spec §70.1 items 2 and 6)</p>
+<p><strong>R10.11</strong> These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (<code>fees.*</code>); the withdrawal delay (<code>time.withdrawal_delay</code>); the bond's opening price, floor and price rule, all in UNB (<code>bond.*</code>); the withheld share (<code>bond.withheld_share</code>); the route pool's entry share and check window (<code>route_pool.*</code>); the reporter's share and the mark's length (<code>fraud.*</code>); the bounty deposit, deadline range and minimum (<code>bounty.deposit</code>, <code>bounty.deadline_range</code>, <code>bounty.minimum</code>); the escrow wait (<code>escrow.wait</code>); the builders part's release (<code>allocation.builders_release</code>); the vesting and unbonding periods (<code>claims.*</code>); the free-failure cap <code>ρ</code> and its floor <code>N</code> (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>) and its window (<code>refund.window</code>); the relayer margin (R1.7); the reserve's bounty budget and phases (<code>bounty.phase1</code>, <code>bounty.phase1_reward</code>, <code>bounty.phase1_daily</code>); and the bounty split, match rate and match budget (<code>bounty.builder</code>, <code>bounty.burn</code>, <code>bounty.platform</code>, <code>bounty.match_max</code>, <code>bounty.match_daily</code>). <em>(contract)</em> (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1)</p>
 <p><strong>R10.12</strong> A redeploy-only parameter whose status is <em>launch</em> or <em>proposed</em> MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is <em>open</em> MUST be set before then. (R0.3; whitepaper Annex B)</p>
 <p><strong>R10.13</strong> Everything else, prices included, is set by the market or by each client. (whitepaper §7)</p>
 <h3 id="103-what-the-protocol-does-not-have">10.3 What the protocol does not have</h3>
@@ -881,7 +909,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="111-phases">11.1 Phases</h3>
 <p><strong>R11.1</strong> The network starts in four phases, in this order: the token (done); the closed pilot; the opening; the handover. No phase after the token starts before the one before it has run with real work. (spec §38.4, §50.1, §70.1 item 1)</p>
 <p><strong>R11.2</strong> Removed (owner, 28 October 2026). It described a product outside the protocol.</p>
-<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, relays, relayed writes, listing roots, bonds, the sponsor's onboarding, partner bonds, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
+<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, relays, relayed writes, listing roots, bonds, the sponsor's onboarding, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.4</strong> The pilot is closed and unannounced. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)</p>
 <p><strong>R11.5</strong> UNB was minted once at genesis (R9.1), before the pilot. The network opens only when all three gates of R11.8 hold, not on a date. The Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.6</strong> Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)</p>
@@ -1422,12 +1450,12 @@ a { color: var(--accent); text-decoration: none; }
 <td>share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)</td>
 </tr>
 <tr>
-<td><code>route_pool.gate</code></td>
-<td>20</td>
+<td><code>route_pool.check_every</code></td>
+<td>4 epochs</td>
 <td>proposed</td>
 <td>2026-10-31</td>
-<td>spec §71.1 item 5</td>
-<td>passed lines claimed on a wallet's entry on a route before the wallet's stake there counts and earns from the route's pool (R6.27)</td>
+<td>spec §73.1 item 3</td>
+<td>a wallet's stake on a route counts while, within this many epochs, its live entry there served a claimed passed line or it paid a claimed passed check on the route (R6.27)</td>
 </tr>
 <tr>
 <td><code>claims.vest</code></td>
@@ -1678,20 +1706,20 @@ a { color: var(--accent); text-decoration: none; }
 <td>sign-ups a day from one network address; one per sign-in account, node address and owner wallet, ever (unbrowse-core value)</td>
 </tr>
 <tr>
-<td><code>partner.loan_cap</code></td>
-<td>30%</td>
-<td>open</td>
-<td>2026-10-24</td>
-<td>spec §49.2, §68.3</td>
-<td>partner bonds lent, at most this share of the reserve's launch allocation; set when the reserve was 200M (60M UNB); old value kept, OPEN for the owner (§68.3)</td>
+<td><code>fraud.reporter_share</code></td>
+<td>25%</td>
+<td>proposed</td>
+<td>2026-10-31</td>
+<td>spec §73.1 item 6</td>
+<td>share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)</td>
 </tr>
 <tr>
-<td><code>partner.idle_recall</code></td>
-<td>14 epochs</td>
-<td>launch</td>
-<td>2026-10-24</td>
-<td>spec §33</td>
-<td>a partner bond idle this long is recalled</td>
+<td><code>fraud.mark_epochs</code></td>
+<td>90 epochs</td>
+<td>proposed</td>
+<td>2026-10-31</td>
+<td>spec §73.1 item 8</td>
+<td>how long a wallet whose stake backed a route proven fraudulent stays marked; while marked, its pool earnings on every route are burned when collected (R6.33)</td>
 </tr>
 <tr>
 <td><code>pool.fee</code></td>
@@ -1954,8 +1982,8 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code></td>
 </tr>
 <tr>
-<td><code>route_pool.gate</code></td>
-<td><code>UnbPool.ungated_earns_nothing</code></td>
+<td><code>route_pool.check_every</code></td>
+<td><code>UnbVerify.lapsed_earns_nothing</code></td>
 </tr>
 <tr>
 <td><code>liveness.penalty_cap</code></td>
@@ -1974,8 +2002,12 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.reserve_day_le_budget</code></td>
 </tr>
 <tr>
-<td><code>partner.loan_cap</code></td>
-<td><code>UnbLaunch.loans_within_cap</code></td>
+<td><code>fraud.reporter_share</code></td>
+<td><code>UnbVerify.self_report_loses</code></td>
+</tr>
+<tr>
+<td><code>fraud.mark_epochs</code></td>
+<td><code>UnbVerify.marked_collects_nothing</code></td>
 </tr>
 </tbody>
 </table>
@@ -2067,11 +2099,6 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>bounty.minimum</code></td>
 <td>minimum bounty</td>
 <td>spec §42.3</td>
-</tr>
-<tr>
-<td><code>partner.loan_cap</code></td>
-<td>partner bonds lent, at most this share of the reserve's launch allocation; set when the reserve was 200M (60M UNB); old value kept, OPEN for the owner (§68.3) (candidate: 30%)</td>
-<td>spec §49.2, §68.3</td>
 </tr>
 <tr>
 <td><code>pool.seed_lock</code></td>

@@ -9,10 +9,12 @@
 | Skill author | any node that lists a skill | lists derived workflow skills over routes | {{fees.skill_author}} of each skill call |
 | Server | a contributor's node, or a host it names | serves an entry's body to payers, on payment | {{fees.server}} of each detail fee for a passed line it served |
 | Website | the controller of a route's domain | serves its own API, unchanged | {{fees.website}} of each detail fee on its domain, in escrow; {{fees.skill_author}} of its own execute price |
+| Verifier | any wallet with stake on a route that it serves or checks (R6.27) | stakes bond on a route and keeps checking it with paid fetches | the route's pool, pro rata to counted stake (R6.26) |
+| Delegator | any address | delegates UNB to a bonded wallet (R6.30) and shares its forfeits | `1 − κ` of that wallet's pool earnings, pro rata to delegated UNB |
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
 | Relayer | anyone | submits signed protocol writes and pays their gas | gas at cost plus a margin |
 | Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, judges the first phase of reserve bounties | as any wallet, for work it does |
-| Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards and builders releases, lends partner bonds, posts listing roots | nothing |
+| Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards and builders releases, posts listing roots | nothing |
 | Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
 
 **R1.1** Contributor, skill author, server, relayer and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
@@ -31,7 +33,7 @@
 
 **R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line ({{allocation.team}} of supply) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase ({{bounty.phase1}}). It holds no builders UNB and makes no call to release it: the utility contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
 
-**R1.9** The rewards reserve holds {{allocation.reserve}} of supply. It pays bounty rewards within their budgets, lends partner bonds, and posts one listing root every {{listing.reserve_root_interval}} (R2.20). It never matches earnings. (spec §42.1, §48.1, §38.2, §70.1 item 6; whitepaper §7 constitution)
+**R1.9** The rewards reserve holds {{allocation.reserve}} of supply. It pays bounty rewards within their budgets and posts one listing root every {{listing.reserve_root_interval}} (R2.20). It never matches earnings and never delegates (R6.30). (spec §42.1, §48.1, §38.2, §70.1 item 6, §73.1 item 5; whitepaper §7 constitution)
 
 **R1.10** The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: the onboarding sponsor and its sign-up page (R9.17), usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). *(contract)* (whitepaper §17; spec §47.1 item two, §70.1 item 9)
 

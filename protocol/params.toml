@@ -100,7 +100,7 @@ resize      = { v = "not set", unit = "text", status = "open", since = "2026-10-
 
 [route_pool]
 entry_share = { v = 0.70, unit = "share", status = "proposed", since = "2026-10-31", src = "§71.1 item 3", lean = ["UnbPool.pool_split_conserves", "UnbPool.entry_share_at_least"], desc = "share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)" }
-gate        = { v = 20, unit = "count", status = "proposed", since = "2026-10-31", src = "§71.1 item 5", lean = ["UnbPool.ungated_earns_nothing"], desc = "passed lines claimed on a wallet's entry on a route before the wallet's stake there counts and earns from the route's pool (R6.27)" }
+check_every = { v = 4, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.1 item 3", lean = ["UnbVerify.lapsed_earns_nothing"], desc = "a wallet's stake on a route counts while, within this many epochs, its live entry there served a claimed passed line or it paid a claimed passed check on the route (R6.27)" }
 
 [claims]
 vest        = { v = 14, unit = "epochs", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "capacity.vest_epochs", desc = "claims vest after this many epochs; vested earnings are never clawed back" }
@@ -149,9 +149,9 @@ gas_per_signup = { v = 0.25, unit = "USDC", status = "proposed", since = "2026-1
 daily_cap = { v = 100, unit = "USDC", status = "proposed", since = "2026-10-31", src = "§70.1 item 6", desc = "most the sponsor pays out in a day, in gas (unbrowse-core value; the credit was removed, §72)" }
 signups_per_address = { v = 3, unit = "count", status = "proposed", since = "2026-10-31", src = "§70.1 item 6", desc = "sign-ups a day from one network address; one per sign-in account, node address and owner wallet, ever (unbrowse-core value)" }
 
-[partner]
-loan_cap    = { v = 0.30, unit = "share", status = "open", since = "2026-10-24", src = "§49.2, §68.3", lean = ["UnbLaunch.loans_within_cap"], desc = "partner bonds lent, at most this share of the reserve's launch allocation; set when the reserve was 200M (60M UNB); old value kept, OPEN for the owner (§68.3)" }
-idle_recall = { v = 14, unit = "epochs", status = "launch", since = "2026-10-24", src = "§33", desc = "a partner bond idle this long is recalled" }
+[fraud]
+reporter_share = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-31", src = "§73.1 item 6", lean = ["UnbVerify.self_report_loses"], desc = "share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)" }
+mark_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.1 item 8", lean = ["UnbVerify.marked_collects_nothing"], desc = "how long a wallet whose stake backed a route proven fraudulent stays marked; while marked, its pool earnings on every route are burned when collected (R6.33)" }
 
 [pool]
 fee         = { v = 0.04, unit = "share", status = "launch", since = "2026-10-24", src = "§33", calc = "fees.pool_fee", desc = "the public UNB–USDC pool's own fee per trade, not set by the protocol (R9.28, §72.2)" }

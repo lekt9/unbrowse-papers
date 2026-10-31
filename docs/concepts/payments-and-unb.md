@@ -24,11 +24,11 @@ A wallet that lists routes has **one refundable bond** in UNB, covering all its 
 
 * **Its price.** The bond opens at **250,000 UNB** and is re-priced at each epoch's close (an epoch is 24 hours): it rises when more wallets join than the 30-epoch average (each proven fraud counts as 10 joins), falls at most 12.5% an epoch, and never goes below the **50,000 UNB** floor. A wallet's **base price** is the lowest close since it joined, so a later wave never raises an earlier wallet's bond.
 * **Filling it.** Listing needs nothing up front. Bounty UNB fills the bond first; after that the contract withholds **50%** of each dollar claim, swaps it for UNB into the bond, and stops once the bond reaches the wallet's base price. Withheld UNB stays the wallet's. A wallet may add more at any time.
-* **Staking it on routes.** A wallet assigns its bond to routes it has entries on, and may move it at any time; bond not assigned to a route earns nothing. Unbonding takes 30 epochs.
-* **The split at claim.** For each passed call that is claimed, the settlement contract pays **70%** of the contributor's 55% to the entry that served it and adds **30%** to that route's pool. The pool is paid out in proportion to the stake on the route, among wallets whose entry there has at least **20** passed calls claimed. Stake you add counts from the next epoch close, and a wallet that leaves stops earning. If no stake counts on a route, the serving entry gets the whole 55%. Pool earnings become claims when you collect them, vest from then like any claim, and burn with the bond on fraud.
+* **Staking it on routes.** A wallet may assign its bond, UNB delegated to it included, to any route, its own or another's, and may move it at any time; bond not assigned to a route earns nothing. Unbonding takes 30 epochs.
+* **The split at claim.** For each passed call that is claimed, the settlement contract pays **70%** of the contributor's 55% to the entry that served it and adds **30%** to that route's pool. The pool is paid to the route's **verifiers** in proportion to their stake. Your stake on a route counts only while, in the last **4 epochs**, your own entry there served a claimed passed call or you paid for a passed call on the route (a **check**) that has been claimed. You may claim your own check line, so a payee can't keep you out by leaving it unclaimed. A builder verifies its route by serving it. Stake you add counts from the next epoch close; stake whose last check is older than 4 epochs lapses and stops earning, and so does a wallet that leaves. If no stake counts on a route, the serving entry gets the whole 55%. Pool earnings become claims when you collect them, vest from then like any claim, and burn with the bond on fraud.
 * **Stake earns fees; it doesn't buy calls.** Picks and capacity follow results, so a large holding can't buy traffic or decide what a node is paid for serving. Capacity is $2.00 of paid fees a day plus 0.2 times the wallet's clean fees to date.
-* **Backing and lending.** Anyone may supply the UNB for a top-up the wallet signs; it becomes the wallet's, and the contract pays the backer nothing. The rewards reserve may lend bonds only to named partners, under an agreement disclosed first (the indexer sponsorships in the allocation below). A lent bond can't be staked on routes.
-* **What forfeits it.** Only **provable fraud**: two conflicting statements signed by one key, or a published route that leaks a credential. It burns the filled bond, on every route it is staked on, plus every claim still vesting. Claims vest for 14 epochs and are never clawed back after that. A weak route forfeits nothing; it just loses picks.
+* **Delegation.** Anyone may delegate UNB to a bonded wallet. It counts in that wallet's bond and the wallet may stake it on routes; undelegating waits 30 epochs. The wallet publishes a commission, and its delegators get the rest of its pool earnings in proportion to what they delegated. They get nothing from its entry share, and they share its forfeits pro rata. A commission change takes effect after 30 epochs. The rewards reserve never delegates. A plain top-up from any address becomes the wallet's and earns the giver nothing.
+* **What forfeits it.** Only **provable fraud**: two conflicting statements signed by one key, or a published route that leaks a credential. The fraudster loses its whole bond, delegated UNB included, and every claim still vesting. Whoever submits the proof gets **25%** of the fraudster's own bond, in UNB, and the rest is burned, so proving your own fraud from another wallet still loses three quarters of the bond. The proof also burns all stake on the fraudulent route, every wallet's, plus stake taken off it in the 30 epochs before, but not those wallets' bonds or their stake on other routes. Each of those backers is marked for **90 epochs**; while marked, its pool earnings on every route are burned when collected. Claims vest for 14 epochs and are never clawed back after that. A weak route forfeits nothing; it just loses picks.
 * **It can't be sold.** An identity that changes owner counts as having left: its bond unbonds to the seller after 30 epochs, and the buyer starts with no record.
 
 ## Bounties
@@ -54,7 +54,7 @@ Unbrowse pays for this, not the rewards reserve: the one-per-person check runs a
 | Holder | Share | When it can move |
 |---|---|---|
 | Public pool | 67% (proposed) | The open market, in UNB's public pool; its LP lock isn't set yet |
-| Rewards reserve, locked in the utility contract | 10% | Only as indexer sponsorships (partner bonds), bounty rewards and matches, and builders' releases, within budgets. Builders' UNB never goes into the pool or to Unbrowse |
+| Rewards reserve, locked in the utility contract | 10% | Only as bounty rewards and matches, and builders' releases, within budgets. Builders' UNB never goes into the pool or to Unbrowse |
 | Treasury | 5% + 10% | Locked 3 months and 6 months, then unlocked |
 | Team, any investors inside | 8% | Locked 3 months, then unlocked |
 | Airdrop | none | |
@@ -67,12 +67,12 @@ Unbrowse's own UNB is the team and treasury lines, 23%: nothing moves at launch,
 | Team and treasury | 0 | 130 | 230 | 230 |
 | **At most** | **670** | **800** | **900** | **900** |
 
-The reserve moves only as it's earned. Its budgets (the first-phase bounty cap, the partner-loan cap) were set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open. Onboarding no longer draws on it.
+The reserve moves only as it's earned. Its first-phase bounty cap was set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open. Onboarding no longer draws on it.
 
 ## The honest caveats
 
-* **UNB carries no vote.** Staked on a route where the wallet has a working entry, it earns part of that route's fees, in USDC. Held and unstaked, it earns no fees.
-* **The fee share to stakers is the most yield-like rule in the protocol.** Its 20-call gate is cheap to fake (about $0.20 of self-paid calls) until the check for linked payers is settled, and it needs a new settlement contract.
+* **UNB carries no vote.** Staked on a route the wallet keeps checking, it earns part of that route's fees, in USDC. Held and unstaked, it earns no fees.
+* **The fee share to verifiers is the most yield-like rule in the protocol.** Verifiers and their delegators are paid only from route fees, never from new UNB. Checks cost money: in the model, a check every 4 epochs costs 35% of contributor fees at 200,000 calls a day. It needs a new settlement contract.
 * **It can rise and it can fall.** Paid use burns UNB and supply only falls, so UNB can appreciate as use grows. Nothing promises a price: there is no price floor, and a thin early pool moves on small swaps. A fall also cuts what a bond costs a cheater.
 * **The burn is a buyback, and we call it one.** It grows only with paid use.
 * **The team's launch buy is insider UNB.** Up to 7% of supply, bought from disclosed wallets, is never counted as outside demand.
