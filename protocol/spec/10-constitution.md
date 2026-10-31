@@ -14,7 +14,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.5** The website whose API a route calls has a share of every detail fee, held in escrow until it claims. *(contract)* (whitepaper §7)
 
-**R10.6** Stake never decides what a node is paid or which entry is picked. *(contract)* *(client)* (whitepaper §7; spec §30.2, §33.2; `Unb.payout_ignores_stake`)
+**R10.6** Stake never decides which entry is picked or what a node is paid for serving. Bond a wallet assigns to a route earns a share of that route's pool (R6.26), paid by the contract, and nothing else. *(contract)* *(client)* (whitepaper §7; spec §30.2, §33.2, §71; `Unb.pick_ignores_stake`, `UnbPool.line_pays_wallet_at_most_contrib`)
 
 **R10.7** Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after {{vesting.lock_short}}, the second tranche after {{vesting.lock_long}}, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §68.2; `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`)
 
@@ -26,7 +26,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 ### 10.2 Redeploy-only parameters
 
-**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond's opening price, floor and price rule, all in UNB (`bond.*`); the capacity rule (`capacity.*`); the withheld share (`bond.withheld_share`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the relayer margin (R1.7); the fee credit's rule that a credit-paid line pays nobody (R9.22); the reserve's bounty budget and phases (`bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`); and the bounty split, match rate and match budget (`bounty.builder`, `bounty.burn`, `bounty.platform`, `bounty.match_max`, `bounty.match_daily`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6)
+**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond's opening price, floor and price rule, all in UNB (`bond.*`); the capacity rule (`capacity.*`); the withheld share (`bond.withheld_share`); the route pool's entry share and gate (`route_pool.*`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the relayer margin (R1.7); the fee credit's rule that a credit-paid line pays nobody (R9.22); the reserve's bounty budget and phases (`bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`); and the bounty split, match rate and match budget (`bounty.builder`, `bounty.burn`, `bounty.platform`, `bounty.match_max`, `bounty.match_daily`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6)
 
 **R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then. (R0.3; whitepaper Annex B)
 
@@ -38,7 +38,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.15** The node and contracts are open source and may be forked by anyone. Unbrowse writes the code and is not a party to the protocol. (whitepaper §7, §14, §17)
 
-**R10.16** Stake neither ranks nor votes. Listing needs no bond, and no role needs the bond posted in full (R6.11). A bond's size buys no rank, no pick, no capacity and no vote. The bond target grows with the clean fees a wallet has earned (R6.22); stake never buys the fees. *(contract)* *(client)* (spec §30.2, §33.2, §51.1 item 4, §57)
+**R10.16** Stake neither ranks nor votes. Listing needs no bond, and no role needs the bond posted in full (R6.11). A bond's size buys no rank, no pick, no capacity and no vote. Bond assigned to a route earns from that route's pool (R6.26) and nothing else. *(contract)* *(client)* (spec §30.2, §33.2, §51.1 item 4, §71)
 
 **R10.17** No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds and bounty payouts are counted in UNB; payments, deposits, claims, fee credit and the sponsor's onboarding in USDC; no rule converts between them (R0.6). *(contract)* *(client)* (spec §41.1, §48.1, §70.1 item 6)
 

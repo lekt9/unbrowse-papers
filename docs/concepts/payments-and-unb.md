@@ -1,6 +1,6 @@
 # Payments and UNB
 
-Agents pay for routes in dollars (USDC, a dollar stablecoin), never in UNB. UNB is a fixed-supply token with three jobs: the bond a wallet locks to list routes, the currency bounties pay builders in, and what a share of every fee buys and burns. This page is deliberately plain about what UNB does and does not do.
+Agents pay for routes in dollars (USDC, a dollar stablecoin), never in UNB. UNB is a fixed-supply token with three jobs: the bond a wallet locks to list routes and stakes on them, the currency bounties pay builders in, and what a share of every fee buys and burns. This page is deliberately plain about what UNB does and does not do.
 
 *Design, not live. Every number here comes from `protocol/params.toml`; where this page and the protocol spec disagree, the spec wins. The one-page summary is [`papers/abstract.md`](../../papers/abstract.md).*
 
@@ -23,11 +23,12 @@ A failed call is free: it pays nobody and costs the caller nothing. The one limi
 A wallet that lists routes has **one refundable bond** in UNB, covering all its keys, nodes and entries. Callers bond nothing.
 
 * **Its price.** The bond opens at **250,000 UNB** and is re-priced at each epoch's close (an epoch is 24 hours): it rises when more wallets join than the 30-epoch average (each proven fraud counts as 10 joins), falls at most 12.5% an epoch, and never goes below the **50,000 UNB** floor. A wallet's **base price** is the lowest close since it joined, so a later wave never raises an earlier wallet's bond.
-* **Filling it.** Listing needs nothing up front. Bounty UNB fills the bond first; after that the contract withholds **50%** of each dollar claim, swaps it for UNB into the bond, and stops at the wallet's target. Withheld UNB stays the wallet's.
-* **Its target grows with the wallet's share of fees.** A wallet that takes more of the fees can harm more callers, so it owes more: its target is its base price, or its base price times its share of clean fees against the average clean fees per filled bond, whichever is larger. No price enters it, and splitting into many wallets never lowers the total. Stake above the target unbonds 30 epochs after a request.
-* **Stake backs share; it doesn't buy it.** Picks, pay and capacity follow results, so a large holding can't buy traffic; the bond is what a wallet must hold to keep the share its results earned. Capacity is $2.00 of paid fees a day plus 0.2 times the wallet's clean fees to date.
+* **Filling it.** Listing needs nothing up front. Bounty UNB fills the bond first; after that the contract withholds **50%** of each dollar claim, swaps it for UNB into the bond, and stops once the bond reaches the wallet's base price. Withheld UNB stays the wallet's. A wallet may add more at any time.
+* **Staking it on routes.** A wallet assigns its bond to routes it has entries on, and may move it at any time; bond not assigned to a route earns nothing. Unbonding takes 30 epochs.
+* **The split at claim.** For each passed call that is claimed, the settlement contract pays **70%** of the contributor's 55% to the entry that served it and adds **30%** to that route's pool. The pool is paid out in proportion to the stake on the route, among wallets whose entry there has at least **20** passed calls claimed. If no stake counts on a route, the serving entry gets the whole 55%. Pool earnings vest like any claim and burn with the bond on fraud.
+* **Stake earns fees; it doesn't buy calls.** Picks and capacity follow results, so a large holding can't buy traffic or decide what a node is paid for serving. Capacity is $2.00 of paid fees a day plus 0.2 times the wallet's clean fees to date.
 * **Backing and lending.** Anyone may supply the UNB for a top-up the wallet signs; it becomes the wallet's, and the contract pays the backer nothing. The rewards reserve may lend bonds only to named partners, under an agreement disclosed first (the indexer sponsorships in the allocation below).
-* **What forfeits it.** Only **provable fraud**, such as two conflicting statements signed by one key, and it burns the filled bond plus every claim still vesting. Claims vest for 14 epochs and are never clawed back after that. A weak route forfeits nothing; it just loses picks.
+* **What forfeits it.** Only **provable fraud**: two conflicting statements signed by one key, or a published route that leaks a credential. It burns the filled bond, on every route it is staked on, plus every claim still vesting. Claims vest for 14 epochs and are never clawed back after that. A weak route forfeits nothing; it just loses picks.
 * **It can't be sold.** An identity that changes owner counts as having left: its bond unbonds to the seller after 30 epochs, and the buyer starts with no record.
 
 ## Bounties
@@ -69,7 +70,8 @@ The reserve moves only as it's earned. Its budgets (the first-phase bounty cap, 
 
 ## The honest caveats
 
-* **UNB carries no vote.** Holding it is how a wallet stakes, and each wallet's bond grows with the fees it earns.
+* **UNB carries no vote.** Staked on a route where the wallet has a working entry, it earns part of that route's fees, in USDC. Held and unstaked, it earns no fees.
+* **The fee share to stakers is the most yield-like rule in the protocol.** The legal opinion has to clear it before the network opens. Its 20-call gate is cheap to fake (about $0.20 of self-paid calls) until the check for linked payers is settled, and it needs a new settlement contract.
 * **It can rise and it can fall.** Paid use burns UNB and supply only falls, so UNB can appreciate as use grows. Nothing promises a price: there is no price floor, and a thin early pool moves on small swaps. A fall also cuts what a bond costs a cheater.
 * **The burn is a buyback, and we call it one.** It grows only with paid use.
 * **The team's launch buy is insider UNB.** Up to 7% of supply, bought from disclosed wallets, is never counted as outside demand.

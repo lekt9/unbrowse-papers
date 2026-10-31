@@ -40,7 +40,7 @@ A route that breaks is caught by the agent that called it: it checks what came b
 Honesty is part of the brand, so here is the other side.
 
 * **It is not magic that re-runs your work for free.** Nobody independently re-executes a call to prove its answer. Data that is wrong but well-formed is caught only by callers' checks, ratings and planted test answers: like reviews, not like a proof.
-* **It is not a way to get rich holding a token.** Calls are paid in dollars. UNB is the bond a lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. Holding it is how a wallet stakes; paid use burns it and supply only falls, so it can appreciate as use grows. It can also fall, there is no price floor, and nothing promises a return.
+* **It is not a way to get rich holding a token.** Calls are paid in dollars. UNB is the bond a lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. A lister stakes it on its own routes, where it earns part of their fees while they are used; paid use burns it and supply only falls, so it can appreciate as use grows. It can also fall, there is no price floor, and nothing promises a return.
 * **It is not immune to its chain.** Payments and new-route lookups need the chain; if the chain is compromised, settlement is. Calls to routes a node already holds go straight to the site and keep working, and the contracts can move to another chain. We say this plainly; we don't call it solved.
 * **It is not finished.** See [How it works](how-it-works.md) for what runs today versus what is designed.
 

@@ -3424,11 +3424,11 @@ Set: `supply.decimals` 18. New: `onboarding.gas_per_signup` 0.25 USDC, `onboardi
 
 `protocol/params.toml`; `protocol/spec/00-intro.md`, `01-accounts.md`, `02-routes.md`, `03-calling.md`, `04-fees.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `formal/UnbLaunch.lean` §13, `formal/README.md`; `papers/abstract.md`, `whitepaper.md`, `economy.md`, `selection.md`; `docs/`; `README.md`; `arxiv/main.tex`, `SUBMISSION.md`, `anc/`; the X draft; calc notes; rebuilt papers and spec. unbrowse-core changes to follow: credit lines pay nobody, failed lines counted against the cap, batched burn, listings as signed records with roots, the mainnet deploy naming the existing pool.
 
-## 71. Stake earns a share of each route's fees, on chain (owner, 2026-10-31; proposed, reverses §57 and constitutional rules)
+## 71. Stake earns a share of each route's fees, on chain (owner, 2026-10-31; adopted; reverses §57 and rewrites R5.21, R10.6 and R10.16)
 
-Owner, 31 Oct 2026, on R6.22: "it should be share proportion based no ? we compete based on number routes and how much we're bonding", then "yes win share - we were gonna do proportion of unb supply in bonded routes so that theres a free market that competes to stake". The owner asked for the design that best "incentivises competition and the flywheel to increase price of UNB and coverage", then for it to hold peer to peer: "need to think when and how to keep things on smart contract level when it makes sense to". On the on-chain fee pool: "okay lets do that - stake = bond right?"
+Owner, 31 Oct 2026, on R6.22: "it should be share proportion based no ? we compete based on number routes and how much we're bonding", then "yes win share - we were gonna do proportion of unb supply in bonded routes so that theres a free market that competes to stake". The owner asked for the design that best "incentivises competition and the flywheel to increase price of UNB and coverage", then for it to hold peer to peer: "need to think when and how to keep things on smart contract level when it makes sense to". On the on-chain fee pool: "okay lets do that - stake = bond right?" Adopted: "okay lets do this - write the docs and update unbrowse-core too".
 
-This reverses §57, adopted on 28 Oct 2026, where stake buys nothing. It rewrites rules the constitution makes permanent (R5.21, R10.6). Nothing in `protocol/` changes until it is adopted.
+This reverses §57, adopted on 28 Oct 2026, where stake buys nothing. It rewrites rules the constitution makes permanent (R5.21, R10.6, R10.16). It does so before any network deployment: the pilot hasn't opened, and no deployment has been made under those rules.
 
 ### 71.1 Proposed
 
@@ -3436,16 +3436,16 @@ Calls stay with the client and money moves in the contract (AGENTS.md, "Design f
 
 1. **Picks are unchanged.** Clients pick by results (R5.17, §61), which is in each payer's own interest. No client rule reads stake, so a peer on any version picks as before. *(client)*
 2. **Stake is the bond, assigned to routes.** A wallet still has one bond (R6.1). It assigns parts of it to routes it has entries on, with `stakeOn(route, amount)`; Settlement keeps `stake[route][wallet]` and `totalStake[route]`. Unassigned bond earns nothing. A fraud proof forfeits the whole bond on every route (R6.16). The join bond (R6.4) is the least a wallet holds, and it fills from claims as in R6.8. *(contract)*
-3. **The pool.** For each claimed passed line, Settlement pays `f` = 70% of the contributor share to the serving entry's wallet, as today, and adds the other 30% to the route's pool (`bond.incumbent_floor`, proposed). If no qualified stake is on the route, the serving entry gets it all. *(contract)*
+3. **The pool.** For each claimed passed line, Settlement pays `f` = 70% of the contributor share to the serving entry's wallet, as today, and adds the other 30% to the route's pool (`route_pool.entry_share`, proposed). If no qualified stake is on the route, the serving entry gets it all. *(contract)*
 4. **Paid by stake, in O(1).** The pool is shared in proportion to qualified stake through one running sum per route: `acc[route] += 0.3·c / totalStake[route]` at each claim. A staker's earnings are `stake × (acc − credited)`, the standard staking-rewards accumulator: one extra storage write per claim and no loops. Earnings are claims: they vest over `claims.vest` and are forfeited with the bond. *(contract)*
-5. **The gate.** A wallet's stake on a route counts only while it has an entry on that route with at least `bond.pool_gate` = 20 passed lines claimed (proposed). This is a gate the contract can check from claimed lines. It can't check a pass-rate gate, because failed lines within the free-failure cap pay nobody and never reach the chain (R4.20). *(contract)*
+5. **The gate.** A wallet's stake on a route counts only while it has an entry on that route with at least `route_pool.gate` = 20 passed lines claimed (proposed). Stake added to a route counts from the next epoch close, so nobody can stake just before a large claim batch and leave after it. This is a gate the contract can check from claimed lines. It can't check a pass-rate gate, because failed lines within the free-failure cap pay nobody and never reach the chain (R4.20). *(contract)*
 6. **A free market.** A wallet MAY move or add stake at any time, and unbonding takes `claims.unbond`. The R6.22 target and its withholding retire.
 
-**As rules, on adoption:**
-- R5.21 stays: no pick reads stake.
+**As rules** (written to `protocol/` on adoption):
+- R5.21 is reworded: no pick reads stake, and stake assigned to a route earns only from its pool.
 - R10.6 and R10.16 are rewritten: stake earns a share of the pooled part of a route's fees, and decides nothing else.
 - R6.9 and R6.22 retire, and new R6 rules state items 2 to 6. R6.12's capacity is OPEN.
-- `bond.share_multiple` retires; `bond.incumbent_floor` (0.70) and `bond.pool_gate` (20) are new.
+- `bond.share_multiple` retires; `route_pool.entry_share` (0.70) and `route_pool.gate` (20) are new.
 - Settlement is redeployed.
 
 ### 71.2 Evidence
@@ -3482,6 +3482,24 @@ The §57 tables and every earlier coverage column reproduce unchanged.
 5. **Nothing is at stake behind a poor route.** It needs none: stake moves no calls.
 6. **The model's limits.** Demand doesn't grow with coverage, the build and copy costs are assumed, only capital-rich wallets copy, stake per route is a myopic best response, and self-paid qualification isn't modelled.
 
-### 71.4 Propagation
+### 71.4 Adopted (owner, 31 October 2026)
 
-Proposed, nothing adopted. Written to this log and `sim/stake-share-2026-10-28/` (`sim.py` designs `market`, `cap`, `gated` and `pool`, with coverage; `run_market.py`, `run_coverage.py` and their tables; README). On adoption: `protocol/spec/05-reports.md`, `06-bond.md`, `10-constitution.md`, `params.toml`, `formal/UnbShare.lean` and `Unb.payout_ignores_stake`, the papers, X article, arXiv, README, calc, and unbrowse-core's Settlement and `Bond.sol`.
+- The entry share is 70% and the gate is 20 passed lines, both `proposed`, so the pilot may tune them (R10.12).
+- Stake added to a route counts from the next epoch close (R6.27).
+- Pool earnings are not detail fees: they count neither toward capacity nor in a payer's record (R6.26).
+- The legal opinion should cover the pool (R11.9). Capacity's future (R6.13) and whether linked payers' lines count toward the gate stay OPEN.
+- Fraud is unchanged (R6.15): two conflicting statements signed by one key, or a published body that contains a credential. The pool adds no new kind:
+  - paying one's own route still loses money (`UnbPool.wash_pool_never_free`);
+  - meeting the gate with self-paid lines isn't provable on chain, and waits on the payer audit.
+
+### 71.5 Propagation
+
+Adopted. Written to:
+- this log;
+- `protocol/params.toml` (`route_pool.*`; `bond.share_multiple` removed);
+- `protocol/spec/04-fees.md` (R4.5), `05-reports.md` (R5.21), `06-bond.md` (R6.3, R6.8 to R6.10, R6.13, R6.22 retired, R6.23, new §6.8 with R6.24 to R6.28), `10-constitution.md` (R10.6, R10.11, R10.16) and `11-launch.md` (R11.9);
+- `formal/UnbPool.lean` (16 theorems; 367 in all), `formal/run_mc.sh`, `formal/README.md`;
+- the papers, `docs/`, arXiv, the X draft and README;
+- `sim/stake-share-2026-10-28/`.
+
+unbrowse-core: Settlement and `Bond.sol` (per-route stake, the accumulator, the gate and warm-up; the R6.22 target removed).

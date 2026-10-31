@@ -215,7 +215,7 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 - The peer-to-peer network, seeders, on-chain settlement. Never call it fully decentralised today.
 - Detail fee split **55% contributor / 30% website escrow / 5% serving node / 5% platform / 5% bought and burned** (decided 27 October 2026, spec §47.2). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. A failed line pays nobody and costs the caller nothing, within a 25% cap on its failed lines (spec §70).
 - Prices set and paid in dollars (USDC). UNB is the bond and what bounties pay builders in; no rule reads a price feed.
-- One refundable bond per listing wallet, in UNB. It fills from bounty rewards and withheld earnings, grows with the fees the wallet earns, and never ranks it.
+- One refundable bond per listing wallet, in UNB. It fills from bounty rewards and withheld earnings, and the wallet stakes it on its own routes, where it earns part of their fees: 30% of each passed call's contributor share is pooled for the route's stakers (spec §71). Stake never ranks an entry or moves a call. Never describe the pool share as a promised return.
 - x402: built in the product only, not part of the protocol (spec §54). Don't present it as protocol payments.
 
 ### Never say

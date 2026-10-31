@@ -19,7 +19,7 @@ Each paid call splits **55% to the contributor** who learned the entry, **30% to
 
 ## The bond
 
-A wallet that lists routes has one bond in UNB. While it is short of its target, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. Stake above the target unbonds after 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
+A wallet that lists routes has one bond in UNB. While it is below the wallet's base price, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. The wallet stakes the bond on routes it has entries on (`stakeOn(route, amount)`), and the contract keeps the stake per route and its total. For each claimed passed line, the contract pays 70% of the contributor share to the serving entry and adds 30% to that route's pool, which it pays to the route's stake pro rata through one running sum per route, counting only wallets whose entry there has 20 passed lines claimed. Pool earnings vest like claims, and a fraud proof forfeits the stake on every route. Unbonding takes 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
 
 ## What it enforces, and what it doesn't
 
@@ -36,6 +36,7 @@ These protocol rules are design only today:
 * **The failure cap and pay on fetch.** Failed lines are free in the node today, as the protocol now says, but not yet counted against the cap of a quarter of max(n, 20) lines (R4.22). A payer with no deposit can't yet pay by an authorisation at fetch (R4.30).
 * **The batched burn.** The contract swaps the 5% burn at each claim; the protocol batches it once an epoch (R4.6).
 * **Credit that pays nobody.** Credit-paid lines pay the full split today; the protocol pays nobody from them (R3.35), so credit can't be steered to one's own listings.
+* **Stake on routes and the route pool** (adopted 31 October 2026): `stakeOn`, the 70/30 split of the contributor share at claim, the per-route running sum and the 20-line gate. `LeanSettlement` is immutable, so this ships in a new deployment.
 * **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve, partner bonds and bounties.**
 * **DNSSEC domain proofs.** The admin binds domains by hand (`bindDomain`).
 * **Listing roots.** A listing is written on chain with `listEntry`. Listing is meant to stay peer to peer: signed records spread over the hash table, with only Merkle roots on chain and the listing shown at its first claim (R2.15, R2.18).

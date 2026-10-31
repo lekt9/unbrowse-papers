@@ -9,7 +9,7 @@ When more than one node has learned a route for the same thing, something has to
 * **Speed** — how quickly the route answers.
 * **A newcomer's share** — new entries get a small slice of picks so they can earn a first rating and prove themselves. Reputation is a pass/fail-and-rank signal earned by use, not bought.
 
-**Stake is not a ranking weight.** Picks and pay follow results, so a large UNB holding can't buy traffic; a wallet's bond backs the share its results earned. The best-rated entry is a route's default; a challenger takes over only when its pass rate is shown to beat the default's, and ties go to the earliest listing, so a copy has to work better to win.
+**Stake is not a ranking weight.** Picks follow results, so a large UNB holding can't buy traffic. Stake on a route earns part of that route's fees and moves no call. The best-rated entry is a route's default; a challenger takes over only when its pass rate is shown to beat the default's, and ties go to the earliest listing, so a copy has to work better to win.
 
 ## If a pick fails
 
