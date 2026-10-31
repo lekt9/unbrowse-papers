@@ -3788,3 +3788,21 @@ The owner chose the zero-knowledge proof: "yes". This makes R6.15(b) mechanical.
 - New R6.36: prevent, detect, prove, take down.
 - New parameters: `fraud.detector` (version, text) and `fraud.proof_system` (text). Both are proposed.
 - Lean gets bounds for the leak path: a leak takes only the leaker's bond; a takedown pays no later line.
+
+## 76. No sponsor and no faucet (owner, 2026-11-01; adopted; retires R9.17 to R9.20 and §70.1 item 6)
+
+The owner, 31 Oct 2026: "if they have to pay a bit already might as well not help at all since gas is a small amt - check if theyre alr paying". An audit of unbrowse-core and the website (`notes/friction-audit-2026-10-31.md`) found:
+- every payer, verifier and delegator already holds USDC on Arc before its first write, and Arc's gas is USDC;
+- the sponsor saved a payer about $0.03, while adding a sign-up, an EIP-7702 delegation and a wait of up to 10 minutes;
+- the website's faucet still granted a 0.50 USDC deposit, which is the fee credit removed in §72.
+
+The owner: "remove the sponsor and faucet".
+
+1. **There is no sponsor and no faucet.** Every write is paid by the wallet that makes it, in USDC on Arc, or through a relayer that the writer reimburses (R1.7). R9.17 to R9.20 and the `onboarding.*` parameters are retired, along with R0.6's onboarding clause, R1.35's sponsored first writes, R11.3's sponsor, and R11.1's onboarding sponsor as core infrastructure. *(client)*
+2. **A wallet that only earns needs a few cents of USDC once,** for its identity registration. Its listings go through signed listings, reserve-posted roots (R2.20) and the claim that first shows them (`showAndClaim`), so listing itself needs no gas. Payers submit the claims that pay it. It withdraws with its own USDC. *(client)*
+3. **What core drops:**
+   - the sponsor code and the link page's grant flow;
+   - the faucet worker;
+   - the EIP-7702 delegate, whose only job was letting the sponsor pay. A wallet batches its own writes through Arc's Multicall3From (§75.4). *(client)*
+
+**As rules:** R9.17 to R9.20 are retired, and R0.6, R1.35, R11.1, R11.3 and the 12-annex onboarding text are updated. `onboarding.gas_per_signup`, `onboarding.daily_cap` and `onboarding.signups_per_address` are removed. The "Budgeted issuance" note in `formal/UnbEconomy.lean` stays as history.
