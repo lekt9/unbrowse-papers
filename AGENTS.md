@@ -37,6 +37,18 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
 
+## Design for peers that don't all update
+
+Lewis, 31 October 2026: "we need to account for how this protocol is peer to peer with some on chain stuff to make it work ... may not be able to convince all to update if the peers are agreeing on the network design."
+
+The network is peer to peer. Only the contracts (bonds, claims, payouts, forfeits, the burn) are on chain, and everything else is a client rule that each peer runs, or doesn't. When you write or change a rule:
+
+- **Put it in the contract if it moves money or must hold against a peer that cheats.** Mark it *(contract)*.
+- **Make a client rule one that each peer gains by following.** If a peer could skip the rule and do better, as a payer could by ignoring a stake split and calling the best route, the rule doesn't hold. Move it on chain or drop it.
+- **Assume mixed versions.** Old and modified clients keep running. The spec section says what happens while some peers still run the old rule, and the network has to stay safe in that state.
+- **A contract change is a new deployment that peers move to by choice** (Settlement is immutable since core #94), so the move has to be worth it for them.
+- **Say which kind each rule is, and why a peer would follow it,** in the spec section that proposes it.
+
 ## Ask first
 
 - **The website** (`~/unbrowse-landing`, a separate repo): merging can deploy it. Push the branch and ask before merging or deploying.
