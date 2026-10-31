@@ -163,3 +163,27 @@ Every table above reproduces unchanged.
 The tables also have gated at 0%, 50% and 90%, and pool at 50%.
 
 Limits: demand doesn't grow with coverage, the build and copy costs are assumed, only capital-rich wallets copy, and 1-point differences in failed calls are seed noise (one extra random draw moved the gated figure by 1.1 points).
+
+## Who may stake: open, vouching and early shares (31 Oct; `run_coverage.py`)
+
+Owner, 31 Oct 2026: "why not just let them have more than needed and they cna compete based on proportion", then "this works because the hash computes must match details and people can vouch or that hash right - so if you used someones route before you can sort of invest in them", then "what if each route gets you more ownership of it the earlier you enter sort of like a token".
+
+- **open pool** (`pool_open`): any wallet may stake on any covered route, with no entry and no gate.
+- **vouch pool** (`vouch_lines`): a wallet may stake on a route only once it has paid for it `vouch_lines` times. It does so where a quarter of the pool over 180 days repays those fetches.
+- **early shares** (`early_k`): stake added when a route holds `S` mints `K·ln((K+S+x)/(K+S))` shares, the pool pays by shares, and builders stake first on their own routes.
+- **builders learn** (`adaptive_builders`): builders expect the pool share builders actually took last month, rather than a quarter.
+
+| | gated pool, 70% | open pool | vouch, 20 lines | vouch, 100 lines | early shares, K 50k |
+|---|---|---|---|---|---|
+| Routes covered (of 1,000), 20k calls/day | 895 | 710 | 895 | 895 | 649 |
+| UNB locked, 20k / 200k calls/day | 82.1M / 331.0M | 97.4M / 383.7M | 96.3M / 383.7M | 82.0M / 383.7M | 85.4M / 383.7M |
+| Fees to capital-rich wallets, 20k / 200k | 38.5% / 35.4% | 20.5% / 27.6% | 19.0% / 27.6% | 15.1% / 27.6% | 20.1% / 28.2% |
+| Builders' share of pools where outsiders stake, 20k | 8% | 1% | 1% | 1% | 1% |
+| Failed calls, 20k | 9.8% | 9.9% | 9.6% | 9.6% | 10.2% |
+
+1. **Vouching keeps the gated pool's coverage and locks more.** Capital-rich wallets no longer copy routes to qualify, so their share of fees halves at 20,000 calls a day. Outsiders skip low-traffic routes, where the fetches wouldn't repay, so builders still build them.
+2. **A fully open pool loses coverage at low volume.** Builders expect outsiders to take part of every new route's pool.
+3. **Early shares, as a log curve on the amount staked, don't help builders.** Capital-rich wallets stake so much more that a builder's cheap early shares are about 1% of the pool. Only weighting by time, or a ceiling on early shares per wallet, would favour early backers. Neither is modelled yet.
+4. At 200,000 calls a day every route repays a staker, so the open variants converge.
+
+**Limits:** what vouchers pay for their fetches is counted as their cost, but not as fees to the route's builder; the real builder gains it. Stake per route is a myopic best response.
