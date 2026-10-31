@@ -715,7 +715,7 @@ Mechanism & Problem & Why this design & Evidence \\
 \midrule
 \endhead
 Learning while browsing; calling the site directly & Agents browse slowly and each relearns the same site & The agent that meets a site learns it during its own task, so no crawler maps the web first; calls leave the caller's machine under its own session & Measured: 3.6$\times$ faster than browser automation; a median \$0.126 to learn a site \\
-Local first, sign in, switch on to earn & Crypto before value deters people & No account to start; sign-in brings a wallet holding USDC alone, its identity registered unseen; earning is a switch & Argument; embedded-wallet support on Arc to be checked \\
+Local first, sign in to use and earn, switch on to verify & Crypto before value deters people & No account to start; sign-in brings a wallet holding USDC alone, its identity registered unseen; routes list and earn by default; verifying is the one switch & Argument; embedded-wallet support on Arc to be checked \\
 Content identifiers & Anyone may serve a recipe, so a server could swap it & Recipes are named by hash and paid only if the bytes match the signed listing & Client rule; which bytes the hash covers is open \\
 Signed listings, roots, earliest credited & A copy could take the credit; a write per listing costs gas & One root covers many listings; the earliest root wins & Modelled: original builders kept 95.6\% of fees on copied routes \\
 Hash-keyed table and seeding & A hosted map can be shut down; unpaid peers share nothing & Anyone who paid may seed under the hash and earns the serving share & Modelled: 99.5\% of calls served, 99.0\% with half the entries dark \\

@@ -61,6 +61,6 @@ Every change is a branch from `staging` with one PR into `staging`. When the pro
 ## Writing rules
 
 - Plain words, short sentences, numbers with units, and built versus design labelled. No em dashes.
-- Never name Arc or Circle on the public site.
+- Arc may be named on the public site; never name Circle or the launch partner.
 - Explain UNB's value through its mechanism (stake, burn, fixed supply, use); no guaranteed returns or price targets.
 - A decision lands in `notes/unb-spec.md`, then in `protocol/`, then in any paper whose argument it changes, all in the same PR.

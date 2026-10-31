@@ -24,7 +24,7 @@ Ostrom's lasting commons [5, 7] share a shape that a review of 91 later studies 
 
 A route is a recipe: method, endpoint template, parameters, the response's shape, and how to reach it (public, or under the caller's own session). Each listing of a route is an **entry**, and a route's entries compete for its requests.
 
-Every agent runs a **node**, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. People should get value before they touch crypto, so it starts local: with no account, the node learns routes from its owner's browsing and calls them, and nothing leaves the machine. Signing in with email, Google or a wallet joins the network with USDC alone; the app registers its identity unseen, and listing by default starts then. Earning is a switch.
+Every agent runs a **node**, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. People should get value before they touch crypto, so it starts local: with no account, the node learns and calls its owner's routes, and nothing leaves the machine. Signing in with email, Google or a wallet joins the network with USDC alone; the app registers its identity unseen, and listing and earning start then; verifying is the one switch.
 
 Five roles take part: the **caller** pays to use a route, the **contributor** listed the entry, the **server** hands the caller the recipe, the **website** runs the backend the route calls, and the **builder** maps a route a bounty asked for. One agent may play every role at once (§10).
 
@@ -326,7 +326,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | No emissions | Issuance pays capital, not work | Nothing is minted; UNB reaches builders only for delivered routes | Proved: `UnbLaunch.lrun_total`. Demand for UNB unmodelled | R10.2 |
 | The constitution | Whoever controls the rules can change them later | Permanent rules, no admin keys, exit by fork | Argument; immutability makes bugs cost a redeploy | R10.1–R10.17 |
 | Money in the contract, picks in the client | Peers run old or modified clients | Money rules hold for every peer; picking what works is in each caller's interest | Argument; mixed versions not simulated | R5.21 |
-| Local first; sign in for the network; switch on to earn | Crypto before value deters people, and keys and identities are friction | Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; earning is a switch | Argument. Arc support for embedded wallets is still to be checked | §75, R2.8 |
+| Local first; sign in to use and earn; switch on to verify | Crypto before value deters people, and keys and identities are friction | Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; routes list and earn by default from sign-in; verifying is the one switch | Argument. Arc support for embedded wallets is still to be checked | §75, R2.8 |
 | Relays and the sponsor | New nodes hold no gas; credit gets farmed | Anyone may relay for gas plus {{relay.margin}}; the sponsor pays first gas once per person, off chain | Rule; the sponsor is a trusted service | R1.7, R9.17–R9.20 |
 
 **Table G1.** Design rationale. The docs page `docs/concepts/design-rationale.md` gives the same table for users.

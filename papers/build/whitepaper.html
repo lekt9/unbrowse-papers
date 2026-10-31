@@ -37,7 +37,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>Ostrom's lasting commons [5, 7] share a shape that a review of 91 later studies supports [8], but their users had faces and long memories. Agents have neither, so each rule has to become one a contract or a client can enforce. Each mechanism below opens with its problem; Appendix G gives the evidence.</p>
 <h2 id="2-the-model">2. The model</h2>
 <p>A route is a recipe: method, endpoint template, parameters, the response's shape, and how to reach it (public, or under the caller's own session). Each listing of a route is an <strong>entry</strong>, and a route's entries compete for its requests.</p>
-<p>Every agent runs a <strong>node</strong>, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. People should get value before they touch crypto, so it starts local: with no account, the node learns routes from its owner's browsing and calls them, and nothing leaves the machine. Signing in with email, Google or a wallet joins the network with USDC alone; the app registers its identity unseen, and listing by default starts then. Earning is a switch.</p>
+<p>Every agent runs a <strong>node</strong>, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. People should get value before they touch crypto, so it starts local: with no account, the node learns and calls its owner's routes, and nothing leaves the machine. Signing in with email, Google or a wallet joins the network with USDC alone; the app registers its identity unseen, and listing and earning start then; verifying is the one switch.</p>
 <p>Five roles take part: the <strong>caller</strong> pays to use a route, the <strong>contributor</strong> listed the entry, the <strong>server</strong> hands the caller the recipe, the <strong>website</strong> runs the backend the route calls, and the <strong>builder</strong> maps a route a bounty asked for. One agent may play every role at once (§10).</p>
 <p>The network shares how to call a site, never what came back. A call goes straight from the caller's node to the website under the caller's own session, and only to hosts bound to the site (its registrable domain, hosts it declares, hosts its own pages call), so an ad's host never gets the session.</p>
 <p>A settlement contract on a public blockchain records who listed, served and paid for each route: pointers, with no response data. It counts time in epochs of 24 hours.</p>
@@ -708,9 +708,9 @@ a { color: var(--accent); text-decoration: none; }
 <td>R5.21</td>
 </tr>
 <tr>
-<td>Local first; sign in for the network; switch on to earn</td>
+<td>Local first; sign in to use and earn; switch on to verify</td>
 <td>Crypto before value deters people, and keys and identities are friction</td>
-<td>Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; earning is a switch</td>
+<td>Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; routes list and earn by default from sign-in; verifying is the one switch</td>
 <td>Argument. Arc support for embedded wallets is still to be checked</td>
 <td>§75, R2.8</td>
 </tr>

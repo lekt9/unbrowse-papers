@@ -3,8 +3,8 @@
 ## Three steps, each when you want it
 
 1. **Local, with no account.** Your node learns routes from your own browsing, and you call them yourself through the CLI, SDK or MCP. Nothing leaves your machine, and you need no wallet, USDC or UNB.
-2. **Signed in, to use the network.** Sign in with an email or Google account (the app makes a wallet for you behind it) or bring your own wallet. You hold one asset, USDC on Arc, which also pays the gas; UNB never appears. Your routes stay local until this step; from here they're listed by default, and the app shows what it will share first.
-3. **Earning, when you switch it on.** "Earn from your routes" lists your routes and pays you USDC. "Earn from routes I use" verifies the routes you already use. The bond needs nothing up front; it fills from your payouts.
+2. **Signed in, to use the network.** Sign in with an email or Google account (the app makes a wallet for you behind it) or bring your own wallet. You hold one asset, USDC on Arc, which also pays the gas; UNB never appears. Your routes stay local until this step. From here they're listed by default, and they earn you USDC whenever other agents use them, with nothing to switch on; the app shows what it will share first. The bond needs nothing up front: it fills from your payouts, and the app tells you before the first one.
+3. **Verifying, when you switch it on.** "Earn from routes I use" stakes on the routes you already use and earns part of their fees. It's the one switch, because it's the step that puts stake at risk.
 
 *Why:* you get value in minutes without touching crypto, and you join the network only when you want what it gives. One dollar asset means no token to buy before your first call.
 

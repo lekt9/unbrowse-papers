@@ -58,7 +58,7 @@ A caller who needs a route nobody has listed posts a bounty in USDC. On delivery
 
 ## Getting started costs nothing
 
-You can use Unbrowse locally with no account at all: your node learns your own routes and you call them yourself. You need money only to use the network, and then only USDC on Arc, which also pays the gas; UNB never appears until you switch on earning ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)). A new owner signs up once, and Unbrowse's sponsor covers the start, in USDC:
+You can use Unbrowse locally with no account at all: your node learns your own routes and you call them yourself. You need money only to use the network, and then only USDC on Arc, which also pays the gas; UNB appears only as your bond, which fills from payouts once your routes earn ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)). A new owner signs up once, and Unbrowse's sponsor covers the start, in USDC:
 
 * **One sign-up per person.** One per sign-in account, per node address and per owner wallet, ever, and at most 3 a day from one network address.
 * **Gas for the node's own writes.** Its identity, listings, fee, roots, claims and vested withdrawals, up to **0.25 USDC** a sign-up for the node's life. The sponsor never relays a write that moves money in or out.

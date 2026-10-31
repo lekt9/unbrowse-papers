@@ -101,9 +101,9 @@
 
 **R1.35** A node is used in three steps, each taken only when its owner wants it:
 - **Local, with no account.** The node learns routes from its owner's own browsing (R2.8), and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine, and no wallet, USDC or UNB is needed.
-- **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet, or brings a wallet, and the app registers its identity (R1.13). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31), and the sponsor pays a new node's first writes (R9.20). UNB never appears. Routes learned before sign-in stay local (R2.8).
-- **Earning, switched on.** "Earn from your routes" lists routes and pays USDC. The bond needs nothing up front: it fills from withheld payouts (R6.8). Before the first payout the app says that part of each payout becomes UNB in the bond until the bond is full. "Earn from routes I use" turns on verifying by use (R6.35).
+- **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet, or brings a wallet, and the app registers its identity (R1.13). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31), and the sponsor pays a new node's first writes (R9.20). Routes learned before sign-in stay local (R2.8). From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them, with no switch. The bond needs nothing up front: it fills from withheld payouts (R6.8), and before the first payout the app says that part of each payout becomes UNB in the bond until the bond is full. Otherwise UNB never appears.
+- **Verifying, switched on.** "Earn from routes I use" turns on verifying by use (R6.35). It is the one switch, because it is the step that puts stake at risk (R6.31).
 
-*(client)* (spec §75.1 item 1)
+*(client)* (spec §75.1 items 1 and 2, §75.3)
 
 *Informative.* The public record shows that some wallet paid for a route, never which person stands behind an agent key. Grants and deposits come from one wallet, so payments by its agents can be linked to it (whitepaper §13).

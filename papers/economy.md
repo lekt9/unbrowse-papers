@@ -127,7 +127,7 @@ Unlocked supply is at most 670M UNB at launch, 800M from month {{vesting.lock_sh
 
 ## 13. Onboarding
 
-People should get value before they touch crypto, so use starts local, with no account, and signing in with an email, Google or a wallet joins the network with USDC alone; earning is a switch. Unbrowse, not the reserve, pays newcomers' first steps in USDC, since no contract can check one sign-up per person. The sponsor pays the gas of a new node's own writes up to {{onboarding.gas_per_signup}} for the node's life, never a write that moves money, within {{onboarding.daily_cap}} a day in all. The node pays route fees from its own deposit, without asking, up to {{agent.max_fetch}} a fetch.
+Value should come before crypto, so use starts local, with no account; signing in with email, Google or a wallet joins the network with USDC alone, and from then routes list and earn by default; verifying is the one switch. Unbrowse, not the reserve, pays newcomers' first steps in USDC, since no contract can check one sign-up per person. The sponsor pays the gas of a new node's own writes up to {{onboarding.gas_per_signup}} for the node's life, never a write that moves money, within {{onboarding.daily_cap}} a day in all. The node pays route fees from its deposit, unasked, up to {{agent.max_fetch}} a fetch.
 
 ## 14. The burn and the supply
 

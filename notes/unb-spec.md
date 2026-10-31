@@ -3684,7 +3684,7 @@ The owner, 31 Oct 2026: "how can we reduce friction of adoption? … can we do a
 1. **Three steps, each taken only when wanted.** *(client)*
    - **Local, with no account.** The node learns routes from its owner's own browsing, and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine. No wallet, USDC or UNB is needed.
    - **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet (Privy), or brings a wallet. The owner holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31), and the sponsor pays a new node's first writes (R9.20). UNB never appears.
-   - **Earning, by switching it on.** "Earn from your routes" lists routes and pays USDC. The bond needs nothing up front: it fills from withheld payouts (R6.8). The app says so before the first payout, because half of each payout becomes UNB in the bond until it is full. "Earn from routes I use" turns on verifying by use (§74).
+   - **Verifying, by switching it on.** "Earn from routes I use" turns on verifying by use (§74). It is the one switch (§75.3).
 2. **Routes stay local until the owner signs in.** A route learned before sign-in is never listed, because listing needs a wallet to sign it. From sign-in on, routes are listed by default (§72.1, R2.8). The app shows which routes it will share before the first listing, and the owner may keep any route private. *(client)*
 3. **The identity is created for the owner.** The owner's account is just a wallet: one the app creates behind an email or Google sign-in (Privy), or one the owner brings. The app registers that wallet's ERC-8004 identity automatically at sign-in, so the identity token, its `agentId` and the moved-identity rule (R1.14 to R1.16, R6.21) all stay. Correction, owner, 31 Oct 2026: "we want erc 8004, just not the identity of whatever non crypto stuff". The owner never names, registers, sees or manages an identity. *(contract, client)*
 4. **No key for the owner to manage.** The app creates a capped spending key under the wallet for its node at sign-in (R1.20 to R1.22), and renews and revokes it, so the node can pay without asking and a stolen node can spend only up to the cap and until expiry. The key is never shown. A wallet that signs every voucher itself, as an embedded wallet can, needs no such key. *(contract, client)*
@@ -3700,3 +3700,12 @@ To check:
 - whether Privy supports Arc and a card on-ramp to USDC on Arc;
 - that owners can export Privy keys;
 - whether paying USDC out to earners worldwide needs legal review.
+
+### 75.3 Earning from your own routes needs no switch (owner, 31 October 2026)
+
+Asked whether signing in lists and earns automatically, leaving "Earn from routes I use" as the only switch, or whether a route is listed and earns only when the owner switches earning on, the owner answered "a".
+- From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them.
+- The bond needs nothing up front: it fills from withheld payouts (R6.8), and the app says so before the first payout.
+- The one switch is "Earn from routes I use" (§74), because verifying is the step that puts stake at risk (R6.31).
+
+Written to R1.35, `docs/`, the papers, arXiv and the X draft.
