@@ -118,3 +118,46 @@ Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets olde
 
 Gaps-only exploration is the same as none: on a route with a working default, a better entrant never got the evidence to switch.
 
+
+## Stake that buys share (spec §71; `run_market.py`, `run_coverage.py`)
+
+```
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_market.py              # 22 scenarios x 6 seeds, about 2 min
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_coverage.py            # 10 scenarios x 6 seeds, about 3.5 min
+CALLS=200000 ~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_coverage.py
+```
+
+Three designs where stake buys share. In each, a wallet stakes what maximises its contributor fees minus a yearly cost of holding the UNB (`capital_cost`, 10% unless named), re-chosen every 30 epochs. It holds at least the bond, up to its capital.
+- **market:** each route's calls are split by wallets' stake. Picks read stake only.
+- **cap:** picks by results. A wallet's daily fee cap is `K_0 + h·F·S_a/ΣS`, and over the cap its calls go to the next-best entry with room.
+- **gated:** the default, chosen by results, keeps `incumbent_floor` of the calls. The rest is split by stake among entries within `delta` of the default's pass rate.
+- **pool (proposed, §71):** picks by results, so no call follows stake. The serving entry gets `incumbent_floor` of each contributor share, and the rest goes to a per-route pool. The pool is paid by the bond each wallet assigns to the route, counting only wallets with an entry there that has `pool_gate` passed lines. Stake per route is a Tullock best response.
+
+**Coverage** (`coverage=True`): 1,000 potential routes, and an uncovered route's calls go to the browser.
+- **Builders:** each month, a builder builds the most valuable uncovered route when 180 days of its fees, after what a copy would take, beat `build_cost` (2 USDC).
+- **Copiers:** capital-rich wallets copy a default when 180 days of the copy's fees beat `copy_cost` (0.2 USDC).
+
+Every table above reproduces unchanged.
+
+| 20,000 calls a day (`tables-coverage.md`) | R6.22 | market | cap | gated, 70% | **pool, 70%** | pool, 90% |
+|---|---|---|---|---|---|---|
+| Routes covered (of 1,000) | 895 | 316 | 895 | 654 | **895** | 895 |
+| Failed calls | 9.6% | 10.9% | 10.1% | 9.4% | **9.8%** | 9.5% |
+| Builders' fees on copied routes | none copied | 0% | none copied | 66% | **60%** | 75% |
+| UNB locked | 10.0M | 270.9M | 6.3M | 39.7M | **82.1M** | 29.4M |
+
+| 200,000 calls a day (`tables-coverage-200k.md`) | R6.22 | market | cap | gated, 70% | **pool, 70%** | pool, 90% |
+|---|---|---|---|---|---|---|
+| Routes covered (of 1,000) | 1,000 | 338 | 1,000 | 1,000 | **1,000** | 1,000 |
+| Builders' fees on copied routes | none copied | 0% | none copied | 63% | **63%** | 77% |
+| UNB locked | 9.7M | 377.3M | 6.6M | 327.6M | **331.0M** | 274.0M |
+
+1. **R6.22's demand for UNB is flat with usage.**
+2. **market:** copies win, so builders stop building.
+3. **cap:** the cap is never scarce, so nobody bids for stake.
+4. **gated:** UNB demand grows with usage, but at 20,000 calls a day it leaves low-traffic routes unbuilt, and it is a client rule that payers gain nothing by following.
+5. **pool, 70%:** R6.22's coverage and route quality, with locked UNB 8× R6.22 at 20,000 calls a day and 34× at 200,000. Settlement can enforce it.
+
+The tables also have gated at 0%, 50% and 90%, and pool at 50%.
+
+Limits: demand doesn't grow with coverage, the build and copy costs are assumed, only capital-rich wallets copy, and 1-point differences in failed calls are seed noise (one extra random draw moved the gated figure by 1.1 points).

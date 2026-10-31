@@ -35,7 +35,8 @@ BUILD = os.path.join(REPO, "protocol", "build")
 CALC = os.path.join(REPO, "calc", "params.toml")
 FORMAL = os.path.join(REPO, "formal")
 LEAN_NS = {"Unb": "UnbEconomy.lean", "UnbLaunch": "UnbLaunch.lean", "UnbSeats": "UnbSeats.lean",
-           "UnbDesign": "UnbDesign.lean", "UnbShare": "UnbShare.lean", "UnbContest": "UnbContest.lean"}
+           "UnbDesign": "UnbDesign.lean", "UnbShare": "UnbShare.lean", "UnbContest": "UnbContest.lean",
+           "UnbPool": "UnbPool.lean"}
 STATUSES = {"constant", "launch", "proposed", "open", "client"}
 UNITS = {"UNB", "USDC", "share", "count", "epochs", "months", "hours", "minutes", "blocks", "bps", "ratio", "text"}
 PH = re.compile(r"\{\{\s*([a-z0-9_.-]+)(?::([a-z]+))?\s*\}\}")
@@ -279,7 +280,7 @@ def check():
             errs.append(f"papers: {f} names unknown parameter {ex}")
         except ValueError as ex:
             errs.append(f"papers: {f}: {ex}")
-        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign)\.(?!lean\b)([A-Za-z_][\w']*)", open(os.path.join(pdir, f)).read()):
+        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign|UnbShare|UnbPool)\.(?!lean\b)([A-Za-z_][\w']*)", open(os.path.join(pdir, f)).read()):
             if not lean_defined(f"{m.group(1)}.{m.group(2)}"):
                 errs.append(f"lean: papers/{f} cites {m.group(1)}.{m.group(2)}, not defined in formal/")
     unused = sorted(set(P) - used)

@@ -96,8 +96,11 @@ min_mean_joins = { v = 20, unit = "count", status = "launch", since = "2026-10-2
 fraud_weight = { v = 10, unit = "count", status = "launch", since = "2026-10-24", src = "A18", lean = ["UnbLaunch.closePrice_mono_frauds"], desc = "each proven fraud counts as this many joins" }
 withheld_share = { v = 0.50, unit = "share", status = "constant", since = "2026-10-26", src = "§38.3", calc = "pledge.withheld_share", lean = ["Unb.withhold_pays_at_least_half"], desc = "share of each USDC claim withheld into the bond while short" }
 per_wallet  = { v = 1, unit = "count", status = "constant", since = "2026-10-24", src = "§33", desc = "bonds per wallet, covering all its keys and nodes" }
-share_multiple = { v = 1.0, unit = "ratio", status = "proposed", since = "2026-10-28", src = "§57", lean = ["UnbShare.target", "UnbShare.target_at_multiple"], desc = "m: a wallet's bond target is max(B_a, B_a·m·φ_a/φ̄), φ̄ the clean fees per filled bond; above one bond each, its share of the required stake is m times its share of clean fees (0.5 is the fallback if withholding slows growth)" }
 resize      = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§51.3", desc = "whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides" }
+
+[route_pool]
+entry_share = { v = 0.70, unit = "share", status = "proposed", since = "2026-10-31", src = "§71.1 item 3", lean = ["UnbPool.pool_split_conserves", "UnbPool.entry_share_at_least"], desc = "share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)" }
+gate        = { v = 20, unit = "count", status = "proposed", since = "2026-10-31", src = "§71.1 item 5", lean = ["UnbPool.ungated_earns_nothing"], desc = "passed lines claimed on a wallet's entry on a route before the wallet's stake there counts and earns from the route's pool (R6.27)" }
 
 [claims]
 vest        = { v = 14, unit = "epochs", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "capacity.vest_epochs", desc = "claims vest after this many epochs; vested earnings are never clawed back" }

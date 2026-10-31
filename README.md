@@ -1,6 +1,6 @@
 # Unbrowse papers
 
-> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once and live on Arc mainnet in its public pool (address not in this repo), is the bond a route lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. Holding it is how a wallet stakes; paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Allocation (spec §68): public pool 67% (proposed), rewards reserve 10% in the utility contract (it also pays builders), treasury 5% locked 3 months and 10% locked 6 months, team 8% locked 3 months, no airdrop. The team intends to buy up to 7% of supply at launch from disclosed wallets; that is insider UNB, not outside demand. A 4% trade tax to Unbrowse is proposed; whether it is the pool's 4% fee or on top of it is open. The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
+> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once and live on Arc mainnet in its public pool (address not in this repo), is the bond a route lister locks, the currency bounties pay builders in, and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. A lister stakes its bond on its own routes and earns part of their fees (spec §71); paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Allocation (spec §68): public pool 67% (proposed), rewards reserve 10% in the utility contract (it also pays builders), treasury 5% locked 3 months and 10% locked 6 months, team 8% locked 3 months, no airdrop. The team intends to buy up to 7% of supply at launch from disclosed wallets; that is insider UNB, not outside demand. A 4% trade tax to Unbrowse is proposed; whether it is the pool's 4% fee or on top of it is open. The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
 
 Unbrowse turns websites into API calls for agents. Each route is learned once in a browser, shared, and paid for per use in dollars. This repo holds the design: three short papers, the normative protocol spec, the proofs and simulations behind them, and the decision log.
 
@@ -10,7 +10,7 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 |---|---|---|
 | What it is, who pays, what UNB is for, the tokenomics and the risks | `papers/abstract.md`, *Unbrowse in one page* | 2 pages |
 | The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 15 pages, about 8 of them body (problem, model, mechanism, governance, threat model, evaluation, limits) |
-| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 15 pages, about 9 of them body |
+| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 16 pages, about 9 of them body |
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 14 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
 | The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | 22 pages |
@@ -22,7 +22,7 @@ The papers explain the protocol and take their numbers from `protocol/params.tom
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (351 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (367 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 
