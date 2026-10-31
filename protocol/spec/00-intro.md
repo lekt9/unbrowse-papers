@@ -1,6 +1,6 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68 and §70 (31 October 2026; §56 and §69 are proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §72 (31 October 2026; §56 and §69 are proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
@@ -14,6 +14,6 @@
 
 **R0.5** Text under a heading or paragraph marked *Informative* explains; it adds no rule.
 
-**R0.6** Amounts: payments, prices, deposits, claims, capacity, fee credit and the sponsor's onboarding are in USDC, counted in its smallest unit ({{fees.smallest_unit}}). Bonds, bounty payouts, forfeits and burns are in UNB. No rule converts between them, and no rule reads a price feed.
+**R0.6** Amounts: payments, prices, deposits, claims, capacity and the sponsor's onboarding are in USDC, counted in its smallest unit ({{fees.smallest_unit}}). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.
 
 **R0.7** Time: one epoch is {{time.epoch}}, counted in blocks.

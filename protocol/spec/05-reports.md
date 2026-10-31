@@ -9,7 +9,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 | Bad rating | A rating on a paid line judging that the use did not answer its intent. Where on `o_k` a rating becomes bad is not specified. |
 | Public route | A route whose call needs no sign-in, so a third party can re-run it. |
 | Verified person | A payer that holds a proof of personhood (for example World ID or Gitcoin Passport). Optional for every payer. |
-| Payer with a record | A payer with at least {{refund.min_lines:n}} paid lines over the last {{refund.window}} (`refund.min_lines`), with or without the free-failure cap (R4.20) as each rule says. The site and age counts of the old refund right were retired by spec §70. |
+| Payer with a record | A payer with at least {{refund.min_lines:n}} paid lines over the last {{refund.window}} (`refund.min_lines`). Each rule that uses it says whether the free-failure cap (R4.20) also applies. The site and age counts of the old refund right were retired by spec §70. |
 | Canary | A fetch of a public route whose response is known-good or known-bad, planted on purpose. |
 | Shape hash | A structural hash of a response: sorted path and type pairs, no values. |
 | Default entry | The entry a client picks for a route when no exploration pick applies. |
@@ -18,7 +18,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R5.1** Each paid use MAY carry one rating, signed by the payer's agent key and recorded as feedback in the ERC-8004 Reputation Registry. Its `feedbackHash` MUST commit to the receipt line it rates; `tag2` is the route identifier. Clients and index nodes MUST ignore feedback that has no claimed receipt line behind it, so every counted rating cost a detail fee. Whether `tag1` is `verdict` or `rating` is OPEN (owner). *(client)* (spec §25.4, §27.1; whitepaper §10)
 
-**R5.2** The reputation of entry `r` is `ρ_r = Σ_k w(j_k)·δ^(t−t_k)·o_k / Σ_k w(j_k)·δ^(t−t_k)` over the set `K_r` of its revealed ratings and failed lines, each bound to a claimed receipt line. `o_k ∈ [0, 1]` is the rating, and `0` for a failed line. `w(j) = g(age_j, spend_j, spread_j)`, where spread is the number of distinct routes and sites the payer has paid for; `g` is increasing in each argument and zero for a payer with no record. The weight function `g` ({{rating.payer_weight}}) and the decay `δ` per epoch ({{rating.decay}}) are OPEN (owner); the pilot fits them. An empty `K_r` is eligible for the exploration share on gaps. *(client)* (whitepaper A5; spec §27.1)
+**R5.2** The reputation of entry `r` is `ρ_r = Σ_k w(j_k)·δ^(t−t_k)·o_k / Σ_k w(j_k)·δ^(t−t_k)` over the set `K_r` of its revealed ratings and failed lines, each bound to a claimed receipt line. `o_k ∈ [0, 1]` is the rating, and `0` for a failed line. `w(j) = g(age_j, spend_j, spread_j)`, where spread is the number of distinct routes and sites the payer has paid for; `g` is increasing in each argument and zero for a payer with no record. The weight function `g` ({{rating.payer_weight}}) and the decay `δ` per epoch ({{rating.decay}}) are OPEN (owner); the pilot fits them. An entry with an empty `K_r` is unverified (R3.36) and eligible for exploration (R3.4). *(client)* (whitepaper A5; spec §27.1)
 
 **R5.3** A good rating on a paid line counts in shared reputation from any payer, weighted by `w(j)`. *(client)* (spec §29.1; whitepaper A5)
 
@@ -40,9 +40,9 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 
 **R5.10** A payer that misreports a canary (passes a known-bad response or fails a known-good one) has its `w(j)` cut and MAY be declined by servers and contributors that apply the gate (R4.27), for a period whose length ({{rating.canary_penalty}}) is OPEN (owner). *(client)* (spec §47.1; whitepaper A5)
 
-### 5.4 The refund gate, as it reads reports
+### 5.4 The false-fail gate, as it reads reports
 
-**R5.11** Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Servers and contributors that apply the gate MAY decline a payer whose estimate is above {{refund.false_fail_gate}}, or that misreported a canary within R5.10's period. The contract keeps only its free-failure cap ({{refund.max_fail_rate}}), which holds whatever the estimate says; the gate never grants free failures the contract would not. The cap itself is in the fees chapter (R4.20). *(client)* (spec §47.1; `UnbLaunch.backstop_whatever_estimate`, `UnbLaunch.gate_within_contract`, `UnbLaunch.over_tau_pays_on_fetch`)
+**R5.11** Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Servers and contributors that apply the gate MAY decline a payer whose estimate is above {{refund.false_fail_gate}}, or that misreported a canary within R5.10's period. The contract keeps only its free-failure cap ({{refund.max_fail_rate}}), which holds whatever the estimate says; the gate never grants free failures the contract would not. The cap itself is in the fees chapter (R4.20). *(client)* (spec §47.1; `UnbLaunch.fail_backstop_whatever_estimate`, `UnbLaunch.fail_gate_within_cap`, `UnbLaunch.fail_over_tau_pays`)
 
 ### 5.5 Rebuttal, declared faults and re-runs
 

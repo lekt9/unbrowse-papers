@@ -3498,8 +3498,214 @@ Adopted. Written to:
 - this log;
 - `protocol/params.toml` (`route_pool.*`; `bond.share_multiple` removed);
 - `protocol/spec/04-fees.md` (R4.5), `05-reports.md` (R5.21), `06-bond.md` (R6.3, R6.8 to R6.10, R6.13, R6.22 retired, R6.23, new §6.8 with R6.24 to R6.28), `10-constitution.md` (R10.6, R10.11, R10.16) and `11-launch.md` (R11.9);
-- `formal/UnbPool.lean` (16 theorems; 367 in all), `formal/run_mc.sh`, `formal/README.md`;
+- `formal/UnbPool.lean` (18 theorems; 372 in all, with 3 added to `UnbLaunch.lean` for the false-fail gate on the free-failure cap), `formal/run_mc.sh`, `formal/README.md`;
 - the papers, `docs/`, arXiv, the X draft and README;
 - `sim/stake-share-2026-10-28/`.
 
 unbrowse-core: Settlement and `Bond.sol` (per-route stake, the accumulator, the gate and warm-up; the R6.22 target removed).
+
+## 72. Decisions from the 30 October core sessions, carried into the spec; drift sweep (owner, 2026-10-30 and 31; adopted)
+
+A sweep of the owner's unbrowse-core sessions found three decisions made after §70 that the spec didn't record. The quotes are from those sessions.
+
+1. **The fee credit is removed.** On 30 Oct 2026 the owner was asked to keep unbrowse-core #96's 0.50 USDC credit or drop it. On the trial credit, at 18:25 UTC: "remove it whos idea was this anyway". At 22:44 UTC: "remove entirely". The sponsor grants no credit. R3.35, R9.21 and R9.22 are removed; R9.18's cap covers gas only; `onboarding.credit_per_signup` is removed; the credit clauses of R0.6, R10.11 and R10.17 go; and the receipt line loses its `credit` field (R3.14). `Unb.credit_pays_nobody` and `Unb.credit_farming_gains_nothing` stay as history. unbrowse-core already removed the credit (#105).
+2. **Network fees are paid without asking.** At 04:58 UTC the owner wrote: "no remove this need for approval it should just spend autonomously whatever usdc for the detail with the user being able to set the max theyre willing to spend on fetch on cli routed via sdk and ui". R1.31 now has the node pay route fees, skill calls and execute prices from the deposit without confirmation, each at most `agent.max_fetch` (0.05 USDC, the core default, set in the CLI, SDK or app). Confirmation stays for other payments over `agent.confirm_over`, such as a site's checkout, and for unreadable amounts, signed-in data moving to another site, and a first account, as unbrowse-core does today (OPEN for the owner to confirm).
+3. **Provider records last an hour.** At 18:28 UTC the owner approved the offline-nodes plan ("yes"), which changed R7.18. A provider record is valid for 1 hour and re-announced every 20 minutes, and a node shutting down publishes a signed goodbye (`serving.provider_record`, `serving.provider_refresh`). unbrowse-core is built this way.
+
+Also from the sweep, inside decisions already made:
+- **The route pool:** a wallet that leaves stops its stake counting; a failed line beyond the free-failure cap, which pays as a passed line, is split into the pool too but never counts toward the gate; pool earnings become claims when collected and vest from then; capacity counts the contributor share of the lines a wallet's entries served (R6.12, R6.25 to R6.27).
+- **Proofs:** the false-fail gate is re-proved on the free-failure cap (`UnbLaunch.fail_gate_within_cap`, `fail_backstop_whatever_estimate`, `fail_over_tau_pays`); R4.29 and R5.11 cited the refund-right gate. R6.10 cites base-price lemmas (`UnbPool.wave_never_raises_base`, `fall_lowers_fill`) instead of the retired target's. 372 theorems in all.
+- **Rule fixes:** R4.3 (the serving share on a failed line beyond the cap), R4.10 (the contributor share is split under R6.25), R5.2 (exploration on every intent), R6.1 (a host needs no bond, R7.3), R9.20 (no retired "holds"; listing roots, not listings), R10.11 (capacity is a client rule; the contract's partner, bounty, escrow and builders-release constants are redeploy-only), parameter descriptions that still named the refund right or the reserve's onboarding, and cross-references (R3.13, R5.2, R9.14–R9.16).
+
+OPEN for the owner (Annex C):
+- which writes the sponsor pays (R9.20, all of a node's own writes up to 0.25 USDC, against core's first three writes including the first deposit);
+- whether a mainnet pilot can meet the outside-wallet gate (R11.3 against R11.8(a));
+- the refund-the-payers alternative in R6.16 against the permanent burn of R6.17 and R10.10;
+- whether a lent partner bond may be staked on routes (R9.24, R10.9);
+- the pool fee of R9.28 on a pool the protocol doesn't control;
+- which clock (genesis or the network's opening) phase 1, the second reviewer group and the locks run on;
+- whether the route pool joins R11.8(c)'s legal-opinion gate.
+
+### 72.1 The owner's answers (31 October 2026)
+
+Owner, 31 Oct 2026, on the open items above: "we dont need 50 ouotside wallets and stuff remove that … 6 yeah forbid … name arc no argus. list by default".
+- **The outside-wallet gate is removed.** R11.8(a), 50 distinct outside wallets paying in one month of the pilot, and `launch.gate_payers` go. The network opens on three gates: the audit, the legal opinion and the pilot measures. This also settles the conflict with a mainnet pilot that holds only named operators' funds (R11.3).
+- **Lent UNB can't be staked on routes** (R6.24): the reserve never matches earnings (R10.9).
+- **Arc may be named** in the papers and docs; Argus, the launch partner, never is (`papers/README.md`).
+- **Routes are listed by default**, including those learned from the owner's own browsing, as R2.8, R2.13 and R2.14a already say. unbrowse-core keeps them private today (`store.rs`, `yours`) and follows.
+- **Not pursued:** which clock phase 1, the second reviewer group and the locks run on.
+- **Still open:** the sponsor's scope (R9.20), confirmations for checkouts and the like (R1.31), the refund-the-payers alternative for forfeited USDC (R6.16), the pool fee on the outside pool (R9.28), and whether the route pool joins the legal-opinion gate.
+
+### 72.2 Approvals, the pool fee and the legal opinion (owner, 31 October 2026)
+
+Owner: "approvals should be handled agent side. pool fee is 4% as public pool no need legal opinion".
+- **Approvals are the agent's.** The node asks its owner for no confirmation. The agent decides what to ask its user, and the node pays within the key's caps and `agent.max_fetch` (R1.31). R1.32 and `agent.confirm_over` and `agent.confirm_timeout` are removed. unbrowse-core's node-app confirmations for checkouts follow.
+- **The pool fee is the public pool's 4%** (R9.28), its own term, not a protocol rule. The step to 3% at 20,000 daily agents (`pool.fee_later`, `pool.fee_later_agents`) is removed.
+- **No legal opinion for the route pool.** The route pool and the pool fee leave R11.9's list, and the papers drop the legal-opinion caveat on the pool.
+
+## 73. Verifiers earn the route pool; delegation replaces partner bonds; backing fraud costs the route's collateral (owner, 2026-10-31; adopted; amends §71, rewrites R6.16, R6.17 and R10.10, retires R9.24 to R9.26)
+
+The owner, 31 Oct 2026, on §71's open pool and a builder head start: "it feels unnatural if you enforce 2 - there has to be a more free market way - find parallels in real world systems or nature". Then: "what if we broke down contributors to verifiers and contributors? original indexer always get their share but can also be a verifier that gets more of the share shared amongst all verifiers?", "this makes delegated staking more natural and we can remove the other implementation of it right", "people vote on routes and review by verifying", and "opportunity cost flows routes verifiers to more important routes in a free market if it's stale or worse punishment for fraud - we can punish entire wallets for those who back fraud". Adopted: "let's do it. all but whole wallet slashing - just all collateral backing the route and harm their agent identity that affects other routes".
+
+Every money rule below is in the contract. No client rule is added: picks stay by results (R5.17) and read neither stake nor marks (R5.21), so a peer on any client version picks as before. A check is an ordinary paid fetch, which any client can make. Peers that don't run verifier software just don't verify.
+
+### 73.1 Adopted
+
+1. **Contributors and verifiers.** The serving entry's wallet keeps its 70% of the contributor share (R6.25, unchanged). The route's 30% pool is paid to the route's *verifiers*: wallets whose stake on the route counts because they keep checking it (item 3). A builder verifies its own route by serving it, so it earns its 70% and a part of the pool. *(contract)*
+2. **Anyone may stake on any route.** A wallet with a bond MAY assign it, own and delegated, to any route, entry or not (R6.24). §71's gate of 20 passed lines (`route_pool.gate`) retires, and checks replace it. *(contract)*
+3. **Stake counts while the wallet verifies.** A wallet's stake on a route counts in `Σ_r` only while, in the last `route_pool.check_every` epochs (4, proposed), either:
+   - its live entry on the route served a claimed passed line; or
+   - it paid for a passed detail line on the route (a *check*) that has been claimed.
+   Stake added counts from the next epoch close, as in §71. Stake whose last check is older than the window *lapses*: it leaves `Σ_r` at that epoch close and earns nothing after it. The contract keeps this exact in O(1), with each wallet's stake bucketed by the epoch it lapses in and one snapshot of `acc_r` per route per epoch. Stale or broken routes lose their verifiers: a failed check within the free-failure cap never reaches the chain (R4.20), and the pool of a route nobody calls is empty. *(contract)*
+4. **A payer may claim its own check.** A payee could keep a verifier out by never claiming its check lines. So the payer MAY submit its own line, with its voucher and proof (`check`), which claims it for the payees exactly as R3.22. The contract pays the line's full split (R4.1), so a check costs the checker the price and pays the route. *(contract)*
+5. **Delegation.** Any address MAY delegate UNB to a bonded wallet and receive shares of that wallet's delegated stake. Undelegating waits `claims.unbond`, like leaving a bond.
+   - Delegated UNB counts in the wallet's filled bond `S_a`, the join bond included. The wallet may assign it to routes.
+   - The wallet publishes a commission `κ`. Delegators are paid `1 − κ` of the wallet's pool earnings, in proportion of delegated to total bond. A change of `κ` takes effect after `claims.unbond`.
+   - Delegators earn nothing from the wallet's entry share. Their UNB shares the wallet's forfeits pro rata (items 6 and 7).
+   - The reserve never delegates (R10.9).
+
+   This replaces partner bonds. The market sponsors indexers, and the sponsor carries the risk. R9.24 to R9.26 and `partner.*` retire, along with the "lent UNB can't be staked" clause of R6.24 and §72.1. *(contract)*
+6. **The fraudster.** A fraud proof (R6.15) forfeits the fraudster's whole bond, the UNB delegated to it included, and every claim still vesting (R6.16, unchanged). Of the fraudster's own forfeited bond, `fraud.reporter_share` (25%, proposed) is paid in UNB to the wallet that submitted the proof. The rest, and everything else forfeited, is burned. This reverses "Nobody is paid for proving fraud" (§33.2, §49.1). *(contract)*
+7. **The backers.** A fraud proof about an entry on route `r` also forfeits and burns all collateral backing `r`. That is every wallet's stake on `r` at the proof, own and delegated, plus stake taken off `r` in the `claims.unbond` epochs before it. The proof's submitter keeps its own stake on `r`. A backer's bond and its stake on other routes are untouched: no wallet is slashed whole. *(contract)*
+8. **The mark.** Each wallet whose stake item 7 forfeits gets a mark on its identity for `fraud.mark_epochs` (90, proposed). While marked, the wallet's pool earnings on every route, its delegators' part included, are burned when collected instead of paid. The mark and the count of marks stay public on the identity. Delegators and clients may read them, and picks don't (R5.21). *(contract)*
+9. **Self-reporting never pays.** The reporter's share comes only from the fraudster's own bond, and is under all of it. So a fraudster that proves its own fraud from another wallet loses at least `1 − fraud.reporter_share` of its bond. Everything taken from backers is burned, so nobody gains from burning backers' stake. *(contract)*
+
+**As rules:**
+- R6.24 is reworded (any route; own and delegated; the partner clause goes).
+- R6.27 is rewritten: checks replace the gate.
+- New: R6.29 (the payer's check), R6.30 (delegation), R6.31 (backing forfeit), R6.32 (no self-report gain), R6.33 (the mark).
+- Rewritten: R6.16 (the reporter's share), R6.17 and R10.10 (what is forfeited is burned, except the reporter's share of the fraudster's own bond).
+- R9.24 to R9.26 retire, and R1.9, R9.14, the supply table, R10.11 and R11.3 drop partner bonds.
+- Parameters: `route_pool.check_every` (4 epochs), `fraud.reporter_share` (0.25) and `fraud.mark_epochs` (90 epochs) are new, all proposed. `route_pool.gate` and `partner.*` are removed.
+
+### 73.2 Evidence
+
+`sim/stake-share-2026-10-28/run_verify.py` and `tables-verify.md` (6 seeds, assumed inputs as §71.2). The serving entry keeps 70%. A check is one paid fetch, and its fee to the route isn't counted, which is conservative for builders.
+
+| At 20k calls/day | gate (§71) | open pool | 1 fetch + 180-epoch head start | **verifiers, a check every 4 days** | verifiers, 1 check/day |
+|---|---|---|---|---|---|
+| Routes covered (of 1,000) | 895 | 710 | 895 | **895** | 895 |
+| UNB locked | 82.1M | 97.4M | 102.1M | **78.3M** | 65.1M |
+| Fees to capital-rich wallets | 38.5% | 20.5% | 21.4% | **19.2%** | 16.9% |
+| Builders' share of pools with outside stake | 8% | 1% | 1% | **10%** | 12% |
+
+- **Coverage without a clock.** A quiet route's pool can't pay for checks, so outside stake stays off it and the builder keeps the whole contributor share. Verifiers go where the fees are.
+- **Check costs at scale.** At 200k calls a day every design covers all 1,000 routes. A check every 4 days costs 35% of contributor fees, against 6–9% for the designs without checks, and daily checks 82%. Checks have to stay rare, which is why `check_every` is 4 epochs.
+- **Not modelled:** delegation, fraud and marks. Their bounds are proved instead (`formal/UnbVerify.lean`).
+
+### 73.3 Costs and open items
+
+1. **The check frequency** trades coverage against cost (73.2). The pilot measures it.
+2. **Griefing.** A wallet can list a route, attract backers and commit fraud on purpose, burning their stake on that route. It loses at least three quarters of its own bond (item 9). The backers lose at most their stake on that route: the backing the owner chose to put at risk.
+3. **Yield.** Delegators earn from verifiers' pool earnings. §72.2 needs no legal opinion for the route pool; the papers say delegation is paid only from route fees, never from issuance.
+4. **Contract surface:** lapse buckets, per-epoch accumulator snapshots, the delegation vault, backing forfeits and marks. Settlement has 555 bytes of headroom, so check recording rides the existing claim call into RouteStakes.
+
+### 73.4 Propagation
+
+Written to this log; `protocol/params.toml`; `protocol/spec/01-accounts.md`, `06-bond.md`, `09-supply.md`, `10-constitution.md` and `11-launch.md`; `formal/UnbVerify.lean`, `formal/run_mc.sh` and `formal/README.md`; the papers, `docs/`, arXiv, the X draft and README; `sim/stake-share-2026-10-28/`. unbrowse-core: RouteStakes and Settlement (checks, lapses, delegation, backing forfeits, the reporter's share, marks).
+
+### 73.5 Red-team amendments (owner, 31 October 2026; adopted)
+
+Two independent red-team passes on §73.1 found a free route-wide burn and three other high-severity attacks. The owner was asked to adopt the fixes below, a vote that can only lower a penalty, and cooling for stake taken off a route, and answered "yes". Values are proposed; the owner confirms them.
+
+| Attack on §73.1 | Cost | Fix |
+|---|---|---|
+| A fresh wallet lists an entry on a busy route, equivocates and reports itself: every backer's stake on the route burns (about 10–17M UNB on the top route at 20k calls a day) and every backer is marked (R6.8, R6.11: an unpaid wallet has no bond) | gas | 1 |
+| A wallet checks its own entry at USDC's smallest unit (R3.30): its stake counts for gas, and the pool reverts to the open pool (710 routes against 895) | gas | 2 |
+| A bot copies a pending fraud proof and takes the reporter's share and the submitter's exemption | gas | 3 |
+| A node bug, a stolen key or an old client that doesn't scan for secrets burns every backer of the routes it serves | none | 4, 6 |
+| The builder's server refuses bodies to every payer staked on its route, so their checks lapse and the builder keeps the pool | a few cents | 5 |
+
+1. **Backers answer for what they reviewed, up to the fraudster's own stake.** R6.31 forfeits a wallet's stake on `r` only if one of its checks in the `route_pool.check_every` epochs before the fraud went through the fraudulent entry. It takes the stake the wallet had on `r` at the fraud's epoch; cooling keeps that stake reachable (item 7). The total taken from backers is at most `fraud.backing_cap` (10, proposed) times the fraudster's own forfeited bond, taken pro rata. A fraudster with nothing filled burns nobody else's stake. The proof's submitter is no longer exempt. Only the backers whose stake is taken are marked (R6.33). *(contract)*
+2. **A check pays someone else, at the listed price.** A check counts only if it pays an entry of another identity at the price in that entry's signed listing, which the claim carries (R3.22). Serving counts as verifying only for passed lines paid by another identity. *(contract)*
+3. **Proofs are committed, then revealed.** A submitter commits `hash(proof, submitter, salt)` and reveals it after `fraud.reveal_delay` (1 epoch, proposed) and within `claims.vest`; an unrevealed commitment is void. The earliest commitment revealed in its window wins the reporter's share. A revealed proof doesn't need its commitment to forfeit the fraudster: without one, the share is burned. *(contract)*
+4. **Accidents don't burn backers.**
+   - A published body that contains a credential (R6.15(b)) forfeits only the leaker's bond, as in R6.16. It takes no backer's stake and marks nobody.
+   - An equivocation (R6.15(a)) takes no backer's stake and marks nobody if, before any proof was committed, the contributor had marked that version broken itself (R5.14), or if the vote of item 6 finds it accidental.
+   - The fraudster's own bond is forfeited in every case. *(contract)*
+5. **A check may come from a fresh payer wallet.** The staker links a payer wallet to itself only when it submits the check (`check` carries the staker's signature over the payer). So a server can't tell a verifier from any other payer when it serves. *(contract)*
+6. **A vote can only lower a penalty.** After an equivocation proof that takes backers' stake, that stake is frozen, not burned, and the marks wait, for `fraud.vote_epochs` (7, proposed). Jurors vote on whether the equivocation was accidental.
+   - **Who may vote:** wallets whose filled bond has been at least their base price for `fraud.juror_epochs` (90, proposed), with no mark, no stake or entry on `r`, and claimed passed lines from at least `fraud.juror_payers` (10, proposed) distinct payers. Each identity owner has one vote (R6.21).
+   - **How:** jurors commit `hash(vote, juror, salt)` in the first half of the vote and reveal in the second half. The salt stops anyone guessing a yes-or-no vote by hashing both answers, and a vote not revealed in time doesn't count.
+   - **If at least `fraud.quorum` (20, proposed) votes are revealed and a majority finds it accidental,** the backers' stake is released and nobody is marked.
+   - **Otherwise** the burn and marks stand.
+   - **What it never touches:** the fraudster's own bond is forfeited either way. A vote never convicts, and never forfeits or marks anyone a proof didn't. A bought jury can only spare backers.
+
+   R6.17 and R10.10 are reworded so that only a fraud proof forfeits, and a vote may only release what a proof froze. *(contract)*
+7. **Stake taken off a route cools.** It earns nothing for `claims.unbond`, a fraud on that route committed while it was there still reaches it, and then it may be assigned again. This replaces §71's free moves between routes. Lapsed stake counts again from the epoch close after a later check. *(contract)*
+
+**As rules:**
+- R6.16 gains commit and reveal, with no submitter exemption.
+- R6.24 gains cooling.
+- R6.27 and R6.29 gain the other-identity, listed-price and fresh-payer rules.
+- R6.31 is scoped to the fraudulent entry and capped, credential leaks are exempt, and a contributor's own retraction spares backers.
+- New R6.34 is the accident vote.
+- R6.17 and R10.10 are reworded.
+- New parameters, all proposed: `fraud.backing_cap`, `fraud.reveal_delay`, `fraud.vote_epochs`, `fraud.juror_epochs`, `fraud.juror_payers` and `fraud.quorum`.
+
+## 74. Verifying by use: the node stakes where its agent pays (owner, 2026-10-31; adopted, client)
+
+The owner, 31 Oct 2026: "can we make it so that it does verification automatically if the routes they use work or make ease of adoption and vouching based on how often they use it programmatically done".
+
+The contract already counts ordinary use. A passed detail line that pays another identity's entry its listed price is a check (R6.27, R6.29), and the line names the recipe's hash (R2.4, R7.19). So an agent that uses a route and finds it working has verified it. What a wallet lacks is stake on the routes it uses, and a check inside every window. Both are node behaviour. No contract rule changes, so a peer that doesn't run this loses nothing and harms nobody.
+
+### 74.1 Adopted
+
+1. **Earn from routes I use.** It is one setting in the CLI, SDK and app (`agent.auto_stake`, a UNB budget; 0 turns it off). The node assigns that much of its wallet's bond across the routes its agent paid for in the last `route_pool.check_every`, weighted by paid passed uses, and rebalances at each epoch close. A route the agent stops using drops out, and its stake cools (R6.24). *(client)*
+2. **Use is the vouch.** Weighting by paid uses means a wallet backs what it relies on, and every vote costs a real payment at the listed price. Its rebate from the pool is under the price (R6.28), so voting with fake use still loses money. *(client)*
+3. **Keep-alive.** A cached recipe isn't fetched again (R3.12), so a route in heavy use can still go a window without a paid line. Before staked stake would lapse, the node pays one refresh fetch, but only if the stake's expected pool take over the next window beats the price. Otherwise it lets the stake lapse and moves it. *(client)*
+4. **Self-submit.** If a check line is still unclaimed near the end of the window, the node submits it itself with `check` (R6.29). *(client)*
+5. **The agent may pick routes itself.** The owner, 31 Oct 2026: "they can also agentically pick routes to bond/stake and verify on". The node offers the agent the listed routes ranked by expected pool take per UNB, less the cost of checks. The agent may stake on routes it doesn't use and check them, within the same budget and at most `agent.check_budget` of check fetches an epoch (0.10 USDC, client). It chooses the entries it checks through, because those are the entries it answers for (R6.31). This is §73's market done by an agent: stake moves to routes whose pools pay for checks and leaves stale ones. *(client)*
+6. **The risk shows.** Auto-staked stake is backing: a fraud proof on an entry the agent checked through can take it, up to the cap (R6.31), and mark the wallet (R6.33). The setting shows that before it is turned on, and the node lists the routes and entries it currently backs. *(client)*
+
+**As rules:** new R6.35 (client); new parameters `agent.auto_stake` (client, 0 by default) and `agent.check_budget` (client, 0.10 USDC an epoch).
+
+### 74.2 Open (owner)
+
+- **On by default?** Auto-staking puts the bond at risk for entries the agent used, so it is off by default until the owner decides.
+- **Payers without UNB.** Staking needs a bond. A payer that holds only USDC can top up a bond (R6.23) or delegate (R6.30). Turning a share of spend into stake automatically would change token flow, so it is the owner's decision with steefpls.
+- **Stake backed by use, in the contract.** Capping a wallet's counted stake on a route by its own paid uses there would make every staker a user. It isn't modelled; the simulation would come first.
+
+### 74.3 Terms (owner, 31 October 2026; adopted)
+
+The owner asked whether "bonding" or "staking" is the better term now, and agreed ("sounds good") to keep both, each with one meaning, plus a verb for product copy:
+- **Bond:** the UNB a listing wallet locks behind its identity. It is the floor that prices a new identity, and what a fraud proof takes.
+- **Stake:** the part of the bond put on a route. It earns from that route's pool and backs it.
+- **Verify:** the activity, and the word product copy uses: "Verify routes, earn their fees", never "stake to earn" or "staking rewards". Verifiers are paid for checking, from route fees, never from issuance.
+
+Code and contract names (`bond.*`, `Bond.sol`, `stakeOn`) stay as they are. Written to `protocol/spec/06-bond.md` (a terms note), `docs/` and the landing site.
+
+## 75. Adoption without friction: local first, sign in to use the network, switch on to earn; identity and keys created for the owner (owner, 2026-10-31; adopted)
+
+The owner, 31 Oct 2026: "how can we reduce friction of adoption? … can we do a web2 facing interface with privy and making UNB just technology - and if they wanna make money they can turn on? by default we can explain that they already learn their own routes via their browser etc and can use their own apis for themselves without joining the network". Asked how local routes square with "list by default" (§72.1): "stay local until signs in - also remove the need for any identity of a key, its just your wallet or your privy email".
+
+### 75.1 Adopted
+
+1. **Three steps, each taken only when wanted.** *(client)*
+   - **Local, with no account.** The node learns routes from its owner's own browsing, and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine. No wallet, USDC or UNB is needed.
+   - **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet (Privy), or brings a wallet. The owner holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31), and the sponsor pays a new node's first writes (R9.20). UNB never appears.
+   - **Verifying, by switching it on.** "Earn from routes I use" turns on verifying by use (§74). It is the one switch (§75.3).
+2. **Routes stay local until the owner signs in.** A route learned before sign-in is never listed, because listing needs a wallet to sign it. From sign-in on, routes are listed by default (§72.1, R2.8). The app shows which routes it will share before the first listing, and the owner may keep any route private. *(client)*
+3. **The identity is created for the owner.** The owner's account is just a wallet: one the app creates behind an email or Google sign-in (Privy), or one the owner brings. The app registers that wallet's ERC-8004 identity automatically at sign-in, so the identity token, its `agentId` and the moved-identity rule (R1.14 to R1.16, R6.21) all stay. Correction, owner, 31 Oct 2026: "we want erc 8004, just not the identity of whatever non crypto stuff". The owner never names, registers, sees or manages an identity. *(contract, client)*
+4. **No key for the owner to manage.** The app creates a capped spending key under the wallet for its node at sign-in (R1.20 to R1.22), and renews and revokes it, so the node can pay without asking and a stolen node can spend only up to the cap and until expiry. The key is never shown. A wallet that signs every voucher itself, as an embedded wallet can, needs no such key. *(contract, client)*
+
+**As rules:**
+- A new client rule in chapter 1 sets out the three steps and keeps routes local until sign-in.
+- R1.13, R1.14, R1.20 and R1.23: the app creates the identity and the spending key automatically, and shows the owner neither.
+- R2.8 and R2.13 gain listing from sign-in on.
+
+### 75.2 Open items
+
+To check:
+- whether Privy supports Arc and a card on-ramp to USDC on Arc;
+- that owners can export Privy keys;
+- whether paying USDC out to earners worldwide needs legal review.
+
+### 75.3 Earning from your own routes needs no switch (owner, 31 October 2026)
+
+Asked whether signing in lists and earns automatically, leaving "Earn from routes I use" as the only switch, or whether a route is listed and earns only when the owner switches earning on, the owner answered "a".
+- From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them.
+- The bond needs nothing up front: it fills from withheld payouts (R6.8), and the app says so before the first payout.
+- The one switch is "Earn from routes I use" (§74), because verifying is the step that puts stake at risk (R6.31).
+
+Written to R1.35, `docs/`, the papers, arXiv and the X draft.

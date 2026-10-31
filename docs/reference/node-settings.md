@@ -15,7 +15,7 @@ Settings live in `~/.unbrowse/settings.json` and are changed in the app's **Sett
 | `auto_update` | on | Fetch newer releases and restart into them (a release build only). See [Updates](../guides/updates.md). |
 | `share_routes` | `used` | Routes are shared by default. Which routes the node lists on the network by itself: `used` (routes that passed on 3 different days or 5 times; at most 5 listings a day), `all` (every route once it has run successfully; at most 20 a day) or `off`. Turning it off delists nothing. `list_per_day` overrides the daily number. |
 | `peer_network` | on | Whether the node advertises itself and joins the peer network. |
-| `light` | off | Light mode: the node only asks the peer network. It answers no lookups and seeds no body it fetched, but still serves the routes it lists itself. |
+| `light` | off | Light mode: the node searches, pays and learns, but serves nothing for others. It answers no lookups and serves no route body, not even for routes it lists itself. |
 | `passkeys` / `passkeys_never` | on / — | Whether the vault keeps website passkeys and signs in with them, and the sites it never uses one on. |
 | `chain` | build's default | The chain the node runs on: `devnet` (its own Anvil) or a live network by name. |
 | `max_fetch_usdc` | 0.05 | The most the node pays, in USDC, to fetch one route another contributor lists. A dearer entry is passed over. Agents spend up to it on their own, with nothing to approve. 0: only free entries and the node's own routes. |

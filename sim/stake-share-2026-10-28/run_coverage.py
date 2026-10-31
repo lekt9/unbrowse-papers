@@ -22,7 +22,7 @@ def P(**kw):
 
 
 SCENARIOS = {
-    "R6.22 (adopted)": P(design="backs", reference="bonded"),
+    "R6.22 (retired by §71)": P(design="backs", reference="bonded"),
     "stake splits calls": P(design="market"),
     "fee cap": P(design="cap"),
     "gated, no floor": P(design="gated"),
@@ -32,6 +32,16 @@ SCENARIOS = {
     "fee pool, server keeps 70%": P(design="pool", incumbent_floor=0.7),
     "fee pool, server keeps 50%": P(design="pool", incumbent_floor=0.5),
     "fee pool, server keeps 90%": P(design="pool", incumbent_floor=0.9),
+    "open pool, server keeps 70%": P(design="pool", incumbent_floor=0.7, pool_open=True),
+    "open pool, server keeps 90%": P(design="pool", incumbent_floor=0.9, pool_open=True),
+    "open pool, 70%, no capitalists": P(design="pool", incumbent_floor=0.7, pool_open=True, capitalists=0.0),
+    "fee pool, 70%, no capitalists": P(design="pool", incumbent_floor=0.7, capitalists=0.0),
+    "vouch pool, 70%, 20 paid lines": P(design="pool", incumbent_floor=0.7, pool_open=True, vouch_lines=20),
+    "vouch pool, 70%, 100 paid lines": P(design="pool", incumbent_floor=0.7, pool_open=True, vouch_lines=100),
+    "open pool, 70%, builders learn": P(design="pool", incumbent_floor=0.7, pool_open=True, adaptive_builders=True),
+    "early shares, open, 70%, K 50k": P(design="pool", incumbent_floor=0.7, pool_open=True, adaptive_builders=True, early_k=50_000),
+    "early shares, open, 70%, K 500k": P(design="pool", incumbent_floor=0.7, pool_open=True, adaptive_builders=True, early_k=500_000),
+    "early shares, gated, 70%, K 50k": P(design="pool", incumbent_floor=0.7, adaptive_builders=True, early_k=50_000),
 }
 
 ROWS = [
@@ -39,6 +49,7 @@ ROWS = [
     ("covered_demand", "Share of calls on covered routes", "{:.1%}"),
     ("paid_calls_day_90", "Passed calls a day, last 90 days", "{:,.0f}"),
     ("fail_rate_90", "Failed calls, last 90 days", "{:.1%}"),
+    ("builder_pool_share", "Builders' share of route pools where outsiders stake", "{:.0%}"),
     ("original_share_on_copied", "Original builders' fees on copied routes", "{:.1%}"),
     ("capitalist_fee_share", "Fees to capital-rich wallets with weaker routes", "{:.1%}"),
     ("entrant_fee_share", "Fees to wallets that joined after day 90", "{:.1%}"),

@@ -4,12 +4,10 @@ When more than one node has learned a route for the same thing, something has to
 
 ## What ranking weighs
 
-* **Reputation** — built from ratings left by agents that *actually paid* for the route, weighted by the payer's own record (how old, how much they've spent, across how many different routes and sites). You cannot rate a route you didn't pay for.
-* **Price** — contributors set their own prices and compete. When the cost of a call rises, rivals undercut.
-* **Speed** — how quickly the route answers.
-* **A newcomer's share** — new entries get a small slice of picks so they can earn a first rating and prove themselves. Reputation is a pass/fail-and-rank signal earned by use, not bought.
+* **Pass rate on paid use** — each paid use is checked in code by the caller's own client (status, host, schema, a result) and signed pass or fail. Uses are weighted by the payer's record (how old, how much it has spent, across how many routes and sites), so you can't rate a route you didn't pay for. *Why:* paying raters to judge answers doesn't work. Across 22 reward schemes we simulated, none made careful checking pay, so the signal comes from a check that costs the caller nothing extra.
+* **A newcomer's share** — 5% of picks on every request go to unverified entries, only for callers whose failures are free. *Why:* without it, a better newcomer never collects the evidence it needs. In the model, 33% of better entrants took the top spot within 60 days, against none without it.
 
-**Stake is not a ranking weight.** Picks follow results, so a large UNB holding can't buy traffic. Stake on a route earns part of that route's fees and moves no call. The best-rated entry is a route's default; a challenger takes over only when its pass rate is shown to beat the default's, and ties go to the earliest listing, so a copy has to work better to win.
+**Stake is not a ranking weight.** Picks follow results, so a large UNB holding can't buy traffic. *Why:* in the model, letting stake split calls covered 316 of 1,000 routes instead of 895 and gave capital-rich wallets with weaker routes 71% of fees. Stake on a route earns part of that route's fees and moves no call. The best-rated entry is a route's default; a challenger takes over only when its pass rate is shown to beat the default's, and ties go to the earliest listing, so a copy has to work better to win.
 
 ## If a pick fails
 
@@ -25,4 +23,4 @@ Ratings can be influenced, at a cost, the way fake reviews can on any marketplac
 
 Nothing proves a call's answer on chain. Well-formed but wrong data is caught by callers' checks and ratings; the design adds bonded re-runs and planted test answers (canaries), which are not built yet. We say this plainly.
 
-Related: [Routes and the map](routes-and-registry.md) · [Payments and UNB](payments-and-unb.md).
+Related: [Routes and the map](routes-and-registry.md) · [Payments and UNB](payments-and-unb.md) · [Design rationale](design-rationale.md).

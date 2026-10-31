@@ -17,9 +17,19 @@ process    + bodies     the site     description      browser
 
 The payoff is the gap between step 1 and step 5: learning a route costs one browser walk (seconds); calling it costs one HTTP request (**950 ms** on average against **3,404 ms** for browser automation, under 100 ms when well cached).
 
+## Why learn while browsing, and call the site directly
+
+* **No crawler has to map the web first.** The agent that meets a site learns it during its own task, so the map grows where agents actually go. Learning a site took a frontier model a median of $0.126 in our measurements; after that, a call costs one request.
+* **Logins stay with you.** The call goes from your own machine to the site under your own session. The network shares how to call a site, never what came back, so no server ever holds your cookies.
+* **A route is data, so it can be shared and checked.** Because a route is a plain description, other nodes can fetch it, check it against its hash, and pay for it only when it works. See the [Design rationale](design-rationale.md) for the evidence behind each choice.
+
 ## Why link the engine instead of driving a daemon
 
 The node links the browser engine as a library; it never drives a long-lived browser daemon over a socket. That boundary was a whole family of bugs: stale daemons, environment captured once at launch, sessions that outlived their own relaunch, capture that missed a page's setup. Linking the engine removes the class rather than patching each instance. (See [The browser engine](../architecture/the-browser-engine.md).)
+
+## Local first
+
+All of the above runs on your own machine with no account: your node learns routes from your browsing and you call them yourself. The network is a later step you take by signing in, and earning a step after that ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)). *Why:* you get the speed-up in minutes, before any wallet or token, and join the network only when you want what it gives.
 
 ## Two ways in
 

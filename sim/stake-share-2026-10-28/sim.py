@@ -37,6 +37,14 @@ from dataclasses import dataclass, field
 class Params:
     design: str = "today"       # today | buys | market | cap | gated | pool | backs
     pool_gate: int = 20         # pool: passed lines an entry needs before its wallet's stake on the route earns
+    pool_open: bool = False     # pool: any wallet may stake on any covered route, with no entry and no gate
+    vouch_lines: int = 0        # open pool: paid lines a wallet must have bought on a route before staking there (0: none)
+    early_k: float = 0.0        # pool: route shares on a bonding curve, K UNB (0: shares = stake). Stake x added
+                                # when the route holds S mints K·ln((K+S+x)/(K+S)) shares; the pool pays by shares
+    head_start: int = 0         # open pool: epochs after a route's first listing in which only its builder may stake
+    checks_day: float = 0.0     # open pool, verifiers: paid checks a day a wallet must make on a route for its stake
+                                # there to count; a wallet with an entry on the route verifies by serving (0: off)
+    adaptive_builders: bool = False  # builders expect the pool share builders actually took last month, not a quarter
     cap_headroom: float = 2.0   # cap: h, total cap over network fees
     cap_base: float = 2.0       # cap: K_0, USDC a day any wallet may earn
     # Coverage (spec §71): routes are built and copied for profit, monthly.
@@ -126,6 +134,8 @@ class Wallet:
     vestq: list = field(default_factory=list)   # (vest day, amount) under count="vested"
     capital_cost_usd: float = 0.0
     rstake: dict = field(default_factory=dict)   # pool: bond assigned per route
+    rshares: dict = field(default_factory=dict)  # pool with a curve: route shares held
+    vouched: set = field(default_factory=set)    # open pool with vouching: routes the wallet has paid for
 
 
 @dataclass
@@ -280,11 +290,19 @@ def run(p: Params):
 
     run.build_spend = 0.0
 
+    open_stakers = {}
+    rsh = {}                    # route shares outstanding (curve)
+    bstat = [0.0, 0.0]          # this month's pool paid to builders, pool paid in all (routes with outside stake)
+    run.rho = 0.25
+
     def qualified(r):
-        # Wallets with an entry on route r that has enough passed lines.
+        # Wallets with an entry on route r that has enough passed lines; in an
+        # open pool, every wallet with stake on the route.
+        if p.pool_open:
+            return open_stakers.get(r, set())
         return {e.wallet for e in routes[r] if e.passes >= p.pool_gate}
 
-    def choose_pool_stakes(passes):
+    def choose_pool_stakes(passes, day=0):
         # Per route, Tullock best response: s* = sqrt(P·O/k) − O, with P the
         # route's daily pool and O the other qualified wallets' stake there.
         fee = p.price * p.contrib * (1 - p.incumbent_floor)
@@ -296,15 +314,85 @@ def run(p: Params):
             quals[r] = qualified(r)
             pools[r] = demand[r] * (1 - p.explore) * fee * d.q
         mine = {}
-        for r, q in quals.items():
-            for wid in q:
-                mine.setdefault(wid, []).append(r)
-        for _ in range(passes):
+        if p.pool_open:
+            covered = list(pools)
+            vc = p.vouch_lines * p.price
             for w in wallets:
-                want = {}
-                for r in mine.get(w.wid, []):
-                    o = sum(wallets[x].rstake.get(r, 0.0) for x in quals[r] if x != w.wid)
-                    want[r] = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
+                if vc <= 0 and not p.head_start:
+                    mine[w.wid] = covered
+                    continue
+                # Vouching: stake only where the wallet has paid for the route
+                # (vouch_lines fetches, bought once) or holds an entry, and only
+                # where a quarter of the pool over the horizon repays the fetches.
+                own = {r for r, es in enumerate(routes) for e in es if e.wallet == w.wid} if w.capitalist is False else set()
+                ok = []
+                for r in covered:
+                    if p.head_start and r not in own and day - min(e.listed for e in routes[r]) < p.head_start:
+                        continue
+                    if r in own or r in w.vouched or pools[r] * p.horizon / 4 > vc:
+                        if vc <= 0:
+                            ok.append(r)
+                            continue
+                        if r not in own and r not in w.vouched:
+                            w.vouched.add(r)
+                            w.capital_cost_usd += vc
+                            run.build_spend += vc
+                        ok.append(r)
+                mine[w.wid] = ok
+        else:
+            for r, q in quals.items():
+                for wid in q:
+                    mine.setdefault(wid, []).append(r)
+        rtot = {}
+        for w in wallets:
+            for r, v in w.rstake.items():
+                rtot[r] = rtot.get(r, 0.0) + v
+        K = p.early_k
+        own_routes = {}
+        for r, es in enumerate(routes):
+            for e in es:
+                if e.copy_of < 0:
+                    own_routes.setdefault(e.wallet, set()).add(r)
+        serving = {}
+        for r, es in enumerate(routes):
+            for e in es:
+                serving.setdefault(e.wallet, set()).add(r)
+        # With a curve, builders move first on their own routes, then everyone.
+        plan = ([True] if K > 0 else []) + [False] * passes
+        for builders_only in plan:
+            for w in wallets:
+                want = dict(w.rstake) if builders_only else {}
+                cand = mine.get(w.wid, [])
+                if builders_only:
+                    cand = [r for r in cand if r in own_routes.get(w.wid, ())]
+                for r in cand:
+                    if K > 0:
+                        # Tullock in shares, priced at the curve's current price.
+                        price = (K + rtot.get(r, 0.0)) / K
+                        mine_sh = w.rshares.get(r, 0.0)
+                        o = (rsh.get(r, 0.0) - mine_sh) * price
+                        tgt = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
+                        tgt_sh = tgt / price
+                        cur = w.rstake.get(r, 0.0)
+                        if tgt_sh > mine_sh:
+                            v = cur + (K + rtot.get(r, 0.0)) * (math.exp(min(50.0, (tgt_sh - mine_sh) / K)) - 1)
+                        else:
+                            v = cur * (tgt_sh / mine_sh) if mine_sh > 0 else 0.0
+                    elif p.pool_open:
+                        o = rtot.get(r, 0.0) - w.rstake.get(r, 0.0)
+                        v = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
+                        if p.checks_day > 0 and r not in serving.get(w.wid, ()):
+                            # A verifier stays only if its pool take, less holding, repays its checks.
+                            take = pools[r] * v / (v + o) - k_cost * v if v > 0 else 0.0
+                            if take <= p.checks_day * p.price:
+                                v = 0.0
+                    else:
+                        o = sum(wallets[x].rstake.get(r, 0.0) for x in quals[r] if x != w.wid)
+                        v = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
+                    if v > 0:
+                        want[r] = v
+                    elif r in want:
+                        del want[r]
                 lo = min(w.capital, p.bond)
                 tot = sum(want.values())
                 if tot > w.capital and tot > 0:
@@ -314,8 +402,44 @@ def run(p: Params):
                     # The join bond is held anyway: assign what's left by pool size.
                     ps = sum(pools[r] for r in want) or 1.0
                     want = {r: v + (lo - tot) * pools[r] / ps for r, v in want.items()}
+                if K > 0:
+                    # Mint shares for stake added at the route's current total;
+                    # burn them in proportion for stake taken off.
+                    for r in set(w.rstake) | set(want):
+                        o_, n_ = w.rstake.get(r, 0.0), want.get(r, 0.0)
+                        sh = w.rshares.get(r, 0.0)
+                        if n_ > o_:
+                            S = rtot.get(r, 0.0)
+                            d = K * math.log((K + S + n_ - o_) / (K + S))
+                        elif n_ < o_:
+                            d = -sh * (o_ - n_) / o_ if o_ > 0 else -sh
+                        else:
+                            continue
+                        w.rshares[r] = sh + d
+                        rsh[r] = rsh.get(r, 0.0) + d
+                        if w.rshares[r] <= 1e-12:
+                            w.rshares.pop(r, None)
+                        rtot[r] = rtot.get(r, 0.0) + n_ - o_
+                else:
+                    for r, v in w.rstake.items():
+                        rtot[r] = rtot.get(r, 0.0) - v
+                    for r, v in want.items():
+                        rtot[r] = rtot.get(r, 0.0) + v
                 w.rstake = want
                 w.stake = max(lo, sum(want.values()))
+        if p.pool_open and p.checks_day > 0:
+            # Verifiers pay for their checks until the next rebalance.
+            for w in wallets:
+                n = sum(1 for r, v in w.rstake.items() if v > 0 and r not in serving.get(w.wid, ()))
+                c = n * p.checks_day * p.price * p.rebalance
+                w.capital_cost_usd += c
+                run.build_spend += c
+        if p.pool_open:
+            open_stakers.clear()
+            for w in wallets:
+                for r, v in w.rstake.items():
+                    if v > 0:
+                        open_stakers.setdefault(r, set()).add(w.wid)
 
     def copier_share(s_c, s_o):
         # A copy's share of a route's calls under each design (a copy ties its original).
@@ -330,11 +454,14 @@ def run(p: Params):
         return 0.0   # today, backs, cap: ties go to the earliest listing
 
     def build_and_copy(day):
+        if bstat[1] > 0:
+            run.rho = bstat[0] / bstat[1]
+        bstat[0] = bstat[1] = 0.0
         fee = p.price * p.contrib
         caps_ = sorted((w for w in wallets if w.capitalist), key=lambda w: -w.stake)
         top_c = caps_[0].stake if caps_ else 0.0
         # Copies: a capital-rich wallet copies a route's default when the copy pays.
-        for w in caps_:
+        for w in (caps_ if not p.pool_open else []):
             n = 0
             for r in range(p.routes):
                 d = defaults[r]
@@ -358,9 +485,20 @@ def run(p: Params):
                 q = min(0.995, max(0.3, rng.gauss(w.mu, 0.03)))
                 v = demand[r] * fee * q * p.horizon
                 sh = copier_share(top_c, w.stake)
-                if top_c and demand[r] * (1 - p.explore) * fee * q * sh * p.horizon > p.copy_cost:
+                vc = p.vouch_lines * p.price if p.pool_open else p.copy_cost
+                pool_day = demand[r] * (1 - p.explore) * fee * q * (1 - p.incumbent_floor)
+                threat = ((pool_day / 4 > p.checks_day * p.price) if p.checks_day > 0 else (pool_day * p.horizon / 4 > vc)) if p.pool_open else (demand[r] * (1 - p.explore) * fee * q * sh * p.horizon > p.copy_cost)
+                if top_c and threat:
                     # The builder keeps the floor and nets a quarter of the pool.
-                    v *= (p.incumbent_floor + (1 - p.incumbent_floor) / 4) if p.design == "pool" else 1 - sh
+                    if p.design == "pool":
+                        # Builders keep the server's share and net their pool share less its holding cost;
+                        # during a head start the whole pool is theirs.
+                        net = run.rho / 2 if p.adaptive_builders else 0.25
+                        shared = p.incumbent_floor + (1 - p.incumbent_floor) * net
+                        hs = min(p.head_start, p.horizon) / p.horizon if p.pool_open else 0.0
+                        v *= hs + (1 - hs) * shared
+                    else:
+                        v *= 1 - sh
                 if v > p.build_cost:
                     uncovered.pop(0)
                     e = Entry(w.wid, q, day)
@@ -382,7 +520,7 @@ def run(p: Params):
         if p.design in ("market", "gated") and day % p.rebalance == 0:
             choose_stakes(3 if day == 0 else 1)
         if p.design == "pool" and day % p.rebalance == 0:
-            choose_pool_stakes(3 if day == 0 else 1)
+            choose_pool_stakes(3 if day == 0 else 1, day)
         if p.design == "cap" and day % p.rebalance == 0:
             choose_caps(3 if day == 0 else 1)
         if p.design == "cap" and day % 30 != 0 and day > 0:
@@ -442,7 +580,7 @@ def run(p: Params):
             copied = any(e.copy_of >= 0 for e in es)
             if p.design == "pool":
                 qs = qualified(r)
-                ws = {x: wallets[x].rstake.get(r, 0.0) for x in qs}
+                ws = {x: (wallets[x].rshares if p.early_k > 0 else wallets[x].rstake).get(r, 0.0) for x in qs}
                 tw = sum(ws.values())
                 stakers = [(x, v / tw) for x, v in ws.items() if v > 0] if tw > 0 else []
                 origs = {x.wallet for x in es if x.copy_of < 0 and not wallets[x.wallet].capitalist}
@@ -458,6 +596,9 @@ def run(p: Params):
                 if p.design == "pool" and stakers:
                     flo = p.incumbent_floor
                     pays = [(e.wallet, fee * flo)] + [(x, fee * (1 - flo) * sh_) for x, sh_ in stakers]
+                    if any(x not in origs for x, _ in stakers):
+                        bstat[1] += fee * (1 - flo)
+                        bstat[0] += sum(fee * (1 - flo) * sh_ for x, sh_ in stakers if x in origs)
                 else:
                     pays = [(e.wallet, fee)]
                 acc["calls"] += k
@@ -630,6 +771,7 @@ def summarise(p, wallets, acc, last90, fees90, orig, allc):
         "top10_short_days": sum(w.short_days for w in top) / len(top),
         "earners": len(earners),
         "covered_routes": sum(1 for es in run.routes if es),
+        "builder_pool_share": getattr(run, "rho", float("nan")) if p.design == "pool" else float("nan"),
         "covered_demand": sum(d for d, es in zip(run.demand, run.routes) if es) / sum(run.demand),
         "paid_calls_day_90": (last90["calls"] - last90["fails"]) / 90,
         "unb_locked_usd": stake_tot * p.unb_usd,
