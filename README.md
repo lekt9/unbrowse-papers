@@ -9,11 +9,11 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 | If you want | Read | Length |
 |---|---|---|
 | What it is, who pays, what UNB is for, the tokenomics and the risks | `papers/abstract.md`, *Unbrowse in one page* | about 1 page |
-| The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 15 pages, about 8 of them body (problem, model, mechanism, governance, threat model, evaluation, limits) |
-| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 16 pages, about 9 of them body |
-| Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 14 pages, about 8 of them body |
+| The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 17 pages, about 8 of them body (problem, model, mechanism, governance, threat model, evaluation, limits) |
+| The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 19 pages, about 9 of them body |
+| Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 16 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
-| The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | 22 pages |
+| The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | 25 pages |
 | How to use and build on Unbrowse: install, first call, guides, the code's four parts | `docs/` (GitBook; `docs/SUMMARY.md`, start at `docs/README.md`). Product docs for builders and users, not normative | 27 short pages |
 
 The papers explain the protocol and take their numbers from `protocol/params.toml`, so they can't drift from it. `papers/README.md` sets their rules: one concern per paper, a body of about 3.5k words, evidence in appendices.
@@ -21,6 +21,7 @@ The papers explain the protocol and take their numbers from `protocol/params.tom
 ## Why it works
 
 Each mechanism answers a stated problem, and each claim is labelled measured, modelled or proved. [`docs/concepts/design-rationale.md`](docs/concepts/design-rationale.md) has the table, and each paper ends with its own. In short:
+- it works locally with no account, and signing in joins the network with USDC alone, so people get value before they touch crypto;
 - agents learn routes during their own tasks, so no crawler has to map the web first;
 - routes are named by their hash and served by anyone who paid for them, so nobody hosts the map and no seeder can swap a recipe;
 - picks follow pass rates on paid use, never stake, so money can't buy traffic;

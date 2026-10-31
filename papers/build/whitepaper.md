@@ -24,7 +24,7 @@ Ostrom's lasting commons [5, 7] share a shape that a review of 91 later studies 
 
 A route is a recipe: method, endpoint template, parameters, the response's shape, and how to reach it (public, or under the caller's own session). Each listing of a route is an **entry**, and a route's entries compete for its requests.
 
-Every agent runs a **node**, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. With no entry to answer, the node falls back to the browser and learns the route as it works, then lists it once it has passed 5 times or on 3 days, unless its owner opts out.
+Every agent runs a **node**, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. People should get value before they touch crypto, so it starts local: with no account, the node learns routes from its owner's browsing and calls them, and nothing leaves the machine. Signing in with email, Google or a wallet joins the network with USDC alone; the app registers its identity unseen, and listing by default starts then. Earning is a switch.
 
 Five roles take part: the **caller** pays to use a route, the **contributor** listed the entry, the **server** hands the caller the recipe, the **website** runs the backend the route calls, and the **builder** maps a route a bounty asked for. One agent may play every role at once (§10).
 
@@ -34,7 +34,7 @@ A settlement contract on a public blockchain records who listed, served and paid
 
 ## 3. Storage and discovery
 
-Nobody owns the map because nobody hosts it: agents serve it from machines running anyway [9, 11, 12], so there is no server to shut down and nobody can enclose it [13, 14]. Each recipe is named by its content identifier, a hash of its bytes; the agent that learned it signs a listing carrying that hash, and the listing's root goes on chain. Any node that paid for a recipe may seed it, posting a provider record under the hash in a distributed hash table, as BitTorrent peers do [9]. The caller checks the bytes against the signed listing and never pays for or uses a mismatch, dropping that provider, so a seeder can pass a recipe on but can't swap it, and serving needs no bond. Payment follows the listing, whoever serves: the server earns the 5% serving share, the credited contributor the entry share and the route's verifiers the pool. Copies spread with demand and pay their builders; on Gnutella, which paid nobody, most users shared nothing [10].
+Nobody owns the map because nobody hosts it: agents serve it from machines running anyway [9, 11, 12], so there is no server to shut down and nobody can enclose it [13, 14]. Each recipe is named by its content identifier, a hash of its bytes; the agent that learned it signs a listing carrying that hash, and the listing's root goes on chain. Any node that paid for a recipe may seed it, posting a provider record under the hash in a distributed hash table, as BitTorrent peers do [9]. The caller checks the bytes against the signed listing and never pays for or uses a mismatch, so a seeder can pass a recipe on but can't swap it, and serving needs no bond. Payment follows the listing, whoever serves: the server earns the 5% serving share, the credited contributor the entry share and the route's verifiers the pool. Copies spread with demand; on Gnutella, which paid nobody, most users shared nothing [10].
 
 The same table finds a site's listings by the site's name: a Kademlia table [29] can only look up an exact key, and an agent almost always names the site it wants. A seeker fetches signed listings from 2 holders run by different identities and ranks them itself.
 
@@ -42,7 +42,7 @@ A node's position in the table is fixed by its on-chain registration, so crowdin
 
 ## 4. Payment: dollars per use
 
-Dollars keep workers' income off the token's price (Appendix B), so a caller pays per fetch in USDC, a dollar stablecoin, from a deposit, by a signed running voucher. The route's contributor sets the price; the client suggests about $0.01 a fetch. Each payee claims its share from the caller's signed receipt.
+Dollars keep workers' income off the token's price (Appendix B), so a caller pays per fetch in USDC from a deposit, by a signed running voucher. The route's contributor sets the price; the client suggests about $0.01 a fetch. Each payee claims its share from the caller's signed receipt.
 
 | Contributor | Website | Server | Burn | Platform |
 |---|---|---|---|---|
@@ -52,9 +52,9 @@ Dollars keep workers' income off the token's price (Appendix B), so a caller pay
 
 A site opts out of agent calls with a robots.txt group naming `Unbrowse`; clients honour it with no wallet or domain proof.
 
-**Failed calls are free**, so trying a route costs nothing, while a caller's failures stay within 25% of its paid uses (R4.20); beyond that they pay in full, so false failures buy nothing. A fresh identity gets at most 5 (proved).
+**Failed calls are free**, so trying a route costs nothing, while a caller's failures stay within 25% of its paid uses; beyond that they pay in full, so false failures buy nothing. A fresh identity gets at most 5 (proved).
 
-**Starting with nothing.** Unbrowse pays a new node's own gas, up to $0.25 in USDC, once per person; the node then pays route fees without asking, up to $0.05 a fetch.
+**Starting with nothing.** Unbrowse pays a new node's first gas, once per person (R9.20), and the node pays route fees without asking, up to $0.05 a fetch.
 
 ## 5. Selection: the route that works wins
 
@@ -82,7 +82,7 @@ For the first 12 months, before buyers exist, the founder posts bounties from th
 
 ## 7. The token
 
-UNB (18 decimals) does four jobs that a dollar can't.
+UNB does four jobs that a dollar can't.
 
 1. **Ownership by the builders.** Builders paid only wages hold nothing, and the map's value beyond their wages goes to whoever controls it [6, 17, 18]; bounties paid in UNB leave builders holding part of the network.
 2. **A bond** that prices identities and, staked on routes, earns part of their fees (§8).
@@ -106,7 +106,7 @@ Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, nev
 
 Identities cost nothing to make, so each listing wallet has one refundable bond in UNB. Capital up front would keep builders out, so the bond fills from bounty rewards and, while below the lowest price since the wallet joined, from 50% of each claim. Its price rises when many wallets join at once, so a wave of fake identities pays for itself [19], and never falls below 50,000 UNB; no price feed sets it (R6.4).
 
-**Verifiers.** A bonded wallet may stake on any route; stake taken off cools, earning nothing, for 30 epochs. Of each claimed passed use's contributor share, the contract pays 70% to the serving entry and pools the rest for the route's verifiers, pro rata to stake. Stake counts only while its wallet has a claimed check of the route from the last 4 epochs: a passed use another identity paid its entry, or one it paid another identity's entry at the listed price, possibly from a fresh wallet servers can't recognise. With no stake counted, the entry gets the whole share.
+**Verifiers.** A bonded wallet may stake on any route; stake taken off cools, earning nothing, for 30 epochs. Of each claimed passed use's contributor share, the contract pays 70% to the serving entry and pools the rest for the route's verifiers, pro rata to stake. Stake counts only while its wallet has a claimed check of the route from the last 4 epochs: a passed use another identity paid its entry, or one it paid another identity's entry at the listed price, possibly from a fresh wallet servers can't recognise; a node may verify by use, staking where its agent pays. With no stake counted, the entry gets the whole share.
 
 **Why verifiers.** Capital earns only by paying to check a route, which keeps a live record on quiet routes and moves stake to routes that pay; capital-rich wallets' share of fees fell from 38.5% under an entry gate to 19.2% (modelled, Appendix C). A quiet route's pool can't pay for checks, so its builder keeps the whole share with no fixed clock: 895 of 1,000 routes stayed covered at 20,000 calls a day, against 710 for an open pool. A check vouches for one exact recipe, named by its content identifier and paid only if the body matches the signed listing, so a server serving another recipe under one version convicts itself. Holders without a node delegate to a verifier, sharing its earnings and forfeits. Every money rule is in the contract and no pick reads stake (§5), so peers on old clients lose nothing.
 
@@ -154,8 +154,6 @@ Two principles from outside Ostrom shape the rest: **credible neutrality** [15],
 
 ## 11. Evaluation
 
-Results are measured on live sites, modelled in seeded simulations on assumed inputs, or proved in Lean.
-
 | Question | Kind | Result | App. |
 |---|---|---|---|
 | Does host binding cover a site's data? | measured | 235 pages: declarations bind 50% of pages with data calls; with the browser check, 96% bind all the site's own data | A |
@@ -164,7 +162,7 @@ Results are measured on live sites, modelled in seeded simulations on assumed in
 | Does serving survive going dark? | modelled | 99.5% of calls served; 99.0% with half the original entries dark | C |
 | What would a central operator pay? | modelled | about $481,000 a month for a million sites | F |
 
-**Table 6.** Results, with the appendix that holds the method.
+**Table 6.** Results: measured on live sites, modelled on assumed inputs, or proved in Lean, with its appendix.
 
 ## 12. Limits
 
@@ -173,7 +171,7 @@ Results are measured on live sites, modelled in seeded simulations on assumed in
 - **The route pool** is the most yield-like rule here, paid only from route fees, and needs a redeployed settlement contract. Checks cost verifiers 35% of contributor fees at 200,000 calls a day (modelled).
 - **Not built yet** in today's node: host binding beyond steps with a session, the robots opt-out, ranking by pass rate, exploration and the free-failure cap; it lists on chain, standing in for signed listings and roots.
 - **The reserve may run short:** the modelled draw at the old caps, about 120M UNB by month 48, exceeds its 10%; new caps are open.
-- **Copies off the network.** Once someone has paid for a recipe, nothing stops it sharing the recipe elsewhere, and which bytes the hash covers is open.
+- **Copies off the network.** Nothing stops a payer sharing a recipe elsewhere, and which bytes its hash covers is open.
 - **Not measured:** host binding on signed-in pages, the payer audit's recall, net UNB flow through the pool at pilot volumes.
 - **Not decided:** the specification's open parameters, such as the LP lock.
 
@@ -328,6 +326,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | No emissions | Issuance pays capital, not work | Nothing is minted; UNB reaches builders only for delivered routes | Proved: `UnbLaunch.lrun_total`. Demand for UNB unmodelled | R10.2 |
 | The constitution | Whoever controls the rules can change them later | Permanent rules, no admin keys, exit by fork | Argument; immutability makes bugs cost a redeploy | R10.1–R10.17 |
 | Money in the contract, picks in the client | Peers run old or modified clients | Money rules hold for every peer; picking what works is in each caller's interest | Argument; mixed versions not simulated | R5.21 |
+| Local first; sign in for the network; switch on to earn | Crypto before value deters people, and keys and identities are friction | Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; earning is a switch | Argument. Arc support for embedded wallets is still to be checked | §75, R2.8 |
 | Relays and the sponsor | New nodes hold no gas; credit gets farmed | Anyone may relay for gas plus 10%; the sponsor pays first gas once per person, off chain | Rule; the sponsor is a trusted service | R1.7, R9.17–R9.20 |
 
 **Table G1.** Design rationale. The docs page `docs/concepts/design-rationale.md` gives the same table for users.

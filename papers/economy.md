@@ -87,7 +87,7 @@ The bond is also stake. A wallet may assign it, delegated UNB included, to any r
 
 **The split at claim.** For each claimed passed line, the contract pays {{route_pool.entry_share}} of the contributor share to the serving entry's wallet and adds the rest to the **route pool**, which pays counted stake pro rata through one running sum per route, never more than it holds; with no counted stake, the entry gets it all (`UnbPool.pool_split_conserves`, `UnbPool.no_stake_all_to_entry`). Payouts become claims when collected and vest for {{claims.vest}} from then.
 
-**Verifiers.** Stake on a route counts only while its wallet has checked the route in the last {{route_pool.check_every}}: its live entry there served a claimed passed line another identity paid, or it paid another identity's entry on the route its listed price for a passed line, a *check*, since claimed (`UnbVerify.lapsed_earns_nothing`). A check may come from a fresh payer wallet, linked to the staker only at the claim, so a server can't refuse verifiers, and the payer may claim it itself. Stake counts from the next epoch close, so nobody stakes just before a large claim batch.
+**Verifiers.** Stake on a route counts only while its wallet has checked the route in the last {{route_pool.check_every}}: its live entry there served a claimed passed line another identity paid, or it paid another identity's entry on the route its listed price for a passed line, a *check*, since claimed (`UnbVerify.lapsed_earns_nothing`). A check may come from a fresh payer wallet, so a server can't refuse verifiers, and the payer may claim it itself. A node may verify by use, staking where its agent pays (R6.35). Stake counts from the next epoch close, so nobody stakes just before a large claim batch.
 
 **Delegation.** Any address may delegate UNB to a bonded wallet, which may stake it. The wallet publishes a commission κ; its delegators get 1 − κ of its pool earnings pro rata, nothing from its entry share, and their part of its forfeits. Undelegating and a change of κ wait {{claims.unbond}}. The reserve never delegates.
 
@@ -97,7 +97,7 @@ The bond is also stake. A wallet may assign it, delegated UNB included, to any r
 
 ## 10. Capacity
 
-Without a limit a new identity could take a route's whole demand at once. A wallet's entries take paid fees up to {{capacity.base}} a day plus {{capacity.clean_share}} times its clean fees to date, those from unlinked payers on passed uses. Capacity reads no stake (`Unb.capacity_ignores_stake`).
+Without a limit a new identity could take a route's whole demand. A wallet's entries take paid fees up to {{capacity.base}} a day plus {{capacity.clean_share}} times its clean fees to date, those from unlinked payers on passed uses. Capacity reads no stake (`Unb.capacity_ignores_stake`).
 
 A fee counts when claimed and drops out if fraud forfeits it or its payer is found linked (Appendix C).
 
@@ -115,7 +115,7 @@ Genesis allocated the whole supply once, at {{supply.decimals:n}} decimals (Tabl
 
 **Table 2.** Allocation at genesis. Nothing is minted later.
 
-The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch, from disclosed wallets: insider UNB, not an allocation and not outside demand. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
+The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch, from disclosed wallets: insider UNB, not outside demand. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
 
 The reserve's builders part moves only to indexers, never to the pool or to Unbrowse (`UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`). The contract releases {{allocation.builders_release:n}} UNB per UNB of reserve reward paid for an accepted route, so the founder never picks the recipient [18]. Buyer-funded bounties release none, since a builder funding its own would get $1.78 back per $1 [17] (Appendix B).
 
@@ -127,11 +127,11 @@ Unlocked supply is at most 670M UNB at launch, 800M from month {{vesting.lock_sh
 
 ## 13. Onboarding
 
-Unbrowse, not the reserve, pays newcomers' first steps in USDC, since no contract can check one sign-up per person. The sponsor pays the gas of a new node's own writes up to {{onboarding.gas_per_signup}} for the node's life, never a write that moves money, within {{onboarding.daily_cap}} a day in all, and grants no fee credit. The node pays route fees from its own deposit, without asking, up to {{agent.max_fetch}} a fetch.
+People should get value before they touch crypto, so use starts local, with no account, and signing in with an email, Google or a wallet joins the network with USDC alone; earning is a switch. Unbrowse, not the reserve, pays newcomers' first steps in USDC, since no contract can check one sign-up per person. The sponsor pays the gas of a new node's own writes up to {{onboarding.gas_per_signup}} for the node's life, never a write that moves money, within {{onboarding.daily_cap}} a day in all. The node pays route fees from its own deposit, without asking, up to {{agent.max_fetch}} a fetch.
 
 ## 14. The burn and the supply
 
-With no issuance, the burn is what ties use to supply. Burns remove UNB: the burn share of every fee and bounty payout, forfeits but the fraud reporter's share, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (`UnbLaunch.lrun_total`, `Unb.circulating_never_grows`).
+With no issuance, the burn ties use to supply. Burns remove UNB: the burn share of every fee and bounty payout, forfeits but the fraud reporter's share, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (`UnbLaunch.lrun_total`, `Unb.circulating_never_grows`).
 
 The fee burn is a buyback, and we call it one. Each claim adds {{fees.burn}} of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps at most {{fees.burn_batch_max_share:pct}} of the pool's USDC reserve for UNB and destroys it; the caller gets its gas back plus {{relay.margin}}.
 
@@ -298,6 +298,7 @@ Each economic mechanism, the problem it answers, why this design beat the obviou
 | Capacity | A new identity could take a route's whole demand | Paid fees a day grow with clean fees, never stake | Proved: `Unb.capacity_ignores_stake`. Modelled: full demand on day 32 for a $200 route. Payer audit OPEN | R6.12, R6.13 |
 | Vesting and unbonding | Fraud, then exit | Claims vest {{claims.vest}}; bonds unbond over {{claims.unbond}} | Proved: `Unb.forfeit_spares_vested`, `Unb.forfeit_takes_recent` | R6.14 |
 | The route pool and verifiers | Fees to idle stake reward capital; quiet routes get no review | Stake earns only while it keeps checking one exact recipe; quiet pools can't pay for checks | Modelled: 895 of 1,000 routes against 710 open; capital's share 19.2% against 38.5%; checks cost 35% at 200,000 calls a day. Proved: `UnbVerify.lapsed_earns_nothing` | R6.24–R6.29 |
+| Verifying by use | Users who rely on a route have no easy way to back it | An opt-in node setting stakes where its agent pays, weighted by paid uses, so each vouch costs a real payment | Client rule; the rebate is under the price (`UnbVerify.check_never_free`). Off by default (OPEN) | R6.35 |
 | Delegation | Holders without a node can't verify; a reserve partner program picks winners | Delegators share a verifier's pool earnings, after commission, and its forfeits | Proved: `delegators_within_part`, `delegators_no_entry_share`. Not simulated | R6.30 |
 | Backing forfeits, marks, the reporter's share, the vote | Backers of fraud should pay, but not for an empty wallet's spite or an accident | Stake that checked the entry, capped at {{fraud.backing_cap}}× the fraudster's bond; first commitment paid; a vote only releases | Proved: `backing_within_cap`, `zero_bond_burns_no_backer`, `first_commit_wins`, `self_report_loses`, `vote_never_convicts`. Not simulated | R6.16, R6.31–R6.34 |
 | Locks by time alone | Insider lines tied to volume invite wash volume | Team and treasury unlock by time only | Proved: `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing` | R9.12 |

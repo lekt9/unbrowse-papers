@@ -27,6 +27,10 @@ The payoff is the gap between step 1 and step 5: learning a route costs one brow
 
 The node links the browser engine as a library; it never drives a long-lived browser daemon over a socket. That boundary was a whole family of bugs: stale daemons, environment captured once at launch, sessions that outlived their own relaunch, capture that missed a page's setup. Linking the engine removes the class rather than patching each instance. (See [The browser engine](../architecture/the-browser-engine.md).)
 
+## Local first
+
+All of the above runs on your own machine with no account: your node learns routes from your browsing and you call them yourself. The network is a later step you take by signing in, and earning a step after that ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)). *Why:* you get the speed-up in minutes, before any wallet or token, and join the network only when you want what it gives.
+
 ## Two ways in
 
 * **`unbrowse do "<goal>" --url <page>`** — say what you want and a URL that does it. The node calls the route that does it, or walks the page once, keeps the call that answers your goal, and calls that. You get JSON back. This is the common path.

@@ -6,7 +6,7 @@
 
 ## What Unbrowse does
 
-Every website already runs an API: the requests its own pages send to its backend. Agents mostly drive a slow, costly browser instead. With Unbrowse one agent learns such a request, a **route**, lists it, and every other agent calls the site directly. The map lives on its users' machines, peer to peer; a contract on a public blockchain records who listed, served and paid. Logins and response data stay on the caller's device. A node shares the routes it learns by default; its owner can opt out. A failed call is free, within a cap of {{refund.max_fail_rate}} of a caller's uses.
+Every website already runs an API: the requests its own pages send to its backend. Agents mostly drive a slow, costly browser instead. With Unbrowse one agent learns such a request, a **route**, lists it, and every other agent calls the site directly. The map lives on its users' machines, peer to peer: each recipe is named by its hash, anyone who paid for it may serve it, and callers check the bytes, so nobody hosts the map and builders are paid whoever serves. A contract on a public blockchain records who listed, served and paid. Logins and response data stay on the caller's device. Use starts local, with no account and nothing leaving the machine; signing in with an email, Google or a wallet joins the network with USDC alone, and from then a node shares the routes it learns by default unless its owner opts out. Earning is a switch. A failed call is free, within a cap of {{refund.max_fail_rate}} of a caller's uses.
 
 ## Who pays, and in what
 

@@ -1,14 +1,22 @@
 # Identity and the vault
 
+## Three steps, each when you want it
+
+1. **Local, with no account.** Your node learns routes from your own browsing, and you call them yourself through the CLI, SDK or MCP. Nothing leaves your machine, and you need no wallet, USDC or UNB.
+2. **Signed in, to use the network.** Sign in with an email or Google account (the app makes a wallet for you behind it) or bring your own wallet. You hold one asset, USDC on Arc, which also pays the gas; UNB never appears. Your routes stay local until this step; from here they're listed by default, and the app shows what it will share first.
+3. **Earning, when you switch it on.** "Earn from your routes" lists your routes and pays you USDC. "Earn from routes I use" verifies the routes you already use. The bond needs nothing up front; it fills from your payouts.
+
+*Why:* you get value in minutes without touching crypto, and you join the network only when you want what it gives. One dollar asset means no token to buy before your first call.
+
 ## Identity
 
-A participant is a **wallet**, not a machine. *Why:* addresses and machines are free to make, so the network has to price and remember something else; a wallet carries one bond and one record however many nodes it runs. A node's identity, reputation and admissions travel with its wallet, using the **ERC-8004** identity standard, so one person can run many nodes under one identity and the network treats them as one party.
+A participant is a **wallet**, not a machine. *Why:* addresses and machines are free to make, so the network has to price and remember something else; a wallet carries one bond and one record however many nodes it runs. A node's identity, reputation and admissions travel with its wallet, using the **ERC-8004** identity standard, so one person can run many nodes under one identity and the network treats them as one party. The app registers that identity automatically when you sign in. You never name, see or manage it: your account is just your wallet, or your email behind the wallet the app made.
 
 The node's **root key** is the seed of that identity and of every agent token derived from it. It lives in the OS keystore — the **Keychain** on macOS, the **Credential Manager** on Windows, the **Secret Service** on Linux — or, on a headless Linux box with no keystore, in a file only its user can read. Nobody can freeze or seize an identity, and the settlement contract is immutable — no role can touch your funds.
 
-### Agent keys
+### Spending keys
 
-An agent doesn't use the root key directly. The owner authorises an **agent key** with a spending **cap** and an **expiry** (on chain, `authorizeAgent`), and can **revoke** it. The agent spends within that cap and the per-fetch maximum; the owner stays in control through the cap, the expiry and revoking. The node asks for no confirmation: approvals are left to the agent.
+An agent doesn't use the root key directly. The app may create a capped **spending key** for its node, with a spending **cap** and an **expiry** (on chain, `authorizeAgent`), and renews and revokes it for you. In the signed-in app it is plumbing you never see; a wallet that signs every voucher itself needs none. *Why:* the node can pay without asking, and a stolen node can spend only up to the cap and until the expiry. The agent spends within that cap and the per-fetch maximum; the owner stays in control through the cap, the expiry and revoking. The node asks for no confirmation: approvals are left to the agent.
 
 ## The vault
 

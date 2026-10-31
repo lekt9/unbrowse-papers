@@ -36,6 +36,6 @@ Fees are in USDC, never UNB, so the people doing the work aren't paid in a token
 
 ## One wallet, many nodes
 
-A participant is a **wallet**, not a machine. One person can run several nodes under one identity; the network treats them by their on-chain identity, not their address or hardware. Identity uses the [ERC-8004](identity-and-vault.md) standard, so a node's reputation and admissions travel with its wallet.
+A participant is a **wallet**, not a machine. One person can run several nodes under one identity; the network treats them by their on-chain identity, not their address or hardware. Identity uses the [ERC-8004](identity-and-vault.md) standard, so a node's reputation and admissions travel with its wallet. The app registers it when you sign in; you never manage an identity or a key. Before you sign in, the node works locally for you alone, and nothing leaves the machine.
 
 Next: [Routes and the map](routes-and-registry.md).

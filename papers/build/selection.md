@@ -12,7 +12,7 @@ An entry in the map can go bad in three ways. It can break: the site changes, an
 
 The map is a commons with no owner [1], so no editor tests listings or removes dead ones. Callers' paid uses decide which entry of a route gets its requests (§3). Contributors serve their own entries, earn only when the entries work, and lose their place when they stop serving (§4, §5). Most callers will never check whether data is right (§6), so the rules add checks whose answer depends on no rater (§7). In Ostrom's terms [2], these are monitoring by the users, graduated sanctions and cheap resolution of disputes. A last rule protects callers from entries: a route may call only hosts bound to the site the agent asked for (§8).
 
-The network is not live yet; protocol values come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.
+Appendix G gives each mechanism's problem, alternative and evidence. The network is not live yet; protocol values come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.
 
 ## 2. Routes, entries and evidence
 
@@ -22,14 +22,14 @@ The map wants many entries per route. A description, written by whoever is paid 
 
 Each paid use leaves two kinds of evidence.
 
-- **A report.** The caller's client checks the response in code and signs pass or fail into that use's line on the caller's running voucher. A line passes if the status is a declared success code, the final URL is on a host bound to the site (§8) with no redirect to a sign-in or challenge page, the response validates against the route's schema, and a result field is non-null. For signed-in and state-changing calls the response's **shape hash**, a hash of its sorted field paths and types with no values, must also match the route's declared shape.
+- **A report.** Paid raters don't check (§6), so the caller's own client checks the response in code, at no extra cost, and signs pass or fail into the line: a declared success status, a final URL on a host bound to the site (§8), a schema match and a non-null result, plus, for signed-in and state-changing calls, a matching **shape hash**, a hash of the response's field paths and types (R3.17).
 - **A rating.** The caller's agent may sign a judgement of whether the result answered its intent. A rating commits to the paid line it rates, so each one cost a fee.
 
 Anyone can re-run a **public** route and compare answers. A **signed-in** route answers only under the caller's own session, so no third party can repeat the call. The code check catches broken and dark entries of both kinds. Catching well-formed wrong data takes a check of meaning, which costs the caller model time.
 
 ## 3. Selection
 
-Every client ranks a route's entries by the same published, versioned function, so two clients with the same listings and intent pick the same **default entry**, the one a caller tries first.
+Stake can be bought and votes faked, so every client ranks a route's entries on paid results, by the same published, versioned function, so two clients with the same listings and intent pick the same **default entry**, the one a caller tries first.
 
 **Pass rate.** Each entry has a weighted pass rate
 
@@ -47,7 +47,7 @@ Anything short of that, ties included, leaves the default with the entry listed 
 
 **Unverified entries and exploration.** The client shows the agent every live entry of a route, the default first, and tags an entry with fewer than 30 counted uses as **unverified**. An agent may call one by naming it, or on a retry after the default failed. On every intent, clients also give 5% of picks to unverified entries, in proportion to their contributor's reputation. These picks go only to payers under the free-failure cap (§4), who pay nothing for a failure, and never to an entry that needs a sign-in or changes state.
 
-A challenger needs uses before the test can see it. When exploration went only to intents no entry had served, no better entrant on a working route took the default in the model. With 5% on every intent, 33% of better entrants took it within 60 days, routes whose default was the best entry rose from 67% to 77%, and failed calls fell from 11.0% to 9.2% (modelled, Appendix E).
+A challenger needs uses before the test can see it. When exploration went only to intents no entry had served, no better entrant on a working route took the default in the model. With 5% on every intent, 33% of better entrants took it within 60 days, and failed calls fell from 11.0% to 9.2% (modelled, Appendix E).
 
 ## 4. Serving
 
@@ -55,11 +55,11 @@ A challenger needs uses before the test can see it. When exploration went only t
 
 **Finding a site's listings.** A seeker fetches a site's listings from 2 providers of different identities in the same table and keeps only listings whose signature and posted root check, so a provider can omit a listing but can't add one. Failing that, it asks an index node, then the browser.
 
-**Payment.** A server releases a body only after checking on chain that the payer has a funded deposit and an authorised agent key, and how many of its recent uses it marked failed. The node that served a passed use earns 5% of its fee. A **failed use is free** while the payer's failures over 30 epochs stay within 25% of max(n, 20) of its n uses; beyond that it pays full price (proved, `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.
+**Payment.** A server releases a body only after checking on chain the payer's funded deposit, authorised agent key and recent failures. The node that served a passed use earns 5% of its fee. A **failed use is free** while the payer's failures over 30 epochs stay within 25% of max(n, 20) of its n uses; beyond that it pays full price (proved, `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.
 
 ## 5. Liveness and relearning
 
-A try that gets no body counts as a failed use. An entry is **dark** in an epoch when callers tried it and it served nothing. Clients detect that from receipts and take the entry off the ranking 1 epoch later. It stays off for one epoch (24 hours) the first time, two the second, then four, doubling up to 32 epochs. Silence can't be proved, so going dark forfeits no bond, only picks, fees and pass rate.
+A node that stops answering would otherwise keep its picks, so a try that gets no body counts as a failed use. An entry is **dark** in an epoch when callers tried it and it served nothing. Clients detect that from receipts and take the entry off the ranking 1 epoch later. It stays off for one epoch (24 hours) the first time, two the second, then four, doubling up to 32 epochs. Silence can't be proved, so going dark forfeits no bond, only picks, fees and pass rate.
 
 A default that stays dark loses the default: each failed try is a non-pass, and enough of them hand the default to any challenger whose evidence clears the margin (proved, `dark_incumbent_eventually_loses`). With a detection lag of 1 epoch, an entry that never serves catches callers' tries in 5 of the first 30 epochs and 15 of the first 365 (proved arithmetic).
 
@@ -83,7 +83,7 @@ Callers commit each epoch's reports and ratings as hashes and reveal them after 
 
 ### Canaries
 
-5% of fetches of public routes are planted responses whose truth is known, as gold questions test crowd workers [9]. The operator commits each epoch's set on chain beforehand and reveals it after. A payer that misreports a canary loses ranking weight and, for a period, may be refused by servers. The platform runs canaries at first, from its 5% share, at about 2.4% of paid volume (modelled); knowing which fetches are canaries makes it a disclosed trust point.
+Raters who never look still pass a known-bad answer, so 5% of fetches of public routes are planted responses whose truth is known, as gold questions test crowd workers [9]. The operator commits each epoch's set on chain beforehand and reveals it after. A payer that misreports a canary loses ranking weight and, for a period, may be refused by servers. The platform runs canaries at first, from its 5% share, at about 2.4% of paid volume (modelled); knowing which fetches are canaries makes it a disclosed trust point.
 
 ### The false-failure gate
 
@@ -99,11 +99,11 @@ A contributor that marks its own version broken soon after the first failure los
 
 ### Bonded re-runs
 
-Anyone may challenge a public route version by posting a bond, and each counter-challenge doubles it. Once the bond exceeds the cost of re-running the call, a re-run settles the dispute and the loser forfeits its bond to the burn. In the model, bonds cut re-runs from 1,744 to 2 per run with the same effect on wrong data.
+A dispute over a public route needs an answer nobody can bribe, so anyone may challenge a version by posting a bond, and each counter-challenge doubles it. Once the bond exceeds the cost of re-running the call, a re-run settles the dispute and the loser forfeits its bond to the burn. In the model, bonds cut re-runs from 1,744 to 2 per run with the same effect on wrong data.
 
 ### Complaints from verified persons
 
-A failed line or bad rating counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.
+Sybils complain for free, so a failed line or bad rating counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.
 
 ### Reach and effect
 
@@ -113,17 +113,17 @@ Canaries and re-runs reach only public routes; the other checks reach signed-in 
 
 A route names the host it calls, and the contributor wrote that name. An entry filed under `example.com` that calls `attacker.net` could collect the caller's session tokens and inputs, yet real sites do call other hosts: `api.example.com`, a sister domain, a shared search service. So the client sends a route's request, and any session value, only to hosts **bound** to the site the agent asked for by the site's own evidence.
 
-- **Same site.** The host has the site's registrable domain under the Public Suffix List, whose private section makes each tenant of a shared host its own site.
-- **Declared.** The site's verified owner lists the host in its site policy, the site's Related Website Sets file names it, or the site's pages send a Content-Security-Policy whose `connect-src` names it exactly. Wildcards bind nothing.
-- **Seen.** The client's own browser loads the site's page, cookieless for a public route and under the owner's sign-in for a signed-in one, and sees it call the host. A call from any script on the page binds the host for public calls. Only the site's own code binds it for signed-in calls, so an ad or chat widget never receives the session. The client re-checks the binding after 30 epochs, on a failed call, or when the calling script changes.
+- **Same site:** the host shares the site's registrable domain under the Public Suffix List.
+- **Declared:** the site's verified owner, its Related Website Sets file or an exact `connect-src` entry in its Content-Security-Policy names it; wildcards bind nothing.
+- **Seen:** the client's own browser sees the site's page call the host, cookieless for a public route and signed in for a signed-in one, where only the site's own code binds it, so an ad or chat widget never receives the session. Bindings are re-checked after 30 epochs (R2.27–R2.29).
 
 CORS headers bind nothing: the host is the party under test, and `Access-Control-Allow-Origin` is its own claim. Other nodes' observations only suggest which hosts to check.
 
-The client refuses a signed-in call to an unbound host. It sends a public call to one only when the agent names the entry, with no session value or sensitive input, and tags the result "host not verified". A refused call leaves no line. On every call the client checks each redirect hop, uses HTTPS only and refuses a host that resolves to a private address after DNS resolution; the report of §2 passes only if the final URL is on a bound host.
+The client refuses a signed-in call to an unbound host. It sends a public call to one only when the agent names the entry, with no session value or sensitive input, and tags the result "host not verified". A refused call leaves no line. On every call the client checks each redirect hop, uses HTTPS only and refuses a host that resolves to a private address; the report of §2 passes only if the final URL is on a bound host.
 
 On 235 pages, declarations alone covered every data call on only 50% of pages with data calls, and the signed-in rule binds the site's own data hosts on 96% (Appendix F, measured).
 
-A site that wants no calls names the product token `Unbrowse` in a robots.txt group on the host its routes call. Clients read it again at most 1 epoch apart and skip the paths it disallows. Opting out needs no wallet.
+A site that wants no calls disallows the product token `Unbrowse` in its robots.txt; clients re-read it at most 1 epoch apart, and opting out needs no wallet.
 
 ## 9. Attacks
 
@@ -305,6 +305,32 @@ Measured on 29 October 2026: 235 pages, each loaded once in headless Chromium, c
 **Table F1.** Share of the 131 pages with data calls.
 
 **Limits.** One load per page can't show how often sites change hosts. Home pages make fewer data calls than task pages, and no signed-in page was loaded.
+
+## Appendix G. Design rationale
+
+Each mechanism in this paper, the problem it answers, why this design beat the obvious alternative, and the evidence: *measured* (Appendices D and F), *modelled* (Appendices A, B and E, assumed inputs), *proved* (Appendix C), or argument only. Rule numbers point into the protocol specification; the whitepaper's Appendix G covers the rest of the design.
+
+| Mechanism | Problem | Why this design | Evidence | Rule |
+|---|---|---|---|---|
+| Many entries per route, any description | One editor can't keep a web-sized map, and one listing per route can't be fixed by anyone else | Entries compete and paid use decides | Modelled: Appendix E | R2.14–R2.16 |
+| Pass or fail checked in code by the caller | Paid raters don't check, and rewards for honesty can be farmed | A code check the caller runs anyway, signed into its voucher | Modelled: no reward among 22 mechanisms made checking pay (§6) | R3.17 |
+| Pass rate shrunk toward a prior | A lucky streak would put a new entry on top | A Beta prior, weighted by the payer's record | Argument | R5.2 |
+| The switch test and earliest-listing ties | Noise would flip the default; a copy would tie its original | A one-sided test with margin 0.02; ties stay with the earlier listing | Proved: switch monotonicity (Appendix C). Modelled: a self-payer's rank gain falls from $0.22 to about $0.00 per faked dollar | R5.17 |
+| Unlinked evidence | A contributor could pay itself up the ranking | Switch evidence counts only from payers 2 or more hops from the challenger | Proved: uncounted uses change nothing. Link recall is unmeasured (OPEN) | R5.17 |
+| No stake in picks | Stake-weighted ranking sells traffic to capital | Pass rate only | Proved: `pick_ignores_stake`. Modelled: stake splitting calls covered 316 of 1,000 routes against 895 | R5.21 |
+| Exploration on every intent | A better newcomer never collects evidence | 5% of picks, only for payers whose failures are free, never on state-changing or signed-in calls | Modelled: 33% of better entrants took the default within 60 days, against 0% | R5.18 |
+| Content-addressed serving and seeding | A hosted map can be shut down; a seeder could swap a recipe | Bodies named by hash, served by anyone who paid, checked against the signed listing; credit follows the listing | Modelled: 99.5% of calls served, 99.0% with half the entries dark (Appendix B). Which bytes the hash covers is OPEN | R2.4, R7.1, R7.18–R7.20 |
+| Doubling drop-outs for dark entries | Silence can't be proved, so it can't be slashed | Lost picks, for 1, 2, 4… epochs | Proved: `dark_incumbent_eventually_loses`. Who reports dark entries is OPEN | R7.11–R7.13 |
+| Relearning through the browser | An unserved route would stay unserved | The agent falls back to the browser and lists what it learns | Modelled: without it, 16–29% of calls went to the browser | R7.17, R7.27 |
+| Hidden reports | Raters copy the crowd | Commit, then reveal after the epoch | Modelled: no effect today; free | R5.7 |
+| Canaries | Raters who never look still pass known-bad answers | Planted answers on 5% of public fetches | Modelled: part of the set that cut wrong data to 0.52%; the operator is a trust point | R5.8–R5.10 |
+| The false-failure gate | A careful cheater stays under the cap | Servers may decline payers whose estimated false-fail rate passes 10% | Proved: the gate frees nothing the cap would charge | R4.27 |
+| Shape-hash rebuttal | Signed-in routes can't be re-run | A failure is void when another payer passed the same shape | Modelled: it voided 61% of true catches, so it runs only with the other checks | R5.12 ff. |
+| Bonded re-runs | Disputes on public routes need an answer nobody can bribe | A doubling bond, then a re-run | Modelled: re-runs fell from 1,744 to 2 per run | R5.15 ff. |
+| Complaints from verified persons | Sybils complain for free | Shared failures count only from verified persons, once per route per day | Modelled: demotion failed in 95% of runs signed-in, 85% public. A paid farm of verified people remains OPEN | R5.4 |
+| Host binding | A route could send the caller's session to another host | Only hosts the site's own evidence binds | Measured: 50% of pages by declarations alone; 96% with the browser check | R2.27–R2.29 |
+
+**Table G1.** Design rationale for selection, serving and calling.
 
 ## References
 
