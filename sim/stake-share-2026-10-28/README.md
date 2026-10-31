@@ -119,27 +119,41 @@ Rules tried and rejected (columns in `tables-wave.md`): a mean over wallets olde
 Gaps-only exploration is the same as none: on a route with a working default, a better entrant never got the evidence to switch.
 
 
-## A free market in stake (spec §71; `run_market.py`, `tables-market.md`)
+## Stake that buys share (spec §71; `run_market.py`, `run_coverage.py`)
 
 ```
-~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_market.py    # 8 scenarios x 6 seeds, about 35 s
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_market.py              # 22 scenarios x 6 seeds, about 2 min
+~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_coverage.py            # 7 scenarios x 6 seeds, about 2.5 min
+CALLS=200000 ~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_coverage.py
 ```
 
-- **Setup:** "market" splits each route's calls by wallets' stake, as "stake buys share" does. Each wallet instead stakes what maximises its contributor fees minus a yearly cost of holding the UNB (`capital_cost`, 10% unless named). It knows its entries' pass rates and the other wallets' stake, and re-chooses every 30 epochs (three rounds on day 0). It holds at least the bond, up to its capital. Picks read stake only.
-- **Reproducible:** every table above reproduces unchanged.
+Three designs where stake buys share. In each, a wallet stakes what maximises its contributor fees minus a yearly cost of holding the UNB (`capital_cost`, 10% unless named), re-chosen every 30 epochs. It holds at least the bond, up to its capital.
+- **market:** each route's calls are split by wallets' stake. Picks read stake only.
+- **cap:** picks by results. A wallet's daily fee cap is `K_0 + h·F·S_a/ΣS`, and over the cap its calls go to the next-best entry with room.
+- **gated:** the default, chosen by results, keeps `incumbent_floor` of the calls. The rest is split by stake among entries within `delta` of the default's pass rate.
 
-| | today | stake all | market, 10% a year | market, 5% | market, 20% | market, UNB 10× dearer | market, no capitalists |
+**Coverage** (`coverage=True`): 1,000 potential routes, and an uncovered route's calls go to the browser.
+- **Builders:** each month, a builder builds the most valuable uncovered route when 180 days of its fees, after what a copy would take, beat `build_cost` (2 USDC).
+- **Copiers:** capital-rich wallets copy a default when 180 days of the copy's fees beat `copy_cost` (0.2 USDC).
+
+Every table above reproduces unchanged.
+
+| 20,000 calls a day (`tables-coverage.md`) | R6.22 | market | cap | gated, no floor | gated, 50% | gated, 70% | gated, 90% |
 |---|---|---|---|---|---|---|---|
-| Failed calls, last 90 days | 9.2% | 11.0% | 11.5% | 11.1% | 11.1% | 10.9% | 10.9% |
-| Fees to capital-rich wallets with weaker routes | 4.6% | 71.2% | 72.3% | 71.9% | 74.6% | 71.0% | 0% |
-| Stake held by those wallets | 9.7% | 87.7% | 86.0% | 84.7% | 88.3% | 75.0% | 0% |
-| Original builders' fees on copied routes | 95.6% | 0.8% | 0.7% | 0.7% | 0.4% | 0.6% | n/a |
-| UNB locked at day 365 | 6.6M | 372.8M | 129.5M | 138.9M | 86.9M | 21.3M | 17.6M |
-| Cost of holding the stake, share of contributor fees | 0% | 113% | 26% | 16% | 34% | 53% | 5% |
+| Routes covered (of 1,000) | 895 | 316 | 895 | 420 | 493 | 654 | 895 |
+| Failed calls | 9.6% | 10.9% | 10.1% | 9.5% | 9.5% | 9.4% | 9.5% |
+| Builders' fees on copied routes | none copied | 0% | none copied | 31% | 56% | 66% | 72% |
+| UNB locked | 10.0M | 270.9M | 6.3M | 125.3M | 71.5M | 39.7M | 16.4M |
 
-1. **Competing to stake locks about 13% of supply** and costs wallets about a quarter of what they earn.
-2. **Capital wins it.** Wallets with large capital and weaker routes chose to hold 86% of the stake and took 72% of fees, whatever the cost of capital.
-3. **A funded copy takes the original's traffic**: builders kept under 1% on copied routes.
-4. **Failed calls rise** from 9.2% to 11.5%, because calls follow stake, not results.
+| 200,000 calls a day (`tables-coverage-200k.md`) | R6.22 | market | cap | gated, no floor | gated, 50% | gated, 70% | gated, 90% |
+|---|---|---|---|---|---|---|---|
+| Routes covered (of 1,000) | 1,000 | 338 | 1,000 | 491 | 1,000 | 1,000 | 1,000 |
+| Builders' fees on copied routes | none copied | 0% | none copied | 17% | 50% | 63% | 76% |
+| UNB locked | 9.7M | 377.3M | 6.6M | 283.0M | 297.3M | 327.6M | 156.0M |
 
-"today" has no holding cost in the model. "stake all" holds more than it earns (113%), which is why a rational wallet stakes less.
+1. **R6.22's demand for UNB is flat with usage.**
+2. **market:** copies win, so builders stop building.
+3. **cap:** the cap is never scarce, so nobody bids for stake.
+4. **gated with a 70% floor:** demand for UNB grows with usage (34× R6.22 at 200,000 calls a day), with no rise in failed calls and full coverage at that volume. At 20,000 it leaves some low-traffic routes unbuilt; 90% doesn't.
+
+Limits: demand doesn't grow with coverage, the build and copy costs are assumed, only capital-rich wallets copy, and 1-point differences in failed calls are seed noise (one extra random draw moved the gated figure by 1.1 points).
