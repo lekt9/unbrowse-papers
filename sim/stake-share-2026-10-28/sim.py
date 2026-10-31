@@ -41,6 +41,7 @@ class Params:
     vouch_lines: int = 0        # open pool: paid lines a wallet must have bought on a route before staking there (0: none)
     early_k: float = 0.0        # pool: route shares on a bonding curve, K UNB (0: shares = stake). Stake x added
                                 # when the route holds S mints K·ln((K+S+x)/(K+S)) shares; the pool pays by shares
+    head_start: int = 0         # open pool: epochs after a route's first listing in which only its builder may stake
     adaptive_builders: bool = False  # builders expect the pool share builders actually took last month, not a quarter
     cap_headroom: float = 2.0   # cap: h, total cap over network fees
     cap_base: float = 2.0       # cap: K_0, USDC a day any wallet may earn
@@ -299,7 +300,7 @@ def run(p: Params):
             return open_stakers.get(r, set())
         return {e.wallet for e in routes[r] if e.passes >= p.pool_gate}
 
-    def choose_pool_stakes(passes):
+    def choose_pool_stakes(passes, day=0):
         # Per route, Tullock best response: s* = sqrt(P·O/k) − O, with P the
         # route's daily pool and O the other qualified wallets' stake there.
         fee = p.price * p.contrib * (1 - p.incumbent_floor)
@@ -315,7 +316,7 @@ def run(p: Params):
             covered = list(pools)
             vc = p.vouch_lines * p.price
             for w in wallets:
-                if vc <= 0:
+                if vc <= 0 and not p.head_start:
                     mine[w.wid] = covered
                     continue
                 # Vouching: stake only where the wallet has paid for the route
@@ -324,7 +325,12 @@ def run(p: Params):
                 own = {r for r, es in enumerate(routes) for e in es if e.wallet == w.wid} if w.capitalist is False else set()
                 ok = []
                 for r in covered:
+                    if p.head_start and r not in own and day - min(e.listed for e in routes[r]) < p.head_start:
+                        continue
                     if r in own or r in w.vouched or pools[r] * p.horizon / 4 > vc:
+                        if vc <= 0:
+                            ok.append(r)
+                            continue
                         if r not in own and r not in w.vouched:
                             w.vouched.add(r)
                             w.capital_cost_usd += vc
@@ -467,9 +473,12 @@ def run(p: Params):
                 if top_c and threat:
                     # The builder keeps the floor and nets a quarter of the pool.
                     if p.design == "pool":
-                        # Builders keep the server's share and net their pool share less its holding cost.
+                        # Builders keep the server's share and net their pool share less its holding cost;
+                        # during a head start the whole pool is theirs.
                         net = run.rho / 2 if p.adaptive_builders else 0.25
-                        v *= p.incumbent_floor + (1 - p.incumbent_floor) * net
+                        shared = p.incumbent_floor + (1 - p.incumbent_floor) * net
+                        hs = min(p.head_start, p.horizon) / p.horizon if p.pool_open else 0.0
+                        v *= hs + (1 - hs) * shared
                     else:
                         v *= 1 - sh
                 if v > p.build_cost:
@@ -493,7 +502,7 @@ def run(p: Params):
         if p.design in ("market", "gated") and day % p.rebalance == 0:
             choose_stakes(3 if day == 0 else 1)
         if p.design == "pool" and day % p.rebalance == 0:
-            choose_pool_stakes(3 if day == 0 else 1)
+            choose_pool_stakes(3 if day == 0 else 1, day)
         if p.design == "cap" and day % p.rebalance == 0:
             choose_caps(3 if day == 0 else 1)
         if p.design == "cap" and day % 30 != 0 and day > 0:

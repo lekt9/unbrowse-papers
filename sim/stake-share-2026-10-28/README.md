@@ -187,3 +187,20 @@ Owner, 31 Oct 2026: "why not just let them have more than needed and they cna co
 4. At 200,000 calls a day every route repays a staker, so the open variants converge.
 
 **Limits:** what vouchers pay for their fetches is counted as their cost, but not as fees to the route's builder; the real builder gains it. Stake per route is a myopic best response.
+
+### One fetch is the vouch; a builder head start keeps coverage (31 Oct)
+
+Owner: "why pay 20 x? isnt that the fetch". A real user pays for a route's body once per version and then caches it (R3.12), so one paid fetch is the evidence of use. `head_start` gives a route's builder the only stake on it for that many epochs after its first listing; after that, any wallet that has paid for it once may stake.
+
+| | vouch: 1 fetch | 1 fetch, 90-epoch head start | 1 fetch, 180-epoch head start | vouch: 20 fetches |
+|---|---|---|---|---|
+| Routes covered (of 1,000), 20k calls/day | 710 | 803 | 895 | 895 |
+| UNB locked, 20k calls/day | 97.4M | 98.1M | 102.1M | 96.3M |
+| Fees to capital-rich wallets, 20k calls/day | 20.5% | 21.3% | 21.4% | 19.0% |
+| Failed calls, 20k calls/day | 9.9% | 10.2% | 9.6% | 9.6% |
+
+At 200,000 calls a day all of them cover every route and lock 383.7M.
+
+1. **One fetch costs a cent, so vouching alone is the open pool.** Coverage at low volume falls to 710.
+2. **A head start as long as builders plan for (180 epochs here) restores coverage and locks the most.** The result depends on the assumed 180-day horizon: a builder sure of the whole pool over the time it plans for builds the low-traffic routes again.
+3. After the head start, capital-rich wallets take about a fifth of fees through pools, as in the open pool.
