@@ -32,8 +32,9 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="1-introduction">1. Introduction</h2>
 <p>Per-use fees pay for the map that exists, and nothing for the site no agent has learned or the route that broke last night. A caller wants a stable price; a builder who maps a missing site has a claim to own part of what every agent will use. The whitepaper [1] therefore uses USDC, a dollar stablecoin, for use, and UNB, with a fixed supply of 1,000,000,000 UNB, for bounties and for each listing wallet's refundable bond.</p>
 <p>An agent can pay for its own route from a second wallet; owning every role, it still loses the burn share, 5%. Attach a reward <em>v</em> to each dollar paid, and self-payment stays unprofitable while <em>v</em> is at most the burn share (<code>UnbDesign.wash_bound</code>). This <strong>wash bound</strong> is why the reserve never matches earnings and a bounty's match stops at the burn share.</p>
-<p>The protocol specification wins where this paper differs. <em>Modelled</em> numbers rest on assumed inputs (Appendices B and C).</p>
+<p>Appendix F gives each mechanism's problem, alternative and evidence. The protocol specification wins where this paper differs. <em>Modelled</em> numbers rest on assumed inputs (Appendices B and C).</p>
 <h2 id="2-two-currencies">2. Two currencies</h2>
+<p>Use needs a price that holds still, and growth needs an asset the network controls, so each flow takes the currency that fits its job (Table 1).</p>
 <table>
 <thead>
 <tr>
@@ -64,64 +65,24 @@ a { color: var(--accent); text-decoration: none; }
 <p>The currencies meet only in the <strong>pool</strong>, UNB's public automated market of UNB against USDC, which the settlement contract names [2]. Every protocol swap goes through it: the burn, bounty payouts and earnings withheld into bonds. Its liquidity providers take its own 4% fee a trade, which the protocol doesn't set. Payments for calls never touch the pool, and no rule reads a price feed.</p>
 <p>Paying in USDC keeps workers' income off the token's price and a pool fee off every call (Appendix D).</p>
 <h2 id="3-the-per-use-split">3. The per-use split</h2>
-<p>Each contributor prices its route in dollars; the client suggests about $0.01 a fetch. The contract splits a price <em>p</em>, counted in that unit: 55% to the contributor, 30% to the website, 5% to the node that served the use, 5% to the platform and 5% to the burn. Paid shares round down and the burn takes the remainder, so the parts add to <em>p</em> (<code>Unb.split_conserves</code>, <code>Unb.burn_pos</code>). Skill calls and a site's execute price split 90% to the author or site, 5% to the platform and the rest to the burn. Of the contributor share, 70% goes to the serving entry and the rest to the route's pool (§9).</p>
-<p>A self-payer loses every share it doesn't own, route pools included (Table 2, Appendix E).</p>
-<table>
-<thead>
-<tr>
-<th>The self-payer owns</th>
-<th>It loses on each fake fee, at least</th>
-<th>Theorem</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The route, served by another node</td>
-<td>website + server + platform + burn</td>
-<td><code>Unb.wash_route_only</code></td>
-</tr>
-<tr>
-<td>The route, and serves it</td>
-<td>website + platform + burn</td>
-<td><code>UnbLaunch.wash_route_and_server</code></td>
-</tr>
-<tr>
-<td>Route and site, served by another node</td>
-<td>server + platform + burn</td>
-<td><code>Unb.wash_own_site</code></td>
-</tr>
-<tr>
-<td>Route and site, and serves it</td>
-<td>platform + burn</td>
-<td><code>Unb.wash_own_site_holders</code></td>
-</tr>
-<tr>
-<td>Everything, the platform included</td>
-<td>burn</td>
-<td><code>Unb.wash_own_everything</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Table 2.</strong> What paying yourself costs. At launch values the rows lose 45%, 40%, 15%, 10% and 5%.</p>
+<p>The split pays each party for what it adds, and a self-payer loses every share it doesn't own, route pools included (Appendix G). Each contributor prices its route in dollars; the client suggests about $0.01 a fetch. The contract splits a price <em>p</em>, counted in that unit: 55% to the contributor, 30% to the website, 5% to the node that served the use, 5% to the platform and 5% to the burn. Paid shares round down and the burn takes the remainder, so the parts add to <em>p</em> (<code>Unb.split_conserves</code>, <code>Unb.burn_pos</code>). Skill calls and a site's execute price split 90% to the author or site, 5% to the platform and the rest to the burn. Credit follows the signed listing, not the node that served the bytes: of the contributor share, 70% goes to the credited entry and the rest to the route's pool (§9).</p>
 <h2 id="4-the-website-escrow">4. The website escrow</h2>
-<p>Each route fee adds the website's share to its domain's escrow. Its owner collects by proving the domain on chain with a DNSSEC-signed record naming its wallet, after a wait. Most domains lack DNSSEC; their escrow waits on an open proof. A verified owner may also set a fee floor or an execute price, or delist its routes.</p>
+<p>The agent skipped the page where the site earns, and most sites haven't heard of the protocol, so each route fee adds the website's share to its domain's escrow. Its owner collects by proving the domain on chain with a DNSSEC-signed record naming its wallet, after a wait. Most domains lack DNSSEC; their escrow waits on an open proof. A verified owner may also set a fee floor or an execute price, or delist its routes.</p>
 <p>Opting out needs no proof: default clients skip routes whose paths a robots group naming <code>Unbrowse</code> disallows, and the escrow stays. The share pays the site for the page view the agent skipped [1], and keeps 30% of each fake fee out of reach on any domain the faker doesn't own.</p>
 <h2 id="5-failed-calls-are-free-within-a-cap">5. Failed calls are free, within a cap</h2>
-<p>A failed use pays nobody and costs its caller nothing (<code>UnbLaunch.free_failure_costs_nothing</code>), while the caller's failed uses over the last 30 epochs stay within 25% of max(n, 20), n being its paid uses. Beyond that a failed use pays in full until the rate is back under (<code>UnbLaunch.over_cap_failure_pays_in_full</code>).</p>
+<p>Paying for failures deters use, and free failures without a limit invite false ones. A failed use pays nobody and costs its caller nothing (<code>UnbLaunch.free_failure_costs_nothing</code>), while the caller's failed uses over the last 30 epochs stay within 25% of max(n, 20), n being its paid uses. Beyond that a failed use pays in full until the rate is back under (<code>UnbLaunch.over_cap_failure_pays_in_full</code>).</p>
 <p>The cap is Ostrom's clear boundary [5]: no record is needed, yet a fresh identity fails for free at most 5 times before it has 20 uses (<code>UnbLaunch.fresh_payer_free_failures</code>), and what any caller avoids stays within the cap's share of its uses at full price (<code>UnbLaunch.free_failures_bounded</code>).</p>
 <h2 id="6-bounties">6. Bounties</h2>
 <p>A bounty pays for a route before it exists. A caller no entry answers posts a <strong>part</strong>: the intent, an amount in USDC held in escrow, and a deadline. It pays when its funder first fetches an entry listed after it, pass or fail, so the funder can't take the work and mark it failed, and it pays the earliest listing, so a copy takes nothing. The contract swaps the USDC for UNB in the pool and splits it: 90% to the builder, whose bond fills first, 5% to the platform, and the rest, at least 5%, burned. A part unpaid at its deadline is refunded in USDC.</p>
 <p><strong>The match.</strong> After the first year (§7) the reserve adds to each paid part at most 5% of the UNB it bought, under a daily budget not yet set. A funder that is also the builder still loses the burn share and the pool fee, so a match up to the burn share keeps self-funding a loss (<code>Unb.bounty_self_funding_loses</code>); above it, self-funding pays (<code>Unb.bounty_match_over_burn_profits</code>).</p>
 <p>Bounty UNB beyond the bond vests for 14 epochs, so fraud found late still costs the reward.</p>
 <h2 id="7-the-reserves-two-phases">7. The reserve's two phases</h2>
-<p>The reserve holds 10% of supply and pays bounty rewards, the match and listing roots. It never matches earnings, never hands out liquid UNB, and never pays out more than its allocation (<code>UnbLaunch.reserve_outflow_le_allocation</code>).</p>
+<p>Before buyers exist nothing funds bounties, so the reserve does. The reserve holds 10% of supply and pays bounty rewards, the match and listing roots. It never matches earnings, never hands out liquid UNB, and never pays out more than its allocation (<code>UnbLaunch.reserve_outflow_le_allocation</code>).</p>
 <p>A match needs buyers, and at launch there are none. In the <strong>first phase</strong>, 12 months from token launch, the founder alone posts reserve bounties for routes the map lacks. Each pays 50,000 UNB for a route the founder accepts and that passes, at most 137,000 UNB a day (set for the old 200M reserve, open), once per route, never to the poster (<code>UnbLaunch.reserve_day_le_budget</code>, <code>UnbLaunch.builder_take_once_per_route</code>, <code>UnbLaunch.funder_never_paid</code>). A year at that cap spends about 50M UNB, half of today's reserve. In the <strong>second phase</strong> the reserve only matches.</p>
 <p>The founder reviews builders with a delivery record first, so junk competes only for bounties no proven builder delivered (Appendix B). A rejection costs 10% of the reward, taken from the builder's next reserve reward and burned. What counts as a delivery record is open. Each decision goes on chain with a hash of its reason; a second reviewer group joins by month 12.</p>
 <h2 id="8-the-bond">8. The bond</h2>
-<p>Each listing wallet has one refundable bond, a number of UNB, covering all its keys, nodes and entries. Callers bond nothing.</p>
-<p><strong>Price.</strong> The bond opens at 250,000 UNB; at each epoch's close</p>
-<p><em>B</em><sub>t</sub> = max(<em>F</em>, <em>B</em><sub>t−1</sub> · (1 + α · (<em>J</em><sub>t</sub> − <em>J̄</em><sub>t</sub>) / <em>J̄</em><sub>t</sub>)),</p>
-<p>with floor <em>F</em> = 50,000 UNB, α = 0.125, <em>J</em><sub>t</sub> the epoch's joins plus 10 per proven fraud, and <em>J̄</em><sub>t</sub> their mean over 30 epochs, at least 20. The price falls at most 12.5% an epoch and never below the floor (<code>UnbLaunch.closePrice_ge_floor</code>, <code>UnbLaunch.closePrice_fall_le</code>). Each join pays the price the joins before it pushed up, so a wave prices itself (<code>UnbLaunch.joinPrice_mono_joins</code>), as fee markets raise a base price with demand [6].</p>
+<p>Identities are free to make, but capital up front keeps builders out. Each listing wallet has one refundable bond, a number of UNB, covering all its keys, nodes and entries.</p>
+<p><strong>Price.</strong> A wave of joins pays for itself, as fee markets raise a base price with demand [6]: the price opens at 250,000 UNB, rises with joins above their recent mean, counts each proven fraud as 10 joins, falls at most 12.5% an epoch and never below 50,000 UNB (R6.4–R6.7; Appendix G).</p>
 <p><strong>Filling it.</strong> Listing needs nothing up front. Bounty UNB fills the bond first; then the contract withholds 50% of each USDC claim, swaps it into the bond, and stops at the wallet's base price, the lowest bond price since it joined (<code>Unb.withhold_pays_at_least_half</code>, <code>UnbShare.rise_leaves_base</code>). One accepted first-phase bounty fills a floor bond.</p>
 <p><strong>What it prices.</strong> Identities in bulk [7], since buying many bonds at once climbs the price rule and the pool's convex cost [2] (<code>UnbLaunch.sybil_bonds_cost</code>). Its values were sized for an earlier design; the owner may re-size them.</p>
 <p><strong>Fraud.</strong> A fraud proof, an equivocation or a leaked credential, forfeits the fraudster's whole bond, delegated UNB included, and every unvested claim; nothing else forfeits a bond. Proofs are committed, then revealed 1 epoch later, so nobody can front-run a reporter, and the first commitment gets 25% of the fraudster's own bond in UNB, so reporting yourself from a second wallet still loses the rest, which burns (<code>UnbVerify.first_commit_wins</code>, <code>UnbVerify.self_report_loses</code>).</p>
@@ -135,10 +96,10 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Backing fraud.</strong> An equivocation proof also takes the stake of each <em>backer</em>, a wallet whose recent check went through the fraudulent entry: its stake on the route at the fraud, cooling included, pro rata up to 10 times the fraudster's forfeited bond, so an empty-bonded fraudster takes nothing. The submitter isn't exempt (<code>UnbVerify.backing_within_cap</code>). A credential leak, or a version its contributor retracted before any commitment, spares backers. Taken stake is frozen 7 epochs while unconnected jurors with long-held bonds vote, and a majority of at least 20 revealed votes finding an accident releases it. Otherwise it burns, and each backer is marked for 90 epochs, its pool earnings everywhere burning when collected (<code>UnbVerify.vote_never_convicts</code>, <code>UnbVerify.marked_collects_nothing</code>). No backer loses its bond or stake elsewhere.</p>
 <p><strong>Costs.</strong> The pool is the protocol's most yield-like rule, paid from route fees, never issuance, and needs a new settlement contract.</p>
 <h2 id="10-capacity">10. Capacity</h2>
-<p>A wallet's entries take paid fees up to $2.00 a day plus 0.2 times its clean fees to date, those from unlinked payers on passed uses. Capacity reads no stake (<code>Unb.capacity_ignores_stake</code>).</p>
+<p>Without a limit a new identity could take a route's whole demand at once. A wallet's entries take paid fees up to $2.00 a day plus 0.2 times its clean fees to date, those from unlinked payers on passed uses. Capacity reads no stake (<code>Unb.capacity_ignores_stake</code>).</p>
 <p>A fee counts when claimed and drops out if fraud forfeits it or its payer is found linked (Appendix C).</p>
 <h2 id="11-allocation">11. Allocation</h2>
-<p>Genesis allocated the whole supply once, at 18 decimals (Table 2a); how the live supply is held against these lines is disclosed before the network opens, and any investors hold through the team line.</p>
+<p>Genesis allocated the whole supply once, at 18 decimals (Table 2); how the live supply is held against these lines is disclosed before the network opens, and any investors hold through the team line.</p>
 <table>
 <thead>
 <tr>
@@ -181,16 +142,16 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<p><strong>Table 2a.</strong> Allocation at genesis. Nothing is minted later.</p>
+<p><strong>Table 2.</strong> Allocation at genesis. Nothing is minted later.</p>
 <p>The team intends to buy up to 7% of supply at launch, from disclosed wallets: insider UNB, not an allocation and not outside demand. A 4% trade tax (proposed) funds Unbrowse; whether it is the pool's 4% fee or on top of it is TBD.</p>
 <p>The reserve's builders part moves only to indexers, never to the pool or to Unbrowse (<code>UnbLaunch.builders_only_to_indexers</code>, <code>UnbLaunch.builders_never_to_pool</code>). The contract releases 1 UNB per UNB of reserve reward paid for an accepted route, so the founder never picks the recipient [18]. Buyer-funded bounties release none, since a builder funding its own would get $1.78 back per $1 [17] (Appendix B).</p>
 <h2 id="12-vesting">12. Vesting</h2>
-<p>Four clocks each stop one way to cheat. Withdrawals wait 2 epochs, so a payer can't leave before payees claim. Claims vest for 14 epochs, the fraud-proof window, and are never clawed back after it (<code>Unb.forfeit_spares_vested</code>). A leaving wallet's bond returns after 30 epochs, so late fraud still finds it. Unbrowse's lines unlock by time alone (Table 2a; <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code>).</p>
+<p>Four clocks each stop one way to cheat. Withdrawals wait 2 epochs, so a payer can't leave before payees claim. Claims vest for 14 epochs, the fraud-proof window, and are never clawed back after it (<code>Unb.forfeit_spares_vested</code>). A leaving wallet's bond returns after 30 epochs, so late fraud still finds it. Unbrowse's lines unlock by time alone (Table 2; <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code>).</p>
 <p>Unlocked supply is at most 670M UNB at launch, 800M from month 3 and 900M from month 6. Reserve UNB moves only as earned, and at the simulated rates it runs out before month 48, so its caps are open (Appendix B).</p>
 <h2 id="13-onboarding">13. Onboarding</h2>
 <p>Unbrowse, not the reserve, pays newcomers' first steps in USDC, since no contract can check one sign-up per person. The sponsor pays the gas of a new node's own writes up to $0.25 for the node's life, never a write that moves money, within $100.00 a day in all, and grants no fee credit. The node pays route fees from its own deposit, without asking, up to $0.05 a fetch.</p>
 <h2 id="14-the-burn-and-the-supply">14. The burn and the supply</h2>
-<p>Burns remove UNB: the burn share of every fee and bounty payout, forfeits but the fraud reporter's share, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (<code>UnbLaunch.lrun_total</code>, <code>Unb.circulating_never_grows</code>).</p>
+<p>With no issuance, the burn is what ties use to supply. Burns remove UNB: the burn share of every fee and bounty payout, forfeits but the fraud reporter's share, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (<code>UnbLaunch.lrun_total</code>, <code>Unb.circulating_never_grows</code>).</p>
 <p>The fee burn is a buyback, and we call it one. Each claim adds 5% of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps at most 0.5% of the pool's USDC reserve for UNB and destroys it; the caller gets its gas back plus 10%.</p>
 <p>The burn is the one share no self-payer recovers (<code>Unb.wash_never_free</code>), and it pays nobody. Burns raise the share of live supply held by whoever doesn't sell, Unbrowse's locked UNB and the reserve included (<code>UnbLaunch.burn_raises_founder_live_share</code>).</p>
 <h2 id="15-where-demand-for-unb-comes-from">15. Where demand for UNB comes from</h2>
@@ -231,7 +192,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Founder trust</td>
 <td>Reserve in a contract, reasons on chain, a second reviewer group, disclosed locks and wallets; picks follow results, so its holding buys no traffic.</td>
-<td>Sole judge in year one. Modelled: others list half the routes by about month 2; if they list few, the handover stalls.</td>
+<td>Sole judge in year one. If others list few routes, the handover stalls.</td>
 </tr>
 <tr>
 <td>Small revenue for a long time</td>
@@ -401,7 +362,7 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>Unb.split_conserves</code>, <code>Unb.burn_pos</code>, <code>Unb.burn_at_least_twentieth</code></td>
 </tr>
 <tr>
-<td>Paying yourself loses, by role (Table 2); never free whatever you own</td>
+<td>Paying yourself loses, by role (Table G1); never free whatever you own</td>
 <td><code>Unb.wash_route_only</code>, <code>UnbLaunch.wash_route_and_server</code>, <code>Unb.wash_own_site</code>, <code>Unb.wash_own_site_holders</code>, <code>Unb.wash_own_everything</code>, <code>Unb.wash_never_free</code></td>
 </tr>
 <tr>
@@ -483,6 +444,203 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <p><strong>Table E1.</strong> Theorems behind this paper. The proofs cover the accounting. They don't show that accepted routes are good, that linked wallets are detected, or anything about price.</p>
+<h2 id="appendix-f-design-rationale">Appendix F. Design rationale</h2>
+<p>Each economic mechanism, the problem it answers, why this design beat the obvious alternative, and the evidence: <em>proved</em> (Appendix E), <em>modelled</em> (Appendices B and C, assumed inputs), or argument only. Rule numbers point into the protocol specification. The whitepaper's Appendix G covers the rest of the design.</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Problem</th>
+<th>Why this design</th>
+<th>Evidence</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dollars for use, UNB for bonds and bounties</td>
+<td>A token used to pay ties workers' income to its price and costs a swap per call</td>
+<td>USDC carries use; UNB does only what a dollar can't: a burnable bond and builders' ownership</td>
+<td>Proved: a round trip keeps at most 92.16% (<code>Unb.round_trip_cost</code>); Appendix D</td>
+<td>R0.6</td>
+</tr>
+<tr>
+<td>The split</td>
+<td>A contributor could fake volume by paying itself</td>
+<td>Each party is paid for what it adds; a self-payer loses every share it doesn't own</td>
+<td>Proved: Table G1</td>
+<td>R4.1</td>
+</tr>
+<tr>
+<td>Site escrow</td>
+<td>Sites lose the page view and most haven't joined</td>
+<td>30% accrues to the domain until it proves ownership by DNSSEC</td>
+<td>Rule; most domains lack DNSSEC, so their proof is OPEN</td>
+<td>R4.13–R4.16</td>
+</tr>
+<tr>
+<td>Free failures under a cap</td>
+<td>Paying for failures deters use; uncapped free failures invite false ones</td>
+<td>Free within 25% of max(n, 20) paid uses, no history needed, replacing an earned refund right</td>
+<td>Proved: <code>free_failures_bounded</code>, <code>fresh_payer_free_failures</code></td>
+<td>R4.20–R4.22</td>
+</tr>
+<tr>
+<td>Bounties paid on the funder's first fetch, to the earliest listing</td>
+<td>A funder could take the work and refuse to pay; a copy could take the reward</td>
+<td>Payout on fetch, pass or fail; credit by earliest listing</td>
+<td>Rule; Appendix A works an example</td>
+<td>R8</td>
+</tr>
+<tr>
+<td>The match within the burn share</td>
+<td>A subsidy per dollar of use makes self-payment profitable</td>
+<td>The reserve's match stays at most 5% of UNB bought</td>
+<td>Proved: <code>UnbDesign.wash_bound</code>, <code>Unb.bounty_self_funding_loses</code>, <code>Unb.bounty_match_over_burn_profits</code></td>
+<td>R8.17</td>
+</tr>
+<tr>
+<td>The reserve's first phase and review by record</td>
+<td>No buyers at launch; open bounties get farmed</td>
+<td>The founder judges reserve bounties for 12 months, reviewing builders with a record first</td>
+<td>Modelled: one farmer's take fell from 75–96% to zero. The reserve may run short at the old caps (OPEN)</td>
+<td>R8.14 ff.</td>
+</tr>
+<tr>
+<td>Builders' releases per accepted route</td>
+<td>Discretionary grants let the founder pick winners</td>
+<td>One release per UNB of reserve reward for an accepted route; none for buyer-funded bounties</td>
+<td>Modelled: buyer-funded releases paid a self-funding builder $1.78 per $1</td>
+<td>R9.8, R9.9</td>
+</tr>
+<tr>
+<td>The bond: zero up front, filled from claims</td>
+<td>Capital up front keeps builders out</td>
+<td>Bounty UNB and 50% of claims fill it, up to the lowest price since joining</td>
+<td>Proved: <code>Unb.withhold_pays_at_least_half</code>, <code>UnbShare.rise_leaves_base</code></td>
+<td>R6.8, R6.9</td>
+</tr>
+<tr>
+<td>The bond's price by join pressure</td>
+<td>Free identities; a price feed can be gamed</td>
+<td>The price rises with joins above their mean, with no feed</td>
+<td>Proved: Appendix G. Modelled: organic joins leave it at the floor; ×0.21 in dollars after an 80% fall</td>
+<td>R6.4–R6.7</td>
+</tr>
+<tr>
+<td>An identity that changes owner has left</td>
+<td>Renting control is cheaper than buying stake</td>
+<td>Its bond unbonds to the seller and the buyer starts with no record</td>
+<td>Rule</td>
+<td>R6.21</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>A new identity could take a route's whole demand</td>
+<td>Paid fees a day grow with clean fees, never stake</td>
+<td>Proved: <code>Unb.capacity_ignores_stake</code>. Modelled: full demand on day 32 for a $200 route. Payer audit OPEN</td>
+<td>R6.12, R6.13</td>
+</tr>
+<tr>
+<td>Vesting and unbonding</td>
+<td>Fraud, then exit</td>
+<td>Claims vest 14 epochs; bonds unbond over 30 epochs</td>
+<td>Proved: <code>Unb.forfeit_spares_vested</code>, <code>Unb.forfeit_takes_recent</code></td>
+<td>R6.14</td>
+</tr>
+<tr>
+<td>The route pool and verifiers</td>
+<td>Fees to idle stake reward capital; quiet routes get no review</td>
+<td>Stake earns only while it keeps checking one exact recipe; quiet pools can't pay for checks</td>
+<td>Modelled: 895 of 1,000 routes against 710 open; capital's share 19.2% against 38.5%; checks cost 35% at 200,000 calls a day. Proved: <code>UnbVerify.lapsed_earns_nothing</code></td>
+<td>R6.24–R6.29</td>
+</tr>
+<tr>
+<td>Delegation</td>
+<td>Holders without a node can't verify; a reserve partner program picks winners</td>
+<td>Delegators share a verifier's pool earnings, after commission, and its forfeits</td>
+<td>Proved: <code>delegators_within_part</code>, <code>delegators_no_entry_share</code>. Not simulated</td>
+<td>R6.30</td>
+</tr>
+<tr>
+<td>Backing forfeits, marks, the reporter's share, the vote</td>
+<td>Backers of fraud should pay, but not for an empty wallet's spite or an accident</td>
+<td>Stake that checked the entry, capped at 10× the fraudster's bond; first commitment paid; a vote only releases</td>
+<td>Proved: <code>backing_within_cap</code>, <code>zero_bond_burns_no_backer</code>, <code>first_commit_wins</code>, <code>self_report_loses</code>, <code>vote_never_convicts</code>. Not simulated</td>
+<td>R6.16, R6.31–R6.34</td>
+</tr>
+<tr>
+<td>Locks by time alone</td>
+<td>Insider lines tied to volume invite wash volume</td>
+<td>Team and treasury unlock by time only</td>
+<td>Proved: <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code></td>
+<td>R9.12</td>
+</tr>
+<tr>
+<td>The sponsor, in USDC</td>
+<td>New nodes hold no gas; credit gets farmed</td>
+<td>Unbrowse pays first gas once per person, off chain; the fee credit was removed</td>
+<td>Rule; the sponsor is a trusted service</td>
+<td>R9.17–R9.20</td>
+</tr>
+<tr>
+<td>Buy-and-burn, batched</td>
+<td>A fixed supply needs a link to use</td>
+<td>5% of each fee buys UNB once an epoch and destroys it</td>
+<td>Proved: <code>Unb.circulating_never_grows</code>, <code>Unb.wash_never_free</code>. Effect on price unproven</td>
+<td>R4.6</td>
+</tr>
+<tr>
+<td>No emissions</td>
+<td>Issuance pays capital, not work</td>
+<td>Nothing is minted; stake earns only from route fees</td>
+<td>Proved: <code>UnbLaunch.lrun_total</code>. Net demand for UNB unmodelled</td>
+<td>R10.2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table F1.</strong> Design rationale for the economy.</p>
+<h2 id="appendix-g-self-payment-and-the-bonds-price">Appendix G. Self-payment and the bond's price</h2>
+<table>
+<thead>
+<tr>
+<th>The self-payer owns</th>
+<th>It loses on each fake fee, at least</th>
+<th>Theorem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The route, served by another node</td>
+<td>website + server + platform + burn</td>
+<td><code>Unb.wash_route_only</code></td>
+</tr>
+<tr>
+<td>The route, and serves it</td>
+<td>website + platform + burn</td>
+<td><code>UnbLaunch.wash_route_and_server</code></td>
+</tr>
+<tr>
+<td>Route and site, served by another node</td>
+<td>server + platform + burn</td>
+<td><code>Unb.wash_own_site</code></td>
+</tr>
+<tr>
+<td>Route and site, and serves it</td>
+<td>platform + burn</td>
+<td><code>Unb.wash_own_site_holders</code></td>
+</tr>
+<tr>
+<td>Everything, the platform included</td>
+<td>burn</td>
+<td><code>Unb.wash_own_everything</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table G1.</strong> What paying yourself costs. At launch values the rows lose 45%, 40%, 15%, 10% and 5%; route pools change nothing, since no line pays a wallet more than the contributor share (<code>UnbPool.wash_pool_never_free</code>).</p>
+<p><strong>The bond's price.</strong> The bond opens at 250,000 UNB; at each epoch's close</p>
+<p><em>B</em><sub>t</sub> = max(<em>F</em>, <em>B</em><sub>t−1</sub> · (1 + α · (<em>J</em><sub>t</sub> − <em>J̄</em><sub>t</sub>) / <em>J̄</em><sub>t</sub>)),</p>
+<p>with floor <em>F</em> = 50,000 UNB, α = 0.125, <em>J</em><sub>t</sub> the epoch's joins plus 10 per proven fraud, and <em>J̄</em><sub>t</sub> their mean over 30 epochs, at least 20. The price falls at most 12.5% an epoch and never below the floor (<code>UnbLaunch.closePrice_ge_floor</code>, <code>UnbLaunch.closePrice_fall_le</code>). Each join pays the price the joins before it pushed up, so a wave prices itself (<code>UnbLaunch.joinPrice_mono_joins</code>).</p>
 <h2 id="references">References</h2>
 <ol>
 <li>L. Tham. "On Indexing the Entire Internet's APIs for Agents." Unbrowse, 2026.</li>

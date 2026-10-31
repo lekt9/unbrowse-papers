@@ -12,6 +12,7 @@
 * [Payments and UNB](concepts/payments-and-unb.md)
 * [Identity and the vault](concepts/identity-and-vault.md)
 * [Decentralised by design](concepts/decentralised.md)
+* [Design rationale: why each piece is there](concepts/design-rationale.md)
 
 ## Start
 

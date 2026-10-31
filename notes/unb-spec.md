@@ -3674,3 +3674,38 @@ The owner asked whether "bonding" or "staking" is the better term now, and agree
 - **Verify:** the activity, and the word product copy uses: "Verify routes, earn their fees", never "stake to earn" or "staking rewards". Verifiers are paid for checking, from route fees, never from issuance.
 
 Code and contract names (`bond.*`, `Bond.sol`, `stakeOn`) stay as they are. Written to `protocol/spec/06-bond.md` (a terms note), `docs/` and the landing site.
+
+## 75. Adoption without friction: local first, sign in to use the network, switch on to earn; the wallet is the identity (owner, 2026-10-31; adopted)
+
+The owner, 31 Oct 2026: "how can we reduce friction of adoption? … can we do a web2 facing interface with privy and making UNB just technology - and if they wanna make money they can turn on? by default we can explain that they already learn their own routes via their browser etc and can use their own apis for themselves without joining the network". Asked how local routes square with "list by default" (§72.1): "stay local until signs in - also remove the need for any identity of a key, its just your wallet or your privy email".
+
+### 75.1 Adopted
+
+1. **Three steps, each taken only when wanted.** *(client)*
+   - **Local, with no account.** The node learns routes from its owner's own browsing, and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine. No wallet, USDC or UNB is needed.
+   - **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet (Privy), or brings a wallet. The owner holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31), and the sponsor pays a new node's first writes (R9.20). UNB never appears.
+   - **Earning, by switching it on.** "Earn from your routes" lists routes and pays USDC. The bond needs nothing up front: it fills from withheld payouts (R6.8). The app says so before the first payout, because half of each payout becomes UNB in the bond until it is full. "Earn from routes I use" turns on verifying by use (§74).
+2. **Routes stay local until the owner signs in.** A route learned before sign-in is never listed, because listing needs a wallet to sign it. From sign-in on, routes are listed by default (§72.1, R2.8). The app shows which routes it will share before the first listing, and the owner may keep any route private. *(client)*
+3. **The wallet is the identity.** A participant is its wallet: one the app creates behind an email or Google sign-in, or one it brings.
+   - **Retired:** the ERC-8004 identity token and its `agentId` (R1.14 to R1.16), and the moved-identity rule (R6.21), since an address can't be transferred as a token can.
+   - **Keyed by wallet address:** bonds, deposits, payouts, stake, delegation, marks and records.
+   - **Node addresses:** a node's peer IDs and addresses go in a wallet-signed record in the hash table, not in token metadata.
+   - **"Another identity"** in R6.27 and R6.29 reads "another wallet", and "one vote per identity owner" in R6.34 reads "one vote per wallet".
+   - **The hash-table position** in R7.25 is drawn from the wallet and the block of its first protocol write. *(contract, client)*
+4. **No key for the owner to manage.** The owner never sees, names or registers a key. The app MAY create a capped spending key under the wallet for its node (R1.20 to R1.22), so the node can pay without asking and a stolen node can spend only up to the cap and until expiry. That key is plumbing, not an identity: it is created at sign-in, renewed and revoked by the app, and never shown. A wallet that signs every voucher itself, as an embedded wallet can, needs no such key. *(contract, client)*
+
+**As rules:**
+- Chapter 1 is rewritten: R1.1, R1.11 to R1.16, R1.18 and R1.20 to R1.23.
+- R6.21 retires.
+- R2.8 and R2.13 gain listing from sign-in on.
+- R6.27, R6.29, R6.34 and R7.25 are reworded for wallets.
+- Every `agentId` becomes the wallet address: the voucher's `agent` field, the free-failure counts, and `failFree`.
+
+### 75.2 Costs and open items
+
+- **Sybils** were never priced by the identity token, which costs only gas to mint. They are priced by the bond, the juror rules and the listed-price check, all of which still apply per wallet.
+- **Retiring the identity token removes Settlement's `ownerOf` checks,** which frees contract bytes. It is a core change, in a follow-up PR after #116.
+- **To check:**
+  - whether Privy supports Arc and a card on-ramp to USDC on Arc;
+  - that owners can export Privy keys;
+  - whether paying USDC out to earners worldwide needs legal review.

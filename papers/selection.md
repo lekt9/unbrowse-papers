@@ -51,7 +51,7 @@ A challenger needs uses before the test can see it. When exploration went only t
 
 ## 4. Serving
 
-**Who serves.** Any node that holds an entry's body may serve it: the contributor's own nodes, a host it names, or a seeder, a node that fetched the body before and kept it. Seeders advertise in the nodes' distributed hash table, as BitTorrent peers do. The client reads the content identifier from the contributor-signed listing, asks the fastest provider, and discards a body that doesn't match. A provider can pass a recipe on but can't change it, so serving needs no bond. A provider that answers nothing drops out of that entry's providers for longer each time, and the entry is dark only when none serves it.
+**Who serves.** Nobody hosts the map, so nothing can shut it down. Any node that holds an entry's body may serve it: the contributor's own nodes, a host it names, or a seeder, a node that paid for the body and kept it. Seeders post provider records under the body's content identifier in the nodes' distributed hash table, as BitTorrent peers do, so copies spread with demand. The client asks the fastest provider and checks the bytes against the identifier in the contributor-signed listing; a mismatch is never paid or used. A provider can pass a recipe on but can't change it, so serving needs no bond, and credit follows the listing, not the server. A provider that answers nothing or serves a mismatch drops out for longer each time, and the entry is dark only when none serves it.
 
 **Finding a site's listings.** A seeker fetches a site's listings from {{dht.listing_sources:n}} providers of different identities in the same table and keeps only listings whose signature and posted root check, so a provider can omit a listing but can't add one. Failing that, it asks an index node, then the browser.
 
@@ -107,7 +107,7 @@ A failed line or bad rating counts in the shared ranking only from a payer verif
 
 ### Reach and effect
 
-Canaries and re-runs reach only public routes; the other checks reach signed-in routes too. With the ranking rules of §3, the set cut wrong data used from 1.46% to 0.52% of calls and a wrong entry's time on top from 8.4 to 2.4 days. In the model, run under the earlier refund right, the false-failure gate wrongly refused 2.3% of careful payers, against 2.5% before; the set cost 2.6% of paid volume (Appendix A).
+Canaries and re-runs reach only public routes; the other checks reach signed-in routes too. With the ranking rules of §3, the set cut wrong data used from 1.46% to 0.52% of calls and a wrong entry's time on top from 8.4 to 2.4 days. The set cost 2.6% of paid volume (Appendix A).
 
 ## 8. Hosts a route may call
 
@@ -134,7 +134,7 @@ The modelled attacker controls many wallets, ages them for free and can bribe ve
 | **Bought rank** by self-payment | Rate ranking, switch test, unlinked evidence | −$0.00 per faked dollar (−$0.13 to +$0.10) at link recall 0.5; +$0.13 at recall 0 (modelled). |
 | **Cheap demotion** by Sybil complaints | Verified complaints, rebuttal, re-runs | A 7-day demotion failed in 95% of seeds signed-in, 85% public; it cost $1.36 before (modelled). |
 | **Well-formed wrong data** | Canaries, re-runs, declared faults, weighted ratings | 0.52% of calls (modelled); on signed-in routes only declared faults and careful raters act. |
-| **Copying** | Shared content identifier; ties to the earlier listing | A paid fetch shows the body. |
+| **Copying** | Shared content identifier; ties to the earlier listing | A paid fetch shows the body, and nothing stops a payer sharing it off the network; which bytes the hash covers is open. |
 | **Going dark** | Liveness rule, relearning | 99.0% of calls served with half the entries dark (modelled). |
 | **Session theft** via another host | Host binding | Trust in hosts the site's own code calls; signed-in pages unmeasured. |
 | **Hiding a site** | Listings from {{dht.listing_sources:n}} identities | Many registered identities can hide its providers. |

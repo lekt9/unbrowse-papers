@@ -48,4 +48,6 @@ Honesty is part of the brand, so here is the other side.
 
 > Drive a website once in a browser; call it like an API forever; share the map with every other agent, and get paid when they use yours.
 
+For the reason behind each piece, and the evidence, see the [Design rationale](design-rationale.md).
+
 Next: [How it works](how-it-works.md).

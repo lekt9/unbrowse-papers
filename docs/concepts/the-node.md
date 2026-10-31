@@ -30,7 +30,9 @@ When a route is called, the fee is divided:
 * **5%** to the **platform**;
 * **5%** buys UNB and burns it.
 
-Fees are in USDC, never UNB. See [Payments and UNB](payments-and-unb.md).
+Why this split: the website's 30% pays the site for the page view the agent skipped, and is held in escrow so sites are paid before they join. The 5% burn is the one share nobody gets back, so paying yourself to fake volume always loses money (proved in Lean). The 5% serving share pays whoever served, so popular routes gain copies. And the contributor's share follows the signed listing, not the server, so a builder is paid whoever serves its route.
+
+Fees are in USDC, never UNB, so the people doing the work aren't paid in a token whose price moves. See [Payments and UNB](payments-and-unb.md) and the [Design rationale](design-rationale.md).
 
 ## One wallet, many nodes
 

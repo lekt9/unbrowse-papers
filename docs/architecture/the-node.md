@@ -47,6 +47,10 @@ Everything is under `~/.unbrowse` (override with `UNBROWSE_HOME`):
 
 The **root key** (the node's identity and the seed every agent token derives from) lives in the OS keystore — the Keychain on macOS, the Credential Manager on Windows, the Secret Service on Linux — or, on a headless Linux box, in a file only its user can read.
 
+## Serving routes to other nodes
+
+The protocol design is content-addressed. A route's body is named by the hash of its bytes, its content identifier. A node that fetched and paid for a body may seed it by posting a provider record under that hash in the peer table, and any node may fetch from any provider: the client checks the bytes against the hash in the contributor's signed listing, never pays for or uses a mismatch, and drops that provider. Payment follows the listing, whose root is on chain, so the server earns its serving share and the builder its contributor share whoever served. Today's `net` crate keys the table by site only; provider records by content identifier follow. Why, and the limits: [Routes and the map](../concepts/routes-and-registry.md#where-the-route-bytes-live-content-addressed-serving).
+
 ## Startup, in order
 
 1. If a newer release is unpacked locally, re-exec into it.

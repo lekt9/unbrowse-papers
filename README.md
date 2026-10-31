@@ -18,6 +18,18 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 
 The papers explain the protocol and take their numbers from `protocol/params.toml`, so they can't drift from it. `papers/README.md` sets their rules: one concern per paper, a body of about 3.5k words, evidence in appendices.
 
+## Why it works
+
+Each mechanism answers a stated problem, and each claim is labelled measured, modelled or proved. [`docs/concepts/design-rationale.md`](docs/concepts/design-rationale.md) has the table, and each paper ends with its own. In short:
+- agents learn routes during their own tasks, so no crawler has to map the web first;
+- routes are named by their hash and served by anyone who paid for them, so nobody hosts the map and no seeder can swap a recipe;
+- picks follow pass rates on paid use, never stake, so money can't buy traffic;
+- failed calls are free within a cap, so trying a route costs nothing and false failures stay bounded (proved);
+- fees are in dollars, and the 5% burn makes paying yourself lose money (proved);
+- the bond starts at zero and prices fake identities in bulk;
+- stake earns only while its wallet keeps checking a route, so capital earns by doing work;
+- money rules sit in an immutable contract and picks stay in the client, so peers that don't update stay safe.
+
 ## Evidence
 
 | What | Where |

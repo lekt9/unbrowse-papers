@@ -20,6 +20,7 @@ That is the whole idea: **drive a website once in a browser, then call it like a
 
 * **New to Unbrowse?** Read [Why Unbrowse](concepts/why-unbrowse.md), then [How it works](concepts/how-it-works.md).
 * **Want to use it now?** [Install](start/install.md) and make [your first call](start/your-first-call.md).
+* **Want to know why it's built this way?** [Design rationale](concepts/design-rationale.md) gives each mechanism's problem, the alternative it beat, and the evidence.
 * **Building on it?** The [architecture](architecture/the-browser-engine.md) section walks the code: the engine, the node, the SDK, the contracts.
 
 ## What's in the box
