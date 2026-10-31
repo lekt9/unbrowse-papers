@@ -3498,8 +3498,47 @@ Adopted. Written to:
 - this log;
 - `protocol/params.toml` (`route_pool.*`; `bond.share_multiple` removed);
 - `protocol/spec/04-fees.md` (R4.5), `05-reports.md` (R5.21), `06-bond.md` (R6.3, R6.8 to R6.10, R6.13, R6.22 retired, R6.23, new §6.8 with R6.24 to R6.28), `10-constitution.md` (R10.6, R10.11, R10.16) and `11-launch.md` (R11.9);
-- `formal/UnbPool.lean` (16 theorems; 367 in all), `formal/run_mc.sh`, `formal/README.md`;
+- `formal/UnbPool.lean` (18 theorems; 372 in all, with 3 added to `UnbLaunch.lean` for the false-fail gate on the free-failure cap), `formal/run_mc.sh`, `formal/README.md`;
 - the papers, `docs/`, arXiv, the X draft and README;
 - `sim/stake-share-2026-10-28/`.
 
 unbrowse-core: Settlement and `Bond.sol` (per-route stake, the accumulator, the gate and warm-up; the R6.22 target removed).
+
+## 72. Decisions from the 30 October core sessions, carried into the spec; drift sweep (owner, 2026-10-30 and 31; adopted)
+
+A sweep of the owner's unbrowse-core sessions found three decisions made after §70 that the spec didn't record. The quotes are from those sessions.
+
+1. **The fee credit is removed.** On 30 Oct 2026 the owner was asked to keep unbrowse-core #96's 0.50 USDC credit or drop it. On the trial credit, at 18:25 UTC: "remove it whos idea was this anyway". At 22:44 UTC: "remove entirely". The sponsor grants no credit. R3.35, R9.21 and R9.22 are removed; R9.18's cap covers gas only; `onboarding.credit_per_signup` is removed; the credit clauses of R0.6, R10.11 and R10.17 go; and the receipt line loses its `credit` field (R3.14). `Unb.credit_pays_nobody` and `Unb.credit_farming_gains_nothing` stay as history. unbrowse-core already removed the credit (#105).
+2. **Network fees are paid without asking.** At 04:58 UTC the owner wrote: "no remove this need for approval it should just spend autonomously whatever usdc for the detail with the user being able to set the max theyre willing to spend on fetch on cli routed via sdk and ui". R1.31 now has the node pay route fees, skill calls and execute prices from the deposit without confirmation, each at most `agent.max_fetch` (0.05 USDC, the core default, set in the CLI, SDK or app). Confirmation stays for other payments over `agent.confirm_over`, such as a site's checkout, and for unreadable amounts, signed-in data moving to another site, and a first account, as unbrowse-core does today (OPEN for the owner to confirm).
+3. **Provider records last an hour.** At 18:28 UTC the owner approved the offline-nodes plan ("yes"), which changed R7.18. A provider record is valid for 1 hour and re-announced every 20 minutes, and a node shutting down publishes a signed goodbye (`serving.provider_record`, `serving.provider_refresh`). unbrowse-core is built this way.
+
+Also from the sweep, inside decisions already made:
+- **The route pool:** a wallet that leaves stops its stake counting; a failed line beyond the free-failure cap, which pays as a passed line, is split into the pool too but never counts toward the gate; pool earnings become claims when collected and vest from then; capacity counts the contributor share of the lines a wallet's entries served (R6.12, R6.25 to R6.27).
+- **Proofs:** the false-fail gate is re-proved on the free-failure cap (`UnbLaunch.fail_gate_within_cap`, `fail_backstop_whatever_estimate`, `fail_over_tau_pays`); R4.29 and R5.11 cited the refund-right gate. R6.10 cites base-price lemmas (`UnbPool.wave_never_raises_base`, `fall_lowers_fill`) instead of the retired target's. 372 theorems in all.
+- **Rule fixes:** R4.3 (the serving share on a failed line beyond the cap), R4.10 (the contributor share is split under R6.25), R5.2 (exploration on every intent), R6.1 (a host needs no bond, R7.3), R9.20 (no retired "holds"; listing roots, not listings), R10.11 (capacity is a client rule; the contract's partner, bounty, escrow and builders-release constants are redeploy-only), parameter descriptions that still named the refund right or the reserve's onboarding, and cross-references (R3.13, R5.2, R9.14–R9.16).
+
+OPEN for the owner (Annex C):
+- which writes the sponsor pays (R9.20, all of a node's own writes up to 0.25 USDC, against core's first three writes including the first deposit);
+- whether a mainnet pilot can meet the outside-wallet gate (R11.3 against R11.8(a));
+- the refund-the-payers alternative in R6.16 against the permanent burn of R6.17 and R10.10;
+- whether a lent partner bond may be staked on routes (R9.24, R10.9);
+- the pool fee of R9.28 on a pool the protocol doesn't control;
+- which clock (genesis or the network's opening) phase 1, the second reviewer group and the locks run on;
+- whether the route pool joins R11.8(c)'s legal-opinion gate.
+
+### 72.1 The owner's answers (31 October 2026)
+
+Owner, 31 Oct 2026, on the open items above: "we dont need 50 ouotside wallets and stuff remove that … 6 yeah forbid … name arc no argus. list by default".
+- **The outside-wallet gate is removed.** R11.8(a), 50 distinct outside wallets paying in one month of the pilot, and `launch.gate_payers` go. The network opens on three gates: the audit, the legal opinion and the pilot measures. This also settles the conflict with a mainnet pilot that holds only named operators' funds (R11.3).
+- **Lent UNB can't be staked on routes** (R6.24): the reserve never matches earnings (R10.9).
+- **Arc may be named** in the papers and docs; Argus, the launch partner, never is (`papers/README.md`).
+- **Routes are listed by default**, including those learned from the owner's own browsing, as R2.8, R2.13 and R2.14a already say. unbrowse-core keeps them private today (`store.rs`, `yours`) and follows.
+- **Not pursued:** which clock phase 1, the second reviewer group and the locks run on.
+- **Still open:** the sponsor's scope (R9.20), confirmations for checkouts and the like (R1.31), the refund-the-payers alternative for forfeited USDC (R6.16), the pool fee on the outside pool (R9.28), and whether the route pool joins the legal-opinion gate.
+
+### 72.2 Approvals, the pool fee and the legal opinion (owner, 31 October 2026)
+
+Owner: "approvals should be handled agent side. pool fee is 4% as public pool no need legal opinion".
+- **Approvals are the agent's.** The node asks its owner for no confirmation. The agent decides what to ask its user, and the node pays within the key's caps and `agent.max_fetch` (R1.31). R1.32 and `agent.confirm_over` and `agent.confirm_timeout` are removed. unbrowse-core's node-app confirmations for checkouts follow.
+- **The pool fee is the public pool's 4%** (R9.28), its own term, not a protocol rule. The step to 3% at 20,000 daily agents (`pool.fee_later`, `pool.fee_later_agents`) is removed.
+- **No legal opinion for the route pool.** The route pool and the pool fee leave R11.9's list, and the papers drop the legal-opinion caveat on the pool.

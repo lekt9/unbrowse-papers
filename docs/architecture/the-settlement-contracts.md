@@ -19,7 +19,7 @@ Each paid call splits **55% to the contributor** who learned the entry, **30% to
 
 ## The bond
 
-A wallet that lists routes has one bond in UNB. While it is below the wallet's base price, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. The wallet stakes the bond on routes it has entries on (`stakeOn(route, amount)`), and the contract keeps the stake per route and its total. For each claimed passed line, the contract pays 70% of the contributor share to the serving entry and adds 30% to that route's pool, which it pays to the route's stake pro rata through one running sum per route, counting only wallets whose entry there has 20 passed lines claimed. Pool earnings vest like claims, and a fraud proof forfeits the stake on every route. Unbonding takes 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
+A wallet that lists routes has one bond in UNB. While it is below the wallet's base price, the contract withholds 50% of each claim, swaps it for UNB through the pool and adds it to the bond. The wallet stakes the bond on routes it has entries on (`stakeOn(route, amount)`), and the contract keeps the stake per route and its total. For each claimed passed line, the contract pays 70% of the contributor share to the serving entry and adds 30% to that route's pool, which it pays to the route's stake pro rata through one running sum per route, counting only wallets whose entry there has 20 passed lines claimed, from the epoch close after the stake was added, and stopping when the wallet leaves. Pool earnings become claims when collected and vest from then, and a fraud proof forfeits the stake on every route. Unbonding takes 30 epochs. Claims vest for 14 epochs. See [Payments and UNB](../concepts/payments-and-unb.md) for the whole rule.
 
 ## What it enforces, and what it doesn't
 
@@ -27,23 +27,20 @@ The contract enforces what it can **see**: a credit moves only against a voucher
 
 ## No owner, immutable
 
-`LeanSettlement` is **immutable** — no owner, no council, no admin over funds, and no upgrade. Its parameters (the USDC and UNB tokens, epoch length, bond floor and opening price, unbonding delay) are set once in the constructor and never change. **No one can mint, freeze or seize anyone's funds**, including Unbrowse. Two actions are privileged: `bindDomain`, by which the admin binds a domain to its owner by hand until **DNSSEC** proofs replace it, and `setPool`, by which the platform address names the pool the burn and bond swaps go through. Neither can touch a balance.
+`LeanSettlement` is **immutable** — no owner, no council, no admin over funds, and no upgrade. Its parameters (the USDC and UNB tokens, epoch length, bond floor and opening price, unbonding delay) are set once in the constructor and never change. **No one can mint, freeze or seize anyone's funds**, including Unbrowse. There is no admin and no privileged action: the pool the burn and bond swaps go through is named at deployment and never changes, and a site claims its domain's escrow with a **DNSSEC** proof (`claimEscrow`), with no one binding domains by hand.
 
 ## Not yet in the contract
 
 These protocol rules are design only today:
 
 * **The failure cap and pay on fetch.** Failed lines are free in the node today, as the protocol now says, but not yet counted against the cap of a quarter of max(n, 20) lines (R4.22). A payer with no deposit can't yet pay by an authorisation at fetch (R4.30).
-* **The batched burn.** The contract swaps the 5% burn at each claim; the protocol batches it once an epoch (R4.6).
-* **Credit that pays nobody.** Credit-paid lines pay the full split today; the protocol pays nobody from them (R3.35), so credit can't be steered to one's own listings.
 * **Stake on routes and the route pool** (adopted 31 October 2026): `stakeOn`, the 70/30 split of the contributor share at claim, the per-route running sum and the 20-line gate. `LeanSettlement` is immutable, so this ships in a new deployment.
 * **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve, partner bonds and bounties.**
-* **DNSSEC domain proofs.** The admin binds domains by hand (`bindDomain`).
 * **Listing roots.** A listing is written on chain with `listEntry`. Listing is meant to stay peer to peer: signed records spread over the hash table, with only Merkle roots on chain and the listing shown at its first claim (R2.15, R2.18).
-* **The existing pool.** A mainnet deploy must name UNB's existing public pool with `setPool` and seed none of its own (R9.27).
+* **The existing pool.** A mainnet deploy must name UNB's existing public pool in the constructor and seed none of its own (R9.27).
 
 ## Which chain
 
 The chain sits **under** every node, run by its own validators, not by Unbrowse. Unbrowse runs no server on the settlement path. If the chain were compromised, settlement would be too, and new-route lookups that need a voucher check; calls to routes a node already holds go straight to the site and keep working. The contract can be redeployed to another chain. (This is stated plainly, not claimed solved.)
 
-Related: [Payments and UNB](../concepts/payments-and-unb.md) · [Decentralised from launch](../concepts/decentralised.md).
+Related: [Payments and UNB](../concepts/payments-and-unb.md) · [Decentralised by design](../concepts/decentralised.md).

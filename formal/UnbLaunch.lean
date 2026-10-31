@@ -2995,11 +2995,49 @@ theorem passed_lines_keep_free (rhoBps minLines lines failed k : Nat)
   have := Nat.mul_le_mul_left rhoBps hm
   omega
 
+
+/-! The false-fail gate on the free-failure cap (§70.1 item 2, R4.27, R4.29):
+a server or contributor applying the gate grants a free failure only when the
+contract's cap does and the payer's estimated false-fail rate `est` (basis
+points; abstract) is at most τ. Replaces the gate on the refund right
+(`gateRight`, §6.4), which is history. -/
+
+def failGate (rhoBps minLines tauBps lines failed est : Nat) : Bool :=
+  failFree rhoBps minLines lines failed && decide (est ≤ tauBps)
+
+/-- What a failed line of price `p` costs a payer under the gate. -/
+def gateCharge (rhoBps minLines tauBps lines failed est p : Nat) : Nat :=
+  if failGate rhoBps minLines tauBps lines failed est then 0 else p
+
+/-- **The gate never grants a free failure the contract's cap would not.** -/
+theorem fail_gate_within_cap (rhoBps minLines tauBps lines failed est : Nat)
+    (h : failGate rhoBps minLines tauBps lines failed est = true) :
+    failFree rhoBps minLines lines failed = true := by
+  simp only [failGate, Bool.and_eq_true] at h; exact h.1
+
+/-- **The cap holds whatever the estimate says**: over the cap, a failed line
+pays in full for every estimate, even an estimate of zero. -/
+theorem fail_backstop_whatever_estimate (rhoBps minLines tauBps lines failed est p : Nat)
+    (h : rhoBps * max lines minLines < failed * 10000) :
+    gateCharge rhoBps minLines tauBps lines failed est p = p := by
+  have : failFree rhoBps minLines lines failed = false := by
+    simp [failFree]; omega
+  simp [gateCharge, failGate, this]
+
+/-- Above τ, a failed line pays in full. -/
+theorem fail_over_tau_pays (rhoBps minLines tauBps lines failed est p : Nat)
+    (h : tauBps < est) :
+    gateCharge rhoBps minLines tauBps lines failed est p = p := by
+  have : decide (est ≤ tauBps) = false := by simp; omega
+  simp [gateCharge, failGate, this]
 end UnbLaunch
 
 /-! ## Axioms used by the main results: Lean's standard ones only, never sorryAx -/
 #print axioms UnbLaunch.free_failures_bounded
 #print axioms UnbLaunch.passed_lines_keep_free
+#print axioms UnbLaunch.fail_gate_within_cap
+#print axioms UnbLaunch.fail_backstop_whatever_estimate
+#print axioms UnbLaunch.fail_over_tau_pays
 #print axioms UnbLaunch.lrun_total
 #print axioms UnbLaunch.lrun_burned
 #print axioms UnbLaunch.circulating_grows_only_by_distribution

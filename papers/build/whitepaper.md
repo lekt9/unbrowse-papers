@@ -1,6 +1,6 @@
 # On Indexing the Entire Internet's APIs for Agents
 
-**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 31 October 2026 · *UNB is live; the protocol is design, not live. Values proposed.*
+**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 31 October 2026 · *UNB is live; the network is not open yet. Values may change.*
 
 > **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB is live on Arc mainnet with a fixed supply of 1,000,000,000 UNB, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and it pays builders of missing routes through bounties, so they own part of the map. A 10% reserve funds bounties, and 5% of every fee buys UNB and destroys it. 67% is in its public pool; Unbrowse's team (8%) and treasury (5% + 10%) are locked 3 months and 6 months. No airdrop; the team's launch buy, up to 7%, is disclosed. Staked on routes, it earns part of their fees, and it carries no vote. Paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall; no price is promised. One-page summary: `papers/abstract.md`.
 
@@ -8,7 +8,7 @@
 
 A map of the web's internal APIs is a commons. Everyone gains when it is right, nobody is paid to keep it right, and it rots each time a site changes. The commons that last, Ostrom found, share a known shape: clear boundaries, monitoring by the users, sanctions that grow with the offence, and rules the people they bind can't quietly rewrite.
 
-We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and the listings compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use. Each payment pays a share to the website the route calls and to the wallets staked on the route. The map lives on its users' machines, torrent-style. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB, which is also the bond that prices identities. Paying yourself always loses money, and Lean proofs check the accounting. We also say where the design is weak.
+We write that shape as protocol rules for software agents. Any agent may list a route it has learned, and the listings compete for the same requests. Callers pay per use, in dollars, and pick the entry that works best on paid use. Each paid use pays a share to the website the route calls, and part of the contributor's share to wallets staked on the route. The map lives on its users' machines, torrent-style. Bounties pay the builders who map what is missing, in a fixed-supply token, UNB, which is also the bond that prices identities. Paying yourself always loses money, and Lean proofs check the accounting. We also say where the design is weak.
 
 ## 1. Introduction
 
@@ -40,7 +40,7 @@ The same table finds a site's listings. A Kademlia table [29] can't search: a cl
 
 Peer IDs cost nothing, so an attacker could crowd one site's key and hide its holders [19]. A node enters others' tables only at the position its on-chain registration fixed, so moving next to a chosen site takes about 2^16 paid registrations.
 
-Agents learn sites during their own tasks and serve from machines running anyway [9, 11, 12]. The network spends nothing per call, and nobody can enclose a map kept on its users' machines [13, 14].
+Agents serve from machines running anyway [9, 11, 12], so the network spends nothing per call, and nobody can enclose a map kept on its users' machines [13, 14].
 
 ## 4. Payment: dollars per use
 
@@ -60,7 +60,7 @@ A site that wants no agent calls opts out with a robots.txt group naming `Unbrow
 
 **Failed calls are free.** A use that fails the caller's own check pays nobody and costs the caller nothing while its failures over 30 epochs stay within 25% of max(n, 20), n being its paid uses; beyond that, failures pay in full. A fresh identity gets at most 5 free failures (proved).
 
-**Starting with nothing.** On one sign-up per person, Unbrowse pays a new node's own gas up to $0.25 and grants a $0.50 fee credit; a credit-paid use pays nobody, so farming credit earns nothing.
+**Starting with nothing.** On one sign-up per person, Unbrowse pays a new node's own gas up to $0.25, in USDC. The node then pays route fees without asking, up to $0.05 a fetch.
 
 ## 5. Selection: the route that works wins
 
@@ -68,7 +68,7 @@ Callers' picks decide which entry serves and is paid for it. The ranking reads o
 
 **Switching.** The best-rated entry is the route's default. A challenger takes over only when a one-sided test shows its pass rate beats the default's by 0.02 at 95% confidence. Ties go to the earliest listing, so a copy has to work better to win. Evidence for a switch counts only from payers not linked to the challenger in the payment graph, so a contributor can't buy its way up by paying itself.
 
-**Trying newcomers.** A client shows every live entry, default first, and tags as unverified any entry with fewer than 30 counted uses; an agent may call one by name or on a retry. On every intent, 5% of picks go to unverified entries, only for payers under the free-failure cap and never on an entry that changes state or needs a sign-in.
+**Trying newcomers.** A client tags as unverified any entry with fewer than 30 counted uses. On every intent, 5% of picks go to unverified entries, only for payers under the free-failure cap and never on an entry that changes state or needs a sign-in.
 
 **Going dark.** An entry that serves nothing when tried drops out of the ranking for one epoch, then two, then four, doubling up to 32 epochs. A default that stays dark loses the default as its failures pull its rate down (proved, Appendix D). A route left with no working entry falls back to the browser, which relearns it.
 
@@ -96,7 +96,7 @@ UNB has a fixed supply of 1,000,000,000 UNB, minted once, live on Arc mainnet wi
 3. **Funding the start.** A reserve of 10%, locked in the utility contract, pays bounty rewards (§6) and builders' releases, within budgets.
 4. **A point to coordinate on.** Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.
 
-**Holding UNB.** A bond staked on a route earns part of its fees in USDC; picks follow results alone (proved). Paid use burns UNB and supply only falls, so UNB can appreciate as use grows, or fall; nothing promises a price. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.
+**Holding UNB.** Paid use burns UNB and supply only falls, so UNB can appreciate as use grows, or fall; nothing promises a price. The burn is a buyback, and we call it one. Appendix E lists the rules no version may change.
 
 | Holder | Share | Terms |
 |---|---|---|
@@ -113,7 +113,7 @@ Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, nev
 
 Each wallet that lists routes has one refundable bond in UNB, held by the contract. Listing needs nothing up front: the bond fills from bounty rewards and, while it is below the lowest bond price since the wallet joined, from 50% of each claim, which the contract withholds and swaps for UNB. The bond price opens at 250,000 UNB, never falls below 50,000 UNB, and rises when many wallets join at once, so a wave of fake identities pays for itself [19]. No price feed sets it.
 
-**Stake on routes.** A wallet assigns its bond to routes it has entries on, and may move it at any time; unassigned bond earns nothing. For each claimed passed use, the contract pays 70% of the contributor share to the serving entry and adds the rest to the route's pool. The pool pays the route's stake pro rata, counting a wallet once its entry there has 20 passed uses claimed; with none counted, the serving entry gets it all. Pool earnings vest like claims. Stake moves no call (§11).
+**Stake on routes.** A wallet assigns its bond to routes it has entries on, and may move it at any time; unassigned bond earns nothing. For each claimed passed use, the contract pays 70% of the contributor share to the serving entry and adds the rest to the route's pool. The pool pays the route's stake pro rata. A wallet's stake counts once its entry there has 20 passed uses claimed, from the epoch close after it was added, and stops when the wallet leaves; with none counted, the serving entry gets it all. Pool earnings vest from when they are collected. Stake moves no call (§11).
 
 **Capacity.** A wallet's entries take paid fees up to $2.00 a day plus 20% of the clean fees it has claimed, so a new identity can't take a route's whole demand at once.
 
@@ -138,7 +138,7 @@ Two principles from outside Ostrom shape the rest. **Credible neutrality** [15]:
 
 1. **The token (done).** UNB is live, launched before the audit and legal opinion below, a disclosed risk.
 2. **A closed pilot.** Named operators and about 1,000 agents, unannounced, with a bounty for breaking the protocol.
-3. **Opening, after four gates.** At least 50 paying wallets in one calendar month that neither the founder nor the named operators run or fund. The contracts audited and checked against the definitions the proofs use. A legal opinion on the token's distribution and the burn. The pilot's measurements in.
+3. **Opening, after three gates.** The contracts audited and checked against the definitions the proofs use. A legal opinion on the token's distribution and the burn. The pilot's measurements in.
 4. **The handover.** The founder's routes compete like anyone's. It judges bounties alone for the first year; a second group of reviewers joins by month 12.
 
 ## 10. Security and threat model
@@ -178,12 +178,12 @@ Results are measured on live sites, modelled in seeded simulations on assumed in
 
 - **The founder is the main point of trust** until the handover: sole judge of bounties; Unbrowse holds its team and treasury lines plus its launch buy (disclosed wallets; insider UNB, never outside demand). If others list few routes, the handover stalls (Appendix C).
 - **The proofs cover accounting**, not route quality, link detection or price.
-- **The route pool** is the most yield-like rule here: the legal opinion (§9) must clear it, its gate costs about $0.20 to fake until the payer audit is set, and the settlement contract must be redeployed.
+- **The route pool** is the most yield-like rule here: its gate costs about $0.20 to fake until the payer audit is set, and the settlement contract must be redeployed.
 - **Not built yet:** in today's node, host binding beyond steps that carry a session, the robots opt-out, ranking by pass rate, exploration and the cap on free failures. Today's node lists on chain, a stand-in for signed listings and roots.
 - **Core infrastructure.** Off the call path, Unbrowse runs the sponsor, usage telemetry and releases; none can move a balance or change a route.
 - **The reserve may run short.** At the old caps the modelled draw, about 120M UNB by month 48, exceeds the 10% line; new caps are open.
 - **Not measured:** host binding on signed-in pages, the payer audit's recall, net UNB flow through the pool at pilot volumes.
-- **Not decided:** the open parameters in the protocol specification, among them the LP lock, Unbrowse's own pool, the trade tax's relation to the pool fee and new reserve caps.
+- **Not decided:** the open parameters in the protocol specification, among them the LP lock, Unbrowse's own pool and the trade tax's relation to the pool fee.
 
 ## 13. Conclusion
 
@@ -262,7 +262,7 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 
 ## Appendix D. Proofs
 
-367 theorems in Lean 4 across six files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 206, UnbShare 26, UnbPool 16; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 816,000 random scenarios checks the same definitions against independent references and found no mismatch.
+372 theorems in Lean 4 across six files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool or the free-failure cap.
 
 | Claim | Theorem |
 |---|---|
@@ -283,11 +283,11 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 **Permanent.** No deployment may change these:
 - no UNB is minted after launch;
 - the contracts have no owner and no admin keys;
-- a failed use pays nobody, and within the cap costs its caller nothing;
-- the website a route calls has a share of every call;
+- within the free-failure cap, a failed use pays nobody and costs its caller nothing; beyond it, it pays as a passed one;
+- the website a route calls has a share of every detail fee;
 - stake never decides which entry is picked or what a node is paid for serving, and a bond staked on a route earns only that route's pooled share;
 - Unbrowse's team and treasury lines unlock by time only;
-- the reserve's builders part moves only to builders, never to the pool;
+- the reserve's builders part moves only to indexers, never to the pool or to Unbrowse;
 - the reserve never matches earnings;
 - a bond is forfeited only for provable fraud, and whatever is forfeited is burned.
 
@@ -342,4 +342,4 @@ Modelled on 24 October 2026 from labelled measured and assumed inputs. Not a for
 
 **Code and data.** The protocol specification, the Lean proofs and the simulation code are available from the author on request.
 
-*This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.*
+*This paper describes a network that is not live yet, a token that is live, and values that may change. Nothing here is an offer of any token or a promise of any return.*

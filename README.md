@@ -8,7 +8,7 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 
 | If you want | Read | Length |
 |---|---|---|
-| What it is, who pays, what UNB is for, the tokenomics and the risks | `papers/abstract.md`, *Unbrowse in one page* | 2 pages |
+| What it is, who pays, what UNB is for, the tokenomics and the risks | `papers/abstract.md`, *Unbrowse in one page* | about 1 page |
 | The case and the mechanism | `papers/whitepaper.md`, *On Indexing the Entire Internet's APIs for Agents* (PDF in `papers/build/`) | 15 pages, about 8 of them body (problem, model, mechanism, governance, threat model, evaluation, limits) |
 | The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 16 pages, about 9 of them body |
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 14 pages, about 8 of them body |
@@ -22,7 +22,7 @@ The papers explain the protocol and take their numbers from `protocol/params.tom
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (367 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (372 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 

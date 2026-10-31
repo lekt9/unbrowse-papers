@@ -1,5 +1,7 @@
 # Unbrowse economy calculator: report
 
+> **Historical.** Generated on 29 Oct 2026 from Draft 57 defaults; it predates spec §70–§72. Its verdicts on seats, the refund right and the deposit describe retired rules.
+
 Generated 2026-10-29 from commit 6a30995 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts

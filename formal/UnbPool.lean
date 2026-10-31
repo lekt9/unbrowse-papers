@@ -160,6 +160,30 @@ theorem wash_pool_never_free (p s S : Nat) (served : Bool) (hs : s ≤ S) (hp : 
   unfold Unb.contribShare at this ⊢
   omega
 
+/-- A wallet's base price after an epoch close at `current`: the lowest bond
+price since it joined (R6.10). Withholding fills the bond to it (R6.8, R6.9). -/
+def basePrice (joined current : Nat) : Nat := min joined current
+
+/-- The base price after a run of epoch closes. -/
+def baseRun (joined : Nat) (closes : List Nat) : Nat := closes.foldl basePrice joined
+
+/-- **A wave of joins never raises what an existing wallet must fill**: over
+any run of epoch closes, its base price is at most its join price. -/
+theorem wave_never_raises_base (joined : Nat) (closes : List Nat) :
+    baseRun joined closes ≤ joined := by
+  unfold baseRun
+  induction closes generalizing joined with
+  | nil => simp
+  | cons c cs ih =>
+    simp only [List.foldl_cons]
+    exact Nat.le_trans (ih _) (by unfold basePrice; omega)
+
+/-- **A price fall lowers what a wallet must fill**: a lower close price never
+gives a higher base price. -/
+theorem fall_lowers_fill (joined current current' : Nat) (h : current' ≤ current) :
+    basePrice joined current' ≤ basePrice joined current := by
+  unfold basePrice; omega
+
 /-- A wallet's bond: the part not assigned to any route, and its stake on each route. -/
 structure Bonded where
   unassigned : Nat
@@ -190,3 +214,5 @@ end UnbPool
 #print axioms UnbPool.line_pays_wallet_at_most_contrib
 #print axioms UnbPool.wash_pool_never_free
 #print axioms UnbPool.forfeit_takes_route_stake
+#print axioms UnbPool.wave_never_raises_base
+#print axioms UnbPool.fall_lowers_fill

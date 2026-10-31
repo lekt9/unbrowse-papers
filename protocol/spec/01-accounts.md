@@ -85,9 +85,9 @@
 
 ### 1.5 Confirmations
 
-**R1.31** The node asks its owner to confirm in the node app, with the device's passkey or biometric, before: a payment over the key's confirmation threshold (default {{agent.confirm_over}}); a payment whose amount the node cannot read; signed-in data moving to another site; and creating the owner's first account on a site. Other writes run within the key's caps without confirmation. *(client)* (Annex B; whitepaper §8)
+**R1.31** The node asks its owner for no confirmation. Approvals are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ({{agent.max_fetch}} by default, set in the CLI, SDK or app). *(client)* (spec §72 item 2, §72.2)
 
-**R1.32** A confirmation not answered within {{agent.confirm_timeout}} counts as declined. *(client)* (Annex B)
+**R1.32** Removed (owner, 31 October 2026; spec §72.2). It set a timeout for the node's confirmations; the node asks for none.
 
 ### 1.6 Proof of personhood
 

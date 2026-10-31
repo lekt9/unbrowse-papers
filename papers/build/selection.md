@@ -1,6 +1,6 @@
 # Keeping the Map True: Selection, Checks and Serving
 
-**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · *Design, not live. Values proposed.* · A companion to *On Indexing the Entire Internet's APIs for Agents* [1]
+**Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · *UNB is live; the network is not open yet. Values may change.* · A companion to *On Indexing the Entire Internet's APIs for Agents* [1]
 
 ## Abstract
 
@@ -12,7 +12,7 @@ An entry in the map can go bad in three ways. It can break: the site changes, an
 
 The map is a commons with no owner [1], so no editor tests listings or removes dead ones. Callers' paid uses decide which entry of a route gets its requests (§3). Contributors serve their own entries, earn only when the entries work, and lose their place when they stop serving (§4, §5). Most callers will never check whether data is right (§6), so the rules add checks whose answer depends on no rater (§7). In Ostrom's terms [2], these are monitoring by the users, graduated sanctions and cheap resolution of disputes. A last rule protects callers from entries: a route may call only hosts bound to the site the agent asked for (§8).
 
-The network is a design and is not live. Protocol values are proposed and come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.
+The network is not live yet. Protocol values may change and come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.
 
 ## 2. Routes, entries and evidence
 
@@ -107,7 +107,7 @@ A failed line or bad rating counts in the shared ranking only from a payer verif
 
 ### Reach and effect
 
-Canaries and re-runs reach only public routes; the other checks reach signed-in routes too. With the ranking rules of §3, the set cut wrong data used from 1.46% to 0.52% of calls and a wrong entry's time on top from 8.4 to 2.4 days. It refused the refund right to 2.3% of careful payers, against 2.5% before, and cost 2.6% of paid volume (modelled, Appendix A).
+Canaries and re-runs reach only public routes; the other checks reach signed-in routes too. With the ranking rules of §3, the set cut wrong data used from 1.46% to 0.52% of calls and a wrong entry's time on top from 8.4 to 2.4 days. In the model, run under the earlier refund right, the false-failure gate wrongly refused 2.3% of careful payers, against 2.5% before; the set cost 2.6% of paid volume (Appendix A).
 
 ## 8. Hosts a route may call
 
@@ -230,7 +230,7 @@ Modelled on assumed inputs, seeded; read the ordering of mechanisms, not the lev
 
 ## Appendix C. Formal statements
 
-Lean 4, part of the 351 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
+Lean 4, part of the 372 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
 
 **The switch rule.** A challenger's uses `us` each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound `lcb`, the incumbent's rate `r` and margin `δ`:
 
@@ -260,7 +260,7 @@ and `defaultPick` returns the later listing if `switches` holds, else the earlie
 
 **Table C2.** Liveness and the dark default.
 
-**The checks.** Rebuttal: `voids_iff`, `no_void_without_pass`, `no_void_if_shape_differs`, `flagged_passes_never_void`. Complaints: `bad_needs_verified`, `void_bad_never_counts`. The gate: `backstop_whatever_estimate`, `gate_within_contract`. Commit-reveal: `reveal_mismatch_rejected`, `only_first_report_revealed`. Re-runs: `escalation_reaches_rerun`. Failed uses: `failed_line_pays_nobody`. Monte Carlo runs found no mismatch on 20,000 random challenger records and 50,000 random rebuttal claims. Exploration adds no theorem, since the switch theorems cover any evidence; host binding has none, since it checks evidence from outside the contract.
+**The checks.** Rebuttal: `voids_iff`, `no_void_without_pass`, `no_void_if_shape_differs`, `flagged_passes_never_void`. Complaints: `bad_needs_verified`, `void_bad_never_counts`. The gate: `fail_backstop_whatever_estimate`, `fail_gate_within_cap`, `fail_over_tau_pays`. Commit-reveal: `reveal_mismatch_rejected`, `only_first_report_revealed`. Re-runs: `escalation_reaches_rerun`. Failed uses: `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`. Monte Carlo runs found no mismatch on 20,000 random challenger records and 50,000 random rebuttal claims. Exploration adds no theorem, since the switch theorems cover any evidence; host binding has none, since it checks evidence from outside the contract.
 
 **Not proved.** The Lean `shrunkRate` shrinks toward zero by *c* pseudo-uses, while the specification's rate shrinks toward a `Beta(a₀, b₀)` prior; the switch theorems hold for any bound with the stated property. Nor is it proved that clients compute the ranking as specified.
 
@@ -323,4 +323,4 @@ Measured on 29 October 2026: 235 pages, each loaded once in headless Chromium, c
 
 **Code and data.** The protocol specification, the Lean proofs and the simulation code are available from the author on request.
 
-*This paper describes a network that is not live, a token that does not exist, and values that may change. Nothing here is an offer of any token or a promise of any return.*
+*This paper describes a network that is not live yet, a token that is live, and values that may change. Nothing here is an offer of any token or a promise of any return.*

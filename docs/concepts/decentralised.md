@@ -1,6 +1,6 @@
-# Decentralised from launch
+# Decentralised by design
 
-Unbrowse has no central server on the path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. This page describes how that holds together — and where it doesn't, stated plainly.
+The peer-to-peer network is protocol design, still being built; it isn't fully decentralised today. By design, Unbrowse has no central server on the path. Nodes find each other and pay each other directly; a public chain under every node keeps the ledger. This page describes how that holds together — and where it doesn't, stated plainly.
 
 ## Finding each other
 
@@ -21,7 +21,7 @@ A network nobody controls still has to evolve. Two mechanisms let it:
 
 The network runs no infrastructure on the call path: calls, route bodies, listings and payments go node to node and to the chain. Unbrowse runs **core infrastructure** beside it:
 
-* **The sponsor, for a new owner's start.** A new owner signs in with Privy. The sponsor then grants the node a fee credit in Settlement that only route fees can spend, and pays the gas of the node's own Unbrowse writes (its identity, listings, fee, claims) within a budget per sign-up. It never moves the owner's money in or out. A node that pays its own gas never touches it.
+* **The sponsor, for a new owner's start.** A new owner signs in with Privy. The sponsor then pays the gas of the node's own Unbrowse writes (its identity, listing roots, fee, claims) in USDC, within a budget per sign-up. It grants no fee credit. It never moves the owner's money in or out. A node that pays its own gas never touches it.
 * **Usage telemetry.** A release node reports how it is used, says so when it starts, and turns off with `unbrowse-node telemetry off`.
 * **The release channel.** Signed releases the node updates from (below).
 

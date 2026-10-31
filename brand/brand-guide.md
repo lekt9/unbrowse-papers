@@ -283,7 +283,7 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 | `assets/og-banner-light.svg` | 1200 × 630 | Research card: "Mining the machine web." |
 | `assets/x-header-banner.svg` | 1500 × 500 | Profile header, blue band; bottom left kept clear for the avatar |
 | `assets/diagram-five-step-call.svg` | 1200 × 460 | One call in five steps (protocol design) |
-| `assets/diagram-fee-split.svg` | 1200 × 560 | 60 / 30 / 5 / 5 detail fee split (protocol design, 24 October 2026) |
+| `assets/diagram-fee-split.svg` | 1200 × 560 | 55 / 30 / 5 / 5 / 5 detail fee split; the contributor's 55% splits 70 / 30 with the route's pool (protocol design, 31 October 2026) |
 | `assets/diagram-network-abcd.svg` | | How a newcomer gets a route (README §6.0) |
 | `assets/card-cost-speed-benchmark.svg` | 1200 × 630 | Measured speed, with sources |
 | `assets/png/*.png` | | PNG exports of the cards and banners for upload |

@@ -24,7 +24,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 | Holder | Share of supply | Terms |
 |---|---|---|
-| Rewards reserve (minting and rewards) | {{allocation.reserve}} | Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.26 |
+| Rewards reserve (minting and rewards) | {{allocation.reserve}} | Locked in the utility contract; R9.5 to R9.9 for its builders part, R9.14 to R9.16 and R9.24 to R9.26 |
 | Treasury, first tranche | {{allocation.treasury_1}} | Locked {{vesting.lock_short}} (R9.12) |
 | Treasury, second tranche | {{allocation.treasury_2}} | Locked {{vesting.lock_long}} (R9.12) |
 | Team (investors inside) | {{allocation.team}} | Locked {{vesting.lock_short}} (R9.12) |
@@ -75,15 +75,15 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.17** Onboarding is paid by Unbrowse's sponsor, part of its core infrastructure (R11.13), in USDC. The reserve pays none of it. The sponsor checks one sign-up per person off chain, which a contract can't do. *(client)* (spec §70.1 item 6)
 
-**R9.18** The sponsor allows one sign-up per sign-in account, per node address and per owner wallet, ever, and at most {{onboarding.signups_per_address:n}} a day from one network address. It gives out at most {{onboarding.daily_cap}} a day in credit and gas together. *(client)* (spec §70.1 item 6)
+**R9.18** The sponsor allows one sign-up per sign-in account, per node address and per owner wallet, ever, and at most {{onboarding.signups_per_address:n}} a day from one network address. It gives out at most {{onboarding.daily_cap}} a day in gas. *(client)* (spec §70.1 item 6)
 
 **R9.19** Removed (owner, 31 October 2026; spec §70.1 item 6). It granted the reserve's onboarding budgets in order.
 
-**R9.20** The sponsor pays the gas of a new node's own Unbrowse writes (its identity and metadata, listings, fee, roots, holds, agent keys, claims and vested withdrawals), up to {{onboarding.gas_per_signup}} a sign-up for the node's life. It never relays a write that moves the node's money in or out: deposits, withdrawals, transfers or approvals. Later writes are paid by the writer, through a relayer (R1.7). *(client)* (spec §70.1 item 6)
+**R9.20** The sponsor pays the gas of a new node's own Unbrowse writes (its identity and metadata, listing roots, fee, agent keys, claims and vested withdrawals), up to {{onboarding.gas_per_signup}} a sign-up for the node's life. It never relays a write that moves the node's money in or out: deposits, withdrawals, transfers or approvals. Later writes are paid by the writer, through a relayer (R1.7). *(client)* (spec §70.1 item 6)
 
-**R9.21** At sign-up the sponsor grants the node {{onboarding.credit_per_signup}} of fee credit in Settlement. Credit pays only route fees, is spent before the deposit, and is never withdrawn or transferred. *(contract)* (spec §70.1 item 6)
+**R9.21** Removed (owner, 30 October 2026; spec §72). It granted each sign-up fee credit in Settlement; the sponsor grants no credit.
 
-**R9.22** A call paid from fee credit pays nobody: no contributor, website, server, burn or platform share. The contributor serves it unpaid and MAY decline it. So steering credit to one's own listings earns nothing. The spent credit's USDC goes back to the platform (R3.35): the sponsor's own money returns to Unbrowse, and a wallet that grants credit to itself only hands its USDC over. This restates R3.35. *(contract)* (spec §33.4, §70.1 item 6; whitepaper A19; `Unb.credit_pays_nobody`, `Unb.credit_farming_gains_nothing`, `Unb.funding_conserves`)
+**R9.22** Removed (owner, 30 October 2026; spec §72). It made a call paid from fee credit pay nobody.
 
 **R9.23** Removed (owner, 31 October 2026; spec §70.1 item 6). It set an eligibility deposit for trial credits; the one-per-person sign-up replaces it. A contributor that only lists and earns needs no deposit.
 
@@ -99,7 +99,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.27** The pool is UNB's existing public UNB–USDC pool on Arc, named in the Settlement contract at deployment. A deploy names that pool and seeds none of its own. Every swap the protocol makes goes through it: bond buys, the withheld share of claims, the burn share and bounty payouts. Payments for calls never touch it. *(contract)* (spec §41.1, §70.1 item 7; whitepaper §12)
 
-**R9.28** The pool charges {{pool.fee}} on every swap, paid to liquidity providers in proportion to the liquidity they supply, falling to {{pool.fee_later}} once the network has {{pool.fee_later_agents:n}} daily active agents. How daily active agents are counted, and by whom, is not specified. Whether the company instead takes a flat share of UNB volume (D-fee3) is OPEN (owner) (Annex C). (spec §33.1, §35.1, §40.3)
+**R9.28** The public pool charges {{pool.fee}} on every swap, paid to its liquidity providers. That is the pool's own term, not a protocol rule: the protocol names the pool (R9.27) and sets none of its fees. Whether the company instead takes a flat share of UNB volume (D-fee3) is OPEN (owner) (Annex C). (spec §33.1, §35.1, §40.3, §72.2)
 
 **R9.28a** A trade tax of {{pool.trade_tax}} on UNB trades is PROPOSED. It goes to {{pool.trade_tax_to}}, to fund the company. Whether it is the fee of R9.28 or on top of it is OPEN (owner). (spec §68.2 item 6)
 

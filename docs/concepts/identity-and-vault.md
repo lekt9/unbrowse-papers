@@ -8,7 +8,7 @@ The node's **root key** is the seed of that identity and of every agent token de
 
 ### Agent keys
 
-An agent doesn't use the root key directly. The owner authorises an **agent key** with a spending **cap** and an **expiry** (on chain, `authorizeAgent`), and can **revoke** it. The agent spends within that cap; the owner stays in control, and an approval sheet in the app asks before anything above a threshold.
+An agent doesn't use the root key directly. The owner authorises an **agent key** with a spending **cap** and an **expiry** (on chain, `authorizeAgent`), and can **revoke** it. The agent spends within that cap and the per-fetch maximum; the owner stays in control through the cap, the expiry and revoking. The node asks for no confirmation: approvals are left to the agent.
 
 ## The vault
 

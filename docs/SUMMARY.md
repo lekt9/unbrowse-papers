@@ -11,7 +11,7 @@
 * [Search and ranking](concepts/search-and-ranking.md)
 * [Payments and UNB](concepts/payments-and-unb.md)
 * [Identity and the vault](concepts/identity-and-vault.md)
-* [Decentralised from launch](concepts/decentralised.md)
+* [Decentralised by design](concepts/decentralised.md)
 
 ## Start
 

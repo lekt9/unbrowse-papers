@@ -32,7 +32,7 @@ unbrowse-node/
 The node opens two kinds of endpoint on `127.0.0.1`:
 
 * **The agent API** (`/v1/...`, and an MCP endpoint): `do`, `browse`, `search`, `call`, `whoami`, `logins`. This is what the [client](the-sdk.md) and an AI agent use. The node can be paused; agents then get a clear refusal.
-* **The owner door** (`/owner/...`): the window's private channel, authorised by a token in `~/.unbrowse/owner.token` that only the owner's processes can read. It drives settings, the wallet, the vault, approvals and live events.
+* **The owner door** (`/owner/...`): the window's private channel, authorised by a token in `~/.unbrowse/owner.token` that only the owner's processes can read. It drives settings, the wallet, the vault and live events.
 
 ## What lives on disk
 
