@@ -628,6 +628,7 @@ Delegation replaces partner bonds (R9.24): the market sponsors indexers, and the
 - assigns up to that much of its wallet's bond across the routes its agent paid for in the last 4 epochs, weighted by paid passed uses, and rebalances at each epoch close;
 - pays one refresh fetch on a staked route about to lapse only if the expected pool take over the next window beats the price;
 - submits its own unclaimed check lines with `check` (R6.29) before the window closes;
+- MAY let its agent pick routes it doesn't use, ranked by expected pool take per UNB less the cost of checks, and stake on and check them within the same budget, spending at most $0.10 an epoch on checks;
 - shows the owner which routes and entries it backs, and that a fraud proof on one of them can take that stake (R6.31) and mark the wallet (R6.33).
 
 The contract is unchanged: ordinary use of another identity's entry at its listed price is already a check (R6.27). *(client)* (spec §74.1)
@@ -1159,6 +1160,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `pool.trade_tax_to` | Unbrowse | launch | 2026-10-29 | spec §68.2 item 6 | where the trade tax goes: to Unbrowse, to fund the company (owner, 29 Oct 2026 21:33 SGT) |
 | `agent.max_fetch` | $0.05 | client | 2026-10-30 | spec §72 item 2 | the owner's maximum for one route fee, skill call or execute price, paid without asking |
 | `agent.auto_stake` | 0 UNB | client | 2026-10-31 | spec §74.1 item 1 | bond the node assigns across the routes its agent paid for, weighted by paid passed uses (R6.35); 0 turns it off, the default until the owner decides (§74.2) |
+| `agent.check_budget` | $0.10 | client | 2026-10-31 | spec §74.1 item 5 | most the node spends an epoch on check fetches for routes its agent picked to verify but doesn't use (R6.35) |
 | `launch.pilot_agents` | 1,000 | proposed | 2026-10-19 | spec Annex E | agents in the closed pilot, most in light mode (about) |
 | `launch.pilot_length` | not set | open | 2026-10-26 | spec Annex E | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) |
 | `relay.margin` | 10% | proposed | 2026-10-29 | spec §24.3, §33 (C13), Annex B, §63 | relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero) |

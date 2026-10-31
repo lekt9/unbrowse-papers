@@ -3655,9 +3655,10 @@ The contract already counts ordinary use. A passed detail line that pays another
 2. **Use is the vouch.** Weighting by paid uses means a wallet backs what it relies on, and every vote costs a real payment at the listed price. Its rebate from the pool is under the price (R6.28), so voting with fake use still loses money. *(client)*
 3. **Keep-alive.** A cached recipe isn't fetched again (R3.12), so a route in heavy use can still go a window without a paid line. Before staked stake would lapse, the node pays one refresh fetch, but only if the stake's expected pool take over the next window beats the price. Otherwise it lets the stake lapse and moves it. *(client)*
 4. **Self-submit.** If a check line is still unclaimed near the end of the window, the node submits it itself with `check` (R6.29). *(client)*
-5. **The risk shows.** Auto-staked stake is backing: a fraud proof on an entry the agent checked through can take it, up to the cap (R6.31), and mark the wallet (R6.33). The setting shows that before it is turned on, and the node lists the routes and entries it currently backs. *(client)*
+5. **The agent may pick routes itself.** The owner, 31 Oct 2026: "they can also agentically pick routes to bond/stake and verify on". The node offers the agent the listed routes ranked by expected pool take per UNB, less the cost of checks. The agent may stake on routes it doesn't use and check them, within the same budget and at most `agent.check_budget` of check fetches an epoch (0.10 USDC, client). It chooses the entries it checks through, because those are the entries it answers for (R6.31). This is §73's market done by an agent: stake moves to routes whose pools pay for checks and leaves stale ones. *(client)*
+6. **The risk shows.** Auto-staked stake is backing: a fraud proof on an entry the agent checked through can take it, up to the cap (R6.31), and mark the wallet (R6.33). The setting shows that before it is turned on, and the node lists the routes and entries it currently backs. *(client)*
 
-**As rules:** new R6.35 (client); new parameter `agent.auto_stake` (client, 0 by default).
+**As rules:** new R6.35 (client); new parameters `agent.auto_stake` (client, 0 by default) and `agent.check_budget` (client, 0.10 USDC an epoch).
 
 ### 74.2 Open (owner)
 

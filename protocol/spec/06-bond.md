@@ -140,6 +140,7 @@ Delegation replaces partner bonds (R9.24): the market sponsors indexers, and the
 - assigns up to that much of its wallet's bond across the routes its agent paid for in the last {{route_pool.check_every}}, weighted by paid passed uses, and rebalances at each epoch close;
 - pays one refresh fetch on a staked route about to lapse only if the expected pool take over the next window beats the price;
 - submits its own unclaimed check lines with `check` (R6.29) before the window closes;
+- MAY let its agent pick routes it doesn't use, ranked by expected pool take per UNB less the cost of checks, and stake on and check them within the same budget, spending at most {{agent.check_budget}} an epoch on checks;
 - shows the owner which routes and entries it backs, and that a fraud proof on one of them can take that stake (R6.31) and mark the wallet (R6.33).
 
 The contract is unchanged: ordinary use of another identity's entry at its listed price is already a check (R6.27). *(client)* (spec §74.1)

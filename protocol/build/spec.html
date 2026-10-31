@@ -582,6 +582,7 @@ a { color: var(--accent); text-decoration: none; }
 - assigns up to that much of its wallet's bond across the routes its agent paid for in the last 4 epochs, weighted by paid passed uses, and rebalances at each epoch close;
 - pays one refresh fetch on a staked route about to lapse only if the expected pool take over the next window beats the price;
 - submits its own unclaimed check lines with <code>check</code> (R6.29) before the window closes;
+- MAY let its agent pick routes it doesn't use, ranked by expected pool take per UNB less the cost of checks, and stake on and check them within the same budget, spending at most $0.10 an epoch on checks;
 - shows the owner which routes and entries it backs, and that a fraud proof on one of them can take that stake (R6.31) and mark the wallet (R6.33).</p>
 <p>The contract is unchanged: ordinary use of another identity's entry at its listed price is already a check (R6.27). <em>(client)</em> (spec §74.1)</p>
 <p><em>Informative.</em> A wallet that turns this on backs the routes it relies on, and every vote costs a real payment. Its rebate from a pool stays under the price (R6.28), so fake use still loses money. A peer that doesn't run it loses only the pool share it could have earned.</p>
@@ -1845,6 +1846,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-10-31</td>
 <td>spec §74.1 item 1</td>
 <td>bond the node assigns across the routes its agent paid for, weighted by paid passed uses (R6.35); 0 turns it off, the default until the owner decides (§74.2)</td>
+</tr>
+<tr>
+<td><code>agent.check_budget</code></td>
+<td>$0.10</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §74.1 item 5</td>
+<td>most the node spends an epoch on check fetches for routes its agent picked to verify but doesn't use (R6.35)</td>
 </tr>
 <tr>
 <td><code>launch.pilot_agents</code></td>

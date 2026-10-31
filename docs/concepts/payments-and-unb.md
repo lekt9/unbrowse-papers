@@ -38,6 +38,7 @@ Using a route is verifying it. When your agent pays another node's entry at its 
 * stakes that budget across the routes your agent paid for in the last 4 epochs, weighted by how often it used each;
 * pays one refresh fetch before a stake would lapse, but only when the pool would repay it;
 * submits its own check if the server hasn't claimed it;
+* may let your agent pick routes to verify that it doesn't use, ranked by what their pools would pay against the cost of checking, spending at most 0.10 USDC an epoch on those checks;
 * shows you which routes and entries you back. A fraud proof on one of them can take that stake, up to the cap, and mark your wallet.
 
 ### Why verifiers
