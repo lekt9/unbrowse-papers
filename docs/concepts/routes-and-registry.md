@@ -33,7 +33,7 @@ Why it helps:
 * **A seeder can't swap the recipe**, and builders are paid whoever serves.
 * **Verification binds to one recipe**, so a verifier's stake answers only for the bytes it checked.
 
-The limits: once someone has paid for a body, nothing stops them sharing it off the network, and which bytes the hash covers is still open (R2.5). A node that stops serving drops out of the ranking. If no node can serve a route, the agent falls back to the browser and learns it again: the network degrades to "slow," never to "broken."
+The limits: once someone has paid for a body, nothing stops them sharing it off the network, and the hash covers the exact bytes of the recipe, serialised the same way every time (R2.5). A node that stops serving drops out of the ranking. If no node can serve a route, the agent falls back to the browser and learns it again: the network degrades to "slow," never to "broken."
 
 ## Fetching a route someone else learned
 

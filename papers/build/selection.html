@@ -120,7 +120,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><strong>Copying</strong></td>
 <td>Shared content identifier; ties to the earlier listing</td>
-<td>A paid fetch shows the body, and nothing stops a payer sharing it off the network; which bytes the hash covers is open.</td>
+<td>A paid fetch shows the body, and nothing stops a payer sharing it off the network.</td>
 </tr>
 <tr>
 <td><strong>Going dark</strong></td>
@@ -136,6 +136,11 @@ a { color: var(--accent); text-decoration: none; }
 <td><strong>Hiding a site</strong></td>
 <td>Listings from 2 identities</td>
 <td>Many registered identities can hide its providers.</td>
+</tr>
+<tr>
+<td><strong>Leaked credential</strong> in a recipe</td>
+<td>Placeholders filled from the vault; scans before listing and by verifiers; a zero-knowledge proof, then takedown (R6.36)</td>
+<td>The key works until the site rotates it.</td>
 </tr>
 <tr>
 <td><strong>Watching fetches</strong></td>
@@ -349,7 +354,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Why seats were dropped.</strong> Availability came out within 0.3 points with no attacker, and better for the market under heavy attack, because a dark entry drops out while captured seats keep coming back. Under seats a hash picked who served, whatever their record, so seizing seats was a path to sabotage. The market depends on relearning.</p>
 <p><strong>Limits.</strong> Read each row as "that share goes dark", not as equal-cost attacks. Host failures are independent. Copying and privacy are not modelled.</p>
 <h2 id="appendix-c-formal-statements">Appendix C. Formal statements</h2>
-<p>Lean 4, part of the 418 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
+<p>Lean 4, part of the 421 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
 <p><strong>The switch rule.</strong> A challenger's uses <code>us</code> each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound <code>lcb</code>, the incumbent's rate <code>r</code> and margin <code>δ</code>:</p>
 <p><code>switches lcb r δ us := r + δ &lt; lcb (countedPasses us) (countedUses us)</code></p>
 <p>and <code>defaultPick</code> returns the later listing if <code>switches</code> holds, else the earlier one.</p>
@@ -575,7 +580,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>Content-addressed serving and seeding</td>
 <td>A hosted map can be shut down; a seeder could swap a recipe</td>
 <td>Bodies named by hash, served by anyone who paid, checked against the signed listing; credit follows the listing</td>
-<td>Modelled: 99.5% of calls served, 99.0% with half the entries dark (Appendix B). Which bytes the hash covers is OPEN</td>
+<td>Modelled: 99.5% of calls served, 99.0% with half the entries dark (Appendix B). The hash covers the exact canonical bytes (R2.5)</td>
 <td>R2.4, R7.1, R7.18–R7.20</td>
 </tr>
 <tr>
@@ -633,6 +638,13 @@ a { color: var(--accent); text-decoration: none; }
 <td>Shared failures count only from verified persons, once per route per day</td>
 <td>Modelled: demotion failed in 95% of runs signed-in, 85% public. A paid farm of verified people remains OPEN</td>
 <td>R5.4</td>
+</tr>
+<tr>
+<td>Scanning for leaked credentials</td>
+<td>A recipe could carry a live key, and proving it by publishing the bytes would leak it again</td>
+<td>Verifiers run the pinned detector on what they fetch and prove a match by a zero-knowledge proof, for the reporter's share</td>
+<td>Proved: <code>leak_takes_only_leaker</code>, <code>takedown_pays_no_later_line</code>; false-positive rates measured per pattern before pinning</td>
+<td>R6.15, R6.36</td>
 </tr>
 <tr>
 <td>Host binding</td>

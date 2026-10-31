@@ -13,7 +13,7 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 | The money: dollars for use, UNB for the bond, bounties, allocation, launch | `papers/economy.md`, *Two Currencies for a Commons* | 19 pages, about 9 of them body |
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 16 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
-| The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | 25 pages |
+| The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | 26 pages |
 | How to use and build on Unbrowse: install, first call, guides, the code's four parts | `docs/` (GitBook; `docs/SUMMARY.md`, start at `docs/README.md`). Product docs for builders and users, not normative | 27 short pages |
 
 The papers explain the protocol and take their numbers from `protocol/params.toml`, so they can't drift from it. `papers/README.md` sets their rules: one concern per paper, a body of about 3.5k words, evidence in appendices.
@@ -29,13 +29,14 @@ Each mechanism answers a stated problem, and each claim is labelled measured, mo
 - fees are in dollars, and the 5% burn makes paying yourself lose money (proved);
 - the bond starts at zero and prices fake identities in bulk;
 - stake earns only while its wallet keeps checking a route, so capital earns by doing work;
+- recipes carry placeholders, never secrets, and a leaked credential is proven in zero knowledge, so the proof doesn't leak it again, then taken down at the cost of the leaker's bond alone;
 - money rules sit in an immutable contract and picks stay in the client, so peers that don't update stay safe.
 
 ## Evidence
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (418 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (421 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 

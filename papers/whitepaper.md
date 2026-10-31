@@ -22,11 +22,11 @@ Ostrom's lasting commons [5, 7] share a shape that a review of 91 later studies 
 
 ## 2. The model
 
-A route is a recipe: method, endpoint template, parameters, the response's shape, and how to reach it (public, or under the caller's own session). Each listing of a route is an **entry**, and a route's entries compete for its requests.
+A route is a recipe: method, endpoint template, parameters, the response's shape, and how to reach it, public or under the caller's own session, with any secret left as a placeholder the caller's node fills. Each listing of a route is an **entry**, and a route's entries compete for its requests.
 
 Every agent runs a **node**, the client or library it already uses, which searches the map, calls, learns, lists and serves routes. People should get value before they touch crypto, so it starts local: with no account, the node learns and calls its owner's routes, and nothing leaves the machine. Signing in with email, Google or a wallet joins the network with USDC alone; the app registers its identity unseen, and listing and earning start then; verifying is the one switch.
 
-Five roles take part: the **caller** pays to use a route, the **contributor** listed the entry, the **server** hands the caller the recipe, the **website** runs the backend the route calls, and the **builder** maps a route a bounty asked for. One agent may play every role at once (§10).
+Five roles take part: the **caller** pays to use a route, the **contributor** listed the entry, the **server** hands the caller the recipe, the **website** runs the backend the route calls, and the **builder** maps a route a bounty asked for.
 
 The network shares how to call a site, never what came back. A call goes straight from the caller's node to the website under the caller's own session, and only to hosts bound to the site (its registrable domain, hosts it declares, hosts its own pages call), so an ad's host never gets the session.
 
@@ -114,6 +114,8 @@ Identities cost nothing to make, so each listing wallet has one refundable bond 
 
 **Forfeit.** Claims vest after {{claims.vest}}. A fraud proof, committed, then revealed so nobody can front-run its reporter, forfeits the fraudster's whole bond, delegated UNB included, and its unvested claims. The first committed prover gets {{fraud.reporter_share}} of the fraudster's own bond, so reporting yourself still loses the rest, which is burned. Two conflicting signed statements also take the stake of backers whose checks went through the fraudulent entry, so they answer for what they reviewed, up to {{fraud.backing_cap}} times the fraudster's bond: a fraudster with nothing at stake burns no one else's stake. The proof marks those backers for {{fraud.mark_epochs}}, burning their pool earnings meanwhile. A leaked credential or a self-retracted version spares backers, and a juror vote may release their stake but never convict. Nothing else forfeits a bond.
 
+**Leaked credentials.** A leaked key hurts the site, and proving a leak by publishing the bytes would leak it again. So nodes scan the exact bytes before listing, verifiers scan what they fetch, and a zero-knowledge proof against a pinned detector shows the match without the key; the entry comes down, the site's domain is alerted, and the leaker's bond is the only penalty (R6.36).
+
 ## 9. Governance and handover
 
 | Ostrom's principle | The rule here |
@@ -129,7 +131,7 @@ Identities cost nothing to make, so each listing wallet has one refundable bond 
 
 **Table 4.** Ostrom's eight principles [5, 8] as protocol rules.
 
-Two principles from outside Ostrom shape the rest: **credible neutrality** [15], so the rules name no winners, and **exit over voice**, so a user who disagrees forks, with no token vote for whoever can buy or borrow the most [16]. The network starts small and held by its founder, as Ostrom's commons often began inside an outer layer that held the rules [5, 7].
+Two principles from outside Ostrom shape the rest: **credible neutrality** [15], so the rules name no winners, and **exit over voice**, so a user who disagrees forks, with no token vote for whoever can buy or borrow the most [16].
 
 1. **The token (done)**, launched before the audit and legal opinion below, a disclosed risk.
 2. **A closed pilot.** Named operators and about {{launch.pilot_agents:n}} agents, unannounced, with a bounty for breaking the protocol.
@@ -146,7 +148,6 @@ Two principles from outside Ostrom shape the rest: **credible neutrality** [15],
 |---|---|---|
 | Wrong data that looks right | Planted checks, hidden reports, re-runs | Nobody else can re-run signed-in routes. |
 | A route that calls another host | Only hosts bound to the site get the call (§2; today's node checks only steps with a session) | Signed-in pages are unmeasured. |
-| Fake identities | A bond per identity; ratings need paid receipts | Many paid-for wallets. |
 | Price moves | Fraud also forfeits unvested dollar earnings | An 80% fall in UNB cuts the bond's dollar value to a fifth. |
 | Privacy | Logins never leave the caller | The serving node sees who fetched a recipe; relays are undesigned. |
 
@@ -162,7 +163,7 @@ Two principles from outside Ostrom shape the rest: **credible neutrality** [15],
 | Does serving survive going dark? | modelled | 99.5% of calls served; 99.0% with half the original entries dark | C |
 | What would a central operator pay? | modelled | about $481,000 a month for a million sites | F |
 
-**Table 6.** Results: measured on live sites, modelled on assumed inputs, or proved in Lean, with its appendix.
+**Table 6.** Results, measured, modelled on assumed inputs, or proved, with their appendix.
 
 ## 12. Limits
 
@@ -171,13 +172,13 @@ Two principles from outside Ostrom shape the rest: **credible neutrality** [15],
 - **The route pool** is the most yield-like rule here, paid only from route fees, and needs a redeployed settlement contract. Checks cost verifiers 35% of contributor fees at 200,000 calls a day (modelled).
 - **Not built yet** in today's node: host binding beyond steps with a session, the robots opt-out, ranking by pass rate, exploration and the free-failure cap; it lists on chain, standing in for signed listings and roots.
 - **The reserve may run short:** the modelled draw at the old caps, about 120M UNB by month 48, exceeds its {{allocation.reserve}}; new caps are open.
-- **Copies off the network.** Nothing stops a payer sharing a recipe elsewhere, and which bytes its hash covers is open.
+- **Copies off the network.** Nothing stops a payer sharing a recipe elsewhere.
 - **Not measured:** host binding on signed-in pages, the payer audit's recall, net UNB flow through the pool at pilot volumes.
 - **Not decided:** the specification's open parameters, such as the LP lock.
 
 ## 13. Conclusion
 
-We propose keeping the map of the web's internal APIs as a commons: its users can check its rules and can't change them alone, the agents that pay for it monitor it, and results decide which routes win. Use costs dollars, shared with the sites it calls; growth earns UNB, paid by the agents that needed the map to those who built it.
+The map of the web's internal APIs can be kept as a commons: its users check its rules and can't change them alone, paying agents monitor it, and results decide which routes win. Use costs dollars, shared with the sites it calls; growth earns UNB for those who built it.
 
 ---
 
@@ -251,7 +252,7 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 
 ## Appendix D. Proofs
 
-418 theorems in Lean 4 across seven files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 46; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.
+421 theorems in Lean 4 across seven files (UnbEconomy 81, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.
 
 | Claim | Theorem |
 |---|---|
@@ -263,7 +264,7 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 | The route pool's split adds up; with no counted stake the entry gets it all; stakers are paid at most the pool; no line pays a wallet more than the contributor share; fraud takes the fraudster's stake on every route | `UnbPool.pool_split_conserves`, `UnbPool.no_stake_all_to_entry`, `UnbPool.pool_payouts_within_pool`, `UnbPool.line_pays_wallet_at_most_contrib`, `UnbPool.forfeit_takes_route_stake` |
 | Lapsed stake earns nothing; a self-paid or underpriced check never counts, and a check never pays its checker back; delegators get at most their part and none of the entry share | `UnbVerify.lapsed_earns_nothing`, `UnbVerify.self_paid_never_counts`, `UnbVerify.underpriced_check_never_counts`, `UnbVerify.check_never_free`, `UnbVerify.delegators_within_part`, `UnbVerify.delegators_no_entry_share` |
 | Backers lose only stake that checked through the fraudulent entry, at most the cap times the fraudster's bond, nothing if that bond is empty or the fraud a credential leak or retracted, and never a whole bond; a vote never convicts | `UnbVerify.unreviewed_loses_nothing`, `UnbVerify.backing_within_cap`, `UnbVerify.zero_bond_burns_no_backer`, `UnbVerify.credential_takes_nothing`, `UnbVerify.retraction_spares_backers`, `UnbVerify.no_wallet_slashed_whole`, `UnbVerify.vote_never_convicts` |
-| The first commitment wins the reporter's share, paid only from the fraudster's own bond, so reporting yourself loses; a marked wallet collects nothing | `UnbVerify.first_commit_wins`, `UnbVerify.reporter_from_own_bond`, `UnbVerify.self_report_loses`, `UnbVerify.marked_collects_nothing` |
+| The first commitment wins the reporter's share, paid only from the fraudster's own bond, so reporting yourself loses; a marked wallet collects nothing; a leak takes only the leaker's bond, and a taken-down entry is paid no later line | `UnbVerify.first_commit_wins`, `UnbVerify.reporter_from_own_bond`, `UnbVerify.self_report_loses`, `UnbVerify.marked_collects_nothing`, `UnbVerify.leak_takes_only_leaker`, `UnbVerify.takedown_pays_no_later_line` |
 | Builders UNB never reaches the pool; team and treasury move nothing before their locks end, never more than their lines | `UnbLaunch.builders_never_to_pool`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds` |
 | Supply never grows; the reserve pays at most its allocation | `UnbLaunch.lrun_total`, `UnbLaunch.reserve_outflow_le_allocation` |
 | A failed use within the cap costs nothing; what free failures avoid is bounded; a fresh identity gets at most 5; a dark default loses the default | `UnbLaunch.free_failure_costs_nothing`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.fresh_payer_free_failures`, `UnbLaunch.dark_incumbent_eventually_loses` |
@@ -307,7 +308,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | Mechanism | Problem | Why this design | Evidence | Rule |
 |---|---|---|---|---|
 | Learning routes while browsing; calling the site directly | Agents browse slowly, and each relearns the same site | The agent that meets a site learns it during its own task, so no crawler maps the web first; the call leaves the caller's machine under its own session, so logins stay there | Measured: 950 ms against 3,404 ms; a median $0.126 to learn a site | R2.8 |
-| Content identifiers | Anyone may serve a recipe, so a server could swap it | A recipe is named by its hash and paid only if the bytes match the signed listing, so no server needs trust | Client rule; which bytes the hash covers is OPEN | R2.4, R2.5, R7.19 |
+| Content identifiers | Anyone may serve a recipe, so a server could swap it | A recipe is named by its hash and paid only if the bytes match the signed listing, so no server needs trust | Client rule; the hash covers the exact canonical bytes | R2.4, R2.5, R7.19 |
 | Signed listings, on-chain roots, earliest credited | A copy could take the credit; a chain write per listing costs gas | One root covers any number of listings, and the earliest root holding a hash wins credit | Modelled: original builders kept 95.6% of fees on copied routes (Table C1) | R2.14–R2.20 |
 | Hash-keyed table and seeding | A hosted map can be shut down or enclosed; unpaid peers share nothing | Anyone who paid for a recipe may seed it under its hash and earns the {{fees.server}} serving share | Modelled: 99.5% of calls served, 99.0% with half the original entries dark | R7.1, R7.6, R7.18–R7.20 |
 | Picks by results, not stake | Stake-weighted ranking sells traffic to capital | Pass rate on paid use with a switch margin; no pick reads stake | Proved: `Unb.pick_ignores_stake`. Modelled: stake splitting calls covered 316 routes against 895 | R5.17, R5.21 |
@@ -320,6 +321,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | Capacity | A new identity could take a route's whole demand | Paid fees a day grow with clean fees claimed, never with stake | Proved: `Unb.capacity_ignores_stake`. The payer audit is OPEN | R6.12, R6.13 |
 | Vesting and unbonding | A wallet could cheat and leave | Claims vest {{claims.vest}}, the proof window; bonds unbond over {{claims.unbond}} | Proved: `Unb.forfeit_spares_vested` | R6.14 |
 | Fraud only when provable | Slashing for wrong data needs a judge | Only conflicting signatures or a leaked credential forfeit; ranking handles wrong data | Rule; wrong data on signed-in routes stays possible | R6.15–R6.17 |
+| Leaked credentials | A leaked key hurts the site; proving the leak by publishing the bytes would leak it again | Placeholders filled from the vault; a pinned scan before listing and by verifiers; a zero-knowledge proof against detector version *v*; takedown and a domain alert; only the leaker's bond | Proved: `leak_takes_only_leaker`, `takedown_pays_no_later_line`. False-positive rates measured per pattern before pinning | R2.2, R6.15, R6.36, R7.20 |
 | The route pool, verifiers, delegation | Pro-rata fees reward idle capital; quiet routes get no review | The pool pays stake only while it keeps checking one exact recipe; quiet pools can't pay for checks; holders delegate | Modelled: 895 routes against 710 open; capital's fee share 19.2% against 38.5%; checks cost 35% at 200,000 calls a day. Proved: Table D1 | R6.24–R6.30 |
 | Backing forfeits, marks, commit and reveal, the vote | Backers of fraud should pay, but not for others' accidents or an empty wallet's spite | Stake that checked the entry, capped at {{fraud.backing_cap}}× the fraudster's bond; proofs committed first; a vote can only release | Proved: `backing_within_cap`, `zero_bond_burns_no_backer`, `first_commit_wins`, `vote_never_convicts`. Not simulated | R6.16, R6.31–R6.34 |
 | Bounties and the reserve | Nothing pays for routes before buyers exist | Paid on the funder's first fetch to the earliest listing; the match stays within the burn share; review by record | Proved: `UnbDesign.wash_bound`. Modelled: review stopped a 200-wallet farmer. Reserve caps OPEN | R8 |
