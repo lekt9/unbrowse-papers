@@ -42,6 +42,8 @@ class Params:
     early_k: float = 0.0        # pool: route shares on a bonding curve, K UNB (0: shares = stake). Stake x added
                                 # when the route holds S mints K·ln((K+S+x)/(K+S)) shares; the pool pays by shares
     head_start: int = 0         # open pool: epochs after a route's first listing in which only its builder may stake
+    checks_day: float = 0.0     # open pool, verifiers: paid checks a day a wallet must make on a route for its stake
+                                # there to count; a wallet with an entry on the route verifies by serving (0: off)
     adaptive_builders: bool = False  # builders expect the pool share builders actually took last month, not a quarter
     cap_headroom: float = 2.0   # cap: h, total cap over network fees
     cap_base: float = 2.0       # cap: K_0, USDC a day any wallet may earn
@@ -351,6 +353,10 @@ def run(p: Params):
             for e in es:
                 if e.copy_of < 0:
                     own_routes.setdefault(e.wallet, set()).add(r)
+        serving = {}
+        for r, es in enumerate(routes):
+            for e in es:
+                serving.setdefault(e.wallet, set()).add(r)
         # With a curve, builders move first on their own routes, then everyone.
         plan = ([True] if K > 0 else []) + [False] * passes
         for builders_only in plan:
@@ -375,6 +381,11 @@ def run(p: Params):
                     elif p.pool_open:
                         o = rtot.get(r, 0.0) - w.rstake.get(r, 0.0)
                         v = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
+                        if p.checks_day > 0 and r not in serving.get(w.wid, ()):
+                            # A verifier stays only if its pool take, less holding, repays its checks.
+                            take = pools[r] * v / (v + o) - k_cost * v if v > 0 else 0.0
+                            if take <= p.checks_day * p.price:
+                                v = 0.0
                     else:
                         o = sum(wallets[x].rstake.get(r, 0.0) for x in quals[r] if x != w.wid)
                         v = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
@@ -416,6 +427,13 @@ def run(p: Params):
                         rtot[r] = rtot.get(r, 0.0) + v
                 w.rstake = want
                 w.stake = max(lo, sum(want.values()))
+        if p.pool_open and p.checks_day > 0:
+            # Verifiers pay for their checks until the next rebalance.
+            for w in wallets:
+                n = sum(1 for r, v in w.rstake.items() if v > 0 and r not in serving.get(w.wid, ()))
+                c = n * p.checks_day * p.price * p.rebalance
+                w.capital_cost_usd += c
+                run.build_spend += c
         if p.pool_open:
             open_stakers.clear()
             for w in wallets:
@@ -469,7 +487,7 @@ def run(p: Params):
                 sh = copier_share(top_c, w.stake)
                 vc = p.vouch_lines * p.price if p.pool_open else p.copy_cost
                 pool_day = demand[r] * (1 - p.explore) * fee * q * (1 - p.incumbent_floor)
-                threat = (pool_day * p.horizon / 4 > vc) if p.pool_open else (demand[r] * (1 - p.explore) * fee * q * sh * p.horizon > p.copy_cost)
+                threat = ((pool_day / 4 > p.checks_day * p.price) if p.checks_day > 0 else (pool_day * p.horizon / 4 > vc)) if p.pool_open else (demand[r] * (1 - p.explore) * fee * q * sh * p.horizon > p.copy_cost)
                 if top_c and threat:
                     # The builder keeps the floor and nets a quarter of the pool.
                     if p.design == "pool":
