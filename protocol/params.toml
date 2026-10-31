@@ -152,6 +152,12 @@ signups_per_address = { v = 3, unit = "count", status = "proposed", since = "202
 [fraud]
 reporter_share = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-31", src = "§73.1 item 6", lean = ["UnbVerify.self_report_loses"], desc = "share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)" }
 mark_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.1 item 8", lean = ["UnbVerify.marked_collects_nothing"], desc = "how long a wallet whose stake backed a route proven fraudulent stays marked; while marked, its pool earnings on every route are burned when collected (R6.33)" }
+backing_cap = { v = 10, unit = "ratio", status = "proposed", since = "2026-10-31", src = "§73.5 item 1", lean = ["UnbVerify.backing_within_cap"], desc = "most a fraud proof takes from backers' stake, in all, as a multiple of the fraudster's own forfeited bond; a fraudster with nothing filled burns no one else's stake (R6.31)" }
+reveal_delay = { v = 1, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.5 item 3", desc = "a fraud proof is revealed at least this long after its submitter commits to it; the first valid commitment wins the reporter's share (R6.16)" }
+vote_epochs = { v = 7, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "how long backers' stake taken by an equivocation proof stays frozen while jurors vote on whether it was accidental (R6.34)" }
+juror_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "a juror's filled bond has been at least its base price this long (R6.34)" }
+juror_payers = { v = 10, unit = "count", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "distinct payers whose claimed passed lines a juror must have (R6.34)" }
+quorum = { v = 20, unit = "count", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", lean = ["UnbVerify.vote_never_convicts"], desc = "revealed votes, one per identity owner, needed for a majority to find an equivocation accidental and release backers' stake; otherwise the burn stands (R6.34)" }
 
 [pool]
 fee         = { v = 0.04, unit = "share", status = "launch", since = "2026-10-24", src = "§33", calc = "fees.pool_fee", desc = "the public UNB–USDC pool's own fee per trade, not set by the protocol (R9.28, §72.2)" }

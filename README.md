@@ -22,7 +22,7 @@ The papers explain the protocol and take their numbers from `protocol/params.tom
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (401 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (418 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 

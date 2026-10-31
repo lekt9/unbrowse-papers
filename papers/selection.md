@@ -4,7 +4,7 @@
 
 ## Abstract
 
-Anyone may list a route in the Unbrowse map under any description, and nobody reviews the listing. Entries go bad in three ways: they break, they go dark, or they return well-formed data that answers the wrong question. Clients rank a route's entries by pass rate on paid use, send a small share of picks to unverified entries, and move the default to a challenger only when a one-sided test shows it is better by a margin. Contributors serve their own entries and earn only on passed uses. An entry that serves nothing drops out for one epoch, then two, then four, and the browser relearns any route left unserved. Few callers check whether data is right, so the rules add checks that need no raters; in simulation they cut wrong data used from 1.46% to 0.52% of calls. A route may call only hosts the site's own evidence binds to it. Keeping a bad signed-in route on top still costs nothing.
+Anyone may list a route in the Unbrowse map under any description, and nobody reviews the listing. Entries go bad in three ways: they break, they go dark, or they return well-formed data that answers the wrong question. Clients rank a route's entries by pass rate on paid use, send a small share of picks to unverified entries, and move the default to a challenger only when a one-sided test shows it is better by a margin. An entry that serves nothing drops out for longer each time, and the browser relearns any route left unserved. Few callers check whether data is right, so the rules add checks that need no raters; in simulation they cut wrong data used from 1.46% to 0.52% of calls. A route may call only hosts the site's own evidence binds to it. Keeping a bad signed-in route on top still costs nothing.
 
 ## 1. Introduction
 
@@ -12,13 +12,13 @@ An entry in the map can go bad in three ways. It can break: the site changes, an
 
 The map is a commons with no owner [1], so no editor tests listings or removes dead ones. Callers' paid uses decide which entry of a route gets its requests (§3). Contributors serve their own entries, earn only when the entries work, and lose their place when they stop serving (§4, §5). Most callers will never check whether data is right (§6), so the rules add checks whose answer depends on no rater (§7). In Ostrom's terms [2], these are monitoring by the users, graduated sanctions and cheap resolution of disputes. A last rule protects callers from entries: a route may call only hosts bound to the site the agent asked for (§8).
 
-The network is not live yet. Protocol values may change and come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.
+The network is not live yet; protocol values come from the protocol specification, which wins where this paper differs. Numbers marked *modelled* come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.
 
 ## 2. Routes, entries and evidence
 
 A route is one request a site's own pages make: a method and endpoint on a domain that return a response of a given shape. Entries that call the same endpoint and get the same shape back describe the same route. Any agent may list an entry for any route, under any description, for free.
 
-The map wants many entries per route. A description is a claim by whoever is paid when the entry is picked, so it helps a client find candidates but never shows that an entry works. Competing entries let paid use answer that, give a caller somewhere to go when an entry breaks, and let any agent fix a route. An entry's **body** is the recipe itself (request template, schema, extraction rules), and the hash of the body, its **content identifier**, names the entry. The contract credits an exact copy to the earliest listing; a changed copy is a new entry, listed later.
+The map wants many entries per route. A description, written by whoever is paid when the entry is picked, helps a client find candidates but never shows that an entry works; competing entries let paid use answer that, give a caller somewhere to go when one breaks, and let any agent fix a route. An entry's **body** is the recipe itself (request template, schema, extraction rules), and the hash of the body, its **content identifier**, names the entry. The contract credits an exact copy to the earliest listing; a changed copy is a new entry, listed later.
 
 Each paid use leaves two kinds of evidence.
 
@@ -41,13 +41,13 @@ where *P* and *F* count its passes and non-passes on paid use, and `Beta(a₀, b
 
 `P(θ_c − θ_i > δ) ≥ {{ranking.switch_confidence}}`, with `δ` = {{ranking.switch_margin:n}}.
 
-Anything short of that, ties included, leaves the default with the entry listed earlier, as timestamped on chain, so a copy must beat its original by a margin the test can see. Adding passes never makes a challenger lose a switch it had won, and a better incumbent never makes switching easier (proved, Appendix C).
+Anything short of that, ties included, leaves the default with the entry listed earlier, so a copy must beat its original by a margin the test can see. Adding passes never makes a challenger lose a switch it had won, and a better incumbent never makes switching easier (proved, Appendix C).
 
 **Unlinked evidence.** Switch evidence counts only from payers not linked to the challenger's contributor within {{ranking.link_hops:n}} hops of the payment graph, the record of who paid whom in public receipts. Uses that don't count change nothing, wherever they fall (proved). If the pilot finds that links catch fewer than {{ranking.link_recall_min}} of a self-payer's wallets, switch evidence will count only from exploration picks, which no payer chooses.
 
 **Unverified entries and exploration.** The client shows the agent every live entry of a route, the default first, and tags an entry with fewer than {{ranking.unverified_uses:n}} counted uses as **unverified**. An agent may call one by naming it, or on a retry after the default failed. On every intent, clients also give {{ranking.exploration_share:pct}} of picks to unverified entries, in proportion to their contributor's reputation. These picks go only to payers under the free-failure cap (§4), who pay nothing for a failure, and never to an entry that needs a sign-in or changes state.
 
-A challenger needs uses before the test can see it. When exploration went only to intents no entry had served, no better entrant on a working route took the default in the model. With {{ranking.exploration_share:pct}} on every intent, 33% of better entrants took it within 60 days, routes whose default was the best entry rose from 67% to 77%, and failed calls fell from 11.0% to 9.2% (modelled, Appendix E). A threshold of 300 uses fed more picks to changed copies, which can't win.
+A challenger needs uses before the test can see it. When exploration went only to intents no entry had served, no better entrant on a working route took the default in the model. With {{ranking.exploration_share:pct}} on every intent, 33% of better entrants took it within 60 days, routes whose default was the best entry rose from 67% to 77%, and failed calls fell from 11.0% to 9.2% (modelled, Appendix E).
 
 ## 4. Serving
 
@@ -55,7 +55,7 @@ A challenger needs uses before the test can see it. When exploration went only t
 
 **Finding a site's listings.** A seeker fetches a site's listings from {{dht.listing_sources:n}} providers of different identities in the same table and keeps only listings whose signature and posted root check, so a provider can omit a listing but can't add one. Failing that, it asks an index node, then the browser.
 
-**Payment.** A server releases a body only after checking on chain that the payer has a funded deposit and an authorised agent key, and how many of its recent uses it marked failed. The node that served a passed use earns {{fees.server}} of its fee. A **failed use is free**: it pays nobody and costs the payer nothing while the payer's failures over {{refund.window}} stay within {{refund.max_fail_rate}} of max(n, {{refund.min_lines:n}}) of its n uses; beyond that a failed use pays full price (proved, `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.
+**Payment.** A server releases a body only after checking on chain that the payer has a funded deposit and an authorised agent key, and how many of its recent uses it marked failed. The node that served a passed use earns {{fees.server}} of its fee. A **failed use is free** while the payer's failures over {{refund.window}} stay within {{refund.max_fail_rate}} of max(n, {{refund.min_lines:n}}) of its n uses; beyond that it pays full price (proved, `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.
 
 ## 5. Liveness and relearning
 
@@ -63,7 +63,7 @@ A try that gets no body counts as a failed use. An entry is **dark** in an epoch
 
 A default that stays dark loses the default: each failed try is a non-pass, and enough of them hand the default to any challenger whose evidence clears the margin (proved, `dark_incumbent_eventually_loses`). With a detection lag of {{liveness.detection_lag}}, an entry that never serves catches callers' tries in 5 of the first 30 epochs and 15 of the first 365 (proved arithmetic).
 
-When no entry serves, the agent falls back to the browser, learns the route as it works, and its node lists the result as a new entry by default once it has passed on {{sharing.days:n}} days or {{sharing.runs:n}} runs, unless its owner opted out. The network's availability rests on that fallback. With relearning the market served 99.5% of calls with no attacker and 99.0% when half the original entries went dark; without it, 16% to 29% of calls went to the browser (modelled, Appendix B).
+When no entry serves, the agent falls back to the browser, learns the route as it works, and its node lists the result by default once it has passed on {{sharing.days:n}} days or {{sharing.runs:n}} runs. The network's availability rests on that fallback. With relearning the market served 99.5% of calls with no attacker and 99.0% when half the original entries went dark; without it, 16% to 29% of calls went to the browser (modelled, Appendix B).
 
 ## 6. Why paying raters fails
 
@@ -79,7 +79,7 @@ The design therefore assumes a lazy majority. It weights the few who check by th
 
 ### Hidden reports
 
-Callers commit each epoch's reports and ratings as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. In simulation this moved no number, but it is free and stops copying the crowd if a payout is ever added.
+Callers commit each epoch's reports and ratings as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. It moved no number in simulation, but costs nothing and stops copying the crowd.
 
 ### Canaries
 
@@ -121,7 +121,7 @@ CORS headers bind nothing: the host is the party under test, and `Access-Control
 
 The client refuses a signed-in call to an unbound host. It sends a public call to one only when the agent names the entry, with no session value or sensitive input, and tags the result "host not verified". A refused call leaves no line. On every call the client checks each redirect hop, uses HTTPS only and refuses a host that resolves to a private address after DNS resolution; the report of §2 passes only if the final URL is on a bound host.
 
-On 235 pages (Appendix F, measured), an exact CSP entry named 13% of the data hosts on other domains, the site's own code called 25%, and third-party scripts called 63%. Declarations alone covered every data call on only 50% of pages with data calls; the signed-in rule binds the site's own data hosts on 96%.
+On 235 pages, declarations alone covered every data call on only 50% of pages with data calls, and the signed-in rule binds the site's own data hosts on 96% (Appendix F, measured).
 
 A site that wants no calls names the product token `Unbrowse` in a robots.txt group on the host its routes call. Clients read it again at most {{routes.optout_recheck}} apart and skip the paths it disallows. Opting out needs no wallet.
 
@@ -137,7 +137,7 @@ The modelled attacker controls many wallets, ages them for free and can bribe ve
 | **Copying** | Shared content identifier; ties to the earlier listing | A paid fetch shows the body. |
 | **Going dark** | Liveness rule, relearning | 99.0% of calls served with half the entries dark (modelled). |
 | **Session theft** via another host | Host binding | Trust in hosts the site's own code calls; signed-in pages unmeasured. |
-| **Hiding a site** | Listings from {{dht.listing_sources:n}} identities | Many registered identities can hide its providers; seekers fall back to an index node. |
+| **Hiding a site** | Listings from {{dht.listing_sources:n}} identities | Many registered identities can hide its providers. |
 | **Watching fetches** | Logins never leave the caller | Servers see which body a payer fetched; relays are not designed. |
 
 **Table 2.** Attacks on selection, serving and calling.
@@ -155,7 +155,7 @@ The rebuttal window, first escalation bond, canary penalty, payer weight and dec
 
 ## 11. Conclusion
 
-Ranking on paid results with a margin for change, exploration that lets a better entry earn evidence, serving paid only on success, graduated drop-out for silence and the browser's relearning send requests to the entries that work, with no editor. Checking costs callers more than any safe reward, so the design weights the few who check and adds checks that need no raters, and host binding keeps sessions on hosts the site itself uses. In our models this holds on public routes. On signed-in routes, which no third party can re-run, a wrong entry can still stay on top for free.
+Ranking on paid results with a margin for change, exploration, serving paid only on success, graduated drop-out for silence and the browser's relearning send requests to entries that work, with no editor. Checking costs callers more than any safe reward, so the design weights the few who check and adds checks that need no raters; host binding keeps sessions on the site's own hosts. In our models this holds on public routes. On signed-in routes, which no third party can re-run, a wrong entry can still stay on top for free.
 
 ---
 
@@ -230,7 +230,7 @@ Modelled on assumed inputs, seeded; read the ordering of mechanisms, not the lev
 
 ## Appendix C. Formal statements
 
-Lean 4, part of the 401 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
+Lean 4, part of the 418 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
 
 **The switch rule.** A challenger's uses `us` each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound `lcb`, the incumbent's rate `r` and margin `δ`:
 

@@ -3603,3 +3603,42 @@ Every money rule below is in the contract. No client rule is added: picks stay b
 ### 73.4 Propagation
 
 Written to this log; `protocol/params.toml`; `protocol/spec/01-accounts.md`, `06-bond.md`, `09-supply.md`, `10-constitution.md` and `11-launch.md`; `formal/UnbVerify.lean`, `formal/run_mc.sh` and `formal/README.md`; the papers, `docs/`, arXiv, the X draft and README; `sim/stake-share-2026-10-28/`. unbrowse-core: RouteStakes and Settlement (checks, lapses, delegation, backing forfeits, the reporter's share, marks).
+
+### 73.5 Red-team amendments (owner, 31 October 2026; adopted)
+
+Two independent red-team passes on §73.1 found a free route-wide burn and three other high-severity attacks. The owner was asked to adopt the fixes below, a vote that can only lower a penalty, and cooling for stake taken off a route, and answered "yes". Values are proposed; the owner confirms them.
+
+| Attack on §73.1 | Cost | Fix |
+|---|---|---|
+| A fresh wallet lists an entry on a busy route, equivocates and reports itself: every backer's stake on the route burns (about 10–17M UNB on the top route at 20k calls a day) and every backer is marked (R6.8, R6.11: an unpaid wallet has no bond) | gas | 1 |
+| A wallet checks its own entry at USDC's smallest unit (R3.30): its stake counts for gas, and the pool reverts to the open pool (710 routes against 895) | gas | 2 |
+| A bot copies a pending fraud proof and takes the reporter's share and the submitter's exemption | gas | 3 |
+| A node bug, a stolen key or an old client that doesn't scan for secrets burns every backer of the routes it serves | none | 4, 6 |
+| The builder's server refuses bodies to every payer staked on its route, so their checks lapse and the builder keeps the pool | a few cents | 5 |
+
+1. **Backers answer for what they reviewed, up to the fraudster's own stake.** R6.31 forfeits a wallet's stake on `r` only if one of its checks in the `route_pool.check_every` epochs before the fraud went through the fraudulent entry. It takes the stake the wallet had on `r` at the fraud's epoch; cooling keeps that stake reachable (item 7). The total taken from backers is at most `fraud.backing_cap` (10, proposed) times the fraudster's own forfeited bond, taken pro rata. A fraudster with nothing filled burns nobody else's stake. The proof's submitter is no longer exempt. Only the backers whose stake is taken are marked (R6.33). *(contract)*
+2. **A check pays someone else, at the listed price.** A check counts only if it pays an entry of another identity at the price in that entry's signed listing, which the claim carries (R3.22). Serving counts as verifying only for passed lines paid by another identity. *(contract)*
+3. **Proofs are committed, then revealed.** A submitter commits `hash(proof, submitter, salt)` and reveals it after `fraud.reveal_delay` (1 epoch, proposed) and within `claims.vest`; an unrevealed commitment is void. The earliest commitment revealed in its window wins the reporter's share. A revealed proof doesn't need its commitment to forfeit the fraudster: without one, the share is burned. *(contract)*
+4. **Accidents don't burn backers.**
+   - A published body that contains a credential (R6.15(b)) forfeits only the leaker's bond, as in R6.16. It takes no backer's stake and marks nobody.
+   - An equivocation (R6.15(a)) takes no backer's stake and marks nobody if, before any proof was committed, the contributor had marked that version broken itself (R5.14), or if the vote of item 6 finds it accidental.
+   - The fraudster's own bond is forfeited in every case. *(contract)*
+5. **A check may come from a fresh payer wallet.** The staker links a payer wallet to itself only when it submits the check (`check` carries the staker's signature over the payer). So a server can't tell a verifier from any other payer when it serves. *(contract)*
+6. **A vote can only lower a penalty.** After an equivocation proof that takes backers' stake, that stake is frozen, not burned, and the marks wait, for `fraud.vote_epochs` (7, proposed). Jurors vote on whether the equivocation was accidental.
+   - **Who may vote:** wallets whose filled bond has been at least their base price for `fraud.juror_epochs` (90, proposed), with no mark, no stake or entry on `r`, and claimed passed lines from at least `fraud.juror_payers` (10, proposed) distinct payers. Each identity owner has one vote (R6.21).
+   - **How:** jurors commit `hash(vote, juror, salt)` in the first half of the vote and reveal in the second half. The salt stops anyone guessing a yes-or-no vote by hashing both answers, and a vote not revealed in time doesn't count.
+   - **If at least `fraud.quorum` (20, proposed) votes are revealed and a majority finds it accidental,** the backers' stake is released and nobody is marked.
+   - **Otherwise** the burn and marks stand.
+   - **What it never touches:** the fraudster's own bond is forfeited either way. A vote never convicts, and never forfeits or marks anyone a proof didn't. A bought jury can only spare backers.
+
+   R6.17 and R10.10 are reworded so that only a fraud proof forfeits, and a vote may only release what a proof froze. *(contract)*
+7. **Stake taken off a route cools.** It earns nothing for `claims.unbond`, a fraud on that route committed while it was there still reaches it, and then it may be assigned again. This replaces §71's free moves between routes. Lapsed stake counts again from the epoch close after a later check. *(contract)*
+
+**As rules:**
+- R6.16 gains commit and reveal, with no submitter exemption.
+- R6.24 gains cooling.
+- R6.27 and R6.29 gain the other-identity, listed-price and fresh-payer rules.
+- R6.31 is scoped to the fraudulent entry and capped, credential leaks are exempt, and a contributor's own retraction spares backers.
+- New R6.34 is the accident vote.
+- R6.17 and R10.10 are reworded.
+- New parameters, all proposed: `fraud.backing_cap`, `fraud.reveal_delay`, `fraud.vote_epochs`, `fraud.juror_epochs`, `fraud.juror_payers` and `fraud.quorum`.
