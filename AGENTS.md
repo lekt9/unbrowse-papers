@@ -49,6 +49,13 @@ The network is peer to peer. Only the contracts (bonds, claims, payouts, forfeit
 - **A contract change is a new deployment that peers move to by choice** (Settlement is immutable since core #94), so the move has to be worth it for them.
 - **Say which kind each rule is, and why a peer would follow it,** in the spec section that proposes it.
 
+Lewis, 31 October 2026: "need to think when and how to keep things on smart contract level when it makes sense to." The contract costs gas on every write, can't be changed once deployed, and sees only what is written to it. Use it where those costs buy something:
+
+- **On chain when:** the rule moves money or stake; a peer would gain by breaking it; every peer needs the same answer (balances, bonded totals, who owns an identity); and the contract can check it from data it already holds (signatures, claimed receipt lines, roots, block hashes).
+- **Off chain when:** it is decided per call or many times a second (picks, ranking, serving); it needs data the chain doesn't hold (bodies, ratings' content, latency, what a payer fetches); it must change fast; or it takes judgment.
+- **Decide off chain, settle on chain.** Clients choose and the contract pays per claimed line, so a client that deviates can't move money. Where a rule both moves money and must follow a client choice, put the money part in the contract. Split fees on chain rather than asking clients to split calls.
+- **Prove, don't compute.** Prefer a fraud proof anyone can submit, an optimistic check, to the contract recomputing a result. Batch writes (one root or claim batch an epoch), and keep running sums rather than loops over all wallets, as `Bond.sol` does for `φ̄`.
+
 ## Ask first
 
 - **The website** (`~/unbrowse-landing`, a separate repo): merging can deploy it. Push the branch and ask before merging or deploying.
