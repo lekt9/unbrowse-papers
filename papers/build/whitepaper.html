@@ -70,7 +70,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 1.</strong> The split of a route fee. The website's share waits in escrow until the site proves its domain; the burn buys UNB once an epoch, destroys it and takes the rounding remainder. Skill calls and a site's own actions split 90% / 5% / 5% to author or site, burn and platform.</p>
 <p>A site opts out of agent calls with a robots.txt group naming <code>Unbrowse</code>; clients honour it with no wallet or domain proof.</p>
 <p><strong>Failed calls are free</strong>, so trying a route costs nothing, while a caller's failures stay within 25% of its paid uses; beyond that they pay in full, so false failures buy nothing. A fresh identity gets at most 5 (proved).</p>
-<p><strong>Starting with nothing.</strong> Unbrowse pays a new node's first gas, once per person (R9.20), and the node pays route fees without asking, up to $0.05 a fetch.</p>
+<p><strong>No subsidy.</strong> Payers already hold USDC, which is also Arc's gas, so every writer pays its own writes; the node pays route fees without asking, up to $0.05 a fetch.</p>
 <h2 id="5-selection-the-route-that-works-wins">5. Selection: the route that works wins</h2>
 <p>Ranking by stake would sell traffic to capital, so callers' picks decide which entry is paid. The ranking reads only an entry's pass rate on paid use, shrunk toward a prior so a lucky streak counts for little.</p>
 <p><strong>Switching.</strong> The best-rated entry is the route's default. A challenger takes over only when a one-sided test shows its pass rate beats the default's by 0.02 at 95% confidence. Ties go to the earliest listing, so a copy has to work better, and evidence counts only from payers the payment graph doesn't link to the challenger, so paying yourself buys no rank.</p>
@@ -131,7 +131,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="8-the-bond-and-the-verifiers">8. The bond and the verifiers</h2>
 <p>Identities cost nothing to make, so each listing wallet has one refundable bond in UNB. Capital up front would keep builders out, so the bond fills from bounty rewards and, while below the lowest price since the wallet joined, from 50% of each claim. Its price rises when many wallets join at once, so a wave of fake identities pays for itself [19], and never falls below 50,000 UNB; no price feed sets it (R6.4).</p>
 <p><strong>Verifiers.</strong> A bonded wallet may stake on any route; stake taken off cools, earning nothing, for 30 epochs. Of each claimed passed use's contributor share, the contract pays 70% to the serving entry and pools the rest for the route's verifiers, pro rata to stake. Stake counts only while its wallet has a claimed check of the route from the last 4 epochs: a passed use another identity paid its entry, or one it paid another identity's entry at the listed price, possibly from a fresh wallet servers can't recognise; a node may verify by use, staking where its agent pays. With no stake counted, the entry gets the whole share.</p>
-<p><strong>Why verifiers.</strong> Capital earns only by paying to check a route, which keeps a live record on quiet routes and moves stake to routes that pay; capital-rich wallets' share of fees fell from 38.5% under an entry gate to 19.2% (modelled, Appendix C). A quiet route's pool can't pay for checks, so its builder keeps the whole share with no fixed clock: 895 of 1,000 routes stayed covered at 20,000 calls a day, against 710 for an open pool. A check vouches for one exact recipe, named by its content identifier and paid only if the body matches the signed listing, so a server serving another recipe under one version convicts itself. Holders without a node delegate to a verifier, sharing its earnings and forfeits. Every money rule is in the contract and no pick reads stake (§5), so peers on old clients lose nothing.</p>
+<p><strong>Why verifiers.</strong> Capital earns only by paying to check a route, which keeps a live record on quiet routes and moves stake to routes that pay; capital-rich wallets' share of fees fell from 38.5% under an entry gate to 19.2% (modelled, Appendix C). A quiet route's pool can't pay for checks, so its builder keeps the whole share with no fixed clock: 895 of 1,000 routes stayed covered at 20,000 calls a day, against 710 for an open pool. A check vouches for one exact recipe, named by its content identifier and paid only if the body matches the signed listing, so a server serving another recipe under one version convicts itself. Holders without a node delegate to a verifier, sharing its earnings and forfeits. Every money rule is in the contract and no pick reads stake, so peers on old clients lose nothing.</p>
 <p><strong>Capacity.</strong> A wallet's entries take paid fees up to $2.00 a day plus 20% of the clean fees it has claimed, so a new identity can't take a route's whole demand at once.</p>
 <p><strong>Forfeit.</strong> Claims vest after 14 epochs. A fraud proof, committed, then revealed so nobody can front-run its reporter, forfeits the fraudster's whole bond, delegated UNB included, and its unvested claims. The first committed prover gets 25% of the fraudster's own bond, so reporting yourself still loses the rest, which is burned. Two conflicting signed statements also take the stake of backers whose checks went through the fraudulent entry, so they answer for what they reviewed, up to 10 times the fraudster's bond: a fraudster with nothing at stake burns no one else's stake. The proof marks those backers for 90 epochs, burning their pool earnings meanwhile. A leaked credential or a self-retracted version spares backers, and a juror vote may release their stake but never convict. Nothing else forfeits a bond.</p>
 <p><strong>Leaked credentials.</strong> A leaked key hurts the site, and proving a leak by publishing the bytes would leak it again. So nodes scan the exact bytes before listing, verifiers scan what they fetch, and a zero-knowledge proof against a pinned detector shows the match without the key; the entry comes down, the site's domain is alerted, and the leaker's bond is the only penalty (R6.36).</p>
@@ -718,11 +718,11 @@ a { color: var(--accent); text-decoration: none; }
 <td>§75, R2.8</td>
 </tr>
 <tr>
-<td>Relays and the sponsor</td>
-<td>New nodes hold no gas; credit gets farmed</td>
-<td>Anyone may relay for gas plus 10%; the sponsor pays first gas once per person, off chain</td>
-<td>Rule; the sponsor is a trusted service</td>
-<td>R1.7, R9.17–R9.20</td>
+<td>Relays; no sponsor or faucet</td>
+<td>A first-gas subsidy adds a sign-up step and a wait, and grants get farmed</td>
+<td>Every write is paid by its writer in USDC, Arc's gas; anyone may relay for gas plus 10%; an earner needs a few cents once; listing needs no gas</td>
+<td>Audit: the sponsor saved a payer about $0.03 and added a wait</td>
+<td>R1.7, §76</td>
 </tr>
 </tbody>
 </table>

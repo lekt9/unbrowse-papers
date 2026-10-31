@@ -24,16 +24,16 @@ flowchart LR
 | Step | What you do | What it costs | Who pays the gas |
 |---|---|---|---|
 | Use it locally | Browse as usual; your node learns your routes and your agent calls them | Nothing | No transactions |
-| Sign in | Email or Google (the app makes a wallet for you), or your own wallet | Nothing | The app registers your identity for a fraction of a cent of USDC; you never handle it |
+| Sign in | Email or Google (the app makes a wallet for you), or your own wallet | Nothing | You, once, a few cents of USDC when the app registers your identity; nothing to handle |
 | Add USDC | Send USDC on Arc to your account | What you choose to add | You. On Arc, gas is paid in USDC, a fraction of a cent a write |
 | Call a route | Your agent pays per fetch, without asking, up to your cap | The route's price, often about $0.01; capped at $0.05 a fetch by default | Nobody per call; the route's owner claims in batches |
-| Earn from your routes | Nothing to do: from sign-in, your routes are listed by default | Nothing up front | Listing's gas comes out of your first claims |
+| Earn from your routes | Nothing to do: from sign-in, your routes are listed by default | Nothing up front | No gas: listings are signed off chain, the reserve posts their roots, and payers' claims show them |
 | Earn from routes I use | Turn on the one switch, with a budget | Your stake is at risk if a route you checked turns out to be fraud | You, from your USDC |
 | Withdraw | Ask for your deposit or vested earnings back | Nothing but gas | You |
 
 ## One asset, no free credit
 
-Unbrowse gives no starting balance. Anyone who calls the network holds USDC on Arc to pay for routes, and Arc's gas is that same USDC, so you never need another token to use Unbrowse. Using it locally costs nothing and needs no account.
+Unbrowse gives no starting balance and no gas grant: everyone who pays for routes already holds USDC, which is also Arc's gas, and a grant would only add a sign-up step and a wait. Anyone who calls the network holds USDC on Arc to pay for routes, and Arc's gas is that same USDC, so you never need another token to use Unbrowse. Using it locally costs nothing and needs no account.
 
 ## Where a fee goes
 

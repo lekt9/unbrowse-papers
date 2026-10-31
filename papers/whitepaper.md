@@ -54,7 +54,7 @@ A site opts out of agent calls with a robots.txt group naming `Unbrowse`; client
 
 **Failed calls are free**, so trying a route costs nothing, while a caller's failures stay within {{refund.max_fail_rate}} of its paid uses; beyond that they pay in full, so false failures buy nothing. A fresh identity gets at most 5 (proved).
 
-**Starting with nothing.** Unbrowse pays a new node's first gas, once per person (R9.20), and the node pays route fees without asking, up to {{agent.max_fetch}} a fetch.
+**No subsidy.** Payers already hold USDC, which is also Arc's gas, so every writer pays its own writes; the node pays route fees without asking, up to {{agent.max_fetch}} a fetch.
 
 ## 5. Selection: the route that works wins
 
@@ -108,7 +108,7 @@ Identities cost nothing to make, so each listing wallet has one refundable bond 
 
 **Verifiers.** A bonded wallet may stake on any route; stake taken off cools, earning nothing, for {{claims.unbond}}. Of each claimed passed use's contributor share, the contract pays {{route_pool.entry_share}} to the serving entry and pools the rest for the route's verifiers, pro rata to stake. Stake counts only while its wallet has a claimed check of the route from the last {{route_pool.check_every}}: a passed use another identity paid its entry, or one it paid another identity's entry at the listed price, possibly from a fresh wallet servers can't recognise; a node may verify by use, staking where its agent pays. With no stake counted, the entry gets the whole share.
 
-**Why verifiers.** Capital earns only by paying to check a route, which keeps a live record on quiet routes and moves stake to routes that pay; capital-rich wallets' share of fees fell from 38.5% under an entry gate to 19.2% (modelled, Appendix C). A quiet route's pool can't pay for checks, so its builder keeps the whole share with no fixed clock: 895 of 1,000 routes stayed covered at 20,000 calls a day, against 710 for an open pool. A check vouches for one exact recipe, named by its content identifier and paid only if the body matches the signed listing, so a server serving another recipe under one version convicts itself. Holders without a node delegate to a verifier, sharing its earnings and forfeits. Every money rule is in the contract and no pick reads stake (§5), so peers on old clients lose nothing.
+**Why verifiers.** Capital earns only by paying to check a route, which keeps a live record on quiet routes and moves stake to routes that pay; capital-rich wallets' share of fees fell from 38.5% under an entry gate to 19.2% (modelled, Appendix C). A quiet route's pool can't pay for checks, so its builder keeps the whole share with no fixed clock: 895 of 1,000 routes stayed covered at 20,000 calls a day, against 710 for an open pool. A check vouches for one exact recipe, named by its content identifier and paid only if the body matches the signed listing, so a server serving another recipe under one version convicts itself. Holders without a node delegate to a verifier, sharing its earnings and forfeits. Every money rule is in the contract and no pick reads stake, so peers on old clients lose nothing.
 
 **Capacity.** A wallet's entries take paid fees up to {{capacity.base}} a day plus {{capacity.clean_share:pct}} of the clean fees it has claimed, so a new identity can't take a route's whole demand at once.
 
@@ -329,7 +329,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | The constitution | Whoever controls the rules can change them later | Permanent rules, no admin keys, exit by fork | Argument; immutability makes bugs cost a redeploy | R10.1–R10.17 |
 | Money in the contract, picks in the client | Peers run old or modified clients | Money rules hold for every peer; picking what works is in each caller's interest | Argument; mixed versions not simulated | R5.21 |
 | Local first; sign in to use and earn; switch on to verify | Crypto before value deters people, and keys and identities are friction | Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; routes list and earn by default from sign-in; verifying is the one switch | Argument. Arc support for embedded wallets is still to be checked | §75, R2.8 |
-| Relays and the sponsor | New nodes hold no gas; credit gets farmed | Anyone may relay for gas plus {{relay.margin}}; the sponsor pays first gas once per person, off chain | Rule; the sponsor is a trusted service | R1.7, R9.17–R9.20 |
+| Relays; no sponsor or faucet | A first-gas subsidy adds a sign-up step and a wait, and grants get farmed | Every write is paid by its writer in USDC, Arc's gas; anyone may relay for gas plus {{relay.margin}}; an earner needs a few cents once; listing needs no gas | Audit: the sponsor saved a payer about $0.03 and added a wait | R1.7, §76 |
 
 **Table G1.** Design rationale. The docs page `docs/concepts/design-rationale.md` gives the same table for users.
 

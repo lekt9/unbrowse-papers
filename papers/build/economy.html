@@ -149,7 +149,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>Four clocks each stop one way to cheat. Withdrawals wait 2 epochs, so a payer can't leave before payees claim. Claims vest for 14 epochs, the fraud-proof window, and are never clawed back after it (<code>Unb.forfeit_spares_vested</code>). A leaving wallet's bond returns after 30 epochs, so late fraud still finds it. Unbrowse's lines unlock by time alone (Table 2; <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code>).</p>
 <p>Unlocked supply is at most 670M UNB at launch, 800M from month 3 and 900M from month 6. Reserve UNB moves only as earned, and at the simulated rates it runs out before month 48, so its caps are open (Appendix B).</p>
 <h2 id="13-onboarding">13. Onboarding</h2>
-<p>Value should come before crypto, so use starts local, with no account; signing in with email, Google or a wallet joins the network with USDC alone, and from then routes list and earn by default; verifying is the one switch. Unbrowse, not the reserve, pays newcomers' first steps in USDC, since no contract can check one sign-up per person. The sponsor pays the gas of a new node's own writes up to $0.25 for the node's life, never a write that moves money, within $100.00 a day in all.</p>
+<p>Value should come before crypto, so use starts local, with no account; signing in with email, Google or a wallet joins the network with USDC alone, and from then routes list and earn by default; verifying is the one switch. Nobody subsidises the start: payers already hold USDC, which is also Arc's gas, and a subsidy of about $0.03 cost a sign-up step and a wait. Every writer pays its own writes; an earner needs a few cents once for its identity, and listing needs no gas (R2.20).</p>
 <h2 id="14-the-burn-and-the-supply">14. The burn and the supply</h2>
 <p>With no issuance, the burn ties use to supply. Burns remove UNB: the burn share of every fee and bounty payout, forfeits but the fraud reporter's share, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (<code>UnbLaunch.lrun_total</code>, <code>Unb.circulating_never_grows</code>).</p>
 <p>The fee burn is a buyback, and we call it one. Each claim adds 5% of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps at most 0.5% of the pool's USDC reserve for UNB and destroys it; the caller gets its gas back plus 10%.</p>
@@ -261,7 +261,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Locking distribution UNB.</strong> Without the lock, a founder selling 1% of its UNB a month cut the month-12 price by about 37%, and 5% a month by about 76%. With it, the founder sold nothing in any run. A 24-month linear release left the month-12 price about 69% below release against delivered bounties.</p>
 <p><strong>Distribution.</strong> The simulation distributed from 410M UNB (the whole reserve is now 100M). With only judged bounties releasing it, about 12% (49M) is distributed by month 12 and 14% (about 58M) by month 48 (means); the amount released does not depend on the pot's size while any is left. Counting buyer-funded bounties too gave 75% of the 410M by month 48, three times the 100M reserve, in a model with no self-funding buyers. On a low-demand path built from production telemetry, only 11–18% of the 410M moved by month 48. The founder's share of listed routes falls below half at about month 2 and below a third at about month 3, on the calculator's assumed map growth.</p>
 <p><strong>Reserve phases.</strong> Twelve founder-judged months and then the match alone spends about 50M UNB by month 12 and 62M by month 48 on bounties (25% and 31% of the old 200M reserve); onboarding added about 22M more, but the reserve no longer pays it. Against today's 100M reserve, and with the builders' releases (about 58M by month 48), the modelled draw is about 120M, more than the line holds (spec §68.3; not re-simulated; the caps are open). The match alone from the start pays almost nothing before buyers arrive: 10 builders at month 12 against 54. Founder-judged bounties for all 48 months fill far more newcomers' bonds (73% against 2% of the month-12 cohort) but keep the founder as sole judge for four years and spend the reserve by month 48.</p>
-<p><strong>Onboarding.</strong> The simulation paid onboarding from the reserve in UNB, sold at once: at the full budget the month-12 price fell about 21%. Unbrowse now pays it in USDC (§13), so it no longer sells reserve UNB; not re-simulated.</p>
+<p><strong>Onboarding.</strong> The simulation paid onboarding from the reserve in UNB, sold at once: at the full budget the month-12 price fell about 21%. Nothing pays onboarding now (§13), so no reserve UNB is sold for it; not re-simulated.</p>
 <p><strong>Bond and price.</strong> Organic joins stay below the rule's minimum mean, so the bond reaches its floor within about two weeks. An 80% crash at month 6 cut a bond's dollar value to 0.21 of its level; a five-fold rise raised it 4.57 times. Holders other than the founder held 15% (month 6) to 31% (month 12) of the UNB an 80% sell-off would need.</p>
 <h2 id="appendix-c-stake-on-routes-and-a-new-contributor">Appendix C. Stake on routes and a new contributor</h2>
 <p><strong>The running sum.</strong> At each claim the contract adds the pooled part divided by the route's counted stake to the route's sum; a staker's earnings are its stake times the sum's growth since it last claimed, the standard staking-rewards accumulator. That costs one extra storage write per claim and no loops, and rounding never pays out more than the pool (<code>UnbPool.acc_payouts_within_pool</code>).</p>
@@ -591,11 +591,11 @@ a { color: var(--accent); text-decoration: none; }
 <td>R9.12</td>
 </tr>
 <tr>
-<td>The sponsor, in USDC</td>
-<td>New nodes hold no gas; credit gets farmed</td>
-<td>Unbrowse pays first gas once per person, off chain; the fee credit was removed</td>
-<td>Rule; the sponsor is a trusted service</td>
-<td>R9.17–R9.20</td>
+<td>No sponsor, no faucet</td>
+<td>A first-gas subsidy adds a sign-up step and a wait, and grants get farmed</td>
+<td>Every write is paid by its writer in USDC, Arc's gas, which payers already hold; listing needs no gas</td>
+<td>Audit: the sponsor saved a payer about $0.03 and added a wait of up to 10 minutes</td>
+<td>§76</td>
 </tr>
 <tr>
 <td>Buy-and-burn, batched</td>

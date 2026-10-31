@@ -58,15 +58,13 @@ A caller who needs a route nobody has listed posts a bounty in USDC. On delivery
 
 ## Getting started costs nothing
 
-You can use Unbrowse locally with no account at all: your node learns your own routes and you call them yourself. You need money only to use the network, and then only USDC on Arc, which also pays the gas; UNB appears only as your bond, which fills from payouts once your routes earn ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)). A new owner signs up once, and Unbrowse's sponsor covers the start, in USDC:
+You can use Unbrowse locally with no account at all: your node learns your own routes and you call them yourself. You need money only to use the network, and then only USDC on Arc, which also pays the gas; UNB appears only as your bond, which fills from payouts once your routes earn ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)).
 
-* **One sign-up per person.** One per sign-in account, per node address and per owner wallet, ever, and at most 3 a day from one network address.
-* **Gas for the node's own writes.** Its identity, listings, fee, roots, claims and vested withdrawals, up to **0.25 USDC** a sign-up for the node's life. The sponsor never relays a write that moves money in or out.
-* **A daily cap** of 100 USDC in gas.
+There is no sponsor and no faucet. Everyone who pays for routes already holds USDC on Arc, and Arc's gas is that same USDC, so a subsidy saved a payer about $0.03 while adding a sign-up step and a wait of up to ten minutes. Every write is paid by the wallet that makes it, in USDC, directly or through a relayer it repays. A wallet that only earns needs a few cents of USDC once, for its identity; its listings need no gas, because they are signed off chain, the rewards reserve posts their roots, and the payers' claims show them.
 
 There is no fee credit. Your node pays route fees from its own deposit, without asking, up to its per-fetch maximum (0.05 USDC by default).
 
-Unbrowse pays for this, not the rewards reserve: the one-per-person check runs at sign-up, off chain. You need no capital to list your first route: the bond fills out of what you earn.
+You need no capital to list your first route: the bond fills out of what you earn.
 
 ## Supply and allocation
 
@@ -88,7 +86,7 @@ Unbrowse's own UNB is the team and treasury lines, 23%: nothing moves at launch,
 | Team and treasury | 0 | 130 | 230 | 230 |
 | **At most** | **670** | **800** | **900** | **900** |
 
-The reserve moves only as it's earned. Its first-phase bounty cap was set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open. Onboarding no longer draws on it.
+The reserve moves only as it's earned. Its first-phase bounty cap was set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open.
 
 ## The honest caveats
 

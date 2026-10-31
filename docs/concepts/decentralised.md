@@ -35,11 +35,10 @@ A network nobody controls still has to evolve. Two mechanisms let it:
 
 The network runs no infrastructure on the call path: calls, route bodies, listings and payments go node to node and to the chain. Unbrowse runs **core infrastructure** beside it:
 
-* **The sponsor, for a new owner's start.** A new node holds no gas, and only an off-chain check can stop one person signing up many times, so this part can't live in a contract. A new owner signs in with Privy. The sponsor then pays the gas of the node's own Unbrowse writes (its identity, listing roots, fee, claims) in USDC, within a budget per sign-up. It grants no fee credit. It never moves the owner's money in or out. A node that pays its own gas never touches it.
 * **Usage telemetry.** A release node reports how it is used, says so when it starts, and turns off with `unbrowse-node telemetry off`.
 * **The release channel.** Signed releases the node updates from (below).
 
-None of it can move a balance or change a route.
+None of it can move a balance or change a route. There is no sponsor or faucet: every write is paid by its writer in USDC, which is also Arc's gas, so nobody needs a grant to start.
 
 ## If the chain is compromised
 
