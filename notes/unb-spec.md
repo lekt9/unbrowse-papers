@@ -3424,73 +3424,64 @@ Set: `supply.decimals` 18. New: `onboarding.gas_per_signup` 0.25 USDC, `onboardi
 
 `protocol/params.toml`; `protocol/spec/00-intro.md`, `01-accounts.md`, `02-routes.md`, `03-calling.md`, `04-fees.md`, `09-supply.md`, `10-constitution.md`, `11-launch.md`, `12-annex.md`; `formal/UnbLaunch.lean` §13, `formal/README.md`; `papers/abstract.md`, `whitepaper.md`, `economy.md`, `selection.md`; `docs/`; `README.md`; `arxiv/main.tex`, `SUBMISSION.md`, `anc/`; the X draft; calc notes; rebuilt papers and spec. unbrowse-core changes to follow: credit lines pay nobody, failed lines counted against the cap, batched burn, listings as signed records with roots, the mainnet deploy naming the existing pool.
 
-## 71. Stake competes for traffic among routes that pass (owner, 2026-10-31; proposed, reverses §57 and constitutional rules, for steefpls)
+## 71. Stake earns a share of each route's fees, on chain (owner, 2026-10-31; proposed, reverses §57 and constitutional rules)
 
-Owner, 31 Oct 2026, on R6.22: "it should be share proportion based no ? we compete based on number routes and how much we're bonding", then "yes win share - we were gonna do proportion of unb supply in bonded routes so that theres a free market that competes to stake". Asked which design best "incentivises competition and the flywheel to increase price of UNB and coverage", the owner asked for coverage to be modelled and the section rewritten around the result ("ye").
+Owner, 31 Oct 2026, on R6.22: "it should be share proportion based no ? we compete based on number routes and how much we're bonding", then "yes win share - we were gonna do proportion of unb supply in bonded routes so that theres a free market that competes to stake". The owner asked for the design that best "incentivises competition and the flywheel to increase price of UNB and coverage", then for it to hold peer to peer: "need to think when and how to keep things on smart contract level when it makes sense to". On the on-chain fee pool: "okay lets do that - stake = bond right?"
 
-This reverses §57, adopted on 28 Oct 2026: there, picks follow results and stake buys nothing. It rewrites two rules the constitution makes permanent (R5.21, R10.6). Under AGENTS.md that is steefpls's decision. Nothing in `protocol/` changes until it is adopted.
+This reverses §57, adopted on 28 Oct 2026, where stake buys nothing. It rewrites rules the constitution makes permanent (R5.21, R10.6). Nothing in `protocol/` changes until it is adopted.
 
 ### 71.1 Proposed
 
-1. **The quality gate.** On each route, the entries that pass the gate are the default entry (chosen by results, R5.17) and every verified entry whose pass rate is within `δ` = {{ranking.switch_margin}} of the default's. Only entries that pass the gate take stake-split calls.
-2. **The floor.** After exploration, the default keeps `f` = 70% of the route's paid calls (`bond.incumbent_floor`, proposed).
-3. **The stake split.** The other `1 − f` is split among the entries that pass the gate, the default included, in proportion to their wallets' bonded UNB.
-4. **A free market in stake.** A wallet MAY add stake or unbond it at any time; unbonding takes `claims.unbond`. The R6.22 target and its withholding retire. The join bond (R6.4) stays and fills from claims as in R6.8, so a builder still lists from zero stake and earns the floor before it holds any UNB.
-5. **Unchanged:** exploration (R5.17, §61), ties going to the earliest listing for the default, and fraud as the only forfeit (R6.15 to R6.17).
+Calls stay with the client and money moves in the contract (AGENTS.md, "Design for peers that don't all update").
+
+1. **Picks are unchanged.** Clients pick by results (R5.17, §61), which is in each payer's own interest. No client rule reads stake, so a peer on any version picks as before. *(client)*
+2. **Stake is the bond, assigned to routes.** A wallet still has one bond (R6.1). It assigns parts of it to routes it has entries on, with `stakeOn(route, amount)`; Settlement keeps `stake[route][wallet]` and `totalStake[route]`. Unassigned bond earns nothing. A fraud proof forfeits the whole bond on every route (R6.16). The join bond (R6.4) is the least a wallet holds, and it fills from claims as in R6.8. *(contract)*
+3. **The pool.** For each claimed passed line, Settlement pays `f` = 70% of the contributor share to the serving entry's wallet, as today, and adds the other 30% to the route's pool (`bond.incumbent_floor`, proposed). If no qualified stake is on the route, the serving entry gets it all. *(contract)*
+4. **Paid by stake, in O(1).** The pool is shared in proportion to qualified stake through one running sum per route: `acc[route] += 0.3·c / totalStake[route]` at each claim. A staker's earnings are `stake × (acc − credited)`, the standard staking-rewards accumulator: one extra storage write per claim and no loops. Earnings are claims: they vest over `claims.vest` and are forfeited with the bond. *(contract)*
+5. **The gate.** A wallet's stake on a route counts only while it has an entry on that route with at least `bond.pool_gate` = 20 passed lines claimed (proposed). This is a gate the contract can check from claimed lines. It can't check a pass-rate gate, because failed lines within the free-failure cap pay nobody and never reach the chain (R4.20). *(contract)*
+6. **A free market.** A wallet MAY move or add stake at any time, and unbonding takes `claims.unbond`. The R6.22 target and its withholding retire.
 
 **As rules, on adoption:**
-- R5.21, R10.6 and R10.16 are rewritten: stake splits `1 − f` of a route's calls among the entries that pass the gate, and nothing else reads stake.
-- R6.9 and R6.22 retire; R6.12's capacity is OPEN.
-- `bond.share_multiple` retires; `bond.incumbent_floor` (0.70, proposed) is new.
+- R5.21 stays: no pick reads stake.
+- R10.6 and R10.16 are rewritten: stake earns a share of the pooled part of a route's fees, and decides nothing else.
+- R6.9 and R6.22 retire, and new R6 rules state items 2 to 6. R6.12's capacity is OPEN.
+- `bond.share_multiple` retires; `bond.incumbent_floor` (0.70) and `bond.pool_gate` (20) are new.
+- Settlement is redeployed.
 
 ### 71.2 Evidence
 
-`sim/stake-share-2026-10-28/` (`run_coverage.py`, `tables-coverage.md`, `tables-coverage-200k.md`; 6 seeds, assumed inputs).
+`sim/stake-share-2026-10-28/run_coverage.py`, `tables-coverage.md` and `tables-coverage-200k.md` (6 seeds, assumed inputs).
 - **Setup:** 1,000 potential routes, and an uncovered route's calls go to the browser.
-- **Building:** each month, builders build the most valuable uncovered routes when 180 days of fees, after what a copy would take, beat a 2 USDC build cost.
-- **Copying:** capital-rich wallets copy a route when 180 days of the copy's fees beat 0.2 USDC.
-- **Stake:** each wallet stakes what maximises fees minus a 10% yearly holding cost.
+- **Building:** builders build when 180 days of a route's fees, after what copies would take, beat 2 USDC.
+- **Copying:** capital-rich wallets copy when a copy pays more than 0.2 USDC.
+- **Stake:** each wallet stakes per route as a best response to the others, against a 10% yearly holding cost.
 - **Prices:** UNB at $0.001.
 
-The §57 tables reproduce unchanged.
+The §57 tables and every earlier coverage column reproduce unchanged.
 
-| 20,000 calls a day | R6.22 (adopted) | stake splits calls | fee cap | gated, no floor | gated, 50% | **gated, 70%** | gated, 90% |
-|---|---|---|---|---|---|---|---|
-| Routes covered (of 1,000) | 895 | 316 | 895 | 420 | 493 | **654** | 895 |
-| Share of calls on covered routes | 99.0% | 89.0% | 99.0% | 91.8% | 93.4% | **96.1%** | 99.0% |
-| Failed calls | 9.6% | 10.9% | 10.1% | 9.5% | 9.5% | **9.4%** | 9.5% |
-| Builders' fees on copied routes | none copied | 0% | none copied | 31% | 56% | **66%** | 72% |
-| UNB locked | 10.0M | 270.9M | 6.3M | 125.3M | 71.5M | **39.7M** | 16.4M |
+| | R6.22 (adopted) | stake splits calls | gated client split, 70% | **fee pool, 70%** | fee pool, 90% |
+|---|---|---|---|---|---|
+| Routes covered (of 1,000), 20k calls/day | 895 | 316 | 654 | **895** | 895 |
+| Failed calls, 20k | 9.6% | 10.9% | 9.4% | **9.8%** | 9.5% |
+| Builders' fees on copied routes, 20k | none copied | 0% | 66% | **60%** | 75% |
+| UNB locked, 20k calls/day | 10.0M | 270.9M | 39.7M | **82.1M** | 29.4M |
+| UNB locked, 200k calls/day | 9.7M | 377.3M | 327.6M | **331.0M** | 274.0M |
+| Routes covered, 200k | 1,000 | 338 | 1,000 | **1,000** | 1,000 |
 
-| 200,000 calls a day | R6.22 | stake splits calls | fee cap | gated, no floor | gated, 50% | **gated, 70%** | gated, 90% |
-|---|---|---|---|---|---|---|---|
-| Routes covered (of 1,000) | 1,000 | 338 | 1,000 | 491 | 1,000 | **1,000** | 1,000 |
-| Failed calls | 9.9% | 10.9% | 10.5% | 9.0% | 9.6% | **9.5%** | 9.5% |
-| Builders' fees on copied routes | none copied | 0% | none copied | 17% | 50% | **63%** | 76% |
-| UNB locked | 9.7M | 377.3M | 6.6M | 283.0M | 297.3M | **327.6M** | 156.0M |
-
-1. **R6.22 covers well but its demand for UNB is flat:** 10.0M locked at 20,000 calls a day and 9.7M at 200,000. Only the 5% burn links usage to the price.
-2. **When stake splits all the calls, copies win and coverage collapses.** Capital-rich copies took nearly every fee, so builders stopped building: 316 routes covered.
-3. **A stake-bought fee cap creates no competition.** Wallets with winning routes need only enough stake to cover their own fees, so the cap is never scarce.
-4. **The gated split with a 70% floor gives both.** Locked UNB grows with usage: 40M at 20,000 calls a day and 328M at 200,000, 34× R6.22. Failed calls don't rise, and every route is covered at 200,000 calls a day. Stake is a dollar demand set by fees: with UNB 10× dearer, wallets lock fewer UNB but twice the dollars (`tables-market.md`).
-5. **The floor is the coverage dial.** At low volume, a lower floor lets copies take more of a new route, so fewer low-traffic routes are worth building. At 20,000 calls a day, 70% covers 654 routes and 96% of calls; 90% matches R6.22's 895 and locks 16M.
+1. **The pool keeps R6.22's coverage and route quality.** Calls never follow stake, so failed calls are R6.22's (the gaps are seed noise), and builders build the same routes.
+2. **Locked UNB grows with usage:** 82M at 20,000 calls a day and 331M at 200,000, 8× and 34× R6.22. Stake is a dollar demand set by each route's pool.
+3. **It beats the gated client split** on coverage at low volume (895 against 654 routes), locks twice as much at 20,000 calls a day, and holds whatever client a peer runs.
+4. **The floor sets what copies take.** At 70%, builders keep 60% of copied routes' fees; at 90%, 75%, with less UNB locked.
 
 ### 71.3 Costs and open items
 
-1. **Copies still take about a third** of a copied route's fees, and capital-rich wallets hold most of the stake. The floor caps what they can take.
-2. **Coverage at low volume.** At 20,000 calls a day, 70% leaves 241 more low-traffic routes unbuilt than R6.22, about 3% of calls. 90% at launch, falling to 70% as volume grows, is the alternative (OPEN).
-3. **Nothing is at stake behind a poor route.** The gate keeps poor routes out of the split; fraud stays the only forfeit.
-4. **Rented stake** buys split share at the borrowing rate, but only for entries that pass the gate.
-5. **Legal.** Stake that earns a share of fees looks more like an investment contract than an entry bond does. The legal-opinion gate (R11.8) should cover it.
-6. **unbrowse-core's `Bond.sol`** implements R6.22 and would be rewritten, and clients would read stake in picks.
-7. **Peers have to follow it.** The split is a client rule, and a payer's client gains nothing by sending a third of its calls to whoever staked most. A peer that doesn't update, or runs a modified client, picks by results alone, and the split holds only as far as clients follow it. The fix is to split fees rather than calls, on chain:
-   - payers' clients pick by results, as today, which is in their own interest;
-   - Settlement pays the serving entry `f` of the contributor share, and pools `1 − f` per route;
-   - the pool goes to the route's entries that pass the gate, in proportion to their stake, with the gate read from claimed receipt lines (R4.20).
-
-   That version holds whatever version each client runs. It isn't modelled yet (OPEN).
-8. **The model's limits.** Demand doesn't grow with coverage, the build and copy costs are assumed, only capital-rich wallets copy, and the 1-point differences in failed calls are seed noise.
+1. **It's a yield on stake.** A pro-rata share of fees to stakers is the most yield-like rule the protocol would have. It contradicts "stake earns nothing" (`Unb.payout_ignores_stake`) and is the strongest investment-contract signal so far. The legal-opinion gate (R11.8) has to clear it before the network opens.
+2. **The gate is cheap to fake.** 20 self-paid lines cost about $0.20, and the payer-link audit (R6.13) is OPEN. In the model, copies qualify through exploration, and capital-rich wallets take 35–38% of fees through the pool. The floor caps it.
+3. **A new Settlement deployment.** Settlement is immutable, so this ships before the pilot opens or peers move to the new deployment.
+4. **Audit surface:** per-route stake, the accumulator, the gate.
+5. **Nothing is at stake behind a poor route.** It needs none: stake moves no calls.
+6. **The model's limits.** Demand doesn't grow with coverage, the build and copy costs are assumed, only capital-rich wallets copy, stake per route is a myopic best response, and self-paid qualification isn't modelled.
 
 ### 71.4 Propagation
 
-Proposed, nothing adopted. Written to this log and `sim/stake-share-2026-10-28/` (`sim.py` designs `market`, `cap` and `gated` with coverage; `run_market.py`, `run_coverage.py` and their tables; README). On adoption: `protocol/spec/05-reports.md`, `06-bond.md`, `10-constitution.md`, `params.toml`, `formal/UnbShare.lean` and `Unb.pick_ignores_stake`, the papers, X article, arXiv, README, calc, and unbrowse-core.
+Proposed, nothing adopted. Written to this log and `sim/stake-share-2026-10-28/` (`sim.py` designs `market`, `cap`, `gated` and `pool`, with coverage; `run_market.py`, `run_coverage.py` and their tables; README). On adoption: `protocol/spec/05-reports.md`, `06-bond.md`, `10-constitution.md`, `params.toml`, `formal/UnbShare.lean` and `Unb.payout_ignores_stake`, the papers, X article, arXiv, README, calc, and unbrowse-core's Settlement and `Bond.sol`.

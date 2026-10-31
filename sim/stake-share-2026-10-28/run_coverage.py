@@ -29,6 +29,9 @@ SCENARIOS = {
     "gated, default keeps 50%": P(design="gated", incumbent_floor=0.5),
     "gated, default keeps 70%": P(design="gated", incumbent_floor=0.7),
     "gated, default keeps 90%": P(design="gated", incumbent_floor=0.9),
+    "fee pool, server keeps 70%": P(design="pool", incumbent_floor=0.7),
+    "fee pool, server keeps 50%": P(design="pool", incumbent_floor=0.5),
+    "fee pool, server keeps 90%": P(design="pool", incumbent_floor=0.9),
 }
 
 ROWS = [

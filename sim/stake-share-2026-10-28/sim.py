@@ -14,6 +14,12 @@
 - gated:  stake splits the calls as in market, but only among entries whose
           pass rate is within `delta` of the route's default (the quality
           gate); the rest are explored only (spec §71).
+- pool:   picks by results, as today, so calls never follow stake. Settlement
+          pays the serving entry `incumbent_floor` of each contributor share
+          and pools the rest per route; the pool is paid to wallets in
+          proportion to the bond they assign to that route, among wallets
+          with an entry there that has at least `pool_gate` passed lines.
+          Stake per route is a best response to the other stakers (spec §71).
 - backs:  picks by results, as today; a wallet's bond target is
           B · max(1, m·F_a / F̄), where F_a is its clean fees over the vesting
           window and F̄ the mean over earning wallets. A wallet short of its
@@ -29,7 +35,8 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Params:
-    design: str = "today"       # today | buys | market | cap | gated | backs
+    design: str = "today"       # today | buys | market | cap | gated | pool | backs
+    pool_gate: int = 20         # pool: passed lines an entry needs before its wallet's stake on the route earns
     cap_headroom: float = 2.0   # cap: h, total cap over network fees
     cap_base: float = 2.0       # cap: K_0, USDC a day any wallet may earn
     # Coverage (spec §71): routes are built and copied for profit, monthly.
@@ -118,6 +125,7 @@ class Wallet:
     pending: float = 0.0        # earned, not yet claimed
     vestq: list = field(default_factory=list)   # (vest day, amount) under count="vested"
     capital_cost_usd: float = 0.0
+    rstake: dict = field(default_factory=dict)   # pool: bond assigned per route
 
 
 @dataclass
@@ -272,12 +280,53 @@ def run(p: Params):
 
     run.build_spend = 0.0
 
+    def qualified(r):
+        # Wallets with an entry on route r that has enough passed lines.
+        return {e.wallet for e in routes[r] if e.passes >= p.pool_gate}
+
+    def choose_pool_stakes(passes):
+        # Per route, Tullock best response: s* = sqrt(P·O/k) − O, with P the
+        # route's daily pool and O the other qualified wallets' stake there.
+        fee = p.price * p.contrib * (1 - p.incumbent_floor)
+        pools, quals = {}, {}
+        for r, es in enumerate(routes):
+            d = defaults[r]
+            if d is None:
+                continue
+            quals[r] = qualified(r)
+            pools[r] = demand[r] * (1 - p.explore) * fee * d.q
+        mine = {}
+        for r, q in quals.items():
+            for wid in q:
+                mine.setdefault(wid, []).append(r)
+        for _ in range(passes):
+            for w in wallets:
+                want = {}
+                for r in mine.get(w.wid, []):
+                    o = sum(wallets[x].rstake.get(r, 0.0) for x in quals[r] if x != w.wid)
+                    want[r] = max(0.0, math.sqrt(pools[r] * o / k_cost) - o) if o > 0 else 1_000.0
+                lo = min(w.capital, p.bond)
+                tot = sum(want.values())
+                if tot > w.capital and tot > 0:
+                    want = {r: v * w.capital / tot for r, v in want.items()}
+                    tot = w.capital
+                if tot < lo and want:
+                    # The join bond is held anyway: assign what's left by pool size.
+                    ps = sum(pools[r] for r in want) or 1.0
+                    want = {r: v + (lo - tot) * pools[r] / ps for r, v in want.items()}
+                w.rstake = want
+                w.stake = max(lo, sum(want.values()))
+
     def copier_share(s_c, s_o):
         # A copy's share of a route's calls under each design (a copy ties its original).
         if p.design in ("buys", "market"):
             return s_c / max(s_c + s_o, 1e-9)
         if p.design == "gated":
             return (1 - p.incumbent_floor) * s_c / max(s_c + s_o, 1e-9)
+        if p.design == "pool":
+            # Two stakers on one pool: each takes half and spends a quarter on
+            # holding stake (Tullock), so a copy nets a quarter of the pool.
+            return (1 - p.incumbent_floor) / 4
         return 0.0   # today, backs, cap: ties go to the earliest listing
 
     def build_and_copy(day):
@@ -310,7 +359,8 @@ def run(p: Params):
                 v = demand[r] * fee * q * p.horizon
                 sh = copier_share(top_c, w.stake)
                 if top_c and demand[r] * (1 - p.explore) * fee * q * sh * p.horizon > p.copy_cost:
-                    v *= 1 - sh
+                    # The builder keeps the floor and nets a quarter of the pool.
+                    v *= (p.incumbent_floor + (1 - p.incumbent_floor) / 4) if p.design == "pool" else 1 - sh
                 if v > p.build_cost:
                     uncovered.pop(0)
                     e = Entry(w.wid, q, day)
@@ -331,6 +381,8 @@ def run(p: Params):
             build_and_copy(day)
         if p.design in ("market", "gated") and day % p.rebalance == 0:
             choose_stakes(3 if day == 0 else 1)
+        if p.design == "pool" and day % p.rebalance == 0:
+            choose_pool_stakes(3 if day == 0 else 1)
         if p.design == "cap" and day % p.rebalance == 0:
             choose_caps(3 if day == 0 else 1)
         if p.design == "cap" and day % 30 != 0 and day > 0:
@@ -388,6 +440,12 @@ def run(p: Params):
                             spill -= take
                     alloc = out
             copied = any(e.copy_of >= 0 for e in es)
+            if p.design == "pool":
+                qs = qualified(r)
+                ws = {x: wallets[x].rstake.get(r, 0.0) for x in qs}
+                tw = sum(ws.values())
+                stakers = [(x, v / tw) for x, v in ws.items() if v > 0] if tw > 0 else []
+                origs = {x.wallet for x in es if x.copy_of < 0 and not wallets[x.wallet].capitalist}
             for e, n in alloc:
                 k = int(n) + (1 if rng.random() < n - int(n) else 0)
                 if k == 0:
@@ -397,17 +455,27 @@ def run(p: Params):
                 e.passes_today = getattr(e, "passes_today", 0) + ps
                 e.uses += k
                 fee = ps * p.price * p.contrib
-                today[e.wallet] = today.get(e.wallet, 0.0) + fee
+                if p.design == "pool" and stakers:
+                    flo = p.incumbent_floor
+                    pays = [(e.wallet, fee * flo)] + [(x, fee * (1 - flo) * sh_) for x, sh_ in stakers]
+                else:
+                    pays = [(e.wallet, fee)]
                 acc["calls"] += k
                 acc["fails"] += k - ps
                 if day >= p.days - 90:
                     last90["calls"] += k
                     last90["fails"] += k - ps
-                    fee_by_wallet_90[e.wallet] = fee_by_wallet_90.get(e.wallet, 0.0) + fee
-                    if copied:
-                        all_on_copied += fee
-                        if e.copy_of < 0 and wallets[e.wallet].capitalist is False:
-                            orig_on_copied += fee
+                for wid, amt in pays:
+                    today[wid] = today.get(wid, 0.0) + amt
+                    if day >= p.days - 90:
+                        fee_by_wallet_90[wid] = fee_by_wallet_90.get(wid, 0.0) + amt
+                        if copied:
+                            all_on_copied += amt
+                            if p.design == "pool":
+                                if wid in origs:
+                                    orig_on_copied += amt
+                            elif e.copy_of < 0 and wallets[e.wallet].capitalist is False:
+                                orig_on_copied += amt
             if not by_split:
                 inc = defaults[r]
                 ir = rate(inc)
@@ -500,7 +568,7 @@ def run(p: Params):
             c = claims.get(w.wid, 0.0)
             w.total_fees += c
             w.claimed_usd += c
-            if by_split or p.design in ("cap", "gated"):
+            if by_split or p.design in ("cap", "gated", "pool"):
                 w.capital_cost_usd += w.stake * k_cost
                 continue
             f = sum(w.fees)
