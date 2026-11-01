@@ -82,7 +82,7 @@
 
 **R3.32** A verified site owner MAY set a floor on the detail fee for its routes with `setSitePolicy`; the default client honours it. *(contract stores; client honours)* (whitepaper §11, §17)
 
-**R3.33** The client's suggested detail-fee price is {{fees.suggested_detail}} a fetch, shown in the app. It is a {{fees.suggested_detail:status}} default, not a protocol rule; each contributor sets its own. *(client)* (spec §41.1, §38.4 item four; Annex B)
+**R3.33** The client suggests no price. Each contributor sets its own, and because `E` reads price (R3.3), entries that work equally well compete it down toward the cost of serving a cached recipe. Public copy states who sets the price, that entries compete on it, and the floor, never a price. The price a node lists an entry at when its owner has set none is {{fees.suggested_detail}}. *(client)* (spec §3, §77; Annex B)
 
 **R3.34** Search is free. Running a route is free unless its site has opted in to an execute price (R4.11). A skill call is paid only when the agent fetches the skill's workflow definition. *(client)* (whitepaper §9, §10)
 

@@ -6,7 +6,7 @@ Agents pay for routes in dollars (USDC, a dollar stablecoin), never in UNB. UNB 
 
 ## Who pays, and in what
 
-A call costs what its contributor charges, in USDC. The client suggests about **$0.01** a fetch; each contributor sets its own price. Each fee splits:
+A route costs what its contributor charges, in USDC, paid once when your agent first fetches it; calls after that cost nothing. Nobody sets a default price. Agents pick cheaper entries when they work as well, so prices compete down; the only floor is $0.000001. Each fee splits:
 
 * **55%** to the **contributor** who learned the route (70% of it to the entry that served the call, 30% to the route's pool; see below);
 * **30%** to the **website** whose data it is (held in escrow until the site proves its domain);

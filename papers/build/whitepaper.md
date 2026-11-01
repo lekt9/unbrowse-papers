@@ -42,7 +42,7 @@ A node's position in the table is fixed by its on-chain registration, so crowdin
 
 ## 4. Payment: dollars per use
 
-Dollars keep workers' income off the token's price (Appendix B), so a caller pays per fetch in USDC from a deposit, by a signed running voucher. The route's contributor sets the price; the client suggests about $0.01 a fetch. Each payee claims its share from the caller's signed receipt.
+Dollars keep workers' income off the token's price (Appendix B), so a caller pays per fetch in USDC from a deposit, by a signed running voucher. The route's contributor sets the price, and picks read it, so entries that work equally well compete it down toward the cost of serving; the only floor is $0.000001. Each payee claims its share from the caller's signed receipt.
 
 | Contributor | Website | Server | Burn | Platform |
 |---|---|---|---|---|

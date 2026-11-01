@@ -67,7 +67,7 @@ When no entry serves, the agent falls back to the browser, learns the route as i
 
 ## 6. Why paying raters fails
 
-Callers see every response, but checking costs them. A check of meaning asks a model whether the data answers the question; we assume it costs about $0.002, a fifth of the client's suggested price of {{fees.suggested_detail}}. Any reward per use worth more than the burn share ({{fees.burn}}) of each paid dollar makes paying yourself profitable (proved, `wash_bound`), so the largest safe reward is a quarter of a check's cost.
+Callers see every response, but checking costs them. A check of meaning asks a model whether the data answers the question; we assume it costs about $0.002, a fifth of the $0.01 fetch the model assumes (an assumption; prices are set by contributors). Any reward per use worth more than the burn share ({{fees.burn}}) of each paid dollar makes paying yourself profitable (proved, `wash_bound`), so the largest safe reward is a quarter of a check's cost.
 
 Peer prediction pays a rater by comparing its report with other raters' reports [4]. Honest reporting is an equilibrium, but so is reporting "pass" without looking, and people in experiments settled on the second [5]. Multi-task mechanisms make honest reporting pay at least as well as any other strategy [6, 7], but they score raters on disagreements, and when failures are rare every score sits near zero. Sybils, colluding fake identities, are each other's peers, and paid crowd workers show a large lazy share [8].
 
