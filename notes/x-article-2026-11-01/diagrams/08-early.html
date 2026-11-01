@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { border-radius: 8px; padding: 22px 22px 18px; }
+.card.idx { background: var(--paper); border: 1px solid var(--line); }
+.card.unb { background: var(--night); color: #fff; }
+.card .tag { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+.card.unb .tag { color: var(--field); }
+.card h2 { font: 500 24px/1.15 var(--display); letter-spacing: -.02em; margin-bottom: 14px; }
+.item { padding: 12px 0; border-top: 1px solid var(--line); }
+.card.unb .item { border-color: var(--line-d); }
+.item b { display: block; font: 600 17px/1.25 var(--sans); margin-bottom: 4px; }
+.item p { font-size: 15px; line-height: 1.4; color: var(--fg2); margin: 0; }
+.card.unb .item p { color: var(--fg2-d); }
+.stat { margin-top: 14px; background: var(--surface); border: 1px solid var(--line-d); border-radius: 6px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: baseline; }
+.stat .n { font: 500 26px/1 var(--display); color: var(--field); }
+.stat .l { font-size: 14px; color: var(--fg2-d); }
+</style></head><body>
+<div class="frame">
+  <div class="kicker">Why early matters · builders and token</div>
+  <h1>Map routes first.<br><span class="b">Own what grows.</span></h1>
+  <div class="cols">
+    <div class="card idx">
+      <div class="tag">01 · Indexing early</div>
+      <h2>The first working route keeps the slot</h2>
+      <div class="item">
+        <b>Earliest listing wins ties</b>
+        <p>A copycat can't clone your route and take your traffic. A challenger only takes the default by beating your pass rate by 2 points at 95% confidence.</p>
+      </div>
+      <div class="item">
+        <b>70% of the route share goes to the default</b>
+        <p>Map a busy site first and keep it working, and every agent that fetches it pays your entry.</p>
+      </div>
+      <div class="item">
+        <b>Year-one reserve bounties are finite</b>
+        <p>10% of supply is locked to pay 50,000 UNB per accepted route in year one. Once a site is mapped, that bounty is gone.</p>
+      </div>
+    </div>
+    <div class="card unb">
+      <div class="tag">02 · Why UNB reflects network growth</div>
+      <h2>Fixed supply meets growing use</h2>
+      <div class="item">
+        <b>Every call and bounty burns UNB</b>
+        <p>5% of every dollar fee and bounty buys UNB on the open market and destroys it. Supply starts at 1,000,000,000 and only falls.</p>
+      </div>
+      <div class="item">
+        <b>More traffic locks more UNB on routes</b>
+        <p>As route pools grow in dollar fees, verifiers and delegators lock more UNB on routes to earn their proportional share.</p>
+      </div>
+      <div class="stat">
+        <span class="n">78M → 384M UNB</span>
+        <span class="l">locked in route stakes from 20k to 200k calls/day (modelled)</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot with-brand">Modelled stake locked from the verifier-pool simulation (6 seeds, assumed inputs, not a forecast). Nothing promises a price or return.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>
