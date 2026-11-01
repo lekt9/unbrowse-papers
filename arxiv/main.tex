@@ -292,7 +292,7 @@ where $\mathrm{sim}$ and $\mathrm{fit}$ match the intent $x$ to the description 
 \section{Payment}
 \label{sec:payment}
 
-Searching is free. An agent pays for a route's details when it first fetches them and reuses them while the route works. Each contributor sets its own price in dollars; the client suggests about \$0.01, and the only floor is USDC's smallest unit. Prices are paid in USDC with no conversion, so no price feed sits on the payment path.
+Searching is free. An agent pays for a route's details when it first fetches them and reuses them while the route works. Each contributor sets its own price in dollars and the client suggests none; the pick reads price ($\lambda p_r$ in $E$), so entries that work equally well compete it down, and the only floor is USDC's smallest unit. Prices are paid in USDC with no conversion, so no price feed sits on the payment path.
 
 \paragraph{Vouchers.} A payer deposits USDC and authorises agent keys with on-chain caps and expiries; withdrawals wait two epochs. For each fetch the agent key signs an EIP-712 running voucher, as in a payment channel~\citep{lightning}: the cumulative amount and a Merkle root over receipt lines, each naming the entry, amount, serving node and whether the use passed. Nothing goes on chain per call.
 

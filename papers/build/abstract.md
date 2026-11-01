@@ -10,7 +10,7 @@ Every website already runs an API: the requests its own pages send to its backen
 
 ## Who pays, and in what
 
-Agents pay per use in USDC, a dollar stablecoin, never in UNB; the client suggests about $0.01 a fetch. Each fee splits 55% to the contributor that learned the route, 30% to the website (escrowed until it proves the domain), 5% to the node that served it, 5% to the platform, and 5% buys UNB and destroys it. Skill calls split 90% author, 5% burn, 5% platform. All shares are fixed in the contracts.
+Agents pay per use in USDC, a dollar stablecoin, never in UNB, at a price each contributor sets and competition pushes down; the only floor is $0.000001. Each fee splits 55% to the contributor that learned the route, 30% to the website (escrowed until it proves the domain), 5% to the node that served it, 5% to the platform, and 5% buys UNB and destroys it. Skill calls split 90% author, 5% burn, 5% platform. All shares are fixed in the contracts.
 
 ## What UNB is used for
 

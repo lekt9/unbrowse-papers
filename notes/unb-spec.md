@@ -3841,3 +3841,23 @@ Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions
 11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet.
 
 The money parts (items 1, 2, 6 and 7) go in the same new Settlement deployment as §76.1.
+
+## 77. No suggested price: the market sets it, downwards (owner, 2026-11-01; adopted; restores the 16 Oct rule and retires §41.1's suggested default)
+
+The owner, 1 Nov 2026, on a draft that priced a route fetch at about a cent: "nope its not 1c. unbrowse is free market competing downwards - correct our docs".
+
+§3's rule of 16 Oct already said so: no protocol default price, each contributor prices its own entry, and competition drives the price toward cost. §41.1 (27 Oct) then kept "the client's suggested default of about $0.01 a detail fetch" as a recommendation, and the papers, arXiv, `docs/` and the 27 Oct X draft came to state it as the price. That is drift, and this section removes it.
+
+1. **The client suggests no price.** Each contributor sets the price of its own entry, each skill author its skill call, each verified site its execute price (R3.30). The only floor is USDC's smallest unit, `fees.smallest_unit`. *(client)*
+2. **Prices compete down.** The client's pick reads price: `E(x, r)` carries `λ·p_r` (R3.3), so between entries that work equally well, the cheaper one is picked, and an agent never pays above its own cap (`agent.max_fetch`). An identical copy is the same entry, credited to its first publisher, so undercutting needs a different entry that works at least as well. Price falls toward the cost of serving a cached recipe, which is close to zero. *(client)*
+3. **Public copy states no price.** It says who sets the price, that entries compete on it, and the floor. It may give an example only labelled "for example", never as the price. Model inputs (the calculator's `fees.fee_usd`, simulation set-ups) stay as stated, labelled as assumptions.
+4. **A call costs nothing.** The fee is paid once per route version, on a cache miss (R3.12); every call after that is the agent's own request to the site, unless the site has opted in to an execute price (R3.34).
+
+**Why a peer follows it:** price is a client choice on both sides. A contributor that prices above the market loses picks to a cheaper entry that works as well; a payer gains by picking the cheaper one. No contract rule changes, and mixed versions are safe: an old client that still shows a suggested $0.01 only sets its own owner's price.
+
+**As rules:** R3.33 is rewritten. `fees.suggested_detail` becomes OPEN (old value 0.01 USDC, shown): the price a node lists an entry at when its owner has set none, since routes list by default from sign-in (§75.3).
+
+### 77.1 Open (owner)
+
+- **The node's listing price when the owner sets none.** Routes list by default from sign-in, so the node needs one. Candidates: match the lowest price among working entries for the same intent; or a fixed low start. The old value, 0.01 USDC, stands in core until the owner decides.
+- **An example for public copy, if any.** §3 (16 Oct) illustrated with $0.0001 a fetch, labelled. Whether to keep that example or give none.

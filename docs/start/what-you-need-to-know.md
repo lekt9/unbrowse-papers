@@ -26,7 +26,7 @@ flowchart LR
 | Use it locally | Browse as usual; your node learns your routes and your agent calls them | Nothing | No transactions |
 | Sign in | Email or Google (the app makes a wallet for you), or your own wallet | Nothing | You, once, a few cents of USDC when the app registers your identity; nothing to handle |
 | Add USDC | Send USDC on Arc to your account | What you choose to add | You. On Arc, gas is paid in USDC, a fraction of a cent a write |
-| Call a route | Your agent pays per fetch, without asking, up to your cap | The route's price, often about $0.01; capped at $0.05 a fetch by default | Nobody per call; the route's owner claims in batches |
+| Call a route | Your agent pays per fetch, without asking, up to your cap | The route's price, set by its contributor and competed down; capped at $0.05 a fetch by default | Nobody per call; the route's owner claims in batches |
 | Earn from your routes | Nothing to do: from sign-in, your routes are listed by default | Nothing up front | No gas: listings are signed off chain, the reserve posts their roots, and payers' claims show them |
 | Earn from routes I use | Turn on the one switch, with a budget | Your stake is at risk if a route you checked turns out to be fraud | You, from your USDC |
 | Withdraw | Ask for your deposit or vested earnings back | Nothing but gas | You |

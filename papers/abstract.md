@@ -10,7 +10,7 @@ Every website already runs an API: the requests its own pages send to its backen
 
 ## Who pays, and in what
 
-Agents pay per use in USDC, a dollar stablecoin, never in UNB; the client suggests about {{fees.suggested_detail}} a fetch. Each fee splits {{fees.contributor}} to the contributor that learned the route, {{fees.website}} to the website (escrowed until it proves the domain), {{fees.server}} to the node that served it, {{fees.platform}} to the platform, and {{fees.burn}} buys UNB and destroys it. Skill calls split {{fees.skill_author}} author, {{fees.skill_burn}} burn, {{fees.skill_platform}} platform. All shares are fixed in the contracts.
+Agents pay per use in USDC, a dollar stablecoin, never in UNB, at a price each contributor sets and competition pushes down; the only floor is {{fees.smallest_unit}}. Each fee splits {{fees.contributor}} to the contributor that learned the route, {{fees.website}} to the website (escrowed until it proves the domain), {{fees.server}} to the node that served it, {{fees.platform}} to the platform, and {{fees.burn}} buys UNB and destroys it. Skill calls split {{fees.skill_author}} author, {{fees.skill_burn}} burn, {{fees.skill_platform}} platform. All shares are fixed in the contracts.
 
 ## What UNB is used for
 
