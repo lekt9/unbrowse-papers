@@ -134,10 +134,11 @@ The modelled attacker controls many wallets, ages them for free and can bribe ve
 | **Bought rank** by self-payment | Rate ranking, switch test, unlinked evidence | −$0.00 per faked dollar (−$0.13 to +$0.10) at link recall 0.5; +$0.13 at recall 0 (modelled). |
 | **Cheap demotion** by Sybil complaints | Verified complaints, rebuttal, re-runs | A 7-day demotion failed in 95% of seeds signed-in, 85% public; it cost $1.36 before (modelled). |
 | **Well-formed wrong data** | Canaries, re-runs, declared faults, weighted ratings | 0.52% of calls (modelled); on signed-in routes only declared faults and careful raters act. |
-| **Copying** | Shared content identifier; ties to the earlier listing | A paid fetch shows the body, and nothing stops a payer sharing it off the network; which bytes the hash covers is open. |
+| **Copying** | Shared content identifier; ties to the earlier listing | A paid fetch shows the body, and nothing stops a payer sharing it off the network. |
 | **Going dark** | Liveness rule, relearning | 99.0% of calls served with half the entries dark (modelled). |
 | **Session theft** via another host | Host binding | Trust in hosts the site's own code calls; signed-in pages unmeasured. |
 | **Hiding a site** | Listings from 2 identities | Many registered identities can hide its providers. |
+| **Leaked credential** in a recipe | Placeholders filled from the vault; scans before listing and by verifiers; a zero-knowledge proof, then takedown (R6.36) | The key works until the site rotates it. |
 | **Watching fetches** | Logins never leave the caller | Servers see which body a payer fetched; relays are not designed. |
 
 **Table 2.** Attacks on selection, serving and calling.
@@ -230,7 +231,7 @@ Modelled on assumed inputs, seeded; read the ordering of mechanisms, not the lev
 
 ## Appendix C. Formal statements
 
-Lean 4, part of the 418 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
+Lean 4, part of the 421 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
 
 **The switch rule.** A challenger's uses `us` each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound `lcb`, the incumbent's rate `r` and margin `δ`:
 
@@ -319,7 +320,7 @@ Each mechanism in this paper, the problem it answers, why this design beat the o
 | Unlinked evidence | A contributor could pay itself up the ranking | Switch evidence counts only from payers 2 or more hops from the challenger | Proved: uncounted uses change nothing. Link recall is unmeasured (OPEN) | R5.17 |
 | No stake in picks | Stake-weighted ranking sells traffic to capital | Pass rate only | Proved: `pick_ignores_stake`. Modelled: stake splitting calls covered 316 of 1,000 routes against 895 | R5.21 |
 | Exploration on every intent | A better newcomer never collects evidence | 5% of picks, only for payers whose failures are free, never on state-changing or signed-in calls | Modelled: 33% of better entrants took the default within 60 days, against 0% | R5.18 |
-| Content-addressed serving and seeding | A hosted map can be shut down; a seeder could swap a recipe | Bodies named by hash, served by anyone who paid, checked against the signed listing; credit follows the listing | Modelled: 99.5% of calls served, 99.0% with half the entries dark (Appendix B). Which bytes the hash covers is OPEN | R2.4, R7.1, R7.18–R7.20 |
+| Content-addressed serving and seeding | A hosted map can be shut down; a seeder could swap a recipe | Bodies named by hash, served by anyone who paid, checked against the signed listing; credit follows the listing | Modelled: 99.5% of calls served, 99.0% with half the entries dark (Appendix B). The hash covers the exact canonical bytes (R2.5) | R2.4, R7.1, R7.18–R7.20 |
 | Doubling drop-outs for dark entries | Silence can't be proved, so it can't be slashed | Lost picks, for 1, 2, 4… epochs | Proved: `dark_incumbent_eventually_loses`. Who reports dark entries is OPEN | R7.11–R7.13 |
 | Relearning through the browser | An unserved route would stay unserved | The agent falls back to the browser and lists what it learns | Modelled: without it, 16–29% of calls went to the browser | R7.17, R7.27 |
 | Hidden reports | Raters copy the crowd | Commit, then reveal after the epoch | Modelled: no effect today; free | R5.7 |
@@ -328,6 +329,7 @@ Each mechanism in this paper, the problem it answers, why this design beat the o
 | Shape-hash rebuttal | Signed-in routes can't be re-run | A failure is void when another payer passed the same shape | Modelled: it voided 61% of true catches, so it runs only with the other checks | R5.12 ff. |
 | Bonded re-runs | Disputes on public routes need an answer nobody can bribe | A doubling bond, then a re-run | Modelled: re-runs fell from 1,744 to 2 per run | R5.15 ff. |
 | Complaints from verified persons | Sybils complain for free | Shared failures count only from verified persons, once per route per day | Modelled: demotion failed in 95% of runs signed-in, 85% public. A paid farm of verified people remains OPEN | R5.4 |
+| Scanning for leaked credentials | A recipe could carry a live key, and proving it by publishing the bytes would leak it again | Verifiers run the pinned detector on what they fetch and prove a match by a zero-knowledge proof, for the reporter's share | Proved: `leak_takes_only_leaker`, `takedown_pays_no_later_line`; false-positive rates measured per pattern before pinning | R6.15, R6.36 |
 | Host binding | A route could send the caller's session to another host | Only hosts the site's own evidence binds | Measured: 50% of pages by declarations alone; 96% with the browser check | R2.27–R2.29 |
 
 **Table G1.** Design rationale for selection, serving and calling.

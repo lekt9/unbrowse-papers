@@ -20,7 +20,7 @@ An agent doesn't use the root key directly. The app may create a capped **spendi
 
 ## The vault
 
-Many useful routes need the node to be **signed in** to a site. The vault holds what that takes, so agents get a *reference* to a login, never its value. *Why:* an agent that never sees a password can't leak it into a prompt, a log or a route it lists:
+Many useful routes need the node to be **signed in** to a site. The vault holds what that takes, so agents get a *reference* to a login, never its value. *Why:* an agent that never sees a password can't leak it into a prompt, a log or a route it lists, and a listed recipe carries only placeholders the node fills from the vault at call time ([leaked credentials](../operating/security.md#leaked-credentials)):
 
 * **Sessions** — the cookies for a site, kept per host (`jars/<host>.json`). The first call to a site walks it once and keeps the session; after that, calls run signed in.
 * **Logins** — a site's username and password. A **derived** password is made from your vault key, the site and a counter, and is never stored anywhere; a **stored** password lives in your Keychain. Either way, agents fill it by reference and never see the value. A login can also keep a site's **two-step code key**, so agents fill the one-time code by reference too.

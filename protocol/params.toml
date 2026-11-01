@@ -26,7 +26,7 @@ minted_after_launch = { v = 0, unit = "UNB", status = "constant", since = "2026-
 decimals    = { v = 18, unit = "count", status = "constant", since = "2026-10-31", src = "§70.1 item 1", desc = "UNB decimals (the live token on Arc mainnet)" }
 
 [allocation]
-reserve     = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 1", calc = "supply.reserve_share", lean = ["UnbLaunch.allocation_sums", "UnbLaunch.reserve_outflow_le_allocation"], desc = "minting and rewards: locked in the utility contract; pays indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs itself, plus indexer seeding (the old builders allocation's job); replaces the 20% reserve and the 30% builders allocation" }
+reserve     = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 1", calc = "supply.reserve_share", lean = ["UnbLaunch.allocation_sums", "UnbLaunch.reserve_outflow_le_allocation"], desc = "minting and rewards: locked in the utility contract; pays the bounties Unbrowse runs itself, plus indexer seeding; it never delegates (R9.14, §73) (the old builders allocation's job); replaces the 20% reserve and the 30% builders allocation" }
 treasury_1  = { v = 0.05, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 2", lean = ["UnbLaunch.treasury1_release_bounds"], desc = "treasury, tranche 1: locked 3 months from genesis, then unlocked in full" }
 treasury_2  = { v = 0.10, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 2", lean = ["UnbLaunch.treasury2_release_bounds"], desc = "treasury, tranche 2: locked 6 months from genesis, then unlocked in full" }
 team        = { v = 0.08, unit = "share", status = "launch", since = "2026-10-29", src = "§68.2 item 3", lean = ["UnbLaunch.team_release_bounds", "UnbLaunch.launch_schedule_values"], desc = "team (any investors inside it): locked 3 months from genesis, then unlocked in full" }
@@ -144,11 +144,6 @@ match_daily = { v = "not set", unit = "text", status = "open", since = "2026-10-
 deadline_range = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3", desc = "bounty deadline range" }
 minimum     = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3", desc = "minimum bounty" }
 
-[onboarding]
-gas_per_signup = { v = 0.25, unit = "USDC", status = "proposed", since = "2026-10-31", src = "§70.1 item 6", desc = "gas the sponsor pays for a new node's own Unbrowse writes, per sign-up, for the node's life (unbrowse-core value)" }
-daily_cap = { v = 100, unit = "USDC", status = "proposed", since = "2026-10-31", src = "§70.1 item 6", desc = "most the sponsor pays out in a day, in gas (unbrowse-core value; the credit was removed, §72)" }
-signups_per_address = { v = 3, unit = "count", status = "proposed", since = "2026-10-31", src = "§70.1 item 6", desc = "sign-ups a day from one network address; one per sign-in account, node address and owner wallet, ever (unbrowse-core value)" }
-
 [fraud]
 reporter_share = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-31", src = "§73.1 item 6", lean = ["UnbVerify.self_report_loses"], desc = "share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)" }
 mark_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.1 item 8", lean = ["UnbVerify.marked_collects_nothing"], desc = "how long a wallet whose stake backed a route proven fraudulent stays marked; while marked, its pool earnings on every route are burned when collected (R6.33)" }
@@ -158,6 +153,8 @@ vote_epochs = { v = 7, unit = "epochs", status = "proposed", since = "2026-10-31
 juror_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "a juror's filled bond has been at least its base price this long (R6.34)" }
 juror_payers = { v = 10, unit = "count", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", desc = "distinct payers whose claimed passed lines a juror must have (R6.34)" }
 quorum = { v = 20, unit = "count", status = "proposed", since = "2026-10-31", src = "§73.5 item 6", lean = ["UnbVerify.vote_never_convicts"], desc = "revealed votes, one per identity owner, needed for a majority to find an equivocation accidental and release backers' stake; otherwise the burn stands (R6.34)" }
+detector = { v = "not set", unit = "text", status = "open", since = "2026-10-31", src = "§73.7 item 3", desc = "the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36)" }
+proof_system = { v = "not set", unit = "text", status = "open", since = "2026-10-31", src = "§73.7 item 4", desc = "the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b))" }
 
 [pool]
 fee         = { v = 0.04, unit = "share", status = "launch", since = "2026-10-24", src = "§33", calc = "fees.pool_fee", desc = "the public UNB–USDC pool's own fee per trade, not set by the protocol (R9.28, §72.2)" }
@@ -171,6 +168,7 @@ trade_tax_to = { v = "Unbrowse", unit = "text", status = "launch", since = "2026
 max_fetch = { v = 0.05, unit = "USDC", status = "client", since = "2026-10-30", src = "§72 item 2", desc = "the owner's maximum for one route fee, skill call or execute price, paid without asking" }
 auto_stake = { v = 0, unit = "UNB", status = "client", since = "2026-10-31", src = "§74.1 item 1", desc = "bond the node assigns across the routes its agent paid for, weighted by paid passed uses (R6.35); 0 turns it off, the default until the owner decides (§74.2)" }
 check_budget = { v = 0.10, unit = "USDC", status = "client", since = "2026-10-31", src = "§74.1 item 5", desc = "most the node spends an epoch on check fetches for routes its agent picked to verify but doesn't use (R6.35)" }
+key_cap = { v = 5, unit = "USDC", status = "client", since = "2026-11-01", src = "§76.1 item 2", desc = "cap per epoch on the agent key the app creates for its node at sign-in (R1.20): 100 fetches at agent.max_fetch; the owner can raise it" }
 
 [launch]
 pilot_agents = { v = 1_000, unit = "count", status = "proposed", since = "2026-10-19", src = "Annex E", desc = "agents in the closed pilot, most in light mode (about)" }

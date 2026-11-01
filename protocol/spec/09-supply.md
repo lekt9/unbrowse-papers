@@ -69,17 +69,17 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, {{allocation.reserve}} of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_rewards_le_reserve`)
 
-**R9.16** The reserve has no time limit. It ends when it is spent. It pays no onboarding (R9.17). Real UNB is never handed out free, in the pilot or after it (R11.4). (spec §42.1, §70.1 items 1 and 6; whitepaper Annex E)
+**R9.16** The reserve has no time limit. It ends when it is spent. It pays no onboarding, and there is none to pay (R9.17). Real UNB is never handed out free, in the pilot or after it (R11.4). (spec §42.1, §70.1 items 1 and 6; whitepaper Annex E)
 
-### 9.7 Onboarding
+### 9.7 Onboarding (retired)
 
-**R9.17** Onboarding is paid by Unbrowse's sponsor, part of its core infrastructure (R11.13), in USDC. The reserve pays none of it. The sponsor checks one sign-up per person off chain, which a contract can't do. *(client)* (spec §70.1 item 6)
+**R9.17** Retired by spec §76 (1 November 2026): Unbrowse's onboarding sponsor. There is no sponsor and no faucet: every write is paid by the wallet that makes it, in USDC on Arc, or through a relayer that the writer reimburses (R1.7).
 
-**R9.18** The sponsor allows one sign-up per sign-in account, per node address and per owner wallet, ever, and at most {{onboarding.signups_per_address:n}} a day from one network address. It gives out at most {{onboarding.daily_cap}} a day in gas. *(client)* (spec §70.1 item 6)
+**R9.18** Retired by spec §76 (1 November 2026): the sponsor's sign-up limits and daily gas cap.
 
 **R9.19** Removed (owner, 31 October 2026; spec §70.1 item 6). It granted the reserve's onboarding budgets in order.
 
-**R9.20** The sponsor pays the gas of a new node's own Unbrowse writes (its identity and metadata, listing roots, fee, agent keys, claims and vested withdrawals), up to {{onboarding.gas_per_signup}} a sign-up for the node's life. It never relays a write that moves the node's money in or out: deposits, withdrawals, transfers or approvals. Later writes are paid by the writer, through a relayer (R1.7). *(client)* (spec §70.1 item 6)
+**R9.20** Retired by spec §76 (1 November 2026): the sponsor's payment of a new node's first writes. A wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14); listing needs no gas (R2.15).
 
 **R9.21** Removed (owner, 30 October 2026; spec §72). It granted each sign-up fee credit in Settlement; the sponsor grants no credit.
 

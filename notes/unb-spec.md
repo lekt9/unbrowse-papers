@@ -3709,3 +3709,135 @@ Asked whether signing in lists and earns automatically, leaving "Earn from route
 - The one switch is "Earn from routes I use" (§74), because verifying is the step that puts stake at risk (R6.31).
 
 Written to R1.35, `docs/`, the papers, arXiv and the X draft.
+
+### 75.4 Arc's own contracts first (owner, 31 October 2026)
+
+The owner: "use arc native contracts whenever possible to do our things so we dont rewrite". unbrowse-core deploys only what Arc lacks: Settlement, the bond, listing roots, route stakes and fraud proofs, and the DNSSEC check for site escrow. Everything else uses the contract Arc already runs, from Arc's contract list (docs.arc.io, "Contract addresses"):
+
+| Need | Arc's contract | Use |
+|---|---|---|
+| Identity | ERC-8004 IdentityRegistry | The app registers the wallet's identity at sign-in (R1.14, §75.1 item 3) |
+| Money and gas | USDC, native, with a 6-decimal ERC-20 interface | Deposits, fees, claims and gas in one asset (R1.26) |
+| Paying without an approval | USDC's EIP-3009 authorisations; Permit2 | Pay-on-fetch (R4.30), and deposits with no separate approve |
+| USDC from other chains | CCTP v2, Gateway | Funding a deposit (R1.29); no bridge of our own |
+| Batching a wallet's writes | Multicall3From | Rebalancing stake across routes and collecting pools in one transaction, as the same sender |
+| Deterministic deploys | The CREATE2 factory | The same addresses on testnet and mainnet |
+| UNB and its pool | UNB's live token and its existing public pool | A mainnet deploy refuses to create its own (the stand-ins are for devnets only) |
+
+Proposed, for the owner:
+- **Verifier checks as ERC-8004 validation responses, and route ratings as reputation feedback.** This would let other agent ecosystems read Unbrowse's verification. Money would still follow Settlement only. It changes R1.16, which says the protocol doesn't use the Validation Registry.
+- **Sponsored gas through EntryPoint v0.7 with a bundler,** if Privy's embedded wallets need it. The EIP-7702 delegate core already has covers its own keys.
+
+### 73.6 As built in unbrowse-core #116 (31 October 2026)
+
+Core #116 builds §73, §73.5 and §74.
+- **Tests:** 432 contract tests pass, and 12 invariants hold over 512 runs.
+- **A devnet drive with three real nodes showed:**
+  - stake with no entry earning the whole pool;
+  - lapse after 4 epochs;
+  - a 20% commission split;
+  - verifying by use, with a keep-alive that fired and one that was skipped;
+  - agent-picked routes;
+  - an equivocation proof that forfeited a 300,000 bond with a 75,000 reporter share, froze then burned a backer's stake, and marked it.
+- **Sizes:** LeanSettlement is 24,088 bytes, 488 under the limit. A steady-state claim costs 12–17k more gas.
+
+Where the build differs from the rules, for the owner:
+1. **Credential-leak proofs (R6.15(b)) aren't built.** Only equivocation is provable until deciding what counts as a live secret is settled (OPEN).
+2. **Jurors (R6.34).**
+   - "Bond at base for 90 epochs" is read as "joined 90 epochs ago and at base now", because the chain keeps no history.
+   - "No entry on the route" isn't checked; only stake on the route is.
+3. **The listed price (R6.29)** is the contributor's on-chain fee, because a signed listing carries only a hash of its terms.
+4. **Only each wallet's last check on a route is kept.** A backer whose last check before the proof went through another entry isn't reached.
+5. **A fresh payer wallet must send the check itself,** or a staker could claim anyone's lines as its checks.
+6. **Spared backers still lose that route's pool earnings for the frozen period;** only their stake and marks are released. R6.34 says the vote releases the stake and nobody is marked.
+7. **Cooled stake can't be restaked for `claims.unbond`,** so leaving takes longer while stake is assigned (R6.24 as written).
+8. **The court also accepts an equivocation against the signer's `listEntry` entry,** which is how nodes list today.
+
+### 73.7 Leaked credentials: prevent, detect, prove without revealing, take down (owner, 31 October 2026; adopted)
+
+The owner: "leaked credentials are important". Two ways to prove a leak were offered:
+- a zero-knowledge proof that shows nobody the credential;
+- a chunked hash, where the proof reveals only the chunk holding the secret. That still publishes the credential on chain, where bots scan for keys.
+
+The owner chose the zero-knowledge proof: "yes". This makes R6.15(b) mechanical.
+
+1. **Prevent.**
+   - A recipe never carries a secret (R2.2). Anything the node learned from the owner's logins becomes a placeholder, which the node fills from the vault on the owner's machine at call time.
+   - Before listing, the node runs the pinned detector (item 3) on the exact bytes it will publish, and refuses to list a recipe it flags. *(client)*
+2. **Detect.** Every check is a paid fetch of the recipe (R6.27), so a verifier's node runs the same detector on what it fetched. A node that finds a leak may prove it and win the reporter's share (R6.16). Finding leaks becomes part of verifying. *(client)*
+3. **The detector is pinned.**
+   - A versioned, open set of credential patterns: known key formats, such as cloud, payment and code-host tokens, private keys and signed session tokens, plus a randomness threshold.
+   - Each pattern has a published false-positive rate, measured before the version is pinned.
+   - It excludes documented example and test keys.
+   - Its version is `fraud.detector`. A new version applies only to listings made after it.
+   - Liveness isn't tested, because testing a credential means using it: a format match above the threshold is a leak. *(contract, client)*
+4. **Prove without revealing.**
+   - The reporter generates a zero-knowledge proof that "the body whose hash is this entry's content identifier matches pattern `k` of detector version `v`". Its public inputs are the content identifier, `k` and `v`; the body stays private.
+   - The proof follows R6.16's commit and reveal, and the contract checks it with a verifier contract for the chosen proof system (`fraud.proof_system`).
+   - Arc runs no proof verifier, so this is the one contract Unbrowse deploys that Arc could otherwise have supplied (§75.4).
+   - The penalty is the leaker's bond only (R6.16, §73.5 item 4): no backer's stake is taken and nobody is marked. *(contract)*
+5. **Take it down.**
+   - On proof the entry stops being live, the contract pays no later line on it, and clients and seeders drop the body (R7.20).
+   - An on-chain event names the site's domain hash, so the site's owner and the leaker know to rotate the credential. *(contract, client)*
+6. **What the hash covers (settles R2.5).** The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check, and proofs hash, exactly those bytes. *(contract, client)*
+
+**As rules:**
+- R6.15(b) is rewritten: the pinned detector and the proof.
+- R2.5 is settled.
+- R2.2 and R7.20 gain the placeholder rule and the takedown.
+- New R6.36: prevent, detect, prove, take down.
+- New parameters: `fraud.detector` (version, text) and `fraud.proof_system` (text). Both are proposed.
+- Lean gets bounds for the leak path: a leak takes only the leaker's bond; a takedown pays no later line.
+
+## 76. No sponsor and no faucet (owner, 2026-11-01; adopted; retires R9.17 to R9.20 and §70.1 item 6)
+
+The owner, 31 Oct 2026: "if they have to pay a bit already might as well not help at all since gas is a small amt - check if theyre alr paying". An audit of unbrowse-core and the website (`notes/friction-audit-2026-10-31.md`) found:
+- every payer, verifier and delegator already holds USDC on Arc before its first write, and Arc's gas is USDC;
+- the sponsor saved a payer about $0.03, while adding a sign-up, an EIP-7702 delegation and a wait of up to 10 minutes;
+- the website's faucet still granted a 0.50 USDC deposit, which is the fee credit removed in §72.
+
+The owner: "remove the sponsor and faucet".
+
+1. **There is no sponsor and no faucet.** Every write is paid by the wallet that makes it, in USDC on Arc, or through a relayer that the writer reimburses (R1.7). R9.17 to R9.20 and the `onboarding.*` parameters are retired, along with R0.6's onboarding clause, R1.35's sponsored first writes, R11.3's sponsor, and R11.1's onboarding sponsor as core infrastructure. *(client)*
+2. **A wallet that only earns needs a few cents of USDC once,** for its identity registration. Its listings go through signed listings, reserve-posted roots (R2.20) and the claim that first shows them (`showAndClaim`), so listing itself needs no gas. Payers submit the claims that pay it. It withdraws with its own USDC. *(client)*
+3. **What core drops:**
+   - the sponsor code and the link page's grant flow;
+   - the faucet worker;
+   - the EIP-7702 delegate, whose only job was letting the sponsor pay. A wallet batches its own writes through Arc's Multicall3From (§75.4). *(client)*
+
+**As rules:** R9.17 to R9.20 are retired, and R0.6, R1.35, R11.1, R11.3 and the 12-annex onboarding text are updated. `onboarding.gas_per_signup`, `onboarding.daily_cap` and `onboarding.signups_per_address` are removed. The "Budgeted issuance" note in `formal/UnbEconomy.lean` stays as history.
+
+### 76.1 The code meets the docs; two client numbers (owner, 1 November 2026; adopted)
+
+unbrowse-core #119 listed nine places where the docs promise what core doesn't yet do. The owner, 1 Nov 2026, on closing all nine in the order proposed and on the two numbers: "go on yes".
+
+1. **Core closes all nine, in this order:**
+   1. listing without gas, through signed listings, reserve-posted roots and `showAndClaim` (§76 item 2);
+   2. the free-failure cap (R4.20 to R4.25);
+   3. `leave()`, so a bond comes back `claims.unbond` after the wallet stops listing;
+   4. a backup of the node's key;
+   5. the site escrow wait read from `escrow.wait`, not fixed at 14 days;
+   6. skill-call splits;
+   7. one wallet owning several nodes, each with its own agent key.
+
+   The contract items (1, 2, 3, 5, 6, and payees paying their own claim gas, R3.22) ship together in one new Settlement deployment, which peers move to by choice. The leak detector is built under §73.7. *(contract, client)*
+2. **The automatic agent key's cap is `agent.key_cap`, 5 USDC an epoch:** 100 fetches at `agent.max_fetch`. A stolen node spends at most that. The owner can raise it under Advanced. *(client)*
+3. **"Earn from routes I use" starts with a budget of 0** (`agent.auto_stake`), so turning it on asks the owner for a budget. The budget is stake at risk (R6.35), so the node never picks it. *(client)*
+
+### 76.2 What core #121 and #122 left open (owner, 1 November 2026; adopted)
+
+Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions open. The owner, 1 Nov 2026, on the recommendations given for all eleven: "i approve this".
+
+1. **A key the wallet granted may sign listings for the wallet's identity.** Several nodes under one wallet then list, serve and earn under the wallet's one ERC-8004 identity. The contract accepts a listing signed by a key that is authorised, unexpired and unrevoked when its first claim shows it. A fraud signed by a granted key is the wallet's (R6.15). *(contract)*
+2. **The wallet stakes, and a line paid from its deposit is its check,** whichever of its granted keys signed the voucher. A node verifying by use then checks for the wallet that pays. *(contract)*
+3. **Wallet grants keep their expiry** (30 days). The app asks the owner to renew in one step before a grant runs out, and never makes a grant that doesn't expire. *(client)*
+4. **The website's sign-in sends the node's agent grant in the same flow as the sign-in signature.** *(client)*
+5. **Failure counts stay payer-signed at launch.** A server refuses vouchers from a payer whose signed counts contradict the server's own receipts for that payer. A server isn't paid for a free failure, so it gains by refusing. *(client)*
+6. **`listEntry` is gone from the new deployment.** Every entry is credited from the signed listing its first claim shows. The old deployment keeps running for peers that don't move. *(contract)*
+7. **A skill that calls a website is fraud.** A skill is a listing that names no site, and its lines pay nothing to site escrow (R4.13). A proof that a skill's body, whose hash is its content identifier, sends a request to a website's domain forfeits the author's bond under R6.15, like a credential leak. *(contract)*
+8. **The reserve's root poster is run by the platform on Arc at launch, and takes leaves only from a sender with an ERC-8004 identity.** *(client)*
+9. **A gasless earner is paid by the payer's backstop claim,** up to about 1.5 epochs after the use. A server refuses new vouchers from a payer whose backstop claim is overdue, which also stops a modified payer skipping its failures past the cap. *(client)*
+10. **Changing a price without gas waits for listing versions** after launch.
+11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet.
+
+The money parts (items 1, 2, 6 and 7) go in the same new Settlement deployment as §76.1.

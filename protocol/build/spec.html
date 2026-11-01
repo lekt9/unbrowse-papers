@@ -25,7 +25,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.floor</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
 <p><strong>R0.4</strong> Rule identifiers <code>R&lt;chapter&gt;.&lt;n&gt;</code> are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (<code>notes/unb-spec.md</code>) until each becomes an Unbrowse Improvement Proposal.</p>
 <p><strong>R0.5</strong> Text under a heading or paragraph marked <em>Informative</em> explains; it adds no rule.</p>
-<p><strong>R0.6</strong> Amounts: payments, prices, deposits, claims, capacity and the sponsor's onboarding are in USDC, counted in its smallest unit ($0.000001). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.</p>
+<p><strong>R0.6</strong> Amounts: payments, prices, deposits, claims, capacity and gas are in USDC, counted in its smallest unit ($0.000001). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.</p>
 <p><strong>R0.7</strong> Time: one epoch is 24 hours, counted in blocks.</p>
 <h2 id="1-roles-accounts-and-keys">1. Roles, accounts and keys</h2>
 <h3 id="11-roles">1.1 Roles</h3>
@@ -122,7 +122,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R1.7</strong> Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin <code>m</code> (10%), from the writer's deposit or from the payout of the writer's claim batch: <code>W = g·(1 + m)</code>. No price feed enters <code>W</code> and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). <em>(contract)</em> (whitepaper §17, A18; spec §24, §41.1; <code>Unb.write_fee_covers_gas</code>, <code>Unb.relayer_margin</code>)</p>
 <p><strong>R1.8</strong> The founder's wallet is Unbrowse's. Unbrowse owns the team line (8% of supply) and the treasury (5% and 10%), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase (12 months). It holds no builders UNB and makes no call to release it: the utility contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)</p>
 <p><strong>R1.9</strong> The rewards reserve holds 10% of supply. It pays bounty rewards within their budgets and posts one listing root every 1 hour (R2.20). It never matches earnings and never delegates (R6.30). (spec §42.1, §48.1, §38.2, §70.1 item 6, §73.1 item 5; whitepaper §7 constitution)</p>
-<p><strong>R1.10</strong> The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: the onboarding sponsor and its sign-up page (R9.17), usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). <em>(contract)</em> (whitepaper §17; spec §47.1 item two, §70.1 item 9)</p>
+<p><strong>R1.10</strong> The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). <em>(contract)</em> (whitepaper §17; spec §47.1 item two, §70.1 item 9, §76)</p>
 <p><strong>R1.11</strong> A node in light mode searches, pays and learns, but serves nothing for others. It has the same wallet, identity and vouchers as any node, and while it only pays it posts no bond. (whitepaper §8, §10)</p>
 <h3 id="12-wallets-and-identity">1.2 Wallets and identity</h3>
 <p><strong>R1.12</strong> One wallet owns a person's nodes, agent keys, entry bond and earnings. The protocol has no accounts, passwords or user database. (spec §10; whitepaper §13)</p>
@@ -156,7 +156,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="17-three-steps">1.7 Three steps</h3>
 <p><strong>R1.35</strong> A node is used in three steps, each taken only when its owner wants it:
 - <strong>Local, with no account.</strong> The node learns routes from its owner's own browsing (R2.8), and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine, and no wallet, USDC or UNB is needed.
-- <strong>Signed in, to use the network.</strong> The owner signs in with an email or Google account through an embedded wallet, or brings a wallet, and the app registers its identity (R1.13). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31), and the sponsor pays a new node's first writes (R9.20). Routes learned before sign-in stay local (R2.8). From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them, with no switch. The bond needs nothing up front: it fills from withheld payouts (R6.8), and before the first payout the app says that part of each payout becomes UNB in the bond until the bond is full. Otherwise UNB never appears.
+- <strong>Signed in, to use the network.</strong> The owner signs in with an email or Google account through an embedded wallet, or brings a wallet, and the app registers its identity (R1.13). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31). Every write is paid by the wallet that makes it, in USDC, or through a relayer it reimburses (R1.7); a wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14). Routes learned before sign-in stay local (R2.8). From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them, with no switch. The bond needs nothing up front: it fills from withheld payouts (R6.8), and before the first payout the app says that part of each payout becomes UNB in the bond until the bond is full. Otherwise UNB never appears.
 - <strong>Verifying, switched on.</strong> "Earn from routes I use" turns on verifying by use (R6.35). It is the one switch, because it is the step that puts stake at risk (R6.31).</p>
 <p><em>(client)</em> (spec §75.1 items 1 and 2, §75.3)</p>
 <p><em>Informative.</em> The public record shows that some wallet paid for a route, never which person stands behind an agent key. Grants and deposits come from one wallet, so payments by its agents can be linked to it (whitepaper §13).</p>
@@ -209,10 +209,10 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <p><strong>R2.1</strong> A route entry is the record <code>e = (d, m, u, θ, a, v, h, j)</code>. The body that <code>h</code> commits to holds what the call needs beyond the mapping: header recipes, the response schema, extraction rules and derivations (R2.9). A route describes how to make a call; it is never a copy of a response. (A1; whitepaper §5)</p>
-<p><strong>R2.2</strong> The session type <code>a</code> names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. (A1; whitepaper §5)</p>
+<p><strong>R2.2</strong> The session type <code>a</code> names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. Anything the node learned from its owner's logins becomes a placeholder in the recipe, which the node fills from the vault on the owner's machine at call time. <em>(client)</em> (A1; whitepaper §5; spec §73.7 item 1)</p>
 <p><strong>R2.3</strong> A route is identified by <code>id(e) = H(d ∥ m ∥ u ∥ σ)</code>. Calls to the same endpoint that return the same shape are one route, whatever parameters they use. Nobody owns a route: any number of entries, from any contributors, compete for one route identity. (A2; whitepaper §5)</p>
 <p><strong>R2.4</strong> An entry is named by the content identifier of its body: the hash of the body with a short prefix naming the hash function. The same body always has the same identifier and any change gives a different one. An exact copy has the same identifier and is credited to the earliest listing (R2.18). A changed copy of a body competes as a new entry, listed later than the original. (whitepaper §5, §6, §10; spec §51.3)</p>
-<p><strong>R2.5</strong> Which bytes the content identifier covers is OPEN (owner): the whitepaper names an entry by the hash of its body "normalised so that reordering or reformatting does not change it" (§5), and has clients check the body they are served against the same <code>h</code> (§6). The hash <code>H</code> of R2.3, the hash in the content identifier, and the normalisation are not specified. (whitepaper §5, §6)</p>
+<p><strong>R2.5</strong> The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check the body they are served against it (R7.20), and leak proofs hash exactly those bytes (R6.15). <em>(contract, client)</em> (whitepaper §5, §6; spec §73.7 item 6)</p>
 <p><strong>R2.6</strong> A version never changes once published. A fixed or changed route is a new entry with a new identifier. A contributor's new version of its own entry records the version it supersedes. Caches MAY keep a version indefinitely. (whitepaper §5, §6)</p>
 <p><strong>R2.7</strong> A route body is data, never code. A client refuses a body that carries code, and sends a route's request, and any session value, only to hosts bound to the site the agent asked for (R2.27, R2.28), with only those hosts' cookies. The site of a call is the site the agent's intent names (R3.2's scope stage). <em>(client)</em> (whitepaper §13, §17 step two; spec §62)</p>
 <h3 id="22-learning-and-publishing">2.2 Learning and publishing</h3>
@@ -543,7 +543,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.13</strong> Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route pools (spec §71.3), are OPEN (owner). (spec §33.2, §33.5, §48.1; <code>Unb.capacity_ignores_stake</code>)</p>
 <h3 id="65-vesting-unbonding-and-forfeit">6.5 Vesting, unbonding and forfeit</h3>
 <p><strong>R6.14</strong> Each claim, in USDC, is withdrawable 14 epochs after it is made. Vested claims are never clawed back. A wallet that leaves gets its bond and withheld UNB back 30 epochs after it leaves. <code>claims.unbond</code> MUST exceed <code>claims.vest</code>, so a fraud found late still finds the bond. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>Unb.vesting_conserves</code>, <code>Unb.forfeit_spares_vested</code>)</p>
-<p><strong>R6.15</strong> Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential, shown by revealing a body that matches its content identifier on-chain. Anyone MAY submit the proof. An accidental credential leak is fraud, so a node MUST scan a body for secrets before publishing it. How the contract decides mechanically that a body holds a live secret is OPEN (owner); until it is specified, the proof needs the open compiler's output as evidence. <em>(contract)</em> (spec §33.2; whitepaper §9, Annex D)</p>
+<p><strong>R6.15</strong> Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential: a zero-knowledge proof that the body whose hash is the entry's content identifier (R2.5) matches pattern <code>k</code> of the pinned detector's version <code>v</code> (R6.36). A verifier contract for the chosen proof system (<code>fraud.proof_system</code>) checks the proof. Its public inputs are the content identifier, <code>k</code> and <code>v</code>; the body stays private and nothing of the credential is revealed. Anyone MAY submit a proof, under R6.16's commit and reveal. An accidental credential leak is fraud, so a node MUST run the detector on a body before publishing it (R6.36). <em>(contract)</em> (spec §33.2, §73.7 items 3 and 4; whitepaper §9, Annex D)</p>
 <p><strong>R6.16</strong> A fraud proof forfeits the wallet's whole filled bond <code>S_a</code>, the UNB delegated to it included (R6.30), and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. A submitter first commits <code>hash(proof, submitter, salt)</code>, with a random salt, and reveals the proof at least 1 epoch later (<code>fraud.reveal_delay</code>) and within 14 epochs of committing; a commitment not revealed in that window is void. The submitter of the earliest commitment so revealed is paid, once no earlier commitment can still be revealed, in UNB 25% (<code>fraud.reporter_share</code>) of the wallet's own bonded UNB. The share is never taken on UNB delegated to the wallet, which is burned in full, nor on the backers' stake (R6.31). A revealed proof forfeits the wallet without a commitment, and then the share is burned too. The rest of the wallet's own bond is burned, and no submitter is exempt from R6.31. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). An equivocation also forfeits the stake that backed the fraudulent entry (R6.31). <em>(contract)</em> (spec §33.2, §49.1, §73.1 item 6, §73.5 item 3; whitepaper §9, A18; <code>Unb.forfeit_takes_recent</code>, <code>Unb.forfeit_spares_vested</code>, <code>UnbVerify.first_commit_wins</code>, <code>UnbVerify.uncommitted_share_burned</code>, <code>UnbVerify.reporter_from_own_bond</code>, <code>UnbVerify.fraud_burn_conserves</code>)</p>
 <p><strong>R6.17</strong> Only a fraud proof forfeits a bond or any part of it: the fraudster's bond (R6.16) and the stake that backed its entry (R6.31). A vote may only release what a proof froze (R6.34), and never forfeits or marks anyone. Wrong data, silence and overselling are handled by ratings (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). This rule is permanent (constitution). <em>(contract)</em> (spec §27.1, §38.4, §51.1 item 3, §73.1 item 6, §73.5 item 6; whitepaper §7; <code>UnbVerify.fraud_burn_conserves</code>, <code>UnbVerify.vote_never_convicts</code>)</p>
 <h3 id="66-relayed-writes">6.6 Relayed writes</h3>
@@ -593,8 +593,16 @@ a { color: var(--accent); text-decoration: none; }
 - shows the owner which routes and entries it backs, and that a fraud proof on one of them can take that stake (R6.31) and mark the wallet (R6.33).</p>
 <p>The contract is unchanged: ordinary use of another identity's entry at its listed price is already a check (R6.27). <em>(client)</em> (spec §74.1)</p>
 <p><em>Informative.</em> A wallet that turns this on backs the routes it relies on, and every vote costs a real payment. Its rebate from a pool stays under the price (R6.28), so fake use still loses money. A peer that doesn't run it loses only the pool share it could have earned.</p>
+<h3 id="610-leaked-credentials">6.10 Leaked credentials</h3>
+<p><strong>R6.36</strong> A leaked credential is prevented, detected, proven and taken down.
+- <strong>Prevent.</strong> A recipe carries placeholders, never secrets (R2.2). Before listing, the node runs the pinned detector on the exact bytes it will publish (R2.5) and refuses to list a recipe it flags. <em>(client)</em>
+- <strong>Detect.</strong> Every check is a paid fetch of the recipe (R6.27), so a verifier's node runs the same detector on what it fetched. A node that finds a leak MAY prove it and win the reporter's share (R6.16). <em>(client)</em>
+- <strong>The detector.</strong> A versioned, open set of credential patterns: known key formats, such as cloud, payment and code-host tokens, private keys and signed session tokens, plus a randomness threshold. Each pattern has a false-positive rate, measured and published before the version is pinned, and documented example and test keys are excluded. The pinned version is <code>fraud.detector</code> (not set); a new version applies only to listings made after it. Liveness isn't tested, because testing a credential means using it: a format match above the threshold is a leak. <em>(contract, client)</em>
+- <strong>Prove.</strong> The proof of R6.15(b), committed and revealed as R6.16 says, is checked by the verifier contract for <code>fraud.proof_system</code> (not set). Arc runs no proof verifier, so this is the one contract Unbrowse deploys that Arc could otherwise have supplied. The penalty is the leaker's bond only (R6.16): no backer's stake is taken and nobody is marked (R6.31, R6.33). <em>(contract)</em>
+- <strong>Take down.</strong> On proof the entry stops being live, the contract pays no later line on it, and clients and seeders drop the body (R7.20). The contract emits an event naming the site's domain hash, so the site's owner and the leaker know to rotate the credential. <em>(contract, client)</em></p>
+<p>(spec §73.7; <code>UnbVerify.leak_takes_only_leaker</code>, <code>UnbVerify.leak_share_same_commit_rule</code>, <code>UnbVerify.takedown_pays_no_later_line</code>, <code>UnbVerify.credential_takes_nothing</code>)</p>
 <h2 id="7-serving">7. Serving</h2>
-<p>Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines on the call path (spec §52.1 item 5). Unbrowse runs core infrastructure beside it: the onboarding sponsor, usage telemetry and releases (R1.10, R11.13; spec §70.1 item 9).</p>
+<p>Serving is a market, like listing, and the map is stored peer to peer, the way BitTorrent stores files. Any node that holds an entry's body may serve it, the caller checks the body against its content identifier, and an entry that no node serves loses its picks. There are no holder sets, no key shares, no ring and no seats (spec §51, §52). The network runs no servers, proxies, models or virtual machines on the call path (spec §52.1 item 5). Unbrowse runs core infrastructure beside it: usage telemetry and releases (R1.10, R11.13; spec §70.1 item 9).</p>
 <table>
 <thead>
 <tr>
@@ -663,7 +671,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="78-peer-to-peer-storage">7.8 Peer-to-peer storage</h3>
 <p><strong>R7.18</strong> A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for 1 hour and refreshed every 20 minutes; a node that shuts down publishes a signed goodbye that withdraws its records; a lookup returns at most 20 providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. <em>(client)</em> (spec §26, §52.1 item 1)</p>
 <p><strong>R7.19</strong> A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it. <em>(client)</em> (spec §52.1 item 2)</p>
-<p><strong>R7.20</strong> A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. <em>(client)</em> (spec §52.1 item 4)</p>
+<p><strong>R7.20</strong> A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. A body proven to leak a credential (R6.15(b)) is taken down: clients stop fetching it, and seeders delete it and withdraw their provider records for it (R6.36). <em>(client)</em> (spec §52.1 item 4, §73.7 item 5)</p>
 <p><em>Informative.</em> The network runs no infrastructure on the call path; Unbrowse's core infrastructure (R11.13) sits beside it and carries no call, body, listing or payment. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2, §70.1 item 9)</p>
 <h3 id="79-finding-peers-and-sites">7.9 Finding peers and sites</h3>
 <p><strong>R7.21</strong> Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, MAY publish a provider record under the site's key, <code>/unbrowse/site/&lt;registrable domain&gt;</code>, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (R3.2). <em>(client)</em> (spec §53.1 items 2 and 3)</p>
@@ -853,12 +861,12 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="96-rewards-reserve">9.6 Rewards reserve</h3>
 <p><strong>R9.14</strong> The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. <em>(contract)</em> (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)</p>
 <p><strong>R9.15</strong> Everything the reserve pays out, over any sequence of operations, is at most its allocation, 10% of supply. <em>(contract)</em> (whitepaper A22, A26; <code>UnbLaunch.reserve_outflow_le_allocation</code>, <code>UnbLaunch.reserve_rewards_le_reserve</code>)</p>
-<p><strong>R9.16</strong> The reserve has no time limit. It ends when it is spent. It pays no onboarding (R9.17). Real UNB is never handed out free, in the pilot or after it (R11.4). (spec §42.1, §70.1 items 1 and 6; whitepaper Annex E)</p>
-<h3 id="97-onboarding">9.7 Onboarding</h3>
-<p><strong>R9.17</strong> Onboarding is paid by Unbrowse's sponsor, part of its core infrastructure (R11.13), in USDC. The reserve pays none of it. The sponsor checks one sign-up per person off chain, which a contract can't do. <em>(client)</em> (spec §70.1 item 6)</p>
-<p><strong>R9.18</strong> The sponsor allows one sign-up per sign-in account, per node address and per owner wallet, ever, and at most 3 a day from one network address. It gives out at most $100.00 a day in gas. <em>(client)</em> (spec §70.1 item 6)</p>
+<p><strong>R9.16</strong> The reserve has no time limit. It ends when it is spent. It pays no onboarding, and there is none to pay (R9.17). Real UNB is never handed out free, in the pilot or after it (R11.4). (spec §42.1, §70.1 items 1 and 6; whitepaper Annex E)</p>
+<h3 id="97-onboarding-retired">9.7 Onboarding (retired)</h3>
+<p><strong>R9.17</strong> Retired by spec §76 (1 November 2026): Unbrowse's onboarding sponsor. There is no sponsor and no faucet: every write is paid by the wallet that makes it, in USDC on Arc, or through a relayer that the writer reimburses (R1.7).</p>
+<p><strong>R9.18</strong> Retired by spec §76 (1 November 2026): the sponsor's sign-up limits and daily gas cap.</p>
 <p><strong>R9.19</strong> Removed (owner, 31 October 2026; spec §70.1 item 6). It granted the reserve's onboarding budgets in order.</p>
-<p><strong>R9.20</strong> The sponsor pays the gas of a new node's own Unbrowse writes (its identity and metadata, listing roots, fee, agent keys, claims and vested withdrawals), up to $0.25 a sign-up for the node's life. It never relays a write that moves the node's money in or out: deposits, withdrawals, transfers or approvals. Later writes are paid by the writer, through a relayer (R1.7). <em>(client)</em> (spec §70.1 item 6)</p>
+<p><strong>R9.20</strong> Retired by spec §76 (1 November 2026): the sponsor's payment of a new node's first writes. A wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14); listing needs no gas (R2.15).</p>
 <p><strong>R9.21</strong> Removed (owner, 30 October 2026; spec §72). It granted each sign-up fee credit in Settlement; the sponsor grants no credit.</p>
 <p><strong>R9.22</strong> Removed (owner, 30 October 2026; spec §72). It made a call paid from fee credit pay nobody.</p>
 <p><strong>R9.23</strong> Removed (owner, 31 October 2026; spec §70.1 item 6). It set an eligibility deposit for trial credits; the one-per-person sign-up replaces it. A contributor that only lists and earns needs no deposit.</p>
@@ -895,7 +903,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R10.14</strong> Rules change only by a new deployment that users choose to move to. There is no council, no vote and no party that decides disagreements. UNB carries no vote. (whitepaper §7, §17; spec §70.1 items 2 and 6)</p>
 <p><strong>R10.15</strong> The node and contracts are open source and may be forked by anyone. Unbrowse writes the code and is not a party to the protocol. (whitepaper §7, §14, §17)</p>
 <p><strong>R10.16</strong> Stake neither ranks nor votes. Listing needs no bond, and no role needs the bond posted in full (R6.11). A bond's size buys no rank, no pick, no capacity and no vote. Bond assigned to a route earns from that route's pool (R6.26) and nothing else. <em>(contract)</em> <em>(client)</em> (spec §30.2, §33.2, §51.1 item 4, §71)</p>
-<p><strong>R10.17</strong> No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds and bounty payouts are counted in UNB; payments, deposits, claims and the sponsor's onboarding in USDC; no rule converts between them (R0.6). <em>(contract)</em> <em>(client)</em> (spec §41.1, §48.1, §70.1 item 6)</p>
+<p><strong>R10.17</strong> No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds and bounty payouts are counted in UNB; payments, deposits, claims and gas in USDC; no rule converts between them (R0.6). <em>(contract)</em> <em>(client)</em> (spec §41.1, §48.1, §70.1 item 6)</p>
 <h3 id="104-policies-outside-the-protocol">10.4 Policies outside the protocol</h3>
 <p><em>Informative.</em> The items below are policies of the project, not rules of the protocol. No contract enforces them.</p>
 <p><em>Informative.</em> Lending markets. The project will not list UNB on lending markets, seed them, or provide liquidity there. This is published as policy and disclosed as unenforceable: anyone can list a token. The case modelled for it was renting key-share seats cheaply with borrowed UNB (spec §49.3); there are no seats since spec §51, and borrowed UNB would still make bonds cheap to rent. (spec §50.1)</p>
@@ -930,7 +938,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="111-phases">11.1 Phases</h3>
 <p><strong>R11.1</strong> The network starts in four phases, in this order: the token (done); the closed pilot; the opening; the handover. No phase after the token starts before the one before it has run with real work. (spec §38.4, §50.1, §70.1 item 1)</p>
 <p><strong>R11.2</strong> Removed (owner, 28 October 2026). It described a product outside the protocol.</p>
-<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, relays, relayed writes, listing roots, bonds, the sponsor's onboarding, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
+<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, relays, relayed writes, listing roots, bonds, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.4</strong> The pilot is closed and unannounced. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)</p>
 <p><strong>R11.5</strong> UNB was minted once at genesis (R9.1), before the pilot. The network opens only when all three gates of R11.8 hold, not on a date. The Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.6</strong> Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)</p>
@@ -943,7 +951,7 @@ a { color: var(--accent); text-decoration: none; }
 <li>(c) the pilot measures of R11.10 reported, at least the first four.</li>
 </ul>
 <p>The token launched before (a) and (b) held. That MUST be disclosed as a risk; both stay gates before the opening. (spec §70.1 item 1)</p>
-<p><strong>R11.9</strong> The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, the sponsor's onboarding and the reserve's bounty rewards, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of the reserve's UNB distributed for work, the public description of UNB's value (spec §67), the token's launch before the gates, and automatic bot-challenge passing. (spec §48.3, §70.1 items 1 and 6; whitepaper §17, §18)</p>
+<p><strong>R11.9</strong> The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, the reserve's bounty rewards, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of the reserve's UNB distributed for work, the public description of UNB's value (spec §67), the token's launch before the gates, and automatic bot-challenge passing. (spec §48.3, §70.1 items 1 and 6; whitepaper §17, §18)</p>
 <h3 id="113-pilot-measures">11.3 Pilot measures</h3>
 <p><strong>R11.10</strong> The pilot measures, and reports: <em>(client)</em> (spec §47.4, §50.1, §51.3)</p>
 <ul>
@@ -964,7 +972,7 @@ a { color: var(--accent); text-decoration: none; }
 <li>sole judge of the reserve's bounties in the first phase (R8.14, R8.25);</li>
 <li>holder of the team line (8%) and the treasury (5% and 10%), all locked at genesis (R9.12), and of up to 7% bought at launch (R9.4a);</li>
 <li>judge of the work that releases builders UNB, since only reviewed reserve bounties release it at the full rate (R9.8);</li>
-<li>operator of Unbrowse's core infrastructure beside the network: the onboarding sponsor and its sign-up page (R9.17), usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route. (spec §70.1 item 9)</li>
+<li>operator of Unbrowse's core infrastructure beside the network: usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route. (spec §70.1 item 9, §76)</li>
 </ul>
 <p><strong>R11.14</strong> The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)</p>
 <p><em>Informative.</em> In the launch simulation, on the calculator's map-growth path (an assumption about how fast others list), the founder's share of listed routes fell below half at about month two and below a third at about month three (spec §51.1 item 5; <code>sim/launch-2026-10-27/s51.py</code>). These are modelled on assumed inputs, not forecasts.</p>
@@ -1012,7 +1020,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-10-29</td>
 <td>spec §68.2 item 1</td>
-<td>minting and rewards: locked in the utility contract; pays indexer sponsorships in delegated staking (partner bonds), later the bounties Unbrowse runs itself, plus indexer seeding (the old builders allocation's job); replaces the 20% reserve and the 30% builders allocation</td>
+<td>minting and rewards: locked in the utility contract; pays the bounties Unbrowse runs itself, plus indexer seeding; it never delegates (R9.14, §73) (the old builders allocation's job); replaces the 20% reserve and the 30% builders allocation</td>
 </tr>
 <tr>
 <td><code>allocation.treasury_1</code></td>
@@ -1703,30 +1711,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>minimum bounty</td>
 </tr>
 <tr>
-<td><code>onboarding.gas_per_signup</code></td>
-<td>$0.25</td>
-<td>proposed</td>
-<td>2026-10-31</td>
-<td>spec §70.1 item 6</td>
-<td>gas the sponsor pays for a new node's own Unbrowse writes, per sign-up, for the node's life (unbrowse-core value)</td>
-</tr>
-<tr>
-<td><code>onboarding.daily_cap</code></td>
-<td>$100.00</td>
-<td>proposed</td>
-<td>2026-10-31</td>
-<td>spec §70.1 item 6</td>
-<td>most the sponsor pays out in a day, in gas (unbrowse-core value; the credit was removed, §72)</td>
-</tr>
-<tr>
-<td><code>onboarding.signups_per_address</code></td>
-<td>3</td>
-<td>proposed</td>
-<td>2026-10-31</td>
-<td>spec §70.1 item 6</td>
-<td>sign-ups a day from one network address; one per sign-in account, node address and owner wallet, ever (unbrowse-core value)</td>
-</tr>
-<tr>
 <td><code>fraud.reporter_share</code></td>
 <td>25%</td>
 <td>proposed</td>
@@ -1789,6 +1773,22 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-10-31</td>
 <td>spec §73.5 item 6</td>
 <td>revealed votes, one per identity owner, needed for a majority to find an equivocation accidental and release backers' stake; otherwise the burn stands (R6.34)</td>
+</tr>
+<tr>
+<td><code>fraud.detector</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-10-31</td>
+<td>spec §73.7 item 3</td>
+<td>the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36)</td>
+</tr>
+<tr>
+<td><code>fraud.proof_system</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-10-31</td>
+<td>spec §73.7 item 4</td>
+<td>the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b))</td>
 </tr>
 <tr>
 <td><code>pool.fee</code></td>
@@ -2194,6 +2194,16 @@ a { color: var(--accent); text-decoration: none; }
 <td>spec §42.3</td>
 </tr>
 <tr>
+<td><code>fraud.detector</code></td>
+<td>the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36)</td>
+<td>spec §73.7 item 3</td>
+</tr>
+<tr>
+<td><code>fraud.proof_system</code></td>
+<td>the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b))</td>
+<td>spec §73.7 item 4</td>
+</tr>
+<tr>
 <td><code>pool.seed_lock</code></td>
 <td>how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down</td>
 <td>spec §49.1a, §65.5, §68.4</td>
@@ -2230,7 +2240,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="c3-d-fee3-the-companys-share-of-unb-volume">C.3 D-fee3: the company's share of UNB volume</h3>
 <p>On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, bounty swaps, cash-outs and trading, and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the proposed 4% trade tax goes to Unbrowse, which is such a share; whether it replaces R9.28's fee to liquidity providers is OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)</p>
 <h3 id="c4-onboarding-at-the-alternative-budget-retired-31-october-2026">C.4 Onboarding at the alternative budget (retired 31 October 2026)</h3>
-<p>Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. The sponsor's limits are in R9.18 to R9.21.</p>
+<p>Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. Spec §76 then removed the sponsor too (R9.17 to R9.20), so there is no onboarding to budget.</p>
 <h3 id="c5-open-since-the-token-went-live-spec-704">C.5 Open since the token went live (spec §70.4)</h3>
 <ul>
 <li>How UNB's genesis supply is held today against the lines of R9.3, and in which wallets; disclosed before the opening (R11.6).</li>
