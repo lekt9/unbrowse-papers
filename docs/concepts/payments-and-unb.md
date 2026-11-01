@@ -95,6 +95,14 @@ flowchart LR
 | **Unbonded claims auto-lock UNB:** Until a builder’s bond is full, `50%` of their USDC route claims swap for UNB in the pool and lock into their refundable bond. | **5% of every fee burns UNB:** Every passed route fetch, skill call, execute call, and bounty buys UNB from the public pool and destroys it permanently. |
 | **Active stake shares USDC call volume:** Each route sends `16.5%` of every paid fetch (`30%` of the `55%` route share) in USDC to the verifiers staked on that route. | **Fraud forfeits burn 75%:** When a route author equivocates or leaks a secret, `25%` goes to the reporter and `75%` is burned forever. |
 
+### Why a higher UNB value makes the network harder to compromise
+
+Why are route bonds and verifier stakes denominated in **UNB** rather than flat dollars? A fixed dollar bond stays equally cheap to burn even if the index grows 100× more valuable to attack.
+
+* **Attack cost scales with UNB value:** On a proven equivocation attack (signing two different recipes for the same route version), `FraudCourt` forfeits **100% of the author’s UNB bond** plus up to **10× the author’s bond** from colluding backers who checked that recipe (`11 × B` UNB at risk in total). Every increase in the market price of UNB multiplies the dollar cost of compromising a route.
+* **White-hat reporter bounties scale too:** The first prover to commit and reveal a fraud proof receives **25% of the fraudster’s bond** in UNB (while the remaining **75%** plus any slashed backer stake is burned forever) — so a higher UNB value directly increases the dollar reward for catching a cheating route.
+* **Self-defending open market:** If an attacker tries to buy UNB in the public pool to compromise many routes at once, their own buying pushes the pool price — and their cost of attack — up against themselves.
+
 ### Why timing matters in the protocol’s rules
 
 1. **First to map holds the route (route precedence):** Callers pick the route that passes in code at the lowest price. A duplicate listed later at the same price earns nothing, and bounties pay only the first accepted listing.
