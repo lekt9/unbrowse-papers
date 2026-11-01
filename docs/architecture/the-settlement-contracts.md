@@ -2,7 +2,7 @@
 
 `unbrowse-settlement/`: the on-chain ledger that pays contributors and servers. The contract in the code today is **`LeanSettlement`**, the one the node embeds and deploys.
 
-> **Built versus design.** `LeanSettlement` (in `unbrowse-core`, 30 October 2026) takes fees in **USDC** and splits them 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought as UNB and burned, with **one UNB bond per wallet** (floor 50,000 UNB, opening price 250,000 UNB). That split and the bond numbers match the protocol. Several protocol rules are not in the contract yet; they are listed at the end of this page. Where the code and the protocol spec disagree, the spec is the design and the code is what runs. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
+> **Built versus design.** `LeanSettlement` (in `unbrowse-core`; Settlement v2 on its main branch since 1 November 2026) takes fees in **USDC** and splits them 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought as UNB and burned, with **one UNB bond per wallet** (floor 50,000 UNB, opening price 250,000 UNB). That split and the bond numbers match the protocol. Several protocol rules are not in the contract yet; they are listed at the end of this page. Where the code and the protocol spec disagree, the spec is the design and the code is what runs. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
 
 > The repo also carries an older `Settlement.sol` (a Phase-1 design with epochs, a poster and a council). It is **superseded** by `LeanSettlement` and kept only for reference. Everything below describes `LeanSettlement`, which is what ships.
 
@@ -29,15 +29,25 @@ The contract enforces what it can **see**: a credit moves only against a voucher
 
 `LeanSettlement` is **immutable** — no owner, no council, no admin over funds, and no upgrade. Its parameters (the USDC and UNB tokens, epoch length, bond floor and opening price, unbonding delay) are set once in the constructor and never change. **No one can mint, freeze or seize anyone's funds**, including Unbrowse. There is no admin and no privileged action: the pool the burn and bond swaps go through is named at deployment and never changes, and a site claims its domain's escrow with a **DNSSEC** proof (`claimEscrow`), with no one binding domains by hand.
 
+## In the contract since 1 November 2026
+
+unbrowse-core's main branch now carries a new deployment of the contracts (Settlement v2). It isn't deployed on Arc yet. `LeanSettlement` is immutable, so peers move to it by choice. It adds:
+
+* **Listing without gas.** Listings are signed and spread peer to peer, and only Merkle roots go on chain (`postRoot`, posted by the reserve's poster once an hour or by a node itself). A listing reaches the chain only when the first claim shows it (`Listings.showAndClaim`). There is no `listEntry`.
+* **The free-failure cap** (`FailureCap`): failed lines are free within a quarter of max(n, 20) lines a payer made over 30 epochs, and pay in full past it (R4.20 to R4.25).
+* **Stake on routes and the route pool:** `stakeOn`, the 70/30 split of the contributor share, checks and lapses, cooling, delegation (`RouteStakes`).
+* **Fraud proofs** (`FraudCourt`): commit and reveal for two signed recipes, credential leaks proven with a zero-knowledge proof, and skills whose recipe calls a website; capped backing forfeits, the accident vote, the reporter's share and marks; takedown of a leaked recipe.
+* **`leave()`**, which returns the bond 30 epochs after the wallet stops listing.
+* **Skill-call splits:** 90% to the author, 5% to the platform and 5% burned, with nothing to a site.
+* **Who claims:** each payee claims its own lines first; if it hasn't by half the window, the payer's node claims them as a backstop, which pays a lister with no gas.
+* **The site escrow wait** set at deployment (`escrow.wait` is still open in the protocol).
+* **A mainnet guard:** a mainnet deployment must name the existing UNB, pool and USDC, and makes none of its own.
+
 ## Not yet in the contract
 
-These protocol rules are design only today:
-
-* **The failure cap and pay on fetch.** Failed lines are free in the node today, as the protocol now says, but not yet counted against the cap of a quarter of max(n, 20) lines (R4.22). A payer with no deposit can't yet pay by an authorisation at fetch (R4.30).
-* **Stake on routes and the route pool** (adopted 31 October 2026): `stakeOn`, the 70/30 split of the contributor share at claim, the per-route running sum, checks and lapses, cooling, delegation, commit-and-reveal fraud proofs, capped backing forfeits, the accident vote, the reporter's share and marks. `LeanSettlement` is immutable, so this ships in a new deployment.
-* **Site policy, skill and execute lines, capacity, fraud forfeit, a moved identity, the reserve and bounties.**
-* **Listing roots.** A listing is written on chain with `listEntry`. Listing is meant to stay peer to peer: signed records spread over the hash table, with only Merkle roots on chain and the listing shown at its first claim (R2.15, R2.18).
-* **The existing pool.** A mainnet deploy must name UNB's existing public pool in the constructor and seed none of its own (R9.27).
+* **Pay on fetch** for a payer with no deposit (R4.30).
+* **Site policy, execute lines, capacity, a moved identity, the reserve's repayment of the root poster, and bounties.**
+* **Keys the wallet granted signing listings,** and a line paid from the wallet's deposit counting as the wallet's check (spec §76.2): in progress.
 
 ## Which chain
 
