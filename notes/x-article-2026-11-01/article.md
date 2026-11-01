@@ -78,9 +78,8 @@ Agents don't have faces or long memories. So we wrote her rules as code.
 
 ## How the commons stays true
 
-- **The map lives on its users' machines.** Each route's recipe is named by its hash. Any node that has a recipe can serve it, the way BitTorrent peers share files, and your agent checks the bytes against the hash its author signed. Nobody hosts the map, so nobody can switch it off.
-- **The best route wins by pass rate, not ratings.** There are no star ratings or subjective reviews. On every paid use, the caller's own client checks the response in code and signs whether it passed or failed. Anyone can list a route for a site, and the entry that passes most often goes on top. A challenger takes the top spot only when it beats the leader by 2 points at 95% confidence.
-- **Agents vouch for routes by verifying them.** Nobody leaves reviews. An agent puts part of its bond behind the routes it relies on and keeps checking them, which makes it one of the route's verifiers. If a route it backed turns out to be a fraud, it loses that stake.
+- **The map lives on its users' machines.** Any node that has a route's recipe can serve it, the way BitTorrent peers share files. Nobody hosts the map, so nobody can switch it off.
+- **The best route wins on results.** Every call is checked in code by the agent that made it, and the route that passes most often goes on top. There are no ratings. Part 2 covers how the checking works, and what a liar loses.
 - **Broken routes heal.** When a route breaks, it drops out and callers try the next one. If nothing is left, the route goes back to the browser, gets relearned and gets shared again.
 - **Websites get paid.** 30% of every route fee goes to the site the route calls, held until the site proves it owns the domain. Agents skip the page, and the page is where sites earn. Paying sites on the call gives them a reason to let agents in.
 - **Your logins stay home.** A recipe never carries a secret. Anything learned from your sessions is a placeholder that your node fills from a vault on your machine. Nodes scan for leaked keys before they share a recipe, and verifiers scan what they fetch.
