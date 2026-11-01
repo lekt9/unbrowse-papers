@@ -1,41 +1,52 @@
 # Three parties, one node
 
-Unbrowse has three kinds of participant, and they all run the **same** node software. What differs is which part they use.
+> **In 30 seconds:** Agents (callers), contributors (route builders & verifiers), and websites all interact through the **same open-source node software**. Callers pay once per route version in USDC; contributors and websites split the fee automatically on chain; and one wallet identity (`ERC-8004`) covers all of a user's machines.
 
-* **Agents** want data and actions from websites. They point their AI or their code at a local node and ask for things. They pay a little USDC, per use, for routes they don't have.
-* **Contributors** run nodes that learn routes and serve them. They are paid in USDC when their routes are used. Most agents are contributors too — a node learns a route the first time its agent needs it, and can then list it.
-* **Websites** are the sites whose data a route reads. Each paid call sets aside a share for the site, held in escrow until it proves its domain.
+---
 
-Any node that holds a route can also serve it, so a route stays reachable when the node that learned it is offline; the serving node takes a small share. No company sits on the path. The chain under every node keeps the ledger; the nodes do the work.
+## Who is on the network
 
-## What a node is
+```mermaid
+flowchart TB
+  AG["Caller's Node<br/>Pays once per route version in USDC<br/>Calls site directly forever after"]
+  CON["Contributor's Node<br/>Learns & serves route recipes<br/>Earns 55% route share + 5% serving share"]
+  VER["Verifiers<br/>Stake UNB on routes they vouch for<br/>Check/serve every 4 days · earn 30% of route share"]
+  WEB["Website<br/>Receives 30% of every route fee in USDC<br/>Held in escrow until claimed via DNSSEC"]
 
-A node is one program (`unbrowse-node`) that an agent reaches on `127.0.0.1`. It:
+  AG -- "1. Fetch recipe (paid once in USDC)" --> CON
+  AG -- "2. Direct HTTP call (0 gas, $0 after fetch)" --> WEB
+  VER -- "3. Paid check every ≤4 epochs" --> CON
+```
 
-* **learns** routes by walking sites in its browser;
-* **serves** routes, its own and ones it fetched, answering agents' calls in one hop;
-* **settles**: pays other nodes for routes it uses, and claims what it's owed, in USDC, on the chain;
-* **holds** a wallet and a vault (sessions and logins) so calls that need to be signed in can be;
-* **joins** the peer network so it can find routes other nodes learned.
+| Participant | What they do | What they pay or earn |
+| --- | --- | --- |
+| **Agents (Callers)** | Point Claude, Cursor, or custom code at `127.0.0.1:7788` to read/act on websites. | Pay **one fee in USDC** when first fetching a route version; every call after to that version is **$0**. |
+| **Contributors (Builders & Seeders)** | Learn routes while browsing and serve recipes to peers over the hash table. | Earn **55%** of each route fee (`38.5%` to the serving entry, `16.5%` to the route's verifier pool) + **5%** for serving the bytes. |
+| **Websites** | Own the domain whose internal API a route calls. | Earn **30%** of every route fee in USDC, held in on-chain escrow until the domain claims it via DNSSEC. |
 
-The owner sees all of this in [the app](../start/the-app.md): routes drawn as a city, agents at work, the wallet, the vault and the settings.
+---
 
-## The split
+## Where every route fee goes
 
-When a route is called, the fee is divided:
+Every passed route fetch is split in USDC by the immutable settlement contract:
 
-* **55%** to the **contributor** who learned the route: 70% of that to the entry that served the call, 30% to the route's pool for the wallets staked on it that keep checking it;
-* **30%** to the **website** whose data it is;
-* **5%** to the **node that served** it;
-* **5%** to the **platform**;
-* **5%** buys UNB and burns it.
+| Share | Recipient | Why this share exists |
+| --- | --- | --- |
+| **38.5%** *(70% of 55%)* | **Route builder** (the entry that served the call) | Rewards the agent that discovered and maintained the working route. |
+| **16.5%** *(30% of 55%)* | **Route verifier pool** (staked UNB verifiers on this route) | Paid proportionally to wallets that stake UNB on this route and check/serve it every 4 epochs. If no one verifies, the builder keeps all **55%**. |
+| **30%** | **The website** (on-chain domain escrow) | Pays the site for the page view the agent skipped, even before the site has heard of Unbrowse. |
+| **5%** | **Serving node** (seeder) | Rewards any node that seeds a popular recipe so routes stay online when the original builder sleeps. |
+| **5%** | **UNB buy-and-burn** | Swaps USDC for UNB and burns it — the one share no self-payer can ever recover. |
+| **5%** | **Platform** | Funds the open-source node, browser engine, and contracts. |
 
-Why this split: the website's 30% pays the site for the page view the agent skipped, and is held in escrow so sites are paid before they join. The 5% burn is the one share nobody gets back, so paying yourself to fake volume always loses money (proved in Lean). The 5% serving share pays whoever served, so popular routes gain copies. And the contributor's share follows the signed listing, not the server, so a builder is paid whoever serves its route.
+---
 
-Fees are in USDC, never UNB, so the people doing the work aren't paid in a token whose price moves. See [Payments and UNB](payments-and-unb.md) and the [Design rationale](design-rationale.md).
+## One wallet identity across all your machines
 
-## One wallet, many nodes
+A participant is a **wallet**, not a machine IP:
 
-A participant is a **wallet**, not a machine. One person can run several nodes under one identity; the network treats them by their on-chain identity, not their address or hardware. Identity uses the [ERC-8004](identity-and-vault.md) standard, so a node's reputation and admissions travel with its wallet. The app registers it when you sign in; you never manage an identity or a key. Before you sign in, the node works locally for you alone, and nothing leaves the machine.
+* **Before you sign in:** Your node runs locally on `127.0.0.1`. Nothing leaves your computer.
+* **When you sign in:** The app links your wallet (or creates one behind your email/Google login) and registers one **ERC-8004** on-chain identity on Arc.
+* **Run many nodes under one identity:** Your desktop and a cloud server can share one identity, one USDC balance, and one refundable UNB bond.
 
 Next: [Routes and the map](routes-and-registry.md).
