@@ -3721,8 +3721,9 @@ The owner: "use arc native contracts whenever possible to do our things so we do
 | Paying without an approval | USDC's EIP-3009 authorisations; Permit2 | Pay-on-fetch (R4.30), and deposits with no separate approve |
 | USDC from other chains | CCTP v2, Gateway | Funding a deposit (R1.29); no bridge of our own |
 | Batching a wallet's writes | Multicall3From | Rebalancing stake across routes and collecting pools in one transaction, as the same sender |
-| Deterministic deploys | The CREATE2 factory | The same addresses on testnet and mainnet |
 | UNB and its pool | UNB's live token and its existing public pool | A mainnet deploy refuses to create its own (the stand-ins are for devnets only) |
+
+Deploy addresses (owner, 1 November 2026): "create2 we will use the CA inside the env". Unbrowse doesn't use the CREATE2 factory. Each network's contract addresses are whatever its deploy produced, recorded in that network's file, which nodes and SDKs read. Testnet and mainnet addresses may differ. *(client)*
 
 Proposed, for the owner:
 - **Verifier checks as ERC-8004 validation responses, and route ratings as reputation feedback.** This would let other agent ecosystems read Unbrowse's verification. Money would still follow Settlement only. It changes R1.16, which says the protocol doesn't use the Validation Registry.

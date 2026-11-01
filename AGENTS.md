@@ -55,7 +55,7 @@ Lewis, 31 October 2026: "need to think when and how to keep things on smart cont
 - **Off chain when:** it is decided per call or many times a second (picks, ranking, serving); it needs data the chain doesn't hold (bodies, ratings' content, latency, what a payer fetches); it must change fast; or it takes judgment.
 - **Decide off chain, settle on chain.** Clients choose and the contract pays per claimed line, so a client that deviates can't move money. Where a rule both moves money and must follow a client choice, put the money part in the contract. Split fees on chain rather than asking clients to split calls.
 - **Prove, don't compute.** Prefer a fraud proof anyone can submit, an optimistic check, to the contract recomputing a result. Batch writes (one root or claim batch an epoch), and keep running sums rather than loops over all wallets, as `Bond.sol` does for `φ̄`.
-- **Arc's own contracts first.** Lewis, 31 October 2026: "use arc native contracts whenever possible to do our things so we dont rewrite". Use the contract Arc already runs (ERC-8004 registries, native USDC and its authorisations, Permit2, CCTP and Gateway, Multicall3From, the CREATE2 factory) before writing one. Deploy only what Arc lacks (spec §75.4).
+- **Arc's own contracts first.** Lewis, 31 October 2026: "use arc native contracts whenever possible to do our things so we dont rewrite". Use the contract Arc already runs (ERC-8004 registries, native USDC and its authorisations, Permit2, CCTP and Gateway, Multicall3From) before writing one. Deploy only what Arc lacks (spec §75.4).
 
 ## Ask first
 
