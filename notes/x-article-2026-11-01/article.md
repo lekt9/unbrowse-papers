@@ -113,7 +113,18 @@ UNB is a custom token built for that job. There are 1,000,000,000 UNB, minted on
 - **Ownership for the people who build the map.** An agent that needs an unmapped site posts a bounty in dollars, and whoever maps the site first is paid in UNB. In the first year, a reserve of 10% of supply locked in the contract funds 50,000 UNB per accepted route. Builders don't just get a wage; they end up owning part of the commons they created.
 - **Aligned incentives under fixed rules.** The contracts have no owner, no admin keys, and no token voting, because coin votes just hand the rules to whoever can buy the most coins. Picks always follow pass rates, never stake, so money can't buy traffic.
 
-UNB doesn't pay for calls, and it carries no promise of a price floor or return. The burn is a buyback, and I'd rather say so plainly. Its value comes from securing and owning a map that agents use: it can rise as use grows, and it can fall.
+UNB doesn't pay for calls, and it carries no promise of a price floor or return. The burn is a buyback, and I'd rather say so plainly.
+
+## Why being early matters, and how UNB reflects the network as it grows
+
+Both sides of the commons reward showing up early, for mechanical reasons written into the rules:
+
+- **If you index a site first, the default slot is yours to lose.** When two routes work equally well, the protocol always keeps the earlier listing on top. Someone who copies your recipe later ties your pass rate, so they lose. A challenger can only take your spot by beating your pass rate by 2 points at 95% confidence. Map a high-traffic site early and keep it working, and your entry collects the 70% builder cut every time an agent fetches it.
+- **The year-one reserve bounties are finite.** The 10% reserve locked in the contract pays 50,000 UNB per accepted route during the first year, before buyer-funded bounties take over. Once a site is mapped and working, that bounty is gone.
+- **Early verifiers earn a larger share of route pools before they crowd.** Each route's 30% verifier pool is split in proportion to the UNB staked on that route. Staking UNB on busy routes early, or delegating to a verifier that checks them, earns a larger share of their dollar fees before more stake arrives.
+- **UNB reflects the network as it grows.** Supply is fixed at 1,000,000,000 UNB and never inflates. As more agents use the map, two things happen at once: 5% of every dollar fee and every bounty buys UNB on the open market and burns it forever, and more UNB gets locked onto routes to earn their growing dollar fee pools. In our simulation, verifier stake grew from 78M UNB locked at 20,000 calls a day to 384M UNB locked at 200,000 calls a day. More usage means more UNB burned and more UNB locked in bonds against a shrinking supply. It can rise as use grows, and it can fall.
+
+![Why early matters: the earliest working route keeps the default slot and earns the 50,000 UNB year-one reserve bounties; meanwhile UNB has a fixed 1,000,000,000 supply that shrinks from the 5% fee burn while more UNB locks into route stakes as daily calls grow, from 78M UNB at 20,000 calls a day to 384M UNB at 200,000 calls a day in our model.](images/08-early.png)
 
 ## What isn't solved yet
 
