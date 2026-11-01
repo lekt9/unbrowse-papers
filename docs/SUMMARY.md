@@ -6,6 +6,7 @@
 
 * [Why Unbrowse](concepts/why-unbrowse.md)
 * [How it works](concepts/how-it-works.md)
+* [How the chain and the nodes work together](concepts/chain-and-nodes.md)
 * [Three parties, one node](concepts/the-node.md)
 * [Routes and the map](concepts/routes-and-registry.md)
 * [Search and ranking](concepts/search-and-ranking.md)
