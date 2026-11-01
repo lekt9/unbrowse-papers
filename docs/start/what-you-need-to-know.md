@@ -65,11 +65,11 @@ The waits give the network time to catch fraud before the money that backed it l
 
 ## The bond
 
-Listing routes needs a bond in UNB, but you post nothing up front. Until the bond is full, half of each payout is swapped for UNB and locked in it; after that you get your payouts in full. The app tells you before your first payout. The bond comes back 30 days after you stop listing.
+Listing routes needs no UNB up front. Your bond fills from bounty rewards and half of your payouts swapped into UNB (or from UNB you add or have delegated to you), and you stake it on the routes you build or vouch for to earn a proportional share of their 30% verifier pools while you keep checking them. The bond comes back 30 days after you stop listing.
 
 Two things to know:
 - **Its value moves with UNB's price.** The bond is counted in UNB, not dollars.
-- **Only fraud loses it.** Wrong data, downtime or a broken route never cost your bond; they cost you picks and ratings.
+- **Only fraud loses it.** Wrong data, downtime or a broken route never cost your bond; they cost you picks and verifier fees.
 
 ## What counts as fraud
 

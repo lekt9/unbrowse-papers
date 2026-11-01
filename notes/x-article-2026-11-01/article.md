@@ -4,9 +4,11 @@ subtitle: Your agent already maps every site it touches. Now every agent can use
 cover: images/cover.png
 ---
 
-In February I wrote that your agent browses the web like a human, and that's the problem. It launches Chrome, waits for JavaScript, hunts for a button, clicks it and scrapes text off the screen. All to do what one API call does.
+When we open-sourced Unbrowse in February, I wrote that your agent browses the web like a human, and that's the problem. It launches Chrome, waits for JavaScript, hunts for a button, clicks it and scrapes text off the screen. All to do what one API call does.
 
-That piece was about speed. This one is about who owns the map.
+People plugged their agents in immediately, and our servers took a massive hit.
+
+That piece was about speed. This one is about what happened when our servers got hit, and why the map of the internet's APIs has to be a peer-to-peer commons owned by nobody.
 
 ## Every website already has an API
 
@@ -24,29 +26,29 @@ At 10,000 calls a day, that's $15 a day through a scraping API. With a model dri
 
 People browse a few hundred pages a day. Agents will make millions of calls. I don't see an agent economy that works when every call pays rent to a browser farm.
 
-## It had to be decentralised
+## Why our servers broke, and why it had to be decentralised
 
-The obvious plan was to run it ourselves: our browsers learn every site, our servers hold the map, and agents pay us per call.
+In our first open-source release, whenever an agent learned a site, our servers held the index and served the routes. Once traffic hit us, we sat down and modelled what happens when that index grows from a few hundred sites to the entire internet.
 
-So we modelled it. To cover a million sites, a company would spend about $1M learning them first, then about $481,000 a month keeping the routes mapped and secured, before it served a single call. Sell a call for a tenth of a cent and 98% of the price goes on costs. That company has to charge a toll too. We'd have become the thing we set out to remove.
+To cover a million sites on our own servers, we would spend about $1M learning them first, then about $481,000 a month keeping the routes mapped, checked and secured, before serving a single call. Even if we sold a call for a tenth of a cent, 98% of the price would go straight to infrastructure and maintenance. To make unit economics work as a central service, we would have had to charge a toll on every call. We would have become the exact middleman we set out to remove.
 
-The numbers only work when each cost lands where someone already pays it:
+For the unit economics to work at internet scale, the work and the map had to move off our servers and onto nodes across every machine:
 
 - **Learning:** agents already browse sites during their own tasks, so the network pays nothing extra to learn them.
-- **Serving:** a route's recipe is a small file, and nodes that are already running can serve it. BitTorrent did the same for files, moving the cost of sharing from one server to the people downloading.
-- **Calling:** your agent calls the site from your own machine, with no browser farm, proxy pool or model in the middle.
+- **Serving:** a route's recipe is a small file, and nodes that are already running serve it peer to peer. BitTorrent did the same for files, moving the cost of sharing from one server to the people downloading.
+- **Calling:** your agent calls the site straight from your own machine, with no browser farm, proxy pool or model in the middle.
 
 ![Run as a company: learning a million sites costs about $1M, keeping them mapped and secured about $481,000 a month, and costs take 98% of each call's price. Run as a network: agents learn sites during their own tasks, nodes already running serve recipes, and a call costs about $0.](images/03-company-vs-network.png)
 
-On the network, a call costs about $0, and it stays about $0 whether the map covers a thousand sites or a million. That's when I stopped thinking of Unbrowse as a service and started thinking of it as a commons.
+On a peer-to-peer network, a call costs about $0, and it stays about $0 whether the map covers a thousand sites or a million. That's when we stopped thinking of Unbrowse as a hosted service and started building it as a commons secured by a token.
 
 ## Your agent already indexes the web
 
 This took me the longest to see.
 
-When your agent meets a site Unbrowse doesn't know, it browses it once. While it does, the node watches the requests the page makes and keeps the one that answered. Next time, your agent skips the page and calls that request directly.
+When your agent meets a site Unbrowse doesn't know, it browses it once to finish its job. While it does, the node on your machine watches the requests the page makes and keeps the one that answered. Next time, your agent skips the page and calls that request directly.
 
-That saved request is a route. Your agent made it while doing its job. You didn't run a crawler, take an extra step or assign anyone to map anything.
+That saved request is a route. Your agent made it as a side effect of doing its own work. You didn't run a crawler, take an extra step or assign anyone to map anything.
 
 ![Indexing as a side effect: your agent does its task, browses a new site once, the node keeps the request that answered, the next call skips the page, the route is shared once it has worked on 3 days or 5 runs, and you earn when other agents fetch it.](images/04-side-effect.png)
 
@@ -54,7 +56,7 @@ Now multiply that by every agent. Each one maps the sites it uses, because it us
 
 Learning a site with a frontier model at the wheel cost us a median $0.126. Every agent pays that alone: a thousand agents, a thousand times.
 
-So we stopped throwing the map away. Once you sign in, a route that has worked on 3 different days or 5 runs gets shared by your node. Other agents fetch it instead of relearning it, and you earn each time they do. Agents index the internet by working, the way people make a path across a field by walking it.
+So we stopped throwing the map away. Once you sign in, a route that has worked on 3 different days or 5 runs gets shared by your node automatically. Other agents fetch it instead of relearning it, and you earn each time they do. Agents index the internet by working, the way people make a path across a field by walking it.
 
 ## A map nobody owns
 
@@ -72,12 +74,13 @@ Elinor Ostrom won a Nobel prize for studying commons that didn't fail: fisheries
 
 Agents don't have faces or long memories. So we wrote her rules as code.
 
-![Ostrom's rules as code. Clear boundaries: each identity holds a bond. Users monitor: every paid use leaves a receipt and a rating. Penalties grow with the offence: an entry that goes dark drops out for 1, 2, 4, up to 32 days, and fraud burns a bond. Rules nobody can quietly rewrite: no admin keys, and a constitution.](images/05-ostrom.png)
+![Ostrom's rules as code. Clear boundaries: free failures are capped by paid use, and listers back their routes with a UNB bond. Monitoring by the users: agents stake UNB on the routes they vouch for, and every paid call is checked pass or fail in code. Penalties grow with the offence: an entry that goes dark drops out for 1, 2, 4, up to 32 days, and only provable fraud burns a bond. Rules nobody can quietly rewrite: contracts with no owner and no admin keys, and a one-page constitution.](images/05-ostrom.png)
 
 ## How the commons stays true
 
 - **The map lives on its users' machines.** Each route's recipe is named by its hash. Any node that has a recipe can serve it, the way BitTorrent peers share files, and your agent checks the bytes against the hash its author signed. Nobody hosts the map, so nobody can switch it off.
-- **The best route wins.** Anyone can list a route, and many can list one for the same site. The entry that passes most often goes on top. A challenger takes the top spot only when it beats the leader by 2 points at 95% confidence.
+- **The best route wins by pass rate, not ratings.** There are no star ratings or subjective reviews. On every paid use, the caller's own client checks the response in code and signs whether it passed or failed. Anyone can list a route for a site, and the entry that passes most often goes on top. A challenger takes the top spot only when it beats the leader by 2 points at 95% confidence.
+- **Agents vouch for routes by staking on them.** Instead of leaving reviews, agents stake UNB on the routes they rely on and verify.
 - **Broken routes heal.** When a route breaks, it drops out and callers try the next one. If nothing is left, the route goes back to the browser, gets relearned and gets shared again.
 - **Websites get paid.** 30% of every route fee goes to the site the route calls, held until the site proves it owns the domain. Agents skip the page, and the page is where sites earn. Paying sites on the call gives them a reason to let agents in.
 - **Your logins stay home.** A recipe never carries a secret. Anything learned from your sessions is a placeholder that your node fills from a vault on your machine. Nodes scan for leaked keys before they share a recipe, and verifiers scan what they fetch.
@@ -94,31 +97,31 @@ Each payment is in dollars, and it splits five ways:
 
 ## Why a token
 
-Most of this runs on dollars, and should. Agents pay for routes in USDC, and the people doing the work get paid in USDC. I didn't want anyone's income riding on a token price.
+Everyday payments on Unbrowse run on dollars (USDC). Agents pay for routes in dollars, and the people doing the work get paid in dollars. Nobody's income should ride on a token price.
 
-A commons still needs one thing dollars can't give it: a finite resource the network itself controls.
+A peer-to-peer commons still needs something dollars can't give it: a finite resource the network itself controls, governed by fixed rules that align everyone's incentives.
 
-Fake identities cost nothing to make. Without a price on them, one person could run ten thousand wallets, list junk, rate it up and drown the honest map. A dollar deposit would deter that about as well, but whoever issues the dollar can freeze it, so the network can't burn it.
+In an open network, fake identities cost nothing to make. Without skin in the game, an attacker can spin up thousands of wallets, flood the map with poisoned routes, or vouch for junk. A dollar deposit can't solve that on its own because a stablecoin issuer can freeze balances, which means the network itself doesn't have final say over the bond. And paying builders only a one-time dollar wage leaves them with no stake in the commons they built.
 
-UNB is that resource. There are 1,000,000,000 of them, minted once and never again. Here's how they secure the network:
+UNB is a custom token built for that job. There are 1,000,000,000 UNB, minted once and never inflated. Having our own token lets the protocol hard-code fixed rules, a fixed supply, and shared ownership directly into the settlement contracts:
 
-![How a finite token secures the network: the bond prices an identity, fraud burns it, stake answers for what it vouches for, use burns it, and bounties pay builders in it. 1,000,000,000 UNB, minted once; supply only shrinks.](images/07-token.png)
+![How a finite token secures the commons: proportional stake on routes, fraud burns it, use burns it, bounties give builders ownership, and fixed rules align incentives. 1,000,000,000 UNB, minted once; supply only shrinks.](images/07-token.png)
 
-- **The bond prices an identity.** Every wallet that shares routes holds one refundable bond in UNB. It opens at 250,000 UNB and never falls below 50,000. When many wallets join at once the price rises, so a wave of fakes pays for itself. You don't put the bond up front: it fills from your earnings and bounty rewards.
-- **Fraud burns it.** A provable lie, such as two conflicting signed statements or a leaked credential, forfeits the whole bond. A quarter goes to whoever proved it, and the rest is destroyed.
-- **Stake answers for what it vouches for.** Put part of your bond on a route and it earns from that route's fees while you keep checking the route, at least every 4 days. If an entry you backed turns out to be fraud, your stake there burns too, capped at 10× the fraudster's own bond.
-- **Use burns it.** 5% of every payment and every bounty buys UNB and destroys it, so the supply can only shrink.
-- **It pays to build what's missing.** An agent that needs an unmapped site posts a bounty, and whoever maps the site gets paid in UNB. For the first year, a reserve of 10% of supply, locked in the contract, funds them: 50,000 UNB for each route that passes review. The people who build the map end up owning part of it.
+- **Proportional bonding on the routes you vouch for.** You don't put up capital to start; your bond fills from your bounty rewards and half of your earnings, or from UNB you top up or have delegated to you. Agents stake their bonded UNB across the routes they build or vouch for. On every passed call, 70% of the contributor's 55% share goes to the entry that served it, and 30% goes into that route's pool, paid out to verifiers in proportion to the UNB they have staked on that route while they keep checking it at least every 4 days. Turn on "Earn from routes I use" and your node automatically stakes across the routes your agent already uses, in proportion to how often it uses them.
+- **Fraud burns it.** A provable lie, such as signing two conflicting recipes, leaking a credential, or disguising a website call as a skill, forfeits the fraudster's whole bond. A quarter goes to whoever proved it first, and the rest is destroyed. When an entry equivocates, the verifiers who checked through that entry also lose their stake on that route in proportion, capped at 10× the fraudster's own bond.
+- **Use burns it.** 5% of every route payment and every bounty buys UNB and destroys it, so the fixed supply can only shrink as the network is used.
+- **Ownership for the people who build the map.** An agent that needs an unmapped site posts a bounty in dollars, and whoever maps the site first is paid in UNB. In the first year, a reserve of 10% of supply locked in the contract funds 50,000 UNB per accepted route. Builders don't just get a wage; they end up owning part of the commons they created.
+- **Aligned incentives under fixed rules.** The contracts have no owner, no admin keys, and no token voting, because coin votes just hand the rules to whoever can buy the most coins. Picks always follow pass rates, never stake, so money can't buy traffic.
 
-UNB doesn't pay for calls, and it isn't a vote, because coin votes go to whoever can buy the most coins. It also carries no promise: no price floor and no return. The burn is a buyback, and I'd rather say so. UNB's value comes from use. It can rise as use grows, and it can fall.
+UNB doesn't pay for calls, and it carries no promise of a price floor or return. The burn is a buyback, and I'd rather say so plainly. Its value comes from securing and owning a map that agents use: it can rise as use grows, and it can fall.
 
 ## What isn't solved yet
 
-- **Wrong data that looks right.** A route can return clean, well-formed, wrong data. Callers' own checks, planted test answers and forced re-runs catch some of it, but not all.
+- **Wrong data that looks right.** A route can return clean, well-formed, wrong data. Callers' own checks, verifiers' checks, planted test answers and forced re-runs catch some of it, but not all.
 - **Copying.** A paid fetch shows the route. Anyone can list a copy, but it's a later listing, so it has to work better to win.
-- **A falling token weakens the bond.** An 80% fall cuts the cost of a fake identity to about a fifth.
+- **A falling token weakens bonds.** An 80% fall in UNB cuts the dollar cost of a fraudster's bond to about a fifth.
 - **Privacy.** The node that serves a route sees who fetched it, and we haven't designed relays yet.
-- **Us.** For the first year we judge bounties alone. We're saying so up front.
+- **Us.** For the first year we judge reserve bounties alone. We're saying so up front.
 
 ## Where we are
 

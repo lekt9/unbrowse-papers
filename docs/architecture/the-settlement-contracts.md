@@ -2,7 +2,7 @@
 
 `unbrowse-settlement/`: the on-chain ledger that pays contributors and servers. The contract in the code today is **`LeanSettlement`**, the one the node embeds and deploys.
 
-> **Built versus design.** `LeanSettlement` (in `unbrowse-core`; Settlement v2 on its main branch since 1 November 2026) takes fees in **USDC** and splits them 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought as UNB and burned, with **one UNB bond per wallet** (floor 50,000 UNB, opening price 250,000 UNB). That split and the bond numbers match the protocol. Several protocol rules are not in the contract yet; they are listed at the end of this page. Where the code and the protocol spec disagree, the spec is the design and the code is what runs. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
+> **Built versus design.** `LeanSettlement` (in `unbrowse-core`; Settlement v2 on its main branch since 1 November 2026) takes fees in **USDC** and splits them 55% contributor, 30% website, 5% serving node, 5% platform and 5% bought as UNB and burned, with **proportional UNB bonding and staking on routes** (`RouteStakes` and `RoutePool`). Several protocol rules are not in the contract yet; they are listed at the end of this page. Where the code and the protocol spec disagree, the spec is the design and the code is what runs. Its money-sensitive arithmetic is machine-checked in Lean (`formal/` in the papers repo).
 
 > The repo also carries an older `Settlement.sol` (a Phase-1 design with epochs, a poster and a council). It is **superseded** by `LeanSettlement` and kept only for reference. Everything below describes `LeanSettlement`, which is what ships.
 
@@ -23,7 +23,7 @@ A wallet that lists routes has one bond in UNB, which may include UNB delegated 
 
 ## What it enforces, and what it doesn't
 
-The contract enforces what it can **see**: a credit moves only against a voucher the payer's agent signed, within the agent's cap and the payer's balance, and a claim needs a valid Merkle proof. It does **not** judge whether a route's *answer* was correct — no one re-runs calls on chain. Bad-but-well-formed data is caught off-chain by callers' checks and ratings.
+The contract enforces what it can **see**: a credit moves only against a voucher the payer's agent signed, within the agent's cap and the payer's balance, and a claim needs a valid Merkle proof. It does **not** judge whether a route's *answer* was correct — no one re-runs calls on chain. Bad-but-well-formed data is caught off-chain by callers' and verifiers' checks.
 
 ## No owner, immutable
 
