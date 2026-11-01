@@ -3823,3 +3823,21 @@ unbrowse-core #119 listed nine places where the docs promise what core doesn't y
    The contract items (1, 2, 3, 5, 6, and payees paying their own claim gas, R3.22) ship together in one new Settlement deployment, which peers move to by choice. The leak detector is built under §73.7. *(contract, client)*
 2. **The automatic agent key's cap is `agent.key_cap`, 5 USDC an epoch:** 100 fetches at `agent.max_fetch`. A stolen node spends at most that. The owner can raise it under Advanced. *(client)*
 3. **"Earn from routes I use" starts with a budget of 0** (`agent.auto_stake`), so turning it on asks the owner for a budget. The budget is stake at risk (R6.35), so the node never picks it. *(client)*
+
+### 76.2 What core #121 and #122 left open (owner, 1 November 2026; adopted)
+
+Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions open. The owner, 1 Nov 2026, on the recommendations given for all eleven: "i approve this".
+
+1. **A key the wallet granted may sign listings for the wallet's identity.** Several nodes under one wallet then list, serve and earn under the wallet's one ERC-8004 identity. The contract accepts a listing signed by a key that is authorised, unexpired and unrevoked when its first claim shows it. A fraud signed by a granted key is the wallet's (R6.15). *(contract)*
+2. **The wallet stakes, and a line paid from its deposit is its check,** whichever of its granted keys signed the voucher. A node verifying by use then checks for the wallet that pays. *(contract)*
+3. **Wallet grants keep their expiry** (30 days). The app asks the owner to renew in one step before a grant runs out, and never makes a grant that doesn't expire. *(client)*
+4. **The website's sign-in sends the node's agent grant in the same flow as the sign-in signature.** *(client)*
+5. **Failure counts stay payer-signed at launch.** A server refuses vouchers from a payer whose signed counts contradict the server's own receipts for that payer. A server isn't paid for a free failure, so it gains by refusing. *(client)*
+6. **`listEntry` is gone from the new deployment.** Every entry is credited from the signed listing its first claim shows. The old deployment keeps running for peers that don't move. *(contract)*
+7. **A skill that calls a website is fraud.** A skill is a listing that names no site, and its lines pay nothing to site escrow (R4.13). A proof that a skill's body, whose hash is its content identifier, sends a request to a website's domain forfeits the author's bond under R6.15, like a credential leak. *(contract)*
+8. **The reserve's root poster is run by the platform on Arc at launch, and takes leaves only from a sender with an ERC-8004 identity.** *(client)*
+9. **A gasless earner is paid by the payer's backstop claim,** up to about 1.5 epochs after the use. A server refuses new vouchers from a payer whose backstop claim is overdue, which also stops a modified payer skipping its failures past the cap. *(client)*
+10. **Changing a price without gas waits for listing versions** after launch.
+11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet.
+
+The money parts (items 1, 2, 6 and 7) go in the same new Settlement deployment as §76.1.

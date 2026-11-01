@@ -57,7 +57,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 ### 2.3 Listings
 
-**R2.14** A listing is a record signed by its contributor's key, carrying the route identifier, the content identifier of the body, the contributor's `agentId`, the version, the version it supersedes if any, and a commitment to its terms: description, response shape and price schedule (`Listing { routeId, contentId, agentId, version, terms, sig }`). A skill is listed the same way. (whitepaper §6, §17)
+**R2.14** A listing is a record signed by its contributor's key, or by an agent key the contributor's wallet granted (R1.20) that is authorised, unexpired and unrevoked when the listing's first claim shows it (spec §76.2 item 1), carrying the route identifier, the content identifier of the body, the contributor's `agentId`, the version, the version it supersedes if any, and a commitment to its terms: description, response shape and price schedule (`Listing { routeId, contentId, agentId, version, terms, sig }`). A skill is listed the same way, and names no site. *(contract)* (whitepaper §6, §17; spec §76.2 items 1 and 7)
 
 **R2.14a** A node shares by default from its owner's sign-in on (R2.8): it lists a route it learned once the route has proved itself, unless its owner opted out. In `used` mode, the default, a route is listed once it has passed on {{sharing.days:n}} different days or {{sharing.runs:n}} times, at most {{sharing.list_per_day:n}} listings a day. In `all` mode, which the owner opts in to, a route is listed after its first passed run, at most {{sharing.list_per_day_all:n}} a day. The owner MAY opt out for every route, for a site, or for one route. Turning sharing off delists nothing; delisting is a separate signed withdrawal (R2.16). The node tells its owner once, on first run, that it shares and how to stop. Nothing of the owner's session goes with a listing (R2.10). *(client)* (spec §70.1 item 3)
 
@@ -73,7 +73,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R2.19** A contributor's node posts a root holding its own listing's hash at first listing, before it spreads the listing, so no copy can precede it. Its write fee is repaid to the relayer from the node's first claim batch. A relayer MAY decline to wait for repayment. *(client)* (spec §38.2; whitepaper §6)
 
-**R2.20** The rewards reserve posts one root every {{listing.reserve_root_interval}}, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. (spec §38.2; Annex B)
+**R2.20** The rewards reserve posts one root every {{listing.reserve_root_interval}}, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. At launch the platform runs the reserve's poster on Arc, and it takes leaves only from a sender with an ERC-8004 identity. *(client)* (spec §38.2, §76.2 item 8; Annex B)
 
 **R2.21** An identical copy is the same entry, and only its first publisher sets its price. *(client)* (whitepaper §10)
 

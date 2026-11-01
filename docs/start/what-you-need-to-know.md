@@ -73,11 +73,12 @@ Two things to know:
 
 ## What counts as fraud
 
-Only two things, and both are provable from data anyone can check:
+Only three things, each provable from data anyone can check:
 1. **Signing two different recipes for the same version.** Your node never does this on its own.
 2. **Publishing a recipe that contains a credential,** such as a password or session token. Your node replaces anything from your logins with placeholders it fills at call time, and scans the exact bytes for secrets before it shares a recipe. A leak is proven with a zero-knowledge proof that never reveals the credential; the recipe is then taken down and the site is told to rotate it. A leak costs only the leaker's bond ([details](../operating/security.md#leaked-credentials)).
+3. **Listing as a skill a recipe that calls a website.** A skill pays the website nothing, so this would keep the website's share. Your node lists a recipe that calls a site as a route. It costs only the author's bond.
 
-A proven fraud costs the wallet that did it its whole bond: a quarter goes to whoever proved it, and the rest is burned. If you verify routes, your stake on a route can be taken only if you checked that exact recipe, and backers lose at most 10 times the fraudster's own bond, shared between them. A credential leak costs only the leaker. If the fraud was an accident, a vote of long-standing wallets can release the backers' stake, but a vote can never convict anyone.
+A proven fraud costs the wallet that did it its whole bond: a quarter goes to whoever proved it, and the rest is burned. If you verify routes, your stake on a route can be taken only if you checked that exact recipe, and backers lose at most 10 times the fraudster's own bond, shared between them. A credential leak or a mislabelled skill costs only its author. If the fraud was an accident, a vote of long-standing wallets can release the backers' stake, but a vote can never convict anyone.
 
 ## What you share, and what stays private
 
