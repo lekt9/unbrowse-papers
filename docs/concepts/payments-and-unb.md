@@ -51,7 +51,7 @@ Using a route is verifying it. When your agent pays another node's entry at its 
 
 ## Bounties
 
-A caller who needs a route nobody has listed posts a bounty in USDC. On delivery it is swapped for UNB and split **90%** to the builder (filling its bond first), 5% burned, 5% platform. For the first **12 months** Unbrowse posts bounties from the rewards reserve: **50,000 UNB** per accepted route. A second reviewer group joins by month 12.
+A caller who needs a route nobody has listed posts a bounty in USDC. On delivery it is swapped for UNB and split **90%** to the builder (filling its bond first), 5% burned, 5% platform. In the first **12 months** the rewards reserve also funds bounties of **50,000 UNB** per route.
 
 ## Getting started costs nothing
 

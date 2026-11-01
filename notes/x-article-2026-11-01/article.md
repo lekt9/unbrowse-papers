@@ -132,7 +132,6 @@ Both sides of the commons reward showing up early, for mechanical reasons writte
 - **Copying.** A paid fetch shows the route. Anyone can list a copy, but it's a later listing, so it has to work better to win.
 - **A falling token weakens bonds.** An 80% fall in UNB cuts the dollar cost of a fraudster's bond to about a fifth.
 - **Privacy.** The node that serves a route sees who fetched it, and we haven't designed relays yet.
-- **Us.** For the first year we judge reserve bounties alone. We're saying so up front.
 
 ## Where we are
 
