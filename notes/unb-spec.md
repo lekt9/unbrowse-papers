@@ -3723,7 +3723,7 @@ The owner: "use arc native contracts whenever possible to do our things so we do
 | Batching a wallet's writes | Multicall3From | Rebalancing stake across routes and collecting pools in one transaction, as the same sender |
 | UNB and its pool | UNB's live token and its existing public pool | A mainnet deploy refuses to create its own (the stand-ins are for devnets only) |
 
-Deploy addresses (owner, 1 November 2026): "create2 we will use the CA inside the env". Unbrowse doesn't use the CREATE2 factory. Each network's contract addresses are whatever its deploy produced, recorded in that network's file, which nodes and SDKs read. Testnet and mainnet addresses may differ. *(client)*
+Deploy addresses (owner, 1 November 2026): "create2 we will use the CA inside the env", and "its the CA we have". UNB is already live on Arc mainnet, so no contract needs a deterministic address. The mainnet deploy takes UNB's address, and its pool's, from the operator's environment (`UNBROWSE_ARC_MAINNET_UNB`, `UNBROWSE_ARC_MAINNET_POOL`, or `~/.unbrowse/networks/arc-mainnet.json`), never from the repo, and refuses a build whose shipped network file names either. Unbrowse's own contracts take whatever addresses their deploy produces, recorded in the network's file. The CREATE2 factory isn't used. *(client)*
 
 Proposed, for the owner:
 - **Verifier checks as ERC-8004 validation responses, and route ratings as reputation feedback.** This would let other agent ecosystems read Unbrowse's verification. Money would still follow Settlement only. It changes R1.16, which says the protocol doesn't use the Validation Registry.
