@@ -3861,3 +3861,12 @@ The owner, 1 Nov 2026, on a draft that priced a route fetch at about a cent: "no
 
 - **The node's listing price when the owner sets none.** Routes list by default from sign-in, so the node needs one. Candidates: match the lowest price among working entries for the same intent; or a fixed low start. The old value, 0.01 USDC, stands in core until the owner decides.
 - **An example for public copy, if any.** §3 (16 Oct) illustrated with $0.0001 a fetch, labelled. Whether to keep that example or give none.
+
+## 78. No ratings; proportional bonding on routes in the docs and X article (owner, 2026-11-01; adopted)
+
+The owner, 1 Nov 2026:
+1. "rating is wrong - each agent stakes the token on the routes they vouch for - theres no rating. fix the docs and fix the code and the article"
+2. "The bond prices an identity. Every wallet that shares routes holds one refundable bond in UNB. It opens at 250,000 UNB and never falls below 50,000. When many wallets join at once the price rises, so a wave of fakes pays for itself. You don't put the bond up front: it fills from your earnings and bounty rewards. this is also wrong - we need to update the docs that say this - reflect on stagings's new design on how bonding works - it proportion based"
+
+1. **There are no ratings.** Every paid use is checked in code by the caller's own client (status, host, schema, result) and signed pass or fail into its voucher (R3.17). Agents vouch for routes by staking UNB on them and keeping them checked (`stakeOn`, R6.24 to R6.29, R6.35), never by submitting ratings or ERC-8004 feedback. *(client, contract)*
+2. **Bonding is proportion-based on routes (§71, §73, §74).** Listing needs nothing up front: a wallet's refundable UNB bond fills from bounty rewards, 50% of payouts, top-ups or delegation, and the wallet stakes it across the routes it builds or vouches for. Each route's 30% verifier pool is shared in proportion to counted stake (`σ_{a,r} / Σ_r`) while the staker checks or serves the route at least every 4 epochs, and backing a fraudulent entry risks that route's stake in proportion, up to 10× the fraudster's own bond. Public copy and `docs/` state this proportional route-staking model rather than the old 250,000 / 50,000 UNB seat-capture identity bond.

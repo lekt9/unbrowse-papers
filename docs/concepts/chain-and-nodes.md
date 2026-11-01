@@ -150,7 +150,7 @@ Three things are fraud, and each is provable from data anyone can check: signing
 | Signed listings and recipes, passed node to node | One listing root an hour |
 | Vouchers and receipt lines, signed per call | Claimed lines, the fee split, the burn |
 | Checking a recipe's hash, scanning it for credentials | Bonds, stake, route pools, vesting |
-| Ratings and how routes perform | Fraud proofs and their penalties |
+| Pass rates and how routes perform | Fraud proofs and their penalties |
 
 A peer that runs an old or modified client can choose routes however it likes, but it can't move money except as the contract allows. That is why the money rules live in the contract and everything else lives in the node ([Decentralised by design](decentralised.md#peers-that-dont-all-update)).
 
