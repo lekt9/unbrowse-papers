@@ -3806,3 +3806,20 @@ The owner: "remove the sponsor and faucet".
    - the EIP-7702 delegate, whose only job was letting the sponsor pay. A wallet batches its own writes through Arc's Multicall3From (§75.4). *(client)*
 
 **As rules:** R9.17 to R9.20 are retired, and R0.6, R1.35, R11.1, R11.3 and the 12-annex onboarding text are updated. `onboarding.gas_per_signup`, `onboarding.daily_cap` and `onboarding.signups_per_address` are removed. The "Budgeted issuance" note in `formal/UnbEconomy.lean` stays as history.
+
+### 76.1 The code meets the docs; two client numbers (owner, 1 November 2026; adopted)
+
+unbrowse-core #119 listed nine places where the docs promise what core doesn't yet do. The owner, 1 Nov 2026, on closing all nine in the order proposed and on the two numbers: "go on yes".
+
+1. **Core closes all nine, in this order:**
+   1. listing without gas, through signed listings, reserve-posted roots and `showAndClaim` (§76 item 2);
+   2. the free-failure cap (R4.20 to R4.25);
+   3. `leave()`, so a bond comes back `claims.unbond` after the wallet stops listing;
+   4. a backup of the node's key;
+   5. the site escrow wait read from `escrow.wait`, not fixed at 14 days;
+   6. skill-call splits;
+   7. one wallet owning several nodes, each with its own agent key.
+
+   The contract items (1, 2, 3, 5, 6, and payees paying their own claim gas, R3.22) ship together in one new Settlement deployment, which peers move to by choice. The leak detector is built under §73.7. *(contract, client)*
+2. **The automatic agent key's cap is `agent.key_cap`, 5 USDC an epoch:** 100 fetches at `agent.max_fetch`. A stolen node spends at most that. The owner can raise it under Advanced. *(client)*
+3. **"Earn from routes I use" starts with a budget of 0** (`agent.auto_stake`), so turning it on asks the owner for a budget. The budget is stake at risk (R6.35), so the node never picks it. *(client)*

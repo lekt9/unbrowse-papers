@@ -89,7 +89,7 @@ A proven fraud costs the wallet that did it its whole bond: a quarter goes to wh
 
 ## Your account and keys
 
-Your account is your wallet: the one the app makes behind your email or Google sign-in, or one you bring. The app registers your Unbrowse identity and a capped spending key for your node when you sign in, and renews them for you. You never see or manage either. A stolen node can spend only up to its cap.
+Your account is your wallet: the one the app makes behind your email or Google sign-in, or one you bring. The app registers your Unbrowse identity and a capped spending key for your node when you sign in, and renews them for you. You never see or manage either. A stolen node can spend at most its cap: $5 a day unless you raise it.
 
 Keep your sign-in safe, and if you use the app's wallet, export a backup of its key.
 
