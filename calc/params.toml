@@ -22,7 +22,7 @@ launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV pl
 issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: no UNB minted after launch" }
 
 [fees]
-fee_usd        = { v = 0.01, cls = "DOCUMENTED", src = "Annex B: illustrative detail fee about $0.01 (Draft 50 used $0.0001)" }
+fee_usd        = { v = 0.01, cls = "DOCUMENTED", src = "model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001)" }
 split          = { v = "55/30/5/5/5", cls = "DOCUMENTED", alts = ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5", "60/30/5/5+5h"], src = "spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top)", was = "60/30/5/5 (Draft 56-58; 60/30/10 in Draft 51)" }
 skill_split_author = { v = 0.90, cls = "DOCUMENTED", src = "Annex B" }
 pool_fee       = { v = 0.04, cls = "DOCUMENTED", src = "Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026)", was = "0.005 (Draft 51)" }

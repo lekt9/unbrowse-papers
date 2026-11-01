@@ -33,8 +33,10 @@
   and a copier gets nothing; the reporter's share comes only from the
   fraudster's own bond, and the burn is everything forfeited less that share;
   proving one's own fraud loses at least `1 − ρ` of one's own bond, however
-  much is delegated to it; and a marked wallet and its delegators collect
-  nothing.
+  much is delegated to it; a marked wallet and its delegators collect nothing;
+  and a leaked-credential proof (§73.7) takes only the leaker's bond, marks
+  nobody, pays its share by the same commit rule, and after its takedown no
+  later line on the entry is paid.
 
   Check:  sh formal/run_mc.sh   (imports UnbPool; Lean 4 core only)
 -/
@@ -572,6 +574,57 @@ theorem mark_expires (since len now : Nat) (h : since + len ≤ now) :
     marked since len now = false := by
   unfold marked; simp only [decide_eq_false_iff_not]; omega
 
+/-! ## 6. Leaked credentials (R6.15(b), R6.36, R7.20) -/
+
+/-- A whole fraud proof: what the winning commitment is paid and what is burned.
+Backers answer only as R6.31 says; the share goes to the first valid
+commitment, or is burned when there is none (R6.16). -/
+def proofOutcome (p : Proof) (k ρ o d v : Nat) (retracted : Bool) (bs : List Backer)
+    (cs : List Commit) : Nat × Nat :=
+  fraudOutcome ρ o d v (takes k o p retracted bs).sum (winner cs).isSome
+
+/-- **A leak proof takes only the leaker's own bond**: what it pays and burns is
+exactly the leaker's bond, the UNB delegated to it and its vesting claims, and it
+marks nobody. -/
+theorem leak_takes_only_leaker (k ρ o d v : Nat) (r : Bool) (bs : List Backer)
+    (cs : List Commit) (h : ρ ≤ 10000) :
+    (proofOutcome .credential k ρ o d v r bs cs).1 +
+        (proofOutcome .credential k ρ o d v r bs cs).2 = o + d + v ∧
+      marks k o .credential r bs = [] := by
+  refine ⟨?_, credential_marks_nobody k o r bs⟩
+  unfold proofOutcome
+  rw [fraud_burn_conserves _ _ _ _ _ _ h, credential_takes_nothing]
+  rfl
+
+/-- **A leak's reporter share follows the same commit rule**: it is the share of the
+leaker's own bond when a valid commitment won, nothing otherwise, and the same as
+for an equivocation proof against the same wallet. -/
+theorem leak_share_same_commit_rule (k ρ o d v : Nat) (r r' : Bool) (bs bs' : List Backer)
+    (cs : List Commit) :
+    (proofOutcome .credential k ρ o d v r bs cs).1 =
+        (if (winner cs).isSome then reporterPay ρ o else 0) ∧
+      (proofOutcome .credential k ρ o d v r bs cs).1 =
+        (proofOutcome .equivocation k ρ o d v r' bs' cs).1 :=
+  ⟨rfl, rfl⟩
+
+/-- What a claimed line of price `p`, made in epoch `e`, pays on an entry taken
+down at epoch `t` (or never, `none`). -/
+def linePaid (takenDown : Option Nat) (e p : Nat) : Nat :=
+  match takenDown with
+  | some t => if t ≤ e then 0 else p
+  | none => p
+
+/-- **After a takedown, no later line on the entry is paid.** -/
+theorem takedown_pays_no_later_line (t : Nat) (ls : List (Nat × Nat))
+    (h : ∀ l ∈ ls, t ≤ l.1) : (ls.map (fun l => linePaid (some t) l.1 l.2)).sum = 0 := by
+  induction ls with
+  | nil => rfl
+  | cons l ls ih =>
+    have hl : t ≤ l.1 := h l (List.mem_cons_self ..)
+    have hr := ih (fun x hx => h x (List.mem_cons_of_mem _ hx))
+    simp only [List.map_cons, List.sum_cons, linePaid, hl, ite_true] at hr ⊢
+    omega
+
 end UnbVerify
 
 /-! ## Axioms used: Lean's standard ones only, never sorryAx -/
@@ -611,3 +664,6 @@ end UnbVerify
 #print axioms UnbVerify.marked_collects_nothing
 #print axioms UnbVerify.collect_conserves
 #print axioms UnbVerify.mark_expires
+#print axioms UnbVerify.leak_takes_only_leaker
+#print axioms UnbVerify.leak_share_same_commit_rule
+#print axioms UnbVerify.takedown_pays_no_later_line

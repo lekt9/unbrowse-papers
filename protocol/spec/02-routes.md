@@ -16,13 +16,13 @@
 
 **R2.1** A route entry is the record `e = (d, m, u, θ, a, v, h, j)`. The body that `h` commits to holds what the call needs beyond the mapping: header recipes, the response schema, extraction rules and derivations (R2.9). A route describes how to make a call; it is never a copy of a response. (A1; whitepaper §5)
 
-**R2.2** The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. (A1; whitepaper §5)
+**R2.2** The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. Anything the node learned from its owner's logins becomes a placeholder in the recipe, which the node fills from the vault on the owner's machine at call time. *(client)* (A1; whitepaper §5; spec §73.7 item 1)
 
 **R2.3** A route is identified by `id(e) = H(d ∥ m ∥ u ∥ σ)`. Calls to the same endpoint that return the same shape are one route, whatever parameters they use. Nobody owns a route: any number of entries, from any contributors, compete for one route identity. (A2; whitepaper §5)
 
 **R2.4** An entry is named by the content identifier of its body: the hash of the body with a short prefix naming the hash function. The same body always has the same identifier and any change gives a different one. An exact copy has the same identifier and is credited to the earliest listing (R2.18). A changed copy of a body competes as a new entry, listed later than the original. (whitepaper §5, §6, §10; spec §51.3)
 
-**R2.5** Which bytes the content identifier covers is OPEN (owner): the whitepaper names an entry by the hash of its body "normalised so that reordering or reformatting does not change it" (§5), and has clients check the body they are served against the same `h` (§6). The hash `H` of R2.3, the hash in the content identifier, and the normalisation are not specified. (whitepaper §5, §6)
+**R2.5** The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check the body they are served against it (R7.20), and leak proofs hash exactly those bytes (R6.15). *(contract, client)* (whitepaper §5, §6; spec §73.7 item 6)
 
 **R2.6** A version never changes once published. A fixed or changed route is a new entry with a new identifier. A contributor's new version of its own entry records the version it supersedes. Caches MAY keep a version indefinitely. (whitepaper §5, §6)
 
@@ -57,7 +57,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 ### 2.3 Listings
 
-**R2.14** A listing is a record signed by its contributor's key, carrying the route identifier, the content identifier of the body, the contributor's `agentId`, the version, the version it supersedes if any, and a commitment to its terms: description, response shape and price schedule (`Listing { routeId, contentId, agentId, version, terms, sig }`). A skill is listed the same way. (whitepaper §6, §17)
+**R2.14** A listing is a record signed by its contributor's key, or by an agent key the contributor's wallet granted (R1.20) that is authorised, unexpired and unrevoked when the listing's first claim shows it (spec §76.2 item 1), carrying the route identifier, the content identifier of the body, the contributor's `agentId`, the version, the version it supersedes if any, and a commitment to its terms: description, response shape and price schedule (`Listing { routeId, contentId, agentId, version, terms, sig }`). A skill is listed the same way, and names no site. *(contract)* (whitepaper §6, §17; spec §76.2 items 1 and 7)
 
 **R2.14a** A node shares by default from its owner's sign-in on (R2.8): it lists a route it learned once the route has proved itself, unless its owner opted out. In `used` mode, the default, a route is listed once it has passed on {{sharing.days:n}} different days or {{sharing.runs:n}} times, at most {{sharing.list_per_day:n}} listings a day. In `all` mode, which the owner opts in to, a route is listed after its first passed run, at most {{sharing.list_per_day_all:n}} a day. The owner MAY opt out for every route, for a site, or for one route. Turning sharing off delists nothing; delisting is a separate signed withdrawal (R2.16). The node tells its owner once, on first run, that it shares and how to stop. Nothing of the owner's session goes with a listing (R2.10). *(client)* (spec §70.1 item 3)
 
@@ -73,7 +73,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R2.19** A contributor's node posts a root holding its own listing's hash at first listing, before it spreads the listing, so no copy can precede it. Its write fee is repaid to the relayer from the node's first claim batch. A relayer MAY decline to wait for repayment. *(client)* (spec §38.2; whitepaper §6)
 
-**R2.20** The rewards reserve posts one root every {{listing.reserve_root_interval}}, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. (spec §38.2; Annex B)
+**R2.20** The rewards reserve posts one root every {{listing.reserve_root_interval}}, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. At launch the platform runs the reserve's poster on Arc, and it takes leaves only from a sender with an ERC-8004 identity. *(client)* (spec §38.2, §76.2 item 8; Annex B)
 
 **R2.21** An identical copy is the same entry, and only its first publisher sets its price. *(client)* (whitepaper §10)
 

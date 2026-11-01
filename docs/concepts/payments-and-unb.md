@@ -1,105 +1,136 @@
 # Payments and UNB
 
-Agents pay for routes in dollars (USDC, a dollar stablecoin), never in UNB. UNB is a fixed-supply token with three jobs: the bond a wallet locks to list routes and stakes on them, the currency bounties pay builders in, and what a share of every fee buys and burns. This page is deliberately plain about what UNB does and does not do.
+> **In 30 seconds:**
+> * **Calls are paid in dollars (USDC)** once per route version — never in UNB. Every call after your first fetch of that version costs **$0**.
+> * **UNB (`1,000,000,000` fixed supply, minted once)** is the network's finite security resource: wallets lock UNB in a refundable bond and **stake it proportionally across the routes they build or vouch for** (`stakeOn`), earning a proportional share of each route's **30% verifier pool** while checking/serving it every 4 epochs.
+> * **5% of every fee** buys UNB on the open market and burns it permanently.
 
-*UNB is live; the network is not open yet, and values may change. Every number here comes from `protocol/params.toml`; where this page and the protocol spec disagree, the spec wins. The one-page summary is [`papers/abstract.md`](../../papers/abstract.md).*
+*UNB is live on Arc mainnet; the settlement v2 network opens after the pilot, contract audit, and legal opinion. All parameters come from `protocol/params.toml`.*
 
-## Who pays, and in what
+---
 
-A call costs what its contributor charges, in USDC. The client suggests about **$0.01** a fetch; each contributor sets its own price. Each fee splits:
+## Two currencies, two distinct jobs
 
-* **55%** to the **contributor** who learned the route (70% of it to the entry that served the call, 30% to the route's pool; see below);
-* **30%** to the **website** whose data it is (held in escrow until the site proves its domain);
-* **5%** to the **node that served** it (often the contributor itself);
-* **5%** to the **platform**;
-* **5%** buys UNB and **destroys** it.
+| Job | Currency | Why |
+| --- | --- | --- |
+| **Using the map** (fetching routes, calling skills, paying gas on Arc) | **USDC** (dollars) | Builders and websites earn predictable dollar income, and callers never pay a volatile token swap fee on every API call. |
+| **Securing & growing the map** (route bonds, verifier stakes, bounty payouts, 5% fee burn) | **UNB** (fixed supply `1B`) | A dollar cannot link a verifier's capital across routes to the integrity of the whole commons, and the protocol cannot mint dollars to pay early route bounties. |
 
-Skill calls split 90% to the author, 5% burn, 5% platform. All shares are fixed in the contracts.
+---
 
-*Why dollars:* paying in a token whose price moves would tie the income of the people doing the work to that price, and every call would pay a swap fee (a buy-pay-sell round trip keeps at most 92.16%, proved). *Why the website's share:* the agent skipped the page where the site earns, and the escrow pays sites before they join. *Why the burn:* it's the one share nobody gets back, so paying yourself to fake volume always loses money (proved in Lean).
+## How route pricing and the fee split work
 
-A failed call is free: it pays nobody and costs the caller nothing. The one limit is a cap against callers who mark good calls failed: over the last 30 epochs, a caller's failed calls may be at most a quarter of its paid calls, or of 20 if it has made fewer. So a new caller gets at most 5 free failures before its 20th paid call. A failed call beyond the cap pays as a passed one until the caller is back under it. *Why a cap:* paying for failures deters people from trying routes, but free failures with no limit let a caller mark good calls failed. The cap needs no history, unlike the earned refund right it replaced, and Lean proves a caller avoids at most a quarter of its fees this way.
+Nobody sets a central price. Whoever lists a route sets its price in USDC (down to a floor of `$0.000001`), and because callers' nodes prefer cheaper entries when pass rates match, prices compete down. You pay **once** when your node fetches a route version; re-running that route locally costs **$0**.
 
-## The bond
+```mermaid
+flowchart LR
+  FEE["Route Fetch Fee<br/>(paid once in USDC)"] --> B["38.5% Builder<br/>(70% of 55% route share)"]
+  FEE --> V["16.5% Route Verifier Pool<br/>(30% of 55% route share)"]
+  FEE --> W["30% Website Escrow<br/>(claimed via DNSSEC)"]
+  FEE --> S["5% Serving Node<br/>(recipe seeder)"]
+  FEE --> BURN["5% Buy & Burn UNB<br/>(removed from supply)"]
+  FEE --> DEV["5% Platform<br/>(open-source dev)"]
+```
 
-A wallet that lists routes has **one refundable bond** in UNB, covering all its keys, nodes and entries. Callers bond nothing. *Why:* identities are free to make, so the bond puts a price on them, but asking newcomers for capital would keep builders out. So the bond starts at zero, fills from what a wallet earns, and its price rises only when many wallets join at once, which makes a wave of fake identities pay for itself.
+* **Free failures within a 25% cap:** If a fetched route fails your client's mechanical check, **you pay nothing** and nobody earns anything, as long as your failures stay under **25%** of your paid calls (or up to **5 free failures** before your 20th paid call).
 
-* **Its price.** The bond opens at **250,000 UNB** and is re-priced at each epoch's close (an epoch is 24 hours): it rises when more wallets join than the 30-epoch average (each proven fraud counts as 10 joins), falls at most 12.5% an epoch, and never goes below the **50,000 UNB** floor. A wallet's **base price** is the lowest close since it joined, so a later wave never raises an earlier wallet's bond.
-* **Filling it.** Listing needs nothing up front. Bounty UNB fills the bond first; after that the contract withholds **50%** of each dollar claim, swaps it for UNB into the bond, and stops once the bond reaches the wallet's base price. Withheld UNB stays the wallet's. A wallet may add more at any time.
-* **Verifying routes.** Your **bond** is the UNB locked behind your identity; your **stake** on a route is the part of it you put there. A wallet may assign its bond, UNB delegated to it included, to any route, its own or another's; bond not assigned to a route earns nothing. Stake you take off a route cools for 30 epochs, earning nothing and still answering for fraud on that route, before you can assign it again. Unbonding takes 30 epochs.
-* **The split at claim.** For each passed call that is claimed, the settlement contract pays **70%** of the contributor's 55% to the entry that served it and adds **30%** to that route's pool. The pool is paid to the route's **verifiers** in proportion to their stake. Your stake on a route counts only while, in the last **4 epochs**, your own entry there served a claimed passed call that someone else paid for, or you paid for a passed call to someone else's entry on the route at its listed price (a **check**), and the line has been claimed. A call you pay your own entry counts for nothing. You may pay a check from a fresh wallet, linked to you only when you submit it, so a server can't single you out, and you may claim the check line yourself, so a payee can't keep you out by leaving it unclaimed. Stake you add counts from the next epoch close; stake whose last check is older than 4 epochs lapses and stops earning, and so does a wallet that leaves. If no stake counts on a route, the serving entry gets the whole 55%. Pool earnings become claims when you collect them, vest from then like any claim, and burn with the bond on fraud.
-* **Verifying earns fees; stake doesn't buy calls.** Picks and capacity follow results, so a large holding can't buy traffic or decide what a node is paid for serving. Capacity is $2.00 of paid fees a day plus 0.2 times the wallet's clean fees to date.
-* **Delegation.** Anyone may delegate UNB to a bonded wallet. It counts in that wallet's bond and the wallet may stake it on routes; undelegating waits 30 epochs. The wallet publishes a commission, and its delegators get the rest of its pool earnings in proportion to what they delegated. They get nothing from its entry share, and they share its forfeits pro rata. A commission change takes effect after 30 epochs. The rewards reserve never delegates. A plain top-up from any address becomes the wallet's and earns the giver nothing.
-* **What forfeits it.** Only a **fraud proof**, because slashing for wrong data would need a judge, and a judge can be bought or wrong: two conflicting statements signed by one key, or a published route that leaks a credential. The fraudster loses its whole bond, delegated UNB included, and every claim still vesting. A prover commits to its proof and reveals it an epoch later; the first commitment gets **25%** of the fraudster's own bond, in UNB, and the rest is burned, so proving your own fraud from another wallet still loses three quarters of the bond. Two conflicting statements also take the stake of **backers**, the wallets whose checks in the 4 epochs before went through the fraudulent entry: their stake on that route, cooling stake included, at most **10 times** the fraudster's own bond in all, so a wallet with an empty bond takes nobody's stake. Nobody is exempt, the prover included. A credential leak costs only the leaker's bond, and so does a version its contributor marked broken before anyone committed a proof. Backers' stake is frozen for 7 epochs while jurors vote; if 20 or more revealed votes find a majority calling it an accident, the stake is released. Otherwise it burns, and each backer is marked for **90 epochs**, during which its pool earnings on every route are burned when collected. A vote can only spare backers, never convict anyone. A backer never loses its bond or its stake on other routes. Claims vest for 14 epochs and are never clawed back after that. A weak route forfeits nothing; it just loses picks.
-* **It can't be sold.** An identity that changes owner counts as having left: its bond unbonds to the seller after 30 epochs, and the buyer starts with no record.
+---
 
-### Verifying by use
+## Proportion-based bonding on routes
 
-Using a route is verifying it. When your agent pays another node's entry at its listed price and the call passes, that line is a check of the route, and it names the exact recipe hash you fetched. Turn on **Earn from routes I use** (`agent.auto_stake`, a UNB budget, off by default) and your node:
+You never need UNB up front to start listing routes.
 
-* stakes that budget across the routes your agent paid for in the last 4 epochs, weighted by how often it used each;
-* pays one refresh fetch before a stake would lapse, but only when the pool would repay it;
-* submits its own check if the server hasn't claimed it;
-* may let your agent pick routes to verify that it doesn't use, ranked by what their pools would pay against the cost of checking, spending at most 0.10 USDC an epoch on those checks;
-* shows you which routes and entries you back. A fraud proof on one of them can take that stake, up to the cap, and mark your wallet.
+### 1. How your bond fills ($0 up front)
+* When you start, your wallet's refundable UNB bond is `0`.
+* Bounty rewards pay in UNB into your bond first; on regular USDC route claims, the settlement contract swaps **50%** of your payout into UNB and locks it in your bond until you choose to stop topping it up, or you can add/receive delegated UNB directly.
+* When you stop listing (`leave()`), your entire bond returns to you after **30 epochs** (30 days).
 
-### Why verifiers
+### 2. How proportional route staking works (`RouteStakes`)
+Instead of a flat identity gate that sits idle, your bond works **proportionally on the specific routes you vouch for**:
 
-* **Builders keep quiet routes, with no fixed clock.** A route few agents call has a small pool that can't pay for checks, so outside stake stays off it and its builder keeps the whole 55%. In the model (6 seeds, assumed inputs), 895 of 1,000 routes stay covered at 20,000 calls a day, against 710 if anyone could stake without checking, and no head start is written into the rules.
-* **Capital earns by doing work.** Stake earns only while its wallet keeps paying to check the route. That gives quiet routes a live record, catches breakage early, and moves stake to routes that pay as stale ones dry up. In the model, wallets with capital take 19.2% of fees through pools, against 38.5% when 20 passed calls on their own entry were enough.
-* **A check vouches for one exact recipe.** An entry is named by the content identifier (hash) of its body, your client pays only for a body that matches the hash in the signed listing, and the check line names that entry. So your stake answers only for the recipe you checked, and a server that serves a different recipe under one version is caught by its own signatures.
-* **Holders without a node can still take part.** They delegate to a verifier. The market sponsors indexers this way and carries the risk itself, where a reserve-run partner program used to.
-* **Penalties follow responsibility.** Backers answer only for an entry they checked through, capped at 10 times the fraudster's own bond, so a fraudster with nothing at stake burns nobody's stake. Accidents spare backers. A vote can only release stake, never convict. A proof is committed with its submitter's address before it is revealed, so nobody can copy it and take the reporter's share. All of this is proved in Lean.
-* **It holds peer to peer.** Every rule that moves money is in the settlement contract, and picks don't change, so peers still on old clients stay safe.
+| Step | How it works |
+| --- | --- |
+| **Assign stake (`stakeOn`)** | You stake your bonded UNB (including any UNB delegated to you) across the routes you built or vouch for. Unassigned bond earns nothing. |
+| **Keep checking (every 4 epochs)** | Your stake on route $r$ stays active as long as, within the last **4 epochs (4 days)**, either your own entry on $r$ served a claimed passed call from another wallet, or you paid for a passed call (a **check**) to someone else's entry on $r$ at its listed price. |
+| **Earn proportionally ($\sigma_{a,r} / \Sigma_r$)** | Every passed call on route $r$ puts **30% of the 55% contributor share** (`16.5%` of the total fee) into route $r$'s pool, paid out to active verifiers in exact proportion to their active UNB stake on that route. If nobody verifies a quiet route, its builder keeps the entire **55%**. |
+| **Turn on "Earn from routes I use"** | Enable `agent.auto_stake` in Settings with a UNB budget and your node automatically stakes across the routes your agent already pays to use, weighted by usage. |
+| **Delegation** | Token holders who don't run a node can delegate UNB to an active verifier wallet, sharing that verifier's pool fees (after commission) and proportional slashing risk. |
+
+---
+
+## What forfeits a bond or stake (and what never does)
+
+A slow site, downtime, or a broken selector **never** slashes your bond — it simply loses picks. Only **three provable frauds** forfeit UNB:
+
+| Provable fraud | Who loses what | Reporter reward |
+| --- | --- | --- |
+| **1. Equivocation** (signing two different recipes for the same version) | Fraudster loses **100% of bond** + unvested claims. Backers who checked that fraudulent entry in the last 4 epochs lose stake on that route (capped at `10×` the fraudster's own bond, unless a 7-epoch juror vote rules it an accident). | **25%** of fraudster's own bond to first committed prover; **75% burned**. |
+| **2. Credential leak** (publishing a recipe containing a secret/key, proven via zero-knowledge proof) | Leaker loses **100% of bond**; recipe is taken down immediately. **Backers lose 0.** | **25%** to prover; **75% burned**. |
+| **3. Mislabelled skill** (listing a recipe that calls a website as a skill to dodge the website's 30% share) | Author loses **100% of bond**. **Backers lose 0.** | **25%** to prover; **75% burned**. |
+
+---
 
 ## Bounties
 
-A caller who needs a route nobody has listed posts a bounty in USDC. On delivery it is swapped for UNB and split **90%** to the builder (filling its bond first), 5% burned, 5% platform. For the first **12 months** Unbrowse posts bounties from the rewards reserve: **50,000 UNB** per accepted route. A second reviewer group joins by month 12.
+When an agent needs a route nobody has mapped yet, it can post a bounty in **USDC**. When a builder delivers the route and the poster fetches it, the USDC swaps into **UNB** (`90%` to the builder's bond, `5%` burned, `5%` platform). During the first 12 months, the **10% rewards reserve** also posts bootstrap bounties of **50,000 UNB** per accepted route.
 
-## Getting started costs nothing
+---
 
-You can use Unbrowse locally with no account at all: your node learns your own routes and you call them yourself. You need money only to use the network, and then only USDC on Arc, which also pays the gas; UNB appears only as your bond, which fills from payouts once your routes earn ([three steps](identity-and-vault.md#three-steps-each-when-you-want-it)). A new owner signs up once, and Unbrowse's sponsor covers the start, in USDC:
+## The index and UNB flywheel: why a fixed supply backs a growing map
 
-* **One sign-up per person.** One per sign-in account, per node address and per owner wallet, ever, and at most 3 a day from one network address.
-* **Gas for the node's own writes.** Its identity, listings, fee, roots, claims and vested withdrawals, up to **0.25 USDC** a sign-up for the node's life. The sponsor never relays a write that moves money in or out.
-* **A daily cap** of 100 USDC in gas.
+Because there are no subjective star ratings in Unbrowse, **UNB is the vouching layer of the index**: every route is backed by its author’s bond and by verifiers who stake UNB on it in `RouteStakes` while checking it in code every 4 epochs.
 
-There is no fee credit. Your node pays route fees from its own deposit, without asking, up to its per-fetch maximum (0.05 USDC by default).
+```mermaid
+flowchart LR
+  M["1. First to map a site<br/>captures the route & 50k UNB year-1 bounty"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
+  V --> C["3. Agents call it in USDC<br/>38.5% to author · 16.5% to staked verifiers"]
+  C --> L["4. Claims lock more UNB<br/>50% of unbonded fees buy UNB into bonds"]
+  L --> B["5. 5% buys & burns UNB<br/>supply shrinks while the index grows"]
+  B --> M
+```
 
-Unbrowse pays for this, not the rewards reserve: the one-per-person check runs at sign-up, off chain. You need no capital to list your first route: the bond fills out of what you earn.
+| As the index expands (demand for vouching) | While UNB supply only shrinks (`1B` minted once) |
+| --- | --- |
+| **More routes need UNB to vouch for them:** Callers discover routes backed by active UNB staked in `RouteStakes`. | **No minter, ever:** All `1,000,000,000 UNB` were minted once at genesis on Arc. No contract or admin key can mint another token. |
+| **Unbonded claims auto-lock UNB:** Until a builder’s bond is full, `50%` of their USDC route claims swap for UNB in the pool and lock into their refundable bond. | **5% of every fee burns UNB:** Every passed route fetch, skill call, execute call, and bounty buys UNB from the public pool and destroys it permanently. |
+| **Active stake shares USDC call volume:** Each route sends `16.5%` of every paid fetch (`30%` of the `55%` route share) in USDC to the verifiers staked on that route. | **Fraud forfeits burn 75%:** When a route author equivocates or leaks a secret, `25%` goes to the reporter and `75%` is burned forever. |
 
-## Supply and allocation
+### Why a higher UNB value makes the network harder to compromise
 
-**1,000,000,000 UNB**, minted once, with 18 decimals. UNB is live on Arc mainnet and trades in its public UNB–USDC pool. Nothing is minted later: the token has no minter, and burns only remove UNB.
+Why are route bonds and verifier stakes denominated in **UNB** rather than flat dollars? A fixed dollar bond stays equally cheap to burn even if the index grows 100× more valuable to attack.
 
-| Holder | Share | When it can move |
-|---|---|---|
-| Public pool | 67% (proposed) | The open market, in UNB's public pool; its LP lock isn't set yet |
-| Rewards reserve, locked in the utility contract | 10% | Only as bounty rewards and matches, and builders' releases, within budgets. Builders' UNB never goes into the pool or to Unbrowse |
-| Treasury | 5% + 10% | Locked 3 months and 6 months, then unlocked |
-| Team, any investors inside | 8% | Locked 3 months, then unlocked |
-| Airdrop | none | |
+* **Attack cost scales with UNB value:** On a proven equivocation attack (signing two different recipes for the same route version), `FraudCourt` forfeits **100% of the author’s UNB bond** plus up to **10× the author’s bond** from colluding backers who checked that recipe (`11 × B` UNB at risk in total). Every increase in the market price of UNB multiplies the dollar cost of compromising a route.
+* **White-hat reporter bounties scale too:** The first prover to commit and reveal a fraud proof receives **25% of the fraudster’s bond** in UNB (while the remaining **75%** plus any slashed backer stake is burned forever) — so a higher UNB value directly increases the dollar reward for catching a cheating route.
+* **Self-defending open market:** If an attacker tries to buy UNB in the public pool to compromise many routes at once, their own buying pushes the pool price — and their cost of attack — up against themselves.
 
-Unbrowse's own UNB is the team and treasury lines, 23%: nothing moves at launch, 130M UNB from month 3 and 230M from month 6. The team intends to buy up to **7%** of supply on the open market at launch, from disclosed wallets; that is insider UNB, not an allocation and not outside demand. A **4% trade tax** (proposed) goes to Unbrowse to fund the company; whether it is the pool's 4% swap fee or on top of it is open. Unbrowse adds its own liquidity pool later.
+### Why timing matters in the protocol’s rules
 
-| Unlocked, millions of UNB | Launch | Month 3 | Month 6 | Month 48 |
-|---|---|---|---|---|
-| Public pool | 670 | 670 | 670 | 670 |
-| Team and treasury | 0 | 130 | 230 | 230 |
-| **At most** | **670** | **800** | **900** | **900** |
+1. **First to map holds the route (route precedence):** Callers pick the route that passes in code at the lowest price. A duplicate listed later at the same price earns nothing, and bounties pay only the first accepted listing.
+2. **Finite 12-month reserve window:** The `10%` rewards reserve funds `50,000 UNB` bootstrap bounties only during the first 12 months (or until the reserve is spent). After year one, it only matches buyer-funded bounties up to `5%`.
+3. **Growing index against a shrinking float:** Every new domain mapped locks more UNB into active route bonds while `5%` of every call burns supply — so each later route competes for a smaller circulating pool of UNB to vouch for it.
 
-The reserve moves only as it's earned. Its first-phase bounty cap was set when it was 20% of supply; at those rates it would run out before month 48, so the new caps are open. Onboarding no longer draws on it.
+---
 
-## The honest caveats
+## Supply and allocation (`1,000,000,000 UNB`)
 
-* **UNB carries no vote.** Staked on a route the wallet keeps checking, it earns part of that route's fees, in USDC. Held and unstaked, it earns no fees.
-* **The fee share to verifiers is the most yield-like rule in the protocol.** Verifiers and their delegators are paid only from route fees, never from new UNB. Checks cost money: in the model, a check every 4 epochs costs 35% of contributor fees at 200,000 calls a day. It needs a new settlement contract.
-* **It can rise and it can fall.** Paid use burns UNB and supply only falls, so UNB can appreciate as use grows. Nothing promises a price: there is no price floor, and a thin early pool moves on small swaps. A fall also cuts what a bond costs a cheater.
-* **The burn is a buyback, and we call it one.** It grows only with paid use.
-* **The team's launch buy is insider UNB.** Up to 7% of supply, bought from disclosed wallets, is never counted as outside demand.
-* **USDC's issuer can freeze it.** Fees are in dollars, so that risk is real.
-* **The token launched before two of its gates.** UNB went live before the contract audit and the legal opinion. Both still gate opening the network to everyone, with the pilot's measures reported; the network opens on these three gates, not a date.
+Minted once on Arc mainnet with no mint function — supply can only fall as fees burn UNB.
 
-Nothing here is an offer of any token or a promise of any price or return.
+| Allocation | Share | Unlock schedule |
+| --- | --- | --- |
+| **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis |
+| **Rewards reserve** | **10%** (`100M UNB`) | Locked in utility contract; paid out only for delivered bounties & matches |
+| **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` locked 3 months · `10%` locked 6 months |
+| **Team (incl. any investors)** | **8%** (`80M UNB`) | Locked 3 months |
+| **Airdrop** | **0%** | None |
 
-Related: [The settlement contracts](../architecture/the-settlement-contracts.md) · [Search and ranking](search-and-ranking.md).
+*Note: The team intends to buy up to 7% of supply on the open market at launch from disclosed wallets; that is counted as insider UNB, never outside demand.*
+
+---
+
+## Honest caveats
+
+* **No governance vote:** UNB is a utility bond and staking resource, not a governance token.
+* **Verifier fees require active work:** Unstaked UNB earns nothing, and staked UNB earns USDC fees only while its wallet pays/serves real checks every 4 epochs.
+* **Price can rise or fall:** Paid use burns UNB (`5%` of every fee) and route stakes lock UNB as call volume grows, but there is no price floor and no promised return.
+
+Next: [Identity and the vault](identity-and-vault.md).

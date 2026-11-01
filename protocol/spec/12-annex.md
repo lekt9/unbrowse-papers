@@ -32,7 +32,7 @@ On 24 October 2026 the owner decided the company takes a flat share of all UNB t
 
 ### C.4 Onboarding at the alternative budget (retired 31 October 2026)
 
-Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. The sponsor's limits are in R9.18 to R9.21.
+Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. Spec §76 then removed the sponsor too (R9.17 to R9.20), so there is no onboarding to budget.
 
 ### C.5 Open since the token went live (spec §70.4)
 

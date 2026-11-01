@@ -6,6 +6,7 @@
 
 * [Why Unbrowse](concepts/why-unbrowse.md)
 * [How it works](concepts/how-it-works.md)
+* [How the chain and the nodes work together](concepts/chain-and-nodes.md)
 * [Three parties, one node](concepts/the-node.md)
 * [Routes and the map](concepts/routes-and-registry.md)
 * [Search and ranking](concepts/search-and-ranking.md)
@@ -16,6 +17,7 @@
 
 ## Start
 
+* [What you need to know](start/what-you-need-to-know.md)
 * [Install](start/install.md)
 * [Your first call](start/your-first-call.md)
 * [The app](start/the-app.md)

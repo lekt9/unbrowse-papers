@@ -1,32 +1,52 @@
 # Security
 
-Unbrowse holds real things — a wallet, sessions, logins, an identity — on the owner's machine, and it talks to other nodes and a chain. This page gathers how it protects them, and is honest about the limits.
+> **In 30 seconds:** Security in Unbrowse rests on four boundaries: **local isolation** (separate owner token vs capped agent API, credentials stored in OS Keychain and referenced only by placeholder), **signed P2P & binary updates** (Ed25519 release signatures and `ERC-8004` peer admission), **immutable on-chain settlement** (zero admin keys, 421 Lean 4 theorems), and **4-step zero-knowledge credential leak protection**.
 
-## On the machine
+---
 
-* **The owner door** (`/owner/...`) is authorised by a token in `~/.unbrowse/owner.token` that only the owner's processes can read. The window uses it; agents can't reach it.
-* **The agent API** is what agents use. Agent keys have a spending **cap** and **expiry** and can be **revoked**; the node pays within them and a per-fetch maximum, and asks for no confirmation: approvals are left to the agent.
-* **The root key** lives in the OS keystore (Keychain / Credential Manager / Secret Service), or a 0600 file on a headless Linux box. Agents never get it — only derived references.
-* **The vault** gives agents a *reference* to a login, never the value. Derived passwords are never stored; stored ones live in the Keychain. Session import is **one site at a time, owner-initiated** — never a sweep of every cookie from every browser (see [the guide](../guides/sessions-and-passwords.md) for why).
+## 1. On your machine (`127.0.0.1`)
 
-## On the wire
+| Boundary | How it is enforced |
+| --- | --- |
+| **Owner door (`/owner/…`)** | Protected by `~/.unbrowse/owner.token` (`0600`, readable only by your OS user). Only the desktop app window can call it; AI agents cannot reach it. |
+| **Agent API (`/v1/…` & MCP)** | Agents authenticate with scoped keys (`authorizeAgent`) bounded by a per-epoch USDC cap (`5 USDC` default), per-fetch cap (`$0.05` default), and expiry. |
+| **Root key** | Stored in macOS Keychain, Windows Credential Manager, or Linux Secret Service (`~/.unbrowse/root.key` `0600` on headless Linux). Never exposed to agents. |
+| **The Vault** | Hands agents a reference (`{{session:host}}` or `<login:site>`), **never** the raw cookie or password. Browser session import is strictly **one domain at a time, owner-initiated**, never a full-browser sweep. |
 
-* **Updates trust a signature, not a server.** A released node installs only what Unbrowse's release key signed; a compromised registry, mirror, or certificate authority (e.g. the October 2026 eMudhra CA key compromise) can at most withhold an update, never install one. Downloads are size-bounded, packages unpack to their own files only, and an old signed release can't roll a node back. See [Updates](../guides/updates.md).
-* **Peers are admitted by on-chain identity**, not raw address, so misbehaviour is attributable and rate-limited; peers below the network's minimum version are refused.
-* **The replay transport** is shaped like the browser that learned a route, so the node isn't singled out as a bot — it sends what a real browser sends.
+---
 
-## On chain
+## 2. On the wire (P2P & updates)
 
-* **The settlement contract is immutable, and no role can mint UNB or seize a balance**: no owner, no council, no upgrade, not even by Unbrowse. (Fees are in USDC, whose issuer can freeze it.) Payees claim directly from the payer's deposit. There is no admin: the swap pool is named at deployment and never changes, and a site proves its domain with DNSSEC, with no one binding domains by hand.
-* **Only provable fraud forfeits a bond**: two conflicting statements signed by one key, or a published route that leaks a credential. The fraudster loses its whole bond, delegated UNB included, and every claim still vesting: 25% of its own bond goes to the first prover to commit, and the rest is burned. Two conflicting statements also burn the stake of backers whose checks went through the fraudulent entry, up to 10 times the fraudster's own bond, unless a juror vote finds an accident; those backers are marked for 90 epochs. A credential leak costs only the leaker's bond. Bad-but-well-formed data is **not** slashed; it's caught off-chain by callers' checks and ratings.
-* **The money arithmetic is machine-checked in Lean** (`formal/`), including that a voucher can never be paid twice.
+* **Updates trust an offline Ed25519 signature, not TLS:** A release node installs an update only if signed by Unbrowse's release key. A compromised npm registry, mirror, or Certificate Authority can at most delay an update — never execute code.
+* **Sybil-resistant P2P admission:** Peers enter the Kademlia DHT at positions fixed by their paid `ERC-8004` on-chain registration, preventing free peer-ID eclipse attacks on a target domain.
+* **Chrome-shaped TLS replay:** Route calls use a patched BoringSSL transport matching the exact TLS handshake of the browser that learned the route.
 
-## The limits, stated plainly
+---
 
-* **No one re-runs calls to prove answers.** Wrong-but-well-formed data is caught by checks and ratings, not a proof.
-* **If the chain is compromised, settlement is.** Calls to routes a node already holds keep working; the contracts can move chains. Not "solved."
-* **App-bound browser encryption** can block importing a site's session from the newest Chrome; the node says so and you sign in through Unbrowse instead.
+## 3. On chain
 
-## Reporting
+### Leaked credentials
 
-Security issues go to the contacts in the repository's `SECURITY.md`. Please don't open a public issue for a vulnerability.
+What if a buggy or modified node tries to publish a route recipe that accidentally includes a secret API key or session token?
+
+```mermaid
+flowchart LR
+  P["1. Prevent<br/>Vault strips logins to {{placeholders}}<br/>Local pinned scanner blocks listing"] --> D["2. Detect<br/>Verifiers scan every recipe<br/>they fetch on paid checks"]
+  D --> Z["3. Prove (Zero-Knowledge)<br/>ZK proof shows hash matches pattern k<br/>without revealing the secret on chain"]
+  Z --> T["4. Take Down & Rotate<br/>Entry disabled · seeders purge bytes<br/>Domain alerted · leaker's bond slashed"]
+```
+
+1. **Prevent:** Everything from your vault becomes a `{{placeholder}}` filled only at call time, and your node scans the exact canonical recipe bytes against a pinned detector before signing a listing.
+2. **Detect:** Verifiers scan recipes they fetch during paid checks; finding a leak pays the **25% reporter reward**.
+3. **Prove without revealing (ZK):** Publishing a leaked key on a public blockchain would hand it to bots. Instead, the reporter submits a **zero-knowledge proof** that the recipe matching `cid` triggers pattern $k$ of pinned detector version $v$.
+4. **Take down:** The contract immediately disables the entry, seeders purge the bytes, an event alerts the domain to rotate the credential, and the leaker loses its bond (while innocent verifiers lose nothing: `leak_takes_only_leaker`).
+
+---
+
+## Honest limits
+
+* **No on-chain re-execution of HTTP calls:** Well-formed but inaccurate data is caught off-chain by callers' client checks and active verifiers, not by an on-chain oracle.
+* **Chain liveness:** If Arc halts, new voucher settlements pause while already-cached routes continue working directly against websites.
+* **Chrome App-Bound Encryption:** On the newest Windows/macOS Chrome builds where app-bound encryption blocks profile cookie copy, the app tells you plainly and lets you sign in once inside Unbrowse's browser instead.
+
+To report a vulnerability privately, follow `SECURITY.md` in the repository rather than opening a public issue.

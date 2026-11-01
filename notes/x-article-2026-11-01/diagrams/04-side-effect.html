@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.grp { display: grid; grid-template-columns: 1fr 150px; gap: 18px; }
+.grp + .grp { margin-top: 14px; }
+.steps { position: relative; }
+.st { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: start; padding: 0 0 18px; position: relative; }
+.st::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line-2); }
+.grp.net .st:last-child::before { display: none; }
+.dot { width: 44px; height: 44px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 500 18px var(--mono); background: var(--paper); border: 1.5px solid var(--line-2); color: var(--ink); }
+.net .dot { background: var(--blue); border-color: var(--blue); color: #fff; }
+.st b { display: block; font: 500 21px/1.2 var(--display); letter-spacing: -.02em; margin-top: 2px; }
+.st span { display: block; font-size: 16px; color: var(--fg2); margin-top: 3px; }
+.tag { border-left: 3px solid var(--line-2); padding: 4px 0 4px 14px; font: 500 12px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg2); align-self: stretch; display: flex; align-items: center; }
+.net .tag { border-color: var(--blue); color: var(--blue); }
+</style></head><body>
+<div class="frame">
+  <div class="kicker">Indexing as a side effect</div>
+  <h1>Your agent maps the web<br><span class="b">while it works.</span></h1>
+  <div class="grp">
+    <div class="steps">
+      <div class="st"><div class="dot">1</div><div><b>Your agent does its task</b><span>Check a price, book a table, post an update.</span></div></div>
+      <div class="st"><div class="dot">2</div><div><b>It meets a site it doesn't know</b><span>It browses the site once.</span></div></div>
+      <div class="st"><div class="dot">3</div><div><b>The node keeps the request that answered</b><span>That saved request is a route.</span></div></div>
+      <div class="st"><div class="dot">4</div><div><b>Next time, it skips the page</b><span>One call to the site's own API.</span></div></div>
+    </div>
+    <div class="tag">What your agent already does</div>
+  </div>
+  <div class="grp net">
+    <div class="steps">
+      <div class="st"><div class="dot">5</div><div><b>The route is shared</b><span>Once you sign in, after it works on 3 different days or 5 runs.</span></div></div>
+      <div class="st"><div class="dot">6</div><div><b>Other agents fetch it, and you earn</b><span>Nobody relearns the site.</span></div></div>
+    </div>
+    <div class="tag">What the network adds</div>
+  </div>
+  <div class="foot with-brand">No crawler and no extra step: the map is a by-product of agents doing their own work.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>

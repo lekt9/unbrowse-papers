@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.r { display: grid; grid-template-columns: 210px 1fr; gap: 20px; padding: 16px 0 16px 18px; border-bottom: 1px solid var(--line); position: relative; }
+.r::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 5px; border-radius: 2px; }
+.r.l1::before { background: var(--line-2); } .r.l2::before { background: var(--field); } .r.l3::before { background: var(--blue); } .r.l4::before { background: var(--ink); }
+.r .a { font: 500 20px/1.2 var(--display); letter-spacing: -.02em; }
+.r .a small { display: block; font: 400 14px/1.4 var(--sans); color: var(--fg2); letter-spacing: 0; margin-top: 4px; }
+.r .c { font-size: 17px; line-height: 1.45; }
+.r .c b { font-weight: 600; }
+.hd { display: grid; grid-template-columns: 210px 1fr; gap: 20px; padding: 0 0 10px 18px; border-bottom: 1px solid var(--line-2); font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg3); }
+.burn { display: inline-block; margin-left: 6px; font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--ink); border-radius: 4px; padding: 2px 6px; vertical-align: 2px; }
+</style></head><body>
+<div class="frame paper">
+  <div class="kicker">What each failure costs</div>
+  <h1>Mistakes cost little.<br><span class="b">Provable lies cost the bond.</span></h1>
+  <div class="hd"><span>What happened</span><span>What it costs</span></div>
+  <div class="r l1"><div class="a">A call fails<small>within the free-failure cap</small></div><div class="c"><b>Nothing.</b> The caller pays nothing and nobody is paid.</div></div>
+  <div class="r l2"><div class="a">An entry goes dark</div><div class="c"><b>It drops out</b> for 1 day, then 2, 4, up to 32. Its bond is untouched.</div></div>
+  <div class="r l3"><div class="a">Provable fraud<small>two conflicting recipes, a leaked credential, a skill that calls a website</small></div><div class="c"><b>The whole bond,</b> plus delegated UNB and every payout still vesting. 25% of its own bond goes to the prover.<span class="burn">rest burned</span></div></div>
+  <div class="r l4" style="border-bottom:0"><div class="a">Backing an equivocating entry<small>if you checked through it</small></div><div class="c"><b>Your stake on that route,</b> up to 10× the fraudster's bond in all, and a public mark for 90 days.<span class="burn">burned</span></div></div>
+  <div class="foot with-brand">A builder who marks a broken version first spares its backers, and a jury of one vote per identity can only lower a penalty. The 25% share, 10× cap and 90-day mark are proposed values.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>

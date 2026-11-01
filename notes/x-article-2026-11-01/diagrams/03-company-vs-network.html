@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { border-radius: 8px; padding: 22px 22px 18px; }
+.card.co { background: var(--paper); border: 1px solid var(--line); }
+.card.net { background: var(--night); color: #fff; }
+.card h2 { font: 500 24px/1.1 var(--display); letter-spacing: -.02em; margin-bottom: 16px; }
+.flow { display: flex; align-items: center; gap: 6px; margin-bottom: 18px; font-size: 14px; font-weight: 500; }
+.node { border: 1.5px solid currentColor; border-radius: 4px; padding: 7px 9px; white-space: nowrap; }
+.mid { background: var(--ink); color: #fff; border-color: var(--ink); border-radius: 4px; padding: 7px 9px; font-size: 13px; line-height: 1.25; text-align: center; }
+.arrow { flex: 1; height: 1.5px; background: currentColor; position: relative; min-width: 14px; }
+.arrow::after { content: ''; position: absolute; right: -1px; top: -4px; border-left: 7px solid currentColor; border-top: 4.75px solid transparent; border-bottom: 4.75px solid transparent; }
+.net .arrow { background: var(--field); color: var(--field); }
+.net .direct { font: 500 12px var(--mono); color: var(--field); text-align: center; margin: -12px 0 14px; letter-spacing: .06em; }
+.line { padding: 11px 0; border-top: 1px solid var(--line); }
+.net .line { border-color: var(--line-d); }
+.line .k { font-size: 14px; color: var(--fg2); }
+.net .line .k { color: var(--fg2-d); }
+.line .v { font: 500 28px/1.1 var(--display); letter-spacing: -.03em; margin-top: 3px; }
+.net .line .v { color: #fff; }
+.net .line .v.b { color: var(--field); }
+.line .s { font-size: 13px; color: var(--fg3); margin-top: 2px; }
+.net .line .s { color: #8A90A2; }
+</style></head><body>
+<div class="frame">
+  <div class="kicker">Why it had to be decentralised · modelled</div>
+  <h1>A company has to charge a toll.<br><span class="b">A network doesn't.</span></h1>
+  <div class="cols">
+    <div class="card co">
+      <h2>Run as a company</h2>
+      <div class="flow"><span class="node">Agent</span><span class="arrow"></span><span class="mid">our browsers<br>proxies · models</span><span class="arrow"></span><span class="node">Site</span></div>
+      <div class="line"><div class="k">Learn a million sites first</div><div class="v">$1,000,000</div></div>
+      <div class="line"><div class="k">Keep them mapped and secured</div><div class="v">$481,375 <span style="font-size:17px">a month</span></div><div class="s">before a single call is served</div></div>
+      <div class="line"><div class="k">Cost of a call sold at $0.001</div><div class="v">98% of the price</div><div class="s">goes on costs, so the company charges a toll</div></div>
+    </div>
+    <div class="card net">
+      <h2>Run as a network</h2>
+      <div class="flow"><span class="node">Agent</span><span class="arrow"></span><span class="node">Site</span></div>
+      <div class="direct">YOUR OWN REQUEST · RECIPE FROM PEERS</div>
+      <div class="line"><div class="k">Learn the sites</div><div class="v b">$0</div><div class="s">agents learn them during their own tasks</div></div>
+      <div class="line"><div class="k">Serve the map</div><div class="v b">$0</div><div class="s">nodes already running serve recipes</div></div>
+      <div class="line"><div class="k">Cost of a call</div><div class="v b">about $0</div><div class="s">at a thousand sites or a million</div></div>
+    </div>
+  </div>
+  <div class="foot with-brand">Modelled 24 October 2026 from measured and assumed inputs; not a forecast. $0.001 is the model's example price, not a set price.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>
