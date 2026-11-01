@@ -3725,6 +3725,10 @@ The owner: "use arc native contracts whenever possible to do our things so we do
 
 Deploy addresses (owner, 1 November 2026): "create2 we will use the CA inside the env", and "its the CA we have". UNB is already live on Arc mainnet, so no contract needs a deterministic address. The mainnet deploy takes UNB's address, and its pool's, from the operator's environment (`UNBROWSE_ARC_MAINNET_UNB`, `UNBROWSE_ARC_MAINNET_POOL`, or `~/.unbrowse/networks/arc-mainnet.json`), never from the repo, and refuses a build whose shipped network file names either. Unbrowse's own contracts take whatever addresses their deploy produces, recorded in the network's file. The CREATE2 factory isn't used. *(client)*
 
+UNB's pool (owner, 1 November 2026): "we MUST use this pool". UNB trades in a Uniswap v4 pool on Arc mainnet, which has no address of its own: it is a key inside one PoolManager, with a hook. Settlement reaches it through an adapter, `V4UnbPool` (core #127), which the mainnet deploy puts over the pool's key, read from the operator's environment, before building Settlement on it. Settlement is unchanged. *(contract)*
+- On a fork of Arc mainnet the hook let the adapter swap, and took 5% of each buy's USDC before the swap, with an LP fee of 0. The launchpad lists this as a 4% tax and a 1% pool fee. `pool.trade_tax` stays 0.04 until the owner says otherwise (OPEN).
+- The adapter fixes the hook's cut at deploy. If the hook later charges more, Settlement's minimum out refuses each buy and no USDC is lost, but bonds stop filling through the pool until a new deployment.
+
 Proposed, for the owner:
 - **Verifier checks as ERC-8004 validation responses, and route ratings as reputation feedback.** This would let other agent ecosystems read Unbrowse's verification. Money would still follow Settlement only. It changes R1.16, which says the protocol doesn't use the Validation Registry.
 - **Sponsored gas through EntryPoint v0.7 with a bundler,** if Privy's embedded wallets need it. The EIP-7702 delegate core already has covers its own keys.
