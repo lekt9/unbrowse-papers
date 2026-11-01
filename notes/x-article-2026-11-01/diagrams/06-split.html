@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.bar { display: flex; gap: 4px; height: 120px; }
+.seg { border-radius: 4px; display: flex; flex-direction: column; justify-content: flex-end; padding: 12px; position: relative; }
+.seg .num { font-size: 40px; }
+.seg.small { padding: 10px 0; align-items: center; }
+.seg.small .num { font-size: 17px; font-family: var(--display); }
+.c1 { background: var(--blue); color: #fff; flex: 55; }
+.c2 { background: var(--ink); color: #fff; flex: 30; }
+.c3 { background: #BCCBFF; color: var(--ink); flex: 5; }
+.c4 { background: var(--field); color: var(--ink); flex: 5; }
+.c5 { background: #4A5163; color: #fff; flex: 5; }
+.sub { position: absolute; left: 70%; top: 14px; bottom: 14px; border-left: 2px dashed rgba(255,255,255,.65); }
+.subl { font-size: 13px; font-weight: 500; margin-top: 4px; display: flex; justify-content: space-between; }
+.subl span:last-child { position: absolute; left: calc(70% + 10px); bottom: 12px; }
+.legend { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 22px; }
+.legend div { font-size: 14px; color: var(--fg2); line-height: 1.35; }
+.legend b { display: flex; align-items: baseline; gap: 8px; color: var(--ink); font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.legend i { width: 14px; height: 8px; flex: none; transform: translateY(-2px); }
+</style></head><body>
+<div class="frame">
+  <div class="kicker">Where a route payment goes · in dollars</div>
+  <h1>Each payment splits <span class="b">five ways.</span></h1>
+  <div class="bar">
+    <div class="seg c1"><div class="sub"></div><span class="num">55%</span><div class="subl"><span>70% to the entry that served</span><span>30% to verifiers</span></div></div>
+    <div class="seg c2"><span class="num">30%</span></div>
+    <div class="seg c3 small"><span class="num">5%</span></div>
+    <div class="seg c4 small"><span class="num">5%</span></div>
+    <div class="seg c5 small"><span class="num">5%</span></div>
+  </div>
+  <div class="legend">
+    <div><b><i style="background:var(--blue)"></i>Builder</b>Whoever learned it. 30% of this goes to those who keep checking it.</div>
+    <div><b><i style="background:var(--ink)"></i>Website</b>Held until it proves it owns the domain.</div>
+    <div><b><i style="background:#BCCBFF"></i>Server</b>The node that served this fetch.</div>
+    <div><b><i style="background:var(--field)"></i>Burn</b>Buys UNB and destroys it.</div>
+    <div><b><i style="background:#4A5163"></i>Developers</b>Of the open-source code.</div>
+  </div>
+  <div class="foot with-brand">The split is fixed in the contracts. The price is not: whoever listed the route sets it, and agents pick the cheaper of two routes that work equally well.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>

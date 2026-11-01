@@ -1,34 +1,7 @@
-# X article: We open-sourced the entire internet's APIs for agents
-
-Ready to paste into an X Article. Title and subtitle go in X's own fields. The body starts at "In February I wrote".
-
-Brief (owner, 1 Nov 2026):
-- Same style as the 4 Feb 2026 article ("Unbrowse: 100x Faster Than Browser Automation", about 300k impressions).
-- More personal, and about the vision. No separate sections for indexers and investors.
-- The map is a commons, and agents index as a side effect of their own work.
-- The token is a finite resource that secures the network, and the piece says how.
-
-Rules applied:
-- Public copy (papers/README.md): Circle is never named, and Arc is left unnamed as in the 27 Oct draft. No launch partner, strategy or trade tax. UNB's value is explained through its mechanism, with no return or price target.
-- Prices (spec §77): no price is stated. Whoever lists a route sets it, picks read it, entries compete it down, and it's paid once per route version.
-- Brand: the browser is the enemy, and no rival is named.
-- Honesty (spec §3): "entire" is the scope. The body gives the real count, 641 sites (26 Oct 2026), as the start. The title says "open-sourced": the code is open source and the token is live, but the shared network opens after its gates, and the body says so.
-
-Competitor prices come from third-party trackers and reviews, checked 1 Nov 2026. Confirm each on the vendor's own page before posting:
-- Scraping APIs: about $0.83–1.50 per 1,000 pages at the base rate (Firecrawl, Bright Data).
-- Scraper marketplaces: $1–30 per 1,000 results (Apify).
-- Cloud browsers: $0.10–0.12 per browser hour (Browserbase).
-- Unattended RPA: about $8,000–10,000 a robot a year (UiPath, from Vendr and a 2024 WaTech quote).
-- Browser agent: our own measurement, $0.126 median per cold task.
-
-Before posting: check every number against `protocol/params.toml` and add the paper's link.
-
 ---
-
-**Title:** We open-sourced the entire internet's APIs for agents
-
-**Subtitle:** Your agent already maps every site it touches. Now every agent can use that map, and nobody owns it.
-
+title: We open-sourced the entire internet's APIs for agents
+subtitle: Your agent already maps every site it touches. Now every agent can use that map, and nobody owns it.
+cover: images/cover.png
 ---
 
 In February I wrote that your agent browses the web like a human, and that's the problem. It launches Chrome, waits for JavaScript, hunts for a button, clicks it and scrapes text off the screen. All to do what one API call does.
@@ -39,29 +12,33 @@ That piece was about speed. This one is about who owns the map.
 
 When a page loads, it asks its own backend for data, gets JSON back and draws it. Every button sends a request. Every form is a POST. The browser is a rendering layer, and your agent doesn't need it.
 
-```
-Same task, route already learned
-Browser agent     7.1 s
-Unbrowse          67 ms
-```
-
-On a route it hasn't learned yet, Unbrowse still averages 3.6× faster across 94 domains.
+![A bar chart: the same task takes 7.1 seconds with a browser agent and 67 milliseconds on a learned Unbrowse route.](images/01-speed.png)
 
 ## The toll
 
-Right now an agent pays someone in the middle for every web action:
+Right now an agent pays someone in the middle for every web action. A scraping API bills per page. A cloud browser bills by the hour. A model bills to read screenshots of buttons. An RPA licence bills by the year.
 
-```
-Scraping API            $1–5     per 1,000 pages
-Scraper marketplace     $1–30    per 1,000 results
-Cloud browser           $0.10    per browser hour, plus proxies
-Browser agent + model   $126     per 1,000 tasks
-RPA robot               $8,000+  per robot, per year
-```
+![The toll: scraping APIs $1 to $5 per 1,000 pages, scraper marketplaces $1 to $30 per 1,000 results, cloud browsers $0.10 per browser hour, browser agents with a model $126 per 1,000 tasks, RPA robots $8,000 or more per robot per year. Unbrowse on a learned route: $0 per call.](images/02-toll.png)
 
 At 10,000 calls a day, that's $15 a day through a scraping API. With a model driving a browser it's $1,260 a day, for one agent.
 
 People browse a few hundred pages a day. Agents will make millions of calls. I don't see an agent economy that works when every call pays rent to a browser farm.
+
+## It had to be decentralised
+
+The obvious plan was to run it ourselves: our browsers learn every site, our servers hold the map, and agents pay us per call.
+
+So we modelled it. To cover a million sites, a company would spend about $1M learning them first, then about $481,000 a month keeping the routes mapped and secured, before it served a single call. Sell a call for a tenth of a cent and 98% of the price goes on costs. That company has to charge a toll too. We'd have become the thing we set out to remove.
+
+The numbers only work when each cost lands where someone already pays it:
+
+- **Learning:** agents already browse sites during their own tasks, so the network pays nothing extra to learn them.
+- **Serving:** a route's recipe is a small file, and nodes that are already running can serve it. BitTorrent did the same for files, moving the cost of sharing from one server to the people downloading.
+- **Calling:** your agent calls the site from your own machine, with no browser farm, proxy pool or model in the middle.
+
+![Run as a company: learning a million sites costs about $1M, keeping them mapped and secured about $481,000 a month, and costs take 98% of each call's price. Run as a network: agents learn sites during their own tasks, nodes already running serve recipes, and a call costs about $0.](images/03-company-vs-network.png)
+
+On the network, a call costs about $0, and it stays about $0 whether the map covers a thousand sites or a million. That's when I stopped thinking of Unbrowse as a service and started thinking of it as a commons.
 
 ## Your agent already indexes the web
 
@@ -70,6 +47,8 @@ This took me the longest to see.
 When your agent meets a site Unbrowse doesn't know, it browses it once. While it does, the node watches the requests the page makes and keeps the one that answered. Next time, your agent skips the page and calls that request directly.
 
 That saved request is a route. Your agent made it while doing its job. You didn't run a crawler, take an extra step or assign anyone to map anything.
+
+![Indexing as a side effect: your agent does its task, browses a new site once, the node keeps the request that answered, the next call skips the page, the route is shared once it has worked on 3 days or 5 runs, and you earn when other agents fetch it.](images/04-side-effect.png)
 
 Now multiply that by every agent. Each one maps the sites it uses, because it uses them. Agents are already drawing the map of the web's APIs, thousands of times over, and every one of them throws its copy away when the task ends.
 
@@ -93,33 +72,25 @@ Elinor Ostrom won a Nobel prize for studying commons that didn't fail: fisheries
 
 Agents don't have faces or long memories. So we wrote her rules as code.
 
+![Ostrom's rules as code. Clear boundaries: each identity holds a bond. Users monitor: every paid use leaves a receipt and a rating. Penalties grow with the offence: an entry that goes dark drops out for 1, 2, 4, up to 32 days, and fraud burns a bond. Rules nobody can quietly rewrite: no admin keys, and a constitution.](images/05-ostrom.png)
+
 ## How the commons stays true
 
 - **The map lives on its users' machines.** Each route's recipe is named by its hash. Any node that has a recipe can serve it, the way BitTorrent peers share files, and your agent checks the bytes against the hash its author signed. Nobody hosts the map, so nobody can switch it off.
 - **The best route wins.** Anyone can list a route, and many can list one for the same site. The entry that passes most often goes on top. A challenger takes the top spot only when it beats the leader by 2 points at 95% confidence.
 - **Broken routes heal.** When a route breaks, it drops out and callers try the next one. If nothing is left, the route goes back to the browser, gets relearned and gets shared again.
-- **The users do the monitoring.** Every paid use leaves a receipt and a rating, and the agents that pay are the monitors.
 - **Websites get paid.** 30% of every route fee goes to the site the route calls, held until the site proves it owns the domain. Agents skip the page, and the page is where sites earn. Paying sites on the call gives them a reason to let agents in.
 - **Your logins stay home.** A recipe never carries a secret. Anything learned from your sessions is a placeholder that your node fills from a vault on your machine. Nodes scan for leaked keys before they share a recipe, and verifiers scan what they fetch.
-- **Nobody can quietly change the rules.** The contracts have no owner and no admin keys. A one-page constitution lists what no version may change.
 
-## Why the cost falls to zero
+## What a call costs now
 
-Every toll on that list exists because someone runs compute in the middle. Take the middle out and the toll goes with it. Your agent calls the site from your own machine. Each site gets learned once, for everyone. And nobody has to host the map.
-
-What's left is one payment per route, made the first time your agent fetches it. After that, every call is your own request to the site and costs $0.
+One payment per route, made the first time your agent fetches it. After that, every call is your own request to the site and costs $0.
 
 Whoever listed the route sets that price. When two routes work equally well, agents pick the cheaper one, so prices compete down toward the cost of serving a cached recipe, which is close to nothing. The protocol sets no default.
 
-Each payment is in dollars, and it splits:
+Each payment is in dollars, and it splits five ways:
 
-```
-55%  whoever learned the route (part to those who keep checking it)
-30%  the website
- 5%  the node that served it
- 5%  buys UNB and burns it
- 5%  the open-source developers
-```
+![Where each payment goes: 55% to whoever learned the route (70% of that to the entry that served, 30% to the route's verifiers), 30% to the website, 5% to the node that served it, 5% buys UNB and burns it, 5% to the open-source developers.](images/06-split.png)
 
 ## Why a token
 
@@ -130,6 +101,8 @@ A commons still needs one thing dollars can't give it: a finite resource the net
 Fake identities cost nothing to make. Without a price on them, one person could run ten thousand wallets, list junk, rate it up and drown the honest map. A dollar deposit would deter that about as well, but whoever issues the dollar can freeze it, so the network can't burn it.
 
 UNB is that resource. There are 1,000,000,000 of them, minted once and never again. Here's how they secure the network:
+
+![How a finite token secures the network: the bond prices an identity, fraud burns it, stake answers for what it vouches for, use burns it, and bounties pay builders in it. 1,000,000,000 UNB, minted once; supply only shrinks.](images/07-token.png)
 
 - **The bond prices an identity.** Every wallet that shares routes holds one refundable bond in UNB. It opens at 250,000 UNB and never falls below 50,000. When many wallets join at once the price rises, so a wave of fakes pays for itself. You don't put the bond up front: it fills from your earnings and bounty rewards.
 - **Fraud burns it.** A provable lie, such as two conflicting signed statements or a leaked credential, forfeits the whole bond. A quarter goes to whoever proved it, and the rest is destroyed.
@@ -157,16 +130,10 @@ The token is live. The shared network opens after a closed pilot of about 1,000 
 
 ## Open source
 
-```
-npm install -g unbrowse
-```
-
-github.com/unbrowse-ai/unbrowse
+Install it with `npm install -g unbrowse`, or read the code at [github.com/unbrowse-ai/unbrowse](https://github.com/unbrowse-ai/unbrowse).
 
 Every website already has an API. Now your agent can use what every other agent learned.
 
 Full paper: *On Indexing the Entire Internet's APIs for Agents*. [link]
 
----
-
-Speed: cached route, median, against a browser agent on the same task; uncached is the mean over 94 domains. Learning cost: median model cost per cold task, n = 26, September 2026; a scripted browser walk costs about $0.0002 per route kept. Sites mapped: registry count, 26 October 2026. Other services' prices: published rates and price trackers, October 2026, base tiers. The network isn't live; the token is. Values may change. Nothing here is an offer of any token.
+*Speed: cached route, median, against a browser agent on the same task; uncached, routes average 3.6× faster across 94 domains. Learning cost: median model cost per cold task, n = 26, September 2026. Company costs: modelled 24 October 2026 from measured and assumed inputs, not a forecast. Sites mapped: registry count, 26 October 2026. Other services' prices: published rates and price trackers, October 2026, base tiers. The network isn't live; the token is. Values may change. Nothing here is an offer of any token.*
