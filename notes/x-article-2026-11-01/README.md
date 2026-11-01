@@ -1,7 +1,9 @@
-# X article, 1 November 2026: We open-sourced the entire internet's APIs for agents
+# X article, 1 November 2026, part 1: We open-sourced the entire internet's APIs for agents
+
+Part 1 of two (owner, 1 Nov 2026: split the article into one without the token and one with it). This part carries the developer story and never names the token. Part 2, `../x-article-2026-11-01-part-2/`, explains UNB as the stake behind route verification, never as an investment. Post part 1 first and link part 2 in a reply under it.
 
 - **`article.md`**: the article, in X-safe markdown (headings, bold, italic, links, lists, quotes, images; no tables, code blocks or dividers).
-- **`diagrams/`**: the cover and the 7 diagrams as HTML, styled with Unbrowse's brand tokens (`diagram.css`).
+- **`diagrams/`**: the cover and 6 diagrams as HTML, styled with Unbrowse's brand tokens (`diagram.css`).
 - **`images/`**: the rendered PNGs (cover at 2000×800, 5:2; inline diagrams at 1600 px wide, 2×).
 - **`paste-kit.html`**: open this in Chrome (`open notes/x-article-2026-11-01/paste-kit.html`), open `x.com/compose/articles` in another window, and press **Copy next** then **Cmd+V** down the page. Built and tested with the `x-article` skill (`~/.claude/skills/x-article/`).
 
@@ -14,8 +16,9 @@ node ~/.claude/skills/x-article/scripts/check-kit.mjs notes/x-article-2026-11-01
 
 ## Rules applied
 
-- **Public copy** (`papers/README.md`): Circle is never named, and Arc is left unnamed as in the 27 Oct draft. No launch partner, strategy or trade tax. UNB's value is explained through its mechanism (proportional route stake, fraud burn, fee burn, fixed supply, builders' ownership, fixed contract rules), with no return or price target.
-- **No ratings, and proportion-based bonding**: callers' clients check pass or fail in code on each paid use, and agents vouch for routes by staking UNB on them (`RouteStakes` / `RoutePool`), earning from each route's 30% verifier pool in proportion to their stake while they keep checking it. There are no user ratings, and the article states no fixed 250k/50k identity bond price.
+- **No token in part 1.** UNB isn't named. Bonds, verifiers and the 5% burn are mentioned only as mechanism, and the split diagram's burn legend points to part 2. The early-mover section ("Why being early matters, and how UNB reflects the network as it grows") and its diagram were removed: they read as a returns pitch.
+- **Public copy** (`papers/README.md`): Circle is never named, and Arc is left unnamed as in the 27 Oct draft. No launch partner, strategy or trade tax.
+- **No ratings** (spec §78): callers' clients check pass or fail in code on each paid use, and verifiers back the routes they rely on and keep checking them.
 - **Prices** (spec §77): no price is stated. Whoever lists a route sets it, picks read it, entries compete it down, and it's paid once per route version.
 - **Brand** (`unbrowse-brand`): the browser is the enemy, and no rival is named.
 - **Honesty** (spec §3): "entire" is the scope. The body gives the real count, 641 sites (26 Oct 2026), as the start. The code is open source and the token is live; the shared network opens after its three gates, and the body says so.

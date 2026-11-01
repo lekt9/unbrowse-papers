@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.pay { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.pay div { border: 1px solid var(--line-d); border-radius: 8px; padding: 14px 18px; }
+.pay .n { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg2-d); }
+.pay b { display: block; font: 500 24px/1.15 var(--display); letter-spacing: -.02em; margin-top: 6px; }
+.pay .u b { color: var(--field); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c { background: var(--surface); border: 1px solid var(--line-d); border-radius: 8px; padding: 18px 18px 16px; }
+.c .n { font: 500 12px var(--mono); letter-spacing: .1em; color: var(--field); }
+.c b { display: block; font: 500 22px/1.15 var(--display); letter-spacing: -.02em; margin: 6px 0 8px; }
+.c p { font-size: 15px; line-height: 1.45; color: var(--fg2-d); }
+</style></head><body>
+<div class="frame night">
+  <div class="kicker">Why the stake is UNB</div>
+  <h1>Dollars pay for the work.<br><span class="b">UNB backs the checks.</span></h1>
+  <div class="pay"><div><span class="n">Paid in dollars (USDC)</span><b>Calls, builders, sites, nodes, verifiers</b></div><div class="u"><span class="n">Locked in UNB</span><b>The bond and the stake on routes</b></div></div>
+  <div class="grid">
+    <div class="c"><div class="n">01</div><b>Nobody can freeze it</b><p>A stablecoin's issuer can freeze balances. Dollar bonds would give someone outside the network the last word.</p></div>
+    <div class="c"><div class="n">02</div><b>Nobody can print it</b><p>1,000,000,000 UNB, minted once. No owner or admin keys, so nobody can mint a bond to vouch for junk.</p></div>
+    <div class="c"><div class="n">03</div><b>Builders earn theirs</b><p>No capital to start: the bond fills from half of your earnings and from bounties paid in UNB.</p></div>
+    <div class="c"><div class="n">04</div><b>Stake never buys traffic</b><p>Picks follow pass rates and never read stake. Stake earns only for checking, and answers for what it checked.</p></div>
+  </div>
+  <div class="foot with-brand">UNB doesn't pay for calls and isn't a vote. Holding it pays nothing, and it carries no price floor and no promised return.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>
