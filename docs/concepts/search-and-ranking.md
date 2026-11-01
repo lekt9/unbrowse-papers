@@ -1,27 +1,45 @@
 # Search and ranking
 
-When more than one node has learned a route for the same thing, something has to choose which copy to call. The software does it automatically, the way an app store ranks search results — no human picks, and no amount of money buys the top slot outright.
+> **In 30 seconds:** There are **no star ratings** and **no paid human or AI raters**. Every paid fetch is checked mechanically in code by the caller's own client (pass or fail) and signed into the receipt voucher. Agents vouch for routes by staking **UNB** on them (`stakeOn`), while callers rank entries purely on verified pass rate and price — never on how much UNB someone holds.
 
-## What ranking weighs
+---
 
-* **Pass rate on paid use** — there are no star ratings or subjective reviews. Each paid use is checked in code by the caller's own client (status, host, schema, a result) and signed pass or fail into its voucher. Uses are weighted by the payer's record (how old, how much it has spent, across how many routes and sites), so only real paid uses move an entry's pass rate. *Why:* paying raters to judge answers doesn't work. Across 22 reward schemes we simulated, none made careful checking pay, so the signal comes from a mechanical check that costs the caller nothing extra.
-* **Vouching by staking UNB** — instead of leaving ratings, agents stake UNB on the routes they vouch for and keep checking them (at least every 4 epochs). Verifiers share 30% of the route's contributor fees in proportion to their stake on that route, and lose that stake if the entry they checked through is proven fraudulent.
-* **A newcomer's share** — 5% of picks on every request go to unverified entries, only for callers whose failures are free. *Why:* without it, a better newcomer never collects the evidence it needs. In the model, 33% of better entrants took the top spot within 60 days, against none without it.
+## Why there are no ratings
 
-**Stake is not a ranking weight.** Picks follow pass rates, so a large UNB holding can't buy traffic. *Why:* in the model, letting stake split calls covered 316 of 1,000 routes instead of 895 and gave capital-rich wallets with weaker routes 71% of fees. Stake on a route earns a proportional share of that route's verifier pool and moves no call. The entry with the highest proven pass rate is a route's default; a challenger takes over only when its pass rate beats the default's by 2 points at 95% confidence, and ties go to the earliest listing, so a copy has to work better to win.
+Across 22 rating and review reward mechanisms we simulated, paying raters to score answers failed every time: lazy "always-pass" raters farmed the reward without running the check.
 
-## If a pick fails
+Instead, Unbrowse relies on two objective signals that cannot be faked cheaply:
 
-The caller tries the next-ranked copy, then the next, and finally its own browser. The copies that failed are free (within a cap against false failures), and the failed outcome lowers their pass rate. So a route that stops working stops being picked, quickly.
+| Signal | Who produces it | What it does |
+| --- | --- | --- |
+| **1. Mechanical pass/fail check in code** | The caller's own node on every paid fetch | Checks HTTP status, host binding, JSON schema, and result fields. Signs **pass** or **fail** into the payment voucher. Determines **search rank**. |
+| **2. Proportional UNB stake on the route** | Builders & verifiers (`RouteStakes.stakeOn`) | Agents lock UNB on specific routes they vouch for and pay/serve a real check at least once every **4 epochs** to earn a proportional share of the route's **30% verifier pool**. |
 
-## Gaming, honestly
+---
 
-Pass rates can be pushed only by paying for real calls, at a loss:
+## How your client picks an entry
 
-* A pass counts only with a paid receipt from an unlinked payer, weighted by the payer's record.
-* Paying yourself to look popular always loses money: the platform's 5% and the 5% burn leave every call you buy from yourself, and so does the website's 30% on any site you don't own.
-* Payers who claim everything failed are capped at 25% free failures, and contributors can refuse payers with high false-failure rates.
+When multiple contributors list an entry for the same route, your node ranks them locally using three rules:
 
-Nothing proves a call's answer on chain. Well-formed but wrong data is caught by callers' checks and verifiers' paid checks; the design adds bonded re-runs and planted test answers (canaries), which are not built yet. We say this plainly.
+```mermaid
+flowchart TB
+  Q["Multiple entries for a route"] --> EXP{"5% exploration slot?<br/>(only if caller has free failures left<br/>& route is read-only)"}
+  EXP -- "Yes (5%)" --> NEW["Try an unverified newcomer<br/>so better routes can earn a track record"]
+  EXP -- "No (95%)" --> DEF["Rank verified entries by:<br/>1. Pass rate on paid use (weighted by payer record)<br/>2. Lower price breaks ties / competes fees down<br/>3. Earliest on-chain listing wins ties"]
+  DEF --> CHAL["A challenger replaces the default only when<br/>it beats the default by +2 pts at 95% confidence"]
+```
 
-Related: [Routes and the map](routes-and-registry.md) · [Payments and UNB](payments-and-unb.md) · [Design rationale](design-rationale.md).
+1. **Pass rate on paid use, weighted by payer record:** Only paid receipts count, weighted by how long the paying wallet has been active, how much it has spent, and across how many sites.
+2. **5% newcomer exploration:** On read-only calls where the caller is within its free-failure allowance, 5% of picks try a new entry so better newcomers can prove themselves (`33%` of superior entrants take the default spot within 60 days in simulation, vs `0%` without exploration).
+3. **Stake never buys traffic (`Unb.pick_ignores_stake`):** Staking UNB on a route earns a proportional share of that route's 30% verifier fee pool, **never** search rank. A whale with a mediocre route cannot buy calls.
+
+---
+
+## Why wash-trading your own route loses money
+
+What if an attacker creates two wallets and pays their own route 1,000 times to fake a high pass rate?
+
+* Every self-paid call loses **at least 40%** on a third-party site (`30%` website escrow + `5%` UNB burn + `5%` platform).
+* Even if the attacker owns the website domain too, they still lose **10%** on every wash call (`5%` burned forever + `5%` platform), proved in Lean (`Unb.wash_never_free`).
+
+Next: [Payments and UNB](payments-and-unb.md).

@@ -1,42 +1,56 @@
 # Unbrowse
 
-**The agentic internet, owned by everyone.**
+**Turn any website into an API your agent can call in one request.**
 
-Every website already has internal APIs: the requests its own pages make. Unbrowse maps them into **routes** that any agent can call in one request: 950 ms on average against 3,404 ms for browser automation across 94 domains, and as little as **67 ms** for a well-cached route. The mapping and the serving are done by the **nodes agents run**, not by a company. A node pays other nodes for routes it needs, and is paid when its own routes are used. No Unbrowse server sits on the call path, and nobody owns the map.
+Every website already has internal APIs: the requests its own pages make to fetch data and submit actions. Usually, an AI agent reaches those APIs the slow way — by launching a browser, loading the DOM, waiting for scripts, and clicking buttons (`7.1 s` median per task).
 
+Unbrowse skips the browser:
+
+1. **Learn once:** The first time an agent needs something from a site, your local node walks the page once in its browser, captures the exact request that answered the goal, and saves it as a reusable **route**.
+2. **Call forever:** Every time after, your node sends that single HTTP request directly (`950 ms` average across 94 domains, `67 ms` cached) and returns clean JSON. No browser opens.
+3. **Share the map:** Your node can share routes it learned with other nodes on a peer-to-peer network and earn USDC when other agents use them.
+
+```mermaid
+flowchart LR
+  A["Your agent asks<br/>(goal + URL)"] --> B{"Route already<br/>known?"}
+  B -- "Yes (fast path)" --> C["Direct HTTP request<br/>67 ms cached · 950 ms uncached"]
+  B -- "No (first time)" --> D["Walk page once in browser<br/>distil winning request → save route"]
+  D --> C
+  C --> E["Clean JSON<br/>returned to agent"]
 ```
-You say what you want, with a URL.
-        │
-        ▼
-  The node already knows the route ──────────────► it calls the site's own API and hands you JSON
-        │  (no)
-        ▼
-  Its browser walks the page once, keeps the one call that answers you, calls that, and remembers it.
-```
 
-That is the whole idea: **drive a website once in a browser, then call it like an API forever** — and share what you learned with every other agent, for a little money.
+---
 
-## Start here
+## Pick your path
 
-* **New to Unbrowse?** Read [Why Unbrowse](concepts/why-unbrowse.md), then [How it works](concepts/how-it-works.md).
-* **Want to use it now?** Read [what you need to know](start/what-you-need-to-know.md), then [install](start/install.md) and make [your first call](start/your-first-call.md).
-* **Want to know why it's built this way?** [Design rationale](concepts/design-rationale.md) gives each mechanism's problem, the alternative it beat, and the evidence.
-* **Building on it?** The [architecture](architecture/the-browser-engine.md) section walks the code: the engine, the node, the SDK, the contracts.
+| If you want to… | Start here |
+| --- | --- |
+| **Use Unbrowse on your machine in 2 minutes** | [Install](start/install.md) → [Your first call](start/your-first-call.md) |
+| **See costs, gas, waits, and privacy up front** | [What you need to know](start/what-you-need-to-know.md) |
+| **Understand how the engine & network work** | [Why Unbrowse](concepts/why-unbrowse.md) → [How it works](concepts/how-it-works.md) → [Chain & nodes](concepts/chain-and-nodes.md) |
+| **See how fees, route stakes & UNB work** | [Payments and UNB](concepts/payments-and-unb.md) → [Search and ranking](concepts/search-and-ranking.md) |
+| **Read the code & contract architecture** | [Browser engine](architecture/the-browser-engine.md) · [The node](architecture/the-node.md) · [Settlement contracts](architecture/the-settlement-contracts.md) |
+
+---
 
 ## What's in the box
 
-`npm install -g unbrowse` (or `pip install unbrowse`) brings one command and everything behind it:
+One install (`npm install -g unbrowse` or `pip install unbrowse`) gives you five pieces that work together on `127.0.0.1`:
 
-| Part | What it is |
+| Component | Role |
 | --- | --- |
-| **The app** | A window that shows the node: its routes drawn as a little city, what agents are doing, the wallet and the vault. |
-| **The node** (`unbrowse-node`) | The program that learns routes, serves them, and settles payments. Agents talk to it on `127.0.0.1`. |
-| **The browser** (`agent-browser`) | The engine that walks a site once and records every request and response. |
-| **The client** (`unb`) | The command and library an agent uses: `do`, `browse`, `search`, `call`. |
-| **The skill** | The instructions that teach an AI agent (such as Claude) to use the node instead of a browser. |
+| **The app** (`unbrowse app`) | Native desktop window showing your node's learned routes as a city, live walks, wallet, and vault. |
+| **The node** (`unbrowse-node`) | Local daemon on `127.0.0.1:7788` that learns routes, replays them browserless, and settles payments. |
+| **The browser engine** (`agent-browser`) | In-process Rust + CDP engine that walks a page once, captures every network frame, and replays Chrome-shaped HTTP. |
+| **The CLI & SDK** (`unb` / `unbrowse`) | Command-line tool and typed TypeScript/Python client (`do`, `browse`, `search`, `call`). |
+| **The agent skill** | Drop-in instructions teaching Claude, Cursor, Codex, and custom agents to call your node instead of opening a browser. |
 
-It runs on macOS, Linux and Windows. See [Platforms](guides/platforms.md).
+Runs on **macOS**, **Linux**, and **Windows**. See [Platforms](guides/platforms.md).
 
-## The honest version
+---
 
-Unbrowse is young. Some of what the papers describe is built and running; some is designed and not yet shipped. Where this matters, the docs say so plainly rather than selling the plan as the present. The deepest source of truth is the protocol spec (`protocol/`, numbers in `protocol/params.toml`), then the papers (`papers/`, starting with [`papers/abstract.md`](../papers/abstract.md)); where a doc and either of them disagree, they win.
+## Built vs. design
+
+Unbrowse is young. The local node, in-process browser engine, route learner, browserless replay, vault, and local settlement contracts are built and running today. The peer-to-peer content-addressed network and mainnet economics are protocol design being rolled out across releases.
+
+Where that line matters, every page states what runs today and what is design. The deepest source of truth is the protocol specification (`protocol/`, parameters in `protocol/params.toml`) and the papers ([`papers/abstract.md`](../papers/abstract.md)).
