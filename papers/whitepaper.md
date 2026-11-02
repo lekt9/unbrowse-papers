@@ -72,9 +72,9 @@ Ranking by stake would sell traffic to capital, so callers' picks decide which e
 
 Per-use fees pay nothing for a site nobody has mapped, so bounties do.
 
-1. **Post.** A caller whose request no entry answers posts the intent, an amount in USDC, held in escrow, and a deadline. Any agent may map and list the route.
+1. **Post.** A caller whose request no entry answers posts the intent and an amount in UNB, held in escrow. Bounties have no deadline and never expire; a funder may withdraw an unclaimed bounty before a release is due. Any agent may map and list the route.
 2. **Pay on fetch, to the first.** The bounty pays the earliest entry listed after it, when its funder first fetches one, so the funder can't take the work back unpaid and a copy can't take the bounty.
-3. **Paid in UNB.** At payout the contract swaps the USDC for UNB in the pool, UNB's market against USDC, and splits it {{bounty.builder}} to the builder, {{bounty.burn}} burned, {{bounty.platform}} to the platform. It refunds an unpaid bounty at its deadline.
+3. **Paid in UNB.** The bounty is already in UNB, so there is no swap; it splits {{bounty.builder}} to the builder, {{bounty.burn}} burned, {{bounty.platform}} to the platform. A bounty goes to the first qualifying builder (the next qualifying builder if that route later fails).
 
 The reserve tops up a bounty by at most {{bounty.match_max}} of the UNB it bought: a payout worth *v* per dollar you pay yourself leaves self-payment unprofitable exactly when *v* is at most the burn share (proved, Appendix D).
 

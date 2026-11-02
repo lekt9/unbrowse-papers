@@ -3100,7 +3100,7 @@ Owner, 29 Oct 2026: "the papers aren't structured well enough. Think of what tec
 
 ### 64.2 Not decided (listed in the abstract as TBD; owner's call)
 
-The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget, minimum bounty and deadline range; judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
+The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget and minimum bounty (now 1,000 UNB, the unit bounties are posted in); judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
 
 ### 64.3 Propagation
 

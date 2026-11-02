@@ -1,12 +1,12 @@
 ## 8. Bounties
 
-This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a route that does not exist yet: buyers fund it in USDC, the pool turns it into UNB at payout, and the rewards reserve adds to it in two phases. No UNB is minted for it.
+This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a route that does not exist yet: it is posted, escrowed and paid in UNB, and the rewards reserve adds to it in two phases. No UNB is minted for it, and there is no USDC-to-UNB swap on a bounty.
 
 | Term | Meaning |
 |---|---|
 | Intent | The request no entry answers, as the funder states it, with the site if known. |
 | Bounty | All funds posted for one intent. |
-| Part | One funder's contribution to a bounty: an amount in USDC and its own deadline. |
+| Part | One funder's contribution to a bounty: an amount in UNB, held in escrow. Bounties have no deadline and never expire. |
 | Funder | The wallet that posted a part. |
 | Builder | The contributor of the entry a part is paid to. |
 | Reserve bounty | A bounty posted from the rewards reserve in the first phase (R8.14). |
@@ -15,29 +15,29 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 ### 8.1 Buyer-funded bounties
 
-**R8.1** A payer whose request no entry answers MAY post a part for that intent: the intent, the site if known, an amount and a deadline. The amount is in USDC and is held in escrow in the Settlement contract. *(contract)* (spec §42.1; whitepaper §12)
+**R8.1** A payer whose request no entry answers MAY post a part for that intent: the intent, the site if known and an amount in UNB. The amount is held in escrow in the Settlement contract, in UNB. Bounties have no deadline and never expire. *(contract)* (spec §42.1; whitepaper §12)
 
-**R8.2** Parts on the same intent stack. Each part keeps its own funder, amount and deadline, and is paid or refunded on its own. *(contract)* (spec §42.1)
+**R8.2** Parts on the same intent stack. Each part keeps its own funder and amount, and is paid or withdrawn on its own. *(contract)* (spec §42.1)
 
-**R8.3** A part's deadline MUST lie within {{bounty.deadline_range}}, and its amount MUST be at least {{bounty.minimum}}. Both are OPEN (owner). *(contract)* (spec §42.3)
+**R8.3** A part's amount MUST be a multiple of {{bounty.minimum}}. There is no deadline: bounties never expire. *(contract)* (spec §42.3)
 
-**R8.4** A part is paid when its funder first fetches an entry for the intent whose listing was posted after the part, whether or not that use passes. The funder does not judge the result. *(contract)* (spec §42.1; red team S4b)
+**R8.4** A bounty is awarded to the first qualifying builder: the first builder whose route answers a qualifying call on the intent. *(contract)* (spec §42.1)
 
-**R8.5** A paid part goes to the entry with the earliest listing root for that route identifier (R2.18), not to the entry the funder fetched. A copy listed later takes nothing. *(contract)* (spec §42.1; whitepaper A21)
+**R8.5** If the first qualifying builder's route later fails, the next qualifying builder may claim the bounty. A copy listed later takes nothing while an earlier qualifying route stands. *(contract)* (spec §42.1)
 
-**R8.6** A part not paid by its deadline is refunded to its funder in USDC. Nothing else refunds a part. *(contract)* (spec §42.1)
+**R8.6** A funder MAY withdraw an unclaimed bounty at any time before a release is due. Once a release is due, the bounty is paid to the builder and is no longer withdrawable. *(contract)* (spec §42.1)
 
-**R8.7** A funder can have a route mapped, never fetch it, and take its refund at the deadline. The builder bears that risk. Whether to add a non-refundable posting fee or a partial payout on listing is OPEN (owner). (spec §42.3)
+**R8.7** A funder can withdraw an unclaimed bounty before a release is due; a builder bears the risk that a funder withdraws. Whether to add a non-refundable posting fee is OPEN (owner). (spec §42.3)
 
-**R8.8** At payout the part's USDC is swapped through the pool (R9.27) for UNB, paying the pool fee. For a part of `B` USDC at pool fee `f`, the UNB bought is `x`, worth `⌊B·(1 − f)⌋` at the swap's price. The pool fee on this swap MUST be disclosed to funders. *(contract)* (spec §42.1, §42.3; whitepaper A22; `Unb.bounty_swap_at_launch`)
+**R8.8** Retired (owner, 2 November 2026): a bounty's USDC was swapped through the pool for UNB at payout. Bounties are now posted, escrowed and paid in UNB, so there is no swap and no pool fee on a bounty. (`Unb.bounty_swap_at_launch` is history.)
 
-**R8.9** The UNB bought is split: {{bounty.builder}} to the builder, {{bounty.platform}} to the platform, and the remainder, at least {{bounty.burn}} of `x`, burned. In integers: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
+**R8.9** A bounty is split: {{bounty.builder}} to the builder, {{bounty.platform}} to the platform, and the remainder, at least {{bounty.burn}}, burned. In integers, for a bounty of `x` UNB: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
 
 **R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
 
 **R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and a builders release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
 
-**R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
+**R8.12** A wallet that holds UNB MAY post a bounty like any payer. The bounty is posted in UNB (R8.1). (spec §42.1)
 
 ### 8.2 The reserve's bounty rewards
 
@@ -49,7 +49,7 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
 
-**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is {{bounty.match_max}}. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the reserve's builders part while it lasts, then from the rest of the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** For each paid bounty, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the bounty in UNB and `m` is {{bounty.match_max}}. The match is measured on the bounty in UNB, and needs no price feed. It is paid from the reserve's builders part while it lasts, then from the rest of the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
 
 **R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
 
