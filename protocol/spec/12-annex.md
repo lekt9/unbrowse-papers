@@ -40,6 +40,10 @@ Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has 
 - The pilot's length (`launch.pilot_length`), and whether it runs on testnet before mainnet (R11.3).
 - The trade tax's relation to the pool fee; Unbrowse's own liquidity (`pool.own_lp`); the reserve-derived caps (spec §68.3, §68.4).
 
+### C.6 Retired: capability bounties
+
+Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the dibs design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.
+
 ## Annex D. Documents
 
 *Informative.* These explain this specification; none of them is a source of rules (R0.1).
