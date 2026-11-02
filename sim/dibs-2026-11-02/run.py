@@ -91,7 +91,7 @@ def main():
     r = release(x)
     w("| poster's answer | poster keeps (liquid or staked) | builder nets | burned | builder's route |")
     w("|---|---|---|---|---|")
-    w(f"| approve + own counting call | {r['left']:,} staked on the route | {r['builder_net']:,} | {r['burn']:,} | released, earning as listed |")
+    w(f"| own counting call naming the stake and report | {r['left']:,} staked on the route | {r['builder_net']:,} | {r['burn']:,} | released, earning as listed |")
     w(f"| decline (free, public) | {x - window(x, 'decline'):,} on the bounty | 0 | 0 | stays listed for anyone to pay for |")
     w(f"| silence past the window | {x - window(x, 'silence'):,} | 0 | {window(x, 'silence'):,} | stays listed for anyone to pay for |")
     w("")
@@ -146,11 +146,11 @@ class Stake:
 
     def __init__(self, x):
         self.x, self.reports, self.decline_through, self.first_live = x, [], 0, 0
-        self.failed, self.withdraw_from, self.approved, self.released_to = set(), None, set(), None
+        self.failed, self.withdraw_from, self.released, self.released_to = set(), None, set(), None
 
     def live(self, i):
         r = self.reports[i]
-        return not r["declined"] and i >= self.decline_through and i >= self.first_live and i not in self.approved
+        return not r["declined"] and i >= self.decline_through and i >= self.first_live and i not in self.released
 
     def report(self, builder, route, now):
         if any(r["builder"] == builder and self.live(j) for j, r in enumerate(self.reports)):
@@ -159,25 +159,28 @@ class Stake:
         return True
 
     def decline(self, i):
-        if i in self.approved:
-            return False
+        if i in self.released:
+            return False  # a released report cannot be declined
         self.reports[i]["declined"] = True
         return True
 
     def batch_decline(self, through):
         self.decline_through = max(self.decline_through, through + 1)
 
-    def approve(self, i):
-        if not self.live(i):
-            return False
-        self.approved.add(i)
-        return True
-
-    def releasable(self, i, poster_call, passed, amount, fee, call_epoch):
+    def releasable(self, sid, i, line, fee):
+        """R8.26: one named call. `line` = (by_poster, passed, amount, epoch, names); names is None or (stake, report)."""
+        by_poster, passed, amount, epoch, names = line
         r = self.reports[i]
-        return (i in self.approved and poster_call and counts(passed, amount, fee) and call_epoch >= r["at"]
+        return (by_poster and names == (sid, i) and counts(passed, amount, fee) and epoch >= r["at"]
                 and not r["declined"] and i >= self.decline_through and i >= self.first_live
                 and (r["builder"], r["route"]) not in self.failed and self.released_to is None)
+
+    def release(self, sid, i, line, fee):
+        if not self.releasable(sid, i, line, fee):
+            return False
+        self.released.add(i)
+        self.released_to = i
+        return True
 
     def reopen(self):
         b = self.reports[self.released_to]
@@ -194,38 +197,53 @@ class Stake:
 def audit_sections(w, fails):
     x = 10 * MIN
     # 6. B-1
-    w("## 6. Release needs the poster's approval (audit B-1, spec §82 item A)\n")
+    FEE = 50_000  # illustrative route fee in base units ($0.05), as in section 9
+    w("## 6. Release is the poster's own named call (audit B-1, spec §82 item A)\n")
     w(f"A builder reports one useful entry against 10 intents, each with a {x:,} UNB dibs stake by the same poster. "
-      "The poster declines all 10, then makes one ordinary passed paid call to the entry for its own reasons.\n")
+      "The poster declines all 10, then makes ordinary passed paid calls to the entry for its own reasons. "
+      "Under §82 the release is the poster's own counting call whose signed line names one stake and one report "
+      "(R3.14 `dibs` field), signed by the key that makes the call: no separate approval.\n")
     k = 10
     before = k * release(x)["builder_net"]
     stakes = [Stake(x) for _ in range(k)]
     for st in stakes:
         st.report(1, 7, 0)
         st.decline(0)
-    after = sum(release(x)["builder_net"] for st in stakes if st.releasable(0, True, True, 50_000, 50_000, 1))
-    w("| rule | stakes released by the one call | builder nets |")
+    plain = (True, True, FEE, 1, None)  # an ordinary call: names no dibs
+    n_plain = sum(1 for sid, st in enumerate(stakes) if st.releasable(sid, 0, plain, FEE))
+    n_named_declined = sum(1 for sid, st in enumerate(stakes) if st.releasable(sid, 0, (True, True, FEE, 1, (sid, 0)), FEE))
+    after = n_plain * release(x)["builder_net"]
+    w("| rule | stakes released by the calls | builder nets |")
     w("|---|---|---|")
     w(f"| §80 as written (before) | {k} of {k} | {before:,} UNB |")
-    w(f"| §82 (after) | {sum(1 for st in stakes if st.releasable(0, True, True, 50_000, 50_000, 1))} of {k} | {after:,} UNB |")
+    w(f"| §82, ordinary calls naming no stake (after) | {n_plain} of {k} | {after:,} UNB |")
+    w(f"| §82, each declined report named in a call (after) | {n_named_declined} of {k} | 0 UNB |")
     w("")
-    one = Stake(x)
-    one.report(1, 7, 0)
-    one.approve(0)
-    ok_with = one.releasable(0, True, True, 50_000, 50_000, 1)
-    ok_without = Stake(x)
-    ok_without.report(1, 7, 0)
-    w(f"With an approval for one stake and the poster's own counting call, that stake releases ({ok_with}); "
-      f"without the approval it does not ({ok_without.releasable(0, True, True, 50_000, 50_000, 1)}); "
-      f"a declined report refuses an approval ({not stakes[0].approve(0)}). (`Unb.dibs_needs_approval`, "
+    # undeclined: one line names stake 3 only
+    fresh = [Stake(x) for _ in range(k)]
+    for st in fresh:
+        st.report(1, 7, 0)
+    line3 = (True, True, FEE, 1, (3, 0))
+    n_line3 = sum(1 for sid, st in enumerate(fresh) if st.releasable(sid, 0, line3, FEE))
+    ok_named = fresh[3].releasable(3, 0, line3, FEE)
+    ok_agent = fresh[4].releasable(4, 0, (True, True, FEE, 1, (4, 0)), FEE)  # signed by an agent key the wallet granted
+    ok_other = fresh[5].releasable(5, 0, (False, True, FEE, 1, (5, 0)), FEE)  # signed by someone not the poster
+    ok_dust = fresh[6].releasable(6, 0, (True, True, FEE - 1, 1, (6, 0)), FEE)
+    w(f"With none declined, one line naming stake 3 releases {n_line3} of {k} stakes (stake 3: {ok_named}); a named "
+      f"line signed by an agent key the poster granted releases ({ok_agent}); a named line not signed by the poster "
+      f"releases ({ok_other}); a named line below the route fee releases ({ok_dust}). "
+      "(`Unb.dibs_needs_named_call`, `Unb.dibs_unnamed_call_releases_nothing`, `Unb.dibs_one_line_one_stake`, "
       "`Unb.dibs_declined_never_released`)\n")
-    if after != 0 or not ok_with or ok_without.releasable(0, True, True, 50_000, 50_000, 1) or stakes[0].approve(0):
+    w(f"A stolen agent key could name a stake for a colluding builder: that builder nets "
+      f"{release(x)['builder_net']:,} UNB ({release(x)['builder_net'] / x:.0%} of the stake) until the wallet "
+      "revokes the key. Whether a release by an agent key is capped by the key's spending cap is OPEN (spec §82).\n")
+    if (after != 0 or n_named_declined != 0 or n_line3 != 1 or not ok_named or not ok_agent or ok_other or ok_dust):
         fails.append(("B-1",))
 
     # 7. B-2
     w("## 7. A reopened (builder, route) is not paid again (audit B-2, spec §82 item B)\n")
-    w(f"The builder of a released route takes it dark, the stake is reopened, it relists and the poster's next routine "
-      f"call reaches it. Stake {x:,} UNB; cycles of release, reopen, re-release by the same builder.\n")
+    w(f"The builder of a released route takes it dark, the stake is reopened, it relists, reports again and the poster's "
+      f"next call names the new report. Stake {x:,} UNB; cycles of release, reopen, re-release by the same builder.\n")
     w("| cycles | builder nets, before | poster keeps, before | builder nets, after | poster's stake back as dibs, after |")
     w("|---|---|---|---|---|")
     for cyc in (1, 2, 3, 6):
@@ -236,26 +254,24 @@ def audit_sections(w, fails):
             left = r["left"]
         st = Stake(x)
         st.report(1, 7, 0)
-        st.approve(0)
         got_after, left_after = 0, x
-        if st.releasable(0, True, True, 50_000, 50_000, 1):
+        if st.release(0, 0, (True, True, FEE, 1, (0, 0)), FEE):
             r = release(x)
             got_after, left_after = r["builder_net"], r["left"]
-            st.released_to = 0
         for _ in range(cyc - 1):
             if st.released_to is None:
                 break
             st.reopen()
             st.report(1, 7, 2)
             j = len(st.reports) - 1
-            st.approve(j)
-            if st.releasable(j, True, True, 50_000, 50_000, 3) or st.releasable(0, True, True, 50_000, 50_000, 3):
+            if (st.releasable(0, j, (True, True, FEE, 3, (0, j)), FEE)
+                    or st.releasable(0, 0, (True, True, FEE, 3, (0, 0)), FEE)):
                 fails.append(("B-2", cyc))
         w(f"| {cyc} | {got:,} ({got / x:.1%}) | {left:,} ({left / x:.1%}) | {got_after:,} ({got_after / x:.0%}) | {left_after:,} ({left_after / x:.0%}) |")
     w("")
     w("Before, the same builder's take approaches 80% of the stake as cycles grow (40% + 20% + 10% + ...); after, it "
       "stays at the one honest release, 40%, and the poster's remaining half waits for a different (builder, route) "
-      "that it approves. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)\n")
+      "that it names in a call. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)\n")
 
     # 8. B-3
     w("## 8. Report spam (audit B-3, spec §82 item C)\n")
@@ -319,12 +335,12 @@ def audit_sections(w, fails):
 
     # 11. Random event sequences through the §82 state machine
     rng = random.Random(20261103)
-    viol, steps = 0, 0
+    viol, steps, released = 0, 0, 0
     for _ in range(2_000):
         st, now = Stake(x), 0
         for _ in range(60):
             steps += 1
-            op = rng.choice(["report", "report", "decline", "batch", "approve", "release", "reopen", "withdraw", "tick"])
+            op = rng.choice(["report", "report", "decline", "batch", "release", "release", "reopen", "withdraw", "tick"])
             n = len(st.reports)
             if op == "report":
                 st.report(rng.randrange(6), rng.randrange(4), now)
@@ -332,18 +348,19 @@ def audit_sections(w, fails):
                 st.decline(rng.randrange(n))
             elif op == "batch" and n:
                 st.batch_decline(rng.randrange(n))
-            elif op == "approve" and n:
-                st.approve(rng.randrange(n))
             elif op == "release" and n:
                 i = rng.randrange(n)
                 amt = rng.choice([0, 1, fee - 1, fee, 2 * fee])
-                call = rng.random() < 0.7
-                if st.releasable(i, call, True, amt, fee, now):
-                    r = st.reports[i]
-                    if (i not in st.approved or r["declined"] or i < st.decline_through or i < st.first_live
-                            or (r["builder"], r["route"]) in st.failed or not call or amt < fee):
+                by_poster = rng.random() < 0.8
+                names = rng.choice([None, (0, i), (0, rng.randrange(n)), (1, i)])
+                line = (by_poster, True, amt, now, names)
+                pre = (i not in st.released and not st.reports[i]["declined"] and i >= st.decline_through
+                       and i >= st.first_live and (st.reports[i]["builder"], st.reports[i]["route"]) not in st.failed
+                       and st.released_to is None)
+                if st.release(0, i, line, fee):
+                    released += 1
+                    if not (pre and by_poster and names == (0, i) and amt >= fee):
                         viol += 1
-                    st.released_to = i
             elif op == "reopen" and st.released_to is not None:
                 st.reopen()
             elif op == "withdraw" and st.withdraw_from is None:
@@ -361,11 +378,13 @@ def audit_sections(w, fails):
             viol += sum(1 for v in live_by.values() if v > 1)
     w("## 11. Random event sequences\n")
     w(f"2,000 sequences of 60 random events each ({steps:,} steps, seed 20261103): reports, single and batch declines, "
-      "approvals, release attempts with lines of 0, 1, fee - 1, fee and 2 x fee, reopens, withdrawal requests and time. "
-      f"Invariant violations: {viol} (a release without approval, of a declined or void report, of a barred pair, "
-      "without the poster's counting call; a late report burning; two live reports by one builder).\n")
-    if viol:
-        fails.append(("random", viol))
+      "release attempts by lines of 0, 1, fee - 1, fee and 2 x fee, signed by the poster or not, naming no stake, this stake "
+      "and report, another report or another stake, reopens, withdrawal requests and time. "
+      f"Releases that went through: {released:,}. "
+      f"Invariant violations: {viol} (a release by a line that does not name this stake and report, not signed by the "
+      "poster or below the fee; of a declined, void or released report; of a barred pair; a late report burning; two live reports by one builder).\n")
+    if viol or not released:
+        fails.append(("random", viol, released))
 
 
 if __name__ == "__main__":

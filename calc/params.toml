@@ -280,7 +280,7 @@ bond_scale     = { v = "earned", cls = "DOCUMENTED", alts = ["none", "whole", "e
 
 [bounty]
 # Dibs bounties, spec §80 (owner, 2 Nov 2026; adopted the same evening). Read by D1 only. A bounty is a dibs stake in
-# UNB that releases on the poster's approval of a report plus its own counting call (spec §82); no reserve, match or swap (the S4 design is retired).
+# UNB that releases on the poster's own counting call whose signed line names the stake and the report (spec §82); no reserve, match or swap (the S4 design is retired).
 builder_share  = { v = 0.5, cls = "DECIDED", src = "spec §80 item C, R8.9; owner 2 Nov 2026 (0.2 was the other option)", was = "new" }
 burn           = { v = 0.05, cls = "DECIDED", src = "spec §80 item C, R8.9: share of the stake burned, taken from the builder's part; owner 2 Nov 2026", was = "new" }
 platform       = { v = 0.05, cls = "DECIDED", src = "spec §80 item C, R8.9: share of the stake to the platform, taken from the builder's part; owner 2 Nov 2026", was = "new" }

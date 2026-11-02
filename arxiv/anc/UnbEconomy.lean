@@ -1018,7 +1018,7 @@ theorem dibs_rerelease_conserves (bp bq x : Nat)
   unfold dibsBurn dibsPlatform at *
   omega
 
-/-! ### 12a. Release bound to the poster's approval (spec §82, audit B-1, B-2, B-3, S-1, D-3)
+/-! ### 12a. Release by the poster's named call (spec §82, audit B-1, B-2, B-3, S-1, D-3)
 
 A dibs stake keeps a list of reports, indexed in the order they were filed.
 Its state holds a decline cursor (every report with index below it is declined:
@@ -1051,27 +1051,60 @@ cursor, nor void by a reopen. -/
 def dibsLive (s : DibsStake) (r : DibsReport) : Bool :=
   !r.declined && decide (s.declineThrough ≤ r.idx) && decide (s.firstLive ≤ r.idx)
 
-/-- The release check (R8.26): the poster's approval naming this stake and this
-report, the poster's own counting call to the reported entry, a live report,
-and a (builder, route) pair not barred by a reopen. -/
-def dibsReleasable (s : DibsStake) (r : DibsReport) (approved posterCall passed : Bool)
-    (amount fee floor : Nat) : Bool :=
-  approved && posterCall && dibsCounts passed amount fee floor && dibsLive s r &&
-    !(s.failed.contains (r.builder, r.route))
+/-- The poster's claimed receipt line as the release reads it (R3.14, R8.26).
+`byPoster`: signed by the poster's wallet or an agent key it granted (the key
+that made the call). `names`: the line's `dibs` field, `none` or the
+(dibs stake, report index) it names. -/
+structure DibsLine where
+  byPoster : Bool
+  passed : Bool
+  amount : Nat
+  epoch : Nat
+  names : Option (Nat × Nat)
 
-/-- **No release without the poster's approval and its own call (B-1).** An
-ordinary paid call, however many, releases nothing without an approval bound to
-the stake and the report. -/
-theorem dibs_needs_approval (s : DibsStake) (r : DibsReport) (a c p : Bool) (amt fee fl : Nat)
-    (h : dibsReleasable s r a c p amt fee fl = true) : a = true ∧ c = true := by
+/-- The release check (R8.26): the poster's own counting call to the reported
+entry, made in or after the report's epoch, whose signed line names this stake
+`sid` and this report; a live report; a (builder, route) pair not barred by a
+reopen. One signed act, no separate approval. -/
+def dibsReleasable (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
+    (fee floor : Nat) : Bool :=
+  l.byPoster && decide (l.names = some (sid, r.idx)) && dibsCounts l.passed l.amount fee floor &&
+    decide (r.filedAt ≤ l.epoch) && dibsLive s r && !(s.failed.contains (r.builder, r.route))
+
+/-- **No release without the poster's named call (B-1).** A release needs a line
+by the poster that names this stake and this report. -/
+theorem dibs_needs_named_call (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
+    (fee fl : Nat) (h : dibsReleasable s sid r l fee fl = true) :
+    l.byPoster = true ∧ l.names = some (sid, r.idx) := by
   unfold dibsReleasable at h
-  cases a <;> cases c <;> simp_all
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  exact ⟨h.1.1.1.1.1, h.1.1.1.1.2⟩
+
+/-- **An ordinary paid call releases nothing (B-1).** A line that names no dibs
+stake releases no stake, whatever it pays and whoever signed it. -/
+theorem dibs_unnamed_call_releases_nothing (s : DibsStake) (sid : Nat) (r : DibsReport)
+    (l : DibsLine) (fee fl : Nat) (h : l.names = none) :
+    dibsReleasable s sid r l fee fl = false := by
+  unfold dibsReleasable
+  simp [h]
+
+/-- **One line releases at most one stake, to one report (B-1).** The same line
+cannot release the stakes of other intents the builder reported. -/
+theorem dibs_one_line_one_stake (s s' : DibsStake) (sid sid' : Nat) (r r' : DibsReport)
+    (l : DibsLine) (fee fee' fl fl' : Nat)
+    (h : dibsReleasable s sid r l fee fl = true) (h' : dibsReleasable s' sid' r' l fee' fl' = true) :
+    sid = sid' ∧ r.idx = r'.idx := by
+  have h1 := (dibs_needs_named_call s sid r l fee fl h).2
+  have h2 := (dibs_needs_named_call s' sid' r' l fee' fl' h').2
+  rw [h1] at h2
+  simp only [Option.some.injEq, Prod.mk.injEq] at h2
+  exact h2
 
 /-- **A declined report is never released (B-1).** Declined one by one or by
-the batch cursor, approval or not. -/
-theorem dibs_declined_never_released (s : DibsStake) (r : DibsReport) (a c p : Bool)
-    (amt fee fl : Nat) (h : r.declined = true ∨ r.idx < s.declineThrough) :
-    dibsReleasable s r a c p amt fee fl = false := by
+the batch cursor, whatever line names it. -/
+theorem dibs_declined_never_released (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
+    (fee fl : Nat) (h : r.declined = true ∨ r.idx < s.declineThrough) :
+    dibsReleasable s sid r l fee fl = false := by
   unfold dibsReleasable dibsLive
   rcases h with h | h
   · simp [h]
@@ -1079,15 +1112,15 @@ theorem dibs_declined_never_released (s : DibsStake) (r : DibsReport) (a c p : B
     simp [this]
 
 /-- **A reopened (builder, route) is never paid again on that stake (B-2).** -/
-theorem dibs_reopened_pair_never_repaid (s : DibsStake) (r : DibsReport) (a c p : Bool)
-    (amt fee fl : Nat) (h : (r.builder, r.route) ∈ s.failed) :
-    dibsReleasable s r a c p amt fee fl = false := by
+theorem dibs_reopened_pair_never_repaid (s : DibsStake) (sid : Nat) (r : DibsReport)
+    (l : DibsLine) (fee fl : Nat) (h : (r.builder, r.route) ∈ s.failed) :
+    dibsReleasable s sid r l fee fl = false := by
   unfold dibsReleasable
   simp [h]
 
 /-- **Reports filed before a reopen are void (B-2).** -/
-theorem dibs_prereopen_void (s : DibsStake) (r : DibsReport) (a c p : Bool) (amt fee fl : Nat)
-    (h : r.idx < s.firstLive) : dibsReleasable s r a c p amt fee fl = false := by
+theorem dibs_prereopen_void (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
+    (fee fl : Nat) (h : r.idx < s.firstLive) : dibsReleasable s sid r l fee fl = false := by
   unfold dibsReleasable dibsLive
   have : ¬ s.firstLive ≤ r.idx := by omega
   simp [this]
@@ -1212,7 +1245,9 @@ open Unb in
 #print axioms Unb.bounty_bought_match_never_profits
 #print axioms Unb.dibs_self_dealing_loses
 #print axioms Unb.dibs_self_dealing_strict
-#print axioms Unb.dibs_needs_approval
+#print axioms Unb.dibs_needs_named_call
+#print axioms Unb.dibs_unnamed_call_releases_nothing
+#print axioms Unb.dibs_one_line_one_stake
 #print axioms Unb.dibs_declined_never_released
 #print axioms Unb.dibs_reopened_pair_never_repaid
 #print axioms Unb.dibs_prereopen_void

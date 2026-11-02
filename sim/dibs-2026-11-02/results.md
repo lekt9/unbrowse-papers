@@ -17,7 +17,7 @@ Parameters from `protocol/params.toml`: builder share 50%, burn 5% and platform 
 
 | poster's answer | poster keeps (liquid or staked) | builder nets | burned | builder's route |
 |---|---|---|---|---|
-| approve + own counting call | 10,000 staked on the route | 8,000 | 1,000 | released, earning as listed |
+| own counting call naming the stake and report | 10,000 staked on the route | 8,000 | 1,000 | released, earning as listed |
 | decline (free, public) | 20,000 on the bounty | 0 | 0 | stays listed for anyone to pay for |
 | silence past the window | 0 | 0 | 20,000 | stays listed for anyone to pay for |
 
@@ -55,20 +55,23 @@ At 50% the poster's stake halves with each failed route: after 4 releases 1,250 
 
 Withdrawing waits 30 epochs and the respond window is 30. A release that falls due inside the unstake period still pays (R8.6). Since §82 item C, a silence burn reaches a stake in its unstake period only through a live report filed before the withdrawal request; reports filed after it never burn it (section 8).
 
-## 6. Release needs the poster's approval (audit B-1, spec §82 item A)
+## 6. Release is the poster's own named call (audit B-1, spec §82 item A)
 
-A builder reports one useful entry against 10 intents, each with a 10,000 UNB dibs stake by the same poster. The poster declines all 10, then makes one ordinary passed paid call to the entry for its own reasons.
+A builder reports one useful entry against 10 intents, each with a 10,000 UNB dibs stake by the same poster. The poster declines all 10, then makes ordinary passed paid calls to the entry for its own reasons. Under §82 the release is the poster's own counting call whose signed line names one stake and one report (R3.14 `dibs` field), signed by the key that makes the call: no separate approval.
 
-| rule | stakes released by the one call | builder nets |
+| rule | stakes released by the calls | builder nets |
 |---|---|---|
 | §80 as written (before) | 10 of 10 | 40,000 UNB |
-| §82 (after) | 0 of 10 | 0 UNB |
+| §82, ordinary calls naming no stake (after) | 0 of 10 | 0 UNB |
+| §82, each declined report named in a call (after) | 0 of 10 | 0 UNB |
 
-With an approval for one stake and the poster's own counting call, that stake releases (True); without the approval it does not (False); a declined report refuses an approval (True). (`Unb.dibs_needs_approval`, `Unb.dibs_declined_never_released`)
+With none declined, one line naming stake 3 releases 1 of 10 stakes (stake 3: True); a named line signed by an agent key the poster granted releases (True); a named line not signed by the poster releases (False); a named line below the route fee releases (False). (`Unb.dibs_needs_named_call`, `Unb.dibs_unnamed_call_releases_nothing`, `Unb.dibs_one_line_one_stake`, `Unb.dibs_declined_never_released`)
+
+A stolen agent key could name a stake for a colluding builder: that builder nets 4,000 UNB (40% of the stake) until the wallet revokes the key. Whether a release by an agent key is capped by the key's spending cap is OPEN (spec §82).
 
 ## 7. A reopened (builder, route) is not paid again (audit B-2, spec §82 item B)
 
-The builder of a released route takes it dark, the stake is reopened, it relists and the poster's next routine call reaches it. Stake 10,000 UNB; cycles of release, reopen, re-release by the same builder.
+The builder of a released route takes it dark, the stake is reopened, it relists, reports again and the poster's next call names the new report. Stake 10,000 UNB; cycles of release, reopen, re-release by the same builder.
 
 | cycles | builder nets, before | poster keeps, before | builder nets, after | poster's stake back as dibs, after |
 |---|---|---|---|---|
@@ -77,7 +80,7 @@ The builder of a released route takes it dark, the stake is reopened, it relists
 | 3 | 7,000 (70.0%) | 1,250 (12.5%) | 4,000 (40%) | 5,000 (50%) |
 | 6 | 7,877 (78.8%) | 157 (1.6%) | 4,000 (40%) | 5,000 (50%) |
 
-Before, the same builder's take approaches 80% of the stake as cycles grow (40% + 20% + 10% + ...); after, it stays at the one honest release, 40%, and the poster's remaining half waits for a different (builder, route) that it approves. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)
+Before, the same builder's take approaches 80% of the stake as cycles grow (40% + 20% + 10% + ...); after, it stays at the one honest release, 40%, and the poster's remaining half waits for a different (builder, route) that it names in a call. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)
 
 ## 8. Report spam (audit B-3, spec §82 item C)
 
@@ -121,4 +124,4 @@ Inside the window a squatter with a genuinely earlier root still wins the credit
 
 ## 11. Random event sequences
 
-2,000 sequences of 60 random events each (120,000 steps, seed 20261103): reports, single and batch declines, approvals, release attempts with lines of 0, 1, fee - 1, fee and 2 x fee, reopens, withdrawal requests and time. Invariant violations: 0 (a release without approval, of a declined or void report, of a barred pair, without the poster's counting call; a late report burning; two live reports by one builder).
+2,000 sequences of 60 random events each (120,000 steps, seed 20261103): reports, single and batch declines, release attempts by lines of 0, 1, fee - 1, fee and 2 x fee, signed by the poster or not, naming no stake, this stake and report, another report or another stake, reopens, withdrawal requests and time. Releases that went through: 890. Invariant violations: 0 (a release by a line that does not name this stake and report, not signed by the poster or below the fee; of a declined, void or released report; of a barred pair; a late report burning; two live reports by one builder).
