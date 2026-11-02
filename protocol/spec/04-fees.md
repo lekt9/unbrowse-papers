@@ -95,3 +95,7 @@
 **R4.30** Removed (owner, 2 November 2026; spec §79). It let a payer pay a line at the moment of fetch with a USDC EIP-3009 `receiveWithAuthorization`, submitted by the serving node through `payOnFetch`, needing no deposit. A payer pays only by voucher against a deposit (R1.2, R3.13), and a payer with no deposit funds one (R1.29).
 
 **R4.31** The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status `402` and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)
+
+### 4.9 Lines that count
+
+**R4.33** A claimed passed line *counts* only if it pays at least the route fee, the fee the entry's signed listing sets for that payer (R2.14, R3.11), and at least {{fees.smallest_unit}}, USDC's smallest unit, so a zero-amount line never counts. A line that pays less is still claimed and paid as it says, but counts for nothing beyond its own payment: it releases no dibs stake (R8.26), is not one of a juror's distinct payers (R6.34), and is neither a serve nor a check that keeps route stake counting (R6.27). *(contract)* (spec §82 item D; audit `S-1`; `Unb.dibs_dust_line_never_counts`)

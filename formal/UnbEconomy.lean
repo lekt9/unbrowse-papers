@@ -1018,6 +1018,150 @@ theorem dibs_rerelease_conserves (bp bq x : Nat)
   unfold dibsBurn dibsPlatform at *
   omega
 
+/-! ### 12a. Release bound to the poster's approval (spec §82, audit B-1, B-2, B-3, S-1, D-3)
+
+A dibs stake keeps a list of reports, indexed in the order they were filed.
+Its state holds a decline cursor (every report with index below it is declined:
+a batch decline), the index of the first report filed after the last reopen
+(earlier ones are void), the (builder, route) pairs whose release failed and was
+reopened, and the index at which the poster asked to withdraw, if it has. -/
+
+/-- One report on a dibs stake. -/
+structure DibsReport where
+  builder : Nat
+  route : Nat
+  idx : Nat
+  filedAt : Nat
+  declined : Bool
+
+/-- What a dibs stake records about its reports. -/
+structure DibsStake where
+  declineThrough : Nat
+  firstLive : Nat
+  failed : List (Nat × Nat)
+  withdrawFrom : Option Nat
+
+/-- A claimed line counts (R4.33) only if it passed and pays at least the
+entry's fee for that payer and at least the floor `fees.counting_floor`. -/
+def dibsCounts (passed : Bool) (amount fee floor : Nat) : Bool :=
+  passed && decide (fee ≤ amount) && decide (floor ≤ amount)
+
+/-- A report is live while it is neither declined, one by one or by the batch
+cursor, nor void by a reopen. -/
+def dibsLive (s : DibsStake) (r : DibsReport) : Bool :=
+  !r.declined && decide (s.declineThrough ≤ r.idx) && decide (s.firstLive ≤ r.idx)
+
+/-- The release check (R8.26): the poster's approval naming this stake and this
+report, the poster's own counting call to the reported entry, a live report,
+and a (builder, route) pair not barred by a reopen. -/
+def dibsReleasable (s : DibsStake) (r : DibsReport) (approved posterCall passed : Bool)
+    (amount fee floor : Nat) : Bool :=
+  approved && posterCall && dibsCounts passed amount fee floor && dibsLive s r &&
+    !(s.failed.contains (r.builder, r.route))
+
+/-- **No release without the poster's approval and its own call (B-1).** An
+ordinary paid call, however many, releases nothing without an approval bound to
+the stake and the report. -/
+theorem dibs_needs_approval (s : DibsStake) (r : DibsReport) (a c p : Bool) (amt fee fl : Nat)
+    (h : dibsReleasable s r a c p amt fee fl = true) : a = true ∧ c = true := by
+  unfold dibsReleasable at h
+  cases a <;> cases c <;> simp_all
+
+/-- **A declined report is never released (B-1).** Declined one by one or by
+the batch cursor, approval or not. -/
+theorem dibs_declined_never_released (s : DibsStake) (r : DibsReport) (a c p : Bool)
+    (amt fee fl : Nat) (h : r.declined = true ∨ r.idx < s.declineThrough) :
+    dibsReleasable s r a c p amt fee fl = false := by
+  unfold dibsReleasable dibsLive
+  rcases h with h | h
+  · simp [h]
+  · have : ¬ s.declineThrough ≤ r.idx := by omega
+    simp [this]
+
+/-- **A reopened (builder, route) is never paid again on that stake (B-2).** -/
+theorem dibs_reopened_pair_never_repaid (s : DibsStake) (r : DibsReport) (a c p : Bool)
+    (amt fee fl : Nat) (h : (r.builder, r.route) ∈ s.failed) :
+    dibsReleasable s r a c p amt fee fl = false := by
+  unfold dibsReleasable
+  simp [h]
+
+/-- **Reports filed before a reopen are void (B-2).** -/
+theorem dibs_prereopen_void (s : DibsStake) (r : DibsReport) (a c p : Bool) (amt fee fl : Nat)
+    (h : r.idx < s.firstLive) : dibsReleasable s r a c p amt fee fl = false := by
+  unfold dibsReleasable dibsLive
+  have : ¬ s.firstLive ≤ r.idx := by omega
+  simp [this]
+
+/-- **A line below the fee or the floor never counts (S-1).** With a floor of at
+least one base unit, a zero-amount line never counts, whatever the fee. -/
+theorem dibs_dust_line_never_counts (p : Bool) (amt fee fl : Nat) (h : amt < fee ∨ amt < fl) :
+    dibsCounts p amt fee fl = false := by
+  unfold dibsCounts
+  rcases h with h | h
+  · have : ¬ fee ≤ amt := by omega
+    simp [this]
+  · have : ¬ fl ≤ amt := by omega
+    simp [this]
+
+theorem dibs_zero_line_never_counts (p : Bool) (fee fl : Nat) (hfl : 1 ≤ fl) :
+    dibsCounts p 0 fee fl = false :=
+  dibs_dust_line_never_counts p 0 fee fl (Or.inr (by omega))
+
+/-- A report the silence burn can reach: live, filed before any withdrawal
+request, and older than the respond window `w` at epoch `now`. -/
+def dibsBurnable (s : DibsStake) (now w : Nat) (r : DibsReport) : Bool :=
+  dibsLive s r && decide (r.filedAt + w ≤ now) &&
+    (match s.withdrawFrom with
+     | none => true
+     | some k => decide (r.idx < k))
+
+/-- The silence burn (R8.28) falls only if some report can reach it. -/
+def dibsSilenceBurns (s : DibsStake) (now w : Nat) (rs : List DibsReport) : Bool :=
+  rs.any (dibsBurnable s now w)
+
+/-- **One batch decline answers every report (B-3).** A decline cursor past
+every filed report leaves nothing for the silence burn, however many reports
+were filed: the poster's work per window is one free call per stake. -/
+theorem dibs_batch_decline_clears (s : DibsStake) (now w : Nat) (rs : List DibsReport)
+    (h : ∀ r ∈ rs, r.idx < s.declineThrough) : dibsSilenceBurns s now w rs = false := by
+  unfold dibsSilenceBurns
+  rw [Bool.eq_false_iff]
+  intro hany
+  rw [List.any_eq_true] at hany
+  obtain ⟨r, hr, hb⟩ := hany
+  have hlt := h r hr
+  have : ¬ s.declineThrough ≤ r.idx := by omega
+  simp [dibsBurnable, dibsLive, this] at hb
+
+/-- **A report filed after a withdrawal request never burns the stake (B-3).** -/
+theorem dibs_late_report_never_burns (s : DibsStake) (now w k : Nat) (r : DibsReport)
+    (hk : s.withdrawFrom = some k) (hr : k ≤ r.idx) : dibsBurnable s now w r = false := by
+  unfold dibsBurnable
+  have : ¬ r.idx < k := by omega
+  simp [hk, this]
+
+/-- A builder may file a report on a stake only if it has no live one there
+(at most one live report per builder per dibs stake, B-3). -/
+def dibsMayReport (s : DibsStake) (rs : List DibsReport) (b : Nat) : Bool :=
+  !(rs.any fun r => r.builder == b && dibsLive s r)
+
+theorem dibs_one_live_report (s : DibsStake) (rs : List DibsReport) (r : DibsReport)
+    (hr : r ∈ rs) (hl : dibsLive s r = true) : dibsMayReport s rs r.builder = false := by
+  unfold dibsMayReport
+  have : rs.any (fun x => x.builder == r.builder && dibsLive s x) = true :=
+    List.any_eq_true.mpr ⟨r, hr, by simp [hl]⟩
+  simp [this]
+
+/-- **Credit becomes final (D-3, R2.18).** `correctCredit` may move an entry's
+credit only within `listing.credit_final` epochs of the first credit. -/
+def creditCorrectable (creditedAt now window : Nat) : Bool := decide (now < creditedAt + window)
+
+theorem credit_final_after_window (creditedAt now window : Nat) (h : creditedAt + window ≤ now) :
+    creditCorrectable creditedAt now window = false := by
+  unfold creditCorrectable
+  have : ¬ now < creditedAt + window := by omega
+  simp [this]
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -1068,3 +1212,12 @@ open Unb in
 #print axioms Unb.bounty_bought_match_never_profits
 #print axioms Unb.dibs_self_dealing_loses
 #print axioms Unb.dibs_self_dealing_strict
+#print axioms Unb.dibs_needs_approval
+#print axioms Unb.dibs_declined_never_released
+#print axioms Unb.dibs_reopened_pair_never_repaid
+#print axioms Unb.dibs_prereopen_void
+#print axioms Unb.dibs_dust_line_never_counts
+#print axioms Unb.dibs_batch_decline_clears
+#print axioms Unb.dibs_late_report_never_burns
+#print axioms Unb.dibs_one_live_report
+#print axioms Unb.credit_final_after_window

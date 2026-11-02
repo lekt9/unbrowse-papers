@@ -1,4 +1,7 @@
-"""Dibs bounties (spec §80, adopted by the owner 2 Nov 2026): what the rules move, in integer UNB.
+"""Dibs bounties (spec §80, adopted by the owner 2 Nov 2026; §82, 3 Nov 2026): what the rules move, in integer UNB.
+
+Sections 6 to 11 model the audit findings B-1, B-2, B-3, S-1 and D-3 under §80 as written ("before") and under §82
+("after"), and run random event sequences through a state machine of the §82 rules, checking their invariants.
 
 Replaces, for bounties, sim/launch-2026-10-27 (reserve-paid, founder-judged bounties and the match; retired by §80).
 Standard library only. Reads protocol/params.toml. Deterministic except section 1, which is seeded.
@@ -14,7 +17,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 P = tomllib.loads((ROOT / "protocol" / "params.toml").read_text())["bounty"]
 BETA, BURN, PLAT = P["builder_share"]["v"], P["burn"]["v"], P["platform"]["v"]
 MIN, WINDOW = P["minimum"]["v"], P["respond_window"]["v"]
-UNBOND = tomllib.loads((ROOT / "protocol" / "params.toml").read_text())["claims"]["unbond"]["v"]
+ALL = tomllib.loads((ROOT / "protocol" / "params.toml").read_text())
+UNBOND = ALL["claims"]["unbond"]["v"]
+VEST = ALL["claims"]["vest"]["v"]
+SMALLEST = ALL["fees"]["smallest_unit"]["v"]
+CREDIT_FINAL = ALL["listing"]["credit_final"]["v"]
+FLOOR = round(SMALLEST * 1_000_000)  # in USDC base units
 
 
 def bps(s):
@@ -83,7 +91,7 @@ def main():
     r = release(x)
     w("| poster's answer | poster keeps (liquid or staked) | builder nets | burned | builder's route |")
     w("|---|---|---|---|---|")
-    w(f"| verify (own passed paid call) | {r['left']:,} staked on the route | {r['builder_net']:,} | {r['burn']:,} | released, earning as listed |")
+    w(f"| approve + own counting call | {r['left']:,} staked on the route | {r['builder_net']:,} | {r['burn']:,} | released, earning as listed |")
     w(f"| decline (free, public) | {x - window(x, 'decline'):,} on the bounty | 0 | 0 | stays listed for anyone to pay for |")
     w(f"| silence past the window | {x - window(x, 'silence'):,} | 0 | {window(x, 'silence'):,} | stays listed for anyone to pay for |")
     w("")
@@ -115,14 +123,249 @@ def main():
     # 5. Withdrawal and the window
     w("## 5. Withdrawal and the window\n")
     w(f"Withdrawing waits {UNBOND} epochs and the respond window is {WINDOW}. A release that falls due inside the "
-      f"unstake period still pays (R8.6). The spec does not say whether a silence burn reaches a stake already in its "
-      f"unstake period; this model does not decide it (a rule detail for the owner).\n")
+      f"unstake period still pays (R8.6). Since §82 item C, a silence burn reaches a stake in its unstake period only "
+      f"through a live report filed before the withdrawal request; reports filed after it never burn it (section 8).\n")
+
+    audit_sections(w, fails)
 
     (pathlib.Path(__file__).parent / "results.md").write_text("\n".join(out))
     if fails:
         print("DIBS_SIM_FAILED", fails[:5])
         sys.exit(1)
     print("DIBS_SIM_PASSED")
+
+
+# ---- §82: the audit findings, before and after -------------------------------------------------------------------
+def counts(passed, amount, fee, floor=FLOOR):
+    """R4.33: a passed line counts only if it pays at least the route fee and at least the floor (base units)."""
+    return passed and amount >= fee and amount >= floor
+
+
+class Stake:
+    """One dibs stake under the §82 rules (mirrors formal/UnbEconomy.lean §12a)."""
+
+    def __init__(self, x):
+        self.x, self.reports, self.decline_through, self.first_live = x, [], 0, 0
+        self.failed, self.withdraw_from, self.approved, self.released_to = set(), None, set(), None
+
+    def live(self, i):
+        r = self.reports[i]
+        return not r["declined"] and i >= self.decline_through and i >= self.first_live and i not in self.approved
+
+    def report(self, builder, route, now):
+        if any(r["builder"] == builder and self.live(j) for j, r in enumerate(self.reports)):
+            return False  # one live report per builder per stake
+        self.reports.append({"builder": builder, "route": route, "at": now, "declined": False})
+        return True
+
+    def decline(self, i):
+        if i in self.approved:
+            return False
+        self.reports[i]["declined"] = True
+        return True
+
+    def batch_decline(self, through):
+        self.decline_through = max(self.decline_through, through + 1)
+
+    def approve(self, i):
+        if not self.live(i):
+            return False
+        self.approved.add(i)
+        return True
+
+    def releasable(self, i, poster_call, passed, amount, fee, call_epoch):
+        r = self.reports[i]
+        return (i in self.approved and poster_call and counts(passed, amount, fee) and call_epoch >= r["at"]
+                and not r["declined"] and i >= self.decline_through and i >= self.first_live
+                and (r["builder"], r["route"]) not in self.failed and self.released_to is None)
+
+    def reopen(self):
+        b = self.reports[self.released_to]
+        self.failed.add((b["builder"], b["route"]))
+        self.first_live, self.released_to = len(self.reports), None
+
+    def burns(self, now):
+        for i, r in enumerate(self.reports):
+            if self.live(i) and r["at"] + WINDOW <= now and (self.withdraw_from is None or i < self.withdraw_from):
+                return True
+        return False
+
+
+def audit_sections(w, fails):
+    x = 10 * MIN
+    # 6. B-1
+    w("## 6. Release needs the poster's approval (audit B-1, spec §82 item A)\n")
+    w(f"A builder reports one useful entry against 10 intents, each with a {x:,} UNB dibs stake by the same poster. "
+      "The poster declines all 10, then makes one ordinary passed paid call to the entry for its own reasons.\n")
+    k = 10
+    before = k * release(x)["builder_net"]
+    stakes = [Stake(x) for _ in range(k)]
+    for st in stakes:
+        st.report(1, 7, 0)
+        st.decline(0)
+    after = sum(release(x)["builder_net"] for st in stakes if st.releasable(0, True, True, 50_000, 50_000, 1))
+    w("| rule | stakes released by the one call | builder nets |")
+    w("|---|---|---|")
+    w(f"| §80 as written (before) | {k} of {k} | {before:,} UNB |")
+    w(f"| §82 (after) | {sum(1 for st in stakes if st.releasable(0, True, True, 50_000, 50_000, 1))} of {k} | {after:,} UNB |")
+    w("")
+    one = Stake(x)
+    one.report(1, 7, 0)
+    one.approve(0)
+    ok_with = one.releasable(0, True, True, 50_000, 50_000, 1)
+    ok_without = Stake(x)
+    ok_without.report(1, 7, 0)
+    w(f"With an approval for one stake and the poster's own counting call, that stake releases ({ok_with}); "
+      f"without the approval it does not ({ok_without.releasable(0, True, True, 50_000, 50_000, 1)}); "
+      f"a declined report refuses an approval ({not stakes[0].approve(0)}). (`Unb.dibs_needs_approval`, "
+      "`Unb.dibs_declined_never_released`)\n")
+    if after != 0 or not ok_with or ok_without.releasable(0, True, True, 50_000, 50_000, 1) or stakes[0].approve(0):
+        fails.append(("B-1",))
+
+    # 7. B-2
+    w("## 7. A reopened (builder, route) is not paid again (audit B-2, spec §82 item B)\n")
+    w(f"The builder of a released route takes it dark, the stake is reopened, it relists and the poster's next routine "
+      f"call reaches it. Stake {x:,} UNB; cycles of release, reopen, re-release by the same builder.\n")
+    w("| cycles | builder nets, before | poster keeps, before | builder nets, after | poster's stake back as dibs, after |")
+    w("|---|---|---|---|---|")
+    for cyc in (1, 2, 3, 6):
+        left, got = x, 0
+        for _ in range(cyc):
+            r = release(left)
+            got += r["builder_net"]
+            left = r["left"]
+        st = Stake(x)
+        st.report(1, 7, 0)
+        st.approve(0)
+        got_after, left_after = 0, x
+        if st.releasable(0, True, True, 50_000, 50_000, 1):
+            r = release(x)
+            got_after, left_after = r["builder_net"], r["left"]
+            st.released_to = 0
+        for _ in range(cyc - 1):
+            if st.released_to is None:
+                break
+            st.reopen()
+            st.report(1, 7, 2)
+            j = len(st.reports) - 1
+            st.approve(j)
+            if st.releasable(j, True, True, 50_000, 50_000, 3) or st.releasable(0, True, True, 50_000, 50_000, 3):
+                fails.append(("B-2", cyc))
+        w(f"| {cyc} | {got:,} ({got / x:.1%}) | {left:,} ({left / x:.1%}) | {got_after:,} ({got_after / x:.0%}) | {left_after:,} ({left_after / x:.0%}) |")
+    w("")
+    w("Before, the same builder's take approaches 80% of the stake as cycles grow (40% + 20% + 10% + ...); after, it "
+      "stays at the one honest release, 40%, and the poster's remaining half waits for a different (builder, route) "
+      "that it approves. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)\n")
+
+    # 8. B-3
+    w("## 8. Report spam (audit B-3, spec §82 item C)\n")
+    w("N reports from N wallets on one stake. Calls the poster needs to avoid the silence burn within one window, "
+      "and whether a report filed after a withdrawal request blocks or burns the stake.\n")
+    w("| N reports | poster calls needed, before | after (batch decline) | burned after one batch decline | late report burns, after |")
+    w("|---|---|---|---|---|")
+    for n in (1, 10, 100, 1000):
+        st = Stake(x)
+        for b in range(n):
+            st.report(b, b, 0)
+        st.batch_decline(n - 1)
+        burned = st.burns(WINDOW + 1)
+        st2 = Stake(x)
+        st2.withdraw_from = 0
+        st2.report(99, 99, 0)
+        late = st2.burns(WINDOW + 1)
+        w(f"| {n:,} | {n:,} | 1 | {burned} | {late} |")
+        if burned or late:
+            fails.append(("B-3", n))
+    dup = Stake(x)
+    dup.report(5, 5, 0)
+    second = dup.report(5, 6, 0)
+    w("")
+    w(f"A builder with a live report on a stake cannot file a second ({not second}). Silence still burns: one live "
+      f"report filed before any withdrawal request and left unanswered past {WINDOW} epochs burns the stake "
+      f"({dup.burns(WINDOW)}). (`Unb.dibs_batch_decline_clears`, `Unb.dibs_late_report_never_burns`, "
+      "`Unb.dibs_one_live_report`, `Unb.dibs_only_silence_burns`)\n")
+    if second or not dup.burns(WINDOW):
+        fails.append(("B-3 dup",))
+
+    # 9. S-1
+    fee = 50_000  # an illustrative route fee of $0.05 in base units (agent.max_fetch), not a measured price
+    w("## 9. Which lines count (audit S-1, spec §82 item D)\n")
+    w(f"Route fee {fee:,} base units ($0.05, illustrative), floor {FLOOR} base unit (`fees.smallest_unit`, ${SMALLEST:.6f}). "
+      "A line counts for a dibs release, a juror's distinct payers and route-stake renewal only if it pays "
+      "`max(route fee, floor)`.\n")
+    w("| line amount (base units) | counts, before | counts, after |")
+    w("|---|---|---|")
+    for a in (0, 1, fee - 1, fee, fee + 1):
+        w(f"| {a:,} | True | {counts(True, a, fee)} |")
+        if counts(True, a, fee) != (a >= fee):
+            fails.append(("S-1", a))
+    w(f"| 0 on a zero-fee route | True | {counts(True, 0, 0)} |")
+    if counts(True, 0, 0):
+        fails.append(("S-1 zero",))
+    w("")
+
+    # 10. D-3
+    w("## 10. Credit becomes final (audit D-3, spec §82 item E)\n")
+    w(f"`listing.credit_final` is OPEN; candidate {CREDIT_FINAL} epochs (= `claims.vest`, {VEST}). A squatter with an "
+      "earlier root calls `correctCredit` some epochs after the real builder's first credit.\n")
+    w("| epochs after first credit | correction accepted, before | after |")
+    w("|---|---|---|")
+    for e in (0, CREDIT_FINAL - 1, CREDIT_FINAL, 30, 365):
+        w(f"| {e} | True | {e < CREDIT_FINAL} |")
+    w("")
+    w("Inside the window a squatter with a genuinely earlier root still wins the credit (R2.18's earliest-root rule); the "
+      "window ends its ability to take an entry later. The builder's defence inside the window stays R2.19: post its "
+      "own root before spreading the listing.\n")
+
+    # 11. Random event sequences through the §82 state machine
+    rng = random.Random(20261103)
+    viol, steps = 0, 0
+    for _ in range(2_000):
+        st, now = Stake(x), 0
+        for _ in range(60):
+            steps += 1
+            op = rng.choice(["report", "report", "decline", "batch", "approve", "release", "reopen", "withdraw", "tick"])
+            n = len(st.reports)
+            if op == "report":
+                st.report(rng.randrange(6), rng.randrange(4), now)
+            elif op == "decline" and n:
+                st.decline(rng.randrange(n))
+            elif op == "batch" and n:
+                st.batch_decline(rng.randrange(n))
+            elif op == "approve" and n:
+                st.approve(rng.randrange(n))
+            elif op == "release" and n:
+                i = rng.randrange(n)
+                amt = rng.choice([0, 1, fee - 1, fee, 2 * fee])
+                call = rng.random() < 0.7
+                if st.releasable(i, call, True, amt, fee, now):
+                    r = st.reports[i]
+                    if (i not in st.approved or r["declined"] or i < st.decline_through or i < st.first_live
+                            or (r["builder"], r["route"]) in st.failed or not call or amt < fee):
+                        viol += 1
+                    st.released_to = i
+            elif op == "reopen" and st.released_to is not None:
+                st.reopen()
+            elif op == "withdraw" and st.withdraw_from is None:
+                st.withdraw_from = n
+            else:
+                now += rng.randrange(1, 10)
+            if st.withdraw_from is not None:
+                pre = any(st.live(j) and st.reports[j]["at"] + WINDOW <= now for j in range(st.withdraw_from))
+                if st.burns(now) != pre:
+                    viol += 1
+            live_by = {}
+            for i, r in enumerate(st.reports):
+                if st.live(i):
+                    live_by[r["builder"]] = live_by.get(r["builder"], 0) + 1
+            viol += sum(1 for v in live_by.values() if v > 1)
+    w("## 11. Random event sequences\n")
+    w(f"2,000 sequences of 60 random events each ({steps:,} steps, seed 20261103): reports, single and batch declines, "
+      "approvals, release attempts with lines of 0, 1, fee - 1, fee and 2 x fee, reopens, withdrawal requests and time. "
+      f"Invariant violations: {viol} (a release without approval, of a declined or void report, of a barred pair, "
+      "without the poster's counting call; a late report burning; two live reports by one builder).\n")
+    if viol:
+        fails.append(("random", viol))
 
 
 if __name__ == "__main__":

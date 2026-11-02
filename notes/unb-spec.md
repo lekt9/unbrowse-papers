@@ -3981,3 +3981,44 @@ The owner, 2 November 2026, on the bounty design. It replaces the first version 
 **The reserve.** The rewards reserve (`allocation.reserve`, 10%) no longer pays bounties, rewards, matches or builders releases. Its remaining job is posting listing roots (R2.20); partner bonds were already retired (§73). What else it does, or its removal, is OPEN (owner). Indexer sponsorship seeds are not needed under dibs: OPEN, with the owner's note that dibs bounties replace upfront sponsorship.
 
 **As rules:** R8.1 to R8.6, R8.9 to R8.12 rewritten; R8.7 and R8.13 to R8.25 retired; R8.26 to R8.30 added. R9.5, R9.8, R9.9 and R10.8 retired; R1.8, R1.9, R9.3, R9.14, R9.27, R9.29, R10.9, R10.11, R11.3, R11.7, R11.9 and R11.13 amended. Parameters removed: `bounty.builder`, `bounty.match_max`, `bounty.match_daily`, `bounty.deposit`, `bounty.second_reviewers_by`, `bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`, `allocation.builders_release`, `allocation.builders_after_phase1`. Added: `bounty.builder_share` (0.5) and `bounty.respond_window` (30 epochs), both `launch` since the owner's adoption; `bounty.burn`, `bounty.platform` and `bounty.minimum` moved to `launch`. R6.31 gains the carve-out of item H. `UnbEconomy.lean` §12 adds `dibs_only_silence_burns` (E) and `dibs_rerelease_conserves` (F). `formal/UnbEconomy.lean` §11 (the match) and the reserve-bounty and builders-part theorems of `UnbLaunch.lean` are history; §12 adds the dibs lemmas.
+
+## 82. Dibs release bound to the poster's approval; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R6.27, R6.34; adds R8.31 and R4.33)
+
+*Numbered 82 because PR #47 (bond stake only) takes 81 on its own branch.*
+
+A security audit of the contracts (`unbrowse-core` PR #148, `feat/dibs-bounties` at `51ae8ba`, 2 November 2026; report `audits/unbrowse-core-contracts-2026-11-02/REPORT.md`) found that the contracts follow §80 as written and that the flaws are in the rules: B-1 and B-2 (High), B-3, S-1 and D-3 (Medium), each with a passing proof of concept. The owner chose, about 00:05 SGT on 3 November 2026, to fix them in the rules. This section records the direction as given and the rule details that carry it out. The money split (item C of §80), the minimum, the respond window's length and the silence burn's existence are unchanged.
+
+**A. Release needs the poster's approval and the poster's own call (B-1).** Under §80 item B, any passed paid call by the poster to the reported entry released the stake. The proof named no intent and no consent, so a builder could report one useful entry against many intents for free, wait for one routine call, and release every stake; a decline did not stop it. Now a release needs both, for the same stake and the same report:
+
+1. an approval: a signature by the poster's wallet itself (not an agent key) naming the dibs stake, the report and the reported entry. Anyone may submit it;
+2. the poster's own counting call (item D) to the reported entry, made in or after the epoch the report was filed.
+
+An ordinary paid call alone never releases anything. Approval and decline are final and exclude each other, so a declined report can never be released (R8.31). *(contract)* `Unb.dibs_needs_approval`, `Unb.dibs_declined_never_released`.
+
+**B. A reopened (builder, route) is never paid again on that stake (B-2).** Under §80 item F, a builder could take its own route dark, have the stake reopened, relist and be released again on its original report: 70% of the stake over three cycles in the audit's proof of concept, against 40% for one honest release. Now the reopen records the failed (builder, route) pair against the stake, the contract refuses to release that pair on that stake again, and every report filed before the reopen is void. The next release needs a new report and a new approval. *(contract)* `Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`.
+
+**C. Reports stay free and cannot spam (B-3).** Reports cost nothing, so N reports forced N separate declines per stake inside the window, one missed decline let anyone burn the whole stake, and a report filed in front of a withdrawal blocked it. Now:
+
+1. reports stay free;
+2. a builder holds at most one live report per dibs stake (`Unb.dibs_one_live_report`);
+3. the poster MAY decline in one call every report filed on the stake up to the one it names, a batch decline (`Unb.dibs_batch_decline_clears`);
+4. reports filed after the poster asked to withdraw neither block the withdrawal nor can trigger the silence burn (`Unb.dibs_late_report_never_burns`). The poster may still approve them until the withdrawal completes.
+
+*Does the silence burn still make sense?* Yes. Its job (§80 item E) is to stop a poster keeping its UNB by never answering. With the batch decline, answering costs one free call per stake per window however many reports arrive, from however many wallets, so spam cannot raise the cost of avoiding the burn; and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake. What the burn reaches is narrower: only live reports filed before any withdrawal request. *(contract)*
+
+**D. Only a line that carries the route fee counts (S-1).** A passed line with a zero or dust amount needed no deposit yet released dibs stakes, counted as a distinct payer for jurors and renewed route stake. Now a claimed passed line *counts* only if it pays at least the route fee, the fee the entry's signed listing sets for that payer, and at least `fees.smallest_unit` ($0.000001), so a zero-amount line never counts. The minimum a line must carry is therefore `max(route fee, $0.000001)`. Only counting lines release a dibs stake (A), count among a juror's distinct payers (R6.34) or serve or check a route so its stake keeps counting (R6.27). A line below the minimum is still claimed and paid as it says (R4.33). *(contract)* `Unb.dibs_dust_line_never_counts`, `Unb.dibs_zero_line_never_counts`.
+
+**E. Credit becomes final (D-3).** R2.18 let anyone move an entry's credit at any time with `correctCredit` to an earlier root. Content identifiers are deterministic, so a squatter could pre-post a root for a guessed body and take a credited builder's entry, and its 55% contributor share, later; that also reopened dibs stakes as a moved route (the B-2 variant). Now a correction is accepted only within `listing.credit_final` epochs of the entry's first credit; after that the credit is final. The value is OPEN: the suggestion is 14 epochs, the claim vesting period `claims.vest`, so a correction can still reach every claim not yet vested. The contracts run fixing the audit had not picked a value when this was written; the parameter follows whatever it picks. *(contract)* `Unb.credit_final_after_window`.
+
+**Why a peer follows it.** Every rule here moves money or must hold against a cheating peer, so all are contract rules: the approval check, the bar on a reopened pair, the one-live-report check, the batch decline, the withdrawal carve-out, the counting minimum and the correction window. A poster gains by approving the routes it wanted, since only then does its stake work as route stake; a builder gains by reporting real routes to posters who want them.
+
+**Mixed versions.** No bounty contract is deployed (R8.11), so no peer runs §80's release rule. These rules ship in the deployment that brings bounties. The counting minimum and the credit window are part of Settlement and the listings contract, so they too ship in the next deployment, which peers move to by choice; until then the deployed rule stands.
+
+**Open for the owner.**
+
+1. `listing.credit_final`: 14 epochs suggested (item E).
+2. Whether an agent key may sign an approval (item A says only the wallet itself, since an agent key's cap is in USDC and an approval moves UNB).
+3. The audit's alternatives not taken: a report deposit (item C keeps reports free), a release deadline after the line (B-4, Low), and holding the contributor share after a credit change (D-3's other fix).
+4. R10.11 lists the contract's constants; adding `listing.credit_final` there is a chapter 10 edit, left for steefpls.
+
+**As rules:** R8.4, R8.5, R8.6, R8.26 and R8.28 amended; R8.31 added; R4.33 added; R6.27 and R6.34 count only counting lines; R2.18 gains the correction window. Parameters: `listing.credit_final` added (open, candidate 14 epochs); `fees.smallest_unit` and `bounty.respond_window` gain citations. `formal/UnbEconomy.lean` §12a adds the theorems named above; `sim/dibs-2026-11-02` models each finding before and after.

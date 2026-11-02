@@ -57,9 +57,9 @@ On release the builder is credited {{bounty.builder_share}} of the stake, fillin
 
 ## 7. No judge: the poster verifies
 
-A builder **reports** a route; nobody reviews it. The stake releases only on the poster's own passed paid call to that route, read from the claimed line (R8.26), so faked calls from other wallets move nothing. A poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares (`Unb.dibs_self_dealing_loses`); there is nothing to drain.
+A builder **reports** a route; nobody reviews it. The stake releases only when the poster signs an approval naming that stake and that report and makes its own passed paid call to the entry, at no less than the route's fee (R8.26, R4.33). A routine call alone releases nothing, a declined report never pays, and a (builder, route) whose release failed is never paid again on that stake (R8.5, R8.31), so faked calls, spare reports and reopen churn move nothing. A poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares (`Unb.dibs_self_dealing_loses`); there is nothing to drain.
 
-After a report the poster has {{bounty.respond_window}}, the unstake delay, to verify or decline. Declining is free and public; silence burns the whole stake (`Unb.dibs_only_silence_burns`). Burning on any non-verify would let junk reports burn posters; burning on silence stops posters stiffing builders. A poster can still decline a working route, so builders read its declines first. A poster's stake does not burn when a builder it verified is later convicted of fraud.
+After a report the poster has {{bounty.respond_window}}, the unstake delay, to approve or decline. Declining is free and public, and one call declines every report on a stake, so spam costs the poster nothing; reports filed after a withdrawal request cannot hold or burn it; silence burns the whole stake (`Unb.dibs_only_silence_burns`). Burning on any non-verify would let junk reports burn posters; burning on silence stops posters stiffing builders. A poster can still decline a working route, so builders read its declines first. A poster's stake does not burn when a builder it verified is later convicted of fraud.
 
 There is no reserve bounty pool and no founder path: the founder posts dibs from its own UNB like anyone, and may hold them across many routes (disclosed).
 
@@ -249,7 +249,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 
 ## Appendix E. Theorems for the economics
 
-427 theorems in Lean 4 across seven files, with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the definitions against independent references; it does not cover the route pool, verifiers or the free-failure cap. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
+437 theorems in Lean 4 across seven files, with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the definitions against independent references; it does not cover the route pool, verifiers or the free-failure cap. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
 
 | Claim | Theorem |
 |---|---|
@@ -287,7 +287,7 @@ Each economic mechanism, the problem it answers, why this design beat the obviou
 | The split | A contributor could fake volume by paying itself | Each party is paid for what it adds; a self-payer loses every share it doesn't own | Proved: Table G1 | R4.1 |
 | Site escrow | Sites lose the page view and most haven't joined | {{fees.website}} accrues to the domain until it proves ownership by DNSSEC | Rule; most domains lack DNSSEC, so their proof is OPEN | R4.13–R4.16 |
 | Free failures under a cap | Paying for failures deters use; uncapped free failures invite false ones | Free within {{refund.max_fail_rate}} of max(n, {{refund.min_lines:n}}) paid uses, no history needed, replacing an earned refund right | Proved: `free_failures_bounded`, `fresh_payer_free_failures` | R4.20–R4.22 |
-| Dibs released by the poster's own passed paid call | A poster could take the work and refuse to pay; others' calls could be faked | Only the poster's own passed paid call releases its stake; a decline is free and public; silence past {{bounty.respond_window}} burns the stake | Rule; Appendix A works an example | R8.26, R8.28 |
+| Dibs released by the poster's approval and own call | A poster could take the work and refuse to pay; others' calls could be faked; one call could release many stakes | Only the poster's approval of that report plus its own paid call at the route's fee releases its stake; a decline is free and public; silence past {{bounty.respond_window}} burns the stake | Rule; Appendix A works an example; audit fixes modelled (`sim/dibs-2026-11-02`) | R8.26, R8.28, R8.31 |
 | No match, no reserve pool | A subsidy per dollar of use makes self-payment profitable | Bounties are holders' own UNB; nothing is added to them | Proved: `UnbDesign.wash_bound`, `Unb.dibs_self_dealing_loses` | R8.29 |
 | No judge | Founder-judged reserve bounties made the founder sole reviewer and got farmed without review by record | The poster verifies by use; anyone may post, the founder as an ordinary holder | Modelled (old design): one farmer's take fell from 75–96% to zero only under review by record | R8.4, R8.12 |
 | The bond: zero up front, filled from claims | Capital up front keeps builders out | Bounty UNB and {{bond.withheld_share}} of claims fill it, up to the lowest price since joining | Proved: `Unb.withhold_pays_at_least_half`, `UnbShare.rise_leaves_base` | R6.8, R6.9 |

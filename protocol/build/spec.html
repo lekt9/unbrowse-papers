@@ -231,7 +231,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R2.16</strong> Listings only accumulate; nothing is overwritten or assigned an owner. A listing is live until its contributor signs a withdrawal, its site delists its routes, or a fraud proof ends it. Clients consider only live listings. Republishing restores a withdrawn listing. A fraud proof ends the listing for claims. <em>(client; contract for fraud)</em> (whitepaper §6, §17)</p>
 <h3 id="24-listing-roots-and-priority">2.4 Listing roots and priority</h3>
 <p><strong>R2.17</strong> Anyone may post the Merkle root of a batch of listing hashes with <code>postRoot</code>, at any time, with no bond. A root <code>R_t</code> posted at block <code>t</code> proves only that each listing under it existed by block <code>t</code>. The poster publishes the root's leaf list, which spreads with the listings. <em>(contract)</em> (A21; spec §38.2; whitepaper §6)</p>
-<p><strong>R2.18</strong> For a content identifier <code>c</code>, the credited listing is the one in the root with the lowest <code>t</code> that holds a listing of <code>c</code>, ties broken by leaf order. The contract learns of a listing only at claim time: the first claim for <code>c</code> carries the listing, its signature and its proof of inclusion in a root, and records the contributor <code>c</code> is credited to. Anyone may show, with <code>correctCredit</code>, an earlier root holding a listing of <code>c</code>; later claims are then paid to that listing's contributor. <em>(contract)</em> (A21; whitepaper §6, §10, §17)</p>
+<p><strong>R2.18</strong> For a content identifier <code>c</code>, the credited listing is the one in the root with the lowest <code>t</code> that holds a listing of <code>c</code>, ties broken by leaf order. The contract learns of a listing only at claim time: the first claim for <code>c</code> carries the listing, its signature and its proof of inclusion in a root, and records the contributor <code>c</code> is credited to. Anyone may show, with <code>correctCredit</code>, an earlier root holding a listing of <code>c</code>; later claims are then paid to that listing's contributor. A correction is accepted only within <code>listing.credit_final</code> (14 epochs, open) of the first credit of <code>c</code>; after that the credit is final, so a squatter that pre-posted a root for a guessable content identifier cannot take a credited entry, and its share, long after the builder was credited. <em>(contract)</em> (A21; whitepaper §6, §10, §17; spec §82 item E; audit <code>D-3</code>; <code>Unb.credit_final_after_window</code>)</p>
 <p><strong>R2.19</strong> A contributor's node posts a root holding its own listing's hash at first listing, before it spreads the listing, so no copy can precede it. It pays the gas of its own <code>postRoot</code>; a node that sends its leaf to the reserve's poster (R2.20) spends nothing. <em>(client)</em> (spec §38.2; whitepaper §6)</p>
 <p><strong>R2.20</strong> The rewards reserve posts one root every 1 hour, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. At launch the platform runs the reserve's poster on Arc, and it takes leaves only from a sender with an ERC-8004 identity. <em>(client)</em> (spec §38.2, §76.2 item 8; Annex B)</p>
 <p><strong>R2.21</strong> An identical copy is the same entry, and only its first publisher sets its price. <em>(client)</em> (whitepaper §10)</p>
@@ -369,6 +369,8 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="48-no-pay-on-fetch">4.8 No pay on fetch</h3>
 <p><strong>R4.30</strong> Removed (owner, 2 November 2026; spec §79). It let a payer pay a line at the moment of fetch with a USDC EIP-3009 <code>receiveWithAuthorization</code>, submitted by the serving node through <code>payOnFetch</code>, needing no deposit. A payer pays only by voucher against a deposit (R1.2, R3.13), and a payer with no deposit funds one (R1.29).</p>
 <p><strong>R4.31</strong> The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status <code>402</code> and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)</p>
+<h3 id="49-lines-that-count">4.9 Lines that count</h3>
+<p><strong>R4.33</strong> A claimed passed line <em>counts</em> only if it pays at least the route fee, the fee the entry's signed listing sets for that payer (R2.14, R3.11), and at least $0.000001, USDC's smallest unit, so a zero-amount line never counts. A line that pays less is still claimed and paid as it says, but counts for nothing beyond its own payment: it releases no dibs stake (R8.26), is not one of a juror's distinct payers (R6.34), and is neither a serve nor a check that keeps route stake counting (R6.27). <em>(contract)</em> (spec §82 item D; audit <code>S-1</code>; <code>Unb.dibs_dust_line_never_counts</code>)</p>
 <h2 id="5-reports-ratings-and-ranking">5. Reports, ratings and ranking</h2>
 <p>This chapter fixes what a payer's report of a use counts for, how ratings become reputation, and which entry of a route is its default pick. It does not decide payment: the mechanical check and the free-failure cap do (fees chapter, R4.20 to R4.25). Ratings never decide what a line pays.</p>
 <table>
@@ -558,7 +560,7 @@ a { color: var(--accent); text-decoration: none; }
 - at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Σ_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
 - a wallet's pending pool earnings are <code>⌊σ_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted stake on the route changes.</p>
 <p>Rounding dust stays in the pool, and the stakers together are never paid more than was pooled. Pool earnings are USDC claims of the wallet: they vest over 14 epochs (R6.14), and a fraud proof forfeits them while they vest (R6.16). They become claims when the wallet collects them (<code>collectPool(route)</code>), and vest from then; uncollected earnings are forfeited with the bond too. On collection the delegators' part is split off (R6.30), and while the wallet is marked all of it is burned instead (R6.33). They are not detail fees, so they count neither toward capacity (R6.12) nor in any payer's record. <em>(contract)</em> (spec §71.1 item 4, §73.1 items 5 and 8; <code>UnbPool.pool_payouts_within_pool</code>, <code>UnbPool.acc_payouts_within_pool</code>, <code>UnbVerify.collect_conserves</code>)</p>
-<p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, only while the wallet verifies the route: within the last 4 epochs (<code>route_pool.check_every</code>), either its live entry on the route served a claimed passed line paid by another identity, or it paid for a passed detail line of another identity's entry on the route, at the price in that entry's signed listing (a <em>check</em>), and the line has been claimed (R6.29). A line an identity pays its own entry is neither a serve nor a check. A live entry is one that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14). Failed lines are never checks. Stake added to a route counts from the epoch close after it was added; stake taken off stops counting at once. Stake whose last check is older than the window <em>lapses</em>: it leaves <code>Σ_r</code> at that epoch close and earns nothing after it, and a later check makes it count again from the next epoch close. The contract keeps this exact in <code>O(1)</code>: each wallet's stake is bucketed by the epoch it lapses in, and each route keeps one snapshot of <code>acc_r</code> per epoch, so lapsed stake's earnings are read at its lapse. <em>(contract)</em> (spec §71.1 item 5, §73.1 items 1 to 3, §73.5 items 2 and 7; <code>UnbVerify.lapsed_earns_nothing</code>, <code>UnbVerify.warmup_earns_nothing</code>, <code>UnbVerify.self_paid_never_counts</code>, <code>UnbVerify.other_paid_serve_counts</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.check_renews</code>, <code>UnbVerify.lapsed_stake_frozen</code>, <code>UnbVerify.verifiers_within_pool</code>)</p>
+<p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, only while the wallet verifies the route: within the last 4 epochs (<code>route_pool.check_every</code>), either its live entry on the route served a claimed counting line (R4.33) paid by another identity, or it paid for a passed detail line of another identity's entry on the route, at the price in that entry's signed listing (a <em>check</em>), and the line has been claimed (R6.29). A line an identity pays its own entry is neither a serve nor a check. A live entry is one that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14). Failed lines are never checks. Stake added to a route counts from the epoch close after it was added; stake taken off stops counting at once. Stake whose last check is older than the window <em>lapses</em>: it leaves <code>Σ_r</code> at that epoch close and earns nothing after it, and a later check makes it count again from the next epoch close. The contract keeps this exact in <code>O(1)</code>: each wallet's stake is bucketed by the epoch it lapses in, and each route keeps one snapshot of <code>acc_r</code> per epoch, so lapsed stake's earnings are read at its lapse. <em>(contract)</em> (spec §71.1 item 5, §73.1 items 1 to 3, §73.5 items 2 and 7; <code>UnbVerify.lapsed_earns_nothing</code>, <code>UnbVerify.warmup_earns_nothing</code>, <code>UnbVerify.self_paid_never_counts</code>, <code>UnbVerify.other_paid_serve_counts</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.check_renews</code>, <code>UnbVerify.lapsed_stake_frozen</code>, <code>UnbVerify.verifiers_within_pool</code>)</p>
 <p><strong>R6.28</strong> What any wallet is paid on a line, as the entry that served and as a staker together, is at most the line's contributor share, so paying one's own route still loses money (§4.7). <em>(contract)</em> (spec §71; <code>UnbPool.line_pays_wallet_at_most_contrib</code>, <code>UnbPool.wash_pool_never_free</code>)</p>
 <p><strong>R6.29</strong> A payee could keep a verifier out by never claiming its check lines. So a payer MAY submit a passed detail line of its own, with its voucher and the line's proof, with <code>check</code>. That claims the line for its payees exactly as their own claim would (R3.22): the contract pays the line's full split (R4.1), the line is spent, and it counts as a check on the route (R6.27). The claim carries the entry's signed listing, and the line counts only if it paid another identity's entry its listed price. A line paid from a wallet's deposit is that wallet's check, whichever key the wallet granted signed the voucher (spec §76.2 item 2). The check MAY come from a fresh payer wallet: <code>check</code> carries the staker's signature over the payer wallet, which links the two only when the check is submitted, so a server can't tell a verifier from any other payer when it serves. A check costs the checker the price and pays the route; what the checker gets back from it as a staker is under the price. <em>(contract)</em> (spec §73.1 item 4, §73.5 items 2 and 5; <code>UnbVerify.check_never_free</code>, <code>UnbVerify.underpriced_check_never_counts</code>, <code>UnbVerify.self_paid_never_counts</code>)</p>
 <p><em>Informative.</em> Clients still pick by results (R5.17), and no pick reads stake or marks (R5.21). Stake moves money only, and only in the contract, so a peer running any client version picks as before and the rule holds whether or not peers update. A check is an ordinary paid fetch that any client can make; peers that don't run verifier software just don't verify. Without the warm-up, a wallet could stake just before a large claim batch on a route, take part of its pool and leave. A quiet route's pool can't pay for checks, so outside stake stays off it and its builder keeps the whole contributor share: verifiers go where the fees are. In the model, checks keep §71's coverage, but their cost grows with usage, so they have to stay rare (spec §73.2). Settlement is redeployed.</p>
@@ -573,7 +575,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.32</strong> Self-reporting never pays. The reporter's share (R6.16) comes only from the fraudster's own bonded UNB, never from UNB delegated to it, and is less than all of it. So a fraudster that proves its own fraud from another wallet loses at least <code>1 − ρ</code> of its own bond, <code>ρ</code> = 25%, and every claim still vesting, however much is delegated to it. A share taken on delegated UNB too would pay a fraudster whose delegated UNB is more than <code>(1 − ρ)/ρ</code> times its own. Everything taken from backers and from the fraudster's delegators is burned, so nobody gains from burning backers' or delegators' stake, and a reporter wallet that backed the entry loses its own stake too. <em>(contract)</em> (spec §73.1 item 9; <code>UnbVerify.self_report_loses</code>, <code>UnbVerify.reporter_from_own_bond</code>, <code>UnbVerify.share_on_delegated_pays</code>)</p>
 <p><strong>R6.33</strong> Each wallet whose stake R6.31 takes gets a mark on its identity for 90 epochs (<code>fraud.mark_epochs</code>), once the vote of R6.34 has let the burn stand. Nobody else is marked: not for a credential leak, nor a retracted version. While marked, the wallet's pool earnings on every route, its delegators' part included, are burned when collected instead of paid: the USDC is swapped for UNB through the pool and burned. The mark and the count of a wallet's marks stay public on its identity. Delegators and clients MAY read them; no pick reads them (R5.21). <em>(contract)</em> (spec §73.1 item 8, §73.5 items 1 and 4; <code>UnbVerify.only_taken_marked</code>, <code>UnbVerify.credential_marks_nobody</code>, <code>UnbVerify.marked_collects_nothing</code>, <code>UnbVerify.collect_conserves</code>, <code>UnbVerify.mark_expires</code>)</p>
 <p><strong>R6.34</strong> A vote can only lower a penalty. After an equivocation proof that takes backers' stake (R6.31), that stake is frozen, not burned, and the marks wait, for 7 epochs (<code>fraud.vote_epochs</code>), while jurors vote on whether the equivocation was accidental.
-- A juror is a wallet whose filled bond has been at least its base price for 90 epochs (<code>fraud.juror_epochs</code>), with no mark, no stake or entry on <code>r</code>, and claimed passed lines from at least 10 distinct payers (<code>fraud.juror_payers</code>). Each identity owner has one vote (R6.21).
+- A juror is a wallet whose filled bond has been at least its base price for 90 epochs (<code>fraud.juror_epochs</code>), with no mark, no stake or entry on <code>r</code>, and claimed counting lines (R4.33) from at least 10 distinct payers (<code>fraud.juror_payers</code>). Each identity owner has one vote (R6.21).
 - Jurors commit <code>hash(vote, juror, salt)</code>, with a random salt, in the first half of the vote and reveal in the second half, so nobody can read a vote before the reveal, or guess one by hashing both answers. A vote not revealed in time doesn't count.
 - If at least 20 votes are revealed (<code>fraud.quorum</code>) and a majority of them finds it accidental, the backers' stake is released and nobody is marked. Otherwise the burn and the marks stand.
 - The fraudster's own bond is forfeited either way (R6.16). A vote never forfeits or marks anyone a proof didn't, so a bought jury can only spare backers.</p>
@@ -708,11 +710,19 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Report</td>
-<td>A builder's statement, on chain, that its route answers a bounty's intent.</td>
+<td>A builder's statement, on chain, filed against one dibs stake, that its route answers the intent.</td>
+</tr>
+<tr>
+<td>Live report</td>
+<td>A report neither declined nor void by a reopen (R8.5, R8.28).</td>
+</tr>
+<tr>
+<td>Approval</td>
+<td>The poster's signature naming one dibs stake, one report and the reported entry (R8.26).</td>
 </tr>
 <tr>
 <td>Release</td>
-<td>Paying out a dibs stake once its poster has verified the reported route (R8.26).</td>
+<td>Paying out a dibs stake once its poster has approved a live report and verified its route by its own counting call (R8.26).</td>
 </tr>
 </tbody>
 </table>
@@ -720,9 +730,9 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R8.1</strong> Any wallet that holds UNB MAY post a dibs stake for an intent: the intent, the site if known and an amount in UNB. The UNB is locked in the Settlement contract. A dibs stake never expires. <em>(contract)</em> (spec §42.1, §80 item A; whitepaper §12)</p>
 <p><strong>R8.2</strong> Dibs stakes on the same intent stack. Each keeps its own poster and amount, and is verified, released or withdrawn on its own. <em>(contract)</em> (spec §42.1, §80 item B)</p>
 <p><strong>R8.3</strong> A dibs stake's amount MUST be a multiple of 1,000 UNB. There is no posting fee and no deposit: the cost of posting is the UNB locked. <em>(contract)</em> (spec §42.3, §80 item A)</p>
-<p><strong>R8.4</strong> A builder reports a route against a bounty: the bounty, the route and the listing root of its entry. Reporting posts nothing and is checked by nobody. No judge, reviewer or network verification step decides a bounty. <em>(contract)</em> (spec §80 item B)</p>
-<p><strong>R8.5</strong> If a released route later fails (its entries go dark, R7.11, or are lost to a fraud proof), the poster's remaining stake on it moves back to the bounty as a dibs stake, and moves on to the next builder's route that the poster verifies (R8.26). That next release is a release under R8.9 on the remaining stake: the next builder is credited 50% of what remains, the burn and platform shares are taken from that part, and the rest stays staked on the new route in the poster's name. <em>(contract)</em> (spec §80 item F; owner, 2 November 2026; <code>Unb.dibs_rerelease_conserves</code>)</p>
-<p><strong>R8.6</strong> A dibs stake is a stake, so withdrawing it waits 30 epochs, the unstake period of R6.24. A release that falls due inside that window still pays. <em>(contract)</em> (spec §80 item D)</p>
+<p><strong>R8.4</strong> A builder reports a route against a dibs stake: the stake, the route and the listing root of its entry. Reporting is free and posts nothing. A builder MAY report against several stakes on the same intent, one report each, but holds at most one live report on any one stake: the contract refuses a second while the first is live. No judge, reviewer or network verification step decides a bounty; the poster does (R8.26). <em>(contract)</em> (spec §80 item B, §82 item C; audit <code>B-3</code>; <code>Unb.dibs_one_live_report</code>)</p>
+<p><strong>R8.5</strong> If a released route later fails (its entries go dark, R7.11, or are lost to a fraud proof), the poster's remaining stake on it moves back to the bounty as a dibs stake, and moves on to the next builder's route that the poster approves and verifies (R8.26). The reopen records the failed route's (builder, route) pair against the stake: that pair is never released on that stake again, whoever reports it. Every report filed on the stake before the reopen is void, so a release after a reopen needs a new report and a new approval. That next release is a release under R8.9 on the remaining stake: the next builder is credited 50% of what remains, the burn and platform shares are taken from that part, and the rest stays staked on the new route in the poster's name. <em>(contract)</em> (spec §80 item F, §82 item B; owner, 2 November 2026 and 3 November 2026; audit <code>B-2</code>; <code>Unb.dibs_rerelease_conserves</code>, <code>Unb.dibs_reopened_pair_never_repaid</code>, <code>Unb.dibs_prereopen_void</code>)</p>
+<p><strong>R8.6</strong> A dibs stake is a stake, so withdrawing it waits 30 epochs, the unstake period of R6.24. A release that falls due inside that window still pays. A report filed after the poster asked to withdraw neither blocks the withdrawal nor can burn the stake (R8.28); the poster MAY still approve it until the withdrawal completes. A live report filed before the request is answered before the withdrawal completes, and one batch decline answers them all. <em>(contract)</em> (spec §80 item D, §82 item C; audit <code>B-3</code>; <code>Unb.dibs_late_report_never_burns</code>)</p>
 <p><strong>R8.7</strong> Retired (owner, 2 November 2026; spec §80 item A): it left open whether to add a non-refundable posting fee. There is none; the locked UNB is the cost.</p>
 <p><strong>R8.8</strong> Retired (owner, 2 November 2026): a bounty's USDC was swapped through the pool for UNB at payout. Bounties are posted, held and paid in UNB, so there is no swap and no pool fee on a bounty. (<code>Unb.bounty_swap_at_launch</code> is history.)</p>
 <p><strong>R8.9</strong> On release, the builder is credited <code>⌊β·x⌋</code> of a dibs stake of <code>x</code> UNB, where <code>β</code> is <code>bounty.builder_share</code> (50%). From that part, <code>⌊β_u·x⌋</code> is burned and <code>⌊β_p·x⌋</code> goes to the platform, where <code>β_u</code> is <code>bounty.burn</code> (5% of the stake) and <code>β_p</code> is <code>bounty.platform</code> (5% of the stake); the builder keeps <code>⌊β·x⌋ − ⌊β_u·x⌋ − ⌊β_p·x⌋</code>. The rest of the stake, <code>x − ⌊β·x⌋</code>, stays staked on the route in the poster's name (R8.27). The burn and platform shares come out of the builder's part, so the builder nets <code>β − β_u − β_p</code> of the stake, rounded down. <em>(contract)</em> (spec §42.1, §80 item C; owner, 2 November 2026; <code>Unb.dibs_release_conserves</code>)</p>
@@ -744,12 +754,18 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R8.24</strong> Retired (owner, 2 November 2026; spec §80): the second reviewer group.</p>
 <p><strong>R8.25</strong> Retired (owner, 2 November 2026; spec §80): the founder's role as sole reviewer, as a trust point. There is no reviewer.</p>
 <h3 id="83-the-poster-verifies-by-use">8.3 The poster verifies by use</h3>
-<p><strong>R8.26</strong> A dibs stake is released only by its poster's own passed paid call to the reported route: a claimed detail line, signed by the poster's wallet or a key it granted (spec §76.2 item 2), marked passed (R3.17), paying for an entry on that route. Nobody else's calls count, so calling a route from other wallets moves nothing. The contract checks it from the claimed line it already holds. <em>(contract)</em> (spec §80 item B)</p>
+<p><strong>R8.26</strong> A dibs stake is released to a report only when both of these hold, for the same stake and the same report:</p>
+<ul>
+<li><strong>Approval.</strong> The poster has approved the report: a signature by the poster's wallet itself, not an agent key, naming the dibs stake, the report and the reported entry. Anyone MAY submit it.</li>
+<li><strong>The poster's own call.</strong> The poster has made a counting call to the reported entry (R4.33): a claimed detail line, signed by the poster's wallet or a key it granted (spec §76.2 item 2), marked passed (R3.17), paying that entry, in or after the epoch the report was filed.</li>
+</ul>
+<p>The report must be live (R8.28) and its (builder, route) pair not barred by a reopen (R8.5). Neither part alone releases anything. An ordinary paid call, however many and to whatever entry, releases no stake, so one call cannot release the stakes of other intents the builder reported. Nobody else's calls count. The contract checks the approval's signature and reads the line from the claimed lines it already holds. <em>(contract)</em> (spec §80 item B, §82 item A; audit <code>B-1</code>, <code>S-1</code>; <code>Unb.dibs_needs_approval</code>)</p>
 <p><strong>R8.27</strong> The stake left on the route after release (R8.9) is added to the poster's bond and assigned to the route, <code>σ_{poster,r}</code>. It is ordinary route stake: it counts and earns from the route's pool like any stake, under R6.24 to R6.29 and the same check rule, and the poster takes it back with <code>unstakeFrom</code> like any stake (R6.24). It is not a separate claim. <em>(contract)</em> (spec §80 item C)</p>
-<p><strong>R8.28</strong> After a builder reports a route, the poster has <code>bounty.respond_window</code> (30 epochs, the same as the unstake period of R6.24) to verify it (R8.26) or to decline it. Declining is free and is recorded on chain, publicly. If the poster does neither, its whole dibs stake on the bounty is burned; anyone MAY call the burn once the window has passed. Burning on any outcome but a verify would let junk reports burn a poster's stake; burning only on silence stops a poster stiffing builders by staying quiet while keeping its UNB. <em>(contract)</em> (spec §80 item E; owner, 2 November 2026; <code>Unb.dibs_only_silence_burns</code>)</p>
+<p><strong>R8.28</strong> After a builder reports a route, the poster has <code>bounty.respond_window</code> (30 epochs, the same as the unstake period of R6.24) to approve and verify it (R8.26) or to decline it. Declining is free and is recorded on chain, publicly. A batch decline declines, in one call, every report on the stake filed up to the one it names. If a live report filed before any withdrawal request (R8.6) is still unanswered when its window has passed, the poster's whole dibs stake is burned; anyone MAY call the burn. Reports filed after a withdrawal request never trigger it. Burning on any outcome but a verify would let junk reports burn a poster's stake; burning only on silence stops a poster stiffing builders by staying quiet while keeping its UNB. <em>(contract)</em> (spec §80 item E, §82 item C; owner, 2 November 2026 and 3 November 2026; audit <code>B-3</code>; <code>Unb.dibs_only_silence_burns</code>, <code>Unb.dibs_batch_decline_clears</code>, <code>Unb.dibs_late_report_never_burns</code>)</p>
 <p><strong>R8.29</strong> A poster that builds and verifies its own bounty only moves its own UNB: it gets back its stake less the burn and platform shares (R8.9), so it never profits. There is no reserve, match or top-up for self-dealing to drain. <em>(contract)</em> (spec §80 item G; <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_self_dealing_strict</code>)</p>
 <p><strong>R8.30</strong> A poster's stake on a route does not burn when a builder it verified is convicted of fraud: the stake left on the route from a dibs stake (R8.27) is not backing that R6.31 takes, and the poster gets no mark for it (R6.33). The builder's own bond and vesting bounty UNB are forfeited as R6.16 and R8.11 say. <em>(contract)</em> (spec §80 item H; owner, 2 November 2026)</p>
-<p><em>Informative.</em> A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within 30 epochs loses its stake instead. Faking calls gains nothing, since only the poster's own call releases its stake (R8.26).</p>
+<p><strong>R8.31</strong> A declined report is never released. Approving and declining are each final and exclude each other: the contract refuses an approval of a declined or void report, and a decline of an approved one. A report declined one by one or by a batch decline stays declined. <em>(contract)</em> (spec §82 item A; audit <code>B-1</code>; <code>Unb.dibs_declined_never_released</code>)</p>
+<p><em>Informative.</em> A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within 30 epochs loses its stake instead. Faking calls gains nothing, since only the poster's own approval and call release its stake (R8.26). Reports stay free, so anyone can file many from many wallets; the batch decline keeps the poster's work at one free call per stake per window however many arrive, and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake (R8.6).</p>
 <h2 id="9-supply-allocation-and-distribution">9. Supply, allocation and distribution</h2>
 <p>This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: the public launch pool, locks, the listing roots the reserve posts, and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).</p>
 <table>
@@ -1163,7 +1179,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>$0.000001</td>
 <td>constant</td>
 <td>2026-10-27</td>
-<td>spec §41</td>
+<td>spec §41, §82 item D</td>
 <td>USDC's smallest unit; the only price floor</td>
 </tr>
 <tr>
@@ -1627,8 +1643,8 @@ a { color: var(--accent); text-decoration: none; }
 <td>30 epochs</td>
 <td>launch</td>
 <td>2026-11-02</td>
-<td>spec §80 item E</td>
-<td>epochs a poster has after a report to verify it by its own passed paid call or decline it (free, public); silence past the window burns its whole dibs stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026</td>
+<td>spec §80 item E, §82 item C</td>
+<td>epochs a poster has after a report to approve it (and verify it by its own counting call) or decline it (free, public, one call for every live report on the stake); silence past the window on a live report filed before any withdrawal request burns its whole dibs stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026; batch decline and the withdrawal carve-out, owner 3 Nov 2026</td>
 </tr>
 <tr>
 <td><code>fraud.reporter_share</code></td>
@@ -1847,6 +1863,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>the rewards reserve posts one listing root this often</td>
 </tr>
 <tr>
+<td><code>listing.credit_final</code></td>
+<td>14 epochs</td>
+<td>open</td>
+<td>2026-11-03</td>
+<td>spec §82 item E</td>
+<td>epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts</td>
+</tr>
+<tr>
 <td><code>routes.description_max</code></td>
 <td>not set</td>
 <td>open</td>
@@ -1943,6 +1967,10 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.free_failure_costs_nothing</code></td>
 </tr>
 <tr>
+<td><code>fees.smallest_unit</code></td>
+<td><code>Unb.dibs_dust_line_never_counts</code></td>
+</tr>
+<tr>
 <td><code>refund.min_lines</code></td>
 <td><code>UnbLaunch.fresh_payer_free_failures</code></td>
 </tr>
@@ -1996,7 +2024,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>bounty.builder_share</code></td>
-<td><code>Unb.dibs_shares_cover</code>, <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_rerelease_conserves</code></td>
+<td><code>Unb.dibs_shares_cover</code>, <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_rerelease_conserves</code>, <code>Unb.dibs_needs_approval</code>, <code>Unb.dibs_declined_never_released</code>, <code>Unb.dibs_reopened_pair_never_repaid</code>, <code>Unb.dibs_prereopen_void</code></td>
 </tr>
 <tr>
 <td><code>bounty.burn</code></td>
@@ -2008,7 +2036,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>bounty.respond_window</code></td>
-<td><code>Unb.dibs_only_silence_burns</code></td>
+<td><code>Unb.dibs_only_silence_burns</code>, <code>Unb.dibs_batch_decline_clears</code>, <code>Unb.dibs_late_report_never_burns</code></td>
 </tr>
 <tr>
 <td><code>fraud.reporter_share</code></td>
@@ -2025,6 +2053,10 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>fraud.quorum</code></td>
 <td><code>UnbVerify.vote_never_convicts</code></td>
+</tr>
+<tr>
+<td><code>listing.credit_final</code></td>
+<td><code>Unb.credit_final_after_window</code></td>
 </tr>
 </tbody>
 </table>
@@ -2121,6 +2153,11 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>launch.pilot_length</code></td>
 <td>length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open)</td>
 <td>spec Annex E</td>
+</tr>
+<tr>
+<td><code>listing.credit_final</code></td>
+<td>epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts (candidate: 14 epochs)</td>
+<td>spec §82 item E</td>
 </tr>
 <tr>
 <td><code>routes.description_max</code></td>
