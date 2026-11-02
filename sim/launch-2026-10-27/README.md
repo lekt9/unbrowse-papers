@@ -9,6 +9,8 @@ It also tests the proposal of 27 Oct (section "Proposal of 27 Oct", `tables.md` 
 2. reserve-lent starter bonds;
 3. the founder's distribution earmark.
 
+> **Superseded for bounties (2 Nov 2026).** Spec §80, adopted by the owner on 2 November 2026, replaced the bounties this simulation models (paid from the rewards reserve, judged by the founder, with phases, a daily budget and a reserve match) with dibs stakes that holders post from their own UNB and that release only on the poster's own passed paid call. Nothing in §80 pays from the reserve, so this simulation's bounty, farming, review-order, deposit, earmark and reserve-phase results describe a retired design. They are kept, unedited and not rerun, as the evidence for that change. The dibs rules are modelled in `sim/dibs-2026-11-02/` and asked as `calc` question D1. Its supply, bond-price and pump-and-crash runs were computed with the reserve's bounty outflows in the flows; read them as results of the retired design wherever those outflows matter. Not rerun: the model has no dibs mechanism, and adding one would be a new simulation, not a rerun.
+
 **Status:** a proposal. Nothing here is decided. Every result is **modelled on assumed inputs** (labels below). Nothing is measured, and nothing is a forecast of price or return.
 
 ## Run

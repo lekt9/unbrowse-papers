@@ -53,13 +53,13 @@ The cap is Ostrom's clear boundary [5]: no record is needed, yet a fresh identit
 
 A bounty pays for a route before it exists. Any UNB holder may stake **dibs** on a route nobody has listed, for an intent ("index facebook"), in multiples of 1,000 UNB. There is no fee and no deposit; the locked UNB is the cost. Dibs never expire and stack per intent. Withdrawing waits 30 epochs, like any unstake; a release due inside that window still pays.
 
-On release the builder is credited 50% of the stake (open), filling its bond first; from that part 5% of the stake is burned and 5% goes to the platform. The rest stays staked on the route in the poster's name, ordinary stake earning from the route's pool (§9). No swap, no price feed, no match. Bounty UNB beyond the bond vests for 14 epochs. If the route later fails, the poster's remaining stake moves to the next route it verifies.
+On release the builder is credited 50% of the stake, filling its bond first; from that part 5% of the stake is burned and 5% goes to the platform, so the builder nets 40%. The rest stays staked on the route in the poster's name, ordinary stake earning from the route's pool (§9). No swap, no price feed, no match. Bounty UNB beyond the bond vests for 14 epochs. If the route later fails, the poster's remaining stake moves to the next route it verifies, and that builder gets 50% of what remains.
 
 ## 7. No judge: the poster verifies
 
 A builder **reports** a route; nobody reviews it. The stake releases only on the poster's own passed paid call to that route, read from the claimed line (R8.26), so faked calls from other wallets move nothing. A poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares (`Unb.dibs_self_dealing_loses`); there is nothing to drain.
 
-*Proposed:* after a report the poster has a window (not set) to verify or decline. Declining is free and public; silence burns the whole stake. Burning on any non-verify would let junk reports burn posters; burning on silence stops posters stiffing builders. A poster can still decline a working route, so builders read its declines first. Whether a poster's stake burns when its verified builder is convicted of fraud is open (proposed: no).
+After a report the poster has 30 epochs, the unstake delay, to verify or decline. Declining is free and public; silence burns the whole stake (`Unb.dibs_only_silence_burns`). Burning on any non-verify would let junk reports burn posters; burning on silence stops posters stiffing builders. A poster can still decline a working route, so builders read its declines first. A poster's stake does not burn when a builder it verified is later convicted of fraud.
 
 There is no reserve bounty pool and no founder path: the founder posts dibs from its own UNB like anyone, and may hold them across many routes (disclosed).
 
@@ -129,7 +129,7 @@ Value should come before crypto, so use starts local, with no account; signing i
 
 ## 14. The burn and the supply
 
-With no issuance, the burn ties use to supply. Burns remove UNB: the burn share of every fee and bounty release, forfeits but the fraud reporter's share, and lost re-run bonds (and, if adopted, a dibs stake whose poster stayed silent on a report). Nothing mints, so the unburned supply only falls (`UnbLaunch.lrun_total`, `Unb.circulating_never_grows`).
+With no issuance, the burn ties use to supply. Burns remove UNB: the burn share of every fee and bounty release, forfeits but the fraud reporter's share, and lost re-run bonds (and a dibs stake whose poster stayed silent on a report past 30 epochs). Nothing mints, so the unburned supply only falls (`UnbLaunch.lrun_total`, `Unb.circulating_never_grows`).
 
 The fee burn is a buyback, and we call it one. Each claim adds 5% of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps at most 0.5% of the pool's USDC reserve for UNB and destroys it; the caller gets its gas back plus 10%.
 
@@ -168,11 +168,11 @@ Dollars carry use, where a price has to hold still; UNB carries growth and the b
 
 ## Appendix A. A bounty, worked through
 
-At the proposed builder share of 50%, with 5% burned and 5% to the platform, both taken from the builder's part. Amounts are in UNB; no swap and no price enter.
+At the builder share of 50%, with 5% burned and 5% to the platform, both taken from the builder's part. Amounts are in UNB; no swap and no price enter.
 
 A holder stakes dibs of 20,000 UNB (20 times the 1,000 UNB minimum) for a route nobody has listed. A builder maps the route, lists it and reports it against the bounty. A day later another agent lists a copy and reports that too. The poster calls the builder's route, its own client marks the call passed, and the contract reads the claimed line: the stake releases to the builder's route. The copy's report gets nothing, because the poster never verified it.
 
-| Step | At share 0.5 | At share 0.2 |
+| Step | At share 0.5 (adopted) | At share 0.2 (weighed) |
 |---|---|---|
 | Dibs stake, *x* | 20,000 | 20,000 |
 | Credited to the builder, into its bond first | 10,000 | 4,000 |
@@ -182,17 +182,19 @@ A holder stakes dibs of 20,000 UNB (20 times the 1,000 UNB minimum) for a route 
 | Stays staked on the route, in the poster's name | 10,000 | 16,000 |
 | The copy | nothing | nothing |
 
-**Table A1.** A 20,000 UNB dibs stake at both candidate builder shares.
+**Table A1.** A 20,000 UNB dibs stake at the adopted builder share and at the other one weighed.
 
 **Self-dealing.** Suppose the builder posted the dibs from a second wallet and verified its own route. At either share it gets back 18,000 UNB of the 20,000: 8,000 + 10,000, or 2,000 + 16,000. It loses the burn and the platform share, 2,000 UNB, and no reserve, match or top-up adds anything (`Unb.dibs_self_dealing_loses`, `Unb.dibs_self_dealing_strict`). If it also owns the platform it gets 19,000 back, and still loses the burn.
 
 **The general bound.** A self-payer that owns every role but the burn gets back 1 − *b* of each dollar it pays itself, plus whatever reward *v* the rules attach to that dollar. It profits when *v* > *b*. `UnbDesign.wash_bound` states the bound with a margin *m*: if *m*·*v* ≤ *b*, faking *D* dollars costs at least *m* times what it earns. A dibs bounty attaches no reward, so *v* = 0.
 
-**If the poster never verifies.** The poster may decline the report for free; the decline is public, the builder gets nothing, and its route stays listed for anyone else to use and pay for. Under the proposed respond window (open), a poster that neither verifies nor declines in time loses its whole stake to the burn.
+**If the poster never verifies.** The poster may decline the report for free; the decline is public, the builder gets nothing, and its route stays listed for anyone else to use and pay for. A poster that neither verifies nor declines within 30 epochs loses its whole stake to the burn.
+
+**If the route fails later.** Suppose the route goes dark after release, with 10,000 UNB still staked in the poster's name. That stake moves back to the bounty. When the poster verifies a second builder's route, that builder is credited 5,000 (of which 500 is burned and 500 goes to the platform) and 5,000 stays staked on the new route (`Unb.dibs_rerelease_conserves`).
 
 ## Appendix B. The launch simulation
 
-Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply, bond-price, bounty, farming and release results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders part's. Its farming, distribution and reserve-phase results tested the founder-judged reserve bounties and matches that spec §80 retired (2 November 2026); they are kept as the evidence for that change, not as properties of dibs bounties, which pay nothing from the reserve.
+Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply and bond-price results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders part's. Its farming, distribution and reserve-phase results tested the founder-judged reserve bounties and matches that spec §80 retired (2 November 2026); they are kept as the evidence for that change, not as properties of dibs bounties, which pay nothing from the reserve. The dibs rules are modelled in `sim/dibs-2026-11-02/` (release, self-dealing, the respond window, re-release after a failure; closed form and 200,000 seeded stakes, 0 conservation failures).
 
 **Farming.** With no review rule and 2% of junk accepted, one farmer running 200 wallets took 75% of founder-judged UNB by month 12 when the founder reviewed in random order, and 96% when junk was reviewed first; at 10% acceptance, 90–99%. Reviewing builders with a delivery record first cut the farmer's take to zero at both acceptance rates, with or without a deposit. An up-front deposit of 5–10% of the reward also cut it, to 0–9%, but only taxed newcomers, so the protocol replaced it with a cost taken from the next reward.
 
@@ -247,7 +249,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 
 ## Appendix E. Theorems for the economics
 
-425 theorems in Lean 4 across seven files, with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the definitions against independent references; it does not cover the route pool, verifiers or the free-failure cap. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
+427 theorems in Lean 4 across seven files, with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the definitions against independent references; it does not cover the route pool, verifiers or the free-failure cap. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
 
 | Claim | Theorem |
 |---|---|
@@ -285,7 +287,7 @@ Each economic mechanism, the problem it answers, why this design beat the obviou
 | The split | A contributor could fake volume by paying itself | Each party is paid for what it adds; a self-payer loses every share it doesn't own | Proved: Table G1 | R4.1 |
 | Site escrow | Sites lose the page view and most haven't joined | 30% accrues to the domain until it proves ownership by DNSSEC | Rule; most domains lack DNSSEC, so their proof is OPEN | R4.13–R4.16 |
 | Free failures under a cap | Paying for failures deters use; uncapped free failures invite false ones | Free within 25% of max(n, 20) paid uses, no history needed, replacing an earned refund right | Proved: `free_failures_bounded`, `fresh_payer_free_failures` | R4.20–R4.22 |
-| Dibs released by the poster's own passed paid call | A poster could take the work and refuse to pay; others' calls could be faked | Only the poster's own passed paid call releases its stake; a decline is free and public; silence burns the stake (proposed) | Rule; Appendix A works an example | R8.26, R8.28 |
+| Dibs released by the poster's own passed paid call | A poster could take the work and refuse to pay; others' calls could be faked | Only the poster's own passed paid call releases its stake; a decline is free and public; silence past 30 epochs burns the stake | Rule; Appendix A works an example | R8.26, R8.28 |
 | No match, no reserve pool | A subsidy per dollar of use makes self-payment profitable | Bounties are holders' own UNB; nothing is added to them | Proved: `UnbDesign.wash_bound`, `Unb.dibs_self_dealing_loses` | R8.29 |
 | No judge | Founder-judged reserve bounties made the founder sole reviewer and got farmed without review by record | The poster verifies by use; anyone may post, the founder as an ordinary holder | Modelled (old design): one farmer's take fell from 75–96% to zero only under review by record | R8.4, R8.12 |
 | The bond: zero up front, filled from claims | Capital up front keeps builders out | Bounty UNB and 50% of claims fill it, up to the lowest price since joining | Proved: `Unb.withhold_pays_at_least_half`, `UnbShare.rise_leaves_base` | R6.8, R6.9 |

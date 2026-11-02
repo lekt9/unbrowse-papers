@@ -932,12 +932,12 @@ theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
   unfold bountyOwnerBack bountyMatch
   omega
 
-/-! ## 12. Dibs bounties (spec §80, 2 November 2026; proposed)
+/-! ## 12. Dibs bounties (spec §80, 2 November 2026; adopted by the owner)
 
 *Section 11 is history since spec §80:* there is no swap and no reserve match.
 A bounty is a dibs stake of `x` UNB on a route that does not exist yet. On
 release the builder is credited a part `bp` of the stake (`bounty.builder_share`,
-0.5 proposed), from which 5% of the stake is burned and 5% goes to the platform
+0.5), from which 5% of the stake is burned and 5% goes to the platform
 (`bounty.burn`, `bounty.platform`); the rest, `x - bp`, stays staked on the route
 in the poster's name. A poster that is also the builder (it builds and verifies
 its own bounty) ends holding the builder's net part plus the rest. -/
@@ -974,13 +974,48 @@ theorem dibs_self_dealing_strict (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x
   unfold dibsSelfBack dibsBurn dibsPlatform at *
   omega
 
-/-- Both candidate builder shares (0.5 proposed, 0.2 the other option) cover
-the two 5% shares, so the bound above applies to each. -/
+/-- The adopted builder share (0.5) and the other option the owner weighed
+(0.2) both cover the two 5% shares, so the bound above applies to each. -/
 theorem dibs_shares_cover (x : Nat) :
     dibsBurn x + dibsPlatform x ≤ x * 5000 / 10000 ∧
     dibsBurn x + dibsPlatform x ≤ x * 2000 / 10000 ∧
     x * 2000 / 10000 ≤ x ∧ x * 5000 / 10000 ≤ x := by
   unfold dibsBurn dibsPlatform
+  omega
+
+/-- What a poster has done about a report when the respond window closes
+(R8.28, `bounty.respond_window`). -/
+inductive DibsAnswer where
+  | verify
+  | decline
+  | silence
+
+/-- UNB burned from a dibs stake of `x` when the respond window closes: all of
+it on silence, none on a verify or a decline. -/
+def dibsWindowBurn : DibsAnswer → Nat → Nat
+  | .silence, x => x
+  | _, _ => 0
+
+/-- **Only silence burns (spec §80 item E).** A decline is free, so a junk
+report cannot burn a poster that declines it; silence past the window burns
+the whole stake, so a poster cannot keep its UNB by staying quiet. -/
+theorem dibs_only_silence_burns (a : DibsAnswer) (x : Nat) :
+    (dibsWindowBurn a x ≠ 0 → a = .silence) ∧ dibsWindowBurn .silence x = x ∧
+    dibsWindowBurn .decline x = 0 ∧ dibsWindowBurn .verify x = 0 := by
+  cases a <;> simp [dibsWindowBurn]
+
+/-- **A failed route's stake moves on and is conserved (spec §80 item F).**
+A first release with builder part `bp` of `x`, then, after the route fails, a
+second release on the next route the poster verifies, with builder part `bq`
+of the remaining `x - bp`: the two builders' net parts, both burns, both
+platform shares and the stake left on the second route add to the dibs stake. -/
+theorem dibs_rerelease_conserves (bp bq x : Nat)
+    (h1 : dibsBurn x + dibsPlatform x ≤ bp) (h2 : bp ≤ x)
+    (h3 : dibsBurn (x - bp) + dibsPlatform (x - bp) ≤ bq) (h4 : bq ≤ x - bp) :
+    (bp - dibsBurn x - dibsPlatform x) + dibsBurn x + dibsPlatform x +
+      ((bq - dibsBurn (x - bp) - dibsPlatform (x - bp)) + dibsBurn (x - bp) +
+        dibsPlatform (x - bp)) + (x - bp - bq) = x := by
+  unfold dibsBurn dibsPlatform at *
   omega
 
 end Unb

@@ -86,10 +86,11 @@ A slow site, downtime, or a broken selector **never** slashes your bond — it s
 A bounty is a **dibs stake**: anyone holding UNB locks UNB on a route that doesn't exist yet, for an intent such as "index facebook" (any multiple of {{bounty.minimum}}). There is no posting fee and no deposit; the locked UNB is the cost. Dibs never expire, and there is no swap and no price feed.
 
 * **No judge.** A builder *reports* its route against the bounty. The stake releases only on the **poster's own passed paid call** to that route. Nobody else's calls count, so faking calls gains nothing.
-* **On release:** `bounty.builder_share` of the stake (proposed **50%**, open; 20% was the other option) goes to the builder, filling its bond first. Out of that part, **5%** of the stake is burned and **5%** goes to the platform (whether those come from the builder's part is not confirmed). The rest **stays staked on the route in the poster's name** in `RouteStakes` and earns from the route's pool like any stake.
+* **On release:** `bounty.builder_share` of the stake (**50%**) goes to the builder, filling its bond first. Out of that part, **5%** of the stake is burned and **5%** goes to the platform, so the builder nets **40%**. The rest **stays staked on the route in the poster's name** in `RouteStakes` and earns from the route's pool like any stake.
 * **Withdrawing** waits the normal unstake period (30 epochs); a release that falls due inside it still pays.
-* **If the route fails later,** the poster's remaining stake moves to the next builder's route the poster verifies.
-* **Proposed, not decided:** after a report the poster has a window (not set) to verify or decline. Declining is free and public; **silence burns the whole stake**, so a poster can't stiff a builder by staying quiet, and junk reports can't burn a poster who declines them.
+* **If the route fails later,** the poster's remaining stake moves to the next builder's route the poster verifies, and that builder gets 50% of what remains, on the same terms.
+* **Answer or lose it:** after a report the poster has `bounty.respond_window` (**30 epochs**, the same as the unstake period) to verify or decline. Declining is free and public; **silence burns the whole stake**, so a poster can't stiff a builder by staying quiet, and junk reports can't burn a poster who declines them.
+* **A verified builder's later fraud** costs the builder its bond and vesting bounty UNB; the poster's stake on the route does not burn.
 * **Self-dealing never pays:** a poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares. There is no reserve pool, match or top-up to drain.
 
 There is no protocol or reserve bounty pool. The founder posts dibs from its own UNB (for example on the most-used sites) on the same terms as anyone, and its wallet may hold dibs stakes across many routes; that is disclosed.

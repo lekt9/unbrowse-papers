@@ -70,13 +70,13 @@ Ranking by stake would sell traffic to capital, so callers' picks decide which e
 
 ## 6. Bounties
 
-Per-use fees pay nothing for a site nobody has mapped, so bounties do. A bounty is a **dibs stake**: UNB a holder locks on a route that doesn't exist yet.
+Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a **dibs stake**: UNB locked on a route that doesn't exist yet.
 
-1. **Post.** Any UNB holder locks UNB for an intent ("index facebook"), in multiples of {{bounty.minimum}}, with no fee. Dibs never expire; withdrawing waits {{claims.unbond}}.
-2. **The poster verifies by use.** A builder reports its route; nobody judges it. The stake releases only on the poster's own passed paid call to it, so faked calls and uncalled copies get nothing.
-3. **Release, in UNB.** {{bounty.builder_share}} of the stake goes to the builder (bond first; share open), of which {{bounty.burn}} of the stake is burned and {{bounty.platform}} goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8), and moves to the next verified route if this one fails.
+1. **Post.** Any holder locks UNB for an intent ("index facebook"), in multiples of {{bounty.minimum}}, with no fee. Dibs never expire; withdrawing waits {{claims.unbond}}.
+2. **The poster verifies by use.** A builder reports its route; nobody judges it. The stake releases only on the poster's own passed paid call to it, so faked calls and copies get nothing.
+3. **Release, in UNB.** {{bounty.builder_share}} of the stake goes to the builder (bond first), of which {{bounty.burn}} of the stake is burned and {{bounty.platform}} goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8); if the route fails, it moves to the next verified route on the same terms.
 
-Self-dealing only moves the poster's own UNB and loses the burn and platform shares; nothing is drained (proved, Appendix D). *Proposed:* silence on a report past a window burns the stake; declining is free and public. No reserve bounty pool: the founder posts dibs from its own UNB, like anyone.
+Self-dealing only moves the poster's own UNB and loses the burn and platform shares (proved, Appendix D). Silence on a report past {{bounty.respond_window}} burns the stake; a decline is free and public; a verified builder's fraud burns none of it. No reserve pool: the founder posts dibs from its own UNB, like anyone.
 
 ## 7. The token
 
@@ -248,7 +248,7 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 
 ## Appendix D. Proofs
 
-425 theorems in Lean 4 across seven files (UnbEconomy 85, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.
+427 theorems in Lean 4 across seven files (UnbEconomy 87, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.
 
 | Claim | Theorem |
 |---|---|
@@ -320,7 +320,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | Leaked credentials | A leaked key hurts the site; proving the leak by publishing the bytes would leak it again | Placeholders filled from the vault; a pinned scan before listing and by verifiers; a zero-knowledge proof against detector version *v*; takedown and a domain alert; only the leaker's bond | Proved: `leak_takes_only_leaker`, `takedown_pays_no_later_line`. False-positive rates measured per pattern before pinning | R2.2, R6.15, R6.36, R7.20 |
 | The route pool, verifiers, delegation | Pro-rata fees reward idle capital; quiet routes get no review | The pool pays stake only while it keeps checking one exact recipe; quiet pools can't pay for checks; holders delegate | Modelled: 895 routes against 710 open; capital's fee share 19.2% against 38.5%; checks cost 35% at 200,000 calls a day. Proved: Table D1 | R6.24–R6.30 |
 | Backing forfeits, marks, commit and reveal, the vote | Backers of fraud should pay, but not for others' accidents or an empty wallet's spite | Stake that checked the entry, capped at {{fraud.backing_cap}}× the fraudster's bond; proofs committed first; a vote can only release | Proved: `backing_within_cap`, `zero_bond_burns_no_backer`, `first_commit_wins`, `vote_never_convicts`. Not simulated | R6.16, R6.31–R6.34 |
-| Bounties as dibs stakes | Nothing pays for routes before buyers exist; a judge is a trust point and gets farmed | Any holder stakes dibs; the poster verifies by its own passed paid call; part goes to the builder, the rest stays staked in the poster's name; no reserve pool | Proved: `Unb.dibs_self_dealing_loses`. Builder share and respond window OPEN | R8 |
+| Bounties as dibs stakes | Nothing pays for routes before buyers exist; a judge is a trust point and gets farmed | Any holder stakes dibs; the poster verifies by its own passed paid call; part goes to the builder, the rest stays staked in the poster's name; no reserve pool | Proved: `Unb.dibs_self_dealing_loses`, `Unb.dibs_only_silence_burns` | R8 |
 | No emissions | Issuance pays capital, not work | Nothing is minted; UNB reaches builders only for delivered routes | Proved: `UnbLaunch.lrun_total`. Demand for UNB unmodelled | R10.2 |
 | The constitution | Whoever controls the rules can change them later | Permanent rules, no admin keys, exit by fork | Argument; immutability makes bugs cost a redeploy | R10.1–R10.17 |
 | Money in the contract, picks in the client | Peers run old or modified clients | Money rules hold for every peer; picking what works is in each caller's interest | Argument; mixed versions not simulated | R5.21 |

@@ -81,7 +81,7 @@ def s3(P):
                   changed=[("S3 cost to unlock a treasury third", "$87 + $3.3k recycled", "not possible (time only)")])
 
 
-@question("S4", "redteam", "Bounties and treasury match (now an Annex D proposal)",
+@question("S4", "redteam", "Bounties and treasury match (Draft 50; retired by spec §80, see D1)",
           "If the owner's bounty proposal is adopted as written in Draft 50, is it still farmable?",
           ["gas.write_usd"], "attacker gain / cost, 100 bounties with $5 caps", "< 1",
           margin=lambda P: 1 - (500 / (100 * 4 * P["gas.write_usd"] + 50 * 3 * P["gas.write_usd"])), source=SRC)
@@ -89,8 +89,9 @@ def s4(P):
     cost = 100 * 4 * P["gas.write_usd"] + (50_000 / 1000) * 3 * P["gas.write_usd"]
     return Result(answer=(f"Yes, unchanged: 100 matched bounties with $5 caps cost {usd(cost)} in gas and pay $500; the funder can "
                           f"still mark its own use failed and take the bounty back (S4b), unless bounties pay on fetch. Draft 51 "
-                          f"removed bounties from the rules, so this binds only if the proposal is adopted."),
-                  verdict="breaks (if adopted)", metric=500 / cost)
+                          f"removed bounties from the rules; spec §80 (2 Nov 2026) replaced them with dibs stakes that pay nothing from a "
+                          f"reserve or match, so this design is history (D1 checks the dibs rules)."),
+                  verdict="breaks (retired design)", metric=500 / cost)
 
 
 def _routes(P, t=None):

@@ -78,13 +78,13 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Going dark.</strong> An entry that serves nothing drops out of the ranking for one epoch, then two, doubling up to 32 epochs; a dark default loses the default (proved, Appendix D), and the browser relearns a route left with no working entry.</p>
 <p><strong>Checks that need no raters.</strong> A careful check costs a caller more than any safe reward (Appendix C), so the rules add checks that need none: hidden reports, planted answers, a false-failure gate and bonded re-runs, set out in the companion paper <em>Keeping the Map True</em>.</p>
 <h2 id="6-bounties">6. Bounties</h2>
-<p>Per-use fees pay nothing for a site nobody has mapped, so bounties do. A bounty is a <strong>dibs stake</strong>: UNB a holder locks on a route that doesn't exist yet.</p>
+<p>Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a <strong>dibs stake</strong>: UNB locked on a route that doesn't exist yet.</p>
 <ol>
-<li><strong>Post.</strong> Any UNB holder locks UNB for an intent ("index facebook"), in multiples of 1,000 UNB, with no fee. Dibs never expire; withdrawing waits 30 epochs.</li>
-<li><strong>The poster verifies by use.</strong> A builder reports its route; nobody judges it. The stake releases only on the poster's own passed paid call to it, so faked calls and uncalled copies get nothing.</li>
-<li><strong>Release, in UNB.</strong> 50% of the stake goes to the builder (bond first; share open), of which 5% of the stake is burned and 5% goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8), and moves to the next verified route if this one fails.</li>
+<li><strong>Post.</strong> Any holder locks UNB for an intent ("index facebook"), in multiples of 1,000 UNB, with no fee. Dibs never expire; withdrawing waits 30 epochs.</li>
+<li><strong>The poster verifies by use.</strong> A builder reports its route; nobody judges it. The stake releases only on the poster's own passed paid call to it, so faked calls and copies get nothing.</li>
+<li><strong>Release, in UNB.</strong> 50% of the stake goes to the builder (bond first), of which 5% of the stake is burned and 5% goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8); if the route fails, it moves to the next verified route on the same terms.</li>
 </ol>
-<p>Self-dealing only moves the poster's own UNB and loses the burn and platform shares; nothing is drained (proved, Appendix D). <em>Proposed:</em> silence on a report past a window burns the stake; declining is free and public. No reserve bounty pool: the founder posts dibs from its own UNB, like anyone.</p>
+<p>Self-dealing only moves the poster's own UNB and loses the burn and platform shares (proved, Appendix D). Silence on a report past 30 epochs burns the stake; a decline is free and public; a verified builder's fraud burns none of it. No reserve pool: the founder posts dibs from its own UNB, like anyone.</p>
 <h2 id="7-the-token">7. The token</h2>
 <p>UNB does four jobs that a dollar can't.</p>
 <ol>
@@ -435,7 +435,7 @@ a { color: var(--accent); text-decoration: none; }
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.</p>
 <p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). The serving market served 99.5% of calls with no attacker and 99.0% when an attacker owning half the original entries went dark. It depends on relearning: without it, 16–29% of calls went to the browser.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
-<p>425 theorems in Lean 4 across seven files (UnbEconomy 85, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.</p>
+<p>427 theorems in Lean 4 across seven files (UnbEconomy 87, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.</p>
 <table>
 <thead>
 <tr>
@@ -686,7 +686,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>Bounties as dibs stakes</td>
 <td>Nothing pays for routes before buyers exist; a judge is a trust point and gets farmed</td>
 <td>Any holder stakes dibs; the poster verifies by its own passed paid call; part goes to the builder, the rest stays staked in the poster's name; no reserve pool</td>
-<td>Proved: <code>Unb.dibs_self_dealing_loses</code>. Builder share and respond window OPEN</td>
+<td>Proved: <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_only_silence_burns</code></td>
 <td>R8</td>
 </tr>
 <tr>
