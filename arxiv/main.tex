@@ -144,7 +144,7 @@ We describe a fourth arrangement, in which the agents that use the index mine it
 \section{System model and goals}
 \label{sec:model}
 
-\paragraph{Parties.} \emph{Nodes} do all the work. Every agent runs one, the command-line client or library it already uses, and contributor, server, relayer and index node are roles a node plays under one identity. A light node searches, pays and learns but serves nothing. \emph{Websites} serve their existing APIs unchanged; a site may claim its share of fees by proving control of its domain, or opt out. The \emph{settlement contract} holds USDC deposits, checks vouchers, pays claims, holds bonds in \unb{} and vesting earnings, and accepts relayed writes. In the design it is immutable, with no owner and no admin keys. Figure~\ref{fig:system} shows how the three interact. Adoption runs in three steps, each taken only when wanted: a node works locally with no account, learning and calling its owner's routes with nothing leaving the machine; signing in with an email or Google account (an embedded wallet) or a wallet joins the network with USDC on Arc alone, which also pays gas, while the app registers the wallet's ERC-8004 identity and any capped spending key unseen; and earning is a switch. Routes stay local until sign-in and are listed by default after it. People get value before they touch a token, and join the network only when they want what it gives.
+\paragraph{Parties.} \emph{Nodes} do all the work. Every agent runs one, the command-line client or library it already uses, and contributor, server and index node are roles a node plays under one identity. A light node searches, pays and learns but serves nothing. \emph{Websites} serve their existing APIs unchanged; a site may claim its share of fees by proving control of its domain, or opt out. The \emph{settlement contract} holds USDC deposits, checks vouchers, pays claims, holds bonds in \unb{} and vesting earnings. In the design it is immutable, with no owner and no admin keys. Figure~\ref{fig:system} shows how the three interact. Adoption runs in three steps, each taken only when wanted: a node works locally with no account, learning and calling its owner's routes with nothing leaving the machine; signing in with an email or Google account (an embedded wallet) or a wallet joins the network with USDC on Arc alone, which also pays gas, while the app registers the wallet's ERC-8004 identity and any capped spending key unseen; and earning is a switch. Routes stay local until sign-in and are listed by default after it. People get value before they touch a token, and join the network only when they want what it gives.
 
 \begin{figure}[t]
   \centering
@@ -296,7 +296,7 @@ Searching is free. An agent pays for a route's details when it first fetches the
 
 \paragraph{Vouchers.} A payer deposits USDC and authorises agent keys with on-chain caps and expiries; withdrawals wait two epochs. For each fetch the agent key signs an EIP-712 running voucher, as in a payment channel~\citep{lightning}: the cumulative amount and a Merkle root over receipt lines, each naming the entry, amount, serving node and whether the use passed. Nothing goes on chain per call.
 
-\paragraph{Pay on fetch.} A payer with no deposit may instead sign a USDC transfer authorisation (EIP-3009) for the line's price, naming the settlement contract as payee, which the serving node submits. Only the payee can execute it, so only the contract can pull the money; the contract splits it at once and records a paid line that cannot later be marked failed. Each authorisation pays for one fetch and expires within an epoch. The agent's call to the site carries no payment, and the only paid hop runs between two nodes on the same client, so the protocol needs no HTTP~402 handshake~\citep{x402}.
+\paragraph{No pay on fetch.} A payer pays only by voucher against a deposit; a per-fetch USDC authorisation was considered and removed (spec \S79). The agent's call to the site carries no payment, and the only paid hop runs between two nodes on the same client, so the protocol needs no HTTP~402 handshake~\citep{x402}.
 
 \paragraph{The split.} A detail fee is split 55\% to the contributor, 30\% to the website the route calls, into a per-domain escrow claimable by domain proof~\citep{rfc8615}, and 5\% each to the node that served the use, the platform, and a burn of \unb{} (Figure~\ref{fig:split}). The first four round down and the burn takes the remainder, so the shares sum to the price and the burn is at least 5\% and one unit. Burn USDC accrues in a buffer that anyone may swap for \unb{} and burn once an epoch, at most 0.5\% of the pool's USDC reserve at a time. Skill calls (multi-step workflows) split 90\% to the author and 5\% each to the burn and platform. Paying sites makes blocking agents the costly choice for them, and the burn makes paying yourself lose money even on your own site (\S\ref{sec:wash}). A site opts out with a robots rule naming the product token \texttt{Unbrowse}.
 
@@ -356,7 +356,7 @@ For any sequence of claims, in any order, with repeats and claims on lines that 
 A claim on a paying, unspent line pays $a_i$ and removes $a_i$ from $K$; any other claim changes nothing. Induct on the sequence. Machine-checked as \lean{claims\_\allowbreak{}bounded}, \lean{failed\_\allowbreak{}lines\_\allowbreak{}pay\_\allowbreak{}nothing}, \lean{claims\_\allowbreak{}within\_\allowbreak{}deposit} and \lean{covered\_\allowbreak{}lines\_\allowbreak{}paid\_\allowbreak{}in\_\allowbreak{}full}; the last needs agent caps held against the deposit.
 \end{proof}
 
-\paragraph{Free failures.} A failed use pays nobody and costs its payer nothing while the payer's failed lines over 30 epochs stay within $\rho \cdot \max(n, N)$, with $\rho = 25\%$, $N = 20$ and $n$ its paid lines; beyond that a failed line pays as a passed one. No record is needed, and a fresh identity fails for free at most 5 times before it has 20 lines (\lean{fresh\_\allowbreak{}payer\_\allowbreak{}free\_\allowbreak{}failures}). A protocol write may go through a relayer, paid gas plus a margin (10\%, proposed) from the writer's deposit or first claim, so a writer need not hold the gas token.
+\paragraph{Free failures.} A failed use pays nobody and costs its payer nothing while the payer's failed lines over 30 epochs stay within $\rho \cdot \max(n, N)$, with $\rho = 25\%$, $N = 20$ and $n$ its paid lines; beyond that a failed line pays as a passed one. No record is needed, and a fresh identity fails for free at most 5 times before it has 20 lines (\lean{fresh\_\allowbreak{}payer\_\allowbreak{}free\_\allowbreak{}failures}).
 
 \paragraph{Why agents use it.} Let $c_b$ be an agent's cost to do a task in the browser, $f_r$ the fee for the route, charged if the use passes (a failure under the cap is free), $q_r$ the chance that every candidate fails, and $\tau_r \ge 0$ the expected cost of failed attempts.
 
@@ -485,7 +485,7 @@ Table~\ref{tab:threats} lists the rest. Reputation is weakest when payers are fe
 \subsection{Implementation and measurements}
 \label{sec:measure}
 
-Route learning and replay over HTTP, and the public registry with its scrub-and-reverify gate (641 sites on 26~October~2026), are \status{Live}. Passive capture without per-site code, self-healing routes, the Lean proofs and a settlement contract of an earlier design are \status{Built}. In that contract Unbrowse posts each epoch's settlement and decides disputes, under the earlier 60/30/5/5 split (47 passing tests); it is not deployed. Claims, pay on fetch, bonds, peer-to-peer storage, bounties and the builders allocation are \status{Design}, and nobody has been paid under the protocol.
+Route learning and replay over HTTP, and the public registry with its scrub-and-reverify gate (641 sites on 26~October~2026), are \status{Live}. Passive capture without per-site code, self-healing routes, the Lean proofs and a settlement contract of an earlier design are \status{Built}. In that contract Unbrowse posts each epoch's settlement and decides disputes, under the earlier 60/30/5/5 split (47 passing tests); it is not deployed. Claims, bonds, peer-to-peer storage, bounties and the builders allocation are \status{Design}, and nobody has been paid under the protocol.
 
 Over 94 domains a learned route was 3.6$\times$ faster than browser automation on the mean and 5.4$\times$ on the median~\citep{tham2026internal}. Of 100 real sites driven by a generic script, 42 replayed a new query correctly with no browser, and a 200-route sample of the registry answered unseen inputs 83\% of the time with no false successes (Appendix~\ref{app:measure}). These show that reusing a route costs far less than rediscovering it. They do not show end-to-end task success, and nothing in the economy has been measured with real participants. We would count against the design: nodes failing to mine working routes more cheaply than a central indexer; a broken popular entry keeping over 10\% of its calls an epoch after its site changes; or listings staying concentrated in one operator after others join.
 
@@ -739,14 +739,14 @@ Bounties and the reserve & Nothing pays for routes before buyers exist & Paid on
 No emissions & Issuance pays capital, not work & Nothing is minted; stake earns only from route fees & Proved: \lean{lrun\_\allowbreak{}total}. Net demand for \unb{} unmodelled \\
 The constitution & Whoever controls the rules can change them later & Permanent rules, no admin keys, exit by fork & Argument; a bug costs a redeploy \\
 Money in the contract, picks in the client & Peers run old or modified clients & Money rules hold for every peer; picking what works is in each caller's interest & Argument; mixed versions not simulated \\
-Relays; no sponsor or faucet & A first-gas subsidy adds a sign-up step and a wait, and grants get farmed & Every write is paid by its writer in USDC, Arc's gas; anyone may relay for gas plus 10\%; listing needs no gas & Audit: the sponsor saved a payer about \$0.03 and added a wait \\
+No sponsor or faucet & A first-gas subsidy adds a sign-up step and a wait, and grants get farmed & Every write is paid by its writer in USDC, Arc's gas; listing needs no gas & Audit: the sponsor saved a payer about \$0.03 and added a wait \\
 \bottomrule
 \end{longtable}}
 
 \section{Contract sketch}
 \label{app:contract}
 
-The designed contract has no owner and no admin keys. A writer sends its own calls or has them relayed through \texttt{relay}, with its EIP-712 signature and a write fee.
+The designed contract has no owner and no admin keys. A writer sends its own calls, paying its own gas in USDC.
 
 {\footnotesize
 \begin{verbatim}
@@ -755,7 +755,6 @@ contract Settlement {
   function authorizeAgent(address agent, uint256 cap, uint64 expiry) external;
   function claimBatch(Voucher[] calldata vs, Line[] calldata lines,
                       bytes32[][] calldata proofs) external;
-  function payOnFetch(Line calldata line, bytes calldata usdcAuth) external;
   function claimEscrow(bytes32 domainHash, bytes calldata proof) external;
   function burnBatch() external;                        // once an epoch
   function postRoot(bytes32 listingRoot) external;      // any node; earliest wins
@@ -777,7 +776,6 @@ contract Settlement {
   function voteAccident(bytes32 proofId, bytes32 commitment) external;
   function revealVote(bytes32 proofId, bool accidental, bytes32 salt) external;
                  // jurors commit, then reveal; a vote only releases frozen stake
-  function relay(bytes calldata signedWrite) external;
 }
 \end{verbatim}
 }

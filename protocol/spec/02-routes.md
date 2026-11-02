@@ -71,7 +71,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 **R2.18** For a content identifier `c`, the credited listing is the one in the root with the lowest `t` that holds a listing of `c`, ties broken by leaf order. The contract learns of a listing only at claim time: the first claim for `c` carries the listing, its signature and its proof of inclusion in a root, and records the contributor `c` is credited to. Anyone may show, with `correctCredit`, an earlier root holding a listing of `c`; later claims are then paid to that listing's contributor. *(contract)* (A21; whitepaper §6, §10, §17)
 
-**R2.19** A contributor's node posts a root holding its own listing's hash at first listing, before it spreads the listing, so no copy can precede it. Its write fee is repaid to the relayer from the node's first claim batch. A relayer MAY decline to wait for repayment. *(client)* (spec §38.2; whitepaper §6)
+**R2.19** A contributor's node posts a root holding its own listing's hash at first listing, before it spreads the listing, so no copy can precede it. It pays the gas of its own `postRoot`; a node that sends its leaf to the reserve's poster (R2.20) spends nothing. *(client)* (spec §38.2; whitepaper §6)
 
 **R2.20** The rewards reserve posts one root every {{listing.reserve_root_interval}}, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. At launch the platform runs the reserve's poster on Arc, and it takes leaves only from a sender with an ERC-8004 identity. *(client)* (spec §38.2, §76.2 item 8; Annex B)
 

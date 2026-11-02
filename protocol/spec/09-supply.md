@@ -73,7 +73,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.7 Onboarding (retired)
 
-**R9.17** Retired by spec §76 (1 November 2026): Unbrowse's onboarding sponsor. There is no sponsor and no faucet: every write is paid by the wallet that makes it, in USDC on Arc, or through a relayer that the writer reimburses (R1.7).
+**R9.17** Retired by spec §76 (1 November 2026): Unbrowse's onboarding sponsor. There is no sponsor and no faucet: every write is paid by the wallet that makes it, in USDC on Arc (R1.7 was removed by spec §79).
 
 **R9.18** Retired by spec §76 (1 November 2026): the sponsor's sign-up limits and daily gas cap.
 

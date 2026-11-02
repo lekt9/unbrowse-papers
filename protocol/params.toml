@@ -55,9 +55,9 @@ skill_burn  = { v = 0.05, unit = "share", status = "constant", since = "2026-10-
 skill_platform = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§33", desc = "skill call and execute price: platform" }
 smallest_unit = { v = 0.000001, unit = "USDC", status = "constant", since = "2026-10-27", src = "§41", desc = "USDC's smallest unit; the only price floor" }
 suggested_detail = { v = "not set", unit = "text", status = "open", since = "2026-11-01", src = "§77", desc = "the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides" }
-fetch_authorisation = { v = 1, unit = "epochs", status = "proposed", since = "2026-10-28", src = "§54", desc = "longest a pay-on-fetch USDC authorisation stays valid after signing (its validBefore)" }
 
 burn_batch_max_share = { v = 0.005, unit = "share", status = "proposed", since = "2026-10-29", src = "§63", desc = "most of the pool's USDC reserve one burnBatch swaps (R4.6); the rest waits for the next epoch" }
+batch_margin = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§63, §79", desc = "margin over the USDC gas a burnBatch caller is repaid, on the contract's fixed BATCH_GAS at the base fee (R4.6); was relay.margin until the relayer was removed (§79)" }
 [refund]
 min_lines   = { v = 20, unit = "count", status = "proposed", since = "2026-10-31", src = "§70.1 item 2", calc = "refund.min_lines", lean = ["UnbLaunch.fresh_payer_free_failures"], desc = "N: the floor of the free-failure cap ρ·max(n, N); a fresh payer fails for free at most ρ·N times" }
 max_fail_rate = { v = 0.25, unit = "share", status = "constant", since = "2026-10-26", src = "§70.1 item 2", calc = "refund.max_fail_rate", lean = ["UnbLaunch.fail_backstop_whatever_estimate", "UnbLaunch.free_failures_bounded", "UnbLaunch.over_cap_failure_pays_in_full"], desc = "ρ: failed lines over the window above ρ·max(n, N) pay as passed lines; within it a failed line is free (contract)" }
@@ -174,9 +174,6 @@ key_cap = { v = 5, unit = "USDC", status = "client", since = "2026-11-01", src =
 pilot_agents = { v = 1_000, unit = "count", status = "proposed", since = "2026-10-19", src = "Annex E", desc = "agents in the closed pilot, most in light mode (about)" }
 pilot_length = { v = "not set", unit = "text", status = "open", since = "2026-10-26", src = "Annex E", desc = "length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open)" }
 
-
-[relay]
-margin      = { v = 0.10, unit = "share", status = "proposed", since = "2026-10-29", src = "§24.3, §33 (C13), Annex B, §63", desc = "relayer margin over the USDC gas it paid (Draft 51 proposed 10%; the company model counts it as zero)" }
 
 [sharing]
 days = { v = 3, unit = "count", status = "client", since = "2026-10-31", src = "§70.1 item 3", desc = "different days a learned route must pass on before the node lists it by default (used mode)" }

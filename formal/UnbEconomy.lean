@@ -541,7 +541,7 @@ theorem fee_from_payout_conserves (fee paid : Nat) :
     feeDeducted fee paid + (fee - feeDeducted fee paid) = fee := by
   unfold feeDeducted; omega
 
-/-! ## 5. Writes through relayers: gas plus a margin (margin size open) -/
+/-! ## 5. Repayment at gas plus a margin (the write relayer was removed by spec §79; this models the burnBatch caller's repayment) -/
 
 def writeFee (gas marginBps : Nat) : Nat := gas + gas * marginBps / 10000
 
