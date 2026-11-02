@@ -1,90 +1,81 @@
 ## 8. Bounties
 
-This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a capability the map lacks or has only just gained. Two kinds of money pay for it (spec §80): agents commit UNB to a capability, posted, escrowed and paid in UNB with no swap and no deadline; and for the first {{bounty.phase1}} the rewards reserve sponsors every passed paid call on a new capability. No UNB is minted for either. No human judges either: both pay only on a passed paid call that settlement has already verified.
+This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty is a dibs stake: UNB that a holder locks on a route that does not exist yet, for an intent it wants answered. It is posted, held and paid in UNB. No UNB is minted for it, there is no swap and no price feed (R0.6, R10.17), and there is no judge: the poster verifies a route by using it. There is no protocol or reserve bounty pool. (spec §80)
 
 | Term | Meaning |
 |---|---|
-| Capability | A domain and one task on it, as a listing names them: for example, airbnb.com, search stays by city and dates. |
-| Commitment | One agent's UNB for one capability, held in escrow. Commitments have no deadline and never expire. Formerly a part. |
-| Committer | The wallet that posted a commitment. |
-| Builder | The contributor of the entry that answered a passed paid call. |
-| Passed paid call | A line paid in USDC by voucher whose payer signed it as passed (R3.17), as settlement verifies it when the line is claimed. |
-| Launch sponsorship | The reserve's UNB on a passed paid call on a new capability, to its builder and its payer (R8.27). |
-| Counted volume | Passed paid volume on a capability from payers other than the committer, a sponsored call weighted {{bounty.sponsored_weight}} (R8.30). |
+| Intent | The request no entry answers, as the poster states it, with the site if known (for example, "index facebook"). |
+| Bounty | All dibs stakes posted for one intent. |
+| Dibs stake, part | One poster's stake on a bounty: an amount in UNB, locked in the Settlement contract. It never expires. |
+| Poster | The wallet that posted a dibs stake. Any wallet holding UNB. |
+| Builder | The contributor that reports a route against a bounty. |
+| Report | A builder's statement, on chain, that its route answers a bounty's intent. |
+| Release | Paying out a dibs stake once its poster has verified the reported route (R8.26). |
 
-### 8.1 Agent commitments
+### 8.1 Posting a dibs stake
 
-**R8.1** An agent MAY commit UNB to a capability: the capability and an amount in UNB. The amount is held in escrow in the Settlement contract, in UNB. Commitments have no deadline and never expire. *(contract)* (spec §42.1, §80 item 4, §80.3; whitepaper §12)
+**R8.1** Any wallet that holds UNB MAY post a dibs stake for an intent: the intent, the site if known and an amount in UNB. The UNB is locked in the Settlement contract. A dibs stake never expires. *(contract)* (spec §42.1, §80 item A; whitepaper §12)
 
-**R8.2** Commitments on the same capability stack. Each keeps its own committer and amount, and is released or withdrawn on its own. *(contract)* (spec §42.1, §80 item 4)
+**R8.2** Dibs stakes on the same intent stack. Each keeps its own poster and amount, and is verified, released or withdrawn on its own. *(contract)* (spec §42.1, §80 item B)
 
-**R8.3** A commitment's amount MUST be a multiple of {{bounty.minimum}}. There is no deadline. *(contract)* (spec §42.3, §80.3)
+**R8.3** A dibs stake's amount MUST be a multiple of {{bounty.minimum}}. There is no posting fee and no deposit: the cost of posting is the UNB locked. *(contract)* (spec §42.3, §80 item A)
 
-**R8.4** Retired by spec §80 (2 November 2026): a part was paid when its funder first fetched an entry listed after it, and, on staging's UNB bounties of the same day, to the first qualifying builder. A commitment is now released only by passed paid calls (R8.30).
+**R8.4** A builder reports a route against a bounty: the bounty, the route and the listing root of its entry. Reporting posts nothing and is checked by nobody. No judge, reviewer or network verification step decides a bounty. *(contract)* (spec §80 item B)
 
-**R8.5** Retired by spec §80 (2 November 2026): a paid part went to the entry with the earliest listing root, or to the next qualifying builder once that route failed. A release now goes to the routes that answered the passed calls (R8.31), so the best route wins, not the first listed.
+**R8.5** If a released route later fails (its entries go dark, R7.11, or are lost to a fraud proof), the poster's remaining stake on it moves back to the bounty as a dibs stake, and moves on to the next builder's route that the poster verifies (R8.26). That next release is a release under R8.9 on the remaining stake: the next builder is credited {{bounty.builder_share}} of what remains, the burn and platform shares are taken from that part, and the rest stays staked on the new route in the poster's name. *(contract)* (spec §80 item F; owner, 2 November 2026; `Unb.dibs_rerelease_conserves`)
 
-**R8.6** A committer MAY withdraw a commitment at any time before a release is due (R8.30). Once a release is due, the commitment is paid to builders and can no longer be withdrawn. Nothing else returns a commitment. *(contract)* (spec §42.1, §80.3)
+**R8.6** A dibs stake is a stake, so withdrawing it waits {{claims.unbond}}, the unstake period of R6.24. A release that falls due inside that window still pays. *(contract)* (spec §80 item D)
 
-**R8.7** A builder bears the risk that a committer withdraws before a release is due, including a committer that has the capability mapped and withdraws before its own first call. Other agents' counted volume still releases the commitment without the committer (R8.30(b)) while it stands. Whether to add a non-refundable posting fee is OPEN (owner). (spec §42.3, §80.3)
+**R8.7** Retired (owner, 2 November 2026; spec §80 item A): it left open whether to add a non-refundable posting fee. There is none; the locked UNB is the cost.
 
-**R8.8** Retired (owner, 2 November 2026): a commitment's USDC was swapped through the pool for UNB at release. Commitments are posted, escrowed and paid in UNB, so there is no swap and no pool fee on a commitment. (`Unb.bounty_swap_at_launch` is history.)
+**R8.8** Retired (owner, 2 November 2026): a bounty's USDC was swapped through the pool for UNB at payout. Bounties are posted, held and paid in UNB, so there is no swap and no pool fee on a bounty. (`Unb.bounty_swap_at_launch` is history.)
 
-**R8.9** A released commitment is split: {{bounty.builder}} to the builder, {{bounty.platform}} to the platform, and the remainder, at least {{bounty.burn}}, burned. In integers, for a commitment of `x` UNB: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2, §80 item 3; whitepaper A22)
+**R8.9** On release, the builder is credited `⌊β·x⌋` of a dibs stake of `x` UNB, where `β` is `bounty.builder_share` ({{bounty.builder_share}}). From that part, `⌊β_u·x⌋` is burned and `⌊β_p·x⌋` goes to the platform, where `β_u` is `bounty.burn` ({{bounty.burn}} of the stake) and `β_p` is `bounty.platform` ({{bounty.platform}} of the stake); the builder keeps `⌊β·x⌋ − ⌊β_u·x⌋ − ⌊β_p·x⌋`. The rest of the stake, `x − ⌊β·x⌋`, stays staked on the route in the poster's name (R8.27). The burn and platform shares come out of the builder's part, so the builder nets `β − β_u − β_p` of the stake, rounded down. *(contract)* (spec §42.1, §80 item C; owner, 2 November 2026; `Unb.dibs_release_conserves`)
 
-**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
+**R8.10** The builder's part fills the builder's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1, §80 item C)
 
-**R8.11** Bounty UNB a wallet receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn: a commitment's builder share (R8.9) and launch sponsorship to a builder or a payer (R8.27). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether commitments ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2, §80 item 2; whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn. A fraud proof against the builder forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2, §80; whitepaper Annex D)
 
-**R8.12** A wallet that holds UNB MAY commit like any agent. The commitment is posted in UNB (R8.1). (spec §42.1)
+**R8.12** The founder posts bounties as an ordinary holder, from its own UNB and on the same terms as any poster (for example, dibs stakes for the most-used sites). There is no protocol or reserve bounty pool and no founder path in the contract. The founder's wallet may hold dibs stakes across many routes; this is disclosed (R11.13). (spec §80 item I)
 
-### 8.2 Launch sponsorship
+### 8.2 Retired: the reserve's bounty rewards and their review
 
-**R8.13** The rewards reserve pays launch sponsorship for {{bounty.phase1}} from token launch, and no bounty money after that. *(contract)* (spec §49.1, §80 item 2)
+**R8.13** Retired (owner, 2 November 2026; spec §80): the two phases of reserve bounty rewards.
 
-**R8.14** Retired by spec §80 (2 November 2026): the founder posted reserve bounties and judged the winner. No wallet posts or judges reserve money now; it follows passed paid calls (R8.27).
+**R8.14** Retired (owner, 2 November 2026; spec §80): founder-only reserve bounties with a fixed reward, judged by the founder. The founder posts as any holder (R8.12).
 
-**R8.15** Launch sponsorship paid in one epoch, over the whole network, MUST NOT exceed {{bounty.phase1_daily}}. Launch sponsorship paid on one capability, to builders and payers together over all time, MUST NOT exceed {{bounty.phase1_reward}}. A call beyond either cap is paid as usual (R4.1) and sponsored nothing. *(contract)* (spec §49.1, §80 item 2; `UnbLaunch.reserve_day_le_budget`)
+**R8.15** Retired (owner, 2 November 2026; spec §80): the daily budget of reserve bounty rewards. `UnbLaunch.reserve_day_le_budget`, `UnbLaunch.builder_take_once_per_route` and `UnbLaunch.funder_never_paid` are history.
 
-**R8.16** to **R8.19** Retired by spec §80 (2 November 2026): the second phase's reserve match of buyer-funded parts (R8.16, R8.17), its bound `m ≤ b` (R8.18) and its budget (R8.19). The reserve matches nothing. Launch sponsorship's own wash bound is R8.36.
+**R8.16** Retired (owner, 2 November 2026; spec §80): the second phase, in which the reserve matched buyer-funded parts.
 
-**R8.20** Launch sponsorship is payment for building and first use of capabilities the map lacked, not earnings. The rule that the reserve never matches earnings (R10.9) stands: sponsorship is fixed per passed call on a new capability, within its caps, and ends with the phase. *(contract)* (spec §42.1, §80)
+**R8.17** Retired (owner, 2 November 2026; spec §80): the reserve match on each paid bounty. `Unb.bounty_bought_match_never_profits` and `Unb.bounty_posted_match_leaks` are history.
 
-### 8.3 Review of reserve bounties (retired)
+**R8.18** Retired (owner, 2 November 2026; spec §80): the bound of the match by the burn share. With no match, the bound on self-dealing is R8.29. `Unb.bounty_self_funding_loses` and `Unb.bounty_match_over_burn_profits` are history.
 
-**R8.21** to **R8.25** Retired by spec §80 (2 November 2026): submissions and their rejection cost (R8.21), review by delivery record (R8.22), on-chain review decisions (R8.23), the second reviewer group (R8.24) and the founder as sole reviewer (R8.25). Nothing is reviewed: a passed paid call is the only proof (R8.34). `UnbLaunch.builder_take_once_per_route` and `UnbLaunch.funder_never_paid` stay in `formal/` as history.
+**R8.19** Retired (owner, 2 November 2026; spec §80): the epoch budget of matches.
 
-### 8.4 Capabilities and sponsorship
+**R8.20** Retired (owner, 2 November 2026; spec §80): bounty rewards and matches as payment for work not yet done. The reserve pays no bounty, and R10.9 stands.
 
-**R8.26** A capability is the domain and the task a listing names. A capability is new while it is within the sponsorship phase (R8.13) and has been sponsored less than {{bounty.phase1_reward}} (R8.15). How the contract identifies a task, so that two listings name the same capability, is OPEN (spec §80.2 item 2). *(contract)* (spec §80 item 1)
+**R8.21** Retired (owner, 2 November 2026; spec §80): submissions on reserve bounties and the cost of a rejected one.
 
-**R8.27** On every passed paid call on a new capability, the reserve pays the builder of the entry that answered it {{bounty.sponsor_builder}} of the call price and the call's payer {{bounty.sponsor_payer}} of the call price, both in UNB, on top of the detail-fee split (R4.1). The contributor still takes its {{fees.contributor}}. Sponsorship is paid when the line is claimed, from the same voucher and pass mark that pay the line. *(contract)* (spec §80 item 2; `Unb.sponsored_wash_bound`)
+**R8.22** Retired (owner, 2 November 2026; spec §80): the reviewer's priority for builders with a delivery record.
 
-**R8.28** How the call price in USDC is turned into sponsorship UNB, and how a commitment in UNB is valued against counted volume in USDC (R8.30(b)), is {{bounty.sponsor_rate}}. R0.6 and R10.17 allow no rule to convert between USDC and UNB, so this rule needs the owner and a change to the constitution before it can ship. *(contract)* (spec §80.2 item 1)
+**R8.23** Retired (owner, 2 November 2026; spec §80): on-chain reasons for review decisions.
 
-**R8.29** Sponsorship follows calls. The entry that answered each passed call is the one paid for it, whichever entry the payer's client picked (R3.3). A route listed first takes nothing for being first. *(contract)* (spec §80 item 2)
+**R8.24** Retired (owner, 2 November 2026; spec §80): the second reviewer group.
 
-**R8.30** A commitment is released to builders when either:
-- (a) the committer's own paid call on the capability passes; or
-- (b) counted volume on the capability since the commitment was posted reaches {{bounty.release_multiple:n}} times the commitment's value in USDC at the rate of R8.28. Counted volume is the price of each passed paid call by a payer other than the committer, times {{bounty.sponsored_weight}} if the call was sponsored (R8.27). Commitments on a capability consume counted volume in posting order: volume that releases one commitment does not count toward another.
+**R8.25** Retired (owner, 2 November 2026; spec §80): the founder's role as sole reviewer, as a trust point. There is no reviewer.
 
-*(contract)* (spec §80 item 4; `Unb.commit_release_loses`)
+### 8.3 The poster verifies by use
 
-**R8.31** A release under R8.30(a) goes to the builder of the entry that answered the committer's passed call. A release under R8.30(b) is split between the builders of the entries that answered the counted volume, in proportion to the counted volume each answered. *(contract)* (spec §80 item 4, §80.2 item 3)
+**R8.26** A dibs stake is released only by its poster's own passed paid call to the reported route: a claimed detail line, signed by the poster's wallet or a key it granted (spec §76.2 item 2), marked passed (R3.17), paying for an entry on that route. Nobody else's calls count, so calling a route from other wallets moves nothing. The contract checks it from the claimed line it already holds. *(contract)* (spec §80 item B)
 
-**R8.32** No sponsorship is paid on a call whose builder or payer owns the call's site, by the site's claimed escrow wallet (R4.13). *(contract)* (spec §80 item 2)
+**R8.27** The stake left on the route after release (R8.9) is added to the poster's bond and assigned to the route, `σ_{poster,r}`. It is ordinary route stake: it counts and earns from the route's pool like any stake, under R6.24 to R6.29 and the same check rule, and the poster takes it back with `unstakeFrom` like any stake (R6.24). It is not a separate claim. *(contract)* (spec §80 item C)
 
-**R8.33** The contract records, per domain, the USDC value of every sponsorship paid on it: {{bounty.sponsor_builder}} plus {{bounty.sponsor_payer}} of each sponsored call's price. When a site claims its escrow (R4.13), that total is deducted from the claim first and returned to the reserve's books as spent. The deduction never exceeds the escrow, since each sponsored call put {{fees.website}} aside (`Unb.sponsor_le_site`, `Unb.sponsor_sum_le_site_sum`). *(contract)* (spec §80 item 2; `Unb.own_site_sponsored_bound`)
+**R8.28** After a builder reports a route, the poster has `bounty.respond_window` ({{bounty.respond_window}}, the same as the unstake period of R6.24) to verify it (R8.26) or to decline it. Declining is free and is recorded on chain, publicly. If the poster does neither, its whole dibs stake on the bounty is burned; anyone MAY call the burn once the window has passed. Burning on any outcome but a verify would let junk reports burn a poster's stake; burning only on silence stops a poster stiffing builders by staying quiet while keeping its UNB. *(contract)* (spec §80 item E; owner, 2 November 2026; `Unb.dibs_only_silence_burns`)
 
-**R8.34** The proof of a passed paid call is the payer-signed voucher and its pass mark, which settlement already verifies when the line is claimed (R3.17, R3.22). Neither kind of bounty money uses any other proof, and no wallet judges a result. *(contract)* (spec §80 item 5)
+**R8.29** A poster that builds and verifies its own bounty only moves its own UNB: it gets back its stake less the burn and platform shares (R8.9), so it never profits. There is no reserve, match or top-up for self-dealing to drain. *(contract)* (spec §80 item G; `Unb.dibs_self_dealing_loses`, `Unb.dibs_self_dealing_strict`)
 
-**R8.35** Clients show open commitments as a board sorted by UNB committed per capability. *(client)* (spec §80 item 4)
+**R8.30** A poster's stake on a route does not burn when a builder it verified is convicted of fraud: the stake left on the route from a dibs stake (R8.27) is not backing that R6.31 takes, and the poster gets no mark for it (R6.33). The builder's own bond and vesting bounty UNB are forfeited as R6.16 and R8.11 say. *(contract)* (spec §80 item H; owner, 2 November 2026)
 
-**R8.36** *Wash bound.* With the shares of R4.1, R8.27 and R8.30:
-- (a) self-payment on a domain the attacker doesn't own, owning the route, the serving node and the payer, recovers at most {{fees.contributor}} + {{fees.server}} + {{bounty.sponsor_builder}} + {{bounty.sponsor_payer}} of each fake dollar, and loses the rest (`Unb.sponsored_wash_bound`, `Unb.sponsored_wash_never_free`);
-- (b) owning the site, the attacker is sponsored nothing (R8.32), and sponsorship taken before it claimed is deducted from its escrow claim (R8.33), so it recovers at most what an owner of route, server and site recovers without sponsorship (`Unb.own_site_sponsored_bound`; `Unb.wash_own_site_holders`);
-- (c) releasing another agent's commitment `C` by fake volume on a domain the attacker doesn't own costs at least `C`, for any mix of sponsored and unsponsored calls, while the release pays its builder at most {{bounty.builder}} of `C`, with no swap (`Unb.commit_release_loses`). `C` is the commitment's value at the rate of R8.28.
-
-Caps (R8.15) bound the total further. The bound is in USDC at the value sponsorship was paid at; how UNB is priced for it (R8.28) and pool manipulation around that price are not proved. *(contract)* (spec §80 item 6)
-
-*Informative.* R8.36(c) does not hold on a domain the attacker owns. Owning the route, the serving node, the payer and the site, an unsponsored fake dollar loses only {{fees.platform}} + {{fees.burn}}, so releasing a commitment `C` needs `2.5·C` of fake volume, costs `0.25·C` and pays the builder `0.9·C` (`Unb.own_site_commit_profits`, at `C` worth one USDC). Deducting released commitments from the site's escrow claim, as sponsorship is (R8.33), would close it (`Unb.own_site_commit_deducted_loses`); that is not adopted (spec §80.2 item 4).
+*Informative.* A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within {{bounty.respond_window}} loses its stake instead. Faking calls gains nothing, since only the poster's own call releases its stake (R8.26).

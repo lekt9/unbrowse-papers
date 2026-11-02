@@ -15,7 +15,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 **R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
-**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, launch sponsorship and agent commitments, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)
+**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, dibs bounties and their release by the poster's own call (R8.26), site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)
 
 **R11.4** The pilot is closed and unannounced. Its full-node operators are named operators. About {{launch.pilot_agents:n}} agents take part, most in light mode. Its length is {{launch.pilot_length}}, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)
 
@@ -23,7 +23,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 **R11.6** Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)
 
-**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14), builders UNB is released from the reserve as launch sponsorship on passed paid calls (R9.8), and sponsorship ends with its phase (R8.13). Nobody judges bounties at any point (R8.34). No contract changes for it. (spec §49.1, §51.1 item 5, §80; whitepaper §12, §18)
+**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14). Bounties need no handover: anyone posts them and each poster verifies by its own call (R8.1, R8.26), with no judge to replace. No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
 
 ### 11.2 Opening gates
 
@@ -35,7 +35,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 The token launched before (a) and (b) held. That MUST be disclosed as a risk; both stay gates before the opening. (spec §70.1 item 1)
 
-**R11.9** The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, the reserve's bounty rewards, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of the reserve's UNB distributed for work, the public description of UNB's value (spec §67), the token's launch before the gates, and automatic bot-challenge passing. (spec §48.3, §70.1 items 1 and 6; whitepaper §17, §18)
+**R11.9** The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, dibs bounties and their burn on silence (R8.28), the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of any UNB the reserve still distributes, the public description of UNB's value (spec §67), the token's launch before the gates, and automatic bot-challenge passing. (spec §48.3, §70.1 items 1 and 6; whitepaper §17, §18)
 
 ### 11.3 Pilot measures
 
@@ -57,8 +57,9 @@ The token launched before (a) and (b) held. That MUST be disclosed as a risk; bo
 
 **R11.12** Early on, one operator, the founder included, MAY list and serve most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)
 
-**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1, §70.1 item 9; whitepaper §12, §17)
+**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §50.3, §55.1, §70.1 item 9, §80 item I; whitepaper §12, §17)
 
+- holder, in its own wallet, of dibs stakes that may sit across many routes (for example, for the most-used sites), posted and released on the same terms as anyone's (R8.12); there is no founder bounty path and no reserve bounty pool;
 - holder of the team line ({{allocation.team}}) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), all locked at genesis (R9.12), and of up to {{allocation.team_launch_buy_max}} bought at launch (R9.4a);
 - operator of Unbrowse's core infrastructure beside the network: usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route. (spec §70.1 item 9, §76)
 

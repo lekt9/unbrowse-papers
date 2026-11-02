@@ -1,5 +1,8 @@
 # Capability bounties: sponsorship and commitments under steady demand and a UNB fall (2 Nov 2026, spec §80)
 
+> **Superseded (2 Nov 2026).** This models the capability bounties of PR #43 (launch sponsorship from the rewards reserve, agent commitments released by volume). The owner replaced that design the same day with dibs stakes (spec §80, PR #46, adopted about 21:30 SGT): no reserve pays bounties, and a stake releases only on its poster's own passed paid call. Kept, not rerun, as the record of #43. The current model is `sim/dibs-2026-11-02/`.
+
+
 Tests spec §80 (launch sponsorship and agent commitments): how much of the reserve sponsorship draws, whether a farmer faking sponsored calls on capabilities it lists gains, and how a fall in UNB changes both.
 
 ```

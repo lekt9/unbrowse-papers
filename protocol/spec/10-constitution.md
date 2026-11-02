@@ -18,15 +18,15 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.7** Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after {{vesting.lock_short}}, the second tranche after {{vesting.lock_long}}, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §68.2; `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`)
 
-**R10.8** The reserve's builders part moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §68.2 item 1; `UnbLaunch.builders_never_to_pool`)
+**R10.8** Retired (owner, 2 November 2026; spec §80): the reserve's builders part moved only to indexers. There is no builders part: bounties are dibs stakes holders post (R8.1). `UnbLaunch.builders_never_to_pool` is history.
 
-**R10.9** The rewards reserve never matches earnings. Launch sponsorship is not earnings (R8.20); whether a share of the call price paid on top of a contributor's share is a match of earnings under this rule is OPEN (spec §80.2 item 1). *(contract)* (whitepaper §7; spec §42.1)
+**R10.9** The rewards reserve never matches earnings, and it pays no bounty (spec §80). *(contract)* (whitepaper §7; spec §42.1, §80)
 
 **R10.10** Only a fraud proof forfeits a bond or any part of it (R6.16, R6.31), and a vote may only release what a proof froze (R6.34). What is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). *(contract)* (whitepaper §7; spec §33.2, §73.1 item 6, §73.5 item 6; `UnbVerify.fraud_burn_conserves`, `UnbVerify.vote_never_convicts`)
 
 ### 10.2 Redeploy-only parameters
 
-**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond's opening price, floor and price rule, all in UNB (`bond.*`); the withheld share (`bond.withheld_share`); the route pool's entry share and check window (`route_pool.*`); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the commitment minimum (`bounty.minimum`); the escrow wait (`escrow.wait`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); launch sponsorship's phase, caps and shares (`bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`, `bounty.sponsor_builder`, `bounty.sponsor_payer`); and the commitment split and release terms (`bounty.builder`, `bounty.burn`, `bounty.platform`, `bounty.release_multiple`, `bounty.sponsored_weight`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5, §80)
+**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond's opening price, floor and price rule, all in UNB (`bond.*`); the withheld share (`bond.withheld_share`); the route pool's entry share and check window (`route_pool.*`); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the bounty minimum (`bounty.minimum`) and the respond window (`bounty.respond_window`); the escrow wait (`escrow.wait`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); and the bounty release split (`bounty.builder_share`, `bounty.burn`, `bounty.platform`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)
 
 **R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then. (R0.3; whitepaper Annex B)
 
@@ -40,7 +40,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.16** Stake neither ranks nor votes. Listing needs no bond, and no role needs the bond posted in full (R6.11). A bond's size buys no rank, no pick, no capacity and no vote. Bond assigned to a route earns from that route's pool (R6.26) and nothing else. *(contract)* *(client)* (spec §30.2, §33.2, §51.1 item 4, §71)
 
-**R10.17** No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds and bounty payouts are counted in UNB; payments, deposits, claims and gas in USDC; no rule converts between them (R0.6). *(contract)* *(client)* (spec §41.1, §48.1, §70.1 item 6)
+**R10.17** No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds and bounties are counted in UNB; payments, deposits, claims and gas in USDC; no rule converts between them (R0.6). *(contract)* *(client)* (spec §41.1, §48.1, §70.1 item 6)
 
 ### 10.4 Policies outside the protocol
 

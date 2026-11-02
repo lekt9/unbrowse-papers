@@ -66,7 +66,7 @@ Everyday payments run on dollars (USDC). Agents pay for routes in dollars, and b
 
 - **Nobody can freeze it.** A stablecoin's issuer can freeze balances. If bonds were dollars, someone outside the network would have the last word over every bond.
 - **Nobody can print it.** There are 1,000,000,000 UNB, minted once. The contracts have no owner and no admin keys, so nobody can mint themselves a bond to vouch for junk, or rewrite who loses one.
-- **Builders earn theirs.** You don't need capital to start. Your bond fills from half of your earnings and from bounties: an agent that needs an unmapped site posts a bounty, and whoever maps it first is paid in UNB. In the first year, a reserve of 10% of supply pays 50,000 UNB per accepted route.
+- **Builders earn theirs.** You don't need capital to start. Your bond fills from half of your earnings and from bounties: anyone who needs an unmapped site stakes UNB on it, and the builder whose route that poster calls and passes is paid part of the stake in UNB. Nobody judges it but the poster.
 
 Stake gets you two things: a share of a route's pool while you keep checking it, and the liability for what you checked. It never gets you traffic. Picks follow pass rates and never read stake, so money can't buy the top spot.
 
@@ -78,7 +78,7 @@ Each payment is in dollars, and the contracts split it five ways:
 
 ![Where each payment goes: 55% to whoever learned the route (70% of that to the entry that served, 30% to the route's verifiers), 30% to the website, 5% to the node that served it, 5% buys UNB and burns it, 5% to the open-source developers.](images/04-split.png)
 
-The 5% burn, and 5% of every bounty, buys UNB and destroys it. It plays no part in checking routes. Fees pay for it, which makes it a buyback, and I'd rather say so plainly.
+The 5% burn buys UNB and destroys it, and 5% of every bounty release is burned too. It plays no part in checking routes. Fees pay for it, which makes it a buyback, and I'd rather say so plainly.
 
 ## What UNB doesn't do
 

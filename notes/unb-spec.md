@@ -1903,6 +1903,8 @@ Owner, 27 Oct 2026: "okay update it yes", on the recommendation "make USDC the o
 
 ## 42. Ownership through bounties: UNB reaches builders when buyers pay for the map to grow (owner, 2026-10-27; settles D-own; values proposed)
 
+> Superseded by §80 (2026-11-02): a bounty is now a dibs stake any UNB holder posts, released only by the poster's own passed paid call; the 90/5/5 payout to the first qualifying builder, the reserve match (§42.4) and the posting-fee question are retired.
+
 Owner, 27 Oct 2026, on how contributors come to own part of the map now that work is paid in USDC (§41.4, D-own): "it should be fixed supply 1B but dependent on bounties circulated and rewarded initially by buyers." Read as follows. Using the map is paid in USDC (§41). Growing the map is paid in UNB, through bounties that buyers fund. The fixed supply of 1,000,000,000 UNB stays. Nothing is minted. The rewards reserve releases UNB only as bounties are paid. This brings back Draft 50's bounty proposal with the fixes its red team named (whitepaper Annex D, "Bounties for missed requests"; `archive/reviews/redteam-2026-10-26-draft50.md`, S4 and S4b).
 
 ### 42.1 The rule
@@ -2122,6 +2124,8 @@ Owner, 27 Oct 2026:
 - Securities exposure: a founder majority sold or distributed for work (Sia's siafunds settled with the SEC, §16.1). For counsel before launch.
 
 ## 49. Launch settings adopted from the launch simulation; two proposed changes rejected (owner, 2026-10-28; settles §48.2)
+
+> Superseded in part by §80 (2026-11-02): the founder-posted, founder-judged reserve bounties, their phases, reward, daily cap, submissions, rejection cost, review by record, on-chain reasons and second reviewer group (§49.1 items 6 to 8) are retired. Bounties are dibs stakes any holder posts, with no judge.
 
 Owner, 27 Oct 2026, on the proposal to test three changes in the launch simulation and Lean and to "adopt as §49 if they hold": "ok". One change held and two didn't. This section adopts the simulation's recommended set plus the change that held. Evidence: `sim/launch-2026-10-27/` (README, `tables.md` §1–12; 402 + proposal scenarios × 24 seeds; crosscheck against `formal/launch_defs.json`, 0 mismatches) and `formal/UnbLaunch.lean` (174 theorems; L1–L9, 0 violations). All values are proposed; the pilot tunes them. Every number below is modelled on assumed inputs.
 
@@ -2478,6 +2482,8 @@ So EIP-3009 works on Arc's USDC directly, outside Circle Gateway.
 `protocol/` (new `fees.fetch_authorisation`; new §4.8 with R4.30–R4.31; R3.10, R4.24, R4.28 and R7.5 amended), the whitepaper (§5), README and CONSOLIDATION.md. arXiv names x402 only in related work and needs no change.
 
 ## 55. UNB where the reading pack says it belongs: a moved identity leaves, bounty UNB vests, the earmark pays only for judged work (owner, 2026-10-28; values proposed)
+
+> Superseded in part by §80 (2026-11-02): the earmark (builders part) and its release per judged reserve bounty (§55.1 item 3, §55.3) are retired. Bounty UNB a builder receives still vests (§55.1 item 2).
 
 Owner, 28 Oct 2026, after checking the design against the reading pack of 26 Oct: "okay update the design where we're not using it properly". On the earmark, the owner chose "judged bounties only".
 
@@ -3891,7 +3897,10 @@ The owner, 2 Nov 2026, on the two payment-path features the docs still promised 
 
 **As rules:** R1.7, R3.26, R4.28, R4.30, R6.18 and R6.19 are retired; R1.1, R1.35, R3.10, R4.6, R4.24, R6.24, R7.5 and R11.3 are amended, and the actors table loses the relayer. `relay.margin` and `fees.fetch_authorisation` are removed; `fees.batch_margin` (0.10, proposed) replaces the first for the `burnBatch` caller.
 
-## 80. Capability bounties: commitments and launch sponsorship, paid only on passed calls (owner, 2026-11-02; adopted direction, values proposed; replaces the 29 Oct ask and retires R8.4, R8.5, R8.7, R8.14, R8.16 to R8.19, R8.21 to R8.25 and R9.9)
+
+## 80 (first version, superseded the same day). Capability bounties: commitments and launch sponsorship, paid only on passed calls (owner, 2026-11-02; merged as PR #43)
+
+*Superseded on 2 November 2026 by the dibs design that follows (PR #46), which the owner adopted that evening (about 21:30 SGT). Kept as the record of PR #43, which reached staging first. None of its rules, parameters or theorems is current: sections 80.1 to 80.3 below refer to this first version only, and the chapter 8 rule numbers it cites (R8.26 to R8.36) name other rules, or none, in the dibs design.*
 
 The owner, 2 Nov 2026, replacing his 29 Oct ask that bounties pay only on a passed real paid call with no founder judging. The unit is a **capability**: a domain and one task (for example, airbnb.com, search stays by city and dates). Two kinds of money pay for it, and no human judges either.
 
@@ -3941,3 +3950,34 @@ Later on 2 Nov 2026 the owner made bounties UNB-only (papers #45): posted, escro
 **Why a peer follows it:** as §80: the contract escrows, releases and splits; a client moves no money.
 
 **Mixed versions:** as §80: commitments live in the new Settlement deployment; peers on the old one never see them.
+
+
+## 80. Bounties are dibs stakes: anyone posts, the poster verifies, no judge (owner, 2026-11-02; adopted; retires R8.13 to R8.25, R8.7's open fee, R9.5, R9.8, R9.9 and R10.8; supersedes §42.1 payout, §42.4, §49.1 items 6 to 8, §55.1 item 3)
+
+The owner, 2 November 2026, on the bounty design. It replaces the first version above (capability bounties, PR #43) in full. This section records the decisions as given. The owner adopted the whole section the same evening (about 21:30 SGT): items C, E, F and H and the values below are decided (`bounty.*` status `launch`). The owner may revisit them once steefpls has read them. What the rewards reserve still does, or its removal, stays OPEN.
+
+**A. A bounty is a dibs stake** on a route that does not exist yet. Anyone holding UNB may post one, for an intent (for example "index facebook"). It is posted and held in UNB, in multiples of `bounty.minimum` (1,000 UNB). There is no posting fee and no deposit: the cost is the locked UNB itself. It never expires. No swap, no price feed (R0.6, R10.17). *(contract)*
+
+**B. No judge, no reviewer, no network verification step.** The builder reports a route against the bounty. The poster verifies by using it: the stake releases only on the poster's own passed paid call to that route, which the contract reads from the claimed line (R8.26). Nobody else's calls count, so faking calls gains nothing. *(contract)*
+
+**C. Release.** `bounty.builder_share` of the stake (0.5, decided; 0.2 was the other option) goes to the builder, filling its bond first. From that builder part, `bounty.burn` (5%) of the stake is burned and `bounty.platform` (5%) goes to the platform, so the builder nets 40% of the stake (decided: from the builder's part, not beside it). The rest stays staked on that route in the poster's name and earns like any route stake (`RouteStakes`, the route's pool, R6.24 to R6.29). It is ordinary stake, not a separate claim. *(contract)*
+
+**D. Withdrawal.** A dibs is a stake, so withdrawing it waits the normal unstake period, `claims.unbond` (30 epochs). A release that falls due inside that window still pays. *(contract)*
+
+**E. The silence burn (decided).** After a builder reports, the poster has `bounty.respond_window` (30 epochs, the same as the unstake delay `claims.unbond`) to verify, by its own passed paid call, or explicitly decline. Declining is free and recorded publicly. Not responding burns the whole bounty stake. Why: burning on any non-verify would let junk reports burn a poster's stake; burning only on silence stops posters stiffing builders while keeping their UNB. *(contract)*
+
+**F. If the route later fails,** the remaining dibs stake moves to the next builder's route that the poster verifies. That next release is an ordinary release on what remains (decided): the next builder gets `bounty.builder_share` of the remaining stake, burn and platform come out of that part, and the rest stays staked on the new route in the poster's name (`Unb.dibs_rerelease_conserves`). *(contract)*
+
+**G. Self-dealing bound.** A poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares, so it never profits. There is no reserve, match or top-up to drain (`Unb.dibs_self_dealing_loses`, `Unb.dibs_self_dealing_strict`). *(contract)*
+
+**H. Fraud by a verified builder (decided).** A poster's stake does not burn when a builder it verified is later convicted of fraud: the stake left on the route from a dibs is not backing that R6.31 takes, and the poster is not marked. The builder's bond and vesting bounty UNB are forfeited as usual. *(contract)*
+
+**I. The founder posts bounties as an ordinary holder** (for example for the top ~10,000 sites from its own UNB). There is no protocol or reserve bounty pool and no special founder path. Disclosed in R11.13: the founder's wallet may hold dibs stakes across many routes on the same terms as anyone.
+
+**Why a peer follows it.** Every rule that moves money is in the contract: the lock, the release on a claimed line signed by the poster, the split, the stake left on the route, the burn on silence. Nothing asks a client to judge. A builder gains by reporting a working route; a poster gains by calling the route it wanted. The weak point is that a poster can decline a working route for free (E); its declines are public, and builders read them before building.
+
+**Mixed versions.** No bounty contract is deployed (R8.11 leaves the first deployment open), so no peer runs the old rule. The new rules ship in the deployment that brings bounties; old clients simply see no bounties.
+
+**The reserve.** The rewards reserve (`allocation.reserve`, 10%) no longer pays bounties, rewards, matches or builders releases. Its remaining job is posting listing roots (R2.20); partner bonds were already retired (§73). What else it does, or its removal, is OPEN (owner). Indexer sponsorship seeds are not needed under dibs: OPEN, with the owner's note that dibs bounties replace upfront sponsorship.
+
+**As rules:** R8.1 to R8.6, R8.9 to R8.12 rewritten; R8.7 and R8.13 to R8.25 retired; R8.26 to R8.30 added. R9.5, R9.8, R9.9 and R10.8 retired; R1.8, R1.9, R9.3, R9.14, R9.27, R9.29, R10.9, R10.11, R11.3, R11.7, R11.9 and R11.13 amended. Parameters removed: `bounty.builder`, `bounty.match_max`, `bounty.match_daily`, `bounty.deposit`, `bounty.second_reviewers_by`, `bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`, `allocation.builders_release`, `allocation.builders_after_phase1`. Added: `bounty.builder_share` (0.5) and `bounty.respond_window` (30 epochs), both `launch` since the owner's adoption; `bounty.burn`, `bounty.platform` and `bounty.minimum` moved to `launch`. R6.31 gains the carve-out of item H. `UnbEconomy.lean` §12 adds `dibs_only_silence_burns` (E) and `dibs_rerelease_conserves` (F). `formal/UnbEconomy.lean` §11 (the match) and the reserve-bounty and builders-part theorems of `UnbLaunch.lean` are history; §12 adds the dibs lemmas.

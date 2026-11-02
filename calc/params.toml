@@ -277,3 +277,12 @@ bond_alpha     = { v = 0.125, cls = "DOCUMENTED", src = "spec §33.2: price reac
 organic_joins_day = { v = 20, cls = "DOCUMENTED", src = "spec §33.3: the bond-price simulation's 20 organic joins a day (an assumption of that simulation, not a count)", was = "new" }
 wave_joins     = { v = 1000, cls = "DOCUMENTED", src = "spec §33.3 row '+1,000 agents in one day' (next day's price about $73)", was = "new" }
 bond_scale     = { v = "earned", cls = "DOCUMENTED", alts = ["none", "whole", "earned"], settle = "decide", src = "adopted, spec §47.3 (27 Oct 2026): earned part scaled by the bond's value now vs at posting (equal to the model's ratio while the network bond price is held at its reference); was none (Draft 58). none = Draft 58, capacity ignores the bond; whole = ($2 + 0.2 x clean fees) x min(1, bond $ value / bond network price); earned = $2 + 0.2 x clean fees x min(1, ...) (the $2 base unscaled, so a zero-stake start can still fill its bond)", was = "new" }
+
+[bounty]
+# Dibs bounties, spec §80 (owner, 2 Nov 2026; adopted the same evening). Read by D1 only. A bounty is a dibs stake in
+# UNB that releases on the poster's own passed paid call; no reserve, match or swap (the S4 design is retired).
+builder_share  = { v = 0.5, cls = "DECIDED", src = "spec §80 item C, R8.9; owner 2 Nov 2026 (0.2 was the other option)", was = "new" }
+burn           = { v = 0.05, cls = "DECIDED", src = "spec §80 item C, R8.9: share of the stake burned, taken from the builder's part; owner 2 Nov 2026", was = "new" }
+platform       = { v = 0.05, cls = "DECIDED", src = "spec §80 item C, R8.9: share of the stake to the platform, taken from the builder's part; owner 2 Nov 2026", was = "new" }
+minimum_unb    = { v = 1000, cls = "DECIDED", src = "spec §80 item A, R8.3: minimum dibs stake and posting unit; owner 2 Nov 2026", was = "new" }
+respond_window_epochs = { v = 30, cls = "DECIDED", src = "spec §80 item E, R8.28: epochs to verify or decline a report; silence burns the whole stake; owner 2 Nov 2026", was = "new" }

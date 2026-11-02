@@ -222,9 +222,11 @@ def check():
     s = sum(P[f"fees.{x}"]["v"] for x in ("skill_author", "skill_burn", "skill_platform"))
     if not same(s, 1.0):
         errs.append(f"params: skill split sums to {s}")
-    s = sum(P[f"bounty.{x}"]["v"] for x in ("builder", "burn", "platform"))
-    if not same(s, 1.0):
-        errs.append(f"params: bounty split sums to {s}")
+    # spec §80: the burn and platform shares come out of the builder's part of a dibs stake (R8.9)
+    if P["bounty.burn"]["v"] + P["bounty.platform"]["v"] > P["bounty.builder_share"]["v"] + 1e-12:
+        errs.append("params: bounty burn + platform exceed the builder's part (R8.9)")
+    if not (0 < P["bounty.builder_share"]["v"] <= 1):
+        errs.append("params: bounty.builder_share must be in (0, 1]")
     s = sum(P[f"allocation.{x}"]["v"] for x in ("reserve", "treasury_1", "treasury_2", "team", "public_pool", "airdrop"))
     if not same(s, 1.0):
         errs.append(f"params: allocation sums to {s}")
@@ -232,21 +234,6 @@ def check():
         errs.append("params: allocation.airdrop must be 0 (spec §68.2 item 4)")
     if not (P["vesting.lock_short"]["v"] < P["vesting.lock_long"]["v"]):
         errs.append("params: vesting.lock_short must be shorter than vesting.lock_long")
-    # spec §80: launch sponsorship and commitment release stay wash-proof (Unb.sponsored_wash_bound,
-    # Unb.sponsor_le_site, Unb.commit_release_loses)
-    v = lambda k: P[k]["v"]
-    sponsor = v("bounty.sponsor_builder") + v("bounty.sponsor_payer")
-    kept = v("fees.contributor") + v("fees.server")
-    if not kept + sponsor < 1.0:
-        errs.append("params: sponsored self-payment recovers the whole call (sponsored_wash_bound)")
-    if sponsor > v("fees.website") + 1e-12:
-        errs.append("params: sponsorship above the site share, so an escrow claim can't net it out (sponsor_le_site)")
-    # a commitment is in UNB and paid out with no swap (owner, 2 Nov 2026): the builder and platform take their shares of it whole
-    gain = v("bounty.builder") + v("bounty.platform")
-    if not (1 - kept) * v("bounty.release_multiple") > gain:
-        errs.append("params: unsponsored fake volume can release a commitment at a profit (commit_release_loses)")
-    if not (1 - kept - sponsor) * v("bounty.release_multiple") / v("bounty.sponsored_weight") > gain:
-        errs.append("params: sponsored fake volume can release a commitment at a profit (commit_release_loses)")
     # calc
     with open(CALC, "rb") as fh:
         calc = tomllib.load(fh)

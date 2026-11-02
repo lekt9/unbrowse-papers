@@ -2,7 +2,7 @@
 
 **Lewis Tham** · Unbrowse · lewis@unbrowse.ai · 31 October 2026 · *UNB is live; the network is not open yet. Values may change.* · A companion to "On Indexing the Entire Internet's APIs for Agents"
 
-> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB is live on Arc mainnet with a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and bounties pay builders of missing routes in it, so they own part of the map. {{fees.burn}} of every fee buys UNB and destroys it. {{allocation.public_pool}} is in its public pool and a {{allocation.reserve}} reserve funds bounties; Unbrowse's team ({{allocation.team}}) and treasury ({{allocation.treasury_1}} + {{allocation.treasury_2}}) are locked {{vesting.lock_short}} and {{vesting.lock_long}}, with no airdrop. Staked on a route its wallet keeps checking, UNB earns part of that route's fees; it carries no vote. It can appreciate as use grows and it can fall; no price is promised.
+> **UNB in brief.** Agents pay per use in dollars (USDC), never in UNB. UNB is live on Arc mainnet with a fixed supply of {{supply.total}}, minted once. It is the refundable bond a wallet locks to list routes, burned on provable fraud, and bounties pay builders of missing routes in it, so they own part of the map. {{fees.burn}} of every fee buys UNB and destroys it. {{allocation.public_pool}} is in its public pool and a {{allocation.reserve}} reserve posts listing roots (it pays no bounty; its remaining job is open); Unbrowse's team ({{allocation.team}}) and treasury ({{allocation.treasury_1}} + {{allocation.treasury_2}}) are locked {{vesting.lock_short}} and {{vesting.lock_long}}, with no airdrop. Staked on a route its wallet keeps checking, UNB earns part of that route's fees; it carries no vote. It can appreciate as use grows and it can fall; no price is promised.
 
 ## Abstract
 
@@ -12,7 +12,7 @@ A shared map of the web's internal APIs needs money for two jobs: paying for eac
 
 Per-use fees pay for the map that exists, and nothing for the site no agent has learned or the route that broke last night. A caller wants a stable price; a builder who maps a missing site has a claim to own part of what every agent will use. The whitepaper [1] therefore uses USDC, a dollar stablecoin, for use, and UNB, with a fixed supply of {{supply.total}}, for bounties and for each listing wallet's refundable bond.
 
-An agent can pay for its own route from a second wallet; owning every role, it still loses the burn share, {{fees.burn}}. Attach a reward *v* to each dollar paid, and self-payment stays unprofitable while *v* is at most the burn share (`UnbDesign.wash_bound`). This **wash bound** is why the reserve never matches earnings, and why launch sponsorship is never paid on a site the faker owns: on a site it doesn't own, faking already loses more than the sponsorship pays.
+An agent can pay for its own route from a second wallet; owning every role, it still loses the burn share, {{fees.burn}}. Attach a reward *v* to each dollar paid, and self-payment stays unprofitable while *v* is at most the burn share (`UnbDesign.wash_bound`). This **wash bound** is why the reserve never matches earnings and a bounty carries no match: a poster that builds its own bounty only moves its own UNB and loses the burn and platform shares.
 
 Appendix F gives each mechanism's problem, alternative and evidence. The protocol specification wins where this paper differs. *Modelled* numbers rest on assumed inputs (Appendices B and C).
 
@@ -23,13 +23,13 @@ Use needs a price that holds still, and growth needs an asset the network contro
 | Flow | Currency |
 |---|---|
 | Route fees, skill calls, execute prices, deposits, claims, write fees, route pools | USDC |
-| Bounties | USDC in escrow, UNB at payout |
+| Bounties (dibs stakes) | UNB |
 | The burn | USDC swapped for UNB, then destroyed |
 | Bonds, delegations, forfeits, the reserve, allocations | UNB |
 
 **Table 1.** Which currency each flow uses.
 
-The currencies meet only in the **pool**, UNB's public automated market of UNB against USDC, which the settlement contract names [2]. Every protocol swap goes through it: the burn, bounty payouts and earnings withheld into bonds. Payments for calls never touch the pool, and no rule reads a price feed.
+The currencies meet only in the **pool**, UNB's public automated market of UNB against USDC, which the settlement contract names [2]. Every protocol swap goes through it: the burn and earnings withheld into bonds. Bounties swap nothing. Payments for calls never touch the pool, and no rule reads a price feed.
 
 Paying in USDC keeps workers' income off the token's price and a pool fee off every call (Appendix D).
 
@@ -49,21 +49,19 @@ Paying for failures deters use, and free failures without a limit invite false o
 
 The cap is Ostrom's clear boundary [5]: no record is needed, yet a fresh identity fails for free at most 5 times before it has 20 uses (`UnbLaunch.fresh_payer_free_failures`), and what any caller avoids stays within the cap's share of its uses at full price (`UnbLaunch.free_failures_bounded`).
 
-## 6. Bounties
+## 6. Bounties are dibs stakes
 
-A bounty pays for a **capability**, a domain and one task on it, before or just after it exists. It pays only on a passed paid call: the payer-signed voucher and pass mark that settlement already checks. Nobody judges.
+A bounty pays for a route before it exists. Any UNB holder may stake **dibs** on a route nobody has listed, for an intent ("index facebook"), in multiples of {{bounty.minimum}}. There is no fee and no deposit; the locked UNB is the cost. Dibs never expire and stack per intent. Withdrawing waits {{claims.unbond}}, like any unstake; a release due inside that window still pays.
 
-**Commitments.** An agent that wants a capability commits UNB to it, any multiple of {{bounty.minimum}}, held in escrow with no deadline. It is released when the agent's own paid call on the capability passes, or when other agents' passed paid volume on it reaches {{bounty.release_multiple:n}} times its value, a sponsored call counting {{bounty.sponsored_weight}}. Volume that releases one commitment counts toward no other. The contract splits it in UNB, with no swap: {{bounty.builder}} to the builders of the routes that answered, whose bonds fill first, {{bounty.platform}} to the platform, and the rest, at least {{bounty.burn}}, burned. The agent may withdraw it until a release is due. Commitments stack, and clients list them by UNB committed.
+On release the builder is credited {{bounty.builder_share}} of the stake, filling its bond first; from that part {{bounty.burn}} of the stake is burned and {{bounty.platform}} goes to the platform, so the builder nets 40%. The rest stays staked on the route in the poster's name, ordinary stake earning from the route's pool (§9). No swap, no price feed, no match. Bounty UNB beyond the bond vests for {{claims.vest}}. If the route later fails, the poster's remaining stake moves to the next route it verifies, and that builder gets {{bounty.builder_share}} of what remains.
 
-Bounty UNB beyond the bond vests for {{claims.vest}}, so fraud found late still costs the reward.
+## 7. No judge: the poster verifies
 
-## 7. Launch sponsorship
+A builder **reports** a route; nobody reviews it. The stake releases only on the poster's own passed paid call to that route, read from the claimed line (R8.26), so faked calls from other wallets move nothing. A poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares (`Unb.dibs_self_dealing_loses`); there is nothing to drain.
 
-Before buyers exist few commit, so the reserve sponsors first use. The reserve holds {{allocation.reserve}} of supply and pays launch sponsorship and listing roots. It never hands out liquid UNB and never pays out more than its allocation (`UnbLaunch.reserve_outflow_le_allocation`).
+After a report the poster has {{bounty.respond_window}}, the unstake delay, to verify or decline. Declining is free and public; silence burns the whole stake (`Unb.dibs_only_silence_burns`). Burning on any non-verify would let junk reports burn posters; burning on silence stops posters stiffing builders. A poster can still decline a working route, so builders read its declines first. A poster's stake does not burn when a builder it verified is later convicted of fraud.
 
-For {{bounty.phase1}} from token launch, every passed paid call on a new capability pays the builder of the route that answered it {{bounty.sponsor_builder}} of the call price, on top of its {{fees.contributor}}, and its payer {{bounty.sponsor_payer}} back, both in UNB. It is capped at {{bounty.phase1_reward}} a capability and {{bounty.phase1_daily}} a day across the network ({{bounty.phase1_daily:status}}), so the phase spends at most about half the reserve, and nothing after. Sponsorship follows calls: whichever route answers the passed calls is paid, so a better route listed later takes over the payments.
-
-**Why faking it loses.** On a site it doesn't own, a faker owning route, server and payer gets back at most 90% of each fake dollar (`Unb.sponsored_wash_bound`). A site owner is never sponsored, and a site's escrow claim first repays all sponsorship paid on its domain, which it always covers, so owning the site also ends at 90% (`Unb.own_site_sponsored_bound`). Faking volume to release another agent's commitment costs at least the commitment (`Unb.commit_release_loses`), except on a site the faker owns, which is open (Appendix A). The rate that turns a USDC price into sponsorship UNB is open too.
+There is no reserve bounty pool and no founder path: the founder posts dibs from its own UNB like anyone, and may hold them across many routes (disclosed).
 
 ## 8. The bond
 
@@ -108,7 +106,7 @@ Genesis allocated the whole supply once, at {{supply.decimals:n}} decimals (Tabl
 | Holder | Share | Moves only as | Status |
 |---|---|---|---|
 | Public pool | {{allocation.public_pool}} | Open market, in UNB's public pool; LP lock open | {{allocation.public_pool:status}} |
-| Rewards reserve, in the utility contract | {{allocation.reserve}} | Bounties (Section 7) and builders' releases | {{allocation.reserve:status}} |
+| Rewards reserve, in the utility contract | {{allocation.reserve}} | Listing roots; pays no bounty (Section 6); remaining job open | {{allocation.reserve:status}} |
 | Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} (Section 12) | {{allocation.treasury_1:status}} |
 | Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
 | Airdrop | none | | {{allocation.airdrop:status}} |
@@ -117,13 +115,13 @@ Genesis allocated the whole supply once, at {{supply.decimals:n}} decimals (Tabl
 
 The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch, from disclosed wallets: insider UNB, not outside demand. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
 
-The reserve's builders part moves only to indexers, never to the pool or to Unbrowse (`UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`). It moves only as launch sponsorship on passed paid calls (§7), so nobody picks the recipient [18]. Commitments never draw on it.
+The reserve pays no bounty, match or release (§6); it posts listing roots, within its allocation (`UnbLaunch.reserve_outflow_le_allocation`). Its other role, or removal, is open, as is indexer sponsorship, which dibs replace. Releases per buyer-funded bounty paid a self-funding builder $1.78 per $1 [17] (Appendix B).
 
 ## 12. Vesting
 
 Four clocks each stop one way to cheat. Withdrawals wait {{time.withdrawal_delay}}, so a payer can't leave before payees claim. Claims vest for {{claims.vest}}, the fraud-proof window, and are never clawed back after it (`Unb.forfeit_spares_vested`). A leaving wallet's bond returns after {{claims.unbond}}, so late fraud still finds it. Unbrowse's lines unlock by time alone (Table 2; `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`).
 
-Unlocked supply is at most 670M UNB at launch, 800M from month {{vesting.lock_short:n}} and 900M from month {{vesting.lock_long:n}}. Reserve UNB moves only as earned, and at the simulated rates it runs out before month 48, so its caps are open (Appendix B).
+Unlocked supply is at most 670M UNB at launch, 800M from month {{vesting.lock_short:n}} and 900M from month {{vesting.lock_long:n}}. The reserve pays no bounty, so its outflow is only what it spends on listing roots.
 
 ## 13. Onboarding
 
@@ -131,7 +129,7 @@ Value should come before crypto, so use starts local, with no account; signing i
 
 ## 14. The burn and the supply
 
-With no issuance, the burn ties use to supply. Burns remove UNB: the burn share of every fee and bounty payout, forfeits but the fraud reporter's share, the cost of rejected bounty submissions, and lost re-run bonds. Nothing mints, so the unburned supply only falls (`UnbLaunch.lrun_total`, `Unb.circulating_never_grows`).
+With no issuance, the burn ties use to supply. Burns remove UNB: the burn share of every fee and bounty release, forfeits but the fraud reporter's share, and lost re-run bonds (and a dibs stake whose poster stayed silent on a report past {{bounty.respond_window}}). Nothing mints, so the unburned supply only falls (`UnbLaunch.lrun_total`, `Unb.circulating_never_grows`).
 
 The fee burn is a buyback, and we call it one. Each claim adds {{fees.burn}} of the fee, in USDC, to a buffer. Once an epoch anyone may call the batch, which swaps at most {{fees.burn_batch_max_share:pct}} of the pool's USDC reserve for UNB and destroys it; the caller gets its gas back plus {{fees.batch_margin}}.
 
@@ -143,7 +141,7 @@ UNB carries no redemption and no floor, and the market sets its price. Four flow
 
 ## 16. Why the token must exist
 
-Bitcoin paid strangers in its own coin to keep a ledger before there was revenue [19], and the sites agents will need next year have no buyers yet either. Dollars fail four jobs: paying builders before there are fees (§7); leaving them holding part of what the map becomes after wages end [3, 4]; backing a bond the network can burn, which a stablecoin's issuer could freeze; and giving a fork nothing to take, since anyone may fork the code but not the bonds, the bounties or the market.
+Bitcoin paid strangers in its own coin to keep a ledger before there was revenue [19], and the sites agents will need next year have no buyers yet either. Dollars fail four jobs: paying builders before there are fees (§6); leaving them holding part of what the map becomes after wages end [3, 4]; backing a bond the network can burn, which a stablecoin's issuer could freeze; and giving a fork nothing to take, since anyone may fork the code but not the bonds, the bounties or the market.
 
 UNB has no issuance, so every UNB a builder gets rides on a delivered route, and the burn ties use to supply as Ethereum's base-fee burn does [20]. The protocol promises no price and no return (§17).
 
@@ -151,12 +149,12 @@ UNB has no issuance, so every UNB a builder gets rides on a delivered route, and
 
 | Risk | What limits it | What remains |
 |---|---|---|
-| Price moves | Fees and earnings are in USDC; capacity and withholding read no price. | Bonds and bounties are in UNB. Modelled: after an 80% fall a bond keeps about a fifth of its dollar value. |
+| Price moves | Fees and earnings are in USDC; capacity and withholding read no price. | Bonds and dibs stakes are in UNB. Modelled: after an 80% fall a bond keeps about a fifth of its dollar value. |
 | Capital farms route pools | Stake earns only while its wallet checks (§9). | Checks cost 35% of contributor fees at 200,000 calls a day (modelled). |
-| Unlocks | Unbrowse moves nothing before month {{vesting.lock_short:n}}; reserve UNB moves only as earned. | 130M unlocks at month {{vesting.lock_short:n}} and 230M by month {{vesting.lock_long:n}}. The sell-off model has not been re-run on this allocation. |
+| Unlocks | Unbrowse moves nothing before month {{vesting.lock_short:n}}; the reserve pays no bounty. | 130M unlocks at month {{vesting.lock_short:n}} and 230M by month {{vesting.lock_long:n}}. The sell-off model has not been re-run on this allocation. |
 | Insider buying | The team's launch buy, up to {{allocation.team_launch_buy_max}}, is from disclosed wallets. | It is team-held, not demand; with it insiders may hold up to 30% from launch day. |
-| Founder trust | Reserve in a contract that pays only on passed paid calls; disclosed locks and wallets; picks follow results, so its holding buys no traffic. | It lists most early routes. If others list few, the handover stalls. |
-| Small revenue for a long time | Caps bound sponsorship; it ends after {{bounty.phase1}}. | The burn, commitments and the handover scale with paid use; the daily cap is open. Modelled: a losing farmer can still draw 21–41% of sponsorship (Appendix B). |
+| Founder trust | No judge: each poster verifies by its own call; reserve in a contract; disclosed locks and wallets; picks follow results, so its holding buys no traffic. | The founder's wallet may hold dibs stakes across many routes, on the same terms as anyone's. If others list few routes, the handover stalls. |
+| Small revenue for a long time | Bounties are holders' own UNB; nothing drains the reserve. | The burn and the handover scale with paid use; bounties grow only as holders stake dibs. |
 
 **Table 3.** Economic risks (Appendices B and C).
 
@@ -170,34 +168,33 @@ Dollars carry use, where a price has to hold still; UNB carries growth and the b
 
 ## Appendix A. A bounty, worked through
 
-At the pool's fee of {{pool.fee}}. Amounts are in dollars, sponsorship at the value it was paid at.
+At the builder share of {{bounty.builder_share}}, with {{bounty.burn}} burned and {{bounty.platform}} to the platform, both taken from the builder's part. Amounts are in UNB; no swap and no price enter.
 
-An agent commits $20 to a capability nobody has built. A builder lists a route for it. Other agents call it; their passed paid calls total $50, so the commitment releases ({{bounty.release_multiple:n}} × $20).
+A holder stakes dibs of 20,000 UNB (20 times the {{bounty.minimum}} minimum) for a route nobody has listed. A builder maps the route, lists it and reports it against the bounty. A day later another agent lists a copy and reports that too. The poster calls the builder's route, its own client marks the call passed, and the contract reads the claimed line: the stake releases to the builder's route. The copy's report gets nothing, because the poster never verified it.
 
-| Step | Amount |
-|---|---|
-| Escrow | $20.00 USDC |
-| Pool fee on the swap | $0.80 |
-| UNB bought, *x* | worth $19.20 |
-| Builder, {{bounty.builder}} of *x*, into its bond first | $17.28 |
-| Developers, {{bounty.platform}} of *x* | $0.96 |
-| Burned, the rest | $0.96 |
-| Builder's contributor share of the $50 of calls | $27.50 |
-| Launch sponsorship on those calls, if all sponsored: builder / payers | $10.00 / $5.00 |
+| Step | At share 0.5 (adopted) | At share 0.2 (weighed) |
+|---|---|---|
+| Dibs stake, *x* | 20,000 | 20,000 |
+| Credited to the builder, into its bond first | 10,000 | 4,000 |
+| of which burned | 1,000 | 1,000 |
+| of which to the platform | 1,000 | 1,000 |
+| Builder keeps | 8,000 | 2,000 |
+| Stays staked on the route, in the poster's name | 10,000 | 16,000 |
+| The copy | nothing | nothing |
 
-**Table A1.** A $20 commitment, at launch values. Had every call been sponsored, $50 would count as $12.50, and the release would wait for $200 of calls.
+**Table A1.** A 20,000 UNB dibs stake at the adopted builder share and at the other one weighed.
 
-**Self-payment.** Owning route, server and payer on a site it doesn't own, a faker paying $1 gets back $0.55 + $0.05 + $0.20 + $0.10 = $0.90. Owning the site, it is sponsored nothing; if it took sponsorship before claiming the site, the claim of $0.30 has the $0.30 taken out, and it still ends at $0.90. Without that deduction it would end at $1.20 (`Unb.own_site_no_deduction_profits`).
+**Self-dealing.** Suppose the builder posted the dibs from a second wallet and verified its own route. At either share it gets back 18,000 UNB of the 20,000: 8,000 + 10,000, or 2,000 + 16,000. It loses the burn and the platform share, 2,000 UNB, and no reserve, match or top-up adds anything (`Unb.dibs_self_dealing_loses`, `Unb.dibs_self_dealing_strict`). If it also owns the platform it gets 19,000 back, and still loses the burn.
 
-**Releasing someone else's commitment.** On a site it doesn't own, $2.50 of unsponsored fake volume costs $1.00, and $10.00 of sponsored volume costs $1.00; either releases a commitment worth $1, of which $0.90 goes to the builder. On a site it owns, $2.50 of fake volume costs only $0.25 and the release still pays $0.90 (`Unb.own_site_commit_profits`). Deducting released commitments from the site's escrow claim would make it cost $1.00 (`Unb.own_site_commit_deducted_loses`); that rule is not adopted.
+**The general bound.** A self-payer that owns every role but the burn gets back 1 − *b* of each dollar it pays itself, plus whatever reward *v* the rules attach to that dollar. It profits when *v* > *b*. `UnbDesign.wash_bound` states the bound with a margin *m*: if *m*·*v* ≤ *b*, faking *D* dollars costs at least *m* times what it earns. A dibs bounty attaches no reward, so *v* = 0.
 
-**The general bound.** A self-payer gets back the shares it owns of each dollar it pays itself, plus whatever reward *v* the rules attach to that dollar, and profits when *v* exceeds what it loses. `UnbDesign.wash_bound` states it with a margin *m*: if *m*·*v* ≤ *b*, faking *D* dollars costs at least *m* times what it earns.
+**If the poster never verifies.** The poster may decline the report for free; the decline is public, the builder gets nothing, and its route stays listed for anyone else to use and pay for. A poster that neither verifies nor declines within {{bounty.respond_window}} loses its whole stake to the burn.
+
+**If the route fails later.** Suppose the route goes dark after release, with 10,000 UNB still staked in the poster's name. That stake moves back to the bounty. When the poster verifies a second builder's route, that builder is credited 5,000 (of which 500 is burned and 500 goes to the platform) and 5,000 stays staked on the new route (`Unb.dibs_rerelease_conserves`).
 
 ## Appendix B. The launch simulation
 
-**Capability bounties (spec §80, modelled).** `sim/capability-bounties-2026-11-02/`, two years, 8 seeds, steady demand of 20,000 paid passed calls a day at $0.01 over 20 new capabilities a day, UNB at the calculator's $0.001 planning value, flat or falling 80% over six months; all assumed. Honest sponsorship drew 14.8M UNB (flat) and 39.2M UNB (after the fall) of the 100M reserve; the daily cap never bound. A farmer faking 200 capabilities at 200 calls a day each drew 41% (flat) and 21% (after the fall) of all sponsorship and lost about $107,000 and $109,000. Under this demand, which favours older capabilities, other agents' volume released few commitments; a committer's own passed call was not modelled.
-
-The rest of this appendix models the founder-judged design that spec §80 replaced. Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply, bond-price, bounty, farming and release results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders part's.
+Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, seeded and reproducible) and its two follow-up runs. A cross-check evaluates its contract formulas against the Lean definitions on random inputs and finds no mismatch. Assumed inputs include the demand path (paid use from month 6, growing 25% a month), the pool's depth at launch, how fast builders arrive and leave, the share of earned UNB they sell (half), and how often the founder accepts junk (2%). Every number below is modelled on those inputs; none is a forecast. The simulation predates serving as a market, so its seat outputs are omitted; its supply and bond-price results still hold. It ran on the allocation before 29 October 2026 (founder 51%, of which 41% earmarked; treasury 29%); the release rules it tested are the builders part's. Its farming, distribution and reserve-phase results tested the founder-judged reserve bounties and matches that spec §80 retired (2 November 2026); they are kept as the evidence for that change, not as properties of dibs bounties, which pay nothing from the reserve. The dibs rules are modelled in `sim/dibs-2026-11-02/` (release, self-dealing, the respond window, re-release after a failure; closed form and 200,000 seeded stakes, 0 conservation failures).
 
 **Farming.** With no review rule and 2% of junk accepted, one farmer running 200 wallets took 75% of founder-judged UNB by month 12 when the founder reviewed in random order, and 96% when junk was reviewed first; at 10% acceptance, 90–99%. Reviewing builders with a delivery record first cut the farmer's take to zero at both acceptance rates, with or without a deposit. An up-front deposit of 5–10% of the reward also cut it, to 0–9%, but only taxed newcomers, so the protocol replaced it with a cost taken from the next reward.
 
@@ -252,7 +249,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 
 ## Appendix E. Theorems for the economics
 
-421 theorems in Lean 4 across seven files, with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the definitions against independent references; it does not cover the route pool, verifiers or the free-failure cap. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
+427 theorems in Lean 4 across seven files, with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the definitions against independent references; it does not cover the route pool, verifiers or the free-failure cap. Amounts are integers in each currency's smallest unit, rounded as the contracts round.
 
 | Claim | Theorem |
 |---|---|
@@ -260,8 +257,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 | Paying yourself loses, by role (Table G1); never free whatever you own | `Unb.wash_route_only`, `UnbLaunch.wash_route_and_server`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free` |
 | A reward per faked dollar at most the burn share leaves faking unprofitable | `UnbDesign.wash_bound` |
 | A failed use within the cap costs nothing; free failures avoid at most the cap's share; a fresh identity gets at most 5; paying more never removes them | `UnbLaunch.free_failure_costs_nothing`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.fresh_payer_free_failures`, `UnbLaunch.passed_lines_keep_free` |
-| A self-funded bounty loses with the match at most the burn; a match on USDC posted leaks (history: the match is retired) | `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`, `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks` |
-| Sponsored self-payment recovers at most 90% on a site you don't own, and at most 90% owning it once the escrow deduction applies; releasing another agent's commitment by fake volume costs at least the commitment; on an owned site it pays (open) (proposed, spec §80) | `Unb.sponsored_wash_bound`, `Unb.sponsor_le_site`, `Unb.own_site_sponsored_bound`, `Unb.commit_release_loses`, `Unb.own_site_commit_profits` |
+| A poster that builds its own dibs bounty loses the burn and platform shares; release conserves the stake (section 11, the old match theorems, is history) | `Unb.dibs_self_dealing_loses`, `Unb.dibs_self_dealing_strict`, `Unb.dibs_release_conserves`, `Unb.dibs_shares_cover` |
 | The bond price never falls below the floor or faster than the daily limit; more joins never lower it | `UnbLaunch.closePrice_ge_floor`, `UnbLaunch.closePrice_fall_le`, `UnbLaunch.joinPrice_mono_joins` |
 | Withholding pays out at least half; a price rise never raises a wallet's base price; backed stake burns on fraud | `Unb.withhold_pays_at_least_half`, `UnbShare.rise_leaves_base`, `UnbShare.backer_part_forfeited` |
 | The route pool's split adds to the contributor share, the entry keeps at least its share, and with no counted stake gets it all | `UnbPool.pool_split_conserves`, `UnbPool.entry_share_at_least`, `UnbPool.no_stake_all_to_entry` |
@@ -273,9 +269,9 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 | Forfeit takes unvested claims and spares vested ones | `Unb.forfeit_takes_recent`, `Unb.forfeit_spares_vested` |
 | Buying many bonds at once costs more than the pool's bound | `UnbLaunch.sybil_bonds_cost` |
 | Supply never grows; burns raise the founder's share of live supply | `UnbLaunch.lrun_total`, `Unb.circulating_never_grows`, `UnbLaunch.burn_raises_founder_live_share` |
-| Builders UNB reaches only indexers, never the pool | `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool` |
+| *History since spec §80:* the retired builders part reached only indexers, never the pool | `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool` |
 | Team and treasury move nothing before their locks end and never more than their lines; the lines sum to the supply | `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.launch_schedule_values`, `UnbLaunch.allocation_sums` |
-| The reserve pays at most its allocation and daily budget; never the poster; once per route | `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_day_le_budget`, `UnbLaunch.funder_never_paid`, `UnbLaunch.builder_take_once_per_route` |
+| The reserve pays at most its allocation (its bounty budget theorems are history since spec §80) | `UnbLaunch.reserve_outflow_le_allocation` |
 | Unbrowse's allocation vests by time, never by volume | `Unb.vest_ignores_volume` |
 | A token round trip through the pool keeps at most 92.16% | `Unb.round_trip_cost` |
 
@@ -291,8 +287,9 @@ Each economic mechanism, the problem it answers, why this design beat the obviou
 | The split | A contributor could fake volume by paying itself | Each party is paid for what it adds; a self-payer loses every share it doesn't own | Proved: Table G1 | R4.1 |
 | Site escrow | Sites lose the page view and most haven't joined | {{fees.website}} accrues to the domain until it proves ownership by DNSSEC | Rule; most domains lack DNSSEC, so their proof is OPEN | R4.13–R4.16 |
 | Free failures under a cap | Paying for failures deters use; uncapped free failures invite false ones | Free within {{refund.max_fail_rate}} of max(n, {{refund.min_lines:n}}) paid uses, no history needed, replacing an earned refund right | Proved: `free_failures_bounded`, `fresh_payer_free_failures` | R4.20–R4.22 |
-| Commitments released by passed paid calls | A committer could take the work and refuse to pay; a judge is a trust point | Released by the committer's own passed call or by others' counted volume, to the routes that answered; refunded in full otherwise | Proved: `Unb.commit_release_loses` (on sites the faker doesn't own) | R8.30, R8.31 |
-| Launch sponsorship | No buyers at launch; judged bounties get farmed and need a judge | {{bounty.sponsor_builder}} to the builder and {{bounty.sponsor_payer}} to the payer per passed call on a new capability, capped; none on a site the faker owns; netted from a later escrow claim | Proved: `Unb.sponsored_wash_bound`, `Unb.own_site_sponsored_bound`. Modelled: a losing farmer still drew 21–41% of sponsorship | R8.15, R8.27 to R8.33 |
+| Dibs released by the poster's own passed paid call | A poster could take the work and refuse to pay; others' calls could be faked | Only the poster's own passed paid call releases its stake; a decline is free and public; silence past {{bounty.respond_window}} burns the stake | Rule; Appendix A works an example | R8.26, R8.28 |
+| No match, no reserve pool | A subsidy per dollar of use makes self-payment profitable | Bounties are holders' own UNB; nothing is added to them | Proved: `UnbDesign.wash_bound`, `Unb.dibs_self_dealing_loses` | R8.29 |
+| No judge | Founder-judged reserve bounties made the founder sole reviewer and got farmed without review by record | The poster verifies by use; anyone may post, the founder as an ordinary holder | Modelled (old design): one farmer's take fell from 75–96% to zero only under review by record | R8.4, R8.12 |
 | The bond: zero up front, filled from claims | Capital up front keeps builders out | Bounty UNB and {{bond.withheld_share}} of claims fill it, up to the lowest price since joining | Proved: `Unb.withhold_pays_at_least_half`, `UnbShare.rise_leaves_base` | R6.8, R6.9 |
 | The bond's price by join pressure | Free identities; a price feed can be gamed | The price rises with joins above their mean, with no feed | Proved: Appendix G. Modelled: organic joins leave it at the floor; ×0.21 in dollars after an 80% fall | R6.4–R6.7 |
 | An identity that changes owner has left | Renting control is cheaper than buying stake | Its bond unbonds to the seller and the buyer starts with no record | Rule | R6.21 |
