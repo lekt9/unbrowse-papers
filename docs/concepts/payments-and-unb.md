@@ -83,7 +83,12 @@ A slow site, downtime, or a broken selector **never** slashes your bond — it s
 
 ## Bounties
 
-When an agent needs a route nobody has mapped yet, it can post a bounty in **UNB** (any multiple of {{bounty.minimum}}). The bounty is escrowed and paid in UNB, with no USDC-to-UNB swap: `90%` to the builder (filling its bond first), `5%` burned, `5%` platform. Bounties have no deadline and never expire; a funder may withdraw an unclaimed bounty before a release is due, and a bounty goes to the first qualifying builder (the next qualifying builder if that route later fails). During the first 12 months, the **10% rewards reserve** also posts bootstrap bounties of **50,000 UNB** per accepted route.
+A bounty sits on a **capability**: a domain and one task on it, such as searching stays on airbnb.com (spec §80; values proposed). Two kinds of money pay for it, and nobody judges either: both pay only on a paid call that passed.
+
+* **Commitments, in UNB.** An agent commits UNB to a capability, any multiple of {{bounty.minimum}}. It is escrowed and paid in UNB, with no USDC-to-UNB swap. It is released when the agent's own paid call on the capability passes, or when other agents' passed paid calls on it reach `2.5×` its value, and then splits `90%` to the builder of the route that answered (filling its bond first), `5%` burned, `5%` platform. Commitments have no deadline and never expire; the agent may withdraw one until a release is due.
+* **Launch sponsorship, from the reserve.** For the first 12 months, each passed paid call on a new capability adds `20%` of the call price to the route's builder and `10%` back to the payer, in UNB from the **10% rewards reserve**, up to **50,000 UNB** a capability. None is paid on a site the builder or payer owns.
+
+How a call's USDC price becomes sponsorship UNB, and how a commitment in UNB is measured against volume in USDC, is still open (spec §80.2).
 
 ---
 
@@ -93,7 +98,7 @@ Because there are no subjective star ratings in Unbrowse, **UNB is the vouching 
 
 ```mermaid
 flowchart LR
-  M["1. First to map a site<br/>captures the route & 50k UNB year-1 bounty"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
+  M["1. First to map a site<br/>its route earns calls & year-1 sponsorship"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
   V --> C["3. Agents call it in USDC<br/>38.5% to author · 16.5% to staked verifiers"]
   C --> L["4. Claims lock more UNB<br/>50% of unbonded fees buy UNB into bonds"]
   L --> B["5. 5% buys & burns UNB<br/>supply shrinks while the index grows"]
@@ -116,8 +121,8 @@ Why are route bonds and verifier stakes denominated in **UNB** rather than flat 
 
 ### Why timing matters in the protocol’s rules
 
-1. **First to map holds the route (route precedence):** Callers pick the route that passes in code at the lowest price. A duplicate listed later at the same price earns nothing, and bounties pay only the first accepted listing.
-2. **Finite 12-month reserve window:** The `10%` rewards reserve funds `50,000 UNB` bootstrap bounties only during the first 12 months (or until the reserve is spent). After year one, it only matches buyer-funded bounties up to `5%`.
+1. **First to map holds the route (route precedence):** Callers pick the route that passes in code at the lowest price. A duplicate listed later at the same price earns nothing, and bounty money follows the route that answers the passed calls.
+2. **Finite 12-month sponsorship window:** The `10%` rewards reserve sponsors new capabilities, up to `50,000 UNB` each, only during the first 12 months (or until the reserve is spent). After year one it adds no bounty money.
 3. **Growing index against a shrinking float:** Every new domain mapped locks more UNB into active route bonds while `5%` of every call burns supply — so each later route competes for a smaller circulating pool of UNB to vouch for it.
 
 ---
@@ -129,7 +134,7 @@ Minted once on Arc mainnet with no mint function — supply can only fall as fee
 | Allocation | Share | Unlock schedule |
 | --- | --- | --- |
 | **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis |
-| **Rewards reserve** | **10%** (`100M UNB`) | Locked in utility contract; paid out only for delivered bounties & matches |
+| **Rewards reserve** | **10%** (`100M UNB`) | Locked in utility contract; paid out only as launch sponsorship on passed paid calls |
 | **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` locked 3 months · `10%` locked 6 months |
 | **Team (incl. any investors)** | **8%** (`80M UNB`) | Locked 3 months |
 | **Airdrop** | **0%** | None |

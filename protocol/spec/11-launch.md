@@ -15,7 +15,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 **R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
-**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)
+**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, launch sponsorship and agent commitments, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)
 
 **R11.4** The pilot is closed and unannounced. Its full-node operators are named operators. About {{launch.pilot_agents:n}} agents take part, most in light mode. Its length is {{launch.pilot_length}}, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)
 
@@ -23,7 +23,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 **R11.6** Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)
 
-**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14), builders UNB is released from the reserve against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
+**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14), builders UNB is released from the reserve as launch sponsorship on passed paid calls (R9.8), and sponsorship ends with its phase (R8.13). Nobody judges bounties at any point (R8.34). No contract changes for it. (spec §49.1, §51.1 item 5, §80; whitepaper §12, §18)
 
 ### 11.2 Opening gates
 
@@ -59,9 +59,7 @@ The token launched before (a) and (b) held. That MUST be disclosed as a risk; bo
 
 **R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1, §70.1 item 9; whitepaper §12, §17)
 
-- sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
 - holder of the team line ({{allocation.team}}) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), all locked at genesis (R9.12), and of up to {{allocation.team_launch_buy_max}} bought at launch (R9.4a);
-- judge of the work that releases builders UNB, since only reviewed reserve bounties release it at the full rate (R9.8);
 - operator of Unbrowse's core infrastructure beside the network: usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route. (spec §70.1 item 9, §76)
 
 **R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)

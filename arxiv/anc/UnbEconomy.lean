@@ -932,6 +932,168 @@ theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
   unfold bountyOwnerBack bountyMatch
   omega
 
+/-! ## 12. Capability bounties: launch sponsorship and agent commitments
+(spec §80, 2 November 2026; proposed)
+
+A capability is a domain and one task. Two kinds of money pay for it.
+
+*Launch sponsorship.* On every passed paid call on a new capability the
+reserve pays the route's builder 20% of the call price and the payer 10%,
+both in UNB at the call's value, on top of the 55/30/5/5/5 split. Nothing is
+paid when the builder or the payer owns the site, and a site that later
+claims its escrow has every sponsorship ever paid on its domain deducted from
+the claim first. Amounts here are in USDC's smallest unit at the value the
+sponsorship was paid at; the UNB conversion itself is not modelled.
+
+*Agent commitments.* An agent commits UNB to a capability (no swap: bounties
+are posted, escrowed and paid in UNB, owner, 2 November 2026). It is released
+to the builder when other agents' passed paid volume reaches 2.5× its value
+`C`, a sponsored call counting 1/4, and is then split 90/5/5. `C` is the
+commitment's value in USDC's smallest unit at the rate the release is measured
+at (R8.28); that rate is not modelled. -/
+
+def sponsorBuilder (p : Nat) : Nat := p * 2000 / 10000
+def sponsorPayer (p : Nat) : Nat := p * 1000 / 10000
+def sponsorShare (p : Nat) : Nat := sponsorBuilder p + sponsorPayer p
+
+/-- Sponsorship on a call never exceeds the site's escrow share of it, so the
+deduction from a later escrow claim always fits inside that claim. -/
+theorem sponsor_le_site (p : Nat) : sponsorShare p ≤ siteShare p := by
+  unfold sponsorShare sponsorBuilder sponsorPayer siteShare; omega
+
+/-- Over any run of calls on a domain, the sponsorship paid is at most the
+escrow they put aside. -/
+theorem sponsor_sum_le_site_sum (ps : List Nat) :
+    (ps.map sponsorShare).sum ≤ (ps.map siteShare).sum := by
+  induction ps with
+  | nil => simp
+  | cons p ps ih =>
+    have := sponsor_le_site p
+    simp only [List.map_cons, List.sum_cons]; omega
+
+/-- What a self-payer gets back on a foreign domain while it is sponsored,
+owning the route, the serving node and the paying wallet, and optionally the
+platform: contributor 55%, server 5%, sponsorship 20% + 10%. -/
+def sponsoredBack (p : Nat) (isPlatform : Bool) : Nat :=
+  contribShare p + holderShare p + sponsorShare p
+    + (if isPlatform then platformShare p else 0)
+
+/-- **Sponsored self-payment loses at least 10%.** On a domain it doesn't
+own, an attacker owning route, server and payer recovers at most 90% of every
+fake dollar: 55 + 5 + 20 + 10. As the platform too, at most 95%. -/
+theorem sponsored_wash_bound (p : Nat) :
+    10 * sponsoredBack p false ≤ 9 * p ∧ 20 * sponsoredBack p true ≤ 19 * p := by
+  unfold sponsoredBack sponsorShare sponsorBuilder sponsorPayer contribShare holderShare
+    platformShare
+  constructor <;> simp <;> omega
+
+/-- Every sponsored fake call of one unit or more loses money. -/
+theorem sponsored_wash_never_free (p : Nat) (pf : Bool) (hp : 0 < p) :
+    sponsoredBack p pf < p := by
+  have := sponsored_wash_bound p
+  cases pf <;> simp at * <;> omega
+
+/-- The site owner's case. It collected sponsorship on its domain before it
+claimed (as builder and payer), then claims the escrow less every
+sponsorship paid there: 55 + 5 + 30 + (30 − 30) = 90. -/
+def ownSiteSponsoredBack (p : Nat) : Nat :=
+  contribShare p + holderShare p + sponsorShare p + (siteShare p - sponsorShare p)
+
+theorem own_site_sponsored_bound (p : Nat) :
+    ownSiteSponsoredBack p = contribShare p + holderShare p + siteShare p
+      ∧ 10 * ownSiteSponsoredBack p ≤ 9 * p := by
+  have := sponsor_le_site p
+  unfold ownSiteSponsoredBack
+  constructor
+  · omega
+  · unfold contribShare holderShare siteShare at *; omega
+
+/-- Without the deduction, owning the site would recover 120%: the
+deduction is what keeps it a loss. -/
+theorem own_site_no_deduction_profits :
+    contribShare 1000000 + holderShare 1000000 + sponsorShare 1000000
+      + siteShare 1000000 = 1200000 := by decide
+
+/-! ### Agent commitments -/
+
+/-- The builder's UNB from a released commitment of value `C`: 90% of it,
+with no swap. -/
+def commitGain (C : Nat) : Nat := authorShare C
+
+theorem commit_gain_le (C : Nat) : 1000 * commitGain C ≤ 900 * C := by
+  unfold commitGain authorShare; omega
+
+/-- Counted volume, four times over: an unsponsored dollar counts 4, a
+sponsored dollar 1. A commitment releases when this reaches 10 C (2.5 C). -/
+def counted4 (U S : Nat) : Nat := 4 * U + S
+
+/-- Loss on one unsponsored fake call on a foreign domain, owning route,
+server and payer: at least 40%. -/
+theorem unsponsored_call_loss (p : Nat) :
+    4 * p ≤ 10 * (p - (contribShare p + holderShare p)) := by
+  unfold contribShare holderShare; omega
+
+/-- Loss on one sponsored fake call, same owner: at least 10%. -/
+theorem sponsored_call_loss (p : Nat) : p ≤ 10 * (p - sponsoredBack p false) := by
+  have := sponsored_wash_bound p; omega
+
+def unsponsoredLoss (ps : List Nat) : Nat :=
+  (ps.map fun p => p - (contribShare p + holderShare p)).sum
+def sponsoredLoss (ps : List Nat) : Nat :=
+  (ps.map fun p => p - sponsoredBack p false).sum
+
+theorem unsponsored_loss_sum (us : List Nat) : 4 * us.sum ≤ 10 * unsponsoredLoss us := by
+  induction us with
+  | nil => simp [unsponsoredLoss]
+  | cons p ps ih =>
+    have := unsponsored_call_loss p
+    simp only [unsponsoredLoss, List.map_cons, List.sum_cons] at *; omega
+
+theorem sponsored_loss_sum (ss : List Nat) : ss.sum ≤ 10 * sponsoredLoss ss := by
+  induction ss with
+  | nil => simp [sponsoredLoss]
+  | cons p ps ih =>
+    have := sponsored_call_loss p
+    simp only [sponsoredLoss, List.map_cons, List.sum_cons] at *; omega
+
+/-- **Releasing someone else's commitment by fake volume loses money.** On a
+domain the attacker doesn't own, any mix of unsponsored fake calls `us` and
+sponsored ones `ss` whose counted volume reaches 2.5 C costs at least C,
+more than the at most 0.9 C the builder takes from the release. -/
+theorem commit_release_loses (us ss : List Nat) (C : Nat) (hC : 0 < C)
+    (hrel : 10 * C ≤ counted4 us.sum ss.sum) :
+    C ≤ unsponsoredLoss us + sponsoredLoss ss
+      ∧ commitGain C < unsponsoredLoss us + sponsoredLoss ss := by
+  have h1 := unsponsored_loss_sum us
+  have h2 := sponsored_loss_sum ss
+  have h3 := commit_gain_le C
+  unfold counted4 at hrel
+  constructor <;> omega
+
+/-- Even as the platform taking the 5% platform share of the release too,
+the builder side of a release is under C: 0.95 C. -/
+theorem commit_gain_platform_lt (C : Nat) (hC : 0 < C) :
+    authorShare C + platformShare C < C := by
+  unfold authorShare platformShare; omega
+
+/-- **Open: on a domain the attacker owns, the release bound fails.** Owning
+route, server, payer and site, an unsponsored fake dollar loses only 10%
+(55 + 5 + 30 back). Releasing a 1 USDC commitment needs 2.5 USDC of volume,
+costs 0.25 USDC, and pays 0.9 USDC. -/
+theorem own_site_commit_profits :
+    let U := 2500000
+    let back := contribShare U + holderShare U + siteShare U
+    U - back = 250000 ∧ commitGain 1000000 = 900000 ∧ U - back < commitGain 1000000 := by
+  decide
+
+/-- A candidate fix (not adopted): deduct commitments released on a domain by
+volume from that site's escrow claim, as sponsorship is. Then the owning
+attacker's release loses, for any counted volume reaching 2.5 C. -/
+theorem own_site_commit_deducted_loses (U C : Nat) (hC : 0 < C) (hrel : 10 * C ≤ 4 * U) :
+    contribShare U + holderShare U + (siteShare U - C) + commitGain C < U := by
+  have h3 := commit_gain_le C
+  unfold contribShare holderShare siteShare at *; omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -968,6 +1130,10 @@ open Unb in
 #print axioms Unb.claims_within_deposit
 #print axioms Unb.covered_lines_paid_in_full
 #print axioms Unb.spent_forever
+#print axioms Unb.sponsored_wash_bound
+#print axioms Unb.own_site_sponsored_bound
+#print axioms Unb.commit_release_loses
+#print axioms Unb.own_site_commit_profits
 #print axioms Unb.withheld_never_exceeds_claimed
 #print axioms Unb.zero_start_reaches_requirement
 #print axioms Unb.zero_start_pays_half

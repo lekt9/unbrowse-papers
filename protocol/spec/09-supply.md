@@ -1,6 +1,6 @@
 ## 9. Supply, allocation and distribution
 
-This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
+This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: launch sponsorship, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
 
 | Term | Meaning |
 |---|---|
@@ -8,7 +8,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Pool | UNB's public UNB–USDC pool, named in the Settlement contract (R9.27). |
 | Public launch pool | The allocation placed on the open market at genesis. |
 | Unbrowse | The development company and its team, through disclosed wallets (the founder's and the treasury's). Any investors hold through the team line. |
-| Builders part | The indexer-seeding part of the reserve: UNB that may reach only indexers, against judged bounties and as bounty matches. Nobody owns it. |
+| Builders part | The indexer-seeding part of the reserve: UNB that may reach only indexers, as launch sponsorship (R8.27). Nobody owns it. |
 | Indexer | Any wallet other than Unbrowse's, the reserve's and the pool. |
 | Rewards reserve | The minting and rewards allocation, locked in the utility contract: the bounties Unbrowse runs and the builders part. It never delegates: sponsoring indexers is the market's, by delegation (R6.30). |
 
@@ -37,17 +37,17 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.3 The builders part
 
-**R9.5** The builders part is held apart inside the reserve; how much of the reserve it is is OPEN (spec §68.4). Builders UNB moves only to indexers, as bounty releases and matches. No call moves builders UNB to the pool, to Unbrowse or to any other wallet, and no operation moves UNB into it. *(contract)* (spec §49.1, §51.1 item 5, §68.2 item 1; `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
+**R9.5** The builders part is held apart inside the reserve; how much of the reserve it is is OPEN (spec §68.4). Builders UNB moves only to indexers, as launch sponsorship (R9.8). No call moves builders UNB to the pool, to Unbrowse or to any other wallet, and no operation moves UNB into it. *(contract)* (spec §49.1, §51.1 item 5, §68.2 item 1; `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
 
 **R9.6** Removed (spec §65). It set the founder's own stake at zero inside a founder allocation that was all earmarked for indexers; Unbrowse now owns its team and treasury lines (R9.12).
 
 **R9.7** Removed (spec §65). The team's stake is the team line (spec §68); how it divides between team, company and investors is a cap-table matter, not a protocol rule.
 
-**R9.8** Builders UNB is released to indexers only against judged work, never on a clock: {{allocation.builders_release:n}} UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the builders part pays only the match (R8.17), within `m ≤ b` (R8.18). The utility contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
+**R9.8** Builders UNB is released to indexers only as launch sponsorship, never on a clock and never by a judge: the sponsorship of R8.27 is paid from the builders part while it lasts, then from the rest of the reserve, and sponsorship due to an Unbrowse wallet is paid from the rest of the reserve. The utility contract pays it with the claim of the passed line it rides on; nobody calls it by hand. Before spec §80 builders UNB was released against founder-judged reserve bounties (`allocation.builders_release`); that rule is retired with them. *(contract)* (spec §49.1, §55.1 item 3, §80 item 2; `UnbLaunch.demandRelease` as history)
 
-**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the builders part moves only as matches. Whether judged bounties funded from it continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.builders_after_phase1`: {{allocation.builders_after_phase1}}). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+**R9.9** Retired by spec §80 (2 November 2026): the exclusion of buyer-funded parts from R9.8, and the open question whether judged bounties continue after the first phase (`allocation.builders_after_phase1`). Nothing is judged, commitments are funded by agents and never draw on the builders part, and the builders part moves only as sponsorship during the phase (R8.13). What happens to builders UNB left when the phase ends is OPEN (spec §80.2 item 5).
 
-*Informative.* At the launch simulation's modelled rates, builders releases plus the reserve's own rewards over the simulated four years exceed the {{allocation.reserve}} line, so the line runs out earlier than simulated; the derived caps are OPEN (spec §68.3).
+*Informative.* Launch sponsorship draws at most {{bounty.phase1_daily}} an epoch for {{bounty.phase1}}, about half the {{allocation.reserve}} line over the phase; demand and the per-capability cap decide how much of that is drawn (`sim/capability-bounties-2026-11-02/`, modelled). The cap was set for the old, larger reserve and is OPEN (spec §68.3).
 
 ### 9.4 Genesis seats
 
@@ -65,7 +65,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)
+**R9.14** The reserve releases UNB only for: launch sponsorship, within its caps and phase (R8.13, R8.15, R8.27); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, {{allocation.reserve}} of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_rewards_le_reserve`)
 
@@ -107,6 +107,6 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.10 The burn
 
-**R9.29** UNB is burned from: the burn share of every detail fee ({{fees.burn}}) and of every skill call and execute price ({{fees.skill_burn}}), swapped from USDC; the burn share of every bounty payout (R8.9); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); every rejected submission's deposit (R8.21); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. *(contract)* (spec §41.1, §42.1, §47.1, §49.1, §73.1 items 6 to 8, §73.5; `UnbLaunch.lrun_burned`)
+**R9.29** UNB is burned from: the burn share of every detail fee ({{fees.burn}}) and of every skill call and execute price ({{fees.skill_burn}}), swapped from USDC; the burn share of every released commitment (R8.9); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. *(contract)* (spec §41.1, §42.1, §47.1, §49.1, §73.1 items 6 to 8, §73.5; `UnbLaunch.lrun_burned`)
 
 **R9.30** Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support. (spec §41.1; whitepaper §12; `Unb.wash_never_free`)

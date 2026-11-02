@@ -33,8 +33,8 @@
 | Verifier | any wallet with stake on a route that it serves or checks (R6.27) | stakes bond on a route and keeps checking it with paid fetches | the route's pool, pro rata to counted stake (R6.26) |
 | Delegator | any address | delegates UNB to a bonded wallet (R6.30) and shares its forfeits | `1 − κ` of that wallet's pool earnings, pro rata to delegated UNB |
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
-| Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, judges the first phase of reserve bounties | as any wallet, for work it does |
-| Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards and builders releases, posts listing roots | nothing |
+| Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes; judges nothing | as any wallet, for work it does |
+| Rewards reserve | the minting and rewards allocation, in the utility contract | pays launch sponsorship, posts listing roots | nothing |
 | Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | 5% of each detail fee, 5% of each skill call and execute price |
 
 **R1.1** Contributor, skill author, server and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
@@ -51,9 +51,9 @@
 
 **R1.7** Removed (owner, 2 November 2026; spec §79). It let anyone relay a writer's signed write for its gas plus a margin. There is no relayer: every write is sent by the wallet that makes it, paying its own gas in USDC on Arc (spec §76). The one repayment left is the `burnBatch` caller's (R4.6, `fees.batch_margin`). `Unb.write_fee_covers_gas` and `Unb.relayer_margin` are kept as history.
 
-**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line (8% of supply) and the treasury (5% and 10%), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase (12 months). It holds no builders UNB and makes no call to release it: the utility contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
+**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line (8% of supply) and the treasury (5% and 10%), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges no bounties: launch sponsorship follows passed paid calls for its first 12 months (R8.27). It holds no builders UNB and makes no call to release it: the utility contract pays it with each sponsored claim (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
 
-**R1.9** The rewards reserve holds 10% of supply. It pays bounty rewards within their budgets and posts one listing root every 1 hour (R2.20). It never matches earnings and never delegates (R6.30). (spec §42.1, §48.1, §38.2, §70.1 item 6, §73.1 item 5; whitepaper §7 constitution)
+**R1.9** The rewards reserve holds 10% of supply. It pays launch sponsorship within its caps (R8.15) and posts one listing root every 1 hour (R2.20). It never matches earnings and never delegates (R6.30). (spec §42.1, §48.1, §38.2, §70.1 item 6, §73.1 item 5; whitepaper §7 constitution)
 
 **R1.10** The platform writes and maintains the open-source client, node and contracts and receives its disclosed share of each payment (R4.1, R4.9). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13). *(contract)* (whitepaper §17; spec §47.1 item two, §70.1 item 9, §76)
 
@@ -582,7 +582,7 @@ This chapter fixes what a payer's report of a use counts for, how ratings become
 - its entries stop being live;
 - its filled bond and withheld UNB unbond over 30 epochs and return to the recorded owner;
 - its claims and bounty UNB still vesting vest to the recorded owner, and a fraud proof before they vest still forfeits them (R6.16);
-- nothing of its record passes to the new owner: not its clean fees `V_a` or the capacity above `K_0` they bought (R6.12), its paid and failed line counts (R4.20), its rating weight (R5.2) or its delivery record (R8.22). The new owner starts as a new wallet and fills a bond at the current price.
+- nothing of its record passes to the new owner: not its clean fees `V_a` or the capacity above `K_0` they bought (R6.12), its paid and failed line counts (R4.20), or its rating weight (R5.2). The new owner starts as a new wallet and fills a bond at the current price.
 
 Clients check the owner before ranking an entry. Changing the identity's agent wallet without a change of owner is key rotation and moves nothing. *(contract, client)* (spec §55.1 item 1)
 
@@ -756,83 +756,99 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 ## 8. Bounties
 
-This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a route that does not exist yet: buyers fund it in USDC, the pool turns it into UNB at payout, and the rewards reserve adds to it in two phases. No UNB is minted for it.
+This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a capability the map lacks or has only just gained. Two kinds of money pay for it (spec §80): agents commit UNB to a capability, posted, escrowed and paid in UNB with no swap and no deadline; and for the first 12 months the rewards reserve sponsors every passed paid call on a new capability. No UNB is minted for either. No human judges either: both pay only on a passed paid call that settlement has already verified.
 
 | Term | Meaning |
 |---|---|
-| Intent | The request no entry answers, as the funder states it, with the site if known. |
-| Bounty | All funds posted for one intent. |
-| Part | One funder's contribution to a bounty: an amount in USDC and its own deadline. |
-| Funder | The wallet that posted a part. |
-| Builder | The contributor of the entry a part is paid to. |
-| Reserve bounty | A bounty posted from the rewards reserve in the first phase (R8.14). |
-| Submission | A builder's claim on a reserve bounty: the bounty and the listing root of its entry. |
-| First phase, second phase | The two phases of the reserve's bounty rewards (R8.13). |
+| Capability | A domain and one task on it, as a listing names them: for example, airbnb.com, search stays by city and dates. |
+| Commitment | One agent's UNB for one capability, held in escrow. Commitments have no deadline and never expire. Formerly a part. |
+| Committer | The wallet that posted a commitment. |
+| Builder | The contributor of the entry that answered a passed paid call. |
+| Passed paid call | A line paid in USDC by voucher whose payer signed it as passed (R3.17), as settlement verifies it when the line is claimed. |
+| Launch sponsorship | The reserve's UNB on a passed paid call on a new capability, to its builder and its payer (R8.27). |
+| Counted volume | Passed paid volume on a capability from payers other than the committer, a sponsored call weighted 25% (R8.30). |
 
-### 8.1 Buyer-funded bounties
+### 8.1 Agent commitments
 
-**R8.1** A payer whose request no entry answers MAY post a part for that intent: the intent, the site if known, an amount and a deadline. The amount is in USDC and is held in escrow in the Settlement contract. *(contract)* (spec §42.1; whitepaper §12)
+**R8.1** An agent MAY commit UNB to a capability: the capability and an amount in UNB. The amount is held in escrow in the Settlement contract, in UNB. Commitments have no deadline and never expire. *(contract)* (spec §42.1, §80 item 4, §80.3; whitepaper §12)
 
-**R8.2** Parts on the same intent stack. Each part keeps its own funder, amount and deadline, and is paid or refunded on its own. *(contract)* (spec §42.1)
+**R8.2** Commitments on the same capability stack. Each keeps its own committer and amount, and is released or withdrawn on its own. *(contract)* (spec §42.1, §80 item 4)
 
-**R8.3** A part's deadline MUST lie within not set, and its amount MUST be at least not set. Both are OPEN (owner). *(contract)* (spec §42.3)
+**R8.3** A commitment's amount MUST be a multiple of 1,000 UNB. There is no deadline. *(contract)* (spec §42.3, §80.3)
 
-**R8.4** A part is paid when its funder first fetches an entry for the intent whose listing was posted after the part, whether or not that use passes. The funder does not judge the result. *(contract)* (spec §42.1; red team S4b)
+**R8.4** Retired by spec §80 (2 November 2026): a part was paid when its funder first fetched an entry listed after it, and, on staging's UNB bounties of the same day, to the first qualifying builder. A commitment is now released only by passed paid calls (R8.30).
 
-**R8.5** A paid part goes to the entry with the earliest listing root for that route identifier (R2.18), not to the entry the funder fetched. A copy listed later takes nothing. *(contract)* (spec §42.1; whitepaper A21)
+**R8.5** Retired by spec §80 (2 November 2026): a paid part went to the entry with the earliest listing root, or to the next qualifying builder once that route failed. A release now goes to the routes that answered the passed calls (R8.31), so the best route wins, not the first listed.
 
-**R8.6** A part not paid by its deadline is refunded to its funder in USDC. Nothing else refunds a part. *(contract)* (spec §42.1)
+**R8.6** A committer MAY withdraw a commitment at any time before a release is due (R8.30). Once a release is due, the commitment is paid to builders and can no longer be withdrawn. Nothing else returns a commitment. *(contract)* (spec §42.1, §80.3)
 
-**R8.7** A funder can have a route mapped, never fetch it, and take its refund at the deadline. The builder bears that risk. Whether to add a non-refundable posting fee or a partial payout on listing is OPEN (owner). (spec §42.3)
+**R8.7** A builder bears the risk that a committer withdraws before a release is due, including a committer that has the capability mapped and withdraws before its own first call. Other agents' counted volume still releases the commitment without the committer (R8.30(b)) while it stands. Whether to add a non-refundable posting fee is OPEN (owner). (spec §42.3, §80.3)
 
-**R8.8** At payout the part's USDC is swapped through the pool (R9.27) for UNB, paying the pool fee. For a part of `B` USDC at pool fee `f`, the UNB bought is `x`, worth `⌊B·(1 − f)⌋` at the swap's price. The pool fee on this swap MUST be disclosed to funders. *(contract)* (spec §42.1, §42.3; whitepaper A22; `Unb.bounty_swap_at_launch`)
+**R8.8** Retired (owner, 2 November 2026): a commitment's USDC was swapped through the pool for UNB at release. Commitments are posted, escrowed and paid in UNB, so there is no swap and no pool fee on a commitment. (`Unb.bounty_swap_at_launch` is history.)
 
-**R8.9** The UNB bought is split: 90% to the builder, 5% to the platform, and the remainder, at least 5% of `x`, burned. In integers: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
+**R8.9** A released commitment is split: 90% to the builder, 5% to the platform, and the remainder, at least 5%, burned. In integers, for a commitment of `x` UNB: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2, §80 item 3; whitepaper A22)
 
 **R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
 
-**R8.11** Bounty UNB a builder receives beyond its bond vests for 14 epochs, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and a builders release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
+**R8.11** Bounty UNB a wallet receives beyond its bond vests for 14 epochs, like a claim, before it can be withdrawn: a commitment's builder share (R8.9) and launch sponsorship to a builder or a payer (R8.27). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether commitments ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2, §80 item 2; whitepaper Annex D)
 
-**R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
+**R8.12** A wallet that holds UNB MAY commit like any agent. The commitment is posted in UNB (R8.1). (spec §42.1)
 
-### 8.2 The reserve's bounty rewards
+### 8.2 Launch sponsorship
 
-**R8.13** The rewards reserve pays bounty rewards in two phases. The first phase runs for 12 months from token launch. The second phase runs from its end until the reserve is spent. *(contract)* (spec §49.1)
+**R8.13** The rewards reserve pays launch sponsorship for 12 months from token launch, and no bounty money after that. *(contract)* (spec §49.1, §80 item 2)
 
-**R8.14** In the first phase only the founder MAY post reserve bounties. Each pays 50,000 UNB from the reserve to the posted winner of an accepted route, when the route passes, with the founder as evaluator. *(contract)* (spec §49.1; whitepaper A22)
+**R8.14** Retired by spec §80 (2 November 2026): the founder posted reserve bounties and judged the winner. No wallet posts or judges reserve money now; it follows passed paid calls (R8.27).
 
-**R8.15** Reserve bounty rewards paid in one epoch MUST NOT exceed 137,000 UNB. A reserve bounty beyond the epoch's budget is refused. Each accepted route pays its builder one reward. The poster's own wallet is never paid. *(contract)* (spec §49.1; `UnbLaunch.reserve_day_le_budget`, `UnbLaunch.builder_take_once_per_route`, `UnbLaunch.funder_never_paid`)
+**R8.15** Launch sponsorship paid in one epoch, over the whole network, MUST NOT exceed 137,000 UNB. Launch sponsorship paid on one capability, to builders and payers together over all time, MUST NOT exceed 50,000 UNB. A call beyond either cap is paid as usual (R4.1) and sponsored nothing. *(contract)* (spec §49.1, §80 item 2; `UnbLaunch.reserve_day_le_budget`)
 
-**R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
+**R8.16** to **R8.19** Retired by spec §80 (2 November 2026): the second phase's reserve match of buyer-funded parts (R8.16, R8.17), its bound `m ≤ b` (R8.18) and its budget (R8.19). The reserve matches nothing. Launch sponsorship's own wash bound is R8.36.
 
-**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is 5%. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the reserve's builders part while it lasts, then from the rest of the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.20** Launch sponsorship is payment for building and first use of capabilities the map lacked, not earnings. The rule that the reserve never matches earnings (R10.9) stands: sponsorship is fixed per passed call on a new capability, within its caps, and ends with the phase. *(contract)* (spec §42.1, §80)
 
-**R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
+### 8.3 Review of reserve bounties (retired)
 
-**R8.19** Matches paid in one epoch MUST NOT exceed the match budget not set. Matches are granted in payout order until the budget is reached, and a part paid after that gets no match. The budget is OPEN (owner). *(contract)* (spec §42.3; whitepaper A22)
+**R8.21** to **R8.25** Retired by spec §80 (2 November 2026): submissions and their rejection cost (R8.21), review by delivery record (R8.22), on-chain review decisions (R8.23), the second reviewer group (R8.24) and the founder as sole reviewer (R8.25). Nothing is reviewed: a passed paid call is the only proof (R8.34). `UnbLaunch.builder_take_once_per_route` and `UnbLaunch.funder_never_paid` stay in `formal/` as history.
 
-**R8.20** Bounty rewards and matches are payment for work not yet done, not earnings. The rule that the reserve never matches earnings (R10.9) stands. *(contract)* (spec §42.1)
+### 8.4 Capabilities and sponsorship
 
-### 8.3 Review of reserve bounties
+**R8.26** A capability is the domain and the task a listing names. A capability is new while it is within the sponsorship phase (R8.13) and has been sponsored less than 50,000 UNB (R8.15). How the contract identifies a task, so that two listings name the same capability, is OPEN (spec §80.2 item 2). *(contract)* (spec §80 item 1)
 
-**R8.21** A builder claims a reserve bounty by a submission, which posts nothing up front. A rejected submission costs its builder 10% of the bounty's reward, taken from the builder's next reserve bounty reward and burned. A builder with such a cost still unpaid has at most one submission pending. *(contract)* (spec §49.1, §63)
+**R8.27** On every passed paid call on a new capability, the reserve pays the builder of the entry that answered it 20% of the call price and the call's payer 10% of the call price, both in UNB, on top of the detail-fee split (R4.1). The contributor still takes its 55%. Sponsorship is paid when the line is claimed, from the same voucher and pass mark that pay the line. *(contract)* (spec §80 item 2; `Unb.sponsored_wash_bound`)
 
-*Informative.* Review by delivery record (R8.22) is what stops farming in the launch simulation: with it, no farmer wallet won anything even with no deposit and the highest junk acceptance rate modelled. The up-front deposit only made newcomers buy UNB before they could earn any (spec §63). That makes "what counts as a delivery record" load-bearing.
+**R8.28** How the call price in USDC is turned into sponsorship UNB, and how a commitment in UNB is valued against counted volume in USDC (R8.30(b)), is not set. R0.6 and R10.17 allow no rule to convert between USDC and UNB, so this rule needs the owner and a change to the constitution before it can ship. *(contract)* (spec §80.2 item 1)
 
-**R8.22** The reviewer considers submissions from builders with a delivery record first. Junk competes only for bounties nobody honest delivered. What counts as a delivery record is not specified. (spec §49.1; whitepaper §12)
+**R8.29** Sponsorship follows calls. The entry that answered each passed call is the one paid for it, whichever entry the payer's client picked (R3.3). A route listed first takes nothing for being first. *(contract)* (spec §80 item 2)
 
-**R8.23** Every decision on a submission, accept or reject, is recorded on-chain with a hash of its reason. A decision with no reason recorded is refused. *(contract)* (spec §49.1)
+**R8.30** A commitment is released to builders when either:
+- (a) the committer's own paid call on the capability passes; or
+- (b) counted volume on the capability since the commitment was posted reaches 2.5 times the commitment's value in USDC at the rate of R8.28. Counted volume is the price of each passed paid call by a payer other than the committer, times 25% if the call was sponsored (R8.27). Commitments on a capability consume counted volume in posting order: volume that releases one commitment does not count toward another.
 
-**R8.24** A second reviewer group, drawn from the pilot's named operators (R11.4), joins the review within 12 months of token launch. How the group is named on-chain, and how its decisions combine with the founder's, are OPEN (owner). (spec §49.1)
+*(contract)* (spec §80 item 4; `Unb.commit_release_loses`)
 
-**R8.25** The founder's role as sole reviewer is a disclosed trust point (R11.13). The proofs do not show that accepted routes are good, or that wallets linked to a funder are detected. (spec §49.3; whitepaper A22)
+**R8.31** A release under R8.30(a) goes to the builder of the entry that answered the committer's passed call. A release under R8.30(b) is split between the builders of the entries that answered the counted volume, in proportion to the counted volume each answered. *(contract)* (spec §80 item 4, §80.2 item 3)
 
-*Informative.* Without review by record and the deposit, the launch simulation found that one farmer with many wallets took most founder-directed UNB at a small junk-acceptance rate. With both, farming failed in the model (spec §49.1). The match is bounded by the burn because a self-funded bounty must lose money at any pool fee; measured on USDC posted, a funder that is also the platform and the pool's only liquidity provider would profit (spec §42.4).
+**R8.32** No sponsorship is paid on a call whose builder or payer owns the call's site, by the site's claimed escrow wallet (R4.13). *(contract)* (spec §80 item 2)
+
+**R8.33** The contract records, per domain, the USDC value of every sponsorship paid on it: 20% plus 10% of each sponsored call's price. When a site claims its escrow (R4.13), that total is deducted from the claim first and returned to the reserve's books as spent. The deduction never exceeds the escrow, since each sponsored call put 30% aside (`Unb.sponsor_le_site`, `Unb.sponsor_sum_le_site_sum`). *(contract)* (spec §80 item 2; `Unb.own_site_sponsored_bound`)
+
+**R8.34** The proof of a passed paid call is the payer-signed voucher and its pass mark, which settlement already verifies when the line is claimed (R3.17, R3.22). Neither kind of bounty money uses any other proof, and no wallet judges a result. *(contract)* (spec §80 item 5)
+
+**R8.35** Clients show open commitments as a board sorted by UNB committed per capability. *(client)* (spec §80 item 4)
+
+**R8.36** *Wash bound.* With the shares of R4.1, R8.27 and R8.30:
+- (a) self-payment on a domain the attacker doesn't own, owning the route, the serving node and the payer, recovers at most 55% + 5% + 20% + 10% of each fake dollar, and loses the rest (`Unb.sponsored_wash_bound`, `Unb.sponsored_wash_never_free`);
+- (b) owning the site, the attacker is sponsored nothing (R8.32), and sponsorship taken before it claimed is deducted from its escrow claim (R8.33), so it recovers at most what an owner of route, server and site recovers without sponsorship (`Unb.own_site_sponsored_bound`; `Unb.wash_own_site_holders`);
+- (c) releasing another agent's commitment `C` by fake volume on a domain the attacker doesn't own costs at least `C`, for any mix of sponsored and unsponsored calls, while the release pays its builder at most 90% of `C`, with no swap (`Unb.commit_release_loses`). `C` is the commitment's value at the rate of R8.28.
+
+Caps (R8.15) bound the total further. The bound is in USDC at the value sponsorship was paid at; how UNB is priced for it (R8.28) and pool manipulation around that price are not proved. *(contract)* (spec §80 item 6)
+
+*Informative.* R8.36(c) does not hold on a domain the attacker owns. Owning the route, the serving node, the payer and the site, an unsponsored fake dollar loses only 5% + 5%, so releasing a commitment `C` needs `2.5·C` of fake volume, costs `0.25·C` and pays the builder `0.9·C` (`Unb.own_site_commit_profits`, at `C` worth one USDC). Deducting released commitments from the site's escrow claim, as sponsorship is (R8.33), would close it (`Unb.own_site_commit_deducted_loses`); that is not adopted (spec §80.2 item 4).
 
 
 ## 9. Supply, allocation and distribution
 
-This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: bounty rewards and releases, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
+This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: launch sponsorship, the public launch pool, locks and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).
 
 | Term | Meaning |
 |---|---|
@@ -840,7 +856,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Pool | UNB's public UNB–USDC pool, named in the Settlement contract (R9.27). |
 | Public launch pool | The allocation placed on the open market at genesis. |
 | Unbrowse | The development company and its team, through disclosed wallets (the founder's and the treasury's). Any investors hold through the team line. |
-| Builders part | The indexer-seeding part of the reserve: UNB that may reach only indexers, against judged bounties and as bounty matches. Nobody owns it. |
+| Builders part | The indexer-seeding part of the reserve: UNB that may reach only indexers, as launch sponsorship (R8.27). Nobody owns it. |
 | Indexer | Any wallet other than Unbrowse's, the reserve's and the pool. |
 | Rewards reserve | The minting and rewards allocation, locked in the utility contract: the bounties Unbrowse runs and the builders part. It never delegates: sponsoring indexers is the market's, by delegation (R6.30). |
 
@@ -869,17 +885,17 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.3 The builders part
 
-**R9.5** The builders part is held apart inside the reserve; how much of the reserve it is is OPEN (spec §68.4). Builders UNB moves only to indexers, as bounty releases and matches. No call moves builders UNB to the pool, to Unbrowse or to any other wallet, and no operation moves UNB into it. *(contract)* (spec §49.1, §51.1 item 5, §68.2 item 1; `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
+**R9.5** The builders part is held apart inside the reserve; how much of the reserve it is is OPEN (spec §68.4). Builders UNB moves only to indexers, as launch sponsorship (R9.8). No call moves builders UNB to the pool, to Unbrowse or to any other wallet, and no operation moves UNB into it. *(contract)* (spec §49.1, §51.1 item 5, §68.2 item 1; `UnbLaunch.builders_only_to_indexers`, `UnbLaunch.builders_never_to_pool`, `UnbLaunch.pool_never_from_earmarked`)
 
 **R9.6** Removed (spec §65). It set the founder's own stake at zero inside a founder allocation that was all earmarked for indexers; Unbrowse now owns its team and treasury lines (R9.12).
 
 **R9.7** Removed (spec §65). The team's stake is the team line (spec §68); how it divides between team, company and investors is a cap-table matter, not a protocol rule.
 
-**R9.8** Builders UNB is released to indexers only against judged work, never on a clock: 1 UNB for each UNB of reserve bounty reward paid for a route accepted under review (R8.14, R8.21 to R8.24). Buyer-funded parts release none under this rule; on them the builders part pays only the match (R8.17), within `m ≤ b` (R8.18). The utility contract makes each release with the payout it rides on, recorded under R8.23; nobody calls it by hand. *(contract)* (spec §49.1, §55.1 item 3; `UnbLaunch.demandRelease`, `Unb.bounty_bought_match_never_profits`)
+**R9.8** Builders UNB is released to indexers only as launch sponsorship, never on a clock and never by a judge: the sponsorship of R8.27 is paid from the builders part while it lasts, then from the rest of the reserve, and sponsorship due to an Unbrowse wallet is paid from the rest of the reserve. The utility contract pays it with the claim of the passed line it rides on; nobody calls it by hand. Before spec §80 builders UNB was released against founder-judged reserve bounties (`allocation.builders_release`); that rule is retired with them. *(contract)* (spec §49.1, §55.1 item 3, §80 item 2; `UnbLaunch.demandRelease` as history)
 
-**R9.9** Counting buyer-funded parts for R9.8 would let a builder that funds its own part get back more than it paid (spec §55.2), so they do not count. After the first phase the builders part moves only as matches. Whether judged bounties funded from it continue after the first phase, judged with the second reviewer group (R8.24), is OPEN (owner) (`allocation.builders_after_phase1`: not set). (spec §49.1, §55.3; `Unb.bounty_match_over_burn_profits`)
+**R9.9** Retired by spec §80 (2 November 2026): the exclusion of buyer-funded parts from R9.8, and the open question whether judged bounties continue after the first phase (`allocation.builders_after_phase1`). Nothing is judged, commitments are funded by agents and never draw on the builders part, and the builders part moves only as sponsorship during the phase (R8.13). What happens to builders UNB left when the phase ends is OPEN (spec §80.2 item 5).
 
-*Informative.* At the launch simulation's modelled rates, builders releases plus the reserve's own rewards over the simulated four years exceed the 10% line, so the line runs out earlier than simulated; the derived caps are OPEN (spec §68.3).
+*Informative.* Launch sponsorship draws at most 137,000 UNB an epoch for 12 months, about half the 10% line over the phase; demand and the per-capability cap decide how much of that is drawn (`sim/capability-bounties-2026-11-02/`, modelled). The cap was set for the old, larger reserve and is OPEN (spec §68.3).
 
 ### 9.4 Genesis seats
 
@@ -897,7 +913,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for: reserve bounty rewards (R8.14); the bounty match once the builders part is spent (R8.17); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)
+**R9.14** The reserve releases UNB only for: launch sponsorship, within its caps and phase (R8.13, R8.15, R8.27); and the listing roots it posts (R2.20). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §49.1, §70.1 item 6, §73.1 item 5; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, 10% of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_rewards_le_reserve`)
 
@@ -939,7 +955,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.10 The burn
 
-**R9.29** UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every bounty payout (R8.9); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); every rejected submission's deposit (R8.21); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. *(contract)* (spec §41.1, §42.1, §47.1, §49.1, §73.1 items 6 to 8, §73.5; `UnbLaunch.lrun_burned`)
+**R9.29** UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every released commitment (R8.9); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. *(contract)* (spec §41.1, §42.1, §47.1, §49.1, §73.1 items 6 to 8, §73.5; `UnbLaunch.lrun_burned`)
 
 **R9.30** Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support. (spec §41.1; whitepaper §12; `Unb.wash_never_free`)
 
@@ -966,13 +982,13 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.8** The reserve's builders part moves only to indexers, never to the pool or to Unbrowse. *(contract)* (whitepaper §7; spec §50.1, §68.2 item 1; `UnbLaunch.builders_never_to_pool`)
 
-**R10.9** The rewards reserve never matches earnings. Bounty rewards and the bounty match are not earnings (R8.20). *(contract)* (whitepaper §7; spec §42.1)
+**R10.9** The rewards reserve never matches earnings. Launch sponsorship is not earnings (R8.20); whether a share of the call price paid on top of a contributor's share is a match of earnings under this rule is OPEN (spec §80.2 item 1). *(contract)* (whitepaper §7; spec §42.1)
 
 **R10.10** Only a fraud proof forfeits a bond or any part of it (R6.16, R6.31), and a vote may only release what a proof froze (R6.34). What is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). *(contract)* (whitepaper §7; spec §33.2, §73.1 item 6, §73.5 item 6; `UnbVerify.fraud_burn_conserves`, `UnbVerify.vote_never_convicts`)
 
 ### 10.2 Redeploy-only parameters
 
-**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond's opening price, floor and price rule, all in UNB (`bond.*`); the withheld share (`bond.withheld_share`); the route pool's entry share and check window (`route_pool.*`); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the bounty deposit, deadline range and minimum (`bounty.deposit`, `bounty.deadline_range`, `bounty.minimum`); the escrow wait (`escrow.wait`); the builders part's release (`allocation.builders_release`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); the reserve's bounty budget and phases (`bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`); and the bounty split, match rate and match budget (`bounty.builder`, `bounty.burn`, `bounty.platform`, `bounty.match_max`, `bounty.match_daily`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)
+**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond's opening price, floor and price rule, all in UNB (`bond.*`); the withheld share (`bond.withheld_share`); the route pool's entry share and check window (`route_pool.*`); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the commitment minimum (`bounty.minimum`); the escrow wait (`escrow.wait`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); launch sponsorship's phase, caps and shares (`bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`, `bounty.sponsor_builder`, `bounty.sponsor_payer`); and the commitment split and release terms (`bounty.builder`, `bounty.burn`, `bounty.platform`, `bounty.release_multiple`, `bounty.sponsored_weight`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5, §80)
 
 **R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then. (R0.3; whitepaper Annex B)
 
@@ -1012,7 +1028,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 **R11.2** Removed (owner, 28 October 2026). It described a product outside the protocol.
 
-**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, the reserve's builders releases and bounty rewards, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)
+**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, launch sponsorship and agent commitments, site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)
 
 **R11.4** The pilot is closed and unannounced. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)
 
@@ -1020,7 +1036,7 @@ This chapter fixes the order in which the network starts, the gates before it op
 
 **R11.6** Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)
 
-**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14), builders UNB is released from the reserve against judged bounties and then as matches (R9.8), a second reviewer group joins the bounty review (R8.24), and founder-judged reserve bounties end with the first phase (R8.13). No contract changes for it. (spec §49.1, §51.1 item 5; whitepaper §12, §18)
+**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14), builders UNB is released from the reserve as launch sponsorship on passed paid calls (R9.8), and sponsorship ends with its phase (R8.13). Nobody judges bounties at any point (R8.34). No contract changes for it. (spec §49.1, §51.1 item 5, §80; whitepaper §12, §18)
 
 ### 11.2 Opening gates
 
@@ -1056,9 +1072,7 @@ The token launched before (a) and (b) held. That MUST be disclosed as a risk; bo
 
 **R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §49.3, §50.3, §55.1, §70.1 item 9; whitepaper §12, §17)
 
-- sole judge of the reserve's bounties in the first phase (R8.14, R8.25);
 - holder of the team line (8%) and the treasury (5% and 10%), all locked at genesis (R9.12), and of up to 7% bought at launch (R9.4a);
-- judge of the work that releases builders UNB, since only reviewed reserve bounties release it at the full rate (R9.8);
 - operator of Unbrowse's core infrastructure beside the network: usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route. (spec §70.1 item 9, §76)
 
 **R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed. (spec §51.1 item 5)
@@ -1082,8 +1096,6 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `allocation.public_pool` | 67% | proposed | 2026-10-29 | spec §68.2 item 5 | public launch pool / open market: the rest of supply; in UNB's existing public UNB–USDC pool (pool.seeding) |
 | `allocation.airdrop` | 0% | launch | 2026-10-29 | spec §68.2 item 4 | no airdrop: a discretionary one was rejected because without a standard rule it would read as the team airdropping to itself |
 | `allocation.team_launch_buy_max` | 7% | launch | 2026-10-29 | spec §68.2 item 7 | most of supply the team intends to buy on the open market at launch; not an allocation; team-held, wallets disclosed, never counted as outside demand |
-| `allocation.builders_release` | 1 | proposed | 2026-10-28 | spec §49.1, §55.1 item 3, §65, §68.2 item 1 | indexer-seeding UNB released from the minting and rewards line to an indexer per UNB of reserve bounty reward paid for a route accepted under review; buyer-funded parts release none (they get only the match) |
-| `allocation.builders_after_phase1` | not set | open | 2026-10-28 | spec §55.3 | whether judged bounties funded from the indexer-seeding part continue after the first phase, judged with the second reviewer group |
 | `vesting.lock_short` | 3 months | launch | 2026-10-29 | spec §68.2 items 2-3 | lock on the team line and treasury tranche 1: nothing moves before this month, all of it may after |
 | `vesting.lock_long` | 6 months | launch | 2026-10-29 | spec §68.2 item 2 | lock on treasury tranche 2 |
 | `time.epoch` | 24 hours | launch | 2026-10-19 | spec §26 | one epoch; timing only |
@@ -1150,18 +1162,18 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `dht.nodes_per_identity` | 16 | proposed | 2026-10-28 | spec §53.1 items 1 and 5 | nodes, each with its own peer ID and position, one identity may run |
 | `dht.listing_sources` | 2 | client | 2026-10-28 | spec §53.1 item 2 | providers of distinct identities a seeker fetches a site's listings from |
 | `privacy.relay` | not set | open | 2026-10-28 | spec §51.3 | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) |
-| `bounty.builder` | 90% | proposed | 2026-10-27 | spec §42 | bounty payout: builder |
-| `bounty.burn` | 5% | proposed | 2026-10-27 | spec §42 | bounty payout: burned |
-| `bounty.platform` | 5% | proposed | 2026-10-27 | spec §42 | bounty payout: platform |
-| `bounty.match_max` | 5% | proposed | 2026-10-27 | spec §42.4 | reserve match, at most this share of the UNB the bounty bought |
-| `bounty.phase1` | 12 months | launch | 2026-10-28 | spec §49.1 item 6 | founder-posted, founder-judged reserve bounties run this long |
-| `bounty.phase1_reward` | 50,000 UNB | launch | 2026-10-28 | spec §49.1 item 6 | phase-1 reward per accepted route |
-| `bounty.phase1_daily` | 137,000 UNB | open | 2026-10-28 | spec §49.1 item 6, §68.3 | phase-1 reserve spend per day, at most; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3) |
-| `bounty.deposit` | 10% | launch | 2026-10-28 | spec §49.1 item 7, §63 | cost of a rejected submission, share of the bounty's reward, taken from the builder's next reserve reward and burned; nothing is posted up front (§63) |
-| `bounty.second_reviewers_by` | 12 months | launch | 2026-10-28 | spec §49.1 item 8 | a second reviewer group joins by this month |
-| `bounty.match_daily` | not set | open | 2026-10-27 | spec §42.3 | daily match budget |
-| `bounty.deadline_range` | not set | open | 2026-10-27 | spec §42.3 | bounty deadline range |
-| `bounty.minimum` | not set | open | 2026-10-27 | spec §42.3 | minimum bounty |
+| `bounty.builder` | 90% | proposed | 2026-10-27 | spec §42, §80 item 3 | commitment payout, in UNB with no swap: builder |
+| `bounty.burn` | 5% | proposed | 2026-10-27 | spec §42, §80 item 3 | commitment payout, in UNB with no swap: burned |
+| `bounty.platform` | 5% | proposed | 2026-10-27 | spec §42, §80 item 3 | commitment payout, in UNB with no swap: the platform |
+| `bounty.sponsor_builder` | 20% | proposed | 2026-11-02 | spec §80 item 2 | launch sponsorship to the builder of the route that answered a passed paid call on a new capability, as a share of the call price, paid in UNB from the reserve on top of the contributor share |
+| `bounty.sponsor_payer` | 10% | proposed | 2026-11-02 | spec §80 item 2 | launch sponsorship back to the payer of a passed paid call on a new capability, as a share of the call price, paid in UNB from the reserve |
+| `bounty.sponsor_rate` | not set | open | 2026-11-02 | spec §80.2 item 1 | how a call's USDC price becomes sponsorship UNB, and how a UNB commitment is valued against counted USDC volume (R8.30(b)); candidate: the rate the epoch's burnBatch swap paid (R4.6); R0.6 and R10.17 allow no conversion today, so this needs the owner and the constitution |
+| `bounty.release_multiple` | 2.5 | proposed | 2026-11-02 | spec §80 item 4 | a commitment is released when other agents' counted passed paid volume on its capability reaches this multiple of the commitment |
+| `bounty.sponsored_weight` | 25% | proposed | 2026-11-02 | spec §80 item 4 | weight of a sponsored call's price in the counted volume of R8.30 |
+| `bounty.phase1` | 12 months | launch | 2026-10-28 | spec §49.1 item 6, §80 item 2 | launch sponsorship runs this long |
+| `bounty.phase1_reward` | 50,000 UNB | launch | 2026-10-28 | spec §49.1 item 6, §80 item 2 | most launch sponsorship paid on one capability, builders and payers together (was the phase-1 reward per accepted route) |
+| `bounty.phase1_daily` | 137,000 UNB | open | 2026-10-28 | spec §49.1 item 6, §68.3, §80 item 2 | most launch sponsorship paid network-wide in one epoch; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3) |
+| `bounty.minimum` | 1,000 UNB | proposed | 2026-11-02 | spec §42.3, §80.3 | minimum commitment, and the unit commitments are posted in (any multiple of this) |
 | `fraud.reporter_share` | 25% | proposed | 2026-10-31 | spec §73.1 item 6 | share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32) |
 | `fraud.mark_epochs` | 90 epochs | proposed | 2026-10-31 | spec §73.1 item 8 | how long a wallet whose stake backed a route proven fraudulent stays marked; while marked, its pool earnings on every route are burned when collected (R6.33) |
 | `fraud.backing_cap` | 10 | proposed | 2026-10-31 | spec §73.5 item 1 | most a fraud proof takes from backers' stake, in all, as a multiple of the fraudster's own forfeited bond; a fraudster with nothing filled burns no one else's stake (R6.31) |
@@ -1207,7 +1219,6 @@ Parameters and the Lean definitions and theorems in `formal/` that use them.
 | `allocation.treasury_2` | `UnbLaunch.treasury2_release_bounds` |
 | `allocation.team` | `UnbLaunch.team_release_bounds`, `UnbLaunch.launch_schedule_values` |
 | `allocation.public_pool` | `UnbLaunch.allocation_sums` |
-| `allocation.builders_release` | `UnbLaunch.demandRelease` |
 | `vesting.lock_short` | `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.locked_releases_nothing` |
 | `vesting.lock_long` | `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.locked_releases_nothing` |
 | `fees.contributor` | `Unb.split_conserves` |
@@ -1225,7 +1236,10 @@ Parameters and the Lean definitions and theorems in `formal/` that use them.
 | `route_pool.check_every` | `UnbVerify.lapsed_earns_nothing` |
 | `liveness.penalty_cap` | `UnbLaunch.penalty`, `UnbLaunch.penalty_le`, `UnbLaunch.downEpochs`, `UnbLaunch.down_month` |
 | `liveness.detection_lag` | `UnbLaunch.downEpochs`, `UnbLaunch.down_month` |
-| `bounty.match_max` | `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses` |
+| `bounty.sponsor_builder` | `Unb.sponsored_wash_bound`, `Unb.sponsor_le_site` |
+| `bounty.sponsor_payer` | `Unb.sponsored_wash_bound`, `Unb.sponsor_le_site` |
+| `bounty.release_multiple` | `Unb.commit_release_loses` |
+| `bounty.sponsored_weight` | `Unb.commit_release_loses` |
 | `bounty.phase1_daily` | `UnbLaunch.reserve_day_le_budget` |
 | `fraud.reporter_share` | `UnbVerify.self_report_loses` |
 | `fraud.mark_epochs` | `UnbVerify.marked_collects_nothing` |
@@ -1244,7 +1258,6 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 
 | Parameter | What it is | Decided in |
 |---|---|---|
-| `allocation.builders_after_phase1` | whether judged bounties funded from the indexer-seeding part continue after the first phase, judged with the second reviewer group | spec §55.3 |
 | `fees.suggested_detail` | the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides | spec §77 |
 | `rating.rebuttal_window` | window for the shape-hash rebuttal (the simulation used 6 hours) | spec §47.1 item 4 |
 | `rating.escalation_start` | starting escalation bond for a re-run | spec §47.1 item 6 |
@@ -1256,10 +1269,8 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `bond.resize` | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides | spec §51.3 |
 | `liveness.reports` | who reports that an entry served nothing, and how many payers' reports it takes | spec §51.3 |
 | `privacy.relay` | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) | spec §51.3 |
-| `bounty.phase1_daily` | phase-1 reserve spend per day, at most; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3) (candidate: 137,000 UNB) | spec §49.1 item 6, §68.3 |
-| `bounty.match_daily` | daily match budget | spec §42.3 |
-| `bounty.deadline_range` | bounty deadline range | spec §42.3 |
-| `bounty.minimum` | minimum bounty | spec §42.3 |
+| `bounty.sponsor_rate` | how a call's USDC price becomes sponsorship UNB, and how a UNB commitment is valued against counted USDC volume (R8.30(b)); candidate: the rate the epoch's burnBatch swap paid (R4.6); R0.6 and R10.17 allow no conversion today, so this needs the owner and the constitution | spec §80.2 item 1 |
+| `bounty.phase1_daily` | most launch sponsorship paid network-wide in one epoch; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3) (candidate: 137,000 UNB) | spec §49.1 item 6, §68.3, §80 item 2 |
 | `fraud.detector` | the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36) | spec §73.7 item 3 |
 | `fraud.proof_system` | the zero-knowledge proof system whose verifier contract checks a leak proof without the credential being revealed (R6.15(b)) | spec §73.7 item 4 |
 | `pool.seed_lock` | how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down | spec §49.1a, §65.5, §68.4 |
@@ -1286,6 +1297,13 @@ Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has 
 - How UNB's genesis supply is held today against the lines of R9.3, and in which wallets; disclosed before the opening (R11.6).
 - The pilot's length (`launch.pilot_length`), and whether it runs on testnet before mainnet (R11.3).
 - The trade tax's relation to the pool fee; Unbrowse's own liquidity (`pool.own_lp`); the reserve-derived caps (spec §68.3, §68.4).
+
+### C.6 Capability bounties (spec §80.2)
+
+- The sponsorship rate (`bounty.sponsor_rate`), against R0.6, R10.9 and R10.17 (R8.28).
+- How a task is identified, so two listings name one capability (R8.26).
+- Commitments released by fake volume on a site the attacker owns (R8.36, informative).
+- Builders UNB left when the sponsorship phase ends.
 
 ## Annex D. Documents
 
