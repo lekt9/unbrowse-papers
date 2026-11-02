@@ -5,7 +5,6 @@
 | Symbol | Meaning |
 |---|---|
 | `B_t` | The bond price at the close of epoch `t`, in UNB. |
-| `F` | The floor, {{bond.floor}} per wallet. |
 | `α` | The reaction parameter, {{bond.alpha}}. |
 | `n_t`, `f_t` | Bonds posted in epoch `t`; fraud proofs accepted in epoch `t`. |
 | `J_t` | Join pressure: `J_t = n_t + w_f·f_t`, with `w_f` = {{bond.fraud_weight}}. |
@@ -28,15 +27,15 @@
 
 ### 6.2 The price rule
 
-**R6.4** The bond opens at {{bond.open}}. At the close of each epoch the price is `B_t = max(F, B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t))`, and it never falls more than {{bond.max_daily_fall}} below `B_{t−1}` in one epoch: `B_t ≥ B_{t−1}·(1 − φ)` with `φ` = {{bond.max_daily_fall}}. The price never goes below `F`. *(contract)* (spec §33.2, §48.1, §49.1; whitepaper A18; `UnbLaunch.closePrice_ge_floor`, `UnbLaunch.closePrice_fall_le`, `UnbLaunch.bondNext_fall_le_alpha`, `UnbLaunch.closePrice_eq_formula`)
+**R6.4** The bond price is competitive: it has no fixed opening price or floor (`bond.open`, `bond.floor` and `bond.resize` retired). At the close of each epoch the price is `B_t = B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t)`, falling at most {{bond.max_daily_fall}} below `B_{t−1}` in one epoch: `B_t ≥ B_{t−1}·(1 − φ)` with `φ` = {{bond.max_daily_fall}}. *(contract)* (spec §33.2, §48.1, §49.1; whitepaper A18; `UnbLaunch.closePrice_fall_le`, `UnbLaunch.bondNext_fall_le_alpha`, `UnbLaunch.closePrice_eq_formula`)
 
-**R6.5** Within an epoch, each join pays the formula of R6.4 evaluated with `n` = joins so far in the epoch and `f` = frauds proven so far, and never less than the epoch's opening price `B_{t−1}`. More joins or more frauds in the epoch never lower the price a join pays. *(contract)* (spec §33.2; whitepaper §9, A18; `UnbLaunch.joinPrice_ge_floor`, `UnbLaunch.joinPrice_ge_open`, `UnbLaunch.joinPrice_mono_joins`, `UnbLaunch.joinPrice_mono_frauds`, `UnbLaunch.bondNext_mono`)
+**R6.5** Within an epoch, each join pays the formula of R6.4 evaluated with `n` = joins so far in the epoch and `f` = frauds proven so far, and never less than the epoch's opening price `B_{t−1}`. More joins or more frauds in the epoch never lower the price a join pays. *(contract)* (spec §33.2; whitepaper §9, A18; `UnbLaunch.joinPrice_ge_open`, `UnbLaunch.joinPrice_mono_joins`, `UnbLaunch.joinPrice_mono_frauds`, `UnbLaunch.bondNext_mono`)
 
 **R6.6** Each fraud proof accepted in an epoch counts as {{bond.fraud_weight}} joins in `J_t`. *(contract)* (spec §33.2; whitepaper A18; `Unb.fraud_raises_pressure`, `UnbLaunch.closePrice_mono_frauds`)
 
 **R6.7** The contract computes the rule in integers, in UNB's smallest unit (UNB decimals: {{supply.decimals}}), with `α` and the daily fall as fixed-point constants. With `α` no greater than the fall limit, the fall clamp never binds and the close is the formula. *(contract)* (whitepaper A18; `UnbLaunch.closePrice_eq_formula`)
 
-**R6.20** The opening price and the floor were sized for seat capture. With no seats, the bond prices fake identities, listing spam and fraud only. Whether to re-size it is OPEN (owner) (`bond.resize`: {{bond.resize}}); the values of R6.4 stand until then. (spec §51.1 item 4, §51.3)
+**R6.20** Retired (owner, 2 November 2026): the opening price and the floor were sized for seat capture. With no seats the bond is competitive and has no fixed size (`bond.open`, `bond.floor` and `bond.resize` retired); R6.4 stands without a fixed floor or opening price. (spec §51.1 item 4, §51.3)
 
 *Informative.* Organic joins are expected below the minimum mean of {{bond.min_mean_joins}} a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).
 

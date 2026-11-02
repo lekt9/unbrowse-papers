@@ -87,8 +87,6 @@ link_recall_min = { v = 0.5, unit = "share", status = "proposed", since = "2026-
 evidence_cap = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "A8", desc = "cap on an entry's weighted uses in its pass rate (the simulation used 10)" }
 
 [bond]
-open        = { v = 250_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 3", desc = "entry bond's opening price" }
-floor       = { v = 50_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 3", calc = "capacity.bond_floor_usd", calc_note = "historical: read only by calc proposal B1 (Draft 58, bond in dollars); limits are in UNB since §48.1 and no current question reads it", lean = ["UnbLaunch.joinPrice_ge_floor", "UnbLaunch.closePrice_ge_floor"], desc = "entry bond's floor, per wallet" }
 alpha       = { v = 0.125, unit = "ratio", status = "launch", since = "2026-10-24", src = "§33.2", calc = "capacity.bond_alpha", lean = ["UnbLaunch.bondNext_fall_le_alpha"], desc = "α: price reaction to the join rate" }
 max_daily_fall = { v = 0.125, unit = "share", status = "launch", since = "2026-10-24", src = "§33.2", lean = ["UnbLaunch.closePrice_fall_le"], desc = "most the bond price can fall in one epoch" }
 join_window = { v = 30, unit = "epochs", status = "launch", since = "2026-10-24", src = "§33.2", desc = "epochs in the mean join rate J̄" }
@@ -96,7 +94,6 @@ min_mean_joins = { v = 20, unit = "count", status = "launch", since = "2026-10-2
 fraud_weight = { v = 10, unit = "count", status = "launch", since = "2026-10-24", src = "A18", lean = ["UnbLaunch.closePrice_mono_frauds"], desc = "each proven fraud counts as this many joins" }
 withheld_share = { v = 0.50, unit = "share", status = "constant", since = "2026-10-26", src = "§38.3", calc = "pledge.withheld_share", lean = ["Unb.withhold_pays_at_least_half"], desc = "share of each USDC claim withheld into the bond while short" }
 per_wallet  = { v = 1, unit = "count", status = "constant", since = "2026-10-24", src = "§33", desc = "bonds per wallet, covering all its keys and nodes" }
-resize      = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§51.3", desc = "whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides" }
 
 [route_pool]
 entry_share = { v = 0.70, unit = "share", status = "proposed", since = "2026-10-31", src = "§71.1 item 3", lean = ["UnbPool.pool_split_conserves", "UnbPool.entry_share_at_least"], desc = "share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)" }
