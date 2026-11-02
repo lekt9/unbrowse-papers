@@ -34,6 +34,17 @@ flowchart LR
 
 * **Free failures within a 25% cap:** If a fetched route fails your client's mechanical check, **you pay nothing** and nobody earns anything, as long as your failures stay under **25%** of your paid calls (or up to **5 free failures** before your 20th paid call).
 
+### Skill calls and execute prices
+
+Two more things cost money, and each is priced by whoever made it:
+
+| Payment | Who sets the price | When it's paid | The split |
+| --- | --- | --- | --- |
+| **A skill call** | The skill's author | Only when an agent fetches the skill's workflow definition — a route used without a skill pays nothing for one | **90%** author · **5%** platform · **≥ 5% burned**; nothing to website escrow, serving nodes or a route pool |
+| **An execute price** | The site itself, after proving its domain (DNSSEC) with `setSitePolicy` | When an agent runs a route the site has opted in to paid execution | **90%** site, paid directly with no escrow · **5%** platform · **≥ 5%** burned |
+
+A skill is a listing that names no site. Listing a recipe that calls a website as a "skill" — to skip the website's 30% — is provable fraud and forfeits the author's bond (see below).
+
 ---
 
 ## Proportion-based bonding on routes

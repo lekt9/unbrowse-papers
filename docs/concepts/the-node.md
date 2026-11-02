@@ -23,6 +23,7 @@ flowchart TB
 | **Agents (Callers)** | Point Claude, Cursor, or custom code at `127.0.0.1:7788` to read/act on websites. | Pay **one fee in USDC** when first fetching a route version; every call after to that version is **$0**. |
 | **Contributors (Builders & Seeders)** | Learn routes while browsing and serve recipes to peers over the hash table. | Earn **55%** of each route fee (`38.5%` to the serving entry, `16.5%` to the route's verifier pool) + **5%** for serving the bytes. |
 | **Websites** | Own the domain whose internal API a route calls. | Earn **30%** of every route fee in USDC, held in on-chain escrow until the domain claims it via DNSSEC. |
+| **Verifiers** | Stake UNB from their bond on routes they vouch for, and keep checking them with paid fetches. | Earn a proportional share of the route's **16.5%** verifier pool while their checks stay live. |
 
 ---
 
@@ -39,6 +40,7 @@ Every passed route fetch is split in USDC by the immutable settlement contract:
 | **5%** | **UNB buy-and-burn** | Swaps USDC for UNB and burns it — the one share no self-payer can ever recover. |
 | **5%** | **Platform** | Funds the open-source node, browser engine, and contracts. |
 
+Skills and execute prices pay differently: a skill call — paid only when an agent fetches the skill's workflow definition — and a site's opt-in execute price both split **90%** to the author or site, **5%** to the platform and **≥ 5%** to the burn, with nothing to escrow, seeders or verifier pools. Failed calls stay free under the same 25% cap.
 ---
 
 ## One wallet identity across all your machines
