@@ -12,12 +12,11 @@
 | Verifier | any wallet with stake on a route that it serves or checks (R6.27) | stakes bond on a route and keeps checking it with paid fetches | the route's pool, pro rata to counted stake (R6.26) |
 | Delegator | any address | delegates UNB to a bonded wallet (R6.30) and shares its forfeits | `1 − κ` of that wallet's pool earnings, pro rata to delegated UNB |
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
-| Relayer | anyone | submits signed protocol writes and pays their gas | gas at cost plus a margin |
 | Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, judges the first phase of reserve bounties | as any wallet, for work it does |
 | Rewards reserve | the minting and rewards allocation, in the utility contract | pays bounty rewards and builders releases, posts listing roots | nothing |
 | Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
 
-**R1.1** Contributor, skill author, server, relayer and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
+**R1.1** Contributor, skill author, server and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
 
 **R1.2** A payer pays detail fees, skill calls and execute prices from its own USDC deposit by vouchers (R3.13). A wallet that only pays posts no bond. (spec §33.2, §41.1)
 
@@ -29,7 +28,7 @@
 
 **R1.6** An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). An ordinary node finds listings by site through the hash table (R7.21) and does not hold the whole registry; index nodes serve intents that name no site. *(client)* (whitepaper §10; spec §25.3, §53.1 item 3)
 
-**R1.7** Anyone may relay. A relayer submits a writer's EIP-712-signed protocol write, pays the gas in USDC, and is reimbursed by the contract in USDC at gas cost plus the relayer margin `m` ({{relay.margin}}), from the writer's deposit or from the payout of the writer's claim batch: `W = g·(1 + m)`. No price feed enters `W` and nothing is burned. A write not signed by the writer, with a reused nonce, or without the funds to pay for it is refused, and of two relayers submitting one write only one is paid. The margin is proposed (spec §63). *(contract)* (whitepaper §17, A18; spec §24, §41.1; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
+**R1.7** Removed (owner, 2 November 2026; spec §79). It let anyone relay a writer's signed write for its gas plus a margin. There is no relayer: every write is sent by the wallet that makes it, paying its own gas in USDC on Arc (spec §76). The one repayment left is the `burnBatch` caller's (R4.6, `fees.batch_margin`). `Unb.write_fee_covers_gas` and `Unb.relayer_margin` are kept as history.
 
 **R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line ({{allocation.team}} of supply) and the treasury ({{allocation.treasury_1}} and {{allocation.treasury_2}}), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). The founder posts and judges the reserve's bounties in their first phase ({{bounty.phase1}}). It holds no builders UNB and makes no call to release it: the utility contract releases it with each recorded payout (R9.8). On the network it lists, serves and pays under the same rules as any wallet. (spec §49.1, §51.1 item 5, §68.2; whitepaper §17)
 
@@ -101,7 +100,7 @@
 
 **R1.35** A node is used in three steps, each taken only when its owner wants it:
 - **Local, with no account.** The node learns routes from its owner's own browsing (R2.8), and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine, and no wallet, USDC or UNB is needed.
-- **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet, or brings a wallet, and the app registers its identity (R1.13). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31). Every write is paid by the wallet that makes it, in USDC, or through a relayer it reimburses (R1.7); a wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14). Routes learned before sign-in stay local (R2.8). From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them, with no switch. The bond needs nothing up front: it fills from withheld payouts (R6.8), and before the first payout the app says that part of each payout becomes UNB in the bond until the bond is full. Otherwise UNB never appears.
+- **Signed in, to use the network.** The owner signs in with an email or Google account through an embedded wallet, or brings a wallet, and the app registers its identity (R1.13). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31). Every write is paid by the wallet that makes it, in USDC (spec §79); a wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14). Routes learned before sign-in stay local (R2.8). From sign-in on, the owner's routes are listed by default and earn USDC when other agents use them, with no switch. The bond needs nothing up front: it fills from withheld payouts (R6.8), and before the first payout the app says that part of each payout becomes UNB in the bond until the bond is full. Otherwise UNB never appears.
 - **Verifying, switched on.** "Earn from routes I use" turns on verifying by use (R6.35). It is the one switch, because it is the step that puts stake at risk (R6.31).
 
 *(client)* (spec §75.1 items 1 and 2, §75.3)

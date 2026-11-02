@@ -22,7 +22,7 @@
 
 ### 4.2 The burn
 
-**R4.6** The burn share is paid in USDC into the contract's burn buffer at claim time. Once per epoch anyone MAY call `burnBatch`, which swaps the buffer for UNB through the routed pool, at most {{fees.burn_batch_max_share}} of the pool's USDC reserve at a time, and burns the UNB. What the cap leaves stays in the buffer for the next epoch. The caller is reimbursed from the buffer at gas plus the relayer margin (R1.7). The swap pays the pool fee ({{pool.fee}} at launch). The burn pays no one; no share is paid for holding UNB. Batching was chosen over a swap at each claim because it is cheaper: one swap an epoch, less gas and less price impact per swap, and a swap that can't run waits in the buffer. *(contract)* (spec §41.1, §47.2, §63, §70.1 item 5; whitepaper §11)
+**R4.6** The burn share is paid in USDC into the contract's burn buffer at claim time. Once per epoch anyone MAY call `burnBatch`, which swaps the buffer for UNB through the routed pool, at most {{fees.burn_batch_max_share}} of the pool's USDC reserve at a time, and burns the UNB. What the cap leaves stays in the buffer for the next epoch. The caller is reimbursed from the buffer at gas plus the batch margin ({{fees.batch_margin}}, spec §79). The swap pays the pool fee ({{pool.fee}} at launch). The burn pays no one; no share is paid for holding UNB. Batching was chosen over a swap at each claim because it is cheaper: one swap an epoch, less gas and less price impact per swap, and a swap that can't run waits in the buffer. *(contract)* (spec §41.1, §47.2, §63, §70.1 item 5; whitepaper §11)
 
 **R4.7** The burn is a buyback funded from fees and is disclosed as one. (spec §41.1)
 
@@ -68,7 +68,7 @@
 
 **R4.23** Skill and execute lines follow the same cap: within it a failed line pays nothing; beyond it, it pays as a passed line. *(contract)* (spec §70.1 item 2)
 
-**R4.24** A payer over the cap is still served at the listed price and pays every failed line in full until paid lines bring it back within the cap. The cap is never a ban. A payer pays by voucher, or by an authorisation at fetch (R4.30). *(contract)* (spec §54.1, §70.1 item 2)
+**R4.24** A payer over the cap is still served at the listed price and pays every failed line in full until paid lines bring it back within the cap. The cap is never a ban. A payer pays by voucher. *(contract)* (spec §54.1, §70.1 item 2)
 
 **R4.25** Paying for more lines never takes free failures away, and what a payer avoids by marking lines failed is bounded: `f_j·p ≤ ρ·max(n_j, N)·p`. At `ρ` = {{refund.max_fail_rate}} and `N` = {{refund.min_lines:n}}, nobody fails for free more than a share `ρ` of its lines once it has `N`, and a fresh payer at most `ρ·N` times. *(contract)* (`UnbLaunch.passed_lines_keep_free`, `UnbLaunch.free_failures_bounded`)
 
@@ -80,7 +80,7 @@
 
 **R4.27** A server or contributor that applies the gate MAY decline to serve a payer whose estimated false-fail rate is above `τ` = {{refund.false_fail_gate}}, or that has misreported a canary within the suspension period (`rating.canary_penalty`: {{rating.canary_penalty}}). `τ` is a {{refund.false_fail_gate:status}} default. The suspension after a canary misreport is OPEN (owner). *(client)* (spec §47.1 items two and three, §70.1 item 2; Annex B)
 
-**R4.28** A server that applies the gate MAY instead serve such a payer only against an authorisation at fetch (R4.30), which can't be marked failed. *(client)* (spec §47.1 item three, §54.2, §70.1 item 2)
+**R4.28** Removed (owner, 2 November 2026; spec §79). It let a server serve a payer over the gate only against a pay-on-fetch authorisation, which could not be marked failed. With no pay on fetch, a server that applies the gate declines (R4.27) or serves at the listed price.
 
 **R4.29** The gate is not in the contract. The contract keeps only the cap `ρ` as a backstop: beyond it a failed line pays in full whatever the estimate, and the gate never grants free failures the contract would not. *(contract)* (spec §47.1 item three; `UnbLaunch.fail_backstop_whatever_estimate`, `UnbLaunch.fail_gate_within_cap`, `UnbLaunch.fail_over_tau_pays`)
 
@@ -90,8 +90,8 @@
 
 *Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.
 
-### 4.8 Pay on fetch
+### 4.8 No pay on fetch
 
-**R4.30** A payer MAY pay a line at the moment of fetch with a USDC EIP-3009 `receiveWithAuthorization` it signs from its wallet, naming the Settlement contract as payee and the line's price as value. The serving node submits the authorisation with the line through `payOnFetch`. The contract pulls the USDC, pays the line at once in full under this chapter's split, and counts it in the payer's record as a paid line that can't be marked failed. The authorisation's nonce commits to the entry's content identifier, the payer, the server and a per-fetch value, so it pays for one fetch, and its `validBefore` is at most {{fees.fetch_authorisation}} after signing. The payer needs no deposit. *(contract)* (spec §54.1 item 2)
+**R4.30** Removed (owner, 2 November 2026; spec §79). It let a payer pay a line at the moment of fetch with a USDC EIP-3009 `receiveWithAuthorization`, submitted by the serving node through `payOnFetch`, needing no deposit. A payer pays only by voucher against a deposit (R1.2, R3.13), and a payer with no deposit funds one (R1.29).
 
 **R4.31** The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status `402` and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)

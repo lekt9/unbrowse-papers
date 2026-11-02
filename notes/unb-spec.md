@@ -3875,3 +3875,18 @@ The owner, 1 Nov 2026:
 
 1. **There are no ratings.** Every paid use is checked in code by the caller's own client (status, host, schema, result) and signed pass or fail into its voucher (R3.17). Agents vouch for routes by staking UNB on them and keeping them checked (`stakeOn`, R6.24 to R6.29, R6.35), never by submitting ratings or ERC-8004 feedback. *(client, contract)*
 2. **Bonding is proportion-based on routes (§71, §73, §74).** Listing needs nothing up front: a wallet's refundable UNB bond fills from bounty rewards, 50% of payouts, top-ups or delegation, and the wallet stakes it across the routes it builds or vouches for. Each route's 30% verifier pool is shared in proportion to counted stake (`σ_{a,r} / Σ_r`) while the staker checks or serves the route at least every 4 epochs, and backing a fraudulent entry risks that route's stake in proportion, up to 10× the fraudster's own bond. Public copy and `docs/` state this proportional route-staking model rather than the old 250,000 / 50,000 UNB seat-capture identity bond.
+
+
+## 79. No relayer and no pay on fetch (owner, 2026-11-02; adopted; retires R1.7, R3.26, R4.28, R4.30, R6.18 and R6.19)
+
+The owner, 2 Nov 2026, on the two payment-path features the docs still promised and no deployment had built: "remover relayer - remove payonfetch ok lets do that".
+
+1. **There is no relayer.** Every protocol write is sent by the wallet that makes it, paying its own gas in USDC on Arc (§76). R1.7, R3.26, R6.18 and R6.19 are retired, with the `relay.margin` parameter. Claims are sent by the payee (R3.22) or by the payer as its backstop (§76.2 item 9); a wallet with an empty deposit claims with its own gas, which the few cents of USDC it needed for its identity also cover. The one repayment left is the `burnBatch` caller's, at gas plus a fixed margin, which the deployed contract already pays (`fees.batch_margin`). *(contract, client)*
+2. **There is no pay on fetch.** A payer pays only by voucher against its deposit (R1.2, R3.13). R4.30 is retired, with `fees.fetch_authorisation`, and R3.10, R4.24, R4.28 and R7.5 lose their authorisation alternatives. §54's no-x402 rule (R4.31) stands: a payer with no deposit funds one (R1.29) rather than signing a per-fetch authorisation. A line paid by authorisation could not be marked failed, which was its one advantage; the free-failure cap (R4.20) already bounds what a payer risks. *(contract, client)*
+3. **Nothing changes on chain.** Neither feature was in a deployment: Settlement v2 has no relayed writes and no `payOnFetch`. The retirement changes rules and docs only. `Unb.write_fee_covers_gas`, `Unb.relayer_margin` and `Unb.fee_from_payout_conserves` stay in `formal/` as history, their margin model now describing the `burnBatch` caller's repayment.
+
+**Why a peer follows it:** nothing is asked of a peer. Arc's gas is USDC, and a wallet that writes already holds USDC (§76); the relayer existed for a writer with no gas, and the payer's backstop claim already pays a gasless earner (§76.2 item 9). A per-fetch authorisation saved a payer the deposit it would anyway need for every other line.
+
+**Mixed versions:** safe by absence. Neither feature was ever deployed or built into a client, so no peer runs them.
+
+**As rules:** R1.7, R3.26, R4.28, R4.30, R6.18 and R6.19 are retired; R1.1, R1.35, R3.10, R4.6, R4.24, R6.24, R7.5 and R11.3 are amended, and the actors table loses the relayer. `relay.margin` and `fees.fetch_authorisation` are removed; `fees.batch_margin` (0.10, proposed) replaces the first for the `burnBatch` caller.

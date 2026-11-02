@@ -74,11 +74,11 @@
 
 **R6.17** Only a fraud proof forfeits a bond or any part of it: the fraudster's bond (R6.16) and the stake that backed its entry (R6.31). A vote may only release what a proof froze (R6.34), and never forfeits or marks anyone. Wrong data, silence and overselling are handled by ratings (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). This rule is permanent (constitution). *(contract)* (spec §27.1, §38.4, §51.1 item 3, §73.1 item 6, §73.5 item 6; whitepaper §7; `UnbVerify.fraud_burn_conserves`, `UnbVerify.vote_never_convicts`)
 
-### 6.6 Relayed writes
+### 6.6 Relayed writes (removed)
 
-**R6.18** Posting, topping up and leaving a bond, and claim batches, are protocol writes and MAY be relayed under R1.7. The relayer is reimbursed in USDC at gas plus the relayer margin ({{relay.margin}}); no price enters the write fee. *(contract)* (spec §24.3, §41; whitepaper A18; `Unb.write_fee_covers_gas`, `Unb.relayer_margin`)
+**R6.18** Removed (owner, 2 November 2026; spec §79). Bond writes and claim batches were relayable under R1.7 for gas plus a margin. There is no relayer: the sender of a write pays its own gas in USDC (spec §76). `Unb.write_fee_covers_gas` and `Unb.relayer_margin` are kept as history.
 
-**R6.19** The write fees for a claim batch come out of that batch's payout; what the payout does not cover waits for the next batch. A wallet with an empty deposit can therefore claim, and its first batch pays its first write fees. *(contract)* (whitepaper §10, A18; `Unb.fee_from_payout_conserves`)
+**R6.19** Removed (owner, 2 November 2026; spec §79). It paid a claim batch's write fees out of its payout, so a wallet with an empty deposit could claim through a relayer. There is no relayer and no write fee; a payee with no gas is paid by the payer's backstop claim (R3.22). `Unb.fee_from_payout_conserves` is kept as history.
 
 ### 6.7 A moved identity
 
@@ -94,7 +94,7 @@ Clients check the owner before ranking an entry. Changing the identity's agent w
 
 ### 6.8 Stake on routes and the route pool
 
-**R6.24** A wallet MAY assign parts of its filled bond `S_a`, own and delegated (R6.30), to any route, whether or not it has an entry there, with `stakeOn(route, amount)`, so that `Σ_r σ_{a,r} ≤ S_a`. It takes them back with `unstakeFrom(route, amount)`. Stake taken off a route cools for {{claims.unbond}}: it earns nothing, a fraud on that route committed while the stake was there still reaches it (R6.31), and after it the stake is free to assign again. Moves between routes therefore wait out the cooling. Leaving the bond waits for {{claims.unbond}} (R6.14). Unassigned bond earns nothing. Assigned stake stays part of the bond: a fraud proof against the wallet forfeits it with the rest (R6.16) and sets every `σ_{a,r}` to zero. Both writes are protocol writes and MAY be relayed (R6.18). *(contract)* (spec §71.1 item 2, §73.1 items 2 and 7, §73.5 item 7; `UnbPool.forfeit_takes_route_stake`, `UnbVerify.backing_loss_bounded`)
+**R6.24** A wallet MAY assign parts of its filled bond `S_a`, own and delegated (R6.30), to any route, whether or not it has an entry there, with `stakeOn(route, amount)`, so that `Σ_r σ_{a,r} ≤ S_a`. It takes them back with `unstakeFrom(route, amount)`. Stake taken off a route cools for {{claims.unbond}}: it earns nothing, a fraud on that route committed while the stake was there still reaches it (R6.31), and after it the stake is free to assign again. Moves between routes therefore wait out the cooling. Leaving the bond waits for {{claims.unbond}} (R6.14). Unassigned bond earns nothing. Assigned stake stays part of the bond: a fraud proof against the wallet forfeits it with the rest (R6.16) and sets every `σ_{a,r}` to zero. Both writes are sent by the wallet itself (spec §79). *(contract)* (spec §71.1 item 2, §73.1 items 2 and 7, §73.5 item 7; `UnbPool.forfeit_takes_route_stake`, `UnbVerify.backing_loss_bounded`)
 
 **R6.25** For each claimed detail line that pays, a passed line or a failed one beyond the free-failure cap (R4.22), the contributor share `c` (R4.1) is split. `e = ⌊φ_e·c⌋`, with `φ_e` = {{route_pool.entry_share}}, is paid to the contributor credited for the entry that served the line (R2.18), and `c − e` is added to the pool of the line's route. If no counted stake is on the route when the line is claimed, the entry's wallet is paid all of `c`. A failed line within the free-failure cap pays neither (R4.22). The other shares of R4.1 are unchanged. *(contract)* (spec §71.1 item 3; `UnbPool.pool_split_conserves`, `UnbPool.entry_share_at_least`, `UnbPool.no_stake_all_to_entry`)
 

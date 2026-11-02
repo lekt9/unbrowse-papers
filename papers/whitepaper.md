@@ -329,7 +329,7 @@ Each mechanism, the problem it answers, why this design beat the obvious alterna
 | The constitution | Whoever controls the rules can change them later | Permanent rules, no admin keys, exit by fork | Argument; immutability makes bugs cost a redeploy | R10.1–R10.17 |
 | Money in the contract, picks in the client | Peers run old or modified clients | Money rules hold for every peer; picking what works is in each caller's interest | Argument; mixed versions not simulated | R5.21 |
 | Local first; sign in to use and earn; switch on to verify | Crypto before value deters people, and keys and identities are friction | Use starts with no account and nothing leaving the machine; sign-in brings a wallet holding USDC alone, with its ERC-8004 identity registered automatically and any spending key hidden; routes list and earn by default from sign-in; verifying is the one switch | Argument. Arc support for embedded wallets is still to be checked | §75, R2.8 |
-| Relays; no sponsor or faucet | A first-gas subsidy adds a sign-up step and a wait, and grants get farmed | Every write is paid by its writer in USDC, Arc's gas; anyone may relay for gas plus {{relay.margin}}; an earner needs a few cents once; listing needs no gas | Audit: the sponsor saved a payer about $0.03 and added a wait | R1.7, §76 |
+| No sponsor or faucet | A first-gas subsidy adds a sign-up step and a wait, and grants get farmed | Every write is paid by its writer in USDC, Arc's gas; an earner needs a few cents once; listing needs no gas | Audit: the sponsor saved a payer about $0.03 and added a wait | §76 |
 
 **Table G1.** Design rationale. The docs page `docs/concepts/design-rationale.md` gives the same table for users.
 
