@@ -51,7 +51,7 @@ The cap is Ostrom's clear boundary [5]: no record is needed, yet a fresh identit
 
 ## 6. Bounties
 
-A bounty pays for a route before it exists. A caller no entry answers posts a **part**: the intent, an amount in USDC held in escrow, and a deadline. It pays when its funder first fetches an entry listed after it, pass or fail, so the funder can't take the work and mark it failed, and it pays the earliest listing, so a copy takes nothing. The contract swaps the USDC for UNB in the pool and splits it: {{bounty.builder}} to the builder, whose bond fills first, {{bounty.platform}} to the platform, and the rest, at least {{bounty.burn}}, burned. A part unpaid at its deadline is refunded in USDC.
+A bounty pays for a route before it exists. A caller no entry answers posts a **bounty**: the intent and an amount in UNB held in escrow. Bounties have no deadline and never expire; a funder may withdraw an unclaimed bounty before a release is due. A bounty is awarded to the first qualifying builder, and if that builder's route later fails the next qualifying builder may claim it. The contract splits the bounty in UNB: {{bounty.builder}} to the builder, whose bond fills first, {{bounty.platform}} to the platform, and the rest, at least {{bounty.burn}}, burned. There is no USDC-to-UNB swap.
 
 **The match.** After the first year (§7) the reserve adds to each paid part at most {{bounty.match_max}} of the UNB it bought, under a daily budget not yet set. A funder that is also the builder still loses the burn share and the pool fee, so a match up to the burn share keeps self-funding a loss (`Unb.bounty_self_funding_loses`); above it, self-funding pays (`Unb.bounty_match_over_burn_profits`).
 
