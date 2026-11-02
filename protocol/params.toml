@@ -129,19 +129,18 @@ listing_sources = { v = 2, unit = "count", status = "client", since = "2026-10-2
 relay = { v = "not set", unit = "text", status = "open", since = "2026-10-28", src = "§51.3", desc = "how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between)" }
 
 [bounty]
-builder     = { v = 0.90, unit = "share", status = "proposed", since = "2026-10-27", src = "§42, §80 item 3", desc = "commitment payout, of the UNB bought: builder" }
-burn        = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-27", src = "§42, §80 item 3", desc = "commitment payout, of the UNB bought: burned" }
-platform    = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-27", src = "§42, §80 item 3", desc = "commitment payout, of the UNB bought: developers (the platform)" }
+builder     = { v = 0.90, unit = "share", status = "proposed", since = "2026-10-27", src = "§42, §80 item 3", desc = "commitment payout, in UNB with no swap: builder" }
+burn        = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-27", src = "§42, §80 item 3", desc = "commitment payout, in UNB with no swap: burned" }
+platform    = { v = 0.05, unit = "share", status = "proposed", since = "2026-10-27", src = "§42, §80 item 3", desc = "commitment payout, in UNB with no swap: the platform" }
 sponsor_builder = { v = 0.20, unit = "share", status = "proposed", since = "2026-11-02", src = "§80 item 2", lean = ["Unb.sponsored_wash_bound", "Unb.sponsor_le_site"], desc = "launch sponsorship to the builder of the route that answered a passed paid call on a new capability, as a share of the call price, paid in UNB from the reserve on top of the contributor share" }
 sponsor_payer = { v = 0.10, unit = "share", status = "proposed", since = "2026-11-02", src = "§80 item 2", lean = ["Unb.sponsored_wash_bound", "Unb.sponsor_le_site"], desc = "launch sponsorship back to the payer of a passed paid call on a new capability, as a share of the call price, paid in UNB from the reserve" }
-sponsor_rate = { v = "not set", unit = "text", status = "open", since = "2026-11-02", src = "§80.2 item 1", desc = "how a call's USDC price becomes sponsorship UNB; candidate: the rate the epoch's burnBatch swap paid (R4.6); R0.6 and R10.17 allow no conversion today, so this needs the owner and the constitution" }
+sponsor_rate = { v = "not set", unit = "text", status = "open", since = "2026-11-02", src = "§80.2 item 1", desc = "how a call's USDC price becomes sponsorship UNB, and how a UNB commitment is valued against counted USDC volume (R8.30(b)); candidate: the rate the epoch's burnBatch swap paid (R4.6); R0.6 and R10.17 allow no conversion today, so this needs the owner and the constitution" }
 release_multiple = { v = 2.5, unit = "ratio", status = "proposed", since = "2026-11-02", src = "§80 item 4", lean = ["Unb.commit_release_loses"], desc = "a commitment is released when other agents' counted passed paid volume on its capability reaches this multiple of the commitment" }
 sponsored_weight = { v = 0.25, unit = "share", status = "proposed", since = "2026-11-02", src = "§80 item 4", lean = ["Unb.commit_release_loses"], desc = "weight of a sponsored call's price in the counted volume of R8.30" }
-phase1      = { v = 12, unit = "months", status = "launch", since = "2026-10-28", src = "§49.1 item 6, §80 item 2", desc = "launch sponsorship runs this long from token launch" }
+phase1      = { v = 12, unit = "months", status = "launch", since = "2026-10-28", src = "§49.1 item 6, §80 item 2", desc = "launch sponsorship runs this long" }
 phase1_reward = { v = 50_000, unit = "UNB", status = "launch", since = "2026-10-28", src = "§49.1 item 6, §80 item 2", desc = "most launch sponsorship paid on one capability, builders and payers together (was the phase-1 reward per accepted route)" }
 phase1_daily = { v = 137_000, unit = "UNB", status = "open", since = "2026-10-28", src = "§49.1 item 6, §68.3, §80 item 2", lean = ["UnbLaunch.reserve_day_le_budget"], desc = "most launch sponsorship paid network-wide in one epoch; set when the reserve was 20% (200M); old value kept, OPEN for the owner (§68.3)" }
-deadline_range = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3, §80 item 4", desc = "commitment deadline range" }
-minimum     = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§42.3, §80 item 4", desc = "minimum commitment" }
+minimum     = { v = 1_000, unit = "UNB", status = "proposed", since = "2026-11-02", src = "§42.3, §80.3", desc = "minimum commitment, and the unit commitments are posted in (any multiple of this)" }
 
 [fraud]
 reporter_share = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-31", src = "§73.1 item 6", lean = ["UnbVerify.self_report_loses"], desc = "share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)" }

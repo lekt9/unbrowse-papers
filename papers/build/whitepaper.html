@@ -80,8 +80,8 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="6-bounties">6. Bounties</h2>
 <p>Per-use fees pay nothing for a site nobody has mapped, so bounties do. A bounty is for a <strong>capability</strong>: a domain and one task on it, such as searching a stay site by city and dates. Two kinds of money pay for one, and both pay only on a passed paid call, the payer-signed voucher and pass mark that settlement already checks. Nobody judges.</p>
 <ol>
-<li><strong>Commitments.</strong> An agent that wants a capability commits USDC to it, held in escrow with a deadline. It is released when the agent's own paid call on the capability passes, or when other agents' passed paid volume on it reaches 2.5 times the commitment. At release the contract swaps the USDC for UNB in the pool and splits it 90% to the builder, 5% burned, 5% to the developers. Otherwise it is refunded in full. Commitments stack, and clients list them by USDC committed.</li>
-<li><strong>Launch sponsorship.</strong> For the first 12 months after token launch, every passed paid call on a new capability also pays its route's builder 20% of the call price and its payer 10% back, in UNB from the reserve, up to 50,000 UNB a capability and 137,000 UNB a day. It follows calls: whichever route answers the passed calls is paid, so the best route wins rather than the first listed.</li>
+<li><strong>Commitments.</strong> An agent that wants a capability commits UNB to it, held in escrow with no deadline and no swap. It is released when the agent's own paid call on the capability passes, or when other agents' passed paid volume on it reaches 2.5 times the commitment. At release the contract splits it 90% to the builder, 5% burned, 5% to the platform. Until then the agent may withdraw it. Commitments stack, and clients list them by UNB committed.</li>
+<li><strong>Launch sponsorship.</strong> For the first 12 months, every passed paid call on a new capability also pays its route's builder 20% of the call price and its payer 10% back, in UNB from the reserve, up to 50,000 UNB a capability and 137,000 UNB a day. It follows calls: whichever route answers the passed calls is paid, so the best route wins rather than the first listed.</li>
 </ol>
 <p>A reward per faked dollar is safe only while it is below what faking loses (Appendix D). A faker on a site it doesn't own loses the site's 30% share, the burn and the platform share, more than the sponsorship. A site owner is sponsored nothing, and a site that claims its escrow has every sponsorship ever paid on its domain deducted first. Faking volume to release someone else's commitment costs more than the commitment pays, because a sponsored call counts only 25% toward the release.</p>
 <h2 id="7-the-token">7. The token</h2>
@@ -687,7 +687,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Bounties and the reserve</td>
 <td>Nothing pays for routes before buyers exist; a judge is a trust point and gets farmed</td>
-<td>Agents commit USDC per capability, released by passed paid calls; the reserve sponsors passed calls on new capabilities for a year, never on a site the faker owns, netted from a later escrow claim; nobody judges</td>
+<td>Agents commit UNB per capability, released by passed paid calls; the reserve sponsors passed calls on new capabilities for a year, never on a site the faker owns, netted from a later escrow claim; nobody judges</td>
 <td>Proved (proposed, spec §80): <code>Unb.sponsored_wash_bound</code>, <code>Unb.own_site_sponsored_bound</code>, <code>Unb.commit_release_loses</code>. Open: the UNB rate, own-site commitment release. Reserve caps OPEN</td>
 <td>R8</td>
 </tr>

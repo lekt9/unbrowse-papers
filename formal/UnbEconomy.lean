@@ -945,10 +945,12 @@ claims its escrow has every sponsorship ever paid on its domain deducted from
 the claim first. Amounts here are in USDC's smallest unit at the value the
 sponsorship was paid at; the UNB conversion itself is not modelled.
 
-*Agent commitments.* An agent commits `C` USDC to a capability. It is
-released to the builder when other agents' passed paid volume reaches 2.5×
-`C`, a sponsored call counting 1/4, and is then swapped through the pool (4%
-fee) and split 90/5/5 like a bounty. -/
+*Agent commitments.* An agent commits UNB to a capability (no swap: bounties
+are posted, escrowed and paid in UNB, owner, 2 November 2026). It is released
+to the builder when other agents' passed paid volume reaches 2.5× its value
+`C`, a sponsored call counting 1/4, and is then split 90/5/5. `C` is the
+commitment's value in USDC's smallest unit at the rate the release is measured
+at (R8.28); that rate is not modelled. -/
 
 def sponsorBuilder (p : Nat) : Nat := p * 2000 / 10000
 def sponsorPayer (p : Nat) : Nat := p * 1000 / 10000
@@ -1014,12 +1016,12 @@ theorem own_site_no_deduction_profits :
 
 /-! ### Agent commitments -/
 
-/-- The builder's UNB from a released commitment `C`, at the swap's price:
-the pool keeps 4%, the builder gets 90% of the rest. -/
-def commitGain (C : Nat) : Nat := authorShare (bountySwap 400 C)
+/-- The builder's UNB from a released commitment of value `C`: 90% of it,
+with no swap. -/
+def commitGain (C : Nat) : Nat := authorShare C
 
-theorem commit_gain_le (C : Nat) : 1000 * commitGain C ≤ 864 * C := by
-  unfold commitGain authorShare bountySwap; omega
+theorem commit_gain_le (C : Nat) : 1000 * commitGain C ≤ 900 * C := by
+  unfold commitGain authorShare; omega
 
 /-- Counted volume, four times over: an unsponsored dollar counts 4, a
 sponsored dollar 1. A commitment releases when this reaches 10 C (2.5 C). -/
@@ -1057,7 +1059,7 @@ theorem sponsored_loss_sum (ss : List Nat) : ss.sum ≤ 10 * sponsoredLoss ss :=
 /-- **Releasing someone else's commitment by fake volume loses money.** On a
 domain the attacker doesn't own, any mix of unsponsored fake calls `us` and
 sponsored ones `ss` whose counted volume reaches 2.5 C costs at least C,
-more than the at most 0.864 C the builder takes from the release. -/
+more than the at most 0.9 C the builder takes from the release. -/
 theorem commit_release_loses (us ss : List Nat) (C : Nat) (hC : 0 < C)
     (hrel : 10 * C ≤ counted4 us.sum ss.sum) :
     C ≤ unsponsoredLoss us + sponsoredLoss ss
@@ -1068,20 +1070,20 @@ theorem commit_release_loses (us ss : List Nat) (C : Nat) (hC : 0 < C)
   unfold counted4 at hrel
   constructor <;> omega
 
-/-- Even as the platform taking the 5% developers' share of the release too,
-the builder side of a release is under C: 0.95 × 0.96 = 0.912. -/
+/-- Even as the platform taking the 5% platform share of the release too,
+the builder side of a release is under C: 0.95 C. -/
 theorem commit_gain_platform_lt (C : Nat) (hC : 0 < C) :
-    authorShare (bountySwap 400 C) + platformShare (bountySwap 400 C) < C := by
-  unfold authorShare platformShare bountySwap; omega
+    authorShare C + platformShare C < C := by
+  unfold authorShare platformShare; omega
 
 /-- **Open: on a domain the attacker owns, the release bound fails.** Owning
 route, server, payer and site, an unsponsored fake dollar loses only 10%
 (55 + 5 + 30 back). Releasing a 1 USDC commitment needs 2.5 USDC of volume,
-costs 0.25 USDC, and pays 0.864 USDC. -/
+costs 0.25 USDC, and pays 0.9 USDC. -/
 theorem own_site_commit_profits :
     let U := 2500000
     let back := contribShare U + holderShare U + siteShare U
-    U - back = 250000 ∧ commitGain 1000000 = 864000 ∧ U - back < commitGain 1000000 := by
+    U - back = 250000 ∧ commitGain 1000000 = 900000 ∧ U - back < commitGain 1000000 := by
   decide
 
 /-- A candidate fix (not adopted): deduct commitments released on a domain by

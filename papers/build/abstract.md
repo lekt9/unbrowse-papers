@@ -15,7 +15,7 @@ Agents pay per use in USDC, a dollar stablecoin, never in UNB, at a price each c
 ## What UNB is used for
 
 - **Bond and stake.** A wallet that lists routes locks one refundable bond (floor 50,000 UNB). Bounty rewards fill it first, then 50% of each dollar claim, swapped into UNB. The wallet stakes it, with any UNB delegated to it, on any route: of each passed call's contributor share, 70% goes to the serving entry and the rest to the route's verifiers pro rata, counting stake only while its wallet served someone else's call on the route, or paid another's entry there, in the last 4 epochs. Provable fraud burns the bond, less 25% to whoever proves it first, and up to 10 times that bond from stakers who checked through the bad entry; a leaked credential is proven in zero knowledge, without revealing it, and costs only the leaker's bond. Stake earns only by paying to check a route, each check vouching for one exact recipe hash, so capital earns by doing work, and quiet routes, whose pools can't pay for checks, stay with their builders.
-- **Bounties.** A bounty is for a capability, a domain and one task. Agents commit USDC to one; when their own paid call passes, or others' passed paid volume reaches 2.5 times the commitment, it is swapped for UNB and 90% goes to the builder. For the first 12 months the reserve also sponsors every passed paid call on a new capability: 20% of the price to the route's builder and 10% back to the payer, in UNB, up to 50,000 UNB a capability. Nobody judges.
+- **Bounties.** A bounty is for a capability, a domain and one task. Agents commit UNB to one, with no swap and no deadline; when their own paid call passes, or others' passed paid volume reaches 2.5 times its value, 90% goes to the builder. For the first 12 months the reserve also sponsors every passed paid call on a new capability: 20% of the price to the route's builder and 10% back to the payer, in UNB, up to 50,000 UNB a capability. Nobody judges.
 - **The burn.** 5% of every fee and bounty buys UNB and destroys it, in one batched swap an epoch. (No one subsidises a start: payers already hold USDC, which is also Arc's gas, and an earner needs a few cents once for its identity.)
 
 UNB carries no vote. Staked on a route its wallet keeps checking, it earns part of that route's fees; picks never read stake. Paid use burns UNB and supply only falls, so UNB can appreciate as use grows; it can also fall, and nothing promises a price.
@@ -46,7 +46,7 @@ Unlocked supply, millions of UNB (reserve excluded):
  Agent --USDC--> Settlement --> contributor 55%, website 30%, node 5%, platform 5%   (USDC)
                      |          contributor share: 70% to the serving entry, the rest to the route's pool (its verifiers)
                      +--5% USDC--> UNB/USDC pool --> UNB bought --> destroyed
- Bounty USDC --> pool --> UNB --> builder 90% (fills its bond first), burn 5%, platform 5%
+ Bounty UNB --> builder 90% (fills its bond first), burn 5%, platform 5%
  Reserve 10% --> bounties, builders releases     Public pool 67% --> open market
  Team 8% + treasury 5%/10% --> locked 3 months / 6 months
 ```

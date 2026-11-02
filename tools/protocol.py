@@ -241,7 +241,8 @@ def check():
         errs.append("params: sponsored self-payment recovers the whole call (sponsored_wash_bound)")
     if sponsor > v("fees.website") + 1e-12:
         errs.append("params: sponsorship above the site share, so an escrow claim can't net it out (sponsor_le_site)")
-    gain = (1 - v("pool.fee")) * (v("bounty.builder") + v("bounty.platform"))
+    # a commitment is in UNB and paid out with no swap (owner, 2 Nov 2026): the builder and platform take their shares of it whole
+    gain = v("bounty.builder") + v("bounty.platform")
     if not (1 - kept) * v("bounty.release_multiple") > gain:
         errs.append("params: unsponsored fake volume can release a commitment at a profit (commit_release_loses)")
     if not (1 - kept - sponsor) * v("bounty.release_multiple") / v("bounty.sponsored_weight") > gain:

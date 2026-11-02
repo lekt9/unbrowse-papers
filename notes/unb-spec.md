@@ -3100,7 +3100,7 @@ Owner, 29 Oct 2026: "the papers aren't structured well enough. Think of what tec
 
 ### 64.2 Not decided (listed in the abstract as TBD; owner's call)
 
-The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget, minimum bounty and deadline range; judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
+The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget and minimum bounty (now 1,000 UNB, the unit bounties are posted in); judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
 
 ### 64.3 Propagation
 
@@ -3897,13 +3897,13 @@ The owner, 2 Nov 2026, replacing his 29 Oct ask that bounties pay only on a pass
 
 1. **Capability.** The domain and task a listing names. *(contract)*
 2. **Launch sponsorship (rewards reserve, UNB).** For `bounty.phase1` (12 months) after token launch, every passed paid USDC call on a new capability pays the route's builder `bounty.sponsor_builder` (20%, proposed) of the call price on top of its 55%, and the payer `bounty.sponsor_payer` (10%, proposed) back. Caps: `bounty.phase1_reward` (50,000 UNB) per capability, `bounty.phase1_daily` (137,000 UNB) a day network-wide. It follows calls: whichever route answers the passed calls is paid. No sponsorship when the builder or the payer owns the site. If a site later claims its 30% escrow, every sponsorship paid on its domain is deducted from the claim first. Sponsorship vests `claims.vest` (14 epochs) with clawback on fraud. *(contract)*
-3. **Commitment payout.** At release the USDC buys UNB through the public pool (4% fee) and splits `bounty.builder` / `bounty.burn` / `bounty.platform` (90 / 5 / 5, unchanged). *(contract)*
-4. **Agent commitments (USDC, with a deadline).** Released to the builder when the committing agent's own paid call on the capability passes, or when other agents' passed paid volume on it reaches `bounty.release_multiple` (2.5, proposed) times the commitment, a sponsored call counting `bounty.sponsored_weight` (1/4, proposed); otherwise refunded in full at the deadline. Commitments stack. Clients show a board sorted by USDC committed. *(contract; the board is client)*
+3. **Commitment payout.** At release the commitment's UNB splits `bounty.builder` / `bounty.burn` / `bounty.platform` (90 / 5 / 5, unchanged), with no swap (§80.3). *(contract)*
+4. **Agent commitments (UNB, no deadline; §80.3).** Released to the builder when the committing agent's own paid call on the capability passes, or when other agents' passed paid volume on it reaches `bounty.release_multiple` (2.5, proposed) times the commitment's value, a sponsored call counting `bounty.sponsored_weight` (1/4, proposed); until a release is due the committer may withdraw it. Commitments stack. Clients show a board sorted by UNB committed. *(contract; the board is client)*
 5. **Proof.** A passed paid call is the payer-signed voucher plus its pass mark, which settlement already verifies. *(contract)*
 6. **Wash bound** (`formal/UnbEconomy.lean` §12, 15 theorems, proposed):
    - self-pay on a domain the attacker doesn't own, owning route, server and payer: back ≤ 55 + 5 + 20 + 10 = 90%, loses ≥ 10% (`Unb.sponsored_wash_bound`; as the platform too, ≤ 95%);
    - owning the site: no sponsorship; sponsorship taken before claiming is deducted from the claim, and always fits inside it (`Unb.sponsor_le_site`): 55 + 5 + 30 + (30 − 30) = 90% (`Unb.own_site_sponsored_bound`); without the deduction 120% (`Unb.own_site_no_deduction_profits`);
-   - releasing another agent's commitment `C` on a domain the attacker doesn't own: counted volume must reach 2.5 `C`; any mix of unsponsored volume `U` (loss ≥ 0.4 `U`) and sponsored `S` (loss ≥ 0.1 `S`) with `U + S/4 ≥ 2.5 C` loses ≥ `C`, more than the ≤ 0.864 `C` the builder takes (`Unb.commit_release_loses`).
+   - releasing another agent's commitment `C` on a domain the attacker doesn't own: counted volume must reach 2.5 `C`; any mix of unsponsored volume `U` (loss ≥ 0.4 `U`) and sponsored `S` (loss ≥ 0.1 `S`) with `U + S/4 ≥ 2.5 C` loses ≥ `C`, more than the ≤ 0.9 `C` the builder takes (`Unb.commit_release_loses`).
 
 **Why a peer follows it:** both payments are made by the contract from claims it already verifies, so a client that skips or changes the rule moves no money. The board is a client view; a client that hides it only hides it from its own owner.
 
@@ -3924,6 +3924,20 @@ The owner, 2 Nov 2026, replacing his 29 Oct ask that bounties pay only on a pass
 1. **The UNB rate.** Sponsorship is UNB worth a share of a USDC price, which needs a conversion. R0.6 and R10.17 (constitution) say no rule converts between USDC and UNB and no rule reads a price feed. Candidate: the rate the epoch's `burnBatch` swap paid (R4.6), the protocol's own swap. Pool manipulation around that rate is not proved. R10.9 (the reserve never matches earnings) also reads against a sponsorship paid as a share of each call's price on top of the contributor share. Both are constitution text, so they need steefpls.
 2. **What makes a task the same task,** so that two listings name one capability on chain.
 3. **The volume-release split** (§80.1), if not pro rata.
-4. **Commitments on a site the attacker owns.** Owning route, server, payer and site, a fake dollar loses only 10%, so releasing a commitment `C` costs 0.25 `C` and pays 0.864 `C` (`Unb.own_site_commit_profits`). Candidate fix: deduct released commitments on a domain from its escrow claim, as sponsorship is; then it loses (`Unb.own_site_commit_deducted_loses`). The platform owning such a site would still profit slightly near the 2.5× threshold (0.65·2.5 + 0.912 = 2.537 > 2.5); not proved either way.
+4. **Commitments on a site the attacker owns.** Owning route, server, payer and site, a fake dollar loses only 10%, so releasing a commitment worth `C` costs 0.25 `C` and pays 0.9 `C` (`Unb.own_site_commit_profits`). Candidate fix: deduct released commitments on a domain from its escrow claim, as sponsorship is; then it loses (`Unb.own_site_commit_deducted_loses`). The platform owning such a site would still profit slightly near the 2.5× threshold (0.65·2.5 + 0.95 = 2.575 > 2.5); not proved either way.
 5. **Builders UNB left when the phase ends.**
 6. **`bounty.phase1_daily`** stays OPEN (§68.3).
+
+### 80.3 Commitments in UNB: §80 with the UNB bounties of the same day (owner, 2026-11-02; adopted direction, values proposed)
+
+Later on 2 Nov 2026 the owner made bounties UNB-only (papers #45): posted, escrowed and paid in UNB with no USDC-to-UNB swap, in multiples of `bounty.minimum` (1,000 UNB), with no deadline, withdrawable before a release is due, and awarded to the first qualifying builder. Asked how the two decisions combine, the owner chose §80's capability unit, launch sponsorship and release by passed paid calls, with #45's money.
+
+1. **A commitment is UNB.** It is posted and escrowed in UNB, in multiples of `bounty.minimum`, has no deadline and never expires, and is split 90 / 5 / 5 with no swap and no pool fee (R8.1, R8.3, R8.8, R8.9). *(contract)*
+2. **The committer may withdraw it until a release is due** (R8.6). A builder bears the risk of a withdrawal before then; a non-refundable posting fee stays OPEN (R8.7). *(contract)*
+3. **Release stays by passed paid calls** (R8.30, R8.31), so #45's first qualifying builder is retired with §80's first-listed rule (R8.4, R8.5): the routes that answered the calls are paid. *(contract)*
+4. **The 2.5× volume test now compares USDC volume with a UNB commitment,** so it needs the same rate as sponsorship (R8.28, `bounty.sponsor_rate`, §80.2 item 1). Until that rate is set, only the committer's own passed call (R8.30(a)) can release a commitment.
+5. **Wash bound:** with no swap the builder takes 0.9 `C` of a release, not 0.864 `C`, and fake volume still costs at least `C` (`Unb.commit_gain_le`, `Unb.commit_release_loses`); the margin is thinner, 1.0 against 0.95 with the platform's share (`tools/protocol.py check`). `bounty.deadline_range` is removed.
+
+**Why a peer follows it:** as §80: the contract escrows, releases and splits; a client moves no money.
+
+**Mixed versions:** as §80: commitments live in the new Settlement deployment; peers on the old one never see them.
