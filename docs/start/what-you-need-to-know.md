@@ -31,6 +31,7 @@ flowchart LR
 | **Call a peer's route** | Paid once per route version; every call after is **$0** | Set by contributor (default cap `$0.05` / fetch) | Batch-claimed on chain |
 | **Earn from your routes** | Listed by default after sign-in | **$0 up front** | **0 gas to list** (signed off-chain; root poster batches hourly) |
 | **Verify routes you use** | Optional toggle (`Earn from routes I use`) | Stakes UNB across routes you check | You, in USDC |
+| **Get paid & withdraw** | Earnings vest 14 days, then go to your wallet | **$0 fee** | Your node, a fraction of a cent in USDC — or the payer's backstop claim, at **$0 to you** |
 
 ---
 
@@ -47,6 +48,7 @@ Every passed route fetch splits its USDC price automatically in the settlement c
 | **5%** | **The platform** that builds the open-source node and contracts. |
 
 * **Failed calls are free (up to 25%):** If a route fails your client's check, you pay nothing as long as your failures stay within `25%` of your paid calls (or up to `5` free failures before your 20th paid call).
+* **Skill calls and execute prices:** A skill call is paid only when an agent fetches the skill's workflow definition (its author sets the price), and a site that has proved its domain may set an execute price for routes it opts in. Both split **90%** to the author or site, **5%** to the platform and **≥ 5%** to the burn — no escrow, serving or verifier shares.
 
 ---
 
