@@ -40,6 +40,13 @@ Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has 
 - The pilot's length (`launch.pilot_length`), and whether it runs on testnet before mainnet (R11.3).
 - The trade tax's relation to the pool fee; Unbrowse's own liquidity (`pool.own_lp`); the reserve-derived caps (spec §68.3, §68.4).
 
+### C.6 Capability bounties (spec §80.2)
+
+- The sponsorship rate (`bounty.sponsor_rate`), against R0.6, R10.9 and R10.17 (R8.28).
+- How a task is identified, so two listings name one capability (R8.26).
+- Commitments released by fake volume on a site the attacker owns (R8.36, informative).
+- Builders UNB left when the sponsorship phase ends.
+
 ## Annex D. Documents
 
 *Informative.* These explain this specification; none of them is a source of rules (R0.1).

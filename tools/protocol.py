@@ -232,8 +232,20 @@ def check():
         errs.append("params: allocation.airdrop must be 0 (spec §68.2 item 4)")
     if not (P["vesting.lock_short"]["v"] < P["vesting.lock_long"]["v"]):
         errs.append("params: vesting.lock_short must be shorter than vesting.lock_long")
-    if P["bounty.match_max"]["v"] > P["fees.burn"]["v"]:
-        errs.append("params: bounty match above the burn share (wash_bound)")
+    # spec §80: launch sponsorship and commitment release stay wash-proof (Unb.sponsored_wash_bound,
+    # Unb.sponsor_le_site, Unb.commit_release_loses)
+    v = lambda k: P[k]["v"]
+    sponsor = v("bounty.sponsor_builder") + v("bounty.sponsor_payer")
+    kept = v("fees.contributor") + v("fees.server")
+    if not kept + sponsor < 1.0:
+        errs.append("params: sponsored self-payment recovers the whole call (sponsored_wash_bound)")
+    if sponsor > v("fees.website") + 1e-12:
+        errs.append("params: sponsorship above the site share, so an escrow claim can't net it out (sponsor_le_site)")
+    gain = (1 - v("pool.fee")) * (v("bounty.builder") + v("bounty.platform"))
+    if not (1 - kept) * v("bounty.release_multiple") > gain:
+        errs.append("params: unsponsored fake volume can release a commitment at a profit (commit_release_loses)")
+    if not (1 - kept - sponsor) * v("bounty.release_multiple") / v("bounty.sponsored_weight") > gain:
+        errs.append("params: sponsored fake volume can release a commitment at a profit (commit_release_loses)")
     # calc
     with open(CALC, "rb") as fh:
         calc = tomllib.load(fh)
