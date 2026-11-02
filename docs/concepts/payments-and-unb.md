@@ -14,7 +14,7 @@
 | Job | Currency | Why |
 | --- | --- | --- |
 | **Using the map** (fetching routes, calling skills, paying gas on Arc) | **USDC** (dollars) | Builders and websites earn predictable dollar income, and callers never pay a volatile token swap fee on every API call. |
-| **Securing & growing the map** (route bonds, verifier stakes, bounty payouts, 5% fee burn) | **UNB** (fixed supply `1B`) | A dollar cannot link a verifier's capital across routes to the integrity of the whole commons, and the protocol cannot mint dollars to pay early route bounties. |
+| **Securing & growing the map** (route bonds, verifier stakes, dibs bounties, 5% fee burn) | **UNB** (fixed supply `1B`) | A dollar cannot link a verifier's capital across routes to the integrity of the whole commons, and a dibs bounty has to become route stake when it pays out, which a dollar balance can't be. |
 
 ---
 
@@ -53,7 +53,7 @@ You never need UNB up front to start listing routes.
 
 ### 1. How your bond fills ($0 up front)
 * When you start, your wallet's refundable UNB bond is `0`.
-* Bounty rewards pay in UNB into your bond first; on regular USDC route claims, the settlement contract swaps **50%** of your payout into UNB and locks it in your bond until you choose to stop topping it up, or you can add/receive delegated UNB directly.
+* Bounty UNB you earn as a builder goes into your bond first; on regular USDC route claims, the settlement contract swaps **50%** of your payout into UNB and locks it in your bond until you choose to stop topping it up, or you can add/receive delegated UNB directly.
 * When you stop listing (`leave()`), your entire bond returns to you after **30 epochs** (30 days).
 
 ### 2. How proportional route staking works (`RouteStakes`)
@@ -83,7 +83,16 @@ A slow site, downtime, or a broken selector **never** slashes your bond — it s
 
 ## Bounties
 
-When an agent needs a route nobody has mapped yet, it can post a bounty in **UNB** (any multiple of {{bounty.minimum}}). The bounty is escrowed and paid in UNB, with no USDC-to-UNB swap: `90%` to the builder (filling its bond first), `5%` burned, `5%` platform. Bounties have no deadline and never expire; a funder may withdraw an unclaimed bounty before a release is due, and a bounty goes to the first qualifying builder (the next qualifying builder if that route later fails). During the first 12 months, the **10% rewards reserve** also posts bootstrap bounties of **50,000 UNB** per accepted route.
+A bounty is a **dibs stake**: anyone holding UNB locks UNB on a route that doesn't exist yet, for an intent such as "index facebook" (any multiple of {{bounty.minimum}}). There is no posting fee and no deposit; the locked UNB is the cost. Dibs never expire, and there is no swap and no price feed.
+
+* **No judge.** A builder *reports* its route against the bounty. The stake releases only on the **poster's own passed paid call** to that route. Nobody else's calls count, so faking calls gains nothing.
+* **On release:** `bounty.builder_share` of the stake (proposed **50%**, open; 20% was the other option) goes to the builder, filling its bond first. Out of that part, **5%** of the stake is burned and **5%** goes to the platform (whether those come from the builder's part is not confirmed). The rest **stays staked on the route in the poster's name** in `RouteStakes` and earns from the route's pool like any stake.
+* **Withdrawing** waits the normal unstake period (30 epochs); a release that falls due inside it still pays.
+* **If the route fails later,** the poster's remaining stake moves to the next builder's route the poster verifies.
+* **Proposed, not decided:** after a report the poster has a window (not set) to verify or decline. Declining is free and public; **silence burns the whole stake**, so a poster can't stiff a builder by staying quiet, and junk reports can't burn a poster who declines them.
+* **Self-dealing never pays:** a poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares. There is no reserve pool, match or top-up to drain.
+
+There is no protocol or reserve bounty pool. The founder posts dibs from its own UNB (for example on the most-used sites) on the same terms as anyone, and its wallet may hold dibs stakes across many routes; that is disclosed.
 
 ---
 
@@ -93,7 +102,7 @@ Because there are no subjective star ratings in Unbrowse, **UNB is the vouching 
 
 ```mermaid
 flowchart LR
-  M["1. First to map a site<br/>captures the route & 50k UNB year-1 bounty"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
+  M["1. A holder stakes dibs on a missing site<br/>the builder whose route the poster verifies is paid"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
   V --> C["3. Agents call it in USDC<br/>38.5% to author · 16.5% to staked verifiers"]
   C --> L["4. Claims lock more UNB<br/>50% of unbonded fees buy UNB into bonds"]
   L --> B["5. 5% buys & burns UNB<br/>supply shrinks while the index grows"]
@@ -103,7 +112,7 @@ flowchart LR
 | As the index expands (demand for vouching) | While UNB supply only shrinks (`1B` minted once) |
 | --- | --- |
 | **More routes need UNB to vouch for them:** Callers discover routes backed by active UNB staked in `RouteStakes`. | **No minter, ever:** All `1,000,000,000 UNB` were minted once at genesis on Arc. No contract or admin key can mint another token. |
-| **Unbonded claims auto-lock UNB:** Until a builder’s bond is full, `50%` of their USDC route claims swap for UNB in the pool and lock into their refundable bond. | **5% of every fee burns UNB:** Every passed route fetch, skill call, execute call, and bounty buys UNB from the public pool and destroys it permanently. |
+| **Unbonded claims auto-lock UNB:** Until a builder’s bond is full, `50%` of their USDC route claims swap for UNB in the pool and lock into their refundable bond. | **5% of every fee burns UNB:** Every passed route fetch, skill call and execute call buys UNB (and 5% of every bounty release is burned) from the public pool and destroys it permanently. |
 | **Active stake shares USDC call volume:** Each route sends `16.5%` of every paid fetch (`30%` of the `55%` route share) in USDC to the verifiers staked on that route. | **Fraud forfeits burn 75%:** When a route author equivocates or leaks a secret, `25%` goes to the reporter and `75%` is burned forever. |
 
 ### Why a higher UNB value makes the network harder to compromise
@@ -116,8 +125,8 @@ Why are route bonds and verifier stakes denominated in **UNB** rather than flat 
 
 ### Why timing matters in the protocol’s rules
 
-1. **First to map holds the route (route precedence):** Callers pick the route that passes in code at the lowest price. A duplicate listed later at the same price earns nothing, and bounties pay only the first accepted listing.
-2. **Finite 12-month reserve window:** The `10%` rewards reserve funds `50,000 UNB` bootstrap bounties only during the first 12 months (or until the reserve is spent). After year one, it only matches buyer-funded bounties up to `5%`.
+1. **First to map holds the route (route precedence):** Callers pick the route that passes in code at the lowest price. A duplicate listed later at the same price earns nothing, and a bounty pays only the route its poster verifies by its own call.
+2. **No reserve bounty window:** The `10%` rewards reserve pays no bounties and no matches. Bounties are holders' own UNB, so nothing runs out; what the reserve does besides listing roots is open.
 3. **Growing index against a shrinking float:** Every new domain mapped locks more UNB into active route bonds while `5%` of every call burns supply — so each later route competes for a smaller circulating pool of UNB to vouch for it.
 
 ---
@@ -129,7 +138,7 @@ Minted once on Arc mainnet with no mint function — supply can only fall as fee
 | Allocation | Share | Unlock schedule |
 | --- | --- | --- |
 | **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis |
-| **Rewards reserve** | **10%** (`100M UNB`) | Locked in utility contract; paid out only for delivered bounties & matches |
+| **Rewards reserve** | **10%** (`100M UNB`) | Locked in utility contract; posts listing roots, pays no bounty; remaining role open |
 | **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` locked 3 months · `10%` locked 6 months |
 | **Team (incl. any investors)** | **8%** (`80M UNB`) | Locked 3 months |
 | **Airdrop** | **0%** | None |

@@ -222,9 +222,11 @@ def check():
     s = sum(P[f"fees.{x}"]["v"] for x in ("skill_author", "skill_burn", "skill_platform"))
     if not same(s, 1.0):
         errs.append(f"params: skill split sums to {s}")
-    s = sum(P[f"bounty.{x}"]["v"] for x in ("builder", "burn", "platform"))
-    if not same(s, 1.0):
-        errs.append(f"params: bounty split sums to {s}")
+    # spec §80: the burn and platform shares come out of the builder's part of a dibs stake (R8.9)
+    if P["bounty.burn"]["v"] + P["bounty.platform"]["v"] > P["bounty.builder_share"]["v"] + 1e-12:
+        errs.append("params: bounty burn + platform exceed the builder's part (R8.9)")
+    if not (0 < P["bounty.builder_share"]["v"] <= 1):
+        errs.append("params: bounty.builder_share must be in (0, 1]")
     s = sum(P[f"allocation.{x}"]["v"] for x in ("reserve", "treasury_1", "treasury_2", "team", "public_pool", "airdrop"))
     if not same(s, 1.0):
         errs.append(f"params: allocation sums to {s}")
@@ -232,8 +234,6 @@ def check():
         errs.append("params: allocation.airdrop must be 0 (spec §68.2 item 4)")
     if not (P["vesting.lock_short"]["v"] < P["vesting.lock_long"]["v"]):
         errs.append("params: vesting.lock_short must be shorter than vesting.lock_long")
-    if P["bounty.match_max"]["v"] > P["fees.burn"]["v"]:
-        errs.append("params: bounty match above the burn share (wash_bound)")
     # calc
     with open(CALC, "rb") as fh:
         calc = tomllib.load(fh)

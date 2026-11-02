@@ -932,6 +932,57 @@ theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
   unfold bountyOwnerBack bountyMatch
   omega
 
+/-! ## 12. Dibs bounties (spec §80, 2 November 2026; proposed)
+
+*Section 11 is history since spec §80:* there is no swap and no reserve match.
+A bounty is a dibs stake of `x` UNB on a route that does not exist yet. On
+release the builder is credited a part `bp` of the stake (`bounty.builder_share`,
+0.5 proposed), from which 5% of the stake is burned and 5% goes to the platform
+(`bounty.burn`, `bounty.platform`); the rest, `x - bp`, stays staked on the route
+in the poster's name. A poster that is also the builder (it builds and verifies
+its own bounty) ends holding the builder's net part plus the rest. -/
+
+/-- Burn and platform shares of a dibs stake, 5% each, rounded down. -/
+def dibsBurn (x : Nat) : Nat := x / 20
+def dibsPlatform (x : Nat) : Nat := x / 20
+
+/-- What a poster that is its own builder holds after release: the builder's
+part less the burn and platform shares, plus the stake left on the route. -/
+def dibsSelfBack (bp x : Nat) : Nat := (bp - dibsBurn x - dibsPlatform x) + (x - bp)
+
+/-- Release conserves the stake: builder net + burn + platform + rest = x,
+whenever the builder's part covers the two shares and is at most the stake. -/
+theorem dibs_release_conserves (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x ≤ bp)
+    (hhi : bp ≤ x) :
+    (bp - dibsBurn x - dibsPlatform x) + dibsBurn x + dibsPlatform x + (x - bp) = x := by
+  unfold dibsBurn dibsPlatform at *
+  omega
+
+/-- **Self-dealing never profits (spec §80 item G).** A poster that builds and
+verifies its own bounty only moves its own UNB: it ends with the stake less the
+burn and platform shares, so it never gets back more than it posted, and loses
+at least those shares. There is no reserve, match or top-up to drain. -/
+theorem dibs_self_dealing_loses (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x ≤ bp)
+    (hhi : bp ≤ x) :
+    dibsSelfBack bp x + dibsBurn x + dibsPlatform x = x ∧ dibsSelfBack bp x ≤ x := by
+  unfold dibsSelfBack dibsBurn dibsPlatform at *
+  omega
+
+/-- From 20 UNB units up, a self-dealing poster strictly loses. -/
+theorem dibs_self_dealing_strict (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x ≤ bp)
+    (hhi : bp ≤ x) (hx : 20 ≤ x) : dibsSelfBack bp x < x := by
+  unfold dibsSelfBack dibsBurn dibsPlatform at *
+  omega
+
+/-- Both candidate builder shares (0.5 proposed, 0.2 the other option) cover
+the two 5% shares, so the bound above applies to each. -/
+theorem dibs_shares_cover (x : Nat) :
+    dibsBurn x + dibsPlatform x ≤ x * 5000 / 10000 ∧
+    dibsBurn x + dibsPlatform x ≤ x * 2000 / 10000 ∧
+    x * 2000 / 10000 ≤ x ∧ x * 5000 / 10000 ≤ x := by
+  unfold dibsBurn dibsPlatform
+  omega
+
 end Unb
 
 /-! ## Scenario tables (computed by Lean) -/
@@ -980,3 +1031,5 @@ open Unb in
 #print axioms Unb.bounty_self_funding_loses
 #print axioms Unb.bounty_match_over_burn_profits
 #print axioms Unb.bounty_bought_match_never_profits
+#print axioms Unb.dibs_self_dealing_loses
+#print axioms Unb.dibs_self_dealing_strict
