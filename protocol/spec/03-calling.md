@@ -54,7 +54,7 @@
 
 **R3.20** An execute line is marked passed only for a call that passed its check. *(client)* (whitepaper §17 step five)
 
-**R3.21** Ratings never decide payment; the mechanical check does. For a state-changing route, the caller's client runs the skill's read-back after a delay and folds its result into the rating; there is no refund after the fact. *(client)* (whitepaper §10)
+**R3.21** The mechanical check decides payment (R3.17); there are no ratings (spec §78). For a state-changing route, the caller's client runs the skill's read-back after a delay (R5.6); there is no refund after the fact. *(client)* (whitepaper §10; spec §78)
 
 ### 3.5 Direct claims
 

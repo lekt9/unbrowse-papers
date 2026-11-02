@@ -18,7 +18,7 @@ tr { break-inside: avoid; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="unbrowse-protocol-specification">Unbrowse Protocol Specification</h1>
-<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §72 (31 October 2026; §56 and §69 are proposed). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
+<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §82 (3 November 2026; §56 and §69 are proposed). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
@@ -27,6 +27,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R0.5</strong> Text under a heading or paragraph marked <em>Informative</em> explains; it adds no rule.</p>
 <p><strong>R0.6</strong> Amounts: payments, prices, deposits, claims, capacity and gas are in USDC, counted in its smallest unit ($0.000001). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.</p>
 <p><strong>R0.7</strong> Time: one epoch is 24 hours, counted in blocks.</p>
+<p><em>Informative.</em> Versions. Every file a node keeps carries the version of its format (<code>"v": n</code>). A node reads a file an older node wrote by stepping it forward one version at a time, never back, and a file a newer node wrote it refuses, says so, and never writes over. Every wire protocol of a node's own is named with its version (<code>/unbrowse/&lt;name&gt;/&lt;n&gt;</code>). When one changes, the release that changes it speaks the new version and the old side by side, newest first, and the release after drops the old one, so two nodes one release apart always talk. Change notices carry their version in their gossip topic. A protocol's version changes how a rule is carried, never the rule: a change to a rule is made in this document.</p>
 <h2 id="1-roles-accounts-and-keys">1. Roles, accounts and keys</h2>
 <h3 id="11-roles">1.1 Roles</h3>
 <table>
@@ -145,7 +146,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R1.31</strong> The node asks its owner for no confirmation. Approvals are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ($0.05 by default, set in the CLI, SDK or app). <em>(client)</em> (spec §72 item 2, §72.2)</p>
 <p><strong>R1.32</strong> Removed (owner, 31 October 2026; spec §72.2). It set a timeout for the node's confirmations; the node asks for none.</p>
 <h3 id="16-proof-of-personhood">1.6 Proof of personhood</h3>
-<p><strong>R1.33</strong> Proof of personhood is optional for every participant. One rule uses it: a failure report, or a bad rating on a paid line, counts in shared reputation only from a payer verified as a person, at most 1 per route per day. (Its use for extra trial credit was removed by spec §70.1 item 6.) <em>(client)</em> (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)</p>
+<p><strong>R1.33</strong> Proof of personhood is optional for every participant. One rule uses it: a failure report counts in shared reputation only from a payer verified as a person, at most 1 per route per day. (Its use for extra trial credit was removed by spec §70.1 item 6.) <em>(client)</em> (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)</p>
 <p><strong>R1.34</strong> Which proofs of personhood count (spec §25.1 names Gitcoin Passport and World ID), and how a verified person is bound to a wallet, is OPEN (owner). (spec §25.1)</p>
 <h3 id="17-three-steps">1.7 Three steps</h3>
 <p><strong>R1.35</strong> A node is used in three steps, each taken only when its owner wants it:
@@ -218,7 +219,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R2.13</strong> Routes learned behind a sign-in, and routes that change state, are listed like any other, from the owner's sign-in to the network on (R2.8). Another user calls a signed-in route under its own sign-in. <em>(client)</em> (whitepaper §5, §13; spec §75.1 item 2)</p>
 <p><strong>R2.27</strong> A host is bound to a site when one of these holds:
 - (a) <strong>Same site.</strong> The host has the site's registrable domain under the Public Suffix List, its private section included, in the version the client release pins. A tenant of a shared host (<code>x.herokuapp.com</code>) is its own site and binds no other tenant.
-- (b) <strong>Declared by the site.</strong> The site's verified owner lists the host in its site policy (R4.17); or the site serves a Related Website Sets file (<code>/.well-known/related-website-set.json</code>) that lists it; or a top-level page of the site, served over HTTPS, sends a <code>Content-Security-Policy</code> whose <code>connect-src</code> names the host exactly. A wildcard or scheme source in <code>connect-src</code> binds nothing on its own.
+- (b) <strong>Declared by the site.</strong> The site's verified owner lists the host in its site policy (R4.17), which an owner proven only by HTTP witnesses may do only once its binding is seasoned (R4.15 item 6); or the site serves a Related Website Sets file (<code>/.well-known/related-website-set.json</code>) that lists it; or a top-level page of the site, served over HTTPS, sends a <code>Content-Security-Policy</code> whose <code>connect-src</code> names the host exactly. A wildcard or scheme source in <code>connect-src</code> binds nothing on its own.
 - (c) <strong>Seen by the client's own browser.</strong> The client loads a top-level page of the site in its own browser, cookieless for a public route and under the owner's own sign-in for a signed-in one, and sees a request from the page's main frame to the host succeed. That binds the host for public calls. It binds the host for signed-in calls only if the site's own code made the request: a script served by the site or by a host bound for signed-in calls, or code such a script evaluated. A request made by a third-party script the page loaded, such as an ad, a bot check, a consent manager or a chat or video widget, binds the host for public calls only. Such a binding holds for 30 epochs and is re-checked when it lapses, when a call through the host fails, or when the script that made the request changes. On a shared host whose tenant is in the path, it binds the host and the path prefix seen, never the whole host.</p>
 <p>Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own CORS headers bind nothing: the host is the party under test, and <code>Access-Control-Allow-Origin</code> is its own claim. Observations published by other nodes bind nothing either. A client MAY use them to choose which hosts to check. <em>(client)</em> (spec §62)</p>
 <p><strong>R2.28</strong> A client refuses a call that needs a sign-in to a host not bound to the site for signed-in calls. To a host bound for them only by kind (c), it sends only the session values the site's page was seen sending to that host. To a host not bound at all, it sends a public call only when the agent names the entry, with no session value and no input the agent marks sensitive, and tags the result "host not verified". A host built at call time, from a parameter or an earlier response, is checked as the concrete host before the call. A call the host check refuses is never made, so it makes no line: it is neither a pass nor a failed use, and the client skips the entry for that site until the host is bound. On every call, bound or not, the client checks each redirect hop under R2.27, uses HTTPS only, refuses a host that resolves to a private, loopback, link-local or cloud-metadata address after DNS resolution, and fetches a derivation's script (R2.9) only from the site or a bound host, matching its pinned hash. <em>(client)</em> (spec §62)</p>
@@ -237,7 +238,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R2.21</strong> An identical copy is the same entry, and only its first publisher sets its price. <em>(client)</em> (whitepaper §10)</p>
 <p><em>Informative.</em> Listing priority (A21) is not machine-checked.</p>
 <h3 id="25-descriptions-and-search-data">2.5 Descriptions and search data</h3>
-<p><strong>R2.22</strong> A route's description and examples are written by the contributor's own agent. They are claims: clients use them to find candidates for an intent, never as evidence that a route works. Evidence comes only from paid use and its ratings. <em>(client)</em> (whitepaper §5, §10)</p>
+<p><strong>R2.22</strong> A route's description and examples are written by the contributor's own agent. They are claims: clients use them to find candidates for an intent, never as evidence that a route works. Evidence comes only from paid use and its reports (R3.17). <em>(client)</em> (whitepaper §5, §10)</p>
 <p><strong>R2.23</strong> A description is at most not set long, a limit published with the ranking function. The limit is OPEN (owner). (Annex B)</p>
 <p><strong>R2.24</strong> Contributors never supply embeddings. Embeddings are computed with a pinned open model from the descriptions and response shapes in the signed listings, and are never stored or published. Recall indexes the response's field names alongside the description. <em>(client)</em> (whitepaper §6, §10)</p>
 <p><strong>R2.25</strong> A client passes a description that contains instructions to a model only as quoted data. <em>(client)</em> (whitepaper §17 step two)</p>
@@ -270,7 +271,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R3.18</strong> A node MAY ask its decision model whether a response is real content and whether it answers the intent. The model can only turn a pass into a fail. The code check stands if the model is unavailable, and signed-in content never leaves the node for it. <em>(client)</em> (whitepaper §10)</p>
 <p><strong>R3.19</strong> If a call fails, the client falls back to the next-best entry for the intent, then the one after, and drives the browser only when no entry works. A try that gets no body is a failed attempt (R7.11). The failed attempt's line is marked failed and pays under R4.22. <em>(client)</em> (whitepaper §9, §10)</p>
 <p><strong>R3.20</strong> An execute line is marked passed only for a call that passed its check. <em>(client)</em> (whitepaper §17 step five)</p>
-<p><strong>R3.21</strong> Ratings never decide payment; the mechanical check does. For a state-changing route, the caller's client runs the skill's read-back after a delay and folds its result into the rating; there is no refund after the fact. <em>(client)</em> (whitepaper §10)</p>
+<p><strong>R3.21</strong> The mechanical check decides payment (R3.17); there are no ratings (spec §78). For a state-changing route, the caller's client runs the skill's read-back after a delay (R5.6); there is no refund after the fact. <em>(client)</em> (whitepaper §10; spec §78)</p>
 <h3 id="35-direct-claims">3.5 Direct claims</h3>
 <p><strong>R3.22</strong> Each payee claims directly with <code>claim</code> or <code>claimBatch</code>: it submits a receipt line, its Merkle proof and the payer's voucher signature. The contract checks the signature, the agent key's cap and expiry (R1.22) and the proof. A claim for a detail or skill line also carries the entry's signed listing and its proof of inclusion in a posted root (R2.18). If a payee hasn't claimed by half the claim window, the payer's node claims the line as a backstop, through <code>showAndClaim</code> for an entry no claim has shown, so a contributor with no gas is still paid. A server refuses new vouchers from a payer whose backstop claim is overdue. <em>(contract, client)</em> (A20; whitepaper §10, §17; spec §76, §76.2 item 9)</p>
 <p><strong>R3.23</strong> The contract pays a claimable line once, from the payer's deposit, in USDC, split under chapter four's rules, and marks it spent; a claim on a spent line reverts. Whatever order claims arrive in and however often one is repeated, the total paid never exceeds what was signed for and is payable under these rules; payees together never receive more than the deposit; and when the deposit covers what was signed as passed, every payee is paid in full. <em>(contract)</em> (A20; <code>Unb.claimOne_conserves</code>, <code>Unb.claims_bounded</code>, <code>Unb.claims_within_deposit</code>, <code>Unb.spent_line_pays_nothing</code>, <code>Unb.spent_forever</code>, <code>Unb.covered_lines_paid_in_full</code>)</p>
@@ -338,14 +339,24 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="43-skill-calls-and-execute-prices">4.3 Skill calls and execute prices</h3>
 <p><strong>R4.9</strong> A skill line or an execute line of price <code>p</code> is split <code>⌊φ_a·p⌋</code> to the skill's author or the site, <code>⌊φ_p·p⌋</code> to the platform, and the remainder to the burn, with <code>φ_a</code> = 90%, <code>φ_p</code> = 5% and the burn at least 5%. The parts add up to the price exactly. This split is constant. <em>(contract)</em> (spec §33.1 item two, §47.2; A16; <code>Unb.call_split_conserves</code>, <code>Unb.call_burn_at_least_twentieth</code>)</p>
 <p><strong>R4.10</strong> A skill call is its own line, paid only when an agent fetches the skill's workflow definition. When no skill is used, nothing is paid for one, and the route's contributor keeps the whole contributor share of 55%, split under R6.25. <em>(contract)</em> (whitepaper §9, §11)</p>
-<p><strong>R4.11</strong> Only a site that has proved control of its domain (R4.14) MAY set an execute price, with <code>setSitePolicy</code>. Its share is paid to its wallet directly, with no escrow. The site enforces the price itself with the receipt rule: it admits agent traffic only with a signed receipt naming a paid execute. <em>(contract; site for enforcement)</em> (whitepaper §11, §14, §17)</p>
+<p><strong>R4.11</strong> Only a site that has proved control of its domain with DNSSEC (R4.14), or by HTTP witnesses with a seasoned binding (R4.15 item 6), MAY set an execute price, with <code>setSitePolicy</code>. Its share is paid to its wallet directly, with no escrow. The site enforces the price itself with the receipt rule: it admits agent traffic only with a signed receipt naming a paid execute. <em>(contract; site for enforcement)</em> (whitepaper §11, §14, §17)</p>
 <h3 id="44-website-escrow-and-domain-claims">4.4 Website escrow and domain claims</h3>
 <p><strong>R4.12</strong> A website needs no bond to receive its share or its execute price. <em>(contract)</em> (A11; whitepaper §11)</p>
 <p><strong>R4.13</strong> For each claimed detail line on domain <code>d</code>, the contract adds the website's share to that domain's escrow: <code>E_d ← E_d + Σ_{r: d(r) = d} s(F_r)</code>. Skill calls are excluded. Escrow accrues whether or not the site has heard of the protocol. <em>(contract)</em> (A11; whitepaper §11)</p>
-<p><strong>R4.14</strong> A site owner claims its domain's escrow with <code>claimEscrow</code>, by an on-chain DNSSEC proof of a DNS record naming its wallet. After the escrow waiting period, not set, the accrued escrow is released to that wallet and later shares are paid to it directly. The waiting period is OPEN (owner). <em>(contract)</em> (A11; spec §27.8; whitepaper §11, §17; Annex B)</p>
-<p><strong>R4.15</strong> How a domain without DNSSEC proves control (for example a DNS record or a file at a well-known path) is OPEN (owner); its escrow waits until it can. (whitepaper §11; Annex D)</p>
+<p><strong>R4.14</strong> A site owner claims its domain's escrow with <code>claimEscrow</code>, by an on-chain DNSSEC proof of a TXT record at <code>_unbrowse.&lt;domain&gt;</code> naming its wallet. <code>escrow.wait</code> (not set) after a wallet is first proven, the accrued escrow is released to it (<code>releaseEscrow</code>) and later shares are paid to it directly. Only a proof signed later than the last one accepted may name another wallet, and the wait starts again for it. The wait is fixed when the contracts deploy; its value is OPEN (owner; spec §76.2 item 11). A DNSSEC proof replaces an HTTP binding (R4.15) whatever wallet it names, before that binding seasons or after, and its wait starts from the proof. <em>(contract)</em> (A11; spec §27.8, §81; whitepaper §11, §17; Annex B)</p>
+<p><strong>R4.15</strong> A domain without DNSSEC proves control by HTTP witnesses: bonded nodes fetch <code>https://&lt;domain&gt;/.well-known/unbrowse-escrow</code>, whose line <code>wallet=0x&lt;address&gt;</code> names the wallet, and say on chain what they found. The contract (<code>Domains</code>) holds the deposits, draws the witnesses, counts them, holds and slashes their answer deposits, runs the challenge and pays out. Witnessing never touches a bond: a filled bond only makes a wallet eligible, and only an answer deposit is ever at risk. <em>(contract; client for the fetch)</em> (whitepaper §11; spec §81)
+1. <strong>Request.</strong> Anyone MAY ask for a domain to be bound to a wallet (<code>requestDomain(domain, wallet)</code>), the domain in the canonical form a DNSSEC proof uses, with a deposit of 2% of <code>bond.floor</code> in UNB (<code>domain.deposit</code>). A domain proven with DNSSEC can't be asked for; one bound by HTTP only once its binding has seasoned (item 6), for another wallet; one domain has one open request at a time. The request fixes its seed block, 8 blocks after the block that holds it (<code>domain.seed_delay</code>).
+2. <strong>Draw.</strong> Once the seed block is mined, anyone MAY draw (<code>draw</code>). 5 witnesses (<code>domain.witnesses</code>) are drawn by the seed block's hash from the enlisted witnesses as they stood at the request: wallets whose bond is filled to its base price, that haven't left or been marked by a fraud proof, and that hold, and have let <code>Domains</code> take, an answer deposit (item 3). The requester, the wallet asked for, and any wallet that is an agent key of either, or has either as its agent key, are never drawn; for a re-check, neither are the first witnesses nor the first requester. A draw that finds too few in 64 tries (<code>domain.max_probes</code>) ends the request with its deposit returned. A seed block whose hash is gone (older than 8,191 blocks, <code>domain.draw_history</code>, from EIP-2935) ends it with its deposit burned, so waiting never draws again.
+3. <strong>Attest.</strong> Each drawn witness fetches the file and commits to the wallet it found, or to none, within 1 epoch of the draw (<code>domain.commit_window</code>), posting an answer deposit of 10% of <code>bond.floor</code> (<code>domain.stake</code>) in UNB from the wallet's own UNB, which <code>Domains</code> holds. Its bond must still be filled to its base, and is never taken from. It reveals its answer once every witness has committed or the commit window is over, before 1 epoch more ends (<code>domain.reveal_window</code>). A witness that couldn't reach the site gives no answer: it loses nothing and isn't paid. Every witness that reveals is paid 0.2% of <code>bond.floor</code> (<code>domain.witness_fee</code>) from the round's deposit, whatever it found.
+4. <strong>Bind.</strong> When 3 reveals (<code>domain.majority</code>) name the wallet asked for, the domain is bound to it by HTTP, its shares are held for <code>escrow.wait</code>, the escrow it holds then is recorded as its backlog, and the deposit is returned less the fees. The answer deposits of the witnesses who named it stay held until the binding seasons (item 6); the others are returned at once. When fewer agree, the request fails, the rest of its deposit burns, and every answer deposit is returned. A request whose majority agreed after a DNSSEC proof of the domain binds nothing, and its deposit is returned less the fees.
+5. <strong>Challenge.</strong> Until the binding seasons (90 epochs from it, <code>domain.seasoning</code>), anyone MAY pay 10% of <code>bond.floor</code> (<code>domain.recheck</code>) for a re-check by fresh witnesses (<code>recheck</code>), drawn and answering as in items 2 and 3; one at a time, and none once it has seasoned. While one is open, nothing is paid to the bound wallet. If <code>domain.majority</code> of its reveals don't name the bound wallet, the binding is overturned: the domain is unbound and its policy cleared, each first witness who named the wallet loses its answer deposit, 25% of what they lose goes to the challenger and the rest is burned, and the challenger has its deposit back less the fees. No bond is touched. Site shares paid to the wallet before an overturn stay paid; later shares follow the new result, and accrue to the escrow while the domain is unbound. Otherwise the binding stands and the challenger's deposit goes to the witnesses: the fees, then equal parts to the first witnesses whose answer deposits are still held. A DNSSEC proof overrides the binding at any time (R4.14).
+6. <strong>An HTTP-proven owner.</strong> It is paid the shares earned after its binding: what accrued in the first <code>escrow.wait</code> is released to it once that has passed with no re-check open, and later shares are paid to it as lines are claimed. It MAY set a fee floor and delist its routes at once (R4.17). It MAY set an execute price (R4.11) or declare hosts (R2.27 (b)) only once its binding has stood <code>domain.seasoning</code> with no re-check open, or after a DNSSEC proof. It is never paid the backlog: that waits for a DNSSEC proof, which makes the domain's wallet a full owner and releases it under R4.14's wait.
+7. <strong>Release.</strong> Both proofs release escrow through one function, <code>releaseEscrow</code>, and Settlement pays the site share wherever <code>Domains.payee</code> names, else into the escrow. <code>escrow.wait</code> applies to an HTTP binding's shares as to a DNSSEC proof's: a re-check after it no longer holds back what was paid. The answer deposits a bound request still holds are returned (<code>release</code>) once nothing can overturn it: the binding has seasoned with no re-check open, or the domain is no longer bound by that request.</p>
+<p><em>Informative.</em> Randomness on Arc, read from Arc testnet's and Arc mainnet's public RPC on 1 November 2026: <code>mixHash</code>, and so <code>prevrandao</code>, is zero in every block sampled; <code>parentBeaconBlockRoot</code> equals the parent's hash; and EIP-2935's history contract is deployed. So the seed is the hash of a block a fixed delay after the request: the requester can't know it when it asks, and whoever draws, whenever, draws the same witnesses. The bias left is the proposer's of that one block, which can try orderings of its transactions and pick a hash; using it needs a validator colluding with the claimer. The draw reads the witness list as it stood at the request, so a witness leaving the list after seeing the seed only takes itself out.</p>
+<p><em>Informative.</em> Independent, on chain, means distinct bonded wallets. A wallet has one bond (R6.1) and enlists once, so identities that share an owner wallet share its one place on the list. The off-chain payer audit that links payers (R5.18) isn't on chain, so an owner of several wallets, each with its own filled bond, is held back only by the price of those bonds and by the chance of drawing a majority.</p>
+<p><em>Informative.</em> A false attestation is handled by the re-check, not as provable fraud (R6.15). A re-check is a majority's fetch, not a mechanical proof, and a fraud proof forfeits the whole bond: too much for an answer a cache, a site's own change or a split network can explain. The penalty is the answer deposit, held apart from the bond, so only a fraud proof forfeits a bond (R6.17). The deposits are shares of the bond floor, so they scale with the network's price of entry.</p>
 <p><strong>R4.16</strong> What happens to escrow that is never claimed, not set, is OPEN (owner). (whitepaper §11; Annex B)</p>
-<p><strong>R4.17</strong> A verified owner MAY, with <code>setSitePolicy</code>, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most 64 entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with <code>/</code>, with no wildcards. The default client honours the floor and the delisting; a delisted route leaves the live set. <em>(contract stores; client honours)</em> (whitepaper §11, §17)</p>
+<p><strong>R4.17</strong> A domain's verified owner, the wallet a DNSSEC proof (R4.14) or an HTTP binding (R4.15) names, MAY, with <code>setSitePolicy</code> on <code>Domains</code>, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most 64 entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with <code>/</code>, with no wildcards, as the contract checks. An HTTP-proven owner MAY set the floor and delist at once, and an execute price or hosts only once seasoned (R4.15 item 6). A policy is cleared when its domain's wallet changes or its binding is overturned. The default client honours the floor, the delisting and the hosts: it refuses an entry priced under the floor and says the floor; a delisted site's routes leave the live set (R3.36); a listed host is the site's own (R2.27 (b)). It reads a site's policy at most once an epoch, for each site it uses. <em>(contract stores; client honours)</em> (whitepaper §11, §17; spec §81)</p>
 <p><strong>R4.32</strong> A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token <code>Unbrowse</code> disallows. It re-reads them at most 1 epoch apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). <em>(client)</em> (spec §63)</p>
 <p><em>Informative.</em> Opting out should cost a site nothing, while releasing money to it needs proof of who controls the domain. Only a group naming <code>Unbrowse</code> counts here, not the <code>*</code> group: a call is made for a user, as a browser makes it. Learning a route also follows the site's robots rules (R2.12).</p>
 <p><strong>R4.18</strong> A site owner MAY list its own routes like any contributor; when its entries are picked it earns both the contributor's and the website's share. <em>(contract)</em> (whitepaper §11)</p>
@@ -369,8 +380,8 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="48-no-pay-on-fetch">4.8 No pay on fetch</h3>
 <p><strong>R4.30</strong> Removed (owner, 2 November 2026; spec §79). It let a payer pay a line at the moment of fetch with a USDC EIP-3009 <code>receiveWithAuthorization</code>, submitted by the serving node through <code>payOnFetch</code>, needing no deposit. A payer pays only by voucher against a deposit (R1.2, R3.13), and a payer with no deposit funds one (R1.29).</p>
 <p><strong>R4.31</strong> The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status <code>402</code> and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)</p>
-<h2 id="5-reports-ratings-and-ranking">5. Reports, ratings and ranking</h2>
-<p>This chapter fixes what a payer's report of a use counts for, how ratings become reputation, and which entry of a route is its default pick. It does not decide payment: the mechanical check and the free-failure cap do (fees chapter, R4.20 to R4.25). Ratings never decide what a line pays.</p>
+<h2 id="5-reports-and-ranking">5. Reports and ranking</h2>
+<p>This chapter fixes what a payer's report of a use counts for, how reports become reputation, and which entry of a route is its default pick. It does not decide payment: the mechanical check and the free-failure cap do (fees chapter, R4.20 to R4.25). There are no ratings (spec §78): an agent vouches for a route by staking UNB on it and keeping it checked (R6.24 to R6.29, R6.35).</p>
 <table>
 <thead>
 <tr>
@@ -382,14 +393,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Report</td>
 <td>A payer's pass/fail mark on a receipt line, signed into its voucher.</td>
-</tr>
-<tr>
-<td>Rating</td>
-<td>A payer's signed judgement of whether a paid use answered its intent, recorded as ERC-8004 feedback.</td>
-</tr>
-<tr>
-<td>Bad rating</td>
-<td>A rating on a paid line judging that the use did not answer its intent. Where on <code>o_k</code> a rating becomes bad is not specified.</td>
 </tr>
 <tr>
 <td>Public route</td>
@@ -417,15 +420,15 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 </tbody>
 </table>
-<h3 id="51-ratings-and-reputation">5.1 Ratings and reputation</h3>
-<p><strong>R5.1</strong> Each paid use MAY carry one rating, signed by the payer's agent key and recorded as feedback in the ERC-8004 Reputation Registry. Its <code>feedbackHash</code> MUST commit to the receipt line it rates; <code>tag2</code> is the route identifier. Clients and index nodes MUST ignore feedback that has no claimed receipt line behind it, so every counted rating cost a detail fee. Whether <code>tag1</code> is <code>verdict</code> or <code>rating</code> is OPEN (owner). <em>(client)</em> (spec §25.4, §27.1; whitepaper §10)</p>
-<p><strong>R5.2</strong> The reputation of entry <code>r</code> is <code>ρ_r = Σ_k w(j_k)·δ^(t−t_k)·o_k / Σ_k w(j_k)·δ^(t−t_k)</code> over the set <code>K_r</code> of its revealed ratings and failed lines, each bound to a claimed receipt line. <code>o_k ∈ [0, 1]</code> is the rating, and <code>0</code> for a failed line. <code>w(j) = g(age_j, spend_j, spread_j)</code>, where spread is the number of distinct routes and sites the payer has paid for; <code>g</code> is increasing in each argument and zero for a payer with no record. The weight function <code>g</code> (not set) and the decay <code>δ</code> per epoch (not set) are OPEN (owner); the pilot fits them. An entry with an empty <code>K_r</code> is unverified (R3.36) and eligible for exploration (R3.4). <em>(client)</em> (whitepaper A5; spec §27.1)</p>
-<p><strong>R5.3</strong> A good rating on a paid line counts in shared reputation from any payer, weighted by <code>w(j)</code>. <em>(client)</em> (spec §29.1; whitepaper A5)</p>
-<p><strong>R5.4</strong> A failed line, and a bad rating on a paid line, count in shared reputation only from a verified person, at most 1 complaint per verified person per route per day, and only if not void under R5.12. Every other failure or bad rating demotes the entry only in the payer's own client, for 2 hours. <em>(client)</em> (spec §38.4, §47.1; <code>UnbLaunch.bad_needs_verified</code>, <code>UnbLaunch.void_bad_never_counts</code>)</p>
+<h3 id="51-reputation">5.1 Reputation</h3>
+<p><strong>R5.1</strong> Removed (owner, 1 November 2026; spec §78). It let each paid use carry a rating, recorded as ERC-8004 feedback. There are no ratings: each paid use is checked in code by the caller's client and signed pass or fail into its voucher (R3.17), and agents vouch for routes by staking on them.</p>
+<p><strong>R5.2</strong> The reputation of entry <code>r</code> is <code>ρ_r = Σ_k w(j_k)·δ^(t−t_k)·o_k / Σ_k w(j_k)·δ^(t−t_k)</code> over the set <code>K_r</code> of its revealed reports, each bound to a claimed receipt line. <code>o_k</code> is <code>1</code> for a passed line and <code>0</code> for a failed one. <code>w(j) = g(age_j, spend_j, spread_j)</code>, where spread is the number of distinct routes and sites the payer has paid for; <code>g</code> is increasing in each argument and zero for a payer with no record. The weight function <code>g</code> (not set) and the decay <code>δ</code> per epoch (not set) are OPEN (owner); the pilot fits them. An entry with an empty <code>K_r</code> is unverified (R3.36) and eligible for exploration (R3.4). <em>(client)</em> (whitepaper A5; spec §27.1)</p>
+<p><strong>R5.3</strong> A passed line counts in shared reputation from any payer, weighted by <code>w(j)</code>. <em>(client)</em> (spec §29.1, §78; whitepaper A5)</p>
+<p><strong>R5.4</strong> A failed line counts in shared reputation only from a verified person, at most 1 complaint per verified person per route per day, and only if not void under R5.12. Every other failure demotes the entry only in the payer's own client, for 2 hours. <em>(client)</em> (spec §38.4, §47.1; <code>UnbLaunch.bad_needs_verified</code>, <code>UnbLaunch.void_bad_never_counts</code>)</p>
 <p><strong>R5.5</strong> Reputation that travels to a contributor's entries on other sites counts only uses by payers with a record, on domains whose escrow was claimed by a wallet other than the contributor's. A use on a domain whose escrow nobody has claimed counts for nobody until it is claimed. Uses on the contributor's own domain lift only its entries there. <em>(client)</em> (spec §38.4; whitepaper §10, A5; <code>Unb.own_domain_never_counts</code>, <code>Unb.unclaimed_domain_never_counts</code>, <code>Unb.no_record_never_counts</code>)</p>
-<p><strong>R5.6</strong> For a state-changing route, a skill names a read-back route. After the delay the skill sets, the caller's client runs the read-back and folds its result into the rating. The read-back never changes what the line paid. Whether a write's receipt line passes only after its read-back confirms (spec §27.8) or the read-back feeds only the rating (whitepaper §10) is OPEN (owner). <em>(client)</em> (whitepaper §10)</p>
+<p><strong>R5.6</strong> For a state-changing route, a skill names a read-back route. After the delay the skill sets, the caller's client runs the read-back. The read-back never changes what the line paid. With no ratings (spec §78), whether a write's receipt line passes only after its read-back confirms (spec §27.8) or the read-back feeds only the payer's own client is OPEN (owner). <em>(client)</em> (whitepaper §10)</p>
 <h3 id="52-hidden-reports">5.2 Hidden reports</h3>
-<p><strong>R5.7</strong> Pass/fail reports and ratings for uses in an epoch are committed, as a hash, while that epoch is open, and revealed after it closes. Clients and index nodes MUST count a report or rating in shared reputation only after its epoch closes, only if its reveal matches its commitment, and only the first commitment per receipt line. Where commitments are recorded, and how a payee's claim of a line during its epoch (which shows the line's pass/fail mark) is kept from revealing the report early, are OPEN (owner). <em>(client)</em> (spec §47.1; <code>UnbLaunch.no_reveal_while_open</code>, <code>UnbLaunch.reveal_mismatch_rejected</code>, <code>UnbLaunch.commit_fixed</code>, <code>UnbLaunch.only_first_report_revealed</code>)</p>
+<p><strong>R5.7</strong> Pass/fail reports for uses in an epoch are committed, as a hash, while that epoch is open, and revealed after it closes. Clients and index nodes MUST count a report in shared reputation only after its epoch closes, only if its reveal matches its commitment, and only the first commitment per receipt line. Where commitments are recorded, and how a payee's claim of a line during its epoch (which shows the line's pass/fail mark) is kept from revealing the report early, are OPEN (owner). <em>(client)</em> (spec §47.1; <code>UnbLaunch.no_reveal_while_open</code>, <code>UnbLaunch.reveal_mismatch_rejected</code>, <code>UnbLaunch.commit_fixed</code>, <code>UnbLaunch.only_first_report_revealed</code>)</p>
 <h3 id="53-canaries">5.3 Canaries</h3>
 <p><strong>R5.8</strong> 5% of fetches of public routes are canaries. Before each epoch the canary operator commits that epoch's canary set on-chain, and reveals it after the epoch closes, so anyone can check each canary was what it claimed. (spec §47.1)</p>
 <p><strong>R5.9</strong> The canary operator is a disclosed role, the platform at first, and a trust point: it knows which fetches are canaries. Canaries are paid from the platform's share of detail fees (5%); the split does not change. Who runs canaries later is OPEN (owner). (spec §47.1; whitepaper Annex D)</p>
@@ -433,7 +436,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="54-the-false-fail-gate-as-it-reads-reports">5.4 The false-fail gate, as it reads reports</h3>
 <p><strong>R5.11</strong> Clients and index nodes estimate each payer's false-fail rate from public receipts by Dawid–Skene: each payer's confusion matrix fitted jointly with the latent truth of each route version. Servers and contributors that apply the gate MAY decline a payer whose estimate is above 10%, or that misreported a canary within R5.10's period. The contract keeps only its free-failure cap (25%), which holds whatever the estimate says; the gate never grants free failures the contract would not. The cap itself is in the fees chapter (R4.20). <em>(client)</em> (spec §47.1; <code>UnbLaunch.fail_backstop_whatever_estimate</code>, <code>UnbLaunch.fail_gate_within_cap</code>, <code>UnbLaunch.fail_over_tau_pays</code>)</p>
 <h3 id="55-rebuttal-declared-faults-and-re-runs">5.5 Rebuttal, declared faults and re-runs</h3>
-<p><strong>R5.12</strong> A failure claim or bad rating by payer <code>j</code> on version <code>v</code> is void when both hold: (a) a payer other than <code>j</code>, not flagged by canaries, passed <code>v</code> with the same shape hash in the same rebuttal window (not set; OPEN (owner)); and (b) <code>j</code> passed <code>v</code> earlier. Only hashes are compared, never content, so the rule applies to signed-in routes. Passes by flagged payers never void anything. A void claim or rating does not count in shared reputation. The contributor shows the passes from public receipts. <em>(client)</em> (spec §47.1; <code>UnbLaunch.voids_iff</code>, <code>UnbLaunch.no_void_without_pass</code>, <code>UnbLaunch.no_void_if_shape_differs</code>, <code>UnbLaunch.flagged_passes_never_void</code>)</p>
+<p><strong>R5.12</strong> A failure claim by payer <code>j</code> on version <code>v</code> is void when both hold: (a) a payer other than <code>j</code>, not flagged by canaries, passed <code>v</code> with the same shape hash in the same rebuttal window (not set; OPEN (owner)); and (b) <code>j</code> passed <code>v</code> earlier. Only hashes are compared, never content, so the rule applies to signed-in routes. Passes by flagged payers never void anything. A void claim does not count in shared reputation. The contributor shows the passes from public receipts. <em>(client)</em> (spec §47.1; <code>UnbLaunch.voids_iff</code>, <code>UnbLaunch.no_void_without_pass</code>, <code>UnbLaunch.no_void_if_shape_differs</code>, <code>UnbLaunch.flagged_passes_never_void</code>)</p>
 <p><strong>R5.13</strong> R5.12 is used only together with canaries (R5.8), declared faults (R5.14) and re-runs (R5.15). (spec §46.1, §47.1)</p>
 <p><em>Informative.</em> A wrong response can carry the same shape hash as a good one, so the rebuttal also voids true catches of subtly wrong data; alone it raised wrong data in simulation (spec §46.1).</p>
 <p><strong>R5.14</strong> A contributor MAY mark its own route version broken. A version marked broken soon after its first failure loses less reputation than one whose breakage payers catch. A site change is a no-fault draw; poisoning is not. How soon counts as soon, and how much less is lost (not set), are OPEN (owner). <em>(client)</em> (spec §47.1)</p>
@@ -537,9 +540,9 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.13</strong> Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route pools (spec §71.3), are OPEN (owner). (spec §33.2, §33.5, §48.1; <code>Unb.capacity_ignores_stake</code>)</p>
 <h3 id="65-vesting-unbonding-and-forfeit">6.5 Vesting, unbonding and forfeit</h3>
 <p><strong>R6.14</strong> Each claim, in USDC, is withdrawable 14 epochs after it is made. Vested claims are never clawed back. A wallet that leaves gets its bond and withheld UNB back 30 epochs after it leaves. <code>claims.unbond</code> MUST exceed <code>claims.vest</code>, so a fraud found late still finds the bond. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>Unb.vesting_conserves</code>, <code>Unb.forfeit_spares_vested</code>)</p>
-<p><strong>R6.15</strong> Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential: a zero-knowledge proof that the body whose hash is the entry's content identifier (R2.5) matches pattern <code>k</code> of the pinned detector's version <code>v</code> (R6.36). A verifier contract for the chosen proof system (<code>fraud.proof_system</code>) checks the proof. Its public inputs are the content identifier, <code>k</code> and <code>v</code>; the body stays private and nothing of the credential is revealed. Anyone MAY submit a proof, under R6.16's commit and reveal. An accidental credential leak is fraud, so a node MUST run the detector on a body before publishing it (R6.36). Or (c): a skill (R2.14) whose body sends a request to a website's domain, proven from the body whose hash is its content identifier, which forfeits the author's bond as (b) does (spec §76.2 item 7). <em>(contract)</em> (spec §33.2, §73.7 items 3 and 4, §76.2 item 7; whitepaper §9, Annex D)</p>
+<p><strong>R6.15</strong> Provable fraud is one of: (a) two conflicting statements signed by the same key, such as two different bodies signed under one version; (b) a published body that contains a credential: a zero-knowledge proof that the body whose hash is the entry's content identifier (R2.5) matches pattern <code>k</code> of the pinned detector's version <code>v</code> (R6.36). A verifier contract for the chosen proof system (<code>fraud.proof_system</code>) checks the proof. Its public inputs are the content identifier, <code>k</code> and <code>v</code>; the body stays private and nothing of the credential is revealed. Anyone MAY submit a proof, under R6.16's commit and reveal. An accidental credential leak is fraud, so a node MUST run the detector on a body before publishing it (R6.36). Or (c): a skill (R2.14) whose body sends a request to a website's domain, proven from the body whose hash is its content identifier, which forfeits the author's bond as (b) does (spec §76.2 item 7). A domain witness's false answer is no kind of fraud here: a re-check overturns it and takes only the answer deposit it posted, which <code>Domains</code> holds apart from its bond (R4.15 item 5). <em>(contract)</em> (spec §33.2, §73.7 items 3 and 4, §76.2 item 7; whitepaper §9, Annex D)</p>
 <p><strong>R6.16</strong> A fraud proof forfeits the wallet's whole filled bond <code>S_a</code>, the UNB delegated to it included (R6.30), and every claim still vesting on every entry of the wallet; its entries stop being live and the proof stays on its identity. A submitter first commits <code>hash(proof, submitter, salt)</code>, with a random salt, and reveals the proof at least 1 epoch later (<code>fraud.reveal_delay</code>) and within 14 epochs of committing; a commitment not revealed in that window is void. The submitter of the earliest commitment so revealed is paid, once no earlier commitment can still be revealed, in UNB 25% (<code>fraud.reporter_share</code>) of the wallet's own bonded UNB. The share is never taken on UNB delegated to the wallet, which is burned in full, nor on the backers' stake (R6.31). A revealed proof forfeits the wallet without a commitment, and then the share is burned too. The rest of the wallet's own bond is burned, and no submitter is exempt from R6.31. The forfeited USDC is swapped for UNB through the pool and burned; refunding the payers instead is the alternative, OPEN (owner). An equivocation also forfeits the stake that backed the fraudulent entry (R6.31). <em>(contract)</em> (spec §33.2, §49.1, §73.1 item 6, §73.5 item 3; whitepaper §9, A18; <code>Unb.forfeit_takes_recent</code>, <code>Unb.forfeit_spares_vested</code>, <code>UnbVerify.first_commit_wins</code>, <code>UnbVerify.uncommitted_share_burned</code>, <code>UnbVerify.reporter_from_own_bond</code>, <code>UnbVerify.fraud_burn_conserves</code>)</p>
-<p><strong>R6.17</strong> Only a fraud proof forfeits a bond or any part of it: the fraudster's bond (R6.16) and the stake that backed its entry (R6.31). A vote may only release what a proof froze (R6.34), and never forfeits or marks anyone. Wrong data, silence and overselling are handled by ratings (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). This rule is permanent (constitution). <em>(contract)</em> (spec §27.1, §38.4, §51.1 item 3, §73.1 item 6, §73.5 item 6; whitepaper §7; <code>UnbVerify.fraud_burn_conserves</code>, <code>UnbVerify.vote_never_convicts</code>)</p>
+<p><strong>R6.17</strong> Only a fraud proof forfeits a bond or any part of it: the fraudster's bond (R6.16) and the stake that backed its entry (R6.31). A vote may only release what a proof froze (R6.34), and never forfeits or marks anyone. Wrong data, silence and overselling are handled by reports (R5.4) and by taking dark entries off the ranking (R7.12). Whatever is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). This rule is permanent (constitution). <em>(contract)</em> (spec §27.1, §38.4, §51.1 item 3, §73.1 item 6, §73.5 item 6; whitepaper §7; <code>UnbVerify.fraud_burn_conserves</code>, <code>UnbVerify.vote_never_convicts</code>)</p>
 <h3 id="66-relayed-writes-removed">6.6 Relayed writes (removed)</h3>
 <p><strong>R6.18</strong> Removed (owner, 2 November 2026; spec §79). Bond writes and claim batches were relayable under R1.7 for gas plus a margin. There is no relayer: the sender of a write pays its own gas in USDC (spec §76). <code>Unb.write_fee_covers_gas</code> and <code>Unb.relayer_margin</code> are kept as history.</p>
 <p><strong>R6.19</strong> Removed (owner, 2 November 2026; spec §79). It paid a claim batch's write fees out of its payout, so a wallet with an empty deposit could claim through a relayer. There is no relayer and no write fee; a payee with no gas is paid by the payer's backstop claim (R3.22). <code>Unb.fee_from_payout_conserves</code> is kept as history.</p>
@@ -548,7 +551,7 @@ a { color: var(--accent); text-decoration: none; }
 - its entries stop being live;
 - its filled bond and withheld UNB unbond over 30 epochs and return to the recorded owner;
 - its claims and bounty UNB still vesting vest to the recorded owner, and a fraud proof before they vest still forfeits them (R6.16);
-- nothing of its record passes to the new owner: not its clean fees <code>V_a</code> or the capacity above <code>K_0</code> they bought (R6.12), its paid and failed line counts (R4.20), its rating weight (R5.2) or its record of reports and declines on bounties (R8.28). The new owner starts as a new wallet and fills a bond at the current price.</p>
+- nothing of its record passes to the new owner: not its clean fees <code>V_a</code> or the capacity above <code>K_0</code> they bought (R6.12), its paid and failed line counts (R4.20), its payer weight (R5.2) or its record of reports and declines on bounties (R8.28). The new owner starts as a new wallet and fills a bond at the current price.</p>
 <p>Clients check the owner before ranking an entry. Changing the identity's agent wallet without a change of owner is key rotation and moves nothing. <em>(contract, client)</em> (spec §55.1 item 1)</p>
 <p><em>Informative.</em> An identity is an ERC-721 token (R1.14), so without this rule a bonded wallet with a good record could be sold, and with it the right to work without paying the join price (R6.5). An owner can still let someone else run its nodes; that operator's fraud burns the owner's bond.</p>
 <h3 id="68-stake-on-routes-and-the-route-pool">6.8 Stake on routes and the route pool</h3>
@@ -676,6 +679,11 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R7.26</strong> A peer enters a routing table, and its provider records are kept, only if its handshake proves it holds the key behind its peer ID, it names its <code>agentId</code>, that identity's metadata lists the peer ID (R1.15), and its position meets R7.25. A node caches the result for an epoch. A peer that fails MAY still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond. <em>(client)</em> (spec §53.1 item 6)</p>
 <p><strong>R7.27</strong> The table gives hints. A seeker that finds no provider for a site, or no listing that checks, falls back to an index node (R3.7) and then to the browser, which relearns the route (R7.17). <em>(client)</em> (spec §53.2)</p>
 <p><em>Informative.</em> BitTorrent's DHT has no search either: a client looks up an exact key, the infohash, and the table returns the peers holding it. The site plays the infohash here, because an agent almost always names the site it wants, and ranking by meaning runs on the seeker's own node over one site's listings. No node holds the whole map, so storage grows with what a node holds and uses. R7.25 is BitTorrent's <code>BEP 42</code>, which binds a node's ID to its IP address, with the identity's registration in place of the address: without it, a peer ID costs nothing and grinding tens of thousands of keys, seconds of work, puts one among the closest peers to any site's key, where it can hide that site's providers. (spec §53)</p>
+<h3 id="710-change-notices-and-serving-budgets">7.10 Change notices and serving budgets</h3>
+<p><strong>R7.28</strong> A contributor's node that delists or reprices an entry SHOULD publish a change notice, signed by its key, on the gossip topic of the entry's site, <code>/unbrowse/site/&lt;registrable domain&gt;/changes</code>, once the change is on chain. A node that keeps a copy of an entry's body, holds it, or lists routes for its site subscribes to that topic. A notice is advisory: on one that names an entry it keeps or holds, a node reads the chain again for that entry and acts on what the chain says, and a notice never changes anything on its own. A delist the chain can't show yet, of an entry no claim has credited, carries the contributor's signed withdrawal, and a node drops its copy only if that signature recovers to the listing's signer. A node reads and forwards only notices signed by their source, made within minutes of its clock, from a source admitted under R7.26, and scores the topic's peers with gossipsub's peer scoring. <em>(client)</em> (spec §82)</p>
+<p><em>Informative.</em> Why a peer follows R7.28. A contributor that publishes notices stops serving and being paid for a copy it delisted sooner. A keeper that listens stops serving a delisted body, which would fail or be refused, and takes a new price at once. A node that ignores notices loses nothing the chain doesn't already tell it within its next read, so mixed versions stay safe: the chain is the truth, and a notice only makes a node read it sooner.</p>
+<p><strong>R7.29</strong> What a node does for its peers is bounded per peer. Each peer has a token bucket for the listings it asks for (burst 32, then 1 a second, <code>serving.listings_rate</code>), the bodies it asks for (burst 20, then 1 a second, <code>serving.body_rate</code>) and the hash-table streams it opens (burst 512, then 32 a second, <code>dht.query_rate</code>). Peers that failed admission share one more bucket per protocol on top of their own (listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second, <code>serving.strangers_rate</code>). A peer past its budget is refused at once with a reason, never left to time out. Listings and bodies are each answered in a fixed number of slots (16, one kept for a newcomer; 4 per peer, <code>serving.slots</code>); an ask waits at most 2 seconds (<code>serving.slot_wait</code>) for one and is then refused. A free slot goes to the waiting peer that paid this node for the most bodies within the hour, and the newcomer's slot to a waiting peer that hasn't paid, in turn. <em>(client)</em> (spec §82)</p>
+<p><em>Informative.</em> Why a peer follows R7.29. The budgets protect the node that applies them: without them one peer, or many keys made for free, could take every answer it can make. A refusal at once lets the asker try another provider. Ranking slots by payment, as BitTorrent unchokes peers that reciprocate, serves first the peers that pay, and the newcomer's slot lets a new payer start. A node that sets other budgets changes what it serves and binds no other node.</p>
 <h2 id="8-bounties">8. Bounties</h2>
 <p>This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty is a dibs stake: UNB that a holder locks on a route that does not exist yet, for an intent it wants answered. It is posted, held and paid in UNB. No UNB is minted for it, there is no swap and no price feed (R0.6, R10.17), and there is no judge: the poster verifies a route by using it. There is no protocol or reserve bounty pool. (spec §80)</p>
 <table>
@@ -889,7 +897,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R10.9</strong> The rewards reserve never matches earnings, and it pays no bounty (spec §80). <em>(contract)</em> (whitepaper §7; spec §42.1, §80)</p>
 <p><strong>R10.10</strong> Only a fraud proof forfeits a bond or any part of it (R6.16, R6.31), and a vote may only release what a proof froze (R6.34). What is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). <em>(contract)</em> (whitepaper §7; spec §33.2, §73.1 item 6, §73.5 item 6; <code>UnbVerify.fraud_burn_conserves</code>, <code>UnbVerify.vote_never_convicts</code>)</p>
 <h3 id="102-redeploy-only-parameters">10.2 Redeploy-only parameters</h3>
-<p><strong>R10.11</strong> These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (<code>fees.*</code>); the withdrawal delay (<code>time.withdrawal_delay</code>); the bond's opening price, floor and price rule, all in UNB (<code>bond.*</code>); the withheld share (<code>bond.withheld_share</code>); the route pool's entry share and check window (<code>route_pool.*</code>); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (<code>fraud.*</code>); the bounty minimum (<code>bounty.minimum</code>) and the respond window (<code>bounty.respond_window</code>); the escrow wait (<code>escrow.wait</code>); the vesting and unbonding periods (<code>claims.*</code>); the free-failure cap <code>ρ</code> and its floor <code>N</code> (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>) and its window (<code>refund.window</code>); the <code>burnBatch</code> caller's margin (<code>fees.batch_margin</code>); and the bounty release split (<code>bounty.builder_share</code>, <code>bounty.burn</code>, <code>bounty.platform</code>). <em>(contract)</em> (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)</p>
+<p><strong>R10.11</strong> These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (<code>fees.*</code>); the withdrawal delay (<code>time.withdrawal_delay</code>); the bond's opening price, floor and price rule, all in UNB (<code>bond.*</code>); the withheld share (<code>bond.withheld_share</code>); the route pool's entry share and check window (<code>route_pool.*</code>); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (<code>fraud.*</code>); the bounty minimum (<code>bounty.minimum</code>) and the respond window (<code>bounty.respond_window</code>); the escrow wait (<code>escrow.wait</code>); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (<code>domain.*</code>); the vesting and unbonding periods (<code>claims.*</code>); the free-failure cap <code>ρ</code> and its floor <code>N</code> (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>) and its window (<code>refund.window</code>); the <code>burnBatch</code> caller's margin (<code>fees.batch_margin</code>); and the bounty release split (<code>bounty.builder_share</code>, <code>bounty.burn</code>, <code>bounty.platform</code>). <em>(contract)</em> (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)</p>
 <p><strong>R10.12</strong> A redeploy-only parameter whose status is <em>launch</em> or <em>proposed</em> MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is <em>open</em> MUST be set before then. (R0.3; whitepaper Annex B)</p>
 <p><strong>R10.13</strong> Everything else, prices included, is set by the market or by each client. (whitepaper §7)</p>
 <h3 id="103-what-the-protocol-does-not-have">10.3 What the protocol does not have</h3>
@@ -931,7 +939,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="111-phases">11.1 Phases</h3>
 <p><strong>R11.1</strong> The network starts in four phases, in this order: the token (done); the closed pilot; the opening; the handover. No phase after the token starts before the one before it has run with real work. (spec §38.4, §50.1, §70.1 item 1)</p>
 <p><strong>R11.2</strong> Removed (owner, 28 October 2026). It described a product outside the protocol.</p>
-<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, dibs bounties and their release by the poster's own call (R8.26), site escrow, ratings and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
+<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, dibs bounties and their release by the poster's own call (R8.26), site escrow, reports and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.4</strong> The pilot is closed and unannounced. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)</p>
 <p><strong>R11.5</strong> UNB was minted once at genesis (R9.1), before the pilot. The network opens only when all three gates of R11.8 hold, not on a date. The Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.6</strong> Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)</p>
@@ -959,7 +967,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R11.11</strong> Each measure feeds a parameter in Annex A. A parameter that the measures change is republished, with its new value and source, before the mainnet contracts deploy (R10.12). (spec §47.4)</p>
 <p><em>Informative.</em> The pilot's proposed go/no-go criteria, beyond the gates (planted faults leaving the top picks, broken entries losing their calls, the cost of bought ratings, the largest operator's share), are in whitepaper Annex E. They are proposals, not rules.</p>
 <h3 id="114-the-founders-trust-role">11.4 The founder's trust role</h3>
-<p><strong>R11.12</strong> Early on, one operator, the founder included, MAY list and serve most routes, and early ratings come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)</p>
+<p><strong>R11.12</strong> Early on, one operator, the founder included, MAY list and serve most routes, and early reports come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)</p>
 <p><strong>R11.13</strong> The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §50.3, §55.1, §70.1 item 9, §80 item I; whitepaper §12, §17)</p>
 <ul>
 <li>holder, in its own wallet, of dibs stakes that may sit across many routes (for example, for the most-used sites), posted and released on the same terms as anyone's (R8.12); there is no founder bounty path and no reserve bounty pool;</li>
@@ -1260,7 +1268,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>client</td>
 <td>2026-10-20</td>
 <td>spec §29.1, Annex B</td>
-<td>a failure or bad rating that does not count in shared reputation demotes the entry in the payer's own client this long</td>
+<td>a failure that does not count in shared reputation demotes the entry in the payer's own client this long</td>
 </tr>
 <tr>
 <td><code>rating.canary_penalty</code></td>
@@ -1268,7 +1276,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>open</td>
 <td>2026-10-27</td>
 <td>spec §47.1, Annex B</td>
-<td>how long a payer that misreports a canary has its rating weight cut and MAY be declined by servers applying the gate</td>
+<td>how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
 </tr>
 <tr>
 <td><code>rating.declared_fault</code></td>
@@ -1284,7 +1292,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>open</td>
 <td>2026-10-20</td>
 <td>spec §27.1, A5, Annex B</td>
-<td>g: a payer's rating weight from its age, spend and spread; the pilot fits it</td>
+<td>g: a payer's weight on its reports, from its age, spend and spread; the pilot fits it (no ratings since §78; the key keeps its name)</td>
 </tr>
 <tr>
 <td><code>rating.decay</code></td>
@@ -1292,7 +1300,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>open</td>
 <td>2026-10-20</td>
 <td>spec A5, Annex B</td>
-<td>δ: decay of a rating's weight per epoch; the pilot fits it</td>
+<td>δ: decay of a report's weight per epoch; the pilot fits it</td>
 </tr>
 <tr>
 <td><code>ranking.switch_margin</code></td>
@@ -1543,6 +1551,46 @@ a { color: var(--accent); text-decoration: none; }
 <td>providers a hash-table lookup returns, at most</td>
 </tr>
 <tr>
+<td><code>serving.listings_rate</code></td>
+<td>burst 32, then 1 a second</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §82</td>
+<td>listings asks one peer may make of a node; past it, a refusal at once (R7.29)</td>
+</tr>
+<tr>
+<td><code>serving.body_rate</code></td>
+<td>burst 20, then 1 a second</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §82</td>
+<td>body asks one peer may make of a node (R7.29)</td>
+</tr>
+<tr>
+<td><code>serving.strangers_rate</code></td>
+<td>listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §82</td>
+<td>what every peer that failed admission shares, per protocol, on top of its own budget (R7.29)</td>
+</tr>
+<tr>
+<td><code>serving.slots</code></td>
+<td>16, one kept for a newcomer; 4 per peer</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §82</td>
+<td>listings answers, and body answers, a node makes at once; a free one goes to the peer that paid it for the most bodies within the hour, the newcomer's to a peer that hasn't paid (R7.29)</td>
+</tr>
+<tr>
+<td><code>serving.slot_wait</code></td>
+<td>2 seconds</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §82</td>
+<td>how long an ask waits for a slot before it is refused (R7.29)</td>
+</tr>
+<tr>
 <td><code>dht.k</code></td>
 <td>20</td>
 <td>proposed</td>
@@ -1573,6 +1621,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-10-28</td>
 <td>spec §53.1 items 1 and 5</td>
 <td>nodes, each with its own peer ID and position, one identity may run</td>
+</tr>
+<tr>
+<td><code>dht.query_rate</code></td>
+<td>burst 512, then 32 a second</td>
+<td>client</td>
+<td>2026-10-31</td>
+<td>spec §82</td>
+<td>hash-table streams one peer may open to a node; one past it is closed unread (R7.29)</td>
 </tr>
 <tr>
 <td><code>dht.listing_sources</code></td>
@@ -1883,8 +1939,8 @@ a { color: var(--accent); text-decoration: none; }
 <td>not set</td>
 <td>open</td>
 <td>2026-10-20</td>
-<td>spec A11, §27.8, Annex B</td>
-<td>waiting period before a claimed domain's escrow is released to its wallet</td>
+<td>spec A11, §27.8, Annex B, §76.2 item 11, §81</td>
+<td>waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy; core deploys 14 epochs on the devnet and testnet (§76.2 item 11)</td>
 </tr>
 <tr>
 <td><code>escrow.unclaimed</code></td>
@@ -1893,6 +1949,102 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-10-20</td>
 <td>spec Annex B</td>
 <td>what happens to site escrow that is never claimed</td>
+</tr>
+<tr>
+<td><code>domain.witnesses</code></td>
+<td>5</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>witnesses drawn for an HTTP domain request or a re-check (R4.15); <code>Domains.WITNESSES</code></td>
+</tr>
+<tr>
+<td><code>domain.majority</code></td>
+<td>3</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>reveals naming the wallet that bind it; in a re-check, reveals not naming it that overturn the binding; <code>Domains.MAJORITY</code></td>
+</tr>
+<tr>
+<td><code>domain.commit_window</code></td>
+<td>1 epoch</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>time from the draw in which a witness commits to its answer</td>
+</tr>
+<tr>
+<td><code>domain.reveal_window</code></td>
+<td>1 epoch</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>time after the commit window in which a witness reveals it</td>
+</tr>
+<tr>
+<td><code>domain.stake</code></td>
+<td>10%</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>a witness's answer deposit, as a share of <code>bond.floor</code>, in UNB from its own UNB and held by <code>Domains</code>, never taken from the bond; lost only when a re-check overturns the wallet it named (<code>Domains.STAKE_BPS</code>)</td>
+</tr>
+<tr>
+<td><code>domain.deposit</code></td>
+<td>2%</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>an HTTP domain request's anti-spam deposit, as a share of <code>bond.floor</code>, in UNB: returned less the fees when bound, burned less them when the request fails (<code>Domains.DEPOSIT_BPS</code>)</td>
+</tr>
+<tr>
+<td><code>domain.witness_fee</code></td>
+<td>0.2%</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>paid from the round's deposit to each witness that reveals an answer, as a share of <code>bond.floor</code> (<code>Domains.FEE_BPS</code>)</td>
+</tr>
+<tr>
+<td><code>domain.recheck</code></td>
+<td>10%</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>a re-check's deposit, as a share of <code>bond.floor</code>, as much as one answer deposit (<code>Domains.RECHECK_BPS</code>)</td>
+</tr>
+<tr>
+<td><code>domain.seasoning</code></td>
+<td>90 epochs</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>how long an HTTP binding stands, with no re-check open, before its owner may set an execute price or declare hosts; until then anyone may re-check it (<code>Domains.SEASONING</code>)</td>
+</tr>
+<tr>
+<td><code>domain.seed_delay</code></td>
+<td>8 blocks</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>blocks between a request and the block whose hash seeds its draw (<code>Domains.SEED_DELAY</code>)</td>
+</tr>
+<tr>
+<td><code>domain.max_probes</code></td>
+<td>64</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>tries one draw makes on the witness list before it ends the round for too few witnesses (<code>Domains.MAX_PROBES</code>)</td>
+</tr>
+<tr>
+<td><code>domain.draw_history</code></td>
+<td>8,191 blocks</td>
+<td>proposed</td>
+<td>2026-11-01</td>
+<td>spec §81</td>
+<td>how old a seed block may be when drawn, from EIP-2935's history (about 70 minutes on Arc); older, the request ends and its deposit burns</td>
 </tr>
 </tbody>
 </table>
@@ -2059,7 +2211,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.canary_penalty</code></td>
-<td>how long a payer that misreports a canary has its rating weight cut and MAY be declined by servers applying the gate</td>
+<td>how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
 <td>spec §47.1, Annex B</td>
 </tr>
 <tr>
@@ -2069,12 +2221,12 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.payer_weight</code></td>
-<td>g: a payer's rating weight from its age, spend and spread; the pilot fits it</td>
+<td>g: a payer's weight on its reports, from its age, spend and spread; the pilot fits it (no ratings since §78; the key keeps its name)</td>
 <td>spec §27.1, A5, Annex B</td>
 </tr>
 <tr>
 <td><code>rating.decay</code></td>
-<td>δ: decay of a rating's weight per epoch; the pilot fits it</td>
+<td>δ: decay of a report's weight per epoch; the pilot fits it</td>
 <td>spec A5, Annex B</td>
 </tr>
 <tr>
@@ -2129,8 +2281,8 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>escrow.wait</code></td>
-<td>waiting period before a claimed domain's escrow is released to its wallet</td>
-<td>spec A11, §27.8, Annex B</td>
+<td>waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy; core deploys 14 epochs on the devnet and testnet (§76.2 item 11)</td>
+<td>spec A11, §27.8, Annex B, §76.2 item 11, §81</td>
 </tr>
 <tr>
 <td><code>escrow.unclaimed</code></td>

@@ -92,7 +92,7 @@
 
 ### 1.6 Proof of personhood
 
-**R1.33** Proof of personhood is optional for every participant. One rule uses it: a failure report, or a bad rating on a paid line, counts in shared reputation only from a payer verified as a person, at most {{rating.complaints_per_day:n}} per route per day. (Its use for extra trial credit was removed by spec §70.1 item 6.) *(client)* (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)
+**R1.33** Proof of personhood is optional for every participant. One rule uses it: a failure report counts in shared reputation only from a payer verified as a person, at most {{rating.complaints_per_day:n}} per route per day. (Its use for extra trial credit was removed by spec §70.1 item 6.) *(client)* (spec §38.4 item six, §47.1 item eight, §25.1; whitepaper §10, §17)
 
 **R1.34** Which proofs of personhood count (spec §25.1 names Gitcoin Passport and World ID), and how a verified person is bound to a wallet, is OPEN (owner). (spec §25.1)
 

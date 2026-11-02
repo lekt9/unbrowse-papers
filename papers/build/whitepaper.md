@@ -121,7 +121,7 @@ Identities cost nothing to make, so each listing wallet has one refundable bond 
 | Clear boundaries | Free failures capped by paid use; a bond filled from earnings. |
 | Rules fit local conditions | Each role paid for what it provides. |
 | Collective choice | Rules change only by a deployment users choose to join (Appendix E). |
-| Monitoring | Receipts and ratings on paid use; verifiers' paid checks; planted answers. |
+| Monitoring | Receipts and reports on paid use; verifiers' paid checks; planted answers. |
 | Graduated sanctions | Lost picks; longer drop-outs; burns only for provable fraud. |
 | Cheap conflict resolution | The caller's check decides payment; disputed public routes are re-run. |
 | Right to organise | No admin keys; forkable code; nothing on the call path to seize. |
