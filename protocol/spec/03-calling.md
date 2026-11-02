@@ -68,7 +68,7 @@
 
 **R3.26** Removed (owner, 2 November 2026; spec §79). It let a relayer claim batches for a fee taken from the payout. Batches are sent by the payee itself (R3.22), or by the payer as the backstop, the sender paying its own gas. `Unb.fee_from_payout_conserves` is kept as history.
 
-**R3.27** A payee's share vests {{claims.vest}} before it can be withdrawn. A wallet whose bond is short has part of each claim withheld into its bond under the bond rules. *(contract)* (spec §33.2, §41.1; `Unb.withhold_pays_at_least_half`)
+**R3.27** A payee's share vests {{claims.vest}} before it can be withdrawn. A wallet that lists has {{bond.withheld_share}} of each claim withheld, swapped for UNB and staked on the claim's routes (R6.8, R6.9). *(contract)* (spec §33.2, §41.1, §81; `Unb.withhold_pays_at_least_half`, `UnbPool.stake_withhold_pays_half`)
 
 **R3.28** Payees SHOULD claim within {{time.withdrawal_delay}} of a line being signed: a withdrawal requested by the payer is paid after that delay and only the lines claimed by then are paid ahead of it. *(client)* (whitepaper §10)
 

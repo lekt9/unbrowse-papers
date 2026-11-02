@@ -53,15 +53,17 @@ You never need UNB up front to start listing routes.
 
 ### 1. How your bond fills ($0 up front)
 * When you start, your wallet's refundable UNB bond is `0`.
-* Bounty UNB you earn as a builder goes into your bond first; on regular USDC route claims, the settlement contract swaps **50%** of your payout into UNB and locks it in your bond until you choose to stop topping it up, or you can add/receive delegated UNB directly.
-* When you stop listing (`leave()`), your entire bond returns to you after **30 epochs** (30 days).
+* Your bond is exactly the UNB you have staked on routes. There is no bond price, no opening price and no floor.
+* Bounty UNB you earn as a builder is staked on the bounty's route; on every USDC route claim, the settlement contract swaps **50%** of your payout into UNB and stakes it on the routes that claim came from. You can also top up, or stake UNB delegated to you.
+* Unstaking waits **30 epochs** (30 days); when you stop listing (`leave()`), your entire bond returns to you after that delay.
+* A fake identity has no stake, so it earns nothing from route pools and backs nothing.
 
 ### 2. How proportional route staking works (`RouteStakes`)
 Instead of a flat identity gate that sits idle, your bond works **proportionally on the specific routes you vouch for**:
 
 | Step | How it works |
 | --- | --- |
-| **Assign stake (`stakeOn`)** | You stake your bonded UNB (including any UNB delegated to you) across the routes you built or vouch for. Unassigned bond earns nothing. |
+| **Stake (`stakeOn`)** | Withheld payouts and bounty UNB are staked for you on their routes; you stake top-ups and any UNB delegated to you across the routes you built or vouch for. UNB not staked on a route is not bond and earns nothing. |
 | **Keep checking (every 4 epochs)** | Your stake on route $r$ stays active as long as, within the last **4 epochs (4 days)**, either your own entry on $r$ served a claimed passed call from another wallet, or you paid for a passed call (a **check**) to someone else's entry on $r$ at its listed price. |
 | **Earn proportionally ($\sigma_{a,r} / \Sigma_r$)** | Every passed call on route $r$ puts **30% of the 55% contributor share** (`16.5%` of the total fee) into route $r$'s pool, paid out to active verifiers in exact proportion to their active UNB stake on that route. If nobody verifies a quiet route, its builder keeps the entire **55%**. |
 | **Turn on "Earn from routes I use"** | Enable `agent.auto_stake` in Settings with a UNB budget and your node automatically stakes across the routes your agent already pays to use, weighted by usage. |
@@ -105,7 +107,7 @@ Because there are no subjective star ratings in Unbrowse, **UNB is the vouching 
 flowchart LR
   M["1. A holder stakes dibs on a missing site<br/>the builder whose route the poster verifies is paid"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
   V --> C["3. Agents call it in USDC<br/>38.5% to author · 16.5% to staked verifiers"]
-  C --> L["4. Claims lock more UNB<br/>50% of unbonded fees buy UNB into bonds"]
+  C --> L["4. Claims lock more UNB<br/>50% of each claim buys UNB staked on its route"]
   L --> B["5. 5% buys & burns UNB<br/>supply shrinks while the index grows"]
   B --> M
 ```
@@ -113,7 +115,7 @@ flowchart LR
 | As the index expands (demand for vouching) | While UNB supply only shrinks (`1B` minted once) |
 | --- | --- |
 | **More routes need UNB to vouch for them:** Callers discover routes backed by active UNB staked in `RouteStakes`. | **No minter, ever:** All `1,000,000,000 UNB` were minted once at genesis on Arc. No contract or admin key can mint another token. |
-| **Unbonded claims auto-lock UNB:** Until a builder’s bond is full, `50%` of their USDC route claims swap for UNB in the pool and lock into their refundable bond. | **5% of every fee burns UNB:** Every passed route fetch, skill call and execute call buys UNB (and 5% of every bounty release is burned) from the public pool and destroys it permanently. |
+| **Claims auto-stake UNB:** `50%` of every USDC route claim a builder makes swaps for UNB in the pool and is staked on the claim's routes, in its refundable bond. | **5% of every fee burns UNB:** Every passed route fetch, skill call and execute call buys UNB (and 5% of every bounty release is burned) from the public pool and destroys it permanently. |
 | **Active stake shares USDC call volume:** Each route sends `16.5%` of every paid fetch (`30%` of the `55%` route share) in USDC to the verifiers staked on that route. | **Fraud forfeits burn 75%:** When a route author equivocates or leaks a secret, `25%` goes to the reporter and `75%` is burned forever. |
 
 ### Why a higher UNB value makes the network harder to compromise

@@ -1,6 +1,6 @@
 # Unbrowse papers
 
-> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once and live on Arc mainnet in its public pool (address not in this repo), is the bond a route lister locks, the currency bounties are staked and paid in (a bounty is a dibs stake any holder posts, spec §80), and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. A wallet stakes its bond on routes it keeps checking and earns part of their fees (spec §71, §73); paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Allocation (spec §68): public pool 67% (proposed), rewards reserve 10% in the utility contract (it pays no bounty since spec §80; its remaining role is open), treasury 5% locked 3 months and 10% locked 6 months, team 8% locked 3 months, no airdrop. The team intends to buy up to 7% of supply at launch from disclosed wallets; that is insider UNB, not outside demand. A 4% trade tax to Unbrowse is proposed; whether it is the pool's 4% fee or on top of it is open. The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
+> **Unbrowse in one page: [`papers/abstract.md`](papers/abstract.md)** (PDF in `papers/build/abstract.pdf`). Agents pay per use in dollars (USDC). UNB, a fixed-supply token minted once and live on Arc mainnet in its public pool (address not in this repo), is the bond a route lister stakes on its routes (exactly its stake, from zero, with no price), the currency bounties are staked and paid in (a bounty is a dibs stake any holder posts, spec §80), and what a share of every fee buys and burns. It is never used to pay for calls and carries no vote. A wallet stakes its bond on routes it keeps checking and earns part of their fees (spec §71, §73); paid use burns it and locks it in bonds while supply only falls, so it can appreciate as use grows, and it can fall. Supply: 1,000,000,000 UNB. Allocation (spec §68): public pool 67% (proposed), rewards reserve 10% in the utility contract (it pays no bounty since spec §80; its remaining role is open), treasury 5% locked 3 months and 10% locked 6 months, team 8% locked 3 months, no airdrop. The team intends to buy up to 7% of supply at launch from disclosed wallets; that is insider UNB, not outside demand. A 4% trade tax to Unbrowse is proposed; whether it is the pool's 4% fee or on top of it is open. The page gives the fee split, the allocation and unlock tables, one flow diagram and the top risks. Why the papers are laid out this way: [`papers/STRUCTURE.md`](papers/STRUCTURE.md).
 
 Unbrowse turns websites into API calls for agents. Each route is learned once in a browser, shared, and paid for per use in dollars. This repo holds the design: three short papers, the normative protocol spec, the proofs and simulations behind them, and the decision log.
 
@@ -27,7 +27,7 @@ Each mechanism answers a stated problem, and each claim is labelled measured, mo
 - picks follow pass rates on paid use, never stake, so money can't buy traffic;
 - failed calls are free within a cap, so trying a route costs nothing and false failures stay bounded (proved);
 - fees are in dollars, and the 5% burn makes paying yourself lose money (proved);
-- the bond starts at zero and prices fake identities in bulk;
+- the bond is stake on routes, starting at zero with no price, so a fake identity has no stake: it earns nothing from route pools and backs nothing;
 - stake earns only while its wallet keeps checking a route, so capital earns by doing work;
 - recipes carry placeholders, never secrets, and a leaked credential is proven in zero knowledge, so the proof doesn't leak it again, then taken down at the cost of the leaker's bond alone;
 - money rules sit in an immutable contract and picks stay in the client, so peers that don't update stay safe.
@@ -36,7 +36,7 @@ Each mechanism answers a stated problem, and each claim is labelled measured, mo
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (427 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (435 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 

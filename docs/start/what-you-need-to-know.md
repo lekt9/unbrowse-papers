@@ -68,8 +68,8 @@ The delays give the network time to catch provable fraud before the backing fund
 
 ## Your refundable UNB bond & proportional route stake
 
-* **$0 up front:** Your wallet's bond starts at `0 UNB` and fills from bounty UNB, `50%` of your USDC payouts (swapped into UNB until you stop topping up), or delegation.
-* **Proportional route staking:** You assign your bonded UNB to routes you built or vouch for (`stakeOn`). Your stake on a route earns a proportional share ($\sigma_{a,r} / \Sigma_r$) of that route's **30% verifier pool** while you check or serve it at least once every 4 days.
+* **$0 up front:** Your wallet's bond starts at `0 UNB` and is exactly the UNB you have staked on routes. It fills from bounty UNB, `50%` of every USDC payout (swapped into UNB and staked on the routes it came from), top-ups, or delegation. There is no bond price and no floor.
+* **Proportional route staking:** You stake on routes you built or vouch for (`stakeOn`). Your stake on a route earns a proportional share ($\sigma_{a,r} / \Sigma_r$) of that route's **30% verifier pool** while you check or serve it at least once every 4 days.
 * **Only provable fraud forfeits it:** Downtime, slow responses, or a site changing its HTML **never** touch your bond — they only cost you picks and verifier fees.
 
 ---
