@@ -4106,4 +4106,4 @@ The owner, 2 November 2026, about 22:30 SGT: the bond is stake only, from zero. 
 
 **Mixed versions.** `Domains` is not built with this rule. It ships with the stake-weighted draw of §85 item 6 in the next `Domains` deployment, which peers move to by choice.
 
-**As rules:** R4.15 item 4 amended. Parameter added: `domain.minority_loss` (OPEN). No theorem yet: the rule is a guard on one round's reveals, worth a Lean lemma (a reveal off the settled answer never keeps its whole deposit) when the value is set.
+**As rules:** R4.15 item 4 amended. Parameter added: `domain.minority_loss` (OPEN). `formal/UnbWitness.lean` (proposed, not in the adopted count) proves it for any loss share: `UnbWitness`'s `Unb.witness_off_settled_loses` (a reveal off the settled answer never keeps its whole deposit), `Unb.witness_on_settled_keeps`, `Unb.witness_no_file_keeps`, `Unb.witness_unsettled_keeps`, and `Unb.witness_loss_bounded` with `Unb.witness_loss_le_deposit` (whatever a site shows a witness, it loses at most that share).
