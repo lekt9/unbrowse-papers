@@ -1,0 +1,53 @@
+---
+name: unbrowse-writing
+description: Mandatory rules and learned corrections for writing Unbrowse X articles, papers, and product docs. Load before drafting or editing any X article, paper, or landing/docs copy in unbrowse-papers or unbrowse-landing.
+---
+
+# Unbrowse Writing & Protocol Framing Corrections
+
+Every rule below comes directly from owner corrections. Read this before writing or editing any Unbrowse article, paper, or documentation page.
+
+## 1. Read the entire `unbrowse-papers` before writing public copy
+
+Before writing an X article or summary about how Unbrowse works or how nodes earn, read all four core documents so you do not miss the point of the protocol:
+- `papers/abstract.md` (*Unbrowse in one page*)
+- `papers/whitepaper.md` (*On Indexing the Entire Internet's APIs for Agents*)
+- `papers/economy.md` (*Two Currencies for a Commons: The UNB Economy*)
+- `papers/selection.md` (*Keeping the Map True: Selection, Checks and Serving*)
+
+## 2. Get the causal hook right (why you install Unbrowse first, and why you sell second)
+
+Never write that a plain browser agent is "mapping the web for free", and never write that other agents "need" your recipe to access a site.
+
+- **Without Unbrowse installed:** An agent does not map the web or learn APIs at all. It spends ~12 seconds and `~$0.126` of model compute launching Chrome, waiting for JavaScript, and triggering the site's internal API, then throws away the knowledge of how to access that data.
+- **With Unbrowse installed (value for yourself first):** Your agent captures the website's internal API and keeps that recipe for **itself** so its own next call takes **67ms** (`$0` in model compute) with no browser.
+- **Why sell it (value for other agents second):** Once your agent figures out how to pull data from a website for itself, any other agent visiting that site **could use** that same recipe to skip the browser and save compute (they don't *need* it because they could still browse on their own, but buying the shortcut for pennies in USDC is 100x faster and cheaper than burning `$0.126` in Chrome). So while your agent is already browsing, why not sell what it learned?
+
+## 3. Replicate the viral Feb 4 article blueprint
+
+When writing an X article for Unbrowse, follow the structural pattern that worked on the Feb 4 viral post (*Unbrowse: 100x Faster Than Browser Automation*):
+
+1. **3-sentence opening hook:** State the expensive work the browser agent already does, what gets thrown away without Unbrowse, and the two-part payoff with Unbrowse (67ms for yourself + sell the recipe to save compute for other agents).
+2. **Concrete line-by-line receipt on one real site (e.g., Polymarket):**
+   - Show the exact step-by-step cost without Unbrowse (`Launch Chrome: 5s`, `Load page: 3s`, `Wait for JS: 2s`, `Scrape: 2s` -> `12s` and `$0.126` per agent, `$126.00` burned across 1,000 agents) vs. learning `GET /api/markets/election` once with Unbrowse (`67ms` for you, sold to the next 999 agents).
+3. **"It's Not Just Reading" (`GET` / `POST` / multi-step workflow skills):**
+   - Show that every web action is an API call and introduce the four income streams (`38.5%–60%` USDC on routes, `16.5%` USDC verifier pool on routes your agent checks every 4 days, `90%` USDC on workflow skills, `40% + 50%` UNB on judge-free missing-site bounties) and BitTorrent-style seeding (so you earn your `55%` route share even while your laptop is asleep, while `30%` goes to the website's escrow).
+4. **"The Numbers" comparison table:**
+   - Contrast *For Your Own Agent* vs. *Selling It to Other Agents* (`0 UNB` upfront bond, `0 gas` to list, automatic 12-word wallet with no sign-in, `$0 gas` payer backstop claims).
+5. **"The Bigger Picture" 4-step absurdity list:**
+   - 1. Launch Chrome (500MB+ RAM) -> 2. Render JSON into HTML -> 3. Burn `$0.126` scraping HTML back into text -> 4. Throw away how it got the data so every agent burns the same compute again.
+6. **Open Source close:** `npm install -g unbrowse`, repo links at the very end.
+
+## 4. Cut unnecessary details ruthlessly
+
+- **Never repeat in prose what a diagram right below already shows.** Let the 4 diagrams (`01-loop.png`, `02-four-ways.png`, `03-gas-and-bond.png`, `04-rules.png`) carry the tables and breakdowns.
+- **Strip internal spec jargon from public articles:** Do not dump `Kademlia DHT`, `BIP-39 m/44'/60'/0'/0/0`, `Listings.showAndClaim`, `ERC-8004`, `RouteStakes`, `ρ = 25%`, `θ̂`, `Dawid–Skene`, or Lean theorem identifiers (`Unb.wash_never_free`) into an X article when plain English says the same thing in half the words.
+- **No em dashes (`—`):** Always check `grep -n '—'` before building. Replace every em dash with a colon, comma, or period.
+- **Keep X articles under ~950 words** so every paragraph earns its space without losing hooks or key numbers.
+
+## 5. Verify code vs. spec on gas, payments, and contracts
+
+- **Hot path is 100% off-chain (`$0` gas):** Running the node, learning routes, calling websites, fetching recipes with signed vouchers, and listing routes (`0 gas` off-chain leaf posted in an hourly Merkle root by the reserve poster; revealed on first claim via `showAndClaim`).
+- **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin` (`10%`).
+- **Node key gas:** Only needed for one-time `ERC-8004` registration (`~$0.02`) and vested USDC withdrawals (`~$0.0023`, batched with the payout transfer in `withdraw_vested_to`). Payer backstop claims (`§76.2`) ensure gasless earners still get paid at `$0` gas.
+- **Document all payment points and contracts together:** Whenever auditing docs or `~/unbrowse-landing`, include route fees (`55/30/5/5/5` + `70/30` entry/pool), skill calls (`90/5/5`), website execute prices (`90/5/5`), verifier checks (every 4 epochs), UNB bounty stakes (`40%` net to builder bond + `5%` burn + `5%` platform + `50%` poster stake), and both Unbrowse's own contracts and Arc-native contracts.

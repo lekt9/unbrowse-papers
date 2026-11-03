@@ -57,6 +57,14 @@ Lewis, 31 October 2026: "need to think when and how to keep things on smart cont
 - **Prove, don't compute.** Prefer a fraud proof anyone can submit, an optimistic check, to the contract recomputing a result. Batch writes (one root or claim batch an epoch), and keep running sums rather than loops over all wallets, as `Bond.sol` does for `φ̄`.
 - **Arc's own contracts first.** Lewis, 31 October 2026: "use arc native contracts whenever possible to do our things so we dont rewrite". Use the contract Arc already runs (ERC-8004 registries, native USDC and its authorisations, Permit2, CCTP and Gateway, Multicall3From) before writing one. Deploy only what Arc lacks (spec §75.4).
 
+## Turn corrections into skills
+
+Whenever the owner corrects your framing, writing, architecture assumptions, or workflow:
+
+1. **Capture it in a skill in the same session.** Add or update a skill in `.claude/skills/` (for project-specific rules, such as `.claude/skills/unbrowse-writing/SKILL.md`) and in `~/.claude/skills/` (when it also applies to a personal skill such as `x-article`).
+2. **Record every specific correction**, including what was wrong, why, and the exact rule that prevents repeating it.
+3. **Load the skill before starting similar work.** Before writing or editing any X article, paper, or documentation page, load `unbrowse-writing`, `writing-shape`, and `stop-slop`.
+
 ## Ask first
 
 - **The website** (`~/unbrowse-landing`, a separate repo): merging can deploy it. Push the branch and ask before merging or deploying.
