@@ -67,7 +67,7 @@ There is no reserve bounty pool and no founder path: the founder posts dibs from
 
 Identities are free to make, but capital up front keeps builders out. Each listing wallet has one refundable bond, a number of UNB, covering all its keys, nodes and entries. The bond is exactly the UNB the wallet has staked on routes, and it starts at zero.
 
-**No price.** There is no bond price, opening price or floor, and no rule moves one with demand as a fee market moves its base price [6] (R6.4–R6.10, retired by spec §81).
+**No price.** There is no bond price, opening price or floor, and no rule moves one with demand as a fee market moves its base price [6] (R6.4–R6.10, retired by spec §85).
 
 **Filling it.** Listing needs nothing up front. The builder's part of a released dibs stake is staked on the bounty's route; the contract withholds {{bond.withheld_share}} of each USDC claim, swaps it for UNB and stakes it on the routes the claim came from; and a wallet may top up or stake UNB delegated to it. Withholding has no target, so a bond grows with what its wallet earns (`UnbPool.stake_withhold_pays_half`, `UnbPool.stake_fill_is_halves`).
 
@@ -206,7 +206,7 @@ Source: the launch simulation (48 months, daily steps, 24 seeds per scenario, se
 
 **Onboarding.** The simulation paid onboarding from the reserve in UNB, sold at once: at the full budget the month-12 price fell about 21%. Nothing pays onboarding now (§13), so no reserve UNB is sold for it; not re-simulated.
 
-**Bond and price.** The simulation modelled the retired bond price (spec §81): organic joins left it at its floor within about two weeks. An 80% crash at month 6 cut a bond's dollar value to 0.21 of its level; a five-fold rise raised it 4.57 times; a stake-only bond in UNB moves with the token the same way. Not re-simulated. Holders other than the founder held 15% (month 6) to 31% (month 12) of the UNB an 80% sell-off would need.
+**Bond and price.** The simulation modelled the retired bond price (spec §85): organic joins left it at its floor within about two weeks. An 80% crash at month 6 cut a bond's dollar value to 0.21 of its level; a five-fold rise raised it 4.57 times; a stake-only bond in UNB moves with the token the same way. Not re-simulated. Holders other than the founder held 15% (month 6) to 31% (month 12) of the UNB an 80% sell-off would need.
 
 ## Appendix C. Stake on routes and a new contributor
 
@@ -258,7 +258,7 @@ The network first transacted in UNB. It moved payment to USDC for these reasons.
 | A reward per faked dollar at most the burn share leaves faking unprofitable | `UnbDesign.wash_bound` |
 | A failed use within the cap costs nothing; free failures avoid at most the cap's share; a fresh identity gets at most 5; paying more never removes them | `UnbLaunch.free_failure_costs_nothing`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.fresh_payer_free_failures`, `UnbLaunch.passed_lines_keep_free` |
 | A poster that builds its own dibs bounty loses the burn and platform shares; release conserves the stake (section 11, the old match theorems, is history) | `Unb.dibs_self_dealing_loses`, `Unb.dibs_self_dealing_strict`, `Unb.dibs_release_conserves`, `Unb.dibs_shares_cover` |
-| A new bond is zero and a forfeit takes exactly its stake; no stake earns nothing from a pool; splitting stake across identities earns no more (the retired bond price's theorems are history since spec §81) | `UnbPool.fresh_bond_zero`, `UnbPool.stake_bond_forfeit`, `UnbPool.zero_stake_earns_nothing`, `UnbPool.split_many_earns_no_more` |
+| A new bond is zero and a forfeit takes exactly its stake; no stake earns nothing from a pool; splitting stake across identities earns no more (the retired bond price's theorems are history since spec §85) | `UnbPool.fresh_bond_zero`, `UnbPool.stake_bond_forfeit`, `UnbPool.zero_stake_earns_nothing`, `UnbPool.split_many_earns_no_more` |
 | Withholding pays out at least half and stakes the rest, with no cap; backed stake burns on fraud | `UnbPool.stake_withhold_pays_half`, `UnbPool.stake_fill_is_halves`, `UnbShare.backer_part_forfeited` |
 | The route pool's split adds to the contributor share, the entry keeps at least its share, and with no counted stake gets it all | `UnbPool.pool_split_conserves`, `UnbPool.entry_share_at_least`, `UnbPool.no_stake_all_to_entry` |
 | Stakers are paid at most the pool, exactly or through the running sum; lapsed stake earns nothing; a self-paid or underpriced check never counts, and a check never pays its checker back | `UnbPool.pool_payouts_within_pool`, `UnbPool.acc_payouts_within_pool`, `UnbVerify.lapsed_earns_nothing`, `UnbVerify.self_paid_never_counts`, `UnbVerify.underpriced_check_never_counts`, `UnbVerify.check_never_free` |

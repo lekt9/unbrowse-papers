@@ -18,7 +18,7 @@
   your own route still loses money; and a fraud forfeit takes every route's
   stake with the bond.
 
-  Spec §81 (owner, 2 November 2026): the bond is stake only, from zero, with
+  Spec §85 (owner, 2 November 2026): the bond is stake only, from zero, with
   no price. The last section proves that a new bond is zero, that a forfeit
   takes exactly the stake, that no stake earns nothing from a pool, that
   splitting stake across identities earns no more, and that withholding stakes
@@ -209,14 +209,14 @@ theorem forfeit_takes_route_stake (b : Bonded) :
   refine ⟨rfl, ?_⟩
   simp [forfeit, Bonded.total, sum_zeros]
 
-/-! ## The bond is stake only, from zero (spec §81, owner, 2 November 2026)
+/-! ## The bond is stake only, from zero (spec §85, owner, 2 November 2026)
 
 A wallet's bond is exactly the UNB it has staked on routes; it starts at zero
 and has no price, floor or target. Withholding stakes half of every claim
 (R6.9). A fake identity has no stake, so it earns nothing from a route's pool,
 and splitting one wallet's stake across identities earns no more. -/
 
-/-- A wallet's bond under spec §81: the sum of its stake on routes. -/
+/-- A wallet's bond under spec §85: the sum of its stake on routes. -/
 def stakeBond (routes : List Nat) : Nat := routes.sum
 
 /-- **A new wallet's bond is zero**: no stake on any route, no bond. -/
