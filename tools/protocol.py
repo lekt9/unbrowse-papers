@@ -286,6 +286,20 @@ def check():
     unused = sorted(set(P) - used)
     if files and unused:
         errs.append("spec: parameters the rules never name (the generated table doesn't count): " + ", ".join(unused))
+    # A merge that commits a file before resolving it leaves its markers behind, built copies included.
+    tracked = []
+    for d, dirs, names in os.walk(REPO):
+        dirs[:] = [x for x in dirs if x not in (".git", "archive", "node_modules", "__pycache__", ".lake")]
+        tracked += [os.path.relpath(os.path.join(d, n), REPO) for n in names]
+    for f in tracked:
+        if not f.endswith((".md", ".html", ".toml", ".lean", ".py", ".tex", ".json")):
+            continue
+        try:
+            body = open(os.path.join(REPO, f), encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if re.search(r"^(<{7} |>{7} )", body, re.M):
+            errs.append(f"merge: {f} holds unresolved conflict markers")
     for n in notes:
         print("KNOWN DRIFT " + n)
     if errs:
