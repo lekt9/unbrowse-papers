@@ -16,13 +16,13 @@
   <h1>You already learned the route.<br><span class="b">Selling it costs $0 upfront.</span></h1>
   <div class="tbl">
     <div class="hdr"><div>Step</div><div>For Your Own Agent</div><div>Selling It to Other Agents</div></div>
-    <div class="row"><div class="k">First browse</div><div class="old">Captures internal API via CDP</div><div class="new">Strips cookies into <span>{{vault}}</span> placeholders</div></div>
-    <div class="row"><div class="k">Every call after</div><div class="old">Replays in 67ms ($0 model compute)</div><div class="new">Saves buyers <span>12s + $0.126</span> of browser compute</div></div>
-    <div class="row"><div class="k">Wallet &amp; sign-in</div><div class="old">Local 127.0.0.1 endpoint</div><div class="new">Auto <span>12-word Arc wallet</span> (no sign-in page)</div></div>
-    <div class="row"><div class="k">Upfront token bond</div><div class="old">None</div><div class="new"><span>0 UNB</span> (fills from 50% of your payouts)</div></div>
-    <div class="row"><div class="k">Gas to list route</div><div class="old">None</div><div class="new"><span>0 gas</span> (signed off-chain, hourly Merkle root)</div></div>
-    <div class="row"><div class="k">Getting paid</div><div class="old">Saves your own compute</div><div class="new"><span>38.5%–60% USDC</span> (payer backstop if 0 gas)</div></div>
+    <div class="row"><div class="k">First browse</div><div class="old">Captures the site's hidden API</div><div class="new">Strips your cookies so <span>logins stay local</span></div></div>
+    <div class="row"><div class="k">Every call after</div><div class="old">Calls API in 67ms ($0 AI compute)</div><div class="new">Saves buyers <span>12s + $0.126</span> of browser compute</div></div>
+    <div class="row"><div class="k">Account setup</div><div class="old">Runs locally on your machine</div><div class="new"><span>No sign-in</span> (node creates its own wallet)</div></div>
+    <div class="row"><div class="k">Upfront tokens</div><div class="old">None</div><div class="new"><span>$0 upfront</span> (stake fills from your earnings)</div></div>
+    <div class="row"><div class="k">Cost to list</div><div class="old">None</div><div class="new"><span>$0 gas</span> to publish a route</div></div>
+    <div class="row"><div class="k">When you're asleep</div><div class="old">Ready next time you run</div><div class="new">Peers seed the file; you still earn <span>up to 55%</span></div></div>
   </div>
-  <div class="foot with-brand">All fee splits are fixed in the immutable Settlement v2 contracts on Arc (spec §§76, 79, 85, 86).</div>
+  <div class="foot with-brand">Even if your wallet has $0 gas when someone buys your route, the buyer's node submits the payout claim for you.</div>
   <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
 </div></body></html>

@@ -51,3 +51,9 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 - **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin` (`10%`).
 - **Node key gas:** Only needed for one-time `ERC-8004` registration (`~$0.02`) and vested USDC withdrawals (`~$0.0023`, batched with the payout transfer in `withdraw_vested_to`). Payer backstop claims (`§76.2`) ensure gasless earners still get paid at `$0` gas.
 - **Document all payment points and contracts together:** Whenever auditing docs or `~/unbrowse-landing`, include route fees (`55/30/5/5/5` + `70/30` entry/pool), skill calls (`90/5/5`), website execute prices (`90/5/5`), verifier checks (every 4 epochs), UNB bounty stakes (`40%` net to builder bond + `5%` burn + `5%` platform + `50%` poster stake), and both Unbrowse's own contracts and Arc-native contracts.
+
+## 6. Write for readers who are new to Unbrowse (ground before you lean)
+
+Most readers on X have never heard of Unbrowse and have not read the whitepapers:
+- **Explain what Unbrowse is in the first 2–3 sentences:** Every website already has a hidden API (the JSON requests its own pages send to its server). Unbrowse is an open-source tool that watches your agent browse a site once, captures that hidden API call, and saves it as a direct `67ms` shortcut (a **route**) so your agent never needs Chrome for that task again.
+- **Share only what is enough for a newcomer:** Both the prose and the diagram cards must use plain, self-explanatory words (`logins stay local`, `$0 upfront`, `peers seed the file`, `website gets 30%`). Never put unexplained internal terms (`entry`, `RouteStakes`, `Merkle root`, `showAndClaim`, `backstop claim`, `equivocation`, `{{vault}}`, `Unb.wash_never_free`) in public copy or diagram labels.
