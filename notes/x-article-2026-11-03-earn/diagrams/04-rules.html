@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.box { border: 1px solid var(--line); border-radius: 8px; padding: 18px 18px 16px; background: var(--paper); }
+.box.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+.box .k { font: 500 12px var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--blue); }
+.box.dark .k { color: var(--field); }
+.box h2 { font: 500 22px/1.15 var(--display); letter-spacing: -.02em; margin: 6px 0 12px; }
+.item { padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.4; color: var(--fg2); }
+.box.dark .item { border-color: var(--line-d); color: var(--fg2-d); }
+.item b { color: var(--ink); font-weight: 600; }
+.box.dark .item b { color: #fff; }
+.ban { margin-top: 14px; padding: 14px 18px; border-radius: 8px; background: var(--wash); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ban b { font: 500 19px/1.2 var(--display); color: var(--ink); }
+.ban span { font-size: 15px; color: var(--fg2); }
+.ban .loss { font: 500 28px/1 var(--mono); color: var(--blue); flex: none; }
+</style></head><body>
+<div class="frame">
+  <div class="kicker">Safety for builders · math against wash traders</div>
+  <h1>Honest bugs cost 0 UNB.<br><span class="b">Paying yourself always loses.</span></h1>
+  <div class="cols">
+    <div class="box">
+      <div class="k">Never slashes your bond</div>
+      <h2>Normal breakage</h2>
+      <div class="item"><b>Site changes its HTML or API:</b> failed calls are free (up to 25%); your entry just loses rank.</div>
+      <div class="item"><b>Your node goes offline:</b> entry drops out for 1, 2, 4… up to 32 days. 0 UNB lost.</div>
+      <div class="item"><b>Retracting a broken version:</b> mark it yourself before a proof and backers lose nothing.</div>
+    </div>
+    <div class="box dark">
+      <div class="k">Forfeits 100% of bond (25% to prover)</div>
+      <h2>Provable fraud (only 3 things)</h2>
+      <div class="item"><b>1. Equivocation:</b> signing two different recipes under one version.</div>
+      <div class="item"><b>2. Credential leak:</b> proven in zero knowledge so the secret stays private.</div>
+      <div class="item"><b>3. Mislabelled skill:</b> a skill that calls a website to dodge its 30% share.</div>
+    </div>
+  </div>
+  <div class="ban">
+    <div><b>Why wash trading fails (`Unb.wash_never_free`)</b><br><span>Pay your own route from a second wallet and 30% goes to website escrow, 5% to burn, 5% to developers.</span></div>
+    <div class="loss">−40%</div>
+  </div>
+  <div class="foot with-brand">Proved in Lean 4 across all role combinations: even owning the route, server and website loses 10% (5% burn + 5% platform) on every self-paid call.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>
