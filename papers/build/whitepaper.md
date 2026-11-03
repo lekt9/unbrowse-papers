@@ -102,7 +102,7 @@ Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, nev
 
 ## 8. The bond and the verifiers
 
-Identities cost nothing to make, so each listing wallet has one refundable bond in UNB. Capital up front would keep builders out, so the bond fills from bounty UNB and, while below the lowest price since the wallet joined, from 50% of each claim. Its price rises when many wallets join at once, so a wave of fake identities pays for itself [19], and never falls below 50,000 UNB; no price feed sets it (R6.4).
+Identities cost nothing to make, so each listing wallet has one refundable bond in UNB. Capital up front would keep builders out, so the bond fills from bounty UNB and, while below the lowest price since the wallet joined, from 50% of each claim. Its price rises when many wallets join at once, so a wave of fake identities pays for itself [19]; it has no fixed floor or opening price (bond.open, bond.floor and bond.resize retired), and no price feed sets it (R6.4).
 
 **Verifiers.** A bonded wallet may stake on any route; stake taken off cools, earning nothing, for 30 epochs. Of each claimed passed use's contributor share, the contract pays 70% to the serving entry and pools the rest for the route's verifiers, pro rata to stake. Stake counts only while its wallet has a claimed check of the route from the last 4 epochs: a passed use another identity paid its entry, or one it paid another identity's entry at the listed price, possibly from a fresh wallet servers can't recognise; a node may verify by use, staking where its agent pays. With no stake counted, the entry gets the whole share.
 

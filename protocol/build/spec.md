@@ -8,7 +8,7 @@
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 
-**R0.3** Parameters are named by key, for example `bond.floor`. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: *constant* (fixed in the immutable contracts; a change is a new deployment), *launch* (set for launch; the pilot may tune it), *proposed* (to be fixed before launch), *open* (not set; the owner decides) and *client* (a client or index-node default).
+**R0.3** Parameters are named by key, for example `bond.alpha`. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: *constant* (fixed in the immutable contracts; a change is a new deployment), *launch* (set for launch; the pilot may tune it), *proposed* (to be fixed before launch), *open* (not set; the owner decides) and *client* (a client or index-node default).
 
 **R0.4** Rule identifiers `R<chapter>.<n>` are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (`notes/unb-spec.md`) until each becomes an Unbrowse Improvement Proposal.
 
@@ -518,7 +518,6 @@ This chapter fixes what a payer's report of a use counts for, how reports become
 | Symbol | Meaning |
 |---|---|
 | `B_t` | The bond price at the close of epoch `t`, in UNB. |
-| `F` | The floor, 50,000 UNB per wallet. |
 | `α` | The reaction parameter, 0.125. |
 | `n_t`, `f_t` | Bonds posted in epoch `t`; fraud proofs accepted in epoch `t`. |
 | `J_t` | Join pressure: `J_t = n_t + w_f·f_t`, with `w_f` = 10. |
@@ -541,15 +540,15 @@ This chapter fixes what a payer's report of a use counts for, how reports become
 
 ### 6.2 The price rule
 
-**R6.4** The bond opens at 250,000 UNB. At the close of each epoch the price is `B_t = max(F, B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t))`, and it never falls more than 12.5% below `B_{t−1}` in one epoch: `B_t ≥ B_{t−1}·(1 − φ)` with `φ` = 12.5%. The price never goes below `F`. *(contract)* (spec §33.2, §48.1, §49.1; whitepaper A18; `UnbLaunch.closePrice_ge_floor`, `UnbLaunch.closePrice_fall_le`, `UnbLaunch.bondNext_fall_le_alpha`, `UnbLaunch.closePrice_eq_formula`)
+**R6.4** The bond price is competitive: it has no fixed opening price or floor (`bond.open`, `bond.floor` and `bond.resize` retired). At the close of each epoch the price is `B_t = B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t)`, falling at most 12.5% below `B_{t−1}` in one epoch: `B_t ≥ B_{t−1}·(1 − φ)` with `φ` = 12.5%. *(contract)* (spec §33.2, §48.1, §49.1; whitepaper A18; `UnbLaunch.closePrice_fall_le`, `UnbLaunch.bondNext_fall_le_alpha`, `UnbLaunch.closePrice_eq_formula`)
 
-**R6.5** Within an epoch, each join pays the formula of R6.4 evaluated with `n` = joins so far in the epoch and `f` = frauds proven so far, and never less than the epoch's opening price `B_{t−1}`. More joins or more frauds in the epoch never lower the price a join pays. *(contract)* (spec §33.2; whitepaper §9, A18; `UnbLaunch.joinPrice_ge_floor`, `UnbLaunch.joinPrice_ge_open`, `UnbLaunch.joinPrice_mono_joins`, `UnbLaunch.joinPrice_mono_frauds`, `UnbLaunch.bondNext_mono`)
+**R6.5** Within an epoch, each join pays the formula of R6.4 evaluated with `n` = joins so far in the epoch and `f` = frauds proven so far, and never less than the epoch's opening price `B_{t−1}`. More joins or more frauds in the epoch never lower the price a join pays. *(contract)* (spec §33.2; whitepaper §9, A18; `UnbLaunch.joinPrice_ge_open`, `UnbLaunch.joinPrice_mono_joins`, `UnbLaunch.joinPrice_mono_frauds`, `UnbLaunch.bondNext_mono`)
 
 **R6.6** Each fraud proof accepted in an epoch counts as 10 joins in `J_t`. *(contract)* (spec §33.2; whitepaper A18; `Unb.fraud_raises_pressure`, `UnbLaunch.closePrice_mono_frauds`)
 
 **R6.7** The contract computes the rule in integers, in UNB's smallest unit (UNB decimals: 18), with `α` and the daily fall as fixed-point constants. With `α` no greater than the fall limit, the fall clamp never binds and the close is the formula. *(contract)* (whitepaper A18; `UnbLaunch.closePrice_eq_formula`)
 
-**R6.20** The opening price and the floor were sized for seat capture. With no seats, the bond prices fake identities, listing spam and fraud only. Whether to re-size it is OPEN (owner) (`bond.resize`: not set); the values of R6.4 stand until then. (spec §51.1 item 4, §51.3)
+**R6.20** Retired (owner, 2 November 2026): the opening price and the floor were sized for seat capture. With no seats the bond is competitive and has no fixed size (`bond.open`, `bond.floor` and `bond.resize` retired); R6.4 stands without a fixed floor or opening price. (spec §51.1 item 4, §51.3)
 
 *Informative.* Organic joins are expected below the minimum mean of 20 a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).
 
@@ -1155,8 +1154,6 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `ranking.link_hops` | 2 | proposed | 2026-10-27 | spec §47.1 | switch evidence counts only from payers not linked to the challenger's contributor within this many hops of the payment graph |
 | `ranking.link_recall_min` | 50% | proposed | 2026-10-27 | spec §47.1 | if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks |
 | `ranking.evidence_cap` | not set | open | 2026-10-27 | spec A8 | cap on an entry's weighted uses in its pass rate (the simulation used 10) |
-| `bond.open` | 250,000 UNB | launch | 2026-10-28 | spec §49.1 item 3 | entry bond's opening price |
-| `bond.floor` | 50,000 UNB | launch | 2026-10-28 | spec §49.1 item 3 | entry bond's floor, per wallet |
 | `bond.alpha` | 0.125 | launch | 2026-10-24 | spec §33.2 | α: price reaction to the join rate |
 | `bond.max_daily_fall` | 12.5% | launch | 2026-10-24 | spec §33.2 | most the bond price can fall in one epoch |
 | `bond.join_window` | 30 epochs | launch | 2026-10-24 | spec §33.2 | epochs in the mean join rate J̄ |
@@ -1164,7 +1161,6 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `bond.fraud_weight` | 10 | launch | 2026-10-24 | spec A18 | each proven fraud counts as this many joins |
 | `bond.withheld_share` | 50% | constant | 2026-10-26 | spec §38.3 | share of each USDC claim withheld into the bond while short |
 | `bond.per_wallet` | 1 | constant | 2026-10-24 | spec §33 | bonds per wallet, covering all its keys and nodes |
-| `bond.resize` | not set | open | 2026-10-28 | spec §51.3 | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides |
 | `route_pool.entry_share` | 70% | proposed | 2026-10-31 | spec §71.1 item 3 | share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25) |
 | `route_pool.check_every` | 4 epochs | proposed | 2026-10-31 | spec §73.1 item 3 | a wallet's stake on a route counts while, within this many epochs, its live entry there served a claimed passed line or it paid a claimed passed check on the route (R6.27) |
 | `claims.vest` | 14 epochs | proposed | 2026-10-24 | spec §33.2 | claims vest after this many epochs; vested earnings are never clawed back |
@@ -1261,7 +1257,6 @@ Parameters and the Lean definitions and theorems in `formal/` that use them.
 | `refund.max_fail_rate` | `UnbLaunch.fail_backstop_whatever_estimate`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.over_cap_failure_pays_in_full` |
 | `ranking.switch_margin` | `UnbLaunch.passes_never_lose_switch` |
 | `ranking.prior_a` | `UnbLaunch.shrunkRate_mono` |
-| `bond.floor` | `UnbLaunch.joinPrice_ge_floor`, `UnbLaunch.closePrice_ge_floor` |
 | `bond.alpha` | `UnbLaunch.bondNext_fall_le_alpha` |
 | `bond.max_daily_fall` | `UnbLaunch.closePrice_fall_le` |
 | `bond.fraud_weight` | `UnbLaunch.closePrice_mono_frauds` |
@@ -1300,7 +1295,6 @@ Generated from `protocol/params.toml`: every parameter whose status is *open*.
 | `rating.payer_weight` | g: a payer's weight on its reports, from its age, spend and spread; the pilot fits it (no ratings since §78; the key keeps its name) | spec §27.1, A5, Annex B |
 | `rating.decay` | δ: decay of a report's weight per epoch; the pilot fits it | spec A5, Annex B |
 | `ranking.evidence_cap` | cap on an entry's weighted uses in its pass rate (the simulation used 10) | spec A8 |
-| `bond.resize` | whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides | spec §51.3 |
 | `liveness.reports` | who reports that an entry served nothing, and how many payers' reports it takes | spec §51.3 |
 | `privacy.relay` | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) | spec §51.3 |
 | `fraud.detector` | the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36) | spec §73.7 item 3 |

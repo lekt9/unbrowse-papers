@@ -67,11 +67,11 @@ There is no reserve bounty pool and no founder path: the founder posts bounty fr
 
 Identities are free to make, but capital up front keeps builders out. Each listing wallet has one refundable bond, a number of UNB, covering all its keys, nodes and entries.
 
-**Price.** A wave of joins pays for itself, as fee markets raise a base price with demand [6]: the price opens at 250,000 UNB, rises with joins above their recent mean, counts each proven fraud as 10 joins, falls at most 12.5% an epoch and never below 50,000 UNB (R6.4–R6.7; Appendix G).
+**Price.** A wave of joins pays for itself, as fee markets raise a base price with demand [6]: the price moves with join pressure, counts each proven fraud as 10 joins, and falls at most 12.5% an epoch; it has no fixed opening price or floor (bond.open, bond.floor and bond.resize retired) (R6.4–R6.7; Appendix G).
 
 **Filling it.** Listing needs nothing up front. Bounty UNB fills the bond first; then the contract withholds 50% of each USDC claim, swaps it into the bond, and stops at the wallet's base price, the lowest bond price since it joined (`Unb.withhold_pays_at_least_half`, `UnbShare.rise_leaves_base`).
 
-**What it prices.** Identities in bulk [7], since buying many bonds at once climbs the price rule and the pool's convex cost [2] (`UnbLaunch.sybil_bonds_cost`). Its values were sized for an earlier design; the owner may re-size them.
+**What it prices.** Identities in bulk [7], since buying many bonds at once climbs the price rule and the pool's convex cost [2] (`UnbLaunch.sybil_bonds_cost`). The bond is competitive and has no fixed size (bond.open, bond.floor and bond.resize retired).
 
 **Fraud.** A fraud proof, an equivocation or a leaked credential, forfeits the fraudster's whole bond, delegated UNB included, and every unvested claim; nothing else forfeits a bond. Proofs are committed, then revealed 1 epoch later, so nobody can front-run a reporter, and the first commitment gets 25% of the fraudster's own bond in UNB, so reporting yourself from a second wallet still loses the rest, which burns (Appendix E). A leak is proven by a zero-knowledge proof against a pinned detector, never revealing the key; verifiers scan what they fetch, and the proof takes the entry down and costs only the leaker's bond (R6.36).
 
@@ -319,11 +319,11 @@ Each economic mechanism, the problem it answers, why this design beat the obviou
 
 **Table G1.** What paying yourself costs. At launch values the rows lose 45%, 40%, 15%, 10% and 5%; route pools change nothing, since no line pays a wallet more than the contributor share (`UnbPool.wash_pool_never_free`).
 
-**The bond's price.** The bond opens at 250,000 UNB; at each epoch's close
+**The bond's price.** The bond price is competitive, with no fixed opening price or floor (bond.open, bond.floor and bond.resize retired); at each epoch's close
 
-*B*<sub>t</sub> = max(*F*, *B*<sub>t−1</sub> · (1 + α · (*J*<sub>t</sub> − *J̄*<sub>t</sub>) / *J̄*<sub>t</sub>)),
+*B*<sub>t</sub> = *B*<sub>t−1</sub> · (1 + α · (*J*<sub>t</sub> − *J̄*<sub>t</sub>) / *J̄*<sub>t</sub>),
 
-with floor *F* = 50,000 UNB, α = 0.125, *J*<sub>t</sub> the epoch's joins plus 10 per proven fraud, and *J̄*<sub>t</sub> their mean over 30 epochs, at least 20. The price falls at most 12.5% an epoch and never below the floor (`UnbLaunch.closePrice_ge_floor`, `UnbLaunch.closePrice_fall_le`). Each join pays the price the joins before it pushed up, so a wave prices itself (`UnbLaunch.joinPrice_mono_joins`).
+with α = 0.125, *J*<sub>t</sub> the epoch's joins plus 10 per proven fraud, and *J̄*<sub>t</sub> their mean over 30 epochs, at least 20. The price falls at most 12.5% an epoch (`UnbLaunch.closePrice_fall_le`). Each join pays the price the joins before it pushed up, so a wave prices itself (`UnbLaunch.joinPrice_mono_joins`).
 
 ## References
 

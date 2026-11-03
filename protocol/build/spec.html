@@ -22,7 +22,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
-<p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.floor</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
+<p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.alpha</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
 <p><strong>R0.4</strong> Rule identifiers <code>R&lt;chapter&gt;.&lt;n&gt;</code> are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (<code>notes/unb-spec.md</code>) until each becomes an Unbrowse Improvement Proposal.</p>
 <p><strong>R0.5</strong> Text under a heading or paragraph marked <em>Informative</em> explains; it adds no rule.</p>
 <p><strong>R0.6</strong> Amounts: payments, prices, deposits, claims, capacity and gas are in USDC, counted in its smallest unit ($0.000001). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.</p>
@@ -468,10 +468,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>The bond price at the close of epoch <code>t</code>, in UNB.</td>
 </tr>
 <tr>
-<td><code>F</code></td>
-<td>The floor, 50,000 UNB per wallet.</td>
-</tr>
-<tr>
 <td><code>α</code></td>
 <td>The reaction parameter, 0.125.</td>
 </tr>
@@ -522,11 +518,11 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.2</strong> The bond is a number of UNB, held in the Settlement contract keyed by the wallet's ERC-8004 <code>agentId</code>. No rule converts it to or from dollars, and no rule reads a price feed or a time-weighted price for it. Nothing is scaled after a price fall. <em>(contract)</em> (spec §48.1, superseding §47.3; R0.6)</p>
 <p><strong>R6.3</strong> Per-route listing and holding pledges do not exist. A wallet's one bond stands behind all its entries. The wallet MAY assign parts of that bond to routes to earn from their pools (R6.24); assigned or not, it is one bond. <em>(contract)</em> (spec §33.1, §33.4, §71)</p>
 <h3 id="62-the-price-rule">6.2 The price rule</h3>
-<p><strong>R6.4</strong> The bond opens at 250,000 UNB. At the close of each epoch the price is <code>B_t = max(F, B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t))</code>, and it never falls more than 12.5% below <code>B_{t−1}</code> in one epoch: <code>B_t ≥ B_{t−1}·(1 − φ)</code> with <code>φ</code> = 12.5%. The price never goes below <code>F</code>. <em>(contract)</em> (spec §33.2, §48.1, §49.1; whitepaper A18; <code>UnbLaunch.closePrice_ge_floor</code>, <code>UnbLaunch.closePrice_fall_le</code>, <code>UnbLaunch.bondNext_fall_le_alpha</code>, <code>UnbLaunch.closePrice_eq_formula</code>)</p>
-<p><strong>R6.5</strong> Within an epoch, each join pays the formula of R6.4 evaluated with <code>n</code> = joins so far in the epoch and <code>f</code> = frauds proven so far, and never less than the epoch's opening price <code>B_{t−1}</code>. More joins or more frauds in the epoch never lower the price a join pays. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>UnbLaunch.joinPrice_ge_floor</code>, <code>UnbLaunch.joinPrice_ge_open</code>, <code>UnbLaunch.joinPrice_mono_joins</code>, <code>UnbLaunch.joinPrice_mono_frauds</code>, <code>UnbLaunch.bondNext_mono</code>)</p>
+<p><strong>R6.4</strong> The bond price is competitive: it has no fixed opening price or floor (<code>bond.open</code>, <code>bond.floor</code> and <code>bond.resize</code> retired). At the close of each epoch the price is <code>B_t = B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t)</code>, falling at most 12.5% below <code>B_{t−1}</code> in one epoch: <code>B_t ≥ B_{t−1}·(1 − φ)</code> with <code>φ</code> = 12.5%. <em>(contract)</em> (spec §33.2, §48.1, §49.1; whitepaper A18; <code>UnbLaunch.closePrice_fall_le</code>, <code>UnbLaunch.bondNext_fall_le_alpha</code>, <code>UnbLaunch.closePrice_eq_formula</code>)</p>
+<p><strong>R6.5</strong> Within an epoch, each join pays the formula of R6.4 evaluated with <code>n</code> = joins so far in the epoch and <code>f</code> = frauds proven so far, and never less than the epoch's opening price <code>B_{t−1}</code>. More joins or more frauds in the epoch never lower the price a join pays. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>UnbLaunch.joinPrice_ge_open</code>, <code>UnbLaunch.joinPrice_mono_joins</code>, <code>UnbLaunch.joinPrice_mono_frauds</code>, <code>UnbLaunch.bondNext_mono</code>)</p>
 <p><strong>R6.6</strong> Each fraud proof accepted in an epoch counts as 10 joins in <code>J_t</code>. <em>(contract)</em> (spec §33.2; whitepaper A18; <code>Unb.fraud_raises_pressure</code>, <code>UnbLaunch.closePrice_mono_frauds</code>)</p>
 <p><strong>R6.7</strong> The contract computes the rule in integers, in UNB's smallest unit (UNB decimals: 18), with <code>α</code> and the daily fall as fixed-point constants. With <code>α</code> no greater than the fall limit, the fall clamp never binds and the close is the formula. <em>(contract)</em> (whitepaper A18; <code>UnbLaunch.closePrice_eq_formula</code>)</p>
-<p><strong>R6.20</strong> The opening price and the floor were sized for seat capture. With no seats, the bond prices fake identities, listing spam and fraud only. Whether to re-size it is OPEN (owner) (<code>bond.resize</code>: not set); the values of R6.4 stand until then. (spec §51.1 item 4, §51.3)</p>
+<p><strong>R6.20</strong> Retired (owner, 2 November 2026): the opening price and the floor were sized for seat capture. With no seats the bond is competitive and has no fixed size (<code>bond.open</code>, <code>bond.floor</code> and <code>bond.resize</code> retired); R6.4 stands without a fixed floor or opening price. (spec §51.1 item 4, §51.3)</p>
 <p><em>Informative.</em> Organic joins are expected below the minimum mean of 20 a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).</p>
 <h3 id="63-paying-the-bond-in">6.3 Paying the bond in</h3>
 <p><strong>R6.8</strong> Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from 50% of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once <code>S_a</code> reaches the wallet's base price <code>B_a</code> (R6.10). Write fees come out of the first claim batch. The wallet MAY top up at any time, with UNB from any address (R6.23). <em>(contract)</em> (spec §38.3, §50.1, §71; whitepaper §9)</p>
@@ -1386,22 +1382,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 </tr>
 <tr>
-<td><code>bond.open</code></td>
-<td>250,000 UNB</td>
-<td>launch</td>
-<td>2026-10-28</td>
-<td>spec §49.1 item 3</td>
-<td>entry bond's opening price</td>
-</tr>
-<tr>
-<td><code>bond.floor</code></td>
-<td>50,000 UNB</td>
-<td>launch</td>
-<td>2026-10-28</td>
-<td>spec §49.1 item 3</td>
-<td>entry bond's floor, per wallet</td>
-</tr>
-<tr>
 <td><code>bond.alpha</code></td>
 <td>0.125</td>
 <td>launch</td>
@@ -1456,14 +1436,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-10-24</td>
 <td>spec §33</td>
 <td>bonds per wallet, covering all its keys and nodes</td>
-</tr>
-<tr>
-<td><code>bond.resize</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-28</td>
-<td>spec §51.3</td>
-<td>whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides</td>
 </tr>
 <tr>
 <td><code>route_pool.entry_share</code></td>
@@ -2134,10 +2106,6 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.shrunkRate_mono</code></td>
 </tr>
 <tr>
-<td><code>bond.floor</code></td>
-<td><code>UnbLaunch.joinPrice_ge_floor</code>, <code>UnbLaunch.closePrice_ge_floor</code></td>
-</tr>
-<tr>
 <td><code>bond.alpha</code></td>
 <td><code>UnbLaunch.bondNext_fall_le_alpha</code></td>
 </tr>
@@ -2260,11 +2228,6 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>ranking.evidence_cap</code></td>
 <td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 <td>spec A8</td>
-</tr>
-<tr>
-<td><code>bond.resize</code></td>
-<td>whether to re-size the bond's floor and opening price, which were sized for seat capture; the values stand until the owner decides</td>
-<td>spec §51.3</td>
 </tr>
 <tr>
 <td><code>liveness.reports</code></td>
