@@ -22,11 +22,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
-<<<<<<< HEAD
 <p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.withheld_share</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
-=======
-<p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.alpha</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
->>>>>>> origin/staging
 <p><strong>R0.4</strong> Rule identifiers <code>R&lt;chapter&gt;.&lt;n&gt;</code> are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (<code>notes/unb-spec.md</code>) until each becomes an Unbrowse Improvement Proposal.</p>
 <p><strong>R0.5</strong> Text under a heading or paragraph marked <em>Informative</em> explains; it adds no rule.</p>
 <p><strong>R0.6</strong> Amounts: payments, prices, deposits, claims, capacity and gas are in USDC, counted in its smallest unit ($0.000001). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.</p>
@@ -348,17 +344,17 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R4.12</strong> A website needs no bond to receive its share or its execute price. <em>(contract)</em> (A11; whitepaper §11)</p>
 <p><strong>R4.13</strong> For each claimed detail line on domain <code>d</code>, the contract adds the website's share to that domain's escrow: <code>E_d ← E_d + Σ_{r: d(r) = d} s(F_r)</code>. Skill calls are excluded. Escrow accrues whether or not the site has heard of the protocol. <em>(contract)</em> (A11; whitepaper §11)</p>
 <p><strong>R4.14</strong> A site owner claims its domain's escrow with <code>claimEscrow</code>, by an on-chain DNSSEC proof of a TXT record at <code>_unbrowse.&lt;domain&gt;</code> naming its wallet. <code>escrow.wait</code> (14 epochs) after a wallet is first proven, the accrued escrow is released to it (<code>releaseEscrow</code>) and later shares are paid to it directly. Only a proof signed later than the last one accepted may name another wallet, and the wait starts again for it. The wait is fixed when the contracts deploy (spec §83). A DNSSEC proof replaces an HTTP binding (R4.15) whatever wallet it names, before that binding seasons or after, and its wait starts from the proof. <em>(contract)</em> (A11; spec §27.8, §81; whitepaper §11, §17; Annex B)</p>
-<p><strong>R4.15</strong> A domain without DNSSEC proves control by HTTP witnesses: bonded nodes fetch <code>https://&lt;domain&gt;/.well-known/unbrowse-escrow</code>, whose line <code>wallet=0x&lt;address&gt;</code> names the wallet, and say on chain what they found. The contract (<code>Domains</code>) holds the deposits, draws the witnesses, counts them, holds and slashes their answer deposits, runs the challenge and pays out. Witnessing never touches a bond: a filled bond only makes a wallet eligible, and only an answer deposit is ever at risk. <em>(contract; client for the fetch)</em> (whitepaper §11; spec §81)
-1. <strong>Request.</strong> Anyone MAY ask for a domain to be bound to a wallet (<code>requestDomain(domain, wallet)</code>), the domain in the canonical form a DNSSEC proof uses, with a deposit of 2% of <code>bond.floor</code> in UNB (<code>domain.deposit</code>). A domain proven with DNSSEC can't be asked for; one bound by HTTP only once its binding has seasoned (item 6), for another wallet; one domain has one open request at a time. The request fixes its seed block, 8 blocks after the block that holds it (<code>domain.seed_delay</code>).
-2. <strong>Draw.</strong> Once the seed block is mined, anyone MAY draw (<code>draw</code>). 5 witnesses (<code>domain.witnesses</code>) are drawn by the seed block's hash from the enlisted witnesses as they stood at the request: wallets whose bond is filled to its base price, that haven't left or been marked by a fraud proof, and that hold, and have let <code>Domains</code> take, an answer deposit (item 3). The requester, the wallet asked for, and any wallet that is an agent key of either, or has either as its agent key, are never drawn; for a re-check, neither are the first witnesses nor the first requester. A draw that finds too few in 64 tries (<code>domain.max_probes</code>) ends the request with its deposit returned. A seed block whose hash is gone (older than 8,191 blocks, <code>domain.draw_history</code>, from EIP-2935) ends it with its deposit burned, so waiting never draws again.
-3. <strong>Attest.</strong> Each drawn witness fetches the file and commits to the wallet it found, or to none, within 1 epoch of the draw (<code>domain.commit_window</code>), posting an answer deposit of 10% of <code>bond.floor</code> (<code>domain.stake</code>) in UNB from the wallet's own UNB, which <code>Domains</code> holds. Its bond must still be filled to its base, and is never taken from. It reveals its answer once every witness has committed or the commit window is over, before 1 epoch more ends (<code>domain.reveal_window</code>). A witness that couldn't reach the site gives no answer: it loses nothing and isn't paid. Every witness that reveals is paid 0.2% of <code>bond.floor</code> (<code>domain.witness_fee</code>) from the round's deposit, whatever it found.
+<p><strong>R4.15</strong> A domain without DNSSEC proves control by HTTP witnesses: bonded nodes fetch <code>https://&lt;domain&gt;/.well-known/unbrowse-escrow</code>, whose line <code>wallet=0x&lt;address&gt;</code> names the wallet, and say on chain what they found. The contract (<code>Domains</code>) holds the deposits, draws the witnesses, counts them, holds and slashes their answer deposits, runs the challenge and pays out. Witnessing never touches a bond: own counted stake only makes a wallet eligible and weighs its draw, and only an answer deposit is ever at risk. <em>(contract; client for the fetch)</em> (whitepaper §11; spec §81, §85 item 6)
+1. <strong>Request.</strong> Anyone MAY ask for a domain to be bound to a wallet (<code>requestDomain(domain, wallet)</code>), the domain in the canonical form a DNSSEC proof uses, with a deposit in USDC (<code>domain.deposit</code>, not set). A domain proven with DNSSEC can't be asked for; one bound by HTTP only once its binding has seasoned (item 6), for another wallet; one domain has one open request at a time. The request fixes its seed block, 8 blocks after the block that holds it (<code>domain.seed_delay</code>).
+2. <strong>Draw.</strong> Once the seed block is mined, anyone MAY draw (<code>draw</code>). 5 witnesses (<code>domain.witnesses</code>) are drawn by the seed block's hash from the enlisted witnesses as they stood at the request, each with a chance in proportion to its own counted stake (R6.27) then: wallets whose own stake counts, that haven't left or been marked by a fraud proof, and that hold, and have let <code>Domains</code> take, an answer deposit (item 3). The requester, the wallet asked for, and any wallet that is an agent key of either, or has either as its agent key, are never drawn; for a re-check, neither are the first witnesses nor the first requester. A draw that finds too few in 64 tries (<code>domain.max_probes</code>) ends the request with its deposit returned. A seed block whose hash is gone (older than 8,191 blocks, <code>domain.draw_history</code>, from EIP-2935) ends it with its deposit burned, so waiting never draws again.
+3. <strong>Attest.</strong> Each drawn witness fetches the file and commits to the wallet it found, or to none, within 1 epoch of the draw (<code>domain.commit_window</code>), posting an answer deposit of 10% of its own counted stake at the request (<code>domain.stake</code>) in UNB from the wallet's own UNB, which <code>Domains</code> holds. Its stake must still count, and is never taken from. It reveals its answer once every witness has committed or the commit window is over, before 1 epoch more ends (<code>domain.reveal_window</code>). A witness that couldn't reach the site gives no answer: it loses nothing and isn't paid. Every witness that reveals is paid a fee in USDC (<code>domain.witness_fee</code>, not set) from the round's deposit, whatever it found.
 4. <strong>Bind.</strong> When 3 reveals (<code>domain.majority</code>) name the wallet asked for, the domain is bound to it by HTTP, its shares are held for <code>escrow.wait</code>, the escrow it holds then is recorded as its backlog, and the deposit is returned less the fees. The answer deposits of the witnesses who named it stay held until the binding seasons (item 6); the others are returned at once. When fewer agree, the request fails, the rest of its deposit burns, and every answer deposit is returned. A request whose majority agreed after a DNSSEC proof of the domain binds nothing, and its deposit is returned less the fees.
-5. <strong>Challenge.</strong> Until the binding seasons (90 epochs from it, <code>domain.seasoning</code>), anyone MAY pay 10% of <code>bond.floor</code> (<code>domain.recheck</code>) for a re-check by fresh witnesses (<code>recheck</code>), drawn and answering as in items 2 and 3; one at a time, and none once it has seasoned. While one is open, nothing is paid to the bound wallet. If <code>domain.majority</code> of its reveals don't name the bound wallet, the binding is overturned: the domain is unbound and its policy cleared, each first witness who named the wallet loses its answer deposit, 25% of what they lose goes to the challenger and the rest is burned, and the challenger has its deposit back less the fees. No bond is touched. Site shares paid to the wallet before an overturn stay paid; later shares follow the new result, and accrue to the escrow while the domain is unbound. Otherwise the binding stands and the challenger's deposit goes to the witnesses: the fees, then equal parts to the first witnesses whose answer deposits are still held. A DNSSEC proof overrides the binding at any time (R4.14).
+5. <strong>Challenge.</strong> Until the binding seasons (90 epochs from it, <code>domain.seasoning</code>), anyone MAY deposit 1 times the largest answer deposit the first witnesses still hold, in UNB (<code>domain.recheck</code>), for a re-check by fresh witnesses (<code>recheck</code>), drawn and answering as in items 2 and 3; one at a time, and none once it has seasoned. While one is open, nothing is paid to the bound wallet. If <code>domain.majority</code> of its reveals don't name the bound wallet, the binding is overturned: the domain is unbound and its policy cleared, each first witness who named the wallet loses its answer deposit, 25% of what they lose goes to the challenger and the rest is burned, and the challenger has its deposit back less the fees. No bond is touched. Site shares paid to the wallet before an overturn stay paid; later shares follow the new result, and accrue to the escrow while the domain is unbound. Otherwise the binding stands and the challenger's deposit goes to the witnesses: the fees, then equal parts to the first witnesses whose answer deposits are still held. A DNSSEC proof overrides the binding at any time (R4.14).
 6. <strong>An HTTP-proven owner.</strong> It is paid the shares earned after its binding: what accrued in the first <code>escrow.wait</code> is released to it once that has passed with no re-check open, and later shares are paid to it as lines are claimed. It MAY set a fee floor and delist its routes at once (R4.17). It MAY set an execute price (R4.11) or declare hosts (R2.27 (b)) only once its binding has stood <code>domain.seasoning</code> with no re-check open, or after a DNSSEC proof. It is never paid the backlog: that waits for a DNSSEC proof, which makes the domain's wallet a full owner and releases it under R4.14's wait.
 7. <strong>Release.</strong> Both proofs release escrow through one function, <code>releaseEscrow</code>, and Settlement pays the site share wherever <code>Domains.payee</code> names, else into the escrow. <code>escrow.wait</code> applies to an HTTP binding's shares as to a DNSSEC proof's: a re-check after it no longer holds back what was paid. The answer deposits a bound request still holds are returned (<code>release</code>) once nothing can overturn it: the binding has seasoned with no re-check open, or the domain is no longer bound by that request.</p>
 <p><em>Informative.</em> Randomness on Arc, read from Arc testnet's and Arc mainnet's public RPC on 1 November 2026: <code>mixHash</code>, and so <code>prevrandao</code>, is zero in every block sampled; <code>parentBeaconBlockRoot</code> equals the parent's hash; and EIP-2935's history contract is deployed. So the seed is the hash of a block a fixed delay after the request: the requester can't know it when it asks, and whoever draws, whenever, draws the same witnesses. The bias left is the proposer's of that one block, which can try orderings of its transactions and pick a hash; using it needs a validator colluding with the claimer. The draw reads the witness list as it stood at the request, so a witness leaving the list after seeing the seed only takes itself out.</p>
-<p><em>Informative.</em> Independent, on chain, means distinct bonded wallets. A wallet has one bond (R6.1) and enlists once, so identities that share an owner wallet share its one place on the list. The off-chain payer audit that links payers (R5.18) isn't on chain, so an owner of several wallets, each with its own filled bond, is held back only by the price of those bonds and by the chance of drawing a majority.</p>
-<p><em>Informative.</em> A false attestation is handled by the re-check, not as provable fraud (R6.15). A re-check is a majority's fetch, not a mechanical proof, and a fraud proof forfeits the whole bond: too much for an answer a cache, a site's own change or a split network can explain. The penalty is the answer deposit, held apart from the bond, so only a fraud proof forfeits a bond (R6.17). The deposits are shares of the bond floor, so they scale with the network's price of entry.</p>
+<p><em>Informative.</em> Independent, on chain, means distinct bonded wallets. A wallet has one bond (R6.1) and enlists once, so identities that share an owner wallet share its one place on the list. The off-chain payer audit that links payers (R5.18) isn't on chain, so an owner of several wallets gains nothing by splitting: the draw weighs counted stake, so its chance of a majority follows the share of enlisted stake it holds, however many wallets hold it, and each answer deposit is the same share of the stake behind it.</p>
+<p><em>Informative.</em> A false attestation is handled by the re-check, not as provable fraud (R6.15). A re-check is a majority's fetch, not a mechanical proof, and a fraud proof forfeits the whole bond: too much for an answer a cache, a site's own change or a split network can explain. The penalty is the answer deposit, held apart from the bond, so only a fraud proof forfeits a bond (R6.17). A witness's answer deposit is a share of its own counted stake, so a witness risks in proportion to its chance of being drawn. The request deposit and the witness fee are in USDC, because a requester may hold no stake and a fee pays for work.</p>
 <p><strong>R4.16</strong> What happens to escrow that is never claimed, not set, is OPEN (owner). (whitepaper §11; Annex B)</p>
 <p><strong>R4.17</strong> A domain's verified owner, the wallet a DNSSEC proof (R4.14) or an HTTP binding (R4.15) names, MAY, with <code>setSitePolicy</code> on <code>Domains</code>, set a floor on the detail fee for its routes, set an execute price, delist its routes, or list the hosts its routes call (R2.27): at most 64 entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with <code>/</code>, with no wildcards, as the contract checks. An HTTP-proven owner MAY set the floor and delist at once, and an execute price or hosts only once seasoned (R4.15 item 6). A policy is cleared when its domain's wallet changes or its binding is overturned. The default client honours the floor, the delisting and the hosts: it refuses an entry priced under the floor and says the floor; a delisted site's routes leave the live set (R3.36); a listed host is the site's own (R2.27 (b)). It reads a site's policy at most once an epoch, for each site it uses. <em>(contract stores; client honours)</em> (whitepaper §11, §17; spec §81)</p>
 <p><strong>R4.32</strong> A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token <code>Unbrowse</code> disallows. It re-reads them at most 1 epoch apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15). <em>(client)</em> (spec §63)</p>
@@ -468,29 +464,6 @@ a { color: var(--accent); text-decoration: none; }
 </thead>
 <tbody>
 <tr>
-<<<<<<< HEAD
-=======
-<td><code>B_t</code></td>
-<td>The bond price at the close of epoch <code>t</code>, in UNB.</td>
-</tr>
-<tr>
-<td><code>α</code></td>
-<td>The reaction parameter, 0.125.</td>
-</tr>
-<tr>
-<td><code>n_t</code>, <code>f_t</code></td>
-<td>Bonds posted in epoch <code>t</code>; fraud proofs accepted in epoch <code>t</code>.</td>
-</tr>
-<tr>
-<td><code>J_t</code></td>
-<td>Join pressure: <code>J_t = n_t + w_f·f_t</code>, with <code>w_f</code> = 10.</td>
-</tr>
-<tr>
-<td><code>J̄_t</code></td>
-<td>Mean of <code>J</code> over the last 30 epochs, at least 20.</td>
-</tr>
-<tr>
->>>>>>> origin/staging
 <td><code>S_a</code></td>
 <td>Wallet <code>a</code>'s bond, in UNB: its stake on every route, own and delegated (R6.30), cooling stake included, <code>S_a = Σ_r σ_{a,r}</code>. It starts at zero.</td>
 </tr>
@@ -517,7 +490,6 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <h3 id="61-one-bond-per-wallet">6.1 One bond per wallet</h3>
-<<<<<<< HEAD
 <p><strong>R6.1</strong> A wallet that lists routes or skills has 1 refundable entry bond, which starts at zero (R6.8). It covers every agent key and node under the wallet, every entry they list and the serving of those entries. A wallet that only calls routes, and a website receiving its share or execute price, bond nothing. A host or seeder that serves only other wallets' entries needs no bond (R7.3). <em>(contract)</em> (spec §33.2, §38.3, §51.1 item 4, §85; whitepaper §9)</p>
 <p><strong>R6.2</strong> The bond is a number of UNB, held in the Settlement contract's <code>RouteStakes</code> keyed by the wallet's ERC-8004 <code>agentId</code>. No rule converts it to or from dollars, and no rule reads a price feed or a time-weighted price for it. Nothing is scaled after a price fall. <em>(contract)</em> (spec §48.1, superseding §47.3; R0.6)</p>
 <p><strong>R6.3</strong> Per-route listing and holding pledges do not exist. A wallet's one bond is its stake across routes (R6.24) and stands behind all its entries. It has no part that is not staked on a route. <em>(contract)</em> (spec §33.1, §33.4, §71, §85; <code>UnbPool.stake_bond_forfeit</code>)</p>
@@ -548,27 +520,6 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.22</strong> Retired by spec §71 (31 October 2026): the bond target <code>T_a</code>, which grew with a wallet's share of clean fees (spec §57 to §59). Withholding then filled only to the base price, itself retired by spec §85 (R6.10); stake earns from route pools instead (R6.24 to R6.27). <code>formal/UnbShare.lean</code> keeps its theorems as history.</p>
 <p><strong>R6.23</strong> A top-up is the wallet's own <code>stakeOn</code> write (R6.24), sent by the wallet itself (spec §79), naming the route the UNB is staked on; the UNB for it MAY come from any address. Once staked, the UNB is the wallet's: it counts in <code>S_a</code> like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unstaking (R6.24) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. <em>(contract)</em> (spec §60, §85; <code>UnbShare.backer_part_forfeited</code>, <code>Unb.capacity_ignores_stake</code>)</p>
 <p><em>Informative.</em> Backed stake does what any stake does: it is the wallet's stake on the route it names, and earns from that route's pool for the wallet, never for the backer (R6.26). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record. One that wants a share of the wallet's pool earnings delegates instead (R6.30). Stake buys no picks (R5.21). Because a top-up needs the wallet's signature, nobody can stake on another wallet's behalf unasked.</p>
-=======
-<p><strong>R6.1</strong> A wallet that lists routes or skills has 1 refundable entry bond. It covers every agent key and node under the wallet, every entry they list and the serving of those entries. A wallet that only calls routes, and a website receiving its share or execute price, bond nothing. A host or seeder that serves only other wallets' entries needs no bond (R7.3). <em>(contract)</em> (spec §33.2, §38.3, §51.1 item 4; whitepaper §9)</p>
-<p><strong>R6.2</strong> The bond is a number of UNB, held in the Settlement contract keyed by the wallet's ERC-8004 <code>agentId</code>. No rule converts it to or from dollars, and no rule reads a price feed or a time-weighted price for it. Nothing is scaled after a price fall. <em>(contract)</em> (spec §48.1, superseding §47.3; R0.6)</p>
-<p><strong>R6.3</strong> Per-route listing and holding pledges do not exist. A wallet's one bond stands behind all its entries. The wallet MAY assign parts of that bond to routes to earn from their pools (R6.24); assigned or not, it is one bond. <em>(contract)</em> (spec §33.1, §33.4, §71)</p>
-<h3 id="62-the-price-rule">6.2 The price rule</h3>
-<p><strong>R6.4</strong> The bond price is competitive: it has no fixed opening price or floor (<code>bond.open</code>, <code>bond.floor</code> and <code>bond.resize</code> retired). At the close of each epoch the price is <code>B_t = B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t)</code>, falling at most 12.5% below <code>B_{t−1}</code> in one epoch: <code>B_t ≥ B_{t−1}·(1 − φ)</code> with <code>φ</code> = 12.5%. <em>(contract)</em> (spec §33.2, §48.1, §49.1; whitepaper A18; <code>UnbLaunch.closePrice_fall_le</code>, <code>UnbLaunch.bondNext_fall_le_alpha</code>, <code>UnbLaunch.closePrice_eq_formula</code>)</p>
-<p><strong>R6.5</strong> Within an epoch, each join pays the formula of R6.4 evaluated with <code>n</code> = joins so far in the epoch and <code>f</code> = frauds proven so far, and never less than the epoch's opening price <code>B_{t−1}</code>. More joins or more frauds in the epoch never lower the price a join pays. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>UnbLaunch.joinPrice_ge_open</code>, <code>UnbLaunch.joinPrice_mono_joins</code>, <code>UnbLaunch.joinPrice_mono_frauds</code>, <code>UnbLaunch.bondNext_mono</code>)</p>
-<p><strong>R6.6</strong> Each fraud proof accepted in an epoch counts as 10 joins in <code>J_t</code>. <em>(contract)</em> (spec §33.2; whitepaper A18; <code>Unb.fraud_raises_pressure</code>, <code>UnbLaunch.closePrice_mono_frauds</code>)</p>
-<p><strong>R6.7</strong> The contract computes the rule in integers, in UNB's smallest unit (UNB decimals: 18), with <code>α</code> and the daily fall as fixed-point constants. With <code>α</code> no greater than the fall limit, the fall clamp never binds and the close is the formula. <em>(contract)</em> (whitepaper A18; <code>UnbLaunch.closePrice_eq_formula</code>)</p>
-<p><strong>R6.20</strong> Retired (owner, 2 November 2026): the opening price and the floor were sized for seat capture. With no seats the bond is competitive and has no fixed size (<code>bond.open</code>, <code>bond.floor</code> and <code>bond.resize</code> retired); R6.4 stands without a fixed floor or opening price. (spec §51.1 item 4, §51.3)</p>
-<p><em>Informative.</em> Organic joins are expected below the minimum mean of 20 a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).</p>
-<h3 id="63-paying-the-bond-in">6.3 Paying the bond in</h3>
-<p><strong>R6.8</strong> Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from 50% of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once <code>S_a</code> reaches the wallet's base price <code>B_a</code> (R6.10). Write fees come out of the first claim batch. The wallet MAY top up at any time, with UNB from any address (R6.23). <em>(contract)</em> (spec §38.3, §50.1, §71; whitepaper §9)</p>
-<p><strong>R6.9</strong> For a claim <code>c</code> while the bond is short, the withheld part is <code>w = min(⌊s·c⌋, (B_a − S_a)⁺)</code>, where <code>s</code> = 50%. <code>c − w</code> is paid out. Paid plus withheld equals the claim; at least <code>c − ⌊s·c⌋</code> is paid; nothing is withheld beyond the shortfall; once <code>S_a</code> reaches <code>B_a</code>, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). <em>(contract)</em> (whitepaper A18; <code>Unb.withhold_conserves</code>, <code>Unb.withhold_pays_at_least_half</code>, <code>Unb.withhold_within_shortfall</code>, <code>Unb.withheld_never_exceeds_claimed</code>, <code>Unb.fill_closed_form</code>, <code>Unb.zero_start_reaches_requirement</code>)</p>
-<p><strong>R6.10</strong> A wallet joins in the epoch its first entry is listed, and its join price is what R6.5 gives a join in that epoch. Its base price <code>B_a</code> starts at the join price, and at each epoch close becomes the lower of <code>B_a</code> and the close price <code>B_t</code>: <code>B_a ← min(B_a, B_t)</code>. A wallet's bond fills to <code>B_a</code> (R6.8). A price rise therefore never raises what an existing wallet must fill, and a fall lowers it. <em>(contract)</em> (spec §58, settling the open item of whitepaper A18; <code>UnbPool.wave_never_raises_base</code>, <code>UnbPool.fall_lowers_fill</code>)</p>
-<p><em>Informative.</em> The join-rate rule prices waves of new identities: spam, fake wallets and fraud. Using the lowest price since joining puts a wave's price on the wallets that join in it. The lower of only the join price and the price now would still charge the first wallets, which joined at the opening price, during a later wave (spec §58.2).</p>
-<p><strong>R6.11</strong> No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. <em>(contract)</em> (spec §38.3, §51.1 item 4)</p>
-<p><strong>R6.22</strong> Retired by spec §71 (31 October 2026): the bond target <code>T_a</code>, which grew with a wallet's share of clean fees (spec §57 to §59). Withholding fills only to the base price (R6.8), and stake earns from route pools instead (R6.24 to R6.27). <code>formal/UnbShare.lean</code> keeps its theorems as history.</p>
-<p><strong>R6.23</strong> A top-up is the wallet's own signed write (R6.18); the UNB for it MAY come from any address. Once posted, the UNB is the wallet's: it counts in <code>S_a</code> like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. <em>(contract)</em> (spec §60; <code>UnbShare.backer_part_forfeited</code>, <code>UnbShare.topup_never_raises_withholding</code>, <code>Unb.capacity_ignores_stake</code>)</p>
-<p><em>Informative.</em> Backed stake does what any stake does: it fills the bond, and, assigned to a route, earns from that route's pool for the wallet, never for the backer (R6.26). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record. One that wants a share of the wallet's pool earnings delegates instead (R6.30). Stake buys no picks (R5.21). Because a top-up needs the wallet's signature, nobody can fill another wallet's bond unasked.</p>
->>>>>>> origin/staging
 <h3 id="64-capacity">6.4 Capacity</h3>
 <p><strong>R6.12</strong> A wallet's entries take paid detail fees up to <code>K_a = K_0 + γ·V_a</code> a day, with <code>K_0</code> = $2.00 and <code>γ</code> = 0.2. <code>V_a</code> is the wallet's clean fees to date, counted as the contributor share <code>c</code> of the lines its entries served, whatever R6.25 pools: fees from payers that an audit cannot link to the wallet, on lines that passed, counted when they are claimed. A line drops out if it is forfeited by a fraud proof (R6.16) or its payer is later found linked; vesting (R6.14) still holds what the wallet can withdraw. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed. <em>(client)</em> (spec §33.2, §48.1, §63; whitepaper A8, A18; <code>Unb.capacity_monotone</code>)</p>
 <p><strong>R6.13</strong> Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route pools (spec §71.3), are OPEN (owner). (spec §33.2, §33.5, §48.1; <code>Unb.capacity_ignores_stake</code>)</p>
@@ -1418,49 +1369,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 </tr>
 <tr>
-<<<<<<< HEAD
-=======
-<td><code>bond.alpha</code></td>
-<td>0.125</td>
-<td>launch</td>
-<td>2026-10-24</td>
-<td>spec §33.2</td>
-<td>α: price reaction to the join rate</td>
-</tr>
-<tr>
-<td><code>bond.max_daily_fall</code></td>
-<td>12.5%</td>
-<td>launch</td>
-<td>2026-10-24</td>
-<td>spec §33.2</td>
-<td>most the bond price can fall in one epoch</td>
-</tr>
-<tr>
-<td><code>bond.join_window</code></td>
-<td>30 epochs</td>
-<td>launch</td>
-<td>2026-10-24</td>
-<td>spec §33.2</td>
-<td>epochs in the mean join rate J̄</td>
-</tr>
-<tr>
-<td><code>bond.min_mean_joins</code></td>
-<td>20</td>
-<td>launch</td>
-<td>2026-10-24</td>
-<td>spec §33.2</td>
-<td>J̄ is at least this many joins an epoch</td>
-</tr>
-<tr>
-<td><code>bond.fraud_weight</code></td>
-<td>10</td>
-<td>launch</td>
-<td>2026-10-24</td>
-<td>spec A18</td>
-<td>each proven fraud counts as this many joins</td>
-</tr>
-<tr>
->>>>>>> origin/staging
 <td><code>bond.withheld_share</code></td>
 <td>50%</td>
 <td>constant</td>
@@ -1473,13 +1381,8 @@ a { color: var(--accent); text-decoration: none; }
 <td>1</td>
 <td>constant</td>
 <td>2026-10-24</td>
-<<<<<<< HEAD
 <td>spec §33, §85</td>
 <td>bonds per wallet, covering all its keys and nodes; the bond is the UNB the wallet has staked on routes, starting at 0 (§85)</td>
-=======
-<td>spec §33</td>
-<td>bonds per wallet, covering all its keys and nodes</td>
->>>>>>> origin/staging
 </tr>
 <tr>
 <td><code>route_pool.entry_share</code></td>
@@ -2029,33 +1932,33 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>domain.stake</code></td>
 <td>10%</td>
 <td>proposed</td>
-<td>2026-11-01</td>
-<td>spec §81</td>
-<td>a witness's answer deposit, as a share of <code>bond.floor</code>, in UNB from its own UNB and held by <code>Domains</code>, never taken from the bond; lost only when a re-check overturns the wallet it named (<code>Domains.STAKE_BPS</code>)</td>
+<td>2026-11-03</td>
+<td>spec §81, §85 item 6</td>
+<td>a witness's answer deposit, as a share of its own counted stake (R6.27) at the request, in UNB from its own UNB and held by <code>Domains</code>, never taken from the bond; lost only when a re-check overturns the wallet it named (<code>Domains.STAKE_BPS</code>; was a share of the retired <code>bond.floor</code>)</td>
 </tr>
 <tr>
 <td><code>domain.deposit</code></td>
-<td>2%</td>
-<td>proposed</td>
-<td>2026-11-01</td>
-<td>spec §81</td>
-<td>an HTTP domain request's anti-spam deposit, as a share of <code>bond.floor</code>, in UNB: returned less the fees when bound, burned less them when the request fails (<code>Domains.DEPOSIT_BPS</code>)</td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-03</td>
+<td>spec §81, §85 item 6</td>
+<td>an HTTP domain request's anti-spam deposit, in USDC, since anyone may request and may hold no stake: returned less the fees when bound, burned less them when the request fails (was 2% of the retired <code>bond.floor</code>, <code>Domains.DEPOSIT_BPS</code>)</td>
 </tr>
 <tr>
 <td><code>domain.witness_fee</code></td>
-<td>0.2%</td>
-<td>proposed</td>
-<td>2026-11-01</td>
-<td>spec §81</td>
-<td>paid from the round's deposit to each witness that reveals an answer, as a share of <code>bond.floor</code> (<code>Domains.FEE_BPS</code>)</td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-03</td>
+<td>spec §81, §85 item 6</td>
+<td>paid from the round's deposit to each witness that reveals an answer, in USDC, as every fee for work is (was 0.2% of the retired <code>bond.floor</code>, <code>Domains.FEE_BPS</code>)</td>
 </tr>
 <tr>
 <td><code>domain.recheck</code></td>
-<td>10%</td>
+<td>1</td>
 <td>proposed</td>
-<td>2026-11-01</td>
-<td>spec §81</td>
-<td>a re-check's deposit, as a share of <code>bond.floor</code>, as much as one answer deposit (<code>Domains.RECHECK_BPS</code>)</td>
+<td>2026-11-03</td>
+<td>spec §81, §85 item 6</td>
+<td>a re-check's deposit, in UNB, as a multiple of the largest answer deposit the first witnesses still hold, so a challenger risks what it can win (was 10% of the retired <code>bond.floor</code>, <code>Domains.RECHECK_BPS</code>)</td>
 </tr>
 <tr>
 <td><code>domain.seasoning</code></td>
@@ -2158,21 +2061,6 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.shrunkRate_mono</code></td>
 </tr>
 <tr>
-<<<<<<< HEAD
-=======
-<td><code>bond.alpha</code></td>
-<td><code>UnbLaunch.bondNext_fall_le_alpha</code></td>
-</tr>
-<tr>
-<td><code>bond.max_daily_fall</code></td>
-<td><code>UnbLaunch.closePrice_fall_le</code></td>
-</tr>
-<tr>
-<td><code>bond.fraud_weight</code></td>
-<td><code>UnbLaunch.closePrice_mono_frauds</code></td>
-</tr>
-<tr>
->>>>>>> origin/staging
 <td><code>bond.withheld_share</code></td>
 <td><code>Unb.withhold_pays_at_least_half</code>, <code>UnbPool.stake_withhold_pays_half</code>, <code>UnbPool.stake_fill_is_halves</code></td>
 </tr>
@@ -2342,6 +2230,16 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>escrow.unclaimed</code></td>
 <td>what happens to site escrow that is never claimed</td>
 <td>spec Annex B</td>
+</tr>
+<tr>
+<td><code>domain.deposit</code></td>
+<td>an HTTP domain request's anti-spam deposit, in USDC, since anyone may request and may hold no stake: returned less the fees when bound, burned less them when the request fails (was 2% of the retired <code>bond.floor</code>, <code>Domains.DEPOSIT_BPS</code>)</td>
+<td>spec §81, §85 item 6</td>
+</tr>
+<tr>
+<td><code>domain.witness_fee</code></td>
+<td>paid from the round's deposit to each witness that reveals an answer, in USDC, as every fee for work is (was 0.2% of the retired <code>bond.floor</code>, <code>Domains.FEE_BPS</code>)</td>
+<td>spec §81, §85 item 6</td>
 </tr>
 </tbody>
 </table>
