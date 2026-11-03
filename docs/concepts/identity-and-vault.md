@@ -1,28 +1,29 @@
 # Identity and the vault
 
-> **In 30 seconds:** You adopt Unbrowse in three optional stages (**Local → Signed In → Verifying**). Your wallet is your single portable identity (`ERC-8004`) across all your machines, agents spend only through capped, expiring **spending keys**, and your **vault** keeps cookies and passwords in your OS Keychain so agents use logins by reference (`{{login}}`) without ever seeing a secret.
+> **In 30 seconds:** Your node has its own Arc wallet, made from its root key, and joins the network with it: there is no sign-in. Keep it local by switching the network off, link a wallet of yours if you want, and turn on verifying when you choose. A wallet is a portable identity (`ERC-8004`) across your machines, agents spend only through capped, expiring **spending keys**, and your **vault** keeps cookies and passwords in your OS Keychain so agents use logins by reference (`{{login}}`) without ever seeing a secret.
 
 ---
 
-## Three stages — take each only when you want it
+## Three steps, each when you want it
 
 ```mermaid
 flowchart LR
-  S1["Stage 1: Local Only<br/>No account · No wallet<br/>Learn & call your own routes for $0"] --> S2["Stage 2: Signed In<br/>Email, Google, or wallet · Hold USDC on Arc<br/>Call peers' routes & earn from yours (0 listing gas)"]
-  S2 --> S3["Stage 3: Verifying (Optional)<br/>Turn on 'Earn from routes I use'<br/>Stake UNB on routes you vouch for"]
+  S1["On the network<br/>The node's own Arc wallet · no sign-in<br/>A few cents of USDC to register, once"] --> S3["Verifying (optional)<br/>Turn on 'Earn from routes I use'<br/>Stake UNB on routes you vouch for"]
+  S0["Local (optional)<br/>Peer network off<br/>Nothing leaves your machine"] -.-> S1
 ```
 
-| Stage | What you need | What leaves your machine |
+| Step | What you need | What leaves your machine |
 | --- | --- | --- |
-| **1. Local** | Just `npm i -g unbrowse` | **Nothing.** All routes and calls stay on `127.0.0.1`. |
-| **2. Signed in** | Email/Google or wallet + USDC on Arc | Signed route recipes (with secrets stripped) and payment vouchers. |
-| **3. Verifying** | Opt-in toggle (`Earn from routes I use`) | On-chain `stakeOn` transactions backing routes you check. |
+| **On the network** | `npm i -g unbrowse`, and a few cents of USDC on Arc in the node's own wallet | Signed route recipes (with secrets stripped) and payment vouchers. |
+| **Local** | The peer network switched off | **Nothing.** All routes and calls stay on `127.0.0.1`. |
+| **A linked wallet** | Optional: email/Google or your own wallet | Nothing more: withdrawals go to it. |
+| **Verifying** | Opt-in toggle (`Earn from routes I use`) | On-chain `stakeOn` transactions backing routes you check. |
 
 ---
 
 ## Identity & capped spending keys
 
-* **One wallet identity (`ERC-8004`):** Registered automatically when you sign in. Whether you run one laptop or five servers, they share one reputation, deposit, and bond.
+* **One wallet identity (`ERC-8004`):** Registered automatically, from the node's own wallet, when it first joins. A new node's wallet comes from 12 seed words that open it in any wallet app. Whether you run one laptop or five servers, they share one reputation, deposit, and bond.
 * **Root key in your OS Keychain:** Stored in macOS Keychain, Windows Credential Manager, or Linux Secret Service (`0600` file on headless Linux).
 * **Capped spending keys (`authorizeAgent`):** Your agent never touches your root key. The node creates a delegated spending key with a strict **per-epoch USDC cap** (default `5 USDC/epoch`), a **per-fetch price cap** (default `$0.05`), and an **expiry timestamp**. You can revoke it in one click.
 

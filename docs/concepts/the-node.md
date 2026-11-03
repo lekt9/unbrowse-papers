@@ -47,8 +47,9 @@ Skills and execute prices pay differently: a skill call — paid only when an ag
 
 A participant is a **wallet**, not a machine IP:
 
-* **Before you sign in:** Your node runs locally on `127.0.0.1`. Nothing leaves your computer.
-* **When you sign in:** The app links your wallet (or creates one behind your email/Google login) and registers one **ERC-8004** on-chain identity on Arc.
+* **Its own wallet:** Your node's root key is an Arc wallet. The node joins the network with it, with no sign-in, and registers one **ERC-8004** on-chain identity on Arc.
+* **Local, if you want:** With the peer network off, your node runs on `127.0.0.1` and nothing leaves your computer.
+* **A linked wallet, optional:** Link your own wallet (or one behind your email/Google login) and withdrawals go to it.
 * **Run many nodes under one identity:** Your desktop and a cloud server can share one identity, one USDC balance, and one refundable UNB bond.
 
 Next: [Routes and the map](routes-and-registry.md).

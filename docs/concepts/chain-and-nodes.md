@@ -40,7 +40,7 @@ flowchart TB
   DHT <--> PEERS
   N -- "listing leaves" --> RP
   RP -- "postRoot" --> LST
-  N -- "sign-in · deposit · claims · stake" --> SET
+  N -- "deposit · claims · stake" --> SET
   N -- "register identity, once" --> ID
   SET --- LST
   SET --- RS
@@ -73,7 +73,7 @@ sequenceDiagram
   participant C as Arc contracts
 
   Note over A: Alice browses. Her node learns a route.<br/>Nothing leaves her machine.
-  A->>C: Sign in: identity (ERC-8004), agent key with a cap
+  A->>C: Join on the node's own wallet: identity (ERC-8004), agent key with a cap
   A->>A: Sign the listing (route, recipe hash, price)
   A->>R: Send the listing's leaf
   R->>C: postRoot (one root an hour)
