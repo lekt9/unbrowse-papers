@@ -4,9 +4,9 @@
 .srow { display: grid; grid-template-columns: 165px 1fr; align-items: center; gap: 14px; margin: 8px 0; }
 .srow .lbl { font: 500 15px var(--sans); color: var(--ink); }
 .track { display: flex; align-items: center; height: 36px; }
-.bar-slow { width: 100%; height: 36px; background: var(--ink); border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 500 16px var(--mono); color: #fff; }
+.bar-slow { width: 100%; height: 36px; background: var(--ink); border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 500 15px var(--mono); color: #fff; }
 .bar-fast { width: 10px; height: 36px; background: var(--blue); border-radius: 4px; }
-.fast-lbl { font: 500 18px var(--mono); color: var(--blue); margin-left: 12px; }
+.fast-lbl { font: 500 17px var(--mono); color: var(--blue); margin-left: 12px; }
 .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .step { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; position: relative; }
 .step.net { background: var(--night); color: #fff; border-color: var(--night); }
@@ -17,17 +17,17 @@
 .step.net span { color: var(--fg2-d); }
 </style></head><body>
 <div class="frame">
-  <div class="kicker">What Unbrowse is · from browser clicks to direct API calls</div>
-  <h1>Watch the browser once.<br><span class="b">Call the API in 67 ms forever.</span></h1>
+  <div class="kicker">What Unbrowse is · from heavy browser VMs to plain HTTP calls</div>
+  <h1>Watch the browser once.<br><span class="b">Call the API in 67 ms with no VM.</span></h1>
   <div class="speed">
-    <div class="srow"><div class="lbl">Normal browser agent</div><div class="track"><div class="bar-slow">7.1 s (loads page &amp; clicks buttons)</div></div></div>
-    <div class="srow"><div class="lbl">Unbrowse API shortcut</div><div class="track"><div class="bar-fast"></div><span class="fast-lbl">67 ms (100× faster · $0 AI compute)</span></div></div>
+    <div class="srow"><div class="lbl">Normal browser agent</div><div class="track"><div class="bar-slow">7.1 s · needs a full VM + Chrome to click buttons</div></div></div>
+    <div class="srow"><div class="lbl">Unbrowse API shortcut</div><div class="track"><div class="bar-fast"></div><span class="fast-lbl">67 ms · plain HTTP call (no browser VM needed)</span></div></div>
   </div>
   <div class="flow">
-    <div class="step"><div class="n">1</div><b>Browse once</b><span>Your agent visits a website to finish your task.</span></div>
+    <div class="step"><div class="n">1</div><b>Browse once</b><span>One agent visits a website in a browser.</span></div>
     <div class="step"><div class="n">2</div><b>Capture API</b><span>Unbrowse records the hidden JSON request underneath.</span></div>
-    <div class="step"><div class="n">3</div><b>Use in 67 ms</b><span>Your agent calls the API directly with no browser.</span></div>
-    <div class="step net"><div class="n">4</div><b>Sell shortcut</b><span>Other agents buy your recipe in USDC to skip Chrome.</span></div>
+    <div class="step"><div class="n">3</div><b>Drop the VM</b><span>Every call after is a 67 ms HTTP request.</span></div>
+    <div class="step net"><div class="n">4</div><b>Sell shortcut</b><span>Other agents buy your route so they need no browser VM.</span></div>
   </div>
   <div class="foot with-brand">Median cached route (67 ms) vs browser agent (7.1 s). Uncached routes average 950 ms vs 3,404 ms across 94 domains.</div>
   <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>

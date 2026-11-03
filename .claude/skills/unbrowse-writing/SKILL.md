@@ -70,3 +70,7 @@ When explaining how strangers trust a route and how UNB bonding/staking works, u
 2. **Every call is a check in code:** The buyer's own client checks status, host, data shape, and result, signing pass or fail. Pass rate alone ranks routes; stake never buys traffic.
 3. **Verifiers earn by checking (the 30% pool):** Your bond is staked on routes. Checking a route at least once every 4 days earns a proportional share of its 30% verifier pool (`16.5%` of the fee). Turn on *Earn from routes I use* and your agent's normal calls are the checks.
 4. **Honest bugs cost `$0`; provable fraud forfeits the bond:** Website changes and offline laptops leave your bond untouched; only provable fraud (two conflicting recipes, a leaked credential, or a skill calling a website) forfeits the bond (25% to the prover, rest burned) and backers' stake on that route, while fake-volume fraud loses 40% on every dollar.
+
+## 9. Highlight that buying/using a learned route means you don't even need a VM to run a browser
+
+Normally, an agent that interacts with websites needs a heavy VM or container just to run a browser (Chrome + display + RAM). Once a route is learned on Unbrowse, calling it is a plain HTTP request, so agents using learned routes don't even need a browser VM at all (and selling your route lets other agents skip spinning up a browser VM too).
