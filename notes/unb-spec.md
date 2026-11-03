@@ -3849,7 +3849,7 @@ Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions
 8. **The reserve's root poster is run by the platform on Arc at launch, and takes leaves only from a sender with an ERC-8004 identity.** *(client)*
 9. **A gasless earner is paid by the payer's backstop claim,** up to about 1.5 epochs after the use. A server refuses new vouchers from a payer whose backstop claim is overdue, which also stops a modified payer skipping its failures past the cap. *(client)*
 10. **Changing a price without gas waits for listing versions** after launch.
-11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet.
+11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet. *(Superseded by §83: 14 epochs.)*
 
 The money parts (items 1, 2, 6 and 7) go in the same new Settlement deployment as §76.1.
 
@@ -3992,7 +3992,7 @@ The owner signed off core's roadmap item 8 on 1 November 2026, and core built it
 1. **A domain without DNSSEC proves control by HTTP witnesses.** Bonded nodes fetch `https://<domain>/.well-known/unbrowse-escrow`, which names the wallet, and commit, then reveal, what they found. `domain.witnesses` (5) are drawn by the hash of a block `domain.seed_delay` (8) after the request; `domain.majority` (3) naming the wallet binds the domain. *(contract)*
 2. **Deposits, not bonds, are at risk.** A witness posts an answer deposit (`domain.stake`, 10% of `bond.floor`) held by `Domains`; a requester posts `domain.deposit` (2%); a re-check costs `domain.recheck` (10%); each revealing witness is paid `domain.witness_fee` (0.2%). A re-check that overturns a binding takes the deposits of the witnesses who named the wallet, `fraud.reporter_share` to the challenger and the rest burned. No bond is touched, and a false attestation is no kind of provable fraud. *(contract)*
 3. **A binding seasons.** For `domain.seasoning` (90 epochs) anyone may re-check it. An HTTP-proven owner may set a fee floor and delist at once, and an execute price or hosts only once seasoned. A DNSSEC proof overrides a binding at any time, and only DNSSEC releases the backlog accrued before the binding. *(contract)*
-4. **`escrow.wait` stays open (§76.2 item 11).** The contracts take it at deployment; core deploys 14 epochs on the devnet and testnet. It also holds an HTTP binding's shares before they are paid.
+4. **`escrow.wait` stays open (§76.2 item 11).** The contracts take it at deployment; core deploys 14 epochs on the devnet and testnet. It also holds an HTTP binding's shares before they are paid. *(Superseded by §83: 14 epochs.)*
 
 Why peers follow it: the contract holds the deposits and pays the witnesses, so a peer that skips witnessing only forgoes the fee, and a client can't release escrow any other way. Old clients see no new rule: they never request a binding, and the site share is paid wherever `Domains.payee` names.
 
@@ -4006,6 +4006,16 @@ Core built two client mechanisms on 31 October 2026 (roadmap item 5 and the serv
 2. **Serving budgets (R7.29).** Per-peer token buckets for listings, bodies and hash-table streams, one shared bucket for unadmitted peers, and serving slots ranked by what each peer paid, with one slot for a newcomer. Each node sets them for itself; they bind no other node. *(client)*
 
 **As rules:** R7.28 and R7.29 added. Parameters added, `client`: `serving.listings_rate`, `serving.body_rate`, `serving.strangers_rate`, `serving.slots`, `serving.slot_wait`, `dht.query_rate`, with core's values.
+
+## 83. The escrow wait is 14 epochs (owner, 2026-11-03; adopted; closes §76.2 item 11 and §81 item 4)
+
+The owner decided on 3 November 2026 that `escrow.wait` is 14 epochs, the value Settlement and `Domains` already deploy with on the devnet and Arc testnet.
+
+1. **A proven domain's escrow is released 14 epochs after its wallet is first proven,** and an HTTP binding's shares are held as long before they are paid. A later proof that names another wallet starts the wait again. *(contract)*
+
+Why peers follow it: the wait is a constant of the deployed contracts, so no client chooses it, and `releaseEscrow` pays nothing earlier. No peer runs another value, since none was ever deployed.
+
+**As rules:** R4.14 amended (its value is no longer OPEN). `escrow.wait` set to 14 epochs, `constant`. `escrow.unclaimed` (R4.16) stays open.
 
 ## 84. Dibs release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
 

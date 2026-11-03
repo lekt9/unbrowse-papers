@@ -189,7 +189,7 @@ optout_recheck = { v = 1, unit = "epochs", status = "proposed", since = "2026-10
 site_hosts_max = { v = 64, unit = "count", status = "proposed", since = "2026-10-29", src = "§62", desc = "most hosts a site's policy may list (R4.17)" }
 
 [escrow]
-wait        = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A11, §27.8, Annex B, §76.2 item 11, §81", desc = "waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy; core deploys 14 epochs on the devnet and testnet (§76.2 item 11)" }
+wait        = { v = 14, unit = "epochs", status = "constant", since = "2026-11-03", src = "A11, §27.8, Annex B, §76.2 item 11, §81, §83", desc = "waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy, as Settlement and Domains already do on the devnet and testnet" }
 unclaimed   = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "Annex B", desc = "what happens to site escrow that is never claimed" }
 
 [domain]
