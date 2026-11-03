@@ -67,7 +67,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="3-the-per-use-split">3. The per-use split</h2>
 <p>The split pays each party for what it adds, and a self-payer loses every share it doesn't own, route pools included (Appendix G). Each contributor prices its route in dollars and the client suggests no price: callers' picks read price, so entries that work equally well compete it down, to a floor of $0.000001. The contract splits a price <em>p</em>, counted in that unit: 55% to the contributor, 30% to the website, 5% to the node that served the use, 5% to the platform and 5% to the burn. Paid shares round down and the burn takes the remainder, so the parts add to <em>p</em> (<code>Unb.split_conserves</code>, <code>Unb.burn_pos</code>). Skill calls and a site's execute price split 90% to the author or site, 5% to the platform and the rest to the burn. Credit follows the signed listing, not the node that served the bytes: of the contributor share, 70% goes to the credited entry and the rest to the route's pool (§9).</p>
 <h2 id="4-the-website-escrow">4. The website escrow</h2>
-<p>The agent skipped the page where the site earns, and most sites haven't heard of the protocol, so each route fee adds the website's share to its domain's escrow. Its owner collects by proving the domain on chain with a DNSSEC-signed record naming its wallet, after a wait. Most domains lack DNSSEC; their escrow waits on an open proof. A verified owner may also set a fee floor or an execute price, or delist its routes.</p>
+<p>The agent skipped the page where the site earns, and most sites haven't heard of the protocol, so each route fee adds the website's share to its domain's escrow. Its owner collects by proving the domain on chain with a DNSSEC-signed record naming its wallet, after a wait. A domain without DNSSEC proves its wallet through a file on the site that 5 bonded witnesses fetch, each risking a deposit; for 90 epochs anyone may pay for a re-check (R4.15). A verified owner may also set a fee floor or an execute price, or delist its routes.</p>
 <p>Opting out needs no proof: default clients skip routes whose paths a robots group naming <code>Unbrowse</code> disallows, and the escrow stays. The share pays the site for the page view the agent skipped [1], and keeps 30% of each fake fee out of reach on any domain the faker doesn't own.</p>
 <h2 id="5-failed-calls-are-free-within-a-cap">5. Failed calls are free, within a cap</h2>
 <p>Paying for failures deters use, and free failures without a limit invite false ones. A failed use pays nobody and costs its caller nothing (<code>UnbLaunch.free_failure_costs_nothing</code>), while the caller's failed uses over the last 30 epochs stay within 25% of max(n, 20), n being its paid uses. Beyond that a failed use pays in full until the rate is back under (<code>UnbLaunch.over_cap_failure_pays_in_full</code>).</p>
@@ -478,8 +478,8 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Site escrow</td>
 <td>Sites lose the page view and most haven't joined</td>
-<td>30% accrues to the domain until it proves ownership by DNSSEC</td>
-<td>Rule; most domains lack DNSSEC, so their proof is OPEN</td>
+<td>30% accrues to the domain until it proves ownership by DNSSEC or HTTP witnesses</td>
+<td>Rule; built in <code>Domains</code></td>
 <td>R4.13–R4.16</td>
 </tr>
 <tr>

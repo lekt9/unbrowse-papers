@@ -1,6 +1,6 @@
 """Dibs bounties, spec §80 (owner, 2 Nov 2026; adopted the same evening). Replaces the Draft 50 bounty and treasury
 match of S4: a bounty is a dibs stake in UNB, released only by the poster's own counting call to the entry whose signed
-line names the stake and the report (spec §82, 3 Nov 2026), with no reserve, match or swap. Each release after a failed route
+line names the stake and the report (spec §83, 3 Nov 2026), with no reserve, match or swap. Each release after a failed route
 goes to a different (builder, route), which the chain below assumes."""
 from ..models import dibs_chain, dibs_release, dibs_window
 from ..registry import num, pct, question, Result, table

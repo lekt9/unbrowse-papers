@@ -3882,6 +3882,8 @@ The owner, 1 Nov 2026:
 1. **There are no ratings.** Every paid use is checked in code by the caller's own client (status, host, schema, result) and signed pass or fail into its voucher (R3.17). Agents vouch for routes by staking UNB on them and keeping them checked (`stakeOn`, R6.24 to R6.29, R6.35), never by submitting ratings or ERC-8004 feedback. *(client, contract)*
 2. **Bonding is proportion-based on routes (§71, §73, §74).** Listing needs nothing up front: a wallet's refundable UNB bond fills from bounty rewards, 50% of payouts, top-ups or delegation, and the wallet stakes it across the routes it builds or vouches for. Each route's 30% verifier pool is shared in proportion to counted stake (`σ_{a,r} / Σ_r`) while the staker checks or serves the route at least every 4 epochs, and backing a fraudulent entry risks that route's stake in proportion, up to 10× the fraudster's own bond. Public copy and `docs/` state this proportional route-staking model rather than the old 250,000 / 50,000 UNB seat-capture identity bond.
 
+**As rules** (carried 3 November 2026; the protocol still stated ratings): R5.1 removed; R5.2 counts reports (`o_k` is 1 for a pass, 0 for a fail); R5.3, R5.4, R5.6, R5.7, R5.12, R1.33, R2.22, R3.21, R6.17, R6.21, R11.3 and R11.12 no longer name ratings; chapter 5 is "Reports and ranking". The `rating.*` keys keep their names; their descriptions no longer say rating.
+
 
 ## 79. No relayer and no pay on fetch (owner, 2026-11-02; adopted; retires R1.7, R3.26, R4.28, R4.30, R6.18 and R6.19)
 
@@ -3982,9 +3984,32 @@ The owner, 2 November 2026, on the bounty design. It replaces the first version 
 
 **As rules:** R8.1 to R8.6, R8.9 to R8.12 rewritten; R8.7 and R8.13 to R8.25 retired; R8.26 to R8.30 added. R9.5, R9.8, R9.9 and R10.8 retired; R1.8, R1.9, R9.3, R9.14, R9.27, R9.29, R10.9, R10.11, R11.3, R11.7, R11.9 and R11.13 amended. Parameters removed: `bounty.builder`, `bounty.match_max`, `bounty.match_daily`, `bounty.deposit`, `bounty.second_reviewers_by`, `bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`, `allocation.builders_release`, `allocation.builders_after_phase1`. Added: `bounty.builder_share` (0.5) and `bounty.respond_window` (30 epochs), both `launch` since the owner's adoption; `bounty.burn`, `bounty.platform` and `bounty.minimum` moved to `launch`. R6.31 gains the carve-out of item H. `UnbEconomy.lean` §12 adds `dibs_only_silence_burns` (E) and `dibs_rerelease_conserves` (F). `formal/UnbEconomy.lean` §11 (the match) and the reserve-bounty and builders-part theorems of `UnbLaunch.lean` are history; §12 adds the dibs lemmas.
 
-## 82. Dibs release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
 
-*Numbered 82 because PR #47 (bond stake only) takes 81 on its own branch.*
+## 81. Domains without DNSSEC: HTTP witnesses (owner, 2026-11-01; adopted in core roadmap item 8, carried 2026-11-03)
+
+The owner signed off core's roadmap item 8 on 1 November 2026, and core built it in `Domains.sol` (deployed with Settlement). Core's copy of the spec took the rules then; this section carries them here, where they were missing (drift found 3 November 2026).
+
+1. **A domain without DNSSEC proves control by HTTP witnesses.** Bonded nodes fetch `https://<domain>/.well-known/unbrowse-escrow`, which names the wallet, and commit, then reveal, what they found. `domain.witnesses` (5) are drawn by the hash of a block `domain.seed_delay` (8) after the request; `domain.majority` (3) naming the wallet binds the domain. *(contract)*
+2. **Deposits, not bonds, are at risk.** A witness posts an answer deposit (`domain.stake`, 10% of `bond.floor`) held by `Domains`; a requester posts `domain.deposit` (2%); a re-check costs `domain.recheck` (10%); each revealing witness is paid `domain.witness_fee` (0.2%). A re-check that overturns a binding takes the deposits of the witnesses who named the wallet, `fraud.reporter_share` to the challenger and the rest burned. No bond is touched, and a false attestation is no kind of provable fraud. *(contract)*
+3. **A binding seasons.** For `domain.seasoning` (90 epochs) anyone may re-check it. An HTTP-proven owner may set a fee floor and delist at once, and an execute price or hosts only once seasoned. A DNSSEC proof overrides a binding at any time, and only DNSSEC releases the backlog accrued before the binding. *(contract)*
+4. **`escrow.wait` stays open (§76.2 item 11).** The contracts take it at deployment; core deploys 14 epochs on the devnet and testnet. It also holds an HTTP binding's shares before they are paid.
+
+Why peers follow it: the contract holds the deposits and pays the witnesses, so a peer that skips witnessing only forgoes the fee, and a client can't release escrow any other way. Old clients see no new rule: they never request a binding, and the site share is paid wherever `Domains.payee` names.
+
+**As rules:** R4.15 written (it was OPEN); R2.27 (b), R4.11, R4.14, R4.17, R6.15 and R10.11 amended; an informative note on versions added to §0. Parameters added: `domain.witnesses`, `majority`, `commit_window`, `reveal_window`, `stake`, `deposit`, `witness_fee`, `recheck`, `seasoning`, `seed_delay`, `max_probes`, `draw_history`, all `proposed` from 1 November 2026. `escrow.wait` keeps its value open.
+
+## 82. Change notices and serving budgets (core, 2026-10-31; client defaults, carried 2026-11-03)
+
+Core built two client mechanisms on 31 October 2026 (roadmap item 5 and the serving budgets) and stated them in its copy of the spec, which a later rebuild from this repo dropped. They are carried back here as client rules. Neither moves money.
+
+1. **Change notices (R7.28).** A contributor's delist or reprice goes out on the site's gossip topic. A notice only makes a node read the chain again, so the chain stays the truth and a node that ignores notices is no less safe. *(client)*
+2. **Serving budgets (R7.29).** Per-peer token buckets for listings, bodies and hash-table streams, one shared bucket for unadmitted peers, and serving slots ranked by what each peer paid, with one slot for a newcomer. Each node sets them for itself; they bind no other node. *(client)*
+
+**As rules:** R7.28 and R7.29 added. Parameters added, `client`: `serving.listings_rate`, `serving.body_rate`, `serving.strangers_rate`, `serving.slots`, `serving.slot_wait`, `dht.query_rate`, with core's values.
+
+## 83. Dibs release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
+
+*Numbered 83 because §81 (HTTP witnesses) and §82 (change notices) reached staging first, and PR #47 (bond stake only) also claims 81 on its own branch.*
 
 A security audit of the contracts (`unbrowse-core` PR #148, `feat/dibs-bounties` at `51ae8ba`, 2 November 2026; report `audits/unbrowse-core-contracts-2026-11-02/REPORT.md`) found that the contracts follow §80 as written and that the flaws are in the rules: B-1 and B-2 (High), B-3, S-1 and D-3 (Medium), each with a passing proof of concept. The owner chose, about 00:05 SGT on 3 November 2026, to fix them in the rules. This section records the direction as given and the rule details that carry it out. The money split (item C of §80), the minimum, the respond window's length and the silence burn's existence are unchanged.
 

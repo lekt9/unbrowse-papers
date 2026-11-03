@@ -1018,7 +1018,7 @@ theorem dibs_rerelease_conserves (bp bq x : Nat)
   unfold dibsBurn dibsPlatform at *
   omega
 
-/-! ### 12a. Release by the poster's named call (spec §82, audit B-1, B-2, B-3, S-1, D-3)
+/-! ### 12a. Release by the poster's named call (spec §83, audit B-1, B-2, B-3, S-1, D-3)
 
 A dibs stake keeps a list of reports, indexed in the order they were filed.
 Its state holds a decline cursor (every report with index below it is declined:

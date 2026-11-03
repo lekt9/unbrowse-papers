@@ -1,7 +1,7 @@
-"""Dibs bounties (spec §80, adopted by the owner 2 Nov 2026; §82, 3 Nov 2026): what the rules move, in integer UNB.
+"""Dibs bounties (spec §80, adopted by the owner 2 Nov 2026; §83, 3 Nov 2026): what the rules move, in integer UNB.
 
-Sections 6 to 11 model the audit findings B-1, B-2, B-3, S-1 and D-3 under §80 as written ("before") and under §82
-("after"), and run random event sequences through a state machine of the §82 rules, checking their invariants.
+Sections 6 to 11 model the audit findings B-1, B-2, B-3, S-1 and D-3 under §80 as written ("before") and under §83
+("after"), and run random event sequences through a state machine of the §83 rules, checking their invariants.
 
 Replaces, for bounties, sim/launch-2026-10-27 (reserve-paid, founder-judged bounties and the match; retired by §80).
 Standard library only. Reads protocol/params.toml. Deterministic except section 1, which is seeded.
@@ -123,7 +123,7 @@ def main():
     # 5. Withdrawal and the window
     w("## 5. Withdrawal and the window\n")
     w(f"Withdrawing waits {UNBOND} epochs and the respond window is {WINDOW}. A release that falls due inside the "
-      f"unstake period still pays (R8.6). Since §82 item C, a silence burn reaches a stake in its unstake period only "
+      f"unstake period still pays (R8.6). Since §83 item C, a silence burn reaches a stake in its unstake period only "
       f"through a live report filed before the withdrawal request; reports filed after it never burn it (section 8).\n")
 
     audit_sections(w, fails)
@@ -135,14 +135,14 @@ def main():
     print("DIBS_SIM_PASSED")
 
 
-# ---- §82: the audit findings, before and after -------------------------------------------------------------------
+# ---- §83: the audit findings, before and after -------------------------------------------------------------------
 def counts(passed, amount, fee, floor=FLOOR):
     """R4.33: a passed line counts only if it pays at least the route fee and at least the floor (base units)."""
     return passed and amount >= fee and amount >= floor
 
 
 class Stake:
-    """One dibs stake under the §82 rules (mirrors formal/UnbEconomy.lean §12a)."""
+    """One dibs stake under the §83 rules (mirrors formal/UnbEconomy.lean §12a)."""
 
     def __init__(self, x):
         self.x, self.reports, self.decline_through, self.first_live = x, [], 0, 0
@@ -198,10 +198,10 @@ def audit_sections(w, fails):
     x = 10 * MIN
     # 6. B-1
     FEE = 50_000  # illustrative route fee in base units ($0.05), as in section 9
-    w("## 6. Release is the poster's own named call (audit B-1, spec §82 item A)\n")
+    w("## 6. Release is the poster's own named call (audit B-1, spec §83 item A)\n")
     w(f"A builder reports one useful entry against 10 intents, each with a {x:,} UNB dibs stake by the same poster. "
       "The poster declines all 10, then makes ordinary passed paid calls to the entry for its own reasons. "
-      "Under §82 the release is the poster's own counting call whose signed line names one stake and one report "
+      "Under §83 the release is the poster's own counting call whose signed line names one stake and one report "
       "(R3.14 `dibs` field), signed by the key that makes the call: no separate approval.\n")
     k = 10
     before = k * release(x)["builder_net"]
@@ -216,8 +216,8 @@ def audit_sections(w, fails):
     w("| rule | stakes released by the calls | builder nets |")
     w("|---|---|---|")
     w(f"| §80 as written (before) | {k} of {k} | {before:,} UNB |")
-    w(f"| §82, ordinary calls naming no stake (after) | {n_plain} of {k} | {after:,} UNB |")
-    w(f"| §82, each declined report named in a call (after) | {n_named_declined} of {k} | 0 UNB |")
+    w(f"| §83, ordinary calls naming no stake (after) | {n_plain} of {k} | {after:,} UNB |")
+    w(f"| §83, each declined report named in a call (after) | {n_named_declined} of {k} | 0 UNB |")
     w("")
     # undeclined: one line names stake 3 only
     fresh = [Stake(x) for _ in range(k)]
@@ -236,12 +236,12 @@ def audit_sections(w, fails):
       "`Unb.dibs_declined_never_released`)\n")
     w(f"A stolen agent key could name a stake for a colluding builder: that builder nets "
       f"{release(x)['builder_net']:,} UNB ({release(x)['builder_net'] / x:.0%} of the stake) until the wallet "
-      "revokes the key. Whether a release by an agent key is capped by the key's spending cap is OPEN (spec §82).\n")
+      "revokes the key. Whether a release by an agent key is capped by the key's spending cap is OPEN (spec §83).\n")
     if (after != 0 or n_named_declined != 0 or n_line3 != 1 or not ok_named or not ok_agent or ok_other or ok_dust):
         fails.append(("B-1",))
 
     # 7. B-2
-    w("## 7. A reopened (builder, route) is not paid again (audit B-2, spec §82 item B)\n")
+    w("## 7. A reopened (builder, route) is not paid again (audit B-2, spec §83 item B)\n")
     w(f"The builder of a released route takes it dark, the stake is reopened, it relists, reports again and the poster's "
       f"next call names the new report. Stake {x:,} UNB; cycles of release, reopen, re-release by the same builder.\n")
     w("| cycles | builder nets, before | poster keeps, before | builder nets, after | poster's stake back as dibs, after |")
@@ -274,7 +274,7 @@ def audit_sections(w, fails):
       "that it names in a call. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)\n")
 
     # 8. B-3
-    w("## 8. Report spam (audit B-3, spec §82 item C)\n")
+    w("## 8. Report spam (audit B-3, spec §83 item C)\n")
     w("N reports from N wallets on one stake. Calls the poster needs to avoid the silence burn within one window, "
       "and whether a report filed after a withdrawal request blocks or burns the stake.\n")
     w("| N reports | poster calls needed, before | after (batch decline) | burned after one batch decline | late report burns, after |")
@@ -305,7 +305,7 @@ def audit_sections(w, fails):
 
     # 9. S-1
     fee = 50_000  # an illustrative route fee of $0.05 in base units (agent.max_fetch), not a measured price
-    w("## 9. Which lines count (audit S-1, spec §82 item D)\n")
+    w("## 9. Which lines count (audit S-1, spec §83 item D)\n")
     w(f"Route fee {fee:,} base units ($0.05, illustrative), floor {FLOOR} base unit (`fees.smallest_unit`, ${SMALLEST:.6f}). "
       "A line counts for a dibs release, a juror's distinct payers and route-stake renewal only if it pays "
       "`max(route fee, floor)`.\n")
@@ -321,7 +321,7 @@ def audit_sections(w, fails):
     w("")
 
     # 10. D-3
-    w("## 10. Credit becomes final (audit D-3, spec §82 item E)\n")
+    w("## 10. Credit becomes final (audit D-3, spec §83 item E)\n")
     w(f"`listing.credit_final` is OPEN; candidate {CREDIT_FINAL} epochs (= `claims.vest`, {VEST}). A squatter with an "
       "earlier root calls `correctCredit` some epochs after the real builder's first credit.\n")
     w("| epochs after first credit | correction accepted, before | after |")
@@ -333,7 +333,7 @@ def audit_sections(w, fails):
       "window ends its ability to take an entry later. The builder's defence inside the window stays R2.19: post its "
       "own root before spreading the listing.\n")
 
-    # 11. Random event sequences through the §82 state machine
+    # 11. Random event sequences through the §83 state machine
     rng = random.Random(20261103)
     viol, steps, released = 0, 0, 0
     for _ in range(2_000):

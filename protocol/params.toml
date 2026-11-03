@@ -51,7 +51,7 @@ platform    = { v = 0.05, unit = "share", status = "constant", since = "2026-10-
 skill_author = { v = 0.90, unit = "share", status = "constant", since = "2026-10-24", src = "§33", calc = "fees.skill_split_author", desc = "skill call and execute price: author or site" }
 skill_burn  = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§33", desc = "skill call and execute price: burn" }
 skill_platform = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§33", desc = "skill call and execute price: platform" }
-smallest_unit = { v = 0.000001, unit = "USDC", status = "constant", since = "2026-10-27", src = "§41, §82 item D", lean = ["Unb.dibs_dust_line_never_counts"], desc = "USDC's smallest unit; the only price floor" }
+smallest_unit = { v = 0.000001, unit = "USDC", status = "constant", since = "2026-10-27", src = "§41, §83 item D", lean = ["Unb.dibs_dust_line_never_counts"], desc = "USDC's smallest unit; the only price floor" }
 suggested_detail = { v = "not set", unit = "text", status = "open", since = "2026-11-01", src = "§77", desc = "the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides" }
 
 burn_batch_max_share = { v = 0.005, unit = "share", status = "proposed", since = "2026-10-29", src = "§63", desc = "most of the pool's USDC reserve one burnBatch swaps (R4.6); the rest waits for the next epoch" }
@@ -67,11 +67,11 @@ canary_share = { v = 0.05, unit = "share", status = "launch", since = "2026-10-2
 complaints_per_day = { v = 1, unit = "count", status = "launch", since = "2026-10-27", src = "§47.1 item 8", desc = "complaints per verified person per route per day" }
 rebuttal_window = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§47.1 item 4", desc = "window for the shape-hash rebuttal (the simulation used 6 hours)" }
 escalation_start = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§47.1 item 6", desc = "starting escalation bond for a re-run" }
-local_demotion = { v = 2, unit = "hours", status = "client", since = "2026-10-20", src = "§29.1, Annex B", desc = "a failure or bad rating that does not count in shared reputation demotes the entry in the payer's own client this long" }
-canary_penalty = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§47.1, Annex B", desc = "how long a payer that misreports a canary has its rating weight cut and MAY be declined by servers applying the gate" }
+local_demotion = { v = 2, unit = "hours", status = "client", since = "2026-10-20", src = "§29.1, Annex B", desc = "a failure that does not count in shared reputation demotes the entry in the payer's own client this long" }
+canary_penalty = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§47.1, Annex B", desc = "how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate" }
 declared_fault = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "§47.1, Annex B", desc = "how soon after the first failure a declared fault counts, and how much less reputation it loses" }
-payer_weight = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "§27.1, A5, Annex B", desc = "g: a payer's rating weight from its age, spend and spread; the pilot fits it" }
-decay       = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A5, Annex B", desc = "δ: decay of a rating's weight per epoch; the pilot fits it" }
+payer_weight = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "§27.1, A5, Annex B", desc = "g: a payer's weight on its reports, from its age, spend and spread; the pilot fits it (no ratings since §78; the key keeps its name)" }
+decay       = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A5, Annex B", desc = "δ: decay of a report's weight per epoch; the pilot fits it" }
 
 [ranking]
 switch_margin = { v = 0.02, unit = "ratio", status = "proposed", since = "2026-10-27", src = "§47.1 item 7", lean = ["UnbLaunch.passes_never_lose_switch"], desc = "δ: pass-rate margin a challenger must show over the default entry" }
@@ -117,12 +117,18 @@ reports = { v = "not set", unit = "text", status = "open", since = "2026-10-28",
 provider_record = { v = 1, unit = "hours", status = "launch", since = "2026-10-30", src = "§72 item 3", desc = "a seeder's signed provider record stays valid this long" }
 provider_refresh = { v = 20, unit = "minutes", status = "client", since = "2026-10-30", src = "§72 item 3", desc = "how often a seeder re-announces its provider records" }
 max_providers = { v = 20, unit = "count", status = "launch", since = "2026-10-28", src = "§26, §52.1 item 1", desc = "providers a hash-table lookup returns, at most" }
+listings_rate = { v = "burst 32, then 1 a second", unit = "text", status = "client", since = "2026-10-31", src = "§82", desc = "listings asks one peer may make of a node; past it, a refusal at once (R7.29)" }
+body_rate     = { v = "burst 20, then 1 a second", unit = "text", status = "client", since = "2026-10-31", src = "§82", desc = "body asks one peer may make of a node (R7.29)" }
+strangers_rate = { v = "listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second", unit = "text", status = "client", since = "2026-10-31", src = "§82", desc = "what every peer that failed admission shares, per protocol, on top of its own budget (R7.29)" }
+slots         = { v = "16, one kept for a newcomer; 4 per peer", unit = "text", status = "client", since = "2026-10-31", src = "§82", desc = "listings answers, and body answers, a node makes at once; a free one goes to the peer that paid it for the most bodies within the hour, the newcomer's to a peer that hasn't paid (R7.29)" }
+slot_wait     = { v = "2 seconds", unit = "text", status = "client", since = "2026-10-31", src = "§82", desc = "how long an ask waits for a slot before it is refused (R7.29)" }
 
 [dht]
 k           = { v = 20, unit = "count", status = "proposed", since = "2026-10-28", src = "§53.1 item 8", desc = "Kademlia bucket size, and the number of closest peers that keep each provider record" }
 alpha       = { v = 3, unit = "count", status = "client", since = "2026-10-28", src = "§53.1 item 8", desc = "queries a lookup keeps in flight" }
 position_bits = { v = 16, unit = "count", status = "proposed", since = "2026-10-28", src = "§53.1 item 5", desc = "leading bits of a node's table position that its identity's registration fixes" }
 nodes_per_identity = { v = 16, unit = "count", status = "proposed", since = "2026-10-28", src = "§53.1 items 1 and 5", desc = "nodes, each with its own peer ID and position, one identity may run" }
+query_rate  = { v = "burst 512, then 32 a second", unit = "text", status = "client", since = "2026-10-31", src = "§82", desc = "hash-table streams one peer may open to a node; one past it is closed unread (R7.29)" }
 listing_sources = { v = 2, unit = "count", status = "client", since = "2026-10-28", src = "§53.1 item 2", desc = "providers of distinct identities a seeker fetches a site's listings from" }
 
 [privacy]
@@ -133,7 +139,7 @@ builder_share = { v = 0.5, unit = "share", status = "launch", since = "2026-11-0
 burn        = { v = 0.05, unit = "share", status = "launch", since = "2026-11-02", src = "§42, §80 item C", calc = "bounty.burn", lean = ["Unb.dibs_self_dealing_loses"], desc = "share of the dibs stake burned on release, taken from the builder's part (builder nets 40%). Owner decision, 2 Nov 2026" }
 platform    = { v = 0.05, unit = "share", status = "launch", since = "2026-11-02", src = "§42, §80 item C", calc = "bounty.platform", lean = ["Unb.dibs_self_dealing_loses"], desc = "share of the dibs stake paid to the platform on release, taken from the builder's part (builder nets 40%). Owner decision, 2 Nov 2026" }
 minimum     = { v = 1_000, unit = "UNB", status = "launch", since = "2026-11-02", src = "§42.3, §80 item A", calc = "bounty.minimum_unb", desc = "minimum dibs stake, and the unit dibs stakes are posted in (any multiple of this); no posting fee, no deposit. Owner decision, 2 Nov 2026" }
-respond_window = { v = 30, unit = "epochs", status = "launch", since = "2026-11-02", src = "§80 item E, §82 item C", calc = "bounty.respond_window_epochs", lean = ["Unb.dibs_only_silence_burns", "Unb.dibs_batch_decline_clears", "Unb.dibs_late_report_never_burns"], desc = "epochs a poster has after a report to release it by its own named counting call (R8.26) or decline it (free, public, one call for every live report on the stake); silence past the window on a live report filed before any withdrawal request burns its whole dibs stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026; batch decline and the withdrawal carve-out, owner 3 Nov 2026" }
+respond_window = { v = 30, unit = "epochs", status = "launch", since = "2026-11-02", src = "§80 item E, §83 item C", calc = "bounty.respond_window_epochs", lean = ["Unb.dibs_only_silence_burns", "Unb.dibs_batch_decline_clears", "Unb.dibs_late_report_never_burns"], desc = "epochs a poster has after a report to release it by its own named counting call (R8.26) or decline it (free, public, one call for every live report on the stake); silence past the window on a live report filed before any withdrawal request burns its whole dibs stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026; batch decline and the withdrawal carve-out, owner 3 Nov 2026" }
 
 [fraud]
 reporter_share = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-31", src = "§73.1 item 6", lean = ["UnbVerify.self_report_loses"], desc = "share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)" }
@@ -174,7 +180,7 @@ list_per_day_all = { v = 20, unit = "count", status = "client", since = "2026-10
 
 [listing]
 reserve_root_interval = { v = 1, unit = "hours", status = "launch", since = "2026-10-26", src = "§38.2, Annex B", desc = "the rewards reserve posts one listing root this often" }
-credit_final = { v = 14, unit = "epochs", status = "open", since = "2026-11-03", src = "§82 item E", lean = ["Unb.credit_final_after_window"], desc = "epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts" }
+credit_final = { v = 14, unit = "epochs", status = "open", since = "2026-11-03", src = "§83 item E", lean = ["Unb.credit_final_after_window"], desc = "epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts" }
 
 [routes]
 description_max = { v = "not set", unit = "text", status = "open", since = "2026-10-19", src = "§25.3, Annex B", desc = "description length limit, published with the ranking function" }
@@ -183,5 +189,19 @@ optout_recheck = { v = 1, unit = "epochs", status = "proposed", since = "2026-10
 site_hosts_max = { v = 64, unit = "count", status = "proposed", since = "2026-10-29", src = "§62", desc = "most hosts a site's policy may list (R4.17)" }
 
 [escrow]
-wait        = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A11, §27.8, Annex B", desc = "waiting period before a claimed domain's escrow is released to its wallet" }
+wait        = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "A11, §27.8, Annex B, §76.2 item 11, §81", desc = "waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy; core deploys 14 epochs on the devnet and testnet (§76.2 item 11)" }
 unclaimed   = { v = "not set", unit = "text", status = "open", since = "2026-10-20", src = "Annex B", desc = "what happens to site escrow that is never claimed" }
+
+[domain]
+witnesses     = { v = 5, unit = "count", status = "proposed", since = "2026-11-01", src = "§81", desc = "witnesses drawn for an HTTP domain request or a re-check (R4.15); `Domains.WITNESSES`" }
+majority      = { v = 3, unit = "count", status = "proposed", since = "2026-11-01", src = "§81", desc = "reveals naming the wallet that bind it; in a re-check, reveals not naming it that overturn the binding; `Domains.MAJORITY`" }
+commit_window = { v = 1, unit = "epochs", status = "proposed", since = "2026-11-01", src = "§81", desc = "time from the draw in which a witness commits to its answer" }
+reveal_window = { v = 1, unit = "epochs", status = "proposed", since = "2026-11-01", src = "§81", desc = "time after the commit window in which a witness reveals it" }
+stake         = { v = 0.10, unit = "share", status = "proposed", since = "2026-11-01", src = "§81", desc = "a witness's answer deposit, as a share of `bond.floor`, in UNB from its own UNB and held by `Domains`, never taken from the bond; lost only when a re-check overturns the wallet it named (`Domains.STAKE_BPS`)" }
+deposit       = { v = 0.02, unit = "share", status = "proposed", since = "2026-11-01", src = "§81", desc = "an HTTP domain request's anti-spam deposit, as a share of `bond.floor`, in UNB: returned less the fees when bound, burned less them when the request fails (`Domains.DEPOSIT_BPS`)" }
+witness_fee   = { v = 0.002, unit = "share", status = "proposed", since = "2026-11-01", src = "§81", desc = "paid from the round's deposit to each witness that reveals an answer, as a share of `bond.floor` (`Domains.FEE_BPS`)" }
+recheck       = { v = 0.10, unit = "share", status = "proposed", since = "2026-11-01", src = "§81", desc = "a re-check's deposit, as a share of `bond.floor`, as much as one answer deposit (`Domains.RECHECK_BPS`)" }
+seasoning     = { v = 90, unit = "epochs", status = "proposed", since = "2026-11-01", src = "§81", desc = "how long an HTTP binding stands, with no re-check open, before its owner may set an execute price or declare hosts; until then anyone may re-check it (`Domains.SEASONING`)" }
+seed_delay    = { v = 8, unit = "blocks", status = "proposed", since = "2026-11-01", src = "§81", desc = "blocks between a request and the block whose hash seeds its draw (`Domains.SEED_DELAY`)" }
+max_probes    = { v = 64, unit = "count", status = "proposed", since = "2026-11-01", src = "§81", desc = "tries one draw makes on the witness list before it ends the round for too few witnesses (`Domains.MAX_PROBES`)" }
+draw_history  = { v = 8191, unit = "blocks", status = "proposed", since = "2026-11-01", src = "§81", desc = "how old a seed block may be when drawn, from EIP-2935's history (about 70 minutes on Arc); older, the request ends and its deposit burns" }
