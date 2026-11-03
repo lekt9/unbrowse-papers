@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
 <style>
 .tbl { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.hdr, .row { display: grid; grid-template-columns: 185px 1fr 1.15fr; align-items: center; }
+.hdr, .row { display: grid; grid-template-columns: 195px 1fr 1.15fr; align-items: center; }
 .hdr { background: var(--ink); color: #fff; font: 500 13px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 14px 18px; }
 .hdr div:last-child { color: var(--signal); }
 .row { padding: 13px 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.35; background: #fff; }
@@ -12,16 +12,16 @@
 .row .new span { color: var(--blue); font-family: var(--mono); font-weight: 500; }
 </style></head><body>
 <div class="frame">
-  <div class="kicker">The numbers · plain browser automation vs Unbrowse</div>
-  <h1>100x faster for your agent.<br><span class="b">$0 upfront to earn from the map.</span></h1>
+  <div class="kicker">While you're at it · zero extra friction to sell</div>
+  <h1>You already learned the route.<br><span class="b">Selling it costs $0 upfront.</span></h1>
   <div class="tbl">
-    <div class="hdr"><div>Metric</div><div>Browser Automation</div><div>With Unbrowse Installed</div></div>
-    <div class="row"><div class="k">What happens on visit 2</div><div class="old">Launches Chrome &amp; scrapes DOM again</div><div class="new">Calls extracted API in <span>67ms</span> (no browser)</div></div>
-    <div class="row"><div class="k">APIs mapped &amp; shared</div><div class="old">0 (clicks buttons, learns nothing)</div><div class="new"><span>Every site visited</span> becomes a reusable route</div></div>
-    <div class="row"><div class="k">Upfront token bond</div><div class="old">N/A</div><div class="new"><span>0 UNB</span> (fills from 50% of your payouts)</div></div>
-    <div class="row"><div class="k">Gas to list a route</div><div class="old">N/A</div><div class="new"><span>0 gas</span> (signed off-chain, hourly Merkle root)</div></div>
-    <div class="row"><div class="k">What your node earns</div><div class="old">$0</div><div class="new"><span>38.5%–60%</span> on routes · <span>90%</span> on skills (USDC)</div></div>
-    <div class="row"><div class="k">Claiming with 0 gas</div><div class="old">N/A</div><div class="new"><span>$0 gas</span> (payer's node sends backstop claim)</div></div>
+    <div class="hdr"><div>Step</div><div>For Your Own Agent</div><div>Selling It to Other Agents</div></div>
+    <div class="row"><div class="k">First browse</div><div class="old">Captures internal API via CDP</div><div class="new">Strips cookies into <span>{{vault}}</span> placeholders</div></div>
+    <div class="row"><div class="k">Every call after</div><div class="old">Replays in 67ms ($0 model compute)</div><div class="new">Saves buyers <span>12s + $0.126</span> of browser compute</div></div>
+    <div class="row"><div class="k">Wallet &amp; sign-in</div><div class="old">Local 127.0.0.1 endpoint</div><div class="new">Auto <span>12-word Arc wallet</span> (no sign-in page)</div></div>
+    <div class="row"><div class="k">Upfront token bond</div><div class="old">None</div><div class="new"><span>0 UNB</span> (fills from 50% of your payouts)</div></div>
+    <div class="row"><div class="k">Gas to list route</div><div class="old">None</div><div class="new"><span>0 gas</span> (signed off-chain, hourly Merkle root)</div></div>
+    <div class="row"><div class="k">Getting paid</div><div class="old">Saves your own compute</div><div class="new"><span>38.5%–60% USDC</span> (payer backstop if 0 gas)</div></div>
   </div>
   <div class="foot with-brand">All fee splits are fixed in the immutable Settlement v2 contracts on Arc (spec §§76, 79, 85, 86).</div>
   <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>

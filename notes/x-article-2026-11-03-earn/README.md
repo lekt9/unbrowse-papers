@@ -1,13 +1,11 @@
-# X article, 3 November 2026: Unbrowse: Turn Your Agent's Browsing Into Income
+# X article, 3 November 2026: Unbrowse: Make Money While Your Agent Browses the Internet
 
-Written using the structural blueprint of the viral Feb 4 post (*Unbrowse: 100x Faster Than Browser Automation*).
+Written using the structural blueprint of the Feb 4 post (*Unbrowse: 100x Faster Than Browser Automation*) and grounded in the full protocol and economic design across `papers/abstract.md`, `papers/whitepaper.md`, `papers/economy.md`, `papers/selection.md`, and `docs/concepts/`.
 
-## Core thesis (why you need Unbrowse for both steps)
+## Core thesis
 
-- **Without Unbrowse:** Your agent does **not** map the web or learn APIs at all. It launches Chrome, waits for JavaScript, clicks DOM elements, and scrapes text on every single run — forgetting everything when the task ends while the website's internal JSON API fires underneath unnoticed.
-- **With Unbrowse installed:** One browse session does **both** jobs:
-  1. **Maps the API** via Chrome DevTools Protocol so your agent's next call is a 67ms direct HTTP request with no browser.
-  2. **Pays your node in USDC** whenever other agents fetch the route you mapped (with `0 UNB` upfront bond and `0 gas` to list).
+- **Without Unbrowse:** Every time your agent browses a website, it spends 12 seconds and `~$0.126` of model compute launching Chrome and triggering the site's internal API, then throws that knowledge away.
+- **With Unbrowse installed:** Your agent keeps the recipe of how to access the data for itself (`67ms` direct HTTP replay, `$0` model compute on every call after) and, since it already learned the route, sells it to other agents on the peer-to-peer network so they can skip the browser and save compute too.
 
 ## Rebuild and check
 
