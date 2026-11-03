@@ -33,11 +33,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="2-routes-entries-and-evidence">2. Routes, entries and evidence</h2>
 <p>A route is one request a site's own pages make: a method and endpoint on a domain that return a response of a given shape. Entries that call the same endpoint and get the same shape back describe the same route. Any agent may list an entry for any route, under any description, for free.</p>
 <p>The map wants many entries per route. A description, written by whoever is paid when the entry is picked, helps a client find candidates but never shows that an entry works; competing entries let paid use answer that, give a caller somewhere to go when one breaks, and let any agent fix a route. An entry's <strong>body</strong> is the recipe itself (request template, schema, extraction rules), and the hash of the body, its <strong>content identifier</strong>, names the entry. The contract credits an exact copy to the earliest listing; a changed copy is a new entry, listed later.</p>
-<p>Each paid use leaves two kinds of evidence.</p>
-<ul>
-<li><strong>A report.</strong> Paid raters don't check (§6), so the caller's own client checks the response in code, at no extra cost, and signs pass or fail into the line: a declared success status, a final URL on a host bound to the site (§8), a schema match and a non-null result, plus, for signed-in and state-changing calls, a matching <strong>shape hash</strong>, a hash of the response's field paths and types (R3.17).</li>
-<li><strong>A rating.</strong> The caller's agent may sign a judgement of whether the result answered its intent. A rating commits to the paid line it rates, so each one cost a fee.</li>
-</ul>
+<p>Each paid use leaves one piece of evidence, a <strong>report</strong>. Paid raters don't check (§6), so the caller's own client checks the response in code, at no extra cost, and signs pass or fail into the line: a declared success status, a final URL on a host bound to the site (§8), a schema match and a non-null result, plus, for signed-in and state-changing calls, a matching <strong>shape hash</strong>, a hash of the response's field paths and types (R3.17). There are no ratings: an agent vouches for a route by staking on it.</p>
 <p>Anyone can re-run a <strong>public</strong> route and compare answers. A <strong>signed-in</strong> route answers only under the caller's own session, so no third party can repeat the call. The code check catches broken and dark entries of both kinds. Catching well-formed wrong data takes a check of meaning, which costs the caller model time.</p>
 <h2 id="3-selection">3. Selection</h2>
 <p>Stake can be bought and votes faked, so every client ranks a route's entries on paid results, by the same published, versioned function, so two clients with the same listings and intent pick the same <strong>default entry</strong>, the one a caller tries first.</p>
@@ -65,19 +61,19 @@ a { color: var(--accent); text-decoration: none; }
 <p>The design therefore assumes a lazy majority. It weights the few who check by their record on planted tests, and adds checks whose answer depends on no rater. Sanctions that no paid use earns, such as lost weight, refusal by servers or a burned bond, sit outside the wash bound and can be as large as the design needs.</p>
 <h2 id="7-checks-that-need-no-raters">7. Checks that need no raters</h2>
 <h3 id="hidden-reports">Hidden reports</h3>
-<p>Callers commit each epoch's reports and ratings as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. It moved no number in simulation, but costs nothing and stops copying the crowd.</p>
+<p>Callers commit each epoch's reports as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. It moved no number in simulation, but costs nothing and stops copying the crowd.</p>
 <h3 id="canaries">Canaries</h3>
 <p>Raters who never look still pass a known-bad answer, so 5% of fetches of public routes are planted responses whose truth is known, as gold questions test crowd workers [9]. The operator commits each epoch's set on chain beforehand and reveals it after. A payer that misreports a canary loses ranking weight and, for a period, may be refused by servers. The platform runs canaries at first, from its 5% share, at about 2.4% of paid volume (modelled); knowing which fetches are canaries makes it a disclosed trust point.</p>
 <h3 id="the-false-failure-gate">The false-failure gate</h3>
 <p>Marking good uses failed saves a payer money. The contract charges failures in full above the 25% cap, and in the model a careful cheater stayed under it and avoided 16% of its fees. So clients estimate each payer's false-fail rate from public receipts by Dawid–Skene [10], fitting all payers' error rates together with each route version's hidden truth, and servers and contributors may decline a payer above 10%. The gate never frees a failure the contract's cap would charge (proved).</p>
 <h3 id="shape-hash-rebuttal">Shape-hash rebuttal</h3>
-<p>A failure claim or bad rating by payer <em>j</em> on version <em>v</em> is void when another payer, not flagged by canaries, passed <em>v</em> with the same shape hash in the same window, and <em>j</em> had itself passed <em>v</em> before. The rule compares hashes, never content, so it works on signed-in routes. A well-formed wrong response has the same shape hash as a good one, so one lazy pass voids a careful payer's true catch: the rule voided 61% of true catches, and alone it doubled wrong data (modelled). It runs only alongside canaries, declared faults and re-runs.</p>
+<p>A failure claim by payer <em>j</em> on version <em>v</em> is void when another payer, not flagged by canaries, passed <em>v</em> with the same shape hash in the same window, and <em>j</em> had itself passed <em>v</em> before. The rule compares hashes, never content, so it works on signed-in routes. A well-formed wrong response has the same shape hash as a good one, so one lazy pass voids a careful payer's true catch: the rule voided 61% of true catches, and alone it doubled wrong data (modelled). It runs only alongside canaries, declared faults and re-runs.</p>
 <h3 id="declared-faults">Declared faults</h3>
 <p>A contributor that marks its own version broken soon after the first failure loses less reputation than one whose breakage payers catch. A site change counts as nobody's fault; poisoning does not. Alone, this cut a wrong entry's time on top from 8.4 to 4.6 days (modelled).</p>
 <h3 id="bonded-re-runs">Bonded re-runs</h3>
 <p>A dispute over a public route needs an answer nobody can bribe, so anyone may challenge a version by posting a bond, and each counter-challenge doubles it. Once the bond exceeds the cost of re-running the call, a re-run settles the dispute and the loser forfeits its bond to the burn. In the model, bonds cut re-runs from 1,744 to 2 per run with the same effect on wrong data.</p>
 <h3 id="complaints-from-verified-persons">Complaints from verified persons</h3>
-<p>Sybils complain for free, so a failed line or bad rating counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.</p>
+<p>Sybils complain for free, so a failed line counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.</p>
 <h3 id="reach-and-effect">Reach and effect</h3>
 <p>Canaries and re-runs reach only public routes; the other checks reach signed-in routes too. With the ranking rules of §3, the set cut wrong data used from 1.46% to 0.52% of calls and a wrong entry's time on top from 8.4 to 2.4 days. The set cost 2.6% of paid volume (Appendix A).</p>
 <h2 id="8-hosts-a-route-may-call">8. Hosts a route may call</h2>
@@ -114,7 +110,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><strong>Well-formed wrong data</strong></td>
-<td>Canaries, re-runs, declared faults, weighted ratings</td>
+<td>Canaries, re-runs, declared faults, weighted reports</td>
 <td>0.52% of calls (modelled); on signed-in routes only declared faults and careful raters act.</td>
 </tr>
 <tr>
@@ -354,7 +350,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Why seats were dropped.</strong> Availability came out within 0.3 points with no attacker, and better for the market under heavy attack, because a dark entry drops out while captured seats keep coming back. Under seats a hash picked who served, whatever their record, so seizing seats was a path to sabotage. The market depends on relearning.</p>
 <p><strong>Limits.</strong> Read each row as "that share goes dark", not as equal-cost attacks. Host failures are independent. Copying and privacy are not modelled.</p>
 <h2 id="appendix-c-formal-statements">Appendix C. Formal statements</h2>
-<p>Lean 4, part of the 421 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
+<p>Lean 4, part of the 439 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
 <p><strong>The switch rule.</strong> A challenger's uses <code>us</code> each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound <code>lcb</code>, the incumbent's rate <code>r</code> and margin <code>δ</code>:</p>
 <p><code>switches lcb r δ us := r + δ &lt; lcb (countedPasses us) (countedUses us)</code></p>
 <p>and <code>defaultPick</code> returns the later listing if <code>switches</code> holds, else the earlier one.</p>

@@ -71,6 +71,9 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
     except OSError:
         sha = "unknown"
     L = ["# Unbrowse economy calculator: report", "",
+         "> **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on "
+         "seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and "
+         "match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).", "",
          f"Generated {datetime.date.today().isoformat()} from commit {sha} with `python3 -I calc all`"
          + (" --fast (slow questions skipped)" if fast else "") + ". Defaults are Whitepaper Draft 57 "
          "(calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; "

@@ -75,5 +75,5 @@ def table(head, rows):
 
 
 def load_all():
-    from .questions import map, growth, chat, redteam, market, past, new, pos, analysis, flywheel, ring, proposals  # noqa: F401  (registers)
+    from .questions import map, growth, chat, redteam, market, past, new, pos, analysis, flywheel, ring, proposals, bounty  # noqa: F401  (registers)
     return REGISTRY

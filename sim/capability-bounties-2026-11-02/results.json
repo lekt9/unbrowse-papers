@@ -1,0 +1,488 @@
+{
+ "assumed": {
+  "days": 730,
+  "new_caps_per_day": 20,
+  "paid_calls_per_day": 20000,
+  "zipf_s": 0.9,
+  "farm_caps": 200,
+  "farm_calls_per_cap_day": 200,
+  "commit_usd": 20.0,
+  "commits_per_day": 10,
+  "commit_deadline_days": 90,
+  "seeds": 8
+ },
+ "protocol": {
+  "sponsor_builder": 0.2,
+  "sponsor_payer": 0.1,
+  "cap_per_capability_unb": 50000,
+  "cap_per_day_unb": 137000,
+  "phase_days": 365,
+  "release_multiple": 2.5,
+  "sponsored_weight": 0.25,
+  "pool_fee": 0.04,
+  "vest_epochs": 14,
+  "reserve_unb": 100000000.0
+ },
+ "calc_inputs": {
+  "unb_price_usd": 0.001,
+  "call_price_usd": 0.01
+ },
+ "scenarios": {
+  "flat|honest": {
+   "reserve_unb": {
+    "mean": 14835736.500000002,
+    "p5": 14818374.000000002,
+    "p95": 14863896.000000002
+   },
+   "honest_sponsor_usd": {
+    "mean": 14835.736499982535,
+    "p5": 14818.373999982721,
+    "p95": 14863.895999982416
+   },
+   "honest_sponsor_unb": {
+    "mean": 14835736.500000002,
+    "p5": 14818374.000000002,
+    "p95": 14863896.000000002
+   },
+   "farm_sponsor_unb": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_sponsor_usd_at_pay": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_sponsor_usd_at_vest": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_spent_usd": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_back_usd_fees": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "days_daily_cap_bound": {
+    "mean": 0.0,
+    "p5": 0,
+    "p95": 0
+   },
+   "caps_hit_cap": {
+    "mean": 51.75,
+    "p5": 51,
+    "p95": 53
+   },
+   "sponsored_calls": {
+    "mean": 4945245.5,
+    "p5": 4939458,
+    "p95": 4954632
+   },
+   "calls": {
+    "mean": 14600000.0,
+    "p5": 14600000,
+    "p95": 14600000
+   },
+   "commits": {
+    "mean": 7300.0,
+    "p5": 7300,
+    "p95": 7300
+   },
+   "released": {
+    "mean": 23.75,
+    "p5": 20,
+    "p95": 28
+   },
+   "refunded": {
+    "mean": 6376.25,
+    "p5": 6372,
+    "p95": 6380
+   },
+   "released_usd": {
+    "mean": 475.0,
+    "p5": 400.0,
+    "p95": 560.0
+   },
+   "farm_net_usd_at_pay": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_net_usd_at_vest": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "reserve_share": {
+    "mean": 0.14835736500000002,
+    "p5": 0.14818374,
+    "p95": 0.14863896000000001
+   },
+   "farm_share_of_sponsorship": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   }
+  },
+  "flat|farmer": {
+   "reserve_unb": {
+    "mean": 24407614.500000004,
+    "p5": 24377784.000000004,
+    "p95": 24433158.000000004
+   },
+   "honest_sponsor_usd": {
+    "mean": 14408.01449998461,
+    "p5": 14378.18399998485,
+    "p95": 14433.557999984096
+   },
+   "honest_sponsor_unb": {
+    "mean": 14408014.500000002,
+    "p5": 14378184.000000002,
+    "p95": 14433558.000000002
+   },
+   "farm_sponsor_unb": {
+    "mean": 9999600.000000002,
+    "p5": 9999600.000000002,
+    "p95": 9999600.000000002
+   },
+   "farm_sponsor_usd_at_pay": {
+    "mean": 9999.60000000316,
+    "p5": 9999.60000000315,
+    "p95": 9999.60000000317
+   },
+   "farm_sponsor_usd_at_vest": {
+    "mean": 9999.60000000316,
+    "p5": 9999.60000000315,
+    "p95": 9999.60000000317
+   },
+   "farm_spent_usd": {
+    "mean": 292000.0,
+    "p5": 292000.0,
+    "p95": 292000.0
+   },
+   "farm_back_usd_fees": {
+    "mean": 175200.0000002037,
+    "p5": 175200.0000002037,
+    "p95": 175200.0000002037
+   },
+   "days_daily_cap_bound": {
+    "mean": 0.0,
+    "p5": 0,
+    "p95": 0
+   },
+   "caps_hit_cap": {
+    "mean": 248.125,
+    "p5": 247,
+    "p95": 249
+   },
+   "sponsored_calls": {
+    "mean": 8135871.5,
+    "p5": 8125928,
+    "p95": 8144386
+   },
+   "calls": {
+    "mean": 43800000.0,
+    "p5": 43800000,
+    "p95": 43800000
+   },
+   "commits": {
+    "mean": 7172.375,
+    "p5": 7161,
+    "p95": 7185
+   },
+   "released": {
+    "mean": 8.625,
+    "p5": 6,
+    "p95": 13
+   },
+   "refunded": {
+    "mean": 6263.75,
+    "p5": 6252,
+    "p95": 6274
+   },
+   "released_usd": {
+    "mean": 172.5,
+    "p5": 120.0,
+    "p95": 260.0
+   },
+   "farm_net_usd_at_pay": {
+    "mean": -106800.39999979315,
+    "p5": -106800.39999979315,
+    "p95": -106800.39999979312
+   },
+   "farm_net_usd_at_vest": {
+    "mean": -106800.39999979315,
+    "p5": -106800.39999979315,
+    "p95": -106800.39999979312
+   },
+   "reserve_share": {
+    "mean": 0.24407614500000005,
+    "p5": 0.24377784000000002,
+    "p95": 0.24433158000000005
+   },
+   "farm_share_of_sponsorship": {
+    "mean": 0.40969212961481527,
+    "p5": 0.4092635098582017,
+    "p95": 0.4101931496316482
+   }
+  },
+  "crash80|honest": {
+   "reserve_unb": {
+    "mean": 39195684.588804476,
+    "p5": 39178262.39407775,
+    "p95": 39240352.378600925
+   },
+   "honest_sponsor_usd": {
+    "mean": 12348.367124990946,
+    "p5": 12336.800999990877,
+    "p95": 12363.215999990844
+   },
+   "honest_sponsor_unb": {
+    "mean": 39195684.588804476,
+    "p5": 39178262.39407775,
+    "p95": 39240352.378600925
+   },
+   "farm_sponsor_unb": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_sponsor_usd_at_pay": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_sponsor_usd_at_vest": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_spent_usd": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_back_usd_fees": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "days_daily_cap_bound": {
+    "mean": 0.0,
+    "p5": 0,
+    "p95": 0
+   },
+   "caps_hit_cap": {
+    "mean": 170.25,
+    "p5": 167,
+    "p95": 175
+   },
+   "sponsored_calls": {
+    "mean": 4116122.375,
+    "p5": 4112267,
+    "p95": 4121072
+   },
+   "calls": {
+    "mean": 14600000.0,
+    "p5": 14600000,
+    "p95": 14600000
+   },
+   "commits": {
+    "mean": 7300.0,
+    "p5": 7300,
+    "p95": 7300
+   },
+   "released": {
+    "mean": 26.75,
+    "p5": 21,
+    "p95": 33
+   },
+   "refunded": {
+    "mean": 6373.25,
+    "p5": 6367,
+    "p95": 6379
+   },
+   "released_usd": {
+    "mean": 535.0,
+    "p5": 420.0,
+    "p95": 660.0
+   },
+   "farm_net_usd_at_pay": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "farm_net_usd_at_vest": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   },
+   "reserve_share": {
+    "mean": 0.39195684588804475,
+    "p5": 0.3917826239407775,
+    "p95": 0.39240352378600923
+   },
+   "farm_share_of_sponsorship": {
+    "mean": 0.0,
+    "p5": 0.0,
+    "p95": 0.0
+   }
+  },
+  "crash80|farmer": {
+   "reserve_unb": {
+    "mean": 47773348.17614527,
+    "p5": 47743858.61678025,
+    "p95": 47796830.092793986
+   },
+   "honest_sponsor_usd": {
+    "mean": 11182.385249998224,
+    "p5": 11163.419999998474,
+    "p95": 11195.405999997984
+   },
+   "honest_sponsor_unb": {
+    "mean": 37773863.55253933,
+    "p5": 37744414.78138227,
+    "p95": 37797326.91724518
+   },
+   "farm_sponsor_unb": {
+    "mean": 9999484.623604372,
+    "p5": 9999443.83539645,
+    "p95": 9999503.562718617
+   },
+   "farm_sponsor_usd_at_pay": {
+    "mean": 7747.606875001733,
+    "p5": 7739.058000001731,
+    "p95": 7752.59700000174
+   },
+   "farm_sponsor_usd_at_vest": {
+    "mean": 7125.416720643083,
+    "p5": 7116.867989574932,
+    "p95": 7130.4093835760195
+   },
+   "farm_spent_usd": {
+    "mean": 292000.0,
+    "p5": 292000.0,
+    "p95": 292000.0
+   },
+   "farm_back_usd_fees": {
+    "mean": 175200.0000002037,
+    "p5": 175200.0000002037,
+    "p95": 175200.0000002037
+   },
+   "days_daily_cap_bound": {
+    "mean": 0.0,
+    "p5": 0,
+    "p95": 0
+   },
+   "caps_hit_cap": {
+    "mean": 357.625,
+    "p5": 355,
+    "p95": 362
+   },
+   "sponsored_calls": {
+    "mean": 6309997.375,
+    "p5": 6305339,
+    "p95": 6313095
+   },
+   "calls": {
+    "mean": 43800000.0,
+    "p5": 43800000,
+    "p95": 43800000
+   },
+   "commits": {
+    "mean": 7172.375,
+    "p5": 7161,
+    "p95": 7185
+   },
+   "released": {
+    "mean": 11.75,
+    "p5": 8,
+    "p95": 16
+   },
+   "refunded": {
+    "mean": 6260.625,
+    "p5": 6248,
+    "p95": 6273
+   },
+   "released_usd": {
+    "mean": 235.0,
+    "p5": 160.0,
+    "p95": 320.0
+   },
+   "farm_net_usd_at_pay": {
+    "mean": -109052.39312479457,
+    "p5": -109060.94199979457,
+    "p95": -109047.40299979458
+   },
+   "farm_net_usd_at_vest": {
+    "mean": -109674.58327915322,
+    "p5": -109683.13201022136,
+    "p95": -109669.59061622029
+   },
+   "reserve_share": {
+    "mean": 0.4777334817614527,
+    "p5": 0.4774385861678025,
+    "p95": 0.47796830092793985
+   },
+   "farm_share_of_sponsorship": {
+    "mean": 0.20931097201553522,
+    "p5": 0.20920850098498284,
+    "p95": 0.2094393734628312
+   }
+  }
+ },
+ "wash": [
+  {
+   "case": "sponsored self-pay, foreign domain (route + server + payer)",
+   "back_per_dollar": 0.9,
+   "loss_per_dollar": 0.09999999999999998
+  },
+  {
+   "case": "same, attacker is also the platform",
+   "back_per_dollar": 0.9500000000000001,
+   "loss_per_dollar": 0.049999999999999975
+  },
+  {
+   "case": "own site, sponsored before claiming, escrow netted (R8.33)",
+   "back_per_dollar": 0.9000000000000001,
+   "loss_per_dollar": 0.09999999999999987
+  },
+  {
+   "case": "own site, no deduction (counterfactual)",
+   "back_per_dollar": 1.2,
+   "loss_per_dollar": -0.19999999999999996
+  }
+ ],
+ "release": [
+  {
+   "case": "release C, unsponsored fake volume, foreign domain",
+   "fake_volume_per_C": 2.5,
+   "loss_per_C": 0.9999999999999999,
+   "builder_gain_per_C": 0.864
+  },
+  {
+   "case": "release C, sponsored fake volume, foreign domain",
+   "fake_volume_per_C": 10.0,
+   "loss_per_C": 0.9999999999999996,
+   "builder_gain_per_C": 0.864
+  },
+  {
+   "case": "release C, own site, unsponsored (OPEN hole)",
+   "fake_volume_per_C": 2.5,
+   "loss_per_C": 0.24999999999999994,
+   "builder_gain_per_C": 0.864
+  },
+  {
+   "case": "release C, same with released commitments netted from escrow (not adopted)",
+   "fake_volume_per_C": 2.5,
+   "loss_per_C": 1.0,
+   "builder_gain_per_C": 0.864
+  }
+ ]
+}

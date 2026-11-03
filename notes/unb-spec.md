@@ -1903,6 +1903,8 @@ Owner, 27 Oct 2026: "okay update it yes", on the recommendation "make USDC the o
 
 ## 42. Ownership through bounties: UNB reaches builders when buyers pay for the map to grow (owner, 2026-10-27; settles D-own; values proposed)
 
+> Superseded by §80 (2026-11-02): a bounty is now a bounty stake any UNB holder posts, released only by the poster's own passed paid call; the 90/5/5 payout to the first qualifying builder, the reserve match (§42.4) and the posting-fee question are retired.
+
 Owner, 27 Oct 2026, on how contributors come to own part of the map now that work is paid in USDC (§41.4, D-own): "it should be fixed supply 1B but dependent on bounties circulated and rewarded initially by buyers." Read as follows. Using the map is paid in USDC (§41). Growing the map is paid in UNB, through bounties that buyers fund. The fixed supply of 1,000,000,000 UNB stays. Nothing is minted. The rewards reserve releases UNB only as bounties are paid. This brings back Draft 50's bounty proposal with the fixes its red team named (whitepaper Annex D, "Bounties for missed requests"; `archive/reviews/redteam-2026-10-26-draft50.md`, S4 and S4b).
 
 ### 42.1 The rule
@@ -2122,6 +2124,8 @@ Owner, 27 Oct 2026:
 - Securities exposure: a founder majority sold or distributed for work (Sia's siafunds settled with the SEC, §16.1). For counsel before launch.
 
 ## 49. Launch settings adopted from the launch simulation; two proposed changes rejected (owner, 2026-10-28; settles §48.2)
+
+> Superseded in part by §80 (2026-11-02): the founder-posted, founder-judged reserve bounties, their phases, reward, daily cap, submissions, rejection cost, review by record, on-chain reasons and second reviewer group (§49.1 items 6 to 8) are retired. Bounties are stakes any holder posts, with no judge.
 
 Owner, 27 Oct 2026, on the proposal to test three changes in the launch simulation and Lean and to "adopt as §49 if they hold": "ok". One change held and two didn't. This section adopts the simulation's recommended set plus the change that held. Evidence: `sim/launch-2026-10-27/` (README, `tables.md` §1–12; 402 + proposal scenarios × 24 seeds; crosscheck against `formal/launch_defs.json`, 0 mismatches) and `formal/UnbLaunch.lean` (174 theorems; L1–L9, 0 violations). All values are proposed; the pilot tunes them. Every number below is modelled on assumed inputs.
 
@@ -2478,6 +2482,8 @@ So EIP-3009 works on Arc's USDC directly, outside Circle Gateway.
 `protocol/` (new `fees.fetch_authorisation`; new §4.8 with R4.30–R4.31; R3.10, R4.24, R4.28 and R7.5 amended), the whitepaper (§5), README and CONSOLIDATION.md. arXiv names x402 only in related work and needs no change.
 
 ## 55. UNB where the reading pack says it belongs: a moved identity leaves, bounty UNB vests, the earmark pays only for judged work (owner, 2026-10-28; values proposed)
+
+> Superseded in part by §80 (2026-11-02): the earmark (builders part) and its release per judged reserve bounty (§55.1 item 3, §55.3) are retired. Bounty UNB a builder receives still vests (§55.1 item 2).
 
 Owner, 28 Oct 2026, after checking the design against the reading pack of 26 Oct: "okay update the design where we're not using it properly". On the earmark, the owner chose "judged bounties only".
 
@@ -3100,7 +3106,7 @@ Owner, 29 Oct 2026: "the papers aren't structured well enough. Think of what tec
 
 ### 64.2 Not decided (listed in the abstract as TBD; owner's call)
 
-The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget, minimum bounty and deadline range; judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
+The pool seed's lock term (`pool.seed_lock`); the treasury's team and investor split (a cap-table matter, §50.1 item 1); UNB decimals (`supply.decimals`); re-sizing the bond (`bond.resize`); the daily match budget and minimum bounty (now 1,000 UNB, the unit bounties are posted in); judged bounties after the first phase (`allocation.earmark_after_phase1`); the onboarding daily budget (`onboarding.daily_alternative`); the escrow wait and unclaimed escrow; the pilot's length.
 
 ### 64.3 Propagation
 
@@ -3843,7 +3849,7 @@ Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions
 8. **The reserve's root poster is run by the platform on Arc at launch, and takes leaves only from a sender with an ERC-8004 identity.** *(client)*
 9. **A gasless earner is paid by the payer's backstop claim,** up to about 1.5 epochs after the use. A server refuses new vouchers from a payer whose backstop claim is overdue, which also stops a modified payer skipping its failures past the cap. *(client)*
 10. **Changing a price without gas waits for listing versions** after launch.
-11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet.
+11. **`escrow.wait` stays open.** Core reads it at deploy, with 14 days on the devnet. *(Superseded by §83: 14 epochs.)*
 
 The money parts (items 1, 2, 6 and 7) go in the same new Settlement deployment as §76.1.
 
@@ -3876,6 +3882,8 @@ The owner, 1 Nov 2026:
 1. **There are no ratings.** Every paid use is checked in code by the caller's own client (status, host, schema, result) and signed pass or fail into its voucher (R3.17). Agents vouch for routes by staking UNB on them and keeping them checked (`stakeOn`, R6.24 to R6.29, R6.35), never by submitting ratings or ERC-8004 feedback. *(client, contract)*
 2. **Bonding is proportion-based on routes (§71, §73, §74).** Listing needs nothing up front: a wallet's refundable UNB bond fills from bounty rewards, 50% of payouts, top-ups or delegation, and the wallet stakes it across the routes it builds or vouches for. Each route's 30% verifier pool is shared in proportion to counted stake (`σ_{a,r} / Σ_r`) while the staker checks or serves the route at least every 4 epochs, and backing a fraudulent entry risks that route's stake in proportion, up to 10× the fraudster's own bond. Public copy and `docs/` state this proportional route-staking model rather than the old 250,000 / 50,000 UNB seat-capture identity bond.
 
+**As rules** (carried 3 November 2026; the protocol still stated ratings): R5.1 removed; R5.2 counts reports (`o_k` is 1 for a pass, 0 for a fail); R5.3, R5.4, R5.6, R5.7, R5.12, R1.33, R2.22, R3.21, R6.17, R6.21, R11.3 and R11.12 no longer name ratings; chapter 5 is "Reports and ranking". The `rating.*` keys keep their names; their descriptions no longer say rating.
+
 
 ## 79. No relayer and no pay on fetch (owner, 2026-11-02; adopted; retires R1.7, R3.26, R4.28, R4.30, R6.18 and R6.19)
 
@@ -3890,3 +3898,164 @@ The owner, 2 Nov 2026, on the two payment-path features the docs still promised 
 **Mixed versions:** safe by absence. Neither feature was ever deployed or built into a client, so no peer runs them.
 
 **As rules:** R1.7, R3.26, R4.28, R4.30, R6.18 and R6.19 are retired; R1.1, R1.35, R3.10, R4.6, R4.24, R6.24, R7.5 and R11.3 are amended, and the actors table loses the relayer. `relay.margin` and `fees.fetch_authorisation` are removed; `fees.batch_margin` (0.10, proposed) replaces the first for the `burnBatch` caller.
+
+
+## 80 (first version, superseded the same day). Capability bounties: commitments and launch sponsorship, paid only on passed calls (owner, 2026-11-02; merged as PR #43)
+
+*Superseded on 2 November 2026 by the bounty design that follows (PR #46), which the owner adopted that evening (about 21:30 SGT). Kept as the record of PR #43, which reached staging first. None of its rules, parameters or theorems is current: sections 80.1 to 80.3 below refer to this first version only, and the chapter 8 rule numbers it cites (R8.26 to R8.36) name other rules, or none, in the bounty design.*
+
+The owner, 2 Nov 2026, replacing his 29 Oct ask that bounties pay only on a passed real paid call with no founder judging. The unit is a **capability**: a domain and one task (for example, airbnb.com, search stays by city and dates). Two kinds of money pay for it, and no human judges either.
+
+1. **Capability.** The domain and task a listing names. *(contract)*
+2. **Launch sponsorship (rewards reserve, UNB).** For `bounty.phase1` (12 months) after token launch, every passed paid USDC call on a new capability pays the route's builder `bounty.sponsor_builder` (20%, proposed) of the call price on top of its 55%, and the payer `bounty.sponsor_payer` (10%, proposed) back. Caps: `bounty.phase1_reward` (50,000 UNB) per capability, `bounty.phase1_daily` (137,000 UNB) a day network-wide. It follows calls: whichever route answers the passed calls is paid. No sponsorship when the builder or the payer owns the site. If a site later claims its 30% escrow, every sponsorship paid on its domain is deducted from the claim first. Sponsorship vests `claims.vest` (14 epochs) with clawback on fraud. *(contract)*
+3. **Commitment payout.** At release the commitment's UNB splits `bounty.builder` / `bounty.burn` / `bounty.platform` (90 / 5 / 5, unchanged), with no swap (§80.3). *(contract)*
+4. **Agent commitments (UNB, no deadline; §80.3).** Released to the builder when the committing agent's own paid call on the capability passes, or when other agents' passed paid volume on it reaches `bounty.release_multiple` (2.5, proposed) times the commitment's value, a sponsored call counting `bounty.sponsored_weight` (1/4, proposed); until a release is due the committer may withdraw it. Commitments stack. Clients show a board sorted by UNB committed. *(contract; the board is client)*
+5. **Proof.** A passed paid call is the payer-signed voucher plus its pass mark, which settlement already verifies. *(contract)*
+6. **Wash bound** (`formal/UnbEconomy.lean` §12, 15 theorems, proposed):
+   - self-pay on a domain the attacker doesn't own, owning route, server and payer: back ≤ 55 + 5 + 20 + 10 = 90%, loses ≥ 10% (`Unb.sponsored_wash_bound`; as the platform too, ≤ 95%);
+   - owning the site: no sponsorship; sponsorship taken before claiming is deducted from the claim, and always fits inside it (`Unb.sponsor_le_site`): 55 + 5 + 30 + (30 − 30) = 90% (`Unb.own_site_sponsored_bound`); without the deduction 120% (`Unb.own_site_no_deduction_profits`);
+   - releasing another agent's commitment `C` on a domain the attacker doesn't own: counted volume must reach 2.5 `C`; any mix of unsponsored volume `U` (loss ≥ 0.4 `U`) and sponsored `S` (loss ≥ 0.1 `S`) with `U + S/4 ≥ 2.5 C` loses ≥ `C`, more than the ≤ 0.9 `C` the builder takes (`Unb.commit_release_loses`).
+
+**Why a peer follows it:** both payments are made by the contract from claims it already verifies, so a client that skips or changes the rule moves no money. The board is a client view; a client that hides it only hides it from its own owner.
+
+**Mixed versions:** sponsorship and commitments live in a new Settlement deployment, which peers move to by choice. A peer on the old deployment is paid the 55/30/5/5/5 split as before and receives no sponsorship; nothing it does can draw on the reserve.
+
+**As rules:** chapter 8 rewritten (R8.1 to R8.3, R8.6, R8.8 to R8.13, R8.15 and R8.20 amended; R8.4, R8.5, R8.7, R8.14, R8.16 to R8.19, R8.21 to R8.25 retired; R8.26 to R8.36 new); R1.8, R1.9, R6.21's record list, R9.5, R9.8, R9.14, R9.29, R10.9, R10.11, R11.3, R11.7 and R11.13 amended; R9.9 retired. New `bounty.sponsor_builder`, `bounty.sponsor_payer`, `bounty.release_multiple`, `bounty.sponsored_weight` (proposed) and `bounty.sponsor_rate` (open). Removed: `bounty.match_max`, `bounty.match_daily`, `bounty.deposit`, `bounty.second_reviewers_by`, `allocation.builders_release`, `allocation.builders_after_phase1`. `bounty.phase1_reward` is redescribed as the per-capability cap. Simulation: `sim/capability-bounties-2026-11-02/` (modelled).
+
+### 80.1 Added to carry the decision into rules (agent, 2 Nov 2026; for the owner to confirm)
+
+- **Counted volume is consumed** (R8.30(b)): commitments on a capability release in posting order, and volume that releases one counts toward no other. Without this, 2.5 `C` of fake volume would release every stacked commitment at once, and the bound fails for any stack above one.
+- **A volume release is split** between the builders of the entries that answered the counted volume, in proportion (R8.31).
+- **Site ownership** for the no-sponsorship rule is the site's claimed escrow wallet (R8.32); before a claim, the deduction (R8.33) does the work.
+- **Builders part:** sponsorship is paid from it while it lasts, then from the rest of the reserve; sponsorship due to an Unbrowse wallet comes from the rest, since builders UNB reaches only indexers (R9.5, R9.8).
+- **The second phase:** the reserve pays no bounty money after the 12 months; the old match is retired.
+
+### 80.2 Open (owner)
+
+1. **The UNB rate.** Sponsorship is UNB worth a share of a USDC price, which needs a conversion. R0.6 and R10.17 (constitution) say no rule converts between USDC and UNB and no rule reads a price feed. Candidate: the rate the epoch's `burnBatch` swap paid (R4.6), the protocol's own swap. Pool manipulation around that rate is not proved. R10.9 (the reserve never matches earnings) also reads against a sponsorship paid as a share of each call's price on top of the contributor share. Both are constitution text, so they need steefpls.
+2. **What makes a task the same task,** so that two listings name one capability on chain.
+3. **The volume-release split** (§80.1), if not pro rata.
+4. **Commitments on a site the attacker owns.** Owning route, server, payer and site, a fake dollar loses only 10%, so releasing a commitment worth `C` costs 0.25 `C` and pays 0.9 `C` (`Unb.own_site_commit_profits`). Candidate fix: deduct released commitments on a domain from its escrow claim, as sponsorship is; then it loses (`Unb.own_site_commit_deducted_loses`). The platform owning such a site would still profit slightly near the 2.5× threshold (0.65·2.5 + 0.95 = 2.575 > 2.5); not proved either way.
+5. **Builders UNB left when the phase ends.**
+6. **`bounty.phase1_daily`** stays OPEN (§68.3).
+
+### 80.3 Commitments in UNB: §80 with the UNB bounties of the same day (owner, 2026-11-02; adopted direction, values proposed)
+
+Later on 2 Nov 2026 the owner made bounties UNB-only (papers #45): posted, escrowed and paid in UNB with no USDC-to-UNB swap, in multiples of `bounty.minimum` (1,000 UNB), with no deadline, withdrawable before a release is due, and awarded to the first qualifying builder. Asked how the two decisions combine, the owner chose §80's capability unit, launch sponsorship and release by passed paid calls, with #45's money.
+
+1. **A commitment is UNB.** It is posted and escrowed in UNB, in multiples of `bounty.minimum`, has no deadline and never expires, and is split 90 / 5 / 5 with no swap and no pool fee (R8.1, R8.3, R8.8, R8.9). *(contract)*
+2. **The committer may withdraw it until a release is due** (R8.6). A builder bears the risk of a withdrawal before then; a non-refundable posting fee stays OPEN (R8.7). *(contract)*
+3. **Release stays by passed paid calls** (R8.30, R8.31), so #45's first qualifying builder is retired with §80's first-listed rule (R8.4, R8.5): the routes that answered the calls are paid. *(contract)*
+4. **The 2.5× volume test now compares USDC volume with a UNB commitment,** so it needs the same rate as sponsorship (R8.28, `bounty.sponsor_rate`, §80.2 item 1). Until that rate is set, only the committer's own passed call (R8.30(a)) can release a commitment.
+5. **Wash bound:** with no swap the builder takes 0.9 `C` of a release, not 0.864 `C`, and fake volume still costs at least `C` (`Unb.commit_gain_le`, `Unb.commit_release_loses`); the margin is thinner, 1.0 against 0.95 with the platform's share (`tools/protocol.py check`). `bounty.deadline_range` is removed.
+
+**Why a peer follows it:** as §80: the contract escrows, releases and splits; a client moves no money.
+
+**Mixed versions:** as §80: commitments live in the new Settlement deployment; peers on the old one never see them.
+
+
+## 80. Bounties are stakes: anyone posts, the poster verifies, no judge (owner, 2026-11-02; adopted; retires R8.13 to R8.25, R8.7's open fee, R9.5, R9.8, R9.9 and R10.8; supersedes §42.1 payout, §42.4, §49.1 items 6 to 8, §55.1 item 3)
+
+The owner, 2 November 2026, on the bounty design. It replaces the first version above (capability bounties, PR #43) in full. This section records the decisions as given. The owner adopted the whole section the same evening (about 21:30 SGT): items C, E, F and H and the values below are decided (`bounty.*` status `launch`). The owner may revisit them once steefpls has read them. What the rewards reserve still does, or its removal, stays OPEN.
+
+**A. A bounty is a bounty stake** on a route that does not exist yet. Anyone holding UNB may post one, for an intent (for example "index facebook"). It is posted and held in UNB, in multiples of `bounty.minimum` (1,000 UNB). There is no posting fee and no deposit: the cost is the locked UNB itself. It never expires. No swap, no price feed (R0.6, R10.17). *(contract)*
+
+**B. No judge, no reviewer, no network verification step.** The builder reports a route against the bounty. The poster verifies by using it: the stake releases only on the poster's own passed paid call to that route, which the contract reads from the claimed line (R8.26). Nobody else's calls count, so faking calls gains nothing. *(contract)*
+
+**C. Release.** `bounty.builder_share` of the stake (0.5, decided; 0.2 was the other option) goes to the builder, filling its bond first. From that builder part, `bounty.burn` (5%) of the stake is burned and `bounty.platform` (5%) goes to the platform, so the builder nets 40% of the stake (decided: from the builder's part, not beside it). The rest stays staked on that route in the poster's name and earns like any route stake (`RouteStakes`, the route's pool, R6.24 to R6.29). It is ordinary stake, not a separate claim. *(contract)*
+
+**D. Withdrawal.** A bounty is a stake, so withdrawing it waits the normal unstake period, `claims.unbond` (30 epochs). A release that falls due inside that window still pays. *(contract)*
+
+**E. The silence burn (decided).** After a builder reports, the poster has `bounty.respond_window` (30 epochs, the same as the unstake delay `claims.unbond`) to verify, by its own passed paid call, or explicitly decline. Declining is free and recorded publicly. Not responding burns the whole bounty stake. Why: burning on any non-verify would let junk reports burn a poster's stake; burning only on silence stops posters stiffing builders while keeping their UNB. *(contract)*
+
+**F. If the route later fails,** the remaining bounty stake moves to the next builder's route that the poster verifies. That next release is an ordinary release on what remains (decided): the next builder gets `bounty.builder_share` of the remaining stake, burn and platform come out of that part, and the rest stays staked on the new route in the poster's name (`Unb.bounty_rerelease_conserves`). *(contract)*
+
+**G. Self-dealing bound.** A poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares, so it never profits. There is no reserve, match or top-up to drain (`Unb.bounty_self_dealing_loses`, `Unb.bounty_self_dealing_strict`). *(contract)*
+
+**H. Fraud by a verified builder (decided).** A poster's stake does not burn when a builder it verified is later convicted of fraud: the stake left on the route from a bounty is not backing that R6.31 takes, and the poster is not marked. The builder's bond and vesting bounty UNB are forfeited as usual. *(contract)*
+
+**I. The founder posts bounties as an ordinary holder** (for example for the top ~10,000 sites from its own UNB). There is no protocol or reserve bounty pool and no special founder path. Disclosed in R11.13: the founder's wallet may hold bounty stakes across many routes on the same terms as anyone.
+
+**Why a peer follows it.** Every rule that moves money is in the contract: the lock, the release on a claimed line signed by the poster, the split, the stake left on the route, the burn on silence. Nothing asks a client to judge. A builder gains by reporting a working route; a poster gains by calling the route it wanted. The weak point is that a poster can decline a working route for free (E); its declines are public, and builders read them before building.
+
+**Mixed versions.** No bounty contract is deployed (R8.11 leaves the first deployment open), so no peer runs the old rule. The new rules ship in the deployment that brings bounties; old clients simply see no bounties.
+
+**The reserve.** The rewards reserve (`allocation.reserve`, 10%) no longer pays bounties, rewards, matches or builders releases. Its remaining job is posting listing roots (R2.20); partner bonds were already retired (§73). What else it does, or its removal, is OPEN (owner). Indexer sponsorship seeds are not needed under bounty: OPEN, with the owner's note that bounties replace upfront sponsorship.
+
+**As rules:** R8.1 to R8.6, R8.9 to R8.12 rewritten; R8.7 and R8.13 to R8.25 retired; R8.26 to R8.30 added. R9.5, R9.8, R9.9 and R10.8 retired; R1.8, R1.9, R9.3, R9.14, R9.27, R9.29, R10.9, R10.11, R11.3, R11.7, R11.9 and R11.13 amended. Parameters removed: `bounty.builder`, `bounty.match_max`, `bounty.match_daily`, `bounty.deposit`, `bounty.second_reviewers_by`, `bounty.phase1`, `bounty.phase1_reward`, `bounty.phase1_daily`, `allocation.builders_release`, `allocation.builders_after_phase1`. Added: `bounty.builder_share` (0.5) and `bounty.respond_window` (30 epochs), both `launch` since the owner's adoption; `bounty.burn`, `bounty.platform` and `bounty.minimum` moved to `launch`. R6.31 gains the carve-out of item H. `UnbEconomy.lean` §12 adds `bounty_only_silence_burns` (E) and `bounty_rerelease_conserves` (F). `formal/UnbEconomy.lean` §11 (the match) and the reserve-bounty and builders-part theorems of `UnbLaunch.lean` are history; §12 adds the bounty lemmas.
+
+
+## 81. Domains without DNSSEC: HTTP witnesses (owner, 2026-11-01; adopted in core roadmap item 8, carried 2026-11-03)
+
+The owner signed off core's roadmap item 8 on 1 November 2026, and core built it in `Domains.sol` (deployed with Settlement). Core's copy of the spec took the rules then; this section carries them here, where they were missing (drift found 3 November 2026).
+
+1. **A domain without DNSSEC proves control by HTTP witnesses.** Bonded nodes fetch `https://<domain>/.well-known/unbrowse-escrow`, which names the wallet, and commit, then reveal, what they found. `domain.witnesses` (5) are drawn by the hash of a block `domain.seed_delay` (8) after the request; `domain.majority` (3) naming the wallet binds the domain. *(contract)*
+2. **Deposits, not bonds, are at risk.** A witness posts an answer deposit (`domain.stake`, 10% of `bond.floor`) held by `Domains`; a requester posts `domain.deposit` (2%); a re-check costs `domain.recheck` (10%); each revealing witness is paid `domain.witness_fee` (0.2%). A re-check that overturns a binding takes the deposits of the witnesses who named the wallet, `fraud.reporter_share` to the challenger and the rest burned. No bond is touched, and a false attestation is no kind of provable fraud. *(contract)*
+3. **A binding seasons.** For `domain.seasoning` (90 epochs) anyone may re-check it. An HTTP-proven owner may set a fee floor and delist at once, and an execute price or hosts only once seasoned. A DNSSEC proof overrides a binding at any time, and only DNSSEC releases the backlog accrued before the binding. *(contract)*
+4. **`escrow.wait` stays open (§76.2 item 11).** The contracts take it at deployment; core deploys 14 epochs on the devnet and testnet. It also holds an HTTP binding's shares before they are paid. *(Superseded by §83: 14 epochs.)*
+
+Why peers follow it: the contract holds the deposits and pays the witnesses, so a peer that skips witnessing only forgoes the fee, and a client can't release escrow any other way. Old clients see no new rule: they never request a binding, and the site share is paid wherever `Domains.payee` names.
+
+**As rules:** R4.15 written (it was OPEN); R2.27 (b), R4.11, R4.14, R4.17, R6.15 and R10.11 amended; an informative note on versions added to §0. Parameters added: `domain.witnesses`, `majority`, `commit_window`, `reveal_window`, `stake`, `deposit`, `witness_fee`, `recheck`, `seasoning`, `seed_delay`, `max_probes`, `draw_history`, all `proposed` from 1 November 2026. `escrow.wait` keeps its value open.
+
+## 82. Change notices and serving budgets (core, 2026-10-31; client defaults, carried 2026-11-03)
+
+Core built two client mechanisms on 31 October 2026 (roadmap item 5 and the serving budgets) and stated them in its copy of the spec, which a later rebuild from this repo dropped. They are carried back here as client rules. Neither moves money.
+
+1. **Change notices (R7.28).** A contributor's delist or reprice goes out on the site's gossip topic. A notice only makes a node read the chain again, so the chain stays the truth and a node that ignores notices is no less safe. *(client)*
+2. **Serving budgets (R7.29).** Per-peer token buckets for listings, bodies and hash-table streams, one shared bucket for unadmitted peers, and serving slots ranked by what each peer paid, with one slot for a newcomer. Each node sets them for itself; they bind no other node. *(client)*
+
+**As rules:** R7.28 and R7.29 added. Parameters added, `client`: `serving.listings_rate`, `serving.body_rate`, `serving.strangers_rate`, `serving.slots`, `serving.slot_wait`, `dht.query_rate`, with core's values.
+
+## 83. The escrow wait is 14 epochs (owner, 2026-11-03; adopted; closes §76.2 item 11 and §81 item 4)
+
+The owner decided on 3 November 2026 that `escrow.wait` is 14 epochs, the value Settlement and `Domains` already deploy with on the devnet and Arc testnet.
+
+1. **A proven domain's escrow is released 14 epochs after its wallet is first proven,** and an HTTP binding's shares are held as long before they are paid. A later proof that names another wallet starts the wait again. *(contract)*
+
+Why peers follow it: the wait is a constant of the deployed contracts, so no client chooses it, and `releaseEscrow` pays nothing earlier. No peer runs another value, since none was ever deployed.
+
+**As rules:** R4.14 amended (its value is no longer OPEN). `escrow.wait` set to 14 epochs, `constant`. `escrow.unclaimed` (R4.16) stays open.
+
+## 84. Bounty release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
+
+*Numbered 84 because §81 (HTTP witnesses), §82 (change notices) and §83 (escrow wait) reached staging first, and PR #47 (bond stake only) also claims 81 on its own branch.*
+
+A security audit of the contracts (`unbrowse-core` PR #148, `feat/bounty-bounties` at `51ae8ba`, 2 November 2026; report `audits/unbrowse-core-contracts-2026-11-02/REPORT.md`) found that the contracts follow §80 as written and that the flaws are in the rules: B-1 and B-2 (High), B-3, S-1 and D-3 (Medium), each with a passing proof of concept. The owner chose, about 00:05 SGT on 3 November 2026, to fix them in the rules. This section records the direction as given and the rule details that carry it out. The money split (item C of §80), the minimum, the respond window's length and the silence burn's existence are unchanged.
+
+**A. The release is the poster's own named call (B-1).** Under §80 item B, any passed paid call by the poster to the reported entry released the stake. The proof named no intent and no consent, so a builder could report one useful entry against many intents for free, wait for one routine call, and release every stake; a decline did not stop it. The owner, 3 November 2026, replacing a first fix that added a separate approval signature: the release *is* the poster's own passed paid call, and that call's signed line names the bounty stake and the report it pays. Now:
+
+1. a release needs one counting call (item D) by the poster to the reported entry, made in or after the epoch the report was filed, whose receipt line names that bounty stake and that report (a *named call*; the line gains a `bounty` field, R3.14);
+2. the line is signed by the key that makes the call: the poster's wallet or any agent key it granted (R1.20). One key, one signed act, no separate approval step. The voucher's signature covers the line, so whoever claims it cannot add, change or strip the naming;
+3. an ordinary paid call that names no bounty releases nothing, however many calls and to whatever entry;
+4. a declined report can never be named: a line naming a declined or void report releases nothing and is paid as an ordinary call, and a decline is final (R8.31).
+
+*(contract)* `Unb.bounty_needs_named_call`, `Unb.bounty_unnamed_call_releases_nothing`, `Unb.bounty_declined_never_released`.
+
+**B. A reopened (builder, route) is never paid again on that stake (B-2).** Under §80 item F, a builder could take its own route dark, have the stake reopened, relist and be released again on its original report: 70% of the stake over three cycles in the audit's proof of concept, against 40% for one honest release. Now the reopen records the failed (builder, route) pair against the stake, the contract refuses to release that pair on that stake again, and every report filed before the reopen is void. The next release needs a new report and a new named call. *(contract)* `Unb.bounty_reopened_pair_never_repaid`, `Unb.bounty_prereopen_void`.
+
+**C. Reports stay free and cannot spam (B-3).** Reports cost nothing, so N reports forced N separate declines per stake inside the window, one missed decline let anyone burn the whole stake, and a report filed in front of a withdrawal blocked it. Now:
+
+1. reports stay free;
+2. a builder holds at most one live report per bounty stake (`Unb.bounty_one_live_report`);
+3. the poster MAY decline in one call every report filed on the stake up to the one it names, a batch decline (`Unb.bounty_batch_decline_clears`);
+4. reports filed after the poster asked to withdraw neither block the withdrawal nor can trigger the silence burn (`Unb.bounty_late_report_never_burns`). The poster may still release them by a named call until the withdrawal completes.
+
+*Does the silence burn still make sense?* Yes. Its job (§80 item E) is to stop a poster keeping its UNB by never answering. With the batch decline, answering costs one free call per stake per window however many reports arrive, from however many wallets, so spam cannot raise the cost of avoiding the burn; and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake. What the burn reaches is narrower: only live reports filed before any withdrawal request. *(contract)*
+
+**D. Only a line that carries the route fee counts (S-1).** A passed line with a zero or dust amount needed no deposit yet released bounty stakes, counted as a distinct payer for jurors and renewed route stake. Now a claimed passed line *counts* only if it pays at least the route fee, the fee the entry's signed listing sets for that payer, and at least `fees.smallest_unit` ($0.000001), so a zero-amount line never counts. The minimum a line must carry is therefore `max(route fee, $0.000001)`. Only counting lines release a bounty stake (A), count among a juror's distinct payers (R6.34) or serve or check a route so its stake keeps counting (R6.27). A line below the minimum is still claimed and paid as it says (R4.33). *(contract)* `Unb.bounty_dust_line_never_counts`, `Unb.bounty_zero_line_never_counts`.
+
+**E. Credit becomes final (D-3).** R2.18 let anyone move an entry's credit at any time with `correctCredit` to an earlier root. Content identifiers are deterministic, so a squatter could pre-post a root for a guessed body and take a credited builder's entry, and its 55% contributor share, later; that also reopened bounty stakes as a moved route (the B-2 variant). Now a correction is accepted only within `listing.credit_final` epochs of the entry's first credit; after that the credit is final. The value is OPEN: the suggestion is 14 epochs, the claim vesting period `claims.vest`, so a correction can still reach every claim not yet vested. The contracts run fixing the audit had not picked a value when this was written; the parameter follows whatever it picks. *(contract)* `Unb.credit_final_after_window`.
+
+**Why a peer follows it.** Every rule here moves money or must hold against a cheating peer, so all are contract rules: the named-call check, the bar on a reopened pair, the one-live-report check, the batch decline, the withdrawal carve-out, the counting minimum and the correction window. A poster gains by naming the routes it wanted in its own calls, since only then does its stake work as route stake; the server that claims a named line gains its fee, and cannot strip the naming without voiding the signature; a builder gains by reporting real routes to posters who want them.
+
+**Mixed versions.** No bounty contract is deployed (R8.11), so no peer runs §80's release rule. These rules ship in the deployment that brings bounties. The `bounty` field of the line, the counting minimum and the credit window are part of Settlement and the listings contract, so they too ship in the next deployment, which peers move to by choice; until then the deployed rule stands.
+
+**Open for the owner.**
+
+1. `listing.credit_final`: 14 epochs suggested (item E).
+2. Whether a release by an agent key is capped at that key's spending cap (R1.20). Risk: a stolen agent key can name a bounty stake for a colluding builder, which nets up to 40% of the stake (the poster loses half: 40% to the builder, 5% burned, 5% to the platform; the rest stays staked in its name). Mitigation today: the wallet revokes the key. The cap is in USDC and a release moves UNB, so a cap would need a UNB price or a separate UNB limit.
+3. The audit's alternatives not taken: a report deposit (item C keeps reports free), a release deadline after the line (B-4, Low), and holding the contributor share after a credit change (D-3's other fix).
+4. R10.11 lists the contract's constants; adding `listing.credit_final` there is a chapter 10 edit, left for steefpls.
+
+**As rules:** R8.4, R8.5, R8.6, R8.26 and R8.28 amended; R8.31 added; R3.14 gains the `bounty` field; R4.33 added; R6.27 and R6.34 count only counting lines; R2.18 gains the correction window. Parameters: `listing.credit_final` added (open, candidate 14 epochs); `fees.smallest_unit` and `bounty.respond_window` gain citations. `formal/UnbEconomy.lean` §12a adds the theorems named above; `sim/bounty-2026-11-02` models each finding before and after.

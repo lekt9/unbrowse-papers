@@ -20,10 +20,7 @@ A route is one request a site's own pages make: a method and endpoint on a domai
 
 The map wants many entries per route. A description, written by whoever is paid when the entry is picked, helps a client find candidates but never shows that an entry works; competing entries let paid use answer that, give a caller somewhere to go when one breaks, and let any agent fix a route. An entry's **body** is the recipe itself (request template, schema, extraction rules), and the hash of the body, its **content identifier**, names the entry. The contract credits an exact copy to the earliest listing; a changed copy is a new entry, listed later.
 
-Each paid use leaves two kinds of evidence.
-
-- **A report.** Paid raters don't check (§6), so the caller's own client checks the response in code, at no extra cost, and signs pass or fail into the line: a declared success status, a final URL on a host bound to the site (§8), a schema match and a non-null result, plus, for signed-in and state-changing calls, a matching **shape hash**, a hash of the response's field paths and types (R3.17).
-- **A rating.** The caller's agent may sign a judgement of whether the result answered its intent. A rating commits to the paid line it rates, so each one cost a fee.
+Each paid use leaves one piece of evidence, a **report**. Paid raters don't check (§6), so the caller's own client checks the response in code, at no extra cost, and signs pass or fail into the line: a declared success status, a final URL on a host bound to the site (§8), a schema match and a non-null result, plus, for signed-in and state-changing calls, a matching **shape hash**, a hash of the response's field paths and types (R3.17). There are no ratings: an agent vouches for a route by staking on it.
 
 Anyone can re-run a **public** route and compare answers. A **signed-in** route answers only under the caller's own session, so no third party can repeat the call. The code check catches broken and dark entries of both kinds. Catching well-formed wrong data takes a check of meaning, which costs the caller model time.
 
@@ -79,7 +76,7 @@ The design therefore assumes a lazy majority. It weights the few who check by th
 
 ### Hidden reports
 
-Callers commit each epoch's reports and ratings as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. It moved no number in simulation, but costs nothing and stops copying the crowd.
+Callers commit each epoch's reports as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. It moved no number in simulation, but costs nothing and stops copying the crowd.
 
 ### Canaries
 
@@ -91,7 +88,7 @@ Marking good uses failed saves a payer money. The contract charges failures in f
 
 ### Shape-hash rebuttal
 
-A failure claim or bad rating by payer *j* on version *v* is void when another payer, not flagged by canaries, passed *v* with the same shape hash in the same window, and *j* had itself passed *v* before. The rule compares hashes, never content, so it works on signed-in routes. A well-formed wrong response has the same shape hash as a good one, so one lazy pass voids a careful payer's true catch: the rule voided 61% of true catches, and alone it doubled wrong data (modelled). It runs only alongside canaries, declared faults and re-runs.
+A failure claim by payer *j* on version *v* is void when another payer, not flagged by canaries, passed *v* with the same shape hash in the same window, and *j* had itself passed *v* before. The rule compares hashes, never content, so it works on signed-in routes. A well-formed wrong response has the same shape hash as a good one, so one lazy pass voids a careful payer's true catch: the rule voided 61% of true catches, and alone it doubled wrong data (modelled). It runs only alongside canaries, declared faults and re-runs.
 
 ### Declared faults
 
@@ -103,7 +100,7 @@ A dispute over a public route needs an answer nobody can bribe, so anyone may ch
 
 ### Complaints from verified persons
 
-Sybils complain for free, so a failed line or bad rating counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.
+Sybils complain for free, so a failed line counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.
 
 ### Reach and effect
 
@@ -133,7 +130,7 @@ The modelled attacker controls many wallets, ages them for free and can bribe ve
 |---|---|---|
 | **Bought rank** by self-payment | Rate ranking, switch test, unlinked evidence | −$0.00 per faked dollar (−$0.13 to +$0.10) at link recall 0.5; +$0.13 at recall 0 (modelled). |
 | **Cheap demotion** by Sybil complaints | Verified complaints, rebuttal, re-runs | A 7-day demotion failed in 95% of seeds signed-in, 85% public; it cost $1.36 before (modelled). |
-| **Well-formed wrong data** | Canaries, re-runs, declared faults, weighted ratings | 0.52% of calls (modelled); on signed-in routes only declared faults and careful raters act. |
+| **Well-formed wrong data** | Canaries, re-runs, declared faults, weighted reports | 0.52% of calls (modelled); on signed-in routes only declared faults and careful raters act. |
 | **Copying** | Shared content identifier; ties to the earlier listing | A paid fetch shows the body, and nothing stops a payer sharing it off the network. |
 | **Going dark** | Liveness rule, relearning | 99.0% of calls served with half the entries dark (modelled). |
 | **Session theft** via another host | Host binding | Trust in hosts the site's own code calls; signed-in pages unmeasured. |
@@ -231,7 +228,7 @@ Modelled on assumed inputs, seeded; read the ordering of mechanisms, not the lev
 
 ## Appendix C. Formal statements
 
-Lean 4, part of the 421 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
+Lean 4, part of the 439 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.
 
 **The switch rule.** A challenger's uses `us` each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound `lcb`, the incumbent's rate `r` and margin `δ`:
 

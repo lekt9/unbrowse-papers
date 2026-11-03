@@ -1,74 +1,85 @@
 ## 8. Bounties
 
-This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty pays, in UNB, for a route that does not exist yet: buyers fund it in USDC, the pool turns it into UNB at payout, and the rewards reserve adds to it in two phases. No UNB is minted for it.
+This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty is a bounty stake: UNB that a holder locks on a route that does not exist yet, for an intent it wants answered. It is posted, held and paid in UNB. No UNB is minted for it, there is no swap and no price feed (R0.6, R10.17), and there is no judge: the poster verifies a route by using it. There is no protocol or reserve bounty pool. (spec §80)
 
 | Term | Meaning |
 |---|---|
-| Intent | The request no entry answers, as the funder states it, with the site if known. |
-| Bounty | All funds posted for one intent. |
-| Part | One funder's contribution to a bounty: an amount in USDC and its own deadline. |
-| Funder | The wallet that posted a part. |
-| Builder | The contributor of the entry a part is paid to. |
-| Reserve bounty | A bounty posted from the rewards reserve in the first phase (R8.14). |
-| Submission | A builder's claim on a reserve bounty: the bounty and the listing root of its entry. |
-| First phase, second phase | The two phases of the reserve's bounty rewards (R8.13). |
+| Intent | The request no entry answers, as the poster states it, with the site if known (for example, "index facebook"). |
+| Bounty | All bounty stakes posted for one intent. |
+| Bounty stake, part | One poster's stake on a bounty: an amount in UNB, locked in the Settlement contract. It never expires. |
+| Poster | The wallet that posted a bounty stake. Any wallet holding UNB. |
+| Builder | The contributor that reports a route against a bounty. |
+| Report | A builder's statement, on chain, filed against one bounty stake, that its route answers the intent. |
+| Live report | A report neither declined nor void by a reopen (R8.5, R8.28). |
+| Named call | The poster's own counting call to a reported entry whose signed receipt line names one bounty stake and one report (R8.26, R3.14). |
+| Release | Paying out a bounty stake to a live report once a named call naming it is claimed (R8.26). |
 
-### 8.1 Buyer-funded bounties
+### 8.1 Posting a bounty stake
 
-**R8.1** A payer whose request no entry answers MAY post a part for that intent: the intent, the site if known, an amount and a deadline. The amount is in USDC and is held in escrow in the Settlement contract. *(contract)* (spec §42.1; whitepaper §12)
+**R8.1** Any wallet that holds UNB MAY post a bounty stake for an intent: the intent, the site if known and an amount in UNB. The UNB is locked in the Settlement contract. A bounty stake never expires. *(contract)* (spec §42.1, §80 item A; whitepaper §12)
 
-**R8.2** Parts on the same intent stack. Each part keeps its own funder, amount and deadline, and is paid or refunded on its own. *(contract)* (spec §42.1)
+**R8.2** Bounty stakes on the same intent stack. Each keeps its own poster and amount, and is verified, released or withdrawn on its own. *(contract)* (spec §42.1, §80 item B)
 
-**R8.3** A part's deadline MUST lie within {{bounty.deadline_range}}, and its amount MUST be at least {{bounty.minimum}}. Both are OPEN (owner). *(contract)* (spec §42.3)
+**R8.3** A bounty stake's amount MUST be a multiple of {{bounty.minimum}}. There is no posting fee and no deposit: the cost of posting is the UNB locked. *(contract)* (spec §42.3, §80 item A)
 
-**R8.4** A part is paid when its funder first fetches an entry for the intent whose listing was posted after the part, whether or not that use passes. The funder does not judge the result. *(contract)* (spec §42.1; red team S4b)
+**R8.4** A builder reports a route against a bounty stake: the stake, the route and the listing root of its entry. Reporting is free and posts nothing. A builder MAY report against several stakes on the same intent, one report each, but holds at most one live report on any one stake: the contract refuses a second while the first is live. No judge, reviewer or network verification step decides a bounty; the poster does (R8.26). *(contract)* (spec §80 item B, §84 item C; audit `B-3`; `Unb.bounty_one_live_report`)
 
-**R8.5** A paid part goes to the entry with the earliest listing root for that route identifier (R2.18), not to the entry the funder fetched. A copy listed later takes nothing. *(contract)* (spec §42.1; whitepaper A21)
+**R8.5** If a released route later fails (its entries go dark, R7.11, or are lost to a fraud proof), the poster's remaining stake on it moves back to the bounty as a bounty stake, and moves on to the next builder's route that the poster verifies by a named call (R8.26). The reopen records the failed route's (builder, route) pair against the stake: that pair is never released on that stake again, whoever reports it. Every report filed on the stake before the reopen is void, so a release after a reopen needs a new report and a new named call. That next release is a release under R8.9 on the remaining stake: the next builder is credited {{bounty.builder_share}} of what remains, the burn and platform shares are taken from that part, and the rest stays staked on the new route in the poster's name. *(contract)* (spec §80 item F, §84 item B; owner, 2 November 2026 and 3 November 2026; audit `B-2`; `Unb.bounty_rerelease_conserves`, `Unb.bounty_reopened_pair_never_repaid`, `Unb.bounty_prereopen_void`)
 
-**R8.6** A part not paid by its deadline is refunded to its funder in USDC. Nothing else refunds a part. *(contract)* (spec §42.1)
+**R8.6** A bounty stake is a stake, so withdrawing it waits {{claims.unbond}}, the unstake period of R6.24. A release that falls due inside that window still pays. A report filed after the poster asked to withdraw neither blocks the withdrawal nor can burn the stake (R8.28); the poster MAY still release it by a named call until the withdrawal completes. A live report filed before the request is answered before the withdrawal completes, and one batch decline answers them all. *(contract)* (spec §80 item D, §84 item C; audit `B-3`; `Unb.bounty_late_report_never_burns`)
 
-**R8.7** A funder can have a route mapped, never fetch it, and take its refund at the deadline. The builder bears that risk. Whether to add a non-refundable posting fee or a partial payout on listing is OPEN (owner). (spec §42.3)
+**R8.7** Retired (owner, 2 November 2026; spec §80 item A): it left open whether to add a non-refundable posting fee. There is none; the locked UNB is the cost.
 
-**R8.8** At payout the part's USDC is swapped through the pool (R9.27) for UNB, paying the pool fee. For a part of `B` USDC at pool fee `f`, the UNB bought is `x`, worth `⌊B·(1 − f)⌋` at the swap's price. The pool fee on this swap MUST be disclosed to funders. *(contract)* (spec §42.1, §42.3; whitepaper A22; `Unb.bounty_swap_at_launch`)
+**R8.8** Retired (owner, 2 November 2026): a bounty's USDC was swapped through the pool for UNB at payout. Bounties are posted, held and paid in UNB, so there is no swap and no pool fee on a bounty. (`Unb.bounty_swap_at_launch` is history.)
 
-**R8.9** The UNB bought is split: {{bounty.builder}} to the builder, {{bounty.platform}} to the platform, and the remainder, at least {{bounty.burn}} of `x`, burned. In integers: builder `⌊β_b·x⌋`, platform `⌊β_p·x⌋`, burn `x − ⌊β_b·x⌋ − ⌊β_p·x⌋`, where `β_b` is `bounty.builder` and `β_p` is `bounty.platform`. *(contract)* (spec §42.1, §47.2; whitepaper A22)
+**R8.9** On release, the builder is credited `⌊β·x⌋` of a bounty stake of `x` UNB, where `β` is `bounty.builder_share` ({{bounty.builder_share}}). From that part, `⌊β_u·x⌋` is burned and `⌊β_p·x⌋` goes to the platform, where `β_u` is `bounty.burn` ({{bounty.burn}} of the stake) and `β_p` is `bounty.platform` ({{bounty.platform}} of the stake); the builder keeps `⌊β·x⌋ − ⌊β_u·x⌋ − ⌊β_p·x⌋`. The rest of the stake, `x − ⌊β·x⌋`, stays staked on the route in the poster's name (R8.27). The burn and platform shares come out of the builder's part, so the builder nets `β − β_u − β_p` of the stake, rounded down. *(contract)* (spec §42.1, §80 item C; owner, 2 November 2026; `Unb.bounty_release_conserves`)
 
-**R8.10** Bounty UNB paid to a builder fills that wallet's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1)
+**R8.10** The builder's part fills the builder's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). *(contract)* (spec §42.1, §50.1, §80 item C)
 
-**R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn: the bounty share (R8.9), a reserve bounty reward (R8.14), the match (R8.17) and a builders release (R9.8). A fraud proof against the wallet forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether buyer-funded bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2; whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives beyond its bond vests for {{claims.vest}}, like a claim, before it can be withdrawn. A fraud proof against the builder forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2, §80; whitepaper Annex D)
 
-**R8.12** A wallet that holds UNB MAY post a part like any payer. The part is still posted in USDC (R8.1). (spec §42.1)
+**R8.12** The founder posts bounties as an ordinary holder, from its own UNB and on the same terms as any poster (for example, bounty stakes for the most-used sites). There is no protocol or reserve bounty pool and no founder path in the contract. The founder's wallet may hold bounty stakes across many routes; this is disclosed (R11.13). (spec §80 item I)
 
-### 8.2 The reserve's bounty rewards
+### 8.2 Retired: the reserve's bounty rewards and their review
 
-**R8.13** The rewards reserve pays bounty rewards in two phases. The first phase runs for {{bounty.phase1}} from token launch. The second phase runs from its end until the reserve is spent. *(contract)* (spec §49.1)
+**R8.13** Retired (owner, 2 November 2026; spec §80): the two phases of reserve bounty rewards.
 
-**R8.14** In the first phase only the founder MAY post reserve bounties. Each pays {{bounty.phase1_reward}} from the reserve to the posted winner of an accepted route, when the route passes, with the founder as evaluator. *(contract)* (spec §49.1; whitepaper A22)
+**R8.14** Retired (owner, 2 November 2026; spec §80): founder-only reserve bounties with a fixed reward, judged by the founder. The founder posts as any holder (R8.12).
 
-**R8.15** Reserve bounty rewards paid in one epoch MUST NOT exceed {{bounty.phase1_daily}}. A reserve bounty beyond the epoch's budget is refused. Each accepted route pays its builder one reward. The poster's own wallet is never paid. *(contract)* (spec §49.1; `UnbLaunch.reserve_day_le_budget`, `UnbLaunch.builder_take_once_per_route`, `UnbLaunch.funder_never_paid`)
+**R8.15** Retired (owner, 2 November 2026; spec §80): the daily budget of reserve bounty rewards. `UnbLaunch.reserve_day_le_budget`, `UnbLaunch.builder_take_once_per_route` and `UnbLaunch.funder_never_paid` are history.
 
-**R8.16** In the second phase the reserve posts no bounties. It only matches buyer-funded parts as they are paid (R8.17). The match does not apply in the first phase. *(contract)* (spec §49.1; whitepaper A22)
+**R8.16** Retired (owner, 2 November 2026; spec §80): the second phase, in which the reserve matched buyer-funded parts.
 
-**R8.17** For each paid part, a match `M = ⌊m·x⌋` is added for the builder, where `x` is the UNB the part bought (R8.8) and `m` is {{bounty.match_max}}. The match is measured on the UNB bought, never on the USDC posted, and needs no price feed. It is paid from the reserve's builders part while it lasts, then from the rest of the reserve; the source changes nothing else. *(contract)* (spec §42.4, §55.1 item 3; whitepaper A22; `Unb.bounty_bought_match_never_profits`, `Unb.bounty_posted_match_leaks`)
+**R8.17** Retired (owner, 2 November 2026; spec §80): the reserve match on each paid bounty. `Unb.bounty_bought_match_never_profits` and `Unb.bounty_posted_match_leaks` are history.
 
-**R8.18** `m` MUST NOT exceed the burn share of R8.9, counting the match from every source together. With `m ≤ b`, a funder that is also the builder loses at least the pool fee on every part. With `m > b` it profits. *(contract)* (spec §42.1, §42.4; `UnbDesign.wash_bound`, `Unb.bounty_self_funding_loses`, `Unb.bounty_match_over_burn_profits`)
+**R8.18** Retired (owner, 2 November 2026; spec §80): the bound of the match by the burn share. With no match, the bound on self-dealing is R8.29. `Unb.bounty_self_funding_loses` and `Unb.bounty_match_over_burn_profits` are history.
 
-**R8.19** Matches paid in one epoch MUST NOT exceed the match budget {{bounty.match_daily}}. Matches are granted in payout order until the budget is reached, and a part paid after that gets no match. The budget is OPEN (owner). *(contract)* (spec §42.3; whitepaper A22)
+**R8.19** Retired (owner, 2 November 2026; spec §80): the epoch budget of matches.
 
-**R8.20** Bounty rewards and matches are payment for work not yet done, not earnings. The rule that the reserve never matches earnings (R10.9) stands. *(contract)* (spec §42.1)
+**R8.20** Retired (owner, 2 November 2026; spec §80): bounty rewards and matches as payment for work not yet done. The reserve pays no bounty, and R10.9 stands.
 
-### 8.3 Review of reserve bounties
+**R8.21** Retired (owner, 2 November 2026; spec §80): submissions on reserve bounties and the cost of a rejected one.
 
-**R8.21** A builder claims a reserve bounty by a submission, which posts nothing up front. A rejected submission costs its builder {{bounty.deposit}} of the bounty's reward, taken from the builder's next reserve bounty reward and burned. A builder with such a cost still unpaid has at most one submission pending. *(contract)* (spec §49.1, §63)
+**R8.22** Retired (owner, 2 November 2026; spec §80): the reviewer's priority for builders with a delivery record.
 
-*Informative.* Review by delivery record (R8.22) is what stops farming in the launch simulation: with it, no farmer wallet won anything even with no deposit and the highest junk acceptance rate modelled. The up-front deposit only made newcomers buy UNB before they could earn any (spec §63). That makes "what counts as a delivery record" load-bearing.
+**R8.23** Retired (owner, 2 November 2026; spec §80): on-chain reasons for review decisions.
 
-**R8.22** The reviewer considers submissions from builders with a delivery record first. Junk competes only for bounties nobody honest delivered. What counts as a delivery record is not specified. (spec §49.1; whitepaper §12)
+**R8.24** Retired (owner, 2 November 2026; spec §80): the second reviewer group.
 
-**R8.23** Every decision on a submission, accept or reject, is recorded on-chain with a hash of its reason. A decision with no reason recorded is refused. *(contract)* (spec §49.1)
+**R8.25** Retired (owner, 2 November 2026; spec §80): the founder's role as sole reviewer, as a trust point. There is no reviewer.
 
-**R8.24** A second reviewer group, drawn from the pilot's named operators (R11.4), joins the review within {{bounty.second_reviewers_by}} of token launch. How the group is named on-chain, and how its decisions combine with the founder's, are OPEN (owner). (spec §49.1)
+### 8.3 The poster verifies by use
 
-**R8.25** The founder's role as sole reviewer is a disclosed trust point (R11.13). The proofs do not show that accepted routes are good, or that wallets linked to a funder are detected. (spec §49.3; whitepaper A22)
+**R8.26** A bounty stake is released to a report only by the poster's own named call: one counting call (R4.33) to the reported entry, a claimed detail line marked passed (R3.17), paying that entry, made in or after the epoch the report was filed, whose signed line names that bounty stake and that report (R3.14). The line is signed by the key that makes the call, the poster's wallet or any agent key it granted (R1.20, spec §76.2 item 2), so the release is one signed act with no separate approval step. The release takes effect when the line is claimed; the report must then be live (R8.28) and its (builder, route) pair not barred by a reopen (R8.5). An ordinary paid call that names no bounty stake releases nothing, however many and to whatever entry, so one call cannot release the stakes of other intents the builder reported. A line names at most one stake and one report. Nobody else's calls count. The voucher's signature covers the line (R3.13), so whoever claims it cannot add, change or strip the naming; the contract reads it from the claimed line it already holds. *(contract)* (spec §80 item B, §84 item A; owner, 3 November 2026; audit `B-1`, `S-1`; `Unb.bounty_needs_named_call`, `Unb.bounty_unnamed_call_releases_nothing`)
 
-*Informative.* Without review by record and the deposit, the launch simulation found that one farmer with many wallets took most founder-directed UNB at a small junk-acceptance rate. With both, farming failed in the model (spec §49.1). The match is bounded by the burn because a self-funded bounty must lose money at any pool fee; measured on USDC posted, a funder that is also the platform and the pool's only liquidity provider would profit (spec §42.4).
+**R8.27** The stake left on the route after release (R8.9) is added to the poster's bond and assigned to the route, `σ_{poster,r}`. It is ordinary route stake: it counts and earns from the route's pool like any stake, under R6.24 to R6.29 and the same check rule, and the poster takes it back with `unstakeFrom` like any stake (R6.24). It is not a separate claim. *(contract)* (spec §80 item C)
+
+**R8.28** After a builder reports a route, the poster has `bounty.respond_window` ({{bounty.respond_window}}, the same as the unstake period of R6.24) to release it by a named call (R8.26) or to decline it. Declining is free and is recorded on chain, publicly. A batch decline declines, in one call, every report on the stake filed up to the one it names. A report is answered once it is declined or a named call naming it is claimed, so a named call made near the end of the window may be claimed too late. If a live report filed before any withdrawal request (R8.6) is still unanswered when its window has passed, the poster's whole bounty stake is burned; anyone MAY call the burn. Reports filed after a withdrawal request never trigger it. Burning on any outcome but a verify would let junk reports burn a poster's stake; burning only on silence stops a poster stiffing builders by staying quiet while keeping its UNB. *(contract)* (spec §80 item E, §84 item C; owner, 2 November 2026 and 3 November 2026; audit `B-3`; `Unb.bounty_only_silence_burns`, `Unb.bounty_batch_decline_clears`, `Unb.bounty_late_report_never_burns`)
+
+**R8.29** A poster that builds and verifies its own bounty only moves its own UNB: it gets back its stake less the burn and platform shares (R8.9), so it never profits. There is no reserve, match or top-up for self-dealing to drain. *(contract)* (spec §80 item G; `Unb.bounty_self_dealing_loses`, `Unb.bounty_self_dealing_strict`)
+
+**R8.30** A poster's stake on a route does not burn when a builder it verified is convicted of fraud: the stake left on the route from a bounty stake (R8.27) is not backing that R6.31 takes, and the poster gets no mark for it (R6.33). The builder's own bond and vesting bounty UNB are forfeited as R6.16 and R8.11 say. *(contract)* (spec §80 item H; owner, 2 November 2026)
+
+**R8.31** A declined report can never be named. A decline is final: a line naming a declined or void report releases nothing (it is still claimed and paid as an ordinary call), and a report declined one by one or by a batch decline stays declined. A released report cannot be declined. *(contract)* (spec §84 item A; audit `B-1`; `Unb.bounty_declined_never_released`)
+
+*Informative.* A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within {{bounty.respond_window}} loses its stake instead. Faking calls gains nothing, since only the poster's own named call releases its stake (R8.26). A named call made with an agent key is as binding as one made with the wallet: a stolen agent key could name a bounty stake for a colluding builder, which then takes the builder's part of the stake (R8.9), until the wallet revokes the key (R1.20); whether a release by an agent key is capped by that key's spending cap is OPEN (spec §84). Reports stay free, so anyone can file many from many wallets; the batch decline keeps the poster's work at one free call per stake per window however many arrive, and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake (R8.6).

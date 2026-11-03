@@ -297,3 +297,30 @@ def trigger_month(path, usd, months):
 
 
 __all__ = [n for n in dir() if not n.startswith("_")] + ["capture_fraction", "seats_needed", "cp_cost_to_buy_value"]
+
+
+def bounty_release(x, beta, burn, platform):
+    """Release of a bounty stake of x UNB (spec §80 item C, R8.9; integer UNB, rounded down as the contract does).
+    The builder is credited floor(beta x); burn and platform come out of that part; the rest stays staked on the
+    route in the poster's name. Mirrors formal/UnbEconomy.lean bounty_release_conserves."""
+    x = int(x)
+    bps = lambda s: round(s * 10_000)                    # shares as basis points, so the floor is exact
+    bp, bu, pl = x * bps(beta) // 10_000, x * bps(burn) // 10_000, x * bps(platform) // 10_000
+    assert bu + pl <= bp <= x, "burn + platform must fit in the builder's part"
+    return {"builder_net": bp - bu - pl, "burn": bu, "platform": pl, "left": x - bp}
+
+
+def bounty_chain(x, beta, burn, platform, releases):
+    """A bounty stake through `releases` releases: after each, the route fails and what is left moves to the next route
+    the poster verifies, whose builder gets beta of what remains (spec §80 item F, R8.5)."""
+    rows, left = [], int(x)
+    for k in range(1, releases + 1):
+        r = bounty_release(left, beta, burn, platform)
+        rows.append({"release": k, "stake": left, **r})
+        left = r["left"]
+    return rows
+
+
+def bounty_window(x, answer):
+    """UNB burned from a bounty stake of x when the respond window closes (spec §80 item E, R8.28)."""
+    return int(x) if answer == "silence" else 0
