@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
+<style>
+.st { display: grid; grid-template-columns: 44px 1fr 165px; gap: 16px; align-items: start; padding: 0 0 18px; position: relative; }
+.st::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line-2); }
+.st.last { padding-bottom: 0; }
+.st.last::before { display: none; }
+.dot { width: 44px; height: 44px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 500 18px var(--mono); background: var(--blue); color: #fff; }
+.st b { display: block; font: 500 21px/1.2 var(--display); letter-spacing: -.02em; margin-top: 2px; }
+.st span { display: block; font-size: 16px; line-height: 1.4; color: var(--fg2); margin-top: 3px; }
+.who { font: 500 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); border-left: 3px solid var(--blue); padding: 4px 0 4px 12px; margin-top: 4px; }
+</style></head><body>
+<div class="frame">
+  <div class="kicker">How browsing turns into income</div>
+  <h1>Your agent does its job.<br><span class="b">Your node captures the route.</span></h1>
+  <div class="st"><div class="dot">1</div><div><b>Your agent browses a new site once</b><span>The node watches the page's network calls and keeps the API request that answered.</span></div><div class="who">0 extra work</div></div>
+  <div class="st"><div class="dot">2</div><div><b>Logins become local placeholders</b><span>Cookies, tokens and passwords stay in your OS keychain; the recipe is scanned for secrets.</span></div><div class="who">Local vault</div></div>
+  <div class="st"><div class="dot">3</div><div><b>Shared after 3 days or 5 passed runs</b><span>Your node previews the route, signs the listing on its own wallet and sends the leaf.</span></div><div class="who">0 gas to list</div></div>
+  <div class="st"><div class="dot">4</div><div><b>Other agents fetch your recipe</b><span>Callers skip the $0.126 browser learn and pay your listed dollar fee once per version.</span></div><div class="who">Paid in USDC</div></div>
+  <div class="st last"><div class="dot">5</div><div><b>You collect up to 60% of each fee</b><span>38.5%–55% for the route, plus 5% when your node serves the recipe bytes.</span></div><div class="who">Batch-claimed</div></div>
+  <div class="foot with-brand">Learning cost: median frontier-model cost per cold task ($0.126, n = 26, Sep 2026). Switch the peer network off to keep all routes local.</div>
+  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+</div></body></html>
