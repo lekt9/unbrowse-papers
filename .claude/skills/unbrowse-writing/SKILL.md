@@ -62,3 +62,11 @@ Most readers on X have never heard of Unbrowse and have not read the whitepapers
 
 - **Visuals over prose walls:** Whenever a section introduces a pipeline (how Unbrowse captures an API), a fee split (`55 / 30 / 5 / 5 / 5` + offline BitTorrent seeding), an earning breakdown, or a penalty ladder, draw a dedicated visual diagram (with proportional bars, step flows, or ladders) and keep the surrounding prose to 2–3 short sentences.
 - **Say "fraud" instead of "paying yourself":** Frame bad-faith behavior as **fraud** (`recipe fraud` for conflicting recipes/leaked keys/disguised skills, and `fake-volume fraud` for faking calls to game rank, which loses 40% on every dollar).
+
+## 8. Explain bonding, staking, and security as one simple 4-step chain (Part 2 pattern)
+
+When explaining how strangers trust a route and how UNB bonding/staking works, use the simple 4-step structure from *How strangers keep a shared map of the web honest* (`notes/x-article-2026-11-01-part-2/`):
+1. **Start at `$0` (bond fills from earnings):** No tokens to buy upfront and `$0` gas to list; your refundable UNB bond fills automatically from half of your route payouts and from UNB bounties (and UNB is used because a dollar issuer can freeze balances and nobody can print UNB).
+2. **Every call is a check in code:** The buyer's own client checks status, host, data shape, and result, signing pass or fail. Pass rate alone ranks routes; stake never buys traffic.
+3. **Verifiers earn by checking (the 30% pool):** Your bond is staked on routes. Checking a route at least once every 4 days earns a proportional share of its 30% verifier pool (`16.5%` of the fee). Turn on *Earn from routes I use* and your agent's normal calls are the checks.
+4. **Honest bugs cost `$0`; provable fraud forfeits the bond:** Website changes and offline laptops leave your bond untouched; only provable fraud (two conflicting recipes, a leaked credential, or a skill calling a website) forfeits the bond (25% to the prover, rest burned) and backers' stake on that route, while fake-volume fraud loses 40% on every dollar.
