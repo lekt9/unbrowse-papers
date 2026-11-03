@@ -78,19 +78,19 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Going dark.</strong> An entry that serves nothing drops out of the ranking for one epoch, then two, doubling up to 32 epochs; a dark default loses the default (proved, Appendix D), and the browser relearns a route left with no working entry.</p>
 <p><strong>Checks that need no raters.</strong> A careful check costs a caller more than any safe reward (Appendix C), so the rules add checks that need none: hidden reports, planted answers, a false-failure gate and bonded re-runs, set out in the companion paper <em>Keeping the Map True</em>.</p>
 <h2 id="6-bounties">6. Bounties</h2>
-<p>Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a <strong>dibs stake</strong>: UNB locked on a route that doesn't exist yet.</p>
+<p>Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a <strong>bounty stake</strong>: UNB locked on a route that doesn't exist yet.</p>
 <ol>
-<li><strong>Post.</strong> Any holder locks UNB for an intent ("index facebook"), in multiples of 1,000 UNB, with no fee. Dibs never expire; withdrawing waits 30 epochs.</li>
+<li><strong>Post.</strong> Any holder locks UNB for an intent ("index facebook"), in multiples of 1,000 UNB, with no fee. Bounty never expire; withdrawing waits 30 epochs.</li>
 <li><strong>The poster verifies by use.</strong> A builder reports its route; nobody judges it. The stake releases only on the poster's own paid call to the entry at the route's fee whose signed line names that stake and that report, so faked calls, copies and spare reports get nothing.</li>
 <li><strong>Release, in UNB.</strong> 50% of the stake goes to the builder (bond first), of which 5% of the stake is burned and 5% goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8); if the route fails, it moves to the next verified route on the same terms.</li>
 </ol>
-<p>Self-dealing only moves the poster's own UNB and loses the burn and platform shares (proved, Appendix D). Silence on a report past 30 epochs burns the stake; a decline is free and public; a verified builder's fraud burns none of it. No reserve pool: the founder posts dibs from its own UNB, like anyone.</p>
+<p>Self-dealing only moves the poster's own UNB and loses the burn and platform shares (proved, Appendix D). Silence on a report past 30 epochs burns the stake; a decline is free and public; a verified builder's fraud burns none of it. No reserve pool: the founder posts bounty from its own UNB, like anyone.</p>
 <h2 id="7-the-token">7. The token</h2>
 <p>UNB does four jobs that a dollar can't.</p>
 <ol>
 <li><strong>Ownership by the builders.</strong> Builders paid only wages hold nothing, and the map's value beyond their wages goes to whoever controls it [6, 17, 18]; bounties paid in UNB leave builders holding part of the network.</li>
 <li><strong>A bond</strong> that prices identities and, staked on routes, earns part of their fees (§8).</li>
-<li><strong>Funding the start.</strong> Holders fund missing routes by staking dibs from their own UNB (§6); nothing is drawn from a pool. A reserve of 10%, locked in the utility contract, posts listing roots; what else it does, or its removal, is open.</li>
+<li><strong>Funding the start.</strong> Holders fund missing routes by staking bounty from their own UNB (§6); nothing is drawn from a pool. A reserve of 10%, locked in the utility contract, posts listing roots; what else it does, or its removal, is open.</li>
 <li><strong>A point to coordinate on.</strong> Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.</li>
 </ol>
 <p>The burn is a buyback, and we call it one; nothing promises a price.</p>
@@ -266,7 +266,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 6.</strong> Results, measured, modelled on assumed inputs, or proved, with their appendix.</p>
 <h2 id="12-limits">12. Limits</h2>
 <ul>
-<li><strong>The founder is the main point of trust</strong> until the handover: holding Unbrowse's locked lines and its launch buy, and dibs stakes across many routes on the same terms as anyone's (§6, §7). If others list few routes, the handover stalls (Appendix C).</li>
+<li><strong>The founder is the main point of trust</strong> until the handover: holding Unbrowse's locked lines and its launch buy, and bounty stakes across many routes on the same terms as anyone's (§6, §7). If others list few routes, the handover stalls (Appendix C).</li>
 <li><strong>The proofs cover accounting</strong>, not route quality, link detection or price.</li>
 <li><strong>The route pool</strong> is the most yield-like rule here, paid only from route fees, and needs a redeployed settlement contract. Checks cost verifiers 35% of contributor fees at 200,000 calls a day (modelled).</li>
 <li><strong>Not built yet</strong> in today's node: host binding beyond steps with a session, the robots opt-out, ranking by pass rate, exploration and the free-failure cap; it lists on chain, standing in for signed listings and roots.</li>
@@ -431,7 +431,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table C2.</strong> Whom the route pool pays; the serving entry keeps 70% in every column. An open pool loses coverage at low volume. Under verifiers a quiet route's pool can't pay for checks, so outside stake stays off it and its builder keeps the whole contributor share. At 200,000 calls a day every design covers all 1,000 routes, but a check every 4 days costs 35% of contributor fees, against 6–9% for the designs without checks, and daily checks 82%. A check's fee to the route isn't counted, which is conservative for builders. Demand doesn't grow with coverage and the costs are assumed. Delegation, fraud and marks aren't modelled; their bounds are proved (Appendix D).</p>
 <p><strong>Capacity.</strong> Counting clean fees when claimed, a route earning $200 a day reaches full demand on day 32 and can withdraw $2,339 by day 60; counting them only once vested, day 76 and $144.</p>
 <p><strong>Launch</strong> (48 months, 24 seeds per scenario).
-- These runs tested the reserve bounties and match that spec §80 retired: unreviewed, one 200-wallet farmer took 75–96% of the founder's bounty UNB; a match above the burn let a red team turn $3.30 into $500; buyer-funded releases paid a self-funder $1.78 per $1. Dibs draw nothing from the reserve.
+- These runs tested the reserve bounties and match that spec §80 retired: unreviewed, one 200-wallet farmer took 75–96% of the founder's bounty UNB; a match above the burn let a red team turn $3.30 into $500; buyer-funded releases paid a self-funder $1.78 per $1. Bounty draw nothing from the reserve.
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.</p>
 <p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). The serving market served 99.5% of calls with no attacker and 99.0% when an attacker owning half the original entries went dark. It depends on relearning: without it, 16–29% of calls went to the browser.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
@@ -457,8 +457,8 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbDesign.wash_bound</code></td>
 </tr>
 <tr>
-<td>A poster that builds and verifies its own dibs bounty loses the burn and platform shares</td>
-<td><code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_self_dealing_strict</code></td>
+<td>A poster that builds and verifies its own bounty loses the burn and platform shares</td>
+<td><code>Unb.bounty_self_dealing_loses</code>, <code>Unb.bounty_self_dealing_strict</code></td>
 </tr>
 <tr>
 <td>Claims never pay more than what passed and was signed for</td>
@@ -683,10 +683,10 @@ a { color: var(--accent); text-decoration: none; }
 <td>R6.16, R6.31–R6.34</td>
 </tr>
 <tr>
-<td>Bounties as dibs stakes</td>
+<td>Bounties as bounty stakes</td>
 <td>Nothing pays for routes before buyers exist; a judge is a trust point and gets farmed</td>
-<td>Any holder stakes dibs; the poster verifies by its own paid call, which names the report; part goes to the builder, the rest stays staked in the poster's name; no reserve pool</td>
-<td>Proved: <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_only_silence_burns</code></td>
+<td>Any holder stakes bounty; the poster verifies by its own paid call, which names the report; part goes to the builder, the rest stays staked in the poster's name; no reserve pool</td>
+<td>Proved: <code>Unb.bounty_self_dealing_loses</code>, <code>Unb.bounty_only_silence_burns</code></td>
 <td>R8</td>
 </tr>
 <tr>

@@ -89,8 +89,8 @@ def s4(P):
     cost = 100 * 4 * P["gas.write_usd"] + (50_000 / 1000) * 3 * P["gas.write_usd"]
     return Result(answer=(f"Yes, unchanged: 100 matched bounties with $5 caps cost {usd(cost)} in gas and pay $500; the funder can "
                           f"still mark its own use failed and take the bounty back (S4b), unless bounties pay on fetch. Draft 51 "
-                          f"removed bounties from the rules; spec §80 (2 Nov 2026) replaced them with dibs stakes that pay nothing from a "
-                          f"reserve or match, so this design is history (D1 checks the dibs rules)."),
+                          f"removed bounties from the rules; spec §80 (2 Nov 2026) replaced them with bounty stakes that pay nothing from a "
+                          f"reserve or match, so this design is history (D1 checks the bounty rules)."),
                   verdict="breaks (retired design)", metric=500 / cost)
 
 

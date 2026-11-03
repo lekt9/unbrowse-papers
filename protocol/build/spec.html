@@ -91,7 +91,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Founder</td>
 <td>one disclosed wallet, Unbrowse's</td>
-<td>holds the team line as it unlocks, lists routes, posts dibs stakes from its own UNB like any holder (R8.12)</td>
+<td>holds the team line as it unlocks, lists routes, posts bounty stakes from its own UNB like any holder (R8.12)</td>
 <td>as any wallet, for work it does</td>
 </tr>
 <tr>
@@ -263,7 +263,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R3.12</strong> The client caches fetched details and reuses them across tasks with no new detail payment while that version works. A detail fee is paid only on a cache miss. <em>(client)</em> (spec §11.1; whitepaper §10, §17 step five)</p>
 <h3 id="33-vouchers-and-receipt-lines">3.3 Vouchers and receipt lines</h3>
 <p><strong>R3.13</strong> A voucher is an EIP-712 message signed by the agent key, or by the wallet itself when it signs its own vouchers (R1.20): <code>Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }</code>. <code>receiptRoot</code> is a Merkle root over its receipt lines. <code>lines</code> and <code>passedLines</code> make each payer's failure rate public. Nothing goes on-chain per call. <em>(contract)</em> (whitepaper §10, §17; spec §27.8, §75.1 item 4)</p>
-<p><strong>R3.14</strong> A receipt line is <code>Line { entry, kind, amount, passed, author, domainHash, server, unanswered, dibs }</code>. <code>kind</code> is detail, skill or execute. <code>server</code> names the node that served the use; <code>unanswered</code> marks a request the entry's server did not answer (R7.11). <code>dibs</code> is empty, or names one dibs stake and one report on it when the payer's call releases that stake (R8.26). Every payment carries exactly one line. <em>(contract)</em> (whitepaper §10, §17; spec §51.3, §84 item A)</p>
+<p><strong>R3.14</strong> A receipt line is <code>Line { entry, kind, amount, passed, author, domainHash, server, unanswered, bounty }</code>. <code>kind</code> is detail, skill or execute. <code>server</code> names the node that served the use; <code>unanswered</code> marks a request the entry's server did not answer (R7.11). <code>bounty</code> is empty, or names one bounty stake and one report on it when the payer's call releases that stake (R8.26). Every payment carries exactly one line. <em>(contract)</em> (whitepaper §10, §17; spec §51.3, §84 item A)</p>
 <p><strong>R3.15</strong> A detail fetch is added as a line when it happens; the next voucher marks whether the call passed. A line signed as passed stays claimable whatever later vouchers say. <em>(contract)</em> (spec §27.8; whitepaper §10)</p>
 <p><strong>R3.16</strong> How the epoch commit-reveal of pass/fail reports (spec §47.1 item one) applies to the <code>passed</code> flag of a receipt line, which a payee must present to claim, is OPEN (owner). (spec §47.1 item one; whitepaper §10)</p>
 <h3 id="34-pass-and-fail">3.4 Pass and fail</h3>
@@ -381,7 +381,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R4.30</strong> Removed (owner, 2 November 2026; spec §79). It let a payer pay a line at the moment of fetch with a USDC EIP-3009 <code>receiveWithAuthorization</code>, submitted by the serving node through <code>payOnFetch</code>, needing no deposit. A payer pays only by voucher against a deposit (R1.2, R3.13), and a payer with no deposit funds one (R1.29).</p>
 <p><strong>R4.31</strong> The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status <code>402</code> and its own price is outside the protocol, which pays sites their share through escrow (R4.13). (spec §54.1 item 1)</p>
 <h3 id="49-lines-that-count">4.9 Lines that count</h3>
-<p><strong>R4.33</strong> A claimed passed line <em>counts</em> only if it pays at least the route fee, the fee the entry's signed listing sets for that payer (R2.14, R3.11), and at least $0.000001, USDC's smallest unit, so a zero-amount line never counts. A line that pays less is still claimed and paid as it says, but counts for nothing beyond its own payment: it releases no dibs stake (R8.26), is not one of a juror's distinct payers (R6.34), and is neither a serve nor a check that keeps route stake counting (R6.27). <em>(contract)</em> (spec §84 item D; audit <code>S-1</code>; <code>Unb.dibs_dust_line_never_counts</code>)</p>
+<p><strong>R4.33</strong> A claimed passed line <em>counts</em> only if it pays at least the route fee, the fee the entry's signed listing sets for that payer (R2.14, R3.11), and at least $0.000001, USDC's smallest unit, so a zero-amount line never counts. A line that pays less is still claimed and paid as it says, but counts for nothing beyond its own payment: it releases no bounty stake (R8.26), is not one of a juror's distinct payers (R6.34), and is neither a serve nor a check that keeps route stake counting (R6.27). <em>(contract)</em> (spec §84 item D; audit <code>S-1</code>; <code>Unb.bounty_dust_line_never_counts</code>)</p>
 <h2 id="5-reports-and-ranking">5. Reports and ranking</h2>
 <p>This chapter fixes what a payer's report of a use counts for, how reports become reputation, and which entry of a route is its default pick. It does not decide payment: the mechanical check and the free-failure cap do (fees chapter, R4.20 to R4.25). There are no ratings (spec §78): an agent vouches for a route by staking UNB on it and keeping it checked (R6.24 to R6.29, R6.35).</p>
 <table>
@@ -574,7 +574,7 @@ a { color: var(--accent); text-decoration: none; }
 - Delegators earn nothing from the wallet's entry share (R6.25). Their UNB shares the wallet's forfeits pro rata (R6.16, R6.31).
 - The reserve never delegates (R10.9).</p>
 <p>Delegation replaces partner bonds (R9.24): the market sponsors indexers, and the sponsor carries the risk. <em>(contract)</em> (spec §73.1 item 5; <code>UnbVerify.deleg_split_conserves</code>, <code>UnbVerify.delegators_within_part</code>, <code>UnbVerify.delegators_no_entry_share</code>, <code>UnbVerify.deleg_loss_le</code>)</p>
-<p><strong>R6.31</strong> An equivocation proof (R6.15(a)) about an entry on route <code>r</code> also forfeits the stake that backed it. It reaches a wallet's stake on <code>r</code> only if one of the wallet's checks in the 4 epochs before the fraud went through the fraudulent entry. It takes the stake the wallet had on <code>r</code> at the fraud's epoch, own and delegated, as far as it is still on <code>r</code> or cooling from it (R6.24). What it takes from backers in all is at most 10 (<code>fraud.backing_cap</code>) times the fraudster's own forfeited bond, taken pro rata, so a fraudster with nothing filled takes nobody else's stake. The proof's submitter is not exempt. It takes no backer's stake if, before any proof was committed, the contributor had marked that version broken itself (R5.14). It takes no stake that a poster holds on <code>r</code> from a released dibs stake (R8.27, R8.30). A credential leak (R6.15(b)) forfeits only the leaker's bond (R6.16). The stake taken is frozen for the vote of R6.34, then burned unless the vote releases it. A backer's unassigned bond and its stake on other routes are untouched: no wallet but the fraudster is slashed whole. <em>(contract)</em> (spec §73.1 item 7, §73.5 items 1 and 4, §73.5 item 7; <code>UnbVerify.backing_within_cap</code>, <code>UnbVerify.zero_bond_burns_no_backer</code>, <code>UnbVerify.unreviewed_loses_nothing</code>, <code>UnbVerify.credential_takes_nothing</code>, <code>UnbVerify.retraction_spares_backers</code>, <code>UnbVerify.backing_loss_bounded</code>, <code>UnbVerify.backing_spares_rest</code>, <code>UnbVerify.backing_forfeit_conserves</code>, <code>UnbVerify.no_wallet_slashed_whole</code>)</p>
+<p><strong>R6.31</strong> An equivocation proof (R6.15(a)) about an entry on route <code>r</code> also forfeits the stake that backed it. It reaches a wallet's stake on <code>r</code> only if one of the wallet's checks in the 4 epochs before the fraud went through the fraudulent entry. It takes the stake the wallet had on <code>r</code> at the fraud's epoch, own and delegated, as far as it is still on <code>r</code> or cooling from it (R6.24). What it takes from backers in all is at most 10 (<code>fraud.backing_cap</code>) times the fraudster's own forfeited bond, taken pro rata, so a fraudster with nothing filled takes nobody else's stake. The proof's submitter is not exempt. It takes no backer's stake if, before any proof was committed, the contributor had marked that version broken itself (R5.14). It takes no stake that a poster holds on <code>r</code> from a released bounty stake (R8.27, R8.30). A credential leak (R6.15(b)) forfeits only the leaker's bond (R6.16). The stake taken is frozen for the vote of R6.34, then burned unless the vote releases it. A backer's unassigned bond and its stake on other routes are untouched: no wallet but the fraudster is slashed whole. <em>(contract)</em> (spec §73.1 item 7, §73.5 items 1 and 4, §73.5 item 7; <code>UnbVerify.backing_within_cap</code>, <code>UnbVerify.zero_bond_burns_no_backer</code>, <code>UnbVerify.unreviewed_loses_nothing</code>, <code>UnbVerify.credential_takes_nothing</code>, <code>UnbVerify.retraction_spares_backers</code>, <code>UnbVerify.backing_loss_bounded</code>, <code>UnbVerify.backing_spares_rest</code>, <code>UnbVerify.backing_forfeit_conserves</code>, <code>UnbVerify.no_wallet_slashed_whole</code>)</p>
 <p><strong>R6.32</strong> Self-reporting never pays. The reporter's share (R6.16) comes only from the fraudster's own bonded UNB, never from UNB delegated to it, and is less than all of it. So a fraudster that proves its own fraud from another wallet loses at least <code>1 − ρ</code> of its own bond, <code>ρ</code> = 25%, and every claim still vesting, however much is delegated to it. A share taken on delegated UNB too would pay a fraudster whose delegated UNB is more than <code>(1 − ρ)/ρ</code> times its own. Everything taken from backers and from the fraudster's delegators is burned, so nobody gains from burning backers' or delegators' stake, and a reporter wallet that backed the entry loses its own stake too. <em>(contract)</em> (spec §73.1 item 9; <code>UnbVerify.self_report_loses</code>, <code>UnbVerify.reporter_from_own_bond</code>, <code>UnbVerify.share_on_delegated_pays</code>)</p>
 <p><strong>R6.33</strong> Each wallet whose stake R6.31 takes gets a mark on its identity for 90 epochs (<code>fraud.mark_epochs</code>), once the vote of R6.34 has let the burn stand. Nobody else is marked: not for a credential leak, nor a retracted version. While marked, the wallet's pool earnings on every route, its delegators' part included, are burned when collected instead of paid: the USDC is swapped for UNB through the pool and burned. The mark and the count of a wallet's marks stay public on its identity. Delegators and clients MAY read them; no pick reads them (R5.21). <em>(contract)</em> (spec §73.1 item 8, §73.5 items 1 and 4; <code>UnbVerify.only_taken_marked</code>, <code>UnbVerify.credential_marks_nobody</code>, <code>UnbVerify.marked_collects_nothing</code>, <code>UnbVerify.collect_conserves</code>, <code>UnbVerify.mark_expires</code>)</p>
 <p><strong>R6.34</strong> A vote can only lower a penalty. After an equivocation proof that takes backers' stake (R6.31), that stake is frozen, not burned, and the marks wait, for 7 epochs (<code>fraud.vote_epochs</code>), while jurors vote on whether the equivocation was accidental.
@@ -687,7 +687,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R7.29</strong> What a node does for its peers is bounded per peer. Each peer has a token bucket for the listings it asks for (burst 32, then 1 a second, <code>serving.listings_rate</code>), the bodies it asks for (burst 20, then 1 a second, <code>serving.body_rate</code>) and the hash-table streams it opens (burst 512, then 32 a second, <code>dht.query_rate</code>). Peers that failed admission share one more bucket per protocol on top of their own (listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second, <code>serving.strangers_rate</code>). A peer past its budget is refused at once with a reason, never left to time out. Listings and bodies are each answered in a fixed number of slots (16, one kept for a newcomer; 4 per peer, <code>serving.slots</code>); an ask waits at most 2 seconds (<code>serving.slot_wait</code>) for one and is then refused. A free slot goes to the waiting peer that paid this node for the most bodies within the hour, and the newcomer's slot to a waiting peer that hasn't paid, in turn. <em>(client)</em> (spec §82)</p>
 <p><em>Informative.</em> Why a peer follows R7.29. The budgets protect the node that applies them: without them one peer, or many keys made for free, could take every answer it can make. A refusal at once lets the asker try another provider. Ranking slots by payment, as BitTorrent unchokes peers that reciprocate, serves first the peers that pay, and the newcomer's slot lets a new payer start. A node that sets other budgets changes what it serves and binds no other node.</p>
 <h2 id="8-bounties">8. Bounties</h2>
-<p>This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty is a dibs stake: UNB that a holder locks on a route that does not exist yet, for an intent it wants answered. It is posted, held and paid in UNB. No UNB is minted for it, there is no swap and no price feed (R0.6, R10.17), and there is no judge: the poster verifies a route by using it. There is no protocol or reserve bounty pool. (spec §80)</p>
+<p>This chapter fixes how growing the map is paid. Using the map is paid in USDC (R4.1, R4.9). A bounty is a bounty stake: UNB that a holder locks on a route that does not exist yet, for an intent it wants answered. It is posted, held and paid in UNB. No UNB is minted for it, there is no swap and no price feed (R0.6, R10.17), and there is no judge: the poster verifies a route by using it. There is no protocol or reserve bounty pool. (spec §80)</p>
 <table>
 <thead>
 <tr>
@@ -702,15 +702,15 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Bounty</td>
-<td>All dibs stakes posted for one intent.</td>
+<td>All bounty stakes posted for one intent.</td>
 </tr>
 <tr>
-<td>Dibs stake, part</td>
+<td>Bounty stake, part</td>
 <td>One poster's stake on a bounty: an amount in UNB, locked in the Settlement contract. It never expires.</td>
 </tr>
 <tr>
 <td>Poster</td>
-<td>The wallet that posted a dibs stake. Any wallet holding UNB.</td>
+<td>The wallet that posted a bounty stake. Any wallet holding UNB.</td>
 </tr>
 <tr>
 <td>Builder</td>
@@ -718,7 +718,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Report</td>
-<td>A builder's statement, on chain, filed against one dibs stake, that its route answers the intent.</td>
+<td>A builder's statement, on chain, filed against one bounty stake, that its route answers the intent.</td>
 </tr>
 <tr>
 <td>Live report</td>
@@ -726,27 +726,27 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Named call</td>
-<td>The poster's own counting call to a reported entry whose signed receipt line names one dibs stake and one report (R8.26, R3.14).</td>
+<td>The poster's own counting call to a reported entry whose signed receipt line names one bounty stake and one report (R8.26, R3.14).</td>
 </tr>
 <tr>
 <td>Release</td>
-<td>Paying out a dibs stake to a live report once a named call naming it is claimed (R8.26).</td>
+<td>Paying out a bounty stake to a live report once a named call naming it is claimed (R8.26).</td>
 </tr>
 </tbody>
 </table>
-<h3 id="81-posting-a-dibs-stake">8.1 Posting a dibs stake</h3>
-<p><strong>R8.1</strong> Any wallet that holds UNB MAY post a dibs stake for an intent: the intent, the site if known and an amount in UNB. The UNB is locked in the Settlement contract. A dibs stake never expires. <em>(contract)</em> (spec §42.1, §80 item A; whitepaper §12)</p>
-<p><strong>R8.2</strong> Dibs stakes on the same intent stack. Each keeps its own poster and amount, and is verified, released or withdrawn on its own. <em>(contract)</em> (spec §42.1, §80 item B)</p>
-<p><strong>R8.3</strong> A dibs stake's amount MUST be a multiple of 1,000 UNB. There is no posting fee and no deposit: the cost of posting is the UNB locked. <em>(contract)</em> (spec §42.3, §80 item A)</p>
-<p><strong>R8.4</strong> A builder reports a route against a dibs stake: the stake, the route and the listing root of its entry. Reporting is free and posts nothing. A builder MAY report against several stakes on the same intent, one report each, but holds at most one live report on any one stake: the contract refuses a second while the first is live. No judge, reviewer or network verification step decides a bounty; the poster does (R8.26). <em>(contract)</em> (spec §80 item B, §84 item C; audit <code>B-3</code>; <code>Unb.dibs_one_live_report</code>)</p>
-<p><strong>R8.5</strong> If a released route later fails (its entries go dark, R7.11, or are lost to a fraud proof), the poster's remaining stake on it moves back to the bounty as a dibs stake, and moves on to the next builder's route that the poster verifies by a named call (R8.26). The reopen records the failed route's (builder, route) pair against the stake: that pair is never released on that stake again, whoever reports it. Every report filed on the stake before the reopen is void, so a release after a reopen needs a new report and a new named call. That next release is a release under R8.9 on the remaining stake: the next builder is credited 50% of what remains, the burn and platform shares are taken from that part, and the rest stays staked on the new route in the poster's name. <em>(contract)</em> (spec §80 item F, §84 item B; owner, 2 November 2026 and 3 November 2026; audit <code>B-2</code>; <code>Unb.dibs_rerelease_conserves</code>, <code>Unb.dibs_reopened_pair_never_repaid</code>, <code>Unb.dibs_prereopen_void</code>)</p>
-<p><strong>R8.6</strong> A dibs stake is a stake, so withdrawing it waits 30 epochs, the unstake period of R6.24. A release that falls due inside that window still pays. A report filed after the poster asked to withdraw neither blocks the withdrawal nor can burn the stake (R8.28); the poster MAY still release it by a named call until the withdrawal completes. A live report filed before the request is answered before the withdrawal completes, and one batch decline answers them all. <em>(contract)</em> (spec §80 item D, §84 item C; audit <code>B-3</code>; <code>Unb.dibs_late_report_never_burns</code>)</p>
+<h3 id="81-posting-a-bounty-stake">8.1 Posting a bounty stake</h3>
+<p><strong>R8.1</strong> Any wallet that holds UNB MAY post a bounty stake for an intent: the intent, the site if known and an amount in UNB. The UNB is locked in the Settlement contract. A bounty stake never expires. <em>(contract)</em> (spec §42.1, §80 item A; whitepaper §12)</p>
+<p><strong>R8.2</strong> Bounty stakes on the same intent stack. Each keeps its own poster and amount, and is verified, released or withdrawn on its own. <em>(contract)</em> (spec §42.1, §80 item B)</p>
+<p><strong>R8.3</strong> A bounty stake's amount MUST be a multiple of 1,000 UNB. There is no posting fee and no deposit: the cost of posting is the UNB locked. <em>(contract)</em> (spec §42.3, §80 item A)</p>
+<p><strong>R8.4</strong> A builder reports a route against a bounty stake: the stake, the route and the listing root of its entry. Reporting is free and posts nothing. A builder MAY report against several stakes on the same intent, one report each, but holds at most one live report on any one stake: the contract refuses a second while the first is live. No judge, reviewer or network verification step decides a bounty; the poster does (R8.26). <em>(contract)</em> (spec §80 item B, §84 item C; audit <code>B-3</code>; <code>Unb.bounty_one_live_report</code>)</p>
+<p><strong>R8.5</strong> If a released route later fails (its entries go dark, R7.11, or are lost to a fraud proof), the poster's remaining stake on it moves back to the bounty as a bounty stake, and moves on to the next builder's route that the poster verifies by a named call (R8.26). The reopen records the failed route's (builder, route) pair against the stake: that pair is never released on that stake again, whoever reports it. Every report filed on the stake before the reopen is void, so a release after a reopen needs a new report and a new named call. That next release is a release under R8.9 on the remaining stake: the next builder is credited 50% of what remains, the burn and platform shares are taken from that part, and the rest stays staked on the new route in the poster's name. <em>(contract)</em> (spec §80 item F, §84 item B; owner, 2 November 2026 and 3 November 2026; audit <code>B-2</code>; <code>Unb.bounty_rerelease_conserves</code>, <code>Unb.bounty_reopened_pair_never_repaid</code>, <code>Unb.bounty_prereopen_void</code>)</p>
+<p><strong>R8.6</strong> A bounty stake is a stake, so withdrawing it waits 30 epochs, the unstake period of R6.24. A release that falls due inside that window still pays. A report filed after the poster asked to withdraw neither blocks the withdrawal nor can burn the stake (R8.28); the poster MAY still release it by a named call until the withdrawal completes. A live report filed before the request is answered before the withdrawal completes, and one batch decline answers them all. <em>(contract)</em> (spec §80 item D, §84 item C; audit <code>B-3</code>; <code>Unb.bounty_late_report_never_burns</code>)</p>
 <p><strong>R8.7</strong> Retired (owner, 2 November 2026; spec §80 item A): it left open whether to add a non-refundable posting fee. There is none; the locked UNB is the cost.</p>
 <p><strong>R8.8</strong> Retired (owner, 2 November 2026): a bounty's USDC was swapped through the pool for UNB at payout. Bounties are posted, held and paid in UNB, so there is no swap and no pool fee on a bounty. (<code>Unb.bounty_swap_at_launch</code> is history.)</p>
-<p><strong>R8.9</strong> On release, the builder is credited <code>⌊β·x⌋</code> of a dibs stake of <code>x</code> UNB, where <code>β</code> is <code>bounty.builder_share</code> (50%). From that part, <code>⌊β_u·x⌋</code> is burned and <code>⌊β_p·x⌋</code> goes to the platform, where <code>β_u</code> is <code>bounty.burn</code> (5% of the stake) and <code>β_p</code> is <code>bounty.platform</code> (5% of the stake); the builder keeps <code>⌊β·x⌋ − ⌊β_u·x⌋ − ⌊β_p·x⌋</code>. The rest of the stake, <code>x − ⌊β·x⌋</code>, stays staked on the route in the poster's name (R8.27). The burn and platform shares come out of the builder's part, so the builder nets <code>β − β_u − β_p</code> of the stake, rounded down. <em>(contract)</em> (spec §42.1, §80 item C; owner, 2 November 2026; <code>Unb.dibs_release_conserves</code>)</p>
+<p><strong>R8.9</strong> On release, the builder is credited <code>⌊β·x⌋</code> of a bounty stake of <code>x</code> UNB, where <code>β</code> is <code>bounty.builder_share</code> (50%). From that part, <code>⌊β_u·x⌋</code> is burned and <code>⌊β_p·x⌋</code> goes to the platform, where <code>β_u</code> is <code>bounty.burn</code> (5% of the stake) and <code>β_p</code> is <code>bounty.platform</code> (5% of the stake); the builder keeps <code>⌊β·x⌋ − ⌊β_u·x⌋ − ⌊β_p·x⌋</code>. The rest of the stake, <code>x − ⌊β·x⌋</code>, stays staked on the route in the poster's name (R8.27). The burn and platform shares come out of the builder's part, so the builder nets <code>β − β_u − β_p</code> of the stake, rounded down. <em>(contract)</em> (spec §42.1, §80 item C; owner, 2 November 2026; <code>Unb.bounty_release_conserves</code>)</p>
 <p><strong>R8.10</strong> The builder's part fills the builder's entry bond before anything else. Only the excess is the builder's to hold, once it vests (R8.11). A wallet short of its bond fills it from bounty UNB first, then from the withheld share of its USDC claims (R6.8). <em>(contract)</em> (spec §42.1, §50.1, §80 item C)</p>
 <p><strong>R8.11</strong> Bounty UNB a builder receives beyond its bond vests for 14 epochs, like a claim, before it can be withdrawn. A fraud proof against the builder forfeits its vesting bounty UNB with the bond, all burned (R6.16). Vested bounty UNB is never clawed back. Whether bounties ship in the first contract deployment is OPEN (owner). <em>(contract)</em> (spec §55.1 item 2, §80; whitepaper Annex D)</p>
-<p><strong>R8.12</strong> The founder posts bounties as an ordinary holder, from its own UNB and on the same terms as any poster (for example, dibs stakes for the most-used sites). There is no protocol or reserve bounty pool and no founder path in the contract. The founder's wallet may hold dibs stakes across many routes; this is disclosed (R11.13). (spec §80 item I)</p>
+<p><strong>R8.12</strong> The founder posts bounties as an ordinary holder, from its own UNB and on the same terms as any poster (for example, bounty stakes for the most-used sites). There is no protocol or reserve bounty pool and no founder path in the contract. The founder's wallet may hold bounty stakes across many routes; this is disclosed (R11.13). (spec §80 item I)</p>
 <h3 id="82-retired-the-reserves-bounty-rewards-and-their-review">8.2 Retired: the reserve's bounty rewards and their review</h3>
 <p><strong>R8.13</strong> Retired (owner, 2 November 2026; spec §80): the two phases of reserve bounty rewards.</p>
 <p><strong>R8.14</strong> Retired (owner, 2 November 2026; spec §80): founder-only reserve bounties with a fixed reward, judged by the founder. The founder posts as any holder (R8.12).</p>
@@ -762,13 +762,13 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R8.24</strong> Retired (owner, 2 November 2026; spec §80): the second reviewer group.</p>
 <p><strong>R8.25</strong> Retired (owner, 2 November 2026; spec §80): the founder's role as sole reviewer, as a trust point. There is no reviewer.</p>
 <h3 id="83-the-poster-verifies-by-use">8.3 The poster verifies by use</h3>
-<p><strong>R8.26</strong> A dibs stake is released to a report only by the poster's own named call: one counting call (R4.33) to the reported entry, a claimed detail line marked passed (R3.17), paying that entry, made in or after the epoch the report was filed, whose signed line names that dibs stake and that report (R3.14). The line is signed by the key that makes the call, the poster's wallet or any agent key it granted (R1.20, spec §76.2 item 2), so the release is one signed act with no separate approval step. The release takes effect when the line is claimed; the report must then be live (R8.28) and its (builder, route) pair not barred by a reopen (R8.5). An ordinary paid call that names no dibs stake releases nothing, however many and to whatever entry, so one call cannot release the stakes of other intents the builder reported. A line names at most one stake and one report. Nobody else's calls count. The voucher's signature covers the line (R3.13), so whoever claims it cannot add, change or strip the naming; the contract reads it from the claimed line it already holds. <em>(contract)</em> (spec §80 item B, §84 item A; owner, 3 November 2026; audit <code>B-1</code>, <code>S-1</code>; <code>Unb.dibs_needs_named_call</code>, <code>Unb.dibs_unnamed_call_releases_nothing</code>)</p>
+<p><strong>R8.26</strong> A bounty stake is released to a report only by the poster's own named call: one counting call (R4.33) to the reported entry, a claimed detail line marked passed (R3.17), paying that entry, made in or after the epoch the report was filed, whose signed line names that bounty stake and that report (R3.14). The line is signed by the key that makes the call, the poster's wallet or any agent key it granted (R1.20, spec §76.2 item 2), so the release is one signed act with no separate approval step. The release takes effect when the line is claimed; the report must then be live (R8.28) and its (builder, route) pair not barred by a reopen (R8.5). An ordinary paid call that names no bounty stake releases nothing, however many and to whatever entry, so one call cannot release the stakes of other intents the builder reported. A line names at most one stake and one report. Nobody else's calls count. The voucher's signature covers the line (R3.13), so whoever claims it cannot add, change or strip the naming; the contract reads it from the claimed line it already holds. <em>(contract)</em> (spec §80 item B, §84 item A; owner, 3 November 2026; audit <code>B-1</code>, <code>S-1</code>; <code>Unb.bounty_needs_named_call</code>, <code>Unb.bounty_unnamed_call_releases_nothing</code>)</p>
 <p><strong>R8.27</strong> The stake left on the route after release (R8.9) is added to the poster's bond and assigned to the route, <code>σ_{poster,r}</code>. It is ordinary route stake: it counts and earns from the route's pool like any stake, under R6.24 to R6.29 and the same check rule, and the poster takes it back with <code>unstakeFrom</code> like any stake (R6.24). It is not a separate claim. <em>(contract)</em> (spec §80 item C)</p>
-<p><strong>R8.28</strong> After a builder reports a route, the poster has <code>bounty.respond_window</code> (30 epochs, the same as the unstake period of R6.24) to release it by a named call (R8.26) or to decline it. Declining is free and is recorded on chain, publicly. A batch decline declines, in one call, every report on the stake filed up to the one it names. A report is answered once it is declined or a named call naming it is claimed, so a named call made near the end of the window may be claimed too late. If a live report filed before any withdrawal request (R8.6) is still unanswered when its window has passed, the poster's whole dibs stake is burned; anyone MAY call the burn. Reports filed after a withdrawal request never trigger it. Burning on any outcome but a verify would let junk reports burn a poster's stake; burning only on silence stops a poster stiffing builders by staying quiet while keeping its UNB. <em>(contract)</em> (spec §80 item E, §84 item C; owner, 2 November 2026 and 3 November 2026; audit <code>B-3</code>; <code>Unb.dibs_only_silence_burns</code>, <code>Unb.dibs_batch_decline_clears</code>, <code>Unb.dibs_late_report_never_burns</code>)</p>
-<p><strong>R8.29</strong> A poster that builds and verifies its own bounty only moves its own UNB: it gets back its stake less the burn and platform shares (R8.9), so it never profits. There is no reserve, match or top-up for self-dealing to drain. <em>(contract)</em> (spec §80 item G; <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_self_dealing_strict</code>)</p>
-<p><strong>R8.30</strong> A poster's stake on a route does not burn when a builder it verified is convicted of fraud: the stake left on the route from a dibs stake (R8.27) is not backing that R6.31 takes, and the poster gets no mark for it (R6.33). The builder's own bond and vesting bounty UNB are forfeited as R6.16 and R8.11 say. <em>(contract)</em> (spec §80 item H; owner, 2 November 2026)</p>
-<p><strong>R8.31</strong> A declined report can never be named. A decline is final: a line naming a declined or void report releases nothing (it is still claimed and paid as an ordinary call), and a report declined one by one or by a batch decline stays declined. A released report cannot be declined. <em>(contract)</em> (spec §84 item A; audit <code>B-1</code>; <code>Unb.dibs_declined_never_released</code>)</p>
-<p><em>Informative.</em> A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within 30 epochs loses its stake instead. Faking calls gains nothing, since only the poster's own named call releases its stake (R8.26). A named call made with an agent key is as binding as one made with the wallet: a stolen agent key could name a dibs stake for a colluding builder, which then takes the builder's part of the stake (R8.9), until the wallet revokes the key (R1.20); whether a release by an agent key is capped by that key's spending cap is OPEN (spec §84). Reports stay free, so anyone can file many from many wallets; the batch decline keeps the poster's work at one free call per stake per window however many arrive, and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake (R8.6).</p>
+<p><strong>R8.28</strong> After a builder reports a route, the poster has <code>bounty.respond_window</code> (30 epochs, the same as the unstake period of R6.24) to release it by a named call (R8.26) or to decline it. Declining is free and is recorded on chain, publicly. A batch decline declines, in one call, every report on the stake filed up to the one it names. A report is answered once it is declined or a named call naming it is claimed, so a named call made near the end of the window may be claimed too late. If a live report filed before any withdrawal request (R8.6) is still unanswered when its window has passed, the poster's whole bounty stake is burned; anyone MAY call the burn. Reports filed after a withdrawal request never trigger it. Burning on any outcome but a verify would let junk reports burn a poster's stake; burning only on silence stops a poster stiffing builders by staying quiet while keeping its UNB. <em>(contract)</em> (spec §80 item E, §84 item C; owner, 2 November 2026 and 3 November 2026; audit <code>B-3</code>; <code>Unb.bounty_only_silence_burns</code>, <code>Unb.bounty_batch_decline_clears</code>, <code>Unb.bounty_late_report_never_burns</code>)</p>
+<p><strong>R8.29</strong> A poster that builds and verifies its own bounty only moves its own UNB: it gets back its stake less the burn and platform shares (R8.9), so it never profits. There is no reserve, match or top-up for self-dealing to drain. <em>(contract)</em> (spec §80 item G; <code>Unb.bounty_self_dealing_loses</code>, <code>Unb.bounty_self_dealing_strict</code>)</p>
+<p><strong>R8.30</strong> A poster's stake on a route does not burn when a builder it verified is convicted of fraud: the stake left on the route from a bounty stake (R8.27) is not backing that R6.31 takes, and the poster gets no mark for it (R6.33). The builder's own bond and vesting bounty UNB are forfeited as R6.16 and R8.11 say. <em>(contract)</em> (spec §80 item H; owner, 2 November 2026)</p>
+<p><strong>R8.31</strong> A declined report can never be named. A decline is final: a line naming a declined or void report releases nothing (it is still claimed and paid as an ordinary call), and a report declined one by one or by a batch decline stays declined. A released report cannot be declined. <em>(contract)</em> (spec §84 item A; audit <code>B-1</code>; <code>Unb.bounty_declined_never_released</code>)</p>
+<p><em>Informative.</em> A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within 30 epochs loses its stake instead. Faking calls gains nothing, since only the poster's own named call releases its stake (R8.26). A named call made with an agent key is as binding as one made with the wallet: a stolen agent key could name a bounty stake for a colluding builder, which then takes the builder's part of the stake (R8.9), until the wallet revokes the key (R1.20); whether a release by an agent key is capped by that key's spending cap is OPEN (spec §84). Reports stay free, so anyone can file many from many wallets; the batch decline keeps the poster's work at one free call per stake per window however many arrive, and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake (R8.6).</p>
 <h2 id="9-supply-allocation-and-distribution">9. Supply, allocation and distribution</h2>
 <p>This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: the public launch pool, locks, the listing roots the reserve posts, and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).</p>
 <table>
@@ -797,7 +797,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Builders part</td>
-<td>Retired by spec §80: the indexer-seeding part of the reserve, released against judged bounties and as matches. Bounties are dibs stakes any holder posts (R8.1), so nothing is released for them.</td>
+<td>Retired by spec §80: the indexer-seeding part of the reserve, released against judged bounties and as matches. Bounties are stakes any holder posts (R8.1), so nothing is released for them.</td>
 </tr>
 <tr>
 <td>Indexer</td>
@@ -811,7 +811,7 @@ a { color: var(--accent); text-decoration: none; }
 </table>
 <h3 id="91-supply">9.1 Supply</h3>
 <p><strong>R9.1</strong> Total supply is 1,000,000,000 UNB, minted once at genesis on Arc mainnet. Genesis has happened (spec §70.1 item 1); the token contract has no minter. UNB minted after genesis: 0 UNB. The token's address is not given here for now. <em>(contract)</em> (spec §42.1, §49.1a, §70.1 item 1; whitepaper §12; <code>UnbLaunch.lrun_total</code>)</p>
-<p><strong>R9.2</strong> UNB's decimals are 18, as the live token has them. Payments are in USDC, so decimals matter only for bonds, dibs stakes, burns and trades. (spec §70.1 item 1; whitepaper Annex B)</p>
+<p><strong>R9.2</strong> UNB's decimals are 18, as the live token has them. Payments are in USDC, so decimals matter only for bonds, bounty stakes, burns and trades. (spec §70.1 item 1; whitepaper Annex B)</p>
 <h3 id="92-allocation-at-genesis">9.2 Allocation at genesis</h3>
 <p><strong>R9.3</strong> Genesis allocates the whole supply, and nothing else is allocated later: <em>(contract)</em> (spec §68.2; <code>UnbLaunch.allocation_sums</code>)</p>
 <table>
@@ -862,7 +862,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.6</strong> Removed (spec §65). It set the founder's own stake at zero inside a founder allocation that was all earmarked for indexers; Unbrowse now owns its team and treasury lines (R9.12).</p>
 <p><strong>R9.7</strong> Removed (spec §65). The team's stake is the team line (spec §68); how it divides between team, company and investors is a cap-table matter, not a protocol rule.</p>
 <p><strong>R9.8</strong> Retired (owner, 2 November 2026; spec §80): builders releases per UNB of reserve bounty reward. <code>UnbLaunch.demandRelease</code> is history.</p>
-<p><strong>R9.9</strong> Retired (owner, 2 November 2026; spec §80): it excluded buyer-funded parts from releases and left open whether judged bounties continued after the first phase. Upfront sponsorship of indexers from the reserve (indexer seeding) is OPEN (owner): the owner said dibs bounties replace it.</p>
+<p><strong>R9.9</strong> Retired (owner, 2 November 2026; spec §80): it excluded buyer-funded parts from releases and left open whether judged bounties continued after the first phase. Upfront sponsorship of indexers from the reserve (indexer seeding) is OPEN (owner): the owner said bounties replace it.</p>
 <h3 id="94-genesis-seats">9.4 Genesis seats</h3>
 <p><strong>R9.10</strong> Removed (spec §51). No genesis seats are bonded.</p>
 <p><strong>R9.11</strong> Removed (spec §51). It handed genesis seats to indexers one for one; the handover is now measured by the founder's share of listed routes (R11.14).</p>
@@ -871,7 +871,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.12a</strong> Removed (spec §68). It capped Unbrowse's genesis unlock; nothing unlocks at genesis now.</p>
 <p><strong>R9.13</strong> Removed (spec §66).</p>
 <h3 id="96-rewards-reserve">9.6 Rewards reserve</h3>
-<p><strong>R9.14</strong> The reserve releases UNB only for the listing roots it posts (R2.20). It pays no bounty, reward or match: bounties are dibs stakes that holders post from their own UNB (R8.1, spec §80). Its remaining job beside listing roots (partner bonds were retired by spec §73), or its removal, is OPEN (owner). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. <em>(contract)</em> (spec §42.1, §48.1, §70.1 item 6, §73.1 item 5, §80; whitepaper §12)</p>
+<p><strong>R9.14</strong> The reserve releases UNB only for the listing roots it posts (R2.20). It pays no bounty, reward or match: bounties are stakes that holders post from their own UNB (R8.1, spec §80). Its remaining job beside listing roots (partner bonds were retired by spec §73), or its removal, is OPEN (owner). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. <em>(contract)</em> (spec §42.1, §48.1, §70.1 item 6, §73.1 item 5, §80; whitepaper §12)</p>
 <p><strong>R9.15</strong> Everything the reserve pays out, over any sequence of operations, is at most its allocation, 10% of supply. <em>(contract)</em> (whitepaper A22, A26; <code>UnbLaunch.reserve_outflow_le_allocation</code>, <code>UnbLaunch.reserve_rewards_le_reserve</code>)</p>
 <p><strong>R9.16</strong> The reserve has no time limit. It ends when it is spent. It pays no onboarding, and there is none to pay (R9.17). Real UNB is never handed out free, in the pilot or after it (R11.4). (spec §42.1, §70.1 items 1 and 6; whitepaper Annex E)</p>
 <h3 id="97-onboarding-retired">9.7 Onboarding (retired)</h3>
@@ -892,7 +892,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.28a</strong> A trade tax of 4% on UNB trades is PROPOSED. It goes to Unbrowse, to fund the company. Whether it is the fee of R9.28 or on top of it is OPEN (owner). (spec §68.2 item 6)</p>
 <p><em>Informative.</em> Buying <code>k</code> bonds of <code>N</code> UNB at once from a pool holding <code>x</code> UNB and <code>y</code> USDC costs more than <code>y·kN/(x − kN)</code>, however the purchase is split, while nobody else trades in between (<code>UnbLaunch.accepted_ge_bound</code>, <code>UnbLaunch.sybil_bonds_cost</code>, <code>UnbLaunch.split_buys_cost</code>).</p>
 <h3 id="910-the-burn">9.10 The burn</h3>
-<p><strong>R9.29</strong> UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every bounty release (R8.9); a dibs stake whose poster let a report's window pass (R8.28); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. <em>(contract)</em> (spec §41.1, §42.1, §47.1, §73.1 items 6 to 8, §73.5, §80; <code>UnbLaunch.lrun_burned</code>)</p>
+<p><strong>R9.29</strong> UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every bounty release (R8.9); a bounty stake whose poster let a report's window pass (R8.28); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. <em>(contract)</em> (spec §41.1, §42.1, §47.1, §73.1 items 6 to 8, §73.5, §80; <code>UnbLaunch.lrun_burned</code>)</p>
 <p><strong>R9.30</strong> Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support. (spec §41.1; whitepaper §12; <code>Unb.wash_never_free</code>)</p>
 <h2 id="10-what-no-version-may-change">10. What no version may change</h2>
 <p>This chapter is the constitution: a permanent list, which no deployment of Unbrowse may change, and the redeploy-only parameters, which change only with a new deployment. It also states what the protocol does not have: owners, votes and price feeds.</p>
@@ -904,7 +904,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R10.5</strong> The website whose API a route calls has a share of every detail fee, held in escrow until it claims. <em>(contract)</em> (whitepaper §7)</p>
 <p><strong>R10.6</strong> Stake never decides which entry is picked or what a node is paid for serving. Bond a wallet assigns to a route earns a share of that route's pool (R6.26), paid by the contract, and nothing else. <em>(contract)</em> <em>(client)</em> (whitepaper §7; spec §30.2, §33.2, §71; <code>Unb.pick_ignores_stake</code>, <code>UnbPool.line_pays_wallet_at_most_contrib</code>)</p>
 <p><strong>R10.7</strong> Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after 3 months, the second tranche after 6 months, never by paid volume. <em>(contract)</em> (whitepaper §7; spec §38.4, §68.2; <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code>)</p>
-<p><strong>R10.8</strong> Retired (owner, 2 November 2026; spec §80): the reserve's builders part moved only to indexers. There is no builders part: bounties are dibs stakes holders post (R8.1). <code>UnbLaunch.builders_never_to_pool</code> is history.</p>
+<p><strong>R10.8</strong> Retired (owner, 2 November 2026; spec §80): the reserve's builders part moved only to indexers. There is no builders part: bounties are stakes holders post (R8.1). <code>UnbLaunch.builders_never_to_pool</code> is history.</p>
 <p><strong>R10.9</strong> The rewards reserve never matches earnings, and it pays no bounty (spec §80). <em>(contract)</em> (whitepaper §7; spec §42.1, §80)</p>
 <p><strong>R10.10</strong> Only a fraud proof forfeits a bond or any part of it (R6.16, R6.31), and a vote may only release what a proof froze (R6.34). What is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). <em>(contract)</em> (whitepaper §7; spec §33.2, §73.1 item 6, §73.5 item 6; <code>UnbVerify.fraud_burn_conserves</code>, <code>UnbVerify.vote_never_convicts</code>)</p>
 <h3 id="102-redeploy-only-parameters">10.2 Redeploy-only parameters</h3>
@@ -950,7 +950,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="111-phases">11.1 Phases</h3>
 <p><strong>R11.1</strong> The network starts in four phases, in this order: the token (done); the closed pilot; the opening; the handover. No phase after the token starts before the one before it has run with real work. (spec §38.4, §50.1, §70.1 item 1)</p>
 <p><strong>R11.2</strong> Removed (owner, 28 October 2026). It described a product outside the protocol.</p>
-<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, dibs bounties and their release by the poster's own call (R8.26), site escrow, reports and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
+<p><strong>R11.3</strong> The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, bonds, bounties and their release by the poster's own call (R8.26), site escrow, reports and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. (spec §38.4, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.4</strong> The pilot is closed and unannounced. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, OPEN (owner). Real UNB is not handed out free. (spec §38.4, §70.1 item 1; whitepaper Annex E)</p>
 <p><strong>R11.5</strong> UNB was minted once at genesis (R9.1), before the pilot. The network opens only when all three gates of R11.8 hold, not on a date. The Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share. (spec §50.1, §70.1 item 1; whitepaper §18)</p>
 <p><strong>R11.6</strong> Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock; the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse. (whitepaper §17; spec §65.5, §68.2, §70.1 items 1 and 9, §70.4)</p>
@@ -963,7 +963,7 @@ a { color: var(--accent); text-decoration: none; }
 <li>(c) the pilot measures of R11.10 reported, at least the first four.</li>
 </ul>
 <p>The token launched before (a) and (b) held. That MUST be disclosed as a risk; both stay gates before the opening. (spec §70.1 item 1)</p>
-<p><strong>R11.9</strong> The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, dibs bounties and their burn on silence (R8.28), the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of any UNB the reserve still distributes, the public description of UNB's value (spec §67), the token's launch before the gates, and automatic bot-challenge passing. (spec §48.3, §70.1 items 1 and 6; whitepaper §17, §18)</p>
+<p><strong>R11.9</strong> The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, bounties and their burn on silence (R8.28), the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of any UNB the reserve still distributes, the public description of UNB's value (spec §67), the token's launch before the gates, and automatic bot-challenge passing. (spec §48.3, §70.1 items 1 and 6; whitepaper §17, §18)</p>
 <h3 id="113-pilot-measures">11.3 Pilot measures</h3>
 <p><strong>R11.10</strong> The pilot measures, and reports: <em>(client)</em> (spec §47.4, §50.1, §51.3)</p>
 <ul>
@@ -981,7 +981,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R11.12</strong> Early on, one operator, the founder included, MAY list and serve most routes, and early reports come from payers with short records. Both MUST be disclosed. (spec §48.1; whitepaper §17)</p>
 <p><strong>R11.13</strong> The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such: (spec §48.3, §50.3, §55.1, §70.1 item 9, §80 item I; whitepaper §12, §17)</p>
 <ul>
-<li>holder, in its own wallet, of dibs stakes that may sit across many routes (for example, for the most-used sites), posted and released on the same terms as anyone's (R8.12); there is no founder bounty path and no reserve bounty pool;</li>
+<li>holder, in its own wallet, of bounty stakes that may sit across many routes (for example, for the most-used sites), posted and released on the same terms as anyone's (R8.12); there is no founder bounty path and no reserve bounty pool;</li>
 <li>holder of the team line (8%) and the treasury (5% and 10%), all locked at genesis (R9.12), and of up to 7% bought at launch (R9.4a);</li>
 <li>operator of Unbrowse's core infrastructure beside the network: usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route. (spec §70.1 item 9, §76)</li>
 </ul>
@@ -1031,7 +1031,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-10-29</td>
 <td>spec §68.2 item 1, §80</td>
-<td>rewards reserve: locked in the utility contract; posts listing roots (R2.20); it never delegates (R9.14, §73). Since §80 (owner, 2 Nov 2026) it pays no bounty: bounties are dibs stakes any holder posts. Indexer seeding from it is OPEN (owner said dibs bounties replace upfront sponsorship); its remaining job, or its removal, is OPEN (owner)</td>
+<td>rewards reserve: locked in the utility contract; posts listing roots (R2.20); it never delegates (R9.14, §73). Since §80 (owner, 2 Nov 2026) it pays no bounty: bounties are stakes any holder posts. Indexer seeding from it is OPEN (owner said bounties replace upfront sponsorship); its remaining job, or its removal, is OPEN (owner)</td>
 </tr>
 <tr>
 <td><code>allocation.treasury_1</code></td>
@@ -1663,7 +1663,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-11-02</td>
 <td>spec §80 item C</td>
-<td>share of a dibs stake credited to the builder on release, filling its bond first; the rest stays staked on the route in the poster's name. Owner decision, 2 Nov 2026 (0.2 was the other option). A release after a route failure pays the next builder this share of the remaining stake (R8.5)</td>
+<td>share of a bounty stake credited to the builder on release, filling its bond first; the rest stays staked on the route in the poster's name. Owner decision, 2 Nov 2026 (0.2 was the other option). A release after a route failure pays the next builder this share of the remaining stake (R8.5)</td>
 </tr>
 <tr>
 <td><code>bounty.burn</code></td>
@@ -1671,7 +1671,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-11-02</td>
 <td>spec §42, §80 item C</td>
-<td>share of the dibs stake burned on release, taken from the builder's part (builder nets 40%). Owner decision, 2 Nov 2026</td>
+<td>share of the bounty stake burned on release, taken from the builder's part (builder nets 40%). Owner decision, 2 Nov 2026</td>
 </tr>
 <tr>
 <td><code>bounty.platform</code></td>
@@ -1679,7 +1679,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-11-02</td>
 <td>spec §42, §80 item C</td>
-<td>share of the dibs stake paid to the platform on release, taken from the builder's part (builder nets 40%). Owner decision, 2 Nov 2026</td>
+<td>share of the bounty stake paid to the platform on release, taken from the builder's part (builder nets 40%). Owner decision, 2 Nov 2026</td>
 </tr>
 <tr>
 <td><code>bounty.minimum</code></td>
@@ -1687,7 +1687,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-11-02</td>
 <td>spec §42.3, §80 item A</td>
-<td>minimum dibs stake, and the unit dibs stakes are posted in (any multiple of this); no posting fee, no deposit. Owner decision, 2 Nov 2026</td>
+<td>minimum bounty stake, and the unit bounty stakes are posted in (any multiple of this); no posting fee, no deposit. Owner decision, 2 Nov 2026</td>
 </tr>
 <tr>
 <td><code>bounty.respond_window</code></td>
@@ -1695,7 +1695,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-11-02</td>
 <td>spec §80 item E, §84 item C</td>
-<td>epochs a poster has after a report to release it by its own named counting call (R8.26) or decline it (free, public, one call for every live report on the stake); silence past the window on a live report filed before any withdrawal request burns its whole dibs stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026; batch decline and the withdrawal carve-out, owner 3 Nov 2026</td>
+<td>epochs a poster has after a report to release it by its own named counting call (R8.26) or decline it (free, public, one call for every live report on the stake); silence past the window on a live report filed before any withdrawal request burns its whole bounty stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026; batch decline and the withdrawal carve-out, owner 3 Nov 2026</td>
 </tr>
 <tr>
 <td><code>fraud.reporter_share</code></td>
@@ -2115,7 +2115,7 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>fees.smallest_unit</code></td>
-<td><code>Unb.dibs_dust_line_never_counts</code></td>
+<td><code>Unb.bounty_dust_line_never_counts</code></td>
 </tr>
 <tr>
 <td><code>refund.min_lines</code></td>
@@ -2171,19 +2171,19 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>bounty.builder_share</code></td>
-<td><code>Unb.dibs_shares_cover</code>, <code>Unb.dibs_self_dealing_loses</code>, <code>Unb.dibs_rerelease_conserves</code>, <code>Unb.dibs_needs_named_call</code>, <code>Unb.dibs_unnamed_call_releases_nothing</code>, <code>Unb.dibs_one_line_one_stake</code>, <code>Unb.dibs_declined_never_released</code>, <code>Unb.dibs_reopened_pair_never_repaid</code>, <code>Unb.dibs_prereopen_void</code></td>
+<td><code>Unb.bounty_shares_cover</code>, <code>Unb.bounty_self_dealing_loses</code>, <code>Unb.bounty_rerelease_conserves</code>, <code>Unb.bounty_needs_named_call</code>, <code>Unb.bounty_unnamed_call_releases_nothing</code>, <code>Unb.bounty_one_line_one_stake</code>, <code>Unb.bounty_declined_never_released</code>, <code>Unb.bounty_reopened_pair_never_repaid</code>, <code>Unb.bounty_prereopen_void</code></td>
 </tr>
 <tr>
 <td><code>bounty.burn</code></td>
-<td><code>Unb.dibs_self_dealing_loses</code></td>
+<td><code>Unb.bounty_self_dealing_loses</code></td>
 </tr>
 <tr>
 <td><code>bounty.platform</code></td>
-<td><code>Unb.dibs_self_dealing_loses</code></td>
+<td><code>Unb.bounty_self_dealing_loses</code></td>
 </tr>
 <tr>
 <td><code>bounty.respond_window</code></td>
-<td><code>Unb.dibs_only_silence_burns</code>, <code>Unb.dibs_batch_decline_clears</code>, <code>Unb.dibs_late_report_never_burns</code></td>
+<td><code>Unb.bounty_only_silence_burns</code>, <code>Unb.bounty_batch_decline_clears</code>, <code>Unb.bounty_late_report_never_burns</code></td>
 </tr>
 <tr>
 <td><code>fraud.reporter_share</code></td>
@@ -2331,7 +2331,7 @@ a { color: var(--accent); text-decoration: none; }
 <li>The trade tax's relation to the pool fee; Unbrowse's own liquidity (<code>pool.own_lp</code>); the reserve-derived caps (spec §68.3, §68.4).</li>
 </ul>
 <h3 id="c6-retired-capability-bounties">C.6 Retired: capability bounties</h3>
-<p>Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the dibs design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.</p>
+<p>Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the bounty design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.</p>
 <h2 id="annex-d-documents">Annex D. Documents</h2>
 <p><em>Informative.</em> These explain this specification; none of them is a source of rules (R0.1).</p>
 <ul>

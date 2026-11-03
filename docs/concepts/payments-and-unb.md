@@ -14,7 +14,7 @@
 | Job | Currency | Why |
 | --- | --- | --- |
 | **Using the map** (fetching routes, calling skills, paying gas on Arc) | **USDC** (dollars) | Builders and websites earn predictable dollar income, and callers never pay a volatile token swap fee on every API call. |
-| **Securing & growing the map** (route bonds, verifier stakes, dibs bounties, 5% fee burn) | **UNB** (fixed supply `1B`) | A dollar cannot link a verifier's capital across routes to the integrity of the whole commons, and a dibs bounty has to become route stake when it pays out, which a dollar balance can't be. |
+| **Securing & growing the map** (route bonds, verifier stakes, bounties, 5% fee burn) | **UNB** (fixed supply `1B`) | A dollar cannot link a verifier's capital across routes to the integrity of the whole commons, and a bounty has to become route stake when it pays out, which a dollar balance can't be. |
 
 ---
 
@@ -83,7 +83,7 @@ A slow site, downtime, or a broken selector **never** slashes your bond — it s
 
 ## Bounties
 
-A bounty is a **dibs stake**: anyone holding UNB locks UNB on a route that doesn't exist yet, for an intent such as "index facebook" (any multiple of {{bounty.minimum}}). There is no posting fee and no deposit; the locked UNB is the cost. Dibs never expire, and there is no swap and no price feed.
+A bounty is a **bounty stake**: anyone holding UNB locks UNB on a route that doesn't exist yet, for an intent such as "index facebook" (any multiple of {{bounty.minimum}}). There is no posting fee and no deposit; the locked UNB is the cost. Bounty never expire, and there is no swap and no price feed.
 
 * **No judge.** A builder *reports* its route against the bounty. The stake releases only on the poster's **own passed paid call** to the entry, paying at least the route's fee, whose **signed line names the stake and the report**. That one call is the release: signed by the key that makes it (the poster's wallet or an agent key it granted), with no separate approval step. A call that names no stake releases nothing, and a declined report can never be named. Nobody else's calls count, so faking calls gains nothing.
 * **On release:** `bounty.builder_share` of the stake (**50%**) goes to the builder, filling its bond first. Out of that part, **5%** of the stake is burned and **5%** goes to the platform, so the builder nets **40%**. The rest **stays staked on the route in the poster's name** in `RouteStakes` and earns from the route's pool like any stake.
@@ -93,7 +93,7 @@ A bounty is a **dibs stake**: anyone holding UNB locks UNB on a route that doesn
 * **A verified builder's later fraud** costs the builder its bond and vesting bounty UNB; the poster's stake on the route does not burn.
 * **Self-dealing never pays:** a poster that builds and verifies its own bounty only moves its own UNB and loses the burn and platform shares. There is no reserve pool, match or top-up to drain.
 
-There is no protocol or reserve bounty pool. The founder posts dibs from its own UNB (for example on the most-used sites) on the same terms as anyone, and its wallet may hold dibs stakes across many routes; that is disclosed.
+There is no protocol or reserve bounty pool. The founder posts bounty from its own UNB (for example on the most-used sites) on the same terms as anyone, and its wallet may hold bounty stakes across many routes; that is disclosed.
 
 ---
 
@@ -103,7 +103,7 @@ Because there are no subjective star ratings in Unbrowse, **UNB is the vouching 
 
 ```mermaid
 flowchart LR
-  M["1. A holder stakes dibs on a missing site<br/>the builder whose route the poster verifies is paid"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
+  M["1. A holder stakes a bounty on a missing site<br/>the builder whose route the poster verifies is paid"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
   V --> C["3. Agents call it in USDC<br/>38.5% to author · 16.5% to staked verifiers"]
   C --> L["4. Claims lock more UNB<br/>50% of unbonded fees buy UNB into bonds"]
   L --> B["5. 5% buys & burns UNB<br/>supply shrinks while the index grows"]
