@@ -1,25 +1,29 @@
-# X article, 3 November 2026: Make money while your agent browses the internet
+# X article, 3 November 2026: Unbrowse: Get Paid While Your Agent Browses
 
-Companion piece to Part 1 (`../x-article-2026-11-01/`, why the map is peer to peer) and Part 2 (`../x-article-2026-11-01-part-2/`, how strangers keep the map honest). This article tells the earner story: how a developer's node turns the browsing its agent already does into route listings, verifier checks, skills and bounty claims, with $0 up front and 0 gas to list.
+Written using the structural blueprint of the viral Feb 4 post (*Unbrowse: 100x Faster Than Browser Automation*).
 
-- **`article.md`**: the article, in X-safe markdown.
-- **`diagrams/`**: the cover and 4 diagrams (browsing-to-earning loop, four ways a node earns, gas and bond costs, honest bugs vs provable fraud and wash bounds).
-- **`images/`**: rendered PNGs.
-- **`paste-kit.html`**: the paste kit (`open notes/x-article-2026-11-03-earn/paste-kit.html`).
+## Why the Feb 4 article worked (and how this replicates the pattern)
 
-Rebuild and check:
+1. **One-line accusation hook + concrete verbs:**
+   - *Feb 4:* "Your @openclaw agent is browsing the web like a human. That's the problem. Every time your agent needs to do something on a website — check prices, place a trade, submit a form — it launches Chrome..."
+   - *This article:* "Your agent is mapping the internet for free. That's the problem. Every time your agent needs to do something on a website, check Polymarket odds, search Airbnb, submit a form, it launches Chrome... Then the task ends, and your agent throws that API away."
+2. **The Side-by-Side Receipt (`01-loop.png`):**
+   - *Feb 4:* `Launch Chrome 5s / Load page 3s ... Total 12s` vs `GET /api/markets/election — 200ms`, then scaled 10×.
+   - *This article:* 1,000 isolated agents learning `GET /api/markets/election` (`$126.00 burned / $0.00 earned`) vs your agent learning it once (`$0.126`) and the next 999 agents fetching your route in 67ms and paying you in USDC.
+3. **"It's Not Just Reading" → "It's Not Just One Route":**
+   - Expands from a single `GET` call to `POST` actions, multi-step workflow skills (90% in USDC), and missing-site bounties (40% + 50% in UNB).
+4. **3-Step Verb Mechanism ("How Unbrowse Works"):**
+   - **1. Capture → 2. Publish → 3. Earn**, closed with a three-beat cadence: *One browse session. Permanent route income. No crawler to run.*
+5. **The 6-Row Comparison Table ("The Numbers", `03-gas-and-bond.png`):**
+   - Contrasts **Isolated Browser Agent** vs **Your Agent on Unbrowse** across discovery cost, upfront bond (`0 UNB`), listing gas (`0 gas`), sign-in (`None`, 12-word wallet), fee share (`38.5%–60%` / `90%`), and gasless claiming (`$0 gas` via payer backstop).
+6. **"Skills That Compound" → "Routes That Compound":**
+   - Concrete named examples (Polymarket, Airbnb) + how half of every payout stakes on the routes it came from so your agent's own daily traffic earns the 16.5% verifier pool.
+7. **The 4-Step Absurdity Close ("The Bigger Picture") + 3-line Open Source install:**
+   - Contrasts Scraper APIs, Cloud Browsers, and Isolated Local Agents (the 4-step waste list) before closing with `npm install -g unbrowse`.
+
+## Rebuild and check
 
 ```
 node ~/.claude/skills/x-article/scripts/build.mjs notes/x-article-2026-11-03-earn
 node ~/.claude/skills/x-article/scripts/check-kit.mjs notes/x-article-2026-11-03-earn
 ```
-
-## Spec rules reflected
-
-- **Node joins on its own 12-word Arc wallet, no sign-in needed:** spec §86, R1.35.
-- **Bond is stake only, starting at 0 UNB with no floor or opening price; 50% of every USDC payout is staked on the routes it came from:** spec §85, R6.8, R6.9, R6.24.
-- **0 gas to list (`showAndClaim`, hourly reserve root poster) and payer backstop claim for gasless earners:** spec §76, §76.2 item 9, R2.20, R3.22.
-- **No relayer and no pay on fetch:** spec §79.
-- **Route split (55 / 30 / 5 / 5 / 5, with 70 / 30 entry-to-pool) and skill split (90 / 5 / 5):** R4.1, R4.9, R6.25.
-- **Bounties as UNB stakes (40% to builder's bond on the route, 5% burned, 5% platform, 50% kept staked on the route in the poster's name; released by the poster's own named paid call):** spec §80, §84, R8.1–R8.31.
-- **Provable fraud (equivocation, ZK credential leak, mislabelled website skill) and wash-trading bounds (`Unb.wash_never_free`):** spec §73.7, §76.2 item 7, R6.15, `formal/UnbEconomy.lean`.
