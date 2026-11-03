@@ -8,7 +8,11 @@
 
 **R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked *(client)* binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked *(contract)* is enforced on-chain.
 
+<<<<<<< HEAD
 **R0.3** Parameters are named by key, for example `bond.withheld_share`. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: *constant* (fixed in the immutable contracts; a change is a new deployment), *launch* (set for launch; the pilot may tune it), *proposed* (to be fixed before launch), *open* (not set; the owner decides) and *client* (a client or index-node default).
+=======
+**R0.3** Parameters are named by key, for example `bond.alpha`. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: *constant* (fixed in the immutable contracts; a change is a new deployment), *launch* (set for launch; the pilot may tune it), *proposed* (to be fixed before launch), *open* (not set; the owner decides) and *client* (a client or index-node default).
+>>>>>>> origin/staging
 
 **R0.4** Rule identifiers `R<chapter>.<n>` are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (`notes/unb-spec.md`) until each becomes an Unbrowse Improvement Proposal.
 
@@ -517,8 +521,19 @@ This chapter fixes what a payer's report of a use counts for, how reports become
 
 | Symbol | Meaning |
 |---|---|
+<<<<<<< HEAD
 | `S_a` | Wallet `a`'s bond, in UNB: its stake on every route, own and delegated (R6.30), cooling stake included, `S_a = Σ_r σ_{a,r}`. It starts at zero. |
 | `σ_{a,r}` | Stake wallet `a` has on route `r`, in UNB (R6.24). |
+=======
+| `B_t` | The bond price at the close of epoch `t`, in UNB. |
+| `α` | The reaction parameter, 0.125. |
+| `n_t`, `f_t` | Bonds posted in epoch `t`; fraud proofs accepted in epoch `t`. |
+| `J_t` | Join pressure: `J_t = n_t + w_f·f_t`, with `w_f` = 10. |
+| `J̄_t` | Mean of `J` over the last 30 epochs, at least 20. |
+| `S_a` | How much of wallet `a`'s bond is filled, in UNB, own and delegated (R6.30), from zero up to its base price `B_a`, or beyond it by top-up (R6.23) or delegation. |
+| `B_a` | Wallet `a`'s base price (R6.10): the lowest bond price since it joined. |
+| `σ_{a,r}` | Stake wallet `a` has assigned to route `r`, in UNB, out of its filled bond (R6.24). |
+>>>>>>> origin/staging
 | `Σ_r` | Counted stake on route `r`: the stake of the wallets that verify it, past the warm-up (R6.27). |
 | `κ_a` | Wallet `a`'s commission: the share of its pool earnings it keeps from its delegators (R6.30). |
 | `K_a` | Wallet `a`'s capacity: detail fees a day its entries may take, in USDC. |
@@ -534,15 +549,25 @@ This chapter fixes what a payer's report of a use counts for, how reports become
 
 ### 6.2 The price rule (retired)
 
+<<<<<<< HEAD
 **R6.4** Retired (owner, 2 November 2026; spec §85): the bond price `B_t`, its opening price (`bond.open`), its floor (`bond.floor`), the join-rate rule with its reaction parameter (`bond.alpha`), daily fall limit (`bond.max_daily_fall`), join window (`bond.join_window`) and minimum mean joins (`bond.min_mean_joins`). There is no bond price. `UnbLaunch.bondNext_mono`, `UnbLaunch.closePrice_ge_floor`, `UnbLaunch.closePrice_fall_le`, `UnbLaunch.bondNext_fall_le_alpha` and `UnbLaunch.closePrice_eq_formula` are kept as history.
 
 **R6.5** Retired (owner, 2 November 2026; spec §85): the price a join paid within an epoch. Nothing is paid to join. `UnbLaunch.joinPrice_ge_floor`, `UnbLaunch.joinPrice_ge_open`, `UnbLaunch.joinPrice_mono_joins` and `UnbLaunch.joinPrice_mono_frauds` are kept as history.
+=======
+**R6.4** The bond price is competitive: it has no fixed opening price or floor (`bond.open`, `bond.floor` and `bond.resize` retired). At the close of each epoch the price is `B_t = B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t)`, falling at most 12.5% below `B_{t−1}` in one epoch: `B_t ≥ B_{t−1}·(1 − φ)` with `φ` = 12.5%. *(contract)* (spec §33.2, §48.1, §49.1; whitepaper A18; `UnbLaunch.closePrice_fall_le`, `UnbLaunch.bondNext_fall_le_alpha`, `UnbLaunch.closePrice_eq_formula`)
+
+**R6.5** Within an epoch, each join pays the formula of R6.4 evaluated with `n` = joins so far in the epoch and `f` = frauds proven so far, and never less than the epoch's opening price `B_{t−1}`. More joins or more frauds in the epoch never lower the price a join pays. *(contract)* (spec §33.2; whitepaper §9, A18; `UnbLaunch.joinPrice_ge_open`, `UnbLaunch.joinPrice_mono_joins`, `UnbLaunch.joinPrice_mono_frauds`, `UnbLaunch.bondNext_mono`)
+>>>>>>> origin/staging
 
 **R6.6** Retired (owner, 2 November 2026; spec §85): each fraud proof counted as `bond.fraud_weight` joins in the join pressure. A fraud proof still forfeits the fraudster's bond (R6.16). `Unb.fraud_raises_pressure` and `UnbLaunch.closePrice_mono_frauds` are kept as history.
 
 **R6.7** Retired (owner, 2 November 2026; spec §85): the integer computation of the price rule.
 
+<<<<<<< HEAD
 **R6.20** Retired (owner, 2 November 2026; spec §85): whether to re-size the opening price and floor (`bond.resize`). The bond has no size to set.
+=======
+**R6.20** Retired (owner, 2 November 2026): the opening price and the floor were sized for seat capture. With no seats the bond is competitive and has no fixed size (`bond.open`, `bond.floor` and `bond.resize` retired); R6.4 stands without a fixed floor or opening price. (spec §51.1 item 4, §51.3)
+>>>>>>> origin/staging
 
 ### 6.3 Filling the bond
 
@@ -1161,8 +1186,18 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `ranking.link_hops` | 2 | proposed | 2026-10-27 | spec §47.1 | switch evidence counts only from payers not linked to the challenger's contributor within this many hops of the payment graph |
 | `ranking.link_recall_min` | 50% | proposed | 2026-10-27 | spec §47.1 | if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks |
 | `ranking.evidence_cap` | not set | open | 2026-10-27 | spec A8 | cap on an entry's weighted uses in its pass rate (the simulation used 10) |
+<<<<<<< HEAD
 | `bond.withheld_share` | 50% | constant | 2026-10-26 | spec §38.3, §85 | share of each USDC claim of a listing wallet withheld, swapped for UNB and staked on the claim's routes (R6.8, R6.9). Since §85 (owner, 2 Nov 2026) the bond is stake only, from zero, with no price or target, so withholding applies to every claim. The priced bond's bond.open, bond.floor, bond.alpha, bond.max_daily_fall, bond.join_window, bond.min_mean_joins, bond.fraud_weight and bond.resize are retired |
 | `bond.per_wallet` | 1 | constant | 2026-10-24 | spec §33, §85 | bonds per wallet, covering all its keys and nodes; the bond is the UNB the wallet has staked on routes, starting at 0 (§85) |
+=======
+| `bond.alpha` | 0.125 | launch | 2026-10-24 | spec §33.2 | α: price reaction to the join rate |
+| `bond.max_daily_fall` | 12.5% | launch | 2026-10-24 | spec §33.2 | most the bond price can fall in one epoch |
+| `bond.join_window` | 30 epochs | launch | 2026-10-24 | spec §33.2 | epochs in the mean join rate J̄ |
+| `bond.min_mean_joins` | 20 | launch | 2026-10-24 | spec §33.2 | J̄ is at least this many joins an epoch |
+| `bond.fraud_weight` | 10 | launch | 2026-10-24 | spec A18 | each proven fraud counts as this many joins |
+| `bond.withheld_share` | 50% | constant | 2026-10-26 | spec §38.3 | share of each USDC claim withheld into the bond while short |
+| `bond.per_wallet` | 1 | constant | 2026-10-24 | spec §33 | bonds per wallet, covering all its keys and nodes |
+>>>>>>> origin/staging
 | `route_pool.entry_share` | 70% | proposed | 2026-10-31 | spec §71.1 item 3 | share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25) |
 | `route_pool.check_every` | 4 epochs | proposed | 2026-10-31 | spec §73.1 item 3 | a wallet's stake on a route counts while, within this many epochs, its live entry there served a claimed passed line or it paid a claimed passed check on the route (R6.27) |
 | `claims.vest` | 14 epochs | proposed | 2026-10-24 | spec §33.2 | claims vest after this many epochs; vested earnings are never clawed back |
@@ -1260,8 +1295,15 @@ Parameters and the Lean definitions and theorems in `formal/` that use them.
 | `refund.max_fail_rate` | `UnbLaunch.fail_backstop_whatever_estimate`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.over_cap_failure_pays_in_full` |
 | `ranking.switch_margin` | `UnbLaunch.passes_never_lose_switch` |
 | `ranking.prior_a` | `UnbLaunch.shrunkRate_mono` |
+<<<<<<< HEAD
 | `bond.withheld_share` | `Unb.withhold_pays_at_least_half`, `UnbPool.stake_withhold_pays_half`, `UnbPool.stake_fill_is_halves` |
 | `bond.per_wallet` | `UnbPool.fresh_bond_zero`, `UnbPool.stake_bond_forfeit` |
+=======
+| `bond.alpha` | `UnbLaunch.bondNext_fall_le_alpha` |
+| `bond.max_daily_fall` | `UnbLaunch.closePrice_fall_le` |
+| `bond.fraud_weight` | `UnbLaunch.closePrice_mono_frauds` |
+| `bond.withheld_share` | `Unb.withhold_pays_at_least_half` |
+>>>>>>> origin/staging
 | `route_pool.entry_share` | `UnbPool.pool_split_conserves`, `UnbPool.entry_share_at_least` |
 | `route_pool.check_every` | `UnbVerify.lapsed_earns_nothing` |
 | `liveness.penalty_cap` | `UnbLaunch.penalty`, `UnbLaunch.penalty_le`, `UnbLaunch.downEpochs`, `UnbLaunch.down_month` |

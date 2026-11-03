@@ -22,7 +22,11 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
+<<<<<<< HEAD
 <p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.withheld_share</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
+=======
+<p><strong>R0.3</strong> Parameters are named by key, for example <code>bond.alpha</code>. Annex A lists every parameter with its value, status, date and the decision it came from. Status is one of: <em>constant</em> (fixed in the immutable contracts; a change is a new deployment), <em>launch</em> (set for launch; the pilot may tune it), <em>proposed</em> (to be fixed before launch), <em>open</em> (not set; the owner decides) and <em>client</em> (a client or index-node default).</p>
+>>>>>>> origin/staging
 <p><strong>R0.4</strong> Rule identifiers <code>R&lt;chapter&gt;.&lt;n&gt;</code> are stable. A rule that is removed keeps its identifier, marked removed. Decisions are cited by spec section (<code>notes/unb-spec.md</code>) until each becomes an Unbrowse Improvement Proposal.</p>
 <p><strong>R0.5</strong> Text under a heading or paragraph marked <em>Informative</em> explains; it adds no rule.</p>
 <p><strong>R0.6</strong> Amounts: payments, prices, deposits, claims, capacity and gas are in USDC, counted in its smallest unit ($0.000001). Bonds, bounty payouts and burns are in UNB; a forfeit takes the bond in UNB and vesting claims in USDC. No rule converts between them, and no rule reads a price feed.</p>
@@ -464,6 +468,29 @@ a { color: var(--accent); text-decoration: none; }
 </thead>
 <tbody>
 <tr>
+<<<<<<< HEAD
+=======
+<td><code>B_t</code></td>
+<td>The bond price at the close of epoch <code>t</code>, in UNB.</td>
+</tr>
+<tr>
+<td><code>α</code></td>
+<td>The reaction parameter, 0.125.</td>
+</tr>
+<tr>
+<td><code>n_t</code>, <code>f_t</code></td>
+<td>Bonds posted in epoch <code>t</code>; fraud proofs accepted in epoch <code>t</code>.</td>
+</tr>
+<tr>
+<td><code>J_t</code></td>
+<td>Join pressure: <code>J_t = n_t + w_f·f_t</code>, with <code>w_f</code> = 10.</td>
+</tr>
+<tr>
+<td><code>J̄_t</code></td>
+<td>Mean of <code>J</code> over the last 30 epochs, at least 20.</td>
+</tr>
+<tr>
+>>>>>>> origin/staging
 <td><code>S_a</code></td>
 <td>Wallet <code>a</code>'s bond, in UNB: its stake on every route, own and delegated (R6.30), cooling stake included, <code>S_a = Σ_r σ_{a,r}</code>. It starts at zero.</td>
 </tr>
@@ -490,6 +517,7 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <h3 id="61-one-bond-per-wallet">6.1 One bond per wallet</h3>
+<<<<<<< HEAD
 <p><strong>R6.1</strong> A wallet that lists routes or skills has 1 refundable entry bond, which starts at zero (R6.8). It covers every agent key and node under the wallet, every entry they list and the serving of those entries. A wallet that only calls routes, and a website receiving its share or execute price, bond nothing. A host or seeder that serves only other wallets' entries needs no bond (R7.3). <em>(contract)</em> (spec §33.2, §38.3, §51.1 item 4, §85; whitepaper §9)</p>
 <p><strong>R6.2</strong> The bond is a number of UNB, held in the Settlement contract's <code>RouteStakes</code> keyed by the wallet's ERC-8004 <code>agentId</code>. No rule converts it to or from dollars, and no rule reads a price feed or a time-weighted price for it. Nothing is scaled after a price fall. <em>(contract)</em> (spec §48.1, superseding §47.3; R0.6)</p>
 <p><strong>R6.3</strong> Per-route listing and holding pledges do not exist. A wallet's one bond is its stake across routes (R6.24) and stands behind all its entries. It has no part that is not staked on a route. <em>(contract)</em> (spec §33.1, §33.4, §71, §85; <code>UnbPool.stake_bond_forfeit</code>)</p>
@@ -520,6 +548,27 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R6.22</strong> Retired by spec §71 (31 October 2026): the bond target <code>T_a</code>, which grew with a wallet's share of clean fees (spec §57 to §59). Withholding then filled only to the base price, itself retired by spec §85 (R6.10); stake earns from route pools instead (R6.24 to R6.27). <code>formal/UnbShare.lean</code> keeps its theorems as history.</p>
 <p><strong>R6.23</strong> A top-up is the wallet's own <code>stakeOn</code> write (R6.24), sent by the wallet itself (spec §79), naming the route the UNB is staked on; the UNB for it MAY come from any address. Once staked, the UNB is the wallet's: it counts in <code>S_a</code> like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unstaking (R6.24) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. <em>(contract)</em> (spec §60, §85; <code>UnbShare.backer_part_forfeited</code>, <code>Unb.capacity_ignores_stake</code>)</p>
 <p><em>Informative.</em> Backed stake does what any stake does: it is the wallet's stake on the route it names, and earns from that route's pool for the wallet, never for the backer (R6.26). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record. One that wants a share of the wallet's pool earnings delegates instead (R6.30). Stake buys no picks (R5.21). Because a top-up needs the wallet's signature, nobody can stake on another wallet's behalf unasked.</p>
+=======
+<p><strong>R6.1</strong> A wallet that lists routes or skills has 1 refundable entry bond. It covers every agent key and node under the wallet, every entry they list and the serving of those entries. A wallet that only calls routes, and a website receiving its share or execute price, bond nothing. A host or seeder that serves only other wallets' entries needs no bond (R7.3). <em>(contract)</em> (spec §33.2, §38.3, §51.1 item 4; whitepaper §9)</p>
+<p><strong>R6.2</strong> The bond is a number of UNB, held in the Settlement contract keyed by the wallet's ERC-8004 <code>agentId</code>. No rule converts it to or from dollars, and no rule reads a price feed or a time-weighted price for it. Nothing is scaled after a price fall. <em>(contract)</em> (spec §48.1, superseding §47.3; R0.6)</p>
+<p><strong>R6.3</strong> Per-route listing and holding pledges do not exist. A wallet's one bond stands behind all its entries. The wallet MAY assign parts of that bond to routes to earn from their pools (R6.24); assigned or not, it is one bond. <em>(contract)</em> (spec §33.1, §33.4, §71)</p>
+<h3 id="62-the-price-rule">6.2 The price rule</h3>
+<p><strong>R6.4</strong> The bond price is competitive: it has no fixed opening price or floor (<code>bond.open</code>, <code>bond.floor</code> and <code>bond.resize</code> retired). At the close of each epoch the price is <code>B_t = B_{t−1}·(1 + α·(J_t − J̄_t)/J̄_t)</code>, falling at most 12.5% below <code>B_{t−1}</code> in one epoch: <code>B_t ≥ B_{t−1}·(1 − φ)</code> with <code>φ</code> = 12.5%. <em>(contract)</em> (spec §33.2, §48.1, §49.1; whitepaper A18; <code>UnbLaunch.closePrice_fall_le</code>, <code>UnbLaunch.bondNext_fall_le_alpha</code>, <code>UnbLaunch.closePrice_eq_formula</code>)</p>
+<p><strong>R6.5</strong> Within an epoch, each join pays the formula of R6.4 evaluated with <code>n</code> = joins so far in the epoch and <code>f</code> = frauds proven so far, and never less than the epoch's opening price <code>B_{t−1}</code>. More joins or more frauds in the epoch never lower the price a join pays. <em>(contract)</em> (spec §33.2; whitepaper §9, A18; <code>UnbLaunch.joinPrice_ge_open</code>, <code>UnbLaunch.joinPrice_mono_joins</code>, <code>UnbLaunch.joinPrice_mono_frauds</code>, <code>UnbLaunch.bondNext_mono</code>)</p>
+<p><strong>R6.6</strong> Each fraud proof accepted in an epoch counts as 10 joins in <code>J_t</code>. <em>(contract)</em> (spec §33.2; whitepaper A18; <code>Unb.fraud_raises_pressure</code>, <code>UnbLaunch.closePrice_mono_frauds</code>)</p>
+<p><strong>R6.7</strong> The contract computes the rule in integers, in UNB's smallest unit (UNB decimals: 18), with <code>α</code> and the daily fall as fixed-point constants. With <code>α</code> no greater than the fall limit, the fall clamp never binds and the close is the formula. <em>(contract)</em> (whitepaper A18; <code>UnbLaunch.closePrice_eq_formula</code>)</p>
+<p><strong>R6.20</strong> Retired (owner, 2 November 2026): the opening price and the floor were sized for seat capture. With no seats the bond is competitive and has no fixed size (<code>bond.open</code>, <code>bond.floor</code> and <code>bond.resize</code> retired); R6.4 stands without a fixed floor or opening price. (spec §51.1 item 4, §51.3)</p>
+<p><em>Informative.</em> Organic joins are expected below the minimum mean of 20 a day, so the price falls to the floor and sits there; a wave of joins raises the price for itself (spec §49.1; whitepaper §9, modelled).</p>
+<h3 id="63-paying-the-bond-in">6.3 Paying the bond in</h3>
+<p><strong>R6.8</strong> Listing needs no bond. A wallet posts nothing up front. Its bond fills, in order: (a) from bounty UNB it earns; (b) from 50% of each USDC claim, withheld, swapped for UNB through the pool and locked in the bond. Withholding stops once <code>S_a</code> reaches the wallet's base price <code>B_a</code> (R6.10). Write fees come out of the first claim batch. The wallet MAY top up at any time, with UNB from any address (R6.23). <em>(contract)</em> (spec §38.3, §50.1, §71; whitepaper §9)</p>
+<p><strong>R6.9</strong> For a claim <code>c</code> while the bond is short, the withheld part is <code>w = min(⌊s·c⌋, (B_a − S_a)⁺)</code>, where <code>s</code> = 50%. <code>c − w</code> is paid out. Paid plus withheld equals the claim; at least <code>c − ⌊s·c⌋</code> is paid; nothing is withheld beyond the shortfall; once <code>S_a</code> reaches <code>B_a</code>, claims are paid in full. The shortfall is read in USDC at the quote of the swap that fills it. Withheld UNB stays the wallet's and is released after unbonding (R6.14). <em>(contract)</em> (whitepaper A18; <code>Unb.withhold_conserves</code>, <code>Unb.withhold_pays_at_least_half</code>, <code>Unb.withhold_within_shortfall</code>, <code>Unb.withheld_never_exceeds_claimed</code>, <code>Unb.fill_closed_form</code>, <code>Unb.zero_start_reaches_requirement</code>)</p>
+<p><strong>R6.10</strong> A wallet joins in the epoch its first entry is listed, and its join price is what R6.5 gives a join in that epoch. Its base price <code>B_a</code> starts at the join price, and at each epoch close becomes the lower of <code>B_a</code> and the close price <code>B_t</code>: <code>B_a ← min(B_a, B_t)</code>. A wallet's bond fills to <code>B_a</code> (R6.8). A price rise therefore never raises what an existing wallet must fill, and a fall lowers it. <em>(contract)</em> (spec §58, settling the open item of whitepaper A18; <code>UnbPool.wave_never_raises_base</code>, <code>UnbPool.fall_lowers_fill</code>)</p>
+<p><em>Informative.</em> The join-rate rule prices waves of new identities: spam, fake wallets and fraud. Using the lowest price since joining puts a wave's price on the wallets that join in it. The lower of only the join price and the price now would still charge the first wallets, which joined at the opening price, during a later wave (spec §58.2).</p>
+<p><strong>R6.11</strong> No role needs the bond posted in full: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet short of its bond has at stake only what it has filled, its unvested claims and its withheld UNB; fraud by a wallet never paid has no bond to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. <em>(contract)</em> (spec §38.3, §51.1 item 4)</p>
+<p><strong>R6.22</strong> Retired by spec §71 (31 October 2026): the bond target <code>T_a</code>, which grew with a wallet's share of clean fees (spec §57 to §59). Withholding fills only to the base price (R6.8), and stake earns from route pools instead (R6.24 to R6.27). <code>formal/UnbShare.lean</code> keeps its theorems as history.</p>
+<p><strong>R6.23</strong> A top-up is the wallet's own signed write (R6.18); the UNB for it MAY come from any address. Once posted, the UNB is the wallet's: it counts in <code>S_a</code> like any other stake, a fraud proof forfeits it with the rest of the bond (R6.16), and unbonding (R6.14) releases it to the wallet alone. The contract records no backer. A backer has no claim on the bond, on the wallet's claims or fees, on a pick, on capacity or on any decision, and the contract pays a backer nothing. An arrangement between a backer and a wallet, such as a loan or a share of the wallet's USDC, is private: the protocol neither enforces nor reads it. <em>(contract)</em> (spec §60; <code>UnbShare.backer_part_forfeited</code>, <code>UnbShare.topup_never_raises_withholding</code>, <code>Unb.capacity_ignores_stake</code>)</p>
+<p><em>Informative.</em> Backed stake does what any stake does: it fills the bond, and, assigned to a route, earns from that route's pool for the wallet, never for the backer (R6.26). A backer bears the wallet's fraud risk for no protocol reward, so it has to judge the wallet by its record. One that wants a share of the wallet's pool earnings delegates instead (R6.30). Stake buys no picks (R5.21). Because a top-up needs the wallet's signature, nobody can fill another wallet's bond unasked.</p>
+>>>>>>> origin/staging
 <h3 id="64-capacity">6.4 Capacity</h3>
 <p><strong>R6.12</strong> A wallet's entries take paid detail fees up to <code>K_a = K_0 + γ·V_a</code> a day, with <code>K_0</code> = $2.00 and <code>γ</code> = 0.2. <code>V_a</code> is the wallet's clean fees to date, counted as the contributor share <code>c</code> of the lines its entries served, whatever R6.25 pools: fees from payers that an audit cannot link to the wallet, on lines that passed, counted when they are claimed. A line drops out if it is forfeited by a fraud proof (R6.16) or its payer is later found linked; vesting (R6.14) still holds what the wallet can withdraw. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed. <em>(client)</em> (spec §33.2, §48.1, §63; whitepaper A8, A18; <code>Unb.capacity_monotone</code>)</p>
 <p><strong>R6.13</strong> Capacity reads no price and no stake: a larger bond buys no capacity, and splitting into many wallets buys no more capacity per bond. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route pools (spec §71.3), are OPEN (owner). (spec §33.2, §33.5, §48.1; <code>Unb.capacity_ignores_stake</code>)</p>
@@ -1369,6 +1418,49 @@ a { color: var(--accent); text-decoration: none; }
 <td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 </tr>
 <tr>
+<<<<<<< HEAD
+=======
+<td><code>bond.alpha</code></td>
+<td>0.125</td>
+<td>launch</td>
+<td>2026-10-24</td>
+<td>spec §33.2</td>
+<td>α: price reaction to the join rate</td>
+</tr>
+<tr>
+<td><code>bond.max_daily_fall</code></td>
+<td>12.5%</td>
+<td>launch</td>
+<td>2026-10-24</td>
+<td>spec §33.2</td>
+<td>most the bond price can fall in one epoch</td>
+</tr>
+<tr>
+<td><code>bond.join_window</code></td>
+<td>30 epochs</td>
+<td>launch</td>
+<td>2026-10-24</td>
+<td>spec §33.2</td>
+<td>epochs in the mean join rate J̄</td>
+</tr>
+<tr>
+<td><code>bond.min_mean_joins</code></td>
+<td>20</td>
+<td>launch</td>
+<td>2026-10-24</td>
+<td>spec §33.2</td>
+<td>J̄ is at least this many joins an epoch</td>
+</tr>
+<tr>
+<td><code>bond.fraud_weight</code></td>
+<td>10</td>
+<td>launch</td>
+<td>2026-10-24</td>
+<td>spec A18</td>
+<td>each proven fraud counts as this many joins</td>
+</tr>
+<tr>
+>>>>>>> origin/staging
 <td><code>bond.withheld_share</code></td>
 <td>50%</td>
 <td>constant</td>
@@ -1381,8 +1473,13 @@ a { color: var(--accent); text-decoration: none; }
 <td>1</td>
 <td>constant</td>
 <td>2026-10-24</td>
+<<<<<<< HEAD
 <td>spec §33, §85</td>
 <td>bonds per wallet, covering all its keys and nodes; the bond is the UNB the wallet has staked on routes, starting at 0 (§85)</td>
+=======
+<td>spec §33</td>
+<td>bonds per wallet, covering all its keys and nodes</td>
+>>>>>>> origin/staging
 </tr>
 <tr>
 <td><code>route_pool.entry_share</code></td>
@@ -2061,6 +2158,21 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.shrunkRate_mono</code></td>
 </tr>
 <tr>
+<<<<<<< HEAD
+=======
+<td><code>bond.alpha</code></td>
+<td><code>UnbLaunch.bondNext_fall_le_alpha</code></td>
+</tr>
+<tr>
+<td><code>bond.max_daily_fall</code></td>
+<td><code>UnbLaunch.closePrice_fall_le</code></td>
+</tr>
+<tr>
+<td><code>bond.fraud_weight</code></td>
+<td><code>UnbLaunch.closePrice_mono_frauds</code></td>
+</tr>
+<tr>
+>>>>>>> origin/staging
 <td><code>bond.withheld_share</code></td>
 <td><code>Unb.withhold_pays_at_least_half</code>, <code>UnbPool.stake_withhold_pays_half</code>, <code>UnbPool.stake_fill_is_halves</code></td>
 </tr>
