@@ -1,76 +1,78 @@
 ---
-title: "Unbrowse: Get Paid While Your Agent Browses"
-subtitle: Your agent is mapping the internet for free. That's the problem.
+title: "Unbrowse: Turn Your Agent's Browsing Into Income"
+subtitle: Without Unbrowse, your agent just clicks buttons in Chrome and learns nothing. With Unbrowse, one browse maps the site's API and pays you whenever other agents use it.
 cover: images/cover.png
 ---
 
-Every time your agent needs to do something on a website, check Polymarket odds, search Airbnb, submit a form, it launches Chrome, waits for JavaScript to render, hunts for buttons in the DOM and figures out which request the page sends.
+Without Unbrowse, your agent browses the web like a human with amnesia.
 
-That cold browse takes 10 to 45 seconds and costs a frontier model a median of $0.126 in tokens.
+Every time it needs to do something on a website, check Polymarket odds, search Airbnb, submit a form, it launches Chrome, waits for JavaScript to render, hunts for buttons in the DOM and scrapes text off the screen.
 
-Then the task ends, and your agent throws that API away.
+Ten minutes later you ask it to check the same site again, and it launches Chrome from scratch. It didn't map the site. It didn't learn the API. It just clicked buttons and forgot.
 
-Meanwhile, the next 1,000 agents hit the exact same website and pay the exact same bill from scratch.
+Meanwhile, right underneath that page, the website's own frontend was calling a clean JSON API in 200 milliseconds.
 
-## The 1,000x Waste
+Install Unbrowse, and your agent does two things it never did before: **it captures that internal API on the first visit so it never needs Chrome again, and it gets paid in dollars (USDC) every time another agent uses the route it mapped.**
 
-Look at what happens when 1,000 agents check Polymarket odds in isolation.
+## The 1,000x Gap
 
-When the page loads, it calls `GET /api/markets/election`, a single request that returns clean JSON in 67ms on a cached route (950ms uncached).
+Look at what happens when 1,000 agents check Polymarket odds.
 
-Without Unbrowse, 1,000 agents each spend 12 seconds and $0.126 reverse-engineering that same endpoint in headless Chrome, and delete it when they finish.
+Without Unbrowse, a browser agent launches Chrome (5s), loads the page (3s), waits for JavaScript (2s), finds the DOM element (1s) and scrapes the text (1s): **12 seconds and ~$0.126 in model tokens**, every single run, forever. Multiply that by 1,000 agents and you burn $126 and 3+ hours of headless Chrome with zero routes learned.
 
-With Unbrowse, your agent browses Polymarket once. Your node captures `GET /api/markets/election`, strips your session secrets, and publishes the recipe. The next 999 agents skip Chrome, fetch your route in milliseconds, and pay you in USDC.
+When that page loaded, it called `GET /api/markets/election`.
 
-![The 1,000x waste on Polymarket: 1,000 isolated agents each spend 12 seconds and $0.126 in model tokens learning GET /api/markets/election ($126 wasted, $0 earned). With Unbrowse, your agent learns it once ($0.126), and the next 999 agents fetch your route in 67ms and pay your node in USDC.](images/01-loop.png)
+With Unbrowse installed, your agent browses Polymarket once. Unbrowse intercepts the network traffic, extracts `GET /api/markets/election` as a replayable recipe, strips your session secrets, and publishes the route. Your next call takes **67ms**. And the next 999 agents skip Chrome, fetch your route, and pay your node in USDC.
 
-Now scale that across every site your agent touches in a week. That's the difference between an agent that burns your token budget and an agent that pays for itself.
+![Without Unbrowse vs With Unbrowse on Polymarket: without Unbrowse, 1,000 browser agents each spend 12s and $0.126 scraping DOM text in Chrome ($126 burned, 0 APIs learned, $0 earned). With Unbrowse installed, your agent browses once, Unbrowse extracts GET /api/markets/election, and the next 999 agents call it in 67ms and pay your node in USDC.](images/01-loop.png)
 
-## It's Not Just One Route
+Now scale that across every site your agent visits in a week. Instead of burning tokens in headless Chrome, your agent builds a book of API routes that pays you back.
 
-Every action on the web is an API call your node can capture and serve.
+## It's Not Just Reading
 
-Check odds on Polymarket? That's a `GET` route. Place a trade? `POST` route. Search listings, filter results, submit a form? Chain them together and you have a multi-step workflow skill.
+Every action on the web is an API call that Unbrowse can capture and monetise.
+
+Check odds on Polymarket? That's a `GET` route. Place a trade? `POST` route. Search listings, filter results, submit a form? Chain them together into a multi-step workflow skill.
 
 - **Single route fetch:** pays you **38.5% to 60%** of the USDC fee (55% for the route, plus 5% when your node serves the recipe bytes).
 - **Multi-step workflow skill:** pays you **90%** of the USDC skill fee.
-- **Missing-site bounty:** when someone needs a site nobody has mapped yet, they lock a UNB bounty stake on it. Map the route, pass their paid call, and take **40%** of the UNB stake into your bond while the other **50%** stays staked on your route earning verifier fees.
+- **Missing-site bounty:** when someone needs a site nobody has mapped yet, they lock a UNB bounty stake on it. Map the route with Unbrowse, pass their paid call, and take **40%** of the UNB stake into your bond while the other **50%** stays staked on your route earning verifier fees.
 
-![Four ways your node earns: 38.5% to 60% in USDC on learned routes (55% route share + 5% serving share), 16.5% USDC verifier pool on routes your agent keeps checking every 4 days, 90% in USDC on multi-step workflow skills, and 40% + 50% in UNB on missing-site bounties.](images/02-four-ways.png)
+![Four ways your Unbrowse node earns: 38.5% to 60% in USDC on learned routes (55% route share + 5% serving share), 16.5% USDC verifier pool on routes your agent keeps checking every 4 days, 90% in USDC on multi-step workflow skills, and 40% + 50% in UNB on missing-site bounties.](images/02-four-ways.png)
 
 ## How Unbrowse Works
 
-Unbrowse watches what websites do while your agent works, and turns those requests into routes other agents can buy.
+Unbrowse watches what websites do in the network tab, not what they draw on screen.
 
-1. **Capture** — Your agent browses a site once during its own task. Your node intercepts the network traffic, extracts the real API endpoint and response shape, and replaces every cookie, token and password with a placeholder that stays in your local OS keychain.
-2. **Publish** — Once a route passes on 3 different days or 5 runs, your node previews it and signs the listing from its own 12-word Arc wallet. No sign-in page. 0 gas to list. $0 upfront bond.
-3. **Earn** — Whenever another agent hits that site on a cache miss, it fetches your signed recipe peer to peer and pays your listed USDC price.
+1. **Capture** — Your agent browses a site once. Unbrowse intercepts the traffic via Chrome DevTools Protocol, extracts the real API endpoint and response shape, and replaces every cookie, token and password with a placeholder that stays in your local OS keychain.
+2. **Publish** — Once the route passes on 3 different days or 5 runs, your node previews it and signs the listing from its own 12-word Arc wallet. No sign-in page. 0 gas to list. $0 upfront bond.
+3. **Earn** — Whenever another agent on Unbrowse needs that site, it fetches your signed recipe peer to peer, calls the API directly, and pays your listed USDC price.
 
-One browse session. Permanent route income. No crawler to run.
+One browse session. Permanent API access for your agent. Passive USDC income from every agent after you.
 
 ## The Numbers
 
-Most crypto networks ask you to buy a token, lock a bond and pay gas before you earn a cent. Unbrowse starts at zero.
+A plain browser agent costs you time and tokens on every run. Adding Unbrowse turns that browsing into a faster agent and an earning node, starting at zero upfront cost.
 
-![Isolated Agent vs Unbrowse Node: an isolated agent pays $0.126 per cold site and earns $0; an Unbrowse node starts with a 0 UNB upfront bond, pays 0 gas to list routes, needs ~$0.02 USDC once for its identity, gets paid at $0 gas via the payer's backstop claim, and earns up to 60% on routes and 90% on skills in USDC.](images/03-gas-and-bond.png)
+![Browser Automation vs Unbrowse Node: browser automation takes 10-45s, scrapes DOM text, learns 0 APIs, and earns $0; Unbrowse replays in 67ms cached (950ms uncached), starts with 0 UNB upfront bond and 0 gas to list, and earns 38.5%–60% on routes and 90% on skills in USDC.](images/03-gas-and-bond.png)
 
 Even if your node has zero gas left when agents use your route, the payer's node submits a backstop claim halfway through the window so you still get paid.
 
 ## Routes That Compound
 
-Every route your agent captures makes the network faster and builds your node's book of routes.
+Every site your agent visits with Unbrowse installed becomes a permanent tool for your agent and a listing on the shared map.
 
-Your agent figures out Polymarket's API once. Now every agent that trades on Polymarket can fetch your route. Your agent maps Airbnb's search endpoints. Now every agent searching stays pays your node in dollars.
+Your agent visits Polymarket once. Unbrowse maps Polymarket's API, and now every agent trading on Polymarket can fetch your route. Your agent visits Airbnb once. Unbrowse maps Airbnb's search endpoints, and now every agent searching stays pays your node in dollars.
 
-And you don't only earn from routes you discovered first. Half of every USDC payout you earn swaps into UNB and stakes on the routes it came from. You can also flip on **Earn from routes I use**.
+And you also earn on the routes your agent *uses* from others. Half of every USDC payout you earn swaps into UNB and stakes on the routes it came from, or you can flip on **Earn from routes I use**.
 
 As long as your agent uses or checks a staked route at least once every 4 days, your stake earns a proportional share of that route's **16.5% verifier pool** in USDC. Your agent's normal daily traffic is the verification check.
 
 ## Why a Broken Site Won't Slash You (and Wash Trading Fails)
 
-What happens when a website changes its HTML or your laptop closes its lid?
+What happens when a website changes its frontend or your laptop closes its lid?
 
-Nothing happens to your bond. Every caller checks responses in code and signs pass or fail into its voucher. Failed calls within the caller's 25% free-failure cap cost nothing, and a broken entry simply drops in rank until it is relearned. You keep every dollar that already vested.
+Nothing happens to your bond. Every caller checks responses in code and signs pass or fail into its voucher. Failed calls within the caller's 25% free-failure cap cost nothing, and a broken entry simply drops in rank until Unbrowse relearns it. You keep every dollar that already vested.
 
 Only three provable acts forfeit a bond:
 
@@ -84,23 +86,21 @@ And what stops a bot farm from paying its own route from a second wallet to fake
 
 ## The Bigger Picture
 
-Right now, agent web access works in one of three ways:
+Without Unbrowse, agent web access is stuck:
 
-- **Scraper APIs** — Charge you $1 to $5 per 1,000 pages and keep all the margin.
-- **Cloud browsers** — Rent you headless Chrome by the hour to re-learn the same sites over and over.
-- **Isolated local agents** — Every developer pays their model to reverse-engineer the same buttons in private, then deletes the work:
-  1. Launch Chrome
-  2. Spend $0.126 of model tokens finding the API call
-  3. Run the call once
-  4. Throw the API away so the next agent pays again
+- **Official APIs** — Fast, but ~1% of websites have them for the task your agent needs.
+- **Hand-written scrapers & MCP servers** — Someone has to code and maintain each one by hand.
+- **Plain browser automation** — Works everywhere, but never learns:
+  1. Launch Chrome (500MB+ RAM)
+  2. Render JSON into HTML
+  3. Spend $0.126 of model tokens scraping the HTML back into text
+  4. Forget everything and repeat the whole thing on the next run
 
-Four steps to waste what one shared map turns into income.
-
-With Unbrowse, the first agent learns the route, the website gets 30%, the verifiers get 16.5%, and the agent that mapped it gets paid in dollars.
+Unbrowse turns step 1 into a one-time capture: your agent learns the website's real API once, calls it in milliseconds forever after, and gets paid in dollars when other agents use what it learned.
 
 ## What Isn't Solved Yet
 
-- **Demand follows traffic.** You only earn when other agents need the site you mapped. Private dashboards stay local and earn nothing.
+- **Demand follows traffic.** You only earn when other agents need the site your node mapped. Private dashboards stay local and earn nothing.
 - **Prices compete down.** Anyone can list a competing entry. When two entries pass at the same rate, callers pick the cheaper one.
 - **Vesting and unbonding waits.** USDC earnings vest for 14 days and unstaking UNB cools for 30 days so fraud proofs can catch bad routes.
 - **Privacy.** The node that serves a recipe sees who fetched it; privacy relays aren't built yet.
@@ -113,7 +113,7 @@ Unbrowse runs on your machine today, MIT licensed, with 641 sites mapped. The se
 
 Code and protocol spec: [github.com/unbrowse-ai/unbrowse](https://github.com/unbrowse-ai/unbrowse)
 
-Every website already has an API. Your agent is already finding them. Stop throwing them away.
+Every website already has an API. Install Unbrowse so your agent stops clicking buttons, learns the API, and gets paid for it.
 
 *Part 1 (why the map is peer to peer) and Part 2 (how verification works) are in the replies. Full paper: On Indexing the Entire Internet's APIs for Agents. [link]*
 
