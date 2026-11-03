@@ -80,17 +80,10 @@ a { color: var(--accent); text-decoration: none; }
 <p>After a report the poster has 30 epochs, the unstake delay, to release it by a named call or decline. Declining is free and public, and one call declines every report on a stake, so spam costs the poster nothing; reports filed after a withdrawal request cannot hold or burn it; silence burns the whole stake (<code>Unb.bounty_only_silence_burns</code>). Burning on any non-verify would let junk reports burn posters; burning on silence stops posters stiffing builders. A poster can still decline a working route, so builders read its declines first. A poster's stake does not burn when a builder it verified is later convicted of fraud.</p>
 <p>There is no reserve bounty pool and no founder path: the founder posts bounty from its own UNB like anyone, and may hold them across many routes (disclosed).</p>
 <h2 id="8-the-bond">8. The bond</h2>
-<<<<<<< HEAD
 <p>Identities are free to make, but capital up front keeps builders out. Each listing wallet has one refundable bond, a number of UNB, covering all its keys, nodes and entries. The bond is exactly the UNB the wallet has staked on routes, and it starts at zero.</p>
 <p><strong>No price.</strong> There is no bond price, opening price or floor, and no rule moves one with demand as a fee market moves its base price [6] (R6.4–R6.10, retired by spec §85).</p>
 <p><strong>Filling it.</strong> Listing needs nothing up front. The builder's part of a released bounty stake is staked on the bounty's route; the contract withholds 50% of each USDC claim, swaps it for UNB and stakes it on the routes the claim came from; and a wallet may top up or stake UNB delegated to it. Withholding has no target, so a bond grows with what its wallet earns (<code>UnbPool.stake_withhold_pays_half</code>, <code>UnbPool.stake_fill_is_halves</code>).</p>
 <p><strong>Fake identities.</strong> A fake identity [7] has no stake, so it earns nothing from route pools, backs no route, and an equivocation it commits takes no backer's stake, since backers lose at most 10 times the fraudster's own bond (<code>UnbPool.zero_stake_earns_nothing</code>, <code>UnbVerify.zero_bond_burns_no_backer</code>). Splitting stake across identities earns no more (<code>UnbPool.split_many_earns_no_more</code>), and picks read no stake, so more identities buy no traffic (R6.37).</p>
-=======
-<p>Identities are free to make, but capital up front keeps builders out. Each listing wallet has one refundable bond, a number of UNB, covering all its keys, nodes and entries.</p>
-<p><strong>Price.</strong> A wave of joins pays for itself, as fee markets raise a base price with demand [6]: the price moves with join pressure, counts each proven fraud as 10 joins, and falls at most 12.5% an epoch; it has no fixed opening price or floor (bond.open, bond.floor and bond.resize retired) (R6.4–R6.7; Appendix G).</p>
-<p><strong>Filling it.</strong> Listing needs nothing up front. Bounty UNB fills the bond first; then the contract withholds 50% of each USDC claim, swaps it into the bond, and stops at the wallet's base price, the lowest bond price since it joined (<code>Unb.withhold_pays_at_least_half</code>, <code>UnbShare.rise_leaves_base</code>).</p>
-<p><strong>What it prices.</strong> Identities in bulk [7], since buying many bonds at once climbs the price rule and the pool's convex cost [2] (<code>UnbLaunch.sybil_bonds_cost</code>). The bond is competitive and has no fixed size (bond.open, bond.floor and bond.resize retired).</p>
->>>>>>> origin/staging
 <p><strong>Fraud.</strong> A fraud proof, an equivocation or a leaked credential, forfeits the fraudster's whole bond, delegated UNB included, and every unvested claim; nothing else forfeits a bond. Proofs are committed, then revealed 1 epoch later, so nobody can front-run a reporter, and the first commitment gets 25% of the fraudster's own bond in UNB, so reporting yourself from a second wallet still loses the rest, which burns (Appendix E). A leak is proven by a zero-knowledge proof against a pinned detector, never revealing the key; verifiers scan what they fetch, and the proof takes the entry down and costs only the leaker's bond (R6.36).</p>
 <p><strong>What can't be sold.</strong> Renting control is cheaper than buying stake [16], so an identity that changes owner counts as having left: its bond unbonds to the seller and the buyer starts with no record.</p>
 <h2 id="9-verifiers-and-the-route-pool">9. Verifiers and the route pool</h2>
@@ -656,12 +649,6 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <p><strong>Table G1.</strong> What paying yourself costs. At launch values the rows lose 45%, 40%, 15%, 10% and 5%; route pools change nothing, since no line pays a wallet more than the contributor share (<code>UnbPool.wash_pool_never_free</code>).</p>
-<<<<<<< HEAD
-=======
-<p><strong>The bond's price.</strong> The bond price is competitive, with no fixed opening price or floor (bond.open, bond.floor and bond.resize retired); at each epoch's close</p>
-<p><em>B</em><sub>t</sub> = <em>B</em><sub>t−1</sub> · (1 + α · (<em>J</em><sub>t</sub> − <em>J̄</em><sub>t</sub>) / <em>J̄</em><sub>t</sub>),</p>
-<p>with α = 0.125, <em>J</em><sub>t</sub> the epoch's joins plus 10 per proven fraud, and <em>J̄</em><sub>t</sub> their mean over 30 epochs, at least 20. The price falls at most 12.5% an epoch (<code>UnbLaunch.closePrice_fall_le</code>). Each join pays the price the joins before it pushed up, so a wave prices itself (<code>UnbLaunch.joinPrice_mono_joins</code>).</p>
->>>>>>> origin/staging
 <h2 id="references">References</h2>
 <ol>
 <li>L. Tham. "On Indexing the Entire Internet's APIs for Agents." Unbrowse, 2026.</li>
