@@ -935,7 +935,7 @@ theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
 /-! ## 12. Bounties (spec §80, 2 November 2026; adopted by the owner)
 
 *Section 11 is history since spec §80:* there is no swap and no reserve match.
-A bounty is a bounty stake of `x` UNB on a route that does not exist yet. On
+A bounty is a stake of `x` UNB on a route that does not exist yet. On
 release the builder is credited a part `bp` of the stake (`bounty.builder_share`,
 0.5), from which 5% of the stake is burned and 5% goes to the platform
 (`bounty.burn`, `bounty.platform`); the rest, `x - bp`, stays staked on the route

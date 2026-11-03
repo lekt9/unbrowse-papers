@@ -18,6 +18,13 @@
   your own route still loses money; and a fraud forfeit takes every route's
   stake with the bond.
 
+  Spec §85 (owner, 2 November 2026): the bond is stake only, from zero, with
+  no price. The last section proves that a new bond is zero, that a forfeit
+  takes exactly the stake, that no stake earns nothing from a pool, that
+  splitting stake across identities earns no more, and that withholding stakes
+  half of every claim with no cap. `wave_never_raises_base` and
+  `fall_lowers_fill` (the retired base price, R6.10) are history.
+
   Check:  sh formal/run_mc.sh   (imports UnbEconomy; Lean 4 core only)
 -/
 import UnbEconomy
@@ -202,6 +209,74 @@ theorem forfeit_takes_route_stake (b : Bonded) :
   refine ⟨rfl, ?_⟩
   simp [forfeit, Bonded.total, sum_zeros]
 
+/-! ## The bond is stake only, from zero (spec §85, owner, 2 November 2026)
+
+A wallet's bond is exactly the UNB it has staked on routes; it starts at zero
+and has no price, floor or target. Withholding stakes half of every claim
+(R6.9). A fake identity has no stake, so it earns nothing from a route's pool,
+and splitting one wallet's stake across identities earns no more. -/
+
+/-- A wallet's bond under spec §85: the sum of its stake on routes. -/
+def stakeBond (routes : List Nat) : Nat := routes.sum
+
+/-- **A new wallet's bond is zero**: no stake on any route, no bond. -/
+theorem fresh_bond_zero : stakeBond [] = 0 := rfl
+
+/-- **A fraud forfeit takes exactly the stake-only bond**: with nothing
+unassigned, what is burned is the wallet's stake on every route. -/
+theorem stake_bond_forfeit (routes : List Nat) :
+    (forfeit { unassigned := 0, routes := routes }).1 = stakeBond routes := by
+  simp [forfeit, Bonded.total, stakeBond]
+
+/-- **No stake, no pool earnings**, paid exactly or through the accumulator. -/
+theorem zero_stake_earns_nothing (P S K : Nat) : payout P 0 S = 0 ∧ accPay P 0 S K = 0 := by
+  constructor
+  · unfold payout; split <;> simp
+  · unfold accPay; simp
+
+/-- **Splitting stake across two identities earns no more** from a pool than
+keeping it in one wallet. -/
+theorem split_stake_earns_no_more (P S a b : Nat) :
+    payout P a S + payout P b S ≤ payout P (a + b) S := by
+  unfold payout
+  split
+  · simp
+  · rw [Nat.mul_add]; exact div_add_div_le _ _ _
+
+/-- **Splitting stake across any number of identities earns no more.** -/
+theorem split_many_earns_no_more (P S : Nat) (xs : List Nat) :
+    (xs.map (fun s => payout P s S)).sum ≤ payout P xs.sum S := by
+  induction xs with
+  | nil => unfold payout; split <;> simp
+  | cons x xs ih =>
+    simp only [List.map_cons, List.sum_cons]
+    exact Nat.le_trans (Nat.add_le_add_left ih _) (split_stake_earns_no_more P S x xs.sum)
+
+/-- What the claim pays now when half of it is staked (R6.9), with no target. -/
+def stakePaid (c : Nat) : Nat := c - Unb.half c
+
+/-- Paid plus staked is the claim. -/
+theorem stake_withhold_conserves (c : Nat) : stakePaid c + Unb.half c = c := by
+  unfold stakePaid Unb.half; omega
+
+/-- The earner is paid at least half of every claim. -/
+theorem stake_withhold_pays_half (c : Nat) : c ≤ 2 * stakePaid c := by
+  unfold stakePaid Unb.half; omega
+
+/-- The bond after a run of claims, staking half of each. -/
+def stakeAfter : Nat → List Nat → Nat
+  | p, [] => p
+  | p, c :: cs => stakeAfter (p + Unb.half c) cs
+
+/-- **The bond is what it started with plus the staked halves**: from zero it
+holds exactly the withheld parts, and it has no cap. -/
+theorem stake_fill_is_halves (cs : List Nat) : ∀ p : Nat,
+    stakeAfter p cs = p + (cs.map Unb.half).sum := by
+  induction cs with
+  | nil => intro p; simp [stakeAfter]
+  | cons c cs ih =>
+    intro p; simp only [stakeAfter, List.map_cons, List.sum_cons]; rw [ih]; omega
+
 end UnbPool
 
 /-! ## Axioms used: Lean's standard ones only, never sorryAx -/
@@ -216,3 +291,11 @@ end UnbPool
 #print axioms UnbPool.forfeit_takes_route_stake
 #print axioms UnbPool.wave_never_raises_base
 #print axioms UnbPool.fall_lowers_fill
+#print axioms UnbPool.fresh_bond_zero
+#print axioms UnbPool.stake_bond_forfeit
+#print axioms UnbPool.zero_stake_earns_nothing
+#print axioms UnbPool.split_stake_earns_no_more
+#print axioms UnbPool.split_many_earns_no_more
+#print axioms UnbPool.stake_withhold_conserves
+#print axioms UnbPool.stake_withhold_pays_half
+#print axioms UnbPool.stake_fill_is_halves

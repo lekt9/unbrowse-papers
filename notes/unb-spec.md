@@ -3958,7 +3958,7 @@ Later on 2 Nov 2026 the owner made bounties UNB-only (papers #45): posted, escro
 
 The owner, 2 November 2026, on the bounty design. It replaces the first version above (capability bounties, PR #43) in full. This section records the decisions as given. The owner adopted the whole section the same evening (about 21:30 SGT): items C, E, F and H and the values below are decided (`bounty.*` status `launch`). The owner may revisit them once steefpls has read them. What the rewards reserve still does, or its removal, stays OPEN.
 
-**A. A bounty is a bounty stake** on a route that does not exist yet. Anyone holding UNB may post one, for an intent (for example "index facebook"). It is posted and held in UNB, in multiples of `bounty.minimum` (1,000 UNB). There is no posting fee and no deposit: the cost is the locked UNB itself. It never expires. No swap, no price feed (R0.6, R10.17). *(contract)*
+**A. A bounty is a stake** on a route that does not exist yet. Anyone holding UNB may post one, for an intent (for example "index facebook"). It is posted and held in UNB, in multiples of `bounty.minimum` (1,000 UNB). There is no posting fee and no deposit: the cost is the locked UNB itself. It never expires. No swap, no price feed (R0.6, R10.17). *(contract)*
 
 **B. No judge, no reviewer, no network verification step.** The builder reports a route against the bounty. The poster verifies by using it: the stake releases only on the poster's own passed paid call to that route, which the contract reads from the claimed line (R8.26). Nobody else's calls count, so faking calls gains nothing. *(contract)*
 
@@ -4019,7 +4019,7 @@ Why peers follow it: the wait is a constant of the deployed contracts, so no cli
 
 ## 84. Bounty release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
 
-*Numbered 84 because §81 (HTTP witnesses), §82 (change notices) and §83 (escrow wait) reached staging first, and PR #47 (bond stake only) also claims 81 on its own branch.*
+*Numbered 84 because §81 (HTTP witnesses), §82 (change notices) and §83 (escrow wait) reached staging first, and PR #47 (bond stake only) became §85.*
 
 A security audit of the contracts (`unbrowse-core` PR #148, `feat/bounty-bounties` at `51ae8ba`, 2 November 2026; report `audits/unbrowse-core-contracts-2026-11-02/REPORT.md`) found that the contracts follow §80 as written and that the flaws are in the rules: B-1 and B-2 (High), B-3, S-1 and D-3 (Medium), each with a passing proof of concept. The owner chose, about 00:05 SGT on 3 November 2026, to fix them in the rules. This section records the direction as given and the rule details that carry it out. The money split (item C of §80), the minimum, the respond window's length and the silence burn's existence are unchanged.
 
@@ -4059,3 +4059,32 @@ A security audit of the contracts (`unbrowse-core` PR #148, `feat/bounty-bountie
 4. R10.11 lists the contract's constants; adding `listing.credit_final` there is a chapter 10 edit, left for steefpls.
 
 **As rules:** R8.4, R8.5, R8.6, R8.26 and R8.28 amended; R8.31 added; R3.14 gains the `bounty` field; R4.33 added; R6.27 and R6.34 count only counting lines; R2.18 gains the correction window. Parameters: `listing.credit_final` added (open, candidate 14 epochs); `fees.smallest_unit` and `bounty.respond_window` gain citations. `formal/UnbEconomy.lean` §12a adds the theorems named above; `sim/bounty-2026-11-02` models each finding before and after.
+
+## 85. The bond is stake only, from zero, with no global price (owner, 2026-11-02; decided; retires R6.4 to R6.7, R6.10 and R6.20; rewrites R6.8, R6.9, R6.24 and R10.11)
+
+The owner, 2 November 2026, about 22:30 SGT: the bond is stake only, from zero. It supersedes the opening price and floor of §49.1 item 3, the join-rate rule of §33.2 and §48, the base price of §58, and the open re-sizing question of §51.3 (`bond.resize`). PR #44 (proposal/bond-proportional-2026-11-02) removed the opening price and floor but kept the join-rate rule; this section supersedes it.
+
+1. **A wallet's bond is exactly the UNB it has staked on routes** (`RouteStakes`), own and delegated, stake still cooling included: `S_a = Σ_r σ_{a,r}`. It starts at 0. There is no bond price, opening price, floor, join price, base price or join-rate rule. *(contract)*
+2. **It fills only as stake:** the builder's part of a released bounty stake, staked on the bounty's route (§80 item C); then `bond.withheld_share` (50%) of every USDC claim of a listing wallet, swapped through the pool and staked on the routes the claim's lines came from, in proportion to what each route's lines paid; then top-ups and delegation, which the wallet stakes on routes it names. Withholding has no target, so it applies to every claim. *(contract)*
+3. **Stake earns that route's pool while active** (R6.27: the wallet served or checked the route within `route_pool.check_every`, 4 epochs). Unchanged.
+4. **Fraud forfeits are unchanged:** only equivocation, a credential leak and a mislabelled skill (R6.15); the whole bond, delegated UNB and vesting claims; 25% of the fraudster's own bond to the first prover and the rest burned (R6.16).
+5. **The unstake delay is unchanged:** `claims.unbond`, 30 epochs. Stake leaving a route cools for it, still part of the bond and still reachable by a fraud proof, then leaves the bond.
+
+**Sybil logic, in place of the price argument.** A fake identity has no stake. So it earns nothing from any route's pool, which pays counted stake pro rata; it backs no route; an equivocation by it takes no backer's stake, because backers lose at most `fraud.backing_cap` times the fraudster's own bond, which is zero; it has no juror vote; and splitting one wallet's stake across many identities earns no more from a pool (`UnbPool.zero_stake_earns_nothing`, `UnbPool.split_many_earns_no_more`, `UnbVerify.zero_bond_burns_no_backer`). Picks read no stake (R5.21), so more identities buy no traffic. What a fake identity can still take, exploration picks within the free-failure cap and an entry share on real paid use, it could take under the priced bond too, since listing has needed nothing up front since §38.3.
+
+**Every place the floor or the price was used as a cost:**
+- *Pricing a wave of new identities* (R6.4 to R6.6): retired; replaced by R6.37 above.
+- *Withholding up to the base price* (R6.9, R6.10): withholding now applies to every claim, with no cap.
+- *The juror test* (R6.34, "filled bond at least its base price for 90 epochs"): now own counted stake on some route, at no less than `fraud.juror_stake` in all, in every epoch of the last `fraud.juror_epochs`. `fraud.juror_stake` is OPEN (owner).
+- *A moved identity* (R6.21): the new owner starts with no stake, instead of filling a bond at the current price.
+- *The fraud forfeit, the reporter's share and the backing cap* (R6.16, R6.31, R6.32): unchanged; they already read the wallet's own bond, which is now its stake.
+- *Capacity* (R6.12): unchanged; it never read stake or the price.
+- *Delegation* (R6.30): any wallet with an identity may receive it; delegated UNB counts in the bond once staked on a route, and a fraud proof forfeits it staked or not.
+- *Domain deposits and listing limits:* no rule in `protocol/` used the floor for either (listing is free, R2.15; listing pace is a client default, `sharing.*`).
+- *Exposure while earning:* under the floor a wallet could not take its bond below its base price without leaving; now it can unstake at any time, so a wallet that keeps unstaking holds only its last 30 epochs of withheld earnings, cooling, at risk. Whether a listing wallet may take its stake below some amount while its entries are live is OPEN (owner, R6.24).
+
+**Why a peer follows it.** Nothing here is a client choice: the bond, withholding, staking, pools and forfeits are all contract rules. A client gains nothing by skipping them because it can't. Picks, which are client rules, never read stake.
+
+**Mixed versions.** The priced bond is in the contracts as built (unbrowse-core). Settlement is immutable (core #94), so the stake-only bond is a new deployment that peers move to by choice: a wallet on it pays nothing to join and keeps its earnings' withheld half as stake it can unstake. A deployment still running the price rule keeps it until its users move. No client rule changes, so old and new clients pick and serve alike on either deployment.
+
+**As rules:** R6.4 to R6.7, R6.10 and R6.20 retired; R6.37 added; R6.1 to R6.3, R6.8, R6.9, R6.11, R6.14, R6.16, R6.21, R6.23, R6.24, R6.30, R6.34, R6.35, R1.3, R1.29, R3.27, R8.10, R8.11, R8.30, R9.27, R10.11 and R10.16 amended. Parameters removed: `bond.open`, `bond.floor`, `bond.alpha`, `bond.max_daily_fall`, `bond.join_window`, `bond.min_mean_joins`, `bond.fraud_weight`, `bond.resize`. Added: `fraud.juror_stake` (OPEN). `UnbPool.lean` adds 8 theorems for the stake-only bond (435 across the adopted files); the bond-price theorems of `UnbLaunch.lean` and `UnbEconomy.lean`, the shortfall cap of withholding and the base price are history.

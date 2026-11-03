@@ -107,10 +107,8 @@ flowchart LR
   F --> B5["5% bought as UNB<br/>and burned"]
   R55 --> E70["70% the entry that served<br/>(Alice)"]
   R55 --> V30["30% the route's pool<br/>(its verifiers, by stake)"]
-  E70 --> BOND{"Alice's bond full?"}
-  BOND -- "no" --> HALF["Half swapped for UNB<br/>into her bond"]
-  BOND -- "yes" --> VEST["Vests 14 days,<br/>then withdrawable"]
-  HALF --> VEST
+  E70 --> HALF["Half swapped for UNB<br/>and staked on this route<br/>(her bond)"]
+  E70 --> VEST["The other half vests 14 days,<br/>then withdrawable"]
 ```
 
 If nobody verifies the route, the entry keeps all 55%. The website claims its escrow by proving its domain through DNSSEC, whether or not it has heard of Unbrowse.
@@ -124,7 +122,7 @@ sequenceDiagram
   participant C as Arc contracts
   participant X as Anyone
 
-  V->>C: stakeOn(route, amount) from its bond
+  V->>C: stakeOn(route, amount): adds to its bond
   loop at least every 4 days
     V->>N: Pay for the route at its listed price
     N-->>V: The recipe

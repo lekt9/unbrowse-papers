@@ -78,19 +78,19 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Going dark.</strong> An entry that serves nothing drops out of the ranking for one epoch, then two, doubling up to 32 epochs; a dark default loses the default (proved, Appendix D), and the browser relearns a route left with no working entry.</p>
 <p><strong>Checks that need no raters.</strong> A careful check costs a caller more than any safe reward (Appendix C), so the rules add checks that need none: hidden reports, planted answers, a false-failure gate and bonded re-runs, set out in the companion paper <em>Keeping the Map True</em>.</p>
 <h2 id="6-bounties">6. Bounties</h2>
-<p>Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a <strong>bounty stake</strong>: UNB locked on a route that doesn't exist yet.</p>
+<p>Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a <strong>stake</strong>: UNB locked on a route that doesn't exist yet.</p>
 <ol>
-<li><strong>Post.</strong> Any holder locks UNB for an intent ("index facebook"), in multiples of 1,000 UNB, with no fee. Bounty never expire; withdrawing waits 30 epochs.</li>
+<li><strong>Post.</strong> Any holder locks UNB for an intent ("index facebook"), in multiples of 1,000 UNB, with no fee. Bounties never expire; withdrawing waits 30 epochs.</li>
 <li><strong>The poster verifies by use.</strong> A builder reports its route; nobody judges it. The stake releases only on the poster's own paid call to the entry at the route's fee whose signed line names that stake and that report, so faked calls, copies and spare reports get nothing.</li>
-<li><strong>Release, in UNB.</strong> 50% of the stake goes to the builder (bond first), of which 5% of the stake is burned and 5% goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8); if the route fails, it moves to the next verified route on the same terms.</li>
+<li><strong>Release, in UNB.</strong> 50% of the stake goes to the builder, staked on the route as its bond, of which 5% of the stake is burned and 5% goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8); if the route fails, it moves to the next verified route on the same terms.</li>
 </ol>
 <p>Self-dealing only moves the poster's own UNB and loses the burn and platform shares (proved, Appendix D). Silence on a report past 30 epochs burns the stake; a decline is free and public; a verified builder's fraud burns none of it. No reserve pool: the founder posts bounty from its own UNB, like anyone.</p>
 <h2 id="7-the-token">7. The token</h2>
 <p>UNB does four jobs that a dollar can't.</p>
 <ol>
 <li><strong>Ownership by the builders.</strong> Builders paid only wages hold nothing, and the map's value beyond their wages goes to whoever controls it [6, 17, 18]; bounties paid in UNB leave builders holding part of the network.</li>
-<li><strong>A bond</strong> that prices identities and, staked on routes, earns part of their fees (§8).</li>
-<li><strong>Funding the start.</strong> Holders fund missing routes by staking bounty from their own UNB (§6); nothing is drawn from a pool. A reserve of 10%, locked in the utility contract, posts listing roots; what else it does, or its removal, is open.</li>
+<li><strong>A bond</strong> that is stake on routes: it backs them, earns part of their fees, and is what a fraud proof takes (§8).</li>
+<li><strong>Funding the start.</strong> Holders fund missing routes by staking bounties from their own UNB (§6); nothing is drawn from a pool. A reserve of 10%, locked in the utility contract, posts listing roots; what else it does, or its removal, is open.</li>
 <li><strong>A point to coordinate on.</strong> Anyone may fork the code. Nobody can fork the bonds, the bounties or the market.</li>
 </ol>
 <p>The burn is a buyback, and we call it one; nothing promises a price.</p>
@@ -128,7 +128,11 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>Table 2.</strong> Allocation at launch; no airdrop; the public pool is proposed.</p>
 <p>Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, never more (proved). The team intends to buy up to 7% of supply at launch from disclosed wallets: insider UNB, not demand. A 4% trade tax (proposed) funds Unbrowse; whether it is the pool's 4% fee or on top of it is TBD.</p>
 <h2 id="8-the-bond-and-the-verifiers">8. The bond and the verifiers</h2>
+<<<<<<< HEAD
+<p>Identities cost nothing to make, and capital up front would keep builders out, so each listing wallet's one refundable bond is exactly the UNB it has staked on routes, starting at zero. It fills from the builder's part of released bounties and from 50% of every claim, swapped and staked on the claim's routes, and from top-ups and delegation. It has no price, floor or target. A fake identity [19] has no stake, so it earns nothing from route pools, backs no route and puts no backer at risk; splitting stake across identities earns no more, and picks read no stake (R6.37).</p>
+=======
 <p>Identities cost nothing to make, so each listing wallet has one refundable bond in UNB. Capital up front would keep builders out, so the bond fills from bounty UNB and, while below the lowest price since the wallet joined, from 50% of each claim. Its price rises when many wallets join at once, so a wave of fake identities pays for itself [19]; it has no fixed floor or opening price (bond.open, bond.floor and bond.resize retired), and no price feed sets it (R6.4).</p>
+>>>>>>> origin/staging
 <p><strong>Verifiers.</strong> A bonded wallet may stake on any route; stake taken off cools, earning nothing, for 30 epochs. Of each claimed passed use's contributor share, the contract pays 70% to the serving entry and pools the rest for the route's verifiers, pro rata to stake. Stake counts only while its wallet has a claimed check of the route from the last 4 epochs: a passed use another identity paid its entry, or one it paid another identity's entry at the listed price, possibly from a fresh wallet servers can't recognise; a node may verify by use, staking where its agent pays. With no stake counted, the entry gets the whole share.</p>
 <p><strong>Why verifiers.</strong> Capital earns only by paying to check a route, which keeps a live record on quiet routes and moves stake to routes that pay; capital-rich wallets' share of fees fell from 38.5% under an entry gate to 19.2% (modelled, Appendix C). A quiet route's pool can't pay for checks, so its builder keeps the whole share with no fixed clock: 895 of 1,000 routes stayed covered at 20,000 calls a day, against 710 for an open pool. A check vouches for one exact recipe, named by its content identifier and paid only if the body matches the signed listing, so a server serving another recipe under one version convicts itself. Holders without a node delegate to a verifier, sharing its earnings and forfeits. Every money rule is in the contract and no pick reads stake, so peers on old clients lose nothing.</p>
 <p><strong>Capacity.</strong> A wallet's entries take paid fees up to $2.00 a day plus 20% of the clean fees it has claimed, so a new identity can't take a route's whole demand at once.</p>
@@ -435,7 +439,7 @@ a { color: var(--accent); text-decoration: none; }
 - The founder's share of listed routes falls below half at about month 2, on an assumed rate at which others list.</p>
 <p><strong>Serving</strong> (2,000 routes, 180 days, 48 scenarios × 24 seeds). The serving market served 99.5% of calls with no attacker and 99.0% when an attacker owning half the original entries went dark. It depends on relearning: without it, 16–29% of calls went to the browser.</p>
 <h2 id="appendix-d-proofs">Appendix D. Proofs</h2>
-<p>439 theorems in Lean 4 across seven files (UnbEconomy 99, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 18, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.</p>
+<p>447 theorems in Lean 4 across seven files (UnbEconomy 99, UnbSeats 19, UnbDesign 19, UnbLaunch 209, UnbShare 26, UnbPool 26, UnbVerify 49; UnbSeats and UnbShare cover retired designs), with no unproved steps. A Monte Carlo run of 821,000 random scenarios (510,000 on the economy, 311,000 on the launch rules) checks the same definitions against independent references and found no mismatch; it does not cover the route pool, verifiers or the free-failure cap.</p>
 <table>
 <thead>
 <tr>
@@ -467,6 +471,10 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Picks and capacity read no stake</td>
 <td><code>Unb.pick_ignores_stake</code>, <code>Unb.capacity_ignores_stake</code></td>
+</tr>
+<tr>
+<td>A new bond is zero; a wallet with no stake earns nothing from a pool; splitting stake across identities earns no more; withholding stakes half of every claim</td>
+<td><code>UnbPool.fresh_bond_zero</code>, <code>UnbPool.zero_stake_earns_nothing</code>, <code>UnbPool.split_many_earns_no_more</code>, <code>UnbPool.stake_fill_is_halves</code></td>
 </tr>
 <tr>
 <td>The route pool's split adds up; with no counted stake the entry gets it all; stakers are paid at most the pool; no line pays a wallet more than the contributor share; fraud takes the fraudster's stake on every route</td>
@@ -509,7 +517,7 @@ a { color: var(--accent); text-decoration: none; }
 - Unbrowse's team and treasury lines unlock by time only;
 - the reserve never matches earnings and pays no bounty;
 - only a fraud proof forfeits a bond or any part of it, a vote may only release what a proof froze, and whatever is forfeited is burned, except the reporter's share of the fraudster's own bond.</p>
-<p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond's floor and price rule, the route pool's share and check window, the reporter's share and the mark, the capacity rule, the free-failure cap, the vesting periods, and the bounty minimum and release split.</p>
+<p><strong>Redeploy-only.</strong> These change only with a new deployment that users choose to join: the splits, the bond as stake only with the withheld share, the route pool's share and check window, the reporter's share and the mark, the capacity rule, the free-failure cap, the vesting periods, and the bounty minimum and release split.</p>
 <p>The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.</p>
 <h2 id="appendix-f-what-a-central-operator-would-pay">Appendix F. What a central operator would pay</h2>
 <p>Modelled on 24 October 2026 from labelled measured and assumed inputs. Not a forecast.</p>
@@ -636,9 +644,9 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>The entry bond</td>
 <td>Identities are free, but capital up front keeps builders out</td>
-<td>Zero up front, filled from claims; priced by join pressure, with no price feed</td>
-<td>Proved: floor and daily fall (Table D1); modelled: ×0.21 in dollars after an 80% fall; values sized for an earlier design</td>
-<td>R6.1–R6.11</td>
+<td>Stake on routes only, from zero, filled from bounties and 50% of claims; no price, floor or feed; a fake identity has no stake, so it earns no pool fees and backs nothing</td>
+<td>Proved: <code>UnbPool.zero_stake_earns_nothing</code>, <code>UnbPool.split_many_earns_no_more</code> (Table D1); modelled (old priced bond): ×0.21 in dollars after an 80% fall</td>
+<td>R6.1–R6.11, R6.37</td>
 </tr>
 <tr>
 <td>Capacity</td>
