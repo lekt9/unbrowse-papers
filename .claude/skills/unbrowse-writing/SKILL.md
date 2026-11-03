@@ -57,3 +57,8 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 Most readers on X have never heard of Unbrowse and have not read the whitepapers:
 - **Explain what Unbrowse is in the first 2–3 sentences:** Every website already has a hidden API (the JSON requests its own pages send to its server). Unbrowse is an open-source tool that watches your agent browse a site once, captures that hidden API call, and saves it as a direct `67ms` shortcut (a **route**) so your agent never needs Chrome for that task again.
 - **Share only what is enough for a newcomer:** Both the prose and the diagram cards must use plain, self-explanatory words (`logins stay local`, `$0 upfront`, `peers seed the file`, `website gets 30%`). Never put unexplained internal terms (`entry`, `RouteStakes`, `Merkle root`, `showAndClaim`, `backstop claim`, `equivocation`, `{{vault}}`, `Unb.wash_never_free`) in public copy or diagram labels.
+
+## 7. Use visuals to explain mechanisms, and say "fraud" instead of "paying yourself"
+
+- **Visuals over prose walls:** Whenever a section introduces a pipeline (how Unbrowse captures an API), a fee split (`55 / 30 / 5 / 5 / 5` + offline BitTorrent seeding), an earning breakdown, or a penalty ladder, draw a dedicated visual diagram (with proportional bars, step flows, or ladders) and keep the surrounding prose to 2–3 short sentences.
+- **Say "fraud" instead of "paying yourself":** Frame bad-faith behavior as **fraud** (`recipe fraud` for conflicting recipes/leaked keys/disguised skills, and `fake-volume fraud` for faking calls to game rank, which loses 40% on every dollar).
