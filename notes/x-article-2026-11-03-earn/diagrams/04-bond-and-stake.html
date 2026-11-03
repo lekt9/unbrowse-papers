@@ -1,21 +1,21 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
 <style>
-.st { display: grid; grid-template-columns: 44px 1fr 165px; gap: 16px; align-items: start; padding: 0 0 16px; position: relative; }
+.st { display: grid; grid-template-columns: 44px 1fr 150px; gap: 16px; align-items: start; padding: 0 0 16px; position: relative; }
 .st::before { content: ''; position: absolute; left: 21px; top: 44px; bottom: 0; width: 2px; background: var(--line-2); }
 .st.last { padding-bottom: 0; }
 .st.last::before { display: none; }
 .dot { width: 44px; height: 44px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font: 500 18px var(--mono); background: var(--blue); color: #fff; }
 .st b { display: block; font: 500 20px/1.2 var(--display); letter-spacing: -.02em; margin-top: 2px; }
-.st span { display: block; font-size: 15.5px; line-height: 1.4; color: var(--fg2); margin-top: 3px; }
+.st span { display: block; font-size: 16px; line-height: 1.4; color: var(--fg2); margin-top: 3px; }
 .who { font: 500 12px/1.45 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); border-left: 3px solid var(--blue); padding: 4px 0 4px 12px; margin-top: 4px; }
 </style></head><body>
 <div class="frame">
-  <div class="kicker">How bonding, staking and security work · no central reviewer</div>
+  <div class="kicker">How strangers trust a route · no central reviewer</div>
   <h1>Checked in code.<br><span class="b">Backed by a bond you earn.</span></h1>
-  <div class="st"><div class="dot">1</div><div><b>Start at $0: your bond fills from earnings</b><span>No tokens to buy upfront and $0 gas to list. Half of your payouts and any bounty UNB fill your refundable bond automatically.</span></div><div class="who">$0 upfront</div></div>
-  <div class="st"><div class="dot">2</div><div><b>Every call is checked in code</b><span>Each buyer's client checks status, host, data shape and result, then signs pass or fail. Pass rate alone ranks routes; stake never buys traffic.</span></div><div class="who">Buyer's client</div></div>
-  <div class="st"><div class="dot">3</div><div><b>Verifiers stake on routes they keep checking</b><span>30% of the route share goes to stakers who check the route at least every 4 days. Turn on "Earn from routes I use" and your normal calls are the checks.</span></div><div class="who">30% verifier pool</div></div>
-  <div class="st last"><div class="dot">4</div><div><b>Anyone can prove a lie on chain</b><span>The contract verifies signed fraud proofs directly with no committee. A liar loses its bond; honest bugs cost $0.</span></div><div class="who">Contract proof</div></div>
+  <div class="st"><div class="dot">1</div><div><b>Start at $0: your bond fills from earnings</b><span>No tokens to buy upfront. Half of what you earn automatically builds your refundable UNB bond.</span></div><div class="who">$0 upfront</div></div>
+  <div class="st"><div class="dot">2</div><div><b>Every call is checked in code</b><span>Each buyer's agent checks that the response worked and signs pass or fail. Pass rate ranks routes; tokens never buy rank.</span></div><div class="who">Buyer's agent</div></div>
+  <div class="st"><div class="dot">3</div><div><b>Stakers earn by keeping routes checked</b><span>30% of the route's share goes to stakers who check it at least every 4 days. Your normal calls count as checks.</span></div><div class="who">Verifiers</div></div>
+  <div class="st last"><div class="dot">4</div><div><b>Lying forfeits the bond</b><span>Anyone can submit a signed fraud proof to the contract. A liar loses its bond; honest bugs cost $0.</span></div><div class="who">Smart contract</div></div>
   <div class="foot with-brand">Why UNB for the bond? A dollar issuer can freeze balances, and nobody can print UNB (1B minted once, no admin keys).</div>
   <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
 </div></body></html>
