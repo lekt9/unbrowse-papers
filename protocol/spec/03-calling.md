@@ -38,7 +38,7 @@
 
 **R3.13** A voucher is an EIP-712 message signed by the agent key, or by the wallet itself when it signs its own vouchers (R1.20): `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`. `receiptRoot` is a Merkle root over its receipt lines. `lines` and `passedLines` make each payer's failure rate public. Nothing goes on-chain per call. *(contract)* (whitepaper §10, §17; spec §27.8, §75.1 item 4)
 
-**R3.14** A receipt line is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, dibs }`. `kind` is detail, skill or execute. `server` names the node that served the use; `unanswered` marks a request the entry's server did not answer (R7.11). `dibs` is empty, or names one dibs stake and one report on it when the payer's call releases that stake (R8.26). Every payment carries exactly one line. *(contract)* (whitepaper §10, §17; spec §51.3, §83 item A)
+**R3.14** A receipt line is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, dibs }`. `kind` is detail, skill or execute. `server` names the node that served the use; `unanswered` marks a request the entry's server did not answer (R7.11). `dibs` is empty, or names one dibs stake and one report on it when the payer's call releases that stake (R8.26). Every payment carries exactly one line. *(contract)* (whitepaper §10, §17; spec §51.3, §84 item A)
 
 **R3.15** A detail fetch is added as a line when it happens; the next voucher marks whether the call passed. A line signed as passed stays claimable whatever later vouchers say. *(contract)* (spec §27.8; whitepaper §10)
 

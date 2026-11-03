@@ -4007,9 +4007,9 @@ Core built two client mechanisms on 31 October 2026 (roadmap item 5 and the serv
 
 **As rules:** R7.28 and R7.29 added. Parameters added, `client`: `serving.listings_rate`, `serving.body_rate`, `serving.strangers_rate`, `serving.slots`, `serving.slot_wait`, `dht.query_rate`, with core's values.
 
-## 83. Dibs release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
+## 84. Dibs release by the poster's named call; reports that cannot spam; lines that count; credit that becomes final (owner, 2026-11-03; direction decided, rule details proposed; amends R8.4 to R8.6, R8.26, R8.28, R2.18, R3.14, R6.27, R6.34; adds R8.31 and R4.33)
 
-*Numbered 83 because §81 (HTTP witnesses) and §82 (change notices) reached staging first, and PR #47 (bond stake only) also claims 81 on its own branch.*
+*Numbered 84 because §81 (HTTP witnesses), §82 (change notices) and §83 (escrow wait) reached staging first, and PR #47 (bond stake only) also claims 81 on its own branch.*
 
 A security audit of the contracts (`unbrowse-core` PR #148, `feat/dibs-bounties` at `51ae8ba`, 2 November 2026; report `audits/unbrowse-core-contracts-2026-11-02/REPORT.md`) found that the contracts follow §80 as written and that the flaws are in the rules: B-1 and B-2 (High), B-3, S-1 and D-3 (Medium), each with a passing proof of concept. The owner chose, about 00:05 SGT on 3 November 2026, to fix them in the rules. This section records the direction as given and the rule details that carry it out. The money split (item C of §80), the minimum, the respond window's length and the silence burn's existence are unchanged.
 

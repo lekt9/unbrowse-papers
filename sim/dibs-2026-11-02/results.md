@@ -53,23 +53,23 @@ At 50% the poster's stake halves with each failed route: after 4 releases 1,250 
 
 ## 5. Withdrawal and the window
 
-Withdrawing waits 30 epochs and the respond window is 30. A release that falls due inside the unstake period still pays (R8.6). Since §83 item C, a silence burn reaches a stake in its unstake period only through a live report filed before the withdrawal request; reports filed after it never burn it (section 8).
+Withdrawing waits 30 epochs and the respond window is 30. A release that falls due inside the unstake period still pays (R8.6). Since §84 item C, a silence burn reaches a stake in its unstake period only through a live report filed before the withdrawal request; reports filed after it never burn it (section 8).
 
-## 6. Release is the poster's own named call (audit B-1, spec §83 item A)
+## 6. Release is the poster's own named call (audit B-1, spec §84 item A)
 
-A builder reports one useful entry against 10 intents, each with a 10,000 UNB dibs stake by the same poster. The poster declines all 10, then makes ordinary passed paid calls to the entry for its own reasons. Under §83 the release is the poster's own counting call whose signed line names one stake and one report (R3.14 `dibs` field), signed by the key that makes the call: no separate approval.
+A builder reports one useful entry against 10 intents, each with a 10,000 UNB dibs stake by the same poster. The poster declines all 10, then makes ordinary passed paid calls to the entry for its own reasons. Under §84 the release is the poster's own counting call whose signed line names one stake and one report (R3.14 `dibs` field), signed by the key that makes the call: no separate approval.
 
 | rule | stakes released by the calls | builder nets |
 |---|---|---|
 | §80 as written (before) | 10 of 10 | 40,000 UNB |
-| §83, ordinary calls naming no stake (after) | 0 of 10 | 0 UNB |
-| §83, each declined report named in a call (after) | 0 of 10 | 0 UNB |
+| §84, ordinary calls naming no stake (after) | 0 of 10 | 0 UNB |
+| §84, each declined report named in a call (after) | 0 of 10 | 0 UNB |
 
 With none declined, one line naming stake 3 releases 1 of 10 stakes (stake 3: True); a named line signed by an agent key the poster granted releases (True); a named line not signed by the poster releases (False); a named line below the route fee releases (False). (`Unb.dibs_needs_named_call`, `Unb.dibs_unnamed_call_releases_nothing`, `Unb.dibs_one_line_one_stake`, `Unb.dibs_declined_never_released`)
 
-A stolen agent key could name a stake for a colluding builder: that builder nets 4,000 UNB (40% of the stake) until the wallet revokes the key. Whether a release by an agent key is capped by the key's spending cap is OPEN (spec §83).
+A stolen agent key could name a stake for a colluding builder: that builder nets 4,000 UNB (40% of the stake) until the wallet revokes the key. Whether a release by an agent key is capped by the key's spending cap is OPEN (spec §84).
 
-## 7. A reopened (builder, route) is not paid again (audit B-2, spec §83 item B)
+## 7. A reopened (builder, route) is not paid again (audit B-2, spec §84 item B)
 
 The builder of a released route takes it dark, the stake is reopened, it relists, reports again and the poster's next call names the new report. Stake 10,000 UNB; cycles of release, reopen, re-release by the same builder.
 
@@ -82,7 +82,7 @@ The builder of a released route takes it dark, the stake is reopened, it relists
 
 Before, the same builder's take approaches 80% of the stake as cycles grow (40% + 20% + 10% + ...); after, it stays at the one honest release, 40%, and the poster's remaining half waits for a different (builder, route) that it names in a call. (`Unb.dibs_reopened_pair_never_repaid`, `Unb.dibs_prereopen_void`)
 
-## 8. Report spam (audit B-3, spec §83 item C)
+## 8. Report spam (audit B-3, spec §84 item C)
 
 N reports from N wallets on one stake. Calls the poster needs to avoid the silence burn within one window, and whether a report filed after a withdrawal request blocks or burns the stake.
 
@@ -95,7 +95,7 @@ N reports from N wallets on one stake. Calls the poster needs to avoid the silen
 
 A builder with a live report on a stake cannot file a second (True). Silence still burns: one live report filed before any withdrawal request and left unanswered past 30 epochs burns the stake (True). (`Unb.dibs_batch_decline_clears`, `Unb.dibs_late_report_never_burns`, `Unb.dibs_one_live_report`, `Unb.dibs_only_silence_burns`)
 
-## 9. Which lines count (audit S-1, spec §83 item D)
+## 9. Which lines count (audit S-1, spec §84 item D)
 
 Route fee 50,000 base units ($0.05, illustrative), floor 1 base unit (`fees.smallest_unit`, $0.000001). A line counts for a dibs release, a juror's distinct payers and route-stake renewal only if it pays `max(route fee, floor)`.
 
@@ -108,7 +108,7 @@ Route fee 50,000 base units ($0.05, illustrative), floor 1 base unit (`fees.smal
 | 50,001 | True | True |
 | 0 on a zero-fee route | True | False |
 
-## 10. Credit becomes final (audit D-3, spec §83 item E)
+## 10. Credit becomes final (audit D-3, spec §84 item E)
 
 `listing.credit_final` is OPEN; candidate 14 epochs (= `claims.vest`, 14). A squatter with an earlier root calls `correctCredit` some epochs after the real builder's first credit.
 
