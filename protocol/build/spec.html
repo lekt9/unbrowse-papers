@@ -343,7 +343,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="44-website-escrow-and-domain-claims">4.4 Website escrow and domain claims</h3>
 <p><strong>R4.12</strong> A website needs no bond to receive its share or its execute price. <em>(contract)</em> (A11; whitepaper §11)</p>
 <p><strong>R4.13</strong> For each claimed detail line on domain <code>d</code>, the contract adds the website's share to that domain's escrow: <code>E_d ← E_d + Σ_{r: d(r) = d} s(F_r)</code>. Skill calls are excluded. Escrow accrues whether or not the site has heard of the protocol. <em>(contract)</em> (A11; whitepaper §11)</p>
-<p><strong>R4.14</strong> A site owner claims its domain's escrow with <code>claimEscrow</code>, by an on-chain DNSSEC proof of a TXT record at <code>_unbrowse.&lt;domain&gt;</code> naming its wallet. <code>escrow.wait</code> (not set) after a wallet is first proven, the accrued escrow is released to it (<code>releaseEscrow</code>) and later shares are paid to it directly. Only a proof signed later than the last one accepted may name another wallet, and the wait starts again for it. The wait is fixed when the contracts deploy; its value is OPEN (owner; spec §76.2 item 11). A DNSSEC proof replaces an HTTP binding (R4.15) whatever wallet it names, before that binding seasons or after, and its wait starts from the proof. <em>(contract)</em> (A11; spec §27.8, §81; whitepaper §11, §17; Annex B)</p>
+<p><strong>R4.14</strong> A site owner claims its domain's escrow with <code>claimEscrow</code>, by an on-chain DNSSEC proof of a TXT record at <code>_unbrowse.&lt;domain&gt;</code> naming its wallet. <code>escrow.wait</code> (14 epochs) after a wallet is first proven, the accrued escrow is released to it (<code>releaseEscrow</code>) and later shares are paid to it directly. Only a proof signed later than the last one accepted may name another wallet, and the wait starts again for it. The wait is fixed when the contracts deploy (spec §83). A DNSSEC proof replaces an HTTP binding (R4.15) whatever wallet it names, before that binding seasons or after, and its wait starts from the proof. <em>(contract)</em> (A11; spec §27.8, §81; whitepaper §11, §17; Annex B)</p>
 <p><strong>R4.15</strong> A domain without DNSSEC proves control by HTTP witnesses: bonded nodes fetch <code>https://&lt;domain&gt;/.well-known/unbrowse-escrow</code>, whose line <code>wallet=0x&lt;address&gt;</code> names the wallet, and say on chain what they found. The contract (<code>Domains</code>) holds the deposits, draws the witnesses, counts them, holds and slashes their answer deposits, runs the challenge and pays out. Witnessing never touches a bond: a filled bond only makes a wallet eligible, and only an answer deposit is ever at risk. <em>(contract; client for the fetch)</em> (whitepaper §11; spec §81)
 1. <strong>Request.</strong> Anyone MAY ask for a domain to be bound to a wallet (<code>requestDomain(domain, wallet)</code>), the domain in the canonical form a DNSSEC proof uses, with a deposit of 2% of <code>bond.floor</code> in UNB (<code>domain.deposit</code>). A domain proven with DNSSEC can't be asked for; one bound by HTTP only once its binding has seasoned (item 6), for another wallet; one domain has one open request at a time. The request fixes its seed block, 8 blocks after the block that holds it (<code>domain.seed_delay</code>).
 2. <strong>Draw.</strong> Once the seed block is mined, anyone MAY draw (<code>draw</code>). 5 witnesses (<code>domain.witnesses</code>) are drawn by the seed block's hash from the enlisted witnesses as they stood at the request: wallets whose bond is filled to its base price, that haven't left or been marked by a fraud proof, and that hold, and have let <code>Domains</code> take, an answer deposit (item 3). The requester, the wallet asked for, and any wallet that is an agent key of either, or has either as its agent key, are never drawn; for a re-check, neither are the first witnesses nor the first requester. A draw that finds too few in 64 tries (<code>domain.max_probes</code>) ends the request with its deposit returned. A seed block whose hash is gone (older than 8,191 blocks, <code>domain.draw_history</code>, from EIP-2935) ends it with its deposit burned, so waiting never draws again.
@@ -1936,11 +1936,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>escrow.wait</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-20</td>
-<td>spec A11, §27.8, Annex B, §76.2 item 11, §81</td>
-<td>waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy; core deploys 14 epochs on the devnet and testnet (§76.2 item 11)</td>
+<td>14 epochs</td>
+<td>constant</td>
+<td>2026-11-03</td>
+<td>spec A11, §27.8, Annex B, §76.2 item 11, §81, §83</td>
+<td>waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy, as Settlement and Domains already do on the devnet and testnet</td>
 </tr>
 <tr>
 <td><code>escrow.unclaimed</code></td>
@@ -2278,11 +2278,6 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>routes.description_max</code></td>
 <td>description length limit, published with the ranking function</td>
 <td>spec §25.3, Annex B</td>
-</tr>
-<tr>
-<td><code>escrow.wait</code></td>
-<td>waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy; core deploys 14 epochs on the devnet and testnet (§76.2 item 11)</td>
-<td>spec A11, §27.8, Annex B, §76.2 item 11, §81</td>
 </tr>
 <tr>
 <td><code>escrow.unclaimed</code></td>
