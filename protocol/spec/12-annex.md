@@ -42,7 +42,7 @@ Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has 
 
 ### C.6 Retired: capability bounties
 
-Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the dibs design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.
+Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the bounty design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.
 
 ## Annex D. Documents
 

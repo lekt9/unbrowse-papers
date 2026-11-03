@@ -12,7 +12,7 @@
 | Verifier | any wallet with stake on a route that it serves or checks (R6.27) | stakes bond on a route and keeps checking it with paid fetches | the route's pool, pro rata to counted stake (R6.26) |
 | Delegator | any address | delegates UNB to a bonded wallet (R6.30) and shares its forfeits | `1 − κ` of that wallet's pool earnings, pro rata to delegated UNB |
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
-| Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, posts dibs stakes from its own UNB like any holder (R8.12) | as any wallet, for work it does |
+| Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, posts bounty stakes from its own UNB like any holder (R8.12) | as any wallet, for work it does |
 | Rewards reserve | the minting and rewards allocation, in the utility contract | posts listing roots; pays no bounty (spec §80); its remaining job is OPEN | nothing |
 | Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
 

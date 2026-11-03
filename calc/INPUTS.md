@@ -74,7 +74,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `bounty.builder_share` | new | DECIDED 0.5 | spec §80 item C, R8.9; owner 2 Nov 2026 (0.2 was the other option) |
 | `bounty.burn` | new | DECIDED 0.05 | spec §80 item C, R8.9: share of the stake burned, taken from the builder's part; owner 2 Nov 2026 |
 | `bounty.platform` | new | DECIDED 0.05 | spec §80 item C, R8.9: share of the stake to the platform, taken from the builder's part; owner 2 Nov 2026 |
-| `bounty.minimum_unb` | new | DECIDED 1,000 | spec §80 item A, R8.3: minimum dibs stake and posting unit; owner 2 Nov 2026 |
+| `bounty.minimum_unb` | new | DECIDED 1,000 | spec §80 item A, R8.3: minimum bounty stake and posting unit; owner 2 Nov 2026 |
 | `bounty.respond_window_epochs` | new | DECIDED 30 | spec §80 item E, R8.28: epochs to verify or decline a report; silence burns the whole stake; owner 2 Nov 2026 |
 
 ## Every input
@@ -265,7 +265,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `bounty.builder_share` | 0.5 | DECIDED |  |  |  |  | spec §80 item C, R8.9; owner 2 Nov 2026 (0.2 was the other option) |
 | `bounty.burn` | 0.05 | DECIDED |  |  |  |  | spec §80 item C, R8.9: share of the stake burned, taken from the builder's part; owner 2 Nov 2026 |
 | `bounty.platform` | 0.05 | DECIDED |  |  |  |  | spec §80 item C, R8.9: share of the stake to the platform, taken from the builder's part; owner 2 Nov 2026 |
-| `bounty.minimum_unb` | 1,000 | DECIDED |  |  |  |  | spec §80 item A, R8.3: minimum dibs stake and posting unit; owner 2 Nov 2026 |
+| `bounty.minimum_unb` | 1,000 | DECIDED |  |  |  |  | spec §80 item A, R8.3: minimum bounty stake and posting unit; owner 2 Nov 2026 |
 | `bounty.respond_window_epochs` | 30 | DECIDED |  |  |  |  | spec §80 item E, R8.28: epochs to verify or decline a report; silence burns the whole stake; owner 2 Nov 2026 |
 
 ## Inputs that decide the most verdicts

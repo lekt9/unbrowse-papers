@@ -932,110 +932,110 @@ theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
   unfold bountyOwnerBack bountyMatch
   omega
 
-/-! ## 12. Dibs bounties (spec §80, 2 November 2026; adopted by the owner)
+/-! ## 12. Bounties (spec §80, 2 November 2026; adopted by the owner)
 
 *Section 11 is history since spec §80:* there is no swap and no reserve match.
-A bounty is a dibs stake of `x` UNB on a route that does not exist yet. On
+A bounty is a bounty stake of `x` UNB on a route that does not exist yet. On
 release the builder is credited a part `bp` of the stake (`bounty.builder_share`,
 0.5), from which 5% of the stake is burned and 5% goes to the platform
 (`bounty.burn`, `bounty.platform`); the rest, `x - bp`, stays staked on the route
 in the poster's name. A poster that is also the builder (it builds and verifies
 its own bounty) ends holding the builder's net part plus the rest. -/
 
-/-- Burn and platform shares of a dibs stake, 5% each, rounded down. -/
-def dibsBurn (x : Nat) : Nat := x / 20
-def dibsPlatform (x : Nat) : Nat := x / 20
+/-- Burn and platform shares of a bounty stake, 5% each, rounded down. -/
+def bountyBurn (x : Nat) : Nat := x / 20
+def bountyPlatform (x : Nat) : Nat := x / 20
 
 /-- What a poster that is its own builder holds after release: the builder's
 part less the burn and platform shares, plus the stake left on the route. -/
-def dibsSelfBack (bp x : Nat) : Nat := (bp - dibsBurn x - dibsPlatform x) + (x - bp)
+def bountySelfBack (bp x : Nat) : Nat := (bp - bountyBurn x - bountyPlatform x) + (x - bp)
 
 /-- Release conserves the stake: builder net + burn + platform + rest = x,
 whenever the builder's part covers the two shares and is at most the stake. -/
-theorem dibs_release_conserves (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x ≤ bp)
+theorem bounty_release_conserves (bp x : Nat) (hlo : bountyBurn x + bountyPlatform x ≤ bp)
     (hhi : bp ≤ x) :
-    (bp - dibsBurn x - dibsPlatform x) + dibsBurn x + dibsPlatform x + (x - bp) = x := by
-  unfold dibsBurn dibsPlatform at *
+    (bp - bountyBurn x - bountyPlatform x) + bountyBurn x + bountyPlatform x + (x - bp) = x := by
+  unfold bountyBurn bountyPlatform at *
   omega
 
 /-- **Self-dealing never profits (spec §80 item G).** A poster that builds and
 verifies its own bounty only moves its own UNB: it ends with the stake less the
 burn and platform shares, so it never gets back more than it posted, and loses
 at least those shares. There is no reserve, match or top-up to drain. -/
-theorem dibs_self_dealing_loses (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x ≤ bp)
+theorem bounty_self_dealing_loses (bp x : Nat) (hlo : bountyBurn x + bountyPlatform x ≤ bp)
     (hhi : bp ≤ x) :
-    dibsSelfBack bp x + dibsBurn x + dibsPlatform x = x ∧ dibsSelfBack bp x ≤ x := by
-  unfold dibsSelfBack dibsBurn dibsPlatform at *
+    bountySelfBack bp x + bountyBurn x + bountyPlatform x = x ∧ bountySelfBack bp x ≤ x := by
+  unfold bountySelfBack bountyBurn bountyPlatform at *
   omega
 
 /-- From 20 UNB units up, a self-dealing poster strictly loses. -/
-theorem dibs_self_dealing_strict (bp x : Nat) (hlo : dibsBurn x + dibsPlatform x ≤ bp)
-    (hhi : bp ≤ x) (hx : 20 ≤ x) : dibsSelfBack bp x < x := by
-  unfold dibsSelfBack dibsBurn dibsPlatform at *
+theorem bounty_self_dealing_strict (bp x : Nat) (hlo : bountyBurn x + bountyPlatform x ≤ bp)
+    (hhi : bp ≤ x) (hx : 20 ≤ x) : bountySelfBack bp x < x := by
+  unfold bountySelfBack bountyBurn bountyPlatform at *
   omega
 
 /-- The adopted builder share (0.5) and the other option the owner weighed
 (0.2) both cover the two 5% shares, so the bound above applies to each. -/
-theorem dibs_shares_cover (x : Nat) :
-    dibsBurn x + dibsPlatform x ≤ x * 5000 / 10000 ∧
-    dibsBurn x + dibsPlatform x ≤ x * 2000 / 10000 ∧
+theorem bounty_shares_cover (x : Nat) :
+    bountyBurn x + bountyPlatform x ≤ x * 5000 / 10000 ∧
+    bountyBurn x + bountyPlatform x ≤ x * 2000 / 10000 ∧
     x * 2000 / 10000 ≤ x ∧ x * 5000 / 10000 ≤ x := by
-  unfold dibsBurn dibsPlatform
+  unfold bountyBurn bountyPlatform
   omega
 
 /-- What a poster has done about a report when the respond window closes
 (R8.28, `bounty.respond_window`). -/
-inductive DibsAnswer where
+inductive BountyAnswer where
   | verify
   | decline
   | silence
 
-/-- UNB burned from a dibs stake of `x` when the respond window closes: all of
+/-- UNB burned from a bounty stake of `x` when the respond window closes: all of
 it on silence, none on a verify or a decline. -/
-def dibsWindowBurn : DibsAnswer → Nat → Nat
+def bountyWindowBurn : BountyAnswer → Nat → Nat
   | .silence, x => x
   | _, _ => 0
 
 /-- **Only silence burns (spec §80 item E).** A decline is free, so a junk
 report cannot burn a poster that declines it; silence past the window burns
 the whole stake, so a poster cannot keep its UNB by staying quiet. -/
-theorem dibs_only_silence_burns (a : DibsAnswer) (x : Nat) :
-    (dibsWindowBurn a x ≠ 0 → a = .silence) ∧ dibsWindowBurn .silence x = x ∧
-    dibsWindowBurn .decline x = 0 ∧ dibsWindowBurn .verify x = 0 := by
-  cases a <;> simp [dibsWindowBurn]
+theorem bounty_only_silence_burns (a : BountyAnswer) (x : Nat) :
+    (bountyWindowBurn a x ≠ 0 → a = .silence) ∧ bountyWindowBurn .silence x = x ∧
+    bountyWindowBurn .decline x = 0 ∧ bountyWindowBurn .verify x = 0 := by
+  cases a <;> simp [bountyWindowBurn]
 
 /-- **A failed route's stake moves on and is conserved (spec §80 item F).**
 A first release with builder part `bp` of `x`, then, after the route fails, a
 second release on the next route the poster verifies, with builder part `bq`
 of the remaining `x - bp`: the two builders' net parts, both burns, both
-platform shares and the stake left on the second route add to the dibs stake. -/
-theorem dibs_rerelease_conserves (bp bq x : Nat)
-    (h1 : dibsBurn x + dibsPlatform x ≤ bp) (h2 : bp ≤ x)
-    (h3 : dibsBurn (x - bp) + dibsPlatform (x - bp) ≤ bq) (h4 : bq ≤ x - bp) :
-    (bp - dibsBurn x - dibsPlatform x) + dibsBurn x + dibsPlatform x +
-      ((bq - dibsBurn (x - bp) - dibsPlatform (x - bp)) + dibsBurn (x - bp) +
-        dibsPlatform (x - bp)) + (x - bp - bq) = x := by
-  unfold dibsBurn dibsPlatform at *
+platform shares and the stake left on the second route add to the bounty stake. -/
+theorem bounty_rerelease_conserves (bp bq x : Nat)
+    (h1 : bountyBurn x + bountyPlatform x ≤ bp) (h2 : bp ≤ x)
+    (h3 : bountyBurn (x - bp) + bountyPlatform (x - bp) ≤ bq) (h4 : bq ≤ x - bp) :
+    (bp - bountyBurn x - bountyPlatform x) + bountyBurn x + bountyPlatform x +
+      ((bq - bountyBurn (x - bp) - bountyPlatform (x - bp)) + bountyBurn (x - bp) +
+        bountyPlatform (x - bp)) + (x - bp - bq) = x := by
+  unfold bountyBurn bountyPlatform at *
   omega
 
 /-! ### 12a. Release by the poster's named call (spec §84, audit B-1, B-2, B-3, S-1, D-3)
 
-A dibs stake keeps a list of reports, indexed in the order they were filed.
+A bounty stake keeps a list of reports, indexed in the order they were filed.
 Its state holds a decline cursor (every report with index below it is declined:
 a batch decline), the index of the first report filed after the last reopen
 (earlier ones are void), the (builder, route) pairs whose release failed and was
 reopened, and the index at which the poster asked to withdraw, if it has. -/
 
-/-- One report on a dibs stake. -/
-structure DibsReport where
+/-- One report on a bounty stake. -/
+structure BountyReport where
   builder : Nat
   route : Nat
   idx : Nat
   filedAt : Nat
   declined : Bool
 
-/-- What a dibs stake records about its reports. -/
-structure DibsStake where
+/-- What a bounty stake records about its reports. -/
+structure BountyStake where
   declineThrough : Nat
   firstLive : Nat
   failed : List (Nat × Nat)
@@ -1043,19 +1043,19 @@ structure DibsStake where
 
 /-- A claimed line counts (R4.33) only if it passed and pays at least the
 entry's fee for that payer and at least the floor `fees.counting_floor`. -/
-def dibsCounts (passed : Bool) (amount fee floor : Nat) : Bool :=
+def bountyCounts (passed : Bool) (amount fee floor : Nat) : Bool :=
   passed && decide (fee ≤ amount) && decide (floor ≤ amount)
 
 /-- A report is live while it is neither declined, one by one or by the batch
 cursor, nor void by a reopen. -/
-def dibsLive (s : DibsStake) (r : DibsReport) : Bool :=
+def bountyLive (s : BountyStake) (r : BountyReport) : Bool :=
   !r.declined && decide (s.declineThrough ≤ r.idx) && decide (s.firstLive ≤ r.idx)
 
 /-- The poster's claimed receipt line as the release reads it (R3.14, R8.26).
 `byPoster`: signed by the poster's wallet or an agent key it granted (the key
-that made the call). `names`: the line's `dibs` field, `none` or the
-(dibs stake, report index) it names. -/
-structure DibsLine where
+that made the call). `names`: the line's `bounty` field, `none` or the
+(bounty stake, report index) it names. -/
+structure BountyLine where
   byPoster : Bool
   passed : Bool
   amount : Nat
@@ -1066,122 +1066,122 @@ structure DibsLine where
 entry, made in or after the report's epoch, whose signed line names this stake
 `sid` and this report; a live report; a (builder, route) pair not barred by a
 reopen. One signed act, no separate approval. -/
-def dibsReleasable (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
+def bountyReleasable (s : BountyStake) (sid : Nat) (r : BountyReport) (l : BountyLine)
     (fee floor : Nat) : Bool :=
-  l.byPoster && decide (l.names = some (sid, r.idx)) && dibsCounts l.passed l.amount fee floor &&
-    decide (r.filedAt ≤ l.epoch) && dibsLive s r && !(s.failed.contains (r.builder, r.route))
+  l.byPoster && decide (l.names = some (sid, r.idx)) && bountyCounts l.passed l.amount fee floor &&
+    decide (r.filedAt ≤ l.epoch) && bountyLive s r && !(s.failed.contains (r.builder, r.route))
 
 /-- **No release without the poster's named call (B-1).** A release needs a line
 by the poster that names this stake and this report. -/
-theorem dibs_needs_named_call (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
-    (fee fl : Nat) (h : dibsReleasable s sid r l fee fl = true) :
+theorem bounty_needs_named_call (s : BountyStake) (sid : Nat) (r : BountyReport) (l : BountyLine)
+    (fee fl : Nat) (h : bountyReleasable s sid r l fee fl = true) :
     l.byPoster = true ∧ l.names = some (sid, r.idx) := by
-  unfold dibsReleasable at h
+  unfold bountyReleasable at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1.1.1, h.1.1.1.1.2⟩
 
-/-- **An ordinary paid call releases nothing (B-1).** A line that names no dibs
+/-- **An ordinary paid call releases nothing (B-1).** A line that names no bounty
 stake releases no stake, whatever it pays and whoever signed it. -/
-theorem dibs_unnamed_call_releases_nothing (s : DibsStake) (sid : Nat) (r : DibsReport)
-    (l : DibsLine) (fee fl : Nat) (h : l.names = none) :
-    dibsReleasable s sid r l fee fl = false := by
-  unfold dibsReleasable
+theorem bounty_unnamed_call_releases_nothing (s : BountyStake) (sid : Nat) (r : BountyReport)
+    (l : BountyLine) (fee fl : Nat) (h : l.names = none) :
+    bountyReleasable s sid r l fee fl = false := by
+  unfold bountyReleasable
   simp [h]
 
 /-- **One line releases at most one stake, to one report (B-1).** The same line
 cannot release the stakes of other intents the builder reported. -/
-theorem dibs_one_line_one_stake (s s' : DibsStake) (sid sid' : Nat) (r r' : DibsReport)
-    (l : DibsLine) (fee fee' fl fl' : Nat)
-    (h : dibsReleasable s sid r l fee fl = true) (h' : dibsReleasable s' sid' r' l fee' fl' = true) :
+theorem bounty_one_line_one_stake (s s' : BountyStake) (sid sid' : Nat) (r r' : BountyReport)
+    (l : BountyLine) (fee fee' fl fl' : Nat)
+    (h : bountyReleasable s sid r l fee fl = true) (h' : bountyReleasable s' sid' r' l fee' fl' = true) :
     sid = sid' ∧ r.idx = r'.idx := by
-  have h1 := (dibs_needs_named_call s sid r l fee fl h).2
-  have h2 := (dibs_needs_named_call s' sid' r' l fee' fl' h').2
+  have h1 := (bounty_needs_named_call s sid r l fee fl h).2
+  have h2 := (bounty_needs_named_call s' sid' r' l fee' fl' h').2
   rw [h1] at h2
   simp only [Option.some.injEq, Prod.mk.injEq] at h2
   exact h2
 
 /-- **A declined report is never released (B-1).** Declined one by one or by
 the batch cursor, whatever line names it. -/
-theorem dibs_declined_never_released (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
+theorem bounty_declined_never_released (s : BountyStake) (sid : Nat) (r : BountyReport) (l : BountyLine)
     (fee fl : Nat) (h : r.declined = true ∨ r.idx < s.declineThrough) :
-    dibsReleasable s sid r l fee fl = false := by
-  unfold dibsReleasable dibsLive
+    bountyReleasable s sid r l fee fl = false := by
+  unfold bountyReleasable bountyLive
   rcases h with h | h
   · simp [h]
   · have : ¬ s.declineThrough ≤ r.idx := by omega
     simp [this]
 
 /-- **A reopened (builder, route) is never paid again on that stake (B-2).** -/
-theorem dibs_reopened_pair_never_repaid (s : DibsStake) (sid : Nat) (r : DibsReport)
-    (l : DibsLine) (fee fl : Nat) (h : (r.builder, r.route) ∈ s.failed) :
-    dibsReleasable s sid r l fee fl = false := by
-  unfold dibsReleasable
+theorem bounty_reopened_pair_never_repaid (s : BountyStake) (sid : Nat) (r : BountyReport)
+    (l : BountyLine) (fee fl : Nat) (h : (r.builder, r.route) ∈ s.failed) :
+    bountyReleasable s sid r l fee fl = false := by
+  unfold bountyReleasable
   simp [h]
 
 /-- **Reports filed before a reopen are void (B-2).** -/
-theorem dibs_prereopen_void (s : DibsStake) (sid : Nat) (r : DibsReport) (l : DibsLine)
-    (fee fl : Nat) (h : r.idx < s.firstLive) : dibsReleasable s sid r l fee fl = false := by
-  unfold dibsReleasable dibsLive
+theorem bounty_prereopen_void (s : BountyStake) (sid : Nat) (r : BountyReport) (l : BountyLine)
+    (fee fl : Nat) (h : r.idx < s.firstLive) : bountyReleasable s sid r l fee fl = false := by
+  unfold bountyReleasable bountyLive
   have : ¬ s.firstLive ≤ r.idx := by omega
   simp [this]
 
 /-- **A line below the fee or the floor never counts (S-1).** With a floor of at
 least one base unit, a zero-amount line never counts, whatever the fee. -/
-theorem dibs_dust_line_never_counts (p : Bool) (amt fee fl : Nat) (h : amt < fee ∨ amt < fl) :
-    dibsCounts p amt fee fl = false := by
-  unfold dibsCounts
+theorem bounty_dust_line_never_counts (p : Bool) (amt fee fl : Nat) (h : amt < fee ∨ amt < fl) :
+    bountyCounts p amt fee fl = false := by
+  unfold bountyCounts
   rcases h with h | h
   · have : ¬ fee ≤ amt := by omega
     simp [this]
   · have : ¬ fl ≤ amt := by omega
     simp [this]
 
-theorem dibs_zero_line_never_counts (p : Bool) (fee fl : Nat) (hfl : 1 ≤ fl) :
-    dibsCounts p 0 fee fl = false :=
-  dibs_dust_line_never_counts p 0 fee fl (Or.inr (by omega))
+theorem bounty_zero_line_never_counts (p : Bool) (fee fl : Nat) (hfl : 1 ≤ fl) :
+    bountyCounts p 0 fee fl = false :=
+  bounty_dust_line_never_counts p 0 fee fl (Or.inr (by omega))
 
 /-- A report the silence burn can reach: live, filed before any withdrawal
 request, and older than the respond window `w` at epoch `now`. -/
-def dibsBurnable (s : DibsStake) (now w : Nat) (r : DibsReport) : Bool :=
-  dibsLive s r && decide (r.filedAt + w ≤ now) &&
+def bountyBurnable (s : BountyStake) (now w : Nat) (r : BountyReport) : Bool :=
+  bountyLive s r && decide (r.filedAt + w ≤ now) &&
     (match s.withdrawFrom with
      | none => true
      | some k => decide (r.idx < k))
 
 /-- The silence burn (R8.28) falls only if some report can reach it. -/
-def dibsSilenceBurns (s : DibsStake) (now w : Nat) (rs : List DibsReport) : Bool :=
-  rs.any (dibsBurnable s now w)
+def bountySilenceBurns (s : BountyStake) (now w : Nat) (rs : List BountyReport) : Bool :=
+  rs.any (bountyBurnable s now w)
 
 /-- **One batch decline answers every report (B-3).** A decline cursor past
 every filed report leaves nothing for the silence burn, however many reports
 were filed: the poster's work per window is one free call per stake. -/
-theorem dibs_batch_decline_clears (s : DibsStake) (now w : Nat) (rs : List DibsReport)
-    (h : ∀ r ∈ rs, r.idx < s.declineThrough) : dibsSilenceBurns s now w rs = false := by
-  unfold dibsSilenceBurns
+theorem bounty_batch_decline_clears (s : BountyStake) (now w : Nat) (rs : List BountyReport)
+    (h : ∀ r ∈ rs, r.idx < s.declineThrough) : bountySilenceBurns s now w rs = false := by
+  unfold bountySilenceBurns
   rw [Bool.eq_false_iff]
   intro hany
   rw [List.any_eq_true] at hany
   obtain ⟨r, hr, hb⟩ := hany
   have hlt := h r hr
   have : ¬ s.declineThrough ≤ r.idx := by omega
-  simp [dibsBurnable, dibsLive, this] at hb
+  simp [bountyBurnable, bountyLive, this] at hb
 
 /-- **A report filed after a withdrawal request never burns the stake (B-3).** -/
-theorem dibs_late_report_never_burns (s : DibsStake) (now w k : Nat) (r : DibsReport)
-    (hk : s.withdrawFrom = some k) (hr : k ≤ r.idx) : dibsBurnable s now w r = false := by
-  unfold dibsBurnable
+theorem bounty_late_report_never_burns (s : BountyStake) (now w k : Nat) (r : BountyReport)
+    (hk : s.withdrawFrom = some k) (hr : k ≤ r.idx) : bountyBurnable s now w r = false := by
+  unfold bountyBurnable
   have : ¬ r.idx < k := by omega
   simp [hk, this]
 
 /-- A builder may file a report on a stake only if it has no live one there
-(at most one live report per builder per dibs stake, B-3). -/
-def dibsMayReport (s : DibsStake) (rs : List DibsReport) (b : Nat) : Bool :=
-  !(rs.any fun r => r.builder == b && dibsLive s r)
+(at most one live report per builder per bounty stake, B-3). -/
+def bountyMayReport (s : BountyStake) (rs : List BountyReport) (b : Nat) : Bool :=
+  !(rs.any fun r => r.builder == b && bountyLive s r)
 
-theorem dibs_one_live_report (s : DibsStake) (rs : List DibsReport) (r : DibsReport)
-    (hr : r ∈ rs) (hl : dibsLive s r = true) : dibsMayReport s rs r.builder = false := by
-  unfold dibsMayReport
-  have : rs.any (fun x => x.builder == r.builder && dibsLive s x) = true :=
+theorem bounty_one_live_report (s : BountyStake) (rs : List BountyReport) (r : BountyReport)
+    (hr : r ∈ rs) (hl : bountyLive s r = true) : bountyMayReport s rs r.builder = false := by
+  unfold bountyMayReport
+  have : rs.any (fun x => x.builder == r.builder && bountyLive s x) = true :=
     List.any_eq_true.mpr ⟨r, hr, by simp [hl]⟩
   simp [this]
 
@@ -1243,16 +1243,16 @@ open Unb in
 #print axioms Unb.bounty_self_funding_loses
 #print axioms Unb.bounty_match_over_burn_profits
 #print axioms Unb.bounty_bought_match_never_profits
-#print axioms Unb.dibs_self_dealing_loses
-#print axioms Unb.dibs_self_dealing_strict
-#print axioms Unb.dibs_needs_named_call
-#print axioms Unb.dibs_unnamed_call_releases_nothing
-#print axioms Unb.dibs_one_line_one_stake
-#print axioms Unb.dibs_declined_never_released
-#print axioms Unb.dibs_reopened_pair_never_repaid
-#print axioms Unb.dibs_prereopen_void
-#print axioms Unb.dibs_dust_line_never_counts
-#print axioms Unb.dibs_batch_decline_clears
-#print axioms Unb.dibs_late_report_never_burns
-#print axioms Unb.dibs_one_live_report
+#print axioms Unb.bounty_self_dealing_loses
+#print axioms Unb.bounty_self_dealing_strict
+#print axioms Unb.bounty_needs_named_call
+#print axioms Unb.bounty_unnamed_call_releases_nothing
+#print axioms Unb.bounty_one_line_one_stake
+#print axioms Unb.bounty_declined_never_released
+#print axioms Unb.bounty_reopened_pair_never_repaid
+#print axioms Unb.bounty_prereopen_void
+#print axioms Unb.bounty_dust_line_never_counts
+#print axioms Unb.bounty_batch_decline_clears
+#print axioms Unb.bounty_late_report_never_burns
+#print axioms Unb.bounty_one_live_report
 #print axioms Unb.credit_final_after_window

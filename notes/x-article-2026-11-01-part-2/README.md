@@ -24,7 +24,7 @@ node ~/.claude/skills/x-article/scripts/check-kit.mjs notes/x-article-2026-11-01
   - the 25% reporter share, the 10× cap, the 90-day mark, self-reporting and backers only if they checked through the entry: §73.1 items 6 to 9, §73.5, R6.31, `fraud.*`;
   - retraction and the jury that can only lower a penalty: R6.31, R6.34;
   - why UNB and not USDC (freeze, no minting, builders earn a bond): §41, §67, §78;
-  - bounties: §42 and §80 (dibs stakes any holder posts; released by the poster's own paid call at the route's fee whose signed line names the stake and the report, §84; no reserve pool).
+  - bounties: §42 and §80 (bounty stakes any holder posts; released by the poster's own paid call at the route's fee whose signed line names the stake and the report, §84; no reserve pool).
 - **Proposed values** are named in the footnote: 25% share, 4-day window, 90-day mark, 10× cap, 2-point margin.
 - **Public copy:** Circle and the launch partner are never named. Nothing about strategy, a trade tax, a price, a floor or a return. No em dashes.
 
