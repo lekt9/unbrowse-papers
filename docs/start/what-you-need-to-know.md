@@ -1,6 +1,6 @@
 # What you need to know
 
-> **In 30 seconds:** Read this before you sign in. It covers what Unbrowse costs, who pays gas, how long withdrawals take, how your refundable UNB bond works, what counts as provable fraud, and what stays private on your machine.
+> **In 30 seconds:** Read this before your node joins the network. It covers what Unbrowse costs, who pays gas, how long withdrawals take, how your refundable UNB bond works, what counts as provable fraud, and what stays private on your machine.
 
 ---
 
@@ -10,8 +10,8 @@ You take each step only when you want to. Blue boxes move money on Arc; grey box
 
 ```mermaid
 flowchart LR
-  A[1. Install] --> B[2. Use locally<br/>no account · 100% on your machine]
-  B --> C[3. Sign in<br/>email, Google, or wallet]
+  A[1. Install] --> C[2. Your node's own wallet<br/>no account · no sign-in]
+  A -.-> B[Optional: stay local<br/>network off · 100% on your machine]
   C --> D[Add USDC on Arc]
   D --> E[Fetch peers' routes<br/>pay once per version]
   C --> F[Your routes list by default<br/>0 gas · earn USDC when used]
@@ -25,11 +25,11 @@ flowchart LR
 
 | Step | What you do | Cost | Who pays gas |
 |---|---|---|---|
-| **Use locally** | Browse & call your own routes on `127.0.0.1` | **$0** | No transactions |
-| **Sign in** | Email, Google, or wallet (`ERC-8004` identity) | **$0** | You, once (~a few cents of USDC on Arc) |
+| **Join the network** | Nothing: the node uses its own Arc wallet (`ERC-8004` identity) | **$0** | Your node, once (~a few cents of USDC on Arc) |
+| **Stay local (optional)** | Switch the peer network off; browse & call your own routes on `127.0.0.1` | **$0** | No transactions |
 | **Add USDC** | Deposit USDC on Arc (also used as Arc's native gas) | Your chosen deposit | You (a fraction of a cent in USDC) |
 | **Call a peer's route** | Paid once per route version; every call after is **$0** | Set by contributor (default cap `$0.05` / fetch) | Batch-claimed on chain |
-| **Earn from your routes** | Listed by default after sign-in | **$0 up front** | **0 gas to list** (signed off-chain; root poster batches hourly) |
+| **Earn from your routes** | Listed by default once the node is on the network | **$0 up front** | **0 gas to list** (signed off-chain; root poster batches hourly) |
 | **Verify routes you use** | Optional toggle (`Earn from routes I use`) | Stakes UNB across routes you check | You, in USDC |
 | **Get paid & withdraw** | Earnings vest 14 days, then go to your wallet | **$0 fee** | Your node, a fraction of a cent in USDC — or the payer's backstop claim, at **$0 to you** |
 
@@ -86,8 +86,8 @@ Proven fraud forfeits the fraudster's bond (`25%` to the reporter, `75%` burned)
 
 ## What stays private vs. what is shared
 
-* **Before sign-in:** Nothing leaves your machine.
-* **After sign-in:** Public route recipes (URL templates + header shapes) are shared by default after passing 3 days or 5 times; you can mark any route or domain private.
+* **With the network off:** Nothing leaves your machine.
+* **On the network:** Public route recipes (URL templates + header shapes) are shared by default after passing 3 days or 5 times; you can mark any route or domain private.
 * **Logins & cookies never leave your machine:** Your node strips credentials into `{{vault}}` placeholders before listing and fills them locally from your OS Keychain at call time.
 
 Next: [Install](install.md).
