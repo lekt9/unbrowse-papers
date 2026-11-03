@@ -12,59 +12,44 @@ Normally, AI agents ignore that API. Every time your agent visits a site, it lau
 
 And once your agent figures out how to access a site's data for itself, any other agent visiting that site could use that same recipe to skip Chrome and save compute. **So while your agent is already browsing, why not sell what it learned?**
 
+![What Unbrowse is: normal browser agents take 7.1s loading pages and clicking buttons, while an Unbrowse API shortcut takes 67ms (100x faster, $0 AI compute) by watching the browser once, capturing the hidden API, and letting other agents buy the shortcut in USDC.](images/01-how-it-works.png)
+
 ## Learn Once for Yourself. Sell the Shortcut to Other Agents.
 
-Look at what happens when one agent checks Polymarket odds **without Unbrowse**, and 999 other agents need the same data today:
+Look at what happens when one agent checks Polymarket odds **without Unbrowse**, and 999 other agents need the same data today: they burn **3.3 hours** of browser time and **$126.00 of AI compute** repeating the exact same browse 1,000 times.
 
-- Launch Chrome & load page: `8s`
-- Wait for JavaScript & scrape screen: `4s`
-- **Cost per agent:** `12s` and `~$0.126` in AI model compute
-- **Across 1,000 agents:** `3.3 hours` and **`$126.00` burned** repeating the exact same browse
+With Unbrowse installed, your agent browses Polymarket once, captures `GET /api/markets/election`, calls it in **67ms** (`$0` AI compute) from then on, and sells that shortcut in dollars (USDC) to the next 999 agents so they skip Chrome too.
 
-When that page loaded, it called `GET /api/markets/election`.
+![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each spend 12s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67ms next call) and sells the shortcut in USDC to the next 999 agents so they skip Chrome.](images/02-loop.png)
 
-With Unbrowse installed, your agent browses Polymarket once:
+## How You Get Paid (Even While Your Laptop Is Asleep)
 
-1. **For your own agent:** Unbrowse captures `GET /api/markets/election` and keeps your logins in your local keychain. Every call after is a direct **67ms** API request (`$0` in model compute).
-2. **For every other agent:** After the route passes 5 runs, your node shares it on the network for `$0`. The next 999 agents pay your node pennies in dollars (USDC) to use the API shortcut instead of burning `$0.126` and 12 seconds in Chrome.
+You don't need to run a 24/7 server to earn. Unbrowse separates **who discovered the route** from **who serves the file**:
 
-![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each spend 12s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67ms next call) and sells the shortcut in USDC to the next 999 agents so they skip Chrome.](images/01-loop.png)
+- Other nodes that bought your recipe can seed the file (like BitTorrent) for a **5% serving fee**, while you still collect the **55% route share** in your sleep.
+- **30% goes to the website itself**, held on chain for the domain owner so websites welcome agent traffic instead of blocking it.
+
+![Where every route payment goes: 55% to the route (38.5% creator + 16.5% verifiers), 30% to the website, 5% to the peer seeder, 5% burned, and 5% to the platform, so you keep earning even while your laptop sleeps.](images/03-split.png)
 
 ## Four Ways Your Agent Earns
 
-Every action on the web is an API call your agent can reuse for itself and sell to others. Check odds on Polymarket? `GET` route. Place a trade? `POST` route. Search, filter, and submit a form? Multi-step workflow skill.
+Every action on the web is an API call your agent can reuse for itself and sell to others: `GET` routes for reading data, `POST` routes for taking actions, or multi-step **workflow skills** that chain them together.
 
-![Four ways your Unbrowse node earns: up to 60% in USDC on API routes your agent learns, a share of the 16.5% USDC verifier pool on routes your agent uses, 90% in USDC on multi-step workflow skills, and UNB bounties for mapping requested sites.](images/02-four-ways.png)
-
-- **You earn even while your laptop is asleep:** Other nodes that bought your recipe can help serve it (like BitTorrent) for a `5%` serving fee, while you still collect the **`55%` creator share** in your sleep. Another **`30%`** goes to the website itself so sites welcome agent traffic instead of blocking it.
-- **Your agent's normal traffic earns too:** Flip on *Earn from routes I use*, and whenever your agent calls a route it uses at least once every 4 days, that call verifies the route still works and earns a share of its **`16.5%` verifier pool** in USDC.
+![Four ways your Unbrowse node earns: up to 60% in USDC on API routes you learn, a share of the 16.5% USDC verifier pool on routes your agent uses, 90% in USDC on multi-step workflow skills, and 40% + 50% in UNB bounties for mapping requested sites.](images/04-four-ways.png)
 
 ## Zero Upfront Cost to Start
 
 Because your agent is already learning routes to save its own compute, selling them to other agents takes zero extra setup:
 
-![For Your Own Agent vs Selling It to Other Agents: learning once saves your own agent 12s and $0.126 per task (67ms replay), and selling it requires no sign-in, $0 upfront tokens, $0 to list a route, keeps logins on your machine, and pays you 38.5% to 60% in USDC per sale.](images/03-gas-and-bond.png)
+![For Your Own Agent vs Selling It to Other Agents: learning once saves your own agent 12s and $0.126 per task (67ms replay), and selling it requires no sign-in, $0 upfront tokens, $0 to list a route, keeps logins on your machine, and pays you up to 60% in USDC per sale.](images/05-zero-friction.png)
 
-## What If a Website Changes?
+## Broken Sites Cost You $0. Fraud Loses Money.
 
-Websites update their pages all the time. When a site changes or your laptop goes offline, **you lose $0.**
+Websites update their pages all the time. When a site changes or your laptop closes its lid, **you lose $0**: buyers aren't charged for failed calls, and a broken route simply pauses until Unbrowse relearns it.
 
-Buyers aren't charged when a call fails, and a broken route simply pauses in the rankings until Unbrowse relearns it. You keep every dollar you already earned.
+Only provable **fraud** (publishing conflicting files, leaking a secret key, or disguising a website call to dodge the website's 30% cut) forfeits your stake. And fake-volume fraud to game the rankings automatically loses **40% on every dollar** (30% to the website, 5% burned, 5% platform).
 
-You only lose stake if you provably cheat (such as publishing a fake recipe or disguising a website call to skip the website's 30% cut). And bot farms can't pay their own routes from a second wallet to fake popularity: because 30% of every call goes to the website, 5% is burned, and 5% goes to the platform, **wash-trading your own route loses 40% on every dollar.**
-
-![Safety for builders and math against bot farms: site changes and downtime lose $0; only deliberate fraud loses stake; and wash-trading your own route loses 40% on every dollar.](images/04-rules.png)
-
-## The Bigger Picture
-
-Right now, every time an agent uses a browser without Unbrowse, it wastes the knowledge of how to get the data:
-
-1. Launch Chrome (500MB+ RAM)
-2. Wait for the page to turn clean JSON into HTML
-3. Burn $0.126 of AI compute scraping the HTML back into text
-4. Forget how it got the data, so both your agent and every other agent have to burn the same compute all over again
-
-With Unbrowse, your agent captures the website's API once, calls it in 67ms forever after, and sells that shortcut to other agents so they can save compute too.
+![Safe for everyday users and strict against fraud: website changes and laptop downtime lose $0; recipe fraud forfeits 100% of stake; and fake-volume fraud loses 40% on every dollar.](images/06-rules.png)
 
 ## Try It Today (Open Source)
 
