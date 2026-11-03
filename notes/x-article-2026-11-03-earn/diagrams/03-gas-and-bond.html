@@ -1,22 +1,28 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
 <style>
-.rows { display: flex; flex-direction: column; gap: 10px; }
-.r { display: grid; grid-template-columns: 205px 125px 1fr; gap: 16px; align-items: center; padding: 14px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
-.r.hi { background: var(--wash); border-color: var(--blue); }
-.r .w { font: 500 18px/1.2 var(--display); letter-spacing: -.015em; color: var(--ink); }
-.r .cost { font: 500 22px/1 var(--mono); color: var(--blue); }
-.r .how { font-size: 15px; line-height: 1.4; color: var(--fg2); }
+.tbl { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.hdr, .row { display: grid; grid-template-columns: 185px 1fr 1.15fr; align-items: center; }
+.hdr { background: var(--ink); color: #fff; font: 500 13px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 14px 18px; }
+.hdr div:last-child { color: var(--signal); }
+.row { padding: 13px 18px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.35; background: #fff; }
+.row:nth-child(even) { background: var(--paper); }
+.row .k { font: 500 17px/1.2 var(--display); color: var(--ink); }
+.row .old { color: var(--fg2); }
+.row .new { color: var(--ink); font-weight: 600; }
+.row .new span { color: var(--blue); font-family: var(--mono); font-weight: 500; }
 </style></head><body>
 <div class="frame">
-  <div class="kicker">What it costs to start earning</div>
-  <h1>$0 upfront bond.<br><span class="b">0 gas to list a route.</span></h1>
-  <div class="rows">
-    <div class="r hi"><div class="w">Upfront UNB bond</div><div class="cost">0 UNB</div><div class="how">Starts at zero with no floor. Half of each USDC claim swaps into UNB and stakes on the routes it came from.</div></div>
-    <div class="r hi"><div class="w">List a route</div><div class="cost">0 gas</div><div class="how">Signed off-chain; the reserve poster batches leaves into one hourly Merkle root. Shown on chain at first claim.</div></div>
-    <div class="r"><div class="w">Node identity (once)</div><div class="cost">~$0.02</div><div class="how">One ERC-8004 registration from your node's own 12-word Arc wallet. No sign-in page needed.</div></div>
-    <div class="r"><div class="w">Get paid (no gas)</div><div class="cost">$0 gas</div><div class="how">If your node has no gas, the payer's node submits the backstop claim halfway through the window.</div></div>
-    <div class="r"><div class="w">Withdraw vested USDC</div><div class="cost">~$0.002</div><div class="how">After the 14-day vesting window, one transaction sends your vested USDC straight to your wallet.</div></div>
+  <div class="kicker">The numbers · isolated agent vs Unbrowse node</div>
+  <h1>Zero upfront bond.<br><span class="b">Zero gas to list a route.</span></h1>
+  <div class="tbl">
+    <div class="hdr"><div>Metric</div><div>Isolated Browser Agent</div><div>Your Agent on Unbrowse</div></div>
+    <div class="row"><div class="k">Cold site discovery</div><div class="old">Pays ~$0.126 &amp; throws it away</div><div class="new">Learns once, <span>earns USDC</span> when fetched</div></div>
+    <div class="row"><div class="k">Upfront token bond</div><div class="old">N/A</div><div class="new"><span>0 UNB</span> (fills from 50% of your payouts)</div></div>
+    <div class="row"><div class="k">Gas to list a route</div><div class="old">N/A</div><div class="new"><span>0 gas</span> (signed off-chain, hourly Merkle root)</div></div>
+    <div class="row"><div class="k">Node sign-in</div><div class="old">Manual API keys</div><div class="new"><span>None</span> (12-word Arc wallet; ~$0.02 identity once)</div></div>
+    <div class="row"><div class="k">Route &amp; skill share</div><div class="old">$0 earned</div><div class="new"><span>38.5%–60%</span> on routes · <span>90%</span> on skills</div></div>
+    <div class="row"><div class="k">Claiming with 0 gas</div><div class="old">N/A</div><div class="new"><span>$0 gas</span> (payer's node sends backstop claim)</div></div>
   </div>
-  <div class="foot with-brand">Arc gas is paid in USDC. Gas figures are local estimates on Settlement v2 (`script/gas/settlement-gas.sh`, spec §§76, 79, 85, 86).</div>
+  <div class="foot with-brand">All fee splits are fixed in the immutable Settlement v2 contracts on Arc (spec §§76, 79, 85, 86).</div>
   <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
 </div></body></html>
