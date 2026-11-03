@@ -18,7 +18,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.7** Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after {{vesting.lock_short}}, the second tranche after {{vesting.lock_long}}, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §68.2; `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`)
 
-**R10.8** Retired (owner, 2 November 2026; spec §80): the reserve's builders part moved only to indexers. There is no builders part: bounties are dibs stakes holders post (R8.1). `UnbLaunch.builders_never_to_pool` is history.
+**R10.8** Retired (owner, 2 November 2026; spec §80): the reserve's builders part moved only to indexers. There is no builders part: bounties are stakes holders post (R8.1). `UnbLaunch.builders_never_to_pool` is history.
 
 **R10.9** The rewards reserve never matches earnings, and it pays no bounty (spec §80). *(contract)* (whitepaper §7; spec §42.1, §80)
 

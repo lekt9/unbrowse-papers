@@ -1,6 +1,6 @@
 # Unbrowse economy calculator: report
 
-> **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the dibs bounties of spec §80 (adopted 2 Nov 2026).
+> **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
 Generated 2026-11-02 from commit b552685 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
@@ -80,7 +80,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | H1 | Proposal 1 (adopted, §47.2): do keys get held when holders are paid 5% on passed lines (55/30/5/5/5)? | breaks | UNDECIDED | measure `market.zipf_s` |
 | H2 | Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company | holds | FIRM holds |  |
 | B1 | Proposal 2: capacity scaled by the bond's current dollar value | breaks | FIRM breaks |  |
-| D1 | Dibs bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't? | holds | FIRM holds |  |
+| D1 | Bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't? | holds | FIRM holds |  |
 
 ## Missed-anything pass
 
@@ -990,7 +990,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Metric.** attacker gain / cost, 100 bounties with $5 caps. **Pass threshold:** < 1.
 
-**Result.** Yes, unchanged: 100 matched bounties with $5 caps cost $3.30 in gas and pay $500; the funder can still mark its own use failed and take the bounty back (S4b), unless bounties pay on fetch. Draft 51 removed bounties from the rules; spec §80 (2 Nov 2026) replaced them with dibs stakes that pay nothing from a reserve or match, so this design is history (D1 checks the dibs rules).
+**Result.** Yes, unchanged: 100 matched bounties with $5 caps cost $3.30 in gas and pay $500; the funder can still mark its own use failed and take the bounty back (S4b), unless bounties pay on fetch. Draft 51 removed bounties from the rules; spec §80 (2 Nov 2026) replaced them with bounty stakes that pay nothing from a reserve or match, so this design is history (D1 checks the bounty rules).
 
 **Verdict at defaults: breaks (retired design).**
 
@@ -1130,7 +1130,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 Unmeasured inputs it reads (97 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
-### D1. Dibs bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't?
+### D1. Bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't?
 
 **Question.** Under spec §80 (adopted 2 Nov 2026), can a poster that builds its own bounty profit, can a poster keep its UNB by ignoring a builder, and does a failed route's stake stay conserved as it moves on?
 
@@ -1138,12 +1138,12 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 - `bounty.builder_share` = 0.5 (spec §80 item C, R8.9; owner 2 Nov 2026 (0.2 was the other option))
 - `bounty.burn` = 0.05 (spec §80 item C, R8.9: share of the stake burned, taken from the builder's part; owner 2 Nov 2026)
 - `bounty.platform` = 0.05 (spec §80 item C, R8.9: share of the stake to the platform, taken from the builder's part; owner 2 Nov 2026)
-- `bounty.minimum_unb` = 1000 (spec §80 item A, R8.3: minimum dibs stake and posting unit; owner 2 Nov 2026)
+- `bounty.minimum_unb` = 1000 (spec §80 item A, R8.3: minimum bounty stake and posting unit; owner 2 Nov 2026)
 - `bounty.respond_window_epochs` = 30 (spec §80 item E, R8.28: epochs to verify or decline a report; silence burns the whole stake; owner 2 Nov 2026)
 
 **Metric.** self-dealer's UNB back per UNB staked, owning everything but the burn. **Pass threshold:** < 1.
 
-**Result.** No. A poster that builds and verifies its own 20,000 UNB dibs gets back 18,000 UNB (90%); owning the platform too, 19,000 (95%): it always loses the burn, and no reserve, match or top-up pays it anything (Unb.dibs_self_dealing_loses). A poster that stays silent past 30 epochs loses all 20,000 UNB to the burn; a decline burns 0 (Unb.dibs_only_silence_burns), so the open weak point is a poster declining a working route for free, checked only by its public record of declines. After 4 releases on routes that each failed, 1,250 UNB is still staked for the poster and 1,875 has been burned; every release conserves the stake (Unb.dibs_rerelease_conserves).
+**Result.** No. A poster that builds and verifies its own 20,000 UNB bounty gets back 18,000 UNB (90%); owning the platform too, 19,000 (95%): it always loses the burn, and no reserve, match or top-up pays it anything (Unb.bounty_self_dealing_loses). A poster that stays silent past 30 epochs loses all 20,000 UNB to the burn; a decline burns 0 (Unb.bounty_only_silence_burns), so the open weak point is a poster declining a working route for free, checked only by its public record of declines. After 4 releases on routes that each failed, 1,250 UNB is still staked for the poster and 1,875 has been burned; every release conserves the stake (Unb.bounty_rerelease_conserves).
 
 | number | value |
 |---|---|
