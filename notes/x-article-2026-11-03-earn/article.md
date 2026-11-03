@@ -1,6 +1,6 @@
 ---
 title: "Unbrowse: Make Money While Your Agent Browses the Internet"
-subtitle: Once your agent figures out how to pull data from a website for itself, every other agent needs that same recipe to skip the browser and save compute. So while your agent is already browsing, why not sell what it learned?
+subtitle: Once your agent figures out how to pull data from a website for itself, any other agent visiting that site could use that same recipe to skip the browser and save compute. So while your agent is already browsing, why not sell what it learned?
 cover: images/cover.png
 ---
 
