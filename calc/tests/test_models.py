@@ -9,7 +9,7 @@ from calc.headline import (coc_pfc, committee_capture, exit_loss, hypergeom_capt
                            stake_for_capture)
 from calc.legacy import capture_mc
 from calc.pos import earned_release
-from calc.models import Pool, dibs_chain, dibs_release, dibs_window, self_pay_loss, vested
+from calc.models import Pool, bounty_chain, bounty_release, bounty_window, self_pay_loss, vested
 from calc.params import load
 
 
@@ -119,7 +119,7 @@ class Params(unittest.TestCase):
             self.assertTrue(P.src[k].strip(), k)
 
 
-class Dibs(unittest.TestCase):
+class Bounty(unittest.TestCase):
     """Spec §80, adopted 2 Nov 2026; mirrors formal/UnbEconomy.lean §12."""
     def test_release_conserves_and_self_dealing_loses(self):
         P = load()
@@ -127,17 +127,17 @@ class Dibs(unittest.TestCase):
         rng = random.Random(80)
         for _ in range(2000):
             x = rng.randrange(20, 10**9)
-            r = dibs_release(x, b, u, p)
+            r = bounty_release(x, b, u, p)
             self.assertEqual(r["builder_net"] + r["burn"] + r["platform"] + r["left"], x)
-            self.assertLess(r["builder_net"] + r["left"], x)              # dibs_self_dealing_strict
+            self.assertLess(r["builder_net"] + r["left"], x)              # bounty_self_dealing_strict
             self.assertLess(r["builder_net"] + r["left"] + r["platform"], x)
 
     def test_chain_conserves_and_only_silence_burns(self):
-        rows = dibs_chain(20_000, 0.5, 0.05, 0.05, 4)
+        rows = bounty_chain(20_000, 0.5, 0.05, 0.05, 4)
         out = sum(c["builder_net"] + c["burn"] + c["platform"] for c in rows) + rows[-1]["left"]
-        self.assertEqual(out, 20_000)                                     # dibs_rerelease_conserves
+        self.assertEqual(out, 20_000)                                     # bounty_rerelease_conserves
         self.assertEqual([c["builder_net"] for c in rows], [8000, 4000, 2000, 1000])
-        self.assertEqual((dibs_window(5, "silence"), dibs_window(5, "decline"), dibs_window(5, "verify")), (5, 0, 0))
+        self.assertEqual((bounty_window(5, "silence"), bounty_window(5, "decline"), bounty_window(5, "verify")), (5, 0, 0))
 
 
 if __name__ == "__main__":

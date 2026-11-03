@@ -222,7 +222,7 @@ def check():
     s = sum(P[f"fees.{x}"]["v"] for x in ("skill_author", "skill_burn", "skill_platform"))
     if not same(s, 1.0):
         errs.append(f"params: skill split sums to {s}")
-    # spec §80: the burn and platform shares come out of the builder's part of a dibs stake (R8.9)
+    # spec §80: the burn and platform shares come out of the builder's part of a bounty stake (R8.9)
     if P["bounty.burn"]["v"] + P["bounty.platform"]["v"] > P["bounty.builder_share"]["v"] + 1e-12:
         errs.append("params: bounty burn + platform exceed the builder's part (R8.9)")
     if not (0 < P["bounty.builder_share"]["v"] <= 1):
