@@ -40,7 +40,7 @@ def self_pay_refund_by_split(P: Params) -> Result:
 
 
 @question("P2", "past", "Is the UNB locked by pledges material against the float?",
-          "Economy review C8: locked UNB vs the 50% public float, by monthly paid volume.",
+          "Economy review C8: locked UNB vs the public float (supply.pool_share), by monthly paid volume.",
           ["supply.pool_share", "supply.total_unb", "supply.launch_price", "fees.split"] + MAP_PARAMS,
           "monthly paid volume at which pledges lock as much as the float, month 0", "<= $1M/month to matter at launch",
           assumptions=["Every route carries its pledge floors ($1 listing + 5 x $0.10 holding), so floors grow with R(t) "

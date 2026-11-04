@@ -27,11 +27,12 @@ Before = params.toml at 4316407, the commit before map size became a function of
 
 | input | was | now | source |
 |---|---|---|---|
+| `supply.pool_share` | 0.50 (§12 Table 14, Draft 56) | DOCUMENTED 0.67 | spec §68.2 item 5 (29 Oct 2026): public launch pool is the rest of supply |
 | `supply.treasury_share` | 0.30 (spec §65: Unbrowse's vesting part, 12-month cliff then 36 months) | DECIDED 0.23 | spec §68 (29 Oct 2026): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months |
 | `supply.reserve_share` | 0.20 (Annex B Draft 56, 24 Oct 2026) | DECIDED 0.1 | spec §68.2 item 1 (29 Oct 2026): minting and rewards, locked in the utility contract; also pays indexer seeding (replaces the 20% reserve and the 30% builders allocation) |
 | `fees.split` | 60/30/5/5 (Draft 56-58; 60/30/10 in Draft 51) | DOCUMENTED 55/30/5/5/5 | spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top) |
 | `fees.pool_fee` | 0.005 (Draft 51) | DOCUMENTED 0.04 | Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026) |
-| `fees.company_flat_fee` | 0.0 (Draft 51) | DOCUMENTED 0.03 | Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3 |
+| `fees.company_flat_fee` | 0.03 (Annex B Draft 56, Lewis 24 Oct 2026); 0.0 (Draft 51) | DOCUMENTED 0.04 | spec §68.2 item 6 (29 Oct 2026): 4% trade tax on every UNB trade, to Unbrowse; owner confirmed 4% on 4 Nov 2026; whether it is the pool fee or on top of it is OPEN (§68.4) |
 | `fees.unit` | usd_quoted (Draft 56) | DOCUMENTED usdc | spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted) |
 | `fees.hosted_price_usd` | DECIDED 0.001 (memory 24 Oct) | MEASURED 0.001 | unbrowse.ai/pricing fetched 2026-10-26: 'After the beta: $10 per 10,000 verified calls' |
 | `refund.honest_fail_mean` | UNMEASURED 0.08 (E4 Beta(2,23)) | MEASURED 0.103 | unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 19 of 185 sampled routes with a fresh input failed (sample includes generic read_page tools retired 2026-09-28); 17% if the 15 with no fresh input count as failures; E4 used Beta(2,23) mean 0.08 |
@@ -84,7 +85,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | input | value | class | range swept | settle | flips | moves | source |
 |---|---|---|---|---|---|---|---|
 | `supply.total_unb` | 1,000,000,000 | DOCUMENTED |  |  |  |  | §12 Table 14 |
-| `supply.pool_share` | 0.5 | DOCUMENTED |  |  |  |  | §12 Table 14 (public pool) |
+| `supply.pool_share` | 0.67 | DOCUMENTED |  |  |  |  | spec §68.2 item 5 (29 Oct 2026): public launch pool is the rest of supply |
 | `supply.treasury_share` | 0.23 | DECIDED |  |  |  |  | spec §68 (29 Oct 2026): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months |
 | `supply.team_launch_buy_share` | 0.07 | DECIDED |  |  |  |  | spec §68.2 item 7 (29 Oct 2026): the team intends to buy up to 7% of supply on the open market at launch; not an allocation; team-held and liquid, so it counts as insider UNB |
 | `supply.reserve_share` | 0.1 | DECIDED |  |  |  |  | spec §68.2 item 1 (29 Oct 2026): minting and rewards, locked in the utility contract; also pays indexer seeding (replaces the 20% reserve and the 30% builders allocation) |
@@ -94,7 +95,7 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `fees.split` | 55/30/5/5/5 | DOCUMENTED | 55/30/5/5/5 / 60/30/5/5 / 60/30/10 / 60/35/5 / 60/30/5/5+5h |  |  | 0 | spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top) |
 | `fees.skill_split_author` | 0.9 | DOCUMENTED |  |  |  |  | Annex B |
 | `fees.pool_fee` | 0.04 | DOCUMENTED |  |  |  |  | Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026) |
-| `fees.company_flat_fee` | 0.03 | DOCUMENTED |  |  |  |  | Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3 |
+| `fees.company_flat_fee` | 0.04 | DOCUMENTED |  |  |  |  | spec §68.2 item 6 (29 Oct 2026): 4% trade tax on every UNB trade, to Unbrowse; owner confirmed 4% on 4 Nov 2026; whether it is the pool fee or on top of it is OPEN (§68.4) |
 | `fees.unit` | usdc | DOCUMENTED |  |  |  |  | spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted) |
 | `fees.reprice_days` | 14 | UNMEASURED | 1 to 60 | measure |  | 2 | assumption: contributors reprice UNB fees within ~2 weeks of a move (settlement sim 22 Oct used 14 days) |
 | `fees.hosted_price_usd` | 0.001 | MEASURED |  |  |  |  | unbrowse.ai/pricing fetched 2026-10-26: 'After the beta: $10 per 10,000 verified calls' |
