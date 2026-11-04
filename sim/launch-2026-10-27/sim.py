@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "scipy>=1.13"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Launch simulation (spec §48): limits in pure UNB, a founder majority at launch handed to indexers over time,
 the 20% rewards reserve paying bounties. Daily steps, 48 months, Monte Carlo over seeds.
@@ -21,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import functools
-import json
 import math
 import os
 import sys
@@ -211,7 +212,7 @@ def release_cum(kind, A, t, T, T1=None, s=None):
         if t < T1:
             return first * t / T1
         return first + (A - first) * (t - T1) / (T - T1) if t < T else A
-    raise ValueError(kind)
+    raise ValueError(f"release schedule {kind!r}: expected 'linear' or 'front'")
 
 
 def genesis_int(S, founder_bps, reserve_bps, treasury_bps):
@@ -391,6 +392,11 @@ def ledger_new(total, **buckets):
     return L
 
 
+class LedgerError(ValueError):
+    """A ledger move the rules forbid: a negative amount, or a bounded bucket going below zero. Raised, never
+    asserted, so it still fires under python -O."""
+
+
 def ledger_move(L, a, b, amt, tol=1e-6):
     """Move amt from bucket a to bucket b. Bounded buckets may not go below zero (tol for float rounding). Stricter
     than Lean's lstep: an insufficient move is a bug in the sim, so it raises instead of doing nothing."""
@@ -398,9 +404,9 @@ def ledger_move(L, a, b, amt, tol=1e-6):
         if isinstance(amt, float) and amt > -1e-6:   # float rounding dust
             amt = 0.0
         else:
-            raise ValueError(f"negative move {a}->{b}: {amt}")
+            raise LedgerError(f"negative move {a}->{b}: {amt}")
     if a not in UNBOUNDED and L[a] - amt < -tol * max(1.0, abs(L["_total"]) * 1e-12):
-        raise AssertionError(f"ledger: {a} would go negative ({L[a]} - {amt})")
+        raise LedgerError(f"ledger: {a} would go negative ({L[a]} - {amt})")
     L[a] -= amt
     L[b] = L.get(b, 0) + amt
     return L
@@ -614,7 +620,7 @@ def demand_daily(p, T, z_level, eps):
     elif p["demand_path"] == "low":
         month = np.full(T, p["demand_low"] * math.exp(p["demand_level_sd"] * z_level))
     else:
-        raise ValueError(p["demand_path"])
+        raise ValueError(f"demand_path {p['demand_path']!r}: expected 'demand', 'g1' or 'low'")
     sd = p["demand_daily_sd"]
     return month / DAYS_M * np.exp(sd * eps - sd * sd / 2)
 
@@ -682,7 +688,7 @@ def farm_share(mode, e, W, posted, cap):
     elif mode == "record":
         q = 0.0
     else:
-        raise ValueError(mode)
+        raise ValueError(f"submission mode {mode!r}: expected 'first', 'random' or 'record'")
     f = honest_sub * q + (posted - honest_sub) * lone
     return f, honest_sub * (1 - q)
 
@@ -851,6 +857,46 @@ SNAP_KEYS = ("price", "depth_usd", "pool_unb", "burned", "paid_month", "routes",
              "newcomer_loan", "loans_out", "loans_issued", "loans_n", "loan_recalled", "loan_loss", "founder_sold")
 
 
+class AmmPool:
+    """The constant-product UNB/USDC pool inside one run: x UNB and y USDC, the fee paid to LPs (counted in
+    fees_usdc), and every UNB movement recorded in the run's ledger L, so the ledger always explains the pool."""
+
+    def __init__(self, x, y, fee, L):
+        self.x, self.y, self.fee, self.L = x, y, fee, L
+        self.fees_usdc = 0.0
+
+    def buy(self, usdc, to):
+        """Spend `usdc` on UNB, paid into ledger bucket `to`; returns the UNB bought."""
+        if usdc <= 0:
+            return 0.0
+        add, out = amm_out(self.y, self.x, usdc, self.fee)
+        self.y += add
+        self.fees_usdc += usdc * self.fee
+        self.x -= out
+        ledger_move(self.L, "pool", to, out)
+        return out
+
+    def sell(self, unb, frm):
+        """Sell `unb` from ledger bucket `frm`; returns the USDC received."""
+        if unb <= 0:
+            return 0.0
+        add, out = amm_out(self.x, self.y, unb, self.fee)
+        ledger_move(self.L, frm, "pool", add)
+        self.x += add
+        self.y -= out
+        return out
+
+    def move_price(self, mult, frm="outside"):
+        """Exogenous trade that multiplies the pool price by mult (no fee): x' = x / sqrt(mult)."""
+        nx = self.x / math.sqrt(mult)
+        ny = self.y * math.sqrt(mult)
+        if nx < self.x:
+            ledger_move(self.L, "pool", frm, self.x - nx)
+        else:
+            ledger_move(self.L, frm, "pool", nx - self.x)
+        self.x, self.y = nx, ny
+
+
 def run(p, seed, attacks=True):
     T = int(round(p["months"] * DAYS_M))
     M = int(p["months"])
@@ -876,8 +922,7 @@ def run(p, seed, attacks=True):
     S = float(p["supply"])
     px0 = p["launch_price"]
     fee = p["pool_fee"]
-    x = p["pool_depth_usd"] / px0
-    y = float(p["pool_depth_usd"])
+    x0 = p["pool_depth_usd"] / px0
     F = p["founder_share"] * S
     reserve0 = p["reserve_share"] * S
     treasury0 = S - F - reserve0
@@ -885,47 +930,16 @@ def run(p, seed, attacks=True):
     floor = B0 * p["bond_floor_ratio"]
     fseats = int(p["founder_seats"])
     fbond = fseats * (floor if p["genesis_at_floor"] else B0)
-    if treasury0 < -1e-6 or F - x - fbond < 0:
+    if treasury0 < -1e-6 or F - x0 - fbond < 0:
         raise ValueError("allocation infeasible: founder share must cover the pool float and its bonds")
-    L = ledger_new(S, founder_wallet=F - x - fbond, founder_bonded=fbond, reserve=reserve0, pool=x,
+    L = ledger_new(S, founder_wallet=F - x0 - fbond, founder_bonded=fbond, reserve=reserve0, pool=x0,
                    treasury=max(0.0, treasury0), indexers=0.0, exidx=0.0, platform=0.0, farmer=0.0, farmer_bonded=0.0,
                    sell_queue=0.0, unbond_queue=0.0, outside=0.0)
     D_total = max(0.0, L["founder_wallet"] - p["founder_keep"] * S)
     fdist = 0.0
     fpending = 0.0
-    fees_usdc = 0.0
-
-    def buy(usdc, to):
-        nonlocal x, y, fees_usdc
-        if usdc <= 0:
-            return 0.0
-        add, out = amm_out(y, x, usdc, fee)
-        y += add
-        fees_usdc += usdc * fee
-        x -= out
-        ledger_move(L, "pool", to, out)
-        return out
-
-    def sell(unb, frm):
-        nonlocal x, y
-        if unb <= 0:
-            return 0.0
-        add, out = amm_out(x, y, unb, fee)
-        ledger_move(L, frm, "pool", add)
-        x += add
-        y -= out
-        return out
-
-    def move_price(mult, frm="outside"):
-        """Exogenous trade that multiplies the pool price by mult (no fee): x' = x / sqrt(mult)."""
-        nonlocal x, y
-        nx = x / math.sqrt(mult)
-        ny = y * math.sqrt(mult)
-        if nx < x:
-            ledger_move(L, "pool", frm, x - nx)
-        else:
-            ledger_move(L, frm, "pool", nx - x)
-        x, y = nx, ny
+    pool = AmmPool(x0, float(p["pool_depth_usd"]), fee, L)
+    buy, sell, move_price = pool.buy, pool.sell, pool.move_price
 
     # indexers
     N = int(p["max_indexers"])
@@ -950,7 +964,7 @@ def run(p, seed, attacks=True):
         target[sl] = prices[:n]
         if not p["zero_stake"]:                       # posted start: buy the bond from the pool on joining
             tot = float(prices[:n].sum())
-            c = amm_cost(x, y, tot, fee)
+            c = amm_cost(pool.x, pool.y, tot, fee)
             if math.isfinite(c):
                 got = buy(c, "indexers")
                 bond[sl] = prices[:n] * got / tot
@@ -1098,8 +1112,8 @@ def run(p, seed, attacks=True):
             pm = sum(paid_hist) * DAYS_M / max(1, len(paid_hist))
             Ltot = float(ld[pos].sum()) + (float((cnt_f[:fseats] @ sh_pad).sum()) if fseats > 0 else 0.0)
             inc_year = 12 * 0.05 * pm / max(Ltot, 1e-12)          # holder USD a year per unit of load
-            if inc_year >= (p["capital_apr"] + 2 * fee) * unit * (y / x):
-                c = amm_cost(x, y, tot, fee)
+            if inc_year >= (p["capital_apr"] + 2 * fee) * unit * (pool.y / pool.x):
+                c = amm_cost(pool.x, pool.y, tot, fee)
                 if math.isfinite(c):
                     got = buy(c, "indexers")
                     add = need * got / tot
@@ -1196,7 +1210,7 @@ def run(p, seed, attacks=True):
         d_off = sd_d * eps_px[t] - p["noise_revert"] * noise_off
         noise_off += d_off
         move_price(math.exp(d_off))
-        px = y / x
+        px = pool.y / pool.x
 
         # ---- fees (USDC): contributors, holders, burn
         paid = paid_d[t]
@@ -1510,7 +1524,7 @@ def run(p, seed, attacks=True):
             if best_W > farmer_W:
                 nnew = best_W - farmer_W
                 need_unb = nnew * B
-                c = amm_cost(x, y, need_unb, fee)
+                c = amm_cost(pool.x, pool.y, need_unb, fee)
                 if math.isfinite(c):
                     buy(c, "farmer_bonded")
                     J += nnew
@@ -1566,16 +1580,16 @@ def run(p, seed, attacks=True):
             nak = int(np.searchsorted(cs, 0.5 * allb, side="right") + 1) if allb > 0 else 0
             nfull = int(full.sum())
             Hpos = fseats + nfull
-            px = y / x
+            px = pool.y / pool.x
             snaps["price"][m] = px
-            snaps["depth_usd"][m] = y
-            snaps["pool_unb"][m] = x
+            snaps["depth_usd"][m] = pool.y
+            snaps["pool_unb"][m] = pool.x
             snaps["burned"][m] = L["burned"]
             snaps["paid_month"][m] = sum(paid_hist) * DAYS_M / len(paid_hist)
             snaps["routes"][m] = R
             snaps["founder_supply"][m] = fh / out_s           # live (unburned) supply: burns raise this share
             snaps["founder_supply_total"][m] = fh / S         # counterfactual denominator: the fixed 1B, burns ignored
-            snaps["founder_supply_lp"][m] = (fh + x) / out_s
+            snaps["founder_supply_lp"][m] = (fh + pool.x) / out_s
             snaps["founder_supply_reserve"][m] = (fh + L["reserve"]) / out_s
             snaps["founder_circ"][m] = fh / circ
             snaps["founder_bonded"][m] = L["founder_bonded"] / allb if allb > 0 else 0.0
@@ -1591,14 +1605,14 @@ def run(p, seed, attacks=True):
             snaps["founder_dist_share"][m] = fdist / D_total if D_total > 0 else 0.0
             snaps["bond_unb"][m] = B
             snaps["bond_usd"][m] = B * px
-            snaps["bond_buy_usd"][m] = amm_cost(x, y, B, fee)
+            snaps["bond_buy_usd"][m] = amm_cost(pool.x, pool.y, B, fee)
             snaps["newcomer_fill"][m] = np.nan
             snaps["farmer_W"][m] = farmer_W
             snaps["farmer_cum_unb"][m] = farmer_cum
             snaps["junk_share"][m] = farmer_rew_total / max(1.0, fdir_total + fdist)
             held_out = (L["exidx"] + L["platform"] + float(free[:n_tot].sum()) + L["treasury"] * vest_m
                         + max(0.0, L["outside"]))
-            snaps["crash_feasible"][m] = held_out / (x * (math.sqrt(5) - 1))
+            snaps["crash_feasible"][m] = held_out / (pool.x * (math.sqrt(5) - 1))
             snaps["outside_min"][m] = outside_min
             # proposal metrics (changes 1-3)
             b30 = float(sum(burn_hist))
@@ -1634,7 +1648,7 @@ def run(p, seed, attacks=True):
             assert abs(L["reserve"] + reserve_out + lo["out"] + lo["loss"] + lo["burned"] - reserve0) <= 1e-6 * reserve0, \
                 "reserve accounting: balance + paid + lent + lost != allocation"
             if attacks:
-                st = {"x": x, "y": y, "B": B, "window": list(window), "organic": float(np.mean(joins_hist)) if joins_hist
+                st = {"x": pool.x, "y": pool.y, "B": B, "window": list(window), "organic": float(np.mean(joins_hist)) if joins_hist
                       else 0.0, "Hpos": Hpos, "S_h": S_h, "R": R, "paid_month": snaps["paid_month"][m], "circ": circ,
                       "burn30": b30, "top_share": top_share if seat_on else route_bands(R, p["route_zipf_s"])[3],
                       "post_day": min(p["reserve_budget_day"], L["reserve"]) / A,
@@ -1659,7 +1673,7 @@ def run(p, seed, attacks=True):
         assert founder_sold == 0.0, "founder sold with no sell variant"
     out = {k: v for k, v in snaps.items()}
     out.update(atk)
-    out["_final"] = {"burned": L["burned"], "reserve_out": reserve_out, "onboard_spent": onboard_spent, "fees_usdc": fees_usdc, "D_total": D_total,
+    out["_final"] = {"burned": L["burned"], "reserve_out": reserve_out, "onboard_spent": onboard_spent, "fees_usdc": pool.fees_usdc, "D_total": D_total,
                      "farmer_rew": farmer_rew_total, "n_indexers_ever": n_tot, "outside_min": outside_min,
                      "founder_sold": founder_sold, "loans_issued": lo["issued"], "loans_n": lo["n"],
                      "loan_recalled": lo["recalled"], "loan_repaid": lo["repaid"], "loan_loss": lo["loss"] + lo["burned"],

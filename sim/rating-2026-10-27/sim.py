@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "scipy>=1.13"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Agent-based simulator: honest ratings and refund policing in the Unbrowse protocol.
 
@@ -204,9 +206,18 @@ class Sim:
         self.spot = any(m.adds_spot for m in self.mechs)
         self.S = int(P.substeps)
         self.dd = P.decay ** (1.0 / self.S)
-        p = P.price
 
-        # routes and lab
+        lab_idx, ladder = self._build_routes(rng, P, seed)
+        self._build_entries(rng, P, seed, lab_idx)
+        self._build_callers(rng, P, start_mix, lab_idx)
+        self._build_attackers(lab_idx, ladder)
+        self._init_metrics(P, seed)
+        for m in self.mechs:
+            m.setup(self)
+
+    def _build_routes(self, rng, P, seed):
+        """Routes and the lab: sites, popularity, the attacked lab routes (demote / keep ladders, wash pairs) and the
+        challenge routes (own generator). Returns the lab route indices and the attacker ladder."""
         R, K = int(P.n_routes), int(P.entries_per_route)
         self.R, self.K, self.E = R, K, R * K
         E = self.E
@@ -243,8 +254,11 @@ class Sim:
         self.e_route = np.repeat(np.arange(R), K)
         self.e_lab = self.is_lab[self.e_route]
         self.e_pub = self.route_pub[self.e_route]
+        return lab_idx, ladder
 
-        # entries
+    def _build_entries(self, rng, P, seed, lab_idx):
+        """Entries: malicious and subtle ones, wash slots off, challenge entries, versions and per-entry counters."""
+        K, E = self.K, self.E
         self.mal = (rng.random(E) < P.malicious_share) & ~self.e_lab
         self.state = np.where(self.mal | (rng.random(E) < P.learn_subtle), SUBTLE, GOOD).astype(np.int8)
         self.state[self.e_lab] = GOOD
@@ -276,7 +290,9 @@ class Sim:
         self.rev_today = np.zeros(E)
         self.declared = np.zeros(E, bool)
 
-        # callers: ordinary 0..M-1 (rotators among them), attackers M..N-1
+    def _build_callers(self, rng, P, start_mix, lab_idx):
+        """Callers: ordinary 0..M-1 (rotators among them), attackers M..N-1; strategies, history windows, sites."""
+        p = P.price
         M = int(P.n_callers)
         n_att = sum(self.lab_k[r] for r in lab_idx)
         N = M + n_att
@@ -320,7 +336,9 @@ class Sim:
         self.identities = np.ones(N)
         self._reset_day()
 
-        # attackers
+    def _build_attackers(self, lab_idx, ladder):
+        """Attacker wallets: which lab route and group each belongs to, and the per-route attack ledgers."""
+        R, M, N = self.R, self.M, self.N
         self.att_route = np.full(N, -1)
         self.att_entry = np.full(N, -1)
         self.att_group = np.full(N, -1)
@@ -338,6 +356,9 @@ class Sim:
         self.target_score = np.zeros(R); self.target_score0 = np.zeros(R)
         self.ladder = ladder
 
+    def _init_metrics(self, P, seed):
+        """M19 local exit multipliers, the mechanical-pass history, metrics, and the payment-graph link draws."""
+        R, M, N, E = self.R, self.M, self.N, self.E
         # local exit multipliers (M19)
         self.loc = np.ones((M, E), np.float32) if self.spot else None
 
@@ -372,8 +393,6 @@ class Sim:
         self.day = 0
         self.t = 0.0
         self.top_mask = np.zeros(E, bool)
-        for m in self.mechs:
-            m.setup(self)
 
     # -- helpers -----------------------------------------------------------
     def _reset_day(self):
