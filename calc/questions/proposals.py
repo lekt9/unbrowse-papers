@@ -5,6 +5,7 @@ H1, H2: pay the holders that served a use from passed lines, 55 / 30 / 5 / 5 / 5
 fees.split default; compare the old split with --set fees.split=60/30/5/5.
 B1: scale a wallet's capacity by min(1, its bond's current dollar value / the bond's current network price), against
 Draft 58 (capacity ignores the bond). Switch it on with --set capacity.bond_scale=whole (or earned)."""
+import random
 import statistics as st
 
 from ..fmt import num, pct, table, usd
@@ -140,7 +141,6 @@ def holders_paid_keys_held(P: Params) -> Result:
 
 def _e6(h, cost):
     """E6's holding economics (archive/sim/market_mc.py e6, seed 600) for one holder share and cost (fee units)."""
-    import random
     rng = random.Random(600)
     R, s, total = 100_000, 1.1, 1_000_000
     z = [1 / (k ** s) for k in range(1, R + 1)]
