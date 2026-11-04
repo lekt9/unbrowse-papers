@@ -1,20 +1,10 @@
 """contest run.py: every scenario is a valid Params and yields the stats and grid cells its tables print."""
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import sim
+import run
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim", "run"):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
-import sim  # noqa: E402
-import run  # noqa: E402
-
-from dataclasses import replace  # noqa: E402
-
-FOLDER = "contest-2026-10-28"
+from dataclasses import replace
 
 
 class Runner(unittest.TestCase):
@@ -30,7 +20,3 @@ class Runner(unittest.TestCase):
             for sk in q.skills:
                 for s in q.stakes:
                     self.assertEqual(set(out["grid"][f"{sk}|{s}"]), {"pnl_mean", "ret", "contests_mean"}, name)
-
-
-if __name__ == "__main__":
-    unittest.main()

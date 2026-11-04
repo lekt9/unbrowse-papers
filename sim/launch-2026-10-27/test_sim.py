@@ -1,19 +1,11 @@
 """launch sim.py: a 12-month run is pinned, the pool keeps its ledger, and the contract formulas hold (needs numpy,
 scipy)."""
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
 if simkit.have("numpy", "scipy"):
-    import sim  # noqa: E402
-
-FOLDER = "launch-2026-10-27"
+    import sim
 
 
 @unittest.skipUnless(simkit.have("numpy", "scipy"), "numpy and scipy not installed")
@@ -55,7 +47,3 @@ class Launch(unittest.TestCase):
         self.assertEqual(t["supply"]["v"], self.s.calc_params()["supply.total_unb"])
         self.assertTrue(t["supply"]["src"].startswith("calc/params.toml supply.total_unb"))
         self.assertEqual(self.s.defaults()["months"], 48)
-
-
-if __name__ == "__main__":
-    unittest.main()

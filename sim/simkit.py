@@ -79,10 +79,11 @@ def table_rows(rows: Iterable[tuple[str, str, str]], res: dict, names: list[str]
     return out
 
 
-def run_copy(folder: str, script: str, timeout: int = 300) -> tuple[str, str]:
-    """Run sim/<folder>/<script> in a scratch copy of the repo layout (the folder, simkit, both params.toml files and
-    formal/launch_defs.json), so a test never rewrites committed outputs. Returns (stdout, path of the copied folder);
-    the copy lives until the interpreter exits."""
+def run_copy(where: str, script: str, timeout: int = 300) -> tuple[str, str]:
+    """Run sim/<folder>/<script> in a scratch copy of the repo layout (the folder, simkit and both params.toml files),
+    so a test never rewrites committed outputs. `where` is the folder's name or any file in it (a test passes its
+    __file__). Returns (stdout, path of the copied folder); the copy lives until the interpreter exits."""
+    folder = os.path.basename(os.path.dirname(os.path.abspath(where))) if where.endswith(".py") else where
     tmp = tempfile.mkdtemp(prefix="simcopy-")
     atexit.register(shutil.rmtree, tmp, True)
     shutil.copytree(os.path.join(SIM, folder), os.path.join(tmp, "sim", folder))
