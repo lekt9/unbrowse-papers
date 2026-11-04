@@ -19,8 +19,16 @@ def keys(x, out):
     return out
 
 def load(p):
-    try: return json.load(open(p))
-    except Exception: return None
+    """The JSON file at p; None if the run did not write it. A file that is there but does not parse (a run killed
+    mid-write) is reported on stderr and also counts as missing, so one broken site does not stop the table."""
+    try:
+        with open(p) as fh:
+            return json.load(fh)
+    except FileNotFoundError:
+        return None
+    except json.JSONDecodeError as e:
+        print(f"analyze: {p}: not valid JSON ({e}); counted as missing", file=sys.stderr)
+        return None
 
 def secs(txt, label):
     m = re.search(label + r": ([0-9.]+)(min|s|ms)", txt)
