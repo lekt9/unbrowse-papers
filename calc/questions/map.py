@@ -10,7 +10,8 @@ or model-driven. The helpers here give every time-dependent question the same ch
 60 and the ceiling."""
 from ..headline import (CEILING, MAP_MONTHS, REGIMES, horizon, map_holders, map_peak, map_prize, map_routes, map_sites,
                         route_rebuild, routes_per_holder, sites_at)
-from ..registry import num, question, Result, table, usd
+from ..fmt import num, table, usd
+from ..registry import question, Result
 
 POINTS = [(f"month {t}", t) for t in MAP_MONTHS] + [("ceiling", CEILING)]
 MAP_PARAMS = ["map.sites0", "map.routes_per_site", "map.ceiling_sites", "map.midpoint_months", "map.shape", "map.growth",

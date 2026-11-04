@@ -11,8 +11,9 @@ from ..headline import (CEILING, REGIMES, SPLITS, committee_capture, coc_pfc, ex
                         lock_days, map_peak, map_prize, map_replacement, map_revenue, map_routes, min_seat_stake,
                         read_share, route_rebuild, seat_capture, seats_needed, stake_for_capture)
 from .map import MAP_PARAMS, POINTS, first_month, fmt_month, growth_note, label
-from ..pos import accumulate_unb, draft51_insiders, earned_path, earned_split, halving_budget, withholding
-from ..registry import num, pct, question, Result, table, usd
+from ..models.pos import accumulate_unb, draft51_insiders, earned_path, earned_split, halving_budget, withholding
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 
 LIT = {
     "casper": "Casper FFG (Buterin, Griffith, arXiv 1710.09437): only provable, signed faults can be slashed; "

@@ -4,7 +4,7 @@ import unittest
 from _path import ROOT  # noqa: F401
 from calc import legacy
 from calc.headline import capture_fraction, capture_fraction_binomial, seats_needed
-from calc.ring import grind_mc, grind_registrations, realised_shares
+from calc.models.ring import grind_mc, grind_registrations, realised_shares
 
 
 class Ring(unittest.TestCase):

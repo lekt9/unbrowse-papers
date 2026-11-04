@@ -6,7 +6,7 @@ import re
 import itertools
 import math
 
-from .registry import pct, usd
+from .fmt import pct, usd
 
 SWEEP = {
     "fees.split": ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5"],

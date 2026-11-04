@@ -9,9 +9,11 @@ import math
 import statistics as st
 
 from ..headline import (SPLITS, map_holders, map_routes, network_path, price_path, route_rebuild, zipf_norm)
-from ..models import (bond_price_path, capacity_path, capacity_ramp, company_revenue, demand_curve, gbm_paths,
-                      self_pay_loss, zipf_cover)
-from ..registry import num, pct, question, Result, table, usd
+from ..models.capacity import bond_price_path, capacity_path, capacity_ramp
+from ..models.fees import company_revenue, self_pay_loss, zipf_cover
+from ..models.paths import demand_curve, gbm_paths
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 from .map import MAP_PARAMS
 
 SRC = "Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58"

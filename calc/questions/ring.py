@@ -1,9 +1,10 @@
 """R1: the seat ring corrected (26 Oct 2026): hypergeometric capture, shared holders, grinding through ERC-8004."""
 from ..headline import (CEILING, REGIMES, capture_fraction, capture_fraction_binomial, horizon, map_holders, map_peak,
                         map_prize, map_routes, route_rebuild, routes_per_holder, seat_fee, seats_needed)
-from ..models import id_cost
-from ..registry import num, pct, question, Result, table, usd
-from ..ring import grind_cost, grind_mc, grind_registrations, quantiles, realised_shares
+from ..models.identity import id_cost
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
+from ..models.ring import grind_cost, grind_mc, grind_registrations, quantiles, realised_shares
 from .map import GROWTH_PARAMS, MAP_PARAMS, POINTS, first_month, fmt_month
 
 MC_ROUTES = 5000    # realised-share Monte Carlo cap: once k = 5R/N >> 1 the spread is set by positions, not routes

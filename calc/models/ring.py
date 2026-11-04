@@ -14,8 +14,6 @@ nearest H(route identifier || version). Three corrections of 26 Oct 2026:
 import bisect
 import random
 
-from .headline import capture_fraction, capture_fraction_binomial  # noqa: F401  (re-exported for questions)
-
 
 def _nearest_owners(xs, owners, t, n=5):
     """Owners of the n positions nearest t on the unit ring (same walk as red team S2's sampler)."""

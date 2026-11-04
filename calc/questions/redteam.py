@@ -4,8 +4,11 @@ import pathlib
 
 from .. import legacy
 from ..headline import map_peak, map_routes, refund_padding, seats_needed, SPLITS
-from ..models import Pool, id_cost, reserve_sale_impact, vested
-from ..registry import num, pct, question, Result, table, usd
+from ..models.identity import id_cost
+from ..models.pool import Pool, reserve_sale_impact
+from ..models.treasury import vested
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "archive" / "sim" / "redteam_sim.out"
 SRC = "archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py"

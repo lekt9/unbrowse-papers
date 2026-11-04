@@ -4,8 +4,11 @@ Q11, Q10, Q9 and Q4; q15 (countercyclical bid) is not modelled beyond Q4's locke
 import math
 
 from ..headline import SPLITS, seats_needed, stake_for_capture
-from ..models import accumulate, id_cost, self_pay_loss
-from ..registry import pct, question, Result, table, usd
+from ..models.fees import self_pay_loss
+from ..models.identity import id_cost
+from ..models.pool import accumulate
+from ..fmt import pct, table, usd
+from ..registry import question, Result
 from .pos import _loss
 
 SRC = "ANALYSIS.md, unbrowse-token-thesis-2026-10-26"
