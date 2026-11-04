@@ -4,9 +4,12 @@ threshold, a result and a verdict: holds / breaks / depends on X.
 
 Question modules (calc/questions/) register with the `@question` decorator. This module never imports them:
 `calc.questions.load_all()` imports every question module, in report order, and returns `registered()`."""
+import functools
 import math
 from dataclasses import dataclass, field
 from typing import Callable
+
+from . import retired as _retired
 
 GROUPS = ("map", "growth", "chat", "redteam", "market", "past", "new", "pos", "analysis", "flywheel", "ring",
           "proposals")
@@ -53,6 +56,7 @@ class Question:
     knobs: list = field(default_factory=list)   # [(param key, low, high)] plausible range
     slow: bool = False
     source: str = ""
+    retired: str = ""                 # why the spec retired the rule it models (calc/retired.py); "" = current
 
 
 def question(id, group, title, ask, params, metric, threshold, assumptions=(), margin=None, knobs=(),
@@ -63,9 +67,15 @@ def question(id, group, title, ask, params, metric, threshold, assumptions=(), m
     if id in _REGISTRY:
         raise ValueError(f"question {id} is registered twice")
 
+    why = _retired.QUESTIONS.get(id, "")
+
     def deco(fn):
+        run, mg = fn, margin
+        if why:     # a historical question runs with its pinned values (retired.PIN)
+            run = functools.wraps(fn)(lambda P, *a, **k: fn(_retired.pin(P), *a, **k))
+            mg = (lambda P: margin(_retired.pin(P))) if margin else None
         _REGISTRY[id] = Question(id, group, title, ask, list(params), list(assumptions), metric, threshold,
-                                 fn, margin, list(knobs), slow, source)
+                                 run, mg, list(knobs), slow, source, why)
         return fn
     return deco
 

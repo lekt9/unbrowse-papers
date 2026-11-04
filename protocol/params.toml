@@ -85,15 +85,15 @@ link_recall_min = { v = 0.5, unit = "share", status = "proposed", since = "2026-
 evidence_cap = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "A8", desc = "cap on an entry's weighted uses in its pass rate (the simulation used 10)" }
 
 [bond]
-withheld_share = { v = 0.50, unit = "share", status = "constant", since = "2026-10-26", src = "§38.3, §85", calc = "pledge.withheld_share", lean = ["Unb.withhold_pays_at_least_half", "UnbPool.stake_withhold_pays_half", "UnbPool.stake_fill_is_halves"], desc = "share of each USDC claim of a listing wallet withheld, swapped for UNB and staked on the claim's routes (R6.8, R6.9). Since §85 (owner, 2 Nov 2026) the bond is stake only, from zero, with no price or target, so withholding applies to every claim. The priced bond's bond.open, bond.floor, bond.alpha, bond.max_daily_fall, bond.join_window, bond.min_mean_joins, bond.fraud_weight and bond.resize are retired" }
+withheld_share = { v = 0.50, unit = "share", status = "constant", since = "2026-10-26", src = "§38.3, §85", calc = "bond.withheld_share", lean = ["Unb.withhold_pays_at_least_half", "UnbPool.stake_withhold_pays_half", "UnbPool.stake_fill_is_halves"], desc = "share of each USDC claim of a listing wallet withheld, swapped for UNB and staked on the claim's routes (R6.8, R6.9). Since §85 (owner, 2 Nov 2026) the bond is stake only, from zero, with no price or target, so withholding applies to every claim. The priced bond's bond.open, bond.floor, bond.alpha, bond.max_daily_fall, bond.join_window, bond.min_mean_joins, bond.fraud_weight and bond.resize are retired" }
 per_wallet  = { v = 1, unit = "count", status = "constant", since = "2026-10-24", src = "§33, §85", lean = ["UnbPool.fresh_bond_zero", "UnbPool.stake_bond_forfeit"], desc = "bonds per wallet, covering all its keys and nodes; the bond is the UNB the wallet has staked on routes, starting at 0 (§85)" }
 
 [route_pool]
-entry_share = { v = 0.70, unit = "share", status = "proposed", since = "2026-10-31", src = "§71.1 item 3", lean = ["UnbPool.pool_split_conserves", "UnbPool.entry_share_at_least"], desc = "share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)" }
+entry_share = { v = 0.70, unit = "share", status = "proposed", since = "2026-10-31", src = "§71.1 item 3", calc = "route_pool.entry_share", lean = ["UnbPool.pool_split_conserves", "UnbPool.entry_share_at_least"], desc = "share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)" }
 
 [claims]
 vest        = { v = 14, unit = "epochs", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "capacity.vest_epochs", desc = "claims vest after this many epochs; vested earnings are never clawed back" }
-unbond      = { v = 30, unit = "epochs", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "pledge.unbond_epochs", desc = "unbonding delay after a wallet leaves" }
+unbond      = { v = 30, unit = "epochs", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "claims.unbond_epochs", desc = "unbonding delay after a wallet leaves" }
 
 [capacity]
 base        = { v = 2.0, unit = "USDC", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "capacity.base_usd_day", desc = "fees a day any listing wallet may earn" }

@@ -57,10 +57,9 @@ def run_all(P, fast: bool, sweep: bool) -> str:
     und = undecided.run(P) if sweep else {}
     ipath = inputs.write(P, und or None)
     path = report.write_report(P, R, res, und, fast)
-    bad = sum(1 for x in res.values() if x.verdict.startswith("breaks"))
-    good = sum(1 for x in res.values() if x.verdict == "holds")
-    return (f"{len(res)} questions re-run; at defaults {bad} break, {good} hold, the rest depend. Report: {path}; "
-            f"inputs: {ipath}")
+    bad, good, cur = report.counts(R, res)
+    return (f"{len(res)} questions re-run ({cur} current, {len(res) - cur} historical); at defaults {bad} current break, "
+            f"{good} hold, the rest depend. Report: {path}; inputs: {ipath}")
 
 
 def dispatch(args) -> int:
@@ -87,10 +86,11 @@ def dispatch(args) -> int:
             print(f"{qid:4} {d['status']:12} {undecided.explain(d, P)}" + (f" | settle first: {how} {key}" if key else ""))
     elif args.cmd == "list":
         for qid, q in load_all().items():
-            print(f"{qid:5} {q.group:8} {q.title}")
+            print(f"{qid:5} {q.group:8} {'(historical) ' if q.retired else ''}{q.title}")
     elif args.cmd == "params":
         for k in P:
-            print(f"{k} = {P[k]!r}  # {P.src[k]}")
+            why = P.meta[k].get("retired")
+            print(f"{k} = {P[k]!r}  # {P.src[k]}" + (f"  [historical: retired by {why}]" if why else ""))
     elif args.cmd == "headline":
         print(json.dumps(headline(P), indent=1, default=str))
     return 0

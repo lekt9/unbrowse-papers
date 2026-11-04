@@ -26,14 +26,17 @@ def zipf_cover(routes: float, s: float, pool_usd: float, thresh_usd: float,
 
 
 def company_revenue(split: str, paid_usd_month: float, cashout_share: float, pool_fee: float, flat_fee: float = 0.0,
-                    lp_share: float = 1.0, unit: str = "usd_quoted") -> float:
-    """Company income a month: platform share of fees, plus LP fee on swaps, plus any flat fee.
-    unit 'unb' / 'usd_quoted': buyers buy UNB to pay; earners cash out `cashout_share`.
-    unit 'usdc' (spec §41): payments never cross the pool; only the burn share is swapped for
-    UNB, and earners, paid in USDC, cash out nothing. Bond buys, onboarding sales and other
-    trading are not counted here."""
+                    lp_share: float = 1.0, unit: str = "usd_quoted", withheld: float = 0.0,
+                    entry_share: float = 1.0) -> float:
+    """Company income a month: platform share of fees, plus lp_share of the pool fee on swaps, plus any flat fee (the
+    trade tax) on swaps.
+    unit 'unb' / 'usd_quoted' (history): buyers buy UNB to pay; earners cash out `cashout_share`.
+    unit 'usdc' (spec §41, R9.27): payments never cross the pool; the protocol swaps the burn share and the withheld
+    share of listing wallets' claims (R6.9), counted here on the entry's part of the contributor share (R6.25:
+    entry_share x contributor). Server-share claims, route-pool collections, stake top-ups and cash-outs are not
+    counted. withheld = 0 and entry_share = 1 give the earlier rule (burn share only)."""
     c, s, h, b, f = SPLITS[split]
-    swaps = paid_usd_month * b if unit == "usdc" else paid_usd_month * (1 + cashout_share)
+    swaps = paid_usd_month * (b + withheld * entry_share * c) if unit == "usdc" else paid_usd_month * (1 + cashout_share)
     return f * paid_usd_month + lp_share * pool_fee * swaps + flat_fee * swaps
 
 

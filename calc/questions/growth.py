@@ -26,7 +26,7 @@ MODEL = ("Each month: published sites draw new agents through discovery (AI assi
          "site pages; inflow a0 x ((1 - phi) + phi x (S / S0)^eta), Bass's innovation term), agents bring agents (word of "
          "mouth q, Bass's imitation term) and churn; agents call, calls on uncovered sites become learns and a share of "
          "learns is published (more sites, the supply side fed by the demand side); calls on covered routes pay the fee; "
-         "the fee split and earned UNB pay contributors, who add routes down to the demand rank where a route's paid use "
+         "the fee split pays contributors (no UNB is released per paid dollar, R9.1 and R9.14), who add routes down to the demand rank where a route's paid use "
          "over the payback period covers its learn, gas and upkeep, at most their capacity; unmaintained routes break. "
          "Coverage of demand is the Zipf mass of the covered sites. Both cross-side effects (Rochet-Tirole 2003; "
          "Parker-Van Alstyne 2005) compound, so growth is exponential while the loop's gain beats breakage, then bends "

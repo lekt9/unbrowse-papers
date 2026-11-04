@@ -4,6 +4,7 @@ import unittest
 from _path import ROOT  # noqa: F401
 from calc.models.flywheel import central, clear_cache, crash_response, flywheel_run
 from calc.params import load
+from calc.retired import pin
 from calc.questions import flywheel as fw_questions
 
 
@@ -25,7 +26,7 @@ class Runs(unittest.TestCase):
 
 class Crash(unittest.TestCase):
     def test_permanent_rerating_in_month_12(self):
-        d = crash_response(load(), 12, "permanent")
+        d = crash_response(pin(load()), 12, "permanent")     # F3 is historical: earned release
         self.assertEqual(d["rec_r"], 1)
         self.assertIsNone(d["rec_c"])                   # contributors never get back to 90% of the path
         self.assertFalse(d["stall"])
@@ -33,7 +34,7 @@ class Crash(unittest.TestCase):
         self.assertLess(d["x"]["price"][12], d["base"]["price"][12])
 
     def test_f3_reads_the_same_crash_response(self):
-        r = fw_questions.crash_recovery(load())
+        r = fw_questions.crash_recovery(pin(load()))
         self.assertTrue(r.verdict.startswith(("holds", "breaks", "depends")))
         self.assertEqual(r.values["worst_month"], r.numbers[0][1])
 

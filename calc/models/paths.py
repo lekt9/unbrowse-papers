@@ -54,7 +54,7 @@ def pledge_scenarios(P: Params, reprice: int | None = None) -> dict:
         for mode in ("usd_anchored", "unb_proportional"):
             for quote in ("unb", "usd_quoted"):
                 r = pledge_path(path, mode, quote, P["pledge.k_months"], P["pledge.list_floor_usd"],
-                                P["pledge.withheld_share"], P["attack.route_income_usd"] / 30, rp,
+                                P["bond.withheld_share"], P["attack.route_income_usd"] / 30, rp,
                                 P["attack.fraud_gain_months"])
                 base = r["liquid_usd"][0]
                 after = r["liquid_usd"][30:90]

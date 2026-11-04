@@ -176,7 +176,7 @@ def _q3(P):
 @question("Q4", "chat", "Bond = k x trailing 30-day UNB earnings, all in UNB",
           "Does a bond sized in UNB from trailing UNB earnings keep attack cost/gain above 1 across price paths, remove "
           "the S6 re-trigger, and lock more UNB in a crash when buyers are quoted in USD?",
-          ["pledge.k_months", "pledge.withheld_share", "pledge.list_floor_usd", "fees.reprice_days", "shock.crash",
+          ["pledge.k_months", "bond.withheld_share", "pledge.list_floor_usd", "fees.reprice_days", "shock.crash",
            "shock.pump", "attack.route_income_usd", "attack.fraud_gain_months"],
           "lowest bond/gain ratio after a crash, proportional bond, contributors repricing", ">= 1",
           assumptions=["Gain = one month of the route's income at current prices; ratio ignores detection odds "
@@ -300,7 +300,7 @@ def seat_bonds_through_pool(P: Params) -> Result:
           "1,000 / 10,000 / 100,000 agents, fees $0.0001 / $0.001 / $0.01, on the map at months 0 / 6 / 12 / 24 / 36 / 48 / 60 and at "
           "the ceiling: monthly income per role, and the share of routes and sites whose monthly claim covers one claim's gas.",
           MAP_PARAMS + ["market.routes_per_agent_month", "market.zipf_s", "gas.write_usd", "market.contributors",
-                        "market.founder_share", "market.holder_nodes", "market.agents", "fees.fee_usd", "fees.split"],
+                        "market.founder_share", "market.server_nodes", "market.agents", "fees.fee_usd", "fees.split"],
           "share of routes whose monthly contributor income pays one claim (default agents and fee), on the largest map "
           "within 60 months", ">= 50%",
           assumptions=["Each agent fetches each route it uses once a month (cache miss); route traffic is Zipf over R(t) "
@@ -314,9 +314,9 @@ def cold_start_by_role(P: Params) -> Result:
         for f in (0.0001, 0.001, 0.01):
             r = _q6(P, a, f)
             rows.append((f"{a:,}", f"${f}", usd(r["gross"]), usd(r["founder"]), usd(r["other_contributor"]),
-                         usd(r["per_holder_node"]), usd(r["sites_total"]), usd(r["top_route_contrib"]),
+                         usd(r["per_server_node"]), usd(r["sites_total"]), usd(r["top_route_contrib"]),
                          pct(r["routes_paying_gas"]), pct(r["sites_paying_gas"])))
-    t = table(["agents", "fee", "network $/mo", "founder", "each other contributor", "each holder node",
+    t = table(["agents", "fee", "network $/mo", "founder", "each other contributor", "each serving node",
                "all sites (escrow)", "top route, contributor", "routes whose claim pays gas, month 0",
                "sites whose claim pays gas, month 0"], rows)
     rows2 = []
@@ -332,7 +332,7 @@ def cold_start_by_role(P: Params) -> Result:
     return Result(
         answer=(f"At the pilot ({P['market.agents']:,} agents, {usd(P['fees.fee_usd'])} a fetch) the whole network takes "
                 f"{usd(d['gross'])} a month whatever the map's size: the founder {usd(d['founder'])}, each other "
-                f"contributor {usd(d['other_contributor'])}, each holder node {usd(d['per_holder_node'])}. On the month-0 map "
+                f"contributor {usd(d['other_contributor'])}, each serving node {usd(d['per_server_node'])}. On the month-0 map "
                 f"({num(d['routes'])} routes) {pct(d['routes_paying_gas'])} of routes earn enough in a month to pay one "
                 f"{usd(P['gas.write_usd'])} claim; on the month-{pk} map ({num(dp['routes'])} routes, same demand) "
                 f"{pct(dp['routes_paying_gas'], 1)}: the same paid fetches spread over more routes. {growth_note(P)} "
@@ -349,7 +349,7 @@ def _q6(P, agents, fee, t=0):
     return cold_start(agents, fee, map_sites(P, t), routes_per_site=P["map.routes_per_site"],
                       routes_per_agent=P["market.routes_per_agent_month"], zipf_s=P["market.zipf_s"],
                       gas=P["gas.write_usd"], contributors=P["market.contributors"],
-                      founder_share=P["market.founder_share"], holder_nodes=P["market.holder_nodes"],
+                      founder_share=P["market.founder_share"], server_nodes=P["market.server_nodes"],
                       split=SPLITS[P["fees.split"]])
 
 
@@ -397,7 +397,7 @@ def _q7(P):
     earner = {}
     for name, quote in (("UNB now, UNB-quoted", "unb"), ("UNB now, USD-quoted auto-swap", "usd_quoted")):
         r = pledge_path(crash, "usd_anchored", quote, P["pledge.k_months"], P["pledge.list_floor_usd"],
-                        P["pledge.withheld_share"], 10.0, P["fees.reprice_days"])
+                        P["bond.withheld_share"], 10.0, P["fees.reprice_days"])
         after = r["liquid_usd"][30:90]
         earner[name] = sum(after) / (10.0 * len(after))
     earner["USDC + ledger"] = 1.0

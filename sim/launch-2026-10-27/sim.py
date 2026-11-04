@@ -37,12 +37,15 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, REPO)
 from calc import headline as CH  # noqa: E402
 from calc.params import load as _load_calc  # noqa: E402
+from calc.retired import pin as _pin_historical  # noqa: E402
 
 
 @functools.lru_cache(maxsize=1)
 def calc_params():
-    """calc/params.toml, read on first use rather than at import."""
-    return _load_calc()
+    """calc/params.toml (and calc/historical.toml), read on first use rather than at import. This run is of 27 Oct 2026,
+    built on the earned-release flywheel, so it reads calc with its historical values (calc/retired.py PIN:
+    flywheel.release_rule = paid) and its pinned results stay reproducible."""
+    return _pin_historical(_load_calc())
 DAYS_M = 30.4375
 
 # =====================================================================================================================
@@ -502,9 +505,9 @@ def params_table() -> dict[str, dict]:
     _p("jbar_window", 30, "DOCUMENTED", "§33.2: mean over the last 30 epochs")
     _p("zero_stake", True, "DOCUMENTED", "§38.3: the bond fills from bounty UNB first, then the withheld half of USDC "
        "claims (§41.1); False = posted start: buy the bond from the pool on joining")
-    _c("withheld_share", "pledge.withheld_share", "§41.1: half of each USDC claim swapped into the bond while short")
+    _c("withheld_share", "bond.withheld_share", "§41.1: half of each USDC claim swapped into the bond while short")
     _c("vest_days", "capacity.vest_epochs", "claims and bounty UNB withdrawable after 14 epochs")
-    _c("unbond_days", "pledge.unbond_epochs")
+    _c("unbond_days", "claims.unbond_epochs")
     _p("genesis_at_floor", False, "MODEL", "variant: the founder's genesis seats post the floor price F instead of B_0")
     _p("handover", False, "MODEL", "variant: the founder unbonds one seat for each indexer that completes a bond, keeping "
        "founder seats + bonded indexers at the launch seat count (never re-bonds); the unbonded UNB returns to its wallet")

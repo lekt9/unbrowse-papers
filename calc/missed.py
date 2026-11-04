@@ -7,6 +7,7 @@ import math
 
 from .fmt import pct
 from .registry import margin_at
+from .retired import pin
 from .models.flywheel import crash_response
 
 SWEEP = {
@@ -50,7 +51,7 @@ def flips(R, P, n=13):
     flips, which side holds, and whether the default holds."""
     out = []
     for q in R.values():
-        if not q.margin or q.slow:
+        if not q.margin or q.slow or q.retired:
             continue
         m0 = margin_at(q, P)
         for key, lo, hi in q.knobs:
@@ -72,7 +73,7 @@ def sweep(R, P):
     keys = list(SWEEP)
     found = []
     for q in R.values():
-        if not q.margin or q.slow:
+        if not q.margin or q.slow or q.retired:
             continue
         m0 = margin_at(q, P)
         if m0 is None:
@@ -147,6 +148,7 @@ def fw_missed(results, P):
     if "F1" not in results:
         return []
     n1, n3, n5, n6 = (results[k].values for k in ("F1", "F3", "F5", "F6"))
+    P = pin(P)          # F1-F6 are historical: earned release (calc/retired.py)
     d500 = crash_response(P, 12, "permanent")
     d50 = crash_response(P.with_({"flywheel.maintain_per_contributor": 50.0}), 12, "permanent")
     return [
@@ -289,6 +291,9 @@ def render(R, P, results):
     L = []
     w = L.append
     w("## Missed-anything pass\n")
+    w("Sections (a), (c) and (d) compare old drafts (Draft 50 to 58) and the rules the spec has since retired; they are "
+      "the record of what those runs found, not findings about the current protocol. (b) and the sweep run over the "
+      "current questions only.\n")
     w("### (a) Results that changed between old drafts and Draft 51\n")
     w("| question | what | old | Draft 51 (calculator) |\n|---|---|---|---|")
     for qid, what, old, new in changed(results):

@@ -16,7 +16,7 @@ from ..models.pos import (accumulate_unb, draft51_insiders, earned_path, earned_
                           seat_coc_pfc, seat_exit_loss, withholding)
 from ..params import Params
 from ..registry import question, Result
-from .map import first_month, fmt_month, growth_note, MAP_PARAMS, POINTS
+from .map import first_month, fmt_month, growth_note, MAP_PARAMS, POINTS, SEAT_MAP_PARAMS
 
 LIT = {
     "casper": "Casper FFG (Buterin, Griffith, arXiv 1710.09437): only provable, signed faults can be slashed; "
@@ -161,7 +161,7 @@ Q9_VALUE_AT = ((0, "month 0", "map_value_m0"), (12, "month 12", None), (24, "mon
           "What is copying the whole map worth at months 0 / 6 / 12 / 24 / 36 / 48 / 60 and at the ceiling (its rebuild cost, scripted "
           "and model-driven; revenue a competitor could take shown for comparison), and what total honest seat stake gives "
           "CoC/PfC >= 1.5 at each point, today and after -80%?",
-          MAP_PARAMS + ["mapvalue.browser_step_ms", "mapvalue.replay_ms",
+          MAP_PARAMS + SEAT_MAP_PARAMS + ["mapvalue.browser_step_ms", "mapvalue.replay_ms",
                         "mapvalue.hosted_calls_agent_month", "fees.hosted_price_usd", "mapvalue.competitor_share",
                         "mapvalue.horizon_months", "mapvalue.margin", "market.upkeep_usd_route_month",
                         "pos.coc_pfc_margin", "pos.otc_spread", "pos.resample", "shock.crash", "pos.honest_stake_usd"],
@@ -255,7 +255,7 @@ def map_value_and_min_stake(P: Params) -> Result:
           "unbonding period plus activation delay make renting seats unprofitable?",
           ["lending.available", "lending.borrow_apr", "lending.borrow_share_supply", "supply.total_unb",
            "supply.launch_price", "pos.lst_share", "pos.activation_epochs", "pos.unbond_epochs", "attack.hold_months",
-           "pos.honest_stake_usd", "pos.coc_pfc_margin"] + MAP_PARAMS,
+           "pos.honest_stake_usd", "pos.coc_pfc_margin"] + MAP_PARAMS + SEAT_MAP_PARAMS,
           "rent cost / profit for 3 of 5 on 50% of routes at default stake, lending on, against the largest map within 60 "
           "months", ">= 1.5",
           assumptions=[
@@ -506,7 +506,7 @@ def _q14_lead(firsts):
           "Q6 demand (1k / 10k / 100k agents, fee $0.01), while the map grows. When does CoC/PfC first exceed 1.5?",
           ["earned.cap_unb", "earned.halving_months", "earned.stake_share", "issuance.per_paid_usd", "supply.launch_price",
            "fees.fee_usd", "market.routes_per_agent_month", "market.founder_share", "market.site_claim_rate",
-           "pos.coc_pfc_margin", "shock.crash"] + MAP_PARAMS,
+           "pos.coc_pfc_margin", "shock.crash"] + MAP_PARAMS + SEAT_MAP_PARAMS,
           "CoC/PfC at month 24, 10,000 agents, launch price", ">= 1.5",
           assumptions=[
               "Q6 demand is flat from month 0 (the pilot already has its agents). PfC = the month-t map's rebuild cost (Q9): "

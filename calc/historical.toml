@@ -1,0 +1,107 @@
+# Parameters of rules the protocol spec has retired, pinned at the value they had when the rule was retired.
+# Read only by historical questions (calc/retired.py lists them, with the rule that retired each); every current
+# question runs without this file (tests/test_retired.py). Never a default of the current protocol, never swept.
+# Same fields as params.toml, plus retired = the spec rule that retired it. Drift audit: calc/DRIFT-2026-11-04.md.
+
+[pledge]
+list_floor_usd = { v = 1.0, cls = "DOCUMENTED", src = "Annex B P_list floor", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero" }
+hold_floor_usd = { v = 0.10, cls = "DOCUMENTED", src = "Annex B P_hold floor", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero" }
+k_months       = { v = 1.0, cls = "DOCUMENTED", src = "Annex B k = 1", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero" }
+mode           = { v = "usd_anchored", cls = "DOCUMENTED", src = "§9 (alternative unb_proportional = Lewis 26 Oct Q4)", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero" }
+deposit_usd    = { v = 5.0, cls = "DOCUMENTED", src = "§12: $5 eligibility deposit for trial credits", retired = "R9.23 removed (spec §70.1 item 6): no eligibility deposit; spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+
+[refund]
+min_sites      = { v = 3, cls = "DOCUMENTED", src = "Annex B / A23", retired = "spec §70.1 item 2 (R4.20 to R4.22): the free-failure cap replaced the earned refund right" }
+min_epochs     = { v = 2, cls = "DOCUMENTED", src = "Annex B / A23", retired = "spec §70.1 item 2 (R4.20 to R4.22): the free-failure cap replaced the earned refund right" }
+
+[seats]
+threshold      = { v = 3, cls = "DOCUMENTED", src = "Annex B key threshold 3 of 5", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+holders        = { v = 5, cls = "DOCUMENTED", src = "Annex B", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+honest_seats   = { v = 200, cls = "UNMEASURED", lo = 20, hi = 2000, settle = "measure", src = "assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+holder_growth  = { v = 0.5, cls = "UNMEASURED", lo = 0.0, hi = 1.0, settle = "measure", src = "assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate", was = "new", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+seat_bond_usd  = { v = 10.0, cls = "UNMEASURED", lo = 1, hi = 1000, settle = "decide", src = "assumption: Lewis 26 Oct 'bought, locked UNB for key-share seats'; no amount set", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+target_route_share = { v = 0.5, cls = "DECIDED", src = "Lewis 26 Oct: 3 of 5 seats on 50% of routes", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+target_cost_usd = { v = 10_000, cls = "DECIDED", src = "Lewis 26 Oct: capture must cost > $10k at launch depth", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+evict_max_epochs = { v = 32, cls = "DOCUMENTED", src = "Annex B withholding holders", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+mode           = { v = "record", cls = "DOCUMENTED", src = "Annex B: Draft 51 seat needs a payer record (alternatives bond = fixed seat bond, pos = pos_seats)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+fixed_bond_usd = { v = 50.0, cls = "DECIDED", src = "Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+fee_rule       = { v = "least", cls = "UNMEASURED", alts = ["least", "none"], settle = "decide", src = "proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee)", was = "new", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+
+[identity]
+sponsored_writes = { v = 3, cls = "DOCUMENTED", src = "Annex B", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+sponsor_budget_day = { v = 50.0, cls = "DOCUMENTED", src = "Annex B", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+credit_usd     = { v = 0.10, cls = "DOCUMENTED", src = "Annex B", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+credit_budget_day = { v = 20.0, cls = "DOCUMENTED", src = "Annex B", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+
+[reserve]
+spend_usd_24m  = { v = 51_000, cls = "DOCUMENTED", src = "§12: about $51k over 24 months", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB; R9.14: the reserve sells nothing for gas" }
+sponsor_usdc_share = { v = 0.71, cls = "DOCUMENTED", src = "§12: $50 of $70 a day is gas sponsorship paid in USDC (sold UNB)", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB; R9.14: the reserve sells nothing for gas" }
+
+[issuance]
+schedule       = { v = "none", cls = "DOCUMENTED", src = "§7 constitution (alternatives capped_decay, paid_use)", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+monthly0_unb   = { v = 10_000_000, cls = "UNMEASURED", lo = 1_000_000, hi = 50_000_000, settle = "decide", src = "assumption: 1% of supply a month at start (alternative schedule only)", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+decay          = { v = 0.95, cls = "UNMEASURED", lo = 0.8, hi = 0.99, settle = "decide", src = "assumption: monthly decay (alternative schedule only)", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+cap_unb        = { v = 200_000_000, cls = "UNMEASURED", lo = 50_000_000, hi = 500_000_000, settle = "decide", src = "assumption: 20% of supply (alternative schedule only)", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+per_paid_usd   = { v = 1.0, cls = "UNMEASURED", lo = 0.1, hi = 10.0, settle = "decide", src = "assumption: paid_use / earned release mints $1 of UNB per $1 paid", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+seller_share   = { v = 0.8, cls = "UNMEASURED", lo = 0.3, hi = 1.0, settle = "measure", src = "assumption: earners sell 80% of issuance", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+
+[trigger]
+usd_month      = { v = 25_000, cls = "DOCUMENTED", src = "TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees", retired = "spec §70.1 item 1 (31 Oct 2026): the token is live, so the token-research trigger is moot" }
+payers         = { v = 25, cls = "DOCUMENTED", src = "TOKEN-RESEARCH 26 Oct: >= 25 unrelated payers", retired = "spec §70.1 item 1 (31 Oct 2026): the token is live, so the token-research trigger is moot" }
+months         = { v = 3, cls = "DOCUMENTED", src = "TOKEN-RESEARCH 26 Oct: 3 consecutive months", retired = "spec §70.1 item 1 (31 Oct 2026): the token is live, so the token-research trigger is moot" }
+
+[attack]
+p_detect_seat  = { v = 0.0, cls = "DOCUMENTED", src = "§9: only provable fraud burns a pledge; reading or withholding through a seat is not provable fraud", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+
+[ring]
+# Seat ring (Draft 51 §6, §13): a node's ring position is H(agentId); the 5 seat holders of a route version are the
+# 5 positions nearest H(route identifier || version). ERC-8004 assigns agentId as the registry's incrementing ERC-721
+# tokenId (ERC-8004 spec, 'agentId: The ERC-721 tokenId assigned incrementally by the registry', fetched 2026-10-26
+# from github.com/ethereum/ERCs ERCS/erc-8004.md), so an id cannot be chosen or ground offline, but the next id and
+# its position are public before registration: an attacker can register and discard ids, one write each, until a
+# position lands where it wants.
+register_usd   = { v = 0.006, cls = "DOCUMENTED", src = "§12: one sponsored-or-paid write on Arc, about $0.006 (an ERC-8004 register() is one write)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+mc_trials      = { v = 40, cls = "MODEL", src = "ring Monte Carlo rings per case", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+mc_seed        = { v = 2026, cls = "MODEL", src = "ring Monte Carlo seed (same as red team S2)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+
+[pos]
+# pos_seats: key holders per route sampled by staked UNB, 3 of 5 (Lewis 26 Oct PoS brief). Epoch = 1 day.
+honest_stake_usd = { v = 50_000, cls = "UNMEASURED", lo = 10_000, hi = 10_000_000, settle = "measure", src = "assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+attacker_share = { v = 0.5, cls = "DECIDED", src = "Lewis 26 Oct: attacker share of total seat stake to test (0.5 = 3 of 5 on 50% of routes)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+resample       = { v = "version", cls = "DECIDED", src = "Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+activation_epochs = { v = 7, cls = "DECIDED", src = "Lewis 26 Oct brief: activation delay 7 epochs", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+unbond_epochs  = { v = 30, cls = "DECIDED", src = "Lewis 26 Oct brief: unbonding 30 epochs (Annex B pledges use 30)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+operator_cap   = { v = 0.02, cls = "DECIDED", src = "Lewis 26 Oct brief: cap per operator, 2% of total seat stake", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+p_detect_fault = { v = 0.9, cls = "UNMEASURED", lo = 0.3, hi = 1.0, settle = "measure", src = "assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+p_detect_read  = { v = 0.0, cls = "DECIDED", src = "Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+otc_spread     = { v = 0.10, cls = "UNMEASURED", lo = 0.01, hi = 0.30, settle = "measure", src = "assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+coc_pfc_margin = { v = 1.5, cls = "DECIDED", src = "Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+lst_share      = { v = 0.29, cls = "UNMEASURED", lo = 0.0, hi = 0.5, settle = "measure", src = "analog, not UNB: Lewis 26 Oct brief, liquid-staking wrapper share of seat stake (Lido about 28-30% of staked ETH)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats; spec §89 (4 Nov 2026): no delegation, so no liquid-staking wrapper" }
+leak_half_epochs = { v = 30, cls = "UNMEASURED", lo = 5, hi = 120, settle = "decide", src = "assumption: quadratic inactivity leak (Ethereum-style) that takes 50% of a withholder's stake in 30 epochs", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+eject_below    = { v = 0.5, cls = "UNMEASURED", lo = 0.2, hi = 0.9, settle = "decide", src = "assumption: a leaking holder is ejected at 50% of its starting stake (Ethereum ejects at 16 of 32 ETH)", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+insider_ban    = { v = false, cls = "DECIDED", src = "Lewis 26 Oct brief: insider-eligibility ban on seats, off by default", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+public_stake_share = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 0.9, settle = "measure", src = "assumption: share of what non-insider earners receive that they stake in seats", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+
+[earned]
+cap_unb        = { v = 1_000_000_000, cls = "DECIDED", src = "Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14)", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+halving_months = { v = 48, cls = "UNMEASURED", lo = 12, hi = 96, settle = "decide", src = "assumption: Bitcoin-style halving every 4 years; first period releases half the cap", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+stake_share    = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 0.9, settle = "measure", src = "assumption: share of earned UNB earners stake in seats (founder stakes all of its own)", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+
+[grant]
+usd            = { v = 20.0, cls = "UNMEASURED", lo = 5, hi = 100, settle = "decide", src = "assumption: starter grant per identity (Q3 needs $40 to deter a $20 fraud)", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+p_vest_farmer  = { v = 0.9, cls = "UNMEASURED", lo = 0.5, hi = 1.0, settle = "measure", src = "assumption: a farmer meets the vest condition (self-paid records satisfy it, N1)", retired = "spec §76 (1 Nov 2026; R9.17 to R9.21) and R11.4: no sponsor, faucet, trial credit or free UNB" }
+
+[flywheel]
+founder_cap    = { v = 0.10, cls = "DECIDED", src = "Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%", retired = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve pays no reward, so no UNB is released per paid dollar" }
+founder_in_seats = { v = false, cls = "DECIDED", src = "Q11: insiders banned from seats; the founder's earned UNB does not stake", retired = "spec §51 (28 Oct 2026; R7.1, R7.2, R7.7, R7.14): no holder sets, key shares, ring or seats" }
+
+[capacity]
+bond_usd       = { v = 10.0, cls = "DOCUMENTED", src = "spec §33.2: entry bond reference / start price B_0 = $10 (floor $2), dollar-anchored, converted to UNB at the pool TWAP when posted", was = "new", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero; R6.12: capacity never reads stake" }
+bond_floor_usd = { v = 2.0, cls = "DOCUMENTED", src = "spec §33.2: bond price floor F = $2", was = "new", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero; R6.12: capacity never reads stake" }
+bond_alpha     = { v = 0.125, cls = "DOCUMENTED", src = "spec §33.2: price reaction alpha = 0.125 a day against the 30-epoch mean join rate (at least 20)", was = "new", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero; R6.12: capacity never reads stake" }
+organic_joins_day = { v = 20, cls = "DOCUMENTED", src = "spec §33.3: the bond-price simulation's 20 organic joins a day (an assumption of that simulation, not a count)", was = "new", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero; R6.12: capacity never reads stake" }
+wave_joins     = { v = 1000, cls = "DOCUMENTED", src = "spec §33.3 row '+1,000 agents in one day' (next day's price about $73)", was = "new", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero; R6.12: capacity never reads stake" }
+bond_scale     = { v = "earned", cls = "DOCUMENTED", alts = ["none", "whole", "earned"], settle = "decide", src = "adopted, spec §47.3 (27 Oct 2026): earned part scaled by the bond's value now vs at posting (equal to the model's ratio while the network bond price is held at its reference); was none (Draft 58). none = Draft 58, capacity ignores the bond; whole = ($2 + 0.2 x clean fees) x min(1, bond $ value / bond network price); earned = $2 + 0.2 x clean fees x min(1, ...) (the $2 base unscaled, so a zero-stake start can still fill its bond)", was = "new", retired = "spec §85 (2 Nov 2026; R6.3 to R6.7 retired, R6.8): no per-route pledges and no bond price; the bond is the wallet's own stake from zero; R6.12: capacity never reads stake" }
+
+[pool]
+twap_days      = { v = 1.0, cls = "UNMEASURED", lo = 0.04, hi = 7, settle = "decide", src = "assumption: TWAP window not set in paper", retired = "R0.6 and R6.2 (spec §48.1, §85): no rule reads a price feed or a time-weighted price" }

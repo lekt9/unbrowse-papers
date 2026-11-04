@@ -3,40 +3,55 @@ memory-index (vault work, entity Unbrowse 798fb3b73449), Annex D open decisions.
 import math
 
 from ..fmt import num, pct, table, usd
-from ..headline import map_peak, map_routes, pledge_path, price_path, SPLITS, zipf_stats
+from ..headline import map_peak, map_routes, network_path, pledge_path, price_path, SPLITS, zipf_stats
 from ..models.fees import company_revenue, locked_at_volume, self_pay_loss
 from ..models.pool import reserve_sale_impact
 from ..params import Params
 from ..registry import question, Result
-from .map import first_month, fmt_month, MAP_PARAMS, POINTS
+from .map import first_month, fmt_month, GROWTH_PARAMS, MAP_PARAMS, POINTS
 
 ER = "unbrowse-economy-review-2026-10-22.md"
 TR = "claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)"
 MEM = "memory-index Unbrowse 798fb3b73449"
 
 
+def _wash(P, split, own_site=True, own_server=True):
+    """Loss per fake fee for a self-payer owning the route (and the site and server as given). Payments are USDC and
+    never touch the pool (R0.6, R9.27), so the pool round trip applies only under the historical UNB-quoted units."""
+    rt = 0.0 if P["fees.unit"] == "usdc" else 2 * P["fees.pool_fee"]
+    return self_pay_loss(split, own_site, own_server) + rt
+
+
 @question("P1", "past", "How much of a fake fee does a self-payer get back, by split?",
           "Lewis (16 Oct) argued fake volume loses ~17%. What does each split actually leave a self-payer who owns the "
-          "route, the site and the holders?",
-          ["fees.split", "fees.pool_fee"], "loss per fake fee, owning everything, current split", "> 10% to call wash costly",
-          margin=lambda P: self_pay_loss(P["fees.split"], True, True) + 2 * P["fees.pool_fee"] - 0.10,
-          knobs=[("fees.pool_fee", 0.0, 0.05)], source=f"{MEM} 16 Oct; {ER} C5; Lean wash_* (A16)")
+          "route, the site and the serving node?",
+          ["fees.split", "fees.pool_fee", "fees.unit", "route_pool.entry_share"],
+          "loss per fake fee, owning route, site and serving node, no other counted stake, current split",
+          ">= 10% (the burn and the platform share)",
+          margin=lambda P: _wash(P, P["fees.split"]) - 0.10 + 1e-9,
+          knobs=[("fees.pool_fee", 0.0, 0.05)], source=f"{MEM} 16 Oct; {ER} C5; Lean wash_* (A16); R4.1, R9.27, R9.30")
 def self_pay_refund_by_split(P: Params) -> Result:
     rows = []
     for split in SPLITS:
-        for own_site, own_h, lab in ((False, False, "route only"), (False, True, "route + holders"),
-                                     (True, False, "route + site"), (True, True, "route + site + holders")):
+        for own_site, own_h, lab in ((False, False, "route only"), (False, True, "route + server"),
+                                     (True, False, "route + site"), (True, True, "route + site + server")):
             rows.append((split, lab, pct(self_pay_loss(split, own_site, own_h)),
                          pct(self_pay_loss(split, own_site, own_h) + 2 * P["fees.pool_fee"], 1)))
-    cur = self_pay_loss(P["fees.split"], True, True) + 2 * P["fees.pool_fee"]
-    return Result(answer=(f"Under 60/30/10 a party that owns route, site and holders loses nothing per fake fee (Lean "
-                          f"`wash_own_everything`), only the pool round trip if it buys UNB ({pct(2 * P['fees.pool_fee'], 1)}). "
-                          f"The 17% figure needed a 4% pool fee each way, which Draft 51 does not have. 60/30/5/5 makes every fake "
-                          f"fee lose at least 10% (burn and platform); 55/30/5/5/5, adopted 27 Oct 2026 (spec §47.2), keeps that "
-                          f"10% for route, site and holders, 5% (the burn) when the platform owns all three, and 60/30/5/5+5h "
-                          f"gives 9.5% of each paid dollar (H2)."),
-                  verdict="breaks", metric=cur,
-                  table=table(["split", "self-payer owns", "loss per fake fee", "with pool round trip"], rows))
+    cur = _wash(P, P["fees.split"])
+    return Result(answer=(f"Under {P['fees.split']} (R4.1) a party that owns the route, the site and the node that served "
+                          f"the line loses {pct(cur, 1)} of each fake fee: the burn and the platform share, which it "
+                          f"never owns (Lean `wash_never_free`). Payments are USDC and never touch the pool (R0.6, R9.27), "
+                          f"so there is no pool round trip; Lewis's 'about 17%' needed a {pct(P['fees.pool_fee'], 1)} pool "
+                          f"fee each way, shown in the last column for the historical UNB-quoted units. Under 60/30/10 "
+                          f"(Draft 51) owning route, site and holders lost nothing (Lean `wash_own_everything`). Owning "
+                          f"the route alone loses 45% under 55/30/5/5/5 (site 30%, server 5%, burn 5%, platform 5%). "
+                          f"The table assumes no other wallet has counted stake on the route, so the entry takes the whole "
+                          f"contributor share (R6.25); with others' counted stake the route-pool part, "
+                          f"{pct(1 - P['route_pool.entry_share'])} of it, goes to them and the self-payer loses "
+                          f"{pct(SPLITS[P['fees.split']][0] * (1 - P['route_pool.entry_share']), 1)} more (a self-paid line "
+                          f"is never a check, R6.27)."),
+                  verdict="holds" if cur >= 0.10 - 1e-9 else "breaks", metric=cur,
+                  table=table(["split", "self-payer owns", "loss per fake fee (USDC)", "with a pool round trip (historical units)"], rows))
 
 
 @question("P2", "past", "Is the UNB locked by pledges material against the float?",
@@ -102,28 +117,52 @@ def reserve_size_and_sale(P: Params) -> Result:
                   table=table(["launch FDV", "reserve value", "budgets as share", "reserve after -80%"], rows))
 
 
+def _take(P, split=None, lp=None, flat=None):
+    """Company take of each paid dollar under the current rules (models.fees.company_revenue)."""
+    return company_revenue(split or P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"],
+                           P["fees.company_flat_fee"] if flat is None else flat,
+                           lp_share=P["pool.company_lp_share"] if lp is None else lp, unit=P["fees.unit"],
+                           withheld=P["bond.withheld_share"], entry_share=P["route_pool.entry_share"])
+
+
 @question("P5", "past", "Can the company live on protocol revenue? (team $15k/month)",
-          "Paid volume needed for the company to cover $15k/month from the pool fee, a platform share, or Lewis's flat 3%.",
-          ["market.team_cost_month", "fees.pool_fee", "market.earner_sell_share", "fees.split", "fees.unit"],
-          "paid volume needed with the current split and pool fee", "<= $100k/month to fund the team early",
-          margin=lambda P: 100_000 - P["market.team_cost_month"] / max(1e-12, company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"], unit=P["fees.unit"])),
-          knobs=[("fees.pool_fee", 0.001, 0.05)], source=f"{MEM} 24 Oct; Annex D 'funding development'")
+          "Paid volume needed for the company to cover $15k/month from the platform share of fees and the 4% trade tax "
+          "on the swaps the protocol makes, and from the pool fee if Unbrowse is a liquidity provider.",
+          ["market.team_cost_month", "fees.pool_fee", "fees.company_flat_fee", "pool.company_lp_share",
+           "bond.withheld_share", "route_pool.entry_share", "market.earner_sell_share", "fees.split", "fees.unit"],
+          "paid volume needed with the current split, trade tax and LP share", "<= $100k/month to fund the team early",
+          assumptions=["Payments are USDC (R0.6). The protocol swaps through the pool only the burn share, the withheld "
+                       "half of listing wallets' claims and stake top-ups (R9.27); the withheld half is counted on the "
+                       "entry's part of the contributor share (R6.9, R6.25), not on server-share claims or route-pool "
+                       "collections, and top-ups and cash-outs are not counted.",
+                       "The trade tax (pool.trade_tax, proposed, R9.28a) is modelled on top of the pool's fee; whether it "
+                       "is the pool's fee or on top is OPEN (§68.4). The pool's fee goes to its LPs (R9.28); Unbrowse's "
+                       "own LP is OPEN (pool.own_lp), so pool.company_lp_share is 0 at the defaults and swept."],
+          margin=lambda P: 100_000 - P["market.team_cost_month"] / max(1e-12, _take(P)),
+          knobs=[("fees.company_flat_fee", 0.0, 0.1), ("pool.company_lp_share", 0.0, 1.0)],
+          source=f"{MEM} 24 Oct; Annex D 'funding development'; R4.1, R6.9, R6.25, R9.27, R9.28, R9.28a")
 def company_on_protocol_revenue(P: Params) -> Result:
     rows = []
     for split in SPLITS:
-        for lab, pf, flat in (("0.5% pool fee", 0.005, 0.0), ("flat 3% (Lewis 24 Oct)", 0.0, 0.03)):
-            per = company_revenue(split, 1.0, P["market.earner_sell_share"], pf, flat, unit=P["fees.unit"])
+        for lab, lp, flat in (("platform share only", 0.0, 0.0),
+                              (f"+ {pct(P['fees.company_flat_fee'])} trade tax on protocol swaps", 0.0, None),
+                              ("+ Unbrowse the pool's only LP", 1.0, None)):
+            per = _take(P, split, lp, flat)
             rows.append((split, lab, pct(per, 2), usd(P["market.team_cost_month"] / per) if per > 0 else "never"))
-    cur = company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"],
-                          unit=P["fees.unit"])
+    cur = _take(P)
     need = P["market.team_cost_month"] / cur if cur > 0 else math.inf
-    return Result(answer=(f"Under the paper ({P['fees.split']}, {pct(P['fees.pool_fee'], 1)} pool fee) the company keeps "
-                          f"{pct(cur, 2)} of paid volume and needs {usd(need)}/month of paid fees to cover "
-                          f"{usd(P['market.team_cost_month'])}; at $1M/month paid it keeps {usd(1e6 * cur)}/month."
-                          + (" Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee "
-                             "earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not "
-                             "counted." if P["fees.unit"] == "usdc" else "")),
-                  verdict="breaks", metric=need, table=table(["split", "company fee", "company take of paid $", "paid $/month for $15k"], rows))
+    plat = SPLITS[P["fees.split"]][4]
+    return Result(answer=(f"Under {P['fees.split']} the company keeps {pct(cur, 2)} of paid volume: the platform's "
+                          f"{pct(plat)} of every detail fee (R4.1), plus the {pct(P['fees.company_flat_fee'])} trade tax "
+                          f"on the burn share and the withheld half of the entry's claims, which are swapped for UNB "
+                          f"(R6.9, R9.27), {pct(cur - plat, 2)}. It needs {usd(need)}/month of paid fees to cover "
+                          f"{usd(P['market.team_cost_month'])}; at $1M/month paid it keeps {usd(1e6 * cur)}/month. The "
+                          f"pool's own {pct(P['fees.pool_fee'])} fee goes to its liquidity providers (R9.28), not the "
+                          f"company, unless Unbrowse adds its own LP (OPEN); as the pool's only LP it would keep "
+                          f"{pct(_take(P, lp=1.0), 2)}. Before this re-run the calculator counted the whole pool fee as "
+                          f"the company's and swapped only the burn share."),
+                  verdict="holds" if need <= 100_000 else "breaks", metric=need,
+                  table=table(["split", "company income", "company take of paid $", "paid $/month for $15k"], rows))
 
 
 def _topup_loss(P, depth, unit=None):
@@ -146,11 +185,13 @@ def pool_depth_for_topup(P: Params) -> Result:
         mid = math.sqrt(lo * hi)
         lo, hi = (mid, hi) if loss(mid) > 0.02 else (lo, mid)
     top = _topup_loss(P, P["pool.depth_usd"], P["fees.unit"])
-    pre = ("Fees are paid in USDC (fees.unit = usdc, spec §41), so a top-up is a USDC deposit and loses nothing. "
-           "Buying $1,000 of UNB, for a bond or the other side of a cash-out, " if P["fees.unit"] == "usdc"
-           else "A $1,000 top-up ")
-    return Result(answer=(pre + f"loses {pct(loss(P['pool.depth_usd']), 1)} at {usd(P['pool.depth_usd'])} depth; 2% needs "
-                          f"about {usd(hi)} of USDC on each side. At thin launch liquidity ($5-10k) it loses 9-17%."),
+    pre = ("Fees are paid in USDC (R0.6), so a deposit top-up is USDC and loses nothing. "
+           "Buying $1,000 of UNB through the pool, for a stake top-up (R6.23) or the withheld half of a claim (R6.9), "
+           if P["fees.unit"] == "usdc" else "A $1,000 top-up ")
+    need = (f"2% needs about {usd(hi)} of USDC on each side" if P["fees.pool_fee"] < 0.02 else
+            f"no depth gets it under 2%, since the pool's own fee is {pct(P['fees.pool_fee'], 1)} (R9.28)")
+    return Result(answer=(pre + f"loses {pct(loss(P['pool.depth_usd']), 1)} at {usd(P['pool.depth_usd'])} depth; {need}. "
+                          f"At thin liquidity ($5-10k a side) it loses {pct(loss(10_000), 1)} to {pct(loss(5_000), 1)}."),
                   verdict="holds" if top <= 0.02 else "breaks", metric=top,
                   table=table(["pool depth / side", "$1,000 UNB buy loss (impact + fee)"], rows))
 
@@ -159,6 +200,9 @@ def pool_depth_for_topup(P: Params) -> Result:
           "Memory 24 Oct: about 112 paid 1c fetches per route per month cover $0.67 of upkeep at 60%.",
           ["market.upkeep_usd_route_month", "fees.fee_usd", "market.agents", "market.routes_per_agent_month", "market.zipf_s"]
           + MAP_PARAMS, "share of routes covering upkeep at pilot demand, on the largest map within 60 months", ">= 50%",
+          assumptions=["The mapper keeps the whole contributor share (R4.1): no other wallet has counted stake on its "
+                       "routes, so the route-pool part goes to the entry too (R6.25); with others' counted stake its "
+                       "entry keeps route_pool.entry_share of it and needs proportionally more fetches."],
           source=f"{MEM} 24 Oct")
 def mapper_economics(P: Params) -> Result:
     c = SPLITS[P["fees.split"]][0]
@@ -193,15 +237,23 @@ def settlement_after_shocks(P: Params) -> Result:
 
 
 @question("P9", "past", "Escrow nobody claims: how much sits there?",
-          "If few domains claim their 30%, how much UNB piles up in site escrow, and who could take it?",
-          ["market.site_claim_rate", "fees.split", "trigger.usd_month"], "share of all fees stuck in escrow",
-          "Annex B: unclaimed escrow rule not set", source="Annex B (open); red team row 30")
+          "If few domains claim their 30%, how much USDC piles up in site escrow, and who could take it?",
+          ["market.site_claim_rate", "fees.split"] + GROWTH_PARAMS, "share of all fees stuck in escrow",
+          "protocol escrow.unclaimed: OPEN (owner)",
+          assumptions=["A site's 30% is held in escrow until the domain is proven (DNSSEC, R4.14, or HTTP witnesses, "
+                       "R4.15) and released after escrow.wait (14 epochs); what happens to escrow never claimed is OPEN "
+                       "(protocol escrow.unclaimed). Paid use per month is G1's two-sided path."],
+          source="protocol escrow.unclaimed (OPEN), escrow.wait (spec §83); R4.14, R4.15; red team row 30")
 def unclaimed_escrow(P: Params) -> Result:
     s = SPLITS[P["fees.split"]][1]
     stuck = s * (1 - P["market.site_claim_rate"])
-    return Result(answer=(f"With {pct(P['market.site_claim_rate'])} of sites claiming, {pct(stuck)} of all fees sit in escrow: "
-                          f"{usd(stuck * P['trigger.usd_month'])}/month at {usd(P['trigger.usd_month'])}. It is a lock nobody "
-                          f"decided on; if it is ever swept to the treasury or reserve it is an insider transfer."),
+    paid = network_path(P)["paid"]
+    m12, m60 = paid[min(12, len(paid) - 1)], paid[min(60, len(paid) - 1)]
+    return Result(answer=(f"With {pct(P['market.site_claim_rate'])} of sites claiming, {pct(stuck)} of all fees sit in "
+                          f"escrow: on G1's paid-use path {usd(stuck * m12)}/month at month 12 ({usd(m12)} paid) and "
+                          f"{usd(stuck * m60)}/month at month 60 ({usd(m60)} paid). Fees are USDC (R0.6), so escrow is "
+                          f"USDC, not UNB. It is a lock nobody decided on (escrow.unclaimed is OPEN); if it is ever swept "
+                          f"to the treasury or reserve it is an insider transfer."),
                   verdict="depends on the unclaimed-escrow rule (open)", metric=stuck)
 
 

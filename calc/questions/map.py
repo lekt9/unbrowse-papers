@@ -10,14 +10,15 @@ or model-driven. The helpers here give every time-dependent question the same ch
 60 and the ceiling."""
 from ..fmt import num, table, usd
 from ..growth import comparable_scenario
-from ..headline import CEILING, horizon, map_holders, MAP_MONTHS, map_prize, map_routes, map_sites, routes_per_holder
+from ..headline import CEILING, horizon, MAP_MONTHS, map_prize, map_routes, map_sites
 from ..params import Params
 from ..registry import question, Result
 
 POINTS = [(f"month {t}", t) for t in MAP_MONTHS] + [("ceiling", CEILING)]
 MAP_PARAMS = ["map.sites0", "map.routes_per_site", "map.ceiling_sites", "map.midpoint_months", "map.shape", "map.growth",
-              "seats.honest_seats", "seats.holder_growth", "seats.holders", "mapvalue.rebuild_scripted_usd",
-              "mapvalue.rebuild_model_usd", "mapvalue.regime"]
+              "mapvalue.rebuild_scripted_usd", "mapvalue.rebuild_model_usd", "mapvalue.regime"]
+# Seat positions on the map (retired, spec §51): read only by historical questions (calc/retired.py).
+SEAT_MAP_PARAMS = ["seats.honest_seats", "seats.holder_growth", "seats.holders"]
 GROWTH_PARAMS = ["growth.agents0", "growth.inflow_month", "growth.churn_month", "growth.referral_month",
                  "growth.discovery_share", "growth.discovery_elasticity", "growth.learns_agent_month", "growth.share_rate",
                  "growth.coverage0", "flywheel.agent_market", "flywheel.calls_full", "flywheel.web_zipf_s",
@@ -73,9 +74,10 @@ def _comparisons(P):
     return out
 
 
-@question("M1", "map", "Map size over time: sites, routes, routes per holder and map value from month 0 to the ceiling",
-          "How big is the map at months 0, 6, 12, 24, 36, 48, 60 and at the ceiling (the indexable web), how many routes "
-          "does each honest seat position hold (k = 5R/N), and what is the map worth to a copier in each rebuild regime?",
+@question("M1", "map", "Map size over time: sites, routes and map value from month 0 to the ceiling",
+          "How big is the map at months 0, 6, 12, 24, 36, 48, 60 and at the ceiling (the indexable web), and what is it "
+          "worth to a copier in each rebuild regime? Contributors are paid from fees only: nothing is released per paid "
+          "dollar (R9.1, R9.14).",
           MAP_PARAMS + [k for k in GROWTH_PARAMS if k not in MAP_PARAMS], "routes at month 60",
           "none (sizes the map for every other question)",
           assumptions=[
@@ -88,17 +90,17 @@ def _comparisons(P):
               "Default growth (`map.growth` = network): G1's two-sided model at couplings measured in prod; its swept "
               "inputs (discovery elasticity, route breakage, agent market) and the old logistic curves "
               "(K / (1 + Q e^(-r t))^(1/shape), half the ceiling at `map.midpoint_months`) are compared below.",
-              "Honest seat positions N(t) = seats.honest_seats x (sites(t) / sites0)^seats.holder_growth; k = 5 R / N.",
+              "Contributors are paid from fees only (`flywheel.release_rule` = none, R9.1 and R9.14); routes per seat "
+              "position are gone with the seats (spec §51).",
               "Rebuild cost per route measured on 35 live sites on 26 Oct 2026: scripted engine $0.00017 (Fargate price; "
               "$0.0010 at Browserbase's price), a model driving $0.126 (median of 26 cold tasks)."],
           source="Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisign DNIB; sim/rebuild-2026-10-26")
 def map_size_over_time(P: Params) -> Result:
     rows = []
     for lab, t in POINTS:
-        rows.append((lab, num(map_sites(P, t)), num(map_routes(P, t)), num(map_holders(P, t)), num(routes_per_holder(P, t)),
+        rows.append((lab, num(map_sites(P, t)), num(map_routes(P, t)),
                      usd(map_prize(P, t, "scripted")), usd(map_routes(P, t) * scripted_hi(P)), usd(map_prize(P, t, "model"))))
-    t1 = table(["when", "sites", "routes R", "honest positions N", "routes per position k = 5R/N",
-                "map value, scripted ($0.00017)", "scripted at Browserbase price ($0.0010)", "map value, model-driven ($0.126)"],
+    t1 = table(["when", "sites", "routes R", "map value, scripted ($0.00017)", "scripted at Browserbase price ($0.0010)", "map value, model-driven ($0.126)"],
                rows)
     comps = _comparisons(P)
     rows2 = [(lab, *(num(map_sites(q, t)) for t in MAP_MONTHS), num(map_sites(q, 1199))) for lab, q in comps]
@@ -122,9 +124,7 @@ def map_size_over_time(P: Params) -> Result:
                 f"the web in month {P['map.midpoint_months']:g}: {num(map_routes(pl, 60))}). The map's rebuild value "
                 f"follows R(t): {usd(map_prize(P, 60, 'scripted'))} scripted / {usd(map_prize(P, 60, 'model'))} "
                 f"model-driven at month 60 and {usd(map_prize(P, CEILING, 'scripted'))} / "
-                f"{usd(map_prize(P, CEILING, 'model'))} at the ceiling. Each honest position holds key shares for "
-                f"{num(routes_per_holder(P, 0))} routes at month 0 and {num(routes_per_holder(P, 60))} at month 60 "
-                f"(holder growth {P['seats.holder_growth']:g}; at 0 it would be {num(routes_per_holder(P.with_({'seats.holder_growth': 0.0}), 60))})."),
+                f"{usd(map_prize(P, CEILING, 'model'))} at the ceiling."),
         verdict=("depends on map growth (retention, discovery elasticity and breakage under the two-sided model; speed and "
                  f"shape under the logistic): routes at month 60 span {num(lo)} to {num(hi)}"),
         metric=R60, table=t1 + "\n\n" + t2,
@@ -133,8 +133,6 @@ def map_size_over_time(P: Params) -> Result:
                   " / ".join(usd(map_prize(P, t, "scripted")) for _, t in POINTS)),
                  ("map value model-driven, " + " / ".join(l for l, _ in POINTS),
                   " / ".join(usd(map_prize(P, t, "model")) for _, t in POINTS)),
-                 ("routes per honest position k, month 0 / 60 / ceiling",
-                  f"{num(routes_per_holder(P, 0))} / {num(routes_per_holder(P, 60))} / {num(routes_per_holder(P, CEILING))}"),
                  ("routes at month 60, two-sided model's swept couplings", f"{num(min(net))} to {num(max(net))}"),
                  ("routes at month 60, every compared path", f"{num(lo)} to {num(hi)}"),
                  ("ceiling (sites)", f"{num(K)} (sweep 33,900,000 to 1,494,915,628)")])

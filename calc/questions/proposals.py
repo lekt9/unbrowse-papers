@@ -20,8 +20,8 @@ from .map import MAP_PARAMS
 SRC = "Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58"
 BASE, PROP, PRICE = "60/30/5/5", "55/30/5/5/5", "60/30/5/5+5h"     # BASE = the split §47.2 replaced
 MONTHS = (6, 12, 24, 36)
-OWN = (("route only", False, False, False), ("route + holders", False, True, False), ("route + site", True, False, False),
-       ("route + site + holders", True, True, False), ("everything (incl. platform)", True, True, True))
+OWN = (("route only", False, False, False), ("route + server", False, True, False), ("route + site", True, False, False),
+       ("route + site + server", True, True, False), ("everything (incl. platform)", True, True, True))
 
 
 def _cases(P):
@@ -165,19 +165,23 @@ def _relearn(P, split, paid, t, regime):
     return cov, paid * c / (R * P["flywheel.route_decay"] * rb)
 
 
-@question("H2", "proposals", "Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company",
-          "Under 55/30/5/5/5 (and 60/30/5/5 + a holder price): contributor pay, whether a route's contributor pay still "
+@question("H2", "proposals", "Spec §47.2 split (55/30/5/5/5): what the serving node's 5% costs contributors, the wash bound and the company",
+          "Under 55/30/5/5/5 (and 60/30/5/5 + a holder price): the 5% paid to the node that served a passed line (R4.3; "
+          "first proposed for seat holders, spec §51 moved it to the server), contributor pay, whether a route's contributor pay still "
           "covers relearning it (measured rebuild $0.00017 scripted, $0.126 model-driven), the self-payment loss for each "
           "ownership case, and the company's take.",
-          ["fees.split", "fees.pool_fee", "fees.company_flat_fee", "fees.unit", "flywheel.route_decay",
+          ["fees.split", "fees.pool_fee", "fees.company_flat_fee", "fees.unit", "pool.company_lp_share",
+           "bond.withheld_share", "route_pool.entry_share", "flywheel.route_decay",
            "mapvalue.rebuild_scripted_usd", "mapvalue.rebuild_model_usd", "market.zipf_s", "holding.demand_low_usd_month",
            "demand.start_usd_month", "demand.arrival_month", "demand.growth_month"] + MAP_PARAMS,
-          "self-payment loss owning route, site, holders and platform (the burn per paid $), chosen split",
+          "self-payment loss owning route, site, server and platform (the burn per paid $), chosen split",
           ">= 5% (wash_never_free / wash_bound at b = 5%)",
           assumptions=["Self-payment pays USDC to itself, so only the shares it does not own are lost (spec §41.4: no pool "
                        "fee each way since §41).",
-                       "Owning the holders of one's own route means holding 3 of 5 seats on it: ring placement (R1) or "
-                       "record seats, not free.",
+                       "Owning the server means serving the line from one's own node, which a contributor does by "
+                       "default (R7.1): free.",
+                       "Company take: models.fees.company_revenue as in P5 (platform share, trade tax on the swaps the "
+                       "protocol makes, the pool fee only as far as Unbrowse is an LP).",
                        "Relearn coverage: a route's contributor pay a month covers one relearn at the measured rebuild cost; "
                        "the network column compares all contributor pay with R(t) x route_decay x rebuild."],
           margin=lambda P: self_pay_loss(P["fees.split"], True, True, True) - 0.05 + 1e-9,
@@ -186,7 +190,9 @@ def holder_share_cost(P: Params) -> Result:
     splits = (BASE, PROP, PRICE)
     wash = [(lab,) + tuple(pct(self_pay_loss(sp, a, b, c), 2) for sp in splits) for lab, a, b, c in OWN]
     t1 = table(["self-payer owns", *(f"loss per fake $, {sp}" for sp in splits)], wash)
-    take = {sp: company_revenue(sp, 1.0, 0.0, P["fees.pool_fee"], P["fees.company_flat_fee"], unit=P["fees.unit"])
+    take = {sp: company_revenue(sp, 1.0, 0.0, P["fees.pool_fee"], P["fees.company_flat_fee"],
+                                lp_share=P["pool.company_lp_share"], unit=P["fees.unit"],
+                                withheld=P["bond.withheld_share"], entry_share=P["route_pool.entry_share"])
             for sp in splits}
     fw = {sp: network_path(P.with_({"fees.split": sp})) for sp in splits}
     t2 = table(["split", "contributor share of a paid $", "change vs 60/30/5/5", "company take of paid $ (unit "
@@ -221,15 +227,15 @@ def holder_share_cost(P: Params) -> Result:
                 f"{lo55[1]:,.1f}x). Scripted relearns ($0.00017) are covered almost everywhere under either split; the "
                 f"claim's gas ($0.006) binds first (Q6). The slower contributor pay trims G1's map at month 60 from "
                 f"{num(fw[BASE]['routes'][60])} to {num(fw[PROP]['routes'][60])} routes. Wash: the burn stays 5%, so owning "
-                f"everything still loses exactly 5% and owning route, site and holders 10%, as before; owning the holders "
-                f"now recovers 5 points more (route only loses 45%, route + site 15%, against 40% and 10% when the holders "
-                f"are someone else's). The holder-price variant, with the burn on the fee only, loses 4.76% of each paid "
+                f"everything still loses exactly 5% and owning route, site and server 10%, as before; a self-payer that "
+                f"serves its own line recovers the serving 5% (route only loses 45%, route + site 15%, against 40% and 10% "
+                f"when another node served). The holder-price variant, with the burn on the fee only, loses 4.76% of each paid "
                 f"dollar owning everything: under the 5% bound unless the burn also applies to the holder price. Company "
-                f"take is unchanged at {pct(take[PROP], 2)} of paid volume ({pct(take[PRICE], 2)} under the holder-price "
+                f"take is {pct(take[BASE], 2)} under 60/30/5/5 and {pct(take[PROP], 2)} under 55/30/5/5/5 of paid volume ({pct(take[PRICE], 2)} under the holder-price "
                 f"variant, per buyer dollar)."),
         verdict="holds" if cur >= 0.05 - 1e-9 else "breaks", metric=cur, table=t1 + "\n\n" + t2 + "\n\n" + t3,
         numbers=[("contributor share", f"60% -> 55% (-8.3%)"), ("wash loss, own everything", "5% -> 5%"),
-                 ("wash loss, own route + site + holders", "10% -> 10%"), ("wash loss, own route + site", "10% -> 15%"),
+                 ("wash loss, own route + site + server", "10% -> 10%"), ("wash loss, own route + site", "10% -> 15%"),
                  ("company take", f"{pct(take[BASE], 2)} -> {pct(take[PROP], 2)}"),
                  ("routes at month 60 (G1)", f"{num(fw[BASE]['routes'][60])} -> {num(fw[PROP]['routes'][60])}")])
 
@@ -270,7 +276,7 @@ def _b1_metric(P):
           "undo Q1's crash discount for an attacker?",
           ["capacity.bond_scale", "capacity.base_usd_day", "capacity.clean_share", "capacity.vest_epochs",
            "capacity.bond_usd", "capacity.bond_floor_usd", "capacity.bond_alpha", "capacity.organic_joins_day",
-           "capacity.wave_joins", "pledge.withheld_share", "fees.pool_fee", "shock.crash", "shock.pump", "shock.vol_month",
+           "capacity.wave_joins", "bond.withheld_share", "fees.pool_fee", "shock.crash", "shock.pump", "shock.vol_month",
            "ring.register_usd", "fees.split"],
           "attacker capacity per $ of bond after shock.crash / before, $10-bonded fresh wallet, chosen rule",
           "<= 1 (a fall gives no discount)",
@@ -288,7 +294,7 @@ def capacity_by_bond_value(P: Params) -> Result:
     ramp = capacity_ramp(90, P["capacity.base_usd_day"], P["capacity.clean_share"], int(P["capacity.vest_epochs"]))
     levels = (("fresh, $2/day", 0), ("day 30", 30), ("day 60", 60), ("day 90", 90))
     kw = dict(bond_usd=P["capacity.bond_usd"], base=P["capacity.base_usd_day"], contrib=SPLITS[P["fees.split"]][0],
-              withheld=P["pledge.withheld_share"], pool_fee=P["fees.pool_fee"])
+              withheld=P["bond.withheld_share"], pool_fee=P["fees.pool_fee"])
     paths = {k: price_path(k, crash=P["shock.crash"], pump=P["shock.pump"]) for k in ("crash", "crash_recover", "pump")}
     gbm = gbm_paths(200, 365, P["shock.vol_month"])
     rows, res = [], {}

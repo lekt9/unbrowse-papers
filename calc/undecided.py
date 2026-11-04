@@ -151,7 +151,7 @@ def run(P: Params | None = None, workers: int | None = None, qids: list[str] | N
     S = sweepable(P)
     jobs, info = [], {}
     for qid, q in R.items():
-        if q.slow or (qids and qid not in qids):
+        if q.slow or q.retired or (qids and qid not in qids):
             continue
         base = evaluate(q, P)
         keys = list(S)

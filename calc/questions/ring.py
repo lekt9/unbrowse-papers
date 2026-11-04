@@ -6,7 +6,7 @@ from ..models.ring import (capture_fraction_binomial, grind_cost, grind_mc, grin
                            realised_shares, ring_attack, seat_record_usd)
 from ..params import Params
 from ..registry import question, Result
-from .map import first_month, fmt_month, GROWTH_PARAMS, MAP_PARAMS, POINTS
+from .map import first_month, fmt_month, GROWTH_PARAMS, MAP_PARAMS, POINTS, SEAT_MAP_PARAMS
 
 MC_ROUTES = 5000    # realised-share Monte Carlo cap: once k = 5R/N >> 1 the spread is set by positions, not routes
 
@@ -25,7 +25,7 @@ def _grind(P, honest=None):
           "route cost an attacker, against relearning it?",
           ["seats.honest_seats", "seats.threshold", "seats.holders", "ring.register_usd", "refund.min_lines", "fees.fee_usd",
            "identity.capital_apr", "identity.sponsored_writes", "identity.sponsor_budget_day", "pos.coc_pfc_margin"]
-          + MAP_PARAMS,
+          + MAP_PARAMS + SEAT_MAP_PARAMS,
           "cost to read one chosen route by grinding / cost to relearn it", ">= 1.5 (CoC/PfC margin)",
           assumptions=[
               ERC + " So an id cannot be picked or ground offline, but the next id and its position are public before "
@@ -112,7 +112,7 @@ def _r2_margin(P):
           "routes. What does an attacker pay to hold 3 of 5 seats on half the routes (register attacker positions, each "
           "with a seat record), and is that still 1.5x half the map's rebuild value, scripted and model-driven?",
           ["seats.threshold", "ring.register_usd", "refund.min_lines", "fees.fee_usd", "identity.capital_apr",
-           "pos.coc_pfc_margin", "seats.fee_rule", "gas.write_usd"] + MAP_PARAMS + [k for k in GROWTH_PARAMS if k not in MAP_PARAMS],
+           "pos.coc_pfc_margin", "seats.fee_rule", "gas.write_usd"] + MAP_PARAMS + SEAT_MAP_PARAMS + [k for k in GROWTH_PARAMS if k not in MAP_PARAMS],
           "min over months 0..60 of (cost of positions for 50% of routes / half the map's rebuild value)",
           ">= 1.5 (CoC/PfC margin)",
           assumptions=[

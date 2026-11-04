@@ -141,7 +141,7 @@ def fail_mark_free_riding(P: Params) -> Result:
 
 @question("S6", "redteam", "UNB falls 80%: pledge re-trigger under Draft 51",
           "Draft 51 kept the dollar-anchored scaled pledge. Does an 80% fall still put every entry short?",
-          ["pledge.k_months", "pledge.withheld_share", "fees.reprice_days", "shock.crash"],
+          ["pledge.k_months", "bond.withheld_share", "fees.reprice_days", "shock.crash"],
           "contributor liquid pay in the 60 days after -80%, share of before", ">= 80%", source=SRC)
 def crash_pledge_retrigger(P: Params) -> Result:
     r = pledge_scenarios(P)[("crash", "usd_anchored", "unb")]

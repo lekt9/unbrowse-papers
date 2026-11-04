@@ -27,7 +27,11 @@ def status_lines(d: dict | None, P: Params, md: bool = False) -> list[str]:
 def block(q: Question, r: Result, P: Params, md: bool = False, d: dict | None = None) -> str:
     """One question, its assumptions, metric, threshold, result and verdict."""
     h = "### " if md else ""
-    L = [f"{h}{q.id}. {q.title}", "", f"**Question.** {q.ask}" if md else f"Question: {q.ask}", ""]
+    L = [f"{h}{q.id}. {q.title}", ""]
+    if q.retired:
+        L += [(f"**Historical.** " if md else "Historical: ") + f"retired by {q.retired}. Runs at the values it was built "
+              "on (calc/historical.toml, calc/retired.py); not swept, not counted with the current verdicts.", ""]
+    L += [f"**Question.** {q.ask}" if md else f"Question: {q.ask}", ""]
     if q.params or q.assumptions:
         L.append("**Assumptions.**" if md else "Assumptions:")
         for k in q.params:
@@ -105,9 +109,12 @@ def status_counts(und: dict) -> str:
 
 
 def verdict_rows(R: dict, results: dict, und: dict, P: Params) -> list[str]:
-    """The verdicts table: one row per question with its status and the input to settle first."""
+    """The verdicts table for the current questions: one row per question with its status and the input to settle
+    first."""
     L = ["| id | question | verdict at defaults | status | settle first |", "|---|---|---|---|---|"]
     for qid, r in results.items():
+        if R[qid].retired:
+            continue
         d = und.get(qid)
         st, sf = ("not swept (slow)", "") if d is None else (d["status"], "")
         if d is not None:
@@ -117,19 +124,45 @@ def verdict_rows(R: dict, results: dict, und: dict, P: Params) -> list[str]:
     return L
 
 
+def historical_rows(R: dict, results: dict) -> list[str]:
+    """The historical questions: their verdict at the values they were built on, and the rule that retired them."""
+    L = ["| id | question | verdict (historical values) | retired by |", "|---|---|---|---|"]
+    for qid, r in results.items():
+        if R[qid].retired:
+            L.append(f"| {qid} | {R[qid].title} | {r.verdict} | {R[qid].retired} |")
+    return L
+
+
+def counts(R: dict, results: dict) -> tuple[int, int, int]:
+    """(breaks, holds, total) at defaults over the current questions only."""
+    cur = [r for qid, r in results.items() if not R[qid].retired]
+    return (sum(1 for x in cur if x.verdict.startswith("breaks")), sum(1 for x in cur if x.verdict == "holds"), len(cur))
+
+
 def render(P: Params, R: dict, results: dict, und: dict, fast: bool = False) -> str:
     """REPORT.md: header, verdicts table, the missed-anything pass, then every question by group."""
     L = header(fast)
     if und:
         L += [status_counts(und), ""]
     L += verdict_rows(R, results, und, P)
+    b, h, n = counts(R, results)
+    L += ["", f"At defaults, {b} of {n} current questions break and {h} hold; the rest depend.", "",
+          "## Historical questions", "",
+          "These model rules the spec has retired. They run at the values they were built on (calc/historical.toml, "
+          "calc/retired.py) and are kept as the record of why each rule went; they are not swept and not counted above.",
+          ""]
+    L += historical_rows(R, results)
     L.append("")
     L.append(missed.render(R, P, results))
     for g, title in GROUP_TITLES:
-        L += [f"## {title}", ""]
-        for qid, r in results.items():
-            if R[qid].group == g:
-                L.append(block(R[qid], r, P, md=True, d=und.get(qid)))
+        cur = [qid for qid in results if R[qid].group == g and not R[qid].retired]
+        old = [qid for qid in results if R[qid].group == g and R[qid].retired]
+        for qids, t in ((cur, title), (old, title + " (historical)")):
+            if not qids:
+                continue
+            L += [f"## {t}", ""]
+            for qid in qids:
+                L.append(block(R[qid], results[qid], P, md=True, d=und.get(qid)))
     return "\n".join(L)
 
 

@@ -7,6 +7,7 @@ import tomllib
 
 CALC_DIR = pathlib.Path(__file__).resolve().parent     # calc/, where params.toml, REPORT.md and INPUTS.md live
 PATH = CALC_DIR / "params.toml"
+HISTORICAL = CALC_DIR / "historical.toml"   # parameters of retired rules, read only by historical questions (retired.py)
 
 
 def write_atomic(path: pathlib.Path, text: str) -> pathlib.Path:
@@ -47,18 +48,33 @@ class Params(dict):
         return self.with_({k.replace("__", "."): v for k, v in kw.items()})
 
 
-def load(path: str | pathlib.Path = PATH) -> Params:
-    """Read a params.toml: every [section] key has a value `v`, a source `src`, and optionally cls, lo, hi, alts,
-    settle and was."""
+def _read(path: pathlib.Path, vals: dict, srcs: dict, meta: dict) -> None:
     raw = tomllib.loads(pathlib.Path(path).read_text())
-    vals, srcs, meta = {}, {}, {}
     for sec, table in raw.items():
         for key, ent in table.items():
             k = f"{sec}.{key}"
+            if k in vals:
+                raise ParamError(f"{k} is in both {PATH.name} and {HISTORICAL.name}")
             vals[k] = ent["v"]
             srcs[k] = ent["src"]
-            meta[k] = {f: ent[f] for f in ("cls", "lo", "hi", "alts", "settle", "was") if f in ent}
+            meta[k] = {f: ent[f] for f in ("cls", "lo", "hi", "alts", "settle", "was", "retired") if f in ent}
+
+
+def load(path: str | pathlib.Path = PATH, historical: bool = True) -> Params:
+    """Read a params.toml: every [section] key has a value `v`, a source `src`, and optionally cls, lo, hi, alts,
+    settle and was. With `historical` (the default) calc/historical.toml is read too: the parameters of retired rules,
+    each with `retired` (why), which only historical questions read; historical=False leaves them out, so a current
+    question that reads one raises ParamError (tests/test_retired.py)."""
+    vals, srcs, meta = {}, {}, {}
+    _read(pathlib.Path(path), vals, srcs, meta)
+    if historical and pathlib.Path(path) == PATH:
+        _read(HISTORICAL, vals, srcs, meta)
     return Params(vals, srcs, meta)
+
+
+def is_retired(P: Params, key: str) -> bool:
+    """True for a parameter of calc/historical.toml (a retired rule's value, pinned)."""
+    return "retired" in P.meta.get(key, {})
 
 
 CLASSES = ("MEASURED", "DOCUMENTED", "DECIDED", "UNMEASURED", "MODEL")
@@ -69,7 +85,7 @@ def sweepable(P: Params) -> dict[str, list]:
     Returns {key: [points]} with the default first."""
     out = {}
     for k, m in P.meta.items():
-        if m.get("cls") not in ("UNMEASURED", "MEASURED"):
+        if m.get("cls") not in ("UNMEASURED", "MEASURED") or "retired" in m:
             continue
         if "alts" in m:
             out[k] = [P[k]] + [a for a in m["alts"] if a != P[k]]

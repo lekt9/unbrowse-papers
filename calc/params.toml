@@ -1,6 +1,9 @@
-# Every number the calculator uses. Defaults = Whitepaper Draft 57 Annex B (spec §41, 27 Oct 2026: payments in USDC;
-# Draft 56 = consolidation, 26 Oct 2026; Draft 51 = 95e0bf7 before it), with every input that
-# could be measured on 26 Oct 2026 replaced by its measurement.
+# Every number the calculator uses for the current protocol. Defaults = protocol/params.toml and protocol/spec/*.md
+# (rules R*.*; spec through §91, 4 Nov 2026; whitepaper Draft 63), with every input that could be measured on 26 Oct
+# 2026 replaced by its measurement. Where a key here twins a protocol parameter, protocol/params.toml names it in `calc`
+# and `python3 -I tools/protocol.py check` fails on a difference. Parameters of retired rules (seats, pledges, the bond
+# price, the sponsor, grants, earned release) are in calc/historical.toml, read only by historical questions
+# (calc/retired.py). Drift audit: calc/DRIFT-2026-11-04.md.
 # Each entry: v = value, src = where it comes from, cls = source class:
 #   MEASURED    measured, with file / URL / date in src (lo / hi = the measurement's spread, swept)
 #   DOCUMENTED  set by the paper or spec (a rule or a design value); section in src
@@ -13,21 +16,21 @@
 # Override any entry on the CLI:  python3 -I calc run --set fees.fee_usd=0.001 Q6
 
 [supply]
-total_unb      = { v = 1_000_000_000, cls = "DOCUMENTED", src = "§12 Table 14" }
-pool_share     = { v = 0.67, cls = "DOCUMENTED", src = "spec §68.2 item 5 (29 Oct 2026): public launch pool is the rest of supply", was = "0.50 (§12 Table 14, Draft 56)" }
-treasury_share = { v = 0.23, cls = "DECIDED", src = "spec §68 (29 Oct 2026): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months", was = "0.30 (spec §65: Unbrowse's vesting part, 12-month cliff then 36 months)" }
-team_launch_buy_share = { v = 0.07, cls = "DECIDED", src = "spec §68.2 item 7 (29 Oct 2026): the team intends to buy up to 7% of supply on the open market at launch; not an allocation; team-held and liquid, so it counts as insider UNB" }
-reserve_share  = { v = 0.10, cls = "DECIDED", src = "spec §68.2 item 1 (29 Oct 2026): minting and rewards, locked in the utility contract; also pays indexer seeding (replaces the 20% reserve and the 30% builders allocation)", was = "0.20 (Annex B Draft 56, 24 Oct 2026)" }
-launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV planning value, never public" }
-issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: no UNB minted after launch" }
+total_unb      = { v = 1_000_000_000, cls = "DOCUMENTED", src = "protocol supply.total, R9.1 (spec §7, §70.1 item 1): minted once at genesis on Arc mainnet" }
+pool_share     = { v = 0.67, cls = "DOCUMENTED", src = "protocol allocation.public_pool (proposed), R9.3 (spec §68.2 item 5, 29 Oct 2026): the public launch pool is the rest of supply, in UNB's existing public UNB-USDC pool (R9.4)", was = "0.50 (§12 Table 14, Draft 56)" }
+treasury_share = { v = 0.23, cls = "DECIDED", src = "protocol allocation.team + treasury_1 + treasury_2, R9.3 and R9.12 (spec §68, 29 Oct 2026): Unbrowse's own locked lines, team 8% (locked 3 months) + treasury 5% (locked 3 months) + 10% (locked 6 months); modelled with treasury.cliff_months and linear_months", was = "0.30 (spec §65: Unbrowse's vesting part, 12-month cliff then 36 months)" }
+team_launch_buy_share = { v = 0.07, cls = "DECIDED", src = "protocol allocation.team_launch_buy_max, R9.4a (spec §68.2 item 7, 29 Oct 2026): the team intends to buy up to 7% of supply on the open market at launch; not an allocation; team-held and liquid, so it counts as insider UNB" }
+reserve_share  = { v = 0.10, cls = "DECIDED", src = "protocol allocation.reserve, R9.3 and R9.14 (spec §68.2 item 1, §80, §89): rewards reserve, locked in the utility contract; it releases UNB only for the listing roots it posts (R2.20), pays no bounty, reward or match and never stakes; its remaining job is OPEN (owner)", was = "0.20 (Annex B Draft 56, 24 Oct 2026)" }
+launch_price   = { v = 0.001, cls = "DOCUMENTED", src = "spec §20.3: $1M FDV planning value, never public. The token is live (spec §70.1 item 1) in an existing public pool whose price nobody has recorded here; a planning value, not a market price" }
+issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "protocol supply.minted_after_launch = 0, R9.1 (spec §7 constitution)" }
 
 [fees]
-fee_usd        = { v = 0.01, cls = "DOCUMENTED", src = "model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001)" }
-split          = { v = "55/30/5/5/5", cls = "DOCUMENTED", alts = ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5", "60/30/5/5+5h"], src = "spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top)", was = "60/30/5/5 (Draft 56-58; 60/30/10 in Draft 51)" }
-skill_split_author = { v = 0.90, cls = "DOCUMENTED", src = "Annex B" }
-pool_fee       = { v = 0.04, cls = "DOCUMENTED", src = "Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026)", was = "0.005 (Draft 51)" }
-company_flat_fee = { v = 0.04, cls = "DOCUMENTED", src = "spec §68.2 item 6 (29 Oct 2026): 4% trade tax on every UNB trade, to Unbrowse; owner confirmed 4% on 4 Nov 2026; whether it is the pool fee or on top of it is OPEN (§68.4)", was = "0.03 (Annex B Draft 56, Lewis 24 Oct 2026); 0.0 (Draft 51)" }
-unit           = { v = "usdc", cls = "DOCUMENTED", src = "spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted)", was = "usd_quoted (Draft 56)" }
+fee_usd        = { v = 0.01, cls = "DOCUMENTED", src = "model input only: protocol fees.suggested_detail is OPEN and the client suggests no price (R3.33, spec §77, 1 Nov 2026); the old suggested $0.01 (§41), which core uses until the owner decides; the only floor is fees.smallest_unit (Draft 50 used $0.0001)" }
+split          = { v = "55/30/5/5/5", cls = "DOCUMENTED", alts = ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5", "60/30/5/5+5h"], src = "protocol fees.contributor / website / server / burn / platform, R4.1 and R4.3 (spec §47.2, §51.1 item 2): route detail fees 55% contributor / 30% website escrow / 5% the node that served the line / 5% burn / 5% platform (the tuple here is contributor / website / server / burn / platform); the contributor share is split again by route_pool.entry_share (R6.25); a failed line within the free-failure cap pays nobody, beyond it pays as a passed line (R4.20, R4.22, spec §70.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top)", was = "60/30/5/5 (Draft 56-58; 60/30/10 in Draft 51)" }
+skill_split_author = { v = 0.90, cls = "DOCUMENTED", src = "protocol fees.skill_author, R4.9 (spec §33)" }
+pool_fee       = { v = 0.04, cls = "DOCUMENTED", src = "protocol pool.fee, R9.28 (spec §33, §72.2): the public UNB-USDC pool's own fee per swap, paid to its liquidity providers, not set by the protocol", was = "0.005 (Draft 51)" }
+company_flat_fee = { v = 0.04, cls = "DOCUMENTED", src = "protocol pool.trade_tax (proposed), R9.28a (spec §68.2 item 6, 29 Oct 2026): 4% trade tax on every UNB trade, to Unbrowse (pool.trade_tax_to); owner confirmed 4% on 4 Nov 2026; whether it is the pool fee or on top of it is OPEN (§68.4): calc models it on top", was = "0.03 (Annex B Draft 56, Lewis 24 Oct 2026); 0.0 (Draft 51)" }
+unit           = { v = "usdc", cls = "DOCUMENTED", src = "R0.6 and R9.27 (spec §41, 27 Oct 2026): prices and payments in USDC; the protocol swaps through the pool only stake top-ups, the withheld share of claims and the burn share (alternatives unb, usd_quoted are history)", was = "usd_quoted (Draft 56)" }
 reprice_days   = { v = 14, cls = "UNMEASURED", lo = 1, hi = 60, settle = "measure", src = "assumption: contributors reprice UNB fees within ~2 weeks of a move (settlement sim 22 Oct used 14 days)" }
 hosted_price_usd = { v = 0.001, cls = "MEASURED", src = "unbrowse.ai/pricing fetched 2026-10-26: 'After the beta: $10 per 10,000 verified calls'", was = "DECIDED 0.001 (memory 24 Oct)" }
 
@@ -35,40 +38,25 @@ hosted_price_usd = { v = 0.001, cls = "MEASURED", src = "unbrowse.ai/pricing fet
 write_usd      = { v = 0.006, cls = "DOCUMENTED", src = "§12: about $0.006 per write observed on Arc (paper's observation, not re-measured here)" }
 lines_per_claim = { v = 10_000, cls = "UNMEASURED", lo = 1_000, hi = 100_000, settle = "measure", src = "assumption: red team S3 batch size (attacker's choice)" }
 
-[pledge]
-list_floor_usd = { v = 1.0, cls = "DOCUMENTED", src = "Annex B P_list floor" }
-hold_floor_usd = { v = 0.10, cls = "DOCUMENTED", src = "Annex B P_hold floor" }
-k_months       = { v = 1.0, cls = "DOCUMENTED", src = "Annex B k = 1" }
-withheld_share = { v = 0.50, cls = "DOCUMENTED", src = "Annex B: 50% of each claim into a short pledge" }
-unbond_epochs  = { v = 30, cls = "DOCUMENTED", src = "Annex B, proposed" }
-mode           = { v = "usd_anchored", cls = "DOCUMENTED", src = "§9 (alternative unb_proportional = Lewis 26 Oct Q4)" }
-deposit_usd    = { v = 5.0, cls = "DOCUMENTED", src = "§12: $5 eligibility deposit for trial credits" }
+[bond]
+withheld_share = { v = 0.50, cls = "DOCUMENTED", src = "protocol bond.withheld_share, R6.9 (spec §38.3, §85): 50% of every USDC claim of a listing wallet is withheld, swapped for UNB through the pool and staked on the claim's routes; no target, no cap", was = "pledge.withheld_share (Annex B: into a short pledge)" }
+
+[claims]
+unbond_epochs  = { v = 30, cls = "DOCUMENTED", src = "protocol claims.unbond (proposed), R6.14 and R6.24 (spec §33.2, §85): stake taken off a route cools 30 epochs, still in the bond and reachable by a fraud proof; read by sim/launch-2026-10-27", was = "pledge.unbond_epochs (Annex B)" }
+
+[route_pool]
+entry_share    = { v = 0.70, cls = "DOCUMENTED", src = "protocol route_pool.entry_share (proposed), R6.25 (spec §71.1 item 3): share of a claimed paying line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool, paid to counted stake (all to the entry when no counted stake is on the route)", was = "new" }
 
 [refund]
-min_lines      = { v = 20, cls = "DOCUMENTED", src = "Annex B refund right / A23" }
-min_sites      = { v = 3, cls = "DOCUMENTED", src = "Annex B / A23" }
-min_epochs     = { v = 2, cls = "DOCUMENTED", src = "Annex B / A23" }
-max_fail_rate  = { v = 0.25, cls = "DOCUMENTED", src = "Annex B / A23" }
+min_lines      = { v = 20, cls = "DOCUMENTED", src = "protocol refund.min_lines (proposed), R4.20 (spec §70.1 item 2): N, the floor of the free-failure cap rho x max(n, N)", was = "the earned refund right's 20 paid lines (Annex B / A23)" }
+max_fail_rate  = { v = 0.25, cls = "DOCUMENTED", src = "protocol refund.max_fail_rate, R4.20 (spec §70.1 item 2): rho; failed lines within rho x max(n, N) over refund.window are free, beyond it pay as passed lines (R4.22)", was = "the earned refund right's 25% (Annex B / A23)" }
 honest_fail_mean = { v = 0.103, cls = "MEASURED", lo = 0.08, hi = 0.17, src = "unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 19 of 185 sampled routes with a fresh input failed (sample includes generic read_page tools retired 2026-09-28); 17% if the 15 with no fresh input count as failures; E4 used Beta(2,23) mean 0.08", was = "UNMEASURED 0.08 (E4 Beta(2,23))" }
-
-[seats]
-threshold      = { v = 3, cls = "DOCUMENTED", src = "Annex B key threshold 3 of 5" }
-holders        = { v = 5, cls = "DOCUMENTED", src = "Annex B" }
-honest_seats   = { v = 200, cls = "UNMEASURED", lo = 20, hi = 2000, settle = "measure", src = "assumption: red team S2 mid case (pilot has named runners; 20 and 2000 also swept); honest seat positions at month 0" }
-holder_growth  = { v = 0.5, cls = "UNMEASURED", lo = 0.0, hi = 1.0, settle = "measure", src = "assumption: honest seat positions grow as (sites(t) / sites at month 0)^holder_growth; 0 = the holder count never grows (each holder's routes k = 5R/N grow with the map), 1 = holders grow in step with the map (k fixed); a search interval, not an estimate", was = "new" }
-seat_bond_usd  = { v = 10.0, cls = "UNMEASURED", lo = 1, hi = 1000, settle = "decide", src = "assumption: Lewis 26 Oct 'bought, locked UNB for key-share seats'; no amount set" }
-target_route_share = { v = 0.5, cls = "DECIDED", src = "Lewis 26 Oct: 3 of 5 seats on 50% of routes" }
-target_cost_usd = { v = 10_000, cls = "DECIDED", src = "Lewis 26 Oct: capture must cost > $10k at launch depth" }
-evict_max_epochs = { v = 32, cls = "DOCUMENTED", src = "Annex B withholding holders" }
-mode           = { v = "record", cls = "DOCUMENTED", src = "Annex B: Draft 51 seat needs a payer record (alternatives bond = fixed seat bond, pos = pos_seats)" }
-fixed_bond_usd = { v = 50.0, cls = "DECIDED", src = "Lewis 26 Oct PoS brief: the fixed $50 seat bond to compare against" }
-fee_rule       = { v = "least", cls = "UNMEASURED", alts = ["least", "none"], settle = "decide", src = "proposal, not adopted (notes/design-variables.md §6.1 and formal/UnbDesign.lean minFee_meets / minFee_least on branch analysis/design-variables-2026-10-26): least = every seat pays, per key version, the least fee that makes t seats cost pos.coc_pfc_margin x the rebuild cost of the route's class, ceil(1.5 x rebuild / 3) micro-dollars, less the gas the seat's write already burns (floor 0): $0 scripted, $0.057 + $0.006 gas model-driven. none = Draft 51 (no per-seat fee)", was = "new" }
 
 [pool]
 depth_usd      = { v = 100_000, cls = "UNMEASURED", lo = 5_000, hi = 1_000_000, settle = "decide", src = "assumption: red team S6b/S7 low case; memory: launch partner $5-10k, settlement sim $500k" }
-twap_days      = { v = 1.0, cls = "UNMEASURED", lo = 0.04, hi = 7, settle = "decide", src = "assumption: TWAP window not set in paper" }
 revert_per_day = { v = 0.10, cls = "UNMEASURED", lo = 0.01, hi = 0.5, settle = "measure", src = "assumption: share of a price gap other traders close per day" }
 panic_follow   = { v = 0.5, cls = "UNMEASURED", lo = 0.0, hi = 2.0, settle = "measure", src = "assumption: UNB others sell per UNB the attacker dumps" }
+company_lp_share = { v = 0.0, cls = "UNMEASURED", lo = 0.0, hi = 1.0, settle = "decide", src = "share of the pool's fee (pool.fee) that reaches Unbrowse as a liquidity provider. 0: the pool's fee goes to its LPs (R9.28) and Unbrowse adds its own LP only later, when and how large OPEN (protocol pool.own_lp, R9.4); 1 = Unbrowse is the whole pool's LP", was = "1 (company_revenue counted the whole pool fee as the company's)" }
 
 [lending]
 available      = { v = false, cls = "UNMEASURED", alts = [false, true], settle = "measure", src = "assumption: no UNB lending market at launch" }
@@ -77,10 +65,6 @@ max_borrow_share_of_pool = { v = 0.30, cls = "UNMEASURED", lo = 0.05, hi = 1.0, 
 borrow_share_supply = { v = 0.05, cls = "UNMEASURED", lo = 0.005, hi = 0.2, settle = "measure", src = "assumption: share of all UNB a lending market can lend (Lewis 26 Oct: 'borrow share of supply')" }
 
 [identity]
-sponsored_writes = { v = 3, cls = "DOCUMENTED", src = "Annex B" }
-sponsor_budget_day = { v = 50.0, cls = "DOCUMENTED", src = "Annex B" }
-credit_usd     = { v = 0.10, cls = "DOCUMENTED", src = "Annex B" }
-credit_budget_day = { v = 20.0, cls = "DOCUMENTED", src = "Annex B" }
 domain_usd_year = { v = 10.0, cls = "UNMEASURED", lo = 1, hi = 15, settle = "measure", src = "assumption: cost of one domain a year" }
 personhood_usd = { v = 5.0, cls = "UNMEASURED", lo = 1, hi = 100, settle = "measure", src = "assumption: grey-market price of one verified person" }
 capital_apr    = { v = 0.10, cls = "UNMEASURED", lo = 0.03, hi = 0.30, settle = "measure", src = "assumption: attacker's cost of capital" }
@@ -91,8 +75,8 @@ routes_per_agent_month = { v = 20, cls = "UNMEASURED", lo = 1, hi = 200, settle 
 zipf_s         = { v = 1.1, cls = "UNMEASURED", lo = 0.6, hi = 1.5, settle = "measure", src = "assumption: E6" }
 contributors   = { v = 20, cls = "UNMEASURED", lo = 2, hi = 200, settle = "measure", src = "assumption: founder plus ~19 early contributors" }
 founder_share  = { v = 1.0, cls = "DECIDED", src = "memory-index Unbrowse obs 049867a34d81 (Lewis, 2026-10-14): every pre-launch registry route is Lewis's own work, ported to his node; Draft 51 §18 says 'most', calc used 80% before 26 Oct", was = "UNMEASURED 0.8" }
-holder_nodes   = { v = 50, cls = "UNMEASURED", lo = 5, hi = 500, settle = "measure", src = "assumption" }
-site_claim_rate = { v = 0.05, cls = "UNMEASURED", lo = 0.0, hi = 0.5, settle = "measure", src = "assumption: share of domains that claim escrow early (DNSSEC)" }
+server_nodes   = { v = 50, cls = "UNMEASURED", lo = 5, hi = 500, settle = "measure", src = "assumption: nodes sharing the serving share (fees.server, R4.3, R7.6); often the contributor's own node", was = "market.holder_nodes (seat holders, retired by spec §51)" }
+site_claim_rate = { v = 0.05, cls = "UNMEASURED", lo = 0.0, hi = 0.5, settle = "measure", src = "assumption: share of domains that claim their escrow (DNSSEC, R4.14, or HTTP witnesses, R4.15, spec §81); what happens to escrow never claimed is OPEN (protocol escrow.unclaimed)" }
 earner_sell_share = { v = 0.8, cls = "UNMEASURED", lo = 0.2, hi = 1.0, settle = "measure", src = "assumption: red team S7" }
 upkeep_usd_route_month = { v = 0.67, cls = "UNMEASURED", lo = 0.1, hi = 5.0, settle = "measure", src = "memory 24 Oct mapper economics (the price-path sim assumed it; no drift rate measured, memory 2026-10-24)" }
 team_cost_month = { v = 15_000, cls = "DECIDED", src = "memory 24 Oct: team of 3 (owner-stated)" }
@@ -101,70 +85,24 @@ team_cost_month = { v = 15_000, cls = "DECIDED", src = "memory 24 Oct: team of 3
 cliff_months   = { v = 3, cls = "DECIDED", src = "spec §68 (29 Oct 2026): team and treasury tranche 1 unlock at month 3, tranche 2 at month 6; modelled as nothing before month 3 then linear to month 6 (exact from month 6; at months 3-5 between the step schedule's 130M and 230M)", was = "12 (A24, spec §65)" }
 linear_months  = { v = 3, cls = "DECIDED", src = "spec §68 (29 Oct 2026): see treasury.cliff_months", was = "36 (A24, spec §65)" }
 
-[reserve]
-spend_usd_24m  = { v = 51_000, cls = "DOCUMENTED", src = "§12: about $51k over 24 months" }
-sponsor_usdc_share = { v = 0.71, cls = "DOCUMENTED", src = "§12: $50 of $70 a day is gas sponsorship paid in USDC (sold UNB)" }
-
 [shock]
 crash          = { v = -0.80, cls = "DECIDED", src = "Lewis 26 Oct, red team S6 (stress size)" }
 vol_month      = { v = 0.6, cls = "UNMEASURED", lo = 0.2, hi = 1.5, settle = "measure", src = "assumption: monthly volatility of a new small-cap token" }
 pump           = { v = 4.0, cls = "DECIDED", src = "Lewis 26 Oct: +5x means price x5 (= +400%)" }
-
-[issuance]
-schedule       = { v = "none", cls = "DOCUMENTED", src = "§7 constitution (alternatives capped_decay, paid_use)" }
-monthly0_unb   = { v = 10_000_000, cls = "UNMEASURED", lo = 1_000_000, hi = 50_000_000, settle = "decide", src = "assumption: 1% of supply a month at start (alternative schedule only)" }
-decay          = { v = 0.95, cls = "UNMEASURED", lo = 0.8, hi = 0.99, settle = "decide", src = "assumption: monthly decay (alternative schedule only)" }
-cap_unb        = { v = 200_000_000, cls = "UNMEASURED", lo = 50_000_000, hi = 500_000_000, settle = "decide", src = "assumption: 20% of supply (alternative schedule only)" }
-per_paid_usd   = { v = 1.0, cls = "UNMEASURED", lo = 0.1, hi = 10.0, settle = "decide", src = "assumption: paid_use / earned release mints $1 of UNB per $1 paid" }
-seller_share   = { v = 0.8, cls = "UNMEASURED", lo = 0.3, hi = 1.0, settle = "measure", src = "assumption: earners sell 80% of issuance" }
 
 [demand]
 start_usd_month = { v = 200, cls = "UNMEASURED", lo = 20, hi = 2_000, settle = "measure", src = "red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01" }
 arrival_month  = { v = 6, cls = "UNMEASURED", lo = 0, hi = 36, settle = "measure", src = "assumption: month paid demand starts growing" }
 growth_month   = { v = 0.25, cls = "UNMEASURED", lo = 0.0, hi = 0.5, settle = "measure", src = "memory 24 Oct: +25%/month case (a scenario, not a measurement)" }
 
-[trigger]
-usd_month      = { v = 25_000, cls = "DOCUMENTED", src = "TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees" }
-payers         = { v = 25, cls = "DOCUMENTED", src = "TOKEN-RESEARCH 26 Oct: >= 25 unrelated payers" }
-months         = { v = 3, cls = "DOCUMENTED", src = "TOKEN-RESEARCH 26 Oct: 3 consecutive months" }
 
 [attack]
 route_income_usd = { v = 300, cls = "UNMEASURED", lo = 10, hi = 3_000, settle = "measure", src = "assumption: red team S6 example entry, $300 a month" }
-p_detect_seat  = { v = 0.0, cls = "DOCUMENTED", src = "§9: only provable fraud burns a pledge; reading or withholding through a seat is not provable fraud" }
 never_paid_gain_usd = { v = 20, cls = "UNMEASURED", lo = 1, hi = 200, settle = "measure", src = "assumption: what fraud on a never-paid route is worth to its author" }
 p_detect       = { v = 0.5, cls = "UNMEASURED", lo = 0.05, hi = 0.95, settle = "measure", src = "assumption: chance fraud is proven and the bond burned" }
 fraud_gain_months = { v = 1.0, cls = "UNMEASURED", lo = 0.25, hi = 6.0, settle = "measure", src = "assumption: a fraud takes one month of the route's income" }
 attack_price_impact = { v = 0.10, cls = "UNMEASURED", lo = 0.0, hi = 0.5, settle = "measure", src = "assumption: a public attack knocks 10% off UNB" }
 hold_months    = { v = 1.0, cls = "UNMEASURED", lo = 0.25, hi = 12.0, settle = "measure", src = "assumption: how long a captured seat set is held (attacker's choice)" }
-
-[ring]
-# Seat ring (Draft 51 §6, §13): a node's ring position is H(agentId); the 5 seat holders of a route version are the
-# 5 positions nearest H(route identifier || version). ERC-8004 assigns agentId as the registry's incrementing ERC-721
-# tokenId (ERC-8004 spec, 'agentId: The ERC-721 tokenId assigned incrementally by the registry', fetched 2026-10-26
-# from github.com/ethereum/ERCs ERCS/erc-8004.md), so an id cannot be chosen or ground offline, but the next id and
-# its position are public before registration: an attacker can register and discard ids, one write each, until a
-# position lands where it wants.
-register_usd   = { v = 0.006, cls = "DOCUMENTED", src = "§12: one sponsored-or-paid write on Arc, about $0.006 (an ERC-8004 register() is one write)" }
-mc_trials      = { v = 40, cls = "MODEL", src = "ring Monte Carlo rings per case" }
-mc_seed        = { v = 2026, cls = "MODEL", src = "ring Monte Carlo seed (same as red team S2)" }
-
-[pos]
-# pos_seats: key holders per route sampled by staked UNB, 3 of 5 (Lewis 26 Oct PoS brief). Epoch = 1 day.
-honest_stake_usd = { v = 50_000, cls = "UNMEASURED", lo = 10_000, hi = 10_000_000, settle = "measure", src = "assumption: honest UNB staked in seats, $ at spot (5% of the $1M planning FDV); slider" }
-attacker_share = { v = 0.5, cls = "DECIDED", src = "Lewis 26 Oct: attacker share of total seat stake to test (0.5 = 3 of 5 on 50% of routes)" }
-resample       = { v = "version", cls = "DECIDED", src = "Lewis 26 Oct brief: committees resampled each epoch or each version (alternative epoch)" }
-activation_epochs = { v = 7, cls = "DECIDED", src = "Lewis 26 Oct brief: activation delay 7 epochs" }
-unbond_epochs  = { v = 30, cls = "DECIDED", src = "Lewis 26 Oct brief: unbonding 30 epochs (Annex B pledges use 30)" }
-operator_cap   = { v = 0.02, cls = "DECIDED", src = "Lewis 26 Oct brief: cap per operator, 2% of total seat stake" }
-p_detect_fault = { v = 0.9, cls = "UNMEASURED", lo = 0.3, hi = 1.0, settle = "measure", src = "assumption: chance an attributable fault (conflicting signed bodies, release without a covered voucher) is caught and slashed" }
-p_detect_read  = { v = 0.0, cls = "DECIDED", src = "Lewis 26 Oct brief: colluding holders recombining keys privately is not attributable" }
-otc_spread     = { v = 0.10, cls = "UNMEASURED", lo = 0.01, hi = 0.30, settle = "measure", src = "assumption: round-trip loss buying and selling a block larger than the pool from holders (5% each side)" }
-coc_pfc_margin = { v = 1.5, cls = "DECIDED", src = "Lewis 26 Oct brief: Durvasula-Roughgarden margin, cost of corruption / profit from corruption >= 1.5" }
-lst_share      = { v = 0.29, cls = "UNMEASURED", lo = 0.0, hi = 0.5, settle = "measure", src = "analog, not UNB: Lewis 26 Oct brief, liquid-staking wrapper share of seat stake (Lido about 28-30% of staked ETH)" }
-leak_half_epochs = { v = 30, cls = "UNMEASURED", lo = 5, hi = 120, settle = "decide", src = "assumption: quadratic inactivity leak (Ethereum-style) that takes 50% of a withholder's stake in 30 epochs" }
-eject_below    = { v = 0.5, cls = "UNMEASURED", lo = 0.2, hi = 0.9, settle = "decide", src = "assumption: a leaking holder is ejected at 50% of its starting stake (Ethereum ejects at 16 of 32 ETH)" }
-insider_ban    = { v = false, cls = "DECIDED", src = "Lewis 26 Oct brief: insider-eligibility ban on seats, off by default" }
-public_stake_share = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 0.9, settle = "measure", src = "assumption: share of what non-insider earners receive that they stake in seats" }
 
 [mapvalue]
 # What a copy is worth (Lewis 26 Oct: "why is the copy of a map 100k"): nobody pays more to read a route through
@@ -200,7 +138,8 @@ growth         = { v = "network", cls = "UNMEASURED", alts = ["network", "logist
 [growth]
 # Two-sided growth (G1, M1). Every month: published sites draw new agents through discovery (AI assistants, search,
 # GitHub index the site pages), agents call, calls on uncovered sites become learns, a share of learns is published to
-# the registry (more sites), calls on covered routes pay the fee, the fee split and earned UNB pay contributors, who add
+# the registry (more sites), calls on covered routes pay the fee, the fee split pays contributors (no UNB is released
+# per paid dollar under the current spec, flywheel.release_rule = none), who add
 # routes up to the depth where a route's expected paid use covers its learn, gas and upkeep, and unmaintained routes
 # break. Agents: A' = A + (a0 x ((1 - phi) + phi x (S / S0)^eta) + q A) x (1 - A / M) x speed - churn x A. Coverage of
 # demand D = Zipf mass of the demand-ranked covered sites E / Zipf mass of the web, E0 set so D(E0) = coverage0.
@@ -216,19 +155,11 @@ share_rate     = { v = 0.217, cls = "MEASURED", lo = 0.157, hi = 0.293, src = "c
 coverage0      = { v = 0.058, cls = "MEASURED", lo = 0.058, hi = 0.072, src = "calc/data/telemetry-2026-10-26.json, prod admin overview runs.capabilities, 7 days to 2026-10-26: 71 of 1,219 people's runs called a learned or public registry route (1,131 were generic scrape or web search); hi = 88 of 1,219 counting built-in site tools (hn, github, reddit, skyscanner). The share of agents' calls a route answers at month 0", was = "new" }
 horizon_months = { v = 1200, cls = "MODEL", src = "months the network path runs for map size over time (M1 'first month below' searches to month 1,200)" }
 
-[earned]
-cap_unb        = { v = 1_000_000_000, cls = "DECIDED", src = "Lewis 26 Oct brief: earned-only fixed cap (same total as Table 14)" }
-halving_months = { v = 48, cls = "UNMEASURED", lo = 12, hi = 96, settle = "decide", src = "assumption: Bitcoin-style halving every 4 years; first period releases half the cap" }
-stake_share    = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 0.9, settle = "measure", src = "assumption: share of earned UNB earners stake in seats (founder stakes all of its own)" }
-
-[grant]
-usd            = { v = 20.0, cls = "UNMEASURED", lo = 5, hi = 100, settle = "decide", src = "assumption: starter grant per identity (Q3 needs $40 to deter a $20 fraud)" }
-p_vest_farmer  = { v = 0.9, cls = "UNMEASURED", lo = 0.5, hi = 1.0, settle = "measure", src = "assumption: a farmer meets the vest condition (self-paid records satisfy it, N1)" }
-
 [flywheel]
 # Dynamic token flywheel (Lewis 26 Oct: "ignore current coverage, our assumption is the token flywheel populates the
-# map"). Monthly steps. Issuance draws contributors, contributors add routes, coverage draws agents, paid use sets
-# UNB value, earned UNB staked in seats secures the map. Lewis gave no contributor counts or map size.
+# map"). Monthly steps: contributors add routes, coverage draws agents, paid use sets UNB value. Under the current spec
+# nothing is released per paid dollar (release_rule = none); the seat-security side of the flywheel (earned UNB staked
+# in seats, F1-F6) is historical and keeps release_rule = paid (calc/retired.py PIN). Lewis gave no contributor counts.
 months         = { v = 60, cls = "DECIDED", src = "Lewis 26 Oct flywheel brief: 60 monthly steps" }
 seed           = { v = 7, cls = "MODEL", src = "seed for the monthly price shocks (Park-Miller, same in JS)" }
 speed          = { v = 1.0, cls = "UNMEASURED", lo = 0.5, hi = 2.0, settle = "measure", src = "assumption: flywheel speed multiplier on contributor and agent growth (slow 0.5, fast 2)" }
@@ -251,36 +182,31 @@ web_zipf_s     = { v = 0.9, cls = "UNMEASURED", lo = 0.6, hi = 1.2, settle = "me
 quality        = { v = 0.897, cls = "MEASURED", lo = 0.83, hi = 0.90, src = "unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 166 of 185 sampled routes with a fresh input answered unseen inputs (sample includes generic read_page tools retired 2026-09-28); lo = 166 of 200 counting the 15 with no fresh input", was = "UNMEASURED 0.85" }
 agent_market   = { v = 1_000_000, cls = "UNMEASURED", lo = 10_000, hi = 10_000_000, settle = "measure", src = "assumption: agents that would use Unbrowse at full coverage; needs Lewis's number" }
 calls_full     = { v = 58.0, cls = "MEASURED", lo = 12.9, hi = 58.0, src = "prod admin overview 2026-10-26: 13,899 verified tool calls by people in 30 days / MAU 240 = 58 calls per active person a month (a burst made 9,913 of them in the last 3 days); lo = 72 calls by 12 calling accounts in 14 days to 2026-10-12 (memory-index obs 6afd453841bd) = 12.9 a month. Free beta calls; at a price, calls x (fee_ref / fee)^fee_elasticity", was = "UNMEASURED 60 (10-200)" }
-fee_ref        = { v = 0.01, cls = "DOCUMENTED", src = "Annex B: the fee at which calls_full is set" }
+fee_ref        = { v = 0.01, cls = "DOCUMENTED", src = "model reference: the fee at which calls_full is set (the old suggested $0.01, spec §41; the client suggests no price since §77)" }
 fee_elasticity = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 1.5, settle = "measure", src = "assumption: calls per agent scale as (fee_ref / fee)^0.5" }
-founder_cap    = { v = 0.10, cls = "DECIDED", src = "Lewis 26 Oct flywheel brief: cap on the founder's share of each release (Q11 uncapped: 48%); tests 5 / 10 / 20%" }
-founder_in_seats = { v = false, cls = "DECIDED", src = "Q11: insiders banned from seats; the founder's earned UNB does not stake" }
-release_rule   = { v = "paid", cls = "DECIDED", src = "Lewis 26 Oct: released only per verified paid dollar (alternative schedule = Helium-style, budget released regardless)" }
+release_rule   = { v = "none", cls = "DOCUMENTED", alts = ["none", "paid", "schedule"], src = "R9.1 and R9.14 (spec §7, §80): nothing is minted after genesis and the reserve releases UNB only for the listing roots it posts, paying no bounty, reward or match, so contributors are paid from fees only. paid (Lewis 26 Oct: earned-only release per verified paid dollar) and schedule (Helium-style) are history; historical questions keep paid (calc/retired.py PIN)", was = "paid (Lewis 26 Oct flywheel brief)" }
 crash_month    = { v = -1, cls = "MODEL", src = "F3: month an -80% fall (shock.crash) is injected; -1 = none" }
 crash_kind     = { v = "transient", cls = "MODEL", src = "F3: transient = hit to the speculative premium, which then mean-reverts; permanent = the value band re-rates down" }
 
 [holding]
-# Holders paid on passed lines: Proposal 1 of 27 Oct 2026, adopted the same day (spec §47.2, 55/30/5/5/5 is now the
-# fees.split default). Read by H1 and H2 only; compare the old split with --set fees.split=60/30/5/5 (or 60/30/5/5+5h).
+# The 5% paid on passed lines, Proposal 1 of 27 Oct 2026 (spec §47.2): first to seat holders, since spec §51 to the
+# node that served the line (fees.server, R4.3). Read by H1 (historical) and H2; compare the old split with
+# --set fees.split=60/30/5/5 (or 60/30/5/5+5h).
 cost_usd_route_month = { v = 0.003, cls = "UNMEASURED", lo = 0.0003, hi = 0.3, settle = "measure", src = "assumption: one holder's cost to hold and serve one route a month = E6's holder cost, 0.01 fee units per route-day at the $0.01 fee x 30 days (archive/sim/market_mc.py E6; lo / hi = E6's 0.001 and 1.0 fee units). Bodies are about 100 KB a domain, so storage is a negligible part (0.0001 GB); the binding cost is serving and uptime, which nobody has measured", was = "new" }
 demand_low_usd_month = { v = 20.0, cls = "UNMEASURED", lo = 2.0, hi = 200.0, settle = "measure", src = "assumption: the low-demand case, paid $ a month held flat (= demand.start_usd_month's lo end, growth 0)", was = "new" }
 
 [capacity]
-# Draft 58 capacity rule (spec §33.2, whitepaper Annex B, proposed values) and Proposal 2 (27 Oct 2026): scale capacity by
-# min(1, the bond's current dollar value / the bond's current network price). Read by B1 only.
-base_usd_day   = { v = 2.0, cls = "DOCUMENTED", src = "spec §33.2 / Annex B (proposed): paid calls up to $2 a day in fees", was = "new" }
-clean_share    = { v = 0.2, cls = "DOCUMENTED", src = "spec §33.2 / Annex B (proposed): plus 0.2 x clean fees (fees from unlinked payers, on passed uses, vested with no fraud); with 14-epoch vesting a saturated wallet reaches $8.5 / $73 / $619 a day at days 30 / 60 / 90 (spec: about $8 / $73 / $619)", was = "new" }
-vest_epochs    = { v = 14, cls = "DOCUMENTED", src = "spec §33.2: claims vest 14 epochs (1 epoch = 1 day)", was = "new" }
-bond_usd       = { v = 10.0, cls = "DOCUMENTED", src = "spec §33.2: entry bond reference / start price B_0 = $10 (floor $2), dollar-anchored, converted to UNB at the pool TWAP when posted", was = "new" }
-bond_floor_usd = { v = 2.0, cls = "DOCUMENTED", src = "spec §33.2: bond price floor F = $2", was = "new" }
-bond_alpha     = { v = 0.125, cls = "DOCUMENTED", src = "spec §33.2: price reaction alpha = 0.125 a day against the 30-epoch mean join rate (at least 20)", was = "new" }
-organic_joins_day = { v = 20, cls = "DOCUMENTED", src = "spec §33.3: the bond-price simulation's 20 organic joins a day (an assumption of that simulation, not a count)", was = "new" }
-wave_joins     = { v = 1000, cls = "DOCUMENTED", src = "spec §33.3 row '+1,000 agents in one day' (next day's price about $73)", was = "new" }
-bond_scale     = { v = "earned", cls = "DOCUMENTED", alts = ["none", "whole", "earned"], settle = "decide", src = "adopted, spec §47.3 (27 Oct 2026): earned part scaled by the bond's value now vs at posting (equal to the model's ratio while the network bond price is held at its reference); was none (Draft 58). none = Draft 58, capacity ignores the bond; whole = ($2 + 0.2 x clean fees) x min(1, bond $ value / bond network price); earned = $2 + 0.2 x clean fees x min(1, ...) (the $2 base unscaled, so a zero-stake start can still fill its bond)", was = "new" }
+# Capacity, R6.12 (spec §33.2, §48.1, §63): K = base + clean_share x clean fees; it never reads stake. The bond-price
+# parameters Proposal 2 (B1, historical) scaled it by are in calc/historical.toml (spec §85).
+base_usd_day   = { v = 2.0, cls = "DOCUMENTED", src = "protocol capacity.base (proposed), R6.12 (spec §33.2): fees a day any listing wallet may earn", was = "new" }
+clean_share    = { v = 0.2, cls = "DOCUMENTED", src = "protocol capacity.clean_share (proposed), R6.12 (spec §33.2): plus 0.2 x clean fees (fees from unlinked payers, on passed uses, vested with no fraud); with 14-epoch vesting a saturated wallet reaches $8.5 / $73 / $619 a day at days 30 / 60 / 90 (spec: about $8 / $73 / $619)", was = "new" }
+vest_epochs    = { v = 14, cls = "DOCUMENTED", src = "protocol claims.vest (proposed), R6.14 (spec §33.2): claims vest 14 epochs (1 epoch = 1 day)", was = "new" }
 
 [bounty]
-# Bounties, spec §80 (owner, 2 Nov 2026; adopted the same evening). Read by D1 only. A bounty is a stake in
-# UNB that releases on the poster's own counting call whose signed line names the stake and the report (spec §84); no reserve, match or swap (the S4 design is retired).
+# Bounties, spec §80 (owner, 2 Nov 2026; adopted the same evening), chapter 8. Read by D1 only. A bounty is a stake in
+# UNB that releases on the poster's own counting call whose signed line names the stake and the report (spec §84, R8.26);
+# it ships in the first contract deployment (spec §90) and the node reports, releases and declines by default (spec §88,
+# client rules R8.32 to R8.35). No reserve, match or swap (the S4 design is retired).
 builder_share  = { v = 0.5, cls = "DECIDED", src = "spec §80 item C, R8.9; owner 2 Nov 2026 (0.2 was the other option)", was = "new" }
 burn           = { v = 0.05, cls = "DECIDED", src = "spec §80 item C, R8.9: share of the stake burned, taken from the builder's part; owner 2 Nov 2026", was = "new" }
 platform       = { v = 0.05, cls = "DECIDED", src = "spec §80 item C, R8.9: share of the stake to the platform, taken from the builder's part; owner 2 Nov 2026", was = "new" }
