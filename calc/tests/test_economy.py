@@ -168,5 +168,21 @@ class SCurve(unittest.TestCase):
         self.assertLessEqual(s1, s0 + 1e-9)
 
 
+
+class Accelerate(unittest.TestCase):
+    def test_levers_move_paid_use_the_right_way(self):
+        from calc import accelerate as A
+        P = load()
+        base = A.path(P)["paid"][-1]
+        for o in ({"growth.churn_month": 0.3}, {"growth.share_rate": 0.8}, {"accel.seed_sites": 5000},
+                  {"accel.fleet_agents": 1000}, {"accel.calls_mult": 2.0}):
+            self.assertGreater(A.path(P.with_(o))["paid"][-1], base, o)
+
+    def test_zero_levers_match_defaults(self):
+        from calc import accelerate as A
+        P = load()
+        self.assertEqual(A.path(P)["paid"], A.path(P.with_({"accel.seed_sites": 0, "accel.fleet_agents": 0}))["paid"])
+
+
 if __name__ == "__main__":
     unittest.main()

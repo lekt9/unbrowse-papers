@@ -226,3 +226,28 @@ On chain, the rule needs one cumulative-paid counter per route.
 - if it should, vintage or ladder, the size `M`, and the length of the listing window;
 - whether to pair it with the §91 lapse, which the model says it needs.
 
+## 7. Accelerating adoption while staying secure (V19, `accelerate.py`)
+
+The model is the growth core of the two-sided model, calibrated to production telemetry from 26 October 2026, with contributors paid from fees only. Two levers the old model lacked are added:
+
+- sites seeded with bounty stakes, which add both published sites and coverage;
+- partner fleets whose agents don't churn.
+
+| Levers | Month to $10k/mo | Month to $100k/mo |
+|---|---|---|
+| Baseline | never | never |
+| Loops: retention (monthly churn from 92% to 30%) and sharing by default (21.7% to 80%) | 33 | never |
+| Steps: seed 10,000 top sites, plus a 1,000-agent fleet | never | never |
+| Loops + steps | 20 | 43 |
+| Loops + steps + agents calling 3× as often | 12 | 28 |
+| Same, with monthly churn at 15% | 10 | 22 |
+
+1. **Retention is the binding constraint.** With 92% of users leaving each month, nothing compounds, and every other lever is wasted.
+2. **Loops change the growth rate; steps lift the level.** Retention and sharing are loops. Bounty seeding and partner fleets are steps that give the loops a bigger base.
+3. **Referrals barely matter while churn is high.**
+4. **Every lever here runs on rules already proved, or on product work:**
+   - bounty seeding: the founder posts as an ordinary holder, and self-dealing loses;
+   - fleets: paying your own routes loses, and the S-curve multiplier counts only earned stake;
+   - referrals: safe if paid from the platform share, since a self-referral then returns at most 5% while paying yourself loses at least 10%.
+5. **The accelerants to avoid are the ones the comparables show get farmed:** faucets, airdrops, subsidised calls and FOMO marketing.
+

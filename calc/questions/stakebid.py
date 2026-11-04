@@ -104,7 +104,7 @@ def v13(P):
                 f"unstaking returns each wallet its own UNB, so nobody is underwater ({p['lost_late']:.0f}). A curve that "
                 f"pays exits from later deposits turns verifying into a race to leave first, which is why the proposal "
                 f"fixes weight at entry and returns stake at par (formal/UnbBid.lean, curve_exit_takes_from_late)."),
-        verdict="breaks: rejected as a design; the ladder and vintage rules return stake at par",
+        verdict="breaks and is rejected as a design; the ladder and vintage rules return stake at par",
         metric=r["lost_late"], numbers=[("underwater after the run", f"{r['lost_late']:.0f}")])
 
 
@@ -148,7 +148,7 @@ def v16(P):
                 f"rather than route use: returns that last only while new stakers keep arriving, the failure of V13. A "
                 f"sniper pays almost no fee at listing, so the fee pays sniping like any early edge, and the lapse alone "
                 f"doesn't stop one that checks once a window."),
-        verdict="depends: burned works but halves backing; paid to incumbents breaks",
+        verdict="depends on where the fee goes: burned works but halves backing; paid to incumbents breaks",
         metric=fb["verifiers"] / pr["verifiers"], table=t)
 
 
@@ -202,7 +202,7 @@ def v17(P):
                 f"run leaves anyone short of their collateral, under either exit; selling back along the curve hands "
                 f"late buyers' premiums to earlier sellers, redeeming at par leaves them with the builder. Shares that "
                 f"trade between wallets are per-route revenue tokens, which is a product and token decision."),
-        verdict="depends: a working market that pays builders upfront, at the cost of later verifiers and sniping",
+        verdict="depends on the trade-off: a working market that pays builders upfront, at the cost of later verifiers and sniping",
         metric=r10["verifiers"] / p10["verifiers"],
         table=table(["route", "rule", "verifiers", "early 10% return a year", "late 10% return", "share price (collateral 1)",
                      "premium", "short of collateral after a run", "sniper's pool share"], rows))

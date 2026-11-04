@@ -372,3 +372,10 @@ steepness      = { v = 0.4, cls = "UNMEASURED", lo = 0.15, hi = 1.0, settle = "m
 horizon_months = { v = 48, cls = "MODEL", src = "months the S-curve route runs, past the inflection" }
 indexer_usd    = { v = 500, cls = "UNMEASURED", lo = 0, hi = 10_000, settle = "measure", src = "assumption: dollars of UNB a primary indexer (an Eden-sized partner) stakes on its route at listing, besides its withheld stake" }
 sniper_usd     = { v = 2_000, cls = "MODEL", src = "a sniper's stake at listing in the S-curve test (it checks once a window, so the lapse doesn't stop it)" }
+
+[accel]
+# Accelerating adoption (calc/accelerate.py, V19): levers on the two-sided growth model, contributors paid from fees only.
+months         = { v = 48, cls = "MODEL", src = "months the adoption model runs" }
+seed_sites     = { v = 0, cls = "UNMEASURED", lo = 0, hi = 20_000, settle = "decide", src = "top-demand sites seeded with routes at the start through bounty stakes (R8.1; the founder posts as an ordinary holder, R8.12); 0 = none" }
+fleet_agents   = { v = 0, cls = "UNMEASURED", lo = 0, hi = 10_000, settle = "measure", src = "partner agents that don't churn (an Eden-sized primary indexer runs fleets of agents in VMs; 1,000 is the closed pilot's size, notes/pilot-plan.md); 0 = none" }
+calls_mult     = { v = 1.0, cls = "UNMEASURED", lo = 0.5, hi = 5.0, settle = "measure", src = "calls per agent a month as a multiple of flywheel.calls_full (58, measured); above 1 if Unbrowse becomes the agent's default web tool" }
