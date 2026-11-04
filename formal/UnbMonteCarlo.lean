@@ -2,7 +2,7 @@
   Monte Carlo over the Lean model itself (formal/UnbEconomy.lean, the launch
   rules of formal/UnbLaunch.lean in tests L1-L10, and the route pool, stake-only
   bond and verifier rules of formal/UnbPool.lean and formal/UnbVerify.lean in
-  tests P1-P5 and T7b). Tests whose rule was later retired still run, and say
+  tests P1-P6 and T7b). Tests whose rule was later retired still run, and say
   so in their line ("history: retired by §NN"); they check the model, not a
   current rule.
 
@@ -1404,6 +1404,38 @@ def b1 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"B1 stake ladder (proposed) {n} random ladders, deposits, splits and restakes (UnbBid): {bad} violations (a mismatch with the per-unit reference, a split or many wallets weighing more, a later deposit or a restake weighing more, a weight outside 1x to the first tranche's multiple, or a flat ladder not pro rata); the same deposit weighed less when made later in {early}"
   return r
 
+/-- P6. Early earned stake weighs more (spec §93, R6.38): the fade against a direct
+reference that halves by division, bounds, later-never-more, the flat case and splits. -/
+def p6 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut above := 0
+  for _ in [0:n] do
+    let (m, r1) := r.below 190001; r := r1
+    let M := 10000 + m
+    let (hh, r2) := r.below 1000000000; r := r2
+    let (z, r3) := r.below 20; r := r3
+    let H := if z == 0 then 0 else hh + 1
+    let (U, r4) := r.price; r := r4
+    let (dU, r5) := r.price; r := r5
+    let (a, r6) := r.price; r := r6
+    let (b, r7) := r.price; r := r7
+    let U' := U + dU
+    let refH := fun (u : Nat) => if H == 0 then 0 else
+      (if u / H ≥ 64 then 0 else (10000 / 2 ^ (u / H)) * (2 * H - u % H) / (2 * H))
+    let m0 := UnbPool.earlyMult M U H
+    let m1 := UnbPool.earlyMult M U' H
+    let w := UnbPool.earnedWeight
+    if UnbPool.earlyH U H != refH U || UnbPool.earlyH U' H != refH U'
+       || m0 < 10000 || m0 > M || m1 > m0
+       || UnbPool.earlyMult 10000 U H != 10000 || w a 10000 U H != a
+       || w a M U H < a || w a M U H > a * M / 10000
+       || w a M U H + w b M U H > w (a + b) M U H || w (a + b) M U H > w a M U H + w b M U H + 1
+       || UnbPool.topupWeight a != a then bad := bad + 1
+    if m0 > 10000 then above := above + 1
+  IO.println s!"P6 early weight (§93) {n} random multipliers (1x to 20x), half-lives, paid use and deposits: {bad} violations (a fade off the halving reference, a multiplier outside 1x to M, later paid use giving more weight, a flat multiplier not pro rata, earned stake under its UNB or over M times it, a split weighing more, or a top-up weighted); weighted above 1x in {above}"
+  return r
+
 def main : IO Unit := do
   IO.println "Monte Carlo over the Lean model (seed 2026)"
   let r : Rng := ⟨2026⟩
@@ -1440,3 +1472,4 @@ def main : IO Unit := do
   let p ← p5 100000 p
   let p ← t7b 20000 p
   let _ ← b1 5000 p
+  let _ ← p6 50000 ⟨20261105⟩

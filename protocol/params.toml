@@ -90,6 +90,8 @@ per_wallet  = { v = 1, unit = "count", status = "constant", since = "2026-10-24"
 
 [route_pool]
 entry_share = { v = 0.70, unit = "share", status = "proposed", since = "2026-10-31", src = "§71.1 item 3", lean = ["UnbPool.pool_split_conserves", "UnbPool.entry_share_at_least"], desc = "share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)" }
+early_multiplier = { v = 12, unit = "ratio", status = "launch", since = "2026-11-05", src = "§93 item 2", lean = ["UnbPool.early_mult_bounds", "UnbPool.early_flat_is_pro_rata"], desc = "pool weight per UNB of earned stake (withheld claims, a builder's bounty part) staked on a route with no paid use yet, fading with the route's paid use (R6.38)" }
+early_halflife = { v = 693, unit = "USDC", status = "launch", since = "2026-11-05", src = "§93 item 2", lean = ["UnbPool.early_mult_antitone", "UnbPool.early_weight_split"], desc = "route paid use over which the early weight's excess halves (R6.38); 693 USDC halves like e^(-U/1,000 USDC)" }
 
 [claims]
 vest        = { v = 14, unit = "epochs", status = "proposed", since = "2026-10-24", src = "§33.2", calc = "capacity.vest_epochs", desc = "claims vest after this many epochs; vested earnings are never clawed back" }

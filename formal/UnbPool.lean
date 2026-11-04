@@ -509,6 +509,158 @@ theorem withhold_on_failed_swap_breaks (cap : Nat) :
     simp [this]
   · omega
 
+/-! ### Early earned stake weighs more: the S-curve reward (spec §93, R6.38)
+
+Each route counts `U`, the prices of its claimed counting lines (R4.33). Stake the
+contract adds from a wallet's own work (the withheld part of its claim, R6.9, and
+the builder's part of a released bounty, R8.10) is weighted, once and for good,
+by `earlyMult M U H`: `B` (1x) plus `(M − B)` times a fade that halves every `H`
+of paid use, interpolated linearly inside each half-life. Top-ups weigh their
+UNB. The pool pays weight pro rata (R6.26 with weight in place of stake). -/
+
+/-- One times, in basis points. -/
+def earlyB : Nat := 10000
+
+/-- The fade (§93 item 2), in basis points: `(B >>> k)·(2H − ρ) / (2H)` with
+`k = ⌊U / H⌋`, `ρ = U mod H`, and 0 from `k = 64`. With `H = 0` it is 0: no
+early weight. -/
+def earlyH (U H : Nat) : Nat :=
+  if 64 ≤ U / H then 0 else (earlyB >>> (U / H)) * (2 * H - U % H) / (2 * H)
+
+/-- The multiplier, in basis points: `B + (M − B)·h / B`. -/
+def earlyMult (M U H : Nat) : Nat := earlyB + (M - earlyB) * earlyH U H / earlyB
+
+/-- The weight of `a` UNB of earned stake staked when the route's paid use is `U`. -/
+def earnedWeight (a M U H : Nat) : Nat := a * earlyMult M U H / earlyB
+
+/-- A top-up (R6.23) or a poster's stake left by a release (R8.27) weighs its UNB. -/
+def topupWeight (a : Nat) : Nat := a
+
+theorem earlyB_shift (k : Nat) : earlyB >>> k = earlyB / 2 ^ k := Nat.shiftRight_eq_div_pow _ _
+
+/-- The fade never exceeds 1x. -/
+theorem earlyH_le (U H : Nat) : earlyH U H ≤ earlyB := by
+  unfold earlyH
+  split
+  · exact Nat.zero_le _
+  · rcases Nat.eq_zero_or_pos H with h0 | hp
+    · subst h0; simp
+    · have h1 : (earlyB >>> (U / H)) * (2 * H - U % H) / (2 * H) ≤ earlyB >>> (U / H) := by
+        apply Nat.div_le_of_le_mul
+        rw [Nat.mul_comm]
+        exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
+      refine Nat.le_trans h1 ?_
+      rw [earlyB_shift]
+      exact Nat.div_le_self _ _
+
+/-- **Later paid use never gives more weight (the fade)**: within a half-life the
+interpolation falls, and at a half-life's end it is still at least the next
+half-life's start, `B >>> (k+1)`. -/
+theorem earlyH_antitone (U U' H : Nat) (h : U ≤ U') : earlyH U' H ≤ earlyH U H := by
+  rcases Nat.eq_zero_or_pos H with h0 | hp
+  · subst h0; simp [earlyH]
+  have hk : U / H ≤ U' / H := Nat.div_le_div_right h
+  unfold earlyH
+  by_cases c' : 64 ≤ U' / H
+  · simp [c']
+  have c : ¬ 64 ≤ U / H := by omega
+  simp only [c, c', ite_false]
+  have h2H : 0 < 2 * H := by omega
+  rcases Nat.lt_or_eq_of_le hk with hlt | heq
+  · -- a later half-life: at most its start, `B >>> k'`, which is at most `(B >>> k) / 2`
+    have hA : (earlyB >>> (U' / H)) * (2 * H - U' % H) / (2 * H) ≤ earlyB >>> (U' / H) := by
+      apply Nat.div_le_of_le_mul
+      rw [Nat.mul_comm]
+      exact Nat.mul_le_mul_right _ (Nat.sub_le _ _)
+    have hB : earlyB >>> (U' / H) ≤ (earlyB >>> (U / H)) / 2 := by
+      rw [earlyB_shift, earlyB_shift, Nat.div_div_eq_div_mul, ← Nat.pow_succ]
+      exact Nat.div_le_div_left (Nat.pow_le_pow_right (by decide) hlt) (Nat.pow_pos (by decide))
+    have hC : (earlyB >>> (U / H)) / 2 ≤ (earlyB >>> (U / H)) * (2 * H - U % H) / (2 * H) := by
+      have hm : U % H < H := Nat.mod_lt _ hp
+      have e : (earlyB >>> (U / H)) / 2 = (earlyB >>> (U / H)) * H / (2 * H) := by
+        exact (Nat.mul_div_mul_right _ _ hp).symm
+      rw [e]
+      apply Nat.div_le_div_right
+      exact Nat.mul_le_mul_left _ (by omega)
+    exact Nat.le_trans hA (Nat.le_trans hB hC)
+  · -- the same half-life: a larger remainder, a smaller numerator
+    rw [← heq]
+    apply Nat.div_le_div_right
+    apply Nat.mul_le_mul_left
+    have e1 := Nat.div_add_mod U H
+    have e2 := Nat.div_add_mod U' H
+    rw [← heq] at e2
+    omega
+
+/-- **The multiplier is between 1x and `M`** (§93 item 2), whenever `B ≤ M`. -/
+theorem early_mult_bounds (M U H : Nat) (hM : earlyB ≤ M) :
+    earlyB ≤ earlyMult M U H ∧ earlyMult M U H ≤ M := by
+  unfold earlyMult
+  refine ⟨Nat.le_add_right _ _, ?_⟩
+  have : (M - earlyB) * earlyH U H / earlyB ≤ M - earlyB := by
+    apply Nat.div_le_of_le_mul
+    rw [Nat.mul_comm earlyB]
+    exact Nat.mul_le_mul_left _ (earlyH_le U H)
+  omega
+
+/-- Earned stake weighs at least its UNB and at most `M/B` times it. -/
+theorem early_weight_bounds (a M U H : Nat) (hM : earlyB ≤ M) :
+    a ≤ earnedWeight a M U H ∧ earnedWeight a M U H ≤ a * M / earlyB := by
+  obtain ⟨lo, hi⟩ := early_mult_bounds M U H hM
+  unfold earnedWeight
+  constructor
+  · have : a * earlyB / earlyB = a := Nat.mul_div_cancel a (by decide)
+    calc a = a * earlyB / earlyB := this.symm
+      _ ≤ a * earlyMult M U H / earlyB := Nat.div_le_div_right (Nat.mul_le_mul_left _ lo)
+  · exact Nat.div_le_div_right (Nat.mul_le_mul_left _ hi)
+
+/-- **Later paid use never gives more weight** (§93 item 2): a deposit made after
+the route has been paid more weighs no more. -/
+theorem early_mult_antitone (M U U' H : Nat) (h : U ≤ U') : earlyMult M U' H ≤ earlyMult M U H := by
+  unfold earlyMult
+  apply Nat.add_le_add_left
+  apply Nat.div_le_div_right
+  exact Nat.mul_le_mul_left _ (earlyH_antitone U U' H h)
+
+/-- **A flat multiplier is §71's pro rata**: with `M = B` every UNB weighs one. -/
+theorem early_flat_is_pro_rata (a U H : Nat) :
+    earlyMult earlyB U H = earlyB ∧ earnedWeight a earlyB U H = a := by
+  have e : earlyMult earlyB U H = earlyB := by simp [earlyMult]
+  refine ⟨e, ?_⟩
+  unfold earnedWeight
+  rw [e]
+  exact Nat.mul_div_cancel a (by decide)
+
+theorem add_div_le_succ (x y d : Nat) (hd : 0 < d) : (x + y) / d ≤ x / d + y / d + 1 := by
+  have ex := Nat.div_add_mod x d
+  have ey := Nat.div_add_mod y d
+  have rx := Nat.mod_lt x hd
+  have ry := Nat.mod_lt y hd
+  apply Nat.le_of_lt_succ
+  rw [Nat.div_lt_iff_lt_mul hd]
+  have : (x / d + y / d + 1 + 1) * d = d * (x / d) + d * (y / d) + 2 * d := by
+    rw [Nat.add_mul, Nat.add_mul, Nat.add_mul, Nat.mul_comm (x / d), Nat.mul_comm (y / d)]
+    omega
+  rw [this]
+  omega
+
+/-- **Splitting a deposit gains nothing** (§93): two deposits at the same paid use
+weigh no more than one of their sum, and less by at most one unit of rounding. -/
+theorem early_weight_split (a b M U H : Nat) :
+    earnedWeight a M U H + earnedWeight b M U H ≤ earnedWeight (a + b) M U H ∧
+    earnedWeight (a + b) M U H ≤ earnedWeight a M U H + earnedWeight b M U H + 1 := by
+  unfold earnedWeight
+  rw [Nat.add_mul]
+  exact ⟨div_add_div_le _ _ _, add_div_le_succ _ _ _ (by decide)⟩
+
+/-- **Only earned stake is weighted** (§93 item 2): a top-up weighs exactly its UNB. -/
+theorem topup_weight_is_stake (a : Nat) : topupWeight a = a := rfl
+
+/-- **The pool still never pays out more than it holds** when it pays weights pro
+rata (R6.26 with weight in place of stake, §93 item 3). -/
+theorem early_pool_within (P : Nat) (ws : List Nat) :
+    (ws.map (fun w => payout P w ws.sum)).sum ≤ P := pool_payouts_within_pool P ws
+
 end UnbPool
 
 /-! ## Axioms used: Lean's standard ones only, never sorryAx -/
@@ -542,3 +694,12 @@ end UnbPool
 #print axioms UnbPool.withhold_batch_no_gain
 #print axioms UnbPool.withhold_run_at_most_half
 #print axioms UnbPool.withhold_on_failed_swap_breaks
+#print axioms UnbPool.earlyH_le
+#print axioms UnbPool.earlyH_antitone
+#print axioms UnbPool.early_mult_bounds
+#print axioms UnbPool.early_weight_bounds
+#print axioms UnbPool.early_mult_antitone
+#print axioms UnbPool.early_flat_is_pro_rata
+#print axioms UnbPool.early_weight_split
+#print axioms UnbPool.topup_weight_is_stake
+#print axioms UnbPool.early_pool_within
