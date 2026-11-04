@@ -3,7 +3,8 @@
     python3 -I sim/test_sims.py            # prints SIM_CHECK_PASSED
 
 Each folder's tests sit next to the model they test. Folders all have their own sim.py, so the test files are loaded
-under unique module names here, and each test imports its model with simkit.fresh_import. Tests that need numpy or
+under unique module names here, and each drops the previous folder's sim from the module cache before importing
+its own. Tests that need numpy or
 scipy skip without them; CI installs both. A pinned number changes only with a deliberate change to that simulation,
 in the same commit, with the reason in it.
 """

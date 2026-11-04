@@ -7,12 +7,17 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+import sim  # noqa: E402
+
 FOLDER = "stake-share-2026-10-28"
 
 
 class StakeShare(unittest.TestCase):
     def setUp(self):
-        self.ss = simkit.fresh_import(FOLDER, "sim")
+        self.ss = sim
 
     def test_stake_backs_share_90_days(self):
         p = self.ss.Params(design="backs", days=90, seed=1)

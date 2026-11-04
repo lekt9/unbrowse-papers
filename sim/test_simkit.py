@@ -40,12 +40,6 @@ class Simkit(unittest.TestCase):
 
 
 class Helpers(unittest.TestCase):
-    def test_fresh_import_replaces_another_folders_sim(self):
-        a = simkit.fresh_import("stake-share-2026-10-28", "sim")
-        b = simkit.fresh_import("contest-2026-10-28", "sim")
-        self.assertIsNot(a, b)
-        self.assertTrue(b.__file__.endswith(os.path.join("contest-2026-10-28", "sim.py")))
-
     def test_run_copy_leaves_the_tree_alone(self):
         before = (pathlib.Path(simkit.SIM) / "bounty-2026-11-02" / "results.md").stat().st_mtime_ns
         stdout, out = simkit.run_copy("bounty-2026-11-02", "run.py")

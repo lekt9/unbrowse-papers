@@ -10,6 +10,11 @@ SIM = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SIM))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("analyze",):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+import analyze  # noqa: E402
+
 FOLDER = "host-binding-2026-10-29"
 PSL = """// a tiny public suffix list
 com
@@ -25,7 +30,7 @@ github.io
 class Domains(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.a = simkit.fresh_import(FOLDER, "analyze")
+        cls.a = analyze
         with tempfile.NamedTemporaryFile("w", suffix=".dat", delete=False) as f:
             f.write(PSL)
         cls.psl = cls.a.load_psl(f.name)
