@@ -92,7 +92,7 @@ def _h_for_target(P):
           - P["seats.target_cost_usd"],
           knobs=[("pos.honest_stake_usd", 1e4, 1e8), ("pos.otc_spread", 0.0, 0.3), ("identity.capital_apr", 0.02, 0.3),
                  ("pos.unbond_epochs", 0, 365)], source="Lewis PoS brief, 26 Oct")
-def q8(P: Params) -> Result:
+def pos_capture_cost(P: Params) -> Result:
     share = P["seats.target_route_share"]
     ops = round(1 / P["pos.operator_cap"])
     r1 = []
@@ -182,7 +182,7 @@ Q9_VALUE_AT = ((0, "month 0", "map_value_m0"), (12, "month 12", None), (24, "mon
           margin=lambda P: P["pos.honest_stake_usd"] / min_honest_stake(P, map_prize(P, map_peak(P))) - 1,
           knobs=[("pos.honest_stake_usd", 1e4, 1e8), ("map.midpoint_months", 12, 600), ("pos.otc_spread", 0.01, 0.3)],
           source="Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correction")
-def q9(P: Params) -> Result:
+def map_value_and_min_stake(P: Params) -> Result:
     H, M = P["pos.honest_stake_usd"], P["pos.coc_pfc_margin"]
     r1 = seat_coc_pfc(P, H, 1.0)[0]
     rows, mins = [], {}
@@ -268,7 +268,7 @@ def q9(P: Params) -> Result:
           margin=lambda P: _q10(P.with_({"lending.available": True}))["ratio"] - P["pos.coc_pfc_margin"],
           knobs=[("pos.unbond_epochs", 0, 3650), ("lending.borrow_apr", 0.02, 1.0), ("pos.honest_stake_usd", 1e4, 1e8)],
           source="Lewis PoS brief, 26 Oct; ANALYSIS q11")
-def q10(P: Params) -> Result:
+def rented_stake(P: Params) -> Result:
     Pl = P.with_({"lending.available": True})
     d = _q10(Pl)
     rows = []
@@ -344,7 +344,7 @@ def _earned_insider(P, agents, month, ban):
               "A ban binds wallets the chain can name (vesting contract, reserve, LP); UNB already paid out cannot be traced."],
           margin=lambda P: 0.01 - _q11_d51(P, 24, P["pos.insider_ban"])["company"],
           knobs=[("pos.honest_stake_usd", 1e4, 1e9)], source="Lewis PoS brief, 26 Oct; ANALYSIS q10")
-def q11(P: Params) -> Result:
+def insider_capture(P: Params) -> Result:
     rows = []
     for m in (0, 12, 24, 48):
         for ban in (False, True):
@@ -405,7 +405,7 @@ def _q11_d51(P, month, ban):
               "Bench + leak: benched at once, and the leak runs while benched (inactive)."],
           margin=lambda P: 0.02 - withholding(P, 0.3, "bench+leak")["mean_disrupted"],
           knobs=[("pos.leak_half_epochs", 5, 120)], source="Lewis PoS brief, 26 Oct; reuses E5")
-def q12(P: Params) -> Result:
+def withholding_leak_vs_bench(P: Params) -> Result:
     H = P["pos.honest_stake_usd"]
     rows = []
     for w in (0.1, 0.3):
@@ -450,7 +450,7 @@ def q12(P: Params) -> Result:
               "sell pool.panic_follow x as much, the attacker buys in the dip and buys the loan back at the end."],
           margin=lambda P: _q13(P, P["pool.depth_usd"], 1, dump=True)["net"],
           knobs=[("pool.panic_follow", 0.0, 2.0), ("pos.honest_stake_usd", 1e3, 1e6)], source="Lewis PoS brief; N3, Q5")
-def q13(P: Params) -> Result:
+def pos_accumulation(P: Params) -> Result:
     rows = []
     for depth in (10_000, 100_000, 1_000_000):
         for days in (1, 30, 90, 360):
@@ -518,7 +518,7 @@ def _q14_lead(firsts):
           margin=lambda P: earned_stake_security(P, 10_000)["rows"][-1][2] - P["pos.coc_pfc_margin"],
           knobs=[("issuance.per_paid_usd", 0.1, 100), ("supply.launch_price", 0.0001, 0.1)],
           source="Lewis PoS brief, 26 Oct")
-def q14(P: Params) -> Result:
+def earned_stake_start(P: Params) -> Result:
     rows, res = [], {}
     for ag in (1000, 10_000, 100_000):
         r = earned_stake_security(P, ag)

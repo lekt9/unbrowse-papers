@@ -1,8 +1,21 @@
-"""Core formulas, kept small and loop-only so calc/index.html can mirror them in JS.
+"""The formulas behind the headline numbers calc/index.html shows, kept small and loop-only so its
+<script id="model"> block can mirror them in JS. headline(P) at the bottom is what the page renders.
 
-Everything here takes plain numbers and returns plain numbers or dicts of them.
-tests/test_js_parity.py runs the JS copy in index.html on fixed parameter sets
-and checks it against these functions. Change one, change the other.
+Everything here takes plain numbers (or a flat params mapping P) and returns plain numbers, NamedTuples or dicts.
+tests/test_js_parity.py runs the JS copy on 9 fixed parameter sets and the full flywheel path, and runs in
+`calc check` and in CI: change one, change the other. The file stays one module because the JS mirror is one block
+and params.toml sources and REPORT.md cite `headline.flywheel_path` by name. Sections, in order:
+
+  pool (constant product)          cp_cost_to_buy_value, cp_round_trip
+  seats on the ring                capture_fraction(_binomial), seats_needed, seat_capture
+  cold start and Zipf demand       zipf_shares, zipf_norm, zipf_stats, cold_start
+  pledges, issuance, bonds         pledge_path, price_path, pay_swap, issuance_path, bond_attack_cost, refund_padding
+  pos_seats committee math         committee_capture, hypergeom_capture, stake_for_capture, exit_loss, coc_pfc, ...
+  map size over time               sites_at, network_path, map_sites / map_routes / map_holders / map_prize, seat_fee
+  token flywheel                   lcg_normals, zipf_mass, zipf_rank, flywheel_path, fw_summary
+  what index.html shows            pos_headline, headline
+
+Pure functions beyond these, which index.html does not mirror, live in calc/models/.
 """
 import functools
 import math
