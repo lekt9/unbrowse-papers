@@ -4197,3 +4197,35 @@ The owner, 4 November 2026: "we shouldnt need repeated checks just a check from 
 **Mixed versions.** `RouteStakes` and `RoutePool` on the next deployment drop the lapse buckets; peers move to it by choice. Nodes updated for §91 stop sending scheduled refresh fetches immediately, and on the current deployment their stake counts whenever their organic use or serving falls in the window.
 
 **As rules:** `route_pool.check_every` retired; R6.27, R6.29, R6.31 and R6.35 amended. `formal/UnbVerify.lean` adds `countedOnceChecked`, `unchecked_earns_nothing` and `checked_counts_after_warmup`, keeping `lapsed_earns_nothing` and the window lemmas as history.
+
+## 93. Early earned stake weighs more: the S-curve reward for primary indexers (owner, 2026-11-05; decided; values from the model; adds R6.38, amends R6.26; §92 is reserved for PR #86)
+
+Ming Wu (Eden) wants to profit from being an early primary indexer. Steve's notes on the 21 October call record that the S-curve, first-mover incentive was never put to him. Asked to optimise for it, the model (papers PR #87, `calc/scurve.py`, V18) ran a route's paid use along a logistic S-curve. It searched three rules for when an early multiplier fades: by calendar, by stake on the route, and by the route's paid use. It applied each to three groups: all stakers, builders, and earned stake only. Every combination ran across 18 S-curve shapes and route sizes. The constraints: at least 95% of verifiers in the steep middle, a sniper no more than 5 points above pro rata, and nobody paid from later deposits. The owner adopted the result: "make the changes based on this".
+
+1. **Each route counts its paid use.** The contract keeps `U_r`, the sum of the prices of the claimed counting lines (R4.33) on route `r`, in USDC's smallest unit. *(contract)*
+2. **Earned stake gets an early weight, fixed when it is staked.** Earned stake is UNB the contract stakes for a wallet from the wallet's own work: the withheld part of its claim (R6.9), or the builder's part of a released bounty (R8.10).
+   - Its weight is `ω = a · m(U_r) / B`, read at the moment it is staked.
+   - `B` is 10,000 basis points, and `m(U) = B + (M − B) · h(U) / B` with `M` = 12 × `B`.
+   - The fade halves every `H` = 693 USDC of the route's paid use, interpolated linearly in between: `h(U) = (B >> k) · (2H − ρ) / (2H)`, with `k = ⌊U / H⌋` and `ρ = U mod H`, and `h = 0` from `k` = 64. That is within 6% of `e^(−U/1,000 USDC)`, the curve the model chose.
+   - Top-ups (R6.23) and the poster's stake left by a release (R8.27) weigh exactly their UNB. *(contract)*
+3. **The pool pays weight, not stake.** R6.26 runs on counted weight `Ω_r` in place of counted stake `Σ_r`. Unstaking `x` of a stake `σ` removes `⌊ω · x / σ⌋` of its weight, so what stays keeps its average weight per UNB. A fraud proof sets both to zero. Everything else that reads stake keeps reading UNB, never weight: the bond, backing caps, the reporter's share, the juror test, the warm-up and counting of R6.27, and picks (R5.21). *(contract)*
+
+**Why earned stake only.** The model's findings:
+- **Open to all stakers,** an early multiplier pays a sniper who stakes at listing (+14 points of the pool).
+- **Open to every builder,** it scores a little higher, but if any wallet may list the same route (PR #86 item 1), a sniper lists it too.
+- **Earned stake** comes only from serving paid lines or from a released bounty, so it can't be bought.
+- **A calendar clock** misses the flat start when adoption is slow (1.01× pro rata for the same multiplier over 180 days).
+- **A larger multiplier or a slower fade** costs verifiers on steep curves.
+
+**What it does (modelled, V18).** The primary indexer's pool earnings rise to 1.77× pro rata's at the median, and 1.22× in the worst of 18 shapes. Verifiers stay at 97% or more, and a sniper gains nothing. The pool is the smaller part of an early indexer's income, so its total rises about 1.11×. The rest of its S-curve payoff is:
+- the entry share on paid use;
+- staying the route clients keep picking (R5.17);
+- withheld UNB bought while the token is cheap.
+
+**Why a peer follows it.** It is a contract rule, so no client chooses it. It changes only how the pool divides between stakes. The line split, the entry share and picks are unchanged.
+
+**Mixed versions.** Settlement is immutable (core #94), so the weight ships in the next `RouteStakes` and `RoutePool` deployment, which peers move to by choice. The deployed pool keeps paying stake pro rata until its users move. No client rule changes, so old and new clients pick and serve alike on either deployment.
+
+**Open, unchanged.** Idle stake still counts under §91. The model ran the lapse of `UnbRecent.lean` alongside this rule, and earned-only weight is what keeps snipers out without it, but whether stake should lapse stays the owner's call.
+
+**As rules:** R6.38 added; R6.26 amended. Parameters added: `route_pool.early_multiplier` (12) and `route_pool.early_halflife` (693 USDC), both launch values the pilot may tune. Proved in `formal/UnbPool.lean` (`early_mult_bounds`, `early_mult_antitone`, `early_flat_is_pro_rata`, `early_weight_split`, `topup_weight_is_stake`). Built in unbrowse-core.

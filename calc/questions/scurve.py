@@ -1,7 +1,10 @@
 """Optimising for the adoption S-curve, V18 (PROPOSED, nothing adopted). Ming Wu (Eden), via Steve on 21 Oct 2026:
 his KPI is profit from being an early primary indexer, and the S-curve / first-mover incentive was never put to him.
 calc/scurve.py; calc/ECONOMY.md §6."""
+import math
+
 from .. import scurve as SC
+from ..economy import K as _K
 from ..registry import pct, question, Result, table
 
 SRC = "calc/scurve.py (run, robust); deck memory 22 Oct 2026 (Ming Wu: early primary indexer KPI); calc/ECONOMY.md §6"
@@ -13,7 +16,9 @@ CANDS = [("pro rata (R6.26 now)", "pro_rata", "all", 1.0, None),
          ("ladder 6x, 250k tranches, builders", "ladder", "builders", 6.0, 250_000),
          ("vintage 6x over 180 days, earned stake", "vintage", "earned", 6.0, 180),
          ("usage 8x, fading per $1k paid, earned stake", "usage", "earned", 8.0, 1_000),
-         ("usage 12x, fading per $1k paid, earned stake", "usage", "earned", 12.0, 1_000)]
+         ("usage 12x, fading per $1k paid, earned stake", "usage", "earned", 12.0, 1_000),
+         ("spec §93 as adopted (protocol/params.toml)", "usage", "earned", float(_K["route_pool.early_multiplier"]),
+          _K["route_pool.early_halflife"] / math.log(2))]
 
 
 def _eval(P):
@@ -42,7 +47,7 @@ def _eval(P):
           "the whole curve, whatever the curve's timing and steepness, while keeping verifiers in the steep middle, "
           "paying snipers nothing extra and paying nobody from later deposits?",
           KEYS, "worst-case verifiers after the inflection under the recommended rule, over pro rata, less 95%", ">= 0",
-          margin=lambda P: [r for r in _eval(P) if r["name"].startswith("usage 12x")][0]["verifiers_min"] - 0.95,
+          margin=lambda P: [r for r in _eval(P) if r["name"].startswith("spec §93")][0]["verifiers_min"] - 0.95,
           slow=True, source=SRC,
           assumptions=["18 cases: inflection at month 6, 18 or 30, steepness 0.2, 0.4 or 0.8, routes topping out at $10 "
                        "or $100 a day; the §91 lapse applies; a $2,000 sniper checks once a window",
@@ -53,7 +58,7 @@ def v18(P):
                "verifiers after the inflection, worst", "sniper vs pro rata, worst", "feasible"],
               [[r["name"], f"{r['median']:.2f}x ({r['min']:.2f}x)", f"{r['total']:.2f}x", pct(r["verifiers_min"]),
                 f"{100 * r['sniper_max']:+.1f} pts", "yes" if r["ok"] else "no"] for r in rows])
-    best = [r for r in rows if r["name"].startswith("usage 12x")][0]
+    best = [r for r in rows if r["name"].startswith("spec §93")][0]
     allr = rows[1]
     vin = [r for r in rows if r["name"].startswith("vintage 6x over 180 days, earned")][0]
     return Result(
