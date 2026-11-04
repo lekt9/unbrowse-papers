@@ -3,6 +3,7 @@ import argparse
 import json
 import pathlib
 import sys
+import unittest
 
 if __name__ == "__main__" and not __package__:    # `python3 -I calc` from the repo root: rerun as the calc package
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
@@ -41,7 +42,6 @@ def parser() -> argparse.ArgumentParser:
 
 def check() -> int:
     """Run calc/tests with unittest; 0 and CALC_CHECK_PASSED on success."""
-    import unittest
     here = pathlib.Path(__file__).resolve().parent / "tests"
     sys.path.insert(0, str(here))
     res = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.discover(str(here), top_level_dir=str(here)))
