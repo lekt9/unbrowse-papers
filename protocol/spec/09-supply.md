@@ -10,7 +10,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Unbrowse | The development company and its team, through disclosed wallets (the founder's and the treasury's). Any investors hold through the team line. |
 | Builders part | Retired by spec §80: the indexer-seeding part of the reserve, released against judged bounties and as matches. Bounties are stakes any holder posts (R8.1), so nothing is released for them. |
 | Indexer | Any wallet other than Unbrowse's, the reserve's and the pool. |
-| Rewards reserve | The minting and rewards allocation, locked in the utility contract. It pays no bounty (spec §80) and posts listing roots (R2.20); its remaining job, or its removal, is OPEN (owner). It never delegates: sponsoring indexers is the market's, by delegation (R6.30). |
+| Rewards reserve | The minting and rewards allocation, locked in the utility contract. It pays no bounty (spec §80) and posts listing roots (R2.20); its remaining job, or its removal, is OPEN (owner). It never stakes or funds another wallet's stake: sponsoring indexers is the market's (R6.23, spec §89). |
 
 ### 9.1 Supply
 
@@ -63,7 +63,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.6 Rewards reserve
 
-**R9.14** The reserve releases UNB only for the listing roots it posts (R2.20). It pays no bounty, reward or match: bounties are stakes that holders post from their own UNB (R8.1, spec §80). Its remaining job beside listing roots (partner bonds were retired by spec §73), or its removal, is OPEN (owner). It MUST NOT match contributor, skill or website earnings, MUST NOT delegate (R6.30), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §70.1 item 6, §73.1 item 5, §80; whitepaper §12)
+**R9.14** The reserve releases UNB only for the listing roots it posts (R2.20). It pays no bounty, reward or match: bounties are stakes that holders post from their own UNB (R8.1, spec §80). Its remaining job beside listing roots (partner bonds were retired by spec §73), or its removal, is OPEN (owner). It MUST NOT match contributor, skill or website earnings, MUST NOT stake or fund another wallet's stake (R6.23; delegation was retired by spec §89), and MUST NOT airdrop liquid UNB. *(contract)* (spec §42.1, §48.1, §70.1 item 6, §73.1 item 5, §80; whitepaper §12)
 
 **R9.15** Everything the reserve pays out, over any sequence of operations, is at most its allocation, {{allocation.reserve}} of supply. *(contract)* (whitepaper A22, A26; `UnbLaunch.reserve_outflow_le_allocation`, `UnbLaunch.reserve_rewards_le_reserve`)
 
@@ -87,7 +87,7 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 
 ### 9.8 Partner bonds (retired)
 
-**R9.24** Retired by spec §73 (31 October 2026): the reserve lent entry bonds to named partners. Delegation replaces it (R6.30): the market sponsors indexers and carries the risk, and the reserve never delegates (R9.14). No bond is lent.
+**R9.24** Retired by spec §73 (31 October 2026): the reserve lent entry bonds to named partners. The market sponsors indexers and carries the risk, through private arrangements behind a wallet's own top-ups (R6.23; delegation, which first replaced it, was retired by spec §89), and the reserve never stakes for anyone (R9.14). No bond is lent.
 
 **R9.25** Retired by spec §73 (31 October 2026): the recall of an idle partner bond.
 

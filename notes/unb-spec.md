@@ -4142,3 +4142,27 @@ The owner, 4 November 2026, asked whether a builder must opt in to be paid a bou
 **Mixed versions.** Nothing on chain changes, so old and new nodes post, report, release and decline against the same contract. An older node still needs its owner to run each command; its stakes burn on silence as before.
 
 **As rules:** R8.32 to R8.35 added (client). Parameters added: `bounty.skip_min_declines`, `bounty.skip_decline_share`, `bounty.answer_lead` (client, values proposed). To build in unbrowse-core.
+
+## 89. No delegation: UNB enters a bond only as the wallet's own stake (owner, 2026-11-04; decided; retires R6.30; amends R6.8, R6.16, R6.24, R6.26, R6.31 to R6.33, R1.9, R9.14, R9.24)
+
+Asked how staking works, the owner described it as BitTorrent: pay for a route, leave part of what you earn staked on it, and earn from it only while you keep seeding it. That is already the shape of §71, §73 and §85. Asked which moving parts could go, each mechanism was made to name the failure it prevents. Delegation couldn't: it lets a holder without a node share a verifier's pool earnings, which is a way to grow, not a guard. It costs a second share ledger in `RouteStakes`, a commission `κ` with its own cooling, a rule that the reporter's share skips delegated UNB (R6.32), and a delegators' part at every collection and every forfeit. The owner: "remove delegation".
+
+1. **Three ways into a bond.** UNB enters a wallet's bond only as its own stake on routes: the builder's part of a released bounty (R8.10), the withheld half of each claim (R6.9), and top-ups the wallet itself signs (R6.23). `S_a = Σ_r σ_{a,r}` holds no one else's UNB. *(contract)*
+2. **A holder that wants pool earnings verifies.** It stakes on a route and checks it (R6.27), like anyone. A backer may still fund a wallet's top-up privately (R6.23); the contract records no backer and pays one nothing, as before. *(contract)*
+3. **Fraud and marks are simpler.** A fraud proof forfeits the wallet's bond and unvested claims; the reporter's share is taken on that whole bond, since all of it is the fraudster's own (R6.16, R6.32). A marked wallet's pool earnings are burned when collected (R6.33). *(contract)*
+4. **The reserve never stakes for anyone.** "Never delegates" becomes "never stakes or funds another wallet's stake" (R1.9, R9.14, R9.24). *(contract)*
+
+**The economy in three rules**, as a contributor or a node owner such as a mining partner meets it:
+1. A paid line splits between the worker that served it, the route's pool, the site and a burn. Of each $1 detail line, 55¢ is the contributor share: 38.5¢ to the entry that served, 16.5¢ to the route's pool (R4.1, R6.25).
+2. Half of what a listing wallet claims stays staked on the routes that earned it (R6.9). Nobody posts anything up front.
+3. Stake earns from a route's pool only while its wallet keeps serving or paying for that route, within 4 epochs (R6.27), and a fraud it checked through burns it (R6.31).
+
+**Why a peer follows it.** These are contract rules, so no client chooses. A holder loses a passive path to pool earnings; it keeps every active one, and stake still follows work.
+
+**Not changed.** Payers don't stake by default. Turning part of every payment into a payer's stake was weighed and set aside: most payers want data, pay in USDC and shouldn't end up holding a locked token they didn't ask for. A node that wants it turns on `agent.auto_stake` (R6.35), which §74.1 left at 0 because the budget is stake at risk.
+
+**What it frees.** `RouteStakes` sits 18 bytes under EIP-170 (24,558 of 24,576, core #197); dropping the delegated-share ledger and the commission gives it room.
+
+**Mixed versions.** Delegation is in the deployed `RouteStakes`. The next deployment leaves it out; peers move to it by choice. UNB delegated on the old deployment is undelegated there under its own cooling.
+
+**As rules:** R6.30 retired; R6.8, R6.16, R6.24, R6.26, R6.31, R6.32, R6.33, R1.9, R9.14 and R9.24 amended; the `Delegator` role row and `κ_a` removed. `formal/UnbVerify.lean` keeps `deleg_split_conserves`, `delegators_within_part`, `delegators_no_entry_share`, `deleg_loss_le` and `share_on_delegated_pays` as history. To build in unbrowse-core.
