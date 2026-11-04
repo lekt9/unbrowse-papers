@@ -8,7 +8,6 @@ from .params import CALC_DIR, Params, write_atomic
 from .questions import load_all
 from .registry import Question, Result
 
-HERE = CALC_DIR
 
 
 def status_lines(d: dict | None, P: Params, md: bool = False) -> list[str]:
@@ -70,7 +69,7 @@ GROUP_TITLES = (
     ("proposals", "Proposals of 27 Oct 2026 on Draft 58: holders paid on working routes (H1, H2); capacity tied to the "
                   "bond's dollar value (B1)"),
 )
-HEADER = HERE / "report_header.md"     # the report's fixed prose; <<date>>, <<sha>> and <<fast>> are filled in
+HEADER = CALC_DIR / "report_header.md"     # the report's fixed prose; <<date>>, <<sha>> and <<fast>> are filled in
 
 
 def run_all(P: Params, fast: bool = False) -> tuple[dict[str, Question], dict[str, Result]]:
@@ -83,7 +82,7 @@ def run_all(P: Params, fast: bool = False) -> tuple[dict[str, Question], dict[st
 def git_sha() -> str:
     """Short hash of the checked-out commit, or "unknown" outside a git checkout."""
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True,
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=CALC_DIR, capture_output=True,
                               text=True, timeout=30).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return "unknown"
@@ -134,7 +133,7 @@ def render(P: Params, R: dict, results: dict, und: dict, fast: bool = False) -> 
 
 
 def write_report(P: Params, R: dict, results: dict, und: dict, fast: bool = False,
-                 path: pathlib.Path = HERE / "REPORT.md") -> pathlib.Path:
+                 path: pathlib.Path = CALC_DIR / "REPORT.md") -> pathlib.Path:
     """Write REPORT.md only; calc/__main__.py writes INPUTS.md with inputs.write from the same UNDECIDED pass."""
     write_atomic(path, render(P, R, results, und, fast))
     return path
