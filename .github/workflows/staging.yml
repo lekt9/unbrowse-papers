@@ -44,9 +44,12 @@ jobs:
       - uses: actions/setup-python@v5        # a pip-managed Python, so the simulation tests can install numpy
         with:
           python-version: "3.12"
+      - name: Tools tests (protocol.py, paper.py)
+        run: |
+          python3 -m pip install --quiet "markdown>=3.5" "numpy>=2" "scipy>=1.13"
+          python3 -I -m unittest discover -s tools/tests
       - name: Simulation regression tests
         run: |
-          python3 -m pip install --quiet "numpy>=2" "scipy>=1.13"   # serving and launch tests skip without them
           python3 -I sim/test_sims.py 2>&1 | tee sim.out
           grep -q SIM_CHECK_PASSED sim.out || { echo "::error::python3 -I sim/test_sims.py failed"; exit 1; }
 
