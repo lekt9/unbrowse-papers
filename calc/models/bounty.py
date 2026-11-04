@@ -9,7 +9,8 @@ def bounty_release(x: int, beta: float, burn: float, platform: float) -> dict:
     x = int(x)
     bps = lambda s: round(s * 10_000)                    # shares as basis points, so the floor is exact
     bp, bu, pl = x * bps(beta) // 10_000, x * bps(burn) // 10_000, x * bps(platform) // 10_000
-    assert bu + pl <= bp <= x, "burn + platform must fit in the builder's part"
+    if not bu + pl <= bp <= x:
+        raise ValueError(f"bounty release: burn {bu} + platform {pl} must fit in the builder's part {bp} <= {x}")
     return {"builder_net": bp - bu - pl, "burn": bu, "platform": pl, "left": x - bp}
 
 

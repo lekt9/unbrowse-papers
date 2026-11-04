@@ -22,6 +22,8 @@ break. Literature for the form:
 - Fetterly, D., Manasse, M., Najork, M. and Wiener, J. (2003) "A Large-Scale Study of the Evolution of Web Pages",
   WWW, doi:10.1145/775152.775246: about 5.4% of URLs gone a month (route breakage analog, flywheel.route_decay).
 Reed's law (2^n group-forming value) is cited in the press but we did not verify a primary source; not used."""
+import datetime
+import json
 import math
 
 from .headline import doubling_months, loop_doubling, network_path
@@ -54,7 +56,6 @@ OSM_USERS = ("2006-12-01", 4_222, "2008-12-01", 76_996)
 
 
 def _days(a, b):
-    import datetime
     d = lambda s: datetime.date.fromisoformat(s)
     return (d(b) - d(a)).days
 
@@ -131,7 +132,6 @@ def dau_fit(first="2026-10-13", last="2026-10-26"):
     """Log-linear least squares of daily active people over [first, last] (prod admin overview, people only):
     (doubling months, 95% CI low, 95% CI high, days). The only registry-side growth series that exists; the registry
     keeps no creation dates (tool `version` is the engine build stamp)."""
-    import json
     rows = [r for r in json.loads(TELEMETRY.read_text())["active_daily"] if first <= r["day"] <= last and r["dau"] > 0]
     xs = list(range(len(rows)))
     ys = [math.log(r["dau"]) for r in rows]
