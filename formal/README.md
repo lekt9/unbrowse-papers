@@ -18,7 +18,7 @@ Run: `lean formal/UnbEconomy.lean` (Lean 4 core only, no Mathlib; checked with L
 
 | Area | Theorem | Statement |
 |---|---|---|
-| Checks and warm-up (R6.27, R6.29, §90) | **`unchecked_earns_nothing`**, **`checked_counts_after_warmup`**, `warmup_earns_nothing` (`lapsed_earns_nothing` kept as history) | Unchecked stake, or stake added this epoch, earns nothing from any pool; once checked by use or serving, it counts after warm-up without a lapse timer |
+| Checks and warm-up (R6.27, R6.29, §91) | **`unchecked_earns_nothing`**, **`checked_counts_after_warmup`**, `warmup_earns_nothing` (`lapsed_earns_nothing` kept as history) | Unchecked stake, or stake added this epoch, earns nothing from any pool; once checked by use or serving, it counts after warm-up without a lapse timer |
 | | **`check_renews`**, **`serving_counts_as_check`**, `idle_renews_nothing` | A claimed serve or a claimed paid check renews the window from its epoch; an epoch with neither renews nothing |
 | | **`lapsed_stake_frozen`** | Read through per-epoch accumulator snapshots at its lapse epoch, lapsed stake's pending earnings never grow after the lapse |
 | | **`verifiers_within_pool`** | Through the contract's accumulator, the verifiers counted at a claim are together never paid more than the pool |

@@ -106,19 +106,19 @@ theorem serving_counts_as_check (added last e now w s : Nat) (h1 : added < now)
     (h2 : now ≤ e + w) : countedAt added (record last e .served) now w s = s :=
   check_renews added last e now w s .served rfl h1 h2
 
-/-- Spec §90: once a wallet has checked a route (`checked = true`), its stake `s`
+/-- Spec §91: once a wallet has checked a route (`checked = true`), its stake `s`
 counts in `Σ_r` in every epoch after its warm-up (`added < now`), with no lapse
 timer (`route_pool.check_every` retired). -/
 def countedOnceChecked (added now s : Nat) (checked : Bool) : Nat :=
   if added < now ∧ checked = true then s else 0
 
-/-- **Unchecked stake earns nothing** (R6.27, spec §90): a wallet that has never
+/-- **Unchecked stake earns nothing** (R6.27, spec §91): a wallet that has never
 served or paid a passed check on the route earns nothing from its pool. -/
 theorem unchecked_earns_nothing (added now s P S : Nat) :
     UnbPool.payout P (countedOnceChecked added now s false) S = 0 := by
   unfold countedOnceChecked; simp [payout_zero]
 
-/-- **Checked stake counts after warm-up** (R6.27, spec §90): once checked by
+/-- **Checked stake counts after warm-up** (R6.27, spec §91): once checked by
 active/passive use or serving, the stake counts without repeated checks. -/
 theorem checked_counts_after_warmup (added now s : Nat) (h : added < now) :
     countedOnceChecked added now s true = s := by
