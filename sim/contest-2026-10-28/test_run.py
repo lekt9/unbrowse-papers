@@ -6,6 +6,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim", "run"):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+import sim  # noqa: E402
+import run  # noqa: E402
+
 from dataclasses import replace  # noqa: E402
 
 FOLDER = "contest-2026-10-28"
@@ -13,8 +19,8 @@ FOLDER = "contest-2026-10-28"
 
 class Runner(unittest.TestCase):
     def test_scenarios_yield_stats_and_grid(self):
-        cs = simkit.fresh_import(FOLDER, "sim")
-        runner = simkit.fresh_import(FOLDER, "run")
+        cs = sim
+        runner = run
         for name, p in runner.SCENARIOS.items():
             q = replace(p, routes=40, wallets=16, epochs=30, seed=1)
             out = cs.summarise(q, *cs.run(q))

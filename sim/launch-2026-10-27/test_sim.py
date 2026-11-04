@@ -7,13 +7,19 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+if simkit.have("numpy", "scipy"):
+    import sim  # noqa: E402
+
 FOLDER = "launch-2026-10-27"
 
 
 @unittest.skipUnless(simkit.have("numpy", "scipy"), "numpy and scipy not installed")
 class Launch(unittest.TestCase):
     def setUp(self):
-        self.s = simkit.fresh_import(FOLDER, "sim")
+        self.s = sim
 
     def test_twelve_months_seed_0(self):
         p = self.s.defaults()

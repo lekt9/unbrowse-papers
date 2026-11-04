@@ -6,6 +6,13 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim", "run"):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+if simkit.have("numpy"):
+    import sim  # noqa: E402
+    import run  # noqa: E402
+
 
 FOLDER = "serving-2026-10-28"
 
@@ -14,8 +21,8 @@ FOLDER = "serving-2026-10-28"
 class Runner(unittest.TestCase):
     def test_scenarios_run_briefly(self):
         import numpy
-        sv = simkit.fresh_import(FOLDER, "sim")
-        runner = simkit.fresh_import(FOLDER, "run")
+        sv = sim
+        runner = run
         scen = runner.scenarios()
         self.assertEqual(len(scen), len(set(scen)))
         for kw in scen.values():                       # every override names a model input

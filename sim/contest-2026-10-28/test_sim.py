@@ -6,12 +6,17 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+import sim  # noqa: E402
+
 FOLDER = "contest-2026-10-28"
 
 
 class Contest(unittest.TestCase):
     def test_small_contest_counts(self):
-        cs = simkit.fresh_import(FOLDER, "sim")
+        cs = sim
         p = cs.Params(routes=60, wallets=20, epochs=90, seed=1)
         w, st = cs.run(p)
         stats = cs.summarise(p, w, st)["stats"]
@@ -20,7 +25,7 @@ class Contest(unittest.TestCase):
         self.assertEqual(stats["right"] + stats["wrong_inc"] + stats["wrong_chal"], stats["contests"])
 
     def test_no_burn_burns_nothing(self):
-        cs = simkit.fresh_import(FOLDER, "sim")
+        cs = sim
         p = cs.Params(routes=60, wallets=20, epochs=60, seed=2, burn=0.0)
         stats = cs.summarise(p, *cs.run(p))["stats"]
         self.assertEqual(stats["burned"], 0)

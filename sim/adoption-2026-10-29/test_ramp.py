@@ -1,5 +1,6 @@
 """adoption ramp.py: a new contributor's first months, pinned, and counting fees at claim beats counting at vesting."""
 import pathlib
+import os
 import sys
 import unittest
 
@@ -7,12 +8,17 @@ SIM = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SIM))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("ramp",):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+import ramp  # noqa: E402
+
 FOLDER = "adoption-2026-10-29"
 
 
 class Ramp(unittest.TestCase):
     def setUp(self):
-        self.r = simkit.fresh_import(FOLDER, "ramp")
+        self.r = ramp
 
     def test_ten_dollars_a_day_claimed_next_epoch(self):
         out = self.r.run(10.0, 1)
