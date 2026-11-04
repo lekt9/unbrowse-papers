@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["markdown>=3.5"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Build a paper from Markdown: protocol numbers are filled from protocol/params.toml, as in the protocol spec.
 
