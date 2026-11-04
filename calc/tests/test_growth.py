@@ -9,7 +9,7 @@ from calc.headline import (CEILING, REGIMES, doubling_months, fee_ratio, loop_do
                            zipf_mass, zipf_rank)
 from calc.params import load
 from calc.questions import load_all
-from calc.questions.ring import _r2
+from calc.questions.ring import ring_attack
 
 
 class Comparables(unittest.TestCase):
@@ -128,12 +128,12 @@ class SeatFee(unittest.TestCase):
         for q in (P, growth.comparable_scenario(P)):
             for regime in REGIMES:
                 for t in list(range(int(q["growth.horizon_months"]))) + [CEILING]:
-                    self.assertGreaterEqual(_r2(q, t, regime)["ratio"], 1.5, (t, regime))
+                    self.assertGreaterEqual(ring_attack(q, t, regime)["ratio"], 1.5, (t, regime))
 
     def test_without_the_fee_the_model_driven_map_is_unprotected(self):
         P = load().with_({"seats.fee_rule": "none"})
-        self.assertLess(_r2(P, 0, "model")["ratio"], 1.5)
-        self.assertLess(_r2(P, CEILING, "scripted")["ratio"], 1.5)
+        self.assertLess(ring_attack(P, 0, "model")["ratio"], 1.5)
+        self.assertLess(ring_attack(P, CEILING, "scripted")["ratio"], 1.5)
 
     def test_g1_g2_questions(self):
         qs = load_all()
