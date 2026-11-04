@@ -1,4 +1,6 @@
 """E1-E9 (market Monte Carlo, 20 Oct): reproduce, then re-run under Draft 51 rules."""
+import random
+
 from .. import market51 as m51
 from ..fmt import num, pct, table, usd
 from ..headline import SPLITS
@@ -92,7 +94,6 @@ def withholding_holders(P: Params) -> Result:
           "With no cost floor, which routes attract holders under each split?",
           ["fees.split"], "fetches covered by holders at holder cost 0.01 fee units per route-day", ">= 90%", source=SRC)
 def holding_by_split(P: Params) -> Result:
-    import random
     rows = []
     rng = random.Random(600)
     R, s, total = 100_000, 1.1, 1_000_000

@@ -1,13 +1,12 @@
 """calc/INPUTS.md: every input in params.toml with its source class, citation, sweep range, and (after an UNDECIDED pass)
 the questions whose verdict it flips."""
 import collections
-import pathlib
 
 from .fmt import short
-from .params import CLASSES
+from .params import CALC_DIR, CLASSES, write_atomic
 from .undecided import settle
 
-HERE = pathlib.Path(__file__).resolve().parent
+HERE = CALC_DIR
 # Count per class in params.toml at 4316407 (26 Oct 2026, before map size became a function of time), parsed from
 # `git show 4316407:calc/params.toml`. Hardcoded so the before column does not drift as the file changes.
 BEFORE_SHA = "4316407"
@@ -100,5 +99,5 @@ def render(P, und=None, R=None):
 
 
 def write(P, und=None, R=None, path=HERE / "INPUTS.md"):
-    path.write_text(render(P, und, R))
-    return path
+    """Write INPUTS.md (atomically) and return its path."""
+    return write_atomic(path, render(P, und, R))
