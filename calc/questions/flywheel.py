@@ -11,7 +11,8 @@ seats.fee_rule = least (headline.fee_ratio). Central path = no price noise; robu
 import math
 
 from ..headline import fee_ratio, flywheel_path
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 from .map import GROWTH_PARAMS, MAP_PARAMS
 
 FROM = 12                     # the brief: ratio >= 1.5 at every month after month 12

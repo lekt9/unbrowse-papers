@@ -1,10 +1,17 @@
 """Question registry. Each question is a scenario with the question in plain words,
 its assumptions (parameter keys, shown with value and source), a metric, a pass
-threshold, a result and a verdict: holds / breaks / depends on X."""
+threshold, a result and a verdict: holds / breaks / depends on X.
+
+Question modules (calc/questions/) register with the `@question` decorator. This module never imports them:
+`calc.questions.load_all()` imports every question module, in report order, and returns `registered()`."""
 import math
 from dataclasses import dataclass, field
+from typing import Callable
 
-REGISTRY = {}
+GROUPS = ("economy", "map", "growth", "chat", "redteam", "market", "past", "new", "pos", "analysis", "flywheel",
+          "ring", "proposals")
+
+_REGISTRY: dict[str, "Question"] = {}
 
 # Questions kept as history: they model a mechanism the spec has since retired. They still run and reproduce their
 # past results; the current economy is V1-V10 (questions/economy.py) and D1.
@@ -46,16 +53,18 @@ class Result:
 
 @dataclass
 class Question:
+    """A registered question. `fn(P)` answers it in full; `margin(P)`, when given, is the same test as one number
+    (> 0 means the threshold is met), cheap enough for the sweeps in missed.py and undecided.py to call often."""
     id: str
-    group: str                        # economy | map | growth | chat | redteam | market | past | new | pos | analysis | flywheel | ring | proposals
+    group: str                        # one of GROUPS
     title: str
     ask: str
     params: list                      # parameter keys this question reads
     assumptions: list                 # extra assumptions in words
     metric: str
     threshold: str
-    fn: object
-    margin: object = None             # P -> float; > 0 means the threshold is met
+    fn: Callable[..., Result]
+    margin: Callable[..., float] | None = None
     knobs: list = field(default_factory=list)   # [(param key, low, high)] plausible range
     slow: bool = False
     source: str = ""
@@ -63,44 +72,20 @@ class Question:
 
 def question(id, group, title, ask, params, metric, threshold, assumptions=(), margin=None, knobs=(),
              slow=False, source=""):
+    """Register the decorated function as question `id`; `group` must be one of GROUPS."""
+    if group not in GROUPS:
+        raise ValueError(f"question {id}: group {group!r} is not one of {', '.join(GROUPS)}")
+    if id in _REGISTRY:
+        raise ValueError(f"question {id} is registered twice")
+
     def deco(fn):
-        REGISTRY[id] = Question(id, group, title, ask, list(params), list(assumptions), metric, threshold,
-                                fn, margin, list(knobs), slow, source)
+        _REGISTRY[id] = Question(id, group, title, ask, list(params), list(assumptions), metric, threshold,
+                                 fn, margin, list(knobs), slow, source)
         return fn
     return deco
 
 
-# ------------------------------------------------------------ formatting
-def usd(x, d=2):
-    if x is None or (isinstance(x, float) and math.isnan(x)):
-        return "n/a"
-    if isinstance(x, float) and math.isinf(x):
-        return "unbounded (drains the pool)"
-    if abs(x) >= 1000:
-        return f"${x:,.0f}"
-    if abs(x) >= 0.01 or x == 0:
-        return f"${x:,.{d}f}"
-    return f"${x:.6f}".rstrip("0")
-
-
-def pct(x, d=0):
-    if x is None or (isinstance(x, float) and (math.isnan(x) or math.isinf(x))):
-        return "n/a"
-    return f"{100 * x:.{d}f}%"
-
-
-def num(x, d=0):
-    if isinstance(x, float) and math.isinf(x):
-        return "inf"
-    return f"{x:,.{d}f}"
-
-
-def table(head, rows):
-    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
-    return "\n".join(out)
-
-
-def load_all():
-    from .questions import map, growth, chat, redteam, market, past, new, pos, analysis, flywheel, ring, proposals, bounty, economy, stakebid, psych, scurve, accelerate, system, curation  # noqa: F401  (registers)
-    return REGISTRY
+def registered() -> dict[str, Question]:
+    """The questions registered so far, id -> Question, in registration order. Use calc.questions.load_all() to get
+    every question; this alone only sees the modules already imported."""
+    return dict(_REGISTRY)

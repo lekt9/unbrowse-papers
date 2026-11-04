@@ -2,8 +2,9 @@
 match of S4: a bounty is a stake in UNB, released only by the poster's own counting call to the entry whose signed
 line names the stake and the report (spec §84, 3 Nov 2026), with no reserve, match or swap. Each release after a failed route
 goes to a different (builder, route), which the chain below assumes."""
-from ..models import bounty_chain, bounty_release, bounty_window
-from ..registry import num, pct, question, Result, table
+from ..models.bounty import bounty_chain, bounty_release, bounty_window
+from ..fmt import num, pct, table
+from ..registry import question, Result
 
 SRC = "spec §80 (notes/unb-spec.md), protocol/spec/08-bounties.md R8.5, R8.9, R8.26 to R8.30; formal/UnbEconomy.lean §12"
 KEYS = ["bounty.builder_share", "bounty.burn", "bounty.platform", "bounty.minimum_unb", "bounty.respond_window_epochs"]

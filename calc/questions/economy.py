@@ -2,7 +2,8 @@
 protocol/params.toml. The simulation's price path is a model of directions and sizes on assumed inputs, never a forecast,
 and nothing here sets a protocol number."""
 from .. import economy as E
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 
 K = E.K
 SRC = "calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml"

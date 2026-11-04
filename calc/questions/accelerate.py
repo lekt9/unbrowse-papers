@@ -1,6 +1,7 @@
 """Accelerating adoption while staying secure, V19 (PROPOSED analysis). calc/accelerate.py; calc/ECONOMY.md §7."""
 from .. import accelerate as A
-from ..registry import question, Result, table, usd
+from ..fmt import table, usd
+from ..registry import question, Result
 
 SRC = "calc/accelerate.py (growth core of headline.flywheel_path, fees only); calc/params.toml [growth] (prod telemetry), [accel]"
 KEYS = ["growth.churn_month", "growth.share_rate", "growth.referral_month", "growth.inflow_month", "accel.seed_sites",

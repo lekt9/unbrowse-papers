@@ -3,7 +3,8 @@ whilst staying secure right? and increasing price of token through locked supply
 find other relationships to model together too". calc/system.py; calc/ECONOMY.md §8."""
 from .. import system as SY
 from ..economy import K as _K
-from ..registry import pct, question, Result, table
+from ..fmt import pct, table
+from ..registry import question, Result
 
 SRC = "calc/system.py (run, loops); calc/accelerate.py (V19's levers); calc/scurve.py (V18, V20)"
 KEYS = ["growth.churn_month", "growth.share_rate", "accel.seed_sites", "accel.fleet_agents", "accel.calls_mult",

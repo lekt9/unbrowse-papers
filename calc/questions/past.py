@@ -3,8 +3,10 @@ memory-index (vault work, entity Unbrowse 798fb3b73449), Annex D open decisions.
 import math
 
 from ..headline import SPLITS, cp_cost_to_buy_value
-from ..models import company_revenue, locked_at_volume, reserve_sale_impact, self_pay_loss
-from ..registry import num, pct, question, Result, table, usd
+from ..models.fees import company_revenue, locked_at_volume, self_pay_loss
+from ..models.pool import reserve_sale_impact
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 from ..headline import map_peak, map_routes, zipf_stats
 from .map import MAP_PARAMS, POINTS, first_month, fmt_month
 
