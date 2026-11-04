@@ -28,7 +28,7 @@ Buyers pay in dollars (USDC). **55% goes to the route**, **30% goes to the websi
 
 Because any peer that bought your recipe can serve the file like BitTorrent for that 5%, **you still collect your 55% route share even while your laptop is asleep.** You can also chain steps into a **workflow skill** (keeping **90%** in dollars) or claim **UNB bounties** for mapping requested sites.
 
-![Where every route payment goes: 55% to the route (70% creator, 30% verifiers), 30% to the website, 5% to the server, 5% burned, and 5% to the developers, so you keep earning even while your laptop sleeps.](images/03-split.gif)
+![Where every route payment goes: 55% to the route (70% creator, 30% verifiers), 30% to the website, 5% to the server, 5% burned, and 5% to the developers, so you keep earning even while your laptop sleeps.](images/03-split.png)
 
 ## How Strangers Trust Your Route: Bonding, Staking, and Checks
 
@@ -40,7 +40,7 @@ Instead of star ratings (which fake wallets can game), trust comes from **code c
 - **Checked in code:** Each buyer's agent checks that the response worked and signs pass or fail. Pass rate ranks routes; tokens never buy rank.
 - **Paid to keep checking:** Your bond is staked on routes. Turn on *Earn from routes I use*, and your agent's normal calls verify that routes still work and earn a share of their **30% verifier pool** in dollars.
 
-![How strangers trust a route: start at $0 as your bond fills from half your earnings; every buyer's agent checks responses in code and ranks routes by pass rate; verifiers stake on routes and earn 30% of the route share while checking every 4 days; and lying forfeits the bond.](images/04-bond-and-stake.gif)
+![How strangers trust a route: start at $0 as your bond fills from half your earnings; every buyer's agent checks responses in code and ranks routes by pass rate; verifiers stake on routes and earn 30% of the route share while checking every 4 days; and lying forfeits the bond.](images/04-bond-and-stake.png)
 
 ## Honest Bugs Cost $0. Fraud Loses the Bond.
 
@@ -48,7 +48,7 @@ If a website changes its layout or your laptop closes its lid, **you lose $0.** 
 
 You only lose your bond for **provable fraud**: signing two conflicting files, leaking a password in a recipe, or hiding a website call to skip the website's 30% cut. And **fake-volume fraud** automatically loses **40% on every dollar** (30% to the website, 5% burned, 5% developers).
 
-![Mistakes vs fraud: website changes and laptop downtime lose $0 and leave your bond safe; provable fraud burns the bond (25% to the prover); and fake-volume fraud loses 40% on every dollar.](images/05-penalties.gif)
+![Mistakes vs fraud: website changes and laptop downtime lose $0 and leave your bond safe; provable fraud burns the bond (25% to the prover); and fake-volume fraud loses 40% on every dollar.](images/05-penalties.png)
 
 ## Try It Today (Open Source)
 
