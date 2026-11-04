@@ -45,14 +45,6 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     transform-origin: 50% 50%;
   }
-  #viewport-dim {
-    position: absolute;
-    inset: 0;
-    background: #04060E;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 12;
-  }
   #viewport-border {
     position: absolute;
     inset: 0;
@@ -85,18 +77,6 @@
     align-items: baseline;
     gap: 14px;
   }
-  #hero-num {
-    position: absolute;
-    left: 0;
-    top: 0;
-    font: 500 230px/1 'Funnel Display Variable', sans-serif;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
-    white-space: pre;
-    z-index: 25;
-    pointer-events: none;
-    display: none;
-  }
   #copy-zone {
     position: absolute;
     left: 0;
@@ -122,25 +102,16 @@
     white-space: pre;
     will-change: transform, opacity;
   }
-  #end-card {
-    position: absolute;
-    inset: 0;
-    display: none;
-    z-index: 40;
-  }
 </style>
 </head>
 <body>
 <div id="stage">
   <div id="viewport">
     <div id="cam-world"></div>
-    <div id="viewport-dim"></div>
     <div id="clock"><span id="clock-val">0.0 s</span><span id="clock-sub" style="font-size:21px;color:#8A90A2"></span></div>
     <div id="viewport-border"></div>
   </div>
-  <div id="hero-num">67 ms</div>
   <div id="copy-zone"></div>
-  <div id="end-card"></div>
 </div>
 
 <script>
@@ -167,7 +138,6 @@ const E = {
   inOut: cubicBezier(0.87, 0, 0.13, 1),
   smooth: cubicBezier(0.65, 0, 0.35, 1),
   cam: cubicBezier(0.48, 0.1, 0, 0.9),
-  contact: cubicBezier(0.55, 0, 0.9, 0.55),
   type: cubicBezier(0.5, 1, 0.89, 1),
   linear: t => t
 };
@@ -224,33 +194,33 @@ function renderChain(f, frags) {
   zone.innerHTML = html;
 }
 
-// ACT 1 (0..55): Terminal command types in with caret-following camera push (oh-cursor-search-push)
+// ============================================================================
+// CLIP 1 (0..120): 01-how-it-works — Terminal prompt -> Live Walk -> Kept as a route (67 ms)
+// ============================================================================
 const CMD_STR = 'unbrowse do "check Polymarket election odds" --url "https://polymarket.com"';
-function buildAct1Terminal(f) {
-  const n = Math.floor(prog(f, 2, 42, E.type) * CMD_STR.length);
-  const typed = CMD_STR.slice(0, n);
-  const flash = f >= 46 && f <= 52 ? '#1F5EFF' : '#7AA2FF';
-  return `
-    <div style="position:absolute;left:80px;top:90px;font:400 38px/1.6 'Geist Mono Variable',monospace;color:#F4F6FB;white-space:pre">
-      <div><span style="color:#8A90A2">❯ </span><span>${typed}</span><span style="display:inline-block;width:18px;height:40px;background:${flash};vertical-align:-6px;margin-left:2px"></span></div>
-    </div>
-  `;
-}
-
-// ACT 2 (55..135): The Live walk screen (horizontal host timeline lanes + Kept as a route card + RouteMark)
-function buildAct2Walk(f) {
-  const lf = f - 55;
+function buildClip1(f) {
+  if (f < 40) {
+    const n = Math.floor(prog(f, 2, 32, E.type) * CMD_STR.length);
+    const typed = CMD_STR.slice(0, n);
+    const flash = f >= 34 ? '#1F5EFF' : '#7AA2FF';
+    return `
+      <div style="position:absolute;left:80px;top:90px;font:400 38px/1.6 'Geist Mono Variable',monospace;color:#F4F6FB;white-space:pre">
+        <div><span style="color:#8A90A2">❯ </span><span>${typed}</span><span style="display:inline-block;width:18px;height:40px;background:${flash};vertical-align:-6px;margin-left:2px"></span></div>
+      </div>
+    `;
+  }
+  const lf = f - 40;
+  const walkProg = clamp(lf / 32);
+  const keptP = prog(lf, 20, 36, E.out);
+  const draw = prog(lf, 34, 56, E.inOut);
   const hosts = [
     ['polymarket.com', [0.05, 0.28], [0.32, 0.44], false],
     ['telemetry.polymarket.com', [0.14, 0.22], [0.46, 0.54], false],
     ['gamma-api.polymarket.com', [0.20, 0.38], [0.52, 0.62], false],
-    ['clob.polymarket.com', [0.26, 0.52], [], true]
+    ['clob.polymarket.com', [0.26, 0.56], [], true]
   ];
-  const keptP = prog(lf, 24, 40, E.out);
-  const draw = prog(lf, 38, 58, E.inOut);
-  const walkProg = clamp(lf / 35);
   return `
-    <div style="position:absolute;left:180px;top:80px;width:2040px;height:1180px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 44px;font-family:'Funnel Display Variable',sans-serif">
+    <div style="position:absolute;left:180px;top:80px;width:2040px;height:1180px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 44px">
       <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #232B44;margin-bottom:26px">
         <div>
           <span style="font-size:24px;font-weight:500;color:#F4F6FB">The walk</span>
@@ -270,14 +240,7 @@ function buildAct2Walk(f) {
             </div>
           </div>`;
         }).join('')}
-        <div style="margin-top:18px;font:400 17px 'Geist Mono Variable',monospace;color:#8A90A2;display:flex;gap:24px">
-          <span><b style="color:#1F5EFF">●</b> 3 with data</span>
-          <span>● 1 page</span>
-          <span>● 9 assets</span>
-          <span>● 3 pings</span>
-        </div>
       </div>
-
       <div style="opacity:${keptP};transform:translateY(${(1-keptP)*18}px);background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:28px 32px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
           <span style="font-size:22px;font-weight:500;color:#F4F6FB">Kept as a route</span>
@@ -290,387 +253,336 @@ function buildAct2Walk(f) {
             <rect x="-4" y="-4" width="calc(100% + 8px)" height="calc(100% + 8px)" rx="10" fill="none" stroke="#1F5EFF" stroke-width="3.5" pathLength="1" stroke-dasharray="${draw.toFixed(3)} 1" />
           </svg>
         </div>
-        <div style="font-size:19px;color:#8A90A2">1 step, the caller fills tag. Called from now on with no browser VM.</div>
+        <div style="font-size:19px;color:#8A90A2">1 step. Called from now on as plain HTTP with no browser VM.</div>
       </div>
     </div>
   `;
 }
 
-// ACT 3 (135..205): Terminal JSON result + giant 67 ms hero number spawn (ui-anchor-point-spawn)
-function buildAct3Call() {
+// ============================================================================
+// CLIP 2 (120..220): 02-loop — Split-Screen Race: 1,000 Browser VMs vs 999 Direct HTTP Calls
+// ============================================================================
+function buildClip2Race(f) {
+  const lf = f - 120;
+  const p = clamp(lf / 72);
+  const slowSec = (p * 12.0).toFixed(1);
+  const slowCost = (p * 126.0).toFixed(2);
+  const fastCount = Math.min(999, Math.floor(prog(lf, 6, 62, E.out) * 999));
+  const earned = ( (fastCount / 999) * 5.50 ).toFixed(2);
+  const feed = [
+    ['agent-001', 'GET clob.polymarket.com/markets', '67 ms', 'no VM'],
+    ['agent-142', 'GET clob.polymarket.com/markets', '64 ms', 'no VM'],
+    ['agent-389', 'GET clob.polymarket.com/markets', '68 ms', 'no VM'],
+    ['agent-614', 'GET clob.polymarket.com/markets', '65 ms', 'no VM'],
+    ['agent-850', 'GET clob.polymarket.com/markets', '66 ms', 'no VM'],
+    ['agent-999', 'GET clob.polymarket.com/markets', '67 ms', 'no VM']
+  ];
   return `
-    <div style="position:absolute;left:120px;top:90px;font:400 30px/1.55 'Geist Mono Variable',monospace;color:#F4F6FB;white-space:pre">
-<span style="color:#8A90A2">❯ </span>unbrowse do "check Polymarket election odds" --url "https://polymarket.com"
-{
-  <span style="color:#8A90A2">"how":</span> <span style="color:#7AA2FF">"called"</span>,
-  <span style="color:#8A90A2">"ms":</span> <span style="color:#1F5EFF">67</span>,
-  <span style="color:#8A90A2">"vm":</span> <span style="color:#7AA2FF">"none (direct HTTP)"</span>,
-  <span style="color:#8A90A2">"route":</span> <span style="color:#F4F6FB">"GET clob.polymarket.com/markets"</span>,
-  <span style="color:#8A90A2">"markets":</span> [
-    <span style="color:#7AA2FF">"US Presidential Election Winner · $412.8M"</span>,
-    <span style="color:#7AA2FF">"Senate Control · $89.4M"</span>,
-    <span style="color:#7AA2FF">"Popular Vote Margin · $64.1M"</span>
-  ]
-}
-<span style="color:#7AA2FF">⚡ 0.067 s</span>
+    <div style="position:absolute;left:64px;top:40px;width:1664px;height:708px;display:grid;grid-template-columns:1fr 1.15fr;gap:28px">
+      <!-- Left: Without Unbrowse (Slow Browser VMs) -->
+      <div style="background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 38px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #232B44;margin-bottom:24px">
+            <span style="font-size:24px;font-weight:500;color:#8A90A2">Without Unbrowse</span>
+            <span style="font:500 18px 'Geist Mono Variable',monospace;color:#8A90A2">1,000 browser VMs</span>
+          </div>
+          <div style="font:400 20px/1.8 'Geist Mono Variable',monospace;color:#8A90A2">
+            <div>[vm-01] booting headless Chrome (512 MB)...</div>
+            <div>[vm-01] waiting for hydration (${slowSec} s)...</div>
+            <div>[vm-01] scraping DOM nodes ($0.126 tokens)...</div>
+            <div>[vm-01] closing VM (0 routes saved)</div>
+          </div>
+          <div style="margin-top:28px;height:14px;background:#0A0E1A;border-radius:6px;overflow:hidden">
+            <div style="width:${(p*100).toFixed(1)}%;height:100%;background:#3A4668"></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid #232B44;padding-top:22px;display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2">Burned across 1,000 agents</span>
+          <span style="font:500 48px/1 'Geist Mono Variable',monospace;color:#F4F6FB">$${slowCost}</span>
+        </div>
+      </div>
+
+      <!-- Right: With Unbrowse (67 ms Direct HTTP, 0 VMs) -->
+      <div style="background:#070B16;border:2px solid #1F5EFF;border-radius:14px;padding:34px 38px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:18px;border-bottom:1px solid #232B44;margin-bottom:20px">
+            <span style="font-size:24px;font-weight:500;color:#F4F6FB">With Unbrowse</span>
+            <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">${fastCount} agents called · 0 VMs</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${feed.map((r, i) => {
+              const rp = prog(lf, 4 + i * 8, 16 + i * 8, E.out);
+              return `<div style="opacity:${rp};transform:translateY(${(1-rp)*10}px);display:grid;grid-template-columns:130px 1fr 90px 90px;padding:10px 14px;border-radius:8px;background:#0E162B;font:500 18px 'Geist Mono Variable',monospace">
+                <span style="color:#F4F6FB">${r[0]}</span>
+                <span style="color:#8A90A2">${r[1]}</span>
+                <span style="color:#7AA2FF">${r[2]}</span>
+                <span style="color:#F4F6FB;text-align:right">${r[3]}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div style="border-top:1px solid #232B44;padding-top:22px;display:flex;justify-content:space-between;align-items:baseline">
+          <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">67 ms direct HTTP · you earn</span>
+          <span style="font:500 48px/1 'Geist Mono Variable',monospace;color:#7AA2FF">+$${earned} USDC</span>
+        </div>
+      </div>
     </div>
   `;
 }
 
-// ACT 4 (205..305): Blueprint Node City (205..250) -> Routes Ledger & Bond table (250..305)
-function buildAct4CityAndRoutes(f) {
-  const lf = f - 205;
-  // Left side (x: 100..1900): This node's city (blueprint buildings with doors)
-  // Right side (x: 2050..3850): Routes & Bond ledger table (camera pans right at lf=38)
-  const buildings = [
-    { name: 'polymarket.com', w: 220, h: 360, cols: 4, rows: 7, lit: [0,1,2,3,5,8,12], active: true },
-    { name: 'airbnb.com', w: 260, h: 420, cols: 5, rows: 8, lit: [1,4,7,11,15], active: false },
-    { name: 'news.ycombinator.com', w: 200, h: 310, cols: 4, rows: 6, lit: [0,2,6], active: false },
-    { name: 'github.com', w: 290, h: 460, cols: 6, rows: 9, lit: [0,1,3,4,7,10,14,19], active: false },
-    { name: 'crates.io', w: 190, h: 290, cols: 3, rows: 5, lit: [0,3,5], active: false },
-    { name: 'arxiv.org', w: 230, h: 380, cols: 4, rows: 7, lit: [1,2,8,11], active: false },
-    { name: 'reddit.com', w: 250, h: 400, cols: 5, rows: 8, lit: [0,4,9,12], active: false },
-  ];
+// ============================================================================
+// CLIP 3 (220..320): 03-split — Proportional 5-Way Bar + Sleeping Laptop Peer Seeding
+// ============================================================================
+function buildClip3Split(f) {
+  const lf = f - 220;
+  const barP = prog(lf, 6, 42, E.out);
+  const earned = (barP * 5.50).toFixed(2);
+  const site = (barP * 3.00).toFixed(2);
+  const seedP = prog(lf, 28, 52, E.out);
+  return `
+    <div style="position:absolute;left:64px;top:40px;width:1664px;height:708px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:42px 52px;display:flex;flex-direction:column;justify-content:space-between">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px">
+          <div>
+            <div style="font:500 18px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:8px">WHERE EVERY ROUTE PAYMENT GOES · IN DOLLARS (USDC)</div>
+            <div style="font:500 44px 'Funnel Display Variable',sans-serif;color:#F4F6FB">GET clob.polymarket.com/markets</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font:500 56px/1 'Geist Mono Variable',monospace;color:#7AA2FF">+$${earned} USDC</div>
+            <div style="font:400 18px 'Geist Mono Variable',monospace;color:#8A90A2;margin-top:6px">your 55% route share</div>
+          </div>
+        </div>
 
-  let bx = 140;
-  const bHtml = buildings.map((b) => {
+        <div style="display:flex;gap:8px;height:150px;margin-bottom:32px">
+          <div style="flex:${55 * barP + 0.01};background:#1F5EFF;border-radius:10px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between">
+            <span style="font:500 54px/1 'Funnel Display Variable',sans-serif;color:#FFF">55%</span>
+            <span style="font:500 20px 'Geist Mono Variable',monospace;color:#F4F6FB">Route (70% creator · 30% verifiers)</span>
+          </div>
+          <div style="flex:${30 * barP + 0.01};background:#121A30;border:1px solid #232B44;border-radius:10px;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between">
+            <span style="font:500 54px/1 'Funnel Display Variable',sans-serif;color:#F4F6FB">30%</span>
+            <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">Website ($${site} to polymarket.com)</span>
+          </div>
+          <div style="flex:${5 * barP + 0.01};background:#0A0E1A;border:1px solid #232B44;border-radius:10px;padding:18px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
+            <span style="font:500 28px/1 'Funnel Display Variable',sans-serif;color:#7AA2FF">5%</span>
+            <span style="font:500 16px 'Geist Mono Variable',monospace;color:#8A90A2">Seeder</span>
+          </div>
+          <div style="flex:${5 * barP + 0.01};background:#0A0E1A;border:1px solid #232B44;border-radius:10px;padding:18px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
+            <span style="font:500 28px/1 'Funnel Display Variable',sans-serif;color:#F4F6FB">5%</span>
+            <span style="font:500 16px 'Geist Mono Variable',monospace;color:#8A90A2">Burn</span>
+          </div>
+          <div style="flex:${5 * barP + 0.01};background:#0A0E1A;border:1px solid #232B44;border-radius:10px;padding:18px 10px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
+            <span style="font:500 28px/1 'Funnel Display Variable',sans-serif;color:#8A90A2">5%</span>
+            <span style="font:500 16px 'Geist Mono Variable',monospace;color:#8A90A2">Code</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="opacity:${seedP};transform:translateY(${(1-seedP)*16}px);display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+        <div style="background:#0A0E1A;border:1px solid #1F5EFF;border-radius:12px;padding:24px 28px">
+          <div style="font:500 17px 'Geist Mono Variable',monospace;color:#7AA2FF;margin-bottom:8px">1 · YOUR LAPTOP SLEEPS</div>
+          <div style="font-size:24px;font-weight:500;color:#F4F6FB">Peers seed the file for 5% · you still collect 55%</div>
+        </div>
+        <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:24px 28px">
+          <div style="font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:8px">2 · WORKFLOW SKILLS</div>
+          <div style="font-size:24px;font-weight:500;color:#F4F6FB">Chain steps into a skill and keep 90% in USDC</div>
+        </div>
+        <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:24px 28px">
+          <div style="font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:8px">3 · SITE BOUNTIES</div>
+          <div style="font-size:24px;font-weight:500;color:#F4F6FB">Map a requested site for 40% + 50% UNB stake</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// CLIP 4 (320..420): 04-bond-and-stake — Blueprint City of Routes + Rising $0 Bond Gauge
+// ============================================================================
+function buildClip4CityBond(f) {
+  const lf = f - 320;
+  const bondP = prog(lf, 6, 52, E.out);
+  const unb = Math.round(bondP * 710);
+  const buildings = [
+    { name: 'polymarket.com', w: 200, h: 350, cols: 4, rows: 6, active: true },
+    { name: 'airbnb.com', w: 230, h: 410, cols: 4, rows: 7, active: false },
+    { name: 'github.com', w: 260, h: 450, cols: 5, rows: 8, active: true },
+    { name: 'crates.io', w: 190, h: 310, cols: 3, rows: 5, active: false },
+    { name: 'arxiv.org', w: 210, h: 370, cols: 4, rows: 6, active: true },
+  ];
+  let bx = 20;
+  const bHtml = buildings.map((b, bi) => {
     const x = bx;
-    bx += b.w + 28;
+    bx += b.w + 22;
+    const bp = prog(lf, 4 + bi * 5, 24 + bi * 5, E.out);
     let doors = '';
     for (let r = 0; r < b.rows; r++) {
       for (let c = 0; c < b.cols; c++) {
         const idx = r * b.cols + c;
-        const isLit = b.lit.includes(idx);
-        const isHero = b.active && idx === 0;
-        const fill = isHero ? '#1F5EFF' : isLit ? 'rgba(31,94,255,0.35)' : 'transparent';
-        const stroke = isHero ? '#7AA2FF' : '#2E4272';
-        doors += `<rect x="${22 + c * 42}" y="${36 + r * 44}" width="24" height="30" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${isHero ? 2.5 : 1.5}"/>`;
+        const isChecked = b.active && (idx % 3 === 0) && lf > 18 + idx;
+        const fill = isChecked ? '#1F5EFF' : (idx % 2 === 0 ? 'rgba(31,94,255,0.22)' : 'transparent');
+        const stroke = isChecked ? '#7AA2FF' : '#2E4272';
+        doors += `<rect x="${20 + c * 40}" y="${32 + r * 44}" width="24" height="28" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${isChecked ? 2.2 : 1.3}"/>`;
       }
     }
     return `
-      <g transform="translate(${x}, ${620 - b.h})">
-        <rect x="0" y="0" width="${b.w}" height="${b.h}" fill="#081024" stroke="${b.active ? '#1F5EFF' : '#2E4272'}" stroke-width="${b.active ? 2.5 : 1.5}"/>
+      <g transform="translate(${x}, ${480 - b.h * bp})" opacity="${bp}">
+        <rect x="0" y="0" width="${b.w}" height="${b.h * bp}" fill="#081024" stroke="${b.active ? '#1F5EFF' : '#2E4272'}" stroke-width="${b.active ? 2.2 : 1.5}"/>
         ${doors}
-        <text x="${b.w/2}" y="${b.h + 32}" fill="${b.active ? '#F4F6FB' : '#8A90A2'}" font-family="Geist Mono Variable" font-size="18" text-anchor="middle">${b.name}</text>
+        <text x="${b.w/2}" y="${b.h * bp + 28}" fill="${b.active ? '#F4F6FB' : '#8A90A2'}" font-family="Geist Mono Variable" font-size="16" text-anchor="middle">${b.name}</text>
       </g>
     `;
   }).join('');
 
   return `
-    <!-- City of routes panel (x: 100) -->
-    <div style="position:absolute;left:100px;top:80px;width:1840px;height:820px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 44px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div style="position:absolute;left:64px;top:40px;width:1664px;height:708px;display:grid;grid-template-columns:460px 1fr;gap:28px">
+      <!-- Left: Rising Bond Gauge from 0 UNB -->
+      <div style="background:#070B16;border:1px solid #232B44;border-radius:14px;padding:36px;display:flex;flex-direction:column;justify-content:space-between">
         <div>
-          <span style="font-size:26px;font-weight:500;color:#F4F6FB">This node's city</span>
-          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:16px">192 routes · peers seed while your laptop sleeps</span>
-        </div>
-        <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">999 calls · 0 browser VMs</span>
-      </div>
-      <svg width="1750" height="680" style="overflow:visible">
-        <line x1="0" y1="620" x2="1750" y2="620" stroke="#2E4272" stroke-width="2"/>
-        ${bHtml}
-      </svg>
-    </div>
-
-    <!-- Routes & Bond table panel (below at y: 960, camera pans down to it) -->
-    <div style="position:absolute;left:100px;top:960px;width:1840px;height:760px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:42px 52px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px">
-        <div>
-          <span style="font-size:32px;font-weight:500;color:#F4F6FB">My routes</span>
-          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:18px">55% to route · 30% to website · bond starts at 0 UNB</span>
-        </div>
-        <span style="font:500 32px 'Geist Mono Variable',monospace;color:#7AA2FF">+$5.50 USDC · 710 UNB bonded</span>
-      </div>
-      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;padding:14px 20px;border-bottom:1px solid #232B44;font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2">
-        <span>Route</span><span>Calls</span><span>Passed</span><span>Your share</span><span>Website escrow</span><span>Bond (from $0)</span>
-      </div>
-      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;align-items:center;padding:26px 20px;border-bottom:1px solid #232B44;background:#0E162B;border-left:4px solid #1F5EFF;font:500 21px 'Geist Mono Variable',monospace">
-        <div>
-          <div style="font:500 24px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:6px">check Polymarket election odds</div>
-          <div style="color:#7AA2FF;font-size:19px"><span style="background:#1F5EFF;color:#FFF;padding:2px 8px;border-radius:4px;margin-right:8px">GET</span>clob.polymarket.com/markets</div>
-        </div>
-        <span style="color:#F4F6FB">999</span>
-        <span style="color:#7AA2FF">100%</span>
-        <span style="color:#7AA2FF">55% (+$5.50)</span>
-        <span style="color:#F4F6FB">30% (+$3.00)</span>
-        <span style="color:#7AA2FF">● 710 UNB</span>
-      </div>
-      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;align-items:center;padding:24px 20px;border-bottom:1px solid #232B44;font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2">
-        <div>
-          <div style="font:500 22px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:4px">search Hacker News stories</div>
-          <div>POST uj5wyc0l7x-dsn.algolia.net/1/indexes</div>
-        </div>
-        <span>142</span><span>100%</span><span>55% (+$0.78)</span><span>30% (+$0.42)</span><span>● 110 UNB</span>
-      </div>
-      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;align-items:center;padding:24px 20px;font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2">
-        <div>
-          <div style="font:500 22px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:4px">search Rust crates on crates.io</div>
-          <div>GET crates.io/api/v1/crates</div>
-        </div>
-        <span>84</span><span>100%</span><span>55% (+$0.46)</span><span>30% (+$0.25)</span><span>● 64 UNB</span>
-      </div>
-    </div>
-  `;
-}
-
-
-function buildActBondAnim(f) {
-  const lf = f - 435;
-  const bondP = prog(lf, 6, 48, E.out);
-  const unb = Math.round(bondP * 710);
-  const draw = prog(lf, 24, 56, E.inOut);
-  const rows = [
-    ["1. Checked in code on every call", "Buyer agent checks status, host, data shape & result", "PASS ranks #1", true],
-    ["2. Verifiers check every 4 days", "Turn on Earn from routes I use; normal calls are checks", "30% pool", false],
-    ["3. Stake never buys traffic", "Pass rate alone decides which route wins", "Merit only", false]
-  ];
-  return `
-    <div style="position:absolute;left:140px;top:90px;width:1840px;height:860px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:42px 52px">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #232B44;margin-bottom:32px">
-        <div>
-          <span style="font-size:28px;font-weight:500;color:#F4F6FB">Bond &amp; Verifiers</span>
-          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:16px">$0 upfront · $0 gas to list</span>
-        </div>
-        <span style="font:500 22px 'Geist Mono Variable',monospace;color:#7AA2FF">● ${unb} UNB staked</span>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:32px">
-        <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:34px">
-          <div style="font:500 18px 'Geist Mono Variable',monospace;color:#7AA2FF;margin-bottom:10px">REFUNDABLE BOND · STARTS AT 0 UNB</div>
-          <div style="font:500 76px/1 'Geist Mono Variable',monospace;color:#F4F6FB;margin-bottom:16px">${unb} UNB</div>
-          <div style="font-size:22px;color:#8A90A2;line-height:1.4;margin-bottom:28px">Built automatically from 50% of your route payouts and UNB bounties.</div>
-          <div style="height:20px;background:#070B16;border-radius:6px;overflow:hidden;margin-bottom:24px">
-            <div style="width:${(bondP*78).toFixed(1)}%;height:100%;background:#1F5EFF"></div>
+          <div style="font:500 17px 'Geist Mono Variable',monospace;color:#7AA2FF;margin-bottom:10px">REFUNDABLE BOND · STARTS AT $0</div>
+          <div style="font:500 72px/1 'Geist Mono Variable',monospace;color:#F4F6FB;margin-bottom:14px">${unb} UNB</div>
+          <div style="font-size:21px;color:#8A90A2;line-height:1.4;margin-bottom:26px">Built automatically from 50% of your payouts. No tokens to buy upfront.</div>
+          <div style="height:22px;background:#0A0E1A;border-radius:6px;overflow:hidden;margin-bottom:20px">
+            <div style="width:${(bondP*84).toFixed(1)}%;height:100%;background:#1F5EFF"></div>
           </div>
-          <div style="font:400 18px 'Geist Mono Variable',monospace;color:#8A90A2">Unfreezeable · 1B minted once · no admin keys</div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:16px">
-          ${rows.map((r, i) => {
-            const rp = prog(lf, 10 + i * 10, 26 + i * 10, E.out);
-            return `<div style="position:relative;opacity:${rp};transform:translateY(${(1-rp)*18}px);background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:24px 28px;display:flex;justify-content:space-between;align-items:center">
-              <div>
-                <div style="font-size:24px;font-weight:500;color:#F4F6FB;margin-bottom:6px">${r[0]}</div>
-                <div style="font-size:19px;color:#8A90A2">${r[1]}</div>
-              </div>
-              <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">${r[2]}</span>
-              ${r[3] ? `<svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible;pointer-events:none"><rect x="0" y="0" width="100%" height="100%" rx="12" fill="none" stroke="#1F5EFF" stroke-width="3" pathLength="1" stroke-dasharray="${draw.toFixed(3)} 1"/></svg>` : ""}
-            </div>`;
-          }).join("")}
+        <div style="border-top:1px solid #232B44;padding-top:20px;font:500 18px/1.6 'Geist Mono Variable',monospace">
+          <div style="display:flex;justify-content:space-between"><span style="color:#8A90A2">Code check on every call</span><span style="color:#7AA2FF">PASS ranks #1</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#8A90A2">Verifier pool (every 4d)</span><span style="color:#F4F6FB">30% of route</span></div>
         </div>
+      </div>
+
+      <!-- Right: Blueprint City of Staked & Checked Routes -->
+      <div style="background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 40px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span style="font-size:24px;font-weight:500;color:#F4F6FB">Routes your bond backs &amp; checks</span>
+          <span style="font:500 18px 'Geist Mono Variable',monospace;color:#7AA2FF">● Blue doors = checked in code every 4d</span>
+        </div>
+        <svg width="1100" height="530" style="overflow:visible">
+          <line x1="0" y1="480" x2="1100" y2="480" stroke="#2E4272" stroke-width="2"/>
+          ${bHtml}
+        </svg>
       </div>
     </div>
   `;
 }
 
-function buildActPenaltiesAnim(f) {
-  const lf = f - 525;
-  const items = [
-    ["Website changes", "Failed calls are free for the buyer; route pauses until relearned", "0 UNB lost", "#7AA2FF", false],
-    ["Your laptop sleeps", "Peers serve your cached route, or it pauses until you return", "0 UNB lost", "#7AA2FF", false],
-    ["Provable fraud", "Signing two conflicting files, leaking a key, or hiding a website call", "Bond burned", "#F4F6FB", true],
-    ["Fake-volume fraud", "30% goes to the website, 5% is burned, and 5% goes to developers", "−40% per $1", "#F4F6FB", false]
+// ============================================================================
+// CLIP 5 (420..520): 05-penalties — Animated Bond & Dollar Impact Meters
+// ============================================================================
+function buildClip5Penalties(f) {
+  const lf = f - 420;
+  const rows = [
+    { title: 'Website changes layout', sub: 'Failed calls are free for the buyer; route pauses until relearned', pct: 100, keep: true, label: '0 UNB lost · 100% bond kept' },
+    { title: 'Your laptop closes its lid', sub: 'Peers seed your cached route while you sleep', pct: 100, keep: true, label: '0 UNB lost · 100% bond kept' },
+    { title: 'Provable fraud', sub: 'Signing two conflicting files, leaking a key, or hiding a site call', pct: 100 * (1 - prog(lf, 24, 54, E.out)), keep: false, label: '−100% bond burned (25% to prover)' },
+    { title: 'Fake-volume fraud', sub: '30% goes to the website, 5% is burned, and 5% goes to developers', pct: 100 - 40 * prog(lf, 32, 60, E.out), keep: false, label: '−40% lost on every $1' }
   ];
-  const draw = prog(lf, 32, 58, E.inOut);
   return `
-    <div style="position:absolute;left:140px;top:90px;width:1840px;height:860px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:42px 52px">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #232B44;margin-bottom:28px">
+    <div style="position:absolute;left:64px;top:40px;width:1664px;height:708px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:40px 50px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #232B44;margin-bottom:26px">
         <div>
-          <span style="font-size:28px;font-weight:500;color:#F4F6FB">Security ledger</span>
+          <span style="font-size:28px;font-weight:500;color:#F4F6FB">Mistakes vs. Fraud</span>
           <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:16px">447 machine-checked Lean 4 proofs</span>
         </div>
         <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">Verified on chain · no committee</span>
       </div>
-      <div style="display:flex;flex-direction:column;gap:16px">
-        ${items.map((it, i) => {
-          const ip = prog(lf, 6 + i * 9, 22 + i * 9, E.out);
-          return `<div style="position:relative;opacity:${ip};transform:translateY(${(1-ip)*18}px);background:#0A0E1A;border:1px solid #232B44;border-left:5px solid ${it[4] ? "#1F5EFF" : "#7AA2FF"};border-radius:12px;padding:26px 32px;display:grid;grid-template-columns:340px 1fr 220px;align-items:center">
-            <span style="font-size:25px;font-weight:500;color:#F4F6FB">${it[0]}</span>
-            <span style="font-size:20px;color:#8A90A2">${it[1]}</span>
-            <span style="font:500 22px 'Geist Mono Variable',monospace;color:${it[3]};text-align:right">${it[2]}</span>
-            ${it[4] ? `<svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible;pointer-events:none"><rect x="0" y="0" width="100%" height="100%" rx="12" fill="none" stroke="#1F5EFF" stroke-width="3" pathLength="1" stroke-dasharray="${draw.toFixed(3)} 1"/></svg>` : ""}
+      <div style="display:flex;flex-direction:column;gap:20px">
+        ${rows.map((r, i) => {
+          const rp = prog(lf, 4 + i * 7, 18 + i * 7, E.out);
+          return `<div style="opacity:${rp};transform:translateY(${(1-rp)*14}px);background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:22px 28px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px">
+              <div>
+                <span style="font-size:24px;font-weight:500;color:#F4F6FB;margin-right:16px">${r.title}</span>
+                <span style="font-size:18px;color:#8A90A2">${r.sub}</span>
+              </div>
+              <span style="font:500 20px 'Geist Mono Variable',monospace;color:${r.keep ? '#7AA2FF' : '#F4F6FB'}">${r.label}</span>
+            </div>
+            <div style="height:16px;background:#070B16;border-radius:5px;overflow:hidden">
+              <div style="width:${r.pct.toFixed(1)}%;height:100%;background:${r.keep ? '#1F5EFF' : '#3A4668'}"></div>
+            </div>
           </div>`;
-        }).join("")}
+        }).join('')}
       </div>
     </div>
   `;
 }
 
-window.setFrame = function(frame, totalFrames = 615) {
+window.setFrame = function(frame, totalFrames = 520) {
   const f = frame % totalFrames;
-  const vp = document.getElementById('viewport');
-  const vpDim = document.getElementById('viewport-dim');
   const world = document.getElementById('cam-world');
   const clock = document.getElementById('clock');
   const clockVal = document.getElementById('clock-val');
   const clockSub = document.getElementById('clock-sub');
-  const hero = document.getElementById('hero-num');
-  const endCard = document.getElementById('end-card');
 
-  vp.style.opacity = '1';
-  vp.style.transform = 'scale(1)';
-  vpDim.style.opacity = '0';
-  hero.style.display = 'none';
-  endCard.style.display = 'none';
+  clock.style.opacity = '0';
 
-  if (f < 55) {
-    // ACT 1: Terminal caret-following camera push
-    world.innerHTML = buildAct1Terminal(f);
-    const caretX = 120 + clamp((f - 2) / 40) * 1150;
-    const push = prog(f, 0, 32, E.cam);
-    const cx = mix(720, clamp(caretX, 520, 1180), push);
-    const cy = mix(220, 140, push);
-    const k = lmix(0.92, 1.24, push);
-    const tx = VIEW.w / 2 - cx * k;
-    const ty = VIEW.h / 2 - cy * k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${k.toFixed(4)})`;
-    clock.style.opacity = '0';
-    document.getElementById('copy-zone').innerHTML = '';
-  } else if (f < 135) {
-    // ACT 2: Live walk -> Kept as a route
-    world.innerHTML = buildAct2Walk(f);
-    const lf = f - 55;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 1200, cy: 480, k: 0.86 },
-      { f: 32, cx: 1180, cy: 620, k: 0.94, ease: E.cam },
-      { f: 62, cx: 980, cy: 760, k: 1.16, ease: E.cam },
-      { f: 80, cx: 980, cy: 760, k: 1.19, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-
-    clock.style.opacity = String(prog(lf, 0, 10, E.smooth) * (1 - prog(lf, 68, 78, E.smooth)));
-    const el = (clamp(lf / 35) * 7.10).toFixed(lf >= 35 ? 2 : 1);
-    clockVal.textContent = el + ' s';
-    clockVal.style.color = lf >= 35 ? '#7AA2FF' : '#F4F6FB';
-    clockSub.textContent = lf >= 35 ? '' : '×4';
-
-    renderChain(f, [
-      { text: 'First time,', in: 60, out: 126 },
-      { text: 'it walks the page.', in: 82, out: 126 }
-    ]);
-  } else if (f < 205) {
-    // ACT 3: Terminal called + giant 67 ms hero number spawn (ui-anchor-point-spawn)
-    world.innerHTML = buildAct3Call();
-    const lf = f - 135;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 760, cy: 360, k: 1.05 },
-      { f: 24, cx: 780, cy: 420, k: 0.94, ease: E.cam },
-      { f: 70, cx: 780, cy: 420, k: 0.98, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-    clock.style.opacity = '0';
-
-    if (lf >= 18) {
-      const hIn = prog(lf, 18, 34, E.out);
-      const hOut = prog(lf, 56, 68, E.smooth);
-      const relax = prog(lf, 38, 52, E.smooth);
-      vpDim.style.opacity = String((0.88 * hIn * (1 - hOut)).toFixed(3));
-      hero.style.display = 'block';
-      const hx = mix(340, 960, hIn);
-      const hy = mix(640, 438, hIn);
-      const hk = lmix(0.16, 1, hIn);
-      hero.style.color = mixHex('#1F5EFF', '#F4F6FB', relax);
-      hero.style.opacity = String((clamp(hIn * 3) * (1 - hOut)).toFixed(3));
-      hero.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px) scale(${hk.toFixed(4)}) translate(-310px, -115px)`;
-    }
-
-    renderChain(f, [
-      { text: 'Every time after:', in: 138, out: 198 },
-      { text: 'no browser VM.', in: 160, out: 198, holdAccent: true }
-    ]);
-  } else if (f < 305) {
-    // ACT 4: Node City -> camera pans down to My Routes (55% to you, 30% to site, 710 UNB bond)
-    world.innerHTML = buildAct4CityAndRoutes(f);
-    const lf = f - 205;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 1020, cy: 490, k: 0.94 },
-      { f: 36, cx: 1020, cy: 500, k: 0.98, ease: E.linear },
-      { f: 56, cx: 1020, cy: 1320, k: 0.94, ease: E.cam },
-      { f: 100, cx: 1020, cy: 1320, k: 0.98, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-    clock.style.opacity = '0';
-
-    if (lf < 46) {
-      renderChain(f, [
-        { text: 'Your node shares', in: 208, out: 244 },
-        { text: 'every route.', in: 224, out: 244 }
-      ]);
+  if (f < 120) {
+    // CLIP 1: 01-how-it-works
+    world.innerHTML = buildClip1(f);
+    if (f < 40) {
+      const caretX = 120 + clamp((f - 2) / 30) * 1150;
+      const push = prog(f, 0, 26, E.cam);
+      const cx = mix(720, clamp(caretX, 520, 1180), push);
+      const cy = mix(220, 140, push);
+      const k = lmix(0.92, 1.22, push);
+      world.style.transform = `translate(${(VIEW.w/2 - cx*k).toFixed(2)}px, ${(VIEW.h/2 - cy*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
     } else {
-      renderChain(f, [
-        { text: 'Other agents call it.', in: 252, out: 298 },
-        { text: 'You get paid.', in: 272, out: 298, holdAccent: true }
+      const lf = f - 40;
+      const pose = poseAt(lf, [
+        { f: 0, cx: 1200, cy: 480, k: 0.86 },
+        { f: 28, cx: 1180, cy: 620, k: 0.94, ease: E.cam },
+        { f: 56, cx: 980, cy: 760, k: 1.15, ease: E.cam },
+        { f: 80, cx: 980, cy: 760, k: 1.18, ease: E.linear }
       ]);
+      world.style.transform = `translate(${(VIEW.w/2 - pose.cx*pose.k).toFixed(2)}px, ${(VIEW.h/2 - pose.cy*pose.k).toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
+      clock.style.opacity = String(prog(lf, 0, 8, E.smooth) * (1 - prog(lf, 68, 78, E.smooth)));
+      clockVal.textContent = lf < 30 ? (clamp(lf / 30) * 7.1).toFixed(1) + ' s' : '67 ms';
+      clockVal.style.color = lf < 30 ? '#F4F6FB' : '#7AA2FF';
+      clockSub.textContent = lf < 30 ? 'walk' : 'kept';
     }
-  } else if (f < 360) {
-    // ACT 5: End card U-magnet lockup
-    const lf = f - 305;
-    const close = prog(lf, 0, 14, E.in);
-    vp.style.opacity = String(1 - close);
-    vp.style.transform = `scale(${lmix(1, 0.86, close).toFixed(4)})`;
-    clock.style.opacity = '0';
-    document.getElementById('copy-zone').innerHTML = '';
-
-    endCard.style.display = 'block';
-    const bodyP = prog(lf, 4, 18, E.out);
-    const tipsP = prog(lf, 10, 22, E.contact);
-    const slide = prog(lf, 20, 36, E.inOut);
-    const nameP = prog(lf, 22, 38, E.out);
-    const instP = prog(lf, 32, 46, E.out);
-    const creep = lmix(1, 1.035, prog(lf, 22, 55, E.linear));
-
-    const markX = mix(960 - 70, 960 - 380, slide);
-    const markY = 470 - 95;
-    endCard.innerHTML = `
-      <div style="position:absolute;inset:0;transform-origin:960px 500px;transform:scale(${creep.toFixed(4)})">
-        <svg width="190" height="190" viewBox="0 0 64 64" style="position:absolute;left:${markX.toFixed(1)}px;top:${markY.toFixed(1)}px;overflow:visible">
-          <path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF" transform="translate(0 ${((1-bodyP)*18).toFixed(2)})" opacity="${clamp(bodyP*2).toFixed(3)}"/>
-          <g transform="translate(0 ${(-(1-tipsP)*26).toFixed(2)})" opacity="${clamp(tipsP*3).toFixed(3)}">
-            <rect x="12" y="7" width="12" height="10" fill="#F4F6FB"/>
-            <rect x="40" y="7" width="12" height="10" fill="#F4F6FB"/>
-          </g>
-        </svg>
-        <div style="position:absolute;left:${(markX + 215).toFixed(1)}px;top:392px;font:500 136px/1 'Funnel Display Variable',sans-serif;letter-spacing:-0.025em;color:#F4F6FB;clip-path:inset(-20% ${((1-nameP)*100).toFixed(1)}% -20% 0);opacity:${clamp(nameP*2.5).toFixed(3)}">Unbrowse</div>
-        <div style="position:absolute;left:50%;top:610px;transform:translateX(-50%);font:400 38px 'Geist Mono Variable',monospace;color:#7AA2FF;white-space:pre;clip-path:inset(-20% ${((1-instP)*50).toFixed(1)}% -20% ${((1-instP)*50).toFixed(1)}%)">npm install -g unbrowse</div>
-      </div>
-    `;
-  } else if (f < 525) {
-    // ACT 6 (435..525): Animated Bond & Verifiers clip
-    world.innerHTML = buildActBondAnim(f);
-    const lf = f - 435;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 1060, cy: 520, k: 0.88 },
-      { f: 34, cx: 1060, cy: 520, k: 0.95, ease: E.cam },
-      { f: 90, cx: 1060, cy: 520, k: 0.98, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-    clock.style.opacity = "0";
     renderChain(f, [
-      { text: "Bond starts at zero.", in: 440, out: 516 },
-      { text: "Checked in code.", in: 468, out: 516, holdAccent: true }
+      { text: 'First time, it walks the page.', in: 44, out: 112 },
+      { text: '67 ms.', in: 76, out: 112, holdAccent: true }
+    ]);
+  } else if (f < 220) {
+    // CLIP 2: 02-loop (Split-screen race: 1,000 VMs vs 999 Direct HTTP calls)
+    world.innerHTML = buildClip2Race(f);
+    const lf = f - 120;
+    const k = lmix(0.98, 1.01, prog(lf, 0, 100, E.linear));
+    world.style.transform = `translate(${(VIEW.w/2 - 896*k).toFixed(2)}px, ${(VIEW.h/2 - 394*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    renderChain(f, [
+      { text: '999 agents call your route.', in: 126, out: 212 },
+      { text: 'No browser VM.', in: 156, out: 212, holdAccent: true }
+    ]);
+  } else if (f < 320) {
+    // CLIP 3: 03-split (Proportional 5-way bar + sleeping laptop peer seeding)
+    world.innerHTML = buildClip3Split(f);
+    const lf = f - 220;
+    const k = lmix(0.98, 1.01, prog(lf, 0, 100, E.linear));
+    world.style.transform = `translate(${(VIEW.w/2 - 896*k).toFixed(2)}px, ${(VIEW.h/2 - 394*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    renderChain(f, [
+      { text: '55% to you.', in: 226, out: 312 },
+      { text: '30% to the site.', in: 254, out: 312, holdAccent: true }
+    ]);
+  } else if (f < 420) {
+    // CLIP 4: 04-bond-and-stake (Rising $0 bond gauge + Blueprint City of Routes)
+    world.innerHTML = buildClip4CityBond(f);
+    const lf = f - 320;
+    const k = lmix(0.98, 1.01, prog(lf, 0, 100, E.linear));
+    world.style.transform = `translate(${(VIEW.w/2 - 896*k).toFixed(2)}px, ${(VIEW.h/2 - 394*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
+    renderChain(f, [
+      { text: 'Bond starts at zero.', in: 326, out: 412 },
+      { text: 'Checked in code.', in: 356, out: 412, holdAccent: true }
     ]);
   } else {
-    // ACT 7 (525..615): Animated Security Ledger clip
-    world.innerHTML = buildActPenaltiesAnim(f);
-    const lf = f - 525;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 1060, cy: 520, k: 0.88 },
-      { f: 34, cx: 1060, cy: 520, k: 0.95, ease: E.cam },
-      { f: 90, cx: 1060, cy: 520, k: 0.98, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-    clock.style.opacity = "0";
+    // CLIP 5: 05-penalties (Animated Bond & Dollar Impact Meters)
+    world.innerHTML = buildClip5Penalties(f);
+    const lf = f - 420;
+    const k = lmix(0.98, 1.01, prog(lf, 0, 100, E.linear));
+    world.style.transform = `translate(${(VIEW.w/2 - 896*k).toFixed(2)}px, ${(VIEW.h/2 - 394*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
     renderChain(f, [
-      { text: "Honest bugs cost $0.", in: 530, out: 606 },
-      { text: "Only fraud burns the bond.", in: 558, out: 606, holdAccent: true }
+      { text: 'Honest bugs cost $0.', in: 426, out: 512 },
+      { text: 'Only fraud burns the bond.', in: 456, out: 512, holdAccent: true }
     ]);
   }
 };
@@ -679,7 +591,7 @@ if (!window.__playwrightDriven) {
   let f = 0;
   function tick() {
     if (!window.__playwrightDriven) {
-      window.setFrame(f++, 360);
+      window.setFrame(f++, 520);
       requestAnimationFrame(tick);
     }
   }

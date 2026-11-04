@@ -12,15 +12,12 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.resolve(here, '..');
 const htmlPath = path.join(here, 'network-animation.html');
 
-// Add Act 6 (360..435) to network-animation.html for 05-penalties animated security ledger,
-// and render each clip range as its own launch-video MP4 + GIF!
 const CLIPS = [
-  { name: '01-how-it-works', start: 0,   end: 135 }, // Terminal caret push -> Live walk -> Kept as a route (67 ms)
-  { name: '02-loop',         start: 135, end: 205 }, // Terminal JSON -> 67 ms hero spawn -> 999 agents no VM
-  { name: '03-split',        start: 205, end: 305 }, // Node City -> My routes 55% / 30% / 5% payout split
-  { name: '04-bond-and-stake', start: 435, end: 525 }, // Animated 0 -> 710 UNB bond fill + verifier code checks
-  { name: '05-penalties',    start: 525, end: 615 }, // Animated Security Ledger: honest bugs $0 vs fraud burns bond
-  { name: 'network-how-it-works', start: 0, end: 360 } // Full 5-act overview film
+  { name: '01-how-it-works',   start: 0,   end: 120 },
+  { name: '02-loop',           start: 120, end: 220 },
+  { name: '03-split',          start: 220, end: 320 },
+  { name: '04-bond-and-stake', start: 320, end: 420 },
+  { name: '05-penalties',      start: 420, end: 520 },
 ];
 
 const browser = await chromium.launch();
@@ -31,12 +28,12 @@ await page.evaluate(() => { window.__playwrightDriven = true; return document.fo
 await page.waitForTimeout(200);
 const stage = await page.$('#stage');
 
-const framesDir = '/tmp/unbrowse-all-clips-frames';
+const framesDir = '/tmp/unbrowse-distinct-clips';
 fs.rmSync(framesDir, { recursive: true, force: true });
 fs.mkdirSync(framesDir, { recursive: true });
 
-for (let f = 0; f < 615; f++) {
-  await page.evaluate((frame) => window.setFrame(frame, 615), f);
+for (let f = 0; f < 520; f++) {
+  await page.evaluate((frame) => window.setFrame(frame, 520), f);
   const p = path.join(framesDir, `frame_${String(f).padStart(4, '0')}.png`);
   await stage.screenshot({ path: p });
 }
@@ -71,5 +68,18 @@ for (const clip of CLIPS) {
 
   console.log(`Rendered ${clip.name}: MP4 ${(fs.statSync(outMp4).size/1024).toFixed(0)} KB, GIF ${(fs.statSync(outGif).size/1024).toFixed(0)} KB`);
 }
+
+// Render 5-clip overview contact sheet to verify all 5 are visually distinct
+execFileSync(FFMPEG, [
+  '-y',
+  '-i', path.join(framesDir, 'frame_0100.png'),
+  '-i', path.join(framesDir, 'frame_0185.png'),
+  '-i', path.join(framesDir, 'frame_0285.png'),
+  '-i', path.join(framesDir, 'frame_0385.png'),
+  '-i', path.join(framesDir, 'frame_0485.png'),
+  '-filter_complex', '[0:v][1:v][2:v][3:v][4:v]xstack=inputs=5:layout=0_0|w0_0|w0+w1_0|0_h0|w0_h0,scale=1600:-1',
+  '-frames:v', '1', '-update', '1',
+  '/Users/lewistham/work/unbrowse-papers/notes/x-article-2026-11-03-earn/images/_distinct_sheet.png'
+], { stdio: 'ignore' });
 
 fs.rmSync(framesDir, { recursive: true, force: true });
