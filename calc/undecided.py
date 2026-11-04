@@ -100,8 +100,7 @@ def sweep_one(q: Question, P: Params, key: str, spec: list, base: tuple | None) 
         return None
     pts = _points(P, key, spec)
     vals = [(x, evaluate(q, P.with_({key: x}))) for x in pts]
-    out = {"key": key, "flips": [], "range": (spec[1], spec[2]) if len(spec) == 3 and not isinstance(P[key], (bool, str))
-           else tuple(spec[1:]), "errors": sum(1 for _, e in vals if e is None)}
+    out = {"key": key, "flips": [], "range": tuple(spec[1:]), "errors": sum(1 for _, e in vals if e is None)}
     b0 = side(base)
     if isinstance(P[key], (bool, str)):
         for x, e in vals:

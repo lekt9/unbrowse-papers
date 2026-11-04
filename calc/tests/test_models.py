@@ -142,10 +142,6 @@ class Bounty(unittest.TestCase):
         self.assertEqual((bounty_window(5, "silence"), bounty_window(5, "decline"), bounty_window(5, "verify")), (5, 0, 0))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Proposals27Oct(unittest.TestCase):
     """H1, H2, B1 (27 Oct 2026 proposals on Draft 58)."""
 
@@ -197,3 +193,7 @@ class Proposals27Oct(unittest.TestCase):
         w = capacity_path(crash, 2.0, "whole")
         self.assertGreater(w["lost_usd"], 0.0)
         self.assertEqual(capacity_path(price_path("pump"), 2.0, "whole")["lost_usd"], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

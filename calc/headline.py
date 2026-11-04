@@ -191,10 +191,7 @@ def pledge_path(path: Sequence[float], mode: str, quote: str, k: float, floor_us
     contributors reprice to the price `reprice_days` ago) or 'usd_quoted' (buyer pays a
     dollar price, auto-swapped, so the UNB per fee moves at once)."""
     hist = [(c0_usd_day / p0, p0)] * window
-    if mode == "usd_anchored":
-        s = max(floor_usd, k * c0_usd_day * window) / p0
-    else:
-        s = max(floor_usd / p0, k * c0_usd_day * window / p0)
+    s = max(floor_usd, k * c0_usd_day * window) / p0          # both modes start from the same stake
     out = {"liquid_usd": [], "ratio": [], "locked_unb": [], "short_days": 0, "released_unb": 0.0}
     for t in range(len(path)):
         p = p0 * path[t]
@@ -701,7 +698,7 @@ def flywheel_path(P: Params, fault: bool = True, security: bool = True) -> dict[
     return out
 
 
-def fw_summary(path: Sequence[float], margin: float, after: int = 12) -> dict:
+def fw_summary(path: Mapping[str, Sequence[float]], margin: float, after: int = 12) -> dict:
     """Lowest CoC/PfC, its month, first and last month below the margin (-1 if never)."""
     r = path["ratio"]
     lo = min(range(len(r)), key=lambda i: r[i])

@@ -33,10 +33,6 @@ MODEL = ("Each month: published sites draw new agents through discovery (AI assi
          "toward the agent market, breakage and the indexable web.")
 
 
-def _path(P):
-    return network_path(P.with_({"map.growth": "network"}))
-
-
 def _fmt_td(x):
     return "no growth" if math.isinf(x) else f"{x:.1f}"
 
@@ -68,7 +64,7 @@ def _g1_margin(P):
           source="Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker-Van Alstyne 2005; "
                  "Briscoe-Odlyzko-Tilly 2006; comparables in calc/growth.py")
 def two_sided_growth(P: Params) -> Result:
-    p = _path(P)
+    p = network_path(P)
     R = p["routes"]
     td = doubling_months(R, 12, 36)
     loop = loop_doubling(P)
@@ -76,7 +72,7 @@ def two_sided_growth(P: Params) -> Result:
     dau, dlo, dhi, ndays = dau_fit()
     c_need = churn_for_doubling(P)
     pc = comparable_scenario(P)
-    rc = _path(pc)["routes"]
+    rc = network_path(pc)["routes"]
     peak = max(range(len(R)), key=lambda t: R[t])
     # comparables
     rows_c = [(n, f"{e:.1f}", f"{l:.1f}", s) for n, e, l, s in comparable_rows()]
@@ -85,7 +81,7 @@ def two_sided_growth(P: Params) -> Result:
     # paths
     rows_p = []
     for lab, q in (("measured couplings", P), (f"comparable rate (churn {pc['growth.churn_month']:.2f})", pc)):
-        pp = _path(q)
+        pp = network_path(q)
         for t in (0, 6, 12, 24, 36, 48, 60, 120, 240, LIMIT - 1):
             rows_p.append((lab, t, num(pp["routes"][t] / P["map.routes_per_site"]), num(pp["routes"][t]),
                            num(pp["agents"][t]), usd(pp["paid"][t]), pct(pp["coverage"][t], 1), num(pp["shared"][t]),
@@ -107,7 +103,7 @@ def two_sided_growth(P: Params) -> Result:
                    ("churn 0.20, breakage 1%, market 10M", {"growth.churn_month": 0.2, "flywheel.route_decay": 0.01,
                                                            "flywheel.agent_market": 10_000_000})):
         q = P.with_(d)
-        rr = _path(q)["routes"]
+        rr = network_path(q)["routes"]
         rows_s.append((lab, _fmt_td(loop_doubling(q)), _fmt_td(doubling_months(rr, 12, 36)), num(rr[60]),
                        num(max(rr)), num(rr[-1]), pct(rr[-1] / (q["map.ceiling_sites"] * q["map.routes_per_site"]), 3)))
     for mid in (24, 120, 600):
@@ -190,7 +186,7 @@ def per_seat_fee_growth(P: Params) -> Result:
     n = P["seats.holders"]
     tabs, worst = [], {}
     for lab, q in (("measured couplings", P), (f"comparable rate (churn {pc['growth.churn_month']:.2f})", pc)):
-        pp = _path(q)
+        pp = network_path(q)
         for regime in REGIMES:
             fee = seat_fee(q, regime) if q["seats.fee_rule"] == "least" else 0.0
             per = (fee + q["gas.write_usd"]) if q["seats.fee_rule"] == "least" else 0.0
@@ -213,7 +209,7 @@ def per_seat_fee_growth(P: Params) -> Result:
     none_w = {r: min(ring_attack(pn, t, r)["ratio"] for t in _g2_points()) for r in REGIMES}
     m = min(worst.values())
     M = P["pos.coc_pfc_margin"]
-    p60, pcp = _path(P), _path(pc)
+    p60, pcp = network_path(P), network_path(pc)
 
     def bill(q, pp, regime, t=60):
         per = seat_fee(q, regime) + q["gas.write_usd"]

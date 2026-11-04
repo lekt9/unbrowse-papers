@@ -84,7 +84,7 @@ COMPARABLE_RANGE = (min(EARLY), max(EARLY))
 
 def path_doubling(P, a=12, b=36):
     """Doubling time of the network path's routes between months a and b."""
-    return doubling_months(network_path(P.with_({"map.growth": "network"}))["routes"], a, b)
+    return doubling_months(network_path(P)["routes"], a, b)
 
 
 def churn_for_doubling(P, target=None, a=12, b=36):
