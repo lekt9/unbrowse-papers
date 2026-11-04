@@ -1,14 +1,27 @@
 import os
+import pathlib
 import unittest
 
 from _path import ROOT
 from calc import legacy, market51
 
 
+FIXTURES = pathlib.Path(__file__).resolve().parent / "fixtures"
+
+
 class RedTeam(unittest.TestCase):
     def test_S1_to_S8_identical(self):
-        old = [l for l in (ROOT / "archive/sim/redteam_sim.out").read_text().strip().splitlines() if "cargo/env" not in l]
+        # fixtures/redteam_sim.out is a copy of archive/sim/redteam_sim.out (less any ". cargo/env" shell noise), kept
+        # here so the test does not depend on the frozen archive's layout; the next test checks the copy is faithful
+        old = (FIXTURES / "redteam_sim.out").read_text().strip().splitlines()
         self.assertEqual(legacy.render().strip().splitlines(), old)
+
+    def test_fixture_matches_the_archived_run(self):
+        archived = ROOT / "archive/sim/redteam_sim.out"
+        if not archived.exists():
+            self.skipTest("archive/ not checked out")
+        lines = [l for l in archived.read_text().strip().splitlines() if "cargo/env" not in l]
+        self.assertEqual((FIXTURES / "redteam_sim.out").read_text().strip().splitlines(), lines)
 
 
 class Market(unittest.TestCase):

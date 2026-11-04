@@ -1,9 +1,11 @@
+import math
 import pathlib
 import subprocess
 import sys
 import unittest
 
 from _path import ROOT
+from pinned import PINNED
 from calc import questions
 from calc.params import ParamError, load, parse_set
 from calc.questions import load_all
@@ -16,19 +18,38 @@ class Questions(unittest.TestCase):
         need = {"Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13", "Q14",
                 "X1", "X2", "X3", "X4", "F1", "F2", "F3", "F4", "F5", "F6", "R1", "H1", "H2", "B1", "D1"}
         self.assertTrue(need <= set(R))
-        for qid, q in R.items():
-            if q.slow:
-                continue
-            r = q.fn(P)
+        fast = [qid for qid, q in R.items() if not q.slow]
+        self.assertEqual(sorted(fast), sorted(PINNED))           # a new question gets a pinned row
+        for qid in fast:
+            r = R[qid].fn(P)
             self.assertTrue(r.answer and r.verdict, qid)
             self.assertTrue(r.verdict.split()[0] in ("holds", "breaks", "depends"), (qid, r.verdict))
             self.assertNotIn("\u2014", r.answer, qid)          # no em dashes
+            metric, verdict = PINNED[qid]
+            self.assertEqual(r.verdict, verdict, qid)
+            if math.isnan(metric):
+                self.assertTrue(math.isnan(r.metric), qid)
+            elif math.isinf(metric):
+                self.assertEqual(r.metric, metric, qid)
+            else:
+                self.assertAlmostEqual(r.metric, metric, delta=1e-9 * max(1.0, abs(metric)), msg=qid)
 
     def test_overrides_change_answers(self):
         P, R = load(), load_all()
         a = R["Q5"].fn(P).metric
         b = R["Q5"].fn(P.with_({"seats.seat_bond_usd": 50.0})).metric
         self.assertGreater(b, a)
+
+    def test_metrics_move_the_way_the_model_says(self):
+        P, R = load(), load_all()
+        m = lambda qid, **kw: R[qid].fn(P.with_({k.replace("__", "."): v for k, v in kw.items()})).metric
+        # Q6: a higher fee pays gas on more routes; Q8: a wider OTC spread makes reading keys cost the attacker more
+        self.assertGreater(m("Q6", fees__fee_usd=0.05), m("Q6"))
+        self.assertGreater(m("Q8", pos__otc_spread=0.2), m("Q8"))
+        # Q9: more honest seat stake covers more of the stake the map needs
+        self.assertGreater(m("Q9", pos__honest_stake_usd=500_000.0), m("Q9"))
+        # S5: a lower failure cap leaves the copier paying a larger share of what the bodies cost
+        self.assertGreater(m("S5", refund__max_fail_rate=0.05), m("S5"))
 
     def test_every_question_module_is_listed(self):
         here = pathlib.Path(questions.__file__).parent
