@@ -88,10 +88,11 @@ def run_all(P: Params, fast: bool = False) -> tuple[dict[str, Question], dict[st
 def git_sha() -> str:
     """Short hash of the checked-out commit, or "unknown" outside a git checkout."""
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=CALC_DIR, capture_output=True,
-                              text=True, timeout=30).stdout.strip()
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=CALC_DIR, capture_output=True, text=True,
+                           timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return "unknown"
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else "unknown"
 
 
 def header(fast: bool) -> list[str]:

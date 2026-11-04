@@ -55,7 +55,7 @@ def run_all(P, fast: bool, sweep: bool) -> str:
     """`calc all`: answer every question, run the UNDECIDED pass, write REPORT.md and INPUTS.md; returns the summary."""
     R, res = report.run_all(P, fast)
     und = undecided.run(P) if sweep else {}
-    ipath = inputs.write(P, und or None, R)
+    ipath = inputs.write(P, und or None)
     path = report.write_report(P, R, res, und, fast)
     bad = sum(1 for x in res.values() if x.verdict.startswith("breaks"))
     good = sum(1 for x in res.values() if x.verdict == "holds")
