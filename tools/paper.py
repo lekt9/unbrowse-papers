@@ -28,17 +28,19 @@ FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:it
 
 
 def build(src):
+    """Fill `src` from protocol/params.toml and write build/<name>.md and build/<name>.html next to it."""
     P = protocol.load()
     used = set()
-    md = protocol.fill(P, open(src).read(), used)
+    md = protocol.fill(P, protocol.read(src), used)
     out = os.path.join(os.path.dirname(src), "build")
     os.makedirs(out, exist_ok=True)
     name = os.path.splitext(os.path.basename(src))[0]
-    open(os.path.join(out, name + ".md"), "w").write(md)
+    with open(os.path.join(out, name + ".md"), "w", encoding="utf-8") as fh:
+        fh.write(md)
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc", "attr_list", "sane_lists"])
     title = re.search(r"^# (.+)$", md, re.M)
-    css = open(os.path.join(REPO, "papers", "paper.css")).read()
-    with open(os.path.join(out, name + ".html"), "w") as fh:
+    css = protocol.read(os.path.join(REPO, "papers", "paper.css"))
+    with open(os.path.join(out, name + ".html"), "w", encoding="utf-8") as fh:
         fh.write(f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>"
                  f"{html.escape(title.group(1) if title else name)}</title>{FONTS}<style>{css}</style></head>"
                  f"<body><main>{body}</main></body></html>\n")

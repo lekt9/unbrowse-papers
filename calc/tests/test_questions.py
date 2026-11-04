@@ -7,6 +7,8 @@ import unittest
 from _path import ROOT
 from pinned import PINNED
 from calc import questions
+from calc.questions import (accelerate, analysis, bounty, chat, economy, flywheel, growth, map, market,  # noqa: F401
+                            new, past, pos, proposals, psych, redteam, ring, scurve, stakebid)
 from calc.params import ParamError, load, parse_set
 from calc.questions import load_all
 from calc.registry import GROUPS, question
@@ -50,6 +52,21 @@ class Questions(unittest.TestCase):
         self.assertGreater(m("Q9", pos__honest_stake_usd=500_000.0), m("Q9"))
         # S5: a lower failure cap leaves the copier paying a larger share of what the bodies cost
         self.assertGreater(m("S5", refund__max_fail_rate=0.05), m("S5"))
+
+    def test_each_module_owns_its_questions(self):
+        mods = {"map": map, "ring": ring, "growth": growth, "chat": chat, "redteam": redteam, "market": market,
+                "past": past, "new": new, "pos": pos, "analysis": analysis, "flywheel": flywheel,
+                "proposals": proposals, "bounty": bounty, "economy": economy, "stakebid": stakebid, "psych": psych,
+                "scurve": scurve, "accelerate": accelerate}
+        self.assertEqual(set(mods), set(questions.MODULES))
+        owner = {qid: q.fn.__module__.rsplit(".", 1)[1] for qid, q in load_all().items()}
+        self.assertEqual(owner["Q5"], "chat")
+        self.assertEqual(owner["E4"], "market")
+        self.assertEqual(owner["P4"], "past")
+        self.assertEqual(owner["X1"], "analysis")
+        self.assertEqual(owner["D1"], "bounty")
+        for name, mod in mods.items():
+            self.assertTrue(any(o == name for o in owner.values()), name)    # every module registers something
 
     def test_every_question_module_is_listed(self):
         here = pathlib.Path(questions.__file__).parent
