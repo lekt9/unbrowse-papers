@@ -71,8 +71,12 @@ class Audit(unittest.TestCase):
         # the 27 Oct proposals (H1, H2, B1) added 11 (holding.*, capacity.*); spec §65 (29 Oct) added 2
         # (supply.unbrowse_tge_share, supply.builders_share); spec §66 (29 Oct) removed 1 (a zero-valued share
         # for the old token's holders, which was in the 155); spec §68 (29 Oct) removed 2 (supply.unbrowse_tge_share,
-        # supply.builders_share) and added 1 (supply.team_launch_buy_share); spec §80 (2 Nov) added 5 (bounty.*, read by D1)
-        self.assertEqual(sum(after.values()) - sum(before.values()), 37 - len(inputs.REMOVED))
+        # supply.builders_share) and added 1 (supply.team_launch_buy_share); spec §80 (2 Nov) added 5 (bounty.*, read by D1);
+        # the current economy (4 Nov, V1-V10) added 29 (economy.*); the stake-bidding proposal (V11-V13) added 9 (bid.*);
+        # behaviour (V14-V15) added 21 (psych.*) and economy.max_trade_share; the entry fee (V16) added 2 (bid.fee_*);
+        # route shares (V17) added 2 (bid.share_*); the S-curve (V18) added 6 (scurve.*);
+        # acceleration (V19) added 4 (accel.*)
+        self.assertEqual(sum(after.values()) - sum(before.values()), 111 - len(inputs.REMOVED))
         self.assertEqual(sum(after.values()), len(load()))
         self.assertIn("## Count per class", inputs.render(load()))
 

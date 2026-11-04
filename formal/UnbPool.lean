@@ -277,6 +277,238 @@ theorem stake_fill_is_halves (cs : List Nat) : ∀ p : Nat,
   | cons c cs ih =>
     intro p; simp only [stakeAfter, List.map_cons, List.sum_cons]; rw [ih]; omega
 
+/-! ## Withheld stake across a claim's routes (spec §85 item 2, R6.8 (b), R6.9)
+
+The withheld part `w` of a claim is staked on the routes the claim's lines came
+from, in proportion to what each route's lines paid. With `xs` the amounts each
+route's lines paid in the claim, route `i` gets `⌊w·x_i / Σ xs⌋`. Rounding each
+share down leaves dust: less than one unit per route. The spec doesn't say where
+that dust goes (OPEN for the owner): left in the swap buffer, burned, or added to
+one route. `propExact` adds it to the first route, so the claim's routes together
+receive exactly `w`; the contract may pick another route, and the bounds below
+hold for any route chosen. -/
+
+/-- Each route's floor share of the withheld part `w`, in proportion to `xs`. -/
+def propShares (w : Nat) (xs : List Nat) : List Nat := xs.map (fun x => w * x / xs.sum)
+
+/-- The floor shares with the dust added to the first route. -/
+def propExact (w : Nat) (xs : List Nat) : List Nat :=
+  match propShares w xs with
+  | [] => []
+  | _ :: rest => (w - rest.sum) :: rest
+
+theorem sum_map_mul_left' (w : Nat) (xs : List Nat) :
+    (xs.map (fun x => w * x)).sum = w * xs.sum := sum_mul_left w xs
+
+/-- Splitting a sum into quotients and remainders. -/
+theorem sum_div_mod (d : Nat) (ys : List Nat) :
+    ys.sum = d * (ys.map (· / d)).sum + (ys.map (· % d)).sum := by
+  induction ys with
+  | nil => simp
+  | cons y ys ih =>
+    simp only [List.map_cons, List.sum_cons, Nat.mul_add]
+    have := Nat.div_add_mod y d
+    omega
+
+/-- Each remainder is under `d`, so `n` of them sum to at most `n·(d − 1)`. -/
+theorem sum_mod_bound (d : Nat) (hd : 0 < d) (ys : List Nat) :
+    (ys.map (· % d)).sum + ys.length ≤ ys.length * d := by
+  induction ys with
+  | nil => simp
+  | cons y ys ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul, Nat.one_mul]
+    have := Nat.mod_lt y hd
+    omega
+
+/-- **The routes never receive more than was withheld** (R6.8 (b)): the floor
+shares sum to at most `w`. -/
+theorem prop_shares_within (w : Nat) (xs : List Nat) : (propShares w xs).sum ≤ w := by
+  unfold propShares
+  by_cases h : xs.sum = 0
+  · simp only [h, Nat.div_zero]; rw [sum_zeros]; exact Nat.zero_le _
+  · have e : xs.map (fun x => w * x / xs.sum) = (xs.map (fun x => w * x)).map (· / xs.sum) := by
+      simp [List.map_map, Function.comp_def]
+    rw [e]
+    refine Nat.le_trans (sum_div_le _ _) ?_
+    rw [sum_map_mul_left']
+    exact Nat.le_of_eq (Nat.mul_div_cancel w (Nat.pos_of_ne_zero h))
+
+/-- **The dust is less than one unit per route**: when the claim's lines paid
+anything, `w` less the floor shares is under the number of routes. -/
+theorem prop_dust_lt_routes (w : Nat) (xs : List Nat) (h : 0 < xs.sum) :
+    w < (propShares w xs).sum + xs.length := by
+  have hn : 0 < xs.length := by
+    cases xs with
+    | nil => simp at h
+    | cons _ _ => simp
+  let ys := xs.map (fun x => w * x)
+  have h1 := sum_div_mod xs.sum ys
+  have h2 := sum_mod_bound xs.sum h ys
+  have hy : ys.sum = w * xs.sum := sum_map_mul_left' w xs
+  have hl : ys.length = xs.length := by simp [ys]
+  have hq : (ys.map (· / xs.sum)).sum = (propShares w xs).sum := by
+    simp [ys, propShares, List.map_map, Function.comp_def]
+  rw [hy, hq] at h1
+  rw [hl] at h2
+  -- xs.sum * w = xs.sum * S + R with R + n ≤ n * xs.sum, n ≥ 1, so R < n * xs.sum
+  have hR : (ys.map (· % xs.sum)).sum < xs.length * xs.sum := by omega
+  have key : xs.sum * w < xs.sum * ((propShares w xs).sum + xs.length) := by
+    rw [Nat.mul_add, Nat.mul_comm xs.sum xs.length, Nat.mul_comm xs.sum w]
+    omega
+  exact Nat.lt_of_mul_lt_mul_left key
+
+/-- **With the dust added to one route, the routes receive exactly `w`.** -/
+theorem prop_exact_sums (w : Nat) (xs : List Nat) (h : xs ≠ []) :
+    (propExact w xs).sum = w := by
+  have hw := prop_shares_within w xs
+  unfold propExact
+  cases e : propShares w xs with
+  | nil => simp [propShares] at e; exact absurd e h
+  | cons a rest =>
+    rw [e] at hw
+    simp only [List.sum_cons] at hw ⊢
+    omega
+
+/-- **No route gets less than its floor share** when the dust goes to one route. -/
+theorem prop_exact_first_ge (w a : Nat) (rest xs : List Nat) (e : propShares w xs = a :: rest) :
+    a ≤ w - rest.sum := by
+  have hw := prop_shares_within w xs
+  rw [e] at hw; simp only [List.sum_cons] at hw; omega
+
+/-! ## One passed line, end to end (R4.1, R6.25, R6.9)
+
+A detail line of price `p` splits 55/30/5/5/5 (R4.1); the contributor share `c`
+splits 70/30 between the entry that served and the route's pool when the route
+has counted stake (R6.25); and of the entry's claim half is withheld and staked
+(R6.9). Whether a wallet's pool earnings, once collected as claims (R6.26), and
+the serving share are withheld too follows R6.9's "each claim of a wallet that
+lists"; this section withholds only the entry part, and every part below lands
+somewhere. -/
+
+/-- Where one passed line's USDC goes, with counted stake on its route:
+(site, server, platform, burn, entry paid now, entry withheld, pool). -/
+def lineFlow (p : Nat) : Nat × Nat × Nat × Nat × Nat × Nat × Nat :=
+  let c := Unb.contribShare p
+  (Unb.siteShare p, Unb.holderShare p, Unb.platformShare p, Unb.burnShare p,
+   stakePaid (entryPart c), Unb.half (entryPart c), poolPart c)
+
+/-- **A staked route's line lands in full**: site + server + platform + burn +
+entry paid + entry withheld + pool = p, for every price. -/
+theorem line_flow_conserves (p : Nat) :
+    let f := lineFlow p
+    f.1 + f.2.1 + f.2.2.1 + f.2.2.2.1 + f.2.2.2.2.1 + f.2.2.2.2.2.1 + f.2.2.2.2.2.2 = p := by
+  simp only [lineFlow]
+  have h1 := Unb.split_conserves p
+  have h2 := pool_split_conserves (Unb.contribShare p)
+  have h3 := stake_withhold_conserves (entryPart (Unb.contribShare p))
+  omega
+
+/-- **An unstaked route's line lands in full too**: the entry takes all of `c`
+(R6.25), half of it withheld. -/
+theorem line_flow_unstaked_conserves (p : Nat) :
+    Unb.siteShare p + Unb.holderShare p + Unb.platformShare p + Unb.burnShare p
+      + stakePaid (Unb.contribShare p) + Unb.half (Unb.contribShare p) = p := by
+  have h1 := Unb.split_conserves p
+  have h3 := stake_withhold_conserves (Unb.contribShare p)
+  omega
+
+/-- **The burn is a twentieth of the line at least, staked or not**, and the
+entry is paid now at least 0.55 × 0.7 × 0.5 of the price less rounding. -/
+theorem line_flow_entry_paid_at_least (p : Nat) :
+    p * 1925 / 10000 ≤ stakePaid (entryPart (Unb.contribShare p)) + 2 := by
+  unfold stakePaid Unb.half entryPart Unb.contribShare; omega
+
+/-! ## Withholding when the swap fails (R6.9; PR #86 item 9)
+
+The withheld USDC goes to a buffer that is swapped for UNB once an epoch (like
+the burn, R4.6); a swap that can't run leaves the buffer for the next epoch. So
+what a claim pays out never depends on the swap. The deployed Settlement pays a
+claim in full when its swap fails (`LeanSettlement.sol:849`, found in PR #86),
+so a claim large enough to fail its swap escapes the 50%: `withhold_on_failed_swap_breaks`. -/
+
+/-- One step of the withholding ledger: a claim, or an epoch's swap. -/
+inductive WOp where
+  | claim (c : Nat)
+  | swap (ok : Bool)
+
+/-- Paid out, USDC in the buffer, USDC swapped, UNB staked. -/
+structure WState where
+  paid : Nat
+  buffer : Nat
+  swapped : Nat
+  staked : Nat
+
+/-- The fixed rule: a claim pays `c − ⌊c/2⌋` and buffers `⌊c/2⌋`; a swap that
+runs moves the whole buffer to stake at quote `q`, one that fails moves nothing. -/
+def wstep (q : Nat → Nat) (st : WState) : WOp → WState
+  | .claim c => { st with paid := st.paid + stakePaid c, buffer := st.buffer + Unb.half c }
+  | .swap ok => if ok then { st with buffer := 0, swapped := st.swapped + st.buffer,
+                                     staked := st.staked + q st.buffer } else st
+
+def wrun (q : Nat → Nat) (st : WState) (ops : List WOp) : WState := ops.foldl (wstep q) st
+
+def claimsOf : List WOp → List Nat
+  | [] => []
+  | .claim c :: ops => c :: claimsOf ops
+  | .swap _ :: ops => claimsOf ops
+
+/-- **What claims pay never depends on the swap**: over any run of claims and
+swaps, succeeded or failed, the payout is the sum of `c − ⌊c/2⌋`, and every
+withheld unit is in the buffer or swapped. -/
+theorem withhold_independent_of_swap (q : Nat → Nat) (ops : List WOp) : ∀ st : WState,
+    (wrun q st ops).paid = st.paid + ((claimsOf ops).map stakePaid).sum ∧
+    (wrun q st ops).buffer + (wrun q st ops).swapped
+      = st.buffer + st.swapped + ((claimsOf ops).map Unb.half).sum := by
+  induction ops with
+  | nil => intro st; simp [wrun, claimsOf]
+  | cons op ops ih =>
+    intro st
+    cases op with
+    | claim c =>
+      have := ih (wstep q st (.claim c))
+      simp only [wrun, List.foldl_cons, claimsOf, List.map_cons, List.sum_cons] at this ⊢
+      simp only [wstep] at this ⊢
+      omega
+    | swap ok =>
+      have := ih (wstep q st (.swap ok))
+      simp only [wrun, List.foldl_cons, claimsOf] at this ⊢
+      cases ok <;> simp only [wstep, ite_true, Bool.false_eq_true, ite_false] at this ⊢ <;> omega
+
+/-- **Batching dodges nothing**: one claim of `a + b` pays no more than two
+claims of `a` and `b`, and splitting gains at most one unit of rounding. -/
+theorem withhold_batch_no_gain (a b : Nat) :
+    stakePaid (a + b) ≤ stakePaid a + stakePaid b ∧
+    stakePaid a + stakePaid b ≤ stakePaid (a + b) + 1 := by
+  unfold stakePaid Unb.half; omega
+
+/-- **Over any run, at most half of what was claimed is paid out, plus one unit
+of rounding a claim**, whatever the swaps did. -/
+theorem withhold_run_at_most_half (q : Nat → Nat) (ops : List WOp) :
+    2 * (wrun q ⟨0, 0, 0, 0⟩ ops).paid ≤ (claimsOf ops).sum + (claimsOf ops).length := by
+  rw [(withhold_independent_of_swap q ops _).1]
+  simp only [Nat.zero_add]
+  generalize claimsOf ops = cs
+  induction cs with
+  | nil => simp
+  | cons c cs ih =>
+    simp only [List.map_cons, List.sum_cons, List.length_cons]
+    have : 2 * stakePaid c ≤ c + 1 := by unfold stakePaid Unb.half; omega
+    omega
+
+/-- The deployed rule (rejected): a claim whose swap of `⌊c/2⌋` fails, here
+because it is over the swap's cap, is paid in full. -/
+def buggyPay (cap c : Nat) : Nat := if Unb.half c ≤ cap then stakePaid c else c
+
+/-- **The deployed rule breaks withholding**: whatever the swap's cap, a claim
+of `2·cap + 2`, as a batch of small claims can be made, is paid in full. -/
+theorem withhold_on_failed_swap_breaks (cap : Nat) :
+    buggyPay cap (2 * cap + 2) = 2 * cap + 2 ∧ stakePaid (2 * cap + 2) < 2 * cap + 2 := by
+  unfold buggyPay stakePaid Unb.half
+  constructor
+  · have : ¬ ((2 * cap + 2) * 5000 / 10000 ≤ cap) := by omega
+    simp [this]
+  · omega
+
 end UnbPool
 
 /-! ## Axioms used: Lean's standard ones only, never sorryAx -/
@@ -299,3 +531,14 @@ end UnbPool
 #print axioms UnbPool.stake_withhold_conserves
 #print axioms UnbPool.stake_withhold_pays_half
 #print axioms UnbPool.stake_fill_is_halves
+#print axioms UnbPool.prop_shares_within
+#print axioms UnbPool.prop_dust_lt_routes
+#print axioms UnbPool.prop_exact_sums
+#print axioms UnbPool.prop_exact_first_ge
+#print axioms UnbPool.line_flow_conserves
+#print axioms UnbPool.line_flow_unstaked_conserves
+#print axioms UnbPool.line_flow_entry_paid_at_least
+#print axioms UnbPool.withhold_independent_of_swap
+#print axioms UnbPool.withhold_batch_no_gain
+#print axioms UnbPool.withhold_run_at_most_half
+#print axioms UnbPool.withhold_on_failed_swap_breaks

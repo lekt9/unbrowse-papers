@@ -2,7 +2,7 @@
 
 > **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
-Generated 2026-11-02 from commit b552685 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-11-04 from commit 7ff7c35 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -10,7 +10,7 @@ Status comes from the UNDECIDED pass (calc/undecided.py): every input in params.
 
 Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's 512 registry hosts (month 0 only; the API's 641-643 counts tools) toward the indexable web (`map.ceiling_sites`, Netcraft active sites July 2026, swept from Common Crawl's 33.9M registered domains to Netcraft's 1.49B hostnames) by the two-sided growth model fitted to prod telemetry (G1: published sites draw agents, agents' learns and paid calls add routes, routes break), or along the old logistic curve (M1). Every map-dependent question reports months 0, 6, 12, 24, 36, 48, 60 and the ceiling. The per-seat fee (`seats.fee_rule` = least, a proposal) is in R2, G2 and F1-F6. Map value = R(t) x measured rebuild cost per route, shown in both regimes: scripted engine $0.00017 (Fargate; $0.0010 at Browserbase's price) and model-driven $0.126 (sim/rebuild-2026-10-26 in the proof run, spec §39). The S1-S8 and E1-E9 reproductions keep the red team's fixed 2,000 routes by design so they stay byte-identical to the archived runs; the re-run questions use R(t).
 
-18 FIRM breaks, 2 FIRM depends, 16 FIRM holds, 30 UNDECIDED of 66 questions swept.
+17 FIRM breaks, 2 FIRM depends, 20 FIRM holds, 38 UNDECIDED of 77 questions swept.
 
 | id | question | verdict at defaults | status | settle first |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | P7 | Mapper economics: fetches a route needs to cover its upkeep | breaks | FIRM breaks |  |
 | P8 | Settlement sim (22 Oct): customer cost after a 5x pump; earner pay after -80% | holds | FIRM holds |  |
 | P9 | Escrow nobody claims: how much sits there? | depends on the unclaimed-escrow rule (open) | UNDECIDED | measure `market.site_claim_rate` |
-| P10 | Token research trigger: when would $25k/month from 25 outside payers arrive? | breaks | FIRM breaks |  |
+| P10 | Token research trigger: when would $25k/month from 25 outside payers arrive? | breaks | UNDECIDED | measure `demand.start_usd_month` |
 | P11 | Partner allocation (0.5% of supply) value | holds | FIRM holds |  |
 | P12 | Knob sweeps and price-path sims of 22-24 Oct | depends on porting formal/knobs (not done) | FIRM depends |  |
 | N1 | Self-paid records satisfy every 'record' boundary | breaks | FIRM breaks |  |
@@ -81,6 +81,25 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | H2 | Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company | holds | FIRM holds |  |
 | B1 | Proposal 2: capacity scaled by the bond's current dollar value | breaks | FIRM breaks |  |
 | D1 | Bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't? | holds | FIRM holds |  |
+| V1 | Where one paid line goes, end to end | holds | FIRM holds |  |
+| V2 | Does verifying pay? Pool yield on staked UNB | holds | FIRM holds |  |
+| V3 | UNB demand from use: buys against sells | holds | UNDECIDED | measure `economy.start_usd_month` |
+| V4 | Does the burn batch cap bind? | holds | UNDECIDED | measure `economy.demand_mode` |
+| V5 | Dormant stake under spec §91: who earns a route's pool | depends on the §91 decision: 15.4% of pools to dormant stake by month 24 | UNDECIDED | measure `economy.dormant_share_month` |
+| V6 | Self-paid checks and wash use under stake-only bonds | holds | FIRM holds |  |
+| V7 | Company revenue against $15k a month | breaks | UNDECIDED | measure `economy.price0_usd` |
+| V8 | Unlock pressure at months 3 and 6 | breaks | UNDECIDED | measure `economy.liquidity_share` |
+| V9 | Which loops drive the economy: cut each link and see | depends on demand growth and pool depth: the flywheels run on paid use, not on price | UNDECIDED | measure `economy.price0_usd` |
+| V10 | Bounty stakes: what each side holds after a release | holds | FIRM holds |  |
+| V11 | Bidding for stake: earlier stakers earn more, at what cost to later verification? | depends on pairing with the §91 lapse: without it, early multipliers cost later verifiers | not swept (slow) |  |
+| V12 | Sniping a new route: does an early multiplier pay a wallet that stakes and never uses it? | breaks without the §91 lapse; with it, an early multiplier still needs a listing window | not swept (slow) |  |
+| V13 | A Graph-style curve: are early exits paid from later deposits? | breaks and is rejected as a design; the ladder and vintage rules return stake at par | not swept (slow) |  |
+| V16 | Earlier stake earns because entry is cheaper: a rising entry fee instead of a multiplier | depends on where the fee goes: burned works but halves backing; paid to incumbents breaks | not swept (slow) |  |
+| V17 | Staking is bidding: a share price for each route, bought up | depends on the trade-off: a working market that pays builders upfront, at the cost of later verifiers and sniping | not swept (slow) |  |
+| V14 | Psychology and FOMO: which conclusions survive real behaviour? | depends on behaviour inputs: the token's path does, paid use mostly does not | not swept (slow) |  |
+| V15 | Defaults: does turning auto-staking on by default change who verifies? | depends on the opt-in rate (unmeasured): 2.4x the verifying nodes, 1.00x the stake | not swept (slow) |  |
+| V18 | Optimising for the S-curve: paying the early primary indexer without costing growth | holds for the usage rule on earned stake: early indexers paid, growth kept, snipers not paid | not swept (slow) |  |
+| V19 | Accelerating adoption: which levers pull the S-curve forward, and what each costs in security | holds with loops + steps + depth reaching $100k a month in month 28 | UNDECIDED | measure `growth.discovery_elasticity` |
 
 ## Missed-anything pass
 
@@ -183,6 +202,7 @@ Found by sweeping split x fee x pool depth (48 combinations) over every fast que
 | Q13 Slow accumulation and dump-then-stake against pos_seats | breaks | 32 of 48 | pool.depth_usd | fees.split=55/30/5/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | X1 Exit loss, not purchase cost, as the seat KPI | breaks | 16 of 48 | pool.depth_usd | fees.split=55/30/5/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 | H2 Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company | holds | 24 of 48 | fees.split | fees.split=60/30/10, fees.fee_usd=0.0001, pool.depth_usd=10000 |
+| V19 Accelerating adoption: which levers pull the S-curve forward, and what each costs in security | holds | 24 of 48 | fees.fee_usd | fees.split=55/30/5/5/5, fees.fee_usd=0.0001, pool.depth_usd=10000 |
 
 ### (d) Paper claims the calculator contradicts or confirms
 
@@ -205,6 +225,758 @@ Found by sweeping split x fee x pool depth (48 combinations) over every fast que
 | §12 Table 14 vs a stake-weighted seat rule | "treasury 30%, reserve 10%" | Under Draft 51 supply any one insider block outweighs $50,000 of public stake (50M UNB): at month 24 the company's blocks (vested treasury, reserve, LP) hold 3 of 5 on 99.0% of routes; even at month 0 the reserve and LP alone take 94.2%. | Q11 | needs an insider-eligibility ban before any stake-weighted seat |
 | Memory 26 Oct (Lewis): the token flywheel populates the map (not in the paper) | "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake" | holds; holds. | F1-F6 | true for the map, false for security early: earned stake trails the map for years and the middle depends on momentum |
 | Memory 26 Oct agreed direction (not yet in the paper) | "bought, locked UNB for key-share seats" | 200 seats at $10.00 cost $2,604 bought in one day from a $10k pool, $2,084 spread over 12 months (a dollar-pegged bond needs fewer UNB as the price rises), and an attack nobody proves costs $961.68 once the bond is sold back. | Q5, N3 | would not reach the $10k target at launch depth |
+
+## The current economy (spec §68 to §91): line flow, pool yield, UNB demand, the burn cap, dormant stake, wash use, company revenue, unlocks, loops and bounties, V1-V10; bidding for stake (proposed), V11-V13 (calc/ECONOMY.md)
+
+### V1. Where one paid line goes, end to end
+
+**Question.** For a passed detail line, where does each unit go once the line split (R4.1), the entry / pool split (R6.25), the pool (R6.26) and withholding (R6.9) have all run, and does it add up for every price?
+
+**Assumptions.**
+- prices 1 to 2,000 and 9,000 to 11,000 smallest units; the builder's share of its route's stake 0, 0.5 and 1
+
+**Metric.** lines in 4,000 prices whose parts differ from the price. **Pass threshold:** = 0.
+
+**Result.** Every unit lands somewhere: 0 mismatches over 4,000 prices and every stake case. On a route whose builder holds all the stake and serves its own entry, a $0.01 line pays the builder 30.0% in USDC now and stakes 30.0% as UNB bought from the pool; 30% goes to the site's escrow, 5% to the platform and 5% to the burn. So about 30% of every paid dollar becomes a UNB buy that stays staked, six times the burn. When other wallets verify the route, the 16.5% pool moves to them pro rata, and half of what they collect is withheld too if they also list.
+
+| number | value |
+|---|---|
+| builder now | 30.0% |
+| withheld to stake | 30.0% |
+| burn | 5% |
+
+| a $0.01 line | route with stake, builder holds all of it | builder holds half the stake | no counted stake on the route |
+|---|---|---|---|
+| website escrow | 30.0% | 30.0% | 30.0% |
+| platform | 5.0% | 5.0% | 5.0% |
+| burn | 5.0% | 5.0% | 5.0% |
+| server (other node) | 0.0% | 0.0% | 0.0% |
+| builder paid now | 30.0% | 25.9% | 30.0% |
+| builder withheld -> stake | 30.0% | 25.9% | 30.0% |
+| other stakers' pool | 0.0% | 8.2% | 0.0% |
+
+**Verdict at defaults: holds.**
+
+**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+
+Unmeasured inputs it reads (163 swept): none.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V2. Does verifying pay? Pool yield on staked UNB
+
+**Question.** What USDC yield does stake earn from route pools (R6.26), how does it move as stake, volume and price change, and does it stay above the return a verifier needs?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.demand_mode` = comparables (which demand curve the economy runs on: 'comparables' is the paid-use growth of comparable networks (calc/COMPARABLES.md §9, default), 'calc' is [demand] (flat, then +25% a month, which no comparable sustained past about 12 months))
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
+- `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
+- `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.topup_elasticity` = 0.4 (comparables (calc/COMPARABLES.md §3): stake closes its yield gap in about 2-3 months (ETH: +4.4M ETH in the month after Shapella, CoinDesk/Glassnode May 2023; elasticity of stake to rewards 0.46-1.18, Beccuti et al. arXiv 2503.14385); 1 to 12 months as the range)
+- `economy.unstake_month` = 0.02 (comparables (calc/COMPARABLES.md §8): stake is mostly passive; 3% of ATOM stakers redelegated in H1 2025 (Everstake); 94% of Cardano delegators never changed their first choice (arXiv 2607.11601); base unstaking about 1-3% a month before the yield response)
+- `economy.sell_after_unstake` = 0.6 (comparables (calc/COMPARABLES.md §4): operators with dollar costs sell most liquid rewards: listed BTC miners sold >40% (Mar 2025) to ~70% (Apr 2025) of output, CleanSpark 553 of 568 BTC (Feb 2026); no source for FIL, HNT, GRT operators)
+- `economy.float_sell_elasticity` = 0.05 (assumption: share of outside float sold per month for each 100% rise in price over the last 30 days (holders taking profit))
+- `economy.lister_serves` = 0.8 (assumption: share of the serving share (R4.3) paid to the listing wallet's own nodes, so withheld (R6.9); 'often the contributor')
+- `economy.verifier_lists` = 0.5 (assumption: share of verifiers' pool earnings collected by wallets that also list, so withheld (R6.9 applies to claims of a wallet that lists))
+
+**Metric.** pool APR at month 12 less the hurdle. **Pass threshold:** >= 0.
+
+**Result.** Pool yield is 24.2% at month 12 against a 4% hurdle. The pool is 16.5% of detail fees (30% of the 55% contributor share), paid in USDC to counted stake valued in UNB, so yield = fees x 0.165 x 365 / (stake x price). Three things pull it down: more stake (top-ups come while yield beats the hurdle, which is the balancing loop that holds it near the hurdle), a higher UNB price, and withholding, which keeps adding builder stake whether or not the yield is high. Volume pulls it up. At $1,000 of paid volume a day, $1M of stake earns 6%. Stake follows fees: in steady state the stake's dollar value is about pool fees x 365 / hurdle, so $1,000 a day carries about $1,505,625 of stake at a 4% hurdle.
+
+| number | value |
+|---|---|
+| APR month 12 | 24.2% |
+| hurdle | 4% |
+
+| month | paid that month | staked UNB | price $ | pool APR |
+|---|---|---|---|---|
+| 6 | $299.39 | 3.55M | 0.00008 | 223.9% |
+| 12 | $520.11 | 72.60M | 0.00006 | 24.2% |
+| 24 | $1,248 | 208.75M | 0.00028 | 4.4% |
+| 36 | $3,224 | 258.38M | 0.00061 | 4.3% |
+
+| paid a day | $100k of stake | $1M | $10M |
+|---|---|---|---|
+| $100.00 | 6% | 1% | 0% |
+| $1,000 | 60% | 6% | 1% |
+| $10,000 | 602% | 60% | 6% |
+
+**Verdict at defaults: holds.**
+
+**Status: FIRM holds.** no swept input flips it (22 unmeasured inputs move the number, none the verdict).
+
+Unmeasured inputs it reads (163 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V3. UNB demand from use: buys against sells
+
+**Question.** How much USDC does use turn into UNB buys (withholding, the burn, top-ups), against the sells (unstaked UNB, insider unlocks, holders taking profit), and which way does the pool's price move?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.demand_mode` = comparables (which demand curve the economy runs on: 'comparables' is the paid-use growth of comparable networks (calc/COMPARABLES.md §9, default), 'calc' is [demand] (flat, then +25% a month, which no comparable sustained past about 12 months))
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
+- `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
+- `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.topup_elasticity` = 0.4 (comparables (calc/COMPARABLES.md §3): stake closes its yield gap in about 2-3 months (ETH: +4.4M ETH in the month after Shapella, CoinDesk/Glassnode May 2023; elasticity of stake to rewards 0.46-1.18, Beccuti et al. arXiv 2503.14385); 1 to 12 months as the range)
+- `economy.unstake_month` = 0.02 (comparables (calc/COMPARABLES.md §8): stake is mostly passive; 3% of ATOM stakers redelegated in H1 2025 (Everstake); 94% of Cardano delegators never changed their first choice (arXiv 2607.11601); base unstaking about 1-3% a month before the yield response)
+- `economy.sell_after_unstake` = 0.6 (comparables (calc/COMPARABLES.md §4): operators with dollar costs sell most liquid rewards: listed BTC miners sold >40% (Mar 2025) to ~70% (Apr 2025) of output, CleanSpark 553 of 568 BTC (Feb 2026); no source for FIL, HNT, GRT operators)
+- `economy.float_sell_elasticity` = 0.05 (assumption: share of outside float sold per month for each 100% rise in price over the last 30 days (holders taking profit))
+- `economy.lister_serves` = 0.8 (assumption: share of the serving share (R4.3) paid to the listing wallet's own nodes, so withheld (R6.9); 'often the contributor')
+- `economy.verifier_lists` = 0.5 (assumption: share of verifiers' pool earnings collected by wallets that also list, so withheld (R6.9 applies to claims of a wallet that lists))
+- `economy.insider_sell_month` = 0.05 (comparables (calc/COMPARABLES.md §7): an unattributed estimate puts 5-10% of team unlocks and 15-25% of investor unlocks on exchanges within 30 days (CryptoCalk); Keyrock: team unlocks average about -25% price; the locks (R9.12) bound when, not whether; the team intends to buy up to 7% (R9.4a), not modelled)
+- `economy.trade_tax_mode` = pool_fee (spec §68.2 item 6 proposes a 4% trade tax to Unbrowse (pool.trade_tax); whether it is the pool's fee or on top of it is OPEN (§68.4))
+
+**Metric.** net USDC into the pool at month 12 per paid dollar. **Pass threshold:** >= 0.
+
+**Result.** At month 12 use puts $1,460 a month into UNB buys and takes $1,061 out, net 77% of paid volume. Use itself buys about 35% of every paid dollar (withholding about 30% when builders serve their own entries, the burn 5%); top-ups are outside money that the pool's yield draws in while it beats the hurdle, and early, while little is staked, they are the largest buy. Sells lag buys by the 30-epoch cooling, so a growing network buys ahead of its sells. The price path (0.6x the start by month 36 here) is a model on assumed demand and depth, not a forecast: it scales with demand growth over pool depth. Usage never reads the price, because payments are USDC (R0.6), so a falling price cannot stop paid use directly; it reaches use only through contributors' real pay (V9).
+
+| number | value |
+|---|---|
+| net buy per paid $ (m12) | 77% |
+| price m36 vs start | 0.6x |
+
+| month | paid | withheld -> buy | burn buy | top-up buy | sells | price vs start |
+|---|---|---|---|---|---|---|
+| 6 | $299.39 | $82.29 | $14.97 | $95.47 | $777.59 | 0.08x |
+| 12 | $520.11 | $136.84 | $26.01 | $1,298 | $1,061 | 0.06x |
+| 24 | $1,248 | $322.80 | $62.38 | $2,212 | $2,425 | 0.28x |
+| 36 | $3,224 | $835.40 | $161.22 | $4,313 | $4,818 | 0.61x |
+
+| demand | paid, month 36 | price m12 | price m36 | staked m36, share of supply |
+|---|---|---|---|---|
+| comparables, central | $3,224 | 0.06x | 0.61x | 26% |
+| comparables, low | $32.21 | 0.03x | 0.01x | 22% |
+| comparables + a 5x step from month 18 | $16,465 | 0.06x | 1.49x | 27% |
+| comparables, high | $2,253,168 | 0.21x | 1126.77x | 16% |
+| old curve: flat 6 months, then +25% a month | $240,197 | 0.05x | 28.76x | 28% |
+
+**Verdict at defaults: holds.**
+
+**Status: UNDECIDED.** `economy.price0_usd` (unmeasured, default 0.001, measure): holds below 0.00608, breaks above; `economy.start_usd_month` (unmeasured, default 200, measure): breaks below 33, holds above.
+
+Unmeasured inputs it reads (163 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
+
+Settle it first: measure `economy.start_usd_month`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V4. Does the burn batch cap bind?
+
+**Question.** R4.6 swaps at most fees.burn_batch_max_share of the pool's USDC an epoch. At what daily volume does burn pile up in the buffer, and does the modelled path reach it?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.demand_mode` = comparables (which demand curve the economy runs on: 'comparables' is the paid-use growth of comparable networks (calc/COMPARABLES.md §9, default), 'calc' is [demand] (flat, then +25% a month, which no comparable sustained past about 12 months))
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
+- `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
+- `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
+
+**Metric.** volume where the cap binds over the path's peak daily volume, less 1. **Pass threshold:** >= 0.
+
+**Result.** The cap binds once a day's burn share exceeds 0.5% of the pool's USDC: at $1,005 of paid volume a day for a $10,050 pool (USDC side, 3% liquidity at the start price), since the burn is 5% of volume. The path peaks at $107.48 a day and the buffer's largest balance is $0.00. Above the line the buffer grows and burns next epoch (nothing is lost), and withholding's buys, which have no cap, then move the price more than the burn does. A thin pool is the case to watch.
+
+| number | value |
+|---|---|
+| binds at | $1,005 a day |
+| path peak | $107.48 a day |
+
+| liquidity / market cap | pool USDC side | cap binds above (paid a day) |
+|---|---|---|
+| 1% | $3,350 | $335.00 |
+| 3% | $10,050 | $1,005 |
+| 10% | $33,500 | $3,350 |
+
+**Verdict at defaults: holds.**
+
+**Status: UNDECIDED.** `economy.demand_mode` (unmeasured, default comparables, measure): breaks at calc; `economy.growth_24_36` (measured, default 0.08, measure): holds below 0.308, breaks above; `economy.step_x` (unmeasured, default 1, measure): holds below 9.11, breaks above.
+
+Unmeasured inputs it reads (163 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.growth_24_36`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
+
+Settle it first: measure `economy.demand_mode`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V5. Dormant stake under spec §91: who earns a route's pool
+
+**Question.** Under §91 stake counts once checked and never lapses. How much of the pools goes to stake whose wallet stopped using or serving the route, and what would a lapse after L idle epochs change?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.demand_mode` = comparables (which demand curve the economy runs on: 'comparables' is the paid-use growth of comparable networks (calc/COMPARABLES.md §9, default), 'calc' is [demand] (flat, then +25% a month, which no comparable sustained past about 12 months))
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
+- `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
+- `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.topup_elasticity` = 0.4 (comparables (calc/COMPARABLES.md §3): stake closes its yield gap in about 2-3 months (ETH: +4.4M ETH in the month after Shapella, CoinDesk/Glassnode May 2023; elasticity of stake to rewards 0.46-1.18, Beccuti et al. arXiv 2503.14385); 1 to 12 months as the range)
+- `economy.unstake_month` = 0.02 (comparables (calc/COMPARABLES.md §8): stake is mostly passive; 3% of ATOM stakers redelegated in H1 2025 (Everstake); 94% of Cardano delegators never changed their first choice (arXiv 2607.11601); base unstaking about 1-3% a month before the yield response)
+- `economy.sell_after_unstake` = 0.6 (comparables (calc/COMPARABLES.md §4): operators with dollar costs sell most liquid rewards: listed BTC miners sold >40% (Mar 2025) to ~70% (Apr 2025) of output, CleanSpark 553 of 568 BTC (Feb 2026); no source for FIL, HNT, GRT operators)
+- `economy.float_sell_elasticity` = 0.05 (assumption: share of outside float sold per month for each 100% rise in price over the last 30 days (holders taking profit))
+- `economy.lister_serves` = 0.8 (assumption: share of the serving share (R4.3) paid to the listing wallet's own nodes, so withheld (R6.9); 'often the contributor')
+- `economy.verifier_lists` = 0.5 (assumption: share of verifiers' pool earnings collected by wallets that also list, so withheld (R6.9 applies to claims of a wallet that lists))
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+
+**Metric.** share of all pool earnings paid to dormant stake by month 24. **Pass threshold:** < 25%.
+
+**Result.** With 5% of active verifiers going idle each month, dormant stake has taken 15.4% of all pool earnings by month 24 under §91, and none under a lapse rule. It is the passive path §89 closed for delegation, reopened: a wallet checks once, stops using the route, and keeps its pro-rata share, diluting the frequent and recent users who keep checking. It also carries less risk: R6.31 reaches only stake that checked through the entry that cheated. The fix needs no timer loop in the node: count stake only if its wallet's last serve or check is within L epochs, read at claim time from one stored epoch per (route, wallet). OPEN for Lewis (formal/UnbRecent.lean, proposed).
+
+| month | dormant share under §91 | with a 30-epoch lapse |
+|---|---|---|
+| 12 | 3.6% | 0.0% |
+| 24 | 15.4% | 0.0% |
+| 36 | 29.8% | 0.0% |
+
+**Verdict at defaults: depends on the §91 decision: 15.4% of pools to dormant stake by month 24.**
+
+**Status: UNDECIDED.** `economy.dormant_share_month` (unmeasured, default 0.05, measure): holds below 0.0933, breaks above.
+
+Unmeasured inputs it reads (163 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.dormant_share_month`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
+
+Settle it first: measure `economy.dormant_share_month`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V6. Self-paid checks and wash use under stake-only bonds
+
+**Question.** With no entry bond (spec §85), can a wallet profit by paying its own route, or by paying a route to make its stake count, now that the pool pays stake?
+
+**Metric.** most a self-payer gets back per dollar, owning the route, all its stake, the server, the site and the platform. **Pass threshold:** < 1.
+
+**Result.** No. Owning the route, all of its stake and its serving node, a self-paid line returns 60.0%: the site's 30%, the platform's 5% and the burn's 5% leave. Owning everything but the burn still loses 5% a line (R6.28, UnbPool.wash_pool_never_free). A check bought to make stake count costs the full price and returns at most the pool's 16.5% of it, so a fake identity buys nothing a real payment doesn't. What §85 removed (a priced identity) was never what stopped wash use; the split is.
+
+| self-payer owns | gets back | loses |
+|---|---|---|
+| route, all its stake, serves | 60.0% | 40.0% |
+| route, no stake, another node serves | 38.5% | 61.5% |
+| route, stake, server and site | 90.0% | 10.0% |
+| everything but the burn | 95.0% | 5.0% |
+
+**Verdict at defaults: holds.**
+
+**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+
+Unmeasured inputs it reads (163 swept): none.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V7. Company revenue against $15k a month
+
+**Question.** From the platform's 5% of detail lines and skill lines (R4.1, R4.9) and the proposed 4% trade tax (OPEN §68.4), when does Unbrowse's revenue cover the team's $15k a month?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.demand_mode` = comparables (which demand curve the economy runs on: 'comparables' is the paid-use growth of comparable networks (calc/COMPARABLES.md §9, default), 'calc' is [demand] (flat, then +25% a month, which no comparable sustained past about 12 months))
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
+- `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
+- `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
+- `market.team_cost_month` = 15000 (memory 24 Oct: team of 3 (owner-stated))
+- `economy.trade_tax_mode` = pool_fee (spec §68.2 item 6 proposes a 4% trade tax to Unbrowse (pool.trade_tax); whether it is the pool's fee or on top of it is OPEN (§68.4))
+- `economy.outside_turnover_day` = 0.0 (assumption: outside UNB round-trip trading per day as a share of pool depth; earns the trade tax, no net price move)
+- `economy.skill_share` = 0.0 (assumption: share of paid volume that is skill or execute lines (R4.9 90/5/5); none measured yet)
+
+**Metric.** company revenue at month 24 over team cost, less 1. **Pass threshold:** >= 0.
+
+**Result.** From the platform share alone, $15k a month needs $300,000 of paid detail volume a month. On the modelled path revenue is $267.85 at month 24. The trade tax adds 4% of the protocol's own swaps (withholding, the burn, top-ups, sells) plus any outside trading, which this model leaves at 0% of depth a day; which mode applies is OPEN (§68.4). The withholding buys are the steady source: about 30% of paid volume crosses the pool every epoch. No comparable network reached $300k a month of paid use inside 36 months without a product step (calc/COMPARABLES.md §9), and all agent micropayments over x402 ran about $0.2-0.4M a month raw in 2026, so the protocol's own share covers the team only at the scale of the whole category today.
+
+| number | value |
+|---|---|
+| paid volume for $15k from the platform share | $300,000 a month |
+
+| trade tax mode | month 12 | month 24 | month 36 | first month >= $15k |
+|---|---|---|---|---|
+| pool_fee | $128.88 | $267.85 | $575.58 | not by month 36 |
+| on_top | $111.38 | $274.73 | $585.33 | not by month 36 |
+| none | $26.01 | $61.89 | $157.55 | not by month 36 |
+
+| demand | revenue m24 | revenue m36 | first month >= $15k |
+|---|---|---|---|
+| comparables, central | $267.85 | $575.58 | none |
+| comparables, low | $18.58 | $7.79 | none |
+| comparables + a 5x step from month 18 | $620.43 | $1,805 | none |
+| comparables, high | $4,481 | $162,448 | 28 |
+| old curve: flat 6 months, then +25% a month | $1,358 | $19,783 | 35 |
+
+**Verdict at defaults: breaks.**
+
+**Status: UNDECIDED.** no single input flips it; all 25 dependent inputs at their worst ends together flip it to holds.
+
+Unmeasured inputs it reads (163 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.outside_turnover_day`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
+
+Settle it first: measure `economy.price0_usd`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V8. Unlock pressure at months 3 and 6
+
+**Question.** The team (8%) and the treasury's first tranche (5%) unlock at month 3, the second tranche (10%) at month 6 (R9.12). What does selling part of the month-3 unlock do to a pool of this depth, and how much use absorbs it?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.trade_tax_mode` = pool_fee (spec §68.2 item 6 proposes a 4% trade tax to Unbrowse (pool.trade_tax); whether it is the pool's fee or on top of it is OPEN (§68.4))
+
+**Metric.** price after 10% of the month-3 unlock is sold at once, as a share of the price before. **Pass threshold:** >= 50%.
+
+**Result.** Selling 10% of the month-3 unlock (13M UNB) at once into a $10,050 pool leaves the price at 20% of where it was. The locks bound when insiders may sell, not whether (R9.12); spread over months, each month's sells are absorbed only by that month's withholding and burn buys, about 35% of paid volume, so absorbing 1M UNB a month at the starting price needs about $2,857 of paid volume a month. The team's intended open-market buy of up to 7% (R9.4a) is not modelled. In the daily model, insiders selling 5% of unlocked UNB a month leave the price at 0.08x the start at month 6, against 0.27x with no insider sells: at comparable liquidity, unlock sells outweigh every buy from use in the first year. Deeper liquidity (pool.own_lp, OPEN) is the lever.
+
+| liquidity / market cap (pool USDC side) | sell 1% | 5% | 10% | 25% of the month-3 unlock |
+|---|---|---|---|---|
+| 1% ($3,350) | 53% | 12% | 4% | 1% |
+| 3% ($10,050) | 79% | 38% | 20% | 6% |
+| 10% ($33,500) | 93% | 71% | 53% | 27% |
+
+**Verdict at defaults: breaks.**
+
+**Status: UNDECIDED.** `economy.liquidity_share` (measured, default 0.03, measure): breaks below 0.0899, holds above.
+
+Unmeasured inputs it reads (163 swept): `economy.liquidity_share`, `economy.trade_tax_mode`.
+
+Settle it first: measure `economy.liquidity_share`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V9. Which loops drive the economy: cut each link and see
+
+**Question.** With every feedback link of ECONOMY.md switched on, which reinforcing loops (flywheels) and balancing loops move price, stake and paid use most at months 6, 12 and 24?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `economy.liquidity_share` = 0.03 (comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation)
+- `economy.demand_mode` = comparables (which demand curve the economy runs on: 'comparables' is the paid-use growth of comparable networks (calc/COMPARABLES.md §9, default), 'calc' is [demand] (flat, then +25% a month, which no comparable sustained past about 12 months))
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
+- `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
+- `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.topup_elasticity` = 0.4 (comparables (calc/COMPARABLES.md §3): stake closes its yield gap in about 2-3 months (ETH: +4.4M ETH in the month after Shapella, CoinDesk/Glassnode May 2023; elasticity of stake to rewards 0.46-1.18, Beccuti et al. arXiv 2503.14385); 1 to 12 months as the range)
+- `economy.unstake_month` = 0.02 (comparables (calc/COMPARABLES.md §8): stake is mostly passive; 3% of ATOM stakers redelegated in H1 2025 (Everstake); 94% of Cardano delegators never changed their first choice (arXiv 2607.11601); base unstaking about 1-3% a month before the yield response)
+- `economy.sell_after_unstake` = 0.6 (comparables (calc/COMPARABLES.md §4): operators with dollar costs sell most liquid rewards: listed BTC miners sold >40% (Mar 2025) to ~70% (Apr 2025) of output, CleanSpark 553 of 568 BTC (Feb 2026); no source for FIL, HNT, GRT operators)
+- `economy.float_sell_elasticity` = 0.05 (assumption: share of outside float sold per month for each 100% rise in price over the last 30 days (holders taking profit))
+- `economy.lister_serves` = 0.8 (assumption: share of the serving share (R4.3) paid to the listing wallet's own nodes, so withheld (R6.9); 'often the contributor')
+- `economy.verifier_lists` = 0.5 (assumption: share of verifiers' pool earnings collected by wallets that also list, so withheld (R6.9 applies to claims of a wallet that lists))
+- `economy.contributor_elasticity` = 0.5 (assumption: how paid use (through map growth) answers to contributors' real pay, the withheld half marked to market)
+- insiders sell 3% of unlocked UNB a month, holders post 1M UNB of bounties a month, 0.1% of stake is forfeited a month, so those loops are visible
+
+**Metric.** largest price change from cutting one reinforcing link at month 24. **Pass threshold:** reported.
+
+**Result.** Cutting topup moves the month-24 price most (-84%). Withholding and yield-seeking top-ups are the two flywheels that matter: each turns paid use into UNB bought and staked. Which one dominates depends on economy.topup_elasticity (calibrated to ETH's 2-3 month catch-up, but unmeasured here): with no top-ups, cutting withholding moves the month-24 price -56%. The two substitute for each other: less withheld stake raises the yield and draws more top-ups. The burn is a sixth of withholding's size. Holders taking profit and insider sells are the balancing loops; unstaking on low yield rarely fires, because top-ups stop first. The token reaches use through one link only, contributors' real pay, so a price fall slows map growth gently rather than stopping paid use. There is no loop by which the price alone pulls in users.
+
+| cut | loop | month 6: price / stake / paid | month 12 | month 24 |
+|---|---|---|---|---|
+| withhold_buy | R1 withholding buys UNB: claims -> 50% swapped to UNB and staked (R6.9) | -17% / -25% / 10.7% | -35% / -11% / 8.2% | -9% / 4% / -4.3% |
+| burn | R2 burn buyback: 5% of every line swapped to UNB and burned (R4.6) | -7% / 1% / -0.2% | -8% / 3% / -0.3% | -4% / 5% / 0.7% |
+| pool_compound | R3 builder's pool earnings are claims too, so half of them is withheld and staked again | -5% / -2% / -0.0% | -5% / 1% / 0.3% | -1% / 1% / 0.9% |
+| topup | R4 yield draws stake: APR above the hurdle brings top-ups bought from the pool (R6.23, R6.35) | -35% / -59% / -1.0% | -85% / -70% / -8.8% | -84% / -47% / -6.4% |
+| yield_unstake | B1 low yield sends stake out: APR below the hurdle raises unstaking, then selling (R6.24) | 0% / 0% / 0.0% | 0% / 0% / 0.0% | 0% / 0% / 0.0% |
+| price_to_map | R5/B2 the token reaches use only here: withheld pay marked to market moves map growth | 3% / 1% / 10.7% | 6% / -1% / 8.2% | -3% / -2% / -4.3% |
+| insider_sell | B3 unlocked team and treasury UNB sold into the pool (R9.12) | 185% / -6% / 3.8% | 221% / -50% / 7.7% | 144% / -59% / -2.9% |
+| bounties | R6 bounty stakes lock UNB, burn 5% on release and leave 90% staked on routes (R8.9) | -26% / -71% / -0.7% | -56% / -33% / -5.6% | 12% / 3% / 15.9% |
+| float_sell | B4 holders take profit: outside float sold into a rising price | 0% / -0% / 0.0% | 72% / -13% / 6.5% | 15% / -15% / -1.1% |
+| anchor | B7 holders value UNB at a multiple of yearly buybacks and trade toward it (off unless economy.anchor_revert_month > 0) | 191% / -10% / 4.7% | 116% / -36% / 1.5% | 44% / -36% / -6.9% |
+
+**Verdict at defaults: depends on demand growth and pool depth: the flywheels run on paid use, not on price.**
+
+**Status: UNDECIDED.** the question's own verdict is conditional; it reads `economy.price0_usd`, `economy.trade_tax_mode`, `economy.skill_share`, `economy.lister_serves`, `economy.verifier_lists`, `economy.hurdle_apr` ....
+
+Unmeasured inputs it reads (163 swept): `economy.anchor_revert_month`, `economy.bounty_release_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
+
+Settle it first: measure `economy.price0_usd`.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V10. Bounty stakes: what each side holds after a release
+
+**Question.** After a bounty stake of x UNB is released (R8.9), what share of the route's pool do the poster and the builder hold as the route's own withheld stake grows from its paid use?
+
+**Assumptions.**
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+
+**Metric.** self-dealer's UNB back per UNB staked (D1). **Pass threshold:** < 1.
+
+**Result.** A released 1,000,000 UNB stake leaves 500,000 staked for the poster and 400,000 for the builder, burns 50,000 and pays the platform 50,000. The builder's withheld stake then grows with the route's use: on a route paid $10 a day the poster still holds about half the pool after a month, on one paid $1,000 a day the builder holds over 90% within a month. The poster's stake counts only after its own named call, which is the check R6.27 asks for. Bounty UNB is locked out of the float until released and then stays staked.
+
+| route paid a day | poster's pool share, month 1 | month 6 | month 12 |
+|---|---|---|---|
+| $10.00 | 52% | 39% | 30% |
+| $100.00 | 32% | 10% | 6% |
+| $1,000 | 7% | 1% | 1% |
+
+**Verdict at defaults: holds.**
+
+**Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
+
+Unmeasured inputs it reads (163 swept): none.
+Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
+
+### V11. Bidding for stake: earlier stakers earn more, at what cost to later verification?
+
+**Question.** If a route's pool paid earlier stake more per UNB (a ladder of rising prices fixed at entry, or a multiplier by the route's age), how much more would early stakers earn, and how many later frequent and recent users would still stake, with and without the §91 lapse fix?
+
+**Assumptions.**
+- `bid.multiplier` = 2.0 (proposal: weight per UNB in a route's first tranche (ladder) or at a route's listing (vintage), in multiples of 1x; comparables (calc/COMPARABLES.md §10): Curve veCRV boosts up to 2.5x; The Graph's steep curation curve drew bots within 10 s of a subgraph's publication and was flattened by GIP-0039 (Dec 2022), so 1.5-2x is the modest end)
+- `bid.tranche_unb` = 250000 (proposal: UNB per ladder tranche; at $0.001 about $250, about a month of a $10-a-day route's withheld stake)
+- `bid.decline` = 0.25 (proposal: weight lost per tranche until 1x (3x falls to 1x after 8 tranches, 2M UNB at the default tranche))
+- `bid.vintage_days` = 180 (proposal: days over which the vintage multiplier falls from bid.multiplier to 1x after a route is listed)
+- `bid.budget_usd` = 50 (assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0))
+- `bid.arrivals_per_usd` = 0.05 (assumption: users a day who consider staking on a route, per dollar a day the route is paid)
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- one route, 720 days, constant UNB price, 3 seeds; a user stakes bid.budget_usd if its own entry terms beat the hurdle; idle stake counts under §91 unless the lapse applies
+
+**Metric.** verifiers on a $10-a-day route under vintage over pro rata, with no lapse, less 95%. **Pass threshold:** >= 0.
+
+**Result.** Early stakers earn more under either rule: at 2x the first tenth of verifiers on a $10-a-day route earn 13.0% under vintage against 10.6% pro rata. Late stakers still earn about the hurdle, because they stake only while their own terms beat it. So the early multiplier is paid for by fewer later verifiers: -10% under vintage with idle stake counting, as early weight, much of it idle, takes the room later users would have filled. With the lapse, early multipliers cost no verifiers and idle weight is zero, so the extra goes to early stakers who keep using the route. A ladder priced in fixed UNB tranches does little on busy routes (early yield 1% over pro rata at $100 a day), because their stake passes the tranches within days; a multiplier by route age works the same on every route.
+
+Route paid $10 a day, §91 as adopted (idle stake counts):
+
+| rule | verifiers who staked (vs pro rata) | early 10% yield | late 10% yield | idle share of weight | Gini |
+|---|---|---|---|---|---|
+| pro rata (R6.26 now) | 345 (0%) | 10.6% | 3.9% | 39% | 0.48 |
+| ladder (rising price, fixed at entry) | 337 (-2%) | 11.9% | 3.9% | 39% | 0.50 |
+| vintage (multiplier by route age) | 310 (-10%) | 13.0% | 4.0% | 43% | 0.50 |
+
+Route paid $10 a day, with the lapse (idle stake stops counting):
+
+| rule | verifiers who staked (vs pro rata) | early 10% yield | late 10% yield | idle share of weight | Gini |
+|---|---|---|---|---|---|
+| pro rata (R6.26 now) | 354 (0%) | 9.3% | 6.3% | 0% | 0.52 |
+| ladder (rising price, fixed at entry) | 354 (0%) | 10.3% | 6.2% | 0% | 0.54 |
+| vintage (multiplier by route age) | 354 (0%) | 11.1% | 5.9% | 0% | 0.56 |
+
+Route paid $100 a day, §91 as adopted:
+
+| rule | verifiers who staked (vs pro rata) | early 10% yield | late 10% yield | idle share of weight | Gini |
+|---|---|---|---|---|---|
+| pro rata (R6.26 now) | 3431 (0%) | 10.2% | 4.0% | 37% | 0.48 |
+| ladder (rising price, fixed at entry) | 3422 (-0%) | 10.4% | 4.0% | 37% | 0.48 |
+| vintage (multiplier by route age) | 3058 (-11%) | 12.7% | 3.9% | 42% | 0.50 |
+
+**Verdict at defaults: depends on pairing with the §91 lapse: without it, early multipliers cost later verifiers.**
+Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27
+
+### V12. Sniping a new route: does an early multiplier pay a wallet that stakes and never uses it?
+
+**Question.** A wallet stakes $2,000 of UNB on a route the day it is listed, makes its one check, and never uses the route again. What share of the route's pool does it take under each rule, with and without the lapse?
+
+**Assumptions.**
+- `bid.multiplier` = 2.0 (proposal: weight per UNB in a route's first tranche (ladder) or at a route's listing (vintage), in multiples of 1x; comparables (calc/COMPARABLES.md §10): Curve veCRV boosts up to 2.5x; The Graph's steep curation curve drew bots within 10 s of a subgraph's publication and was flattened by GIP-0039 (Dec 2022), so 1.5-2x is the modest end)
+- `bid.tranche_unb` = 250000 (proposal: UNB per ladder tranche; at $0.001 about $250, about a month of a $10-a-day route's withheld stake)
+- `bid.decline` = 0.25 (proposal: weight lost per tranche until 1x (3x falls to 1x after 8 tranches, 2M UNB at the default tranche))
+- `bid.vintage_days` = 180 (proposal: days over which the vintage multiplier falls from bid.multiplier to 1x after a route is listed)
+- `bid.budget_usd` = 50 (assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0))
+- `bid.arrivals_per_usd` = 0.05 (assumption: users a day who consider staking on a route, per dollar a day the route is paid)
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+
+**Metric.** sniper's pool share under vintage with the lapse. **Pass threshold:** = 0.
+
+**Result.** Under §91 as adopted, a wallet that stakes $2,000 at listing and never uses a $10-a-day route takes 27.0% of its pool pro rata, 35.9% with a vintage multiplier and 57.0% on a Graph-style curve: an early multiplier pays sniping, as bots on The Graph's new subgraphs showed (calc/COMPARABLES.md §10). With the lapse, idle stake counts nothing, so a sniper that walks away takes 0% under every rule. A sniper that pays one check per lapse window, a few cents a month, keeps counting: it takes 31.7% pro rata and 40.9% with the vintage multiplier. Against that, the multiplier needs a window at listing where every staker gets the same weight (a batch or random close, as Polkadot's candle auctions do) and a modest size, which is how The Graph's front-running ended (GIP-0039).
+
+| rule | sniper's pool share (§91 now) | sniper's yield | with the lapse | with the lapse, sniper checks once a window |
+|---|---|---|---|---|
+| pro rata (R6.26 now) | 27.0% | 8% | 0.0% | 31.7% |
+| ladder (rising price, fixed at entry) | 31.8% | 10% | 0.0% | 37.2% |
+| vintage (multiplier by route age) | 35.9% | 11% | 0.0% | 40.9% |
+| Graph-style curve, exits along it | 57.0% | 17% | 0.0% | 58.5% |
+
+**Verdict at defaults: breaks without the §91 lapse; with it, an early multiplier still needs a listing window.**
+Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27
+
+### V13. A Graph-style curve: are early exits paid from later deposits?
+
+**Question.** If stake were bought along a curve and paid back along it on exit, as The Graph's curation was, what happens to the stakers who remain when the earliest 30% leave at once?
+
+**Assumptions.**
+- `bid.multiplier` = 2.0 (proposal: weight per UNB in a route's first tranche (ladder) or at a route's listing (vintage), in multiples of 1x; comparables (calc/COMPARABLES.md §10): Curve veCRV boosts up to 2.5x; The Graph's steep curation curve drew bots within 10 s of a subgraph's publication and was flattened by GIP-0039 (Dec 2022), so 1.5-2x is the modest end)
+- `bid.tranche_unb` = 250000 (proposal: UNB per ladder tranche; at $0.001 about $250, about a month of a $10-a-day route's withheld stake)
+- `bid.decline` = 0.25 (proposal: weight lost per tranche until 1x (3x falls to 1x after 8 tranches, 2M UNB at the default tranche))
+- `bid.vintage_days` = 180 (proposal: days over which the vintage multiplier falls from bid.multiplier to 1x after a route is listed)
+- `bid.budget_usd` = 50 (assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0))
+- `bid.arrivals_per_usd` = 0.05 (assumption: users a day who consider staking on a route, per dollar a day the route is paid)
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `bid.curve_a` = 1e-06 (slope of the comparison curve (curve_transfer): price per share = a x shares outstanding, in UNB)
+- `bid.curve_tax` = 0.01 (The Graph's curation tax, 1% of GRT signalled (thegraph.com docs, curation; 2024), used by the curve_transfer comparison)
+
+**Metric.** remaining stakers who can redeem less than they put in, after the run. **Pass threshold:** = 0.
+
+**Result.** They lose. On a $100-a-day route, when the earliest 30% of verifiers leave on day 400 they take 42.8M UNB more than they staked, and 1067 of the stakers who stay can then redeem less than they put in. Under pro rata, and under the ladder or vintage rules, unstaking returns each wallet its own UNB, so nobody is underwater (0). A curve that pays exits from later deposits turns verifying into a race to leave first, which is why the proposal fixes weight at entry and returns stake at par (formal/UnbBid.lean, curve_exit_takes_from_late).
+
+| number | value |
+|---|---|
+| underwater after the run | 1067 |
+
+**Verdict at defaults: breaks and is rejected as a design; the ladder and vintage rules return stake at par.**
+Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27
+
+### V16. Earlier stake earns because entry is cheaper: a rising entry fee instead of a multiplier
+
+**Question.** If weight stayed one per UNB but entering a route cost a non-refundable fee per UNB that starts at zero and rises as stake fills in (Bittensor's registration burn, The Graph's curation tax), burned or paid to the stakers already there, how do early returns, verifiers, stake and snipers compare with the ladder?
+
+**Assumptions.**
+- `bid.multiplier` = 2.0 (proposal: weight per UNB in a route's first tranche (ladder) or at a route's listing (vintage), in multiples of 1x; comparables (calc/COMPARABLES.md §10): Curve veCRV boosts up to 2.5x; The Graph's steep curation curve drew bots within 10 s of a subgraph's publication and was flattened by GIP-0039 (Dec 2022), so 1.5-2x is the modest end)
+- `bid.tranche_unb` = 250000 (proposal: UNB per ladder tranche; at $0.001 about $250, about a month of a $10-a-day route's withheld stake)
+- `bid.decline` = 0.25 (proposal: weight lost per tranche until 1x (3x falls to 1x after 8 tranches, 2M UNB at the default tranche))
+- `bid.vintage_days` = 180 (proposal: days over which the vintage multiplier falls from bid.multiplier to 1x after a route is listed)
+- `bid.budget_usd` = 50 (assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0))
+- `bid.arrivals_per_usd` = 0.05 (assumption: users a day who consider staking on a route, per dollar a day the route is paid)
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `bid.fee_max` = 1.0 (proposal (entry is cheaper early): the highest entry fee, per UNB staked; 1.0 means a late staker pays one UNB of fee per UNB of stake, the cost a 2x ladder puts on it)
+- `bid.fee_step` = 0.125 (proposal: rise in the entry fee per tranche of bid.tranche_unb (0 to 1.0 over 8 tranches at the defaults))
+
+**Metric.** verifiers under the burned fee over pro rata on a $10-a-day route, less 95%. **Pass threshold:** >= 0.
+
+**Result.** A rising entry fee rewards early stake the way a ladder does, through cost instead of weight: early verifiers earn 12.6% on what they paid in, against 10.6% pro rata. Where the fee goes decides the rest. Burned, it costs 12% of verifiers and halves the stake on the route (7.5M UNB against 14.8M), since late stakers' fees leave the bond; with withheld claims and bounty releases exempt, as the contract would have to, the builder's share of the pool rises to 15%. Every holder gains from the burn, but backing falls. Paid to the stakers already there, early returns reach 86%, almost all of it later stakers' fees rather than route use: returns that last only while new stakers keep arriving, the failure of V13. A sniper pays almost no fee at listing, so the fee pays sniping like any early edge, and the lapse alone doesn't stop one that checks once a window.
+
+Route paid $10 a day, §91 as adopted:
+
+| rule | verifiers (vs pro rata) | early 10% yield on cost | late 10% yield | builder's pool share | stake on the route | UNB burned or paid as fees |
+|---|---|---|---|---|---|---|
+| pro rata (R6.26 now) | 345 (0%) | 10.6% | 3.9% | 9% | 14.8M | 0.0M |
+| ladder (rising price, fixed at entry) | 337 (-2%) | 11.9% | 3.9% | 9% | 14.5M | 0.0M |
+| entry fee, burned (contract stake exempt) | 302 (-12%) | 12.6% | 3.9% | 15% | 7.5M | 7.1M |
+| entry fee, paid to stakers already there | 302 (-12%) | 85.6% | 10.4% | 14% | 7.5M | 7.1M |
+
+With the lapse:
+
+| rule | verifiers (vs pro rata) | early 10% yield on cost | late 10% yield | builder's pool share | stake on the route | UNB burned or paid as fees |
+|---|---|---|---|---|---|---|
+| pro rata (R6.26 now) | 354 (0%) | 9.3% | 6.3% | 12% | 9.5M | 0.0M |
+| ladder (rising price, fixed at entry) | 354 (0%) | 10.3% | 6.2% | 12% | 9.5M | 0.0M |
+| entry fee, burned (contract stake exempt) | 354 (0%) | 10.4% | 5.3% | 19% | 5.6M | 8.4M |
+| entry fee, paid to stakers already there | 354 (0%) | 75.7% | 46.7% | 19% | 5.6M | 8.4M |
+
+| rule | sniper's pool share | with the lapse, checking once a window |
+|---|---|---|
+| pro rata (R6.26 now) | 27.0% | 31.7% |
+| ladder (rising price, fixed at entry) | 31.8% | 37.2% |
+| entry fee, burned (contract stake exempt) | 33.1% | 37.5% |
+| entry fee, paid to stakers already there | 36.8% | 36.7% |
+
+**Verdict at defaults: depends on where the fee goes: burned works but halves backing; paid to incumbents breaks.**
+Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27
+
+### V17. Staking is bidding: a share price for each route, bought up
+
+**Question.** If staking bought shares of a route's pool at a price that rises as shares are minted (collateral c per share locked as the slashable floor, the premium above it to the builder or burned), and holders exit by selling to bidders at the market price or redeeming the collateral, how do early returns, verifiers, the builder's reward, runs and snipers compare with pro rata?
+
+**Assumptions.**
+- `bid.multiplier` = 2.0 (proposal: weight per UNB in a route's first tranche (ladder) or at a route's listing (vintage), in multiples of 1x; comparables (calc/COMPARABLES.md §10): Curve veCRV boosts up to 2.5x; The Graph's steep curation curve drew bots within 10 s of a subgraph's publication and was flattened by GIP-0039 (Dec 2022), so 1.5-2x is the modest end)
+- `bid.tranche_unb` = 250000 (proposal: UNB per ladder tranche; at $0.001 about $250, about a month of a $10-a-day route's withheld stake)
+- `bid.decline` = 0.25 (proposal: weight lost per tranche until 1x (3x falls to 1x after 8 tranches, 2M UNB at the default tranche))
+- `bid.vintage_days` = 180 (proposal: days over which the vintage multiplier falls from bid.multiplier to 1x after a route is listed)
+- `bid.budget_usd` = 50 (assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0))
+- `bid.arrivals_per_usd` = 0.05 (assumption: users a day who consider staking on a route, per dollar a day the route is paid)
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- `bid.share_collateral` = 1.0 (proposal (staking is bidding): UNB locked per route share, the slashable backing and the price floor; any holder may redeem a share for it)
+- `bid.share_half` = 2000000 (proposal: shares outstanding at which a new share mints at twice the collateral (m(N) = c (1 + N / K)))
+- bidders buy while the pool yield on the ask beats the hurdle; sellers wait a week for a bidder, then exit by the rule; returns include the share's value at the last price
+
+**Metric.** verifiers on a $10-a-day route under route shares over pro rata, less 95%. **Pass threshold:** >= 0.
+
+**Result.** It works as a market and pays early stakers most of all: on a $10-a-day route the earliest tenth return 74% a year, mostly the share price rising to 3.3x the collateral, against 11% pro rata. Bidders price a route's pool at about pool fees / hurdle, so on a $100-a-day route the premiums sum to 96M UNB ($95,671 at the start price), against $6,023 a year of pool fees: with the premium paid to the builder, the market pays a builder upfront for a route that earns. The costs: the rising price prices out later frequent and recent users (-22% verifiers at $10 a day, -32% at $100), late buyers carry the premium as market risk (-8% a year at $100 a day with par redemption), and a sniper buying cheap shares at listing takes more than under pro rata or the ladder. With the collateral as a floor no run leaves anyone short of their collateral, under either exit; selling back along the curve hands late buyers' premiums to earlier sellers, redeeming at par leaves them with the builder. Shares that trade between wallets are per-route revenue tokens, which is a product and token decision.
+
+| route | rule | verifiers | early 10% return a year | late 10% return | share price (collateral 1) | premium | short of collateral after a run | sniper's pool share |
+|---|---|---|---|---|---|---|---|---|
+| $10 a day | pro rata (R6.26 now) | 345 | 11% | 4% | 1.00 | none | 0 | 26% |
+| $10 a day | route shares, redeem collateral at par | 268 (-22%) | 74% | 10% | 3.30 | 7.6M UNB | 0 | 40% |
+| $10 a day | route shares, sell back along the curve | 268 (-22%) | 89% | 10% | 3.30 | paid to earlier sellers | 0 | 40% |
+| $100 a day | pro rata (R6.26 now) | 3431 | 10% | 4% | 1.00 | none | 0 | 5% |
+| $100 a day | route shares, redeem collateral at par | 2342 (-32%) | 132% | -8% | 9.21 | 95.7M UNB | 0 | 13% |
+| $100 a day | route shares, sell back along the curve | 2342 (-32%) | 159% | 10% | 9.21 | paid to earlier sellers | 0 | 13% |
+
+**Verdict at defaults: depends on the trade-off: a working market that pays builders upfront, at the cost of later verifiers and sniping.**
+Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27
+
+### V14. Psychology and FOMO: which conclusions survive real behaviour?
+
+**Question.** With FOMO buying, panic selling, speculative staking, the disposition effect, loss aversion on withheld UNB, defaults, fear after a slash, attention and market noise all on, how do price, stake and paid use differ from the rational model, and which behaviour moves them most?
+
+**Assumptions.**
+- `psych.fomo_buy` = 0.06 (researched 4 Nov 2026 (calc/PSYCH.md §1): retail active buying +0.003 log shares a day per 1 SD of past-week return (Kogan et al. JFE 2024), about 2.6% of holdings a day per 1.0 log return, times holders' value at 2-5x pool USDC; new users +0.91-1.1% per 1% BTC rise (BIS WP 1049, bis.org))
+- `psych.fomo_hold_days` = 30 (assumption: days FOMO buyers hold before selling; 73-81% of retail app users lost money, median -48% (BIS WP 1049), consistent with short holds bought high)
+- `psych.panic_sell` = 0.02 (researched 4 Nov 2026 (calc/PSYCH.md §2): retail barely sells after falls (past-week coefficient 0.001 on down days, and buys the same-day dip, Kogan et al. JFE 2024); in Terra and FTX whales sold while small holders bought (BIS Bulletin 69, 2022))
+- `psych.capitulation` = 0.01 (assumption: share of long-term float sold a month per 1.0 of log fall; large holders lead runs (Liu, Makarov and Schoar, NBER w31160: two addresses pulled 375M UST on 7 May 2022))
+- `psych.spec_weight` = 0.3 (assumption (calc/PSYCH.md §3): weight stakers give the recent price trend (tanh of the window's log return, a share a year) on top of the USDC yield; no study quantifies it; ETH entry queues swelled after the July 2025 rally (The Block) but peaked below the price peak (Everstake))
+- `psych.disposition_ratio` = 1.2 (researched 4 Nov 2026 (calc/PSYCH.md §4): bitcoin gains realized over losses realized 1.09 (2013-21), 1.21 in 2017, 1.02 in 2018 (Schatzmann and Haslhofer, Digital Finance 2023, arxiv.org/abs/2010.12415); stocks 1.51 (Odean, JF 1998))
+- `psych.loss_aversion` = 2.0 (researched 4 Nov 2026 (calc/PSYCH.md §5): lambda 1.955 (95% CI 1.82-2.10), meta-analysis of 607 estimates (Brown, Imai, Vieider and Camerer, JEL 2024); 2.25 (Tversky and Kahneman 1992, doi.org/10.1007/BF00122574))
+- `psych.withheld_discount` = 0.35 (researched 4 Nov 2026 (calc/PSYCH.md §5): restricted-stock discounts average about 34% (Silber, FAJ 1991); locked tokens 60-70% off in secondary markets (The Block 2025, theblock.co/post/396371); withheld UNB is staked, unstakable after 30 epochs, so the lower end)
+- `psych.optin_share` = 0.35 (inference (calc/PSYCH.md §6): share of paying nodes that turn auto-staking on when it is off by default; 401(k) opt-in participation 37% at 3-15 months (Madrian and Shea, QJE 2001, nber.org/papers/w7682); no exchange opt-in rate found)
+- `psych.default_share` = 0.85 (researched 4 Nov 2026 (calc/PSYCH.md §6): 86% participation under 401(k) auto-enrolment (Madrian and Shea, QJE 2001, nber.org/papers/w7682))
+- `psych.slash_rate_month` = 0.05 (assumption: chance a month of a visible forfeit that takes backers' stake (R6.31); none has happened)
+- `psych.fear_hurdle_jump` = 0.5 (inference (calc/PSYCH.md §7): rise in the hurdle after a visible slash, as a multiple of the hurdle; outflows run about 5x the loss for low-severity DeFi exploits (Zouari, Alon and Shtudiner, Finance Research Letters 2026, 197 incidents))
+- `psych.fear_half_life_days` = 180 (researched 4 Nov 2026 (calc/PSYCH.md §7): exploited protocols are 27.6 points of TVL below controls at day 7, 42.7 at day 90, and only 21.3% recover to 80% by day 180 (Zouari, Alon and Shtudiner, Finance Research Letters 2026, sciencedirect.com/science/article/pii/S1544612326014054))
+- `psych.attention_elasticity` = 0.5 (inference (calc/PSYCH.md §8): node joins and map growth per 1.0 of 30-day log return; retail new users 0.9-1.1 per 1.0, building over 7 months (BIS WP 1049); developers +5% in 2022 despite a 70% fall (Electric Capital), so contributors sit between)
+- `psych.daily_vol` = 0.07 (researched 4 Nov 2026 (calc/PSYCH.md §9): daily log-return SD of 18 tokens of $5-50M market cap, median 7.1% (IQR 5.7-11.5%), BTC 2.3%, Nov 2025-Nov 2026 (api.coingecko.com market_chart; survivorship bias))
+- `economy.max_trade_share` = 0.02 (assumption: share of the pool's reserve a discretionary trader (top-ups, FOMO buyers, auto-stakers, sellers) puts through in a day, about 4% price impact in a constant-product pool; slippage tolerances of 0.5-3% are the DEX default range; withholding and the burn are contract swaps and are not limited by it)
+- 10 seeds of market noise; median with the 10th to 90th percentile in brackets
+
+**Metric.** median paid use at month 36 with behaviour on, over the rational model's, less 80%. **Pass threshold:** >= 0.
+
+**Result.** Behaviour changes the token far more than it changes use. With every module on, the median worst drawdown is 99% and the price spreads widely across seeds, but paid use at month 36 is $2,776 against $3,224 in the rational model: use is paid in USDC, so behaviour reaches it only through contributors' felt pay and attention. The behaviour that moves the month-24 price most when cut is speculation (61%). Speculative staking is the strongest loop: stakers add the price trend to the yield, so a rising price draws stake that raises it, and a falling one sends stake out. It is held in check only by how much buyers will push through a thin pool in a day (economy.max_trade_share). FOMO works on the way up: with a 5x step in paid use from month 18 the median peak is 1.70x the start with behaviour against 1.49x without, though it ends lower. The one behaviour that costs paid use is loss aversion on withheld UNB: contributors feel a withheld half below its cost twice over and knock a third off locked UNB, and cutting that module raises paid use at month 36 by 15%. Retail chases the past week and barely sells after falls (calc/PSYCH.md §1-2), so the busts come from unlocks, cooled stake and large holders, not from panic.
+
+|  | rational | with behaviour |
+|---|---|---|
+| price m6 | 0.08x (0.08x to 0.08x) | 0.06x (0.03x to 0.08x) |
+| price m12 | 0.06x (0.06x to 0.06x) | 0.04x (0.03x to 0.05x) |
+| price m36 | 0.61x (0.61x to 0.61x) | 0.30x (0.21x to 0.39x) |
+| worst drawdown | 96% (96% to 96%) | 99% (99% to 99%) |
+| staked m36, share of supply | 26% (26% to 26%) | 19% (16% to 22%) |
+| paid use, month 36 | $3,224 ($3,224 to $3,224) | $2,776 ($2,702 to $3,148) |
+| contributors' real pay factor m36 | 1.33x (1.33x to 1.33x) | 1.15x (1.09x to 1.30x) |
+
+| cut | behaviour | price m24 | stake m36 | paid use m36 |
+|---|---|---|---|---|
+| fomo | R7 FOMO: outside buyers chase the past week's rise and sell within a month | 21% | 12% | -0.7% |
+| panic | B8 panic: recent buyers sell into the past week's fall, a few long holders capitulate | 5% | -6% | -0.2% |
+| speculation | R8 speculative staking: stakers add the extrapolated price change to the yield | 61% | 58% | 0.7% |
+| disposition | B9 disposition effect: stake in profit leaves faster than stake at a loss | -0% | 3% | 0.0% |
+| loss_aversion | B10 loss aversion and a discount on withheld UNB: contributors feel a falling price twice | 12% | 1% | 14.7% |
+| defaults | R9 defaults: nodes that keep auto-staking on stake on the routes they use | -1% | 1% | -0.1% |
+| fear | B11 fear after a slash: the hurdle jumps and backers leave | 26% | -2% | 0.8% |
+| attention | R10 attention: a rising price brings node joins and map growth | -5% | 0% | -5.0% |
+| noise | market noise: the token moves with the market | 47% | -18% | -3.1% |
+
+With a 5x step in paid use from month 18 (the upside case):
+
+|  | rational | with behaviour |
+|---|---|---|
+| price m24 | 0.44x (0.44x to 0.44x) | 0.26x (0.21x to 0.36x) |
+| price m36 | 1.49x (1.49x to 1.49x) | 1.22x (0.78x to 1.59x) |
+| highest month-end price | 1.49x (1.49x to 1.49x) | 1.70x (1.18x to 2.63x) |
+| worst drawdown | 96% (96% to 96%) | 99% (99% to 99%) |
+
+**Verdict at defaults: depends on behaviour inputs: the token's path does, paid use mostly does not.**
+Source: calc/economy.py (PSYCH_LINKS), calc/PSYCH.md, calc/params.toml [psych]
+
+### V15. Defaults: does turning auto-staking on by default change who verifies?
+
+**Question.** agent.auto_stake is 0 by default (R6.35), so a node stakes only if its owner opts in. If nodes kept it on by default, as people keep defaults, how many more paying nodes would verify the routes they use, how much UNB would they stake, and what does it do to price and drawdowns?
+
+**Assumptions.**
+- `psych.fomo_buy` = 0.06 (researched 4 Nov 2026 (calc/PSYCH.md §1): retail active buying +0.003 log shares a day per 1 SD of past-week return (Kogan et al. JFE 2024), about 2.6% of holdings a day per 1.0 log return, times holders' value at 2-5x pool USDC; new users +0.91-1.1% per 1% BTC rise (BIS WP 1049, bis.org))
+- `psych.fomo_hold_days` = 30 (assumption: days FOMO buyers hold before selling; 73-81% of retail app users lost money, median -48% (BIS WP 1049), consistent with short holds bought high)
+- `psych.panic_sell` = 0.02 (researched 4 Nov 2026 (calc/PSYCH.md §2): retail barely sells after falls (past-week coefficient 0.001 on down days, and buys the same-day dip, Kogan et al. JFE 2024); in Terra and FTX whales sold while small holders bought (BIS Bulletin 69, 2022))
+- `psych.capitulation` = 0.01 (assumption: share of long-term float sold a month per 1.0 of log fall; large holders lead runs (Liu, Makarov and Schoar, NBER w31160: two addresses pulled 375M UST on 7 May 2022))
+- `psych.spec_weight` = 0.3 (assumption (calc/PSYCH.md §3): weight stakers give the recent price trend (tanh of the window's log return, a share a year) on top of the USDC yield; no study quantifies it; ETH entry queues swelled after the July 2025 rally (The Block) but peaked below the price peak (Everstake))
+- `psych.disposition_ratio` = 1.2 (researched 4 Nov 2026 (calc/PSYCH.md §4): bitcoin gains realized over losses realized 1.09 (2013-21), 1.21 in 2017, 1.02 in 2018 (Schatzmann and Haslhofer, Digital Finance 2023, arxiv.org/abs/2010.12415); stocks 1.51 (Odean, JF 1998))
+- `psych.loss_aversion` = 2.0 (researched 4 Nov 2026 (calc/PSYCH.md §5): lambda 1.955 (95% CI 1.82-2.10), meta-analysis of 607 estimates (Brown, Imai, Vieider and Camerer, JEL 2024); 2.25 (Tversky and Kahneman 1992, doi.org/10.1007/BF00122574))
+- `psych.withheld_discount` = 0.35 (researched 4 Nov 2026 (calc/PSYCH.md §5): restricted-stock discounts average about 34% (Silber, FAJ 1991); locked tokens 60-70% off in secondary markets (The Block 2025, theblock.co/post/396371); withheld UNB is staked, unstakable after 30 epochs, so the lower end)
+- `psych.optin_share` = 0.35 (inference (calc/PSYCH.md §6): share of paying nodes that turn auto-staking on when it is off by default; 401(k) opt-in participation 37% at 3-15 months (Madrian and Shea, QJE 2001, nber.org/papers/w7682); no exchange opt-in rate found)
+- `psych.default_share` = 0.85 (researched 4 Nov 2026 (calc/PSYCH.md §6): 86% participation under 401(k) auto-enrolment (Madrian and Shea, QJE 2001, nber.org/papers/w7682))
+- `psych.slash_rate_month` = 0.05 (assumption: chance a month of a visible forfeit that takes backers' stake (R6.31); none has happened)
+- `psych.fear_hurdle_jump` = 0.5 (inference (calc/PSYCH.md §7): rise in the hurdle after a visible slash, as a multiple of the hurdle; outflows run about 5x the loss for low-severity DeFi exploits (Zouari, Alon and Shtudiner, Finance Research Letters 2026, 197 incidents))
+- `psych.fear_half_life_days` = 180 (researched 4 Nov 2026 (calc/PSYCH.md §7): exploited protocols are 27.6 points of TVL below controls at day 7, 42.7 at day 90, and only 21.3% recover to 80% by day 180 (Zouari, Alon and Shtudiner, Finance Research Letters 2026, sciencedirect.com/science/article/pii/S1544612326014054))
+- `psych.attention_elasticity` = 0.5 (inference (calc/PSYCH.md §8): node joins and map growth per 1.0 of 30-day log return; retail new users 0.9-1.1 per 1.0, building over 7 months (BIS WP 1049); developers +5% in 2022 despite a 70% fall (Electric Capital), so contributors sit between)
+- `psych.daily_vol` = 0.07 (researched 4 Nov 2026 (calc/PSYCH.md §9): daily log-return SD of 18 tokens of $5-50M market cap, median 7.1% (IQR 5.7-11.5%), BTC 2.3%, Nov 2025-Nov 2026 (api.coingecko.com market_chart; survivorship bias))
+- `economy.max_trade_share` = 0.02 (assumption: share of the pool's reserve a discretionary trader (top-ups, FOMO buyers, auto-stakers, sellers) puts through in a day, about 4% price impact in a constant-product pool; slippage tolerances of 0.5-3% are the DEX default range; withholding and the burn are contract swaps and are not limited by it)
+- `psych.node_budget_usd` = 20 (assumption: dollars of UNB an auto-staking node holds staked (agent.auto_stake))
+- `psych.spend_per_payer_month` = 20 (assumption: paid USDC a month per paying node, to count payers from paid volume)
+
+**Metric.** auto-staking nodes at month 36 with the default on over off. **Pass threshold:** reported.
+
+**Result.** A default changes who verifies far more than how much is staked. With auto-staking on by default, 85% of paying nodes keep it on against 35% who opt in when it is off, so 2.4x as many nodes check and back the routes they use: the frequent and recent users §91 relies on. At $20 a node they add $2,301 of buying over 36 months, small next to the stake the yield draws, so total active verifier stake moves 1.00x and the price barely moves. Defaults spread stake across many more real users; they don't hold up the price. The cost is the one §74.1 named: owners hold stake they did not choose, which a fraud on a route they use can take (R6.31).
+
+| auto-staking | auto-staking nodes m36 | UNB bought by them, 36 months | active verifier stake m36 | staked share | price m24 | worst drawdown |
+|---|---|---|---|---|---|---|
+| off (now): owners opt in | 49 | $945 | 95.2M | 19% | 0.09x | 99% |
+| on by default: owners opt out | 118 | $2,301 | 94.8M | 19% | 0.10x | 99% |
+
+**Verdict at defaults: depends on the opt-in rate (unmeasured): 2.4x the verifying nodes, 1.00x the stake.**
+Source: calc/economy.py (PSYCH_LINKS), calc/PSYCH.md, calc/params.toml [psych]
+
+### V18. Optimising for the S-curve: paying the early primary indexer without costing growth
+
+**Question.** Adoption follows an S-curve. Which rule pays the indexer that builds a route on the flat start the most over the whole curve, whatever the curve's timing and steepness, while keeping verifiers in the steep middle, paying snipers nothing extra and paying nobody from later deposits?
+
+**Assumptions.**
+- `scurve.v_max_usd_day` = 100 (assumption: a route's paid use at the top of its S-curve, dollars a day)
+- `scurve.inflection_month` = 18 (assumption: month of the S-curve's steepest growth; comparables stepped up 12-30 months in (calc/COMPARABLES.md §9: Akash's GPU step at month 29, The Graph's at about 15-18))
+- `scurve.steepness` = 0.4 (assumption: logistic growth rate a month at the inflection; 0.4 is about +10% a month while use is far below the ceiling, as the comparables' first year (calc/COMPARABLES.md §9))
+- `scurve.indexer_usd` = 500 (assumption: dollars of UNB a primary indexer (an Eden-sized partner) stakes on its route at listing, besides its withheld stake)
+- `bid.budget_usd` = 50 (assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0))
+- `bid.arrivals_per_usd` = 0.05 (assumption: users a day who consider staking on a route, per dollar a day the route is paid)
+- `economy.hurdle_apr` = 0.04 (comparables (calc/COMPARABLES.md §1): real, fee-funded yields stakers accept: ETH validator APR 2.9% (Luganodes Oct 2025), 2.73% real (Coin Metrics 2025); GMX fee-funded 3%, 6-9% with multipliers; inflation-paid ATOM 16%, GRT 8-11% are not real yield)
+- `economy.dormant_share_month` = 0.05 (assumption, benchmarked (calc/COMPARABLES.md §8): share of active verifiers a month that stop using or serving a route but keep their stake; The Graph paid 15.2% of 2025 indexing rewards to indexers that added no value (thegraph.com/blog/rewards-eligibility-oracle), the nearest measured analogue)
+- `economy.price0_usd` = 0.001 (starting UNB price: the token is live (spec §70.1 item 1) but no price is kept in the repo (addresses from env only); default the $1M FDV planning value of spec §20.3 (supply.launch_price))
+- 18 cases: inflection at month 6, 18 or 30, steepness 0.2, 0.4 or 0.8, routes topping out at $10 or $100 a day; the §91 lapse applies; a $2,000 sniper checks once a window
+- the full search (calc/scurve.robust: 3 rules x 3 who x multipliers x scales) chose the last row
+
+**Metric.** worst-case verifiers after the inflection under the recommended rule, over pro rata, less 95%. **Pass threshold:** >= 0.
+
+**Result.** Tie the reward to where each route is on its own S-curve, and give it only to stake the builder earns. A multiplier of 12x on earned stake (withheld claims and bounty releases), fading by e for each $1,000 of the route's cumulative paid use, pays the primary indexer 1.77x pro rata's pool earnings at the median and 1.22x in the worst of 18 S-curve shapes, keeps at least 97% of verifiers and gives a sniper nothing extra. Opening the multiplier to all stakers pays snipers (+14 points); giving it to every builder scores higher here, but if any wallet may list the same route (PR #86 item 1) a sniper lists it too, so only earned stake is safe; a calendar clock misses the flat start when adoption is slow (1.01x for the same multiplier over 180 days); higher multipliers or a slower fade cost verifiers on steep curves. The pool is the smaller part of what an early indexer makes: its entry share on paid use is most of it, so the rule lifts its total income 1.11x; the rest of the S-curve payoff is being the reliable route clients keep picking (R5.17) and withheld UNB bought while the token is cheap. On chain it costs one cumulative-paid counter per route, and weight fixed at entry keeps the pool's single running sum.
+
+| rule | indexer's pool earnings vs pro rata, median (worst) | indexer's total income, median | verifiers after the inflection, worst | sniper vs pro rata, worst | feasible |
+|---|---|---|---|---|---|
+| pro rata (R6.26 now) | 1.00x (1.00x) | 1.00x | 100% | +0.0 pts | yes |
+| vintage 2x over 180 days, all stakers | 1.21x (1.05x) | 1.03x | 100% | +13.8 pts | no |
+| vintage 6x over 180 days, builders | 1.92x (1.30x) | 1.13x | 96% | -0.5 pts | yes |
+| ladder 6x, 250k tranches, builders | 1.91x (1.26x) | 1.13x | 96% | +0.0 pts | yes |
+| vintage 6x over 180 days, earned stake | 1.01x (1.00x) | 1.00x | 100% | -0.0 pts | yes |
+| usage 8x, fading per $1k paid, earned stake | 1.53x (1.15x) | 1.08x | 100% | -0.2 pts | yes |
+| usage 12x, fading per $1k paid, earned stake | 1.77x (1.22x) | 1.11x | 97% | -0.3 pts | yes |
+
+**Verdict at defaults: holds for the usage rule on earned stake: early indexers paid, growth kept, snipers not paid.**
+Source: calc/scurve.py (run, robust); deck memory 22 Oct 2026 (Ming Wu: early primary indexer KPI); calc/ECONOMY.md §6
+
+### V19. Accelerating adoption: which levers pull the S-curve forward, and what each costs in security
+
+**Question.** On the two-sided growth model calibrated to prod telemetry, with contributors paid from fees only, which levers bring paid use to $10k and $100k a month soonest, and can each be pulled without opening an attack?
+
+**Assumptions.**
+- `growth.churn_month` = 0.92 (calc/data/telemetry-2026-10-26.json, prod admin overview 2026-10-26 weekly sign-up cohorts: share of the 2026-10-05 cohort (37 people) active in week 3 = 8.1%, so about 92% gone a month in; lo = 1 - 18.7% (2026-10-12 cohort, 75 people, week 2); hi = 1 - 1.6% (2026-09-28 cohort, 61 people, week 4). Small cohorts; free beta, payments off)
+- `growth.share_rate` = 0.217 (calc/data/telemetry-2026-10-26.json, prod admin overview series share / learn.learned, 2026-10-10 to 2026-10-26: 30 of 138 learned routes published to the public registry; lo / hi = Wilson 95% interval. The registry holds 273 user-shared tools of 643)
+- `growth.referral_month` = 0.012 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26, 'how did you hear': 2 of 73 activated people who answered said a friend; scaled to all 105 activated = 2.9 a month, / MAU 240 = 0.012 new active people per active person a month (word of mouth); lo / hi = Poisson 95% interval on 2 (0.24 to 7.2) scaled the same way)
+- `growth.inflow_month` = 105 (calc/data/telemetry-2026-10-26.json, prod admin funnel?days=30 2026-10-26: 105 people whose first tool call succeeded (activated) in 30 days (18,960 visits, 196 sign-ups, 0 paid); lo = 44 in the 14 days to 2026-10-12 (memory-index obs 6afd453841bd) x 30/14; hi = 59 in the 14 days to 2026-10-26 x 30/14)
+- `accel.seed_sites` = 0 (top-demand sites seeded with routes at the start through bounty stakes (R8.1; the founder posts as an ordinary holder, R8.12); 0 = none)
+- `accel.fleet_agents` = 0 (partner agents that don't churn (an Eden-sized primary indexer runs fleets of agents in VMs; 1,000 is the closed pilot's size, notes/pilot-plan.md); 0 = none)
+- `accel.calls_mult` = 1.0 (calls per agent a month as a multiple of flywheel.calls_full (58, measured); above 1 if Unbrowse becomes the agent's default web tool)
+- `fees.fee_usd` = 0.01 (model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001))
+- $0.01 a call (fees.fee_usd, a model input: the client suggests no price, spec §77); 48 months
+
+**Metric.** months to $100k a month of paid use with loops + steps + 3x calls. **Pass threshold:** <= 36.
+
+**Result.** Fix the loops first, then add steps. Today 92% of users leave each month, so nothing compounds: paid use is $75.80 a month at month 48. Retention and sharing change the growth rate (loops alone: $63,125 at month 48); seeding top sites with bounty stakes and partner fleets only lift the level ($844.92 alone), and referrals barely move while churn is high. Together, loops and steps with agents calling 3x as often reach $10k a month in month 12 and $100k in month 28: that is forcing the S-curve. None of these levers needs a new incentive that can be farmed: retention and default tools are product work, sharing is decided, bounty seeding and fleets run on rules already proved (self-dealing loses, paying yourself loses, the multiplier only on earned stake), and referrals stay safe if paid from the platform share. The accelerants to avoid are the ones the comparables show get farmed: faucets, airdrops, subsidised calls and FOMO.
+
+| lever | paid m12 | paid m24 | paid m48 | month to $10k/mo | month to $100k/mo | growth a month, m12-48 |
+|---|---|---|---|---|---|---|
+| baseline (telemetry, 26 Oct 2026) | $58.10 | $65.70 | $75.80 | never | never | 0.7% |
+| retention: churn 92% -> 30% a month | $176.67 | $368.73 | $1,295 | never | never | 5.7% |
+| sharing by default: 21.7% -> 80% of learns | $80.60 | $172.35 | $782.96 | never | never | 6.5% |
+| seed 10,000 top sites with bounty stakes | $365.52 | $449.97 | $582.50 | never | never | 1.3% |
+| partner fleets: 1,000 agents that stay | $199.08 | $225.20 | $290.27 | never | never | 1.1% |
+| referrals: 1.2% -> 5% a month | $60.79 | $69.91 | $83.01 | never | never | 0.9% |
+| default web tool: 3x calls per agent | $180.07 | $257.80 | $404.29 | never | never | 2.3% |
+| loops: retention + sharing | $293.28 | $2,174 | $63,125 | 33 | never | 16.1% |
+| steps: seeding + fleets | $551.33 | $661.01 | $844.92 | never | never | 1.2% |
+| loops + steps | $2,633 | $16,872 | $115,740 | 20 | 43 | 11.1% |
+| loops + steps + 3x calls | $8,538 | $55,690 | $371,379 | 12 | 28 | 11.0% |
+| the same with churn at 15% | $13,672 | $137,510 | $494,825 | 10 | 22 | 10.5% |
+
+| lever | security |
+|---|---|
+| Retention and activation | product work; no protocol rule changes, so no new attack surface |
+| Sharing by default | decided (spec §70.1); signed-in routes stay local, the detector runs before listing (R6.36), a leak forfeits the leaker's bond |
+| Seeding top sites with bounty stakes | the founder posts as an ordinary holder, disclosed (R8.12, R11.13); only the poster's named call releases (R8.26); self-dealing loses at least 10% (Unb.bounty_self_dealing_loses); no reserve to drain. 10,000 sites at the 1,000-UNB minimum lock 10M UNB, 1% of supply |
+| Partner fleets (primary indexers) | their calls are real USDC; paying your own routes always loses (V6, UnbPool.wash_pool_never_free); the S-curve multiplier only on earned stake (V18); picks read results, not stake (R5.21); watch concentration (R11.14) |
+| Default web tool, more calls | serving budgets and rate limits (spec §82), agent keys under the wallet's caps |
+| Referrals | fund them only from Unbrowse's platform share on the referred wallet's paid use (off chain): a self-referral then returns at most 5% while paying yourself loses at least 10% (§4.7), so it never pays |
+| Not to use | token faucets, airdrops or subsidised calls (retired, spec §76; farmed: up to 66% of airdrops sold, incentive volume ran 10-100x real demand, COMPARABLES.md §9); FOMO marketing (V14: volatility, no gain in use); early multipliers open to all stakers (V12, V18: they pay snipers) |
+
+**Verdict at defaults: holds with loops + steps + depth reaching $100k a month in month 28.**
+
+**Status: UNDECIDED.** `flywheel.agent_market` (unmeasured, default 1,000,000, measure): breaks below 348,976, holds above; `flywheel.calls_full` (measured, default 58, measure): breaks below 28.2, holds above; `flywheel.route_decay` (unmeasured, default 0.05, measure): holds below 0.155, breaks above; `flywheel.web_zipf_s` (unmeasured, default 0.9, measure): breaks below 0.733, holds above; `growth.discovery_elasticity` (unmeasured, default 1, measure): breaks below 0.951, holds above.
+
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_speed`, `flywheel.entry_cost_usd`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.web_zipf_s`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+
+Settle it first: measure `growth.discovery_elasticity`.
+Source: calc/accelerate.py (growth core of headline.flywheel_path, fees only); calc/params.toml [growth] (prod telemetry), [accel]
 
 ## Map size over time: sites(t) toward the indexable web, M1
 
@@ -294,7 +1066,7 @@ Found by sweeping split x fee x pool depth (48 combinations) over every fast que
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `market.contributors`, `issuance.per_paid_usd`, `mapvalue.regime`, `map.sites0`, `map.routes_per_site`, `map.ceiling_sites` ....
 
-Unmeasured inputs it reads (97 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
 
 Settle it first: measure `market.contributors`.
 Source: Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisign DNIB; sim/rebuild-2026-10-26
@@ -406,12 +1178,14 @@ Source: Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisi
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): breaks below 128, holds above; `flywheel.speed` (unmeasured, default 1, measure): breaks below 1.75, holds above; `flywheel.web_zipf_s` (unmeasured, default 0.9, measure): breaks below 1.15, holds above.
 
-Unmeasured inputs it reads (97 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
 
 Settle it first: measure `flywheel.web_zipf_s`.
 Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker-Van Alstyne 2005; Briscoe-Odlyzko-Tilly 2006; comparables in calc/growth.py
 
 ### G2. Per-seat fee as the map grows: attack cost / prize from month 0 to the ceiling, both regimes
+
+**History.** per-seat fee, seats removed by spec §51.
 
 **Question.** With the least per-seat fee (ceil(1.5 x rebuild / 3) less gas, proven least and tight) added to the ring attack, does an attacker's cost to read half the map stay at least 1.5x half its rebuild value at every month from 0 to the ceiling, scripted and model-driven, as the two-sided model grows the map?
 
@@ -525,7 +1299,7 @@ Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker
 
 **Status: UNDECIDED.** `seats.fee_rule` (unmeasured, default least, decide): breaks at none.
 
-Unmeasured inputs it reads (97 swept): `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_model_usd`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
+Unmeasured inputs it reads (163 swept): `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_model_usd`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.lean (design-variables branch)
@@ -571,7 +1345,7 @@ Source: Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.
 
 **Status: UNDECIDED.** no single input flips it; all 2 dependent inputs at their worst ends together flip it to holds.
 
-Unmeasured inputs it reads (97 swept): `attack.attack_price_impact`, `attack.p_detect`.
+Unmeasured inputs it reads (163 swept): `attack.attack_price_impact`, `attack.p_detect`.
 
 Settle it first: measure `attack.p_detect`.
 Source: chat 26 Oct
@@ -587,7 +1361,7 @@ Source: chat 26 Oct
 - `issuance.seller_share` = 0.8 (assumption: earners sell 80% of issuance)
 - `pool.depth_usd` = 100000 (assumption: red team S6b/S7 low case; memory: launch partner $5-10k, settlement sim $500k)
 - `supply.launch_price` = 0.001 (spec §20.3: $1M FDV planning value, never public)
-- `demand.start_usd_month` = 200 (red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01)
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
 - `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
 - `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
 - `market.earner_sell_share` = 0.8 (assumption: red team S7)
@@ -616,12 +1390,14 @@ Source: chat 26 Oct
 
 **Status: UNDECIDED.** `demand.arrival_month` (unmeasured, default 6, measure): holds below 21, breaks above; `demand.growth_month` (unmeasured, default 0.25, measure): breaks below 0.0906, holds above; `issuance.decay` (unmeasured, default 0.95, decide): holds below 0.969, breaks above; `issuance.monthly0_unb` (unmeasured, default 10,000,000, decide): holds below 12,226,323, breaks above; `issuance.seller_share` (unmeasured, default 0.8, measure): holds below 0.978, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 80,247, holds above.
 
-Unmeasured inputs it reads (97 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `pool.depth_usd`.
+Unmeasured inputs it reads (163 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `pool.depth_usd`.
 
 Settle it first: decide `issuance.decay`.
 Source: chat 26 Oct
 
 ### Q3. Can locked, issued starter grants secure early routes?
+
+**History.** starter grants; no onboarding UNB since spec §70.1 and §76.
 
 **Question.** Locked starter grants as day-1 bonds: attack cost and gain on never-paid routes, and grant farming by Sybils with and without a record requirement.
 
@@ -657,10 +1433,12 @@ Source: chat 26 Oct
 
 **Status: FIRM breaks.** no swept input flips it (3 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `attack.never_paid_gain_usd`, `attack.p_detect`, `identity.capital_apr`.
+Unmeasured inputs it reads (163 swept): `attack.never_paid_gain_usd`, `attack.p_detect`, `identity.capital_apr`.
 Source: chat 26 Oct
 
 ### Q4. Bond = k x trailing 30-day UNB earnings, all in UNB
+
+**History.** a sized bond; the bond is stake only since spec §85.
 
 **Question.** Does a bond sized in UNB from trailing UNB earnings keep attack cost/gain above 1 across price paths, remove the S6 re-trigger, and lock more UNB in a crash when buyers are quoted in USD?
 
@@ -706,7 +1484,7 @@ Source: chat 26 Oct
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `attack.fraud_gain_months`.
+Unmeasured inputs it reads (163 swept): `attack.fraud_gain_months`.
 Source: chat 26 Oct
 
 ### Q5. 'If they attack, it gets harder as they drive UNB up'
@@ -767,7 +1545,7 @@ Source: chat 26 Oct
 
 **Status: UNDECIDED.** `seats.honest_seats` (unmeasured, default 200, measure): breaks below 490, holds above; `seats.seat_bond_usd` (unmeasured, default 10, decide): breaks below 24.5, holds above.
 
-Unmeasured inputs it reads (97 swept): `seats.honest_seats`, `seats.seat_bond_usd`.
+Unmeasured inputs it reads (163 swept): `seats.honest_seats`, `seats.seat_bond_usd`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: chat 26 Oct
@@ -833,7 +1611,7 @@ Source: chat 26 Oct
 
 **Status: UNDECIDED.** `flywheel.calls_full` (measured, default 58, measure): holds below 16.3, breaks above; `flywheel.web_zipf_s` (unmeasured, default 0.9, measure): holds below 0.801, breaks above; `mapvalue.regime` (unmeasured, default scripted, measure): holds at model; `market.agents` (unmeasured, default 1,000, measure): breaks below 3,071, holds above; `market.routes_per_agent_month` (unmeasured, default 20, measure): breaks below 62, holds above; `market.zipf_s` (unmeasured, default 1.1, measure): holds below 0.795, breaks above.
 
-Unmeasured inputs it reads (97 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.agents`, `market.contributors`, `market.routes_per_agent_month`, `market.zipf_s`.
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.agents`, `market.contributors`, `market.routes_per_agent_month`, `market.zipf_s`.
 
 Settle it first: measure `flywheel.web_zipf_s`.
 Source: chat 26 Oct
@@ -849,7 +1627,7 @@ Source: chat 26 Oct
 - `shock.crash` = -0.8 (Lewis 26 Oct, red team S6 (stress size))
 - `trigger.usd_month` = 25000 (TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees)
 - `trigger.months` = 3 (TOKEN-RESEARCH 26 Oct: 3 consecutive months)
-- `demand.start_usd_month` = 200 (red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01)
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
 - `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
 - `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
@@ -876,7 +1654,7 @@ Source: chat 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `fees.reprice_days`.
+Unmeasured inputs it reads (163 swept): `fees.reprice_days`.
 Source: chat 26 Oct
 
 ## Red team S1-S8, reproduced and re-run
@@ -893,7 +1671,7 @@ Source: chat 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S1. Cold start, re-run at Draft 51's illustrative fee
@@ -914,12 +1692,14 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `market.agents`, `market.routes_per_agent_month`.
 
-Unmeasured inputs it reads (97 swept): `market.agents`, `market.routes_per_agent_month`.
+Unmeasured inputs it reads (163 swept): `market.agents`, `market.routes_per_agent_month`.
 
 Settle it first: measure `market.agents`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S2. Key-share seat capture under Draft 51 (seat needs a payer record)
+
+**History.** key-share seats, removed by spec §51.
 
 **Question.** With ring positions fixed at H(agentId) and a payer record per seat, what does taking 3 of 5 seats on most routes cost?
 
@@ -949,7 +1729,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `identity.capital_apr`.
+Unmeasured inputs it reads (163 swept): `identity.capital_apr`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S3. Treasury unlock: faked milestone vs Draft 51 time vesting
@@ -978,10 +1758,12 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py; Lean vest_ignores_volume (A24)
 
 ### S4. Bounties and treasury match (Draft 50; retired by spec §80, see D1)
+
+**History.** the Draft 50 bounty match, replaced by spec §80 (D1).
 
 **Question.** If the owner's bounty proposal is adopted as written in Draft 50, is it still farmable?
 
@@ -996,10 +1778,12 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S5. Free-riding by fail-marking under the earned refund right
+
+**History.** the earned refund right, replaced by the free-failure cap (spec §70.1).
 
 **Question.** Fresh ids now pay on fetch. Can a copier still take the map cheaply?
 
@@ -1032,10 +1816,12 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (36 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `gas.lines_per_claim`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `gas.lines_per_claim`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S6. UNB falls 80%: pledge re-trigger under Draft 51
+
+**History.** the pledge re-trigger; the bond is stake only since spec §85.
 
 **Question.** Draft 51 kept the dollar-anchored scaled pledge. Does an 80% fall still put every entry short?
 
@@ -1053,7 +1839,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `fees.reprice_days`.
+Unmeasured inputs it reads (163 swept): `fees.reprice_days`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S6b. Unbonding sell wall, after a crash and after a pump
@@ -1073,7 +1859,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 452,488, holds above.
 
-Unmeasured inputs it reads (97 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (163 swept): `pool.depth_usd`.
 
 Settle it first: decide `pool.depth_usd`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
@@ -1109,7 +1895,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM depends.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py; no such block is planned
 
 ### S8. Listing priority race under Draft 51
@@ -1127,7 +1913,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### D1. Bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't?
@@ -1167,7 +1953,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: spec §80 (notes/unb-spec.md), protocol/spec/08-bounties.md R8.5, R8.9, R8.26 to R8.30; formal/UnbEconomy.lean §12
 
 ## Market Monte Carlo E1-E9, reproduced and re-run
@@ -1215,6 +2001,8 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E3. Fake failures to sink a competitor, under Draft 51
 
+**History.** reputation from failure reports; no ratings since spec §78.
+
 **Question.** With verified complaints only, and failed lines paying the holders' 10% (refund right) or the full fee (fresh wallets), what can a rival still gain?
 
 **Assumptions.**
@@ -1243,6 +2031,8 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E4. Payers marking uses failed, under the earned refund right
 
+**History.** the earned refund right, replaced by the free-failure cap (spec §70.1).
+
 **Question.** How many honest payers lose the right, and what can a cheater avoid?
 
 **Assumptions.**
@@ -1258,10 +2048,12 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md; Lean refund_avoidance_bounded
 
 ### E5. Withholding holders under Draft 51 (moved off the ring)
+
+**History.** withholding holders, removed by spec §51.
 
 **Question.** Does stepping withholders off the ring keep routes alive, and what does re-entry cost a seat attacker?
 
@@ -1277,7 +2069,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md; Lean refund_avoidance_
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md (EVICT rows = Draft 51 rule)
 
 ### E6. Holding economics by split
@@ -1318,10 +2110,12 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md (EVICT rows = Draft 51 
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E7. Trial-credit farming with the $5 deposit
+
+**History.** trial credits, removed by spec §70.1 and §76.
 
 **Question.** Does the $5 eligibility deposit stop a farmer crowding out newcomers?
 
@@ -1344,10 +2138,12 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `identity.capital_apr`.
+Unmeasured inputs it reads (163 swept): `identity.capital_apr`.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E9. Review farm price at Draft 51's fee
+
+**History.** review farms; no ratings since spec §78.
 
 **Question.** What is one verified colluder worth to a rival per day, at a cent a fetch? (Paper: about 30 fees, about $0.30.)
 
@@ -1362,7 +2158,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ## Past assumptions and questions
@@ -1406,10 +2202,12 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-10-22.md C5; Lean wash_* (A16)
 
 ### P2. Is the UNB locked by pledges material against the float?
+
+**History.** the Draft 56 50% public pool; 67% since spec §68.
 
 **Question.** Economy review C8: locked UNB vs the 50% public float, by monthly paid volume.
 
@@ -1451,10 +2249,12 @@ Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-
 
 **Status: FIRM breaks.** no swept input flips it (10 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `flywheel.entry_cost_usd`, `flywheel.maintain_per_contributor`, `flywheel.payback_months`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `map.growth`, `map.routes_per_site`, `map.sites0`.
+Unmeasured inputs it reads (163 swept): `flywheel.entry_cost_usd`, `flywheel.maintain_per_contributor`, `flywheel.payback_months`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `map.growth`, `map.routes_per_site`, `map.sites0`.
 Source: unbrowse-economy-review-2026-10-22.md C8; §9
 
 ### P3. Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes
+
+**History.** pledges; the bond is stake only since spec §85.
 
 **Question.** Recompute the paper's lock figure.
 
@@ -1470,7 +2270,7 @@ Source: unbrowse-economy-review-2026-10-22.md C8; §9
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: §9, A18
 
 ### P4. Is the rewards reserve big enough, and is selling it 'a small sale'?
@@ -1499,7 +2299,7 @@ Source: §9, A18
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 669,409, holds above.
 
-Unmeasured inputs it reads (97 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (163 swept): `pool.depth_usd`.
 
 Settle it first: decide `pool.depth_usd`.
 Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)
@@ -1536,7 +2336,7 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 ### P6. How deep must the pool be for a customer's $1,000 top-up?
@@ -1563,7 +2363,7 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 ### P7. Mapper economics: fetches a route needs to cover its upkeep
@@ -1603,7 +2403,7 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 **Status: FIRM breaks.** no swept input flips it (38 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.upkeep_usd_route_month`, `market.zipf_s`.
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.upkeep_usd_route_month`, `market.zipf_s`.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 ### P8. Settlement sim (22 Oct): customer cost after a 5x pump; earner pay after -80%
@@ -1623,7 +2423,7 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 22 Oct
 
 ### P9. Escrow nobody claims: how much sits there?
@@ -1643,7 +2443,7 @@ Source: memory-index Unbrowse 798fb3b73449 22 Oct
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `market.site_claim_rate`.
 
-Unmeasured inputs it reads (97 swept): `market.site_claim_rate`.
+Unmeasured inputs it reads (163 swept): `market.site_claim_rate`.
 
 Settle it first: measure `market.site_claim_rate`.
 Source: Annex B (open); red team row 30
@@ -1653,7 +2453,7 @@ Source: Annex B (open); red team row 30
 **Question.** From the pilot's paid volume, at what growth does the token trigger fire within a year?
 
 **Assumptions.**
-- `demand.start_usd_month` = 200 (red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01)
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
 - `trigger.usd_month` = 25000 (TOKEN-RESEARCH 26 Oct: >= $25k/month USDC fees)
 - `trigger.months` = 3 (TOKEN-RESEARCH 26 Oct: 3 consecutive months)
 
@@ -1663,12 +2463,16 @@ Source: Annex B (open); red team row 30
 
 **Verdict at defaults: breaks.**
 
-**Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
+**Status: UNDECIDED.** `demand.start_usd_month` (unmeasured, default 200, measure): breaks below 1,260-3,550, holds above.
 
-Unmeasured inputs it reads (97 swept): `demand.start_usd_month`.
+Unmeasured inputs it reads (163 swept): `demand.start_usd_month`.
+
+Settle it first: measure `demand.start_usd_month`.
 Source: claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)
 
 ### P11. Partner allocation (0.5% of supply) value
+
+**History.** partner allocation, retired by spec §73.
 
 **Question.** Memory 20-23 Oct: one partner may get 0.5% of supply. What is it worth at the planning values?
 
@@ -1684,7 +2488,7 @@ Source: claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 20-24 Oct
 
 ### P12. Knob sweeps and price-path sims of 22-24 Oct
@@ -1699,7 +2503,7 @@ Source: memory-index Unbrowse 798fb3b73449 20-24 Oct
 
 **Status: FIRM depends.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 22-24 Oct; formal/knobs (untracked, another agent's work)
 
 ## New failure modes
@@ -1725,10 +2529,12 @@ Source: memory-index Unbrowse 798fb3b73449 22-24 Oct; formal/knobs (untracked, a
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: calculator sweep, 26 Oct
 
 ### N2. Splits without a holder share make failed lines free and leave keys unheld
+
+**History.** keys left unheld, seats removed by spec §51.
 
 **Question.** 60/30/5/5 and 60/35/5 (Annex D) drop the holders' share (§38's 10%; 5% under 55/30/5/5/5, adopted in spec §47.2). What happens to rules that lean on it?
 
@@ -1753,10 +2559,12 @@ Source: calculator sweep, 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: calculator, Annex D vs A23/§6
 
 ### N3. Dump-then-buy: when does a borrowed dump make seat bonds free?
+
+**History.** seat bonds, removed by spec §51.
 
 **Question.** With a lending market, an attacker dumps borrowed UNB, others follow, and it buys seat bonds in the dip. How much panic selling makes it profitable?
 
@@ -1781,12 +2589,14 @@ Source: calculator, Annex D vs A23/§6
 
 **Status: UNDECIDED.** `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.703, breaks above.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.max_borrow_share_of_pool`, `pool.panic_follow`, `pool.revert_per_day`, `seats.honest_seats`, `seats.seat_bond_usd`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.max_borrow_share_of_pool`, `pool.panic_follow`, `pool.revert_per_day`, `seats.honest_seats`, `seats.seat_bond_usd`.
 
 Settle it first: measure `pool.panic_follow`.
 Source: calculator, Q5 sweep
 
 ### N4. TWAP manipulation of dollar anchors
+
+**History.** dollar anchors read by TWAP; none since spec §48 and §85.
 
 **Question.** Every dollar anchor (pledges, credits, relayer pay) converts at the pool's own TWAP. What does it cost to double or halve the TWAP for one epoch?
 
@@ -1808,7 +2618,7 @@ Source: calculator, Q5 sweep
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 343,484, holds above.
 
-Unmeasured inputs it reads (97 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (163 swept): `pool.depth_usd`.
 
 Settle it first: decide `pool.depth_usd`.
 Source: Annex B 'Dollar anchors'; red team row 24
@@ -1816,6 +2626,8 @@ Source: Annex B 'Dollar anchors'; red team row 24
 ## Proof-of-stake key-holder seats (pos_seats), Q8-Q14
 
 ### Q8. pos_seats capture cost: capital and net loss for 3 of 5 on 50% of routes
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** Capital and net loss for an attacker to hold 3 of 5 seats on 50% of routes, as a function of total honest seat stake and attacker share (binomial and hypergeometric committee math); pos_seats vs fixed $50 bond vs Draft 51 record seats.
 
@@ -1885,12 +2697,14 @@ Source: Annex B 'Dollar anchors'; red team row 24
 
 **Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 10.9, holds above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 84,491, holds above.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
 
 Settle it first: measure `pos.honest_stake_usd`.
 Source: Lewis PoS brief, 26 Oct
 
 ### Q9. Map-copy value as the map grows, and the seat stake that makes copying it unprofitable
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** What is copying the whole map worth at months 0 / 6 / 12 / 24 / 36 / 48 / 60 and at the ceiling (its rebuild cost, scripted and model-driven; revenue a competitor could take shown for comparison), and what total honest seat stake gives CoC/PfC >= 1.5 at each point, today and after -80%?
 
@@ -1979,12 +2793,14 @@ Source: Lewis PoS brief, 26 Oct
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 884, breaks above.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
 
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correction
 
 ### Q10. Rented stake: lending market and liquid staking
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** With a UNB lending market, or a liquid-staking wrapper holding ~29% of seat stake (Lido reference), does the unbonding period plus activation delay make renting seats unprofitable?
 
@@ -2050,12 +2866,14 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correc
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 323, breaks above.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `lending.borrow_apr`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pos.honest_stake_usd`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `lending.borrow_apr`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pos.honest_stake_usd`.
 
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 
 ### Q11. Insider capture: treasury, reserve and LP staking seats
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** Share of routes the 30% treasury (after cliff), the reserve and the LP could capture if allowed to stake seats, under Draft 51 supply vs an earned-only fixed-cap halving release; with and without an insider ban.
 
@@ -2110,12 +2928,14 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 
 **Status: UNDECIDED.** `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 3,640,434, holds above.
 
-Unmeasured inputs it reads (97 swept): `pool.depth_usd`, `pos.honest_stake_usd`.
+Unmeasured inputs it reads (163 swept): `pool.depth_usd`, `pos.honest_stake_usd`.
 
 Settle it first: measure `pos.honest_stake_usd`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q10
 
 ### Q12. Withholding under an inactivity leak vs Draft 51 benching
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** Routes disrupted and stake lost for withholders over 60 epochs under a graduated inactivity leak, vs Draft 51 benching (E5), at 10% and 30% withholding stake.
 
@@ -2151,10 +2971,12 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q10
 
 **Status: FIRM holds.** no swept input flips it (2 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `pos.eject_below`, `pos.leak_half_epochs`.
+Unmeasured inputs it reads (163 swept): `pos.eject_below`, `pos.leak_half_epochs`.
 Source: Lewis PoS brief, 26 Oct; reuses E5
 
 ### Q13. Slow accumulation and dump-then-stake against pos_seats
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** Buying the UNB for 50% of seat stake slowly (N3's pool model) or after a borrowed dump: does pos_seats price it better than the dollar-pegged bond did?
 
@@ -2204,12 +3026,14 @@ Source: Lewis PoS brief, 26 Oct; reuses E5
 
 **Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 1.7, holds above; `lending.borrow_apr` (unmeasured, default 0.2, measure): breaks below 0.355, holds above; `lending.borrow_share_supply` (unmeasured, default 0.05, measure): holds below 0.0366, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): holds at 5,000; `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.462, breaks above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): holds at 10,000.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.borrow_share_supply`, `pool.depth_usd`, `pool.panic_follow`, `pool.revert_per_day`, `pos.honest_stake_usd`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.borrow_share_supply`, `pool.depth_usd`, `pool.panic_follow`, `pool.revert_per_day`, `pos.honest_stake_usd`.
 
 Settle it first: measure `pool.panic_follow`.
 Source: Lewis PoS brief; N3, Q5
 
 ### Q14. Start small: security over 24 months when seat stake is only earned UNB
+
+**History.** pos_seats, removed by spec §51.
 
 **Question.** Seat stake comes only from UNB earned under a fixed-cap halving schedule paid per verified paid dollar, at the Q6 demand (1k / 10k / 100k agents, fee $0.01), while the map grows. When does CoC/PfC first exceed 1.5?
 
@@ -2268,7 +3092,7 @@ Source: Lewis PoS brief; N3, Q5
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 12,154, breaks above.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`.
 
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct
@@ -2276,6 +3100,8 @@ Source: Lewis PoS brief, 26 Oct
 ## Questions from the token-thesis analysis run, X1-X4
 
 ### X1. Exit loss, not purchase cost, as the seat KPI
+
+**History.** the seat KPI, seats removed by spec §51.
 
 **Question.** Attacker's net USD loss to hold 3 of 5 seats on 50% of routes for attack.hold_months, then exit (fixed $50 bond and pos_seats), against the $10k target.
 
@@ -2306,7 +3132,7 @@ Source: Lewis PoS brief, 26 Oct
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): holds below 25,372, breaks above; `seats.honest_seats` (unmeasured, default 200, measure): breaks below 402, holds above.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pool.revert_per_day`, `seats.honest_seats`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pool.revert_per_day`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q8
@@ -2336,7 +3162,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q8
 
 **Status: UNDECIDED.** no single input flips it; all 4 dependent inputs at their worst ends together flip it to holds.
 
-Unmeasured inputs it reads (97 swept): `pool.depth_usd`, `pool.revert_per_day`, `pool.twap_days`, `seats.honest_seats`.
+Unmeasured inputs it reads (163 swept): `pool.depth_usd`, `pool.revert_per_day`, `pool.twap_days`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q9
@@ -2371,12 +3197,14 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q9
 
 **Status: UNDECIDED.** `issuance.per_paid_usd` (unmeasured, default 1, decide): holds below 0.18, breaks above.
 
-Unmeasured inputs it reads (97 swept): `gas.lines_per_claim`, `issuance.per_paid_usd`.
+Unmeasured inputs it reads (163 swept): `gas.lines_per_claim`, `issuance.per_paid_usd`.
 
 Settle it first: decide `issuance.per_paid_usd`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
 
 ### X4. Grant farming: G x P(vest) - entry cost
+
+**History.** grant farming; no grants since spec §70.1 and §76.
 
 **Question.** Farmer profit per identity for a starter grant G, and the largest grant that is not farmed, by identity rule.
 
@@ -2403,12 +3231,14 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
 
 **Status: FIRM breaks.** no swept input flips it (3 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): `grant.p_vest_farmer`, `grant.usd`, `identity.capital_apr`.
+Unmeasured inputs it reads (163 swept): `grant.p_vest_farmer`, `grant.usd`, `identity.capital_apr`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 
 ## Dynamic token flywheel vs pos_seats security, F1-F6
 
 ### F1. The race: does seat stake grow as fast as the map value?
+
+**History.** flywheel vs seat security, seats removed by spec §51; the current loops are V9.
 
 **Question.** As the flywheel grows the map, does earned seat stake keep CoC/PfC >= 1.5? Ratio over 60 months, its minimum, first and last month below 1.5, for slow / base / fast flywheels.
 
@@ -2541,12 +3371,14 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 
 **Status: UNDECIDED.** no single input flips it; all 42 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
 
 ### F2. Weak point: early, hype peak or mature?
+
+**History.** flywheel vs seat security, seats removed by spec §51.
 
 **Question.** Where in the flywheel curve is CoC/PfC lowest: early (before the speculative premium peaks), at the hype peak, while growing, or mature (paid use growing under 5% a month)?
 
@@ -2634,12 +3466,14 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: UNDECIDED.** no single input flips it; all 28 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
 
 ### F3. Crash: an 80% fall at the worst point, does the flywheel stall or recover?
+
+**History.** flywheel vs seat security, seats removed by spec §51.
 
 **Question.** Inject shock.crash (-80%) at the month where it does most damage: do contributors leave, does the map decay, and how many months until CoC/PfC is back?
 
@@ -2740,10 +3574,12 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: Lewis flywheel brief, 26 Oct
 
 ### F4. Stalled flywheel (Helium case): contributors come, paid demand does not
+
+**History.** flywheel vs seat security, seats removed by spec §51.
 
 **Question.** Paid demand stays at the pilot (agents do not grow). What happens to CoC/PfC, price and contributors under the earned-only rule, and under a Helium-style schedule that releases the budget whatever is paid?
 
@@ -2849,12 +3685,14 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: UNDECIDED.** no single input flips it; all 33 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `earned.halving_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.coverage0`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.share_rate`, `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `earned.halving_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.coverage0`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.share_rate`, `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x while data credits stayed small
 
 ### F5. Speed and price multiple needed for CoC/PfC >= 1.5 after month 12
+
+**History.** flywheel vs seat security, seats removed by spec §51.
 
 **Question.** Minimum flywheel speed (contributors a month, paid-use growth) and minimum value/usage band (price multiple) for CoC/PfC >= 1.5 at every month after month 12. Compare Q14 (UNB would need 9-23x the launch price).
 
@@ -2963,12 +3801,14 @@ Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x w
 
 **Status: UNDECIDED.** no single input flips it; all 41 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct; Q14
 
 ### F6. Which single lever moves CoC/PfC most?
+
+**History.** flywheel vs seat security, seats removed by spec §51.
 
 **Question.** Sensitivity ranking over stake share, fee, value/usage band, founder cap, resample policy, provable-fault detection and issuance per paid dollar; flag any lever washable without attested payers.
 
@@ -3070,7 +3910,7 @@ Source: Lewis flywheel brief, 26 Oct; Q14
 
 **Status: UNDECIDED.** no single input flips it; all 43 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.fee_elasticity`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (163 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.fee_elasticity`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
@@ -3078,6 +3918,8 @@ Source: Lewis flywheel brief, 26 Oct
 ## The seat ring corrected: hypergeometric odds, shared holders, ERC-8004 grinding (R1); ring seats as the map grows (R2)
 
 ### R1. Ring seats corrected: hypergeometric odds, shared holders, grinding through ERC-8004 ids
+
+**History.** ring seats, removed by spec §51.
 
 **Question.** Seats are the 5 ring positions nearest a route and positions are H(agentId). With capture counted without replacement, holders shared by nearby routes, and ERC-8004's sequential agentId, what does reading one chosen route cost an attacker, against relearning it?
 
@@ -3143,12 +3985,14 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: UNDECIDED.** no single input flips it; all 4 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `identity.capital_apr`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `seats.honest_seats`.
+Unmeasured inputs it reads (163 swept): `identity.capital_apr`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004 assigns agentIds
 
 ### R2. Ring seats as the map grows: positions per route k = 5R/N, and buying half the ring against half the map
+
+**History.** ring seats, removed by spec §51.
 
 **Question.** As the map grows from month 0 toward the indexable web, each honest ring position holds key shares for k = 5R/N routes. What does an attacker pay to hold 3 of 5 seats on half the routes (register attacker positions, each with a seat record), and is that still 1.5x half the map's rebuild value, scripted and model-driven?
 
@@ -3231,7 +4075,7 @@ Source: Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004
 
 **Status: UNDECIDED.** no single input flips it; all 40 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (97 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
+Unmeasured inputs it reads (163 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: Lewis 26 Oct 2026: map size is a function of time; k = 5R/N
@@ -3240,13 +4084,15 @@ Source: Lewis 26 Oct 2026: map size is a function of time; k = 5R/N
 
 ### H1. Proposal 1 (adopted, §47.2): do keys get held when holders are paid 5% on passed lines (55/30/5/5/5)?
 
+**History.** key holders paid on passed lines; seats removed by spec §51, the 5% is the serving share.
+
 **Question.** Pay the holders that served a use 5% of each passed line, out of the contributor's 60%. At the default demand path and at low demand, which routes pay a holder more than it costs to hold them, and what share of fetches lands on held routes? Against 60/30/5/5 (no holder share) and 60/30/5/5 + a 5% holder price.
 
 **Assumptions.**
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
 - `holding.cost_usd_route_month` = 0.003 (assumption: one holder's cost to hold and serve one route a month = E6's holder cost, 0.01 fee units per route-day at the $0.01 fee x 30 days (archive/sim/market_mc.py E6; lo / hi = E6's 0.001 and 1.0 fee units). Bodies are about 100 KB a domain, so storage is a negligible part (0.0001 GB); the binding cost is serving and uptime, which nobody has measured)
 - `holding.demand_low_usd_month` = 20.0 (assumption: the low-demand case, paid $ a month held flat (= demand.start_usd_month's lo end, growth 0))
-- `demand.start_usd_month` = 200 (red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01)
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
 - `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
 - `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
 - `market.zipf_s` = 1.1 (assumption: E6)
@@ -3320,12 +4166,14 @@ Source: Lewis 26 Oct 2026: map size is a function of time; k = 5R/N
 
 **Status: UNDECIDED.** `demand.start_usd_month` (unmeasured, default 200, measure): breaks below 1,112, holds above; `holding.cost_usd_route_month` (unmeasured, default 0.003, measure): holds below 0.00054, breaks above; `market.zipf_s` (unmeasured, default 1.1, measure): breaks below 1.37, holds above.
 
-Unmeasured inputs it reads (97 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `holding.cost_usd_route_month`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.zipf_s`.
+Unmeasured inputs it reads (163 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `holding.cost_usd_route_month`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.zipf_s`.
 
 Settle it first: measure `market.zipf_s`.
 Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58
 
 ### H2. Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company
+
+**History.** key holders paid on passed lines; seats removed by spec §51.
 
 **Question.** Under 55/30/5/5/5 (and 60/30/5/5 + a holder price): contributor pay, whether a route's contributor pay still covers relearning it (measured rebuild $0.00017 scripted, $0.126 model-driven), the self-payment loss for each ownership case, and the company's take.
 
@@ -3339,7 +4187,7 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 - `mapvalue.rebuild_model_usd` = 0.126 (sim/rebuild-2026-10-26/agent_eval_run.jsonl + README.md: Claude Code headless (sonnet) driving the Unbrowse MCP on a cold task, total_cost_usd median $0.12585, n = 26 (cold-1, cold-2), min $0.0505, max $0.2517, from unbrowse6/docs/eval/agent-2026-09-23*.md; the cost if a model learns each route (per task; keep rate for model-driven learning not measured))
 - `market.zipf_s` = 1.1 (assumption: E6)
 - `holding.demand_low_usd_month` = 20.0 (assumption: the low-demand case, paid $ a month held flat (= demand.start_usd_month's lo end, growth 0))
-- `demand.start_usd_month` = 200 (red team S1 arithmetic on assumptions: 1,000 agents x 20 routes x $0.01)
+- `demand.start_usd_month` = 200 (paid USDC in month 0: the red team's 1,000 agents x 20 routes x $0.01 (demand.start_usd_month); comparables started at $0.5k-10k a month with a product already in use (calc/COMPARABLES.md §9: Akash $915 in month 1); the pilot measures it)
 - `demand.arrival_month` = 6 (assumption: month paid demand starts growing)
 - `demand.growth_month` = 0.25 (memory 24 Oct: +25%/month case (a scenario, not a measurement))
 - `map.sites0` = 512 (prod admin overview 2026-10-26 (calc/data/telemetry-2026-10-26.json): 512 public registry hosts still passing checks (investor.coverage.registry); lo = 438 hosts with live, non-failing tools in GET unbrowse.ai/api/v1/sites?catalog=1&limit=5000 (418 apps); hi = 570 domains covered (registry hosts + domains with a user-learned route). The API's total (641 at 12:43 UTC, 643 at 15:23 UTC) counts tools, not sites (unbrowse6 src/lib/unbrowse/http.ts: total = registry summaries, one per tool). Month-0 value of sites(t) only, never the map size)
@@ -3398,10 +4246,12 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58; formal/UnbEconomy.lean wash_never_free, wash_bound
 
 ### B1. Proposal 2: capacity scaled by the bond's current dollar value
+
+**History.** capacity scaled by a bond price; no bond price since spec §85.
 
 **Question.** Scale a wallet's capacity ($2 a day + 0.2 x clean fees) by min(1, bond's current $ value / bond's network price); after a fall it shrinks until the wallet tops up from the withheld half of its USDC claims. What does an honest saturated wallet lose, and for how long, on the crash, pump and random price paths? Does the cut undo Q1's crash discount for an attacker?
 
@@ -3488,5 +4338,5 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (97 swept): none.
+Unmeasured inputs it reads (163 swept): none.
 Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58; calc Q1, Q4

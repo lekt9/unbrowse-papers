@@ -1,6 +1,10 @@
 /-
-  Monte Carlo over the Lean model itself (formal/UnbEconomy.lean, and the
-  launch rules of formal/UnbLaunch.lean in tests L1-L9).
+  Monte Carlo over the Lean model itself (formal/UnbEconomy.lean, the launch
+  rules of formal/UnbLaunch.lean in tests L1-L10, and the route pool, stake-only
+  bond and verifier rules of formal/UnbPool.lean and formal/UnbVerify.lean in
+  tests P1-P5 and T7b). Tests whose rule was later retired still run, and say
+  so in their line ("history: retired by §NN"); they check the model, not a
+  current rule.
 
   The theorems already hold for every input. This file checks the other thing
   a proof can't: that the Lean definitions mean what the contract will do. It
@@ -14,6 +18,10 @@
 import UnbEconomy
 import UnbSeats
 import UnbLaunch
+import UnbPool
+import UnbVerify
+import UnbRecent
+import UnbBid
 
 open Unb
 
@@ -297,7 +305,7 @@ def t7 (n : Nat) (r0 : Rng) : IO Rng := do
        || pledge > req || 2 * paid < claimed
        || (req ≤ (as.map half).sum && pledge != req) then bad := bad + 1
     if pledge == req then reached := reached + 1
-  IO.println s!"T7 zero-stake start {n} entries starting at pledge 0: {bad} violations (withheld over claimed, pledge past requirement, paid under half, or a mismatch with the reference); {reached} reached their requirement"
+  IO.println s!"T7 zero-stake start (history: target withholding retired by §85) {n} entries starting at pledge 0: {bad} violations (withheld over claimed, pledge past requirement, paid under half, or a mismatch with the reference); {reached} reached their requirement"
   return r
 
 /-! ## T8. Earned refund right (Draft 51) -/
@@ -321,7 +329,7 @@ def t8 (n : Nat) (r0 : Rng) : IO Rng := do
        || (ok && avoided * 4 > lines * p)
        || (ok && refundRight 20 2500 (lines + 1) failed != true) then bad := bad + 1
     if ok then withRight := withRight + 1
-  IO.println s!"T8 refund right     {n} payer records: {bad} violations (right granted wrongly, a failed line paying other than the holders' 5% with the right or the whole fee without it, or avoidance above 25% of fees); {withRight} held the right"
+  IO.println s!"T8 refund right (history: replaced by the free-failure cap, §70.1) {n} payer records: {bad} violations (right granted wrongly, a failed line paying other than the holders' 5% with the right or the whole fee without it, or avoidance above 25% of fees); {withRight} held the right"
   return r
 
 /-! ## T9. Treasury time vesting (Draft 51) -/
@@ -389,7 +397,7 @@ def s1 : IO Unit := do
          || tot[a]! != binom n a || viaCombos != UnbSeats.hypNum a h
          || UnbSeats.hypNum a h != hypFast a h || UnbSeats.choose n 5 != binom n 5 then
         bad := bad + 1
-  IO.println s!"S1 ring, exact      {cases} (N, A) pairs, N = 5..14, all 2^N placements each: {bad} mismatches with the proved hypergeometric count"
+  IO.println s!"S1 ring, exact (history: retired by §51) {cases} (N, A) pairs, N = 5..14, all 2^N placements each: {bad} mismatches with the proved hypergeometric count"
 
 /-- Ring distance between two 64-bit positions. -/
 def ringDist (x y : UInt64) : UInt64 := min (x - y) (y - x)
@@ -414,7 +422,7 @@ def s2 (r0 : Rng) : IO Rng := do
   let mut bad := 0
   let trials := 1000
   let routes := 20
-  IO.println "S2 ring, simulated  N identities at random positions, 20 routes x 1,000 placements per row"
+  IO.println "S2 ring, simulated (history: retired by §51)  N identities at random positions, 20 routes x 1,000 placements per row"
   IO.println "   N    A   measured  exact(hyp)  binomial  meas-exact/SE  var vs independent  k=5R/N  max k  seat sum ok"
   for (n, a) in [(10, 4), (10, 6), (20, 8), (40, 20), (100, 40), (400, 160), (400, 280)] do
     let mut sum := 0.0
@@ -487,7 +495,7 @@ def s3 (r0 : Rng) : IO Rng := do
     if readList.length == k then allRead := allRead + 1
     if 3 * fee * readList.length > cost
        || readList.any (fun j => UnbSeats.countBy Prod.snd seats j < 3) then bad := bad + 1
-  IO.println s!"S3 ground ids       200 rings of {honest} honest ids: 30 ground ids read all 10 target routes in {allRead} of 200; {bad} violations of the fee bound (cost >= 3f per route read)"
+  IO.println s!"S3 ground ids (history: retired by §51) 200 rings of {honest} honest ids: 30 ground ids read all 10 target routes in {allRead} of 200; {bad} violations of the fee bound (cost >= 3f per route read)"
   -- for contrast: the same 30 identities at random positions
   let p := 30.0 / 430.0
   let q := 1 - p
@@ -513,7 +521,7 @@ def s4 : IO Unit := do
         let c := num.toFloat / c5.toFloat
         minRatio := min minRatio ((a.toFloat / h.toFloat) / c)
         maxShare := max maxShare (c / (a.toFloat / n.toFloat))
-  IO.println s!"S4 exact law, N = 5..400, every A. Identities >= 1.9 x fraction read fails at (N, A) = {v1.reverse}; fraction read <= 1.25 x share fails at {v2.reverse}"
+  IO.println s!"S4 (history: retired by §51) exact law, N = 5..400, every A. Identities >= 1.9 x fraction read fails at (N, A) = {v1.reverse}; fraction read <= 1.25 x share fails at {v2.reverse}"
   IO.println s!"   from N = 20 up: lowest (A/H)/c = {fmt minRatio}, highest c/p = {fmt maxShare} (binomial: about 1.996 and 1.198)"
   for h in [200, 1000] do
     let mut a50 := 0
@@ -584,7 +592,7 @@ def l1 (n : Nat) (r0 : Rng) : IO Rng := do
        || UnbLaunch.founderShareBps fin > UnbLaunch.founderShareBps g then bad := bad + 1
     paidOut := paidOut + refReward
     cap := cap + g.reserve
-  IO.println s!"L1 launch ledger    {n} genesis allocations (founder account 0-80%, Unbrowse 40% inside the range; reserve 20%) x up to 60 random operations: {bad} violations (supply changed, a mismatch with the reference, burned shrinking, the founder gaining, circulating growing beyond distribution, or the reserve paying over its 20%); reserve paid out {if cap == 0 then 0 else paidOut * 100 / cap}% of its allocations in all"
+  IO.println s!"L1 launch ledger (history: reserve 10% since §68) {n} genesis allocations (founder account 0-80%, Unbrowse 40% inside the range; reserve 20%) x up to 60 random operations: {bad} violations (supply changed, a mismatch with the reference, burned shrinking, the founder gaining, circulating growing beyond distribution, or the reserve paying over its 20%); reserve paid out {if cap == 0 then 0 else paidOut * 100 / cap}% of its allocations in all"
   return r
 
 /-- L2. The bond price rule in UNB. Reference in Int arithmetic, rounding the
@@ -619,7 +627,7 @@ def l2 (n : Nat) (r0 : Rng) : IO Rng := do
        || 10000 * cp < (10000 - fall) * B
        || (α ≤ fall && cp != refRaw) then bad := bad + 1
     if cp != refRaw then clamped := clamped + 1
-  IO.println s!"L2 bond price       {n} epochs (alpha 0-25%, fall limit 12.5%): {bad} violations (a mismatch with the reference, under the floor, a join under the opening price, more joins or frauds lowering it, or a fall over 12.5%); the 12.5% clamp bound in {clamped} (only where alpha > 12.5%)"
+  IO.println s!"L2 bond price (history: retired by §85) {n} epochs (alpha 0-25%, fall limit 12.5%): {bad} violations (a mismatch with the reference, under the floor, a join under the opening price, more joins or frauds lowering it, or a fall over 12.5%); the 12.5% clamp bound in {clamped} (only where alpha > 12.5%)"
   return r
 
 /-- Least payment the product check accepts: ⌈10000·y·d / ((x − d)(10000 − f))⌉. -/
@@ -951,7 +959,7 @@ def l7 (n : Nat) (r0 : Rng) : IO Rng := do
     if fin.holder != h || fin.bond != bond || fin.gen != gen || finShort != ss || ret != refunds
        || UnbLaunch.seatIn grace s0 evs != inflow || fin.bond + ret != b0 + inflow then
       bad := bad + 1
-  IO.println s!"L7 burn-tied bond   {n} burn histories ({swaps} burns on random price paths, fee 0-7%, m 0-300%), wallets and seat runs: {bad} violations (a swap the pool's check refuses or that could take one unit more, a mismatch with the reference, a requirement under the floor or falling as burned30 or m rise, a requirement lower after a price fall for the same fees, a wallet sum wrong or lower with more seats, or a seat run mismatched or losing a bond); requirement rose after the fall in {rose}, {reassignedN} seats reassigned with the bond returned"
+  IO.println s!"L7 burn-tied bond (history: retired by §51, §85) {n} burn histories ({swaps} burns on random price paths, fee 0-7%, m 0-300%), wallets and seat runs: {bad} violations (a swap the pool's check refuses or that could take one unit more, a mismatch with the reference, a requirement under the floor or falling as burned30 or m rise, a requirement lower after a price fall for the same fees, a wallet sum wrong or lower with more seats, or a seat run mismatched or losing a bond); requirement rose after the fall in {rose}, {reassignedN} seats reassigned with the bond returned"
   return r
 
 /-- L8. Starter bonds lent from the reserve (UnbLaunch section 8): random loan
@@ -1035,7 +1043,7 @@ def l8 (n : Nat) (r0 : Rng) : IO Rng := do
          || res + out + lb + rewards != R0 then ok := false
       if l.s.reserve != res || l.lent != out || l.loanBurned != lb || l.total != R0 then ok := false
     if !ok then bad := bad + 1
-  IO.println s!"L8 starter bonds    {n} loan books x 80 random events, about 25 days each (reserve to 10M, cap 0-50%, min 3 accepted, recall after 0-14 idle days): {bad} violations (a mismatch with the reference or the ledger, outstanding over the cap, a day over budget, a debt held under 3 accepted bounties, outstanding not the sum of debts, a repayment over the debt, or reserve + outstanding + burned from loans != reserve - rewards); {issued} loans issued, {repaidFull} repaid in full, {recalled} recalled, {burnedN} burned, {blocked} rewards held back (cap or reserve)"
+  IO.println s!"L8 starter bonds (history: retired by §73) {n} loan books x 80 random events, about 25 days each (reserve to 10M, cap 0-50%, min 3 accepted, recall after 0-14 idle days): {bad} violations (a mismatch with the reference or the ledger, outstanding over the cap, a day over budget, a debt held under 3 accepted bounties, outstanding not the sum of debts, a repayment over the debt, or reserve + outstanding + burned from loans != reserve - rewards); {issued} loans issued, {repaidFull} repaid in full, {recalled} recalled, {burnedN} burned, {blocked} rewards held back (cap or reserve)"
   return r
 
 /-- L9. Builders UNB and Unbrowse's own UNB (UnbLaunch section 9; spec §65):
@@ -1103,7 +1111,7 @@ def l9 (n : Nat) (r0 : Rng) : IO Rng := do
        || pin.1 + pin.2 != poolIn || UnbLaunch.poolOutTotal V e0 ops != poolOut
        || fin.released > tge + treasuryVested own cliff (dur + 1) fin.now
        || fin.released > UnbLaunch.unlockSched V fin.now || !ok then bad := bad + 1
-  IO.println s!"L9 builders and Unbrowse {n} sequences x 60 random operations (builders and Unbrowse's TGE and vesting parts up to 100M each, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, builders UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the builders part growing, pool inflow not wallets' sells plus Unbrowse's sells, or Unbrowse's UNB released beyond its TGE part plus vesting); {toIdx} builders UNB handed to indexers as rewards, {ownSold} Unbrowse UNB sold to the pool as unlocked"
+  IO.println s!"L9 builders and Unbrowse (history: replaced by §68) {n} sequences x 60 random operations (builders and Unbrowse's TGE and vesting parts up to 100M each, cliff 0-24, vesting 1-48 months): {bad} violations (a mismatch with the reference, supply changed, builders UNB reaching the pool or anything but indexers, their bonds or a fraud burn, the builders part growing, pool inflow not wallets' sells plus Unbrowse's sells, or Unbrowse's UNB released beyond its TGE part plus vesting); {toIdx} builders UNB handed to indexers as rewards, {ownSold} Unbrowse UNB sold to the pool as unlocked"
   return r
 
 /-- L10. The adopted schedules (spec §68): the team's 80M of
@@ -1147,6 +1155,255 @@ def l10 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"L10 launch team and treasury schedule at months 0-61 and {n} sequences x 80 random operations (adopted: team 80M at month 3; treasury 50M at month 3, 100M at month 6; nothing at TGE): {bad} violations (a table value off, a schedule going backwards or above its line, any team or treasury UNB unlocked before month 3, or the team's released UNB above its schedule); most team UNB released before month 3: {maxPre} UNB"
   return r
 
+/-! ## P. The route pool, the stake-only bond and verifiers (UnbPool, UnbVerify; spec §71, §73, §85, §91) -/
+
+/-- P1. One passed line end to end, and the pool's pro-rata payout, against a
+reference written the contract's way. -/
+def p1 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut unstaked := 0
+  for _ in [0:n] do
+    let (p, r1) := r.price; r := r1
+    let (k, r2) := r.below 8; r := r2
+    let mut ss : List Nat := []
+    for _ in [0:k] do
+      let (z, r3) := r.below 3; r := r3
+      let (x, r4) := if z == 0 then (0, r) else r.below 1000000; r := r4
+      ss := ss ++ [x]
+    -- reference (R4.1, R6.25, R6.9): 55/30/5/5/5, then 70/30, then half of the entry withheld
+    let c := p * 11 / 20
+    let s := p * 3 / 10
+    let h := p / 20
+    let q := p / 20
+    let b := p - c - s - h - q
+    let e := c * 7 / 10
+    let pool := c - e
+    let w := e / 2
+    let f := UnbPool.lineFlow p
+    if f != (s, h, q, b, e - w, w, pool) || s + h + q + b + (e - w) + w + pool != p then bad := bad + 1
+    let S := ss.sum
+    if S == 0 then
+      unstaked := unstaked + 1
+      -- no counted stake: the entry takes all of c
+      if UnbPool.linePay c 0 0 true != c then bad := bad + 1
+    else
+      let pays := ss.map (fun x => UnbPool.payout pool x S)
+      let ref := ss.map (fun x => pool * x / S)
+      if pays != ref || pays.sum > pool then bad := bad + 1
+      -- no wallet takes more than c on the line, served or not
+      for x in ss do
+        if UnbPool.linePay c x S true > c || UnbPool.linePay c x S false > c then bad := bad + 1
+  IO.println s!"P1 line, end to end {n} lines at random prices and stakes (spec §71, §85): {bad} violations (a mismatch with the 55/30/5/5/5 -> 70/30 -> 50% reference, the parts not adding to the price, pool payouts over the pool, or a wallet paid more than the contributor share); {unstaked} on routes with no counted stake"
+  return r
+
+/-- Exact fractions, for the reference pro-rata share. -/
+structure Frac where
+  n : Nat
+  d : Nat
+  deriving Inhabited
+
+def Frac.add (a b : Frac) : Frac := ⟨a.n * b.d + b.n * a.d, a.d * b.d⟩
+
+/-- P2. The running sum per route (R6.26: `acc_r`, checkpoints `d_{a,r}`) against
+exact pro-rata over random claims and stake changes. -/
+def p2 (n : Nat) (r0 : Rng) : IO Rng := do
+  let K := 1000000000000000000
+  let mut r := r0
+  let mut bad := 0
+  let mut worst := 0
+  for _ in [0:n] do
+    let (m, r1) := r.below 5; r := r1
+    let m := m + 1
+    let mut st : Array Nat := Array.replicate m 0
+    for i in [0:m] do
+      let (x, r2) := r.below 100000; r := r2
+      st := st.set! i x
+    let mut dck : Array Nat := Array.replicate m 0
+    let mut pend : Array Nat := Array.replicate m 0
+    let mut segs : Array Nat := Array.replicate m 1
+    let mut exact : Array Frac := Array.replicate m ⟨0, 1⟩
+    let mut acc := 0
+    let mut pooled := 0
+    let (ev, r3) := r.below 30; r := r3
+    for _ in [0:ev] do
+      let (kind, r4) := r.below 3; r := r4
+      if kind == 0 then
+        -- a stake change: checkpoint, then the new stake
+        let (i, r5) := r.below m; r := r5
+        let (x, r6) := r.below 100000; r := r6
+        pend := pend.set! i (pend[i]! + st[i]! * (acc - dck[i]!) / K)
+        dck := dck.set! i acc
+        st := st.set! i x
+        segs := segs.set! i (segs[i]! + 1)
+      else
+        -- a claim adds P to the pool
+        let (P, r7) := r.price; r := r7
+        let S := st.foldl (· + ·) 0
+        if S > 0 then
+          pooled := pooled + P
+          acc := acc + P * K / S
+          for i in [0:m] do
+            exact := exact.set! i (exact[i]!.add ⟨P * st[i]!, S⟩)
+    let mut total := 0
+    for i in [0:m] do
+      let got := pend[i]! + st[i]! * (acc - dck[i]!) / K
+      total := total + got
+      let E : Frac := exact[i]!
+      -- never more than the exact share, short of it by under one unit per checkpointed segment plus one
+      if got * E.d > E.n || E.n ≥ (got + segs[i]! + 1) * E.d then bad := bad + 1
+      let gap := E.n / E.d - got
+      if gap > worst then worst := gap
+    if total > pooled then bad := bad + 1
+  IO.println s!"P2 pool accumulator {n} routes x up to 30 random claims and stake changes (R6.26): {bad} violations (a wallet paid over its exact pro-rata share, short of it by a checkpoint's rounding or more, or the stakers paid over the pool); largest shortfall {worst} units"
+  return r
+
+/-- P3. The withheld part across a claim's routes (spec §85 item 2). -/
+def p3 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut dust := 0
+  for _ in [0:n] do
+    let (w, r1) := r.price; r := r1
+    let (k, r2) := r.below 10; r := r2
+    let mut xs : List Nat := []
+    for _ in [0:k + 1] do
+      let (x, r3) := r.price; r := r3
+      xs := xs ++ [x]
+    let T := xs.sum
+    let ref := xs.map (fun x => if T == 0 then 0 else w * x / T)
+    let sh := UnbPool.propShares w xs
+    if sh != ref || sh.sum > w || (T > 0 && w ≥ sh.sum + xs.length)
+       || (UnbPool.propExact w xs).sum != w then bad := bad + 1
+    if T > 0 && w - sh.sum > dust then dust := w - sh.sum
+  IO.println s!"P3 withheld split   {n} claims across 1-10 routes (spec §85 item 2): {bad} violations (a mismatch with the pro-rata reference, routes given more than was withheld, dust of a unit per route or more, or the dust-to-one-route variant not summing to the withheld part); largest dust {dust} units (where it goes is OPEN)"
+  return r
+
+/-- P4. The backing forfeit and the reporter's share (R6.16, R6.31, R6.32). -/
+def p4 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut capped := 0
+  for _ in [0:n] do
+    let (o, r1) := r.below 1000000; r := r1
+    let (z, r2) := r.below 5; r := r2
+    let o := if z == 0 then 0 else o
+    let (m, r3) := r.below 8; r := r3
+    let mut bs : List UnbVerify.Backer := []
+    for i in [0:m] do
+      let (on, r4) := r.below 5000000; r := r4
+      let (co, r5) := r.below 1000000; r := r5
+      let (atF, r6) := r.below 6000000; r := r6
+      let (un, r7) := r.below 1000000; r := r7
+      let (rv, r8) := r.chance 70; r := r8
+      bs := bs ++ [{ id := i, unassigned := un, onRoute := on, cooling := co, others := [un], atFraud := atF, reviewed := rv }]
+    let (eq, r9) := r.chance 80; r := r9
+    let (rt, r10) := r.chance 10; r := r10
+    let pf := if eq then UnbVerify.Proof.equivocation else UnbVerify.Proof.credential
+    let ts := UnbVerify.takes 10 o pf rt bs
+    -- reference: exposure = min(atFraud, onRoute + cooling) if reviewed; capped at 10x own bond, pro rata
+    let ex := bs.map (fun b => if b.reviewed then min b.atFraud (b.onRoute + b.cooling) else 0)
+    let E := ex.sum
+    let answer := eq && !rt
+    let ref := ex.map (fun e => if !answer then 0 else if E ≤ 10 * o then e else e * (10 * o) / E)
+    if ts != ref || ts.sum > 10 * o || (o == 0 && ts.sum != 0) then bad := bad + 1
+    for (b, t) in bs.zip ts do
+      if t > b.onRoute + b.cooling || (!b.reviewed && t != 0) then bad := bad + 1
+    if answer && E > 10 * o then capped := capped + 1
+    -- the reporter's share comes from the fraudster's own bond only, 25%
+    let (v, r11) := r.below 1000000; r := r11
+    let (paid, burned) := UnbVerify.fraudOutcome 2500 o 0 v ts.sum true
+    if paid != o * 2500 / 10000 || paid + burned != o + v + ts.sum || paid > o then bad := bad + 1
+  IO.println s!"P4 backing forfeit  {n} fraud proofs with up to 7 backers (R6.16, R6.31, R6.32): {bad} violations (a mismatch with the reference, backers losing over 10x the fraudster's own bond or anything when it had none, a backer losing more than its stake on the route or anything without a check through the entry, or the reporter paid other than 25% of the fraudster's own bond); the cap bound in {capped}"
+  return r
+
+/-- P5. Counting stake under spec §91, and the proposed recency rule (UnbRecent, not adopted). -/
+def p5 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut dormant := 0
+  for _ in [0:n] do
+    let (added, r1) := r.below 1000; r := r1
+    let (now, r2) := r.below 1200; r := r2
+    let (last, r3) := r.below 1200; r := r3
+    let (s, r4) := r.below 1000000; r := r4
+    let (ch, r5) := r.chance 60; r := r5
+    let (P, r6) := r.price; r := r6
+    let (S0, r7) := r.below 1000000; r := r7
+    let S := S0 + s
+    let ref := if added < now && ch then s else 0
+    let got := UnbVerify.countedOnceChecked added now s ch
+    let rec_ := UnbRecent.countedRecent added last now 4 s ch
+    if got != ref || rec_ > got || (!ch && UnbPool.payout P got S != 0)
+       || (ch && added < now && UnbPool.payout P got S != P * s / S) then bad := bad + 1
+    if ch && added < now && last + 4 < now then dormant := dormant + 1
+  IO.println s!"P5 counting (§91)   {n} stakes: {bad} violations (a mismatch with the reference, unchecked stake earning, checked stake past its warm-up not earning its pro-rata part, or the proposed recency rule counting more); {dormant} were checked but idle over 4 epochs and still counted in full under §91 (the dormant-stake gap, UnbRecent)"
+  return r
+
+/-- T7b. Withholding with no target (spec §85, R6.9), and the swap ledger. -/
+def t7b (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut broke := 0
+  for _ in [0:n] do
+    let (k, r1) := r.below 40; r := r1
+    let mut ops : List UnbPool.WOp := []
+    let mut cs : List Nat := []
+    for _ in [0:k] do
+      let (z, r2) := r.below 4; r := r2
+      if z == 0 then
+        let (ok, r3) := r.chance 50; r := r3
+        ops := ops ++ [UnbPool.WOp.swap ok]
+      else
+        let (c, r4) := r.price; r := r4
+        ops := ops ++ [UnbPool.WOp.claim c]
+        cs := cs ++ [c]
+    -- reference: half of every claim staked, the rest paid, whatever the swaps did
+    let held := (cs.map (· / 2)).sum
+    let paid := (cs.map (fun c => c - c / 2)).sum
+    let st := UnbPool.wrun (fun x => x) ⟨0, 0, 0, 0⟩ ops
+    if UnbPool.stakeAfter 0 cs != held || st.paid != paid || st.buffer + st.swapped != held
+       || paid + held != cs.sum || 2 * paid > cs.sum + cs.length then bad := bad + 1
+    -- the deployed rule: a claim over the swap cap is paid in full
+    let cap := 1000000
+    if (cs.map (UnbPool.buggyPay cap)).sum > paid then broke := broke + 1
+  IO.println s!"T7b withholding (§85) {n} runs of claims and epoch swaps that succeed or fail: {bad} violations (the bond not the staked halves, the payout depending on the swaps, withheld USDC not in the buffer or swapped, or over half paid beyond one unit a claim); under the deployed pay-in-full-on-failed-swap rule {broke} runs paid out more"
+  return r
+
+/-- B1. The proposed stake ladder (UnbBid, PROPOSED): random tranche shapes, deposit
+sequences, splits and restakes, against a per-unit reference loop. -/
+def b1 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut early := 0
+  for _ in [0:n] do
+    let B := 10000
+    let (mExtra, r1) := r.below 40001; r := r1
+    let M := B + mExtra
+    let (δ, r2) := r.below 5001; r := r2
+    let (T0, r3) := r.below 300; r := r3
+    let T := T0 + 1
+    let (C, r4) := r.below 3000; r := r4
+    let (a, r5) := r.below 800; r := r5
+    let (b, r6) := r.below 800; r := r6
+    let (gap, r7) := r.below 1500; r := r7
+    let refW (c d : Nat) : Nat := Id.run do
+      let mut acc := 0
+      for x in [c:c + d] do
+        acc := acc + max B (M - (x / T) * δ)
+      return acc
+    let w := UnbBid.W B M δ T C (a + b)
+    let wa := UnbBid.W B M δ T C a
+    let wb := UnbBid.W B M δ T (C + a) b
+    let wl := UnbBid.W B M δ T (C + gap) (a + b)
+    let wr := UnbBid.W B M δ T (C + (a + b) + gap) (a + b)
+    if w != refW C (a + b) || w != wa + wb || wl > w || wr > w
+       || B * (a + b) > w || w > M * (a + b)
+       || UnbBid.W B B δ T C (a + b) != B * (a + b) then bad := bad + 1
+    if a + b > 0 && wl < w then early := early + 1
+  IO.println s!"B1 stake ladder (proposed) {n} random ladders, deposits, splits and restakes (UnbBid): {bad} violations (a mismatch with the per-unit reference, a split or many wallets weighing more, a later deposit or a restake weighing more, a weight outside 1x to the first tranche's multiple, or a flat ladder not pro rata); the same deposit weighed less when made later in {early}"
+  return r
+
 def main : IO Unit := do
   IO.println "Monte Carlo over the Lean model (seed 2026)"
   let r : Rng := ⟨2026⟩
@@ -1175,3 +1432,11 @@ def main : IO Unit := do
   let s ← s2 s
   let _ ← s3 s
   s4
+  let p : Rng := ⟨20261104⟩
+  let p ← p1 100000 p
+  let p ← p2 2000 p
+  let p ← p3 50000 p
+  let p ← p4 20000 p
+  let p ← p5 100000 p
+  let p ← t7b 20000 p
+  let _ ← b1 5000 p
