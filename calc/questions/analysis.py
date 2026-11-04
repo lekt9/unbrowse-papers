@@ -1,15 +1,15 @@
 """X1-X4: questions proposed by the token-thesis analysis run (26 Oct 2026, ANALYSIS.md 'New questions for
 the economy calculator'), renumbered to avoid clashing with Q8-Q14. Its q10, q11, q13 and q14 are covered by
 Q11, Q10, Q9 and Q4; q15 (countercyclical bid) is not modelled beyond Q4's locked-UNB column."""
-import math
 
-from ..headline import SPLITS, seats_needed, stake_for_capture
+from ..fmt import pct, table, usd
+from ..headline import seats_needed, stake_for_capture
 from ..models.fees import self_pay_loss
 from ..models.identity import id_cost
 from ..models.pool import accumulate
-from ..fmt import pct, table, usd
+from ..models.pos import seat_exit_loss
+from ..params import Params
 from ..registry import question, Result
-from .pos import _loss
 
 SRC = "ANALYSIS.md, unbrowse-token-thesis-2026-10-26"
 
@@ -33,18 +33,18 @@ def _x1_bond(P, revert=None, days=1):
                        "(Gans and Halaburda: an attack is cheap when the capital is recoverable)."],
           margin=lambda P: _x1_bond(P)[0] - P["seats.target_cost_usd"], knobs=[("seats.fixed_bond_usd", 10, 5000)],
           source=SRC + " q8")
-def x1(P):
+def x1(P: Params) -> Result:
     rows = []
     for rv in (0.0, P["pool.revert_per_day"], 1.0):
         loss, paid = _x1_bond(P, rv)
         rows.append(("$50 bond", pct(rv), usd(paid), usd(loss)))
     s = stake_for_capture(P["pos.honest_stake_usd"], P["seats.target_route_share"])
-    rows.append((f"pos_seats at {usd(P['pos.honest_stake_usd'])}", "-", usd(s), usd(_loss(P, s))))
+    rows.append((f"pos_seats at {usd(P['pos.honest_stake_usd'])}", "-", usd(s), usd(seat_exit_loss(P, s))))
     loss, paid = _x1_bond(P)
     return Result(
         answer=(f"Purchase cost overstates security. The $50 bond needs {usd(paid)} up front but loses the attacker only "
                 f"{usd(loss)} once it sells back (with other traders reverting {pct(P['pool.revert_per_day'])} a day); "
-                f"pos_seats at the default stake loses {usd(_loss(P, s))} of {usd(s)}. Report the loss, and judge it "
+                f"pos_seats at the default stake loses {usd(seat_exit_loss(P, s))} of {usd(s)}. Report the loss, and judge it "
                 f"against the gain (Q9), not against $10k."),
         verdict="breaks" if loss < P["seats.target_cost_usd"] else "holds", metric=loss,
         table=table(["design", "others revert a day", "capital paid", "exit loss"], rows))
@@ -56,7 +56,7 @@ def x1(P):
           "paid / spot value at N = 30 days, default reversion", ">= 1.25, else drop the 'gets harder as they drive UNB up' claim",
           margin=lambda P: _x2(P, 30, P["pool.revert_per_day"]) - 1.25, knobs=[("pool.depth_usd", 1e3, 1e6)],
           source=SRC + " q9")
-def x2(P):
+def x2(P: Params) -> Result:
     rows = [(d, f"{_x2(P, d, 0.0):.3f}", f"{_x2(P, d, P['pool.revert_per_day']):.3f}", f"{_x2(P, d, 1.0):.3f}")
             for d in (1, 7, 30, 90)]
     v = _x2(P, 30, P["pool.revert_per_day"])
@@ -93,7 +93,7 @@ def _x3(P, per_paid):
                        "Draft 51 mints nothing (§7), so the wash pays only under paid_use issuance or Q14's earned-only release."],
           margin=lambda P: -max(_x3(P, P["issuance.per_paid_usd"]).values()),
           knobs=[("issuance.per_paid_usd", 0.0, 2.0)], source=SRC + " q12")
-def x3(P):
+def x3(P: Params) -> Result:
     rows = []
     for pp in (0.0, 0.05, 0.1, 0.5, P["issuance.per_paid_usd"]):
         r = _x3(P, pp)
@@ -114,7 +114,7 @@ def x3(P):
           "farmer profit per identity at grant.usd, self-paid record", "< 0",
           margin=lambda P: -(P["grant.usd"] * P["grant.p_vest_farmer"] - id_cost(P, "refund", True)),
           knobs=[("grant.usd", 0.1, 200), ("grant.p_vest_farmer", 0.05, 1.0)], source=SRC + " q16; Q3")
-def x4(P):
+def x4(P: Params) -> Result:
     rows = []
     for name, c in (("none", id_cost(P, "none")), ("record, self-paid", id_cost(P, "refund", True)),
                     ("record, paid to others", id_cost(P, "refund", False)), ("personhood", id_cost(P, "personhood"))):

@@ -2,7 +2,7 @@
 honest wallet's capacity when capacity scales with the bond's dollar value."""
 
 
-def capacity_ramp(days, base=2.0, clean=0.2, vest=14):
+def capacity_ramp(days: int, base: float = 2.0, clean: float = 0.2, vest: int = 14) -> list[float]:
     """Draft 58 capacity of a wallet always at its cap: cap(t) = base + clean x fees vested by day t (earned on days
     0..t - vest - 1). Reproduces spec §33.2's $8 / $73 / $619 at days 30 / 60 / 90 (8.5 / 73.1 / 618.7)."""
     earn = []
@@ -11,7 +11,8 @@ def capacity_ramp(days, base=2.0, clean=0.2, vest=14):
     return earn
 
 
-def bond_price_path(days, b0=10.0, floor=2.0, alpha=0.125, organic=20, wave_day=None, wave=0, window=30, jmin=20):
+def bond_price_path(days: int, b0: float = 10.0, floor: float = 2.0, alpha: float = 0.125, organic: int = 20,
+                    wave_day: int | None = None, wave: int = 0, window: int = 30, jmin: int = 20) -> list[float]:
     """Spec §33.2 network bond price: B_t = max(F, B_{t-1} (1 + alpha (J_t - Jbar) / Jbar)), Jbar = mean J of the
     previous `window` epochs (at least jmin). Steady organic joins keep B at b0; a wave of `wave` joins on `wave_day`."""
     hist, B, out = [organic] * window, b0, []
@@ -24,8 +25,9 @@ def bond_price_path(days, b0=10.0, floor=2.0, alpha=0.125, organic=20, wave_day=
     return out
 
 
-def capacity_path(path, cap0, rule, bond_usd=10.0, base=2.0, contrib=0.6, withheld=0.5, pool_fee=0.04,
-                  bprice=None, topup=True):
+def capacity_path(path: list[float], cap0: float, rule: str, bond_usd: float = 10.0, base: float = 2.0,
+                  contrib: float = 0.6, withheld: float = 0.5, pool_fee: float = 0.04,
+                  bprice: list[float] | None = None, topup: bool = True) -> dict:
     """Daily: an honest wallet saturated at cap0 (its demand = cap0 $ of fees a day) with a full bond posted at
     path[0]. path[t] = UNB price multiple; bprice[t] = the bond's network price in $ (default bond_usd throughout).
     rule 'none' (Draft 58: capacity ignores the bond), 'whole' (cap0 x s), 'earned' (base + (cap0 - base) x s),

@@ -36,3 +36,17 @@ def table(head: list[str], rows: list) -> str:
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
     return "\n".join(out)
+
+
+def short(x: object) -> str:
+    """An input value for INPUTS.md and the status lines: ints with separators, large floats whole, others to 3
+    significant figures (num and usd format a question's own numbers)."""
+    if isinstance(x, bool) or isinstance(x, str):
+        return str(x)
+    if isinstance(x, int):
+        return f"{x:,}"
+    if x == 0:
+        return "0"
+    if abs(x) >= 1000:
+        return f"{x:,.0f}"
+    return f"{x:.3g}"

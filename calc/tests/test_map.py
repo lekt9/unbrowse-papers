@@ -1,6 +1,5 @@
 """Map size over time (Lewis, 26 Oct 2026): sites(t) grows from today's registry toward the indexable web; R(t), k = 5R/N
 and the map prize follow it; rebuild cost per route is measured, scripted or model-driven."""
-import math
 import unittest
 
 from _path import ROOT  # noqa: F401

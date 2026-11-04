@@ -7,14 +7,15 @@ brief asked for: sites, routes, agents, paid use, honest positions, k = 5R/N, pr
 regimes, at the measured couplings and at the comparables' growth rate, with the per-seat fee in the attack cost."""
 import math
 
-from ..growth import (COMPARABLE_MEDIAN, COMPARABLE_RANGE, LOOP_KEYS, OSM_USERS, comparable_rows, comparable_scenario,
-                      churn_for_doubling, dau_fit, doubling, loop_range, path_doubling)
-from ..headline import (CEILING, REGIMES, SPLITS, doubling_months, fee_ratio, loop_doubling, map_holders, map_routes,
-                        map_sites, network_path, routes_per_holder, seat_fee, sites_at)
 from ..fmt import num, pct, table, usd
+from ..growth import (churn_for_doubling, COMPARABLE_MEDIAN, COMPARABLE_RANGE, comparable_rows, comparable_scenario,
+                      dau_fit, doubling, LOOP_KEYS, loop_range, OSM_USERS, path_doubling)
+from ..headline import (CEILING, doubling_months, fee_ratio, loop_doubling, map_routes, map_sites, network_path,
+                        REGIMES, routes_per_holder, seat_fee, sites_at, SPLITS)
+from ..models.ring import ring_attack
+from ..params import Params
 from ..registry import question, Result
 from .map import GROWTH_PARAMS, POINTS
-from .ring import _r2
 
 FEE_PARAMS = ["seats.fee_rule", "seats.threshold", "seats.holders", "gas.write_usd", "pos.coc_pfc_margin",
               "mapvalue.rebuild_scripted_usd", "mapvalue.rebuild_model_usd", "seats.honest_seats", "seats.holder_growth",
@@ -66,7 +67,7 @@ def _g1_margin(P):
           margin=_g1_margin,
           source="Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker-Van Alstyne 2005; "
                  "Briscoe-Odlyzko-Tilly 2006; comparables in calc/growth.py")
-def g1(P):
+def g1(P: Params) -> Result:
     p = _path(P)
     R = p["routes"]
     td = doubling_months(R, 12, 36)
@@ -160,7 +161,7 @@ def _g2_points():
 
 
 def _g2_margin(P):
-    return min(_r2(P, t, r)["ratio"] for t in _g2_points() for r in REGIMES) - P["pos.coc_pfc_margin"]
+    return min(ring_attack(P, t, r)["ratio"] for t in _g2_points() for r in REGIMES) - P["pos.coc_pfc_margin"]
 
 
 @question("G2", "growth", "Per-seat fee as the map grows: attack cost / prize from month 0 to the ceiling, both regimes",
@@ -183,7 +184,7 @@ def _g2_margin(P):
               "with the holders' share of paid use. Who receives the fee is not set in the design note."],
           margin=_g2_margin,
           source="Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.lean (design-variables branch)")
-def g2(P):
+def g2(P: Params) -> Result:
     pc = comparable_scenario(P)
     h = SPLITS[P["fees.split"]][2]
     n = P["seats.holders"]
@@ -195,7 +196,7 @@ def g2(P):
             per = (fee + q["gas.write_usd"]) if q["seats.fee_rule"] == "least" else 0.0
             rows = []
             for name, t in POINTS:
-                d = _r2(q, t, regime)
+                d = ring_attack(q, t, regime)
                 if t == CEILING:
                     ag = paid = bill = "not reached by month 1,199"
                 else:
@@ -203,13 +204,13 @@ def g2(P):
                     bill = usd(n * per * (pp["shared"][t] + pp["added"][t] + pp["lost"][t])) + " vs " + usd(h * pp["paid"][t])
                 rows.append((name, num(map_sites(q, t)), num(map_routes(q, t)), ag, paid, num(d["N"]),
                              num(routes_per_holder(q, t)), usd(d["prize"]), usd(d["cost"]), f"{d['ratio']:.3g}x", bill))
-            worst[(lab, regime)] = min(_r2(q, t, regime)["ratio"] for t in _g2_points())
+            worst[(lab, regime)] = min(ring_attack(q, t, regime)["ratio"] for t in _g2_points())
             tabs.append(f"**{lab}, {regime} rebuild (fee ${fee:.3f} + gas ${q['gas.write_usd']:.3f} per seat)**\n\n" + table(
                 ["when", "sites", "routes R", "agents", "paid use / month", "honest positions N", "k = 5R/N",
                  "prize (half the map)", "attack cost", "ratio", "honest fee bill / month vs holders' share of paid use"],
                 rows))
     pn = P.with_({"seats.fee_rule": "none"})
-    none_w = {r: min(_r2(pn, t, r)["ratio"] for t in _g2_points()) for r in REGIMES}
+    none_w = {r: min(ring_attack(pn, t, r)["ratio"] for t in _g2_points()) for r in REGIMES}
     m = min(worst.values())
     M = P["pos.coc_pfc_margin"]
     p60, pcp = _path(P), _path(pc)

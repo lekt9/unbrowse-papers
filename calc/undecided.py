@@ -12,14 +12,16 @@ import multiprocessing as mp
 import os
 from concurrent.futures import ProcessPoolExecutor
 
-from .params import load, sweepable
+from .fmt import short
+from .params import Params, load, sweepable
 from .questions import load_all
+from .registry import DOMAIN_ERRORS, Question, margin_at
 
 GRID = 7          # points across a dependent input's range
 SLOW_S = 0.5      # a question without a margin slower than this is swept over its declared params only
 
 
-def _grid(lo, hi, as_int):
+def _grid(lo: float, hi: float, as_int: bool) -> list[float]:
     if lo > 0 and hi / lo >= 20:
         pts = [lo * (hi / lo) ** (i / (GRID - 1)) for i in range(GRID)]
     else:
@@ -27,7 +29,7 @@ def _grid(lo, hi, as_int):
     return sorted(set(int(round(p)) for p in pts)) if as_int else pts
 
 
-def _points(P, key, spec):
+def _points(P: Params, key: str, spec: list) -> list:
     d = P[key]
     if isinstance(d, (bool, str)):
         return spec[1:]
@@ -36,21 +38,19 @@ def _points(P, key, spec):
     return _grid(lo, hi, as_int)
 
 
-def evaluate(q, P):
+def evaluate(q: Question, P: Params) -> tuple | None:
     """('margin', value) or ('verdict', first word, metric, verdict text); None if the question fails at P."""
+    if q.margin:
+        v = margin_at(q, P)
+        return None if v is None else ("margin", v)
     try:
-        if q.margin:
-            v = q.margin(P)
-            if isinstance(v, (int, float)) and not math.isnan(v):
-                return ("margin", float(v))
-            return None
         r = q.fn(P)
-        return ("verdict", r.verdict.split()[0], r.metric, r.verdict)
-    except Exception:          # an input outside what a model handles is reported, not fatal
+    except DOMAIN_ERRORS:      # an input outside what a model handles is reported as ERROR; a bug propagates
         return None
+    return ("verdict", r.verdict.split()[0], r.metric, r.verdict)
 
 
-def side(e):
+def side(e: tuple | None) -> str | None:
     if e is None:
         return None
     if e[0] == "margin":
@@ -58,7 +58,7 @@ def side(e):
     return e[1]
 
 
-def _same(a, b):
+def _same(a: tuple | None, b: tuple | None) -> bool:
     if a is None or b is None:
         return a is b
     if a[0] != b[0]:
@@ -71,7 +71,7 @@ def _same(a, b):
     return a[1] == b[1] and same_m and a[3] == b[3]
 
 
-def _flip_point(q, P, key, a, b, sa):
+def _flip_point(q: Question, P: Params, key: str, a: float, b: float, sa: str) -> float | tuple:
     """Bisect between grid points a (side sa) and b (other side) for a numeric input with a margin."""
     if not q.margin or isinstance(P[key], (bool, str)):
         return (a, b)
@@ -92,7 +92,7 @@ def _flip_point(q, P, key, a, b, sa):
     return b if as_int else (a + b) / 2
 
 
-def sweep_one(q, P, key, spec, base):
+def sweep_one(q: Question, P: Params, key: str, spec: list, base: tuple | None) -> dict | None:
     """One question x one input: does it depend, and where does its verdict flip?"""
     ends = [evaluate(q, P.with_({key: x})) for x in ((spec[1:]) if isinstance(P[key], (bool, str)) else (spec[1], spec[2]))]
     if all(_same(e, base) for e in ends):
@@ -121,7 +121,7 @@ def sweep_one(q, P, key, spec, base):
     return out
 
 
-def _task(args):
+def _task(args: tuple) -> tuple:
     qid, key, overrides = args
     P = load().with_(overrides) if overrides else load()
     q = load_all()[qid]
@@ -129,21 +129,21 @@ def _task(args):
     return qid, key, sweep_one(q, P, key, sweepable(P)[key], base)
 
 
-def _joint(args):
+def _joint(args: tuple) -> tuple:
     qid, moves, overrides = args
     P = load().with_(overrides) if overrides else load()
     q = load_all()[qid]
     return qid, side(evaluate(q, P.with_(moves)))
 
 
-def _timing(q, P):
+def _timing(q: Question, P: Params) -> float:
     import time
     t = time.time()
     evaluate(q, P)
     return time.time() - t
 
 
-def run(P=None, workers=None, qids=None):
+def run(P: Params | None = None, workers: int | None = None, qids: list[str] | None = None) -> dict[str, dict]:
     """{qid: {...}} for every non-slow question. P defaults to params.toml; overrides travel to the workers."""
     base_P = load()
     P = P or base_P
@@ -194,7 +194,7 @@ def run(P=None, workers=None, qids=None):
     return info
 
 
-def status(d, P):
+def status(d: dict, P: Params) -> str:
     """FIRM holds / FIRM breaks / FIRM depends / UNDECIDED."""
     s = d["side"]
     if s is None:
@@ -208,24 +208,12 @@ def status(d, P):
     return f"FIRM {s}"
 
 
-def fmt(x):
-    if isinstance(x, bool) or isinstance(x, str):
-        return str(x)
-    if isinstance(x, int):
-        return f"{x:,}"
-    if x == 0:
-        return "0"
-    if abs(x) >= 1000:
-        return f"{x:,.0f}"
-    return f"{x:.3g}"
-
-
-def settle(P, key):
+def settle(P: Params, key: str) -> str:
     m = P.meta.get(key, {})
     return m.get("settle", "measure" if m.get("cls") == "MEASURED" else "decide")
 
 
-def explain(d, P):
+def explain(d: dict, P: Params) -> str:
     """One line: what flips it and what would settle it."""
     if d["status"].startswith("FIRM"):
         n = len(d["deps"])
@@ -234,9 +222,9 @@ def explain(d, P):
     for r in sorted(d["flips"], key=lambda r: r["key"]):
         f = r["flips"][0]
         at = f["at"]
-        at = f"{fmt(at[0])}-{fmt(at[1])}" if isinstance(at, tuple) else fmt(at)
+        at = f"{short(at[0])}-{short(at[1])}" if isinstance(at, tuple) else short(at)
         cls = P.meta.get(r["key"], {}).get("cls", "")
-        head = f"`{r['key']}` ({cls.lower()}, default {fmt(P[r['key']])}, {settle(P, r['key'])}): "
+        head = f"`{r['key']}` ({cls.lower()}, default {short(P[r['key']])}, {settle(P, r['key'])}): "
         if "from" in f:
             parts.append(head + f"{f['from']} below {at}, {f['to']} above")
         else:
@@ -250,7 +238,7 @@ def explain(d, P):
     return "; ".join(parts)
 
 
-def first_settler(d, P):
+def first_settler(d: dict, P: Params) -> tuple[str | None, str | None]:
     """The one measurement or decision that would settle it: the flipping input whose flip point is nearest its default
     (relative), preferring things that can be measured."""
     if not d["flips"]:
