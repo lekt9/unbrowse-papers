@@ -1,25 +1,13 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
-<style>
-.cover h1 { font-size: 52px; line-height: 1.03; letter-spacing: -.035em; margin: 20px 0 18px; max-width: 660px; color: #fff; }
-.cover p { font-size: 20px; color: rgba(255,255,255,.9); max-width: 600px; line-height: 1.38; }
-.mag { position: absolute; right: 70px; top: 62px; width: 230px; height: 290px; }
-.px { position: absolute; background: #fff; }
-.px.s { background: var(--signal); }
-</style></head><body>
-<div class="frame blue cover">
-  <div class="kicker">Unbrowse · Save Compute &amp; Sell It</div>
-  <h1>Learn an API once for yourself. Sell it to every agent after you.</h1>
-  <p>Your agent already spent the compute to figure out a site. Keep the 67ms route for yourself, and get paid in USDC when other agents buy it to skip the browser.</p>
-  <svg class="mag" viewBox="0 -14 64 82">
-    <g fill="none" stroke="#fff" stroke-width="0.35" stroke-dasharray="1.2 1.6">
-      <path d="M18 7 A14 14 0 0 1 46 7" opacity="0.6"/><path d="M14 7 A18 22 0 0 1 50 7" opacity="0.45"/>
-      <path d="M10 7 A22 30 0 0 1 54 7" opacity="0.3"/><path d="M5 7 A27 36 0 0 1 59 7" opacity="0.2"/>
-    </g>
-    <path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#fff"/>
-    <path d="M12 7h12v10H12zM40 7h12v10H40z" fill="#fff"/>
-  </svg>
-  <i class="px" style="right:330px;top:300px;width:10px;height:10px"></i>
-  <i class="px s" style="right:52px;top:120px;width:10px;height:10px"></i>
-  <i class="px" style="right:188px;top:40px;width:8px;height:8px"></i>
-  <i class="px s" style="right:96px;top:58px;width:7px;height:7px"></i>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css"></head><body>
+<div class="frame cover" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px">
+  <div style="display:flex;align-items:center;gap:22px">
+    <svg width="86" height="86" viewBox="0 0 64 64">
+      <path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/>
+      <rect x="12" y="7" width="12" height="10" fill="#F4F6FB"/>
+      <rect x="40" y="7" width="12" height="10" fill="#F4F6FB"/>
+    </svg>
+    <span style="font:500 72px/1 var(--display);letter-spacing:-0.03em;color:#F4F6FB">Unbrowse</span>
+  </div>
+  <div style="font:500 34px/1.15 var(--display);letter-spacing:-0.025em;color:#F4F6FB">Learn an API once. <span style="color:#1F5EFF">Sell the shortcut.</span></div>
+  <div style="font:400 18px var(--mono);color:#7AA2FF">67 ms direct HTTP · no browser VM · paid in USDC</div>
 </div></body></html>

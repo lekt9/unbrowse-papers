@@ -1,46 +1,93 @@
-/* X Article diagram base. Inline images: .frame is 800 CSS px wide and renders at 2x (1600 px).
-   Cover: .frame.cover is 1000 x 400 (5:2) and renders at 2000 x 800.
-   Default tokens are Unbrowse's (brand/tokens.css); swap the :root block for another brand. */
-@import url('https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
-
+@font-face {
+  font-family: 'Funnel Display Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 300 800;
+  src: url('file:///Users/lewistham/work/unbrowse-launch-film/src/brand/fonts/funnel-display/files/funnel-display-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 900;
+  src: url('file:///Users/lewistham/work/unbrowse-launch-film/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
 :root {
-  --blue: #1F5EFF; --field: #7AA2FF; --wash: #E8EEFF; --signal: #22D3EE;
-  --night: #04060E; --surface: #0A0E1A; --line-d: #232B44; --fg2-d: #A3ABBD;
-  --paper: #F4F6FB; --white: #FFFFFF; --ink: #0A0D16; --fg2: #4A5163; --fg3: #6B7389;
-  --line: #E1E4EA; --line-2: #C9CED8;
-  --display: 'Funnel Display', 'Funnel Sans', 'Helvetica Neue', Arial, sans-serif;
-  --sans: 'Funnel Sans', 'Helvetica Neue', Arial, system-ui, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+  --ink: #04060E;
+  --ink2: #0A0E1A;
+  --line: #232B44;
+  --mute: #8A90A2;
+  --paper: #F4F6FB;
+  --field: #7AA2FF;
+  --accent: #1F5EFF;
+  --display: 'Funnel Display Variable', system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; }
-body { font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
-
-/* An X Article column is about 600 px on desktop and narrower on phones, so type here is set large:
-   body text >= 17px at 800 wide reads as >= 13px on a 600 px column. */
-.frame { width: 800px; padding: 44px 48px 36px; background: #fff; position: relative; }
-.frame.paper { background: var(--paper); }
-.frame.night { background: var(--night); color: #fff; }
-.frame.blue { background: var(--blue); color: #fff; }
-.frame.cover { width: 1000px; height: 400px; padding: 56px 64px; overflow: hidden; }
-
-.kicker { font: 500 13px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--fg2); display: flex; align-items: center; gap: 12px; }
-.kicker::before { content: ''; width: 18px; height: 8px; background: var(--blue); flex: none; }
-.night .kicker, .blue .kicker { color: var(--fg2-d); }
-.blue .kicker { color: rgba(255,255,255,.8); } .blue .kicker::before { background: #fff; }
-
-h1 { font: 500 40px/1.08 var(--display); letter-spacing: -.03em; margin: 16px 0 26px; }
-h1 .b { color: var(--blue); } .night h1 .b { color: var(--field); }
-.lead { font-size: 19px; line-height: 1.45; color: var(--fg2); margin: -12px 0 24px; }
-.night .lead { color: var(--fg2-d); }
-
-.num { font: 500 44px/1 var(--display); letter-spacing: -.03em; }
-.mono { font-family: var(--mono); }
-.muted { color: var(--fg2); } .night .muted { color: var(--fg2-d); }
-
-.foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--fg3); }
-.night .foot { border-color: var(--line-d); color: #8A90A2; }
-.brand { position: absolute; right: 48px; bottom: 34px; display: flex; align-items: center; gap: 7px; font: 500 15px var(--display); letter-spacing: -.025em; color: var(--ink); }
-.brand svg { width: 20px; height: 20px; }
-.night .brand, .blue .brand { color: #fff; }
-.foot.with-brand { padding-right: 130px; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+.frame {
+  width: 960px;
+  height: 540px;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+.frame.cover {
+  width: 1000px;
+  height: 400px;
+}
+.vp {
+  position: absolute;
+  left: 32px;
+  top: 22px;
+  width: 896px;
+  height: 394px;
+  border-radius: 10px;
+  background: var(--ink2);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px var(--line);
+  overflow: hidden;
+  padding: 24px 28px;
+}
+.win-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.win-title {
+  font: 500 18px var(--display);
+  color: var(--paper);
+}
+.win-sub {
+  font: 400 15px var(--mono);
+  color: var(--mute);
+  margin-left: 12px;
+}
+.win-tag {
+  font: 500 14px var(--mono);
+  color: var(--field);
+}
+.caption {
+  position: absolute;
+  left: 0;
+  top: 432px;
+  width: 960px;
+  height: 86px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font: 500 38px/1.1 var(--display);
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  gap: 10px;
+}
+.caption .b { color: var(--accent); }
+.caption .f { color: var(--field); }

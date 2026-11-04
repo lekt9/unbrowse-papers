@@ -1,22 +1,32 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
-<style>
-.r { display: grid; grid-template-columns: 215px 1fr; gap: 18px; padding: 15px 0 15px 18px; border-bottom: 1px solid var(--line); position: relative; }
-.r::before { content: ''; position: absolute; left: 0; top: 15px; bottom: 15px; width: 5px; border-radius: 2px; }
-.r.l1::before { background: var(--line-2); } .r.l2::before { background: var(--field); } .r.l3::before { background: var(--blue); } .r.l4::before { background: var(--ink); }
-.r .a { font: 500 20px/1.2 var(--display); letter-spacing: -.02em; }
-.r .a small { display: block; font: 400 14px/1.35 var(--sans); color: var(--fg2); letter-spacing: 0; margin-top: 3px; }
-.r .c { font-size: 16.5px; line-height: 1.42; }
-.r .c b { font-weight: 600; }
-.badge { display: inline-block; margin-left: 6px; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--ink); border-radius: 4px; padding: 2px 7px; vertical-align: 2px; }
-.badge.ok { background: var(--blue); }
-</style></head><body>
-<div class="frame paper">
-  <div class="kicker">Mistakes vs fraud</div>
-  <h1>Honest bugs cost $0.<br><span class="b">Only fraud loses the bond.</span></h1>
-  <div class="r l1"><div class="a">Website changes<small>a call fails</small></div><div class="c"><b>$0 lost.</b> Failed calls are free for the buyer, and your bond is untouched.<span class="badge ok">bond safe</span></div></div>
-  <div class="r l2"><div class="a">Your laptop sleeps<small>node goes offline</small></div><div class="c"><b>$0 lost.</b> Peers serve your cached route, or it pauses until you return.<span class="badge ok">bond safe</span></div></div>
-  <div class="r l3"><div class="a">Provable fraud<small>conflicting files, leaked key, or hidden website call</small></div><div class="c"><b>You lose your bond.</b> 25% goes to whoever proved the fraud, and the rest is burned.<span class="badge">bond burned</span></div></div>
-  <div class="r l4" style="border-bottom:0"><div class="a">Fake-volume fraud<small>faking calls to game rank</small></div><div class="c"><b>Loses 40% on every dollar.</b> 30% goes to the website, 5% is burned, and 5% goes to the developers.<span class="badge">−40% loss</span></div></div>
-  <div class="foot with-brand">Verified across 447 machine-checked proofs: faking volume always loses money.</div>
-  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css"></head><body>
+<div class="frame">
+  <div class="vp">
+    <div class="win-bar">
+      <div><span class="win-title">Security ledger</span><span class="win-sub">447 machine-checked Lean 4 proofs</span></div>
+      <span class="win-tag">No committee</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="background:#070B16;border:1px solid var(--line);border-left:4px solid var(--field);border-radius:8px;padding:14px 18px;display:grid;grid-template-columns:220px 1fr 140px;align-items:center">
+        <span style="font:500 17px var(--display);color:var(--paper)">Website changes</span>
+        <span style="font-size:15px;color:var(--mute)">Failed calls are free for the buyer; route pauses until relearned</span>
+        <span style="font:500 15px var(--mono);color:var(--field);text-align:right">0 UNB lost</span>
+      </div>
+      <div style="background:#070B16;border:1px solid var(--line);border-left:4px solid var(--field);border-radius:8px;padding:14px 18px;display:grid;grid-template-columns:220px 1fr 140px;align-items:center">
+        <span style="font:500 17px var(--display);color:var(--paper)">Your laptop sleeps</span>
+        <span style="font-size:15px;color:var(--mute)">Peers serve your cached route, or it pauses until you return</span>
+        <span style="font:500 15px var(--mono);color:var(--field);text-align:right">0 UNB lost</span>
+      </div>
+      <div style="background:#070B16;border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:8px;padding:14px 18px;display:grid;grid-template-columns:220px 1fr 140px;align-items:center">
+        <span style="font:500 17px var(--display);color:var(--paper)">Provable fraud</span>
+        <span style="font-size:15px;color:var(--mute)">Two conflicting files, leaked key, or hidden website call</span>
+        <span style="font:500 15px var(--mono);color:var(--paper);text-align:right">Bond burned</span>
+      </div>
+      <div style="background:#070B16;border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:8px;padding:14px 18px;display:grid;grid-template-columns:220px 1fr 140px;align-items:center">
+        <span style="font:500 17px var(--display);color:var(--paper)">Fake-volume fraud</span>
+        <span style="font-size:15px;color:var(--mute)">30% goes to the website, 5% burned, 5% developers</span>
+        <span style="font:500 15px var(--mono);color:var(--paper);text-align:right">−40% per $1</span>
+      </div>
+    </div>
+  </div>
+  <div class="caption"><span>Honest bugs cost $0.</span><span class="b">Only fraud burns the bond.</span></div>
 </div></body></html>

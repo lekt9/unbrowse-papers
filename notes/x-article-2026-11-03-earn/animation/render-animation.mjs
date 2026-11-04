@@ -62,7 +62,7 @@ execFileSync(FFMPEG, [
 // Also render a 5-act contact sheet to inspect
 execFileSync(FFMPEG, [
   '-y', '-i', outMp4,
-  '-vf', "select='eq(n,58)+eq(n,145)+eq(n,215)+eq(n,280)+eq(n,348)',scale=640:360,tile=3x2",
+  '-vf', "select='eq(n,35)+eq(n,115)+eq(n,175)+eq(n,230)+eq(n,285)+eq(n,348)',scale=640:360,tile=3x2",
   '-frames:v', '1', '-update', '1',
   '/Users/lewistham/work/unbrowse-papers/notes/x-article-2026-11-03-earn/images/_launch_sheet.png'
 ], { stdio: 'ignore' });
