@@ -1,0 +1,124 @@
+# The UNB economy: functions, relations and loops
+
+This page maps the economy the protocol specifies now (spec §68 to §91; `protocol/spec` chapters 4, 6, 8 and 9). It covers the functions that move money, how each one feeds the next, and the loops they close. `calc/economy.py` implements every function and loop below. Questions V1 to V10 measure them (`python3 -I calc ask V9`). Lean proves the contract functions (`formal/`). Protocol numbers come from `protocol/params.toml` by key. The model's own inputs are `calc/params.toml` `[economy]`, calibrated where possible to real networks (`COMPARABLES.md`).
+
+Simulations report. They never set a protocol number.
+
+## 1. The functions
+
+USDC moves on the use side and UNB on the stake side. The withholding swap and the burn swap connect the two.
+
+| # | Function | Rule | Where | In | Out |
+|---|---|---|---|---|---|
+| f1 | Line split | R4.1 | `line_split`, `Unb.split_conserves` | price `p` | contributor 55%, website 30%, server 5%, platform 5%, burn 5% + rounding |
+| f2 | Entry / pool | R6.25 | `entry_pool`, `UnbPool.pool_split_conserves` | contributor share `c` | entry 70%, route pool 30% (all to the entry when nothing counts) |
+| f3 | Pool payout | R6.26 | `pool_payout`, `UnbPool.pool_payouts_within_pool` | route pool, counted stakes | USDC claims pro rata; dust stays |
+| f4 | Counting | R6.27, §91 | `UnbVerify.countedOnceChecked` | stake, first serve or check | counted stake `Σ_r` (no lapse) |
+| f5 | Withholding | R6.9 | `withhold`, `UnbPool.stake_withhold_conserves` | a listing wallet's claim | 50% paid now, 50% swapped to UNB |
+| f6 | Withheld by route | R6.8 (b) | `withheld_by_route` | withheld UNB, what each route paid | stake per route; dust (destination OPEN) |
+| f7 | Burn batch | R4.6 | `burn_batch` | burn buffer, pool USDC | UNB bought and burned, at most 0.5% of the pool's USDC an epoch |
+| f8 | Skill split | R4.9 | `skill_split`, `Unb.call_split_conserves` | skill or execute price | author 90%, platform 5%, burn 5% |
+| f9 | Bounty release | R8.9 | `bounty_release`, `Unb.bounty_release_conserves` | bounty stake `x` UNB | builder 40% staked, poster 50% staked, burn 5%, platform 5% |
+| f10 | Fraud forfeit | R6.16, R6.31 | `fraud_forfeit`, `UnbVerify.fraud_burn_conserves` | own bond, backers | reporter 25% of own bond, rest burned; backers lose ≤ 10× own bond |
+| f11 | Unstake | R6.24 | `simulate` | stake | cools 30 epochs, then the wallet's |
+| f12 | Locks | R9.12 | `insider_unlocked`, `UnbLaunch.team_release_bounds` | month | team 8% and treasury 5% at month 3, treasury 10% at month 6 |
+| f13 | Pool swap | R9.27, §68.2 | `Amm` | USDC or UNB | the other, less the 4% fee; the trade tax mode is OPEN |
+| f14 | Capacity | R6.12 | `Unb.capacity_monotone` | clean fees `V_a` | daily cap `K_0 + γ·V_a`; reads no stake |
+
+Composed, one passed $1 line on a route whose builder serves it and holds all its stake (V1):
+
+```
+$1.00 ─f1─┬─ 0.30 website escrow (USDC, held until a domain proof)
+          ├─ 0.05 platform (USDC)
+          ├─ 0.05 burn buffer ─f7─▶ UNB bought and burned
+          ├─ 0.05 server ─┐
+          └─ 0.55 ─f2─┬─ 0.385 entry ─┤
+                      └─ 0.165 pool ─f3─▶ stakers pro rata (builder here)
+                                      │
+                  builder's claim 0.60 ─f5─┬─ 0.30 paid now (USDC)
+                                           └─ 0.30 ─f13─▶ UNB ─f6─▶ staked on the route
+```
+
+When builders serve their own entries, use buys about 35% of every paid dollar as UNB: 30% stays staked and 5% burns. Withholding outweighs the burn six to one.
+
+## 2. How the parts relate
+
+An arrow from A to B with `+` means more A gives more B. With `−`, more A gives less B.
+
+```mermaid
+flowchart LR
+  use[paid use, USDC] -->|+ f1| fees[contributor + server]
+  use -->|+ f1| burnbuf[burn buffer]
+  fees -->|+ f2| pool[route pools]
+  fees -->|+ f5| withheld[withheld USDC]
+  pool -->|+ f3| claims[stakers' claims]
+  claims -->|+ f5, if they list| withheld
+  withheld -->|+ f13 buy| price[UNB price]
+  withheld -->|+| stake[counted stake]
+  burnbuf -->|+ f7 buy| price
+  burnbuf -->|− supply| float[liquid UNB]
+  pool -->|+| apr[pool yield]
+  stake -->|−| apr
+  price -->|−| apr
+  apr -->|+ top-ups| stake
+  apr -->|+ top-ups buy| price
+  apr -->|− if below hurdle| unstake[unstaking]
+  unstake -->|+ after 30 epochs| sells[sells]
+  unlocks[insider unlocks] -->|+| sells
+  price -->|+ profit taking| sells
+  sells -->|−| price
+  price -->|+ marks withheld pay| realpay[contributors' real pay]
+  realpay -->|+| map[map growth]
+  map -->|+| use
+  bounties[bounty stakes] -->|− float, + stake| stake
+  bounties -->|+ f9| burnbuf
+  bounties -->|+ routes| map
+  dormant[idle verifiers, §91] -->|+ still counted| stake
+```
+
+Use never reads the price. Payments are in USDC (R0.6), and picks read no stake (R5.21). So the token reaches use through one link: contributors' real pay, whose withheld half is marked to market. A price fall slows map growth through that link. It cannot stop paid use.
+
+## 3. The loops
+
+The inputs are calibrated to real networks (`COMPARABLES.md`). Run `python3 -I calc ask V9` for the full table: it cuts each link in turn and reports price, stake and paid use at months 6, 12 and 24. The month-24 column below gives price / stake / paid use with the link cut, against the run with everything on.
+
+| Loop | Kind | Path | Holds because | Cut it, month 24 |
+|---|---|---|---|---|
+| R1 Withholding buys | flywheel | use → claims → 50% swapped → stake ↑ | contract (R6.9) | +4% / −1% / +4.5%: top-ups replace it, and contributors' pay is no longer marked down |
+| R2 Burn buyback | flywheel | use → 5% → UNB burned → float ↓ | contract (R4.6) | −3% / +3% / −0.1% |
+| R3 Pool compounding | flywheel | pool → builder's claim → withheld → builder's stake | contract (R6.9 on pool claims) | about 0: the builder's pool share is its own stake |
+| R4 Yield draws stake | flywheel | fees → yield > hurdle → top-ups bought → price ↑ | holders, and nodes with `agent.auto_stake` (R6.35) | −85% / −38% / +2.2%: the largest buyer |
+| R5 Real pay and the map | flywheel up, brake down | price → withheld pay marked to market → map growth → use | contributors' choice | paid use +4.5% when cut, so a falling price costs about 5–10% of paid use |
+| R6 Bounties | flywheel | holders lock UNB → routes; 90% stays staked | contract (R8.9), poster's choice | +12% / −11% (at 1M UNB of bounties a month) |
+| B1 Yield dilution | balancing | stake ↑ or price ↑ → yield ↓ → fewer top-ups | arithmetic of R6.26 | holds yield at 4–7%, near the 4% hurdle (V2) |
+| B2 Low yield, unstaking | balancing | yield < hurdle → unstake → sell after 30 epochs | holders' choice | never fires: top-ups stop first |
+| B3 Insider sells | balancing | unlocks at months 3 and 6 → sells | R9.12 bounds when, not whether | +173% / −62%: the largest seller |
+| B4 Profit taking | balancing | price ↑ → holders sell float | holders' choice | +2% / −2% |
+| B6 Burn cap | balancing | burn > 0.5% of pool USDC an epoch → burn waits | contract (R4.6) | binds above $1,005 a day at 3% liquidity (V4) |
+| B7 Buyback valuation | balancing | price far above 12× yearly buybacks → holders sell | holders' choice | +36% / −26% |
+
+Four results follow:
+
+1. **Paid use runs the flywheels, and price does not.** Every reinforcing loop starts at paid use. No loop runs from price to new users, so the token can't pump the network, and a price crash can't stop paid use. It can only slow the map by marking down contributors' withheld half.
+2. **The token's first year belongs to unlocks and outside stakers.** At comparable liquidity (a pool with about $10k of USDC), insiders selling 5% of unlocked UNB a month take the price to 0.39× by month 6, against 1.06× with no insider sells (V8). Yield-seeking top-ups are the largest buyer. Use buys about 35% of each paid dollar, but paid use at comparable growth is $300–$3k a month in year one.
+3. **Withholding and top-ups substitute for each other.** Withheld stake lowers the yield, so fewer top-ups come in. Cutting withholding leaves the price about where it was. Withholding's job is to keep earners' stake on the routes they serve, not to hold the price up.
+4. **Stake follows fees.** In steady state, counted stake is worth about pool fees × 365 / hurdle. At a 4% hurdle, $1,000 a day of paid use carries about $1.5M of stake (V2). The staked share at month 36 lands at 21–48% of supply across the demand scenarios, inside the 24–68% that GRT, AKT, ETH, LPT, ATOM and SOL show (`COMPARABLES.md` §2).
+
+## 4. Gaps this map found
+
+- **Dormant stake (spec §91, OPEN for Lewis).** Stake counts once checked and never lapses, so a verifier that stops using a route keeps its pro-rata pool share. That reopens the passive path §89 closed when it removed delegation. Its fraud exposure also fades, because R6.31 reaches only stake that checked through the entry that cheated. At 5% of verifiers going idle a month, dormant stake takes 22% of all pool earnings by month 24 (V5). The nearest real case is The Graph, which paid 15.2% of 2025 indexing rewards to indexers that added nothing and then built an eligibility oracle. A lapse after L idle epochs needs no node timer: the contract reads it at claim time from one stored epoch per (route, wallet). `formal/UnbRecent.lean` (proposed) puts the gap on record (`dormant_earns_as_active`, `dormant_dilutes`) and proves the lapse rule (`recent_le_once`, `recent_checker_keeps_count`, `dormant_counts_nothing`).
+- **Withholding dust (R6.8 (b)).** The spec doesn't say where the remainder of the per-route floor shares goes. Lean bounds it below the number of routes (`UnbPool.prop_dust_lt_routes`) and proves the dust-to-first-route variant exact (`prop_exact_sums`).
+- **What withholding covers (R6.9).** R6.9 withholds from "each claim of a wallet that lists". It doesn't say whether that covers the serving share and collected pool earnings, or only the entry share. Lean's line theorem (`UnbPool.line_flow_conserves`) withholds the entry part. This model withholds all three, the reading under which withholding buys about 30% of paid volume rather than about 19%.
+- **Withholding when the swap fails.** `LeanSettlement.sol:849` pays a claim in full if its swap fails, so batching claims dodges the 50% (PR #86 item 9; Lewis: fix it in core). Lean proves the fixed rule (`UnbPool.withhold_independent_of_swap`, `withhold_batch_no_gain`) and shows the deployed one breaks (`withhold_on_failed_swap_breaks`). Monte Carlo T7b found the deployed rule overpaying in 18,647 of 20,000 runs.
+- **Company revenue.** The platform share alone needs $300k of paid detail volume a month to cover $15k. No comparable network reached that inside 36 months without a product step, and the whole x402 category ran $0.2–0.4M a month raw in 2026 (V7, `COMPARABLES.md` §9). The trade tax's mode decides the rest (OPEN §68.4).
+- **Thin pool.** At 3% liquidity, selling 10% of the month-3 unlock at once takes the price to 20% (V8), and the burn cap binds above $1,005 of paid volume a day (V4). Deeper liquidity (`pool.own_lp`, OPEN) and the team's intended buy (R9.4a) are the levers. The model leaves both out.
+
+## 5. Inputs to measure first
+
+The UNDECIDED pass (`python3 -I calc all`) names, for each question, the input that flips its verdict. The comparables settled the hurdle, the top-up speed, selling, liquidity and the shape of demand. What only the pilot can measure:
+
+- the paid volume of month 0 (`economy.start_usd_month`);
+- whether a product step comes (`economy.step_x`);
+- how fast verifiers go idle (`economy.dormant_share_month`);
+- how much insiders sell (`economy.insider_sell_month`);
+- the trade tax's mode, which is Lewis's decision.

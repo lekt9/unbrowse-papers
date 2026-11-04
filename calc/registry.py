@@ -6,6 +6,33 @@ from dataclasses import dataclass, field
 
 REGISTRY = {}
 
+# Questions kept as history: they model a mechanism the spec has since retired. They still run and reproduce their
+# past results; the current economy is V1-V10 (questions/economy.py) and D1.
+HISTORY = {
+    "R1": "ring seats, removed by spec §51", "R2": "ring seats, removed by spec §51",
+    "G2": "per-seat fee, seats removed by spec §51", "S2": "key-share seats, removed by spec §51",
+    "Q3": "starter grants; no onboarding UNB since spec §70.1 and §76", "Q4": "a sized bond; the bond is stake only since spec §85",
+    "Q8": "pos_seats, removed by spec §51", "Q9": "pos_seats, removed by spec §51", "Q10": "pos_seats, removed by spec §51",
+    "Q11": "pos_seats, removed by spec §51", "Q12": "pos_seats, removed by spec §51", "Q13": "pos_seats, removed by spec §51",
+    "Q14": "pos_seats, removed by spec §51", "X1": "the seat KPI, seats removed by spec §51",
+    "X4": "grant farming; no grants since spec §70.1 and §76",
+    "F1": "flywheel vs seat security, seats removed by spec §51; the current loops are V9",
+    "F2": "flywheel vs seat security, seats removed by spec §51", "F3": "flywheel vs seat security, seats removed by spec §51",
+    "F4": "flywheel vs seat security, seats removed by spec §51", "F5": "flywheel vs seat security, seats removed by spec §51",
+    "F6": "flywheel vs seat security, seats removed by spec §51",
+    "S4": "the Draft 50 bounty match, replaced by spec §80 (D1)",
+    "S5": "the earned refund right, replaced by the free-failure cap (spec §70.1)",
+    "E4": "the earned refund right, replaced by the free-failure cap (spec §70.1)",
+    "S6": "the pledge re-trigger; the bond is stake only since spec §85",
+    "E3": "reputation from failure reports; no ratings since spec §78", "E9": "review farms; no ratings since spec §78",
+    "E5": "withholding holders, removed by spec §51", "E7": "trial credits, removed by spec §70.1 and §76",
+    "H1": "key holders paid on passed lines; seats removed by spec §51, the 5% is the serving share",
+    "H2": "key holders paid on passed lines; seats removed by spec §51", "B1": "capacity scaled by a bond price; no bond price since spec §85",
+    "N2": "keys left unheld, seats removed by spec §51", "N3": "seat bonds, removed by spec §51",
+    "N4": "dollar anchors read by TWAP; none since spec §48 and §85", "P2": "the Draft 56 50% public pool; 67% since spec §68",
+    "P3": "pledges; the bond is stake only since spec §85", "P11": "partner allocation, retired by spec §73",
+}
+
 
 @dataclass
 class Result:
@@ -20,7 +47,7 @@ class Result:
 @dataclass
 class Question:
     id: str
-    group: str                        # map | growth | chat | redteam | market | past | new | pos | analysis | flywheel | ring | proposals
+    group: str                        # economy | map | growth | chat | redteam | market | past | new | pos | analysis | flywheel | ring | proposals
     title: str
     ask: str
     params: list                      # parameter keys this question reads
@@ -75,5 +102,5 @@ def table(head, rows):
 
 
 def load_all():
-    from .questions import map, growth, chat, redteam, market, past, new, pos, analysis, flywheel, ring, proposals, bounty  # noqa: F401  (registers)
+    from .questions import map, growth, chat, redteam, market, past, new, pos, analysis, flywheel, ring, proposals, bounty, economy  # noqa: F401  (registers)
     return REGISTRY
