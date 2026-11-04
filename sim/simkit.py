@@ -71,3 +71,46 @@ def table_rows(rows: Iterable[tuple[str, str, str]], res: dict, names: list[str]
                 cells.append(missing if isinstance(missing, str) else fmt.format(missing))
         out.append(f"| {label} | " + " | ".join(cells) + " |")
     return out
+
+
+def fresh_import(folder: str, module: str):
+    """Import sim/<folder>/<module>.py as `module`, with the folder first on sys.path, replacing any module of that
+    name a test of another folder imported (each folder has its own sim.py). For the per-folder test files."""
+    import importlib
+    import sys
+    here = os.path.join(SIM, folder)
+    for name in [n for n in sys.modules if n == module or n == "sim"]:
+        del sys.modules[name]
+    if here in sys.path:
+        sys.path.remove(here)
+    sys.path.insert(0, here)
+    return importlib.import_module(module)
+
+
+def run_copy(folder: str, script: str, timeout: int = 300) -> tuple[str, str]:
+    """Run sim/<folder>/<script> in a scratch copy of the repo layout (the folder, simkit, both params.toml files and
+    formal/launch_defs.json), so a test never rewrites committed outputs. Returns (stdout, path of the copied folder);
+    the copy lives until the interpreter exits."""
+    import atexit
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="simcopy-")
+    atexit.register(shutil.rmtree, tmp, True)
+    shutil.copytree(os.path.join(SIM, folder), os.path.join(tmp, "sim", folder))
+    shutil.copy(os.path.join(SIM, "simkit.py"), os.path.join(tmp, "sim", "simkit.py"))
+    for part in ("protocol", "calc"):
+        os.makedirs(os.path.join(tmp, part))
+        shutil.copy(os.path.join(REPO, part, "params.toml"), os.path.join(tmp, part, "params.toml"))
+    out = subprocess.run([sys.executable, "-I", os.path.join(tmp, "sim", folder, script)], capture_output=True,
+                         text=True, timeout=timeout, cwd=tmp)
+    if out.returncode:
+        raise RuntimeError(f"{folder}/{script} exited {out.returncode}: {out.stderr[-2000:]}")
+    return out.stdout, os.path.join(tmp, "sim", folder)
+
+
+def have(*modules: str) -> bool:
+    """True when every named module imports (numpy / scipy for the vectorised models)."""
+    import importlib.util
+    return all(importlib.util.find_spec(m) is not None for m in modules)
