@@ -11,7 +11,7 @@ import random
 from .models.pool import Pool, reserve_sale_impact
 from .models.treasury import milestone_wash_cost
 
-GAS, FEE = 0.006, 0.0001
+GAS = 0.006
 
 
 def s1_rows():
