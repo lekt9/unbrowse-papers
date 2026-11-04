@@ -722,7 +722,7 @@ def main():
         for r in ex.map(task, jobs, chunksize=1):
             res[r["name"]] = r
     secs = time.time() - t0
-    params = {k: {**d, "v": d["v"]} for k, d in sim.PARAMS.items()}
+    params = {k: {**d, "v": d["v"]} for k, d in sim.params_table().items()}
     shock_fx = {}
     for n in res:
         if n.endswith("|none") and n.replace("|none", "|crash6") in res:
