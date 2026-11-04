@@ -753,6 +753,12 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R8.30</strong> A poster's stake on a route does not burn when a builder it verified is convicted of fraud: the stake left on the route from a bounty stake (R8.27) is not backing that R6.31 takes, and the poster gets no mark for it (R6.33). The builder's own bond, its bounty UNB included, is forfeited as R6.16 and R8.11 say. <em>(contract)</em> (spec §80 item H; owner, 2 November 2026)</p>
 <p><strong>R8.31</strong> A declined report can never be named. A decline is final: a line naming a declined or void report releases nothing (it is still claimed and paid as an ordinary call), and a report declined one by one or by a batch decline stays declined. A released report cannot be declined. <em>(contract)</em> (spec §84 item A; audit <code>B-1</code>; <code>Unb.bounty_declined_never_released</code>)</p>
 <p><em>Informative.</em> A poster can always decline a report at no cost (R8.28), so a builder bears the risk that a poster refuses a working route. The public record of declines is the check on that: a builder reads a poster's record before building. A poster that answers neither way within 30 epochs loses its stake instead. Faking calls gains nothing, since only the poster's own named call releases its stake (R8.26). A named call made with an agent key is as binding as one made with the wallet: a stolen agent key could name a bounty stake for a colluding builder, which then takes the builder's part of the stake (R8.9), until the wallet revokes the key (R1.20); whether a release by an agent key is capped by that key's spending cap is OPEN (spec §84). Reports stay free, so anyone can file many from many wallets; the batch decline keeps the poster's work at one free call per stake per window however many arrive, and a poster that wants out asks to withdraw, after which new reports cannot hold or burn the stake (R8.6).</p>
+<h3 id="84-what-the-node-does-by-default">8.4 What the node does by default</h3>
+<p><strong>R8.32</strong> When a node lists a route, it reads the open bounty stakes whose intent names the route's site, and its driving agent judges whether the route does each intent. On the agent's yes, the node files the report (R8.4). It does not report on an intent whose open stakes all belong to posters with at least 3 declines that are at least 80% of the reports they answered, read from the public decline record (R8.28). <em>(client)</em> (spec §88 item 1)</p>
+<p><strong>R8.33</strong> When the owner's agent makes a passed paid call to an entry reported against one of the owner's open bounty stakes, the node asks the agent whether the answer does the stake's intent. On a yes, the node makes that call the named call and releases the stake once its line is claimed (R8.26). On a no, it declines that report (R8.28). <em>(client)</em> (spec §88 item 2)</p>
+<p><strong>R8.34</strong> When an unanswered report on one of the owner's stakes has 3 epochs left of its window (R8.28), the node tells its agent that the report owes an answer. If the stake has neither been released nor declined by the window's last epoch, the node declines its unanswered reports in one batch decline, so the stake never burns by silence. <em>(client)</em> (spec §88 item 3)</p>
+<p><strong>R8.35</strong> R8.32 to R8.34 are on by default, and the owner MAY switch them off together; the bounty commands stay. A node whose agent never judges files no report and makes no release under them, and only declines at a window's end. <em>(client)</em> (spec §88 item 4)</p>
+<p><em>Informative.</em> Each of these is a call the node chooses to make, so a peer that skips them changes nothing for anyone else. A builder's node gains by reporting, since reports are free. A poster's node gains by releasing on use, since half the stake stays staked on a route its agent calls, and by declining before the window ends, since silence burns all of it. A poster can still decline a working route and use it from another wallet (spec §88); R8.32's filter means its later bounties go unreported.</p>
 <h2 id="9-supply-allocation-and-distribution">9. Supply, allocation and distribution</h2>
 <p>This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: the public launch pool, locks, the listing roots the reserve posts, and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).</p>
 <table>
@@ -1616,6 +1622,30 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-11-02</td>
 <td>spec §80 item E, §84 item C</td>
 <td>epochs a poster has after a report to release it by its own named counting call (R8.26) or decline it (free, public, one call for every live report on the stake); silence past the window on a live report filed before any withdrawal request burns its whole bounty stake (R8.28). Same as the unstake delay (claims.unbond). Owner decision, 2 Nov 2026; batch decline and the withdrawal carve-out, owner 3 Nov 2026</td>
+</tr>
+<tr>
+<td><code>bounty.skip_min_declines</code></td>
+<td>3</td>
+<td>client</td>
+<td>2026-11-04</td>
+<td>spec §88 item 1</td>
+<td>declines a poster must have made before a builder's node treats its record as mostly declines and skips reporting on an intent whose open stakes are all such posters' (R8.32); value proposed</td>
+</tr>
+<tr>
+<td><code>bounty.skip_decline_share</code></td>
+<td>80%</td>
+<td>client</td>
+<td>2026-11-04</td>
+<td>spec §88 item 1</td>
+<td>share of the reports a poster answered that it declined, at or above which a builder's node skips it (R8.32); value proposed</td>
+</tr>
+<tr>
+<td><code>bounty.answer_lead</code></td>
+<td>3 epochs</td>
+<td>client</td>
+<td>2026-11-04</td>
+<td>spec §88 item 3</td>
+<td>epochs left of a report's respond window when the poster's node tells its agent the report owes an answer; at the window's last epoch it batch-declines what is still unanswered (R8.34); value proposed</td>
 </tr>
 <tr>
 <td><code>fraud.reporter_share</code></td>
