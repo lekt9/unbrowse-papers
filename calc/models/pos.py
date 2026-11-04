@@ -3,7 +3,8 @@ release, withholding under an inactivity leak vs benching, and buying a fixed am
 UNB for stake (slow, or after a borrowed dump). Pure functions; epoch = 1 day."""
 import math
 
-from ..headline import coc_pfc, CocPfc, committee_capture, exit_loss, lock_days, map_prize, min_seat_stake, SPLITS
+from ..headline import (coc_pfc, CocPfc, committee_capture, exit_loss, lock_days, map_prize, map_routes, min_seat_stake,
+                        route_rebuild, SPLITS)
 from ..params import Params
 from .pool import Pool
 from .treasury import vested
@@ -191,3 +192,10 @@ def earned_stake_security(P: Params, agents: float, months: int = 24, crash: boo
 def multiples_needed(res: dict) -> str:
     """"met" or the UNB price multiple Q14 needs for 1.5, at 1k / 10k / 100k agents, as one string."""
     return " / ".join("met" if res[a]["mult"] <= 1 else f"{res[a]['mult']:.1f}x" for a in (1000, 10_000, 100_000))
+
+
+def map_replacement(P: Params, t: float = 0, regime: str | None = None) -> dict:
+    """Q9 (a): relearn the month-t map at the measured rebuild cost; upkeep at market.upkeep_usd_route_month."""
+    per_route, routes = route_rebuild(P, regime), map_routes(P, t)
+    return {"routes": routes, "per_route": per_route, "one_off": routes * per_route,
+            "upkeep_month": routes * P["market.upkeep_usd_route_month"]}

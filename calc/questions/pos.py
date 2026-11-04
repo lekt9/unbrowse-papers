@@ -8,13 +8,12 @@ record seats and a fixed $50 seat bond. Epoch = 1 day."""
 import math
 
 from ..fmt import num, pct, table, usd
-from ..headline import (CEILING, committee_capture, hypergeom_capture, map_peak, map_prize, map_replacement,
-                        map_revenue, map_routes, read_share, REGIMES, route_rebuild, seat_capture, seats_needed, SPLITS,
-                        stake_for_capture)
+from ..headline import (CEILING, committee_capture, hypergeom_capture, map_peak, map_prize, map_revenue, map_routes,
+                        read_share, REGIMES, route_rebuild, seat_capture, seats_needed, SPLITS, stake_for_capture)
 from ..models.pool import dump_then_buy_net
 from ..models.pos import (accumulate_unb, draft51_insiders, earned_path, earned_split, earned_stake_security,
-                          halving_budget, lock_period, min_honest_stake, multiples_needed, seat_coc_pfc, seat_exit_loss,
-                          withholding)
+                          halving_budget, lock_period, map_replacement, min_honest_stake, multiples_needed,
+                          seat_coc_pfc, seat_exit_loss, withholding)
 from ..params import Params
 from ..registry import question, Result
 from .map import first_month, fmt_month, growth_note, MAP_PARAMS, POINTS

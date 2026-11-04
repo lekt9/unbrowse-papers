@@ -6,8 +6,8 @@ tests/test_js_parity.py runs the JS copy on 9 fixed parameter sets and the full 
 `calc check` and in CI: change one, change the other. The file stays one module because the JS mirror is one block
 and params.toml sources and REPORT.md cite `headline.flywheel_path` by name. Sections, in order:
 
-  pool (constant product)          cp_cost_to_buy_value, cp_round_trip
-  seats on the ring                capture_fraction(_binomial), seats_needed, seat_capture
+  pool (constant product)          cp_round_trip
+  seats on the ring                capture_fraction, seats_needed, seat_capture
   cold start and Zipf demand       zipf_shares, zipf_norm, zipf_stats, cold_start
   pledges, issuance, bonds         pledge_path, price_path, pay_swap, issuance_path, bond_attack_cost, refund_padding
   pos_seats committee math         committee_capture, hypergeom_capture, stake_for_capture, exit_loss, coc_pfc, ...
@@ -15,7 +15,8 @@ and params.toml sources and REPORT.md cite `headline.flywheel_path` by name. Sec
   token flywheel                   lcg_normals, zipf_mass, zipf_rank, flywheel_path, fw_summary
   what index.html shows            pos_headline, headline
 
-Pure functions beyond these, which index.html does not mirror, live in calc/models/.
+Pure functions beyond these, which index.html does not mirror, live in calc/models/ (tests/test_js_parity.py
+fails if a function here has no JS counterpart).
 """
 import functools
 import math
@@ -60,12 +61,6 @@ class CocPfc(NamedTuple):
 
 
 # ------------------------------------------------------------ pool (constant product)
-def cp_cost_to_buy_value(value_at_spot: float, depth_usd: float, fee: float) -> float:
-    """USDC needed to take UNB worth `value_at_spot` (at the pre-trade price) out of a
-    constant-product pool holding `depth_usd` USDC on each side. inf if it would drain it."""
-    if value_at_spot >= depth_usd:
-        return math.inf
-    return value_at_spot / (1 - value_at_spot / depth_usd) / (1 - fee)
 
 
 def cp_round_trip(value_at_spot: float, depth_usd: float, fee: float) -> RoundTrip:
@@ -88,19 +83,12 @@ def capture_fraction(honest: float, attacker: float, threshold: int = 3, n: int 
     """Expected share of routes where the attacker holds >= threshold of the n seats. Seats are the n ring positions
     nearest H(route); every position is uniform and independent of its owner, so the n nearest to a route are a
     uniform n-subset of all honest + attacker positions: hypergeometric, without replacement. The binomial with
-    a = attacker / (honest + attacker) (capture_fraction_binomial) is only its large-ring limit."""
+    a = attacker / (honest + attacker) (models.ring.capture_fraction_binomial) is only its large-ring limit."""
     a, h = int(round(attacker)), int(round(honest))
     if a <= 0:
         return 0.0
     return hypergeom_capture(a, h + a, threshold, n)
 
-
-def capture_fraction_binomial(honest: float, attacker: float, threshold: int = 3, n: int = 5) -> float:
-    """Pre-26 Oct approximation, kept for comparison: seats drawn with replacement."""
-    if attacker <= 0:
-        return 0.0
-    a = attacker / (honest + attacker)
-    return sum(math.comb(n, k) * a ** k * (1 - a) ** (n - k) for k in range(threshold, n + 1))
 
 
 def seats_needed(honest: float, share: float, threshold: int = 3, n: int = 5) -> int:
@@ -559,12 +547,6 @@ def map_peak(P: Params) -> int:
     """Month in 0..horizon with the most routes (the largest prize a fixed stake must cover); logistic: the last."""
     return max(range(horizon(P) + 1), key=lambda t: map_routes(P, t))
 
-
-def map_replacement(P: Params, t: float = 0, regime: str | None = None) -> dict:
-    """Q9 (a): relearn the month-t map at the measured rebuild cost; upkeep at market.upkeep_usd_route_month."""
-    per_route, routes = route_rebuild(P, regime), map_routes(P, t)
-    return {"routes": routes, "per_route": per_route, "one_off": routes * per_route,
-            "upkeep_month": routes * P["market.upkeep_usd_route_month"]}
 
 
 def map_revenue(agents: float, calls: float, price: float, share: float, months: int, margin: float) -> float:
