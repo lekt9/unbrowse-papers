@@ -12,7 +12,7 @@ Normally, AI agents ignore that API. Just to read a page, your agent has to run 
 
 And once your agent figures out how to get a site's data for itself, any other agent visiting that site could use that same recipe to skip the browser VM and save compute too. **So while your agent is already browsing, why not sell what it learned?**
 
-![What Unbrowse is: normal browser agents take 7.1s and need a full VM with Chrome to click buttons, while an Unbrowse API shortcut takes 67ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-how-it-works.png)
+![What Unbrowse is: normal browser agents take 7.1s and need a full VM with Chrome to click buttons, while an Unbrowse API shortcut takes 67ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-how-it-works.gif)
 
 ## Learn Once for Yourself. Sell the Shortcut to Others.
 
@@ -20,7 +20,7 @@ When 1,000 agents check Polymarket without Unbrowse, all 1,000 of them have to s
 
 With Unbrowse installed, your agent browses Polymarket once, saves the API shortcut for itself (**67ms** and **$0** in AI compute from then on), and sells it in dollars (USDC) to the next 999 agents so they can call the API directly without a browser VM.
 
-![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each boot a browser VM and spend 12s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67ms next call) and sells the shortcut in USDC to the next 999 agents so they need no browser VM.](images/02-loop.png)
+![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each boot a browser VM and spend 12s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67ms next call) and sells the shortcut in USDC to the next 999 agents so they need no browser VM.](images/02-loop.gif)
 
 ## How the Network Runs (Live Animation)
 
@@ -34,7 +34,7 @@ Buyers pay in dollars (USDC). **55% goes to the route**, **30% goes to the websi
 
 Because any peer that bought your recipe can serve the file like BitTorrent for that 5%, **you still collect your 55% route share even while your laptop is asleep.** You can also chain steps into a **workflow skill** (keeping **90%** in dollars) or claim **UNB bounties** for mapping requested sites.
 
-![Where every route payment goes: 55% to the route (70% creator, 30% verifiers), 30% to the website, 5% to the server, 5% burned, and 5% to the developers, so you keep earning even while your laptop sleeps.](images/03-split.png)
+![Where every route payment goes: 55% to the route (70% creator, 30% verifiers), 30% to the website, 5% to the server, 5% burned, and 5% to the developers, so you keep earning even while your laptop sleeps.](images/03-split.gif)
 
 ## How Strangers Trust Your Route: Bonding, Staking, and Checks
 
@@ -46,7 +46,7 @@ Instead of star ratings (which fake wallets can game), trust comes from **code c
 - **Checked in code:** Each buyer's agent checks that the response worked and signs pass or fail. Pass rate ranks routes; tokens never buy rank.
 - **Paid to keep checking:** Your bond is staked on routes. Turn on *Earn from routes I use*, and your agent's normal calls verify that routes still work and earn a share of their **30% verifier pool** in dollars.
 
-![How strangers trust a route: start at $0 as your bond fills from half your earnings; every buyer's agent checks responses in code and ranks routes by pass rate; verifiers stake on routes and earn 30% of the route share while checking every 4 days; and lying forfeits the bond.](images/04-bond-and-stake.png)
+![How strangers trust a route: start at $0 as your bond fills from half your earnings; every buyer's agent checks responses in code and ranks routes by pass rate; verifiers stake on routes and earn 30% of the route share while checking every 4 days; and lying forfeits the bond.](images/04-bond-and-stake.gif)
 
 ## Honest Bugs Cost $0. Fraud Loses the Bond.
 
@@ -54,7 +54,7 @@ If a website changes its layout or your laptop closes its lid, **you lose $0.** 
 
 You only lose your bond for **provable fraud**: signing two conflicting files, leaking a password in a recipe, or hiding a website call to skip the website's 30% cut. And **fake-volume fraud** automatically loses **40% on every dollar** (30% to the website, 5% burned, 5% developers).
 
-![Mistakes vs fraud: website changes and laptop downtime lose $0 and leave your bond safe; provable fraud burns the bond (25% to the prover); and fake-volume fraud loses 40% on every dollar.](images/05-penalties.png)
+![Mistakes vs fraud: website changes and laptop downtime lose $0 and leave your bond safe; provable fraud burns the bond (25% to the prover); and fake-volume fraud loses 40% on every dollar.](images/05-penalties.gif)
 
 ## Try It Today (Open Source)
 

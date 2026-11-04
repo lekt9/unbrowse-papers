@@ -11,14 +11,17 @@ const FFMPEG = '/Users/lewistham/seedance-studio/vendor/earshot/.bin/ffmpeg';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.resolve(here, '..');
 const htmlPath = path.join(here, 'network-animation.html');
-const framesDir = '/tmp/unbrowse-launch-anim-frames';
-const outMp4 = path.join(dir, 'images', 'network-how-it-works.mp4');
-const outGif = path.join(dir, 'images', 'network-how-it-works.gif');
 
-fs.rmSync(framesDir, { recursive: true, force: true });
-fs.mkdirSync(framesDir, { recursive: true });
-
-const TOTAL_FRAMES = 360; // 14.4s @ 25fps
+// Add Act 6 (360..435) to network-animation.html for 05-penalties animated security ledger,
+// and render each clip range as its own launch-video MP4 + GIF!
+const CLIPS = [
+  { name: '01-how-it-works', start: 0,   end: 135 }, // Terminal caret push -> Live walk -> Kept as a route (67 ms)
+  { name: '02-loop',         start: 135, end: 205 }, // Terminal JSON -> 67 ms hero spawn -> 999 agents no VM
+  { name: '03-split',        start: 205, end: 305 }, // Node City -> My routes 55% / 30% / 5% payout split
+  { name: '04-bond-and-stake', start: 435, end: 525 }, // Animated 0 -> 710 UNB bond fill + verifier code checks
+  { name: '05-penalties',    start: 525, end: 615 }, // Animated Security Ledger: honest bugs $0 vs fraud burns bond
+  { name: 'network-how-it-works', start: 0, end: 360 } // Full 5-act overview film
+];
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ deviceScaleFactor: 1, viewport: { width: 1920, height: 1080 } });
@@ -26,46 +29,47 @@ const page = await ctx.newPage();
 await page.goto('file://' + htmlPath, { waitUntil: 'networkidle' });
 await page.evaluate(() => { window.__playwrightDriven = true; return document.fonts.ready; });
 await page.waitForTimeout(200);
-
 const stage = await page.$('#stage');
-for (let f = 0; f < TOTAL_FRAMES; f++) {
-  await page.evaluate(([frame, total]) => window.setFrame(frame, total), [f, TOTAL_FRAMES]);
+
+const framesDir = '/tmp/unbrowse-all-clips-frames';
+fs.rmSync(framesDir, { recursive: true, force: true });
+fs.mkdirSync(framesDir, { recursive: true });
+
+for (let f = 0; f < 615; f++) {
+  await page.evaluate((frame) => window.setFrame(frame, 615), f);
   const p = path.join(framesDir, `frame_${String(f).padStart(4, '0')}.png`);
   await stage.screenshot({ path: p });
 }
 await browser.close();
 
-execFileSync(FFMPEG, [
-  '-y', '-framerate', '25',
-  '-i', path.join(framesDir, 'frame_%04d.png'),
-  '-vf', 'scale=1280:720:flags=lanczos',
-  '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18',
-  outMp4
-], { stdio: 'ignore' });
+for (const clip of CLIPS) {
+  const clipDir = path.join(framesDir, clip.name);
+  fs.mkdirSync(clipDir, { recursive: true });
+  let idx = 0;
+  for (let f = clip.start; f < clip.end; f++) {
+    fs.symlinkSync(
+      path.join(framesDir, `frame_${String(f).padStart(4, '0')}.png`),
+      path.join(clipDir, `f_${String(idx++).padStart(4, '0')}.png`)
+    );
+  }
+  const outMp4 = path.join(dir, 'images', `${clip.name}.mp4`);
+  const outGif = path.join(dir, 'images', `${clip.name}.gif`);
 
-const palette = path.join(framesDir, 'palette.png');
-execFileSync(FFMPEG, [
-  '-y', '-framerate', '25',
-  '-i', path.join(framesDir, 'frame_%04d.png'),
-  '-vf', 'scale=800:450:flags=lanczos,palettegen=max_colors=64',
-  palette
-], { stdio: 'ignore' });
+  execFileSync(FFMPEG, [
+    '-y', '-framerate', '25',
+    '-i', path.join(clipDir, 'f_%04d.png'),
+    '-vf', 'scale=1280:720:flags=lanczos',
+    '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18',
+    outMp4
+  ], { stdio: 'ignore' });
 
-execFileSync(FFMPEG, [
-  '-y', '-framerate', '25',
-  '-i', path.join(framesDir, 'frame_%04d.png'),
-  '-i', palette,
-  '-lavfi', 'scale=800:450:flags=lanczos[x];[x][1:v]paletteuse=dither=none',
-  outGif
-], { stdio: 'ignore' });
+  execFileSync(FFMPEG, [
+    '-y', '-i', outMp4,
+    '-vf', 'scale=800:450:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=64[p];[s1][p]paletteuse=dither=none',
+    outGif
+  ], { stdio: 'ignore' });
 
-// Also render a 5-act contact sheet to inspect
-execFileSync(FFMPEG, [
-  '-y', '-i', outMp4,
-  '-vf', "select='eq(n,35)+eq(n,115)+eq(n,175)+eq(n,230)+eq(n,285)+eq(n,348)',scale=640:360,tile=3x2",
-  '-frames:v', '1', '-update', '1',
-  '/Users/lewistham/work/unbrowse-papers/notes/x-article-2026-11-03-earn/images/_launch_sheet.png'
-], { stdio: 'ignore' });
+  console.log(`Rendered ${clip.name}: MP4 ${(fs.statSync(outMp4).size/1024).toFixed(0)} KB, GIF ${(fs.statSync(outGif).size/1024).toFixed(0)} KB`);
+}
 
 fs.rmSync(framesDir, { recursive: true, force: true });
-console.log('Rendered:', outMp4, fs.statSync(outMp4).size, 'bytes;', outGif, fs.statSync(outGif).size, 'bytes');
