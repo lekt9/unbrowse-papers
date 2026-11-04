@@ -148,9 +148,12 @@ def part1(n, rng):
     L = sim.ledger_new(100, a=60, b=40)
     try:
         sim.ledger_move(L, "a", "b", 61)
-        fails.append("ledger allowed a negative balance")
     except sim.LedgerError:
-        pass
+        refused = True
+    else:
+        refused = False
+    if not refused:
+        fails.append("ledger allowed a negative balance")
 
 
 def nsub7(B):

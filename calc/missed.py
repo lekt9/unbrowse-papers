@@ -27,7 +27,28 @@ def _grid(lo, hi, n, as_int):
     return pts
 
 
+def _bisect_flip(q, P, key, a, va, b, as_int, steps=40):
+    """Narrow [a, b], where q's margin changes sign (a has margin va), to the flip point; the end on b's side for an
+    integer knob, the midpoint otherwise. Stops early where the margin is undefined."""
+    for _ in range(steps):
+        mid = (a + b) / 2
+        if as_int:
+            mid = int(round(mid))
+            if mid in (a, b):
+                break
+        vm = margin_at(q, P.with_({key: mid}))
+        if vm is None:
+            break
+        if (vm > 0) == (va > 0):
+            a, va = mid, vm
+        else:
+            b = mid
+    return b if as_int else (a + b) / 2
+
+
 def flips(R, P, n=13):
+    """For every fast question with a margin and every knob it declares: where inside the knob's range the verdict
+    flips, which side holds, and whether the default holds."""
     out = []
     for q in R.values():
         if not q.margin or q.slow:
@@ -35,29 +56,14 @@ def flips(R, P, n=13):
         m0 = margin_at(q, P)
         for key, lo, hi in q.knobs:
             as_int = isinstance(P[key], int) and not isinstance(P[key], bool)
-            pts = _grid(lo, hi, n, as_int)
-            vals = [(x, margin_at(q, P.with_({key: x}))) for x in pts]
+            vals = [(x, margin_at(q, P.with_({key: x}))) for x in _grid(lo, hi, n, as_int)]
             vals = [(x, v) for x, v in vals if v is not None]
             for (x1, v1), (x2, v2) in zip(vals, vals[1:]):
                 if (v1 > 0) == (v2 > 0):
                     continue
-                a, b, va = x1, x2, v1
-                for _ in range(40):
-                    mid = (a + b) / 2
-                    if as_int:
-                        mid = int(round(mid))
-                        if mid in (a, b):
-                            break
-                    vm = margin_at(q, P.with_({key: mid}))
-                    if vm is None:
-                        break
-                    if (vm > 0) == (va > 0):
-                        a, va = mid, vm
-                    else:
-                        b = mid
-                holds_side = "above" if v2 > 0 else "below"
-                out.append({"q": q.id, "title": q.title, "knob": key, "default": P[key], "flip": b if as_int else (a + b) / 2,
-                            "holds": holds_side, "range": (lo, hi), "default_holds": m0 is not None and m0 > 0})
+                out.append({"q": q.id, "title": q.title, "knob": key, "default": P[key],
+                            "flip": _bisect_flip(q, P, key, x1, v1, x2, as_int), "holds": "above" if v2 > 0 else "below",
+                            "range": (lo, hi), "default_holds": m0 is not None and m0 > 0})
     return out
 
 
