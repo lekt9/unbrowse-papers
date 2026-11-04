@@ -1,0 +1,397 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../diagrams/diagram.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0B0D12; color: #F5F5F0; font-family: var(--sans); overflow: hidden; }
+  #stage {
+    width: 1280px;
+    height: 720px;
+    background: #0B0D12;
+    position: relative;
+    overflow: hidden;
+    padding: 36px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 5;
+  }
+  .phase-pills {
+    display: flex;
+    gap: 8px;
+  }
+  .pill {
+    font: 500 13px/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: #141821;
+    color: #7D8597;
+    border: 1px solid #232938;
+  }
+  .pill.active {
+    background: #1F5EFF;
+    color: #FFFFFF;
+    border-color: #1F5EFF;
+  }
+  .headline {
+    margin-top: 12px;
+    font: 500 36px/1.08 var(--display);
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+  }
+  .headline .accent { color: #9CB4FF; }
+  .headline .lime { color: #CCFF00; }
+  .subline {
+    margin-top: 6px;
+    font: 400 17px/1.35 var(--sans);
+    color: #9DA5B4;
+  }
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 500 20px var(--display);
+    color: #FFFFFF;
+  }
+  .brand-top svg { width: 26px; height: 26px; }
+  #canvas-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .bottom {
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .split-wrap {
+    background: #131722;
+    border: 1px solid #232A3B;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .split-head {
+    display: flex;
+    justify-content: space-between;
+    font: 500 12px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9DA5B4;
+    margin-bottom: 8px;
+  }
+  .split-bar {
+    display: flex;
+    gap: 4px;
+    height: 34px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 500 13px var(--mono);
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="top">
+    <div>
+      <div class="phase-pills">
+        <div class="pill" id="p0">1 · Capture API</div>
+        <div class="pill" id="p1">2 · Peer Seeding &amp; No VM</div>
+        <div class="pill" id="p2">3 · 5-Way USDC Split</div>
+        <div class="pill" id="p3">4 · $0 Bond &amp; Verifiers</div>
+      </div>
+      <div class="headline" id="hl">Browse once. Capture the hidden API.</div>
+      <div class="subline" id="sl">Your agent watches the page once and saves a 67 ms HTTP shortcut.</div>
+    </div>
+    <div class="brand-top">
+      <svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="#FFFFFF"/></svg>
+      Unbrowse Network
+    </div>
+  </div>
+
+  <div id="canvas-wrap">
+    <canvas id="c" width="2560" height="1440" style="width:1280px;height:720px"></canvas>
+  </div>
+
+  <div class="bottom">
+    <div class="split-wrap" id="split-box">
+      <div class="split-head">
+        <span id="split-title">Every passed route call settles in dollars (USDC)</span>
+        <span id="split-right" style="color:#CCFF00">Honest bugs cost $0 · Fake volume loses 40%</span>
+      </div>
+      <div class="split-bar">
+        <div class="seg" id="s1" style="flex:55;background:#1F5EFF;color:#fff">55% Route (70% Creator · 30% Verifiers)</div>
+        <div class="seg" id="s2" style="flex:30;background:#252C3F;color:#fff">30% Website</div>
+        <div class="seg" id="s3" style="flex:5;background:#9CB4FF;color:#0B0D12">5% Server</div>
+        <div class="seg" id="s4" style="flex:5;background:#CCFF00;color:#0B0D12">5% Burn</div>
+        <div class="seg" id="s5" style="flex:5;background:#3A4256;color:#fff">5% Dev</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+ctx.scale(2, 2);
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const prog = (t, s, e) => ease((t - s) / (e - s));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function roundRect(x, y, w, h, r, fill, stroke, lw = 1.5) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+function drawLine(x1, y1, x2, y2, color, lw = 2, dash = []) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPacket(x1, y1, x2, y2, p, color, label, radius = 7) {
+  if (p <= 0 || p >= 1) return;
+  const x = lerp(x1, x2, p);
+  const y = lerp(y1, y2, p);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  if (label) {
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    const tw = ctx.measureText(label).width + 16;
+    roundRect(x - tw / 2, y - 30, tw, 22, 4, '#0B0D12', color, 1.5);
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y - 19);
+  }
+  ctx.restore();
+}
+
+function drawNode(x, y, w, h, title, sub, tag, state = 'normal', badge = null) {
+  const bg = state === 'blue' ? '#122044' : state === 'sleep' ? '#11141C' : '#141822';
+  const br = state === 'blue' ? '#1F5EFF' : state === 'lime' ? '#CCFF00' : state === 'sleep' ? '#2A3142' : '#262E42';
+  roundRect(x - w / 2, y - h / 2, w, h, 8, bg, br, state === 'blue' || state === 'lime' ? 2.2 : 1.5);
+
+  ctx.save();
+  ctx.textAlign = 'left';
+  ctx.font = '500 11px "JetBrains Mono", monospace';
+  ctx.fillStyle = state === 'lime' ? '#CCFF00' : state === 'blue' ? '#9CB4FF' : '#7D8597';
+  ctx.fillText(tag.toUpperCase(), x - w / 2 + 16, y - h / 2 + 22);
+
+  ctx.font = '600 19px "Space Grotesk", -apple-system, sans-serif';
+  ctx.fillStyle = state === 'sleep' ? '#8C95A8' : '#FFFFFF';
+  ctx.fillText(title, x - w / 2 + 16, y - h / 2 + 46);
+
+  ctx.font = '400 13.5px "Inter", -apple-system, sans-serif';
+  ctx.fillStyle = '#9DA5B4';
+  ctx.fillText(sub, x - w / 2 + 16, y - h / 2 + 68);
+
+  if (badge) {
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    const bw = ctx.measureText(badge.text).width + 14;
+    roundRect(x + w / 2 - bw - 12, y - h / 2 + 10, bw, 20, 4, badge.bg, null);
+    ctx.fillStyle = badge.fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badge.text, x + w / 2 - bw / 2 - 12, y - h / 2 + 20);
+  }
+  ctx.restore();
+}
+
+const HEADLINES = [
+  ['1. Browse once. <span class="accent">Capture the hidden API.</span>', 'Your agent visits a site once, extracts the JSON call, and drops the browser VM (67 ms).'],
+  ['2. Peers seed the shortcut. <span class="lime">Buyers need no browser VM.</span>', 'Even when your laptop sleeps, peer seeders serve your signed recipe so other agents call in 67 ms.'],
+  ['3. Every call is checked in code <span class="accent">and splits USDC 5 ways.</span>', 'You earn 55% of the fee in your sleep, the website gets 30%, and the seeder gets 5%.'],
+  ['4. Start at $0. <span class="lime">Your bond fills from earnings &amp; backs checks.</span>', 'Half of payouts build your UNB bond; verifiers earn 30% of the route share by checking every 4 days.']
+];
+
+window.setFrame = function(frame, totalFrames = 300) {
+  const t = (frame % totalFrames) / totalFrames * 12.0; // 12-second loop
+  const phase = t < 3.0 ? 0 : t < 6.0 ? 1 : t < 9.0 ? 2 : 3;
+
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('p' + i).className = 'pill' + (i === phase ? ' active' : '');
+  }
+  document.getElementById('hl').innerHTML = HEADLINES[phase][0];
+  document.getElementById('sl').innerHTML = HEADLINES[phase][1];
+
+  ctx.clearRect(0, 0, 1280, 720);
+
+  const creator = { x: 195, y: 275, w: 260, h: 94 };
+  const site    = { x: 195, y: 475, w: 260, h: 94 };
+  const dht     = { x: 615, y: 275, w: 270, h: 94 };
+  const settle  = { x: 615, y: 475, w: 270, h: 94 };
+  const buyer1  = { x: 1050, y: 235, w: 280, h: 86 };
+  const buyer2  = { x: 1050, y: 365, w: 280, h: 86 };
+  const verif   = { x: 1050, y: 495, w: 280, h: 86 };
+
+  // 1. Base network lines
+  drawLine(creator.x, creator.y + 47, site.x, site.y - 47, '#232B3E', 2, [5, 5]);
+  drawLine(creator.x + 130, creator.y, dht.x - 135, dht.y, '#232B3E', 2.5);
+  drawLine(dht.x + 135, dht.y - 15, buyer1.x - 140, buyer1.y, '#232B3E', 2);
+  drawLine(dht.x + 135, dht.y + 15, buyer2.x - 140, buyer2.y, '#232B3E', 2);
+  drawLine(buyer1.x - 140, buyer1.y + 20, settle.x + 135, settle.y - 20, '#232B3E', 2);
+  drawLine(buyer2.x - 140, buyer2.y + 20, settle.x + 135, settle.y, '#232B3E', 2);
+  drawLine(settle.x - 135, settle.y - 20, creator.x + 130, creator.y + 25, '#232B3E', 2);
+  drawLine(settle.x - 135, settle.y + 10, site.x + 130, site.y, '#232B3E', 2);
+  drawLine(settle.x, settle.y - 47, dht.x, dht.y + 47, '#232B3E', 2);
+  drawLine(verif.x - 140, verif.y, settle.x + 135, settle.y + 20, '#232B3E', 2);
+
+  // 2. Active lines
+  if (phase === 0) {
+    drawLine(creator.x, creator.y + 47, site.x, site.y - 47, '#1F5EFF', 3);
+    if (t > 1.8) drawLine(creator.x + 130, creator.y, dht.x - 135, dht.y, '#1F5EFF', 3);
+  } else if (phase === 1) {
+    drawLine(dht.x + 135, dht.y - 15, buyer1.x - 140, buyer1.y, '#1F5EFF', 3);
+    drawLine(dht.x + 135, dht.y + 15, buyer2.x - 140, buyer2.y, '#1F5EFF', 3);
+    if (t > 4.3) drawLine(buyer1.x - 140, buyer1.y + 10, site.x + 130, site.y - 10, '#CCFF00', 2.5, [6, 4]);
+  } else if (phase === 2) {
+    drawLine(buyer1.x - 140, buyer1.y + 20, settle.x + 135, settle.y - 20, '#CCFF00', 3);
+    drawLine(buyer2.x - 140, buyer2.y + 20, settle.x + 135, settle.y, '#CCFF00', 3);
+    if (t > 7.2) {
+      drawLine(settle.x - 135, settle.y - 20, creator.x + 130, creator.y + 25, '#1F5EFF', 3);
+      drawLine(settle.x - 135, settle.y + 10, site.x + 130, site.y, '#9CB4FF', 3);
+      drawLine(settle.x, settle.y - 47, dht.x, dht.y + 47, '#9CB4FF', 2.5);
+      drawLine(settle.x + 135, settle.y + 20, verif.x - 140, verif.y, '#CCFF00', 2.5);
+    }
+  } else {
+    drawLine(settle.x - 135, settle.y - 20, creator.x + 130, creator.y + 25, '#CCFF00', 3);
+    drawLine(verif.x - 140, verif.y, settle.x + 135, settle.y + 20, '#1F5EFF', 3);
+  }
+
+  // 3. Nodes (drawn BEFORE packets so packet labels stay on top)
+  const creatorSleeping = phase === 1 || phase === 2;
+  drawNode(
+    creator.x, creator.y, creator.w, creator.h,
+    creatorSleeping ? 'Your Node (Asleep)' : 'Your Agent & Node',
+    creatorSleeping ? 'Lid closed · still earns 55%' : phase === 3 ? 'UNB bond filled from earnings' : 'Captures API · 67 ms next call',
+    'Creator',
+    creatorSleeping ? 'sleep' : phase === 3 ? 'lime' : 'blue',
+    creatorSleeping ? { text: 'SLEEPING · EARNS', bg: '#1F5EFF', fg: '#FFF' } : { text: '$0 UPFRONT', bg: '#CCFF00', fg: '#0B0D12' }
+  );
+
+  drawNode(
+    site.x, site.y, site.w, site.h,
+    'Target Website API',
+    'polymarket.com/api/markets',
+    'Website',
+    phase === 2 ? 'blue' : 'normal',
+    { text: '30% FEE SHARE', bg: '#252C3F', fg: '#9CB4FF' }
+  );
+
+  drawNode(
+    dht.x, dht.y, dht.w, dht.h,
+    'Peer Seeders (DHT)',
+    'Seeds recipe by content hash',
+    'Peer Network',
+    phase === 1 ? 'blue' : 'normal',
+    { text: '5% SEED FEE', bg: '#1F5EFF', fg: '#FFF' }
+  );
+
+  drawNode(
+    settle.x, settle.y, settle.w, settle.h,
+    'Arc Settlement',
+    'Splits USDC · checks fraud proofs',
+    'Contracts',
+    phase === 2 || phase === 3 ? 'lime' : 'normal',
+    { text: '5% UNB BURN', bg: '#CCFF00', fg: '#0B0D12' }
+  );
+
+  drawNode(
+    buyer1.x, buyer1.y, buyer1.w, buyer1.h,
+    'Buyer Agent #1',
+    'Calls API in 67 ms · $0 AI compute',
+    'Buyer',
+    phase === 1 || phase === 2 ? 'blue' : 'normal',
+    { text: 'NO VM', bg: '#1F5EFF', fg: '#FFF' }
+  );
+
+  drawNode(
+    buyer2.x, buyer2.y, buyer2.w, buyer2.h,
+    'Buyer Agents #2..999',
+    'Checks response in code (PASS ✓)',
+    'Buyers',
+    phase === 1 || phase === 2 ? 'blue' : 'normal',
+    { text: 'SAVES $126', bg: '#252C3F', fg: '#CCFF00' }
+  );
+
+  drawNode(
+    verif.x, verif.y, verif.w, verif.h,
+    'Route Verifiers',
+    'Checks route every 4 days',
+    'Verifiers',
+    phase === 3 ? 'lime' : 'normal',
+    { text: '16.5% POOL', bg: '#CCFF00', fg: '#0B0D12' }
+  );
+
+  // 4. Moving packets (drawn ON TOP so labels never clip under node cards)
+  if (phase === 0) {
+    drawPacket(creator.x, creator.y + 47, site.x, site.y - 47, prog(t, 0.1, 1.1), '#9CB4FF', '1. Browse once');
+    drawPacket(site.x, site.y - 47, creator.x, creator.y + 47, prog(t, 1.0, 2.0), '#CCFF00', 'GET /api/markets (67 ms)');
+    if (t > 1.8) {
+      drawPacket(creator.x + 130, creator.y, dht.x - 135, dht.y, prog(t, 1.9, 2.85), '#1F5EFF', 'Sign & list ($0 gas)');
+    }
+  } else if (phase === 1) {
+    drawPacket(dht.x + 135, dht.y - 15, buyer1.x - 140, buyer1.y, prog(t, 3.1, 4.3), '#9CB4FF', 'Recipe (hash checked)');
+    drawPacket(dht.x + 135, dht.y + 15, buyer2.x - 140, buyer2.y, prog(t, 3.4, 4.6), '#9CB4FF', 'Recipe (hash checked)');
+    if (t > 4.3) {
+      drawPacket(buyer1.x - 140, buyer1.y + 10, site.x + 130, site.y - 10, prog(t, 4.4, 5.7), '#CCFF00', 'Direct 67 ms HTTP (No VM)');
+    }
+  } else if (phase === 2) {
+    drawPacket(buyer1.x - 140, buyer1.y + 20, settle.x + 135, settle.y - 20, prog(t, 6.1, 7.2), '#CCFF00', 'PASS ✓ · Pay USDC');
+    drawPacket(buyer2.x - 140, buyer2.y + 20, settle.x + 135, settle.y, prog(t, 6.3, 7.4), '#CCFF00', 'PASS ✓ · Pay USDC');
+    if (t > 7.2) {
+      const pOut = prog(t, 7.3, 8.7);
+      drawPacket(settle.x - 135, settle.y - 20, creator.x + 130, creator.y + 25, pOut, '#CCFF00', '+38.5% USDC (Asleep!)');
+      drawPacket(settle.x - 135, settle.y + 10, site.x + 130, site.y, pOut, '#9CB4FF', '+30% Website');
+      drawPacket(settle.x, settle.y - 47, dht.x, dht.y + 47, pOut, '#9CB4FF', '+5% Seeder');
+      drawPacket(settle.x + 135, settle.y + 20, verif.x - 140, verif.y, pOut, '#CCFF00', '+16.5% Verifiers');
+    }
+  } else {
+    drawPacket(settle.x - 135, settle.y - 20, creator.x + 130, creator.y + 25, prog(t, 9.1, 10.4), '#CCFF00', '50% fills UNB Bond ($0 start)');
+    drawPacket(verif.x - 140, verif.y, settle.x + 135, settle.y + 20, prog(t, 10.0, 11.4), '#9CB4FF', 'Check every 4d -> 30% pool');
+  }
+};
+
+if (!window.__playwrightDriven) {
+  let f = 0;
+  function tick() {
+    if (!window.__playwrightDriven) {
+      window.setFrame(f++, 300);
+      requestAnimationFrame(tick);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
