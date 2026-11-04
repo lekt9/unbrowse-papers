@@ -22,6 +22,12 @@ With Unbrowse installed, your agent browses Polymarket once, saves the API short
 
 ![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each boot a browser VM and spend 12s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67ms next call) and sells the shortcut in USDC to the next 999 agents so they need no browser VM.](images/02-loop.png)
 
+## How the Network Runs (Live Animation)
+
+Here is the whole loop in motion, from one browse on your machine to peer seeding, 5-way dollar settlement, and your $0-start UNB bond:
+
+![How the Unbrowse network runs: 1. Browse once and capture the hidden API (67 ms, no browser VM); 2. Peer seeders serve the recipe while your laptop sleeps so buyers call with no VM; 3. Every passed call splits USDC 5 ways; 4. Half of payouts fill your $0-start UNB bond while verifiers check every 4 days.](images/network-how-it-works.gif)
+
 ## Where the Money Goes (Even While Your Laptop Sleeps)
 
 Buyers pay in dollars (USDC). **55% goes to the route**, **30% goes to the website** (so sites welcome agent traffic instead of blocking it), and **5% goes to whoever serves the file**.
