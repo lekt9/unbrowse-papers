@@ -25,16 +25,17 @@ check fails on:
 import argparse
 import html
 import os
+import pathlib
 import re
 import sys
 import tomllib
 
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PARAMS = os.path.join(REPO, "protocol", "params.toml")
-SPEC_DIR = os.path.join(REPO, "protocol", "spec")
-BUILD = os.path.join(REPO, "protocol", "build")
-CALC = os.path.join(REPO, "calc", "params.toml")
-FORMAL = os.path.join(REPO, "formal")
+REPO = pathlib.Path(__file__).resolve().parent.parent
+PARAMS = REPO / "protocol" / "params.toml"
+SPEC_DIR = REPO / "protocol" / "spec"
+BUILD = REPO / "protocol" / "build"
+CALC = REPO / "calc" / "params.toml"
+FORMAL = REPO / "formal"
 LEAN_NS = {"Unb": "UnbEconomy.lean", "UnbLaunch": "UnbLaunch.lean", "UnbSeats": "UnbSeats.lean",
            "UnbDesign": "UnbDesign.lean", "UnbShare": "UnbShare.lean", "UnbContest": "UnbContest.lean",
            "UnbPool": "UnbPool.lean", "UnbVerify": "UnbVerify.lean"}
@@ -49,9 +50,13 @@ class PlaceholderError(ValueError):
     """A {{key}} placeholder that names no parameter, or a format mode the parameter's unit does not allow."""
 
 
-def read(path: str) -> str:
-    with open(path, encoding="utf-8") as fh:
-        return fh.read()
+def rel(path: pathlib.Path) -> str:
+    """A path relative to the repo root, as error messages print it."""
+    return str(pathlib.Path(path).relative_to(REPO))
+
+
+def read(path: pathlib.Path) -> str:
+    return pathlib.Path(path).read_text(encoding="utf-8")
 
 
 def load() -> dict:
@@ -146,9 +151,9 @@ def fill(P, text, used=None):
 
 
 def spec_files():
-    if not os.path.isdir(SPEC_DIR):
+    if not SPEC_DIR.is_dir():
         return []
-    return [os.path.join(SPEC_DIR, f) for f in sorted(os.listdir(SPEC_DIR)) if f.endswith(".md")]
+    return sorted(f for f in SPEC_DIR.iterdir() if f.suffix == ".md")
 
 
 # ---- lint: bare numbers in normative text ---------------------------------------------------------------------------
@@ -183,7 +188,7 @@ def lint(path, text):
         t = r.sub(" ", t)
     for i, line in enumerate(t.split("\n"), 1):
         for m in re.finditer(r"(?<![\w.])\d[\d,.]*%?", line):
-            bad.append(f"{os.path.relpath(path, REPO)}:{i}: bare number '{m.group(0)}' (use a {{{{param}}}}, or code for a formula)")
+            bad.append(f"{rel(path)}:{i}: bare number '{m.group(0)}' (use a {{{{param}}}}, or code for a formula)")
     return bad
 
 
@@ -193,7 +198,7 @@ def lean_defined(name):
     f = LEAN_NS.get(ns)
     if not f:
         return False
-    src = read(os.path.join(FORMAL, f))
+    src = read(FORMAL / f)
     return re.search(rf"^(?:private\s+)?(?:noncomputable\s+)?(?:theorem|def|lemma|abbrev|structure|inductive)\s+{re.escape(short)}\b",
                      src, re.M) is not None
 
@@ -296,9 +301,9 @@ def check_spec(P, files: list[str]) -> list[str]:
         try:
             fill(P, text, used)
         except PlaceholderError as ex:
-            errs.append(f"spec: {os.path.relpath(f, REPO)}: {ex}")
+            errs.append(f"spec: {rel(f)}: {ex}")
         errs += lint(f, text)
-        errs += check_lean_cites(os.path.relpath(f, REPO), text)
+        errs += check_lean_cites(rel(f), text)
     unused = sorted(set(P) - used)
     if files and unused:
         errs.append("spec: parameters the rules never name (the generated table doesn't count): " + ", ".join(unused))
@@ -306,8 +311,8 @@ def check_spec(P, files: list[str]) -> list[str]:
 
 
 def paper_files() -> list[str]:
-    pdir = os.path.join(REPO, "papers")
-    return sorted(f for f in os.listdir(pdir) if f.endswith(".md") and f != "README.md") if os.path.isdir(pdir) else []
+    pdir = REPO / "papers"
+    return sorted(f.name for f in pdir.iterdir() if f.suffix == ".md" and f.name != "README.md") if pdir.is_dir() else []
 
 
 def check_papers(P, papers: list[str]) -> list[str]:
@@ -315,7 +320,7 @@ def check_papers(P, papers: list[str]) -> list[str]:
     numbers, so no bare-number lint)."""
     errs = []
     for f in papers:
-        text = read(os.path.join(REPO, "papers", f))
+        text = read(REPO / "papers" / f)
         try:
             fill(P, text)
         except PlaceholderError as ex:
@@ -335,7 +340,7 @@ def check_merge_markers() -> tuple[list[str], list[str]]:
             if not f.endswith((".md", ".html", ".toml", ".lean", ".py", ".tex", ".json")):
                 continue
             try:
-                body = read(os.path.join(REPO, f))
+                body = read(REPO / f)
             except (OSError, UnicodeDecodeError) as ex:
                 notes.append(f"merge scan skipped {f}: {type(ex).__name__}")
                 continue
@@ -368,16 +373,16 @@ def check() -> int:
 def build():
     import markdown  # lazy: check needs no dependencies
     P = load()
-    os.makedirs(BUILD, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
     md = "\n\n".join(fill(P, read(f)) for f in spec_files())
-    with open(os.path.join(BUILD, "spec.md"), "w") as fh:
+    with open(BUILD / "spec.md", "w") as fh:
         fh.write(md)
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc", "attr_list"])
     title = re.search(r"^# (.+)$", md, re.M)
     title = html.escape(title.group(1)) if title else "Unbrowse protocol"
-    css_path = os.path.join(REPO, "protocol", "spec.css")
-    css = read(css_path) if os.path.exists(css_path) else ""
-    with open(os.path.join(BUILD, "spec.html"), "w") as fh:
+    css_path = REPO / "protocol" / "spec.css"
+    css = read(css_path) if css_path.exists() else ""
+    with open(BUILD / "spec.html", "w") as fh:
         fh.write(f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{title}</title>"
                  f"<link href=\"https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">"
                  f"<style>{css}</style></head><body><main>{body}</main></body></html>\n")
