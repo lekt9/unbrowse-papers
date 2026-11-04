@@ -1,7 +1,7 @@
 /-
   Spec §87 (proposed, 3 November 2026): a domain witness whose reveal names a wallet
   other than the round's settled answer loses part of its answer deposit (R4.15 item 4).
-  Core Lean 4 only, no imports, no sorry. Not in the adopted count.
+  Core Lean 4 only, no imports, every proof finished. Not in the adopted count.
 -/
 namespace Unb
 
