@@ -80,15 +80,6 @@ def _mc(P, a=FROM):
     return q(mins), q(ends), sum(1 for v in ends if v < P["pos.coc_pfc_margin"]) / n
 
 
-def _phase(x, i):
-    """early: before the premium peaks; hype peak: within 3 months of the largest premium over the anchor; mature after."""
-    prem = [p / a for p, a in zip(x["price"], x["anchor"])]
-    pk = max(range(len(prem)), key=lambda j: prem[j])
-    if abs(i - pk) <= 3:
-        return "hype peak", pk
-    return ("early" if i < pk else "mature"), pk
-
-
 def _fmt_m(m):
     return "never" if m is None else str(m)
 

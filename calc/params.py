@@ -5,7 +5,16 @@ it into an exit status."""
 import pathlib
 import tomllib
 
-PATH = pathlib.Path(__file__).with_name("params.toml")
+CALC_DIR = pathlib.Path(__file__).resolve().parent     # calc/, where params.toml, REPORT.md and INPUTS.md live
+PATH = CALC_DIR / "params.toml"
+
+
+def write_atomic(path: pathlib.Path, text: str) -> pathlib.Path:
+    """Write text to path through a temporary file and a rename, so a killed run never leaves half a report."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+    return path
 
 
 class ParamError(KeyError):

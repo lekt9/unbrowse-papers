@@ -32,7 +32,8 @@ def bounty_stakes(P: Params) -> Result:
         rows.append([pct(share), num(x), num(r["builder_net"]), num(r["burn"]), num(r["platform"]), num(r["left"])])
     chain = bounty_chain(x, b, u, p, 4)
     for c in chain:
-        assert c["builder_net"] + c["burn"] + c["platform"] + c["left"] == c["stake"]
+        if c["builder_net"] + c["burn"] + c["platform"] + c["left"] != c["stake"]:
+            raise ValueError(f"bounty release {c['release']} does not conserve its stake: {c}")
     burned = sum(c["burn"] for c in chain)
     w = P["bounty.respond_window_epochs"]
     t = table(["builder share", "stake", "builder nets", "burned", "platform", "left staked for the poster"], rows)
