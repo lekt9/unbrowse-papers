@@ -34,6 +34,7 @@ parameters can go in the URL: `index.html#pool.depth_usd=10000&fees.split=60/30/
 
 | file | owns |
 |---|---|
+| `PSYCH.md`, `questions/psych.py` | behaviour and FOMO (`psych.mode = on`): FOMO, panic, speculative staking, the disposition effect, loss aversion on withheld UNB, defaults, fear after a slash, attention and market noise inside `economy.simulate`, each calibrated from studies and cut by name (`PSYCH_LINKS`); V14 (what survives behaviour, 10 seeds) and V15 (auto-staking on by default) |
 | `stakebid.py` | PROPOSED: bidding for stake so earlier stakers earn more, one route, daily: pro rata (R6.26), a ladder of rising prices fixed at entry (`ladder_weight`, as `formal/UnbBid.lean`), a multiplier by route age, and the Graph-style curve for comparison; snipers, runs and the §91 lapse; questions V11-V13 |
 | `economy.py`, `ECONOMY.md` | the current economy (spec §68 to §91): one function per money rule, read from `protocol/params.toml` by key (line split, entry / pool, pro-rata pool, withholding and its split by route, skill split, burn batch cap, bounty release, fraud forfeit, insider locks, wash return), the UNB-USDC pool, and a daily simulation whose feedback links can each be cut (`simulate`, `loop_effects`); `ECONOMY.md` maps the functions, relations and loops; questions V1-V10 |
 | `params.toml`, `params.py` | parameters, sources, source class and range; `--set` parsing |

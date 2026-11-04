@@ -109,5 +109,27 @@ class StakeBid(unittest.TestCase):
             self.assertEqual(r["sniper_share"], 0.0)
 
 
+
+class Psych(unittest.TestCase):
+    def test_supply_conserved_with_behaviour(self):
+        P = load().with_({"psych.mode": "on", "economy.insider_sell_month": 0.05,
+                          "economy.bounty_post_unb_month": 1_000_000, "psych.auto_stake_default": "on"})
+        for seed in (1, 2):
+            for s in E.simulate(P, seed=seed):
+                self.assertAlmostEqual(E.supply_gap(s) / K["supply.total"], 0.0, places=8)
+
+    def test_off_is_deterministic_rational(self):
+        P = load().with_({"psych.mode": "off"})
+        a, b = E.simulate(P, seed=1), E.simulate(P, seed=7)
+        self.assertEqual(a[-1]["price"], b[-1]["price"])
+
+    def test_cutting_every_module_matches_off_without_noise(self):
+        on = load().with_({"psych.mode": "on", "psych.daily_vol": 0.0})
+        off = load().with_({"psych.mode": "off"})
+        a = E.simulate(on, cuts=tuple(E.PSYCH_LINKS))
+        b = E.simulate(off)
+        self.assertAlmostEqual(a[-1]["price"] / b[-1]["price"], 1.0, places=6)
+
+
 if __name__ == "__main__":
     unittest.main()

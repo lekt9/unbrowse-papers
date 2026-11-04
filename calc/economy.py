@@ -18,6 +18,7 @@ and carry ranges for the UNDECIDED pass. ECONOMY.md draws the relations and loop
 """
 import math
 import pathlib
+import random
 import tomllib
 
 PROTO = pathlib.Path(__file__).resolve().parents[1] / "protocol" / "params.toml"
@@ -219,6 +220,18 @@ LINKS = {
     "anchor": "B7 holders value UNB at a multiple of yearly buybacks and trade toward it (off unless economy.anchor_revert_month > 0)",
 }
 
+PSYCH_LINKS = {
+    "fomo": "R7 FOMO: outside buyers chase the past week's rise and sell within a month",
+    "panic": "B8 panic: recent buyers sell into the past week's fall, a few long holders capitulate",
+    "speculation": "R8 speculative staking: stakers add the extrapolated price change to the yield",
+    "disposition": "B9 disposition effect: stake in profit leaves faster than stake at a loss",
+    "loss_aversion": "B10 loss aversion and a discount on withheld UNB: contributors feel a falling price twice",
+    "defaults": "R9 defaults: nodes that keep auto-staking on stake on the routes they use",
+    "fear": "B11 fear after a slash: the hurdle jumps and backers leave",
+    "attention": "R10 attention: a rising price brings node joins and map growth",
+    "noise": "market noise: the token moves with the market",
+}
+
 
 def depth_usd(P, k=K):
     """The pool's USDC side: half of economy.liquidity_share of the public allocation's market cap at the start price."""
@@ -243,8 +256,18 @@ def demand_day(P, day):
     return base * (1 + P["demand.growth_month"]) ** (m - P["demand.arrival_month"])
 
 
-def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
+def _psy(P, key):
+    """A behaviour input, or 0 when psych.mode is off (the rational model)."""
+    return P[key] if P["psych.mode"] == "on" else 0.0
+
+
+def simulate(P, k=K, months=None, cuts=(), dormant_rule="once", seed=1):
     """Run the token side day by day. Returns a list of monthly snapshots (dicts) and a closing state.
+
+    Behaviour (psych.*, calc/PSYCH.md) runs when psych.mode = 'on': FOMO buying and panic selling on 30-day momentum,
+    speculative staking (expected price change added to yield), the disposition effect, loss aversion and a discount
+    on withheld UNB, default or opt-in auto-staking by nodes, fear after a slash, attention from the price to node joins,
+    and market noise. Each can be cut by name; 'off' is the rational model.
 
     dormant_rule: 'once' is spec §91 (stake counts once checked, never lapses); 'lapse:L' counts verifier stake only
     while its wallet checked within L epochs (the PROPOSED alternative in formal/UnbRecent.lean)."""
@@ -267,7 +290,19 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
     pool_earned = {"builder": 0.0, "verifier_active": 0.0, "verifier_dormant": 0.0, "poster": 0.0}
     map_factor, out, acc = 1.0, [], None
     px_hist = []
-    hurdle = P["economy.hurdle_apr"]
+    rng = random.Random(seed)
+    hurdle0 = P["economy.hurdle_apr"]
+    hurdle, fear = hurdle0, 0.0
+    stake_basis_usd, stake_basis_unb = 0.0, 0.0
+    auto_stock = 0.0
+    spec_unb = 0.0                                          # UNB held by FOMO buyers, sold over psych.fomo_hold_days
+    r30 = rw = 0.0                                          # 30-day and psych.window_days log returns
+    win = int(P["psych.window_days"])
+    peak, drawdown = price0, 0.0
+    tcap = P["economy.max_trade_share"]                     # discretionary traders' daily slippage limit
+    buy_room = lambda usd: min(usd, tcap * amm.usdc)
+    sell_room = lambda unb: min(unb, tcap * amm.unb)
+    optin = _psy(P, "psych.default_share") if P["psych.auto_stake_default"] == "on" else _psy(P, "psych.optin_share")
     lapse = int(dormant_rule.split(":")[1]) if dormant_rule.startswith("lapse:") else None
     f = {"c": k["fees.contributor"], "s": k["fees.website"], "h": k["fees.server"], "q": k["fees.platform"]}
     f["b"] = 1 - f["c"] - f["s"] - f["h"] - f["q"]
@@ -310,6 +345,8 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
             st["builder"] += got
             basis_usdc += w
             basis_unb += got
+            stake_basis_usd += w
+            stake_basis_unb += got
             acc["buy_usd"] += w
         if "burn" not in cuts:
             buffer += b
@@ -320,12 +357,31 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
             acc["burn_usd"] += x
         price = amm.price
         apr = (pool * 365) / (S * price) if S > 0 else float("inf")
-        if "topup" not in cuts and S > 0 and apr > hurdle:
-            usd = P["economy.topup_elasticity"] / 30 * min(apr / hurdle - 1, 10) * S * price
+        # speculative staking: stakers add the price change they extrapolate from the last 30 days to the yield
+        spec = 0.0 if "speculation" in cuts else _psy(P, "psych.spec_weight") * math.tanh(rw)
+        perceived = apr + spec
+        hurdle = hurdle0 * (1 + fear)
+        if "topup" not in cuts and S > 0 and perceived > hurdle:
+            usd = buy_room(P["economy.topup_elasticity"] / 30 * min(perceived / hurdle - 1, 1.0) * S * price)
             got = amm.buy(usd)
             st["verifier_active"] += got
+            stake_basis_usd += usd
+            stake_basis_unb += got
             acc["buy_usd"] += usd
             acc["topup_usd"] += usd
+        # defaults: nodes whose owners leave auto-staking on stake a budget on the routes they use (R6.35)
+        if "defaults" not in cuts and optin > 0:
+            payers = V * 30 / P["psych.spend_per_payer_month"]
+            target = optin * payers * P["psych.node_budget_usd"]
+            usd = buy_room(max(0.0, target - auto_stock) / 30)
+            if usd > 0:
+                got = amm.buy(usd)
+                auto_stock += usd
+                st["verifier_active"] += got
+                stake_basis_usd += usd
+                stake_basis_unb += got
+                acc["buy_usd"] += usd
+                acc["auto_usd"] = acc.get("auto_usd", 0.0) + usd
         # verifiers go dormant: they stop using the route but keep the stake (spec §91)
         moved = st["verifier_active"] * P["economy.dormant_share_month"] / 30
         st["verifier_active"] -= moved
@@ -341,6 +397,13 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
             platform_unb += rel * k["bounty.platform"]               # the platform's UNB, held
             st["builder"] += rel * (k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"])
             st["poster"] += rel * (1 - k["bounty.builder_share"])
+        # fear after a slash: a visible forfeit raises the hurdle and sends some backers out at once
+        fear *= 0.5 ** (1 / max(P["psych.fear_half_life_days"], 1e-9))
+        if "fear" not in cuts and _psy(P, "psych.slash_rate_month") > 0 and rng.random() < P["psych.slash_rate_month"] / 30:
+            fear += P["psych.fear_hurdle_jump"]
+            x = st["verifier_active"] * P["psych.fear_exit"]
+            st["verifier_active"] -= x
+            cooling[-1] += x
         # fraud forfeits burn stake (R6.16, R6.31); a share to reporters, who hold it
         ff = P["economy.fraud_forfeit_month"] / 30
         for kk in st:
@@ -350,8 +413,12 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
             float_unb += x * k["fraud.reporter_share"]
         # unstaking: a base rate plus a yield-driven rate; stake cools claims.unbond epochs, then a share is sold
         rate = P["economy.unstake_month"] / 30
-        if "yield_unstake" not in cuts and S > 0 and apr < hurdle:
-            rate += P["economy.topup_elasticity"] / 30 * (1 - apr / hurdle)
+        if "yield_unstake" not in cuts and S > 0 and perceived < hurdle:
+            rate += P["economy.topup_elasticity"] / 30 * min(1.0, 1 - perceived / hurdle)
+        # the disposition effect: stake in profit leaves faster than stake at a loss
+        dr = _psy(P, "psych.disposition_ratio")
+        if "disposition" not in cuts and dr > 1 and stake_basis_unb > 0:
+            rate *= dr ** 0.5 if amm.price * stake_basis_unb > stake_basis_usd else dr ** -0.5
         leaving = 0.0
         for kk in st:
             x = st[kk] * min(rate, 1.0)
@@ -359,7 +426,7 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
             leaving += x
         cooling.append(leaving)
         done = cooling.pop(0)
-        sold = done * P["economy.sell_after_unstake"]
+        sold = sell_room(done * P["economy.sell_after_unstake"])
         float_unb += done - sold
         got = amm.sell(sold)
         acc["sell_usd"] += got
@@ -368,16 +435,50 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
         held_unlocked += unlocked_total - ins_unlocked
         ins_unlocked = unlocked_total
         if "insider_sell" not in cuts:
-            x = held_unlocked * P["economy.insider_sell_month"] / 30
+            x = sell_room(held_unlocked * P["economy.insider_sell_month"] / 30)
             held_unlocked -= x
             insider_sold += x
             acc["sell_usd"] += amm.sell(x)
+        # FOMO and panic: outside buyers chase a 30-day rise, holders dump into a fall (calc/PSYCH.md)
+        if "fomo" not in cuts and rw > 0 and _psy(P, "psych.fomo_buy") > 0:
+            usd = buy_room(P["psych.fomo_buy"] * math.tanh(rw) * amm.usdc)
+            spec_unb += amm.buy(usd)
+            acc["buy_usd"] += usd
+            acc["fomo_usd"] = acc.get("fomo_usd", 0.0) + usd
+        if spec_unb > 0:                                   # FOMO buyers are short-term: they sell over their holding period
+            x = sell_room(spec_unb / max(P["psych.fomo_hold_days"], 1.0))
+            spec_unb -= x
+            acc["sell_usd"] += amm.sell(x)
+        # panic: in a fall the recent FOMO buyers sell faster, and a few long-term holders capitulate
+        if "panic" not in cuts and rw < 0 and _psy(P, "psych.panic_sell") > 0:
+            x = sell_room(min(spec_unb, spec_unb * P["psych.panic_sell"] * math.tanh(-rw)))
+            spec_unb -= x
+            y = sell_room(min(float_unb, float_unb * _psy(P, "psych.capitulation") * math.tanh(-rw) / 30))
+            float_unb -= y
+            acc["sell_usd"] += amm.sell(x + y)
+        # market noise: the token moves with the rest of the market
+        sig = _psy(P, "psych.daily_vol")
+        if "noise" not in cuts and sig > 0:
+            z = rng.gauss(0.0, 1.0)
+            if z > 0:
+                usd = amm.usdc * sig / 2 * z
+                float_unb += amm.buy(usd)
+            elif float_unb > 0:
+                x = min(float_unb, amm.unb * sig / 2 * -z)
+                float_unb -= x
+                amm.sell(x)
         # outside holders sell into a rise over the last 30 days (B4)
         px_hist.append(amm.price)
+        if len(px_hist) > 30:
+            r30 = math.log(px_hist[-1] / px_hist[-31])
+        if len(px_hist) > win:
+            rw = math.log(px_hist[-1] / px_hist[-win - 1])
+        peak = max(peak, amm.price)
+        drawdown = max(drawdown, 1 - amm.price / peak)
         if "float_sell" not in cuts and len(px_hist) > 30:
             rise = px_hist[-1] / px_hist[-31] - 1
             if rise > 0:
-                x = float_unb * P["economy.float_sell_elasticity"] * rise / 30
+                x = sell_room(float_unb * P["economy.float_sell_elasticity"] * rise / 30)
                 float_unb -= x
                 acc["sell_usd"] += amm.sell(x)
         # outside holders value UNB at a multiple of the protocol's yearly buys (withholding + burn), as markets
@@ -402,8 +503,16 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
         amm.tax_value += rt * (amm.fee if amm.tax_to == "pool_fee" else amm.tax if amm.tax_to == "on_top" else 0.0)
         # the token's one link back to use: withheld pay marked to market (R5/B2)
         if "price_to_map" not in cuts and basis_unb > 0:
-            real = (1 - k["bond.withheld_share"]) + k["bond.withheld_share"] * (amm.price * basis_unb / basis_usdc)
+            v = amm.price * basis_unb / basis_usdc                  # withheld UNB's value per dollar withheld
+            lam = max(1.0, _psy(P, "psych.loss_aversion")) if "loss_aversion" not in cuts else 1.0
+            felt = v if v >= 1 else 1 - lam * (1 - v)
+            felt *= 1 - (_psy(P, "psych.withheld_discount") if "loss_aversion" not in cuts else 0.0)
+            real = min(3.0, max(0.05, (1 - k["bond.withheld_share"]) + k["bond.withheld_share"] * felt))
             target = real ** P["economy.contributor_elasticity"]
+            att = 0.0
+            if "attention" not in cuts:
+                att = _psy(P, "psych.attention_elasticity") * r30
+            target *= min(2.0, max(0.5, math.exp(att)))
             map_factor += (target - map_factor) / 90.0
         if day % 30 == 29:
             locked_ins = insiders - insider_unlocked(m, k) * total
@@ -416,9 +525,9 @@ def simulate(P, k=K, months=None, cuts=(), dormant_rule="once"):
                     "insider_locked": locked_ins, "reserve": reserve, "apr": apr, "map_factor": map_factor,
                     "escrow_usd": escrow, "contrib_paid_usd": contrib_paid, "withheld_usd_cum": withheld_usdc,
                     "buffer_usd": buffer, "tax_cum": amm.tax_value, "platform_unb": platform_unb + amm.tax_unb,
-                    "stake_by": dict(st),
+                    "stake_by": dict(st), "drawdown": drawdown, "fear": fear, "r30": r30,
                     "pool_earned": dict(pool_earned), **acc}
-            snap["supply_check"] = (amm.unb + float_unb + staked + sum(cooling) + bounty_locked + held_unlocked
+            snap["supply_check"] = (amm.unb + float_unb + spec_unb + staked + sum(cooling) + bounty_locked + held_unlocked
                                     + platform_unb + amm.tax_unb + locked_ins + reserve + burned)
             out.append(snap)
     return out

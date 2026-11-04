@@ -2,7 +2,7 @@
 
 > **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
-Generated 2026-11-04 from commit e67496c with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-11-04 from commit 3b6bbca with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -83,9 +83,9 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | D1 | Bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't? | holds | FIRM holds |  |
 | V1 | Where one paid line goes, end to end | holds | FIRM holds |  |
 | V2 | Does verifying pay? Pool yield on staked UNB | holds | FIRM holds |  |
-| V3 | UNB demand from use: buys against sells | holds | UNDECIDED | measure `economy.growth_0_12` |
+| V3 | UNB demand from use: buys against sells | holds | UNDECIDED | measure `economy.start_usd_month` |
 | V4 | Does the burn batch cap bind? | holds | UNDECIDED | measure `economy.demand_mode` |
-| V5 | Dormant stake under spec §91: who earns a route's pool | depends on the §91 decision: 22.4% of pools to dormant stake by month 24 | UNDECIDED | measure `economy.dormant_share_month` |
+| V5 | Dormant stake under spec §91: who earns a route's pool | depends on the §91 decision: 15.4% of pools to dormant stake by month 24 | UNDECIDED | measure `economy.dormant_share_month` |
 | V6 | Self-paid checks and wash use under stake-only bonds | holds | FIRM holds |  |
 | V7 | Company revenue against $15k a month | breaks | UNDECIDED | measure `economy.price0_usd` |
 | V8 | Unlock pressure at months 3 and 6 | breaks | UNDECIDED | measure `economy.liquidity_share` |
@@ -94,6 +94,8 @@ Map size is a function of time (Lewis, 26 Oct 2026): sites(t) grows from today's
 | V11 | Bidding for stake: earlier stakers earn more, at what cost to later verification? | depends on pairing with the §91 lapse: without it, early multipliers cost later verifiers | not swept (slow) |  |
 | V12 | Sniping a new route: does an early multiplier pay a wallet that stakes and never uses it? | breaks without the §91 lapse; with it, an early multiplier still needs a listing window | not swept (slow) |  |
 | V13 | A Graph-style curve: are early exits paid from later deposits? | breaks: rejected as a design; the ladder and vintage rules return stake at par | not swept (slow) |  |
+| V14 | Psychology and FOMO: which conclusions survive real behaviour? | depends on behaviour inputs: the token's path does, paid use mostly does not | not swept (slow) |  |
+| V15 | Defaults: does turning auto-staking on by default change who verifies? | depends on the opt-in rate (unmeasured): 2.4x the verifying nodes, 1.00x the stake | not swept (slow) |  |
 
 ## Missed-anything pass
 
@@ -252,7 +254,7 @@ Found by sweeping split x fee x pool depth (48 combinations) over every fast que
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
 
 ### V2. Does verifying pay? Pool yield on staked UNB
@@ -276,19 +278,19 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** pool APR at month 12 less the hurdle. **Pass threshold:** >= 0.
 
-**Result.** Pool yield is 5.3% at month 12 against a 4% hurdle. The pool is 16.5% of detail fees (30% of the 55% contributor share), paid in USDC to counted stake valued in UNB, so yield = fees x 0.165 x 365 / (stake x price). Three things pull it down: more stake (top-ups come while yield beats the hurdle, which is the balancing loop that holds it near the hurdle), a higher UNB price, and withholding, which keeps adding builder stake whether or not the yield is high. Volume pulls it up. At $1,000 of paid volume a day, $1M of stake earns 6%. Stake follows fees: in steady state the stake's dollar value is about pool fees x 365 / hurdle, so $1,000 a day carries about $1,505,625 of stake at a 4% hurdle.
+**Result.** Pool yield is 24.2% at month 12 against a 4% hurdle. The pool is 16.5% of detail fees (30% of the 55% contributor share), paid in USDC to counted stake valued in UNB, so yield = fees x 0.165 x 365 / (stake x price). Three things pull it down: more stake (top-ups come while yield beats the hurdle, which is the balancing loop that holds it near the hurdle), a higher UNB price, and withholding, which keeps adding builder stake whether or not the yield is high. Volume pulls it up. At $1,000 of paid volume a day, $1M of stake earns 6%. Stake follows fees: in steady state the stake's dollar value is about pool fees x 365 / hurdle, so $1,000 a day carries about $1,505,625 of stake at a 4% hurdle.
 
 | number | value |
 |---|---|
-| APR month 12 | 5.3% |
+| APR month 12 | 24.2% |
 | hurdle | 4% |
 
 | month | paid that month | staked UNB | price $ | pool APR |
 |---|---|---|---|---|
-| 6 | $316.45 | 23.57M | 0.00039 | 7.2% |
-| 12 | $539.15 | 83.30M | 0.00026 | 5.3% |
-| 24 | $952.14 | 161.07M | 0.00027 | 4.5% |
-| 36 | $2,674 | 219.48M | 0.00059 | 4.3% |
+| 6 | $299.39 | 3.55M | 0.00008 | 223.9% |
+| 12 | $520.11 | 72.60M | 0.00006 | 24.2% |
+| 24 | $1,248 | 208.75M | 0.00028 | 4.4% |
+| 36 | $3,224 | 258.38M | 0.00061 | 4.3% |
 
 | paid a day | $100k of stake | $1M | $10M |
 |---|---|---|---|
@@ -298,9 +300,9 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Verdict at defaults: holds.**
 
-**Status: FIRM holds.** no swept input flips it (20 unmeasured inputs move the number, none the verdict).
+**Status: FIRM holds.** no swept input flips it (22 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`.
+Unmeasured inputs it reads (152 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
 
 ### V3. UNB demand from use: buys against sells
@@ -326,35 +328,35 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** net USDC into the pool at month 12 per paid dollar. **Pass threshold:** >= 0.
 
-**Result.** At month 12 use puts $3,004 a month into UNB buys and takes $2,849 out, net 29% of paid volume. Use itself buys about 35% of every paid dollar (withholding about 30% when builders serve their own entries, the burn 5%); top-ups are outside money that the pool's yield draws in while it beats the hurdle, and early, while little is staked, they are the largest buy. Sells lag buys by the 30-epoch cooling, so a growing network buys ahead of its sells. The price path (0.6x the start by month 36 here) is a model on assumed demand and depth, not a forecast: it scales with demand growth over pool depth. Usage never reads the price, because payments are USDC (R0.6), so a falling price cannot stop paid use directly; it reaches use only through contributors' real pay (V9).
+**Result.** At month 12 use puts $1,460 a month into UNB buys and takes $1,061 out, net 77% of paid volume. Use itself buys about 35% of every paid dollar (withholding about 30% when builders serve their own entries, the burn 5%); top-ups are outside money that the pool's yield draws in while it beats the hurdle, and early, while little is staked, they are the largest buy. Sells lag buys by the 30-epoch cooling, so a growing network buys ahead of its sells. The price path (0.6x the start by month 36 here) is a model on assumed demand and depth, not a forecast: it scales with demand growth over pool depth. Usage never reads the price, because payments are USDC (R0.6), so a falling price cannot stop paid use directly; it reaches use only through contributors' real pay (V9).
 
 | number | value |
 |---|---|
-| net buy per paid $ (m12) | 29% |
+| net buy per paid $ (m12) | 77% |
 | price m36 vs start | 0.6x |
 
 | month | paid | withheld -> buy | burn buy | top-up buy | sells | price vs start |
 |---|---|---|---|---|---|---|
-| 6 | $316.45 | $80.61 | $15.82 | $3,039 | $3,375 | 0.39x |
-| 12 | $539.15 | $137.53 | $26.96 | $2,839 | $2,849 | 0.26x |
-| 24 | $952.14 | $243.99 | $47.61 | $2,067 | $2,217 | 0.27x |
-| 36 | $2,674 | $687.89 | $133.68 | $4,252 | $4,589 | 0.59x |
+| 6 | $299.39 | $82.29 | $14.97 | $95.47 | $777.59 | 0.08x |
+| 12 | $520.11 | $136.84 | $26.01 | $1,298 | $1,061 | 0.06x |
+| 24 | $1,248 | $322.80 | $62.38 | $2,212 | $2,425 | 0.28x |
+| 36 | $3,224 | $835.40 | $161.22 | $4,313 | $4,818 | 0.61x |
 
 | demand | paid, month 36 | price m12 | price m36 | staked m36, share of supply |
 |---|---|---|---|---|
-| comparables, central | $2,674 | 0.26x | 0.59x | 22% |
-| comparables, low | $31.13 | 0.08x | 0.01x | 21% |
-| comparables + a 5x step from month 18 | $15,496 | 0.26x | 2.90x | 26% |
-| comparables, high | $2,101,518 | 1.60x | 11.81x | 48% |
-| old curve: flat 6 months, then +25% a month | $223,149 | 0.26x | 32.25x | 33% |
+| comparables, central | $3,224 | 0.06x | 0.61x | 26% |
+| comparables, low | $32.21 | 0.03x | 0.01x | 22% |
+| comparables + a 5x step from month 18 | $16,465 | 0.06x | 1.49x | 27% |
+| comparables, high | $2,253,168 | 0.21x | 1126.77x | 16% |
+| old curve: flat 6 months, then +25% a month | $240,197 | 0.05x | 28.76x | 28% |
 
 **Verdict at defaults: holds.**
 
-**Status: UNDECIDED.** `economy.growth_0_12` (measured, default 0.1, measure): breaks below 0.0492, holds above.
+**Status: UNDECIDED.** `economy.price0_usd` (unmeasured, default 0.001, measure): holds below 0.00608, breaks above; `economy.start_usd_month` (unmeasured, default 200, measure): breaks below 33, holds above.
 
-Unmeasured inputs it reads (131 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`.
+Unmeasured inputs it reads (152 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
 
-Settle it first: measure `economy.growth_0_12`.
+Settle it first: measure `economy.start_usd_month`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
 
 ### V4. Does the burn batch cap bind?
@@ -371,12 +373,12 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** volume where the cap binds over the path's peak daily volume, less 1. **Pass threshold:** >= 0.
 
-**Result.** The cap binds once a day's burn share exceeds 0.5% of the pool's USDC: at $1,005 of paid volume a day for a $10,050 pool (USDC side, 3% liquidity at the start price), since the burn is 5% of volume. The path peaks at $89.12 a day and the buffer's largest balance is $0.00. Above the line the buffer grows and burns next epoch (nothing is lost), and withholding's buys, which have no cap, then move the price more than the burn does. A thin pool is the case to watch.
+**Result.** The cap binds once a day's burn share exceeds 0.5% of the pool's USDC: at $1,005 of paid volume a day for a $10,050 pool (USDC side, 3% liquidity at the start price), since the burn is 5% of volume. The path peaks at $107.48 a day and the buffer's largest balance is $0.00. Above the line the buffer grows and burns next epoch (nothing is lost), and withholding's buys, which have no cap, then move the price more than the burn does. A thin pool is the case to watch.
 
 | number | value |
 |---|---|
 | binds at | $1,005 a day |
-| path peak | $89.12 a day |
+| path peak | $107.48 a day |
 
 | liquidity / market cap | pool USDC side | cap binds above (paid a day) |
 |---|---|---|
@@ -386,9 +388,9 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Verdict at defaults: holds.**
 
-**Status: UNDECIDED.** `economy.demand_mode` (unmeasured, default comparables, measure): breaks at calc; `economy.growth_24_36` (measured, default 0.08, measure): holds below 0.298, breaks above; `economy.step_x` (unmeasured, default 1, measure): holds below 9.56, breaks above.
+**Status: UNDECIDED.** `economy.demand_mode` (unmeasured, default comparables, measure): breaks at calc; `economy.growth_24_36` (measured, default 0.08, measure): holds below 0.308, breaks above; `economy.step_x` (unmeasured, default 1, measure): holds below 9.11, breaks above.
 
-Unmeasured inputs it reads (131 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.growth_24_36`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`.
+Unmeasured inputs it reads (152 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.growth_24_36`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
 
 Settle it first: measure `economy.demand_mode`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
@@ -415,19 +417,19 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** share of all pool earnings paid to dormant stake by month 24. **Pass threshold:** < 25%.
 
-**Result.** With 5% of active verifiers going idle each month, dormant stake has taken 22.4% of all pool earnings by month 24 under §91, and none under a lapse rule. It is the passive path §89 closed for delegation, reopened: a wallet checks once, stops using the route, and keeps its pro-rata share, diluting the frequent and recent users who keep checking. It also carries less risk: R6.31 reaches only stake that checked through the entry that cheated. The fix needs no timer loop in the node: count stake only if its wallet's last serve or check is within L epochs, read at claim time from one stored epoch per (route, wallet). OPEN for Lewis (formal/UnbRecent.lean, proposed).
+**Result.** With 5% of active verifiers going idle each month, dormant stake has taken 15.4% of all pool earnings by month 24 under §91, and none under a lapse rule. It is the passive path §89 closed for delegation, reopened: a wallet checks once, stops using the route, and keeps its pro-rata share, diluting the frequent and recent users who keep checking. It also carries less risk: R6.31 reaches only stake that checked through the entry that cheated. The fix needs no timer loop in the node: count stake only if its wallet's last serve or check is within L epochs, read at claim time from one stored epoch per (route, wallet). OPEN for Lewis (formal/UnbRecent.lean, proposed).
 
 | month | dormant share under §91 | with a 30-epoch lapse |
 |---|---|---|
-| 12 | 10.3% | 0.0% |
-| 24 | 22.4% | 0.0% |
-| 36 | 33.8% | 0.0% |
+| 12 | 3.6% | 0.0% |
+| 24 | 15.4% | 0.0% |
+| 36 | 29.8% | 0.0% |
 
-**Verdict at defaults: depends on the §91 decision: 22.4% of pools to dormant stake by month 24.**
+**Verdict at defaults: depends on the §91 decision: 15.4% of pools to dormant stake by month 24.**
 
-**Status: UNDECIDED.** `economy.anchor_revert_month` (unmeasured, default 0.1, measure): holds below 0.97, breaks above; `economy.demand_mode` (unmeasured, default comparables, measure): breaks at calc; `economy.dormant_share_month` (unmeasured, default 0.05, measure): holds below 0.0576, breaks above; `economy.growth_0_12` (measured, default 0.1, measure): holds below 0.214, breaks above; `economy.growth_12_24` (measured, default 0.04, measure): holds below 0.159, breaks above; `economy.insider_sell_month` (unmeasured, default 0.05, decide): breaks below 0.00225, holds above; `economy.price0_usd` (unmeasured, default 0.001, measure): breaks below 0.00021, holds above; `economy.start_usd_month` (unmeasured, default 200, measure): holds below 953, breaks above.
+**Status: UNDECIDED.** `economy.dormant_share_month` (unmeasured, default 0.05, measure): holds below 0.0933, breaks above.
 
-Unmeasured inputs it reads (131 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.dormant_share_month`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`.
+Unmeasured inputs it reads (152 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.dormant_share_month`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
 
 Settle it first: measure `economy.dormant_share_month`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
@@ -451,7 +453,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
 
 ### V7. Company revenue against $15k a month
@@ -472,7 +474,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** company revenue at month 24 over team cost, less 1. **Pass threshold:** >= 0.
 
-**Result.** From the platform share alone, $15k a month needs $300,000 of paid detail volume a month. On the modelled path revenue is $234.80 at month 24. The trade tax adds 4% of the protocol's own swaps (withholding, the burn, top-ups, sells) plus any outside trading, which this model leaves at 0% of depth a day; which mode applies is OPEN (§68.4). The withholding buys are the steady source: about 30% of paid volume crosses the pool every epoch. No comparable network reached $300k a month of paid use inside 36 months without a product step (calc/COMPARABLES.md §9), and all agent micropayments over x402 ran about $0.2-0.4M a month raw in 2026, so the protocol's own share covers the team only at the scale of the whole category today.
+**Result.** From the platform share alone, $15k a month needs $300,000 of paid detail volume a month. On the modelled path revenue is $267.85 at month 24. The trade tax adds 4% of the protocol's own swaps (withholding, the burn, top-ups, sells) plus any outside trading, which this model leaves at 0% of depth a day; which mode applies is OPEN (§68.4). The withholding buys are the steady source: about 30% of paid volume crosses the pool every epoch. No comparable network reached $300k a month of paid use inside 36 months without a product step (calc/COMPARABLES.md §9), and all agent micropayments over x402 ran about $0.2-0.4M a month raw in 2026, so the protocol's own share covers the team only at the scale of the whole category today.
 
 | number | value |
 |---|---|
@@ -480,23 +482,23 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 | trade tax mode | month 12 | month 24 | month 36 | first month >= $15k |
 |---|---|---|---|---|
-| pool_fee | $267.00 | $234.80 | $528.87 | not by month 36 |
-| on_top | $275.17 | $244.63 | $540.11 | not by month 36 |
-| none | $26.91 | $47.40 | $132.61 | not by month 36 |
+| pool_fee | $128.88 | $267.85 | $575.58 | not by month 36 |
+| on_top | $111.38 | $274.73 | $585.33 | not by month 36 |
+| none | $26.01 | $61.89 | $157.55 | not by month 36 |
 
 | demand | revenue m24 | revenue m36 | first month >= $15k |
 |---|---|---|---|
-| comparables, central | $234.80 | $528.87 | none |
-| comparables, low | $18.59 | $7.91 | none |
-| comparables + a 5x step from month 18 | $1,133 | $2,647 | none |
-| comparables, high | $13,223 | $4,948,254 | 25 |
-| old curve: flat 6 months, then +25% a month | $3,566 | $52,130 | 31 |
+| comparables, central | $267.85 | $575.58 | none |
+| comparables, low | $18.58 | $7.79 | none |
+| comparables + a 5x step from month 18 | $620.43 | $1,805 | none |
+| comparables, high | $4,481 | $162,448 | 28 |
+| old curve: flat 6 months, then +25% a month | $1,358 | $19,783 | 35 |
 
 **Verdict at defaults: breaks.**
 
-**Status: UNDECIDED.** no single input flips it; all 23 dependent inputs at their worst ends together flip it to holds.
+**Status: UNDECIDED.** no single input flips it; all 25 dependent inputs at their worst ends together flip it to holds.
 
-Unmeasured inputs it reads (131 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.outside_turnover_day`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`.
+Unmeasured inputs it reads (152 swept): `economy.anchor_revert_month`, `economy.bounty_post_unb_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.fraud_forfeit_month`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.insider_sell_month`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.outside_turnover_day`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
 
 Settle it first: measure `economy.price0_usd`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
@@ -512,7 +514,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** price after 10% of the month-3 unlock is sold at once, as a share of the price before. **Pass threshold:** >= 50%.
 
-**Result.** Selling 10% of the month-3 unlock (13M UNB) at once into a $10,050 pool leaves the price at 20% of where it was. The locks bound when insiders may sell, not whether (R9.12); spread over months, each month's sells are absorbed only by that month's withholding and burn buys, about 35% of paid volume, so absorbing 1M UNB a month at the starting price needs about $2,857 of paid volume a month. The team's intended open-market buy of up to 7% (R9.4a) is not modelled. In the daily model, insiders selling 5% of unlocked UNB a month leave the price at 0.39x the start at month 6, against 1.06x with no insider sells: at comparable liquidity, unlock sells outweigh every buy from use in the first year. Deeper liquidity (pool.own_lp, OPEN) is the lever.
+**Result.** Selling 10% of the month-3 unlock (13M UNB) at once into a $10,050 pool leaves the price at 20% of where it was. The locks bound when insiders may sell, not whether (R9.12); spread over months, each month's sells are absorbed only by that month's withholding and burn buys, about 35% of paid volume, so absorbing 1M UNB a month at the starting price needs about $2,857 of paid volume a month. The team's intended open-market buy of up to 7% (R9.4a) is not modelled. In the daily model, insiders selling 5% of unlocked UNB a month leave the price at 0.08x the start at month 6, against 0.27x with no insider sells: at comparable liquidity, unlock sells outweigh every buy from use in the first year. Deeper liquidity (pool.own_lp, OPEN) is the lever.
 
 | liquidity / market cap (pool USDC side) | sell 1% | 5% | 10% | 25% of the month-3 unlock |
 |---|---|---|---|---|
@@ -524,7 +526,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Status: UNDECIDED.** `economy.liquidity_share` (measured, default 0.03, measure): breaks below 0.0899, holds above.
 
-Unmeasured inputs it reads (131 swept): `economy.liquidity_share`, `economy.trade_tax_mode`.
+Unmeasured inputs it reads (152 swept): `economy.liquidity_share`, `economy.trade_tax_mode`.
 
 Settle it first: measure `economy.liquidity_share`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
@@ -552,26 +554,26 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Metric.** largest price change from cutting one reinforcing link at month 24. **Pass threshold:** reported.
 
-**Result.** Cutting topup moves the month-24 price most (-85%). Withholding and yield-seeking top-ups are the two flywheels that matter: each turns paid use into UNB bought and staked. Which one dominates depends on economy.topup_elasticity (calibrated to ETH's 2-3 month catch-up, but unmeasured here): with no top-ups, cutting withholding moves the month-24 price -56%. The two substitute for each other: less withheld stake raises the yield and draws more top-ups. The burn is a sixth of withholding's size. Holders taking profit and insider sells are the balancing loops; unstaking on low yield rarely fires, because top-ups stop first. The token reaches use through one link only, contributors' real pay, so a price fall slows map growth gently rather than stopping paid use. There is no loop by which the price alone pulls in users.
+**Result.** Cutting topup moves the month-24 price most (-84%). Withholding and yield-seeking top-ups are the two flywheels that matter: each turns paid use into UNB bought and staked. Which one dominates depends on economy.topup_elasticity (calibrated to ETH's 2-3 month catch-up, but unmeasured here): with no top-ups, cutting withholding moves the month-24 price -56%. The two substitute for each other: less withheld stake raises the yield and draws more top-ups. The burn is a sixth of withholding's size. Holders taking profit and insider sells are the balancing loops; unstaking on low yield rarely fires, because top-ups stop first. The token reaches use through one link only, contributors' real pay, so a price fall slows map growth gently rather than stopping paid use. There is no loop by which the price alone pulls in users.
 
 | cut | loop | month 6: price / stake / paid | month 12 | month 24 |
 |---|---|---|---|---|
-| withhold_buy | R1 withholding buys UNB: claims -> 50% swapped to UNB and staked (R6.9) | 4% / 0% / 5.4% | 9% / -0% / 10.0% | 4% / -1% / 4.5% |
-| burn | R2 burn buyback: 5% of every line swapped to UNB and burned (R4.6) | -2% / 2% / -0.1% | -2% / 2% / -0.1% | -3% / 3% / -0.1% |
-| pool_compound | R3 builder's pool earnings are claims too, so half of them is withheld and staked again | -0% / 0% / 0.0% | -0% / 0% / 0.1% | -0% / 0% / 0.0% |
-| topup | R4 yield draws stake: APR above the hurdle brings top-ups bought from the pool (R6.23, R6.35) | -79% / -80% / -5.7% | -90% / -65% / -7.3% | -85% / -38% / 2.2% |
+| withhold_buy | R1 withholding buys UNB: claims -> 50% swapped to UNB and staked (R6.9) | -17% / -25% / 10.7% | -35% / -11% / 8.2% | -9% / 4% / -4.3% |
+| burn | R2 burn buyback: 5% of every line swapped to UNB and burned (R4.6) | -7% / 1% / -0.2% | -8% / 3% / -0.3% | -4% / 5% / 0.7% |
+| pool_compound | R3 builder's pool earnings are claims too, so half of them is withheld and staked again | -5% / -2% / -0.0% | -5% / 1% / 0.3% | -1% / 1% / 0.9% |
+| topup | R4 yield draws stake: APR above the hurdle brings top-ups bought from the pool (R6.23, R6.35) | -35% / -59% / -1.0% | -85% / -70% / -8.8% | -84% / -47% / -6.4% |
 | yield_unstake | B1 low yield sends stake out: APR below the hurdle raises unstaking, then selling (R6.24) | 0% / 0% / 0.0% | 0% / 0% / 0.0% | 0% / 0% / 0.0% |
-| price_to_map | R5/B2 the token reaches use only here: withheld pay marked to market moves map growth | 5% / 1% / 5.4% | 10% / 0% / 10.0% | 5% / -1% / 4.5% |
-| insider_sell | B3 unlocked team and treasury UNB sold into the pool (R9.12) | 94% / -34% / 4.1% | 175% / -58% / 6.8% | 173% / -62% / 2.1% |
-| bounties | R6 bounty stakes lock UNB, burn 5% on release and leave 90% staked on routes (R8.9) | 8% / -11% / 0.5% | 9% / -10% / 0.4% | 12% / -11% / 0.4% |
-| float_sell | B4 holders take profit: outside float sold into a rising price | 7% / -9% / 0.5% | 3% / -3% / -0.7% | 2% / -2% / -0.3% |
-| anchor | B7 holders value UNB at a multiple of yearly buybacks and trade toward it (off unless economy.anchor_revert_month > 0) | 47% / -24% / 2.3% | 38% / -26% / 1.0% | 36% / -26% / -0.1% |
+| price_to_map | R5/B2 the token reaches use only here: withheld pay marked to market moves map growth | 3% / 1% / 10.7% | 6% / -1% / 8.2% | -3% / -2% / -4.3% |
+| insider_sell | B3 unlocked team and treasury UNB sold into the pool (R9.12) | 185% / -6% / 3.8% | 221% / -50% / 7.7% | 144% / -59% / -2.9% |
+| bounties | R6 bounty stakes lock UNB, burn 5% on release and leave 90% staked on routes (R8.9) | -26% / -71% / -0.7% | -56% / -33% / -5.6% | 12% / 3% / 15.9% |
+| float_sell | B4 holders take profit: outside float sold into a rising price | 0% / -0% / 0.0% | 72% / -13% / 6.5% | 15% / -15% / -1.1% |
+| anchor | B7 holders value UNB at a multiple of yearly buybacks and trade toward it (off unless economy.anchor_revert_month > 0) | 191% / -10% / 4.7% | 116% / -36% / 1.5% | 44% / -36% / -6.9% |
 
 **Verdict at defaults: depends on demand growth and pool depth: the flywheels run on paid use, not on price.**
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `economy.price0_usd`, `economy.trade_tax_mode`, `economy.skill_share`, `economy.lister_serves`, `economy.verifier_lists`, `economy.hurdle_apr` ....
 
-Unmeasured inputs it reads (131 swept): `economy.anchor_revert_month`, `economy.bounty_release_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.liquidity_share`, `economy.lister_serves`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`.
+Unmeasured inputs it reads (152 swept): `economy.anchor_revert_month`, `economy.bounty_release_month`, `economy.buyback_multiple`, `economy.contributor_elasticity`, `economy.demand_mode`, `economy.float_sell_elasticity`, `economy.growth_0_12`, `economy.growth_12_24`, `economy.hurdle_apr`, `economy.liquidity_share`, `economy.lister_serves`, `economy.max_trade_share`, `economy.price0_usd`, `economy.sell_after_unstake`, `economy.skill_share`, `economy.start_usd_month`, `economy.step_x`, `economy.topup_elasticity`, `economy.trade_tax_mode`, `economy.unstake_month`, `economy.verifier_lists`, `psych.mode`.
 
 Settle it first: measure `economy.price0_usd`.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
@@ -597,7 +599,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol/params.toml
 
 ### V11. Bidding for stake: earlier stakers earn more, at what cost to later verification?
@@ -704,6 +706,103 @@ Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §1
 **Verdict at defaults: breaks: rejected as a design; the ladder and vintage rules return stake at par.**
 Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27
 
+### V14. Psychology and FOMO: which conclusions survive real behaviour?
+
+**Question.** With FOMO buying, panic selling, speculative staking, the disposition effect, loss aversion on withheld UNB, defaults, fear after a slash, attention and market noise all on, how do price, stake and paid use differ from the rational model, and which behaviour moves them most?
+
+**Assumptions.**
+- `psych.fomo_buy` = 0.06 (researched 4 Nov 2026 (calc/PSYCH.md §1): retail active buying +0.003 log shares a day per 1 SD of past-week return (Kogan et al. JFE 2024), about 2.6% of holdings a day per 1.0 log return, times holders' value at 2-5x pool USDC; new users +0.91-1.1% per 1% BTC rise (BIS WP 1049, bis.org))
+- `psych.fomo_hold_days` = 30 (assumption: days FOMO buyers hold before selling; 73-81% of retail app users lost money, median -48% (BIS WP 1049), consistent with short holds bought high)
+- `psych.panic_sell` = 0.02 (researched 4 Nov 2026 (calc/PSYCH.md §2): retail barely sells after falls (past-week coefficient 0.001 on down days, and buys the same-day dip, Kogan et al. JFE 2024); in Terra and FTX whales sold while small holders bought (BIS Bulletin 69, 2022))
+- `psych.capitulation` = 0.01 (assumption: share of long-term float sold a month per 1.0 of log fall; large holders lead runs (Liu, Makarov and Schoar, NBER w31160: two addresses pulled 375M UST on 7 May 2022))
+- `psych.spec_weight` = 0.3 (assumption (calc/PSYCH.md §3): weight stakers give the recent price trend (tanh of the window's log return, a share a year) on top of the USDC yield; no study quantifies it; ETH entry queues swelled after the July 2025 rally (The Block) but peaked below the price peak (Everstake))
+- `psych.disposition_ratio` = 1.2 (researched 4 Nov 2026 (calc/PSYCH.md §4): bitcoin gains realized over losses realized 1.09 (2013-21), 1.21 in 2017, 1.02 in 2018 (Schatzmann and Haslhofer, Digital Finance 2023, arxiv.org/abs/2010.12415); stocks 1.51 (Odean, JF 1998))
+- `psych.loss_aversion` = 2.0 (researched 4 Nov 2026 (calc/PSYCH.md §5): lambda 1.955 (95% CI 1.82-2.10), meta-analysis of 607 estimates (Brown, Imai, Vieider and Camerer, JEL 2024); 2.25 (Tversky and Kahneman 1992, doi.org/10.1007/BF00122574))
+- `psych.withheld_discount` = 0.35 (researched 4 Nov 2026 (calc/PSYCH.md §5): restricted-stock discounts average about 34% (Silber, FAJ 1991); locked tokens 60-70% off in secondary markets (The Block 2025, theblock.co/post/396371); withheld UNB is staked, unstakable after 30 epochs, so the lower end)
+- `psych.optin_share` = 0.35 (inference (calc/PSYCH.md §6): share of paying nodes that turn auto-staking on when it is off by default; 401(k) opt-in participation 37% at 3-15 months (Madrian and Shea, QJE 2001, nber.org/papers/w7682); no exchange opt-in rate found)
+- `psych.default_share` = 0.85 (researched 4 Nov 2026 (calc/PSYCH.md §6): 86% participation under 401(k) auto-enrolment (Madrian and Shea, QJE 2001, nber.org/papers/w7682))
+- `psych.slash_rate_month` = 0.05 (assumption: chance a month of a visible forfeit that takes backers' stake (R6.31); none has happened)
+- `psych.fear_hurdle_jump` = 0.5 (inference (calc/PSYCH.md §7): rise in the hurdle after a visible slash, as a multiple of the hurdle; outflows run about 5x the loss for low-severity DeFi exploits (Zouari, Alon and Shtudiner, Finance Research Letters 2026, 197 incidents))
+- `psych.fear_half_life_days` = 180 (researched 4 Nov 2026 (calc/PSYCH.md §7): exploited protocols are 27.6 points of TVL below controls at day 7, 42.7 at day 90, and only 21.3% recover to 80% by day 180 (Zouari, Alon and Shtudiner, Finance Research Letters 2026, sciencedirect.com/science/article/pii/S1544612326014054))
+- `psych.attention_elasticity` = 0.5 (inference (calc/PSYCH.md §8): node joins and map growth per 1.0 of 30-day log return; retail new users 0.9-1.1 per 1.0, building over 7 months (BIS WP 1049); developers +5% in 2022 despite a 70% fall (Electric Capital), so contributors sit between)
+- `psych.daily_vol` = 0.07 (researched 4 Nov 2026 (calc/PSYCH.md §9): daily log-return SD of 18 tokens of $5-50M market cap, median 7.1% (IQR 5.7-11.5%), BTC 2.3%, Nov 2025-Nov 2026 (api.coingecko.com market_chart; survivorship bias))
+- `economy.max_trade_share` = 0.02 (assumption: share of the pool's reserve a discretionary trader (top-ups, FOMO buyers, auto-stakers, sellers) puts through in a day, about 4% price impact in a constant-product pool; slippage tolerances of 0.5-3% are the DEX default range; withholding and the burn are contract swaps and are not limited by it)
+- 10 seeds of market noise; median with the 10th to 90th percentile in brackets
+
+**Metric.** median paid use at month 36 with behaviour on, over the rational model's, less 80%. **Pass threshold:** >= 0.
+
+**Result.** Behaviour changes the token far more than it changes use. With every module on, the median worst drawdown is 99% and the price spreads widely across seeds, but paid use at month 36 is $2,776 against $3,224 in the rational model: use is paid in USDC, so behaviour reaches it only through contributors' felt pay and attention. The behaviour that moves the month-24 price most when cut is speculation (61%). Speculative staking is the strongest loop: stakers add the price trend to the yield, so a rising price draws stake that raises it, and a falling one sends stake out. It is held in check only by how much buyers will push through a thin pool in a day (economy.max_trade_share). FOMO works on the way up: with a 5x step in paid use from month 18 the median peak is 1.70x the start with behaviour against 1.49x without, though it ends lower. The one behaviour that costs paid use is loss aversion on withheld UNB: contributors feel a withheld half below its cost twice over and knock a third off locked UNB, and cutting that module raises paid use at month 36 by 15%. Retail chases the past week and barely sells after falls (calc/PSYCH.md §1-2), so the busts come from unlocks, cooled stake and large holders, not from panic.
+
+|  | rational | with behaviour |
+|---|---|---|
+| price m6 | 0.08x (0.08x to 0.08x) | 0.06x (0.03x to 0.08x) |
+| price m12 | 0.06x (0.06x to 0.06x) | 0.04x (0.03x to 0.05x) |
+| price m36 | 0.61x (0.61x to 0.61x) | 0.30x (0.21x to 0.39x) |
+| worst drawdown | 96% (96% to 96%) | 99% (99% to 99%) |
+| staked m36, share of supply | 26% (26% to 26%) | 19% (16% to 22%) |
+| paid use, month 36 | $3,224 ($3,224 to $3,224) | $2,776 ($2,702 to $3,148) |
+| contributors' real pay factor m36 | 1.33x (1.33x to 1.33x) | 1.15x (1.09x to 1.30x) |
+
+| cut | behaviour | price m24 | stake m36 | paid use m36 |
+|---|---|---|---|---|
+| fomo | R7 FOMO: outside buyers chase the past week's rise and sell within a month | 21% | 12% | -0.7% |
+| panic | B8 panic: recent buyers sell into the past week's fall, a few long holders capitulate | 5% | -6% | -0.2% |
+| speculation | R8 speculative staking: stakers add the extrapolated price change to the yield | 61% | 58% | 0.7% |
+| disposition | B9 disposition effect: stake in profit leaves faster than stake at a loss | -0% | 3% | 0.0% |
+| loss_aversion | B10 loss aversion and a discount on withheld UNB: contributors feel a falling price twice | 12% | 1% | 14.7% |
+| defaults | R9 defaults: nodes that keep auto-staking on stake on the routes they use | -1% | 1% | -0.1% |
+| fear | B11 fear after a slash: the hurdle jumps and backers leave | 26% | -2% | 0.8% |
+| attention | R10 attention: a rising price brings node joins and map growth | -5% | 0% | -5.0% |
+| noise | market noise: the token moves with the market | 47% | -18% | -3.1% |
+
+With a 5x step in paid use from month 18 (the upside case):
+
+|  | rational | with behaviour |
+|---|---|---|
+| price m24 | 0.44x (0.44x to 0.44x) | 0.26x (0.21x to 0.36x) |
+| price m36 | 1.49x (1.49x to 1.49x) | 1.22x (0.78x to 1.59x) |
+| highest month-end price | 1.49x (1.49x to 1.49x) | 1.70x (1.18x to 2.63x) |
+| worst drawdown | 96% (96% to 96%) | 99% (99% to 99%) |
+
+**Verdict at defaults: depends on behaviour inputs: the token's path does, paid use mostly does not.**
+Source: calc/economy.py (PSYCH_LINKS), calc/PSYCH.md, calc/params.toml [psych]
+
+### V15. Defaults: does turning auto-staking on by default change who verifies?
+
+**Question.** agent.auto_stake is 0 by default (R6.35), so a node stakes only if its owner opts in. If nodes kept it on by default, as people keep defaults, how many more paying nodes would verify the routes they use, how much UNB would they stake, and what does it do to price and drawdowns?
+
+**Assumptions.**
+- `psych.fomo_buy` = 0.06 (researched 4 Nov 2026 (calc/PSYCH.md §1): retail active buying +0.003 log shares a day per 1 SD of past-week return (Kogan et al. JFE 2024), about 2.6% of holdings a day per 1.0 log return, times holders' value at 2-5x pool USDC; new users +0.91-1.1% per 1% BTC rise (BIS WP 1049, bis.org))
+- `psych.fomo_hold_days` = 30 (assumption: days FOMO buyers hold before selling; 73-81% of retail app users lost money, median -48% (BIS WP 1049), consistent with short holds bought high)
+- `psych.panic_sell` = 0.02 (researched 4 Nov 2026 (calc/PSYCH.md §2): retail barely sells after falls (past-week coefficient 0.001 on down days, and buys the same-day dip, Kogan et al. JFE 2024); in Terra and FTX whales sold while small holders bought (BIS Bulletin 69, 2022))
+- `psych.capitulation` = 0.01 (assumption: share of long-term float sold a month per 1.0 of log fall; large holders lead runs (Liu, Makarov and Schoar, NBER w31160: two addresses pulled 375M UST on 7 May 2022))
+- `psych.spec_weight` = 0.3 (assumption (calc/PSYCH.md §3): weight stakers give the recent price trend (tanh of the window's log return, a share a year) on top of the USDC yield; no study quantifies it; ETH entry queues swelled after the July 2025 rally (The Block) but peaked below the price peak (Everstake))
+- `psych.disposition_ratio` = 1.2 (researched 4 Nov 2026 (calc/PSYCH.md §4): bitcoin gains realized over losses realized 1.09 (2013-21), 1.21 in 2017, 1.02 in 2018 (Schatzmann and Haslhofer, Digital Finance 2023, arxiv.org/abs/2010.12415); stocks 1.51 (Odean, JF 1998))
+- `psych.loss_aversion` = 2.0 (researched 4 Nov 2026 (calc/PSYCH.md §5): lambda 1.955 (95% CI 1.82-2.10), meta-analysis of 607 estimates (Brown, Imai, Vieider and Camerer, JEL 2024); 2.25 (Tversky and Kahneman 1992, doi.org/10.1007/BF00122574))
+- `psych.withheld_discount` = 0.35 (researched 4 Nov 2026 (calc/PSYCH.md §5): restricted-stock discounts average about 34% (Silber, FAJ 1991); locked tokens 60-70% off in secondary markets (The Block 2025, theblock.co/post/396371); withheld UNB is staked, unstakable after 30 epochs, so the lower end)
+- `psych.optin_share` = 0.35 (inference (calc/PSYCH.md §6): share of paying nodes that turn auto-staking on when it is off by default; 401(k) opt-in participation 37% at 3-15 months (Madrian and Shea, QJE 2001, nber.org/papers/w7682); no exchange opt-in rate found)
+- `psych.default_share` = 0.85 (researched 4 Nov 2026 (calc/PSYCH.md §6): 86% participation under 401(k) auto-enrolment (Madrian and Shea, QJE 2001, nber.org/papers/w7682))
+- `psych.slash_rate_month` = 0.05 (assumption: chance a month of a visible forfeit that takes backers' stake (R6.31); none has happened)
+- `psych.fear_hurdle_jump` = 0.5 (inference (calc/PSYCH.md §7): rise in the hurdle after a visible slash, as a multiple of the hurdle; outflows run about 5x the loss for low-severity DeFi exploits (Zouari, Alon and Shtudiner, Finance Research Letters 2026, 197 incidents))
+- `psych.fear_half_life_days` = 180 (researched 4 Nov 2026 (calc/PSYCH.md §7): exploited protocols are 27.6 points of TVL below controls at day 7, 42.7 at day 90, and only 21.3% recover to 80% by day 180 (Zouari, Alon and Shtudiner, Finance Research Letters 2026, sciencedirect.com/science/article/pii/S1544612326014054))
+- `psych.attention_elasticity` = 0.5 (inference (calc/PSYCH.md §8): node joins and map growth per 1.0 of 30-day log return; retail new users 0.9-1.1 per 1.0, building over 7 months (BIS WP 1049); developers +5% in 2022 despite a 70% fall (Electric Capital), so contributors sit between)
+- `psych.daily_vol` = 0.07 (researched 4 Nov 2026 (calc/PSYCH.md §9): daily log-return SD of 18 tokens of $5-50M market cap, median 7.1% (IQR 5.7-11.5%), BTC 2.3%, Nov 2025-Nov 2026 (api.coingecko.com market_chart; survivorship bias))
+- `economy.max_trade_share` = 0.02 (assumption: share of the pool's reserve a discretionary trader (top-ups, FOMO buyers, auto-stakers, sellers) puts through in a day, about 4% price impact in a constant-product pool; slippage tolerances of 0.5-3% are the DEX default range; withholding and the burn are contract swaps and are not limited by it)
+- `psych.node_budget_usd` = 20 (assumption: dollars of UNB an auto-staking node holds staked (agent.auto_stake))
+- `psych.spend_per_payer_month` = 20 (assumption: paid USDC a month per paying node, to count payers from paid volume)
+
+**Metric.** auto-staking nodes at month 36 with the default on over off. **Pass threshold:** reported.
+
+**Result.** A default changes who verifies far more than how much is staked. With auto-staking on by default, 85% of paying nodes keep it on against 35% who opt in when it is off, so 2.4x as many nodes check and back the routes they use: the frequent and recent users §91 relies on. At $20 a node they add $2,301 of buying over 36 months, small next to the stake the yield draws, so total active verifier stake moves 1.00x and the price barely moves. Defaults spread stake across many more real users; they don't hold up the price. The cost is the one §74.1 named: owners hold stake they did not choose, which a fraud on a route they use can take (R6.31).
+
+| auto-staking | auto-staking nodes m36 | UNB bought by them, 36 months | active verifier stake m36 | staked share | price m24 | worst drawdown |
+|---|---|---|---|---|---|---|
+| off (now): owners opt in | 49 | $945 | 95.2M | 19% | 0.09x | 99% |
+| on by default: owners opt out | 118 | $2,301 | 94.8M | 19% | 0.10x | 99% |
+
+**Verdict at defaults: depends on the opt-in rate (unmeasured): 2.4x the verifying nodes, 1.00x the stake.**
+Source: calc/economy.py (PSYCH_LINKS), calc/PSYCH.md, calc/params.toml [psych]
+
 ## Map size over time: sites(t) toward the indexable web, M1
 
 ### M1. Map size over time: sites, routes, routes per holder and map value from month 0 to the ceiling
@@ -792,7 +891,7 @@ Source: calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §1
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `market.contributors`, `issuance.per_paid_usd`, `mapvalue.regime`, `map.sites0`, `map.routes_per_site`, `map.ceiling_sites` ....
 
-Unmeasured inputs it reads (131 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+Unmeasured inputs it reads (152 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
 
 Settle it first: measure `market.contributors`.
 Source: Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisign DNIB; sim/rebuild-2026-10-26
@@ -904,7 +1003,7 @@ Source: Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisi
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): breaks below 128, holds above; `flywheel.speed` (unmeasured, default 1, measure): breaks below 1.75, holds above; `flywheel.web_zipf_s` (unmeasured, default 0.9, measure): breaks below 1.15, holds above.
 
-Unmeasured inputs it reads (131 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+Unmeasured inputs it reads (152 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
 
 Settle it first: measure `flywheel.web_zipf_s`.
 Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker-Van Alstyne 2005; Briscoe-Odlyzko-Tilly 2006; comparables in calc/growth.py
@@ -1025,7 +1124,7 @@ Source: Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker
 
 **Status: UNDECIDED.** `seats.fee_rule` (unmeasured, default least, decide): breaks at none.
 
-Unmeasured inputs it reads (131 swept): `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_model_usd`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
+Unmeasured inputs it reads (152 swept): `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_model_usd`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.lean (design-variables branch)
@@ -1071,7 +1170,7 @@ Source: Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.
 
 **Status: UNDECIDED.** no single input flips it; all 2 dependent inputs at their worst ends together flip it to holds.
 
-Unmeasured inputs it reads (131 swept): `attack.attack_price_impact`, `attack.p_detect`.
+Unmeasured inputs it reads (152 swept): `attack.attack_price_impact`, `attack.p_detect`.
 
 Settle it first: measure `attack.p_detect`.
 Source: chat 26 Oct
@@ -1116,7 +1215,7 @@ Source: chat 26 Oct
 
 **Status: UNDECIDED.** `demand.arrival_month` (unmeasured, default 6, measure): holds below 21, breaks above; `demand.growth_month` (unmeasured, default 0.25, measure): breaks below 0.0906, holds above; `issuance.decay` (unmeasured, default 0.95, decide): holds below 0.969, breaks above; `issuance.monthly0_unb` (unmeasured, default 10,000,000, decide): holds below 12,226,323, breaks above; `issuance.seller_share` (unmeasured, default 0.8, measure): holds below 0.978, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 80,247, holds above.
 
-Unmeasured inputs it reads (131 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `pool.depth_usd`.
+Unmeasured inputs it reads (152 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `issuance.cap_unb`, `issuance.decay`, `issuance.monthly0_unb`, `issuance.seller_share`, `pool.depth_usd`.
 
 Settle it first: decide `issuance.decay`.
 Source: chat 26 Oct
@@ -1159,7 +1258,7 @@ Source: chat 26 Oct
 
 **Status: FIRM breaks.** no swept input flips it (3 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `attack.never_paid_gain_usd`, `attack.p_detect`, `identity.capital_apr`.
+Unmeasured inputs it reads (152 swept): `attack.never_paid_gain_usd`, `attack.p_detect`, `identity.capital_apr`.
 Source: chat 26 Oct
 
 ### Q4. Bond = k x trailing 30-day UNB earnings, all in UNB
@@ -1210,7 +1309,7 @@ Source: chat 26 Oct
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `attack.fraud_gain_months`.
+Unmeasured inputs it reads (152 swept): `attack.fraud_gain_months`.
 Source: chat 26 Oct
 
 ### Q5. 'If they attack, it gets harder as they drive UNB up'
@@ -1271,7 +1370,7 @@ Source: chat 26 Oct
 
 **Status: UNDECIDED.** `seats.honest_seats` (unmeasured, default 200, measure): breaks below 490, holds above; `seats.seat_bond_usd` (unmeasured, default 10, decide): breaks below 24.5, holds above.
 
-Unmeasured inputs it reads (131 swept): `seats.honest_seats`, `seats.seat_bond_usd`.
+Unmeasured inputs it reads (152 swept): `seats.honest_seats`, `seats.seat_bond_usd`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: chat 26 Oct
@@ -1337,7 +1436,7 @@ Source: chat 26 Oct
 
 **Status: UNDECIDED.** `flywheel.calls_full` (measured, default 58, measure): holds below 16.3, breaks above; `flywheel.web_zipf_s` (unmeasured, default 0.9, measure): holds below 0.801, breaks above; `mapvalue.regime` (unmeasured, default scripted, measure): holds at model; `market.agents` (unmeasured, default 1,000, measure): breaks below 3,071, holds above; `market.routes_per_agent_month` (unmeasured, default 20, measure): breaks below 62, holds above; `market.zipf_s` (unmeasured, default 1.1, measure): holds below 0.795, breaks above.
 
-Unmeasured inputs it reads (131 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.agents`, `market.contributors`, `market.routes_per_agent_month`, `market.zipf_s`.
+Unmeasured inputs it reads (152 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.agents`, `market.contributors`, `market.routes_per_agent_month`, `market.zipf_s`.
 
 Settle it first: measure `flywheel.web_zipf_s`.
 Source: chat 26 Oct
@@ -1380,7 +1479,7 @@ Source: chat 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `fees.reprice_days`.
+Unmeasured inputs it reads (152 swept): `fees.reprice_days`.
 Source: chat 26 Oct
 
 ## Red team S1-S8, reproduced and re-run
@@ -1397,7 +1496,7 @@ Source: chat 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S1. Cold start, re-run at Draft 51's illustrative fee
@@ -1418,7 +1517,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `market.agents`, `market.routes_per_agent_month`.
 
-Unmeasured inputs it reads (131 swept): `market.agents`, `market.routes_per_agent_month`.
+Unmeasured inputs it reads (152 swept): `market.agents`, `market.routes_per_agent_month`.
 
 Settle it first: measure `market.agents`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
@@ -1455,7 +1554,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `identity.capital_apr`.
+Unmeasured inputs it reads (152 swept): `identity.capital_apr`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S3. Treasury unlock: faked milestone vs Draft 51 time vesting
@@ -1484,7 +1583,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py; Lean vest_ignores_volume (A24)
 
 ### S4. Bounties and treasury match (Draft 50; retired by spec §80, see D1)
@@ -1504,7 +1603,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S5. Free-riding by fail-marking under the earned refund right
@@ -1542,7 +1641,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (36 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `gas.lines_per_claim`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
+Unmeasured inputs it reads (152 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `gas.lines_per_claim`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S6. UNB falls 80%: pledge re-trigger under Draft 51
@@ -1565,7 +1664,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `fees.reprice_days`.
+Unmeasured inputs it reads (152 swept): `fees.reprice_days`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### S6b. Unbonding sell wall, after a crash and after a pump
@@ -1585,7 +1684,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 452,488, holds above.
 
-Unmeasured inputs it reads (131 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (152 swept): `pool.depth_usd`.
 
 Settle it first: decide `pool.depth_usd`.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
@@ -1621,7 +1720,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM depends.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py; no such block is planned
 
 ### S8. Listing priority race under Draft 51
@@ -1639,7 +1738,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 
 ### D1. Bounties: does self-dealing, stiffing or a failed route move UNB it shouldn't?
@@ -1679,7 +1778,7 @@ Source: archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.p
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: spec §80 (notes/unb-spec.md), protocol/spec/08-bounties.md R8.5, R8.9, R8.26 to R8.30; formal/UnbEconomy.lean §12
 
 ## Market Monte Carlo E1-E9, reproduced and re-run
@@ -1774,7 +1873,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md; Lean refund_avoidance_bounded
 
 ### E5. Withholding holders under Draft 51 (moved off the ring)
@@ -1795,7 +1894,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md; Lean refund_avoidance_
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md (EVICT rows = Draft 51 rule)
 
 ### E6. Holding economics by split
@@ -1836,7 +1935,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md (EVICT rows = Draft 51 
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E7. Trial-credit farming with the $5 deposit
@@ -1864,7 +1963,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM breaks.** no swept input flips it (1 unmeasured input move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `identity.capital_apr`.
+Unmeasured inputs it reads (152 swept): `identity.capital_apr`.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ### E9. Review farm price at Draft 51's fee
@@ -1884,7 +1983,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 ## Past assumptions and questions
@@ -1928,7 +2027,7 @@ Source: archive/sim/market_mc.py, archive/sim/RESULTS.md
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-10-22.md C5; Lean wash_* (A16)
 
 ### P2. Is the UNB locked by pledges material against the float?
@@ -1975,7 +2074,7 @@ Source: memory-index Unbrowse 798fb3b73449 16 Oct; unbrowse-economy-review-2026-
 
 **Status: FIRM breaks.** no swept input flips it (10 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `flywheel.entry_cost_usd`, `flywheel.maintain_per_contributor`, `flywheel.payback_months`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `map.growth`, `map.routes_per_site`, `map.sites0`.
+Unmeasured inputs it reads (152 swept): `flywheel.entry_cost_usd`, `flywheel.maintain_per_contributor`, `flywheel.payback_months`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `map.growth`, `map.routes_per_site`, `map.sites0`.
 Source: unbrowse-economy-review-2026-10-22.md C8; §9
 
 ### P3. Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes
@@ -1996,7 +2095,7 @@ Source: unbrowse-economy-review-2026-10-22.md C8; §9
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: §9, A18
 
 ### P4. Is the rewards reserve big enough, and is selling it 'a small sale'?
@@ -2025,7 +2124,7 @@ Source: §9, A18
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 669,409, holds above.
 
-Unmeasured inputs it reads (131 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (152 swept): `pool.depth_usd`.
 
 Settle it first: decide `pool.depth_usd`.
 Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)
@@ -2062,7 +2161,7 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 ### P6. How deep must the pool be for a customer's $1,000 top-up?
@@ -2089,7 +2188,7 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct; Annex D 'funding development'
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 ### P7. Mapper economics: fetches a route needs to cover its upkeep
@@ -2129,7 +2228,7 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 **Status: FIRM breaks.** no swept input flips it (38 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.upkeep_usd_route_month`, `market.zipf_s`.
+Unmeasured inputs it reads (152 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.upkeep_usd_route_month`, `market.zipf_s`.
 Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 ### P8. Settlement sim (22 Oct): customer cost after a 5x pump; earner pay after -80%
@@ -2149,7 +2248,7 @@ Source: memory-index Unbrowse 798fb3b73449 24 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 22 Oct
 
 ### P9. Escrow nobody claims: how much sits there?
@@ -2169,7 +2268,7 @@ Source: memory-index Unbrowse 798fb3b73449 22 Oct
 
 **Status: UNDECIDED.** the question's own verdict is conditional; it reads `market.site_claim_rate`.
 
-Unmeasured inputs it reads (131 swept): `market.site_claim_rate`.
+Unmeasured inputs it reads (152 swept): `market.site_claim_rate`.
 
 Settle it first: measure `market.site_claim_rate`.
 Source: Annex B (open); red team row 30
@@ -2191,7 +2290,7 @@ Source: Annex B (open); red team row 30
 
 **Status: UNDECIDED.** `demand.start_usd_month` (unmeasured, default 200, measure): breaks below 1,260-3,550, holds above.
 
-Unmeasured inputs it reads (131 swept): `demand.start_usd_month`.
+Unmeasured inputs it reads (152 swept): `demand.start_usd_month`.
 
 Settle it first: measure `demand.start_usd_month`.
 Source: claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)
@@ -2214,7 +2313,7 @@ Source: claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 20-24 Oct
 
 ### P12. Knob sweeps and price-path sims of 22-24 Oct
@@ -2229,7 +2328,7 @@ Source: memory-index Unbrowse 798fb3b73449 20-24 Oct
 
 **Status: FIRM depends.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: memory-index Unbrowse 798fb3b73449 22-24 Oct; formal/knobs (untracked, another agent's work)
 
 ## New failure modes
@@ -2255,7 +2354,7 @@ Source: memory-index Unbrowse 798fb3b73449 22-24 Oct; formal/knobs (untracked, a
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: calculator sweep, 26 Oct
 
 ### N2. Splits without a holder share make failed lines free and leave keys unheld
@@ -2285,7 +2384,7 @@ Source: calculator sweep, 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: calculator, Annex D vs A23/§6
 
 ### N3. Dump-then-buy: when does a borrowed dump make seat bonds free?
@@ -2315,7 +2414,7 @@ Source: calculator, Annex D vs A23/§6
 
 **Status: UNDECIDED.** `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.703, breaks above.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.max_borrow_share_of_pool`, `pool.panic_follow`, `pool.revert_per_day`, `seats.honest_seats`, `seats.seat_bond_usd`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.max_borrow_share_of_pool`, `pool.panic_follow`, `pool.revert_per_day`, `seats.honest_seats`, `seats.seat_bond_usd`.
 
 Settle it first: measure `pool.panic_follow`.
 Source: calculator, Q5 sweep
@@ -2344,7 +2443,7 @@ Source: calculator, Q5 sweep
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): breaks below 343,484, holds above.
 
-Unmeasured inputs it reads (131 swept): `pool.depth_usd`.
+Unmeasured inputs it reads (152 swept): `pool.depth_usd`.
 
 Settle it first: decide `pool.depth_usd`.
 Source: Annex B 'Dollar anchors'; red team row 24
@@ -2423,7 +2522,7 @@ Source: Annex B 'Dollar anchors'; red team row 24
 
 **Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 10.9, holds above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 84,491, holds above.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
 
 Settle it first: measure `pos.honest_stake_usd`.
 Source: Lewis PoS brief, 26 Oct
@@ -2519,7 +2618,7 @@ Source: Lewis PoS brief, 26 Oct
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 884, breaks above.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pool.depth_usd`, `pos.honest_stake_usd`, `pos.otc_spread`.
 
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correction
@@ -2592,7 +2691,7 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correc
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 323, breaks above.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `lending.borrow_apr`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pos.honest_stake_usd`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `issuance.per_paid_usd`, `lending.borrow_apr`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `pos.honest_stake_usd`.
 
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
@@ -2654,7 +2753,7 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q11
 
 **Status: UNDECIDED.** `pos.honest_stake_usd` (unmeasured, default 50,000, measure): breaks below 3,640,434, holds above.
 
-Unmeasured inputs it reads (131 swept): `pool.depth_usd`, `pos.honest_stake_usd`.
+Unmeasured inputs it reads (152 swept): `pool.depth_usd`, `pos.honest_stake_usd`.
 
 Settle it first: measure `pos.honest_stake_usd`.
 Source: Lewis PoS brief, 26 Oct; ANALYSIS q10
@@ -2697,7 +2796,7 @@ Source: Lewis PoS brief, 26 Oct; ANALYSIS q10
 
 **Status: FIRM holds.** no swept input flips it (2 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `pos.eject_below`, `pos.leak_half_epochs`.
+Unmeasured inputs it reads (152 swept): `pos.eject_below`, `pos.leak_half_epochs`.
 Source: Lewis PoS brief, 26 Oct; reuses E5
 
 ### Q13. Slow accumulation and dump-then-stake against pos_seats
@@ -2752,7 +2851,7 @@ Source: Lewis PoS brief, 26 Oct; reuses E5
 
 **Status: UNDECIDED.** `attack.hold_months` (unmeasured, default 1, measure): breaks below 1.7, holds above; `lending.borrow_apr` (unmeasured, default 0.2, measure): breaks below 0.355, holds above; `lending.borrow_share_supply` (unmeasured, default 0.05, measure): holds below 0.0366, breaks above; `pool.depth_usd` (unmeasured, default 100,000, decide): holds at 5,000; `pool.panic_follow` (unmeasured, default 0.5, measure): holds below 0.462, breaks above; `pos.honest_stake_usd` (unmeasured, default 50,000, measure): holds at 10,000.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.borrow_share_supply`, `pool.depth_usd`, `pool.panic_follow`, `pool.revert_per_day`, `pos.honest_stake_usd`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `lending.borrow_apr`, `lending.borrow_share_supply`, `pool.depth_usd`, `pool.panic_follow`, `pool.revert_per_day`, `pos.honest_stake_usd`.
 
 Settle it first: measure `pool.panic_follow`.
 Source: Lewis PoS brief; N3, Q5
@@ -2818,7 +2917,7 @@ Source: Lewis PoS brief; N3, Q5
 
 **Status: UNDECIDED.** `flywheel.routes_per_contributor_month` (unmeasured, default 20, measure): holds below 12,154, breaks above.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.routes_per_agent_month`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`.
 
 Settle it first: measure `flywheel.routes_per_contributor_month`.
 Source: Lewis PoS brief, 26 Oct
@@ -2858,7 +2957,7 @@ Source: Lewis PoS brief, 26 Oct
 
 **Status: UNDECIDED.** `pool.depth_usd` (unmeasured, default 100,000, decide): holds below 25,372, breaks above; `seats.honest_seats` (unmeasured, default 200, measure): breaks below 402, holds above.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pool.revert_per_day`, `seats.honest_seats`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `identity.capital_apr`, `pool.depth_usd`, `pool.revert_per_day`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q8
@@ -2888,7 +2987,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q8
 
 **Status: UNDECIDED.** no single input flips it; all 4 dependent inputs at their worst ends together flip it to holds.
 
-Unmeasured inputs it reads (131 swept): `pool.depth_usd`, `pool.revert_per_day`, `pool.twap_days`, `seats.honest_seats`.
+Unmeasured inputs it reads (152 swept): `pool.depth_usd`, `pool.revert_per_day`, `pool.twap_days`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q9
@@ -2923,7 +3022,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q9
 
 **Status: UNDECIDED.** `issuance.per_paid_usd` (unmeasured, default 1, decide): holds below 0.18, breaks above.
 
-Unmeasured inputs it reads (131 swept): `gas.lines_per_claim`, `issuance.per_paid_usd`.
+Unmeasured inputs it reads (152 swept): `gas.lines_per_claim`, `issuance.per_paid_usd`.
 
 Settle it first: decide `issuance.per_paid_usd`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
@@ -2957,7 +3056,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q12
 
 **Status: FIRM breaks.** no swept input flips it (3 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): `grant.p_vest_farmer`, `grant.usd`, `identity.capital_apr`.
+Unmeasured inputs it reads (152 swept): `grant.p_vest_farmer`, `grant.usd`, `identity.capital_apr`.
 Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 
 ## Dynamic token flywheel vs pos_seats security, F1-F6
@@ -3097,7 +3196,7 @@ Source: ANALYSIS.md, unbrowse-token-thesis-2026-10-26 q16; Q3
 
 **Status: UNDECIDED.** no single input flips it; all 42 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
@@ -3192,7 +3291,7 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: UNDECIDED.** no single input flips it; all 28 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
@@ -3300,7 +3399,7 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: Lewis flywheel brief, 26 Oct
 
 ### F4. Stalled flywheel (Helium case): contributors come, paid demand does not
@@ -3411,7 +3510,7 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: UNDECIDED.** no single input flips it; all 33 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `earned.halving_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.coverage0`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.share_rate`, `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `earned.halving_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.coverage0`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.share_rate`, `identity.capital_apr`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x while data credits stayed small
@@ -3527,7 +3626,7 @@ Source: Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x w
 
 **Status: UNDECIDED.** no single input flips it; all 41 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct; Q14
@@ -3636,7 +3735,7 @@ Source: Lewis flywheel brief, 26 Oct; Q14
 
 **Status: UNDECIDED.** no single input flips it; all 43 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.fee_elasticity`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
+Unmeasured inputs it reads (152 swept): `attack.hold_months`, `earned.stake_share`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.fee_elasticity`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `market.site_claim_rate`, `pool.depth_usd`, `pos.otc_spread`, `seats.fee_rule`.
 
 Settle it first: decide `seats.fee_rule`.
 Source: Lewis flywheel brief, 26 Oct
@@ -3711,7 +3810,7 @@ Source: Lewis flywheel brief, 26 Oct
 
 **Status: UNDECIDED.** no single input flips it; all 4 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `identity.capital_apr`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `seats.honest_seats`.
+Unmeasured inputs it reads (152 swept): `identity.capital_apr`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004 assigns agentIds
@@ -3801,7 +3900,7 @@ Source: Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004
 
 **Status: UNDECIDED.** no single input flips it; all 40 dependent inputs at their worst ends together flip it to breaks.
 
-Unmeasured inputs it reads (131 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
+Unmeasured inputs it reads (152 swept): `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.route_decay`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `identity.capital_apr`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.rebuild_scripted_usd`, `mapvalue.regime`, `market.contributors`, `seats.fee_rule`, `seats.holder_growth`, `seats.honest_seats`.
 
 Settle it first: measure `seats.honest_seats`.
 Source: Lewis 26 Oct 2026: map size is a function of time; k = 5R/N
@@ -3892,7 +3991,7 @@ Source: Lewis 26 Oct 2026: map size is a function of time; k = 5R/N
 
 **Status: UNDECIDED.** `demand.start_usd_month` (unmeasured, default 200, measure): breaks below 1,112, holds above; `holding.cost_usd_route_month` (unmeasured, default 0.003, measure): holds below 0.00054, breaks above; `market.zipf_s` (unmeasured, default 1.1, measure): breaks below 1.37, holds above.
 
-Unmeasured inputs it reads (131 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `holding.cost_usd_route_month`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.zipf_s`.
+Unmeasured inputs it reads (152 swept): `demand.arrival_month`, `demand.growth_month`, `demand.start_usd_month`, `flywheel.agent_market`, `flywheel.calls_full`, `flywheel.churn`, `flywheel.contributor_pool`, `flywheel.contributor_speed`, `flywheel.elasticity`, `flywheel.entry_cost_usd`, `flywheel.hype_gain`, `flywheel.hype_persist`, `flywheel.launch_float_unb`, `flywheel.maintain_per_contributor`, `flywheel.organic_contributors`, `flywheel.payback_months`, `flywheel.quality`, `flywheel.routes_per_contributor_month`, `flywheel.speed`, `flywheel.value_band`, `flywheel.web_zipf_s`, `growth.agents0`, `growth.churn_month`, `growth.coverage0`, `growth.discovery_elasticity`, `growth.discovery_share`, `growth.inflow_month`, `growth.learns_agent_month`, `growth.referral_month`, `growth.share_rate`, `holding.cost_usd_route_month`, `issuance.per_paid_usd`, `map.ceiling_sites`, `map.growth`, `map.routes_per_site`, `map.sites0`, `mapvalue.regime`, `market.contributors`, `market.zipf_s`.
 
 Settle it first: measure `market.zipf_s`.
 Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58
@@ -3972,7 +4071,7 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 
 **Status: FIRM holds.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58; formal/UnbEconomy.lean wash_never_free, wash_bound
 
 ### B1. Proposal 2: capacity scaled by the bond's current dollar value
@@ -4064,5 +4163,5 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 
 **Status: FIRM breaks.** no swept input flips it (0 unmeasured inputs move the number, none the verdict).
 
-Unmeasured inputs it reads (131 swept): none.
+Unmeasured inputs it reads (152 swept): none.
 Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 adopted 27 Oct 2026); whitepaper Draft 58; calc Q1, Q4
