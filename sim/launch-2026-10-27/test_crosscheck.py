@@ -4,8 +4,7 @@ import subprocess
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import simkit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -17,7 +16,3 @@ class CrossCheck(unittest.TestCase):
                              timeout=600, cwd=simkit.REPO)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
         self.assertIn("CROSSCHECK_OK: 0 mismatches", out.stdout)
-
-
-if __name__ == "__main__":
-    unittest.main()
