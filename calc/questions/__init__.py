@@ -11,7 +11,9 @@ MODULES = ("map", "ring", "growth", "chat", "redteam", "market", "past", "new", 
 
 
 def load_all() -> dict[str, Question]:
-    """Every question, id -> Question, in the order of MODULES."""
+    """Every question, id -> Question, in the order of MODULES (and, within a module, the order it defines them),
+    whichever order the modules happened to be imported in."""
     for name in MODULES:
         importlib.import_module(f"{__name__}.{name}")
-    return registered()
+    rank = {f"{__name__}.{name}": i for i, name in enumerate(MODULES)}
+    return dict(sorted(registered().items(), key=lambda kv: rank.get(kv[1].fn.__module__, len(MODULES))))
