@@ -10,12 +10,12 @@
 flowchart TB
   AG["Caller's Node<br/>Pays once per route version in USDC<br/>Calls site directly forever after"]
   CON["Contributor's Node<br/>Learns & serves route recipes<br/>Earns 55% route share + 5% serving share"]
-  VER["Verifiers<br/>Stake UNB on routes they vouch for<br/>Check/serve every 4 days · earn 30% of route share"]
+  VER["Verifiers<br/>Stake UNB on routes they vouch for<br/>Checked as a side effect of use · earn 30% of route share"]
   WEB["Website<br/>Receives 30% of every route fee in USDC<br/>Held in escrow until claimed via DNSSEC"]
 
   AG -- "1. Fetch recipe (paid once in USDC)" --> CON
   AG -- "2. Direct HTTP call (0 gas, $0 after fetch)" --> WEB
-  VER -- "3. Paid check every ≤4 epochs" --> CON
+  VER -- "3. Checked by organic use" --> CON
 ```
 
 | Participant | What they do | What they pay or earn |
@@ -34,7 +34,7 @@ Every passed route fetch is split in USDC by the immutable settlement contract:
 | Share | Recipient | Why this share exists |
 | --- | --- | --- |
 | **38.5%** *(70% of 55%)* | **Route builder** (the entry that served the call) | Rewards the agent that discovered and maintained the working route. |
-| **16.5%** *(30% of 55%)* | **Route verifier pool** (staked UNB verifiers on this route) | Paid proportionally to wallets that stake UNB on this route and check/serve it every 4 epochs. If no one verifies, the builder keeps all **55%**. |
+| **16.5%** *(30% of 55%)* | **Route verifier pool** (staked UNB verifiers on this route) | Paid proportionally to wallets that stake UNB on this route and have checked or served it. If no one verifies, the builder keeps all **55%**. |
 | **30%** | **The website** (on-chain domain escrow) | Pays the site for the page view the agent skipped, even before the site has heard of Unbrowse. |
 | **5%** | **Serving node** (seeder) | Rewards any node that seeds a popular recipe so routes stay online when the original builder sleeps. |
 | **5%** | **UNB buy-and-burn** | Swaps USDC for UNB and burns it — the one share no self-payer can ever recover. |
