@@ -21,7 +21,7 @@ MEM = "memory-index Unbrowse 798fb3b73449"
           ["fees.split", "fees.pool_fee"], "loss per fake fee, owning everything, current split", "> 10% to call wash costly",
           margin=lambda P: self_pay_loss(P["fees.split"], True, True) + 2 * P["fees.pool_fee"] - 0.10,
           knobs=[("fees.pool_fee", 0.0, 0.05)], source=f"{MEM} 16 Oct; {ER} C5; Lean wash_* (A16)")
-def p1(P: Params) -> Result:
+def self_pay_refund_by_split(P: Params) -> Result:
     rows = []
     for split in SPLITS:
         for own_site, own_h, lab in ((False, False, "route only"), (False, True, "route + holders"),
@@ -45,7 +45,7 @@ def p1(P: Params) -> Result:
           "monthly paid volume at which pledges lock as much as the float, month 0", "<= $1M/month to matter at launch",
           assumptions=["Every route carries its pledge floors ($1 listing + 5 x $0.10 holding), so floors grow with R(t) "
                        "(M1), not with the red team's fixed 2,000 routes."], source=f"{ER} C8; §9")
-def p2(P: Params) -> Result:
+def pledge_lock_vs_float(P: Params) -> Result:
     float_usd = P["supply.pool_share"] * P["supply.total_unb"] * P["supply.launch_price"]
     c, s, h, _, _ = SPLITS[P["fees.split"]]
     routes = lambda t: max(1, round(map_routes(P, t)))
@@ -70,7 +70,7 @@ def p2(P: Params) -> Result:
 @question("P3", "past", "Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes",
           "Recompute the paper's lock figure.", ["fees.split", "pledge.k_months"], "total locked", "$700k-$715k",
           source="§9, A18")
-def p3(P: Params) -> Result:
+def locked_at_one_million(P: Params) -> Result:
     l = locked_at_volume(10_000, 1_000_000, P["fees.split"], P["pledge.k_months"])
     ok = 690_000 <= l["total_high"] <= 720_000
     cite = (f"{usd(l['total_high'])} with every entry paying its floor on top ({usd(l['listing_high'])} listing, "
@@ -87,7 +87,7 @@ def p3(P: Params) -> Result:
           "price fall from 24 months of sponsorship sales with no buyers", "< 10% to call it small",
           margin=lambda P: 0.10 - reserve_sale_impact(P["reserve.spend_usd_24m"] * P["reserve.sponsor_usdc_share"], P["pool.depth_usd"]),
           knobs=[("pool.depth_usd", 1e4, 1e7)], source=f"§12; {MEM} 23 Oct; {TR}")
-def p4(P: Params) -> Result:
+def reserve_size_and_sale(P: Params) -> Result:
     sale = P["reserve.spend_usd_24m"] * P["reserve.sponsor_usdc_share"]
     imp = reserve_sale_impact(sale, P["pool.depth_usd"])
     rows = []
@@ -108,7 +108,7 @@ def p4(P: Params) -> Result:
           "paid volume needed with the current split and pool fee", "<= $100k/month to fund the team early",
           margin=lambda P: 100_000 - P["market.team_cost_month"] / max(1e-12, company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"], unit=P["fees.unit"])),
           knobs=[("fees.pool_fee", 0.001, 0.05)], source=f"{MEM} 24 Oct; Annex D 'funding development'")
-def p5(P: Params) -> Result:
+def company_on_protocol_revenue(P: Params) -> Result:
     rows = []
     for split in SPLITS:
         for lab, pf, flat in (("0.5% pool fee", 0.005, 0.0), ("flat 3% (Lewis 24 Oct)", 0.0, 0.03)):
@@ -138,7 +138,7 @@ def _topup_loss(P, depth, unit=None):
           ["pool.depth_usd", "fees.pool_fee", "fees.unit"], "loss on a $1,000 top-up at default depth", "<= 2%",
           margin=lambda P: 0.02 - _topup_loss(P, P["pool.depth_usd"], P["fees.unit"]),
           knobs=[("pool.depth_usd", 5e3, 1e6)], source=f"{MEM} 24 Oct")
-def p6(P: Params) -> Result:
+def pool_depth_for_topup(P: Params) -> Result:
     loss = lambda d: _topup_loss(P, d)
     rows = [(usd(d), pct(loss(d), 1)) for d in (10_000, 50_000, 100_000, 500_000)]
     lo, hi = 1.0, 1e9
@@ -160,7 +160,7 @@ def p6(P: Params) -> Result:
           ["market.upkeep_usd_route_month", "fees.fee_usd", "market.agents", "market.routes_per_agent_month", "market.zipf_s"]
           + MAP_PARAMS, "share of routes covering upkeep at pilot demand, on the largest map within 60 months", ">= 50%",
           source=f"{MEM} 24 Oct")
-def p7(P: Params) -> Result:
+def mapper_economics(P: Params) -> Result:
     c = SPLITS[P["fees.split"]][0]
     need = P["market.upkeep_usd_route_month"] / (c * P["fees.fee_usd"])
     share = lambda a, t: zipf_stats(max(1, round(map_routes(P, t))), P["market.zipf_s"],
@@ -180,7 +180,7 @@ def p7(P: Params) -> Result:
           "Memory: a 5x pump raised customer dollar cost 400%; after -80% earners got 43% of target pay over 14 days.",
           ["fees.reprice_days", "shock.pump", "shock.crash"], "customer cost change on the pump day, UNB-quoted",
           "reproduces +400%", source=f"{MEM} 22 Oct")
-def p8(P: Params) -> Result:
+def settlement_after_shocks(P: Params) -> Result:
     pump = 1 + P["shock.pump"]
     crash = price_path("crash", crash=P["shock.crash"])
     r = pledge_path(crash, "usd_anchored", "unb", 1.0, 0.0, 0.0, 10.0, P["fees.reprice_days"])
@@ -196,7 +196,7 @@ def p8(P: Params) -> Result:
           "If few domains claim their 30%, how much UNB piles up in site escrow, and who could take it?",
           ["market.site_claim_rate", "fees.split", "trigger.usd_month"], "share of all fees stuck in escrow",
           "Annex B: unclaimed escrow rule not set", source="Annex B (open); red team row 30")
-def p9(P: Params) -> Result:
+def unclaimed_escrow(P: Params) -> Result:
     s = SPLITS[P["fees.split"]][1]
     stuck = s * (1 - P["market.site_claim_rate"])
     return Result(answer=(f"With {pct(P['market.site_claim_rate'])} of sites claiming, {pct(stuck)} of all fees sit in escrow: "
@@ -209,7 +209,7 @@ def p9(P: Params) -> Result:
           "From the pilot's paid volume, at what growth does the token trigger fire within a year?",
           ["demand.start_usd_month", "trigger.usd_month", "trigger.months"], "monthly growth needed to trigger in 12 months",
           "<= 25%/month (the 24 Oct planning case)", source=TR)
-def p10(P: Params) -> Result:
+def token_research_trigger(P: Params) -> Result:
     start, target = P["demand.start_usd_month"], P["trigger.usd_month"]
     g = (target / start) ** (1 / (12 - P["trigger.months"])) - 1
     agents = target / (P["fees.fee_usd"] * P["market.routes_per_agent_month"])
@@ -221,7 +221,7 @@ def p10(P: Params) -> Result:
 @question("P11", "past", "Partner allocation (0.5% of supply) value",
           "Memory 20-23 Oct: one partner may get 0.5% of supply. What is it worth at the planning values?",
           ["supply.total_unb", "supply.launch_price"], "dollar value at launch price", "disclosed", source=f"{MEM} 20-24 Oct")
-def p11(P: Params) -> Result:
+def partner_allocation(P: Params) -> Result:
     v = 0.005 * P["supply.total_unb"] * P["supply.launch_price"]
     return Result(answer=(f"{usd(v)} at {usd(P['supply.launch_price'])}/UNB ($1M FDV); {usd(v * 0.172)} at a $172k FDV. Annex D "
                           f"says it comes from the treasury, vests and is disclosed."), verdict="holds", metric=v)
@@ -230,7 +230,7 @@ def p11(P: Params) -> Result:
 @question("P12", "past", "Knob sweeps and price-path sims of 22-24 Oct",
           "Can the calculator re-run the 2,700-setting knob sweep and the price-path sims?",
           [], "reproduced", "yes", source=f"{MEM} 22-24 Oct; formal/knobs (untracked, another agent's work)")
-def p12(P: Params) -> Result:
+def knob_sweeps(P: Params) -> Result:
     return Result(answer=("Not reproduced. Their code is in untracked formal/knobs/ and explainers/, owned by another agent and "
                           "out of scope for this branch. Their headline claims are covered in spirit by Q2 (price under issuance), "
                           "Q7 (USDC vs UNB) and P5 (company funding), whose answers do not depend on those sweeps."),
