@@ -1,11 +1,11 @@
 /-
-  Spec §86 (proposed, 3 November 2026): a domain witness whose reveal names a wallet
+  Spec §87 (proposed, 3 November 2026): a domain witness whose reveal names a wallet
   other than the round's settled answer loses part of its answer deposit (R4.15 item 4).
   Core Lean 4 only, no imports, no sorry. Not in the adopted count.
 -/
 namespace Unb
 
-/-! ### 12b. A witness that names the wrong wallet loses part of its deposit (spec §86, R4.15 item 4)
+/-! ### 12b. A witness that names the wrong wallet loses part of its deposit (spec §87, R4.15 item 4)
 
 A round's reveals settle on `some s` when `domain.majority` of them name wallet `s`.
 A witness's answer is `some a` (the wallet its fetch found) or `none` (it found no file).
@@ -25,7 +25,7 @@ theorem witness_loss_le_deposit (d num den : Nat) (h : num ≤ den) : d * num / 
     calc d * num ≤ d * den := Nat.mul_le_mul_left d h
       _ = den * d := Nat.mul_comm d den
 
-/-- **A lazy answer loses (§86).** A reveal naming a wallet other than the settled
+/-- **A lazy answer loses (§87).** A reveal naming a wallet other than the settled
 answer never keeps its whole deposit, once the loss rounds to something. -/
 theorem witness_off_settled_loses (s a d num den : Nat) (hne : a ≠ s)
     (hpos : 0 < d * num / den) (hle : num ≤ den) :
@@ -50,7 +50,7 @@ theorem witness_unsettled_keeps (answer : Option Nat) (d num den : Nat) :
     witnessKept none answer d num den = d := by
   cases answer <;> simp [witnessKept]
 
-/-- **Griefing is bounded (§86).** Whatever a site shows a witness, it loses at most
+/-- **Griefing is bounded (§87).** Whatever a site shows a witness, it loses at most
 `d · num / den` of its deposit. -/
 theorem witness_loss_bounded (settled answer : Option Nat) (d num den : Nat) :
     d - witnessKept settled answer d num den ≤ d * num / den := by

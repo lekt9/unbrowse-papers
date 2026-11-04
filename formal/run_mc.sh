@@ -21,6 +21,6 @@ echo "proofs: UnbVerify.lean checks ($(grep -c '^theorem' UnbVerify.lean) theore
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbContest.lean > /dev/null
 echo "proofs: UnbContest.lean checks ($(grep -c '^theorem' UnbContest.lean) theorems; proposed, spec §56, not in the adopted count)"
 "$LEAN" UnbWitness.lean > /dev/null
-echo "proofs: UnbWitness.lean checks ($(grep -c '^theorem' UnbWitness.lean) theorems; proposed, spec §86, not in the adopted count)"
+echo "proofs: UnbWitness.lean checks ($(grep -c '^theorem' UnbWitness.lean) theorems; proposed, spec §87, not in the adopted count)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" --run UnbMonteCarlo.lean
 rm -rf "$OUT"
