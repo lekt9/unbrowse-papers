@@ -819,7 +819,7 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 
 **R8.10** The builder's part, after the burn and platform shares, is staked on the reported route in the builder's name: it is the builder's bond (R6.8), ordinary route stake under R6.24 to R6.29. The builder takes it back only by unstaking (R6.24). *(contract)* (spec §42.1, §50.1, §80 item C, §85)
 
-**R8.11** Bounty UNB a builder receives is stake, so it is withdrawn only after the unstake delay of 30 epochs (R6.24), which is longer than the claim vesting of 14 epochs. A fraud proof against the builder forfeits it with the rest of the bond, all burned except the reporter's share (R6.16). UNB that has finished cooling and left the bond is never clawed back. Whether bounties ship in the first contract deployment is OPEN (owner). *(contract)* (spec §55.1 item 2, §80, §85; whitepaper Annex D)
+**R8.11** Bounty UNB a builder receives is stake, so it is withdrawn only after the unstake delay of 30 epochs (R6.24), which is longer than the claim vesting of 14 epochs. A fraud proof against the builder forfeits it with the rest of the bond, all burned except the reporter's share (R6.16). UNB that has finished cooling and left the bond is never clawed back. Bounties ship in the first contract deployment (owner, 4 November 2026). *(contract)* (spec §55.1 item 2, §80, §85, §90; whitepaper Annex D)
 
 **R8.12** The founder posts bounties as an ordinary holder, from its own UNB and on the same terms as any poster (for example, bounty stakes for the most-used sites). There is no protocol or reserve bounty pool and no founder path in the contract. The founder's wallet may hold bounty stakes across many routes; this is disclosed (R11.13). (spec §80 item I)
 

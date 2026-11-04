@@ -51,7 +51,7 @@ The cap is Ostrom's clear boundary [5]: no record is needed, yet a fresh identit
 
 ## 6. Bounties are stakes
 
-A bounty pays for a route before it exists. Any UNB holder may stake **a bounty** on a route nobody has listed, for an intent ("index facebook"), in multiples of {{bounty.minimum}}. There is no fee and no deposit; the locked UNB is the cost. Bounties never expire and stack per intent. Withdrawing waits {{claims.unbond}}, like any unstake; a release due inside that window still pays.
+A bounty pays for a route before it exists. Any UNB holder may stake **a bounty** on a route nobody has listed, for an intent ("index facebook"), in multiples of {{bounty.minimum}}. The locked UNB is the only cost. Bounties never expire, stack per intent and ship in the first contract deployment. Withdrawing waits {{claims.unbond}}, like any unstake; a release due inside that window still pays.
 
 On release the builder is credited {{bounty.builder_share}} of the stake; from that part {{bounty.burn}} of the stake is burned and {{bounty.platform}} goes to the platform, so the builder nets 40%, staked on the route as its bond and withdrawn only after the unstake delay. The rest stays staked on the route in the poster's name, ordinary stake earning from the route's pool (§9). No swap, no price feed, no match. If the route later fails, the poster's remaining stake moves to the next route it verifies, and that builder gets {{bounty.builder_share}} of what remains.
 

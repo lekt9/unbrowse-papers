@@ -4166,3 +4166,17 @@ Asked how staking works, the owner described it as BitTorrent: pay for a route, 
 **Mixed versions.** Delegation is in the deployed `RouteStakes`. The next deployment leaves it out; peers move to it by choice. UNB delegated on the old deployment is undelegated there under its own cooling.
 
 **As rules:** R6.30 retired; R6.8, R6.16, R6.24, R6.26, R6.31, R6.32, R6.33, R1.9, R9.14 and R9.24 amended; the `Delegator` role row and `κ_a` removed. `formal/UnbVerify.lean` keeps `deleg_split_conserves`, `delegators_within_part`, `delegators_no_entry_share`, `deleg_loss_le` and `share_on_delegated_pays` as history. To build in unbrowse-core.
+
+## 90. Bounties ship in the first contract deployment, built as §84 says (owner, 2026-11-04; decided; settles R8.11's open item)
+
+The contract in unbrowse-core was written to §80 and the audit's first fix. That version files a report against an intent, so it counts against every stake on it. The poster's release transaction carries the claimed line, or a separate signed approval does. §84 replaced both on 3 November: a report is filed against one bounty stake, and the release is the poster's own counting call whose signed line names the stake and the report. Shown the two, the owner chose the later one ("make it follow the later decided version") and settled R8.11's open question: bounties "should ship on first deployment".
+
+1. **The contract follows §84.** Reports, batch declines, the silence burn and the withdrawal carve-out are per bounty stake (R8.4, R8.6, R8.28). A release takes effect when Settlement claims a counting line whose `bounty` field names the stake and the report (R3.14, R8.26). There is no separate approval signature. *(contract)*
+2. **The first deployment includes the bounty contract.** Deploys include it by default, the devnet's included. *(contract)*
+3. **The node's defaults follow.** §88's release on use becomes a named call: the owner's agent's yes puts the stake and report in that call's line before the voucher covering it is signed. *(client)*
+
+**Why a peer follows it.** These are contract rules, so no client chooses. A poster gets a release with no second transaction, and a builder can report each stake on an intent on its own.
+
+**Mixed versions.** No deployment carried bounties before this, so no peer ran the intent-wide report or the separate approval. Test networks redeployed before this section have no bounty contract. Their nodes see no bounties until they move to a deployment that has one.
+
+**As rules:** R8.11's open item is removed. §80's and §84's mixed-versions notes ("no bounty contract is deployed") now describe the time before this section. To build in unbrowse-core.
