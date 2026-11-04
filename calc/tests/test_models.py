@@ -68,7 +68,7 @@ class PosSeats(unittest.TestCase):
         a = min_seat_stake(1e4, 1.5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)
         b = min_seat_stake(1e5, 1.5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)
         self.assertGreater(b, a)
-        self.assertGreaterEqual(coc_pfc(b, 1e5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)[0], 1.5 - 1e-6)
+        self.assertGreaterEqual(coc_pfc(b, 1e5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30).ratio, 1.5 - 1e-6)
 
     def test_earned_release_never_exceeds_budget(self):
         P = load()

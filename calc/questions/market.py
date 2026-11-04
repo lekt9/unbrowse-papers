@@ -1,7 +1,9 @@
 """E1-E9 (market Monte Carlo, 20 Oct): reproduce, then re-run under Draft 51 rules."""
 from .. import market51 as m51
-from ..headline import SPLITS
 from ..fmt import num, pct, table, usd
+from ..headline import SPLITS
+from ..models.identity import id_cost
+from ..params import Params
 from ..registry import question, Result
 
 SRC = "archive/sim/market_mc.py, archive/sim/RESULTS.md"
@@ -10,7 +12,7 @@ SRC = "archive/sim/market_mc.py, archive/sim/RESULTS.md"
 @question("E0", "market", "Do E1-E9 reproduce?",
           "Run the vendored market Monte Carlo and compare each experiment's table with archive/sim/RESULTS.md.",
           [], "experiments that differ", "0", slow=True, source=SRC)
-def e0(P):
+def e0(P: Params) -> Result:
     res = m51.compare(["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"])
     bad = [n for n, same, _ in res if not same]
     return Result(answer=(f"{9 - len(bad)} of 9 experiments match the recorded tables exactly"
@@ -24,7 +26,7 @@ def e0(P):
           "failure reports counted only from verified persons?",
           [], "hours until a broken popular entry loses 90% of its picks (worst of 12)", "<= 24 (pilot gate)",
           assumptions=["30% of honest payers verified; delta 0.5; six entries 97/93/90/85/75/60%."], source=SRC)
-def e1(P):
+def e1(P: Params) -> Result:
     r = m51.e1_d51()
     return Result(answer=(f"Yes. {pct(r['best_share'])} of picks go to the best entry (E1 as written: 96%); the broken entry "
                           f"drops in a median {r['median_hours']:.0f} h, worst {r['worst_hours']} h."),
@@ -38,7 +40,7 @@ def e1(P):
           ["fees.fee_usd", "identity.personhood_usd"], "colluders' net gain per colluder per day, in fees",
           "<= 0", assumptions=["Attacker owns the 93% entry; v = 30% of honest payers verified; 6 seeds x 10 days."],
           source=SRC)
-def e3(P):
+def e3(P: Params) -> Result:
     rows = m51.e3_d51()
     t = table(["unverified failures/day", "verified colluders", "attacker wallets", "best entry's picks",
                "attacker gain (fees/day)", "attack cost (fees/day)", "net", "victim's change"],
@@ -59,7 +61,7 @@ def e3(P):
           "How many honest payers lose the right, and what can a cheater avoid?",
           ["refund.max_fail_rate", "refund.min_lines", "fees.split"], "share of fees a payer with the right can avoid",
           "<= 25% (Lean bound, A23)", source=SRC + "; Lean refund_avoidance_bounded")
-def e4(P):
+def e4(P: Params) -> Result:
     r = m51.e4_d51(T=P["refund.max_fail_rate"], min_lines=P["refund.min_lines"],
                    holder_share=SPLITS[P["fees.split"]][2])
     a, b, c = r["honest_lose_right_at_20_50_500"]
@@ -76,8 +78,7 @@ def e4(P):
           "Does stepping withholders off the ring keep routes alive, and what does re-entry cost a seat attacker?",
           ["refund.min_lines", "seats.evict_max_epochs"], "routes dead on day 30, 30% withholding, EVICT rule", "0%",
           source=SRC + " (EVICT rows = Draft 51 rule)")
-def e5(P):
-    from ..models.identity import id_cost
+def e5(P: Params) -> Result:
     re_entry = 3 * id_cost(P, "refund", True, sponsored=False)
     return Result(answer=(f"Yes in simulation: the EVICT rows of E5 (the Draft 51 rule) keep 100% of routes alive even with 30% "
                           f"withholding or a targeted 3-of-5. A withholder is out for 1, 2, 4 up to 32 epochs; an attacker re-enters "
@@ -90,7 +91,7 @@ def e5(P):
 @question("E6", "market", "Holding economics by split",
           "With no cost floor, which routes attract holders under each split?",
           ["fees.split"], "fetches covered by holders at holder cost 0.01 fee units per route-day", ">= 90%", source=SRC)
-def e6(P):
+def e6(P: Params) -> Result:
     import random
     rows = []
     rng = random.Random(600)
@@ -121,7 +122,7 @@ def e6(P):
 @question("E7", "market", "Trial-credit farming with the $5 deposit",
           "Does the $5 eligibility deposit stop a farmer crowding out newcomers?",
           ["pledge.deposit_usd", "identity.capital_apr"], "farmer net per day at 1,000 ids/day", "<= 0", source=SRC)
-def e7(P):
+def e7(P: Params) -> Result:
     rows = m51.e7_d51(deposit=P["pledge.deposit_usd"], apr=P["identity.capital_apr"])
     t = table(["farmer ids/day", "honest newcomers served", "farmer collects", "write cost", "capital locked",
                "carry/day", "net/day"],
@@ -138,7 +139,7 @@ def e7(P):
 @question("E9", "market", "Review farm price at Draft 51's fee",
           "What is one verified colluder worth to a rival per day, at a cent a fetch? (Paper: about 30 fees, about $0.30.)",
           ["fees.fee_usd"], "fees per colluder per day (E9 range)", "paper says about 30", source=SRC)
-def e9(P):
+def e9(P: Params) -> Result:
     lo, hi = 1097 / 20, 581 / 10
     lo2 = 585 / 20
     return Result(answer=(f"E9 gives {lo2:.0f} to {hi:.0f} fees per colluder per day ({usd(lo2 * P['fees.fee_usd'])} to "

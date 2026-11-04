@@ -13,9 +13,12 @@ nearest H(route identifier || version). Three corrections of 26 Oct 2026:
 """
 import bisect
 import random
+from ..headline import map_holders, map_prize, map_routes, seat_fee, seats_needed
+from ..params import Params
+from .identity import id_cost
 
 
-def _nearest_owners(xs, owners, t, n=5):
+def _nearest_owners(xs: list[float], owners: list[int], t: float, n: int = 5) -> list[int]:
     """Owners of the n positions nearest t on the unit ring (same walk as red team S2's sampler)."""
     L = len(xs)
     i = bisect.bisect_left(xs, t)
@@ -30,7 +33,8 @@ def _nearest_owners(xs, owners, t, n=5):
     return out
 
 
-def realised_shares(honest, attacker, routes, trials, seed, threshold=3, n=5):
+def realised_shares(honest: int, attacker: int, routes: float, trials: int, seed: int, threshold: int = 3,
+                    n: int = 5) -> list[float]:
     """Share of `routes` route points captured (>= threshold of the n nearest are the attacker's), one value per ring."""
     rng = random.Random(seed)
     out = []
@@ -42,12 +46,12 @@ def realised_shares(honest, attacker, routes, trials, seed, threshold=3, n=5):
     return out
 
 
-def quantiles(v, qs=(0.1, 0.5, 0.9)):
+def quantiles(v: list[float], qs: tuple[float, ...] = (0.1, 0.5, 0.9)) -> list[float]:
     s = sorted(v)
     return [s[min(len(s) - 1, int(q * len(s)))] for q in qs]
 
 
-def grind_registrations(honest, threshold=3, n=5):
+def grind_registrations(honest: int, threshold: int = 3, n: int = 5) -> float:
     """Expected ERC-8004 registrations to place `threshold` attacker positions among one chosen route's n nearest,
     keeping only ids that land inside. With j-th nearest honest distance D_j, 2 D_j ~ Beta(j, H - j + 1), a new id
     lands inside with probability 2 D_j, so the k-th kept id (k = 0 .. threshold-1) takes E[1 / (2 D_{n-k})] =
@@ -55,7 +59,7 @@ def grind_registrations(honest, threshold=3, n=5):
     return sum(honest / (n - k - 1) for k in range(threshold))
 
 
-def grind_mc(honest, trials, seed, threshold=3, n=5):
+def grind_mc(honest: int, trials: int, seed: int, threshold: int = 3, n: int = 5) -> float:
     """Monte Carlo of the same process on real rings: draw honest positions, then geometric tries per kept id."""
     rng = random.Random(seed)
     tot = 0
@@ -70,6 +74,26 @@ def grind_mc(honest, trials, seed, threshold=3, n=5):
     return tot / trials
 
 
-def grind_cost(honest, register_usd, record_usd, threshold=3, n=5):
+def grind_cost(honest: int, register_usd: float, record_usd: float, threshold: int = 3, n: int = 5) -> float:
     """Dollar cost to read one chosen route by grinding: every registration is a write, every kept id needs a record."""
     return grind_registrations(honest, threshold, n) * register_usd + threshold * record_usd
+
+
+def seat_record_usd(P: Params) -> float:
+    """A kept id's seat record beyond its registration write: self-paid lines lose nothing (A16), so only the carry on
+    a call deposit big enough for its 20 lines."""
+    return id_cost(P, "refund", True, sponsored=True, deposit=P["refund.min_lines"] * P["fees.fee_usd"])
+
+
+def ring_attack(P: Params, t: float, regime: str | None = None) -> dict:
+    """Ring at month t: N(t) honest positions, attacker positions for half the routes, their cost, and half the map."""
+    N = map_holders(P, t)
+    m50 = seats_needed(N, 0.5, P["seats.threshold"], P["seats.holders"])
+    seats = m50 * (P["ring.register_usd"] + seat_record_usd(P))
+    # per-seat fee (seats.fee_rule = least): reading a route takes t seats, each paying fee + gas per key version
+    fee = (P["seats.threshold"] * (seat_fee(P, regime) + P["gas.write_usd"]) * 0.5 * map_routes(P, t)
+           if P["seats.fee_rule"] == "least" else 0.0)
+    cost = seats + fee
+    prize = 0.5 * map_prize(P, t, regime)
+    return {"N": N, "m50": m50, "seats": seats, "fee": fee, "cost": cost, "prize": prize,
+            "ratio": cost / prize if prize else float("inf")}

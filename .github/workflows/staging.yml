@@ -36,6 +36,11 @@ jobs:
           echo "STAGING_PROOFS_PASSED"
       - name: Protocol spec and parameters agree
         run: python3 -I tools/protocol.py check
+      - name: Calculator tests (models, JS parity, reproductions)
+        run: |
+          node --version   # test_js_parity skips without node; the runner image ships it
+          python3 -I calc check 2>&1 | tee calc.out
+          grep -q CALC_CHECK_PASSED calc.out || { echo "::error::python3 -I calc check failed"; exit 1; }
 
   promote:
     needs: proofs

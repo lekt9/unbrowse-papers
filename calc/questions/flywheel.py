@@ -10,15 +10,17 @@ CoC/PfC is Q8/Q9's worst case (read keys, exit, no slash) against Q9's map value
 seats.fee_rule = least (headline.fee_ratio). Central path = no price noise; robustness = 40 seeds."""
 import math
 
-from ..headline import fee_ratio, flywheel_path
 from ..fmt import num, pct, table, usd
+from ..headline import fee_ratio
+from ..models.flywheel import central, crash_response, flywheel_run
+from ..models.pos import earned_stake_security, multiples_needed
+from ..params import Params
 from ..registry import question, Result
 from .map import GROWTH_PARAMS, MAP_PARAMS
 
 FROM = 12                     # the brief: ratio >= 1.5 at every month after month 12
 SPEEDS = (("slow", 0.5), ("base", 1.0), ("fast", 2.0))
 SEEDS = range(1, 41)
-_CACHE = {}
 
 FW_PARAMS = ["flywheel.speed", "flywheel.value_band", "flywheel.launch_float_unb", "flywheel.hype_persist",
              "flywheel.hype_gain", "flywheel.noise_vol", "flywheel.contributor_speed", "flywheel.organic_contributors",
@@ -58,23 +60,6 @@ ASSUME = [
 ]
 
 
-def _key(P):
-    return tuple(sorted(P.items()))
-
-
-def path(P, fault=False):
-    k = (_key(P), fault)
-    if k not in _CACHE:
-        if len(_CACHE) > 4000:
-            _CACHE.clear()
-        _CACHE[k] = flywheel_path(P, fault)
-    return _CACHE[k]
-
-
-def central(P):
-    return P.with_({"flywheel.noise_vol": 0.0})
-
-
 def min_after(x, a=FROM):
     return min(x["ratio"][a:])
 
@@ -87,7 +72,7 @@ def below(x, m):
 def _mc(P, a=FROM):
     """Across 40 price-shock seeds: p10 / p50 / p90 of the lowest ratio after month a and of the month-59 ratio, and
     the share of seeds below the margin at month 59."""
-    xs = [path(P.with_({"flywheel.seed": s})) for s in SEEDS]
+    xs = [flywheel_run(P.with_({"flywheel.seed": s})) for s in SEEDS]
     mins = sorted(min_after(x, a) for x in xs)
     ends = sorted(x["ratio"][-1] for x in xs)
     n = len(xs)
@@ -117,7 +102,7 @@ def _other(P):
 def _regime_note(P, a=FROM):
     """One sentence: the base central path's lowest ratio after month a in the other regime."""
     o, Po = _other(P)
-    x = path(central(Po))
+    x = flywheel_run(central(Po))
     fb, lb = below(x, P["pos.coc_pfc_margin"])
     return (f" Priced {o} ({usd(Po['mapvalue.rebuild_' + o + '_usd'])} a route instead of "
             f"{usd(P['mapvalue.rebuild_' + P['mapvalue.regime'] + '_usd'])}), the lowest ratio after month {a} is "
@@ -129,14 +114,14 @@ def _regime_note(P, a=FROM):
           "As the flywheel grows the map, does earned seat stake keep CoC/PfC >= 1.5? Ratio over 60 months, its minimum, "
           "first and last month below 1.5, for slow / base / fast flywheels.",
           FW_PARAMS, "lowest CoC/PfC after month 12, base flywheel, central path", ">= 1.5", assumptions=ASSUME,
-          margin=lambda P: min_after(path(central(P))) - P["pos.coc_pfc_margin"],
+          margin=lambda P: min_after(flywheel_run(central(P))) - P["pos.coc_pfc_margin"],
           knobs=[("flywheel.value_band", 10, 30), ("earned.stake_share", 0.1, 1.0)], source="Lewis flywheel brief, 26 Oct")
-def f1(P):
+def f1(P: Params) -> Result:
     M = P["pos.coc_pfc_margin"]
     rows, cur = [], {}
     for name, s in SPEEDS:
         Qn = P.with_({"flywheel.speed": P["flywheel.speed"] * s})
-        x = path(central(Qn))
+        x = flywheel_run(central(Qn))
         cur[name] = x
         lo = min(range(len(x["ratio"])), key=lambda i: x["ratio"][i])
         fb, lb = below(x, M)
@@ -164,7 +149,7 @@ def f1(P):
                       ("flywheel.contributor_pool", (1_000, 10_000, 100_000)),
                       ("market.contributors", (5, 20, 200))):
         for v in vals:
-            x = path(central(P.with_({key: v})))
+            x = flywheel_run(central(P.with_({key: v})))
             fb, lb = below(x, M)
             rows3.append((f"`{key}` = {v:,}" if isinstance(v, int) else f"`{key}` = {v}", f"{min_after(x):.3f}", f"{max(x['ratio']):.2f}", f"{x['ratio'][-1]:.2f}",
                           _fmt_m(lb), num(x["contributors"][-1]), num(x["agents"][-1])))
@@ -200,12 +185,13 @@ def f1(P):
                  f"in month {lb}"),
         metric=m, table=t1 + "\n\n" + t2 + "\n\n" + t3,
         numbers=[("lowest CoC/PfC after month 12, slow / base / fast",
-                  " / ".join(f"{min_after(cur[n]):.3f}" for n, _ in SPEEDS)),
-                 ("peak CoC/PfC, base", f"{b['ratio'][pk]:.2f} (month {pk})"),
-                 ("CoC/PfC at month 59, slow / base / fast", " / ".join(f"{cur[n]['ratio'][-1]:.2f}" for n, _ in SPEEDS)),
+                  " / ".join(f"{min_after(cur[n]):.3f}" for n, _ in SPEEDS), "lowest_after_12"),
+                 ("peak CoC/PfC, base", f"{b['ratio'][pk]:.2f} (month {pk})", "peak_base"),
+                 ("CoC/PfC at month 59, slow / base / fast", " / ".join(f"{cur[n]['ratio'][-1]:.2f}" for n, _ in SPEEDS),
+                  "ratio_m59"),
                  ("staked share of circulating UNB, month 59", pct(st, 1)),
                  ("lowest CoC/PfC after month 12, base, scripted / model-driven",
-                  " / ".join("%.3f" % min_after(path(central(P.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")))])
+                  " / ".join("%.3f" % min_after(flywheel_run(central(P.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")))])
 
 
 def _fee_note(P):
@@ -213,7 +199,7 @@ def _fee_note(P):
     if P["seats.fee_rule"] != "least":
         return " No per-seat fee (`seats.fee_rule` = none, Draft 51): the ratio is the stake's alone."
     pn = P.with_({"seats.fee_rule": "none"})
-    alone = {r: min_after(path(central(pn.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")}
+    alone = {r: min_after(flywheel_run(central(pn.with_({"mapvalue.regime": r})))) for r in ("scripted", "model")}
     return (f" The ratio includes the per-seat fee (`seats.fee_rule` = least): t x (fee + gas) / rebuild = "
             f"{fee_ratio(P, 'scripted'):.4g} scripted and {fee_ratio(P, 'model'):.4g} model-driven at every month, on top "
             f"of the stake's CoC/PfC. Stake alone (Draft 51, no fee) gives a lowest after month 12 of "
@@ -256,12 +242,12 @@ def _cell(v):
           "Where in the flywheel curve is CoC/PfC lowest: early (before the speculative premium peaks), at the hype peak, "
           "while growing, or mature (paid use growing under 5% a month)?",
           FW_PARAMS, "lowest CoC/PfC outside the early phase, base, central", ">= 1.5", assumptions=ASSUME[:1],
-          margin=lambda P: min(_f2(path(central(P)))[k][0] for k in PHASES[1:]) - P["pos.coc_pfc_margin"],
+          margin=lambda P: min(_f2(flywheel_run(central(P)))[k][0] for k in PHASES[1:]) - P["pos.coc_pfc_margin"],
           knobs=[("earned.stake_share", 0.1, 1.0)], source="Lewis flywheel brief, 26 Oct")
-def f2(P):
+def f2(P: Params) -> Result:
     rows, res = [], {}
     for name, s in SPEEDS:
-        x = path(central(P.with_({"flywheel.speed": P["flywheel.speed"] * s})))
+        x = flywheel_run(central(P.with_({"flywheel.speed": P["flywheel.speed"] * s})))
         d = _f2(x)
         res[name] = (d, x)
         rows.append((name, *(_cell(d[k]) for k in PHASES), d["pk"], d["worst"], d["best"]))
@@ -290,22 +276,6 @@ def f2(P):
 
 
 # ------------------------------------------------------------ F3
-def _crash(P, month, kind):
-    base = path(central(P))
-    x = path(central(P.with_({"flywheel.crash_month": month, "flywheel.crash_kind": kind})))
-    M = P["pos.coc_pfc_margin"]
-    rel = [a / b for a, b in zip(x["contributors"], base["contributors"])]
-    tr = min(range(month, len(rel)), key=lambda i: rel[i])
-    rec_c = 0 if rel[tr] >= 0.9 else next((i - month for i in range(tr, len(rel)) if rel[i] >= 0.9), None)
-    rec_r = next((i - month for i in range(month, len(x["ratio"]))
-                  if x["ratio"][i] >= min(M, 0.9 * base["ratio"][i]) and i > month), None)
-    trough_c = min(x["contributors"][month:])
-    lost_c = 1 - min(a / b for a, b in zip(x["contributors"][month:], base["contributors"][month:]))
-    lost_r = 1 - min(a / b for a, b in zip(x["routes"][month:], base["routes"][month:]))
-    lost_a = 1 - min(a / b for a, b in zip(x["agents"][month:], base["agents"][month:]))
-    return {"x": x, "base": base, "rec_c": rec_c, "decay": 1 - min(x["maintained"][month:]), "rec_r": rec_r, "trough_c": trough_c, "lost_c": lost_c,
-            "lost_routes": lost_r, "lost_agents": lost_a, "r_at": x["ratio"][month], "r_end": x["ratio"][-1],
-            "stall": x["contributors"][-1] < 0.5 * base["contributors"][-1]}
 
 
 def _rec(r):
@@ -317,7 +287,7 @@ def _f3_worst(P):
     ties broken by the lower CoC/PfC at the end."""
     cands = []
     for m in range(3, 49, 3):
-        d = _crash(P, m, "transient")
+        d = crash_response(P, m, "transient")
         cands.append((_rec(d["rec_r"]), -d["r_end"], m))
     return max(cands)[2]
 
@@ -330,28 +300,28 @@ def _f3_worst(P):
           assumptions=ASSUME[:1] + [
               "Transient: the fall hits the speculative premium, which mean-reverts at `hype_persist`. Permanent: the market "
               "re-rates the value band down by the same 80% for good (the stress case)."],
-          margin=lambda P: 12 - _rec(_crash(P, _f3_worst(P), "transient")["rec_r"]), source="Lewis flywheel brief, 26 Oct")
-def f3(P):
+          margin=lambda P: 12 - _rec(crash_response(P, _f3_worst(P), "transient")["rec_r"]), source="Lewis flywheel brief, 26 Oct")
+def f3(P: Params) -> Result:
     w = _f3_worst(P)
     rows = []
     for m in sorted({12, 24, 36, 48, w}):
         for kind in ("transient", "permanent"):
-            d = _crash(P, m, kind)
+            d = crash_response(P, m, kind)
             rows.append((m, kind, f"{d['r_at']:.3f}", f"{d['base']['ratio'][m]:.3f}", pct(d["lost_c"]), pct(d["lost_routes"]),
                          pct(d["lost_agents"]), _fmt_m(d["rec_c"]), _fmt_m(d["rec_r"]), f"{d['r_end']:.2f}",
                          "stalls" if d["stall"] else "lower path" if d["rec_c"] is None else "recovers"))
     t = table(["crash month", "kind", "CoC/PfC that month", "no-crash CoC/PfC", "contributors lost vs no-crash",
                "routes lost", "agents lost", "months until contributors back to 90%", "months until CoC/PfC back",
                "CoC/PfC m59", "outcome"], rows)
-    d = _crash(P, w, "transient")
-    dp = _crash(P, w, "permanent")
+    d = crash_response(P, w, "transient")
+    dp = crash_response(P, w, "permanent")
     back = lambda r, what: f"{what} not back within the 60 months" if r is None else f"{what} back in {r} months"
-    stalls = [m for m in sorted({12, 24, 36, 48, w}) if _crash(P, m, "permanent")["stall"]]
+    stalls = [m for m in sorted({12, 24, 36, 48, w}) if crash_response(P, m, "permanent")["stall"]]
     return Result(
         answer=(f"An 80% fall at the worst point (month {w}, searched months 3-48) is "
                 f"{'not recovered within the 60 months' if d['rec_r'] is None else 'recovered in ' + str(d['rec_r']) + ' months'}; "
                 f"earlier speculative falls recover CoC/PfC in "
-                f"{' / '.join(_fmt_m(_crash(P, m, 'transient')['rec_r']) for m in (12, 24, 36))} months (falls in month "
+                f"{' / '.join(_fmt_m(crash_response(P, m, 'transient')['rec_r']) for m in (12, 24, 36))} months (falls in month "
                 f"12 / 24 / 36) but leave fewer contributors for good; a lasting re-rating stalls the flywheel. At month "
                 f"{w} CoC/PfC drops with the price at once ({d['base']['ratio'][w]:.2f} to "
                 f"{d['r_at']:.2f}) because stake is UNB and the prize is dollars. Contributors fall up to "
@@ -370,8 +340,9 @@ def f3(P):
                  f"breaks after a fall in month {w}: {back(d['rec_r'], 'CoC/PfC')}; a permanent re-rating ends at "
                  f"{dp['r_end']:.2f}"),
         metric=d["rec_r"] if d["rec_r"] is not None else math.inf, table=t,
-        numbers=[("worst crash month", str(w)), ("months to recover CoC/PfC, transient / permanent",
-                                                  f"{_fmt_m(d['rec_r'])} / {_fmt_m(dp['rec_r'])}"),
+        numbers=[("worst crash month", str(w), "worst_month"),
+                 ("months to recover CoC/PfC, transient / permanent", f"{_fmt_m(d['rec_r'])} / {_fmt_m(dp['rec_r'])}",
+                  "recover_months"),
                  ("contributors lost, transient / permanent", f"{pct(d['lost_c'])} / {pct(dp['lost_c'])}")])
 
 
@@ -380,7 +351,7 @@ def _f4(P):
     stalled = P.with_({"growth.discovery_elasticity": 0.0, "growth.referral_month": 0.0,
                        "growth.churn_month": P["growth.inflow_month"] / P["growth.agents0"]})
     helium = stalled.with_({"flywheel.release_rule": "schedule"})
-    return path(central(stalled)), path(central(helium)), path(central(helium.with_({"flywheel.hype_persist": 0.98})))
+    return flywheel_run(central(stalled)), flywheel_run(central(helium)), flywheel_run(central(helium.with_({"flywheel.hype_persist": 0.98})))
 
 
 @question("F4", "flywheel", "Stalled flywheel (Helium case): contributors come, paid demand does not",
@@ -391,7 +362,7 @@ def _f4(P):
           assumptions=ASSUME[:3] + ["Third case: the Helium schedule with a sticky speculative premium (`hype_persist` "
                                     "0.98): holders keep paying the launch price for a while although usage is flat."],
           source="Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x while data credits stayed small")
-def f4(P):
+def f4(P: Params) -> Result:
     st, he, hs = _f4(P)
     rows = []
     for name, x in (("earned-only, flat demand", st), ("Helium-style schedule, flat demand", he),
@@ -427,7 +398,7 @@ def f4(P):
 # ------------------------------------------------------------ F5
 def _need_band(P, a=FROM, hi=10_000.0):
     M = P["pos.coc_pfc_margin"]
-    f = lambda b: min_after(path(central(P.with_({"flywheel.value_band": b}))), a)
+    f = lambda b: min_after(flywheel_run(central(P.with_({"flywheel.value_band": b}))), a)
     if f(hi) < M:
         return math.inf
     lo_, hi_ = 0.0, math.log10(hi)
@@ -446,13 +417,13 @@ SPEED_GRID = tuple(round(0.25 * 2 ** (i / 2), 4) for i in range(13))     # 0.25x
 def _need_speed(P, a=FROM):
     M = P["pos.coc_pfc_margin"]
     for s in SPEED_GRID:
-        if min_after(path(central(P.with_({"flywheel.speed": s}))), a) >= M:
+        if min_after(flywheel_run(central(P.with_({"flywheel.speed": s}))), a) >= M:
             return s
     return math.inf
 
 
 def _speed_stats(P, s):
-    x = path(central(P.with_({"flywheel.speed": s})))
+    x = flywheel_run(central(P.with_({"flywheel.speed": s})))
     n = 24
     cpm = (x["contributors"][n] - x["contributors"][0]) / n
     g = (x["paid"][n] / x["paid"][0]) ** (1 / n) - 1
@@ -464,9 +435,9 @@ def _speed_stats(P, s):
           "CoC/PfC >= 1.5 at every month after month 12. Compare Q14 (UNB would need 9-23x the launch price).",
           FW_PARAMS, "lowest CoC/PfC after month 12 at the top of Lewis's band (30x), base speed", ">= 1.5",
           assumptions=ASSUME[:3],
-          margin=lambda P: min_after(path(central(P.with_({"flywheel.value_band": 30.0})))) - P["pos.coc_pfc_margin"],
+          margin=lambda P: min_after(flywheel_run(central(P.with_({"flywheel.value_band": 30.0})))) - P["pos.coc_pfc_margin"],
           knobs=[("earned.stake_share", 0.1, 1.0)], source="Lewis flywheel brief, 26 Oct; Q14")
-def f5(P):
+def f5(P: Params) -> Result:
     rows = []
     need = {}
     for a in (12, 24, 36):
@@ -475,7 +446,7 @@ def f5(P):
             b = _need_band(P.with_({"flywheel.speed": P["flywheel.speed"] * s}), a)
             need[(a, s)] = b
             if math.isfinite(b):
-                x = path(central(P.with_({"flywheel.speed": P["flywheel.speed"] * s, "flywheel.value_band": b})))
+                x = flywheel_run(central(P.with_({"flywheel.speed": P["flywheel.speed"] * s, "flywheel.value_band": b})))
                 r.append(f"{b:,.0f}x (price {min(x['price'][a:]):,.0f}x-{max(x['price'][a:]):,.0f}x launch)")
             else:
                 r.append("none up to 10,000x")
@@ -496,11 +467,10 @@ def f5(P):
                 "paid-use growth a month (m0-24)"], rows2)
     cpm, g, x = _speed_stats(P, 1.0)
     b12 = need[(12, 1.0)]
-    xb = path(central(P.with_({"flywheel.value_band": b12}))) if math.isfinite(b12) else None
+    xb = flywheel_run(central(P.with_({"flywheel.value_band": b12}))) if math.isfinite(b12) else None
     p24 = xb["price"][24] if xb else math.inf
     b24 = need[(24, 1.0)]
-    from .pos import _mults, _q14
-    q14m = _mults({a: _q14(P, a) for a in (1000, 10_000, 100_000)})
+    q14m = multiples_needed({a: earned_stake_security(P, a) for a in (1000, 10_000, 100_000)})
     return Result(
         answer=((f"No speed is enough at Lewis's band, and the band needed is far outside it. " if not math.isfinite(sp[(12, 30.0)])
                  and b12 > 30 else "") + f"Holding 1.5 from month 12 "
@@ -516,7 +486,8 @@ def f5(P):
                  + (f"no speed suffices at 30x" if not math.isfinite(sp[(12, 30.0)]) else
                     f"a flywheel {_fmt_inf(sp[(12, 30.0)])} the base speed suffices at 30x")),
         metric=b12, table=t1 + "\n\n" + t2,
-        numbers=[("band needed from month 12 / 24 / 36, base", f"{b12:,.0f}x / {b24:,.0f}x / {need[(36, 1.0)]:,.0f}x"),
+        numbers=[("band needed from month 12 / 24 / 36, base", (f"{b12:,.0f}x", f"{b24:,.0f}x", f"{need[(36, 1.0)]:,.0f}x"),
+                  "band_needed"),
                  ("price at month 24 with the month-12 band", f"{p24:,.0f}x launch (Q14: {q14m})"),
                  ("speed needed at 30x band, from month 12 / 24 / 36",
                   f"{_fmt_inf(sp[(12, 30.0)])} / {_fmt_inf(sp[(24, 30.0)])} / {_fmt_inf(sp[(36, 30.0)])}"),
@@ -566,7 +537,7 @@ def _lever_runs(P):
     for key, name, lo, hi, wash in LEVERS:
         r = {}
         for tag, v in (("lo", lo), ("hi", hi)):
-            x = path(central(P.with_({key: v})))
+            x = flywheel_run(central(P.with_({key: v})))
             r[tag] = (min_after(x), min(x["ratio"][36:]))
         out.append((key, name, lo, hi, wash, r))
     return out
@@ -583,8 +554,8 @@ def _lever_runs(P):
               "route, site and holders can produce at no cost (X3)."],
           margin=lambda P: max(max(r["lo"][0], r["hi"][0]) for *_, r in _lever_runs(P)) - P["pos.coc_pfc_margin"],
           source="Lewis flywheel brief, 26 Oct")
-def f6(P):
-    x0 = path(central(P))
+def f6(P: Params) -> Result:
+    x0 = flywheel_run(central(P))
     e0, m0 = min_after(x0), min(x0["ratio"][36:])
     runs = _lever_runs(P)
     rows = []
@@ -614,5 +585,6 @@ def f6(P):
         verdict=("holds" if best >= P["pos.coc_pfc_margin"] else
                  f"breaks for every single lever, best reaches {best:.3f} after month 12; top lever {top[1]}"),
         metric=best, table=t,
-        numbers=[("top lever", f"{top[1]} (washable: {'yes' if top[6] else 'no'})"),
-                 ("top unwashable lever", top_clean[1]), ("best single-lever lowest after m12", f"{best:.3f}")])
+        numbers=[("top lever", f"{top[1]} (washable: {'yes' if top[6] else 'no'})", "top_lever"),
+                 ("top unwashable lever", top_clean[1], "top_unwashable"),
+                 ("best single-lever lowest after m12", f"{best:.3f}")])
