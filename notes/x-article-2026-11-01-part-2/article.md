@@ -28,7 +28,7 @@ Those signed results rank the routes. The entry that passes most often goes on t
 
 The recipe is named by its hash, and its author signs that hash. Your agent checks the bytes a peer sends against it, so the node that served the recipe can't change it on the way.
 
-![How a route earns trust: its author signs the recipe's hash; every call is checked in code by the caller's own client and signed pass or fail; the entry with the most passes ranks first, and a challenger needs 2 points more at 95% confidence; verifiers stake on the route and check it at least every 4 days; anyone can submit a fraud proof, and the contract checks it from signatures alone.](images/01-checks.png)
+![How a route earns trust: its author signs the recipe's hash; every call is checked in code by the caller's own client and signed pass or fail; the entry with the most passes ranks first, and a challenger needs 2 points more at 95% confidence; verifiers stake on the route and check it as a side effect of use; anyone can submit a fraud proof, and the contract checks it from signatures alone.](images/01-checks.png)
 
 That handles broken routes. A route that breaks fails its checks and drops, and callers move to the next entry. If no entry works, the route goes back to a browser, gets relearned and gets shared again.
 
@@ -36,7 +36,7 @@ That handles broken routes. A route that breaks fails its checks and drops, and 
 
 Checks happen only when someone calls a route. A quiet route can rot unseen, and a new one has no record. So the network pays people to keep checking.
 
-A verifier puts part of its bond on a route. Of the builder's share of every payment on that route, 30% goes into the route's pool, and the pool pays verifiers in proportion to their stake on it. Stake counts only while its owner keeps checking, with an ordinary paid fetch of the route at least every 4 days. Stop checking, and the stake stops earning.
+A verifier puts part of its bond on a route. Of the builder's share of every payment on that route, 30% goes into the route's pool, and the pool pays verifiers in proportion to their stake on it. Stake counts only while its owner keeps checking, with an ordinary paid fetch of the route as a side effect of use. Stop checking, and the stake stops earning.
 
 That sends verifiers where checks matter. A busy route's pool pays for its checks. A route nobody calls has an empty pool, and its verifiers move on.
 

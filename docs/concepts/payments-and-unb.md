@@ -2,7 +2,7 @@
 
 > **In 30 seconds:**
 > * **Calls are paid in dollars (USDC)** once per route version — never in UNB. Every call after your first fetch of that version costs **$0**.
-> * **UNB (`1,000,000,000` fixed supply, minted once)** is the network's finite security resource: wallets lock UNB in a refundable bond and **stake it proportionally across the routes they build or vouch for** (`stakeOn`), earning a proportional share of each route's **30% verifier pool** while checking/serving it every 4 epochs.
+> * **UNB (`1,000,000,000` fixed supply, minted once)** is the network's finite security resource: wallets lock UNB in a refundable bond and **stake it proportionally across the routes they build or vouch for** (`stakeOn`), earning a proportional share of each route's **30% verifier pool** once checked as a side effect of use or serving.
 > * **5% of every fee** buys UNB on the open market and burns it permanently.
 
 *UNB is live on Arc mainnet; the settlement v2 network opens after the pilot, contract audit, and legal opinion. All parameters come from `protocol/params.toml`.*
@@ -64,7 +64,7 @@ Instead of a flat identity gate that sits idle, your bond works **proportionally
 | Step | How it works |
 | --- | --- |
 | **Stake (`stakeOn`)** | Withheld payouts and bounty UNB are staked for you on their routes; you stake top-ups and any UNB delegated to you across the routes you built or vouch for. UNB not staked on a route is not bond and earns nothing. |
-| **Keep checking (every 4 epochs)** | Your stake on route $r$ stays active as long as, within the last **4 epochs (4 days)**, either your own entry on $r$ served a claimed passed call from another wallet, or you paid for a passed call (a **check**) to someone else's entry on $r$ at its listed price. |
+| **Checked by use (no repeated check timer)** | Your stake on route $r$ activates once your entry on $r$ serves a claimed passed call from another wallet, or you pay for a passed call (a **check**) to someone else's entry on $r$ at its listed price. Constant checking comes from frequent and recent users who use the route and stake on it because it works. |
 | **Earn proportionally ($\sigma_{a,r} / \Sigma_r$)** | Every passed call on route $r$ puts **30% of the 55% contributor share** (`16.5%` of the total fee) into route $r$'s pool, paid out to active verifiers in exact proportion to their active UNB stake on that route. If nobody verifies a quiet route, its builder keeps the entire **55%**. |
 | **Turn on "Earn from routes I use"** | Enable `agent.auto_stake` in Settings with a UNB budget and your node automatically stakes across the routes your agent already pays to use, weighted by usage. |
 | **Delegation** | Token holders who don't run a node can delegate UNB to an active verifier wallet, sharing that verifier's pool fees (after commission) and proportional slashing risk. |
@@ -77,7 +77,7 @@ A slow site, downtime, or a broken selector **never** slashes your bond — it s
 
 | Provable fraud | Who loses what | Reporter reward |
 | --- | --- | --- |
-| **1. Equivocation** (signing two different recipes for the same version) | Fraudster loses **100% of bond** + unvested claims. Backers who checked that fraudulent entry in the last 4 epochs lose stake on that route (capped at `10×` the fraudster's own bond, unless a 7-epoch juror vote rules it an accident). | **25%** of fraudster's own bond to first committed prover; **75% burned**. |
+| **1. Equivocation** (signing two different recipes for the same version) | Fraudster loses **100% of bond** + unvested claims. Backers who checked that fraudulent entry through that entry lose stake on that route (capped at `10×` the fraudster's own bond, unless a 7-epoch juror vote rules it an accident). | **25%** of fraudster's own bond to first committed prover; **75% burned**. |
 | **2. Credential leak** (publishing a recipe containing a secret/key, proven via zero-knowledge proof) | Leaker loses **100% of bond**; recipe is taken down immediately. **Backers lose 0.** | **25%** to prover; **75% burned**. |
 | **3. Mislabelled skill** (listing a recipe that calls a website as a skill to dodge the website's 30% share) | Author loses **100% of bond**. **Backers lose 0.** | **25%** to prover; **75% burned**. |
 
@@ -101,11 +101,11 @@ There is no protocol or reserve bounty pool. The founder posts bounty from its o
 
 ## The index and UNB flywheel: why a fixed supply backs a growing map
 
-Because there are no subjective star ratings in Unbrowse, **UNB is the vouching layer of the index**: every route is backed by its author’s bond and by verifiers who stake UNB on it in `RouteStakes` while checking it in code every 4 epochs.
+Because there are no subjective star ratings in Unbrowse, **UNB is the vouching layer of the index**: every route is backed by its author’s bond and by verifiers who stake UNB on it in `RouteStakes` checked in code as a side effect of use.
 
 ```mermaid
 flowchart LR
-  M["1. A holder stakes a bounty on a missing site<br/>the builder whose route the poster verifies is paid"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked every 4 days"]
+  M["1. A holder stakes a bounty on a missing site<br/>the builder whose route the poster verifies is paid"] --> V["2. UNB vouches for the route<br/>staked in RouteStakes, checked by organic use"]
   V --> C["3. Agents call it in USDC<br/>38.5% to author · 16.5% to staked verifiers"]
   C --> L["4. Claims lock more UNB<br/>50% of each claim buys UNB staked on its route"]
   L --> B["5. 5% buys & burns UNB<br/>supply shrinks while the index grows"]
@@ -153,7 +153,7 @@ Minted once on Arc mainnet with no mint function — supply can only fall as fee
 ## Honest caveats
 
 * **No governance vote:** UNB is a utility bond and staking resource, not a governance token.
-* **Verifier fees require active work:** Unstaked UNB earns nothing, and staked UNB earns USDC fees only while its wallet pays/serves real checks every 4 epochs.
+* **Verifier fees require active work:** Unstaked UNB earns nothing, and staked UNB earns USDC fees only once its wallet checks or serves the route as a side effect of use.
 * **Price can rise or fall:** Paid use burns UNB (`5%` of every fee) and route stakes lock UNB as call volume grows, but there is no price floor and no promised return.
 
 Next: [Identity and the vault](identity-and-vault.md).

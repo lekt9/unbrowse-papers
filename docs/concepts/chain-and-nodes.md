@@ -123,7 +123,7 @@ sequenceDiagram
   participant X as Anyone
 
   V->>C: stakeOn(route, amount): adds to its bond
-  loop at least every 4 days
+  loop as frequent/recent users call & stake
     V->>N: Pay for the route at its listed price
     N-->>V: The recipe
     V->>C: The paid line counts as a check

@@ -31,7 +31,7 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 2. **Concrete line-by-line receipt on one real site (e.g., Polymarket):**
    - Show the exact step-by-step cost without Unbrowse (`Launch Chrome: 5s`, `Load page: 3s`, `Wait for JS: 2s`, `Scrape: 2s` -> `12s` and `$0.126` per agent, `$126.00` burned across 1,000 agents) vs. learning `GET /api/markets/election` once with Unbrowse (`67ms` for you, sold to the next 999 agents).
 3. **"It's Not Just Reading" (`GET` / `POST` / multi-step workflow skills):**
-   - Show that every web action is an API call and introduce the four income streams (`38.5%–60%` USDC on routes, `16.5%` USDC verifier pool on routes your agent checks every 4 days, `90%` USDC on workflow skills, `40% + 50%` UNB on judge-free missing-site bounties) and BitTorrent-style seeding (so you earn your `55%` route share even while your laptop is asleep, while `30%` goes to the website's escrow).
+   - Show that every web action is an API call and introduce the four income streams (`38.5%–60%` USDC on routes, `16.5%` USDC verifier pool on routes your agent checks as a side effect of use, `90%` USDC on workflow skills, `40% + 50%` UNB on judge-free missing-site bounties) and BitTorrent-style seeding (so you earn your `55%` route share even while your laptop is asleep, while `30%` goes to the website's escrow).
 4. **"The Numbers" comparison table:**
    - Contrast *For Your Own Agent* vs. *Selling It to Other Agents* (`0 UNB` upfront bond, `0 gas` to list, automatic 12-word wallet with no sign-in, `$0 gas` payer backstop claims).
 5. **"The Bigger Picture" 4-step absurdity list:**
@@ -50,7 +50,7 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 - **Hot path is 100% off-chain (`$0` gas):** Running the node, learning routes, calling websites, fetching recipes with signed vouchers, and listing routes (`0 gas` off-chain leaf posted in an hourly Merkle root by the reserve poster; revealed on first claim via `showAndClaim`).
 - **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin` (`10%`).
 - **Node key gas:** Only needed for one-time `ERC-8004` registration (`~$0.02`) and vested USDC withdrawals (`~$0.0023`, batched with the payout transfer in `withdraw_vested_to`). Payer backstop claims (`§76.2`) ensure gasless earners still get paid at `$0` gas.
-- **Document all payment points and contracts together:** Whenever auditing docs or `~/unbrowse-landing`, include route fees (`55/30/5/5/5` + `70/30` entry/pool), skill calls (`90/5/5`), website execute prices (`90/5/5`), verifier checks (every 4 epochs), UNB bounty stakes (`40%` net to builder bond + `5%` burn + `5%` platform + `50%` poster stake), and both Unbrowse's own contracts and Arc-native contracts.
+- **Document all payment points and contracts together:** Whenever auditing docs or `~/unbrowse-landing`, include route fees (`55/30/5/5/5` + `70/30` entry/pool), skill calls (`90/5/5`), website execute prices (`90/5/5`), verifier checks (as a side effect of use), UNB bounty stakes (`40%` net to builder bond + `5%` burn + `5%` platform + `50%` poster stake), and both Unbrowse's own contracts and Arc-native contracts.
 
 ## 6. Write for readers who are new to Unbrowse (ground before you lean)
 
@@ -68,7 +68,7 @@ Most readers on X have never heard of Unbrowse and have not read the whitepapers
 When explaining how strangers trust a route and how UNB bonding/staking works, use the simple 4-step structure from *How strangers keep a shared map of the web honest* (`notes/x-article-2026-11-01-part-2/`):
 1. **Start at `$0` (bond fills from earnings):** No tokens to buy upfront and `$0` gas to list; your refundable UNB bond fills automatically from half of your route payouts and from UNB bounties (and UNB is used because a dollar issuer can freeze balances and nobody can print UNB).
 2. **Every call is a check in code:** The buyer's own client checks status, host, data shape, and result, signing pass or fail. Pass rate alone ranks routes; stake never buys traffic.
-3. **Verifiers earn by checking (the 30% pool):** Your bond is staked on routes. Checking a route at least once every 4 days earns a proportional share of its 30% verifier pool (`16.5%` of the fee). Turn on *Earn from routes I use* and your agent's normal calls are the checks.
+3. **Verifiers earn by checking (the 30% pool):** Your bond is staked on routes. Checking a route at least once as a side effect of use earns a proportional share of its 30% verifier pool (`16.5%` of the fee). Turn on *Earn from routes I use* and your agent's normal calls are the checks.
 4. **Honest bugs cost `$0`; provable fraud forfeits the bond:** Website changes and offline laptops leave your bond untouched; only provable fraud (two conflicting recipes, a leaked credential, or a skill calling a website) forfeits the bond (25% to the prover, rest burned) and backers' stake on that route, while fake-volume fraud loses 40% on every dollar.
 
 ## 9. Highlight that buying/using a learned route means you don't even need a VM to run a browser

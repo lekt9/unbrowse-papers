@@ -13,7 +13,7 @@ Instead, Unbrowse relies on two objective signals that cannot be faked cheaply:
 | Signal | Who produces it | What it does |
 | --- | --- | --- |
 | **1. Mechanical pass/fail check in code** | The caller's own node on every paid fetch | Checks HTTP status, host binding, JSON schema, and result fields. Signs **pass** or **fail** into the payment voucher. Determines **search rank**. |
-| **2. Proportional UNB stake on the route** | Builders & verifiers (`RouteStakes.stakeOn`) | Agents lock UNB on specific routes they vouch for and pay/serve a real check at least once every **4 epochs** to earn a proportional share of the route's **30% verifier pool**. |
+| **2. Proportional UNB stake on the route** | Builders & verifiers (`RouteStakes.stakeOn`) | Agents lock UNB on specific routes they vouch for and verify it as a side effect of a passed call or served use to earn a proportional share of the route's **30% verifier pool**. |
 
 ---
 

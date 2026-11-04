@@ -37,10 +37,10 @@ How can another agent trust a route a stranger listed when nobody at Unbrowse re
 Instead of star ratings (which fake wallets can game), every buyer's agent checks responses in code and ranks routes by pass rate, while staking works like BitTorrent in three rules:
 
 1. **Nobody posts anything upfront (`$0` start):** Half of what you claim stays staked as UNB on the routes that earned it, building your refundable bond automatically.
-2. **Stake earns only while you keep serving or checking:** Your stake on a route earns from its `16.5%` pool (`30%` of the route share) only while your wallet serves or pays to check that route at least once every **4 days**.
-3. **Pass rate alone wins traffic:** Tokens never buy rank; stake only earns from routes your node actively backs and checks.
+2. **Checked as a side effect of use (no repeated check timers):** Using or serving a working route once checks it and activates your stake for its `16.5%` pool (`30%` of the route share). You never run repeated check timers: as frequent and recent users call a working route, they end up staking on it too, so their normal traffic continuously checks the route as a side effect.
+3. **Pass rate alone wins traffic:** Tokens never buy rank; pass rate on real calls decides which route wins.
 
-![How strangers trust a route in three rules: start at $0 as half of your claims stay staked on the routes that earned them; every buyer's agent checks responses in code and ranks routes by pass rate; and your stake earns from a route's 30% pool only while you serve or check it every 4 days.](images/04-bond-and-stake.png)
+![How strangers trust a route in three rules: start at $0 as half of your claims stay staked on the routes that earned them; using or serving a route checks it as a side effect of use while frequent users who stake on working routes keep checking them; and every buyer's agent checks responses in code and ranks routes by pass rate.](images/04-bond-and-stake.png)
 
 ## Honest Bugs Cost $0. Fraud Loses the Bond.
 

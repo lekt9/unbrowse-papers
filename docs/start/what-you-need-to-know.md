@@ -62,14 +62,14 @@ The delays give the network time to catch provable fraud before the backing fund
 | Claimed USDC earnings vest | **14 days** after claim |
 | Unbond UNB after you stop listing (`leave()`) | **30 days** |
 | Move UNB stake off a route (`cool`) | **30 days** |
-| Keep verifier stake active on a route | **1 check or served call every 4 days** |
+| Activate verifier stake on a route | **1 passed call or served use (ongoing checks come from frequent/recent users)** |
 
 ---
 
 ## Your refundable UNB bond & proportional route stake
 
 * **$0 up front:** Your wallet's bond starts at `0 UNB` and is exactly the UNB you have staked on routes. It fills from bounty UNB, `50%` of every USDC payout (swapped into UNB and staked on the routes it came from), top-ups, or delegation. There is no bond price and no floor.
-* **Proportional route staking:** You stake on routes you built or vouch for (`stakeOn`). Your stake on a route earns a proportional share ($\sigma_{a,r} / \Sigma_r$) of that route's **30% verifier pool** while you check or serve it at least once every 4 days.
+* **Proportional route staking:** You stake on routes you built or vouch for (`stakeOn`). Your stake on a route earns a proportional share ($\sigma_{a,r} / \Sigma_r$) of that route's **30% verifier pool** once you have checked or served it (with ongoing checks coming from frequent and recent users who stake as a side effect of use).
 * **Only provable fraud forfeits it:** Downtime, slow responses, or a site changing its HTML **never** touch your bond — they only cost you picks and verifier fees.
 
 ---
