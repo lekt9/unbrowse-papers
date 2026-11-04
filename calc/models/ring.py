@@ -12,6 +12,7 @@ nearest H(route identifier || version). Three corrections of 26 Oct 2026:
    the ids it keeps. `grind_registrations` is the expected count; `grind_mc` checks it.
 """
 import bisect
+import math
 import random
 from ..headline import map_holders, map_prize, map_routes, seat_fee, seats_needed
 from ..params import Params
@@ -97,3 +98,11 @@ def ring_attack(P: Params, t: float, regime: str | None = None) -> dict:
     prize = 0.5 * map_prize(P, t, regime)
     return {"N": N, "m50": m50, "seats": seats, "fee": fee, "cost": cost, "prize": prize,
             "ratio": cost / prize if prize else float("inf")}
+
+
+def capture_fraction_binomial(honest: float, attacker: float, threshold: int = 3, n: int = 5) -> float:
+    """Pre-26 Oct approximation, kept for comparison: seats drawn with replacement."""
+    if attacker <= 0:
+        return 0.0
+    a = attacker / (honest + attacker)
+    return sum(math.comb(n, k) * a ** k * (1 - a) ** (n - k) for k in range(threshold, n + 1))
