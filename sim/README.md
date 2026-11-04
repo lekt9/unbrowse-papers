@@ -28,10 +28,10 @@ stake-share's `results*.json` predate the `builder_pool_share` column a rerun ad
 and `results-coverage.json` differ in the last scenario's column, and design-opt's `results.json` differs in the last
 digit of some floats on Linux. Rerun before citing those.
 
-`python3 -I sim/test_sims.py` (prints `SIM_CHECK_PASSED`; CI runs it with numpy and scipy installed) pins small seeded
-runs of the stake-share, contest and serving models, runs the bounty and design-search scripts end to end in a scratch
-copy, and tests `simkit` and the launch pool. `uv run sim/launch-2026-10-27/crosscheck.py` checks the launch formulas
-against the Lean export.
+`python3 -I sim/test_sims.py` (prints `SIM_CHECK_PASSED`; CI runs it with numpy and scipy installed) runs
+`sim/test_simkit.py` and every `sim/<folder>/test_*.py`: small seeded runs of each model with pinned numbers, each
+runner's scenarios against the model's inputs and outputs, and the scripts whose outputs are deterministic run end to
+end in a scratch copy (`simkit.run_copy`). Tests needing numpy or scipy skip without them.
 
 ## Conventions for a new experiment
 
@@ -40,4 +40,5 @@ against the Lean export.
   `sim/simkit.py`, never by copying a number into the script.
 - Put the folder and `sim/` on `sys.path` once (`sys.path[:0] = [HERE, os.path.dirname(HERE)]`), then import
   `simkit` for seed averaging and writing the tables and results.
-- Add a row to the table above in the same change.
+- Add a `test_<module>.py` next to the model (a small seeded run with pinned numbers; `simkit.fresh_import` to load
+  the folder's `sim.py`), and a row to the table above, in the same change.
