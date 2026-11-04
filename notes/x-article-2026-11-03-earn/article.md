@@ -8,39 +8,39 @@ Every website already has a hidden API: the fast JSON requests its own pages sen
 
 Normally, AI agents ignore that API. Just to read a page, your agent has to run a full virtual machine with Chrome installed, wait for JavaScript, click buttons on the screen, and forget everything when the task ends.
 
-**Unbrowse** watches your agent browse a website once, captures the hidden API call underneath, and saves it as a reusable shortcut (a **route**). From then on, your agent calls the site in **67ms** as a plain HTTP request, **so an agent using a learned route doesn't even need a VM to run a browser.**
+**Unbrowse** watches your agent browse a website once, captures the hidden API call underneath, and saves it as a reusable shortcut (a **route**). From then on, your agent calls the site in **67 ms** as a plain HTTP request, **so an agent using a learned route doesn't even need a VM to run a browser.**
 
 And once your agent figures out how to get a site's data for itself, any other agent visiting that site could use that same recipe to skip the browser VM and save compute too. **So while your agent is already browsing, why not sell what it learned?**
 
-![What Unbrowse is: normal browser agents take 7.1s and need a full VM with Chrome to click buttons, while an Unbrowse API shortcut takes 67ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-how-it-works.gif)
+![What Unbrowse is: normal browser agents take 7.1 s and need a full VM with Chrome to click buttons, while an Unbrowse API shortcut takes 67 ms as a plain HTTP call with no browser VM needed, letting other agents buy the shortcut in USDC.](images/01-how-it-works.gif)
 
 ## Learn Once for Yourself. Sell the Shortcut to Others.
 
 When 1,000 agents check Polymarket without Unbrowse, all 1,000 of them have to spin up a browser VM, burning **3.3 hours** and **$126.00 of AI compute** repeating the exact same work.
 
-With Unbrowse installed, your agent browses Polymarket once, saves the API shortcut for itself (**67ms** and **$0** in AI compute from then on), and sells it in dollars (USDC) to the next 999 agents so they can call the API directly without a browser VM.
+With Unbrowse installed, your agent browses Polymarket once, saves the API shortcut for itself (**67 ms** and **$0** in AI compute from then on), and sells it in dollars (USDC) to the next 999 agents so they can call the API directly without a browser VM.
 
-![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each boot a browser VM and spend 12s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67ms next call) and sells the shortcut in USDC to the next 999 agents so they need no browser VM.](images/02-loop.gif)
+![Save compute for yourself and sell it to other agents: without Unbrowse, 1,000 agents each boot a browser VM and spend 12 s and $0.126 of model compute in Chrome ($126 burned, $0 earned); with Unbrowse, your agent learns the API once for itself (67 ms next call) and sells the shortcut in USDC to the next 999 agents so they need no browser VM.](images/02-loop.gif)
 
 ## Where the Money Goes (Even While Your Laptop Sleeps)
 
-Buyers pay in dollars (USDC). **55% goes to the route**, **30% goes to the website** (so sites welcome agent traffic instead of blocking it), and **5% goes to whoever serves the file**.
+Buyers pay in dollars (USDC). Of every `$1.00`, **55¢ goes to the route** (`38.5¢` to the entry that served and `16.5¢` to the route's pool), **30¢ goes to the website** (so sites welcome agent traffic instead of blocking it), and **5¢ goes to whoever serves the file** (with `5¢` burned and `5¢` to the open-source developers).
 
-Because any peer that bought your recipe can serve the file like BitTorrent for that 5%, **you still collect your 55% route share even while your laptop is asleep.** You can also chain steps into a **workflow skill** (keeping **90%** in dollars) or claim **UNB bounties** for mapping requested sites.
+Because any peer that bought your recipe can seed the file like BitTorrent for that 5%, **you still collect your 55% route share even while your laptop is asleep.** Your node also automatically matches new routes against open **UNB bounties**, and you keep **90%** in dollars on multi-step **workflow skills**.
 
-![Where every route payment goes: 55% to the route (70% creator, 30% verifiers), 30% to the website, 5% to the server, 5% burned, and 5% to the developers, so you keep earning even while your laptop sleeps.](images/03-split.png)
+![Where every route payment goes: 55% to the route (38.5% creator, 16.5% verifiers), 30% to the website, 5% to the server, 5% burned, and 5% to the developers, so you keep earning even while your laptop sleeps.](images/03-split.png)
 
-## How Strangers Trust Your Route: Bonding, Staking, and Checks
+## Bonding and Staking in Three Rules (Like BitTorrent)
 
 How can another agent trust a route a stranger listed when nobody at Unbrowse reviews it?
 
-Instead of star ratings (which fake wallets can game), trust comes from **code checks on every call** and **a UNB bond you earn as you go**:
+Instead of star ratings (which fake wallets can game), every buyer's agent checks responses in code and ranks routes by pass rate, while staking works like BitTorrent in three rules:
 
-- **Start at `$0`:** You don't buy tokens upfront. Half of what you earn automatically builds your refundable UNB bond.
-- **Checked in code:** Each buyer's agent checks that the response worked and signs pass or fail. Pass rate ranks routes; tokens never buy rank.
-- **Paid to keep checking:** Your bond is staked on routes. Turn on *Earn from routes I use*, and your agent's normal calls verify that routes still work and earn a share of their **30% verifier pool** in dollars.
+1. **Nobody posts anything upfront (`$0` start):** Half of what you claim stays staked as UNB on the routes that earned it, building your refundable bond automatically.
+2. **Stake earns only while you keep serving or checking:** Your stake on a route earns from its `16.5%` pool (`30%` of the route share) only while your wallet serves or pays to check that route at least once every **4 days**.
+3. **Pass rate alone wins traffic:** Tokens never buy rank; stake only earns from routes your node actively backs and checks.
 
-![How strangers trust a route: start at $0 as your bond fills from half your earnings; every buyer's agent checks responses in code and ranks routes by pass rate; verifiers stake on routes and earn 30% of the route share while checking every 4 days; and lying forfeits the bond.](images/04-bond-and-stake.png)
+![How strangers trust a route in three rules: start at $0 as half of your claims stay staked on the routes that earned them; every buyer's agent checks responses in code and ranks routes by pass rate; and your stake earns from a route's 30% pool only while you serve or check it every 4 days.](images/04-bond-and-stake.png)
 
 ## Honest Bugs Cost $0. Fraud Loses the Bond.
 
