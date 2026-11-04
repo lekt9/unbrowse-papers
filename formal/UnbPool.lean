@@ -73,11 +73,6 @@ theorem no_stake_all_to_entry (c : Nat) : linePay c 0 0 true = c := by
   simp only [ite_true]
   exact pool_split_conserves c
 
-/-- **Stake that hasn't passed the gate earns nothing** (R6.27). -/
-theorem ungated_earns_nothing (P s S : Nat) : payout P (counted false s) S = 0 := by
-  unfold payout counted
-  split <;> simp
-
 theorem sum_zeros (xs : List Nat) : (xs.map (fun _ => 0)).sum = 0 := by
   induction xs with
   | nil => simp
@@ -166,30 +161,6 @@ theorem wash_pool_never_free (p s S : Nat) (served : Bool) (hs : s ≤ S) (hp : 
   have := line_pays_wallet_at_most_contrib (Unb.contribShare p) s S served hs
   unfold Unb.contribShare at this ⊢
   omega
-
-/-- A wallet's base price after an epoch close at `current`: the lowest bond
-price since it joined (R6.10). Withholding fills the bond to it (R6.8, R6.9). -/
-def basePrice (joined current : Nat) : Nat := min joined current
-
-/-- The base price after a run of epoch closes. -/
-def baseRun (joined : Nat) (closes : List Nat) : Nat := closes.foldl basePrice joined
-
-/-- **A wave of joins never raises what an existing wallet must fill**: over
-any run of epoch closes, its base price is at most its join price. -/
-theorem wave_never_raises_base (joined : Nat) (closes : List Nat) :
-    baseRun joined closes ≤ joined := by
-  unfold baseRun
-  induction closes generalizing joined with
-  | nil => simp
-  | cons c cs ih =>
-    simp only [List.foldl_cons]
-    exact Nat.le_trans (ih _) (by unfold basePrice; omega)
-
-/-- **A price fall lowers what a wallet must fill**: a lower close price never
-gives a higher base price. -/
-theorem fall_lowers_fill (joined current current' : Nat) (h : current' ≤ current) :
-    basePrice joined current' ≤ basePrice joined current := by
-  unfold basePrice; omega
 
 /-- A wallet's bond: the part not assigned to any route, and its stake on each route. -/
 structure Bonded where
@@ -283,14 +254,11 @@ end UnbPool
 #print axioms UnbPool.pool_split_conserves
 #print axioms UnbPool.entry_share_at_least
 #print axioms UnbPool.no_stake_all_to_entry
-#print axioms UnbPool.ungated_earns_nothing
 #print axioms UnbPool.pool_payouts_within_pool
 #print axioms UnbPool.acc_payouts_within_pool
 #print axioms UnbPool.line_pays_wallet_at_most_contrib
 #print axioms UnbPool.wash_pool_never_free
 #print axioms UnbPool.forfeit_takes_route_stake
-#print axioms UnbPool.wave_never_raises_base
-#print axioms UnbPool.fall_lowers_fill
 #print axioms UnbPool.fresh_bond_zero
 #print axioms UnbPool.stake_bond_forfeit
 #print axioms UnbPool.zero_stake_earns_nothing

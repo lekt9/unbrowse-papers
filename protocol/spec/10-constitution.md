@@ -10,7 +10,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.3** The contracts have no owner and no admin keys. No function lets any party, Unbrowse included, change a split, the site-escrow rules or a contract after deployment. *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6)
 
-**R10.4** A failed call is free: within the free-failure cap (R4.20) a failed line costs its payer nothing, and nobody is paid for a failure. Beyond the cap it pays as a passed line. *(contract)* (whitepaper §7; spec §70.1 item 2; `UnbLaunch.free_failure_costs_nothing`, `UnbLaunch.free_failures_bounded`)
+**R10.4** A failed call is free: a line marked failed is never claimable, so it costs its payer nothing, and nobody is paid for a failure (R4.20). *(contract)* (whitepaper §7; spec §70.1 item 2; constitution edit, spec §92 item D4, for steefpls)
 
 **R10.5** The website whose API a route calls has a share of every detail fee, held in escrow until it claims. *(contract)* (whitepaper §7)
 
@@ -18,15 +18,13 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.7** Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after {{vesting.lock_short}}, the second tranche after {{vesting.lock_long}}, never by paid volume. *(contract)* (whitepaper §7; spec §38.4, §68.2; `Unb.vest_ignores_volume`, `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`)
 
-**R10.8** Retired (owner, 2 November 2026; spec §80): the reserve's builders part moved only to indexers. There is no builders part: bounties are stakes holders post (R8.1). `UnbLaunch.builders_never_to_pool` is history.
-
 **R10.9** The rewards reserve never matches earnings, and it pays no bounty (spec §80). *(contract)* (whitepaper §7; spec §42.1, §80)
 
-**R10.10** Only a fraud proof forfeits a bond or any part of it (R6.16, R6.31), and a vote may only release what a proof froze (R6.34). What is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). *(contract)* (whitepaper §7; spec §33.2, §73.1 item 6, §73.5 item 6; `UnbVerify.fraud_burn_conserves`, `UnbVerify.vote_never_convicts`)
+**R10.10** Only a fraud proof forfeits a bond or any part of it, and only the fraudster's own (R6.16). What is forfeited is burned, except the reporter's share (R6.16). *(contract)* (whitepaper §7; spec §33.2, §73.1 item 6; constitution edit, spec §92 item D3, for steefpls; `UnbVerify.fraud_burn_conserves`)
 
 ### 10.2 Redeploy-only parameters
 
-**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond, in UNB, one per wallet and exactly its stake on routes from zero, with no price (`bond.per_wallet`, spec §85); the withheld share (`bond.withheld_share`); the route pool's entry share and check window (`route_pool.*`); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the bounty minimum (`bounty.minimum`) and the respond window (`bounty.respond_window`); the escrow wait (`escrow.wait`); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (`domain.*`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); and the bounty release split (`bounty.builder_share`, `bounty.burn`, `bounty.platform`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)
+**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond, in UNB, one per wallet and exactly its stake on routes from zero, with no price (`bond.per_wallet`, spec §85); the withheld share (`bond.withheld_share`); the route pool's entry share (`route_pool.*`); the reporter's share and the reveal delay (`fraud.*`); the bounty minimum (`bounty.minimum`); the escrow wait (`escrow.wait`); the vesting and unbonding periods (`claims.*`); the `burnBatch` caller's margin (`fees.batch_margin`); and the bounty release split (`bounty.builder_share`, `bounty.burn`, `bounty.platform`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1; constitution edit, spec §92 items D2, D3, D4 and D6, for steefpls: the respond window, the backing cap, the mark, the vote, the HTTP domain proof and the free-failure cap leave this list)
 
 **R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then. (R0.3; whitepaper Annex B)
 
@@ -38,7 +36,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 **R10.15** The node and contracts are open source and may be forked by anyone. Unbrowse writes the code and is not a party to the protocol. (whitepaper §7, §14, §17)
 
-**R10.16** Stake neither ranks nor votes. Listing needs no bond, every bond starts at zero, and no role needs a bond (R6.8, R6.11). A bond's size buys no rank, no pick, no capacity and no vote. Bond assigned to a route earns from that route's pool (R6.26) and nothing else. *(contract)* *(client)* (spec §30.2, §33.2, §51.1 item 4, §71)
+**R10.16** Stake neither ranks nor votes. Listing needs no bond, every bond starts at zero, and no role needs a bond (R6.8, R6.11). A bond's size buys no rank, no pick and no vote. Bond assigned to a route earns from that route's pool (R6.26) and nothing else. *(contract)* *(client)* (spec §30.2, §33.2, §51.1 item 4, §71; constitution edit, spec §92 item D11, for steefpls: capacity is gone)
 
 **R10.17** No rule reads a price feed. No oracle or time-weighted price enters any contract or client rule. Bonds and bounties are counted in UNB; payments, deposits, claims and gas in USDC; no rule converts between them (R0.6). *(contract)* *(client)* (spec §41.1, §48.1, §70.1 item 6)
 

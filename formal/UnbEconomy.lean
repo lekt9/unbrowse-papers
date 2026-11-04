@@ -324,50 +324,9 @@ never decides earnings, rank or capacity. -/
 /-- A node's payout is what it earned; stake is not an input. -/
 def payout (earned : Nat) (_stake : Nat) : Nat := earned
 
-theorem payout_ignores_stake (e s s' : Nat) : payout e s = payout e s' := rfl
-
-/-- Join pressure for an epoch: joins, with each proven fraud counted as 10. -/
-def joinPressure (joins frauds : Nat) : Nat := joins + 10 * frauds
-
-theorem fraud_raises_pressure (n f f' : Nat) (h : f ≤ f') :
-    joinPressure n f ≤ joinPressure n f' := by
-  unfold joinPressure; omega
-
-/-- Next epoch's bond price: up in proportion to join pressure above its
-trailing mean `m`, down in proportion below it, at speed `α` (basis points),
-never under the floor. -/
-def bondNext (floor α B J m : Nat) : Nat :=
-  max floor (if m ≤ J then B + B * α * (J - m) / (10000 * m)
-             else B - B * α * (m - J) / (10000 * m))
-
-theorem bond_at_least_floor (floor α B J m : Nat) : floor ≤ bondNext floor α B J m :=
-  Nat.le_max_left _ _
-
-/-- A busy epoch never lowers the price. -/
-theorem bond_up_when_busy (floor α B J m : Nat) (h : m ≤ J) : B ≤ bondNext floor α B J m := by
-  unfold bondNext; rw [if_pos h]
-  exact Nat.le_trans (Nat.le_add_right B _) (Nat.le_max_right _ _)
-
-/-- A quiet epoch never raises it above the floor or the last price. -/
-theorem bond_down_when_quiet (floor α B J m : Nat) (h : J < m) :
-    bondNext floor α B J m ≤ max floor B := by
-  unfold bondNext
-  have : ¬ m ≤ J := by omega
-  rw [if_neg this]
-  exact Nat.max_le.mpr ⟨Nat.le_max_left _ _, Nat.le_trans (Nat.sub_le _ _) (Nat.le_max_right _ _)⟩
-
 /-- Capacity: the fees a day a wallet's entries may take, `k0` plus `γ`
 (basis points) of its clean fees. Stake is not an input. -/
 def capacity (k0 γ clean : Nat) (_stake : Nat) : Nat := k0 + clean * γ / 10000
-
-theorem capacity_ignores_stake (k0 γ c s s' : Nat) : capacity k0 γ c s = capacity k0 γ c s' := rfl
-
-theorem capacity_monotone (k0 γ c c' s : Nat) (h : c ≤ c') :
-    capacity k0 γ c s ≤ capacity k0 γ c' s := by
-  unfold capacity
-  have : c * γ ≤ c' * γ := Nat.mul_le_mul_right γ h
-  have : c * γ / 10000 ≤ c' * γ / 10000 := Nat.div_le_div_right this
-  omega
 
 /-- Claims are (epoch made, amount). A claim vests `v` epochs after it is made. -/
 def vested (now v : Nat) : List (Nat × Nat) → Nat
@@ -433,13 +392,6 @@ theorem withhold_pays_at_least_half (a p r : Nat) : a ≤ 2 * paidNow a p r := b
   unfold paidNow withheld
   omega
 
-/-- Withholding never pushes the bond past the price, and a wallet whose
-bond already meets it is paid in full. -/
-theorem withhold_within_shortfall (a p r : Nat) :
-    p + withheld a p r ≤ max p r ∧ (r ≤ p → withheld a p r = 0) := by
-  unfold withheld
-  constructor <;> omega
-
 /-! ## 4c. Zero-stake start: the bond fills from payouts (whitepaper Draft 50; per wallet since Draft 56)
 
 No bond is locked before a wallet earns. A wallet starts at bond 0, and its
@@ -503,43 +455,6 @@ theorem zero_start_pays_half (r : Nat) (as : List Nat) : ∀ p : Nat,
     have hh := withhold_pays_at_least_half a p r
     simp only [paidTotal, List.sum_cons]
     omega
-
-/-- Starting below the requirement, the pledge after any claims is the
-requirement or the halves claimed so far, whichever is less. -/
-theorem fill_closed_form (r : Nat) (as : List Nat) : ∀ p : Nat, p ≤ r →
-    pledgeAfter r p as = min r (p + (as.map half).sum) := by
-  induction as with
-  | nil => intro p hp; simp [pledgeAfter]; omega
-  | cons a as ih =>
-    intro p hp
-    have hstep : p + withheld a p r ≤ r := by unfold withheld; omega
-    simp only [pledgeAfter, List.map_cons, List.sum_cons]
-    rw [ih _ hstep]
-    unfold withheld half
-    omega
-
-/-- From zero, the pledge never passes the requirement. -/
-theorem zero_start_within_requirement (r : Nat) (as : List Nat) :
-    pledgeAfter r 0 as ≤ r := by
-  rw [fill_closed_form r as 0 (Nat.zero_le r)]; omega
-
-/-- From zero, the pledge reaches the requirement, floor included, once the
-halves of its claims add up to it: about two months of steady earnings when
-the requirement is one month of them. -/
-theorem zero_start_reaches_requirement (r : Nat) (as : List Nat)
-    (h : r ≤ (as.map half).sum) : pledgeAfter r 0 as = r := by
-  rw [fill_closed_form r as 0 (Nat.zero_le r)]; omega
-
-/-- Write fees come out of the first claim batch: what is deducted is the fee
-or the batch's payout, whichever is less, and the rest of the fee waits for
-the next batch. Nothing is created or lost, and the earner never owes more
-than the fee. -/
-def feeDeducted (fee paid : Nat) : Nat := min fee paid
-
-theorem fee_from_payout_conserves (fee paid : Nat) :
-    (paid - feeDeducted fee paid) + feeDeducted fee paid = paid ∧
-    feeDeducted fee paid + (fee - feeDeducted fee paid) = fee := by
-  unfold feeDeducted; omega
 
 /-! ## 5. Repayment at gas plus a margin (the write relayer was removed by spec §79; this models the burnBatch caller's repayment) -/
 
@@ -641,59 +556,6 @@ theorem pay_burns (l : Ledger) (p : Nat) (hp : 0 < p) (h : p ≤ l.payer) :
   have := burn_pos hp
   simp only [step]; rw [if_pos h]; simp only; omega
 
-/-! ## 8. Onboarding: trial credits and budgets -/
-
-inductive Funding | paid | credit
-
-/-- A credit-funded call pays nobody: no contributor, site, platform, holder or
-burn. -/
-def contribPaid : Funding → Nat → Nat
-  | .paid, p => contribShare p
-  | .credit, _ => 0
-
-def sitePaid : Funding → Nat → Nat
-  | .paid, p => siteShare p
-  | .credit, _ => 0
-
-def platformPaid : Funding → Nat → Nat
-  | .paid, p => platformShare p
-  | .credit, _ => 0
-
-def holderPaid : Funding → Nat → Nat
-  | .paid, p => holderShare p
-  | .credit, _ => 0
-
-def burnPaid : Funding → Nat → Nat
-  | .paid, p => burnShare p
-  | .credit, _ => 0
-
-def totalPaid (f : Funding) (p : Nat) : Nat :=
-  contribPaid f p + sitePaid f p + platformPaid f p + holderPaid f p + burnPaid f p
-
-theorem funding_conserves (p : Nat) : totalPaid .paid p = p := split_conserves p
-
-theorem credit_pays_nobody (p : Nat) : totalPaid .credit p = 0 := rfl
-
-/-- Calling routes with free credits earns nothing for anyone, whatever roles
-the caller holds, however many calls it makes. -/
-theorem credit_farming_gains_nothing (prices : List Nat) :
-    (prices.map (totalPaid .credit)).sum = 0 := by
-  induction prices with
-  | nil => rfl
-  | cons p ps ih => simp only [List.map_cons, List.sum_cons, credit_pays_nobody] at *; omega
-
-/-- Budgeted issuance (sponsored writes, bootstrap bonds, trial credits). -/
-def issue : Nat → List Nat → List Nat
-  | _, [] => []
-  | b, r :: rs => min r b :: issue (b - min r b) rs
-
-theorem issue_le_budget (b : Nat) (rs : List Nat) : (issue b rs).sum ≤ b := by
-  induction rs generalizing b with
-  | nil => simp [issue]
-  | cons r rs ih =>
-    have := ih (b - min r b)
-    simp only [issue, List.sum_cons]; omega
-
 /-! ## 9. Friction that remains -/
 
 /-- If a price is set as a count of UNB, a call's dollar cost moves with the
@@ -728,68 +590,6 @@ reputation that cannot be laundered
 
 Each rule from the whitepaper's "Governing the commons" (Draft 51), stated as
 arithmetic the contracts and the default client will run. -/
-
-/-- The right not to pay for a failed use. A payer holds it once it has signed
-at least `minLines` paid lines and its failure rate is at most `thrBps` basis
-points. Draft 51 values: 20 lines and 2500 (25%). -/
-def refundRight (minLines thrBps lines failed : Nat) : Bool :=
-  decide (minLines ≤ lines) && decide (failed * 10000 ≤ thrBps * lines)
-
-/-- What a line its payer marks failed still pays. With the right, the serving
-holders' 5% (`holderShare`, the same share a passed line pays them; spec §47.2,
-replacing §38's 10%) and nothing to the contributor or the site; without it,
-the whole fee, as if paid on fetch. -/
-def failedLinePays (right : Bool) (p : Nat) : Nat :=
-  if right then holderShare p else p
-
-/-- A failed line always pays the serving holders their 5% (rounded down, as on
-a passed line), with or without the right: failing is never free. -/
-theorem failed_line_pays_holders (right : Bool) (p : Nat) :
-    holderShare p ≤ failedLinePays right p ∧ holderShare p = p / 20 := by
-  unfold failedLinePays holderShare
-  constructor
-  · split <;> omega
-  · omega
-
-/-- A payer with no record (fewer lines than the threshold, a fresh identity
-included) pays the whole fee on every fetch, failed or not. -/
-theorem fresh_payer_pays_on_fetch (minLines thrBps lines failed p : Nat)
-    (h : lines < minLines) :
-    failedLinePays (refundRight minLines thrBps lines failed) p = p := by
-  have : decide (minLines ≤ lines) = false := by simp; omega
-  simp [failedLinePays, refundRight, this]
-
-/-- Above the threshold the payer steps back to pay-on-fetch; it is still
-served at the listed price, so the step back is graduated, never a ban. -/
-theorem over_threshold_pays_on_fetch (minLines thrBps lines failed p : Nat)
-    (h : thrBps * lines < failed * 10000) :
-    failedLinePays (refundRight minLines thrBps lines failed) p = p := by
-  have : decide (failed * 10000 ≤ thrBps * lines) = false := by simp; omega
-  simp [failedLinePays, refundRight, this]
-
-/-- Paying for more passed lines never takes the right away: a payer earns its
-way back to it by paying. -/
-theorem passed_lines_keep_right (minLines thrBps lines failed k : Nat)
-    (h : refundRight minLines thrBps lines failed = true) :
-    refundRight minLines thrBps (lines + k) failed = true := by
-  simp [refundRight] at h ⊢
-  have hm : thrBps * lines ≤ thrBps * (lines + k) := Nat.mul_le_mul_left _ (by omega)
-  omega
-
-/-- While a payer holds the right, what it avoids by marking lines failed is at
-most the threshold share of all its lines at full price: at 25%, a quarter. -/
-theorem refund_avoidance_bounded (thrBps lines failed p : Nat)
-    (h : failed * 10000 ≤ thrBps * lines) :
-    failed * (p - holderShare p) * 10000 ≤ thrBps * lines * p := by
-  have h1 : failed * (p - holderShare p) ≤ failed * p :=
-    Nat.mul_le_mul_left _ (Nat.sub_le _ _)
-  have h2 : failed * (p - holderShare p) * 10000 ≤ failed * p * 10000 :=
-    Nat.mul_le_mul_right _ h1
-  have h3 : failed * p * 10000 = failed * 10000 * p := by
-    rw [Nat.mul_assoc, Nat.mul_comm p 10000, ← Nat.mul_assoc]
-  have h4 : failed * 10000 * p ≤ thrBps * lines * p := Nat.mul_le_mul_right _ h
-  rw [h3] at h2
-  exact Nat.le_trans h2 h4
 
 /-- The default pick. Candidates are ranked on energy alone (A8, A9); stake is
 not an input, so no amount of stake changes which entry is picked. Draft 51
@@ -856,82 +656,6 @@ theorem unclaimed_domain_never_counts (r : Bool) (c : Nat) : repCounts r none c 
 theorem no_record_never_counts (cl : Option Nat) (c : Nat) : repCounts false cl c = false := by
   simp [repCounts]
 
-/-! ## 11. Bounties (spec §42, 27 October 2026; values proposed)
-
-A buyer posts a bounty of `B` in USDC's smallest unit. At payout the escrowed
-USDC is swapped through the pool, which keeps a fee of `f` basis points (400,
-4%, at launch), and the UNB bought is split 90 / 5 / 5 like a skill call
-(`authorShare`, `platformShare`, `callBurn`): builder, platform, burn. The
-rewards reserve adds a match worth `m` basis points of the bounty (proposed
-500, 5%, the burn share b). Every amount is valued in USDC's smallest unit at
-the swap's price, so UNB's price does not enter. A self-funded bounty is one
-whose funder is also the builder. -/
-
-/-- The UNB a bounty buys at payout, valued in USDC units: the bounty less the
-pool fee. -/
-def bountySwap (f B : Nat) : Nat := B * (10000 - f) / 10000
-
-/-- At the launch fee of 4% this is the pool step `afterFee` of section 9. -/
-theorem bounty_swap_at_launch (B : Nat) : bountySwap 400 B = afterFee B := by
-  simp [bountySwap, afterFee]
-
-/-- The reserve's match: worth `m` basis points of the amount it is measured on. -/
-def bountyMatch (m amount : Nat) : Nat := amount * m / 10000
-
-/-- What a self-funding builder gets back: the builder's 90% of the UNB bought,
-plus the match measured on the bounty posted. -/
-def bountyBack (f m B : Nat) : Nat := authorShare (bountySwap f B) + bountyMatch m B
-
-/-- **A self-funded bounty never profits.** With the match no larger than the
-burn (m ≤ 5%) and any pool fee up to 50%, a funder that builds its own bounty
-gets back at most what the swap kept: it loses at least the pool fee, and
-`B - bountyBack` is never negative. -/
-theorem bounty_self_funding_loses (f m B : Nat) (hf : f ≤ 5000) (hm : m ≤ 500) :
-    bountyBack f m B ≤ bountySwap f B := by
-  unfold bountyBack bountyMatch authorShare bountySwap
-  have h1 : B * m ≤ B * 500 := Nat.mul_le_mul_left _ hm
-  have h2 : B * 5000 ≤ B * (10000 - f) := Nat.mul_le_mul_left _ (by omega)
-  omega
-
-/-- What a funder gets back if it is also the platform and the pool's only
-liquidity provider, so the pool fee and the platform's 5% come back to it
-too; only the burn is lost. The match is measured on `base`. -/
-def bountyOwnerBack (f m B base : Nat) : Nat :=
-  (B - bountySwap f B) + authorShare (bountySwap f B)
-    + platformShare (bountySwap f B) + bountyMatch m base
-
-/-- Mirror of `wash_profitable`: with a match above the burn (m > 5%), that
-funder profits from any self-funded bounty of 30,000 units ($0.03) or more,
-whatever the pool fee. So m ≤ b is needed. -/
-theorem bounty_match_over_burn_profits (f m B : Nat) (hm : 500 < m) (hB : 30000 ≤ B) :
-    B < bountyOwnerBack f m B B := by
-  unfold bountyOwnerBack bountyMatch authorShare platformShare bountySwap
-  have h1 : B * 501 ≤ B * m := Nat.mul_le_mul_left _ (by omega)
-  have h2 : B * (10000 - f) ≤ B * 10000 := Nat.mul_le_mul_left _ (by omega)
-  omega
-
-/-- With the match measured on the bounty posted, m = 5% is not enough for that
-funder: at the 4% launch fee a $1 bounty (1,000,000 units) returns $1.002,
-because the match is on the dollar posted while the burn is on the UNB
-bought, and the pool fee comes back to it as liquidity provider. -/
-theorem bounty_posted_match_leaks :
-    bountyOwnerBack 400 500 1000000 1000000 = 1002000 := by decide
-
-/-- Measured on the UNB the bounty bought, a match of at most 5% never lets
-any self-funder profit, platform and liquidity provider included, at any pool
-fee: everything it can get back is at most the bounty. -/
-theorem bounty_bought_match_never_profits (f m B : Nat) (hm : m ≤ 500) :
-    bountyOwnerBack f m B (bountySwap f B) ≤ B := by
-  have hb := call_burn_at_least_twentieth (bountySwap f B)
-  have hs := call_split_conserves (bountySwap f B)
-  have hx : bountySwap f B ≤ B := by
-    unfold bountySwap
-    have : B * (10000 - f) ≤ B * 10000 := Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hmm : bountySwap f B * m ≤ bountySwap f B * 500 := Nat.mul_le_mul_left _ hm
-  unfold bountyOwnerBack bountyMatch
-  omega
-
 /-! ## 12. Bounties (spec §80, 2 November 2026; adopted by the owner)
 
 *Section 11 is history since spec §80:* there is no swap and no reserve match.
@@ -981,41 +705,6 @@ theorem bounty_shares_cover (x : Nat) :
     bountyBurn x + bountyPlatform x ≤ x * 2000 / 10000 ∧
     x * 2000 / 10000 ≤ x ∧ x * 5000 / 10000 ≤ x := by
   unfold bountyBurn bountyPlatform
-  omega
-
-/-- What a poster has done about a report when the respond window closes
-(R8.28, `bounty.respond_window`). -/
-inductive BountyAnswer where
-  | verify
-  | decline
-  | silence
-
-/-- UNB burned from a bounty stake of `x` when the respond window closes: all of
-it on silence, none on a verify or a decline. -/
-def bountyWindowBurn : BountyAnswer → Nat → Nat
-  | .silence, x => x
-  | _, _ => 0
-
-/-- **Only silence burns (spec §80 item E).** A decline is free, so a junk
-report cannot burn a poster that declines it; silence past the window burns
-the whole stake, so a poster cannot keep its UNB by staying quiet. -/
-theorem bounty_only_silence_burns (a : BountyAnswer) (x : Nat) :
-    (bountyWindowBurn a x ≠ 0 → a = .silence) ∧ bountyWindowBurn .silence x = x ∧
-    bountyWindowBurn .decline x = 0 ∧ bountyWindowBurn .verify x = 0 := by
-  cases a <;> simp [bountyWindowBurn]
-
-/-- **A failed route's stake moves on and is conserved (spec §80 item F).**
-A first release with builder part `bp` of `x`, then, after the route fails, a
-second release on the next route the poster verifies, with builder part `bq`
-of the remaining `x - bp`: the two builders' net parts, both burns, both
-platform shares and the stake left on the second route add to the bounty stake. -/
-theorem bounty_rerelease_conserves (bp bq x : Nat)
-    (h1 : bountyBurn x + bountyPlatform x ≤ bp) (h2 : bp ≤ x)
-    (h3 : bountyBurn (x - bp) + bountyPlatform (x - bp) ≤ bq) (h4 : bq ≤ x - bp) :
-    (bp - bountyBurn x - bountyPlatform x) + bountyBurn x + bountyPlatform x +
-      ((bq - bountyBurn (x - bp) - bountyPlatform (x - bp)) + bountyBurn (x - bp) +
-        bountyPlatform (x - bp)) + (x - bp - bq) = x := by
-  unfold bountyBurn bountyPlatform at *
   omega
 
 /-! ### 12a. Release by the poster's named call (spec §84, audit B-1, B-2, B-3, S-1, D-3)
@@ -1100,31 +789,6 @@ theorem bounty_one_line_one_stake (s s' : BountyStake) (sid sid' : Nat) (r r' : 
   simp only [Option.some.injEq, Prod.mk.injEq] at h2
   exact h2
 
-/-- **A declined report is never released (B-1).** Declined one by one or by
-the batch cursor, whatever line names it. -/
-theorem bounty_declined_never_released (s : BountyStake) (sid : Nat) (r : BountyReport) (l : BountyLine)
-    (fee fl : Nat) (h : r.declined = true ∨ r.idx < s.declineThrough) :
-    bountyReleasable s sid r l fee fl = false := by
-  unfold bountyReleasable bountyLive
-  rcases h with h | h
-  · simp [h]
-  · have : ¬ s.declineThrough ≤ r.idx := by omega
-    simp [this]
-
-/-- **A reopened (builder, route) is never paid again on that stake (B-2).** -/
-theorem bounty_reopened_pair_never_repaid (s : BountyStake) (sid : Nat) (r : BountyReport)
-    (l : BountyLine) (fee fl : Nat) (h : (r.builder, r.route) ∈ s.failed) :
-    bountyReleasable s sid r l fee fl = false := by
-  unfold bountyReleasable
-  simp [h]
-
-/-- **Reports filed before a reopen are void (B-2).** -/
-theorem bounty_prereopen_void (s : BountyStake) (sid : Nat) (r : BountyReport) (l : BountyLine)
-    (fee fl : Nat) (h : r.idx < s.firstLive) : bountyReleasable s sid r l fee fl = false := by
-  unfold bountyReleasable bountyLive
-  have : ¬ s.firstLive ≤ r.idx := by omega
-  simp [this]
-
 /-- **A line below the fee or the floor never counts (S-1).** With a floor of at
 least one base unit, a zero-amount line never counts, whatever the fee. -/
 theorem bounty_dust_line_never_counts (p : Bool) (amt fee fl : Nat) (h : amt < fee ∨ amt < fl) :
@@ -1139,61 +803,6 @@ theorem bounty_dust_line_never_counts (p : Bool) (amt fee fl : Nat) (h : amt < f
 theorem bounty_zero_line_never_counts (p : Bool) (fee fl : Nat) (hfl : 1 ≤ fl) :
     bountyCounts p 0 fee fl = false :=
   bounty_dust_line_never_counts p 0 fee fl (Or.inr (by omega))
-
-/-- A report the silence burn can reach: live, filed before any withdrawal
-request, and older than the respond window `w` at epoch `now`. -/
-def bountyBurnable (s : BountyStake) (now w : Nat) (r : BountyReport) : Bool :=
-  bountyLive s r && decide (r.filedAt + w ≤ now) &&
-    (match s.withdrawFrom with
-     | none => true
-     | some k => decide (r.idx < k))
-
-/-- The silence burn (R8.28) falls only if some report can reach it. -/
-def bountySilenceBurns (s : BountyStake) (now w : Nat) (rs : List BountyReport) : Bool :=
-  rs.any (bountyBurnable s now w)
-
-/-- **One batch decline answers every report (B-3).** A decline cursor past
-every filed report leaves nothing for the silence burn, however many reports
-were filed: the poster's work per window is one free call per stake. -/
-theorem bounty_batch_decline_clears (s : BountyStake) (now w : Nat) (rs : List BountyReport)
-    (h : ∀ r ∈ rs, r.idx < s.declineThrough) : bountySilenceBurns s now w rs = false := by
-  unfold bountySilenceBurns
-  rw [Bool.eq_false_iff]
-  intro hany
-  rw [List.any_eq_true] at hany
-  obtain ⟨r, hr, hb⟩ := hany
-  have hlt := h r hr
-  have : ¬ s.declineThrough ≤ r.idx := by omega
-  simp [bountyBurnable, bountyLive, this] at hb
-
-/-- **A report filed after a withdrawal request never burns the stake (B-3).** -/
-theorem bounty_late_report_never_burns (s : BountyStake) (now w k : Nat) (r : BountyReport)
-    (hk : s.withdrawFrom = some k) (hr : k ≤ r.idx) : bountyBurnable s now w r = false := by
-  unfold bountyBurnable
-  have : ¬ r.idx < k := by omega
-  simp [hk, this]
-
-/-- A builder may file a report on a stake only if it has no live one there
-(at most one live report per builder per bounty stake, B-3). -/
-def bountyMayReport (s : BountyStake) (rs : List BountyReport) (b : Nat) : Bool :=
-  !(rs.any fun r => r.builder == b && bountyLive s r)
-
-theorem bounty_one_live_report (s : BountyStake) (rs : List BountyReport) (r : BountyReport)
-    (hr : r ∈ rs) (hl : bountyLive s r = true) : bountyMayReport s rs r.builder = false := by
-  unfold bountyMayReport
-  have : rs.any (fun x => x.builder == r.builder && bountyLive s x) = true :=
-    List.any_eq_true.mpr ⟨r, hr, by simp [hl]⟩
-  simp [this]
-
-/-- **Credit becomes final (D-3, R2.18).** `correctCredit` may move an entry's
-credit only within `listing.credit_final` epochs of the first credit. -/
-def creditCorrectable (creditedAt now window : Nat) : Bool := decide (now < creditedAt + window)
-
-theorem credit_final_after_window (creditedAt now window : Nat) (h : creditedAt + window ≤ now) :
-    creditCorrectable creditedAt now window = false := by
-  unfold creditCorrectable
-  have : ¬ now < creditedAt + window := by omega
-  simp [this]
 
 end Unb
 
@@ -1217,14 +826,9 @@ open Unb in
 #print axioms Unb.wash_real_site
 #print axioms Unb.wash_never_free
 #print axioms Unb.wash_own_site_holders
-#print axioms Unb.failed_line_pays_holders
 #print axioms Unb.claims_bounded
 #print axioms Unb.circulating_never_grows
 #print axioms Unb.pay_burns
-#print axioms Unb.credit_farming_gains_nothing
-#print axioms Unb.issue_le_budget
-#print axioms Unb.capacity_monotone
-#print axioms Unb.bond_at_least_floor
 #print axioms Unb.forfeit_spares_vested
 #print axioms Unb.relayer_margin
 #print axioms Unb.revenue_below_savings
@@ -1232,27 +836,14 @@ open Unb in
 #print axioms Unb.covered_lines_paid_in_full
 #print axioms Unb.spent_forever
 #print axioms Unb.withheld_never_exceeds_claimed
-#print axioms Unb.zero_start_reaches_requirement
 #print axioms Unb.zero_start_pays_half
 #print axioms Unb.withhold_pays_at_least_half
-#print axioms Unb.refund_avoidance_bounded
-#print axioms Unb.passed_lines_keep_right
 #print axioms Unb.vest_monotone
 #print axioms Unb.vest_full_at_end
 #print axioms Unb.own_domain_never_counts
-#print axioms Unb.bounty_self_funding_loses
-#print axioms Unb.bounty_match_over_burn_profits
-#print axioms Unb.bounty_bought_match_never_profits
 #print axioms Unb.bounty_self_dealing_loses
 #print axioms Unb.bounty_self_dealing_strict
 #print axioms Unb.bounty_needs_named_call
 #print axioms Unb.bounty_unnamed_call_releases_nothing
 #print axioms Unb.bounty_one_line_one_stake
-#print axioms Unb.bounty_declined_never_released
-#print axioms Unb.bounty_reopened_pair_never_repaid
-#print axioms Unb.bounty_prereopen_void
 #print axioms Unb.bounty_dust_line_never_counts
-#print axioms Unb.bounty_batch_decline_clears
-#print axioms Unb.bounty_late_report_never_burns
-#print axioms Unb.bounty_one_live_report
-#print axioms Unb.credit_final_after_window

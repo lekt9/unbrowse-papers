@@ -13,7 +13,7 @@ Owner, 28 Oct 2026: keep the papers focused and concise, move unnecessary detail
 | `../protocol/` | Every rule and number, normative. The papers fill their numbers from it. | Morpheus's yellow paper, Ethereum's specs | – |
 | `../arxiv/` | The academic paper, trimmed to the same structure (29 Oct 2026). | – | about 20 pages |
 
-Retired and frozen in `archive/`:
+Retired and frozen, in the tag `archive-2026-11-04` (spec §92 removed `archive/` from the tree):
 - whitepaper Draft 63 (78,500 words, 136 pages);
 - economy paper Draft 50 (34,500 words, 56 pages);
 - the proposal paper of 28 October (8,900 words).

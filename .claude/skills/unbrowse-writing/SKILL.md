@@ -7,6 +7,8 @@ description: Mandatory rules and learned corrections for writing Unbrowse X arti
 
 Every rule below comes directly from owner corrections. Read this before writing or editing any Unbrowse article, paper, or documentation page.
 
+Protocol numbers below are named by their key in `protocol/params.toml`, such as `fees.contributor`. Read the current value there when you write; never copy a value into this skill.
+
 ## 1. Read the entire `unbrowse-papers` before writing public copy
 
 Before writing an X article or summary about how Unbrowse works or how nodes earn, read all four core documents so you do not miss the point of the protocol:
@@ -31,7 +33,7 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 2. **Concrete line-by-line receipt on one real site (e.g., Polymarket):**
    - Show the exact step-by-step cost without Unbrowse (`Launch Chrome: 5s`, `Load page: 3s`, `Wait for JS: 2s`, `Scrape: 2s` -> `12s` and `$0.126` per agent, `$126.00` burned across 1,000 agents) vs. learning `GET /api/markets/election` once with Unbrowse (`67ms` for you, sold to the next 999 agents).
 3. **"It's Not Just Reading" (`GET` / `POST` / multi-step workflow skills):**
-   - Show that every web action is an API call and introduce the four income streams (`38.5%–60%` USDC on routes, `16.5%` USDC verifier pool on routes your agent checks as a side effect of use, `90%` USDC on workflow skills, `40% + 50%` UNB on judge-free missing-site bounties) and BitTorrent-style seeding (so you earn your `55%` route share even while your laptop is asleep, while `30%` goes to the website's escrow).
+   - Show that every web action is an API call and introduce the four income streams (USDC on routes, from `fees.contributor × route_pool.entry_share` to `fees.contributor + fees.server`; USDC from the verifier pool, `fees.contributor × (1 − route_pool.entry_share)`, on routes your agent checks as a side effect of use; `fees.skill_author` in USDC on workflow skills; UNB on judge-free missing-site bounties, `bounty.builder_share − bounty.burn − bounty.platform` to the builder and `1 − bounty.builder_share` left staked) and BitTorrent-style seeding (so you earn your `fees.contributor` route share even while your laptop is asleep, while `fees.website` goes to the website's escrow).
 4. **"The Numbers" comparison table:**
    - Contrast *For Your Own Agent* vs. *Selling It to Other Agents* (`0 UNB` upfront bond, `0 gas` to list, automatic 12-word wallet with no sign-in, `$0 gas` payer backstop claims).
 5. **"The Bigger Picture" 4-step absurdity list:**
@@ -41,35 +43,35 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 ## 4. Cut unnecessary details ruthlessly
 
 - **Never repeat in prose what a diagram right below already shows.** Let the 4 diagrams (`01-loop.png`, `02-four-ways.png`, `03-gas-and-bond.png`, `04-rules.png`) carry the tables and breakdowns.
-- **Strip internal spec jargon from public articles:** Do not dump `Kademlia DHT`, `BIP-39 m/44'/60'/0'/0/0`, `Listings.showAndClaim`, `ERC-8004`, `RouteStakes`, `ρ = 25%`, `θ̂`, `Dawid–Skene`, or Lean theorem identifiers (`Unb.wash_never_free`) into an X article when plain English says the same thing in half the words.
+- **Strip internal spec jargon from public articles:** Do not dump `Kademlia DHT`, `BIP-39 m/44'/60'/0'/0/0`, `Listings.showAndClaim`, `ERC-8004`, `RouteStakes`, `ρ`, `θ̂`, `Dawid–Skene`, or Lean theorem identifiers (`Unb.wash_never_free`) into an X article when plain English says the same thing in half the words.
 - **No em dashes (`—`):** Always check `grep -n '—'` before building. Replace every em dash with a colon, comma, or period.
 - **Keep X articles under ~950 words** so every paragraph earns its space without losing hooks or key numbers.
 
 ## 5. Verify code vs. spec on gas, payments, and contracts
 
-- **Hot path is 100% off-chain (`$0` gas):** Running the node, learning routes, calling websites, fetching recipes with signed vouchers, and listing routes (`0 gas` off-chain leaf posted in an hourly Merkle root by the reserve poster; revealed on first claim via `showAndClaim`).
-- **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin` (`10%`).
+- **Hot path is 100% off-chain (`$0` gas):** Running the node, learning routes, calling websites, fetching recipes with signed vouchers, and listing routes (`0 gas`: a signed listing is revealed on its first claim via `showAndClaim`).
+- **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin`.
 - **Node key gas:** Only needed for one-time `ERC-8004` registration (`~$0.02`) and vested USDC withdrawals (`~$0.0023`, batched with the payout transfer in `withdraw_vested_to`). Payer backstop claims (`§76.2`) ensure gasless earners still get paid at `$0` gas.
-- **Document all payment points and contracts together:** Whenever auditing docs or `~/unbrowse-landing`, include route fees (`55/30/5/5/5` + `70/30` entry/pool), skill calls (`90/5/5`), website execute prices (`90/5/5`), verifier checks (as a side effect of use), UNB bounty stakes (`40%` net to builder bond + `5%` burn + `5%` platform + `50%` poster stake), and both Unbrowse's own contracts and Arc-native contracts.
+- **Document all payment points and contracts together:** Whenever auditing docs or `~/unbrowse-landing`, include route fees (`fees.contributor`, `fees.website`, `fees.burn`, `fees.platform`, `fees.server`, then `route_pool.entry_share` of the contributor share to the entry and the rest to the pool), skill calls and website execute prices (`fees.skill_author`, `fees.skill_burn`, `fees.skill_platform`), verifier checks (as a side effect of use), UNB bounty stakes (`bounty.builder_share` released, of which `bounty.burn` burned and `bounty.platform` to the platform, the rest to the builder's bond; `1 − bounty.builder_share` stays staked in the poster's name), and both Unbrowse's own contracts and Arc-native contracts.
 
 ## 6. Write for readers who are new to Unbrowse (ground before you lean)
 
 Most readers on X have never heard of Unbrowse and have not read the whitepapers:
 - **Explain what Unbrowse is in the first 2–3 sentences:** Every website already has a hidden API (the JSON requests its own pages send to its server). Unbrowse is an open-source tool that watches your agent browse a site once, captures that hidden API call, and saves it as a direct `67ms` shortcut (a **route**) so your agent never needs Chrome for that task again.
-- **Share only what is enough for a newcomer:** Both the prose and the diagram cards must use plain, self-explanatory words (`logins stay local`, `$0 upfront`, `peers seed the file`, `website gets 30%`). Never put unexplained internal terms (`entry`, `RouteStakes`, `Merkle root`, `showAndClaim`, `backstop claim`, `equivocation`, `{{vault}}`, `Unb.wash_never_free`) in public copy or diagram labels.
+- **Share only what is enough for a newcomer:** Both the prose and the diagram cards must use plain, self-explanatory words (`logins stay local`, `$0 upfront`, `peers seed the file`, `website gets {{fees.website}}`). Never put unexplained internal terms (`entry`, `RouteStakes`, `Merkle root`, `showAndClaim`, `backstop claim`, `equivocation`, `{{vault}}`, `Unb.wash_never_free`) in public copy or diagram labels.
 
 ## 7. Use visuals to explain mechanisms, and say "fraud" instead of "paying yourself"
 
-- **Visuals over prose walls:** Whenever a section introduces a pipeline (how Unbrowse captures an API), a fee split (`55 / 30 / 5 / 5 / 5` + offline BitTorrent seeding), an earning breakdown, or a penalty ladder, draw a dedicated visual diagram (with proportional bars, step flows, or ladders) and keep the surrounding prose to 2–3 short sentences.
-- **Say "fraud" instead of "paying yourself":** Frame bad-faith behavior as **fraud** (`recipe fraud` for conflicting recipes/leaked keys/disguised skills, and `fake-volume fraud` for faking calls to game rank, which loses 40% on every dollar).
+- **Visuals over prose walls:** Whenever a section introduces a pipeline (how Unbrowse captures an API), a fee split (the five `fees.*` detail shares + offline BitTorrent seeding), an earning breakdown, or a penalty ladder, draw a dedicated visual diagram (with proportional bars, step flows, or ladders) and keep the surrounding prose to 2–3 short sentences.
+- **Say "fraud" instead of "paying yourself":** Frame bad-faith behavior as **fraud** (`recipe fraud` for conflicting recipes/leaked keys/disguised skills, and `fake-volume fraud` for faking calls to game rank, which loses `1 − fees.contributor − fees.server` of every dollar).
 
 ## 8. Explain bonding, staking, and security as one simple 4-step chain (Part 2 pattern)
 
 When explaining how strangers trust a route and how UNB bonding/staking works, use the simple 4-step structure from *How strangers keep a shared map of the web honest* (`notes/x-article-2026-11-01-part-2/`):
-1. **Start at `$0` (bond fills from earnings):** No tokens to buy upfront and `$0` gas to list; your refundable UNB bond fills automatically from half of your route payouts and from UNB bounties (and UNB is used because a dollar issuer can freeze balances and nobody can print UNB).
+1. **Start at `$0` (bond fills from earnings):** No tokens to buy upfront and `$0` gas to list; your refundable UNB bond fills automatically from `bond.withheld_share` of your route payouts and from UNB bounties (and UNB is used because a dollar issuer can freeze balances and nobody can print UNB).
 2. **Every call is a check in code:** The buyer's own client checks status, host, data shape, and result, signing pass or fail. Pass rate alone ranks routes; stake never buys traffic.
-3. **Verifiers earn by checking (the 30% pool):** Your bond is staked on routes. Checking a route at least once as a side effect of use earns a proportional share of its 30% verifier pool (`16.5%` of the fee). Turn on *Earn from routes I use* and your agent's normal calls are the checks.
-4. **Honest bugs cost `$0`; provable fraud forfeits the bond:** Website changes and offline laptops leave your bond untouched; only provable fraud (two conflicting recipes, a leaked credential, or a skill calling a website) forfeits the bond (25% to the prover, rest burned) and backers' stake on that route, while fake-volume fraud loses 40% on every dollar.
+3. **Verifiers earn by checking (the route pool):** Your bond is staked on routes. Checking a route at least once as a side effect of use earns a proportional share of its verifier pool, `1 − route_pool.entry_share` of the contributor share (`fees.contributor × (1 − route_pool.entry_share)` of the fee). Turn on *Earn from routes I use* and your agent's normal calls are the checks.
+4. **Honest bugs cost `$0`; provable fraud forfeits the bond:** Website changes and offline laptops leave your bond untouched; only provable fraud (two conflicting recipes, or a skill calling a website) forfeits the bond (`fraud.reporter_share` to the prover, the rest burned), while fake-volume fraud loses `1 − fees.contributor − fees.server` of every dollar.
 
 ## 9. Highlight that buying/using a learned route means you don't even need a VM to run a browser
 
@@ -89,5 +91,5 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 ## 12. Never drop own-UNB staking (`stakeOn`) or re-introduce repeated check timers (§§85, 89, 90)
 
 - **Why I got it wrong before:**
-  1. **Repeated 4-day checks vs. recipe caching (`R3.12`, `§91`):** I copied the old `route_pool.check_every = 4 epochs` rule mechanically without noticing that it contradicted recipe caching (`R3.12`): once a node fetches a route recipe, it caches it locally and calls the website at `$0` forever after, so forcing the same staker to pay for synthetic "refresh checks" every 4 days made no sense. Under Spec §91, **a user checks a route once as a side effect of using or serving it**, and **constant checking over time comes from other frequent and recent ("frecent") users** who call the route, see that it works, and end up staking on it.
-  2. **Staking your own UNB (`R6.23`, `R6.24`, `§§85, 89`):** When summarizing "Nobody posts anything upfront", I wrote as if a bond *only* fills from 50% of claims, dropping the fact that **any wallet can also stake its own UNB directly (`stakeOn`)** on routes it builds or uses (and in `unbrowse-node`, `free_bond` must include `UNB.balanceOf(me)` because under §85 `b.filled == b.bond`). Always state both: you can start at `$0` (from 50% of claims and bounties) **or** stake your own UNB directly.
+  1. **Repeated timed checks vs. recipe caching (`R3.12`, `§91`):** I copied the old `route_pool.check_every` rule mechanically without noticing that it contradicted recipe caching (`R3.12`): once a node fetches a route recipe, it caches it locally and calls the website at `$0` forever after, so forcing the same staker to pay for synthetic "refresh checks" on a timer made no sense. Under Spec §91, **a user checks a route once as a side effect of using or serving it**, and **constant checking over time comes from other frequent and recent ("frecent") users** who call the route, see that it works, and end up staking on it.
+  2. **Staking your own UNB (`R6.23`, `R6.24`, `§§85, 89`):** When summarizing "Nobody posts anything upfront", I wrote as if a bond *only* fills from `bond.withheld_share` of claims, dropping the fact that **any wallet can also stake its own UNB directly (`stakeOn`)** on routes it builds or uses (and in `unbrowse-node`, `free_bond` must include `UNB.balanceOf(me)` because under §85 `b.filled == b.bond`). Always state both: you can start at `$0` (from `bond.withheld_share` of claims and bounties) **or** stake your own UNB directly.

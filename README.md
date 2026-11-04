@@ -14,36 +14,36 @@ Unbrowse turns websites into API calls for agents. Each route is learned once in
 | Keeping the map true: ranking, serving, checks, which hosts a route may call | `papers/selection.md`, *Keeping the Map True* | 16 pages, about 8 of them body |
 | Every rule and number (normative; wins over the papers) | `protocol/` (`spec/*.md`, `params.toml`, built to `protocol/build/spec.md`) | reference |
 | The academic version | `arxiv/main.tex` (`arxiv/SUBMISSION.md`) | 26 pages |
-| How to use and build on Unbrowse: install, first call, guides, the code's four parts | `docs/` (GitBook; `docs/SUMMARY.md`, start at `docs/README.md`). Product docs for builders and users, not normative | 27 short pages |
+| How to use and build on Unbrowse: install, first call, guides, the code's four parts | `docs/` in unbrowse-core, the one copy (GitBook; start at its `docs/README.md`). Product docs for builders and users, not normative | short pages |
 
 The papers explain the protocol and take their numbers from `protocol/params.toml`, so they can't drift from it. `papers/README.md` sets their rules: one concern per paper, a body of about 3.5k words, evidence in appendices.
 
 ## Why it works
 
-Each mechanism answers a stated problem, and each claim is labelled measured, modelled or proved. [`docs/concepts/design-rationale.md`](docs/concepts/design-rationale.md) has the table, and each paper ends with its own. In short:
+Each mechanism answers a stated problem, and each claim is labelled measured, modelled or proved. Each paper ends with its table. In short:
 - it works locally with no account, and signing in joins the network with USDC alone, so people get value before they touch crypto;
 - agents learn routes during their own tasks, so no crawler has to map the web first;
 - routes are named by their hash and served by anyone who paid for them, so nobody hosts the map and no seeder can swap a recipe;
 - picks follow pass rates on paid use, never stake, so money can't buy traffic;
-- failed calls are free within a cap, so trying a route costs nothing and false failures stay bounded (proved);
+- failed calls are free, so trying a route costs nothing, and each server refuses payers that fail too often against it;
 - fees are in dollars, and the 5% burn makes paying yourself lose money (proved);
 - the bond is stake on routes, starting at zero with no price, so a fake identity has no stake: it earns nothing from route pools and backs nothing;
 - stake earns only while its wallet keeps checking a route, so capital earns by doing work;
-- recipes carry placeholders, never secrets, and a leaked credential is proven in zero knowledge, so the proof doesn't leak it again, then taken down at the cost of the leaker's bond alone;
+- recipes carry placeholders, never secrets: nodes refuse to publish a recipe holding a credential, and clients take a leaked one down;
 - money rules sit in an immutable contract and picks stay in the client, so peers that don't update stay safe.
 
 ## Evidence
 
 | What | Where |
 |---|---|
-| Lean 4 proofs and Monte Carlo (447 theorems; `UnbContest.lean` proposed and not counted) | `formal/` (README inside) |
+| Lean 4 proofs and Monte Carlo (192 theorems) | `formal/` (README inside) |
 | Simulations and measurements, one folder each, README inside | `sim/` |
 | Economy calculator | `calc/` (`MODULE.md`) |
 
 ## History and working notes
 
-- **Decision log:** `notes/unb-spec.md`, numbered sections; a later section wins over an earlier one. The X article draft is `notes/x-article-2026-10-27.md` (not posted).
-- **Archive:** `archive/` holds every superseded draft and is never updated. That includes the long whitepaper (Draft 63, 136 pages), the economy paper (Draft 50), the proposal paper, their change notes (`archive/changes/`), the 26 Oct consolidation record and older simulations.
+- **Decision log:** `notes/unb-spec.md`, §1 to §92, frozen; from 93 on, one file each in `decisions/`. A later decision wins over an earlier one. The X article draft is `notes/x-article-2026-10-27.md` (not posted).
+- **Archive:** the tag `archive-2026-11-04` holds every superseded draft; `archive/` left the tree with spec §92. That includes the long whitepaper (Draft 63, 136 pages), the economy paper (Draft 50), the proposal paper, their change notes (`archive/changes/`), the 26 Oct consolidation record and older simulations.
 - **Other papers:** `paper/` (Internal APIs Drift, a separate draft) and `arxiv/internal-apis-v2/` (arXiv:2604.00694 v2).
 - **Brand:** `brand/`.
 

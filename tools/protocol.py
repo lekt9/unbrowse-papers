@@ -34,9 +34,9 @@ SPEC_DIR = os.path.join(REPO, "protocol", "spec")
 BUILD = os.path.join(REPO, "protocol", "build")
 CALC = os.path.join(REPO, "calc", "params.toml")
 FORMAL = os.path.join(REPO, "formal")
-LEAN_NS = {"Unb": "UnbEconomy.lean", "UnbLaunch": "UnbLaunch.lean", "UnbSeats": "UnbSeats.lean",
-           "UnbDesign": "UnbDesign.lean", "UnbShare": "UnbShare.lean", "UnbContest": "UnbContest.lean",
-           "UnbPool": "UnbPool.lean", "UnbVerify": "UnbVerify.lean"}
+# UnbSeats, UnbContest and UnbWitness left formal/ on 4 November 2026 (spec §92 P6); a citation of them fails.
+LEAN_NS = {"Unb": "UnbEconomy.lean", "UnbLaunch": "UnbLaunch.lean", "UnbDesign": "UnbDesign.lean",
+           "UnbShare": "UnbShare.lean", "UnbPool": "UnbPool.lean", "UnbVerify": "UnbVerify.lean"}
 STATUSES = {"constant", "launch", "proposed", "open", "client"}
 UNITS = {"UNB", "USDC", "share", "count", "epochs", "months", "hours", "minutes", "blocks", "bps", "ratio", "text"}
 PH = re.compile(r"\{\{\s*([a-z0-9_.-]+)(?::([a-z]+))?\s*\}\}")

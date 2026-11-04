@@ -13,11 +13,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Keep this job's name: main's branch protection and `promote` need the `proofs` check.
+  # Lean runs only when formal/ changed; the protocol check runs every time.
   proofs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Did formal/ change?
+        id: formal
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            changed=true   # no usable base (new branch, force push): check the proofs
+          elif git diff --quiet "$BASE" HEAD -- formal/; then
+            changed=false
+          else
+            changed=true
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "formal/ changed since $BASE: $changed"
       - name: Install Lean 4.35.0
+        if: steps.formal.outputs.changed == 'true'
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain leanprover/lean4:v4.35.0
@@ -28,6 +47,7 @@ jobs:
             echo "::error::unfinished proof (sorry/admit) in formal/"; exit 1
           fi
       - name: Proofs and Monte Carlo
+        if: steps.formal.outputs.changed == 'true'
         run: |
           sh formal/run_mc.sh | tee mc.out
           if grep -nE ': [1-9][0-9]* (mismatch|violation)' mc.out; then

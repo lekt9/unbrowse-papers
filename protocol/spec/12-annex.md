@@ -30,19 +30,16 @@ Settled by spec §68: the team line is {{allocation.team}}, locked {{vesting.loc
 
 On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, cash-outs and trading (bounties swap nothing since spec §80), and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the proposed {{pool.trade_tax}} trade tax goes to Unbrowse, which is such a share; whether it replaces R9.28's fee to liquidity providers is OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)
 
-### C.4 Onboarding at the alternative budget (retired 31 October 2026)
-
-Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. Spec §76 then removed the sponsor too (R9.17 to R9.20), so there is no onboarding to budget.
-
-### C.5 Open since the token went live (spec §70.4)
+### C.4 Open since the token went live (spec §70.4)
 
 - How UNB's genesis supply is held today against the lines of R9.3, and in which wallets; disclosed before the opening (R11.6).
 - The pilot's length (`launch.pilot_length`), and whether it runs on testnet before mainnet (R11.3).
 - The trade tax's relation to the pool fee; Unbrowse's own liquidity (`pool.own_lp`); the reserve-derived caps (spec §68.3, §68.4).
 
-### C.6 Retired: capability bounties
+### C.5 Open since spec §92
 
-Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the bounty design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.
+- What the rewards reserve does now that it posts no listing roots, or its removal (R1.9, R9.14). For steefpls.
+- Whether a later deployment adds a domain proof beside DNSSEC (R4.15).
 
 ## Annex D. Documents
 
@@ -51,8 +48,8 @@ Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a tas
 - **The whitepaper**, "On Indexing the Entire Internet's APIs for Agents" (`papers/whitepaper.md`): the case and the mechanism.
 - **The economy companion** (`papers/economy.md`): the two currencies, bounties, the bond, allocation and launch.
 - **The selection companion** (`papers/selection.md`): ranking, serving, liveness and the checks that keep the map true.
-- **Frozen history** (`archive/`): whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026.
+- **Frozen history** (git tag `archive-2026-11-04`): whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026.
 - **The arXiv paper**, "Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Paid by Use, Not Issuance" (`arxiv/main.tex`).
 - **`formal/`**: the Lean models and theorems named in this specification, and the Monte Carlo that checks them against independent contract-style references (`formal/README.md`).
 - **`sim/`**: the simulations behind the values marked as modelled, among them the launch simulation (`sim/launch-2026-10-27/`) and the rating simulation (`sim/rating-2026-10-27/`).
-- **The decision log**, `notes/unb-spec.md`, cited here as "spec §NN" until each decision becomes an Unbrowse Improvement Proposal (R0.4).
+- **The decision log**, `notes/unb-spec.md`, cited here as "spec §NN", ends at §92. Later decisions are records in `decisions/`, numbered on from `0093` (R0.4).

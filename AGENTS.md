@@ -4,7 +4,7 @@
 
 1. **Start:** `git fetch`, then cut one branch from `origin/staging` in its own worktree: `git worktree add ../unbrowse-papers-<task> -b <type>/<task>-<date> origin/staging`. Never work in the main checkout (`~/work/unbrowse-papers`): the owner keeps uncommitted work there.
 2. **One task, one worktree, one PR into `staging`.** Open the PR the day the branch starts. Don't start a second worktree for the same task, and don't stack a new task on an unmerged branch unless it can't wait. If you must stack, merge the lower PR first.
-3. **Done means merged, unless it needs steefpls's decision.** When the task is finished, it has been reviewed, and the checks pass (`sh formal/run_mc.sh`, `python3 -I tools/protocol.py check`, `python3 -I calc check`, and CI's `proofs` job), merge the PR into `staging` yourself with `gh pr merge <n> --merge`. Staging moves to main on its own when the proofs pass. An important decision waits for steefpls (see "Review: when to merge, when to ping steefpls" below).
+3. **Done means merged, unless it needs steefpls's decision.** When the task is finished, it has been reviewed, and the checks pass (`python3 -I tools/protocol.py check` and CI's `proofs` job, plus `sh formal/run_mc.sh` when you change `formal/`), merge the PR into `staging` yourself with `gh pr merge <n> --merge`. Staging moves to main on its own when the proofs pass. An important decision waits for steefpls (see "Review: when to merge, when to ping steefpls" below).
 4. **Clean up:**
    - After the merge, remove the task's worktree: `git worktree remove ../unbrowse-papers-<task>`, then `git branch -d <branch>`.
    - Fast-forward the main checkout: `git -C ~/work/unbrowse-papers pull --ff-only`. That leaves its uncommitted files alone.
@@ -32,7 +32,8 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 ## Same-pass rules
 
 - **Token numbers change only on Lewis's written word. Simulations report; they never edit a number.** (Lewis, 29 October 2026.) This covers every allocation, lock, tax, fee split, price, cap and emission rate. A value derived from a number Lewis changed is marked `open` with its old value shown, never recomputed.
-- A decision in `notes/unb-spec.md` goes, in the same PR, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator and README where they state it. Old drafts in `archive/` are frozen and are never updated. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- **A decision goes to `protocol/` and one decision record, in the same PR.** Put the rule or parameter in `protocol/` and write the record in `decisions/` (template in `decisions/README.md`). `notes/unb-spec.md` stops at §92 and is frozen. Change a paper's prose only when the decision changes the paper's argument. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- **Dated work stays as it was dated.** `sim/` runs, posted X articles, `calc/` (Draft 57 numbers) and arXiv, until the week it's submitted, are never back-edited. Old drafts left the tree on 4 November 2026; the tag `archive-2026-11-04` keeps them.
 - **Keep the papers short.** Each paper's body stays at about 3.5k words, with evidence in appendices (`papers/README.md`). A new decision replaces text rather than adding to it: if a paper grows past its budget, cut before merging.
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
@@ -45,9 +46,9 @@ The network is peer to peer. Only the contracts (bonds, claims, payouts, forfeit
 
 - **Put it in the contract if it moves money or must hold against a peer that cheats.** Mark it *(contract)*.
 - **Make a client rule one that each peer gains by following.** If a peer could skip the rule and do better, as a payer could by ignoring a stake split and calling the best route, the rule doesn't hold. Move it on chain or drop it.
-- **Assume mixed versions.** Old and modified clients keep running. The spec section says what happens while some peers still run the old rule, and the network has to stay safe in that state.
+- **Assume mixed versions.** Old and modified clients keep running. The decision record says what happens while some peers still run the old rule, and the network has to stay safe in that state.
 - **A contract change is a new deployment that peers move to by choice** (Settlement is immutable since core #94), so the move has to be worth it for them.
-- **Say which kind each rule is, and why a peer would follow it,** in the spec section that proposes it.
+- **Say which kind each rule is, and why a peer would follow it,** in the decision record that proposes it.
 
 Lewis, 31 October 2026: "need to think when and how to keep things on smart contract level when it makes sense to." The contract costs gas on every write, can't be changed once deployed, and sees only what is written to it. Use it where those costs buy something:
 
