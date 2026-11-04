@@ -73,20 +73,6 @@ def table_rows(rows: Iterable[tuple[str, str, str]], res: dict, names: list[str]
     return out
 
 
-def fresh_import(folder: str, module: str):
-    """Import sim/<folder>/<module>.py as `module`, with the folder first on sys.path, replacing any module of that
-    name a test of another folder imported (each folder has its own sim.py). For the per-folder test files."""
-    import importlib
-    import sys
-    here = os.path.join(SIM, folder)
-    for name in [n for n in sys.modules if n == module or n == "sim"]:
-        del sys.modules[name]
-    if here in sys.path:
-        sys.path.remove(here)
-    sys.path.insert(0, here)
-    return importlib.import_module(module)
-
-
 def run_copy(folder: str, script: str, timeout: int = 300) -> tuple[str, str]:
     """Run sim/<folder>/<script> in a scratch copy of the repo layout (the folder, simkit, both params.toml files and
     formal/launch_defs.json), so a test never rewrites committed outputs. Returns (stdout, path of the copied folder);

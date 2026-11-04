@@ -40,5 +40,5 @@ end in a scratch copy (`simkit.run_copy`). Tests needing numpy or scipy skip wit
   `sim/simkit.py`, never by copying a number into the script.
 - Put the folder and `sim/` on `sys.path` once (`sys.path[:0] = [HERE, os.path.dirname(HERE)]`), then import
   `simkit` for seed averaging and writing the tables and results.
-- Add a `test_<module>.py` next to the model (a small seeded run with pinned numbers; `simkit.fresh_import` to load
-  the folder's `sim.py`), and a row to the table above, in the same change.
+- Add a `test_<module>.py` next to the model (a small seeded run with pinned numbers; it imports the folder's `sim.py`
+  after dropping another folder's from `sys.modules`, as the existing tests do), and a row to the table above, in the same change.

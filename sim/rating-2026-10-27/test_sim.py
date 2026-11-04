@@ -7,6 +7,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+if simkit.have("numpy", "scipy"):
+    import sim  # noqa: E402
+
 FOLDER = "rating-2026-10-27"
 SMALL = {"days": 60, "n_routes": 150}
 
@@ -14,7 +20,7 @@ SMALL = {"days": 60, "n_routes": 150}
 @unittest.skipUnless(simkit.have("numpy", "scipy"), "numpy and scipy not installed")
 class Rating(unittest.TestCase):
     def setUp(self):
-        self.r = simkit.fresh_import(FOLDER, "sim")
+        self.r = sim
 
     def test_baseline_small_run(self):
         o = self.r.run_one(["M0"], SMALL, 0)

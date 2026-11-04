@@ -7,13 +7,19 @@ from dataclasses import replace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import simkit  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+for _name in ("sim", "run_explore"):              # every folder has its own sim.py: drop another folder's from the cache
+    sys.modules.pop(_name, None)
+import sim  # noqa: E402
+import run_explore  # noqa: E402
+
 FOLDER = "stake-share-2026-10-28"
 
 
 class Runner(unittest.TestCase):
     def test_scenarios_yield_the_table_rows(self):
-        ss = simkit.fresh_import(FOLDER, "sim")
-        runner = simkit.fresh_import(FOLDER, "run_explore")
+        ss = sim
+        runner = run_explore
         scenarios = runner.SCENARIOS
         self.assertTrue(scenarios)
         keys = {k for k, _, _ in runner.ROWS}
