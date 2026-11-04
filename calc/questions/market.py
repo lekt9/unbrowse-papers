@@ -1,7 +1,8 @@
 """E1-E9 (market Monte Carlo, 20 Oct): reproduce, then re-run under Draft 51 rules."""
 from .. import market51 as m51
 from ..headline import SPLITS
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 
 SRC = "archive/sim/market_mc.py, archive/sim/RESULTS.md"
 
@@ -76,7 +77,7 @@ def e4(P):
           ["refund.min_lines", "seats.evict_max_epochs"], "routes dead on day 30, 30% withholding, EVICT rule", "0%",
           source=SRC + " (EVICT rows = Draft 51 rule)")
 def e5(P):
-    from ..models import id_cost
+    from ..models.identity import id_cost
     re_entry = 3 * id_cost(P, "refund", True, sponsored=False)
     return Result(answer=(f"Yes in simulation: the EVICT rows of E5 (the Draft 51 rule) keep 100% of routes alive even with 30% "
                           f"withholding or a targeted 3-of-5. A withholder is out for 1, 2, 4 up to 32 epochs; an attacker re-enters "

@@ -4,8 +4,12 @@ import statistics as st
 
 from ..headline import (SPLITS, bond_attack_cost, cold_start, issuance_deadline, issuance_path, pay_swap, pledge_path,
                         price_path, seat_capture, seats_needed)
-from ..models import accumulate, buyer_cost_series, company_revenue, demand_curve, gbm_paths, id_cost, trigger_month
-from ..registry import num, pct, question, Result, table, usd
+from ..models.fees import company_revenue
+from ..models.identity import id_cost
+from ..models.paths import buyer_cost_series, demand_curve, gbm_paths, trigger_month
+from ..models.pool import accumulate
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 from ..headline import map_peak, map_routes, map_sites
 from .map import MAP_PARAMS, POINTS, fmt_month, first_month, growth_note
 
