@@ -8,8 +8,14 @@ sys.path, so a script puts its folder and sim/ on the path once, then imports th
     sys.path[:0] = [HERE, os.path.dirname(HERE)]
     import simkit
 """
+import atexit
+import importlib.util
 import json
 import os
+import shutil
+import subprocess
+import sys
+import tempfile
 import tomllib
 from collections.abc import Callable, Iterable
 
@@ -77,11 +83,6 @@ def run_copy(folder: str, script: str, timeout: int = 300) -> tuple[str, str]:
     """Run sim/<folder>/<script> in a scratch copy of the repo layout (the folder, simkit, both params.toml files and
     formal/launch_defs.json), so a test never rewrites committed outputs. Returns (stdout, path of the copied folder);
     the copy lives until the interpreter exits."""
-    import atexit
-    import shutil
-    import subprocess
-    import sys
-    import tempfile
     tmp = tempfile.mkdtemp(prefix="simcopy-")
     atexit.register(shutil.rmtree, tmp, True)
     shutil.copytree(os.path.join(SIM, folder), os.path.join(tmp, "sim", folder))
@@ -98,5 +99,4 @@ def run_copy(folder: str, script: str, timeout: int = 300) -> tuple[str, str]:
 
 def have(*modules: str) -> bool:
     """True when every named module imports (numpy / scipy for the vectorised models)."""
-    import importlib.util
     return all(importlib.util.find_spec(m) is not None for m in modules)
