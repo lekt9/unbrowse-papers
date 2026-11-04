@@ -1,19 +1,10 @@
 """serving sim.py: bait and switch on a small market and on seats, pinned (needs numpy)."""
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
 if simkit.have("numpy"):
-    import sim  # noqa: E402
-
-
-FOLDER = "serving-2026-10-28"
+    import sim
 
 
 @unittest.skipUnless(simkit.have("numpy"), "numpy not installed")
@@ -37,7 +28,3 @@ class Serving(unittest.TestCase):
         with numpy.errstate(invalid="ignore"):
             out = sv.run(p, 2)
         self.assertGreater(float(out["ok_post"]), 0.9)
-
-
-if __name__ == "__main__":
-    unittest.main()

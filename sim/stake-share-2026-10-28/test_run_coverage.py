@@ -1,19 +1,9 @@
 """stake-share run_coverage.py: every scenario runs on the model and returns every row the runner's table prints."""
-import os
-import sys
 import unittest
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim", "run_coverage"):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
-import sim  # noqa: E402
-import run_coverage  # noqa: E402
-
-FOLDER = "stake-share-2026-10-28"
+import sim
+import run_coverage
 
 
 class Runner(unittest.TestCase):
@@ -30,7 +20,3 @@ class Runner(unittest.TestCase):
             for k in keys:
                 fmt = next(f for kk, _, f in runner.ROWS if kk == k)
                 fmt.format(out[k])                       # every cell formats
-
-
-if __name__ == "__main__":
-    unittest.main()
