@@ -4181,7 +4181,7 @@ The contract in unbrowse-core was written to §80 and the audit's first fix. Tha
 
 **As rules:** R8.11's open item is removed. §80's and §84's mixed-versions notes ("no bounty contract is deployed") now describe the time before this section. To build in unbrowse-core.
 
-## 90. No repeated check timer: one check from use or serving activates stake, and ongoing checks come from frequent and recent users (owner, 2026-11-04; decided; retires `route_pool.check_every`; amends R6.27, R6.29, R6.31, R6.35)
+## 91. No repeated check timer: one check from use or serving activates stake, and ongoing checks come from frequent and recent users (owner, 2026-11-04; decided; retires `route_pool.check_every`; amends R6.27, R6.29, R6.31, R6.35)
 
 The owner, 4 November 2026: "we shouldnt need repeated checks just a check from active passive use as a side effect - update all docs and the codebase. it should just rely on other more frecent users that end up staking because it works to do constant checks".
 
@@ -4194,6 +4194,6 @@ The owner, 4 November 2026: "we shouldnt need repeated checks just a check from 
 
 **Why a peer follows it.** Checking is now a zero-overhead side effect of using or serving a route, so stakers keep 100% of their pool earnings without spending fees on synthetic refresh calls. A wallet that stakes without ever using or serving the route still earns nothing (`UnbVerify.unchecked_earns_nothing`).
 
-**Mixed versions.** `RouteStakes` and `RoutePool` on the next deployment drop the lapse buckets; peers move to it by choice. Nodes updated for §90 stop sending scheduled refresh fetches immediately, and on the current deployment their stake counts whenever their organic use or serving falls in the window.
+**Mixed versions.** `RouteStakes` and `RoutePool` on the next deployment drop the lapse buckets; peers move to it by choice. Nodes updated for §91 stop sending scheduled refresh fetches immediately, and on the current deployment their stake counts whenever their organic use or serving falls in the window.
 
 **As rules:** `route_pool.check_every` retired; R6.27, R6.29, R6.31 and R6.35 amended. `formal/UnbVerify.lean` adds `countedOnceChecked`, `unchecked_earns_nothing` and `checked_counts_after_warmup`, keeping `lapsed_earns_nothing` and the window lemmas as history.
