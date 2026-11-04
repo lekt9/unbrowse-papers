@@ -1,34 +1,36 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
-<style>
-.speed { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 18px; }
-.srow { display: grid; grid-template-columns: 165px 1fr; align-items: center; gap: 14px; margin: 8px 0; }
-.srow .lbl { font: 500 15px var(--sans); color: var(--ink); }
-.track { display: flex; align-items: center; height: 36px; }
-.bar-slow { width: 100%; height: 36px; background: var(--ink); border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 14px; font: 500 15px var(--mono); color: #fff; }
-.bar-fast { width: 10px; height: 36px; background: var(--blue); border-radius: 4px; }
-.fast-lbl { font: 500 17px var(--mono); color: var(--blue); margin-left: 12px; }
-.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.step { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; position: relative; }
-.step.net { background: var(--night); color: #fff; border-color: var(--night); }
-.step .n { display: inline-flex; width: 28px; height: 28px; border-radius: 4px; align-items: center; justify-content: center; font: 500 14px var(--mono); background: var(--wash); color: var(--blue); margin-bottom: 8px; }
-.step.net .n { background: var(--blue); color: #fff; }
-.step b { display: block; font: 500 17px/1.2 var(--display); margin-bottom: 5px; }
-.step span { display: block; font-size: 14px; line-height: 1.38; color: var(--fg2); }
-.step.net span { color: var(--fg2-d); }
-</style></head><body>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css"></head><body>
 <div class="frame">
-  <div class="kicker">What Unbrowse is · from heavy browser VMs to plain HTTP calls</div>
-  <h1>Watch the browser once.<br><span class="b">Call the API in 67 ms with no VM.</span></h1>
-  <div class="speed">
-    <div class="srow"><div class="lbl">Normal browser agent</div><div class="track"><div class="bar-slow">7.1 s · needs a full VM + Chrome to click buttons</div></div></div>
-    <div class="srow"><div class="lbl">Unbrowse API shortcut</div><div class="track"><div class="bar-fast"></div><span class="fast-lbl">67 ms · plain HTTP call (no browser VM needed)</span></div></div>
+  <div class="vp">
+    <div class="win-bar">
+      <div><span class="win-title">The walk</span><span class="win-sub">16 responses on polymarket.com</span></div>
+      <span class="win-tag">7.10 s → 67 ms</span>
+    </div>
+    <div style="background:#070B16;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:220px 1fr;align-items:center;height:28px;font:400 14px var(--mono);color:var(--mute)">
+        <span>polymarket.com</span>
+        <div style="height:8px;background:#0A0E1A;border-radius:3px;position:relative"><div style="position:absolute;left:4%;width:28%;height:100%;background:#3A4668;border-radius:3px"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:220px 1fr;align-items:center;height:28px;font:400 14px var(--mono);color:var(--mute);border-top:1px solid rgba(35,43,68,0.5)">
+        <span>gamma-api.polymarket.com</span>
+        <div style="height:8px;background:#0A0E1A;border-radius:3px;position:relative"><div style="position:absolute;left:18%;width:22%;height:100%;background:#3A4668;border-radius:3px"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:220px 1fr;align-items:center;height:28px;font:400 14px var(--mono);color:var(--paper);border-top:1px solid rgba(35,43,68,0.5)">
+        <span>clob.polymarket.com</span>
+        <div style="height:8px;background:#0A0E1A;border-radius:3px;position:relative"><div style="position:absolute;left:26%;width:34%;height:100%;background:#1F5EFF;border-radius:3px"></div></div>
+      </div>
+    </div>
+    <div style="background:#070B16;border:1px solid var(--line);border-radius:8px;padding:16px 20px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span style="font:500 16px var(--display);color:var(--paper)">Kept as a route</span>
+        <span style="font:400 14px var(--mono);color:var(--mute)">logins stay in local keychain</span>
+      </div>
+      <div style="display:inline-flex;align-items:center;gap:12px;padding:10px 16px;border-radius:7px;background:#0A0E1A;border:2px solid var(--accent);font:500 16px var(--mono);color:var(--paper);margin-bottom:8px">
+        <span style="background:var(--accent);color:#FFF;padding:2px 8px;border-radius:4px;font-size:14px">GET</span>
+        <span>clob.polymarket.com/markets?tag=politics</span>
+        <span style="color:var(--field);margin-left:14px">67 ms</span>
+      </div>
+      <div style="font-size:14px;color:var(--mute)">1 step. Called from now on as plain HTTP with no browser VM.</div>
+    </div>
   </div>
-  <div class="flow">
-    <div class="step"><div class="n">1</div><b>Browse once</b><span>One agent visits a website in a browser.</span></div>
-    <div class="step"><div class="n">2</div><b>Capture API</b><span>Unbrowse records the hidden JSON request underneath.</span></div>
-    <div class="step"><div class="n">3</div><b>Drop the VM</b><span>Every call after is a 67 ms HTTP request.</span></div>
-    <div class="step net"><div class="n">4</div><b>Sell shortcut</b><span>Other agents buy your route so they need no browser VM.</span></div>
-  </div>
-  <div class="foot with-brand">Median cached route (67 ms) vs browser agent (7.1 s). Uncached routes average 950 ms vs 3,404 ms across 94 domains.</div>
-  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+  <div class="caption"><span>First time, it walks the page.</span><span class="b">Every time after: 67 ms.</span></div>
 </div></body></html>

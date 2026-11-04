@@ -45,6 +45,14 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     transform-origin: 50% 50%;
   }
+  #viewport-dim {
+    position: absolute;
+    inset: 0;
+    background: #04060E;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 12;
+  }
   #viewport-border {
     position: absolute;
     inset: 0;
@@ -62,40 +70,6 @@
     transform-origin: 0 0;
     will-change: transform;
   }
-  .app-shell {
-    position: absolute;
-    left: 200px;
-    top: 100px;
-    width: 2000px;
-    height: 1120px;
-    background: #060913;
-    border: 1px solid #232B44;
-    border-radius: 16px;
-    overflow: hidden;
-  }
-  .app-top {
-    height: 64px;
-    background: #0A0E1A;
-    border-bottom: 1px solid #232B44;
-    display: flex;
-    align-items: center;
-    padding: 0 28px;
-    gap: 28px;
-  }
-  .dots { display: flex; gap: 9px; }
-  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #232B44; display: block; }
-  .tabs { display: flex; gap: 8px; font: 500 20px 'Funnel Display Variable', sans-serif; }
-  .tab { padding: 8px 18px; border-radius: 8px; color: #8A90A2; }
-  .tab.on { background: #11182E; color: #F4F6FB; }
-  .node-pill {
-    margin-left: auto;
-    font: 500 19px 'Geist Mono Variable', monospace;
-    padding: 8px 16px;
-    border-radius: 8px;
-    background: #0E1528;
-    border: 1px solid #232B44;
-    color: #7AA2FF;
-  }
   #clock {
     position: absolute;
     right: 40px;
@@ -110,6 +84,18 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
+  }
+  #hero-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font: 500 230px/1 'Funnel Display Variable', sans-serif;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+    z-index: 25;
+    pointer-events: none;
+    display: none;
   }
   #copy-zone {
     position: absolute;
@@ -148,9 +134,11 @@
 <div id="stage">
   <div id="viewport">
     <div id="cam-world"></div>
+    <div id="viewport-dim"></div>
     <div id="clock"><span id="clock-val">0.0 s</span><span id="clock-sub" style="font-size:21px;color:#8A90A2"></span></div>
     <div id="viewport-border"></div>
   </div>
+  <div id="hero-num">67 ms</div>
   <div id="copy-zone"></div>
   <div id="end-card"></div>
 </div>
@@ -180,6 +168,7 @@ const E = {
   smooth: cubicBezier(0.65, 0, 0.35, 1),
   cam: cubicBezier(0.48, 0.1, 0, 0.9),
   contact: cubicBezier(0.55, 0, 0.9, 0.55),
+  type: cubicBezier(0.5, 1, 0.89, 1),
   linear: t => t
 };
 
@@ -214,17 +203,17 @@ function renderChain(f, frags) {
   let html = '';
   for (let j = 0; j < frags.length; j++) {
     const frag = frags[j];
-    if (f < frag.in || f > frag.out + 16) continue;
+    if (f < frag.in || f > frag.out + 14) continue;
     const words = frag.text.split(' ');
-    const settleF = frag.in + (words.length - 1) * 4 + 14;
-    const relax = frag.holdAccent ? 0 : prog(f, settleF, settleF + 20, E.smooth);
+    const settleF = frag.in + (words.length - 1) * 4 + 12;
+    const relax = frag.holdAccent ? 0 : prog(f, settleF, settleF + 18, E.smooth);
     const color = mixHex('#1F5EFF', '#F4F6FB', relax);
-    const fadeOut = prog(f, frag.out, frag.out + 14, E.smooth);
-    const liftOut = prog(f, frag.out, frag.out + 14, E.exit) * 0.14;
+    const fadeOut = prog(f, frag.out, frag.out + 12, E.smooth);
+    const liftOut = prog(f, frag.out, frag.out + 12, E.exit) * 0.14;
     let wHtml = '';
     for (let i = 0; i < words.length; i++) {
       const s = frag.in + i * 4;
-      const e = s + 14;
+      const e = s + 12;
       const p = prog(f, s, e, E.outSoft);
       const y = (1 - p) * 0.22 - liftOut;
       const op = p * (1 - fadeOut);
@@ -235,217 +224,190 @@ function renderChain(f, frags) {
   zone.innerHTML = html;
 }
 
-function buildAct1World(f) {
-  const rows = [
-    ['GET', 'polymarket.com/', '200', 'text/html', '1,840 ms', false],
-    ['GET', 'polymarket.com/_next/app.js', '200', 'application/js', '620 ms', false],
-    ['POST', 'telemetry.polymarket.com/v1', '204', 'json', '190 ms', false],
-    ['GET', 'api.polymarket.com/markets', '200', 'application/json · 42 fields', '67 ms', true],
+// ACT 1 (0..55): Terminal command types in with caret-following camera push (oh-cursor-search-push)
+const CMD_STR = 'unbrowse do "check Polymarket election odds" --url "https://polymarket.com"';
+function buildAct1Terminal(f) {
+  const n = Math.floor(prog(f, 2, 42, E.type) * CMD_STR.length);
+  const typed = CMD_STR.slice(0, n);
+  const flash = f >= 46 && f <= 52 ? '#1F5EFF' : '#7AA2FF';
+  return `
+    <div style="position:absolute;left:80px;top:90px;font:400 38px/1.6 'Geist Mono Variable',monospace;color:#F4F6FB;white-space:pre">
+      <div><span style="color:#8A90A2">❯ </span><span>${typed}</span><span style="display:inline-block;width:18px;height:40px;background:${flash};vertical-align:-6px;margin-left:2px"></span></div>
+    </div>
+  `;
+}
+
+// ACT 2 (55..135): The Live walk screen (horizontal host timeline lanes + Kept as a route card + RouteMark)
+function buildAct2Walk(f) {
+  const lf = f - 55;
+  const hosts = [
+    ['polymarket.com', [0.05, 0.28], [0.32, 0.44], false],
+    ['telemetry.polymarket.com', [0.14, 0.22], [0.46, 0.54], false],
+    ['gamma-api.polymarket.com', [0.20, 0.38], [0.52, 0.62], false],
+    ['clob.polymarket.com', [0.26, 0.52], [], true]
   ];
-  const keptP = prog(f, 22, 42, E.out);
-  const draw = prog(f, 40, 62, E.inOut);
+  const keptP = prog(lf, 24, 40, E.out);
+  const draw = prog(lf, 38, 58, E.inOut);
+  const walkProg = clamp(lf / 35);
   return `
-    <div class="app-shell">
-      <div class="app-top">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div class="tabs"><div class="tab on">Live</div><div class="tab">Calls</div><div class="tab">My routes</div><div class="tab">Bond</div></div>
-        <div class="node-pill">127.0.0.1:7788 · local walk</div>
+    <div style="position:absolute;left:180px;top:80px;width:2040px;height:1180px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 44px;font-family:'Funnel Display Variable',sans-serif">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid #232B44;margin-bottom:26px">
+        <div>
+          <span style="font-size:24px;font-weight:500;color:#F4F6FB">The walk</span>
+          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:16px">16 responses on polymarket.com</span>
+        </div>
+        <span style="font:500 18px 'Geist Mono Variable',monospace;color:#7AA2FF">● Walking</span>
       </div>
-      <div style="display:grid;grid-template-columns:680px 1fr;height:1056px">
-        <div style="border-right:1px solid #232B44;padding:36px;background:#070B16">
-          <div style="font:500 18px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:16px">BROWSER WALK · ONCE</div>
-          <div style="height:44px;border-radius:8px;background:#0D1324;border:1px solid #232B44;display:flex;align-items:center;padding:0 16px;font:400 19px 'Geist Mono Variable',monospace;color:#F4F6FB;margin-bottom:24px">https://polymarket.com/markets</div>
-          <div style="border:1px solid #232B44;border-radius:12px;padding:24px;background:#0A0E1A">
-            <div style="font:500 26px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:18px">US Election Odds</div>
-            <div style="height:90px;border-radius:8px;background:#10172A;margin-bottom:14px;padding:18px;display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:22px;color:#8A90A2">Market contract volume</span>
-              <span style="font:500 28px 'Geist Mono Variable',monospace;color:#7AA2FF">$412.8M</span>
+      <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:26px 32px;margin-bottom:26px">
+        <div style="font-size:20px;color:#8A90A2;margin-bottom:20px">Agent wants to check Polymarket election odds</div>
+        ${hosts.map((h) => {
+          const isWin = h[3];
+          return `<div style="display:grid;grid-template-columns:340px 1fr;align-items:center;height:44px;border-top:1px solid rgba(35,43,68,0.5)">
+            <span style="font:400 19px 'Geist Mono Variable',monospace;color:${isWin ? '#F4F6FB' : '#8A90A2'}">${h[0]}</span>
+            <div style="position:relative;height:14px;background:#070B16;border-radius:4px">
+              ${h[1].length ? `<div style="position:absolute;left:${h[1][0]*100}%;width:${Math.max(0, (Math.min(walkProg, h[1][1]) - h[1][0])*100)}%;height:100%;border-radius:4px;background:${isWin ? '#1F5EFF' : '#3A4668'}"></div>` : ''}
+              ${h[2].length && walkProg > h[2][0] ? `<div style="position:absolute;left:${h[2][0]*100}%;width:${Math.max(0, (Math.min(walkProg, h[2][1]) - h[2][0])*100)}%;height:100%;border-radius:4px;background:#3A4668"></div>` : ''}
             </div>
-            <div style="height:90px;border-radius:8px;background:#10172A;padding:18px;display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:22px;color:#8A90A2">Response source</span>
-              <span style="font:500 22px 'Geist Mono Variable',monospace;color:#F4F6FB">api.polymarket.com</span>
-            </div>
-          </div>
+          </div>`;
+        }).join('')}
+        <div style="margin-top:18px;font:400 17px 'Geist Mono Variable',monospace;color:#8A90A2;display:flex;gap:24px">
+          <span><b style="color:#1F5EFF">●</b> 3 with data</span>
+          <span>● 1 page</span>
+          <span>● 9 assets</span>
+          <span>● 3 pings</span>
         </div>
-        <div style="padding:36px 44px">
-          <div style="font:500 18px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:18px">CAPTURED REQUESTS</div>
-          ${rows.map((r, idx) => {
-            const rp = prog(f, 4 + idx * 5, 16 + idx * 5, E.out);
-            const isWin = r[5];
-            return `<div style="opacity:${rp};transform:translateY(${(1-rp)*16}px);display:flex;align-items:center;gap:18px;padding:18px 22px;border-radius:10px;margin-bottom:12px;background:${isWin ? '#0E1938' : '#0A0E1A'};border:1px solid ${isWin ? '#1F5EFF' : '#232B44'};font:500 21px 'Geist Mono Variable',monospace">
-              <span style="color:${isWin ? '#7AA2FF' : '#8A90A2'};width:64px">${r[0]}</span>
-              <span style="color:#F4F6FB;flex:1">${r[1]}</span>
-              <span style="color:#8A90A2;font-size:18px">${r[3]}</span>
-              <span style="color:${isWin ? '#7AA2FF' : '#8A90A2'}">${r[4]}</span>
-            </div>`;
-          }).join('')}
-          <div style="margin-top:36px;opacity:${keptP};transform:translateY(${(1-keptP)*20}px);border-radius:14px;background:#0A0E1A;border:1px solid #232B44;padding:28px 32px">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
-              <span style="font:500 20px 'Funnel Display Variable',sans-serif;color:#7AA2FF">Kept as a route · no browser VM needed</span>
-              <span style="font:500 18px 'Geist Mono Variable',monospace;color:#8A90A2">logins stay in local keychain</span>
-            </div>
-            <div style="position:relative;display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-radius:10px;background:#0E162B;font:500 24px 'Geist Mono Variable',monospace">
-              <span><span style="color:#7AA2FF">GET</span>  api.polymarket.com/markets</span>
-              <span style="color:#7AA2FF">67 ms</span>
-              <svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible;pointer-events:none">
-                <rect x="0" y="0" width="100%" height="100%" rx="10" fill="none" stroke="#1F5EFF" stroke-width="3.5" pathLength="1" stroke-dasharray="${draw.toFixed(3)} 1" />
-              </svg>
-            </div>
-          </div>
+      </div>
+
+      <div style="opacity:${keptP};transform:translateY(${(1-keptP)*18}px);background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:28px 32px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span style="font-size:22px;font-weight:500;color:#F4F6FB">Kept as a route</span>
+          <span style="font:400 18px 'Geist Mono Variable',monospace;color:#8A90A2">picked by the walk · logins stay in local keychain</span>
         </div>
+        <div style="position:relative;display:inline-flex;align-items:center;gap:16px;padding:16px 22px;border-radius:8px;background:#070B16;font:500 22px 'Geist Mono Variable',monospace;color:#F4F6FB;margin-bottom:16px">
+          <span style="background:#1F5EFF;color:#FFF;padding:4px 10px;border-radius:5px;font-size:18px">GET</span>
+          <span>clob.polymarket.com/markets?tag=politics&amp;active=true</span>
+          <svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible;pointer-events:none">
+            <rect x="-4" y="-4" width="calc(100% + 8px)" height="calc(100% + 8px)" rx="10" fill="none" stroke="#1F5EFF" stroke-width="3.5" pathLength="1" stroke-dasharray="${draw.toFixed(3)} 1" />
+          </svg>
+        </div>
+        <div style="font-size:19px;color:#8A90A2">1 step, the caller fills tag. Called from now on with no browser VM.</div>
       </div>
     </div>
   `;
 }
 
-function buildAct2World(f) {
-  const lf = f - 85;
-  const callers = [
-    ['agent-01', 'called via peer seeder', '67 ms', 'no browser VM', '+$0.01 USDC'],
-    ['agent-02', 'called via peer seeder', '64 ms', 'no browser VM', '+$0.01 USDC'],
-    ['agent-03', 'called via peer seeder', '69 ms', 'no browser VM', '+$0.01 USDC'],
-    ['agent-04', 'called via peer seeder', '66 ms', 'no browser VM', '+$0.01 USDC'],
-    ['agent-05', 'called via peer seeder', '67 ms', 'no browser VM', '+$0.01 USDC'],
-    ['agent-999', 'called via peer seeder', '65 ms', 'no browser VM', '+$9.99 USDC'],
+// ACT 3 (135..205): Terminal JSON result + giant 67 ms hero number spawn (ui-anchor-point-spawn)
+function buildAct3Call() {
+  return `
+    <div style="position:absolute;left:120px;top:90px;font:400 30px/1.55 'Geist Mono Variable',monospace;color:#F4F6FB;white-space:pre">
+<span style="color:#8A90A2">❯ </span>unbrowse do "check Polymarket election odds" --url "https://polymarket.com"
+{
+  <span style="color:#8A90A2">"how":</span> <span style="color:#7AA2FF">"called"</span>,
+  <span style="color:#8A90A2">"ms":</span> <span style="color:#1F5EFF">67</span>,
+  <span style="color:#8A90A2">"vm":</span> <span style="color:#7AA2FF">"none (direct HTTP)"</span>,
+  <span style="color:#8A90A2">"route":</span> <span style="color:#F4F6FB">"GET clob.polymarket.com/markets"</span>,
+  <span style="color:#8A90A2">"markets":</span> [
+    <span style="color:#7AA2FF">"US Presidential Election Winner · $412.8M"</span>,
+    <span style="color:#7AA2FF">"Senate Control · $89.4M"</span>,
+    <span style="color:#7AA2FF">"Popular Vote Margin · $64.1M"</span>
+  ]
+}
+<span style="color:#7AA2FF">⚡ 0.067 s</span>
+    </div>
+  `;
+}
+
+// ACT 4 (205..305): Blueprint Node City (205..250) -> Routes Ledger & Bond table (250..305)
+function buildAct4CityAndRoutes(f) {
+  const lf = f - 205;
+  // Left side (x: 100..1900): This node's city (blueprint buildings with doors)
+  // Right side (x: 2050..3850): Routes & Bond ledger table (camera pans right at lf=38)
+  const buildings = [
+    { name: 'polymarket.com', w: 220, h: 360, cols: 4, rows: 7, lit: [0,1,2,3,5,8,12], active: true },
+    { name: 'airbnb.com', w: 260, h: 420, cols: 5, rows: 8, lit: [1,4,7,11,15], active: false },
+    { name: 'news.ycombinator.com', w: 200, h: 310, cols: 4, rows: 6, lit: [0,2,6], active: false },
+    { name: 'github.com', w: 290, h: 460, cols: 6, rows: 9, lit: [0,1,3,4,7,10,14,19], active: false },
+    { name: 'crates.io', w: 190, h: 290, cols: 3, rows: 5, lit: [0,3,5], active: false },
+    { name: 'arxiv.org', w: 230, h: 380, cols: 4, rows: 7, lit: [1,2,8,11], active: false },
+    { name: 'reddit.com', w: 250, h: 400, cols: 5, rows: 8, lit: [0,4,9,12], active: false },
   ];
-  const count = Math.min(999, Math.floor(prog(lf, 10, 68, E.out) * 999));
-  return `
-    <div class="app-shell">
-      <div class="app-top">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div class="tabs"><div class="tab">Live</div><div class="tab on">Calls</div><div class="tab">My routes</div><div class="tab">Bond</div></div>
-        <div class="node-pill" style="color:#F4F6FB;border-color:#1F5EFF;background:#101E42">Your node: sleeping · peers seeding</div>
-      </div>
-      <div style="padding:44px 56px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
-          <div style="padding:18px 24px;border-radius:10px;background:#0E162B;border:2px solid #1F5EFF;font:500 24px 'Geist Mono Variable',monospace;width:690px;display:flex;justify-content:space-between">
-            <span><span style="color:#7AA2FF">GET</span>  api.polymarket.com/markets</span>
-            <span style="color:#7AA2FF">67 ms</span>
-          </div>
-          <div style="text-align:right">
-            <div style="font:500 54px/1 'Funnel Display Variable',sans-serif;color:#F4F6FB">${count} agents called</div>
-            <div style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF;margin-top:6px">0 browser VMs booted · $126 compute saved</div>
-          </div>
-        </div>
-        <div style="border-top:1px solid #232B44;padding-top:20px">
-          ${callers.map((c, i) => {
-            const cp = prog(lf, 8 + i * 7, 22 + i * 7, E.out);
-            return `<div style="opacity:${cp};transform:translateY(${(1-cp)*14}px);display:grid;grid-template-columns:220px 1fr 160px 240px 180px;align-items:center;padding:18px 22px;border-radius:10px;margin-bottom:10px;background:#0A0E1A;border:1px solid #232B44;font:500 21px 'Geist Mono Variable',monospace">
-              <span style="color:#F4F6FB">${c[0]}</span>
-              <span style="color:#8A90A2">${c[1]}</span>
-              <span style="color:#7AA2FF">${c[2]}</span>
-              <span style="color:#F4F6FB">${c[3]}</span>
-              <span style="color:#7AA2FF;text-align:right">${c[4]}</span>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-    </div>
-  `;
-}
 
-function buildAct3World(f) {
-  const lf = f - 165;
-  const barP = prog(lf, 6, 36, E.out);
-  const earned = (barP * 5.50).toFixed(2);
-  const site = (barP * 3.00).toFixed(2);
-  return `
-    <div class="app-shell">
-      <div class="app-top">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div class="tabs"><div class="tab">Live</div><div class="tab">Calls</div><div class="tab on">My routes</div><div class="tab">Bond</div></div>
-        <div class="node-pill">Settled in dollars (USDC)</div>
-      </div>
-      <div style="padding:52px 64px">
-        <div style="font:500 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:10px">ROUTE PAYOUT SPLIT · PER $10.00 OF CALLS</div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:34px">
-          <div style="font:500 46px 'Funnel Display Variable',sans-serif;color:#F4F6FB">GET api.polymarket.com/markets</div>
-          <div style="font:500 52px 'Geist Mono Variable',monospace;color:#7AA2FF">+$${earned} USDC</div>
-        </div>
-        <div style="display:flex;gap:8px;height:130px;margin-bottom:32px">
-          <div style="flex:${55 * barP + 0.01};background:#1F5EFF;border-radius:10px;padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between">
-            <span style="font:500 44px/1 'Funnel Display Variable',sans-serif;color:#FFF">55%</span>
-            <span style="font:500 19px 'Geist Mono Variable',monospace;color:#F4F6FB">Route (70% you · 30% verifiers)</span>
-          </div>
-          <div style="flex:${30 * barP + 0.01};background:#141C33;border:1px solid #232B44;border-radius:10px;padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between">
-            <span style="font:500 44px/1 'Funnel Display Variable',sans-serif;color:#F4F6FB">30%</span>
-            <span style="font:500 19px 'Geist Mono Variable',monospace;color:#7AA2FF">Website ($${site} to polymarket.com)</span>
-          </div>
-          <div style="flex:${5 * barP + 0.01};background:#0E1528;border:1px solid #232B44;border-radius:10px;padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
-            <span style="font:500 26px/1 'Funnel Display Variable',sans-serif;color:#7AA2FF">5%</span>
-            <span style="font:500 15px 'Geist Mono Variable',monospace;color:#8A90A2">Seeder</span>
-          </div>
-          <div style="flex:${5 * barP + 0.01};background:#0E1528;border:1px solid #232B44;border-radius:10px;padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
-            <span style="font:500 26px/1 'Funnel Display Variable',sans-serif;color:#F4F6FB">5%</span>
-            <span style="font:500 15px 'Geist Mono Variable',monospace;color:#8A90A2">Burn</span>
-          </div>
-          <div style="flex:${5 * barP + 0.01};background:#0E1528;border:1px solid #232B44;border-radius:10px;padding:16px 12px;display:flex;flex-direction:column;justify-content:space-between;align-items:center">
-            <span style="font:500 26px/1 'Funnel Display Variable',sans-serif;color:#8A90A2">5%</span>
-            <span style="font:500 15px 'Geist Mono Variable',monospace;color:#8A90A2">Code</span>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:18px">
-          <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:22px 26px">
-            <div style="font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:6px">WHILE LAPTOP SLEEPS</div>
-            <div style="font:500 25px 'Funnel Display Variable',sans-serif;color:#F4F6FB">Peers seed for 5% · you keep 55%</div>
-          </div>
-          <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:22px 26px">
-            <div style="font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:6px">MULTI-STEP WORKFLOWS</div>
-            <div style="font:500 25px 'Funnel Display Variable',sans-serif;color:#7AA2FF">90% to skill author in USDC</div>
-          </div>
-          <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:12px;padding:22px 26px">
-            <div style="font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:6px">UNMAPPED SITES</div>
-            <div style="font:500 25px 'Funnel Display Variable',sans-serif;color:#F4F6FB">40% + 50% UNB bounty stakes</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
+  let bx = 140;
+  const bHtml = buildings.map((b) => {
+    const x = bx;
+    bx += b.w + 28;
+    let doors = '';
+    for (let r = 0; r < b.rows; r++) {
+      for (let c = 0; c < b.cols; c++) {
+        const idx = r * b.cols + c;
+        const isLit = b.lit.includes(idx);
+        const isHero = b.active && idx === 0;
+        const fill = isHero ? '#1F5EFF' : isLit ? 'rgba(31,94,255,0.35)' : 'transparent';
+        const stroke = isHero ? '#7AA2FF' : '#2E4272';
+        doors += `<rect x="${22 + c * 42}" y="${36 + r * 44}" width="24" height="30" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${isHero ? 2.5 : 1.5}"/>`;
+      }
+    }
+    return `
+      <g transform="translate(${x}, ${620 - b.h})">
+        <rect x="0" y="0" width="${b.w}" height="${b.h}" fill="#081024" stroke="${b.active ? '#1F5EFF' : '#2E4272'}" stroke-width="${b.active ? 2.5 : 1.5}"/>
+        ${doors}
+        <text x="${b.w/2}" y="${b.h + 32}" fill="${b.active ? '#F4F6FB' : '#8A90A2'}" font-family="Geist Mono Variable" font-size="18" text-anchor="middle">${b.name}</text>
+      </g>
+    `;
+  }).join('');
 
-function buildAct4World(f) {
-  const lf = f - 240;
-  const bondP = prog(lf, 4, 34, E.out);
-  const unb = Math.round(bondP * 710);
   return `
-    <div class="app-shell">
-      <div class="app-top">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <div class="tabs"><div class="tab">Live</div><div class="tab">Calls</div><div class="tab">My routes</div><div class="tab on">Bond</div></div>
-        <div class="node-pill">$0 upfront · $0 gas to list</div>
+    <!-- City of routes panel (x: 100) -->
+    <div style="position:absolute;left:100px;top:80px;width:1840px;height:820px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:34px 44px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="font-size:26px;font-weight:500;color:#F4F6FB">This node's city</span>
+          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:16px">192 routes · peers seed while your laptop sleeps</span>
+        </div>
+        <span style="font:500 20px 'Geist Mono Variable',monospace;color:#7AA2FF">999 calls · 0 browser VMs</span>
       </div>
-      <div style="padding:52px 64px;display:grid;grid-template-columns:1fr 1fr;gap:32px">
-        <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:14px;padding:34px">
-          <div style="font:500 18px 'Geist Mono Variable',monospace;color:#7AA2FF;margin-bottom:10px">REFUNDABLE BOND · EARNED FROM $0</div>
-          <div style="font:500 64px/1 'Geist Mono Variable',monospace;color:#F4F6FB;margin-bottom:14px">${unb} UNB</div>
-          <div style="font:400 22px 'Funnel Display Variable',sans-serif;color:#8A90A2;margin-bottom:26px">Started at 0 UNB · filled automatically from 50% of your route payouts</div>
-          <div style="height:18px;border-radius:6px;background:#10172A;overflow:hidden;margin-bottom:28px">
-            <div style="width:${bondP * 100}%;height:100%;background:#1F5EFF"></div>
-          </div>
-          <div style="border-top:1px solid #232B44;padding-top:20px;display:flex;justify-content:space-between;font:500 20px 'Geist Mono Variable',monospace">
-            <span style="color:#8A90A2">Verifier pool (check every 4d)</span>
-            <span style="color:#7AA2FF">30% of route fees</span>
-          </div>
+      <svg width="1750" height="680" style="overflow:visible">
+        <line x1="0" y1="620" x2="1750" y2="620" stroke="#2E4272" stroke-width="2"/>
+        ${bHtml}
+      </svg>
+    </div>
+
+    <!-- Routes & Bond table panel (below at y: 960, camera pans down to it) -->
+    <div style="position:absolute;left:100px;top:960px;width:1840px;height:760px;background:#070B16;border:1px solid #232B44;border-radius:14px;padding:42px 52px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px">
+        <div>
+          <span style="font-size:32px;font-weight:500;color:#F4F6FB">My routes</span>
+          <span style="font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2;margin-left:18px">55% to route · 30% to website · bond starts at 0 UNB</span>
         </div>
-        <div style="background:#0A0E1A;border:1px solid #232B44;border-radius:14px;padding:34px">
-          <div style="font:500 18px 'Geist Mono Variable',monospace;color:#8A90A2;margin-bottom:18px">SECURITY · CODE CHECKS VS FRAUD</div>
-          <div style="padding:18px 20px;border-radius:10px;background:#0E162B;border:1px solid #1F5EFF;margin-bottom:14px;display:flex;justify-content:space-between;font:500 20px 'Geist Mono Variable',monospace">
-            <span style="color:#F4F6FB">Every call checked in code</span>
-            <span style="color:#7AA2FF">PASS ranks #1</span>
-          </div>
-          <div style="padding:18px 20px;border-radius:10px;background:#0E1528;border:1px solid #232B44;margin-bottom:14px;display:flex;justify-content:space-between;font:500 20px 'Geist Mono Variable',monospace">
-            <span style="color:#F4F6FB">Site changes or laptop sleeps</span>
-            <span style="color:#7AA2FF">0 UNB lost</span>
-          </div>
-          <div style="padding:18px 20px;border-radius:10px;background:#0E1528;border:1px solid #232B44;margin-bottom:14px;display:flex;justify-content:space-between;font:500 20px 'Geist Mono Variable',monospace">
-            <span style="color:#8A90A2">Provable fraud (conflicting files)</span>
-            <span style="color:#F4F6FB">Bond burned</span>
-          </div>
-          <div style="padding:18px 20px;border-radius:10px;background:#0E1528;border:1px solid #232B44;display:flex;justify-content:space-between;font:500 20px 'Geist Mono Variable',monospace">
-            <span style="color:#8A90A2">Fake-volume fraud</span>
-            <span style="color:#F4F6FB">−40% per $1</span>
-          </div>
+        <span style="font:500 32px 'Geist Mono Variable',monospace;color:#7AA2FF">+$5.50 USDC · 710 UNB bonded</span>
+      </div>
+      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;padding:14px 20px;border-bottom:1px solid #232B44;font:500 17px 'Geist Mono Variable',monospace;color:#8A90A2">
+        <span>Route</span><span>Calls</span><span>Passed</span><span>Your share</span><span>Website escrow</span><span>Bond (from $0)</span>
+      </div>
+      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;align-items:center;padding:26px 20px;border-bottom:1px solid #232B44;background:#0E162B;border-left:4px solid #1F5EFF;font:500 21px 'Geist Mono Variable',monospace">
+        <div>
+          <div style="font:500 24px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:6px">check Polymarket election odds</div>
+          <div style="color:#7AA2FF;font-size:19px"><span style="background:#1F5EFF;color:#FFF;padding:2px 8px;border-radius:4px;margin-right:8px">GET</span>clob.polymarket.com/markets</div>
         </div>
+        <span style="color:#F4F6FB">999</span>
+        <span style="color:#7AA2FF">100%</span>
+        <span style="color:#7AA2FF">55% (+$5.50)</span>
+        <span style="color:#F4F6FB">30% (+$3.00)</span>
+        <span style="color:#7AA2FF">● 710 UNB</span>
+      </div>
+      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;align-items:center;padding:24px 20px;border-bottom:1px solid #232B44;font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2">
+        <div>
+          <div style="font:500 22px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:4px">search Hacker News stories</div>
+          <div>POST uj5wyc0l7x-dsn.algolia.net/1/indexes</div>
+        </div>
+        <span>142</span><span>100%</span><span>55% (+$0.78)</span><span>30% (+$0.42)</span><span>● 110 UNB</span>
+      </div>
+      <div style="display:grid;grid-template-columns:2.4fr 140px 140px 220px 260px 220px;align-items:center;padding:24px 20px;font:400 20px 'Geist Mono Variable',monospace;color:#8A90A2">
+        <div>
+          <div style="font:500 22px 'Funnel Display Variable',sans-serif;color:#F4F6FB;margin-bottom:4px">search Rust crates on crates.io</div>
+          <div>GET crates.io/api/v1/crates</div>
+        </div>
+        <span>84</span><span>100%</span><span>55% (+$0.46)</span><span>30% (+$0.25)</span><span>● 64 UNB</span>
       </div>
     </div>
   `;
@@ -454,96 +416,117 @@ function buildAct4World(f) {
 window.setFrame = function(frame, totalFrames = 360) {
   const f = frame % totalFrames;
   const vp = document.getElementById('viewport');
+  const vpDim = document.getElementById('viewport-dim');
   const world = document.getElementById('cam-world');
   const clock = document.getElementById('clock');
   const clockVal = document.getElementById('clock-val');
   const clockSub = document.getElementById('clock-sub');
+  const hero = document.getElementById('hero-num');
   const endCard = document.getElementById('end-card');
 
   vp.style.opacity = '1';
   vp.style.transform = 'scale(1)';
+  vpDim.style.opacity = '0';
+  hero.style.display = 'none';
   endCard.style.display = 'none';
 
-  if (f < 85) {
-    world.innerHTML = buildAct1World(f);
-    const pose = poseAt(f, [
-      { f: 0, cx: 1200, cy: 620, k: 0.84 },
-      { f: 34, cx: 1460, cy: 660, k: 1.04, ease: E.cam },
-      { f: 68, cx: 1500, cy: 735, k: 1.22, ease: E.cam },
-      { f: 85, cx: 1500, cy: 735, k: 1.25, ease: E.linear }
+  if (f < 55) {
+    // ACT 1: Terminal caret-following camera push
+    world.innerHTML = buildAct1Terminal(f);
+    const caretX = 120 + clamp((f - 2) / 40) * 1150;
+    const push = prog(f, 0, 32, E.cam);
+    const cx = mix(720, clamp(caretX, 520, 1180), push);
+    const cy = mix(220, 140, push);
+    const k = lmix(0.92, 1.24, push);
+    const tx = VIEW.w / 2 - cx * k;
+    const ty = VIEW.h / 2 - cy * k;
+    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${k.toFixed(4)})`;
+    clock.style.opacity = '0';
+    document.getElementById('copy-zone').innerHTML = '';
+  } else if (f < 135) {
+    // ACT 2: Live walk -> Kept as a route
+    world.innerHTML = buildAct2Walk(f);
+    const lf = f - 55;
+    const pose = poseAt(lf, [
+      { f: 0, cx: 1200, cy: 480, k: 0.86 },
+      { f: 32, cx: 1180, cy: 620, k: 0.94, ease: E.cam },
+      { f: 62, cx: 980, cy: 760, k: 1.16, ease: E.cam },
+      { f: 80, cx: 980, cy: 760, k: 1.19, ease: E.linear }
     ]);
     const tx = VIEW.w / 2 - pose.cx * pose.k;
     const ty = VIEW.h / 2 - pose.cy * pose.k;
     world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
 
-    clock.style.opacity = String(prog(f, 0, 10, E.smooth) * (1 - prog(f, 75, 84, E.smooth)));
-    if (f < 32) {
-      clockVal.textContent = (prog(f, 0, 32, E.linear) * 7.1).toFixed(1) + ' s';
-      clockVal.style.color = '#F4F6FB';
-      clockSub.textContent = 'walk';
-    } else {
-      clockVal.textContent = '67 ms';
-      clockVal.style.color = '#7AA2FF';
-      clockSub.textContent = 'kept';
+    clock.style.opacity = String(prog(lf, 0, 10, E.smooth) * (1 - prog(lf, 68, 78, E.smooth)));
+    const el = (clamp(lf / 35) * 7.10).toFixed(lf >= 35 ? 2 : 1);
+    clockVal.textContent = el + ' s';
+    clockVal.style.color = lf >= 35 ? '#7AA2FF' : '#F4F6FB';
+    clockSub.textContent = lf >= 35 ? '' : '×4';
+
+    renderChain(f, [
+      { text: 'First time,', in: 60, out: 126 },
+      { text: 'it walks the page.', in: 82, out: 126 }
+    ]);
+  } else if (f < 205) {
+    // ACT 3: Terminal called + giant 67 ms hero number spawn (ui-anchor-point-spawn)
+    world.innerHTML = buildAct3Call();
+    const lf = f - 135;
+    const pose = poseAt(lf, [
+      { f: 0, cx: 760, cy: 360, k: 1.05 },
+      { f: 24, cx: 780, cy: 420, k: 0.94, ease: E.cam },
+      { f: 70, cx: 780, cy: 420, k: 0.98, ease: E.linear }
+    ]);
+    const tx = VIEW.w / 2 - pose.cx * pose.k;
+    const ty = VIEW.h / 2 - pose.cy * pose.k;
+    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
+    clock.style.opacity = '0';
+
+    if (lf >= 18) {
+      const hIn = prog(lf, 18, 34, E.out);
+      const hOut = prog(lf, 56, 68, E.smooth);
+      const relax = prog(lf, 38, 52, E.smooth);
+      vpDim.style.opacity = String((0.88 * hIn * (1 - hOut)).toFixed(3));
+      hero.style.display = 'block';
+      const hx = mix(340, 960, hIn);
+      const hy = mix(640, 438, hIn);
+      const hk = lmix(0.16, 1, hIn);
+      hero.style.color = mixHex('#1F5EFF', '#F4F6FB', relax);
+      hero.style.opacity = String((clamp(hIn * 3) * (1 - hOut)).toFixed(3));
+      hero.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px) scale(${hk.toFixed(4)}) translate(-310px, -115px)`;
     }
 
     renderChain(f, [
-      { text: 'First time', in: 6, out: 76 },
-      { text: 'it keeps the call.', in: 34, out: 76, holdAccent: true }
-    ]);
-  } else if (f < 165) {
-    world.innerHTML = buildAct2World(f);
-    const lf = f - 85;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 880, cy: 260, k: 1.18 },
-      { f: 26, cx: 1200, cy: 560, k: 0.84, ease: E.cam },
-      { f: 80, cx: 1200, cy: 580, k: 0.87, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-    clock.style.opacity = '0';
-
-    renderChain(f, [
-      { text: 'Your laptop sleeps.', in: 88, out: 120 },
-      { text: '999 agents call it.', in: 122, out: 158 },
-      { text: 'No browser VM.', in: 136, out: 158, holdAccent: true }
-    ]);
-  } else if (f < 240) {
-    world.innerHTML = buildAct3World(f);
-    const lf = f - 165;
-    const pose = poseAt(lf, [
-      { f: 0, cx: 1200, cy: 540, k: 0.82 },
-      { f: 30, cx: 1200, cy: 530, k: 0.86, ease: E.cam },
-      { f: 75, cx: 1200, cy: 530, k: 0.88, ease: E.linear }
-    ]);
-    const tx = VIEW.w / 2 - pose.cx * pose.k;
-    const ty = VIEW.h / 2 - pose.cy * pose.k;
-    world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
-    clock.style.opacity = '0';
-
-    renderChain(f, [
-      { text: '55% to you.', in: 170, out: 232 },
-      { text: '30% to the site.', in: 198, out: 232, holdAccent: true }
+      { text: 'Every time after:', in: 138, out: 198 },
+      { text: 'no browser VM.', in: 160, out: 198, holdAccent: true }
     ]);
   } else if (f < 305) {
-    world.innerHTML = buildAct4World(f);
-    const lf = f - 240;
+    // ACT 4: Node City -> camera pans down to My Routes (55% to you, 30% to site, 710 UNB bond)
+    world.innerHTML = buildAct4CityAndRoutes(f);
+    const lf = f - 205;
     const pose = poseAt(lf, [
-      { f: 0, cx: 1200, cy: 540, k: 0.82 },
-      { f: 28, cx: 1200, cy: 535, k: 0.86, ease: E.cam },
-      { f: 65, cx: 1200, cy: 535, k: 0.88, ease: E.linear }
+      { f: 0, cx: 1020, cy: 490, k: 0.94 },
+      { f: 36, cx: 1020, cy: 500, k: 0.98, ease: E.linear },
+      { f: 56, cx: 1020, cy: 1320, k: 0.94, ease: E.cam },
+      { f: 100, cx: 1020, cy: 1320, k: 0.98, ease: E.linear }
     ]);
     const tx = VIEW.w / 2 - pose.cx * pose.k;
     const ty = VIEW.h / 2 - pose.cy * pose.k;
     world.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`;
     clock.style.opacity = '0';
 
-    renderChain(f, [
-      { text: 'Bond starts at zero.', in: 244, out: 298 },
-      { text: 'Checked in code.', in: 270, out: 298, holdAccent: true }
-    ]);
+    if (lf < 46) {
+      renderChain(f, [
+        { text: 'Your node shares', in: 208, out: 244 },
+        { text: 'every route.', in: 224, out: 244 }
+      ]);
+    } else {
+      renderChain(f, [
+        { text: 'Other agents call it.', in: 252, out: 298 },
+        { text: 'You get paid.', in: 272, out: 298, holdAccent: true }
+      ]);
+    }
   } else {
+    // ACT 5: End card U-magnet lockup
     const lf = f - 305;
     const close = prog(lf, 0, 14, E.in);
     vp.style.opacity = String(1 - close);

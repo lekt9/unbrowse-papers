@@ -1,56 +1,25 @@
-<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css">
-<style>
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.card { border: 1px solid var(--line); border-radius: 8px; padding: 20px; background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; }
-.card.win { background: var(--night); color: #fff; border-color: var(--night); }
-.tag { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fg2); margin-bottom: 10px; }
-.card.win .tag { color: var(--field); }
-.title { font: 500 22px/1.15 var(--display); letter-spacing: -.02em; margin-bottom: 14px; }
-.line { display: flex; justify-content: space-between; font: 400 15px/1.55 var(--mono); padding: 5px 0; color: var(--fg2); }
-.card.win .line { color: var(--fg2-d); }
-.line b { color: var(--ink); font-weight: 500; }
-.card.win .line b { color: #fff; }
-.rule { border-top: 2px dashed var(--line-2); margin: 12px 0; }
-.card.win .rule { border-color: var(--line-d); }
-.tot { display: flex; justify-content: space-between; align-items: baseline; font: 500 16px/1.3 var(--mono); padding-top: 4px; }
-.tot .big { font: 500 24px/1 var(--display); color: var(--ink); }
-.card.win .tot .big { color: var(--signal); }
-</style></head><body>
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="diagram.css"></head><body>
 <div class="frame">
-  <div class="kicker">Why spin up 1,000 browser VMs? · checking Polymarket</div>
-  <h1>Use the recipe for yourself.<br><span class="b">Sell it so others skip the VM and Chrome.</span></h1>
-  <div class="cols">
-    <div class="card">
-      <div>
-        <div class="tag">Without Unbrowse · every agent on its own</div>
-        <div class="title">1,000 agents boot a VM &amp; Chrome</div>
-        <div class="line"><span>Boot browser VM &amp; load page</span><b>8s</b></div>
-        <div class="line"><span>Wait for JS &amp; scrape screen</span><b>4s</b></div>
-        <div class="line"><span>AI compute per agent</span><b>$0.126</b></div>
-        <div class="line"><span>Saved for yourself or others</span><b>nothing</b></div>
-      </div>
-      <div>
-        <div class="rule"></div>
-        <div class="tot"><span>1,000 agents burn</span><span class="big">3.3 hrs · $126.00</span></div>
-        <div class="tot" style="margin-top:6px"><span>Your node earns</span><span class="big">$0.00</span></div>
-      </div>
-    </div>
-    <div class="card win">
-      <div>
-        <div class="tag">With Unbrowse · learn once, sell to 999</div>
-        <div class="title">Keep the API, sell the shortcut</div>
-        <div class="line"><span>1. Learn GET /api/markets once</span><b>for yourself</b></div>
-        <div class="line"><span>2. Your own next calls</span><b>67ms · no VM</b></div>
-        <div class="line"><span>3. List recipe to network</span><b>$0 cost</b></div>
-        <div class="line"><span>4. 999 agents call without a VM</span><b>up to 60%</b></div>
-      </div>
-      <div>
-        <div class="rule"></div>
-        <div class="tot"><span>Other agents skip</span><span class="big">Browser VM + $0.126</span></div>
-        <div class="tot" style="margin-top:6px"><span>Your node earns</span><span class="big">USDC per sale</span></div>
+  <div class="vp" style="position:relative">
+    <div style="font:400 16px/1.6 var(--mono);color:rgba(244,246,251,0.22);white-space:pre">
+❯ unbrowse do "check Polymarket election odds" --url "https://polymarket.com"
+{
+  "how": "called",
+  "ms": 67,
+  "vm": "none (direct HTTP)",
+  "route": "GET clob.polymarket.com/markets",
+  "callers_served": 999,
+  "browser_vms_saved": 999,
+  "compute_saved_usd": 126.00
+}</div>
+    <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px">
+      <div style="font:500 112px/1 var(--display);letter-spacing:-0.03em;color:var(--paper)">67 ms</div>
+      <div style="display:flex;gap:18px;font:500 16px var(--mono)">
+        <span style="padding:8px 14px;border-radius:6px;background:#070B16;border:1px solid var(--line);color:var(--field)">999 agents called</span>
+        <span style="padding:8px 14px;border-radius:6px;background:#070B16;border:1px solid var(--line);color:var(--paper)">0 browser VMs booted</span>
+        <span style="padding:8px 14px;border-radius:6px;background:#070B16;border:1px solid var(--accent);color:var(--field)">$126 compute saved</span>
       </div>
     </div>
   </div>
-  <div class="foot with-brand">Cold task cost: $0.126 median frontier-model cost (n = 26, Oct 2026). Speed: 67ms cached route median vs 7.1s browser agent.</div>
-  <div class="brand"><svg viewBox="0 0 64 64"><path d="M12 19V37a20 20 0 0 0 40 0V19H40v18a8 8 0 0 1-16 0V19Z" fill="#1F5EFF"/><path d="M12 7h12v10H12zM40 7h12v10H40z" fill="currentColor"/></svg>Unbrowse</div>
+  <div class="caption"><span>999 agents call your route.</span><span class="b">No browser VM.</span></div>
 </div></body></html>
