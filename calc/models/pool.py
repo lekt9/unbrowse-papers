@@ -122,3 +122,11 @@ def dump_then_buy_net(P: Params, depth: float, follow: float) -> float:
     return accumulate(m, P["seats.seat_bond_usd"], depth, P["fees.pool_fee"], 1, P["pool.revert_per_day"], P["pool.twap_days"],
                       lend=True, dump_first=True, panic_follow=follow, borrow_share=P["lending.max_borrow_share_of_pool"],
                       borrow_apr=P["lending.borrow_apr"], hold_months=P["attack.hold_months"])["net_if_sold_back"]
+
+
+def cp_cost_to_buy_value(value_at_spot: float, depth_usd: float, fee: float) -> float:
+    """USDC needed to take UNB worth `value_at_spot` (at the pre-trade price) out of a
+    constant-product pool holding `depth_usd` USDC on each side. inf if it would drain it."""
+    if value_at_spot >= depth_usd:
+        return math.inf
+    return value_at_spot / (1 - value_at_spot / depth_usd) / (1 - fee)
