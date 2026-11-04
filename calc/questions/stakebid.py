@@ -106,3 +106,47 @@ def v13(P):
                 f"fixes weight at entry and returns stake at par (formal/UnbBid.lean, curve_exit_takes_from_late)."),
         verdict="breaks: rejected as a design; the ladder and vintage rules return stake at par",
         metric=r["lost_late"], numbers=[("underwater after the run", f"{r['lost_late']:.0f}")])
+
+
+FEES = ("pro_rata", "ladder", "fee_burn", "fee_pay")
+NAMES.update({"fee_burn": "entry fee, burned (contract stake exempt)", "fee_pay": "entry fee, paid to stakers already there"})
+
+
+@question("V16", "economy", "Earlier stake earns because entry is cheaper: a rising entry fee instead of a multiplier",
+          "If weight stayed one per UNB but entering a route cost a non-refundable fee per UNB that starts at zero and "
+          "rises as stake fills in (Bittensor's registration burn, The Graph's curation tax), burned or paid to the "
+          "stakers already there, how do early returns, verifiers, stake and snipers compare with the ladder?",
+          KEYS + ["bid.fee_max", "bid.fee_step"], "verifiers under the burned fee over pro rata on a $10-a-day route, less 95%",
+          ">= 0", margin=lambda P: S.compare(P, 10, seeds=2, variants=("pro_rata", "fee_burn"))["fee_burn"]["verifiers"]
+          / S.compare(P, 10, seeds=2, variants=("pro_rata",))["pro_rata"]["verifiers"] - 0.95, slow=True, source=SRC)
+def v16(P):
+    head = ["rule", "verifiers (vs pro rata)", "early 10% yield on cost", "late 10% yield", "builder's pool share",
+            "stake on the route", "UNB burned or paid as fees"]
+
+    def rows(lapse):
+        r = S.compare(P, 10, seeds=3, lapse=lapse, variants=FEES)
+        b = r["pro_rata"]["verifiers"]
+        return r, [[NAMES[v], f"{d['verifiers']:.0f} ({pct(d['verifiers'] / b - 1)})", pct(d["early_yield"], 1),
+                    pct(d["late_yield"], 1), pct(d["builder_share"]), f"{d['stake_unb'] / 1e6:,.1f}M",
+                    f"{(d['fees_burned_unb'] + d['fees_paid_unb']) / 1e6:,.1f}M"] for v, d in r.items()]
+    r0, a = rows(False)
+    _, b = rows(True)
+    sn = [[NAMES[v], pct(S.run_route(P, v, 10, sniper_usd=2000)["sniper_share"], 1),
+           pct(S.run_route(P, v, 10, sniper_usd=2000, lapse=True, sniper_checks=True)["sniper_share"], 1)] for v in FEES]
+    t = ("Route paid $10 a day, §91 as adopted:\n\n" + table(head, a) + "\n\nWith the lapse:\n\n" + table(head, b)
+         + "\n\n" + table(["rule", "sniper's pool share", "with the lapse, checking once a window"], sn))
+    fb, fp, pr = r0["fee_burn"], r0["fee_pay"], r0["pro_rata"]
+    return Result(
+        answer=(f"A rising entry fee rewards early stake the way a ladder does, through cost instead of weight: early "
+                f"verifiers earn {pct(fb['early_yield'], 1)} on what they paid in, against {pct(pr['early_yield'], 1)} pro "
+                f"rata. Where the fee goes decides the rest. Burned, it costs {pct(1 - fb['verifiers'] / pr['verifiers'])} "
+                f"of verifiers and halves the stake on the route ({fb['stake_unb'] / 1e6:,.1f}M UNB against "
+                f"{pr['stake_unb'] / 1e6:,.1f}M), since late stakers' fees leave the bond; with withheld claims and bounty "
+                f"releases exempt, as the contract would have to, the builder's share of the pool rises to "
+                f"{pct(fb['builder_share'])}. Every holder gains from the burn, but backing falls. Paid to the stakers "
+                f"already there, early returns reach {pct(fp['early_yield'], 0)}, almost all of it later stakers' fees "
+                f"rather than route use: returns that last only while new stakers keep arriving, the failure of V13. A "
+                f"sniper pays almost no fee at listing, so the fee pays sniping like any early edge, and the lapse alone "
+                f"doesn't stop one that checks once a window."),
+        verdict="depends: burned works but halves backing; paid to incumbents breaks",
+        metric=fb["verifiers"] / pr["verifiers"], table=t)

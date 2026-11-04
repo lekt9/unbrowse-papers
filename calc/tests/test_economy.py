@@ -94,6 +94,16 @@ class StakeBid(unittest.TestCase):
             self.assertLessEqual(W(C, a, M, T, dl), M * a + 1e-6)
             self.assertAlmostEqual(W(C, a, 1.0, T, dl), a, delta=1e-6)
 
+    def test_entry_fee_split_and_later(self):
+        from calc.stakebid import entry_fee as F
+        rng = random.Random(5)
+        for _ in range(2000):
+            C, a, b = rng.uniform(0, 5e6), rng.uniform(0, 2e6), rng.uniform(0, 2e6)
+            fm, T, st = rng.uniform(0.1, 3), rng.uniform(1e4, 1e6), rng.uniform(0.01, 1)
+            self.assertAlmostEqual(F(C, a + b, fm, T, st), F(C, a, fm, T, st) + F(C + a, b, fm, T, st), delta=1e-6 * (a + b) * fm + 1e-6)
+            self.assertGreaterEqual(F(C + b, a, fm, T, st) + 1e-6, F(C, a, fm, T, st))
+            self.assertLessEqual(F(C, a, fm, T, st), fm * a + 1e-6)
+
     def test_curve_exit_takes_from_late(self):
         from calc.stakebid import Curve
         c = Curve(1e-6, 0.0)

@@ -161,6 +161,15 @@ This section answers Lewis's question of 4 November 2026. Today a route's pool p
 4. **A ladder in fixed UNB tranches barely helps busy routes,** because their stake passes the tranches within days. A multiplier by the route's age works the same on every route.
 5. **Paying exits along the curve fails.** When the earliest 30% leave, they take 42.8M UNB more than they staked, and 1,067 of the stakers who remain are left underwater (V13). The proposal returns stake at par.
 
+**Cheaper entry instead of more weight (V16).** A rising, non-refundable entry fee keeps weight at one per UNB and makes later entry cost more, as Bittensor's registration burn and The Graph's curation tax do. On a route paid $10 a day:
+
+- Early verifiers earn 12.6% on what they paid in, against 10.6% pro rata.
+- **Burned fee.** It costs 12% of verifiers and halves the stake on the route, because late stakers' fees leave the bond. Every holder gains from the burn, but the route has half the backing. Withheld claims and bounty releases would have to be exempt, which lifts the builder's pool share from 9% to 15%.
+- **Fee paid to the stakers already there.** Early returns reach 86%, almost all of it from later stakers' fees rather than from route use. Those returns last only while new stakers keep arriving, which is the failure of V13.
+- A sniper pays almost no fee at listing, so the fee rewards sniping like any early edge.
+
+The ladder gets the same early reward without burning backing.
+
 **Contract cost.** Weight is fixed at entry, so the pool keeps one running sum of weights per route, as R6.26 keeps one of stake. It needs no loop and no recompute, and adds one cumulative counter per route. This is a contract rule because it moves money; no client chooses it. Settlement is immutable, so it would ship as a new deployment that peers move to by choice. Until then, the deployed pro-rata pool keeps paying.
 
 **For Lewis to decide:**

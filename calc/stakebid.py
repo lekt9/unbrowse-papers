@@ -11,6 +11,10 @@ month 24. The variants here make earlier stake earn more, as existing systems do
                     formal/UnbBid.lean (proposed) proves the same W: splitting gains nothing, later gets no more,
                     restaking never moves a wallet forward.
 - `vintage`         weight = stake x a multiplier set by the route's age at entry, 1 + (M - 1) max(0, 1 - age / A).
+- `fee_burn`        entry is cheaper early: weight = stake, but entering costs a non-refundable fee per UNB that rises
+                    with C_r in steps (min(bid.fee_max, i x bid.fee_step) in tranche i), burned. Like Bittensor's subnet
+                    registration burn and The Graph's curation tax.
+- `fee_pay`         the same fee, paid to the stakers already on the route pro rata to their weight.
 - `curve_transfer`  The Graph's curation as built: shares on a linear price curve, and exits paid back along the curve,
                     so an early exit is paid from later deposits. For comparison only.
 
@@ -24,6 +28,7 @@ import random
 from .economy import K
 
 VARIANTS = ("pro_rata", "ladder", "vintage", "curve_transfer")
+FEE_VARIANTS = ("fee_burn", "fee_pay")
 
 
 # --------------------------------------------------------------------------- weight rules
@@ -44,6 +49,24 @@ def ladder_weight(C, d, M, T, delta):
             w += (end - x) * 1.0
             break
     return w
+
+
+def entry_fee(C, d, fmax, T, step):
+    """Fee in UNB to stake d when the route's cumulative stake is C: rate min(fmax, i x step) per UNB in tranche i."""
+    if d <= 0:
+        return 0.0
+    f, x, end = 0.0, C, C + d
+    while x < end:
+        i = int(x // T)
+        if (i + 1) * T <= x:
+            i += 1
+        rate = min(fmax, i * step)
+        if rate >= fmax:
+            return f + (end - x) * fmax
+        top = min(end, (i + 1) * T)
+        f += (top - x) * rate
+        x = top
+    return f
 
 
 def vintage_weight(age_days, d, M, A_days):
@@ -79,9 +102,10 @@ def _params(P, variant):
 
 
 def run_route(P, variant, vol_usd_day, days=None, seed=1, sniper_usd=0.0, shock_day=None, shock_share=0.3, lapse=False,
-              sniper_checks=False, k=K):
+              sniper_checks=False, exempt=True, k=K):
     """One route under one variant. lapse=True counts only stake whose wallet still uses or serves the route (the
-    PROPOSED fix for spec §91's dormant stake, formal/UnbRecent.lean). Returns a dict of results."""
+    PROPOSED fix for spec §91's dormant stake, formal/UnbRecent.lean). exempt=True charges the entry fee only on stake a
+    wallet chooses (top-ups), never on stake the contract adds (withheld claims, bounty releases). Returns a dict."""
     rng = random.Random(seed)
     days = days or int(P["bid.days"])
     price = P["economy.price0_usd"]
@@ -93,18 +117,45 @@ def run_route(P, variant, vol_usd_day, days=None, seed=1, sniper_usd=0.0, shock_
                         * k["bond.withheld_share"] / price)
     hurdle = P["economy.hurdle_apr"]
     C = 0.0
-    pos = []        # {kind, d, w, day, active, alive, earned}
+    pos = []        # {kind, d, w, day, active, alive, earned, cost}
+    fees_burned, fees_paid = 0.0, 0.0
+    fee_args = (P["bid.fee_max"], P["bid.tranche_unb"], P["bid.fee_step"])
+
+    def pay_fee(fee, exclude=None):
+        """fee_burn burns it; fee_pay credits it to the stakers already there, pro rata to weight (as earnings)."""
+        nonlocal fees_burned, fees_paid
+        if variant == "fee_burn":
+            fees_burned += fee
+        elif variant == "fee_pay":
+            live = [q for q in pos if q["alive"] and q is not exclude]
+            Wl = sum(q["w"] for q in live)
+            if Wl > 0:
+                for q in live:
+                    q["earned"] += fee * price * q["w"] / Wl
+                fees_paid += fee
+            else:
+                fees_burned += fee
 
     def add(kind, d, day):
         nonlocal C
+        cost = d
         if variant in ("pro_rata", "ladder"):
             w = ladder_weight(C, d, pr["M"], pr["T"], pr["delta"])
         elif variant == "vintage":
             w = vintage_weight(day, d, pr["M"], pr["A"])
+        elif variant in FEE_VARIANTS:            # the budget d buys stake s and its fee: s + fee(C, s) = d
+            lo, hi = 0.0, d
+            for _ in range(40):
+                mid = (lo + hi) / 2
+                lo, hi = (mid, hi) if mid + entry_fee(C, mid, *fee_args) <= d else (lo, mid)
+            s_ = lo
+            fee = d - s_
+            pay_fee(fee)
+            d, w = s_, s_
         else:
             w = curve.buy(d)
         C += d
-        p = {"kind": kind, "d": d, "w": w, "day": day, "active": True, "alive": True, "earned": 0.0}
+        p = {"kind": kind, "d": d, "w": w, "day": day, "active": True, "alive": True, "earned": 0.0, "cost": cost}
         pos.append(p)
         return p
 
@@ -123,10 +174,20 @@ def run_route(P, variant, vol_usd_day, days=None, seed=1, sniper_usd=0.0, shock_
                 builder["w"] += ladder_weight(C, withheld_unb_day, pr["M"], pr["T"], pr["delta"])
             elif variant == "vintage":
                 builder["w"] += vintage_weight(day, withheld_unb_day, pr["M"], pr["A"])
+            elif variant in FEE_VARIANTS:
+                fee = 0.0 if exempt else (entry_fee(C, withheld_unb_day, *fee_args)
+                                          / (1 + min(fee_args[0], C // fee_args[1] * fee_args[2])))
+                pay_fee(fee, exclude=builder)
+                builder["w"] += withheld_unb_day - fee
+                builder["d"] += withheld_unb_day - fee
+                builder["cost"] += withheld_unb_day
+                C += withheld_unb_day - fee
             else:
                 builder["w"] += curve.buy(withheld_unb_day)
-            builder["d"] += withheld_unb_day
-            C += withheld_unb_day
+            if variant not in FEE_VARIANTS:
+                builder["d"] += withheld_unb_day
+                builder["cost"] += withheld_unb_day
+                C += withheld_unb_day
         # frequent and recent users arrive with use and stake if their own entry terms beat the hurdle (R6.35)
         arrivals = rng.random() < (P["bid.arrivals_per_usd"] * vol_usd_day) % 1
         arrivals += int(P["bid.arrivals_per_usd"] * vol_usd_day)
@@ -137,6 +198,8 @@ def run_route(P, variant, vol_usd_day, days=None, seed=1, sniper_usd=0.0, shock_
                 wn = ladder_weight(C, budget, pr["M"], pr["T"], pr["delta"])
             elif variant == "vintage":
                 wn = vintage_weight(day, budget, pr["M"], pr["A"])
+            elif variant in FEE_VARIANTS:
+                wn = budget / (1 + min(fee_args[0], C // fee_args[1] * fee_args[2]))
             else:
                 n = math.sqrt(curve.N ** 2 + 2 * budget * (1 - curve.tax) / curve.a) - curve.N
                 wn = n
@@ -156,7 +219,7 @@ def run_route(P, variant, vol_usd_day, days=None, seed=1, sniper_usd=0.0, shock_
             if p["active"] and rng.random() < P["economy.dormant_share_month"] / 30:
                 p["active"] = False
             if day % 30 == 29 and W > 0:
-                own = pool_rate * 365 * (p["w"] if counts(p) else 0.0) / W / (p["d"] * price)
+                own = pool_rate * 365 * (p["w"] if counts(p) else 0.0) / W / (p["d"] * price)   # sunk fees don't count
                 if own < hurdle / 2 or rng.random() < P["economy.unstake_month"]:
                     p["alive"] = False
                     if variant == "curve_transfer":
@@ -173,16 +236,18 @@ def run_route(P, variant, vol_usd_day, days=None, seed=1, sniper_usd=0.0, shock_
                 for p in pos:
                     if p["alive"] and p["kind"] == "verifier" and curve.value(p["w"]) < p["d"] * 0.999:
                         lost_late += 1
-    return _summarise(pos, P, price, days, vol_usd_day, curve if variant == "curve_transfer" else None, lost_late)
+    out = _summarise(pos, P, price, days, vol_usd_day, curve if variant == "curve_transfer" else None, lost_late)
+    out["fees_burned_unb"], out["fees_paid_unb"] = fees_burned, fees_paid
+    return out
 
 
 def _summarise(pos, P, price, days, vol, curve, lost_late):
     ver = [p for p in pos if p["kind"] == "verifier"]
     earned_all = sum(p["earned"] for p in pos)
 
-    def yld(p):
+    def yld(p):                                  # on what the staker paid in, fees included
         held = max(1, days - p["day"])
-        return p["earned"] / (p["d"] * price) * 365 / held
+        return p["earned"] / (p.get("cost", p["d"]) * price) * 365 / held
 
     ver.sort(key=lambda p: p["day"])
     n = len(ver)
