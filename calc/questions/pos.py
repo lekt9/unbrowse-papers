@@ -148,6 +148,16 @@ def _fails_from(P, H, regime=None):
 MAP_SWEEP = (1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000)
 
 
+def _by_regime(f) -> str:
+    """'scripted / model' dollars for a function of the rebuild regime."""
+    return f"{usd(f('scripted'))} / {usd(f('model'))}"
+
+
+# months Q9 reports the map's value at, their labels, and the key missed.py reads each by (None: not read elsewhere)
+Q9_VALUE_AT = ((0, "month 0", "map_value_m0"), (12, "month 12", None), (24, "month 24", None), (48, "month 48", None),
+               (60, "month 60", "map_value_m60"), (CEILING, "ceiling", "map_value_ceiling"))
+
+
 @question("Q9", "pos", "Map-copy value as the map grows, and the seat stake that makes copying it unprofitable",
           "What is copying the whole map worth at months 0 / 6 / 12 / 24 / 36 / 48 / 60 and at the ceiling (its rebuild cost, scripted "
           "and model-driven; revenue a competitor could take shown for comparison), and what total honest seat stake gives "
@@ -207,19 +217,16 @@ def q9(P: Params) -> Result:
     a60 = map_replacement(P, 60)
     saved = P["mapvalue.browser_step_ms"] - P["mapvalue.replay_ms"]
     reg = P["mapvalue.regime"]
+    value = {t: _by_regime(lambda r, t=t: map_prize(P, t, r)) for t, _, _ in Q9_VALUE_AT}
+    need = {lab: _by_regime(lambda r, lab=lab: mins[lab][r]) for lab in ("month 60", "ceiling")}
     return Result(
         answer=(f"The prize grows with the map. Rebuilding costs {usd(route_rebuild(P, 'scripted'))} a route with the "
                 f"scripted engine and {usd(route_rebuild(P, 'model'))} with a model driving (measured, 35 live sites), so the "
-                f"whole map is worth {usd(map_prize(P, 0, 'scripted'))} / {usd(map_prize(P, 0, 'model'))} (scripted / model) "
-                f"at month 0, {usd(map_prize(P, 12, 'scripted'))} / {usd(map_prize(P, 12, 'model'))} at month 12, "
-                f"{usd(map_prize(P, 24, 'scripted'))} / {usd(map_prize(P, 24, 'model'))} at 24, "
-                f"{usd(map_prize(P, 48, 'scripted'))} / {usd(map_prize(P, 48, 'model'))} at 48, "
-                f"{usd(map_prize(P, 60, 'scripted'))} / {usd(map_prize(P, 60, 'model'))} at 60 and "
-                f"{usd(map_prize(P, CEILING, 'scripted'))} / {usd(map_prize(P, CEILING, 'model'))} at the ceiling. "
+                f"whole map is worth {value[0]} (scripted / model) at month 0, {value[12]} at month 12, {value[24]} at 24, "
+                f"{value[48]} at 48, {value[60]} at 60 and {value[CEILING]} at the ceiling. "
                 f"{growth_note(P)} CoC/PfC >= {M} needs honest seat stake of about "
-                f"{ms / V:.1f}x the map value (about 5x that after -80%): {usd(mins['month 60']['scripted'])} / "
-                f"{usd(mins['month 60']['model'])} at month 60, {usd(mins['ceiling']['scripted'])} / "
-                f"{usd(mins['ceiling']['model'])} at the ceiling. The default {usd(H)} stays above it until "
+                f"{ms / V:.1f}x the map value (about 5x that after -80%): {need['month 60']} at month 60, "
+                f"{need['ceiling']} at the ceiling. The default {usd(H)} stays above it until "
                 f"{fmt_month(P, fails['scripted'])} scripted and {fmt_month(P, fails['model'])} model-driven: a fixed stake "
                 f"loses to a growing map, so seat stake has to grow with R(t). Upkeep at the assumed "
                 f"{usd(P['market.upkeep_usd_route_month'])} a route a month would be {usd(a60['upkeep_month'])} a month at "
@@ -234,19 +241,9 @@ def q9(P: Params) -> Result:
         metric=H / ms, table=t0 + "\n\n" + t1 + "\n\n" + t2,
         numbers=[("stake seat income pays for, pilot / 100,000 agents",
                   (usd(_sustainable(P, 1000)), usd(_sustainable(P, 100_000))), "income_pays"),
-                 ("map value scripted / model, month 0", f"{usd(map_prize(P, 0, 'scripted'))} / {usd(map_prize(P, 0, 'model'))}",
-                  "map_value_m0"),
-                 ("map value scripted / model, month 12", f"{usd(map_prize(P, 12, 'scripted'))} / {usd(map_prize(P, 12, 'model'))}"),
-                 ("map value scripted / model, month 24", f"{usd(map_prize(P, 24, 'scripted'))} / {usd(map_prize(P, 24, 'model'))}"),
-                 ("map value scripted / model, month 48", f"{usd(map_prize(P, 48, 'scripted'))} / {usd(map_prize(P, 48, 'model'))}"),
-                 ("map value scripted / model, month 60", f"{usd(map_prize(P, 60, 'scripted'))} / {usd(map_prize(P, 60, 'model'))}",
-                  "map_value_m60"),
-                 ("map value scripted / model, ceiling",
-                  f"{usd(map_prize(P, CEILING, 'scripted'))} / {usd(map_prize(P, CEILING, 'model'))}", "map_value_ceiling"),
-                 ("min stake, month 60, scripted / model", f"{usd(mins['month 60']['scripted'])} / {usd(mins['month 60']['model'])}",
-                  "min_stake_m60"),
-                 ("min stake, ceiling, scripted / model", f"{usd(mins['ceiling']['scripted'])} / {usd(mins['ceiling']['model'])}",
-                  "min_stake_ceiling"),
+                 *((f"map value scripted / model, {lab}", value[t]) + ((key,) if key else ()) for t, lab, key in Q9_VALUE_AT),
+                 ("min stake, month 60, scripted / model", need["month 60"], "min_stake_m60"),
+                 ("min stake, ceiling, scripted / model", need["ceiling"], "min_stake_ceiling"),
                  ("min stake / map value", f"{ms / V:.1f}x", "min_stake_per_map"),
                  ("default stake below 1.5 from, scripted / model",
                   f"{fmt_month(P, fails['scripted'])} / {fmt_month(P, fails['model'])}", "default_below_from"),
