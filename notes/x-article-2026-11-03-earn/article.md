@@ -36,7 +36,7 @@ How can another agent trust a route a stranger listed when nobody at Unbrowse re
 
 Instead of star ratings (which fake wallets can game), every buyer's agent checks responses in code and ranks routes by pass rate, while staking works like BitTorrent in three rules:
 
-1. **Nobody posts anything upfront (`$0` start):** Half of what you claim stays staked as UNB on the routes that earned it, building your refundable bond automatically.
+1. **Start at `$0` or stake your own UNB:** Half of what you claim stays staked as UNB on the routes that earned it (so you need `$0` upfront to start), and you can also stake your own UNB directly on any route you build or use.
 2. **Checked as a side effect of use (no repeated check timers):** Using or serving a working route once checks it and activates your stake for its `16.5%` pool (`30%` of the route share). You never run repeated check timers: as frequent and recent users call a working route, they end up staking on it too, so their normal traffic continuously checks the route as a side effect.
 3. **Pass rate alone wins traffic:** Tokens never buy rank; pass rate on real calls decides which route wins.
 
