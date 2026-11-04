@@ -10,6 +10,7 @@ moves nothing at either end is taken as not read (a non-monotone dependence insi
 import math
 import multiprocessing as mp
 import os
+import time
 from concurrent.futures import ProcessPoolExecutor
 
 from .fmt import short
@@ -137,7 +138,6 @@ def _joint(args: tuple) -> tuple:
 
 
 def _timing(q: Question, P: Params) -> float:
-    import time
     t = time.time()
     evaluate(q, P)
     return time.time() - t

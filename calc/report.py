@@ -4,11 +4,11 @@ import pathlib
 import subprocess
 
 from . import missed, undecided
-from .params import Params
+from .params import CALC_DIR, Params, write_atomic
 from .questions import load_all
 from .registry import Question, Result
 
-HERE = pathlib.Path(__file__).resolve().parent
+HERE = CALC_DIR
 
 
 def status_lines(d: dict | None, P: Params, md: bool = False) -> list[str]:
@@ -84,8 +84,8 @@ def git_sha() -> str:
     """Short hash of the checked-out commit, or "unknown" outside a git checkout."""
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=HERE, capture_output=True,
-                              text=True).stdout.strip()
-    except OSError:
+                              text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
         return "unknown"
 
 
@@ -136,5 +136,5 @@ def render(P: Params, R: dict, results: dict, und: dict, fast: bool = False) -> 
 def write_report(P: Params, R: dict, results: dict, und: dict, fast: bool = False,
                  path: pathlib.Path = HERE / "REPORT.md") -> pathlib.Path:
     """Write REPORT.md only; calc/__main__.py writes INPUTS.md with inputs.write from the same UNDECIDED pass."""
-    path.write_text(render(P, R, results, und, fast))
+    write_atomic(path, render(P, R, results, und, fast))
     return path
