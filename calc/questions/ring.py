@@ -1,9 +1,9 @@
 """R1: the seat ring corrected (26 Oct 2026): hypergeometric capture, shared holders, grinding through ERC-8004."""
 from ..fmt import num, pct, table, usd
-from ..headline import (capture_fraction, capture_fraction_binomial, CEILING, horizon, map_peak, map_routes, REGIMES,
-                        route_rebuild, routes_per_holder, seat_fee, seats_needed)
-from ..models.ring import (grind_cost, grind_mc, grind_registrations, quantiles, realised_shares, ring_attack,
-                           seat_record_usd)
+from ..headline import (capture_fraction, CEILING, horizon, map_peak, map_routes, REGIMES, route_rebuild,
+                        routes_per_holder, seat_fee, seats_needed)
+from ..models.ring import (capture_fraction_binomial, grind_cost, grind_mc, grind_registrations, quantiles,
+                           realised_shares, ring_attack, seat_record_usd)
 from ..params import Params
 from ..registry import question, Result
 from .map import first_month, fmt_month, GROWTH_PARAMS, MAP_PARAMS, POINTS
