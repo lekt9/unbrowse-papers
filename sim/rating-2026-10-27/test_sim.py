@@ -1,19 +1,12 @@
 """rating sim.py: small seeded runs of the baseline and of canaries (M3) are pinned, and a mechanism changes the
 outcome (needs numpy, scipy)."""
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
 if simkit.have("numpy", "scipy"):
-    import sim  # noqa: E402
+    import sim
 
-FOLDER = "rating-2026-10-27"
 SMALL = {"days": 60, "n_routes": 150}
 
 
@@ -40,7 +33,3 @@ class Rating(unittest.TestCase):
         self.assertEqual([m.key for m in mechs], ["M0", "M3"])
         with self.assertRaises(KeyError):
             self.r.build(["M999"])
-
-
-if __name__ == "__main__":
-    unittest.main()

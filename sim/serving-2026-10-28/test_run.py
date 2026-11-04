@@ -1,20 +1,11 @@
 """serving run.py: every scenario overrides only model inputs, and a sample runs briefly (needs numpy)."""
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim", "run"):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
 if simkit.have("numpy"):
-    import sim  # noqa: E402
-    import run  # noqa: E402
-
-
-FOLDER = "serving-2026-10-28"
+    import sim
+    import run
 
 
 @unittest.skipUnless(simkit.have("numpy"), "numpy not installed")
@@ -33,7 +24,3 @@ class Runner(unittest.TestCase):
             with numpy.errstate(invalid="ignore", divide="ignore"):
                 out = sv.run(p, 1)
             self.assertIn("ok_post", out, name)
-
-
-if __name__ == "__main__":
-    unittest.main()

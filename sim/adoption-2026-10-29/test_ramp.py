@@ -1,19 +1,10 @@
 """adoption ramp.py: a new contributor's first months, pinned, and counting fees at claim beats counting at vesting."""
 import pathlib
-import os
-import sys
 import unittest
 
-SIM = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(SIM))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("ramp",):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
-import ramp  # noqa: E402
-
-FOLDER = "adoption-2026-10-29"
+import ramp
 
 
 class Ramp(unittest.TestCase):
@@ -33,9 +24,5 @@ class Ramp(unittest.TestCase):
         self.assertGreater(claim["fees_30"], vest["fees_30"])
 
     def test_script_reproduces_its_tables(self):
-        _, out = simkit.run_copy(FOLDER, "ramp.py")
-        self.assertEqual(pathlib.Path(out, "tables.md").read_text(), (SIM / FOLDER / "tables.md").read_text())
-
-
-if __name__ == "__main__":
-    unittest.main()
+        _, out = simkit.run_copy(__file__, "ramp.py")
+        self.assertEqual(pathlib.Path(out, "tables.md").read_text(), pathlib.Path(__file__).with_name("tables.md").read_text())
