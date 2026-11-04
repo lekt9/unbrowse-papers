@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Run the serving comparison and write tables.md and results.json.
 

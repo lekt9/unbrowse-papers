@@ -10,14 +10,14 @@ ASSUMED below and in README.md. Nothing here is measured or a forecast.
 import json
 import os
 import random
-import tomllib
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-with open(os.path.join(ROOT, "protocol", "params.toml"), "rb") as fh:
-    P = tomllib.load(fh)
-with open(os.path.join(ROOT, "calc", "params.toml"), "rb") as fh:
-    C = tomllib.load(fh)
+sys.path[:0] = [os.path.dirname(HERE)]
+import simkit  # noqa: E402
+
+P = simkit.protocol_params()
+C = simkit.calc_params()
 
 
 def p(sec, key):

@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "scipy>=1.13"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Spec §50 (28 Oct 2026): the four launch decisions, and removal of withholding holders in the sabotage proxy.
 
