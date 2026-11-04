@@ -3,15 +3,14 @@ import random
 import unittest
 
 from _path import ROOT  # noqa: F401
-from calc.headline import (SPLITS, capture_fraction, cp_cost_to_buy_value, cp_round_trip, pledge_path, price_path,
-                           refund_padding)
+from calc.headline import SPLITS, capture_fraction, cp_round_trip, pledge_path, price_path, refund_padding
 from calc.headline import (coc_pfc, committee_capture, exit_loss, hypergeom_capture, min_seat_stake, read_share,
                            stake_for_capture)
 from calc.legacy import capture_mc
 from calc.models.pos import earned_release
 from calc.models.bounty import bounty_chain, bounty_release, bounty_window
 from calc.models.fees import self_pay_loss
-from calc.models.pool import Pool
+from calc.models.pool import Pool, cp_cost_to_buy_value
 from calc.models.treasury import vested
 from calc.params import load
 
