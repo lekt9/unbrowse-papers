@@ -11,18 +11,30 @@ Standard library only. Reads protocol/params.toml. Deterministic except section 
 import pathlib
 import random
 import sys
-import tomllib
+from typing import NamedTuple
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-P = tomllib.loads((ROOT / "protocol" / "params.toml").read_text())["bounty"]
+sys.path[:0] = [str(pathlib.Path(__file__).resolve().parents[1])]
+import simkit  # noqa: E402
+
+ALL = simkit.protocol_params()
+P = ALL["bounty"]
 BETA, BURN, PLAT = P["builder_share"]["v"], P["burn"]["v"], P["platform"]["v"]
 MIN, WINDOW = P["minimum"]["v"], P["respond_window"]["v"]
-ALL = tomllib.loads((ROOT / "protocol" / "params.toml").read_text())
 UNBOND = ALL["claims"]["unbond"]["v"]
 VEST = ALL["claims"]["vest"]["v"]
 SMALLEST = ALL["fees"]["smallest_unit"]["v"]
 CREDIT_FINAL = ALL["listing"]["credit_final"]["v"]
 FLOOR = round(SMALLEST * 1_000_000)  # in USDC base units
+ROUTE_FEE = 50_000  # an illustrative route fee of $0.05 in base units (agent.max_fetch), not a measured price
+
+
+class Line(NamedTuple):
+    """A paid call's signed line, as a bounty release reads it (R8.26)."""
+    by_poster: bool                  # signed by the stake's poster (or an agent key it granted)
+    passed: bool                     # the line passed
+    amount: int                      # USDC base units paid
+    epoch: int                       # when the call was made
+    names: tuple | None              # (stake, report) the line names, or None for an ordinary call
 
 
 def bps(s):
@@ -195,9 +207,15 @@ class Stake:
 
 
 def audit_sections(w, fails):
+    """Sections 6 to 11: the audit findings under §80 as written and under §84, then the random-sequence check. Each
+    section writes its markdown through `w` and appends to `fails` what breaks its rule."""
     x = 10 * MIN
-    # 6. B-1
-    FEE = 50_000  # illustrative route fee in base units ($0.05), as in section 9
+    for section in (audit_b1, audit_b2, audit_b3, audit_s1, audit_d3, audit_random):
+        section(w, fails, x)
+
+
+def audit_b1(w, fails, x):
+    """Section 6: a release is the poster's own named call (audit B-1, spec §84 item A)."""
     w("## 6. Release is the poster's own named call (audit B-1, spec §84 item A)\n")
     w(f"A builder reports one useful entry against 10 intents, each with a {x:,} UNB bounty stake by the same poster. "
       "The poster declines all 10, then makes ordinary passed paid calls to the entry for its own reasons. "
@@ -209,9 +227,10 @@ def audit_sections(w, fails):
     for st in stakes:
         st.report(1, 7, 0)
         st.decline(0)
-    plain = (True, True, FEE, 1, None)  # an ordinary call: names no bounty
-    n_plain = sum(1 for sid, st in enumerate(stakes) if st.releasable(sid, 0, plain, FEE))
-    n_named_declined = sum(1 for sid, st in enumerate(stakes) if st.releasable(sid, 0, (True, True, FEE, 1, (sid, 0)), FEE))
+    plain = Line(True, True, ROUTE_FEE, 1, None)  # an ordinary call: names no bounty
+    n_plain = sum(1 for sid, st in enumerate(stakes) if st.releasable(sid, 0, plain, ROUTE_FEE))
+    n_named_declined = sum(1 for sid, st in enumerate(stakes)
+                           if st.releasable(sid, 0, Line(True, True, ROUTE_FEE, 1, (sid, 0)), ROUTE_FEE))
     after = n_plain * release(x)["builder_net"]
     w("| rule | stakes released by the calls | builder nets |")
     w("|---|---|---|")
@@ -223,12 +242,13 @@ def audit_sections(w, fails):
     fresh = [Stake(x) for _ in range(k)]
     for st in fresh:
         st.report(1, 7, 0)
-    line3 = (True, True, FEE, 1, (3, 0))
-    n_line3 = sum(1 for sid, st in enumerate(fresh) if st.releasable(sid, 0, line3, FEE))
-    ok_named = fresh[3].releasable(3, 0, line3, FEE)
-    ok_agent = fresh[4].releasable(4, 0, (True, True, FEE, 1, (4, 0)), FEE)  # signed by an agent key the wallet granted
-    ok_other = fresh[5].releasable(5, 0, (False, True, FEE, 1, (5, 0)), FEE)  # signed by someone not the poster
-    ok_dust = fresh[6].releasable(6, 0, (True, True, FEE - 1, 1, (6, 0)), FEE)
+    line3 = Line(True, True, ROUTE_FEE, 1, (3, 0))
+    n_line3 = sum(1 for sid, st in enumerate(fresh) if st.releasable(sid, 0, line3, ROUTE_FEE))
+    ok_named = fresh[3].releasable(3, 0, line3, ROUTE_FEE)
+    # signed by an agent key the wallet granted; then by someone who is not the poster
+    ok_agent = fresh[4].releasable(4, 0, Line(True, True, ROUTE_FEE, 1, (4, 0)), ROUTE_FEE)
+    ok_other = fresh[5].releasable(5, 0, Line(False, True, ROUTE_FEE, 1, (5, 0)), ROUTE_FEE)
+    ok_dust = fresh[6].releasable(6, 0, Line(True, True, ROUTE_FEE - 1, 1, (6, 0)), ROUTE_FEE)
     w(f"With none declined, one line naming stake 3 releases {n_line3} of {k} stakes (stake 3: {ok_named}); a named "
       f"line signed by an agent key the poster granted releases ({ok_agent}); a named line not signed by the poster "
       f"releases ({ok_other}); a named line below the route fee releases ({ok_dust}). "
@@ -240,7 +260,9 @@ def audit_sections(w, fails):
     if (after != 0 or n_named_declined != 0 or n_line3 != 1 or not ok_named or not ok_agent or ok_other or ok_dust):
         fails.append(("B-1",))
 
-    # 7. B-2
+
+def audit_b2(w, fails, x):
+    """Section 7: a reopened (builder, route) is not paid again (audit B-2, spec §84 item B)."""
     w("## 7. A reopened (builder, route) is not paid again (audit B-2, spec §84 item B)\n")
     w(f"The builder of a released route takes it dark, the stake is reopened, it relists, reports again and the poster's "
       f"next call names the new report. Stake {x:,} UNB; cycles of release, reopen, re-release by the same builder.\n")
@@ -255,7 +277,7 @@ def audit_sections(w, fails):
         st = Stake(x)
         st.report(1, 7, 0)
         got_after, left_after = 0, x
-        if st.release(0, 0, (True, True, FEE, 1, (0, 0)), FEE):
+        if st.release(0, 0, Line(True, True, ROUTE_FEE, 1, (0, 0)), ROUTE_FEE):
             r = release(x)
             got_after, left_after = r["builder_net"], r["left"]
         for _ in range(cyc - 1):
@@ -264,8 +286,8 @@ def audit_sections(w, fails):
             st.reopen()
             st.report(1, 7, 2)
             j = len(st.reports) - 1
-            if (st.releasable(0, j, (True, True, FEE, 3, (0, j)), FEE)
-                    or st.releasable(0, 0, (True, True, FEE, 3, (0, 0)), FEE)):
+            if (st.releasable(0, j, Line(True, True, ROUTE_FEE, 3, (0, j)), ROUTE_FEE)
+                    or st.releasable(0, 0, Line(True, True, ROUTE_FEE, 3, (0, 0)), ROUTE_FEE)):
                 fails.append(("B-2", cyc))
         w(f"| {cyc} | {got:,} ({got / x:.1%}) | {left:,} ({left / x:.1%}) | {got_after:,} ({got_after / x:.0%}) | {left_after:,} ({left_after / x:.0%}) |")
     w("")
@@ -273,7 +295,9 @@ def audit_sections(w, fails):
       "stays at the one honest release, 40%, and the poster's remaining half waits for a different (builder, route) "
       "that it names in a call. (`Unb.bounty_reopened_pair_never_repaid`, `Unb.bounty_prereopen_void`)\n")
 
-    # 8. B-3
+
+def audit_b3(w, fails, x):
+    """Section 8: report spam and the silence burn (audit B-3, spec §84 item C)."""
     w("## 8. Report spam (audit B-3, spec §84 item C)\n")
     w("N reports from N wallets on one stake. Calls the poster needs to avoid the silence burn within one window, "
       "and whether a report filed after a withdrawal request blocks or burns the stake.\n")
@@ -303,24 +327,27 @@ def audit_sections(w, fails):
     if second or not dup.burns(WINDOW):
         fails.append(("B-3 dup",))
 
-    # 9. S-1
-    fee = 50_000  # an illustrative route fee of $0.05 in base units (agent.max_fetch), not a measured price
+
+def audit_s1(w, fails, x):
+    """Section 9: which lines count (audit S-1, spec §84 item D)."""
     w("## 9. Which lines count (audit S-1, spec §84 item D)\n")
-    w(f"Route fee {fee:,} base units ($0.05, illustrative), floor {FLOOR} base unit (`fees.smallest_unit`, ${SMALLEST:.6f}). "
+    w(f"Route fee {ROUTE_FEE:,} base units ($0.05, illustrative), floor {FLOOR} base unit (`fees.smallest_unit`, ${SMALLEST:.6f}). "
       "A line counts for a bounty release, a juror's distinct payers and route-stake renewal only if it pays "
       "`max(route fee, floor)`.\n")
     w("| line amount (base units) | counts, before | counts, after |")
     w("|---|---|---|")
-    for a in (0, 1, fee - 1, fee, fee + 1):
-        w(f"| {a:,} | True | {counts(True, a, fee)} |")
-        if counts(True, a, fee) != (a >= fee):
+    for a in (0, 1, ROUTE_FEE - 1, ROUTE_FEE, ROUTE_FEE + 1):
+        w(f"| {a:,} | True | {counts(True, a, ROUTE_FEE)} |")
+        if counts(True, a, ROUTE_FEE) != (a >= ROUTE_FEE):
             fails.append(("S-1", a))
     w(f"| 0 on a zero-fee route | True | {counts(True, 0, 0)} |")
     if counts(True, 0, 0):
         fails.append(("S-1 zero",))
     w("")
 
-    # 10. D-3
+
+def audit_d3(w, fails, x):
+    """Section 10: credit becomes final (audit D-3, spec §84 item E)."""
     w("## 10. Credit becomes final (audit D-3, spec §84 item E)\n")
     w(f"`listing.credit_final` is OPEN; candidate {CREDIT_FINAL} epochs (= `claims.vest`, {VEST}). A squatter with an "
       "earlier root calls `correctCredit` some epochs after the real builder's first credit.\n")
@@ -333,7 +360,9 @@ def audit_sections(w, fails):
       "window ends its ability to take an entry later. The builder's defence inside the window stays R2.19: post its "
       "own root before spreading the listing.\n")
 
-    # 11. Random event sequences through the §84 state machine
+
+def audit_random(w, fails, x):
+    """Section 11: random event sequences through the §84 state machine, checking its invariants."""
     rng = random.Random(20261103)
     viol, steps, released = 0, 0, 0
     for _ in range(2_000):
@@ -350,16 +379,16 @@ def audit_sections(w, fails):
                 st.batch_decline(rng.randrange(n))
             elif op == "release" and n:
                 i = rng.randrange(n)
-                amt = rng.choice([0, 1, fee - 1, fee, 2 * fee])
+                amt = rng.choice([0, 1, ROUTE_FEE - 1, ROUTE_FEE, 2 * ROUTE_FEE])
                 by_poster = rng.random() < 0.8
                 names = rng.choice([None, (0, i), (0, rng.randrange(n)), (1, i)])
-                line = (by_poster, True, amt, now, names)
+                line = Line(by_poster, True, amt, now, names)
                 pre = (i not in st.released and not st.reports[i]["declined"] and i >= st.decline_through
                        and i >= st.first_live and (st.reports[i]["builder"], st.reports[i]["route"]) not in st.failed
                        and st.released_to is None)
-                if st.release(0, i, line, fee):
+                if st.release(0, i, line, ROUTE_FEE):
                     released += 1
-                    if not (pre and by_poster and names == (0, i) and amt >= fee):
+                    if not (pre and by_poster and names == (0, i) and amt >= ROUTE_FEE):
                         viol += 1
             elif op == "reopen" and st.released_to is not None:
                 st.reopen()
