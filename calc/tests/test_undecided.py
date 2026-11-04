@@ -1,11 +1,12 @@
 """The UNDECIDED pass and the input audit."""
+import math
 import re
 import unittest
 
-from _path import ROOT
+from _path import ROOT  # noqa: F401  (puts the repo root on sys.path)
 from calc import inputs, undecided
 from calc.params import CLASSES, load, sweepable
-from calc.registry import Question, Result
+from calc.registry import Question, Result, margin_at
 
 
 def _q(margin):
@@ -41,6 +42,28 @@ class Pass(unittest.TestCase):
     def test_conditional_verdict_reading_unmeasured_is_undecided(self):
         d = {"side": "depends", "flips": [], "deps": [{"key": "market.agents", "flips": []}], "joint": None}
         self.assertEqual(undecided.status(d, load()), "UNDECIDED")
+
+
+class DomainErrors(unittest.TestCase):
+    def test_domain_error_is_a_failed_point_but_a_bug_propagates(self):
+        P = load()
+        self.assertIsNone(margin_at(_q(lambda P: 1 / 0), P))
+        self.assertIsNone(margin_at(_q(lambda P: math.log(-1)), P))
+        self.assertIsNone(margin_at(_q(lambda P: float("nan")), P))
+        self.assertEqual(margin_at(_q(lambda P: 2), P), 2.0)
+        self.assertIsNone(undecided.evaluate(_q(lambda P: 1 / 0), P))
+        with self.assertRaises(KeyError):
+            undecided.evaluate(_q(lambda P: P["no.such_key"]), P)
+        with self.assertRaises(TypeError):
+            margin_at(_q(lambda P: None + 1), P)
+
+    def test_map_months_are_checked(self):
+        from calc.headline import CEILING, map_sites
+        P = load()
+        self.assertEqual(map_sites(P, CEILING), P["map.ceiling_sites"])
+        for bad in (-1, float("nan"), -math.inf):
+            with self.assertRaises(ValueError):
+                map_sites(P, bad)
 
 
 class Audit(unittest.TestCase):

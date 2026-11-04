@@ -2,8 +2,9 @@
 match of S4: a bounty is a stake in UNB, released only by the poster's own counting call to the entry whose signed
 line names the stake and the report (spec §84, 3 Nov 2026), with no reserve, match or swap. Each release after a failed route
 goes to a different (builder, route), which the chain below assumes."""
-from ..models.bounty import bounty_chain, bounty_release, bounty_window
 from ..fmt import num, pct, table
+from ..models.bounty import bounty_chain, bounty_release, bounty_window
+from ..params import Params
 from ..registry import question, Result
 
 SRC = "spec §80 (notes/unb-spec.md), protocol/spec/08-bounties.md R8.5, R8.9, R8.26 to R8.30; formal/UnbEconomy.lean §12"
@@ -21,7 +22,7 @@ def _self_back(P, x, owns_platform=False):
           KEYS, "self-dealer's UNB back per UNB staked, owning everything but the burn", "< 1",
           margin=lambda P: 1 - _self_back(P, 20 * P["bounty.minimum_unb"], True) / (20 * P["bounty.minimum_unb"]),
           source=SRC)
-def d1(P):
+def d1(P: Params) -> Result:
     b, u, p = P["bounty.builder_share"], P["bounty.burn"], P["bounty.platform"]
     x = 20 * int(P["bounty.minimum_unb"])
     back, back_all = _self_back(P, x), _self_back(P, x, True)
