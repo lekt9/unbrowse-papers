@@ -2,7 +2,7 @@
 
 > **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
-Generated 2026-11-04 from commit 7ff7c35 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-11-05 from commit c90bf43 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -1637,7 +1637,7 @@ Source: chat 26 Oct
 
 **Metric.** earner pay over 60 days after -80%, UNB now, as share of before. **Pass threshold:** < 80% (USDC wins: UNB now cannot match it).
 
-**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,400/mo at $25,000/mo paid); USDC earns $1,338/mo under split 55/30/5/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
+**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,850/mo at $25,000/mo paid); USDC earns $1,350/mo under split 55/30/5/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
 
 | number | value |
 |---|---|
@@ -1646,9 +1646,9 @@ Source: chat 26 Oct
 
 | design | buyer $ cost per fetch, p90 deviation | earner pay, 60 days after -80% | company protocol revenue at $25,000/mo paid |
 |---|---|---|---|
-| UNB now, UNB-quoted | 64.4% | 41% | $4,400/mo |
-| UNB now, USD-quoted auto-swap | 4.0% | 60% | $4,400/mo |
-| USDC + ledger | 0.0% | 100% | $1,338/mo |
+| UNB now, UNB-quoted | 64.4% | 41% | $4,850/mo |
+| UNB now, USD-quoted auto-swap | 4.0% | 60% | $4,850/mo |
+| USDC + ledger | 0.0% | 100% | $1,350/mo |
 
 **Verdict at defaults: holds.**
 
@@ -2317,7 +2317,7 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 
 **Metric.** paid volume needed with the current split and pool fee. **Pass threshold:** <= $100k/month to fund the team early.
 
-**Result.** Under the paper (55/30/5/5/5, 4.0% pool fee) the company keeps 5.35% of paid volume and needs $280,374/month of paid fees to cover $15,000; at $1M/month paid it keeps $53,500/month. Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not counted.
+**Result.** Under the paper (55/30/5/5/5, 4.0% pool fee) the company keeps 5.40% of paid volume and needs $277,778/month of paid fees to cover $15,000; at $1M/month paid it keeps $54,000/month. Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not counted.
 
 | split | company fee | company take of paid $ | paid $/month for $15k |
 |---|---|---|---|
@@ -4180,7 +4180,7 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 **Assumptions.**
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
 - `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
-- `fees.company_flat_fee` = 0.03 (Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3)
+- `fees.company_flat_fee` = 0.04 (spec §68.2 item 6 (29 Oct 2026): 4% trade tax on every UNB trade, to Unbrowse; owner confirmed 4% on 4 Nov 2026; whether it is the pool fee or on top of it is OPEN (§68.4))
 - `fees.unit` = usdc (spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted))
 - `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month (no route drift rate measured, memory 2026-10-24). Analog, not routes: Fetterly, Manasse, Najork, Wiener (WWW 2003, 151M pages crawled weekly for 11 weeks): 88% of URLs still there after about 10 weeks, about 5.4% a month gone; 3% of pages a week changed in large part)
 - `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
@@ -4208,7 +4208,7 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 
 **Metric.** self-payment loss owning route, site, holders and platform (the burn per paid $), chosen split. **Pass threshold:** >= 5% (wash_never_free / wash_bound at b = 5%).
 
-**Result.** The contributor's share falls from 60% to 55% of each paid dollar (-8.3%; the holder-price variant -4.8% at the same buyer price). Relearning still pays where demand is: at the [demand] path's month 12 the routes whose contributor pay covers one model-driven relearn ($0.126) a month carry 79.6% of fetches under 60/30/5/5 and 78.9% under 55/30/5/5/5, and all contributor pay is 17x / 15x the map's expected relearn bill; at $20.00 a month 44.0% / 42.9% (0.4x / 0.4x). Scripted relearns ($0.00017) are covered almost everywhere under either split; the claim's gas ($0.006) binds first (Q6). The slower contributor pay trims G1's map at month 60 from 7,910 to 7,602 routes. Wash: the burn stays 5%, so owning everything still loses exactly 5% and owning route, site and holders 10%, as before; owning the holders now recovers 5 points more (route only loses 45%, route + site 15%, against 40% and 10% when the holders are someone else's). The holder-price variant, with the burn on the fee only, loses 4.76% of each paid dollar owning everything: under the 5% bound unless the burn also applies to the holder price. Company take is unchanged at 5.35% of paid volume (5.10% under the holder-price variant, per buyer dollar).
+**Result.** The contributor's share falls from 60% to 55% of each paid dollar (-8.3%; the holder-price variant -4.8% at the same buyer price). Relearning still pays where demand is: at the [demand] path's month 12 the routes whose contributor pay covers one model-driven relearn ($0.126) a month carry 79.6% of fetches under 60/30/5/5 and 78.9% under 55/30/5/5/5, and all contributor pay is 17x / 15x the map's expected relearn bill; at $20.00 a month 44.0% / 42.9% (0.4x / 0.4x). Scripted relearns ($0.00017) are covered almost everywhere under either split; the claim's gas ($0.006) binds first (Q6). The slower contributor pay trims G1's map at month 60 from 7,910 to 7,602 routes. Wash: the burn stays 5%, so owning everything still loses exactly 5% and owning route, site and holders 10%, as before; owning the holders now recovers 5 points more (route only loses 45%, route + site 15%, against 40% and 10% when the holders are someone else's). The holder-price variant, with the burn on the fee only, loses 4.76% of each paid dollar owning everything: under the 5% bound unless the burn also applies to the holder price. Company take is unchanged at 5.40% of paid volume (5.14% under the holder-price variant, per buyer dollar).
 
 | number | value |
 |---|---|
@@ -4216,7 +4216,7 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 | wash loss, own everything | 5% -> 5% |
 | wash loss, own route + site + holders | 10% -> 10% |
 | wash loss, own route + site | 10% -> 15% |
-| company take | 5.35% -> 5.35% |
+| company take | 5.40% -> 5.40% |
 | routes at month 60 (G1) | 7,910 -> 7,602 |
 
 | self-payer owns | loss per fake $, 60/30/5/5 | loss per fake $, 55/30/5/5/5 | loss per fake $, 60/30/5/5+5h |
@@ -4229,9 +4229,9 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 
 | split | contributor share of a paid $ | change vs 60/30/5/5 | company take of paid $ (unit usdc) | routes at month 60 (G1) | contributors at month 60 (G1) | G1 paid use, month 60 |
 |---|---|---|---|---|---|---|
-| 60/30/5/5 | 60.00% | 0.0% | 5.35% | 7,910 | 3.8 | $89.48 |
-| 55/30/5/5/5 | 55.00% | -8.3% | 5.35% | 7,602 | 3.5 | $85.14 |
-| 60/30/5/5+5h | 57.14% | -4.8% | 5.10% | 7,734 | 3.7 | $86.99 |
+| 60/30/5/5 | 60.00% | 0.0% | 5.40% | 7,910 | 3.8 | $89.48 |
+| 55/30/5/5/5 | 55.00% | -8.3% | 5.40% | 7,602 | 3.5 | $85.14 |
+| 60/30/5/5+5h | 57.14% | -4.8% | 5.14% | 7,734 | 3.7 | $86.99 |
 
 | demand | month | 60/30/5/5 scripted: fetches on routes paying a relearn a month / network pay over relearn bill | 60/30/5/5 model: fetches on routes paying a relearn a month / network pay over relearn bill | 55/30/5/5/5 scripted: fetches on routes paying a relearn a month / network pay over relearn bill | 55/30/5/5/5 model: fetches on routes paying a relearn a month / network pay over relearn bill |
 |---|---|---|---|---|---|
