@@ -21,6 +21,7 @@ import UnbLaunch
 import UnbPool
 import UnbVerify
 import UnbRecent
+import UnbBid
 
 open Unb
 
@@ -1369,6 +1370,40 @@ def t7b (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"T7b withholding (§85) {n} runs of claims and epoch swaps that succeed or fail: {bad} violations (the bond not the staked halves, the payout depending on the swaps, withheld USDC not in the buffer or swapped, or over half paid beyond one unit a claim); under the deployed pay-in-full-on-failed-swap rule {broke} runs paid out more"
   return r
 
+/-- B1. The proposed stake ladder (UnbBid, PROPOSED): random tranche shapes, deposit
+sequences, splits and restakes, against a per-unit reference loop. -/
+def b1 (n : Nat) (r0 : Rng) : IO Rng := do
+  let mut r := r0
+  let mut bad := 0
+  let mut early := 0
+  for _ in [0:n] do
+    let B := 10000
+    let (mExtra, r1) := r.below 40001; r := r1
+    let M := B + mExtra
+    let (δ, r2) := r.below 5001; r := r2
+    let (T0, r3) := r.below 300; r := r3
+    let T := T0 + 1
+    let (C, r4) := r.below 3000; r := r4
+    let (a, r5) := r.below 800; r := r5
+    let (b, r6) := r.below 800; r := r6
+    let (gap, r7) := r.below 1500; r := r7
+    let refW (c d : Nat) : Nat := Id.run do
+      let mut acc := 0
+      for x in [c:c + d] do
+        acc := acc + max B (M - (x / T) * δ)
+      return acc
+    let w := UnbBid.W B M δ T C (a + b)
+    let wa := UnbBid.W B M δ T C a
+    let wb := UnbBid.W B M δ T (C + a) b
+    let wl := UnbBid.W B M δ T (C + gap) (a + b)
+    let wr := UnbBid.W B M δ T (C + (a + b) + gap) (a + b)
+    if w != refW C (a + b) || w != wa + wb || wl > w || wr > w
+       || B * (a + b) > w || w > M * (a + b)
+       || UnbBid.W B B δ T C (a + b) != B * (a + b) then bad := bad + 1
+    if a + b > 0 && wl < w then early := early + 1
+  IO.println s!"B1 stake ladder (proposed) {n} random ladders, deposits, splits and restakes (UnbBid): {bad} violations (a mismatch with the per-unit reference, a split or many wallets weighing more, a later deposit or a restake weighing more, a weight outside 1x to the first tranche's multiple, or a flat ladder not pro rata); the same deposit weighed less when made later in {early}"
+  return r
+
 def main : IO Unit := do
   IO.println "Monte Carlo over the Lean model (seed 2026)"
   let r : Rng := ⟨2026⟩
@@ -1403,4 +1438,5 @@ def main : IO Unit := do
   let p ← p3 50000 p
   let p ← p4 20000 p
   let p ← p5 100000 p
-  let _ ← t7b 20000 p
+  let p ← t7b 20000 p
+  let _ ← b1 5000 p

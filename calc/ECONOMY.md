@@ -122,3 +122,48 @@ The UNDECIDED pass (`python3 -I calc all`) names, for each question, the input t
 - how fast verifiers go idle (`economy.dormant_share_month`);
 - how much insiders sell (`economy.insider_sell_month`);
 - the trade tax's mode, which is Lewis's decision.
+
+## 6. Proposal: bidding for stake so earlier stakers earn more (PROPOSED, nothing adopted)
+
+This section answers Lewis's question of 4 November 2026. Today a route's pool pays counted stake pro rata (R6.26), so a UNB staked in month 1 earns what a UNB staked in month 24 earns. `calc/stakebid.py` models the alternatives on one route, and `formal/UnbBid.lean` proves the ladder.
+
+**The rules compared:**
+
+- **Ladder.** Weight is bought along a rising price and fixed at entry, as on The Graph's curation curve. The route keeps `C_r`, the UNB ever staked on it, which never falls. A deposit `d` at `C` gets `W(C, d)`: the sum of `max(1, M − i·δ)` over its UNB, where `i` is the tranche of `T` UNB each unit falls in. Unstaking returns the wallet's own UNB at par.
+- **Vintage.** Weight = stake × a multiplier set by the route's age at entry.
+- **Graph-style curve.** Exits are paid back along the curve. Included for comparison only.
+
+**What Lean proves** (`UnbBid.lean`, proposed, 12 theorems):
+
+- `ladder_split`, `ladder_many_wallets`: splitting a deposit, or spreading it across wallets, gains nothing.
+- `ladder_later_le`: the same deposit made later gets no more weight.
+- `ladder_restake_no_gain`: unstaking and restaking never buys an earlier place.
+- `ladder_flat_is_pro_rata`: a flat ladder is §71's pro rata.
+- `ladder_pool_within`: the pool never pays out more than it holds.
+- `curve_exit_takes_from_late` and `curve_exit_zero_sum`: the Graph-style exit pays early exits from later deposits.
+
+**What the model finds** (V11 to V13, at 2x on a route paid $10 a day):
+
+| | pro rata now | ladder | vintage |
+|---|---|---|---|
+| Early verifiers' yield, §91 as adopted | 10.6% | 11.9% | 13.0% |
+| Verifiers who stake, §91 as adopted | 345 | −2% | −10% |
+| Verifiers who stake, with the lapse | 354 | 0% | 0% |
+| Sniper's pool share, §91 as adopted | 27% | 32% | 36% |
+| Sniper's pool share, with the lapse | 0% | 0% | 0% |
+| Same, if the sniper checks once a window | 32% | 37% | 41% |
+
+1. **Early stakers earn more, and later verifiers pay for it.** Late stakers stake only while their own terms beat the hurdle, so they stay near it. An early multiplier therefore leaves less room for later frequent and recent users, the stakers §91 relies on. It cost 10% of verifiers under vintage while idle stake still counts.
+2. **The lapse decides whether this is safe.** Once idle stake stops counting (V5, `UnbRecent.lean`), early multipliers cost no verifiers, and the extra goes to early stakers who keep using the route.
+3. **A sniper willing to pay a few cents a window still collects the multiplier.** That calls for a window at listing where every staker gets the same weight, and a modest `M` of 1.5–2x. Both follow what The Graph learned (`COMPARABLES.md` §10).
+4. **A ladder in fixed UNB tranches barely helps busy routes,** because their stake passes the tranches within days. A multiplier by the route's age works the same on every route.
+5. **Paying exits along the curve fails.** When the earliest 30% leave, they take 42.8M UNB more than they staked, and 1,067 of the stakers who remain are left underwater (V13). The proposal returns stake at par.
+
+**Contract cost.** Weight is fixed at entry, so the pool keeps one running sum of weights per route, as R6.26 keeps one of stake. It needs no loop and no recompute, and adds one cumulative counter per route. This is a contract rule because it moves money; no client chooses it. Settlement is immutable, so it would ship as a new deployment that peers move to by choice. Until then, the deployed pro-rata pool keeps paying.
+
+**For Lewis to decide:**
+
+- whether early stake should earn more at all;
+- if it should, vintage or ladder, the size `M`, and the length of the listing window;
+- whether to pair it with the §91 lapse, which the model says it needs.
+

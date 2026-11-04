@@ -116,7 +116,7 @@ def write_report(P, fast=False, path=HERE / "REPORT.md", sweep=True):
         L.append(f"| {qid} | {R[qid].title} | {r.verdict} | {st} | {sf} |")
     L.append("")
     L.append(missed.render(R, P, results))
-    groups = [("economy", "The current economy (spec §68 to §91): line flow, pool yield, UNB demand, the burn cap, dormant stake, wash use, company revenue, unlocks, loops and bounties, V1-V10 (calc/ECONOMY.md)"), ("map", "Map size over time: sites(t) toward the indexable web, M1"), ("growth", "Two-sided growth fitted to prod telemetry (G1) and the per-seat fee as the map grows (G2)"), ("chat", "Lewis's questions, 26 Oct"), ("redteam", "Red team S1-S8, reproduced and re-run"),
+    groups = [("economy", "The current economy (spec §68 to §91): line flow, pool yield, UNB demand, the burn cap, dormant stake, wash use, company revenue, unlocks, loops and bounties, V1-V10; bidding for stake (proposed), V11-V13 (calc/ECONOMY.md)"), ("map", "Map size over time: sites(t) toward the indexable web, M1"), ("growth", "Two-sided growth fitted to prod telemetry (G1) and the per-seat fee as the map grows (G2)"), ("chat", "Lewis's questions, 26 Oct"), ("redteam", "Red team S1-S8, reproduced and re-run"),
               ("market", "Market Monte Carlo E1-E9, reproduced and re-run"), ("past", "Past assumptions and questions"),
               ("new", "New failure modes"), ("pos", "Proof-of-stake key-holder seats (pos_seats), Q8-Q14"),
               ("analysis", "Questions from the token-thesis analysis run, X1-X4"),

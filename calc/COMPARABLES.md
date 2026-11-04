@@ -108,6 +108,26 @@ No network kept +25% a month for more than about 12 months. So the model now use
 
 x402's post-hype level is the reference ceiling for agent micropayments today: the whole category ran about $0.2–0.4M a month in raw volume in mid-2026.
 
+## 10. Early-staker rewards (`[bid]`, questions V11 to V13, proposed)
+
+| Fact | System | Source |
+|---|---|---|
+| A bot signalled 3.1k GRT less than 10 s after a subgraph was published and burned it 3.5 h later for +49.8k GRT; a developer's 5,000 GRT then bought 53% fewer shares | The Graph curation, Oct 2021 | [Graph forum (P)](https://forum.thegraph.com/t/curation-bots-42069-and-1a2da/2608) |
+| "Most honest curators are not in profit" | The Graph, Dec 2021 | [Graph forum (P)](https://forum.thegraph.com/t/flatten-curation-market-bonding-curve-and-steepen-graph-name-service-bonding-curve/2498) |
+| GIP-0039 flattened the curve: shares pro rata to deposit, deposits returned less a 1% tax; some curators said this removed the reason to curate early | The Graph, Dec 2022 to 2024 | [GIP-0039 (P)](https://forum.thegraph.com/t/gip-0039-curation-v1-x/3613), [docs (P)](https://thegraph.com/docs/en/resources/roles/curating/) |
+| About 125 bots sniped over 21,000 profiles; volume fell 94% within weeks | friend.tech, Aug–Sep 2023 | [Unchained (S)](https://unchainedcrypto.com/?p=13903) |
+| Boosts up to 2.5x; about 66% of CRV locked for 3.7 years on average; Convex holds 40–50% of veCRV | Curve, 2022–23 | [Delphi (S)](https://members.delphidigital.io/reports/when-convex-yearn-compete-curve-wins) |
+| Liquidity −38% in 24 h when UNI rewards ended; SushiSwap −75% within 3 weeks; EigenLayer −27% in 6 weeks after its token | 2020–24 | [Cointelegraph (S)](https://cointelegraph.com/news/uniswap-s-liquidity-plunges-40-in-a-day-as-incentives-dry-up), [The Block (S)](https://www.theblock.co/post/305378/eigenlayer-exodus-leads-wider-decline-in-the-restaking-sector) |
+| One address supplied about 22% of the first parachain auction; a random close beats a hard close for bidders who are front-run | Polkadot, Nov 2021 | [SubQuery (S)](https://subquery.network/blog/polkadot-crowdloans), [Häfner & Stewart (P)](https://polkadot-preview.vercel.app/blog/research-update-the-case-for-candle-auctions) |
+
+The lessons the proposal uses are drawn from the sources above but are inference:
+
+- **Bots take the first block of any lasting early edge.** So the multiplier needs a window at listing where every staker gets the same weight.
+- **Keep the multiplier modest.** At 1.5–2x the bots are less interested, which is where The Graph ended up after a steep curve.
+- **Return deposits at par.** The Graph also moved to that, which removes the race to exit.
+- **Boosted stake leaves when the edge ends.** So the edge should be lost on unstake, which rewards staying.
+- **Expect a pooling wrapper to hold 20–50% of an attractive route's early weight**, as Convex and Polkadot's largest bidder did.
+
 ## Not found
 
 - How much Filecoin, Helium, Graph or Livepeer operators sell.

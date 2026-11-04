@@ -78,5 +78,36 @@ class Simulation(unittest.TestCase):
         self.assertEqual(s["pool_earned"]["verifier_dormant"], 0.0)
 
 
+
+class StakeBid(unittest.TestCase):
+    """The ladder W mirrors formal/UnbBid.lean (proposed)."""
+
+    def test_ladder_split_later_bounds_flat(self):
+        from calc.stakebid import ladder_weight as W
+        rng = random.Random(11)
+        for _ in range(3000):
+            C, a, b = rng.uniform(0, 5e6), rng.uniform(0, 2e6), rng.uniform(0, 2e6)
+            M, T, dl = rng.uniform(1, 4), rng.uniform(1e4, 1e6), rng.uniform(0.01, 1)
+            self.assertAlmostEqual(W(C, a + b, M, T, dl), W(C, a, M, T, dl) + W(C + a, b, M, T, dl), delta=1e-6 * (a + b) * M + 1e-6)
+            self.assertLessEqual(W(C + b, a, M, T, dl), W(C, a, M, T, dl) + 1e-6)
+            self.assertGreaterEqual(W(C, a, M, T, dl), a - 1e-6)
+            self.assertLessEqual(W(C, a, M, T, dl), M * a + 1e-6)
+            self.assertAlmostEqual(W(C, a, 1.0, T, dl), a, delta=1e-6)
+
+    def test_curve_exit_takes_from_late(self):
+        from calc.stakebid import Curve
+        c = Curve(1e-6, 0.0)
+        early = c.buy(1e6)
+        late = c.buy(1e6)
+        self.assertGreater(c.sell(early), 1e6)
+        self.assertLess(c.value(late), 1e6)
+
+    def test_lapse_pays_sniper_nothing(self):
+        from calc.stakebid import run_route
+        for v in ("pro_rata", "ladder", "vintage"):
+            r = run_route(load(), v, 10, days=120, sniper_usd=2000, lapse=True)
+            self.assertEqual(r["sniper_share"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

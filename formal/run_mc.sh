@@ -20,6 +20,8 @@ LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbVerify.lean -o "$OUT/UnbVe
 echo "proofs: UnbVerify.lean checks ($(grep -c '^theorem' UnbVerify.lean) theorems; spec §73, §91)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbRecent.lean -o "$OUT/UnbRecent.olean" > /dev/null
 echo "proofs: UnbRecent.lean checks ($(grep -c '^theorem' UnbRecent.lean) theorems; proposed, §91 dormant stake, not in the adopted count)"
+LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbBid.lean -o "$OUT/UnbBid.olean" > /dev/null
+echo "proofs: UnbBid.lean checks ($(grep -c '^theorem' UnbBid.lean) theorems; proposed, stake ladder, not in the adopted count)"
 LEAN_PATH="$OUT:$("$LEAN" --print-libdir)" "$LEAN" UnbContest.lean > /dev/null
 echo "proofs: UnbContest.lean checks ($(grep -c '^theorem' UnbContest.lean) theorems; proposed, spec §56, not in the adopted count)"
 "$LEAN" UnbWitness.lean > /dev/null

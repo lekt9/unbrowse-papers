@@ -320,3 +320,16 @@ anchor_revert_month = { v = 0.1, cls = "UNMEASURED", lo = 0.0, hi = 1.0, settle 
 liquidity_share = { v = 0.03, cls = "MEASURED", lo = 0.01, hi = 0.10, src = "comparables (calc/COMPARABLES.md §6): DEX pool liquidity (both sides) as a share of market cap for small tokens, about 3% (launch convention 5-15%, median 10%; altcoin depth fell 30% in Q1 2025, Kaiko); the economy questions size the pool's USDC side as half of this times the starting market cap of the public allocation" }
 stake_ratio_ref = { v = 0.30, cls = "MEASURED", lo = 0.20, hi = 0.60, src = "researched 4 Nov 2026, comparables (calc/COMPARABLES.md §2): share of supply staked on fee-paid networks: GRT about 24%, AKT 30-34%, ETH 34%, LPT 40-50%, ATOM 54%, SOL 68%; a check on the simulated stake, not an input" }
 horizon_months = { v = 36, cls = "MODEL", src = "months the economy simulation runs" }
+
+[bid]
+# Bidding for stake so earlier stakers earn more (PROPOSED, nothing adopted; Lewis 4 Nov 2026). calc/stakebid.py,
+# questions V11-V13, formal/UnbBid.lean (proposed). Design values are for Lewis to decide; behaviour inputs are assumptions.
+multiplier     = { v = 2.0, cls = "UNMEASURED", lo = 1.5, hi = 4.0, settle = "decide", src = "proposal: weight per UNB in a route's first tranche (ladder) or at a route's listing (vintage), in multiples of 1x; comparables (calc/COMPARABLES.md §10): Curve veCRV boosts up to 2.5x; The Graph's steep curation curve drew bots within 10 s of a subgraph's publication and was flattened by GIP-0039 (Dec 2022), so 1.5-2x is the modest end" }
+tranche_unb    = { v = 250_000, cls = "UNMEASURED", lo = 50_000, hi = 2_000_000, settle = "decide", src = "proposal: UNB per ladder tranche; at $0.001 about $250, about a month of a $10-a-day route's withheld stake" }
+decline        = { v = 0.25, cls = "UNMEASURED", lo = 0.05, hi = 1.0, settle = "decide", src = "proposal: weight lost per tranche until 1x (3x falls to 1x after 8 tranches, 2M UNB at the default tranche)" }
+vintage_days   = { v = 180, cls = "UNMEASURED", lo = 30, hi = 720, settle = "decide", src = "proposal: days over which the vintage multiplier falls from bid.multiplier to 1x after a route is listed" }
+curve_a        = { v = 1e-6, cls = "MODEL", src = "slope of the comparison curve (curve_transfer): price per share = a x shares outstanding, in UNB" }
+curve_tax      = { v = 0.01, cls = "DOCUMENTED", src = "The Graph's curation tax, 1% of GRT signalled (thegraph.com docs, curation; 2024), used by the curve_transfer comparison" }
+budget_usd     = { v = 50, cls = "UNMEASURED", lo = 5, hi = 500, settle = "measure", src = "assumption: dollars of UNB a frequent and recent user stakes on a route it uses when it decides to (agent.auto_stake is a budget, default 0)" }
+arrivals_per_usd = { v = 0.05, cls = "UNMEASURED", lo = 0.005, hi = 0.2, settle = "measure", src = "assumption: users a day who consider staking on a route, per dollar a day the route is paid" }
+days           = { v = 720, cls = "MODEL", src = "days the route model runs" }
