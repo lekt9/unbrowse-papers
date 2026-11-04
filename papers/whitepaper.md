@@ -73,7 +73,7 @@ Ranking by stake would sell traffic to capital, so callers' picks decide which e
 Per-use fees pay nothing for an unmapped site; bounties do. A bounty is a **stake**: UNB locked on a route that doesn't exist yet.
 
 1. **Post.** Any holder locks UNB for an intent ("index facebook"), in multiples of {{bounty.minimum}}, with no fee. Bounties never expire; withdrawing waits {{claims.unbond}}.
-2. **The poster verifies by use.** A builder reports its route; nobody judges it. The stake releases only on the poster's own paid call to the entry at the route's fee whose signed line names that stake and that report, so faked calls, copies and spare reports get nothing.
+2. **The poster verifies by use.** A builder reports its route; nobody judges it. The stake releases only on the poster's own paid call to the entry at the route's fee whose signed line names that stake and that report, so faked calls, copies and spare reports get nothing. The node reports, releases on use and answers before the window ends by default, each step judged by its agent (R8.32 to R8.35).
 3. **Release, in UNB.** {{bounty.builder_share}} of the stake goes to the builder, staked on the route as its bond, of which {{bounty.burn}} of the stake is burned and {{bounty.platform}} goes to the platform. The rest stays staked on the route in the poster's name, earning like any stake (§8); if the route fails, it moves to the next verified route on the same terms.
 
 Self-dealing only moves the poster's own UNB and loses the burn and platform shares (proved, Appendix D). Silence on a report past {{bounty.respond_window}} burns the stake; a decline is free and public; a verified builder's fraud burns none of it. No reserve pool: the founder posts bounty from its own UNB, like anyone.
