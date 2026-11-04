@@ -1,15 +1,10 @@
 {
-  "name": "src",
+  "name": "unbrowse-papers-render",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "private": true,
+  "description": "Renders the papers to PDF with headless Chromium (render.mjs, run with node).",
+  "type": "module",
+  "license": "UNLICENSED",
   "dependencies": {
     "playwright-core": "^1.64.0"
   }
