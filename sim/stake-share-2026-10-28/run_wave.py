@@ -2,16 +2,16 @@
 
     ~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_wave.py
 """
-import json
 import os
 import sys
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import simkit  # noqa: E402
 from sim import Params, run, summarise  # noqa: E402
 
 SEEDS = range(1, 7)
-HERE = os.path.dirname(os.path.abspath(__file__))
 # Wave wallets list from zero (R6.8): no capital posted, bonds fill from claims.
 WAVE = dict(design="backs", wave_day=180, wave_days=5, wave_per_day=60, zero_start_wave=True)
 SCENARIOS = {
@@ -43,25 +43,15 @@ ROWS = [
 
 
 def main():
-    res = {}
-    for name, p in SCENARIOS.items():
-        agg = {}
-        for s in SEEDS:
-            out = summarise(p, *run(replace(p, seed=s)))
-            for k, v in out.items():
-                agg[k] = agg.get(k, 0.0) + v / len(SEEDS)
-        res[name] = agg
+    res = {name: simkit.seed_mean(lambda s, p=p: summarise(p, *run(replace(p, seed=s))), SEEDS)
+           for name, p in SCENARIOS.items()}
     names = list(SCENARIOS)
     lines = ["# A join wave and the bond price in a target (spec §58)", "",
              f"Modelled on assumed inputs. {len(SEEDS)} seeds. The bond opens at 250,000 UNB and follows R6.4 "
              "(α = 0.125, fall limit 12.5% an epoch, 30-epoch mean, at least 20 joins); 300 wallets join over days 180–184, listing from zero stake (R6.8).", "",
              "| | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
-    for k, label, fmt in ROWS:
-        lines.append(f"| {label} | " + " | ".join(fmt.format(res[n].get(k, float('nan'))) for n in names) + " |")
-    with open(os.path.join(HERE, "tables-wave.md"), "w") as f:
-        f.write("\n".join(lines) + "\n")
-    with open(os.path.join(HERE, "results-wave.json"), "w") as f:
-        json.dump(res, f, indent=1)
+    lines += simkit.table_rows(ROWS, res, names, missing=float("nan"))
+    simkit.write_outputs(HERE, "tables-wave.md", "\n".join(lines) + "\n", "results-wave.json", res)
     print("\n".join(lines))
 
 

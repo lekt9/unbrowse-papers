@@ -3,16 +3,16 @@ and copied for profit. Writes tables-coverage.md and results-coverage.json.
 
     ~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_coverage.py
 """
-import json
 import os
 import sys
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import simkit  # noqa: E402
 from sim import Params, run, summarise  # noqa: E402
 
 SEEDS = range(1, 7)
-HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = dict(coverage=True, routes=1000)
 CALLS = int(os.environ.get("CALLS", "20000"))
 
@@ -60,14 +60,8 @@ ROWS = [
 
 
 def main():
-    res = {}
-    for name, p in SCENARIOS.items():
-        agg = {}
-        for s in SEEDS:
-            out = summarise(p, *run(replace(p, seed=s)))
-            for k, v in out.items():
-                agg[k] = agg.get(k, 0.0) + v / len(SEEDS)
-        res[name] = agg
+    res = {name: simkit.seed_mean(lambda s, p=p: summarise(p, *run(replace(p, seed=s))), SEEDS)
+           for name, p in SCENARIOS.items()}
     names = list(SCENARIOS)
     suffix = "" if CALLS == 20000 else f"-{CALLS // 1000}k"
     lines = [f"# Coverage, competition and UNB demand: tables (spec §71, proposed){', ' + str(CALLS) + ' calls a day' if suffix else ''}", "",
@@ -77,12 +71,8 @@ def main():
              "when 180 days of its fees, after what a copy would take, beat 2 USDC; capital-rich wallets "
              "copy when 180 days of a copy's fees beat 0.2 USDC. UNB at $0.001, 10% a year to hold.", "",
              "| | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
-    for k, label, fmt in ROWS:
-        lines.append(f"| {label} | " + " | ".join(fmt.format(res[n][k]) for n in names) + " |")
-    with open(os.path.join(HERE, f"tables-coverage{suffix}.md"), "w") as f:
-        f.write("\n".join(lines) + "\n")
-    with open(os.path.join(HERE, f"results-coverage{suffix}.json"), "w") as f:
-        json.dump(res, f, indent=1)
+    lines += simkit.table_rows(ROWS, res, names)
+    simkit.write_outputs(HERE, f"tables-coverage{suffix}.md", "\n".join(lines) + "\n", f"results-coverage{suffix}.json", res)
     print("\n".join(lines))
 
 
