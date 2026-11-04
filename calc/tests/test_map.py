@@ -7,7 +7,7 @@ from _path import ROOT  # noqa: F401
 from calc.headline import (CEILING, MAP_MONTHS, horizon, map_holders, map_peak, map_prize, map_routes, map_sites,
                            route_rebuild, routes_per_holder, sites_at, zipf_norm, zipf_shares, zipf_stats)
 from calc.params import load
-from calc.registry import load_all
+from calc.questions import load_all
 
 
 class SitesOverTime(unittest.TestCase):

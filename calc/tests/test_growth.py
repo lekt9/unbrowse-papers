@@ -8,7 +8,7 @@ from calc import growth
 from calc.headline import (CEILING, REGIMES, doubling_months, fee_ratio, loop_doubling, map_routes, network_path, seat_fee,
                            zipf_mass, zipf_rank)
 from calc.params import load
-from calc.registry import load_all
+from calc.questions import load_all
 from calc.questions.ring import _r2
 
 
