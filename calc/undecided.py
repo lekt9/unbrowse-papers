@@ -13,7 +13,7 @@ import os
 from concurrent.futures import ProcessPoolExecutor
 
 from .params import load, sweepable
-from .registry import load_all
+from .questions import load_all
 
 GRID = 7          # points across a dependent input's range
 SLOW_S = 0.5      # a question without a margin slower than this is swept over its declared params only

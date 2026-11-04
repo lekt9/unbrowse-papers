@@ -11,7 +11,8 @@ from ..growth import (COMPARABLE_MEDIAN, COMPARABLE_RANGE, LOOP_KEYS, OSM_USERS,
                       churn_for_doubling, dau_fit, doubling, loop_range, path_doubling)
 from ..headline import (CEILING, REGIMES, SPLITS, doubling_months, fee_ratio, loop_doubling, map_holders, map_routes,
                         map_sites, network_path, routes_per_holder, seat_fee, sites_at)
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 from .map import GROWTH_PARAMS, POINTS
 from .ring import _r2
 

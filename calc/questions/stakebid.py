@@ -1,7 +1,8 @@
 """Bidding for stake so earlier stakers earn more, V11-V13 (PROPOSED, nothing adopted; Lewis, 4 Nov 2026).
 calc/stakebid.py, formal/UnbBid.lean (proposed), calc/COMPARABLES.md §10."""
 from .. import stakebid as S
-from ..registry import pct, question, Result, table
+from ..fmt import pct, table
+from ..registry import question, Result
 
 SRC = "calc/stakebid.py; formal/UnbBid.lean (proposed); calc/COMPARABLES.md §10; protocol/spec R6.26, R6.27"
 KEYS = ["bid.multiplier", "bid.tranche_unb", "bid.decline", "bid.vintage_days", "bid.budget_usd", "bid.arrivals_per_usd",

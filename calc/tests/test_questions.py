@@ -1,11 +1,13 @@
-import math
+import pathlib
 import subprocess
 import sys
 import unittest
 
 from _path import ROOT
-from calc.params import load
-from calc.registry import load_all
+from calc import questions
+from calc.params import ParamError, load, parse_set
+from calc.questions import load_all
+from calc.registry import GROUPS, question
 
 
 class Questions(unittest.TestCase):
@@ -27,6 +29,48 @@ class Questions(unittest.TestCase):
         a = R["Q5"].fn(P).metric
         b = R["Q5"].fn(P.with_({"seats.seat_bond_usd": 50.0})).metric
         self.assertGreater(b, a)
+
+    def test_every_question_module_is_listed(self):
+        here = pathlib.Path(questions.__file__).parent
+        found = {f.stem for f in here.glob("*.py") if not f.stem.startswith("_")}
+        self.assertEqual(found, set(questions.MODULES))
+
+    def test_registry_order_is_report_order(self):
+        ids = list(load_all())
+        self.assertEqual(ids[:3], ["M1", "R1", "R2"])
+        self.assertEqual(ids[ids.index("D1") + 1:ids.index("D1") + 3], ["V1", "V2"])
+        self.assertEqual(ids[-1], "V19")
+        self.assertEqual(len(ids), 86)
+        self.assertTrue({q.group for q in load_all().values()} <= set(GROUPS))
+
+    def test_question_rejects_unknown_group_and_duplicate_id(self):
+        with self.assertRaises(ValueError):
+            question("ZZ1", "nonsense", "t", "t", [], "m", "t")
+        load_all()
+        with self.assertRaises(ValueError):
+            question("Q5", "chat", "t", "t", [], "m", "t")(lambda P: None)
+
+    def test_unknown_parameter_is_a_param_error(self):
+        P = load()
+        with self.assertRaises(ParamError):
+            P.with_({"fees.no_such_key": 1})
+        with self.assertRaises(ParamError):
+            P.but(fees__no_such_key=1)
+        with self.assertRaises(ParamError):
+            parse_set(P, ["pool.depth_usd=lots"])
+        self.assertEqual(parse_set(P, ["pool.depth_usd=10_000"])["pool.depth_usd"], 10_000)
+        self.assertEqual(P.but(pool__depth_usd=5.0)["pool.depth_usd"], 5.0)
+
+    def test_cli_reports_bad_input_without_a_traceback(self):
+        out = subprocess.run([sys.executable, "-I", str(ROOT / "calc"), "run", "--set", "fees.nope=1", "Q6"],
+                             capture_output=True, text=True, timeout=120)
+        self.assertEqual(out.returncode, 2)
+        self.assertIn("unknown parameter 'fees.nope'", out.stderr)
+        self.assertNotIn("Traceback", out.stderr)
+        out = subprocess.run([sys.executable, "-I", str(ROOT / "calc"), "ask", "Q999"], capture_output=True, text=True,
+                             timeout=120)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("unknown question", out.stderr)
 
     def test_cli(self):
         out = subprocess.run([sys.executable, "-I", str(ROOT / "calc"), "run", "--set", "fees.fee_usd=0.001", "Q6"],

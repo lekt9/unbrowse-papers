@@ -8,7 +8,8 @@ import io
 import math
 import random
 
-from .models import Pool, milestone_wash_cost, reserve_sale_impact
+from .models.pool import Pool, reserve_sale_impact
+from .models.treasury import milestone_wash_cost
 
 GAS, FEE = 0.006, 0.0001
 

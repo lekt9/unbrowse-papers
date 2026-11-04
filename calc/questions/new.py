@@ -2,8 +2,10 @@
 import math
 
 from ..headline import SPLITS, cp_round_trip, map_peak, map_routes, refund_padding
-from ..models import accumulate, id_cost
-from ..registry import num, pct, question, Result, table, usd
+from ..models.identity import id_cost
+from ..models.pool import accumulate
+from ..fmt import num, pct, table, usd
+from ..registry import question, Result
 
 
 @question("N1", "new", "Self-paid records satisfy every 'record' boundary",
