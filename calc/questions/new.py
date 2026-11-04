@@ -18,7 +18,7 @@ from ..registry import question, Result
                        "A23 and A25 count lines on any 3 sites; only travelling reputation requires domains another wallet claimed."],
           margin=lambda P: id_cost(P, "refund", True, sponsored=False, deposit=0) - P["refund.min_lines"] * P["fees.fee_usd"],
           knobs=[("fees.fee_usd", 0.0001, 0.1)], source="calculator sweep, 26 Oct")
-def n1(P: Params) -> Result:
+def self_paid_records(P: Params) -> Result:
     c = id_cost(P, "refund", True, sponsored=False, deposit=0)
     paid = P["refund.min_lines"] * P["fees.fee_usd"]
     return Result(answer=(f"{usd(c)} per record (one write) plus {usd(3 * P['identity.domain_usd_year'])}/year for 3 domains shared "
@@ -33,7 +33,7 @@ def n1(P: Params) -> Result:
           "§47.2). What happens to rules that lean on it?",
           ["fees.split", "fees.fee_usd", "refund.max_fail_rate"], "holder share under the chosen split", "> 0",
           margin=lambda P: SPLITS[P["fees.split"]][2] - 1e-9, source="calculator, Annex D vs A23/§6")
-def n2(P: Params) -> Result:
+def splits_without_holders(P: Params) -> Result:
     rows = []
     R = max(1, round(map_routes(P, map_peak(P))))
     for s in SPLITS:
@@ -59,7 +59,7 @@ def n2(P: Params) -> Result:
           "attacker net cost at launch depth $10k", "> 0",
           margin=lambda P: dump_then_buy_net(P, 10_000, P["pool.panic_follow"]),
           knobs=[("pool.panic_follow", 0.0, 2.0)], source="calculator, Q5 sweep")
-def n3(P: Params) -> Result:
+def dump_then_buy(P: Params) -> Result:
     rows = [(pct(f), usd(dump_then_buy_net(P, 10_000, f)), usd(dump_then_buy_net(P, 100_000, f))) for f in (0.0, 0.25, 0.5, 1.0)]
     return Result(answer=("At $10k depth the dump pays for itself once others sell about a quarter as much as the attacker dumped; "
                           "at $100k it costs about the loan interest. Thin launch pools plus any UNB lending market make seat "
@@ -75,7 +75,7 @@ def n3(P: Params) -> Result:
           ["pool.depth_usd", "fees.pool_fee"], "round-trip cost to double TWAP for a day at default depth",
           "> $10,000", margin=lambda P: _n4(P, P["pool.depth_usd"]) - 10_000, knobs=[("pool.depth_usd", 1e4, 1e7)],
           source="Annex B 'Dollar anchors'; red team row 24")
-def n4(P: Params) -> Result:
+def twap_manipulation(P: Params) -> Result:
     rows = [(usd(d), usd(_n4(P, d))) for d in (10_000, 100_000, 1_000_000)]
     return Result(answer=(f"Doubling the price takes buying {pct(math.sqrt(2) - 1)} of the pool's USDC; held for an epoch and sold "
                           f"back it costs {usd(_n4(P, P['pool.depth_usd']))} at {usd(P['pool.depth_usd'])} depth (fees only, if "

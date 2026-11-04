@@ -44,7 +44,7 @@ def _grind(P, honest=None):
           margin=lambda P: _grind(P) / route_rebuild(P) - P["pos.coc_pfc_margin"],
           knobs=[("seats.honest_seats", 20, 2000), ("ring.register_usd", 0.0005, 0.05)],
           source="Lewis 26 Oct: seats are the 5 nearest ring positions; check how ERC-8004 assigns agentIds")
-def r1(P: Params) -> Result:
+def ring_corrections(P: Params) -> Result:
     t_, n_ = P["seats.threshold"], P["seats.holders"]
     R = min(round(map_routes(P, map_peak(P))), MC_ROUTES)
     rows = []
@@ -132,7 +132,7 @@ def _r2_margin(P):
               "cannot fall below 1.5 as the map grows. `none` = Draft 51 (registration and records only)."],
           margin=_r2_margin,
           source="Lewis 26 Oct 2026: map size is a function of time; k = 5R/N")
-def r2(P: Params) -> Result:
+def ring_as_map_grows(P: Params) -> Result:
     rows = []
     for lab, t in POINTS:
         d = ring_attack(P, t, "scripted")

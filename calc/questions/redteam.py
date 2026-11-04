@@ -20,7 +20,7 @@ SRC = "archive/reviews/redteam-2026-10-26-draft50.md, archive/sim/redteam_sim.py
 @question("S0", "redteam", "Do the red team's S1-S8 numbers reproduce?",
           "Recompute every S1-S8 table with calc's own models and compare line by line with archive/sim/redteam_sim.out.",
           [], "lines that differ", "0", source=SRC)
-def s0(P: Params) -> Result:
+def redteam_reproduction(P: Params) -> Result:
     new = legacy.render().strip().splitlines()
     old = [l for l in OUT.read_text().strip().splitlines() if "cargo/env" not in l]
     diff = sum(1 for a, b in zip(new, old) if a != b) + abs(len(new) - len(old))
@@ -34,7 +34,7 @@ def s0(P: Params) -> Result:
           ["market.agents", "fees.fee_usd", "market.routes_per_agent_month", "gas.write_usd"],
           "network $/month at the pilot", "no threshold in the paper; Draft 51 answers it with the hosted browser as the "
           "outer layer", source=SRC)
-def s1(P: Params) -> Result:
+def cold_start_at_cent_fee(P: Params) -> Result:
     old = legacy.s1_rows()[0]
     d = {"gross": P["market.agents"] * P["market.routes_per_agent_month"] * P["fees.fee_usd"]}   # Q6's gross, any map size
     need = 100_000 / (P["fees.fee_usd"] * P["market.routes_per_agent_month"])
@@ -58,7 +58,7 @@ def s1(P: Params) -> Result:
                        "with its own holders, which loses nothing (A16, Lean wash_own_everything). Nothing in A23 or A25 "
                        "excludes self-paid lines from a seat record."],
           margin=lambda P: 1000 * id_cost(P, "refund", True, sponsored=False, deposit=P["refund.min_lines"] * P["fees.fee_usd"]) - 206, source=SRC)
-def s2(P: Params) -> Result:
+def seat_capture_with_records(P: Params) -> Result:
     dep = P["refund.min_lines"] * P["fees.fee_usd"]       # a call deposit big enough for its own 20 lines
     seat = lambda self_paid: id_cost(P, "refund", self_paid, sponsored=False, deposit=dep)
     self_paid = 1000 * seat(True) + 3 * P["identity.domain_usd_year"] / 12
@@ -82,7 +82,7 @@ def s2(P: Params) -> Result:
           "Can insiders still move the treasury's unlock by paying themselves?",
           ["treasury.cliff_months", "treasury.linear_months", "supply.treasury_share", "supply.total_unb"],
           "UNB unlocked by fake volume", "0", source=SRC + "; Lean vest_ignores_volume (A24)")
-def s3(P: Params) -> Result:
+def treasury_unlock(P: Params) -> Result:
     T = P["supply.treasury_share"] * P["supply.total_unb"]
     rows = [(m, num(vested(T, m, P["treasury.cliff_months"], P["treasury.linear_months"]) / 1e6) + "M") for m in (6, 12, 24, 36, 48)]
     return Result(answer=("Closed. Vesting reads only time (Lean `vest_ignores_volume`), so self-paid volume unlocks nothing. "
@@ -95,7 +95,7 @@ def s3(P: Params) -> Result:
           "If the owner's bounty proposal is adopted as written in Draft 50, is it still farmable?",
           ["gas.write_usd"], "attacker gain / cost, 100 bounties with $5 caps", "< 1",
           margin=lambda P: 1 - (500 / (100 * 4 * P["gas.write_usd"] + 50 * 3 * P["gas.write_usd"])), source=SRC)
-def s4(P: Params) -> Result:
+def draft50_bounties(P: Params) -> Result:
     cost = 100 * 4 * P["gas.write_usd"] + (50_000 / 1000) * 3 * P["gas.write_usd"]
     return Result(answer=(f"Yes, unchanged: 100 matched bounties with $5 caps cost {usd(cost)} in gas and pay $500; the funder can "
                           f"still mark its own use failed and take the bounty back (S4b), unless bounties pay on fetch. Draft 51 "
@@ -119,7 +119,7 @@ def _routes(P, t=None):
           margin=lambda P: (1 - refund_padding(_routes(P), P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
                                                P["refund.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])["avoided_share"]) - 0.75,
           knobs=[("refund.max_fail_rate", 0.05, 0.5), ("fees.fee_usd", 0.0001, 0.1)], source=SRC)
-def s5(P: Params) -> Result:
+def fail_mark_free_riding(P: Params) -> Result:
     pad = lambda n: refund_padding(n, P["fees.fee_usd"], SPLITS[P["fees.split"]][2], P["refund.max_fail_rate"],
                                    P["refund.min_lines"], P["gas.write_usd"], P["gas.lines_per_claim"])
     R = _routes(P)
@@ -143,7 +143,7 @@ def s5(P: Params) -> Result:
           "Draft 51 kept the dollar-anchored scaled pledge. Does an 80% fall still put every entry short?",
           ["pledge.k_months", "pledge.withheld_share", "fees.reprice_days", "shock.crash"],
           "contributor liquid pay in the 60 days after -80%, share of before", ">= 80%", source=SRC)
-def s6(P: Params) -> Result:
+def crash_pledge_retrigger(P: Params) -> Result:
     r = pledge_scenarios(P)[("crash", "usd_anchored", "unb")]
     return Result(answer=(f"Yes, unchanged from Draft 50: the requirement jumps 5x in UNB, the entry is short for {r['short_days']} "
                           f"days and keeps {pct(r['liquid_60d'])} of its dollar pay over the next 60 days."),
@@ -156,7 +156,7 @@ def s6(P: Params) -> Result:
           ["pool.depth_usd", "shock.crash", "shock.pump"], "further price fall from a crash exit wave at default depth",
           "< 25%", margin=lambda P: 0.25 - reserve_sale_impact(700_000 * (1 + P["shock.crash"]) * 0.5, P["pool.depth_usd"]),
           knobs=[("pool.depth_usd", 1e4, 1e7)], source=SRC)
-def s6b(P: Params) -> Result:
+def unbonding_sell_wall(P: Params) -> Result:
     crash_unlock = 700_000 * (1 + P["shock.crash"]) * 0.5
     i1 = reserve_sale_impact(crash_unlock, P["pool.depth_usd"])
     # pump: dollar-anchored pledges need 1/(1+pump) of the UNB; the rest is released
@@ -175,7 +175,7 @@ def s6b(P: Params) -> Result:
           "Re-run S7 with 6 and 12 month vests (S7 used 9). A stress test of a block size, not a plan.",
           ["pool.depth_usd", "supply.launch_price"], "price after the vest, $100k depth, $2k/mo demand, 30% sold", ">= 0.8x",
           source=SRC + "; no such block is planned")
-def s7(P: Params) -> Result:
+def vesting_sell_pressure(P: Params) -> Result:
     rows = []
     for months in (6, 9, 12):
         for s in (0.3, 0.7):
@@ -192,7 +192,7 @@ def s7(P: Params) -> Result:
 @question("S8", "redteam", "Listing priority race under Draft 51",
           "Each node posts its own root at first listing; the reserve posts hourly. Can a copier take credit?",
           ["gas.write_usd"], "copier window when the contributor waits for the reserve root", "<= 1 hour", source=SRC)
-def s8(P: Params) -> Result:
+def listing_priority_race(P: Params) -> Result:
     return Result(answer=(f"Mostly closed: posting its own root costs the contributor {usd(P['gas.write_usd'])} from its first claim. "
                           f"A contributor whose relayer will not wait and who spreads before the hourly reserve root is exposed for up "
                           f"to an hour (was 24). Re-encrypted copies remain separate entries; Draft 51 gives them no exploration "
