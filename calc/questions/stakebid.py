@@ -150,3 +150,64 @@ def v16(P):
                 f"doesn't stop one that checks once a window."),
         verdict="depends: burned works but halves backing; paid to incumbents breaks",
         metric=fb["verifiers"] / pr["verifiers"], table=t)
+
+
+def _avg(f, n=3):
+    rs = [f(s) for s in range(1, n + 1)]
+    return {k: sum(r[k] for r in rs) / n for k in rs[0]}
+
+
+@question("V17", "economy", "Staking is bidding: a share price for each route, bought up",
+          "If staking bought shares of a route's pool at a price that rises as shares are minted (collateral c per share "
+          "locked as the slashable floor, the premium above it to the builder or burned), and holders exit by selling to "
+          "bidders at the market price or redeeming the collateral, how do early returns, verifiers, the builder's "
+          "reward, runs and snipers compare with pro rata?",
+          KEYS + ["bid.share_collateral", "bid.share_half"],
+          "verifiers on a $10-a-day route under route shares over pro rata, less 95%", ">= 0",
+          margin=lambda P: _avg(lambda s: S.run_market(P, 10, seed=s), 2)["verifiers"]
+          / _avg(lambda s: S.run_route(P, "pro_rata", 10, seed=s), 2)["verifiers"] - 0.95, slow=True, source=SRC,
+          assumptions=["bidders buy while the pool yield on the ask beats the hurdle; sellers wait a week for a bidder, "
+                       "then exit by the rule; returns include the share's value at the last price"])
+def v17(P):
+    rows, res = [], {}
+    for vol in (10, 100):
+        pr = _avg(lambda s: S.run_route(P, "pro_rata", vol, seed=s))
+        rows.append([f"${vol} a day", "pro rata (R6.26 now)", f"{pr['verifiers']:.0f}", pct(pr["early_yield"], 0),
+                     pct(pr["late_yield"], 0), "1.00", "none", "0", pct(_avg(lambda s: S.run_route(P, "pro_rata", vol, seed=s,
+                                                                                                      sniper_usd=2000))["sniper_share"])])
+        for ex, label in (("par", "route shares, redeem collateral at par"), ("curve", "route shares, sell back along the curve")):
+            r = _avg(lambda s: S.run_market(P, vol, seed=s, exit_rule=ex))
+            sh = _avg(lambda s: S.run_market(P, vol, seed=s, exit_rule=ex, shock_day=400))
+            sn = _avg(lambda s: S.run_market(P, vol, seed=s, exit_rule=ex, sniper_usd=2000))
+            res[(vol, ex)] = (r, pr)
+            rows.append([f"${vol} a day", label, f"{r['verifiers']:.0f} ({pct(r['verifiers'] / pr['verifiers'] - 1)})",
+                         pct(r["early_return"], 0), pct(r["late_return"], 0), f"{r['share_price']:.2f}",
+                         f"{r['builder_premium_unb'] / 1e6:,.1f}M UNB" if ex == "par" else "paid to earlier sellers",
+                         f"{sh['underwater']:.0f}", pct(sn["sniper_share"])])
+    r10, p10 = res[(10, "par")]
+    r100, p100 = res[(100, "par")]
+    px = P["economy.price0_usd"]
+    yearly_pool = 100 * E_K_pool() * 365
+    return Result(
+        answer=(f"It works as a market and pays early stakers most of all: on a $10-a-day route the earliest tenth "
+                f"return {pct(r10['early_return'], 0)} a year, mostly the share price rising to {r10['share_price']:.1f}x "
+                f"the collateral, against {pct(p10['early_yield'], 0)} pro rata. Bidders price a route's pool at about pool "
+                f"fees / hurdle, so on a $100-a-day route the premiums sum to {r100['builder_premium_unb'] / 1e6:,.0f}M UNB "
+                f"(${r100['builder_premium_unb'] * px:,.0f} at the start price), against ${yearly_pool:,.0f} a year of "
+                f"pool fees: with the premium paid to the builder, the market pays a builder upfront for a route that "
+                f"earns. The costs: the rising price prices out later frequent and recent users ({pct(r10['verifiers'] / p10['verifiers'] - 1)} "
+                f"verifiers at $10 a day, {pct(r100['verifiers'] / p100['verifiers'] - 1)} at $100), late buyers carry the "
+                f"premium as market risk ({pct(r100['late_return'], 0)} a year at $100 a day with par redemption), and a "
+                f"sniper buying cheap shares at listing takes more than under pro rata or the ladder. With the collateral as a floor no "
+                f"run leaves anyone short of their collateral, under either exit; selling back along the curve hands "
+                f"late buyers' premiums to earlier sellers, redeeming at par leaves them with the builder. Shares that "
+                f"trade between wallets are per-route revenue tokens, which is a product and token decision."),
+        verdict="depends: a working market that pays builders upfront, at the cost of later verifiers and sniping",
+        metric=r10["verifiers"] / p10["verifiers"],
+        table=table(["route", "rule", "verifiers", "early 10% return a year", "late 10% return", "share price (collateral 1)",
+                     "premium", "short of collateral after a run", "sniper's pool share"], rows))
+
+
+def E_K_pool():
+    from ..economy import K as _K
+    return _K["fees.contributor"] * (1 - _K["route_pool.entry_share"])

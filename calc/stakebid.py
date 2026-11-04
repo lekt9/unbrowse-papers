@@ -285,3 +285,162 @@ def compare(P, vol_usd_day, seeds=5, variants=VARIANTS, **kw):
         runs = [run_route(P, v, vol_usd_day, seed=s, **kw) for s in range(1, seeds + 1)]
         res[v] = {key: sum(r.get(key, 0.0) for r in runs) / len(runs) for key in runs[0]}
     return res
+
+
+# --------------------------------------------------------------------------- route shares: staking is bidding
+
+def run_market(P, vol_usd_day, days=None, seed=1, exit_rule="par", premium_to="builder", sniper_usd=0.0,
+               shock_day=None, shock_share=0.3, lapse=False, fomo=0.0, k=K):
+    """Each route has its own share price. Staking buys shares of the route's pool; the pool pays per share.
+
+    New shares mint at m(N) = c (1 + N / K) UNB: c is the collateral locked per share (the slashable stake, and the
+    price floor), the premium m(N) - c goes to the route's builder ('builder') or is burned ('burn'). Holders exit by
+    selling to arriving bidders at the market price, or:
+      exit_rule='par'    redeem the collateral c (share burned): nobody is paid from anyone else's UNB;
+      exit_rule='curve'  sell back to the mint curve at m(N), paid from the reserve (The Graph's curation v1).
+    Bidders (frequent and recent users with bid.budget_usd, as in run_route) buy while the pool yield on the ask
+    beats the hurdle; with fomo > 0 they also chase the share price's past-week rise."""
+    rng = random.Random(seed)
+    days = days or int(P["bid.days"])
+    price = P["economy.price0_usd"]
+    c, Kq = P["bid.share_collateral"], P["bid.share_half"]
+    hurdle = P["economy.hurdle_apr"]
+    pool_rate = vol_usd_day * k["fees.contributor"] * (1 - k["route_pool.entry_share"])
+    withheld_unb_day = (vol_usd_day * (k["fees.contributor"] * k["route_pool.entry_share"]
+                                       + k["fees.server"] * P["economy.lister_serves"])
+                        * k["bond.withheld_share"] / price)
+    budget = P["bid.budget_usd"] / price
+    N, reserve, burned, premium_builder = 0.0, 0.0, 0.0, 0.0
+    hold = []                         # {kind, s, cost, day, active, alive, earned, got}
+    sellers = []                      # (holder, shares) waiting for a bidder
+    last, hist = c, []
+
+    def mint_cost(n0, n):             # integral of c (1 + x / K) from n0 to n0 + n
+        return c * (n + ((n0 + n) ** 2 - n0 ** 2) / (2 * Kq))
+
+    def mint(kind, unb, day):
+        nonlocal N, reserve, burned, premium_builder, last
+        lo, hi = 0.0, unb / c
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if mint_cost(N, mid) <= unb else (lo, mid)
+        n = lo
+        prem = unb - c * n
+        if exit_rule == "curve":
+            reserve += unb
+        else:
+            reserve += c * n
+            if premium_to == "builder":
+                premium_builder += prem
+            else:
+                burned += prem
+        N += n
+        last = c * (1 + N / Kq)
+        h = {"kind": kind, "s": n, "cost": unb, "day": day, "active": True, "alive": True, "earned": 0.0, "got": 0.0}
+        hold.append(h)
+        return h
+
+    builder = None
+    if sniper_usd > 0:
+        mint("sniper", sniper_usd / price, 0)["active"] = False
+    lost = 0
+    for day in range(days):
+        # the builder's withheld UNB buys shares every day (contract stake, R6.9)
+        if day % 30 == 0 or builder is None:
+            builder = mint("builder", withheld_unb_day, day)
+        else:
+            h = mint("builder", withheld_unb_day, day)
+            builder["s"] += h["s"]; builder["cost"] += h["cost"]
+            hold.remove(h)
+        counts = lambda h: h["alive"] and h["s"] > 0 and (h["active"] or not lapse)
+        S = sum(h["s"] for h in hold if counts(h))
+        # the pool pays per share
+        if S > 0:
+            for h in hold:
+                if counts(h):
+                    h["earned"] += pool_rate * h["s"] / S
+        # bidders: buy from sellers at the market price first, else mint, while the yield on the ask beats the hurdle
+        lam = P["bid.arrivals_per_usd"] * vol_usd_day
+        rise = math.log(hist[-1] / hist[-8]) if len(hist) > 8 else 0.0
+        lam *= 1 + fomo * max(0.0, math.tanh(rise))
+        arrivals = int(lam) + (1 if rng.random() < lam % 1 else 0)
+        for _ in range(arrivals):
+            ask_mint = c * (1 + N / Kq)
+            ask = min(ask_mint, max(c, last)) if sellers else ask_mint
+            y = pool_rate * 365 / max(S, 1e-9) / (ask * price) if S > 0 else float("inf")
+            y += P["psych.spec_weight"] * max(0.0, math.tanh(rise)) if fomo > 0 else 0.0
+            if y < hurdle:
+                continue
+            if sellers:                                    # buy a seller's shares at the market price
+                hh, n = sellers[0]
+                take = min(n, budget / ask)
+                hh["got"] += take * ask; hh["s"] -= take
+                nh = {"kind": "verifier", "s": take, "cost": take * ask, "day": day, "active": True, "alive": True,
+                      "earned": 0.0, "got": 0.0}
+                hold.append(nh)
+                last = ask
+                if take >= n - 1e-12:
+                    sellers.pop(0); hh["alive"] = hh["s"] > 1e-12
+                else:
+                    sellers[0] = (hh, n - take)
+            else:
+                mint("verifier", budget, day)
+        # holders go idle (still counted under §91) or decide to leave: a base rate, or the yield on the market price
+        for h in hold:
+            if h["kind"] != "verifier" or not h["alive"] or any(h is x for x, _ in sellers):
+                continue
+            if h["active"] and rng.random() < P["economy.dormant_share_month"] / 30:
+                h["active"] = False
+            if day % 30 == 29 and S > 0:
+                own = pool_rate * 365 / S / (max(last, c) * price) if counts(h) else 0.0
+                if own < hurdle / 2 or rng.random() < P["economy.unstake_month"]:
+                    sellers.append((h, h["s"]))
+        if shock_day is not None and day == shock_day:
+            live = sorted((h for h in hold if h["kind"] == "verifier" and h["alive"]), key=lambda h: h["day"])
+            for h in live[:int(len(live) * shock_share)]:
+                if not any(h is x for x, _ in sellers):
+                    sellers.append((h, h["s"]))
+        # sellers nobody bought from within a week exit by the exit rule
+        keep = []
+        for hh, n in sellers:
+            waited = day - hh.setdefault("listed", day)
+            if waited < 7:
+                keep.append((hh, n)); continue
+            if exit_rule == "curve":                       # paid back along the curve from the reserve
+                pay = min(mint_cost(N - n, n), reserve)
+                reserve -= pay
+            else:                                          # redeem the collateral at par
+                pay = c * n
+                reserve -= pay
+            N -= n
+            hh["got"] += pay; hh["s"] -= n; hh["alive"] = False
+            last = c * (1 + N / Kq) if exit_rule == "curve" else max(c, last * (1 - n / max(N + n, 1e-9)))
+        sellers = keep
+        hist.append(last)
+        if shock_day is not None and day == shock_day + 30:
+            # stayers who could no longer redeem even their collateral: the curve pays exits from the reserve
+            need = sum(c * h["s"] for h in hold if h["alive"])
+            for h in hold:
+                if h["alive"] and h["kind"] == "verifier":
+                    val = c * h["s"] * min(1.0, reserve / max(need, 1e-9)) if exit_rule == "curve" else c * h["s"]
+                    lost += val < 0.999 * c * h["s"]
+    return _market_summary(hold, P, price, days, premium_builder, burned, last, c, lost, exit_rule, reserve, N)
+
+
+def _market_summary(hold, P, price, days, premium_builder, burned, last, c, lost, exit_rule, reserve, N):
+    ver = sorted((h for h in hold if h["kind"] == "verifier"), key=lambda h: h["day"])
+    n = len(ver)
+    mean = lambda xs: sum(xs) / len(xs) if xs else float("nan")
+
+    def ret(h):                                   # pool earnings plus what the share is worth or fetched, a year
+        held = max(1, days - h["day"])
+        mark = h["s"] * (max(last, c) if exit_rule == "par" else c * (1 + N / P["bid.share_half"]))
+        gain = (h["got"] + mark - h["cost"]) * price
+        return (h["earned"] + gain) / (h["cost"] * price) * 365 / held
+
+    early, late = ver[:max(1, n // 10)], ver[-max(1, n // 10):]
+    earned_all = sum(h["earned"] for h in hold)
+    return {"verifiers": n, "early_return": mean([ret(h) for h in early]), "late_return": mean([ret(h) for h in late]),
+            "builder_premium_unb": premium_builder, "premium_burned_unb": burned,
+            "share_price": max(last, c), "sniper_share": sum(h["earned"] for h in hold if h["kind"] == "sniper") / earned_all
+            if earned_all else 0.0, "underwater": lost, "reserve_unb": reserve}

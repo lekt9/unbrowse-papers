@@ -104,6 +104,14 @@ class StakeBid(unittest.TestCase):
             self.assertGreaterEqual(F(C + b, a, fm, T, st) + 1e-6, F(C, a, fm, T, st))
             self.assertLessEqual(F(C, a, fm, T, st), fm * a + 1e-6)
 
+    def test_route_shares_never_short_of_collateral(self):
+        from calc.stakebid import run_market
+        for ex in ("par", "curve"):
+            r = run_market(load(), 50, days=240, exit_rule=ex, shock_day=150)
+            self.assertEqual(r["underwater"], 0)
+            self.assertGreaterEqual(r["reserve_unb"], -1e-6)
+            self.assertGreaterEqual(r["share_price"], load()["bid.share_collateral"])
+
     def test_curve_exit_takes_from_late(self):
         from calc.stakebid import Curve
         c = Curve(1e-6, 0.0)

@@ -170,6 +170,23 @@ This section answers Lewis's question of 4 November 2026. Today a route's pool p
 
 The ladder gets the same early reward without burning backing.
 
+**Staking is bidding: a share price for each route (V17).** Staking buys shares of a route's pool, and the pool pays per share:
+
+- New shares mint at a price that rises with the shares outstanding.
+- Each share locks a fixed UNB collateral. That collateral is the slashable stake, and also the price floor: any holder can redeem a share for it.
+- The premium above collateral goes to the builder, or is burned.
+- Holders exit by selling to bidders at the market price, or by redeeming the collateral.
+
+On a $10-a-day route, the earliest tenth return 74% a year, mostly from the share price rising to 3.3× collateral, against 11% pro rata. Bidders price a route's pool at about pool fees / hurdle. So on a $100-a-day route the premiums sum to about 96M UNB (about $96k at the start price), against $6k a year of pool fees. With the premium going to the builder, the market pays builders upfront for routes that earn.
+
+The costs:
+
+- **Fewer verifiers.** The rising price prices out later frequent and recent users: −22% at $10 a day, −32% at $100.
+- **Late buyers carry the premium as market risk:** −8% a year at $100 a day with par redemption.
+- **Snipers.** A sniper takes 40% of a $10 route's pool, against 27% pro rata.
+
+With the collateral as the floor, no run leaves anyone short of their collateral under either exit. Selling back along the curve hands late buyers' premiums to earlier sellers; par redemption leaves the premiums with the builder. Shares that trade between wallets are per-route revenue tokens. That is a product and token decision, for steefpls as well as Lewis.
+
 **Contract cost.** Weight is fixed at entry, so the pool keeps one running sum of weights per route, as R6.26 keeps one of stake. It needs no loop and no recompute, and adds one cumulative counter per route. This is a contract rule because it moves money; no client chooses it. Settlement is immutable, so it would ship as a new deployment that peers move to by choice. Until then, the deployed pro-rata pool keeps paying.
 
 **For Lewis to decide:**
