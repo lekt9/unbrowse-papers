@@ -116,7 +116,7 @@ def _regime_note(P, a=FROM):
           FW_PARAMS, "lowest CoC/PfC after month 12, base flywheel, central path", ">= 1.5", assumptions=ASSUME,
           margin=lambda P: min_after(flywheel_run(central(P))) - P["pos.coc_pfc_margin"],
           knobs=[("flywheel.value_band", 10, 30), ("earned.stake_share", 0.1, 1.0)], source="Lewis flywheel brief, 26 Oct")
-def f1(P: Params) -> Result:
+def stake_vs_map_race(P: Params) -> Result:
     M = P["pos.coc_pfc_margin"]
     rows, cur = [], {}
     for name, s in SPEEDS:
@@ -244,7 +244,7 @@ def _cell(v):
           FW_PARAMS, "lowest CoC/PfC outside the early phase, base, central", ">= 1.5", assumptions=ASSUME[:1],
           margin=lambda P: min(_f2(flywheel_run(central(P)))[k][0] for k in PHASES[1:]) - P["pos.coc_pfc_margin"],
           knobs=[("earned.stake_share", 0.1, 1.0)], source="Lewis flywheel brief, 26 Oct")
-def f2(P: Params) -> Result:
+def weakest_phase(P: Params) -> Result:
     rows, res = [], {}
     for name, s in SPEEDS:
         x = flywheel_run(central(P.with_({"flywheel.speed": P["flywheel.speed"] * s})))
@@ -301,7 +301,7 @@ def _f3_worst(P):
               "Transient: the fall hits the speculative premium, which mean-reverts at `hype_persist`. Permanent: the market "
               "re-rates the value band down by the same 80% for good (the stress case)."],
           margin=lambda P: 12 - _rec(crash_response(P, _f3_worst(P), "transient")["rec_r"]), source="Lewis flywheel brief, 26 Oct")
-def f3(P: Params) -> Result:
+def crash_recovery(P: Params) -> Result:
     w = _f3_worst(P)
     rows = []
     for m in sorted({12, 24, 36, 48, w}):
@@ -362,7 +362,7 @@ def _f4(P):
           assumptions=ASSUME[:3] + ["Third case: the Helium schedule with a sticky speculative premium (`hype_persist` "
                                     "0.98): holders keep paying the launch price for a while although usage is flat."],
           source="Lewis flywheel brief, 26 Oct; Helium (HNT) 2021-22: hotspots grew ~10x while data credits stayed small")
-def f4(P: Params) -> Result:
+def stalled_flywheel(P: Params) -> Result:
     st, he, hs = _f4(P)
     rows = []
     for name, x in (("earned-only, flat demand", st), ("Helium-style schedule, flat demand", he),
@@ -437,7 +437,7 @@ def _speed_stats(P, s):
           assumptions=ASSUME[:3],
           margin=lambda P: min_after(flywheel_run(central(P.with_({"flywheel.value_band": 30.0})))) - P["pos.coc_pfc_margin"],
           knobs=[("earned.stake_share", 0.1, 1.0)], source="Lewis flywheel brief, 26 Oct; Q14")
-def f5(P: Params) -> Result:
+def speed_and_price_needed(P: Params) -> Result:
     rows = []
     need = {}
     for a in (12, 24, 36):
@@ -554,7 +554,7 @@ def _lever_runs(P):
               "route, site and holders can produce at no cost (X3)."],
           margin=lambda P: max(max(r["lo"][0], r["hi"][0]) for *_, r in _lever_runs(P)) - P["pos.coc_pfc_margin"],
           source="Lewis flywheel brief, 26 Oct")
-def f6(P: Params) -> Result:
+def top_lever(P: Params) -> Result:
     x0 = flywheel_run(central(P))
     e0, m0 = min_after(x0), min(x0["ratio"][36:])
     runs = _lever_runs(P)

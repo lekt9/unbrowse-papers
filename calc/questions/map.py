@@ -92,7 +92,7 @@ def _comparisons(P):
               "Rebuild cost per route measured on 35 live sites on 26 Oct 2026: scripted engine $0.00017 (Fargate price; "
               "$0.0010 at Browserbase's price), a model driving $0.126 (median of 26 cold tasks)."],
           source="Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisign DNIB; sim/rebuild-2026-10-26")
-def m1(P: Params) -> Result:
+def map_size_over_time(P: Params) -> Result:
     rows = []
     for lab, t in POINTS:
         rows.append((lab, num(map_sites(P, t)), num(map_routes(P, t)), num(map_holders(P, t)), num(routes_per_holder(P, t)),
