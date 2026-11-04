@@ -363,3 +363,12 @@ fear_half_life_days = { v = 180, cls = "MEASURED", lo = 60, hi = 365, src = "res
 fear_exit      = { v = 0.03, cls = "UNMEASURED", lo = 0.01, hi = 0.3, settle = "measure", src = "inference (calc/PSYCH.md §7): share of active verifier stake that leaves at once after a slash on one route; low-severity exploits lost 3.1% of TVL in 7 days against 0.6% stolen, severe ones 27.6 points (Zouari et al. 2026)" }
 attention_elasticity = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 1.0, settle = "measure", src = "inference (calc/PSYCH.md §8): node joins and map growth per 1.0 of 30-day log return; retail new users 0.9-1.1 per 1.0, building over 7 months (BIS WP 1049); developers +5% in 2022 despite a 70% fall (Electric Capital), so contributors sit between" }
 daily_vol      = { v = 0.07, cls = "MEASURED", lo = 0.045, hi = 0.12, src = "researched 4 Nov 2026 (calc/PSYCH.md §9): daily log-return SD of 18 tokens of $5-50M market cap, median 7.1% (IQR 5.7-11.5%), BTC 2.3%, Nov 2025-Nov 2026 (api.coingecko.com market_chart; survivorship bias)" }
+
+[scurve]
+# The adoption S-curve (Ming Wu via Steve, 21 Oct 2026: profit from being an early primary indexer). calc/scurve.py, V18.
+v_max_usd_day  = { v = 100, cls = "UNMEASURED", lo = 10, hi = 1000, settle = "measure", src = "assumption: a route's paid use at the top of its S-curve, dollars a day" }
+inflection_month = { v = 18, cls = "UNMEASURED", lo = 6, hi = 36, settle = "measure", src = "assumption: month of the S-curve's steepest growth; comparables stepped up 12-30 months in (calc/COMPARABLES.md §9: Akash's GPU step at month 29, The Graph's at about 15-18)" }
+steepness      = { v = 0.4, cls = "UNMEASURED", lo = 0.15, hi = 1.0, settle = "measure", src = "assumption: logistic growth rate a month at the inflection; 0.4 is about +10% a month while use is far below the ceiling, as the comparables' first year (calc/COMPARABLES.md §9)" }
+horizon_months = { v = 48, cls = "MODEL", src = "months the S-curve route runs, past the inflection" }
+indexer_usd    = { v = 500, cls = "UNMEASURED", lo = 0, hi = 10_000, settle = "measure", src = "assumption: dollars of UNB a primary indexer (an Eden-sized partner) stakes on its route at listing, besides its withheld stake" }
+sniper_usd     = { v = 2_000, cls = "MODEL", src = "a sniper's stake at listing in the S-curve test (it checks once a window, so the lapse doesn't stop it)" }

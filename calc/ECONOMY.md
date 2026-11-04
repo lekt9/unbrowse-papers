@@ -187,6 +187,37 @@ The costs:
 
 With the collateral as the floor, no run leaves anyone short of their collateral under either exit. Selling back along the curve hands late buyers' premiums to earlier sellers; par redemption leaves the premiums with the builder. Shares that trade between wallets are per-route revenue tokens. That is a product and token decision, for steefpls as well as Lewis.
 
+**Optimising for the S-curve (V18, `scurve.py`).** Ming Wu's KPI, from Steve's notes on the 21 Oct 2026 call, is profit from being an early primary indexer. The S-curve and the first-mover incentive were never put to him.
+
+The model:
+
+- A route's paid use follows a logistic S-curve.
+- The primary indexer builds the route at listing.
+- An optimiser searched three rules (vintage, ladder, usage), three groups who could get the multiplier (all stakers, builders, earned stake), and a range of multipliers and fade scales.
+- The objective was the indexer's pool earnings, judged robustly across 18 S-curve shapes and route sizes.
+- Constraints, in the worst case: verifiers after the inflection at no less than 95% of pro rata's, and a sniper at no more than 5 points above pro rata.
+
+**The answer: a usage multiplier on earned stake, 12× fading by e for each $1,000 of the route's cumulative paid use.**
+
+- "Earned stake" means withheld claims and bounty releases, never top-ups.
+- The indexer's pool earnings are 1.77× pro rata's at the median and 1.22× in the worst case.
+- Verifiers stay at 97% or more, and snipers gain nothing.
+
+Why the alternatives fail:
+
+- **Open to all stakers:** it pays snipers.
+- **Open to every builder:** it scores higher here, but if any wallet may list the same route (PR #86 item 1), a sniper lists it too.
+- **On a calendar clock:** it misses the flat start when adoption is slow.
+- **Higher multipliers or a slower fade:** they cost verifiers on steep curves.
+
+The pool is the smaller part of what an early indexer makes, so its total income rises 1.11×. The rest of its S-curve payoff comes from:
+
+- the entry share on paid use;
+- being the reliable route clients keep picking (R5.17);
+- withheld UNB bought while the token is cheap.
+
+On chain, the rule needs one cumulative-paid counter per route.
+
 **Contract cost.** Weight is fixed at entry, so the pool keeps one running sum of weights per route, as R6.26 keeps one of stake. It needs no loop and no recompute, and adds one cumulative counter per route. This is a contract rule because it moves money; no client chooses it. Settlement is immutable, so it would ship as a new deployment that peers move to by choice. Until then, the deployed pro-rata pool keeps paying.
 
 **For Lewis to decide:**

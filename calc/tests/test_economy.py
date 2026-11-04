@@ -149,5 +149,24 @@ class Psych(unittest.TestCase):
         self.assertAlmostEqual(a[-1]["price"] / b[-1]["price"], 1.0, places=6)
 
 
+
+class SCurve(unittest.TestCase):
+    def test_pro_rata_and_flat_usage_match(self):
+        from calc import scurve as SC
+        P = load().with_({"scurve.horizon_months": 24})
+        a, b = SC.run(P), SC.run(P, "usage", 1.0, 1_000, who="earned")
+        self.assertAlmostEqual(a["indexer_pool_usd"], b["indexer_pool_usd"], places=6)
+
+    def test_earned_multiplier_pays_indexer_not_sniper(self):
+        from calc import scurve as SC
+        P = load().with_({"scurve.horizon_months": 24, "scurve.v_max_usd_day": 10})
+        base = SC.run(P)
+        r = SC.run(P, "usage", 12.0, 1_000, who="earned")
+        self.assertGreater(r["indexer_pool_usd"], base["indexer_pool_usd"])
+        s0 = SC.run(P, sniper_usd=2000)["sniper_share"]
+        s1 = SC.run(P, "usage", 12.0, 1_000, who="earned", sniper_usd=2000)["sniper_share"]
+        self.assertLessEqual(s1, s0 + 1e-9)
+
+
 if __name__ == "__main__":
     unittest.main()
