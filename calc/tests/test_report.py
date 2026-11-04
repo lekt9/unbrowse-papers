@@ -56,9 +56,22 @@ class Render(unittest.TestCase):
         self.assertIn("1 FIRM holds of 1 questions swept.", out)
         self.assertIn("| A1 | first | holds | FIRM holds |  |", out)
         self.assertIn("| B1 | second | breaks | not swept (slow) |  |", out)
-        titles = [t for g, t in report.GROUP_TITLES]
+        titles = [report.CURRENT_TITLES.get(g, t) for g, t in report.GROUP_TITLES]
         self.assertLess(out.index("## " + titles[0]), out.index("## " + titles[2]))   # map section before chat
         self.assertLess(out.index("### B1. second"), out.index("### A1. first"))
+
+    def test_historical_questions_are_listed_apart_and_not_counted(self):
+        P = load()
+        R = {"A1": Question("A1", "chat", "first", "?", [], [], "m", "t", None),
+             "H1": Question("H1", "chat", "old", "?", [], [], "m", "t", None, retired="spec §51: no seats")}
+        res = {"A1": Result("x", "holds"), "H1": Result("y", "breaks")}
+        out = report.render(P, R, res, {})
+        table = out[:out.index("## Historical questions")]
+        self.assertIn("| A1 | first | holds |", table)
+        self.assertNotIn("| H1 |", table)
+        self.assertIn("| H1 | old | breaks | spec §51: no seats |", out)
+        self.assertIn("At defaults, 0 of 1 current questions break and 1 hold", out)
+        self.assertIn("**Historical.** retired by spec §51: no seats.", out)
 
 
 if __name__ == "__main__":

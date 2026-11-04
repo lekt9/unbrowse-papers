@@ -73,6 +73,14 @@ GROUP_TITLES = (
     ("proposals", "Proposals of 27 Oct 2026 on Draft 58: holders paid on working routes (H1, H2); capacity tied to the "
                   "bond's dollar value (B1)"),
 )
+# Heading for a group's current questions where GROUP_TITLES describes its historical ones.
+CURRENT_TITLES = {
+    "growth": "Two-sided growth fitted to prod telemetry (G1)",
+    "chat": "Cold start under the current rules (Q6)",
+    "redteam": "Bounties as stakes, spec §80, §84, §88, §90 (D1)",
+    "past": "Past questions re-run under the current rules",
+    "proposals": "The serving node's 5%, spec §47.2 and R4.3 (H2)",
+}
 HEADER = CALC_DIR / "report_header.md"     # the report's fixed prose; <<date>>, <<sha>> and <<fast>> are filled in
 
 
@@ -157,7 +165,7 @@ def render(P: Params, R: dict, results: dict, und: dict, fast: bool = False) -> 
     for g, title in GROUP_TITLES:
         cur = [qid for qid in results if R[qid].group == g and not R[qid].retired]
         old = [qid for qid in results if R[qid].group == g and R[qid].retired]
-        for qids, t in ((cur, title), (old, title + " (historical)")):
+        for qids, t in ((cur, CURRENT_TITLES.get(g, title)), (old, title + " (historical)")):
             if not qids:
                 continue
             L += [f"## {t}", ""]
