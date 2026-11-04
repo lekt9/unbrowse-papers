@@ -3,8 +3,9 @@ the questions whose verdict it flips."""
 import collections
 import pathlib
 
+from .fmt import short
 from .params import CLASSES
-from .undecided import fmt, settle
+from .undecided import settle
 
 HERE = pathlib.Path(__file__).resolve().parent
 # Count per class in params.toml at 4316407 (26 Oct 2026, before map size became a function of time), parsed from
@@ -37,7 +38,7 @@ def _range(P, k):
     if "alts" in m:
         return " / ".join(str(a) for a in m["alts"])
     if "lo" in m:
-        return f"{fmt(m['lo'])} to {fmt(m['hi'])}"
+        return f"{short(m['lo'])} to {short(m['hi'])}"
     return ""
 
 
@@ -76,7 +77,7 @@ def render(P, und=None, R=None):
           "## Changed on 26 Oct 2026", "", "| input | was | now | source |", "|---|---|---|---|"]
     for k, m in P.meta.items():
         if "was" in m:
-            L.append(f"| `{k}` | {m['was']} | {m['cls']} {fmt(P[k])} | {P.src[k]} |")
+            L.append(f"| `{k}` | {m['was']} | {m['cls']} {short(P[k])} | {P.src[k]} |")
     L += ["", "## Every input", ""]
     if und:
         L += [f"*Flips* lists the questions whose verdict this input flips inside its range (one input at a time); "
@@ -88,7 +89,7 @@ def render(P, und=None, R=None):
         st = settle(P, k) if m["cls"] in ("UNMEASURED",) or (m["cls"] == "MEASURED" and sw) else ""
         fl = ", ".join(flips_by.get(k, [])) if und else ""
         mv = str(deps_by.get(k, 0)) if und and sw else ""
-        L.append(f"| `{k}` | {fmt(P[k])} | {m['cls']} | {sw} | {st} | {fl} | {mv} | {P.src[k]} |")
+        L.append(f"| `{k}` | {short(P[k])} | {m['cls']} | {sw} | {st} | {fl} | {mv} | {P.src[k]} |")
     if und:
         L += ["", "## Inputs that decide the most verdicts", "",
               "Measure or decide these first: each row is one input and the questions it alone can flip.", "",

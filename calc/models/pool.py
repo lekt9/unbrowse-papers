@@ -2,6 +2,9 @@
 or after a borrowed dump (Q5), and selling the reserve into a pool with no buyers (§12)."""
 import math
 
+from ..headline import seats_needed
+from ..params import Params
+
 
 class Pool:
     """Constant-product UNB/USDC pool. The fee goes to the LP, outside the reserves."""
@@ -57,9 +60,10 @@ class Pool:
         self.move_to(self.price + (ref_price - self.price) * share)
 
 
-def accumulate(seats, bond_usd, depth_usd, fee, days, revert_per_day, twap_days=1.0,
-               lend=False, borrow_share=0.3, borrow_apr=0.2, hold_months=1.0, p0=1.0,
-               dump_first=False, panic_follow=0.5, sell_back=True):
+def accumulate(seats: int, bond_usd: float, depth_usd: float, fee: float, days: int, revert_per_day: float,
+               twap_days: float = 1.0, lend: bool = False, borrow_share: float = 0.3, borrow_apr: float = 0.2,
+               hold_months: float = 1.0, p0: float = 1.0, dump_first: bool = False, panic_follow: float = 0.5,
+               sell_back: bool = True) -> dict:
     """Buy `seats` dollar-pegged seat bonds (bond_usd each, converted at a trailing TWAP)
     over `days` days. Other traders close `revert_per_day` of the gap to p0 each day.
     lend: the attacker borrows up to borrow_share of the pool's UNB at borrow_apr and
@@ -106,6 +110,15 @@ def accumulate(seats, bond_usd, depth_usd, fee, days, revert_per_day, twap_days=
             "peak_price": peak / p0, "borrowed_unb": borrowed}
 
 
-def reserve_sale_impact(usd_sold, depth_usd):
+def reserve_sale_impact(usd_sold: float, depth_usd: float) -> float:
     """Price fall from selling UNB worth usd_sold (at spot) into a pool with no buyers."""
     return 1 - (depth_usd / (depth_usd + usd_sold)) ** 2
+
+
+def dump_then_buy_net(P: Params, depth: float, follow: float) -> float:
+    """Net cost (N3) of the bond seats for Q5's target share bought in one day after dumping borrowed UNB into a
+    pool of `depth` dollars, others panic-selling `follow` x as much; the loan is bought back and the bond sold back."""
+    m = seats_needed(P["seats.honest_seats"], P["seats.target_route_share"])
+    return accumulate(m, P["seats.seat_bond_usd"], depth, P["fees.pool_fee"], 1, P["pool.revert_per_day"], P["pool.twap_days"],
+                      lend=True, dump_first=True, panic_follow=follow, borrow_share=P["lending.max_borrow_share_of_pool"],
+                      borrow_apr=P["lending.borrow_apr"], hold_months=P["attack.hold_months"])["net_if_sold_back"]

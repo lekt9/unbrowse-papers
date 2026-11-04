@@ -1,13 +1,14 @@
 """Treasury vesting (A24) and the red team's milestone wash (S3)."""
 
 
-def vested(total, month, cliff=12, linear=36):
+def vested(total: float, month: int, cliff: int = 12, linear: int = 36) -> float:
     if month < cliff:
         return 0.0
     return min(total, total * (month - cliff) / linear)
 
 
-def milestone_wash_cost(target, fee, batch, gas, months=3, claimants=3, round_trip=0.01):
+def milestone_wash_cost(target: float, fee: float, batch: int, gas: float, months: int = 3, claimants: int = 3,
+                        round_trip: float = 0.01) -> dict:
     """Red team S3: owner of route, site and holders pays itself to fake a paid-volume gate."""
     lines = target / fee * months
     claims = lines / batch * claimants
