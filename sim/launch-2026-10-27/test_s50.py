@@ -1,18 +1,12 @@
 """launch s50.py (spec §50): every scenario overrides only model parameters, and S50 runs a year with eviction on
 (needs numpy, scipy)."""
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim", "run", "s50"):       # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
 if simkit.have("numpy", "scipy"):
-    import sim  # noqa: E402
-    import s50  # noqa: E402
+    import sim
+    import s50
 
 
 @unittest.skipUnless(simkit.have("numpy", "scipy"), "numpy and scipy not installed")
@@ -33,7 +27,3 @@ class S50(unittest.TestCase):
         self.assertLess(r["sab_frac"][12], 1.0)                 # eviction shortens the sabotage window
         q = {**p, "evict": False}
         self.assertEqual(sim.run(q, 0)["sab_frac"][12], 1.0)
-
-
-if __name__ == "__main__":
-    unittest.main()

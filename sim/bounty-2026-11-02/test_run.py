@@ -1,27 +1,18 @@
 """bounty run.py: the rules model passes its own checks and rewrites results.md unchanged; the release split and the
 Stake state machine on their own."""
 import pathlib
-import os
-import sys
 import unittest
 
-SIM = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(SIM))
-import simkit  # noqa: E402
+import simkit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("run",):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
-import run  # noqa: E402
-
-FOLDER = "bounty-2026-11-02"
+import run
 
 
 class Script(unittest.TestCase):
     def test_runs_and_reproduces_results(self):
-        stdout, out = simkit.run_copy(FOLDER, "run.py")
+        stdout, out = simkit.run_copy(__file__, "run.py")
         self.assertIn("BOUNTY_SIM_PASSED", stdout)
-        self.assertEqual(pathlib.Path(out, "results.md").read_text(), (SIM / FOLDER / "results.md").read_text())
+        self.assertEqual(pathlib.Path(out, "results.md").read_text(), pathlib.Path(__file__).with_name("results.md").read_text())
 
 
 class Rules(unittest.TestCase):
@@ -57,7 +48,3 @@ class Rules(unittest.TestCase):
         late.withdraw_from = 0
         late.report(2, 2, 0)
         self.assertFalse(late.burns(b.WINDOW + 1))
-
-
-if __name__ == "__main__":
-    unittest.main()

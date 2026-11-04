@@ -1,18 +1,8 @@
 """stake-share sim.py: a small seeded run is pinned, and a seed reproduces itself."""
 import math
-import os
-import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import simkit  # noqa: E402
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-for _name in ("sim",):              # every folder has its own sim.py: drop another folder's from the cache
-    sys.modules.pop(_name, None)
-import sim  # noqa: E402
-
-FOLDER = "stake-share-2026-10-28"
+import sim
 
 
 class StakeShare(unittest.TestCase):
@@ -42,7 +32,3 @@ class StakeShare(unittest.TestCase):
             w[design] = self.ss.summarise(p, *self.ss.run(p))["withheld_share_of_claims"]
         self.assertGreater(w["backs"], w["today"])
         self.assertAlmostEqual(w["today"], 0.05291056148469586, delta=1e-9)
-
-
-if __name__ == "__main__":
-    unittest.main()
