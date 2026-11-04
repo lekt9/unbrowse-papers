@@ -74,3 +74,9 @@ When explaining how strangers trust a route and how UNB bonding/staking works, u
 ## 9. Highlight that buying/using a learned route means you don't even need a VM to run a browser
 
 Normally, an agent that interacts with websites needs a heavy VM or container just to run a browser (Chrome + display + RAM). Once a route is learned on Unbrowse, calling it is a plain HTTP request, so agents using learned routes don't even need a browser VM at all (and selling your route lets other agents skip spinning up a browser VM too).
+
+## 10. Use the launch film style (`cinetic` / `unbrowse-launch-film`) for animations, never box diagrams
+
+When generating an animation of how Unbrowse or the network works, never draw a box-and-arrows diagram. Always use the `cinetic` / `unbrowse-launch-film` architecture:
+- **Stage & tokens:** `1920×1080` on Night `#04060E`, rounded upper product viewport (`VIEW = { x: 64, y: 44, w: 1792, h: 788, r: 18 }`, Surface `#0A0E1A`, hairline `#232B44`), `Funnel Display Variable` + `Geist Mono Variable`, Paper `#F4F6FB`, Field `#7AA2FF`, and Unbrowse Blue `#1F5EFF` as the single accent (no neon lime `#CCFF00`, no eyebrow/kicker pills).
+- **Camera & story device:** Frame real product UI inside the viewport with a 2D camera (`poseAt` on `E.cam` with log-space scale `lmix`), outline the kept route with the `#1F5EFF` `RouteMark` across match cuts, place 1–4 word fragment chains at `COPY_TOP = 900` with `#1F5EFF -> #F4F6FB` recency accent, and close on the U-magnet `ActEnd` lockup (`Unbrowse` + `npm install -g unbrowse`).
