@@ -1,0 +1,19 @@
+# Weekly: the calculator's slow reproductions (E1-E9 market Monte Carlo, ~70 s), which `calc check` skips by default.
+name: calc-slow
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  reproductions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Calculator tests with the slow reproductions
+        env:
+          CALC_SLOW: "1"
+        run: |
+          python3 -I calc check 2>&1 | tee calc.out
+          grep -q CALC_CHECK_PASSED calc.out || { echo "::error::python3 -I calc check (CALC_SLOW=1) failed"; exit 1; }
