@@ -11,7 +11,7 @@ from .treasury import vested
 
 
 # ------------------------------------------------------------ insiders (Q11)
-def draft51_insiders(P: Params, month: int, vested_only: bool = True) -> dict:
+def draft51_insiders(P: Params, month: int) -> dict:
     """UNB each insider block could stake in month `month` under Table 14."""
     T = P["supply.total_unb"]
     tre = vested(P["supply.treasury_share"] * T, month, P["treasury.cliff_months"], P["treasury.linear_months"])

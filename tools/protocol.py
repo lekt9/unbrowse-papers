@@ -50,12 +50,12 @@ class PlaceholderError(ValueError):
     """A {{key}} placeholder that names no parameter, or a format mode the parameter's unit does not allow."""
 
 
-def rel(path: pathlib.Path) -> str:
+def rel(path: str | pathlib.Path) -> str:
     """A path relative to the repo root, as error messages print it."""
     return str(pathlib.Path(path).relative_to(REPO))
 
 
-def read(path: pathlib.Path) -> str:
+def read(path: str | pathlib.Path) -> str:
     return pathlib.Path(path).read_text(encoding="utf-8")
 
 
@@ -150,7 +150,7 @@ def fill(P, text, used=None):
     return PH.sub(sub, text)
 
 
-def spec_files():
+def spec_files() -> list[pathlib.Path]:
     if not SPEC_DIR.is_dir():
         return []
     return sorted(f for f in SPEC_DIR.iterdir() if f.suffix == ".md")
@@ -291,7 +291,7 @@ def check_lean_cites(where: str, text: str) -> list[str]:
             if not lean_defined(f"{m.group(1)}.{m.group(2)}")]
 
 
-def check_spec(P, files: list[str]) -> list[str]:
+def check_spec(P: dict, files: list[pathlib.Path]) -> list[str]:
     """Spec files: placeholders resolve, no bare numbers, Lean citations exist, every parameter is named by a rule."""
     errs, used = [], set()
     if not files:
@@ -315,7 +315,7 @@ def paper_files() -> list[str]:
     return sorted(f.name for f in pdir.iterdir() if f.suffix == ".md" and f.name != "README.md") if pdir.is_dir() else []
 
 
-def check_papers(P, papers: list[str]) -> list[str]:
+def check_papers(P: dict, papers: list[str]) -> list[str]:
     """Papers: every placeholder resolves and every Lean citation exists (papers may state measured and modelled
     numbers, so no bare-number lint)."""
     errs = []

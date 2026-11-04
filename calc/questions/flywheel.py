@@ -175,6 +175,7 @@ def stake_vs_map_race(P: Params) -> Result:
         verdict=("holds" if m >= M else f"breaks below {M} from month {fb} (lowest after month 12 {m:.3f}); last below "
                  f"in month {lb}"),
         metric=m, table=t1 + "\n\n" + t2 + "\n\n" + t3,
+        values={"last_below": lb if m < M and lb is not None and lb >= 0 else None},   # read by missed.paper_claims
         numbers=[("lowest CoC/PfC after month 12, slow / base / fast",
                   " / ".join(f"{min_after(cur[n]):.3f}" for n, _ in SPEEDS), "lowest_after_12"),
                  ("peak CoC/PfC, base", f"{b['ratio'][pk]:.2f} (month {pk})", "peak_base"),
