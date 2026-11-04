@@ -1,6 +1,8 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["markdown>=3.5"]
+# [tool.uv]
+# exclude-newer = "2026-11-04T00:00:00Z"  # resolve as of this date, so reruns get the same versions
 # ///
 """Build and check the protocol spec from one parameter file.
 
@@ -20,8 +22,7 @@ check fails on:
   - a calc/params.toml default that disagrees with the parameter, unless the entry says why in `calc_note`
     (those are listed as known drift, not failures).
 """
-from __future__ import annotations
-
+import argparse
 import html
 import os
 import re
@@ -40,9 +41,21 @@ LEAN_NS = {"Unb": "UnbEconomy.lean", "UnbLaunch": "UnbLaunch.lean", "UnbSeats": 
 STATUSES = {"constant", "launch", "proposed", "open", "client"}
 UNITS = {"UNB", "USDC", "share", "count", "epochs", "months", "hours", "minutes", "blocks", "bps", "ratio", "text"}
 PH = re.compile(r"\{\{\s*([a-z0-9_.-]+)(?::([a-z]+))?\s*\}\}")
+# a Lean name cited in prose, e.g. UnbSeats.capture_bound; built from LEAN_NS so a new namespace is checked too
+LEAN_CITE = re.compile(r"\b(" + "|".join(sorted(LEAN_NS, key=len, reverse=True)) + r")\.(?!lean\b)([A-Za-z_][\w']*)")
 
 
-def load():
+class PlaceholderError(ValueError):
+    """A {{key}} placeholder that names no parameter, or a format mode the parameter's unit does not allow."""
+
+
+def read(path: str) -> str:
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def load() -> dict:
+    """protocol/params.toml as a flat dict: 'section.key' -> its entry (v, unit, status, since, src, desc, ...)."""
     with open(PARAMS, "rb") as fh:
         raw = tomllib.load(fh)
     P = {}
@@ -73,12 +86,12 @@ def fmt(P, key, mode=None):
         return num(v)
     if mode == "pct":
         if u not in ("share", "ratio"):
-            raise ValueError(f"{key}: pct on unit {u}")
+            raise PlaceholderError(f"{key}: pct on unit {u}")
         return pct(v)
     if mode == "status":
         return e["status"]
     if mode not in (None, ""):
-        raise ValueError(f"{key}: unknown mode {mode}")
+        raise PlaceholderError(f"{key}: unknown mode {mode}")
     if isinstance(v, str):
         return v
     if u == "share":
@@ -118,13 +131,14 @@ def open_table(P):
 
 
 def fill(P, text, used=None):
+    """Replace every placeholder in `text`; record the keys used in `used`. Raises PlaceholderError."""
     text = (text.replace("{{params-table}}", params_table(P)).replace("{{lean-table}}", lean_table(P))
             .replace("{{open-table}}", open_table(P)))
 
     def sub(m):
         key, mode = m.group(1), m.group(2)
         if key not in P:
-            raise KeyError(key)
+            raise PlaceholderError(f"names unknown parameter '{key}'")
         if used is not None:
             used.add(key)
         return fmt(P, key, mode)
@@ -179,7 +193,7 @@ def lean_defined(name):
     f = LEAN_NS.get(ns)
     if not f:
         return False
-    src = open(os.path.join(FORMAL, f)).read()
+    src = read(os.path.join(FORMAL, f))
     return re.search(rf"^(?:private\s+)?(?:noncomputable\s+)?(?:theorem|def|lemma|abbrev|structure|inductive)\s+{re.escape(short)}\b",
                      src, re.M) is not None
 
@@ -195,9 +209,9 @@ def same(a, b):
     return a == b
 
 
-def check():
-    errs, notes = [], []
-    P = load()
+def check_params(P) -> list[str]:
+    """Every entry has its fields, a known status and unit, a share in [0, 1], and Lean names formal/ defines."""
+    errs = []
     for k, e in P.items():
         for f in ("v", "unit", "status", "since", "src", "desc"):
             if f not in e:
@@ -215,7 +229,12 @@ def check():
         for n in e.get("lean", []):
             if not lean_defined(n):
                 errs.append(f"lean: {k} names {n}, not defined in formal/")
-    # sums that the rules require
+    return errs
+
+
+def check_sums(P) -> list[str]:
+    """The sums and orderings the rules require."""
+    errs = []
     s = sum(P[f"fees.{x}"]["v"] for x in ("contributor", "website", "server", "burn", "platform"))
     if not same(s, 1.0):
         errs.append(f"params: detail-fee split sums to {s}")
@@ -234,7 +253,13 @@ def check():
         errs.append("params: allocation.airdrop must be 0 (spec §68.2 item 4)")
     if not (P["vesting.lock_short"]["v"] < P["vesting.lock_long"]["v"]):
         errs.append("params: vesting.lock_short must be shorter than vesting.lock_long")
-    # calc
+    return errs
+
+
+def check_calc(P) -> tuple[list[str], list[str]]:
+    """calc/params.toml against the protocol: (errors, known drift notes). A difference is an error unless the
+    protocol entry explains it in `calc_note`."""
+    errs, notes = [], []
     with open(CALC, "rb") as fh:
         calc = tomllib.load(fh)
     split = "/".join(f"{round(P[f'fees.{x}']['v'] * 100)}" for x in ("contributor", "website", "burn", "platform", "server"))
@@ -252,56 +277,84 @@ def check():
                 f"calc: {ck} = {cv}, protocol {k} = {e['v']}" + (f"  [known: {e['calc_note']}]" if e.get("calc_note") else ""))
         elif e.get("calc_note"):
             errs.append(f"calc: {k} has calc_note but calc now agrees; remove the note")
-    # spec
-    used = set()
-    files = spec_files()
+    return errs, notes
+
+
+def check_lean_cites(where: str, text: str) -> list[str]:
+    """Lean names cited in prose that formal/ does not define."""
+    return [f"lean: {where} cites {m.group(1)}.{m.group(2)}, not defined in formal/" for m in LEAN_CITE.finditer(text)
+            if not lean_defined(f"{m.group(1)}.{m.group(2)}")]
+
+
+def check_spec(P, files: list[str]) -> list[str]:
+    """Spec files: placeholders resolve, no bare numbers, Lean citations exist, every parameter is named by a rule."""
+    errs, used = [], set()
     if not files:
         errs.append("spec: protocol/spec/*.md not found")
     for f in files:
-        text = open(f).read()
+        text = read(f)
         try:
             fill(P, text, used)
-        except KeyError as ex:
-            errs.append(f"spec: {os.path.relpath(f, REPO)} names unknown parameter {ex}")
-        except ValueError as ex:
+        except PlaceholderError as ex:
             errs.append(f"spec: {os.path.relpath(f, REPO)}: {ex}")
         errs += lint(f, text)
-        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign|UnbShare|UnbPool|UnbVerify)\.(?!lean\b)([A-Za-z_][\w']*)", text):
-            n = f"{m.group(1)}.{m.group(2)}"
-            if not lean_defined(n):
-                errs.append(f"lean: {os.path.relpath(f, REPO)} cites {n}, not defined in formal/")
-    # papers: every placeholder resolves (papers may state measured and modelled numbers, so no bare-number lint)
-    pdir = os.path.join(REPO, "papers")
-    papers = sorted(f for f in os.listdir(pdir) if f.endswith(".md") and f != "README.md") if os.path.isdir(pdir) else []
-    for f in papers:
-        try:
-            fill(P, open(os.path.join(pdir, f)).read())
-        except KeyError as ex:
-            errs.append(f"papers: {f} names unknown parameter {ex}")
-        except ValueError as ex:
-            errs.append(f"papers: {f}: {ex}")
-        for m in re.finditer(r"\b(Unb|UnbLaunch|UnbSeats|UnbDesign|UnbShare|UnbPool|UnbVerify)\.(?!lean\b)([A-Za-z_][\w']*)", open(os.path.join(pdir, f)).read()):
-            if not lean_defined(f"{m.group(1)}.{m.group(2)}"):
-                errs.append(f"lean: papers/{f} cites {m.group(1)}.{m.group(2)}, not defined in formal/")
+        errs += check_lean_cites(os.path.relpath(f, REPO), text)
     unused = sorted(set(P) - used)
     if files and unused:
         errs.append("spec: parameters the rules never name (the generated table doesn't count): " + ", ".join(unused))
-    # A merge that commits a file before resolving it leaves its markers behind, built copies included.
-    tracked = []
+    return errs
+
+
+def paper_files() -> list[str]:
+    pdir = os.path.join(REPO, "papers")
+    return sorted(f for f in os.listdir(pdir) if f.endswith(".md") and f != "README.md") if os.path.isdir(pdir) else []
+
+
+def check_papers(P, papers: list[str]) -> list[str]:
+    """Papers: every placeholder resolves and every Lean citation exists (papers may state measured and modelled
+    numbers, so no bare-number lint)."""
+    errs = []
+    for f in papers:
+        text = read(os.path.join(REPO, "papers", f))
+        try:
+            fill(P, text)
+        except PlaceholderError as ex:
+            errs.append(f"papers: {f}: {ex}")
+        errs += check_lean_cites(f"papers/{f}", text)
+    return errs
+
+
+def check_merge_markers() -> tuple[list[str], list[str]]:
+    """A merge that commits a file before resolving it leaves its markers behind, built copies included.
+    Returns (errors, notes); a text file that cannot be read as UTF-8 is a note, so the scan never passes silently."""
+    errs, notes = [], []
     for d, dirs, names in os.walk(REPO):
         dirs[:] = [x for x in dirs if x not in (".git", "archive", "node_modules", "__pycache__", ".lake")]
-        tracked += [os.path.relpath(os.path.join(d, n), REPO) for n in names]
-    for f in tracked:
-        if not f.endswith((".md", ".html", ".toml", ".lean", ".py", ".tex", ".json")):
-            continue
-        try:
-            body = open(os.path.join(REPO, f), encoding="utf-8").read()
-        except (OSError, UnicodeDecodeError):
-            continue
-        if re.search(r"^(<{7} |>{7} )", body, re.M):
-            errs.append(f"merge: {f} holds unresolved conflict markers")
+        for n in names:
+            f = os.path.relpath(os.path.join(d, n), REPO)
+            if not f.endswith((".md", ".html", ".toml", ".lean", ".py", ".tex", ".json")):
+                continue
+            try:
+                body = read(os.path.join(REPO, f))
+            except (OSError, UnicodeDecodeError) as ex:
+                notes.append(f"merge scan skipped {f}: {type(ex).__name__}")
+                continue
+            if re.search(r"^(<{7} |>{7} )", body, re.M):
+                errs.append(f"merge: {f} holds unresolved conflict markers")
+    return errs, notes
+
+
+def check() -> int:
+    """Run every check; print PROTOCOL_CHECK_PASSED or the problems and PROTOCOL_CHECK_FAILED."""
+    P = load()
+    files, papers = spec_files(), paper_files()
+    calc_errs, notes = check_calc(P)
+    merge_errs, skipped = check_merge_markers()
+    errs = check_params(P) + check_sums(P) + calc_errs + check_spec(P, files) + check_papers(P, papers) + merge_errs
     for n in notes:
         print("KNOWN DRIFT " + n)
+    for n in skipped:
+        print("NOTE " + n)
     if errs:
         print(f"\n{len(errs)} problems:")
         for e in errs:
@@ -316,14 +369,14 @@ def build():
     import markdown  # lazy: check needs no dependencies
     P = load()
     os.makedirs(BUILD, exist_ok=True)
-    md = "\n\n".join(fill(P, open(f).read()) for f in spec_files())
+    md = "\n\n".join(fill(P, read(f)) for f in spec_files())
     with open(os.path.join(BUILD, "spec.md"), "w") as fh:
         fh.write(md)
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc", "attr_list"])
     title = re.search(r"^# (.+)$", md, re.M)
     title = html.escape(title.group(1)) if title else "Unbrowse protocol"
-    css = open(os.path.join(REPO, "protocol", "spec.css")).read() if os.path.exists(
-        os.path.join(REPO, "protocol", "spec.css")) else ""
+    css_path = os.path.join(REPO, "protocol", "spec.css")
+    css = read(css_path) if os.path.exists(css_path) else ""
     with open(os.path.join(BUILD, "spec.html"), "w") as fh:
         fh.write(f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{title}</title>"
                  f"<link href=\"https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">"
@@ -332,19 +385,29 @@ def build():
     return 0
 
 
-def main(argv):
-    if len(argv) >= 2 and argv[1] == "check":
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="tools/protocol.py", description=__doc__.split("\n\n")[0],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check", help="spec checks; prints PROTOCOL_CHECK_PASSED")
+    sub.add_parser("build", help="protocol/build/spec.md and spec.html (needs `markdown`)")
+    f = sub.add_parser("fill", help="fill placeholders in any text file")
+    f.add_argument("src")
+    f.add_argument("out")
+    args = ap.parse_args(argv)
+    if args.cmd == "check":
         return check()
-    if len(argv) >= 2 and argv[1] == "build":
+    if args.cmd == "build":
         return build()
-    if len(argv) == 4 and argv[1] == "fill":
-        P = load()
-        with open(argv[3], "w") as fh:
-            fh.write(fill(P, open(argv[2]).read()))
-        return 0
-    print(__doc__)
-    return 2
+    try:
+        text = fill(load(), read(args.src))
+    except PlaceholderError as ex:
+        print(f"protocol.py fill: {args.src}: {ex}", file=sys.stderr)
+        return 1
+    with open(args.out, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    sys.exit(main())
