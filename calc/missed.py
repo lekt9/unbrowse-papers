@@ -4,7 +4,6 @@
 calculator contradicts."""
 import itertools
 import math
-import re
 
 from .fmt import pct
 from .registry import margin_at
@@ -279,8 +278,7 @@ def paper_claims(results):
             "issuance draws contributors, contributors grow routes, routes draw paid use, use lifts UNB value and seat stake",
             "F1-F6", g("F1").verdict + "; " + g("F5").verdict + ".",
             "true for the map, false for security early: earned stake trails the map "
-            + (f"until month {int(m.group(1)) + 1}" if (m := re.search(r"last below in month (\d+)", g("F1").verdict))
-               else "for years") + " and the middle depends on momentum")
+            + (f"until month {lb + 1}" if (lb := g("F1").values.get("last_below")) is not None else "for years") + " and the middle depends on momentum")
     if g("Q5"):
         add("Memory 26 Oct agreed direction (not yet in the paper)", "bought, locked UNB for key-share seats",
             "Q5, N3", g("Q5").cite, "would not reach the $10k target at launch depth")

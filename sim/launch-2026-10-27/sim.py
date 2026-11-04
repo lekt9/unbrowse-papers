@@ -423,10 +423,10 @@ def ledger_burn(L, a, amt):
 def ledger_check(L, rel=1e-9):
     """Supply conserved: every bucket plus burned equals the fixed total. Supply only shrinks by burning."""
     s = sum(v for k, v in L.items() if not k.startswith("_"))
-    if isinstance(s, int):
-        assert s == L["_total"], f"supply not conserved: {s} != {L['_total']}"
-    else:
-        assert abs(s - L["_total"]) <= rel * L["_total"], f"supply not conserved: {s} vs {L['_total']}"
+    if isinstance(s, int) and s != L["_total"]:
+        raise LedgerError(f"supply not conserved: {s} != {L['_total']}")
+    if not isinstance(s, int) and abs(s - L["_total"]) > rel * L["_total"]:
+        raise LedgerError(f"supply not conserved: {s} vs {L['_total']}")
     return True
 
 

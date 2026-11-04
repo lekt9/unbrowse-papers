@@ -40,7 +40,7 @@ def _range(P, k):
     return ""
 
 
-def render(P, und=None, R=None):
+def render(P, und=None):
     before, after = counts(P)
     flips_by = collections.defaultdict(list)
     deps_by = collections.defaultdict(int)
@@ -97,6 +97,6 @@ def render(P, und=None, R=None):
     return "\n".join(L) + "\n"
 
 
-def write(P, und=None, R=None, path=CALC_DIR / "INPUTS.md"):
+def write(P, und=None, path=CALC_DIR / "INPUTS.md"):
     """Write INPUTS.md (atomically) and return its path."""
-    return write_atomic(path, render(P, und, R))
+    return write_atomic(path, render(P, und))
