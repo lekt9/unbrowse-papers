@@ -86,7 +86,7 @@ H_PARAMS = ["fees.split", "holding.cost_usd_route_month", "holding.demand_low_us
                        "Holder pay is in USDC (spec §41); failed lines are not counted here (N2, E4)."],
           margin=lambda P: _h1_metric(P) - 0.9,
           knobs=[("holding.cost_usd_route_month", 0.0003, 0.3), ("demand.start_usd_month", 20, 2000)], source=SRC)
-def h1(P: Params) -> Result:
+def holders_paid_keys_held(P: Params) -> Result:
     rows = []
     res = {}
     for name, t, f in _cases(P):
@@ -182,7 +182,7 @@ def _relearn(P, split, paid, t, regime):
                        "the network column compares all contributor pay with R(t) x route_decay x rebuild."],
           margin=lambda P: self_pay_loss(P["fees.split"], True, True, True) - 0.05 + 1e-9,
           knobs=[], source=SRC + "; formal/UnbEconomy.lean wash_never_free, wash_bound")
-def h2(P: Params) -> Result:
+def holder_share_cost(P: Params) -> Result:
     splits = (BASE, PROP, PRICE)
     wash = [(lab,) + tuple(pct(self_pay_loss(sp, a, b, c), 2) for sp in splits) for lab, a, b, c in OWN]
     t1 = table(["self-payer owns", *(f"loss per fake $, {sp}" for sp in splits)], wash)
@@ -284,7 +284,7 @@ def _b1_metric(P):
                        "(14 epochs of claims; forfeited for provable fraud, spec §33.2, §41.1)."],
           margin=lambda P: 1 + 1e-9 - _b1_metric(P),
           knobs=[("shock.crash", -0.95, -0.05)], source=SRC + "; calc Q1, Q4")
-def b1(P: Params) -> Result:
+def capacity_by_bond_value(P: Params) -> Result:
     ramp = capacity_ramp(90, P["capacity.base_usd_day"], P["capacity.clean_share"], int(P["capacity.vest_epochs"]))
     levels = (("fresh, $2/day", 0), ("day 30", 30), ("day 60", 60), ("day 90", 90))
     kw = dict(bond_usd=P["capacity.bond_usd"], base=P["capacity.base_usd_day"], contrib=SPLITS[P["fees.split"]][0],

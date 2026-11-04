@@ -33,7 +33,7 @@ def _x1_bond(P, revert=None, days=1):
                        "(Gans and Halaburda: an attack is cheap when the capital is recoverable)."],
           margin=lambda P: _x1_bond(P)[0] - P["seats.target_cost_usd"], knobs=[("seats.fixed_bond_usd", 10, 5000)],
           source=SRC + " q8")
-def x1(P: Params) -> Result:
+def exit_loss_as_kpi(P: Params) -> Result:
     rows = []
     for rv in (0.0, P["pool.revert_per_day"], 1.0):
         loss, paid = _x1_bond(P, rv)
@@ -56,7 +56,7 @@ def x1(P: Params) -> Result:
           "paid / spot value at N = 30 days, default reversion", ">= 1.25, else drop the 'gets harder as they drive UNB up' claim",
           margin=lambda P: _x2(P, 30, P["pool.revert_per_day"]) - 1.25, knobs=[("pool.depth_usd", 1e3, 1e6)],
           source=SRC + " q9")
-def x2(P: Params) -> Result:
+def slow_accumulation_premium(P: Params) -> Result:
     rows = [(d, f"{_x2(P, d, 0.0):.3f}", f"{_x2(P, d, P['pool.revert_per_day']):.3f}", f"{_x2(P, d, 1.0):.3f}")
             for d in (1, 7, 30, 90)]
     v = _x2(P, 30, P["pool.revert_per_day"])
@@ -93,7 +93,7 @@ def _x3(P, per_paid):
                        "Draft 51 mints nothing (§7), so the wash pays only under paid_use issuance or Q14's earned-only release."],
           margin=lambda P: -max(_x3(P, P["issuance.per_paid_usd"]).values()),
           knobs=[("issuance.per_paid_usd", 0.0, 2.0)], source=SRC + " q12")
-def x3(P: Params) -> Result:
+def issuance_wash_by_role(P: Params) -> Result:
     rows = []
     for pp in (0.0, 0.05, 0.1, 0.5, P["issuance.per_paid_usd"]):
         r = _x3(P, pp)
@@ -114,7 +114,7 @@ def x3(P: Params) -> Result:
           "farmer profit per identity at grant.usd, self-paid record", "< 0",
           margin=lambda P: -(P["grant.usd"] * P["grant.p_vest_farmer"] - id_cost(P, "refund", True)),
           knobs=[("grant.usd", 0.1, 200), ("grant.p_vest_farmer", 0.05, 1.0)], source=SRC + " q16; Q3")
-def x4(P: Params) -> Result:
+def grant_farming(P: Params) -> Result:
     rows = []
     for name, c in (("none", id_cost(P, "none")), ("record, self-paid", id_cost(P, "refund", True)),
                     ("record, paid to others", id_cost(P, "refund", False)), ("personhood", id_cost(P, "personhood"))):

@@ -22,7 +22,7 @@ def _self_back(P, x, owns_platform=False):
           KEYS, "self-dealer's UNB back per UNB staked, owning everything but the burn", "< 1",
           margin=lambda P: 1 - _self_back(P, 20 * P["bounty.minimum_unb"], True) / (20 * P["bounty.minimum_unb"]),
           source=SRC)
-def d1(P: Params) -> Result:
+def bounty_stakes(P: Params) -> Result:
     b, u, p = P["bounty.builder_share"], P["bounty.burn"], P["bounty.platform"]
     x = 20 * int(P["bounty.minimum_unb"])
     back, back_all = _self_back(P, x), _self_back(P, x, True)

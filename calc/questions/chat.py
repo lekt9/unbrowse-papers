@@ -53,7 +53,7 @@ def _q1_rows(P):
               "with a lending market it can short and gain that instead."],
           margin=lambda P: _q1_ratio(P) - 1, knobs=[("attack.attack_price_impact", 0.0, 0.9), ("shock.crash", -0.9, 0.0)],
           source="chat 26 Oct")
-def q1(P: Params) -> Result:
+def token_vs_usdc_bond(P: Params) -> Result:
     rows = _q1_rows(P)
     t = table(["attack", "bond", "attacker gain", "USDC", "UNB today", "UNB hedged", "UNB after -80%", "note"],
               [(n, usd(b), usd(g) if g == g else "-", usd(c["usdc"]), usd(c["unb"]), usd(c["hedged"]), usd(c["crash"]), note)
@@ -103,7 +103,7 @@ def _iss(P, **over):
           margin=lambda P: issuance_path(**_iss(P))["min_price"] - 0.2,
           knobs=[("demand.arrival_month", 0, 36), ("demand.growth_month", 0.0, 0.5), ("issuance.monthly0_unb", 1e6, 5e7),
                  ("pool.depth_usd", 1e4, 1e6)], source="chat 26 Oct")
-def q2(P: Params) -> Result:
+def issuance_runway(P: Params) -> Result:
     base = issuance_path(**_iss(P))
     fail = issuance_path(**_iss(P, arrival=0, growth=0.0))
     succ = issuance_path(**_iss(P, arrival=3, demand_start=2000, growth=0.25))
@@ -142,7 +142,7 @@ def q2(P: Params) -> Result:
                        "A grant is farmed when its unlock value exceeds the cost of one more identity."],
           margin=lambda P: _q3(P)["window"]["refund_self"],
           knobs=[("attack.never_paid_gain_usd", 0.1, 100), ("attack.p_detect", 0.1, 1.0)], source="chat 26 Oct")
-def q3(P: Params) -> Result:
+def locked_starter_grants(P: Params) -> Result:
     r = _q3(P)
     rows = [(k, usd(r["idc"][k]), usd(r["deter"]), "yes" if r["window"][k] > 0 else "no",
              usd(r["farm_day"][k]) + "/day") for k in r["idc"]]
@@ -185,7 +185,7 @@ def _q3(P):
           margin=lambda P: pledge_scenarios(P)[("crash", "unb_proportional", "unb")]["min_ratio"] - 1,
           knobs=[("pledge.k_months", 0.5, 10), ("fees.reprice_days", 1, 120), ("shock.crash", -0.95, -0.1)],
           source="chat 26 Oct")
-def q4(P: Params) -> Result:
+def pledge_in_unb(P: Params) -> Result:
     r = pledge_scenarios(P)
     frozen = pledge_scenarios(P, reprice=10 ** 6)
     rows = []
@@ -263,7 +263,7 @@ def _q5_bond_for_target(P, depth):
           margin=lambda P: seat_capture(P["seats.honest_seats"], P["seats.target_route_share"], P["seats.seat_bond_usd"],
                                         10_000, P["fees.pool_fee"])["paid"] - P["seats.target_cost_usd"],
           knobs=[("seats.seat_bond_usd", 1, 200), ("seats.honest_seats", 20, 2000)], source="chat 26 Oct")
-def q5(P: Params) -> Result:
+def seat_bonds_through_pool(P: Params) -> Result:
     m, rows = _q5_grid(P)
     b10 = _q5_bond_for_target(P, 10_000)
     t = table(["pool depth / side", "accumulation", "capital paid", "net cost if never proven and sold back",
@@ -308,7 +308,7 @@ def q5(P: Params) -> Result:
                        "The founder holds `founder_share` of the traffic; the other contributors split the rest equally."],
           margin=lambda P: _q6(P, P["market.agents"], P["fees.fee_usd"], map_peak(P))["routes_paying_gas"] - 0.5,
           knobs=[("fees.fee_usd", 0.00001, 0.05), ("market.agents", 100, 1_000_000)], source="chat 26 Oct")
-def q6(P: Params) -> Result:
+def cold_start_by_role(P: Params) -> Result:
     rows = []
     for a in (1000, 10_000, 100_000):
         for f in (0.0001, 0.001, 0.01):
@@ -364,7 +364,7 @@ def _q6(P, agents, fee, t=0):
                        "Company revenue counts protocol revenue only; the hosted browser sells in dollars in every case."],
           margin=lambda P: 0.8 - _q7(P)["earner"]["UNB now, UNB-quoted"],
           knobs=[("fees.reprice_days", 1, 60), ("shock.vol_month", 0.1, 1.5)], source="chat 26 Oct")
-def q7(P: Params) -> Result:
+def usdc_with_token_trigger(P: Params) -> Result:
     r = _q7(P)
     rows = [(k, pct(r["vol"][k], 1), pct(r["earner"][k]), usd(r["rev"][k]) + "/mo") for k in r["vol"]]
     t = table(["design", "buyer $ cost per fetch, p90 deviation", "earner pay, 60 days after -80%",

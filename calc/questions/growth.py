@@ -67,7 +67,7 @@ def _g1_margin(P):
           margin=_g1_margin,
           source="Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker-Van Alstyne 2005; "
                  "Briscoe-Odlyzko-Tilly 2006; comparables in calc/growth.py")
-def g1(P: Params) -> Result:
+def two_sided_growth(P: Params) -> Result:
     p = _path(P)
     R = p["routes"]
     td = doubling_months(R, 12, 36)
@@ -184,7 +184,7 @@ def _g2_margin(P):
               "with the holders' share of paid use. Who receives the fee is not set in the design note."],
           margin=_g2_margin,
           source="Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.lean (design-variables branch)")
-def g2(P: Params) -> Result:
+def per_seat_fee_growth(P: Params) -> Result:
     pc = comparable_scenario(P)
     h = SPLITS[P["fees.split"]][2]
     n = P["seats.holders"]
