@@ -58,7 +58,7 @@ def evaluate(P, cfg, seeds=(1,), months=48):
     Q = P.with_(overrides(cfg)).with_({"psych.mode": "on", "accel.months": months})
     runs = []
     for s in seeds:
-        path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else SY.K, seed=s)
+        path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else SY.K93, seed=s)
         r = SY.summary(path)
         r["paid_m12"] = path[11]["paid"]
         runs.append(r)

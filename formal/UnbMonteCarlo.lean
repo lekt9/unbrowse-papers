@@ -1404,8 +1404,8 @@ def b1 (n : Nat) (r0 : Rng) : IO Rng := do
   IO.println s!"B1 stake ladder (proposed) {n} random ladders, deposits, splits and restakes (UnbBid): {bad} violations (a mismatch with the per-unit reference, a split or many wallets weighing more, a later deposit or a restake weighing more, a weight outside 1x to the first tranche's multiple, or a flat ladder not pro rata); the same deposit weighed less when made later in {early}"
   return r
 
-/-- P6. Early earned stake weighs more (spec §93, R6.38): the fade against a direct
-reference that halves by division, bounds, later-never-more, the flat case and splits. -/
+/-- P6. Early stake weighs more (spec §93, §94, R6.38): the fade against a direct
+reference that halves by division, bounds, later-never-more, the flat case, splits and restaking. -/
 def p6 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut r := r0
   let mut bad := 0
@@ -1425,15 +1425,15 @@ def p6 (n : Nat) (r0 : Rng) : IO Rng := do
       (if u / H ≥ 64 then 0 else (10000 / 2 ^ (u / H)) * (2 * H - u % H) / (2 * H))
     let m0 := UnbPool.earlyMult M U H
     let m1 := UnbPool.earlyMult M U' H
-    let w := UnbPool.earnedWeight
+    let w := UnbPool.stakeWeight
     if UnbPool.earlyH U H != refH U || UnbPool.earlyH U' H != refH U'
        || m0 < 10000 || m0 > M || m1 > m0
        || UnbPool.earlyMult 10000 U H != 10000 || w a 10000 U H != a
        || w a M U H < a || w a M U H > a * M / 10000
        || w a M U H + w b M U H > w (a + b) M U H || w (a + b) M U H > w a M U H + w b M U H + 1
-       || UnbPool.topupWeight a != a then bad := bad + 1
+       || UnbPool.stakeWeight a M U' H > w a M U H then bad := bad + 1
     if m0 > 10000 then above := above + 1
-  IO.println s!"P6 early weight (§93) {n} random multipliers (1x to 20x), half-lives, paid use and deposits: {bad} violations (a fade off the halving reference, a multiplier outside 1x to M, later paid use giving more weight, a flat multiplier not pro rata, earned stake under its UNB or over M times it, a split weighing more, or a top-up weighted); weighted above 1x in {above}"
+  IO.println s!"P6 early weight (§94) {n} random multipliers (1x to 20x), half-lives, paid use and deposits: {bad} violations (a fade off the halving reference, a multiplier outside 1x to M, later paid use giving more weight, a flat multiplier not pro rata, stake under its UNB or over M times it, a split weighing more, or stake staked later weighing more); weighted above 1x in {above}"
   return r
 
 def main : IO Unit := do

@@ -18,9 +18,9 @@ def _k(M, H):
     return k
 
 
-M0, H0 = float(_K["route_pool.early_multiplier"]), float(_K["route_pool.early_halflife"])
+M0, H0 = 12.0, 693.0          # §93 as adopted on 5 Nov 2026, replaced by §94; these analyses compared it
 RULES = [("pro rata (R6.26 before §93)", "pro_rata", None, False),
-         (f"spec §93 as adopted ({M0:.0f}x, {H0:.0f} USDC)", "s93", None, False),
+         (f"spec §93 as adopted 5 Nov ({M0:.0f}x, {H0:.0f} USDC)", "s93", None, False),
          ("spec §93 with the §91 lapse", "s93", None, True),
          ("pro rata with the §91 lapse", "pro_rata", None, True),
          ("auction (V20), $10 a day, cap 12", "auction", None, False),
@@ -31,7 +31,7 @@ _CACHE = {}
 
 
 def _one(Q, rule, kk, lapse):
-    path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else _K)
+    path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else SY.K93)
     s = SY.summary(path)
     s["builder"] = sum(p["builder_usd"] for p in path)
     s["topup"] = sum(p["topup_usd"] for p in path)
@@ -45,7 +45,7 @@ def _eval(P):
     scen = {"accelerated": P.with_(SY.ACCEL), "accelerated, behaviour on": P.with_(SY.ACCEL).with_({"psych.mode": "on"}),
             "today's telemetry": P}
     res = {name: [(label, _one(Q, rule, kk, lapse)) for label, rule, kk, lapse in RULES] for name, Q in scen.items()}
-    loops = SY.loops(P.with_(SY.ACCEL).with_({"system.retention_coverage": 0.5, "psych.mode": "on"}), "s93")[1]
+    loops = SY.loops(P.with_(SY.ACCEL).with_({"system.retention_coverage": 0.5, "psych.mode": "on"}), "s93", k=SY.K93)[1]
     _CACHE[id(P)] = (res, loops)
     return res, loops
 
@@ -144,14 +144,14 @@ def _bounty_eval(P):
         return _CACHE[key]
     rows = []
     for scen, Q in (("accelerated", P.with_(SY.ACCEL)), ("today's telemetry", P)):
-        none = SY.run(Q.with_({"accel.seed_sites": 0}), "s93")
+        none = SY.run(Q.with_({"accel.seed_sites": 0}), "s93", k=SY.K93)
         for sites, unb in BOUNTY:
             Qs = Q.with_({"accel.seed_sites": sites, "system.seed_bounty_unb_site": unb})
-            ass = SY.run(Qs, "s93")
+            ass = SY.run(Qs, "s93", k=SY.K93)
             r = {"scen": scen, "sites": sites, "unb": unb, "assumed24": ass[23]["paid"] / none[23]["paid"],
                  "px12": none[11]["price"] / P["economy.price0_usd"], "px48": none[47]["price"] / P["economy.price0_usd"]}
             for tag, cut in (("live", ()), ("fixed", ("price_to_bounty",))):
-                path = SY.run(Qs.with_({"system.bounty_mode": "claimed"}), "s93", cuts=cut)
+                path = SY.run(Qs.with_({"system.bounty_mode": "claimed"}), "s93", k=SY.K93, cuts=cut)
                 r[tag + "_half"] = next((p["month"] for p in path if p["bounty_claimed"] >= sites / 2), None)
                 r[tag + "_24"] = path[23]["paid"] / none[23]["paid"]
                 r[tag + "_usd3"] = path[2]["bounty_usd"]
@@ -231,7 +231,7 @@ def _opt_eval(P):
         row = {"cut": name}
         for tag, base in (("accel", calm), ("today", P.with_({"psych.daily_vol": 0.0}))):
             Q = base.with_(O.overrides(BEST)).with_({"psych.mode": "on"})
-            path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else _K, cuts=cut)
+            path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else SY.K93, cuts=cut)
             px = [p["price"] for p in path]
             row[tag] = (min(px) / P["economy.price0_usd"], path[-1]["max_dd"], px[47] / P["economy.price0_usd"])
         res["sources"].append(row)

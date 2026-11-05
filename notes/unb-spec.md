@@ -4229,3 +4229,46 @@ Ming Wu (Eden) wants to profit from being an early primary indexer. Steve's note
 **Open, unchanged.** Idle stake still counts under §91. The model ran the lapse of `UnbRecent.lean` alongside this rule, and earned-only weight is what keeps snipers out without it, but whether stake should lapse stays the owner's call.
 
 **As rules:** R6.38 added; R6.26 amended. Parameters added: `route_pool.early_multiplier` (12) and `route_pool.early_halflife` (693 USDC), both launch values the pilot may tune. Proved in `formal/UnbPool.lean` (`early_mult_bounds`, `early_mult_antitone`, `early_flat_is_pro_rata`, `early_weight_split`, `topup_weight_is_stake`). Built in unbrowse-core.
+
+## 94. Every stake gets the early weight, at 4× fading per 500 USDC of paid use (owner, 2026-11-05; proposed, waits for steefpls: it reverses §93's earned-only limit; amends R6.38; values from the model)
+
+The owner, 5 November 2026: "i want people to try to have natural market forces to weigh to popular routes early for security". Asked whether to write the all-stake curve at 4× with a 500 USDC fade, the owner said "no need to verify".
+
+**What was wrong with §93.** §93 gave the early weight to earned stake only: the withheld part of a claim and a builder's bounty part. In the coupled model (papers PR #89, `calc/system.py`, V21), a builder's earned stake on a mid-ranked route that never earns 693 USDC keeps nearly 12× weight for good. Across the network that left active verifiers about 0.2× of pro rata's pool earnings and security 0.64 to 0.86× of pro rata's. Earned-only weight also does nothing for the question the owner asked: it can't draw anyone's stake onto a route before its traffic, because only the builder can earn it.
+
+1. **Every stake gets the weight (R6.38).** Top-ups, withheld claims, a builder's bounty part and a poster's stake left by a release all get `ω = a · m(U_r) / B` at the moment they are staked, with §93's fade. `M` = 4 × `B` (`route_pool.early_multiplier`, was 12) and `H` = 500 USDC (`route_pool.early_halflife`, was 693). The weight is a price for pool share that rises as the route becomes popular, set by paid use the contract already counts. *(contract)*
+2. **One check still activates stake; nothing lapses (§91 unchanged).** Stake counts once its wallet has checked the route (R6.27). A wallet that sprays stake on every new route pays one check on each.
+3. **Waiting or restaking never weighs more.** UNB staked again after an unstake is weighed at the route's paid use then, which is never more than before (`UnbPool.restake_weighs_no_more`). Cooling (R6.24) still applies.
+
+**What it does (modelled).**
+- **Stake arrives before traffic** (`calc/curation.py`, V25: 400 routes with heavy-tailed, uncertain futures). Under pro rata, 37% of the paid use during routes' growth runs on routes holding less stake than one month of their paid use. At 4× fading per 500 USDC that falls to 9%, or 11% when stakers' foresight is poor.
+- **Foresight is paid, reaction is kept.** Stakers who back routes before they grow take 17% of pools. Verifiers who follow today's yield keep 83%.
+- **Spraying doesn't pay.** A wallet that puts 100 USDC on every route at listing earns 3.9% a year, about the 4% hurdle, because most routes it backs never grow. At 12× it earns 5.4%, so the multiplier stays at 4× or below.
+- **Nothing breaks across the network** (`calc/system.py`, rule `usage_all`, without a lapse). Active verifiers keep 1.00 to 1.04× of pro rata's pool earnings and security at month 48 stays at 0.99 to 1.01×, on today's telemetry and on the accelerated case with and without market behaviour.
+
+**What it gives up.** The primary indexer's pool reward under §93 (1.77× pro rata at the median in V18) shrinks, since it no longer owns the early weight alone. A builder who believes in its route can still stake its own UNB at listing and get the full 4×.
+
+**Not adopted: a lapse.** The model's lapse, under which stake stops counting when its wallet stops checking, raised active verifiers' earnings 40 to 60% on its own. It would reverse §91, so it stays out; the owner may reopen it.
+
+**Why a peer follows it.** It is a contract rule. It changes only how a route's pool divides between stakes; the line split, the entry share and picks are unchanged.
+
+**Mixed versions.** It ships in the same next `RouteStakes` and `RoutePool` deployment as §93 (core #220, on hold for this section), which peers move to by choice. The deployed pool keeps paying stake pro rata until they move.
+
+**As rules:** R6.38 amended (every stake weighted). `route_pool.early_multiplier` 12 → 4 and `route_pool.early_halflife` 693 → 500 USDC, launch values the pilot may tune. `formal/UnbPool.lean`: `earnedWeight` renamed `stakeWeight`; `topupWeight` and `topup_weight_is_stake` removed; `restake_weighs_no_more` added. Built in unbrowse-core (#220 rework: apply the weight to top-ups and change both constants).
+
+## 95. Unbrowse never sells its UNB: 25% held, the 8% team line pays bounties, 7% goes to FDRY holders (owner, 2026-11-05; decided; amends §68.2 items 3, 4 and 8, R9.4, R9.4a and R9.12)
+
+The owner, 5 November 2026: "we dont sell at all", then "25% supply held 8% to bounties. 7% supply airdrop to FDRY exponential 1.5x cliff if sold its burnt - refer to the claim repo".
+
+1. **Unbrowse never sells.** Unbrowse sells no UNB from the treasury (15%), the rewards reserve (10%) or the team line (8%). The reserve and treasury, 25% of supply, are held. The locks of R9.12 still apply; after them the lines may move, but not to a sale. The wallets are disclosed (R11.6), so anyone can check the commitment.
+2. **The team line, 8%, pays bounties.** From month 3, when its lock ends, Unbrowse posts §80 bounties from the team line as an ordinary holder, sized in dollars. Proposed values: about 20 USD of UNB to the builder per bounty, at most 5% of what is left of the line each month (`allocation.team_bounty_pace`). The model (V24) found that pacing yields about 9,000 claimed sites against about 600 when the line goes out at once, and a shallower dip in the price. Unbrowse's node checks the routes it posts bounties on, so the poster's stake left by a release counts under R6.27, and it is disclosed as Unbrowse's.
+3. **7% goes to FDRY holders, from the team's launch buy.** The airdrop is made of UNB the team buys at launch under R9.4a (at most 7% of supply), not a genesis line, so `allocation.airdrop` stays 0 at genesis. Its terms are those of the claim contract (`unbrowse-ai/unbrowse-claim`, `FdryAirdrop`): 70M UNB to 427 FDRY wallets; 20% at launch, then 80% over 12 monthly steps, each 1.5× the last; a wallet whose UNB balance falls below what it has received loses its unclaimed steps to the burn address; what is unclaimed at the deadline is burned. It replaces item 4's "no airdrop": the earlier objection was a discretionary airdrop, and this one follows a fixed, public rule.
+4. **Insiders.** With the launch buy airdropped, Unbrowse's own UNB is the team, treasury and reserve lines: 33% of supply. The papers' "insiders may hold up to 30% from launch day" is replaced.
+
+**Open.**
+- **The claim contract's hold rule counts wallet balance only,** so a holder who stakes UNB on routes looks like a seller and loses its steps. The model (V24) put month-18 price at 0.97× start with the rule as written and 1.23× if staked UNB counted as held with a third staked. A fix (count `RouteStakes` stake as held) is for the claim repo's owners and its auditor before it is funded.
+- **The month-12 wall.** 57% of the airdrop vests in months 10 to 12, and the model's month-18 price is 0.97× start against 2.61× without it.
+
+**Why a peer follows it.** Items 1 and 2 bind Unbrowse, not peers; disclosure makes them checkable. Item 3 is the claim contract's rule.
+
+**As rules:** R9.4, R9.4a and R9.12 amended. Parameters added: `allocation.fdry_airdrop` (0.07, from the launch buy) and `allocation.team_bounty_pace` (0.05 a month, proposed). `allocation.team`'s description says it pays bounties.

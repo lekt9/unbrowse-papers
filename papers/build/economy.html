@@ -89,7 +89,7 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="9-verifiers-and-the-route-pool">9. Verifiers and the route pool</h2>
 <p><strong>Why.</strong> Stake earns only by working: it counts once its wallet has used or served the route, and frequent users who stake on routes that work keep them checked, so stake moves to routes that pay. Capital-rich wallets' share of fees falls from 38.5% under §71's entry gate to 19.2%. A quiet route's pool can't pay for checks, so its builder keeps the whole contributor share with no clock in the rules: 895 of 1,000 routes stay covered at 20,000 calls a day, against 710 for an open pool (modelled, Appendix C). A check vouches for one exact recipe: entries are named by their body's content identifier, clients pay only for bodies matching the signed listing, and the check line names the entry, so a server serving another recipe under one version convicts itself. Every money rule is in the contract and no pick reads stake or marks (<code>Unb.pick_ignores_stake</code>), so peers on old clients stay safe.</p>
 <p>The bond is also stake. Stake taken off a route cools for 30 epochs, earning nothing and still answering for fraud there, before it can move.</p>
-<p><strong>The split at claim.</strong> For each claimed passed line, the contract pays 70% of the contributor share to the serving entry's wallet and adds the rest to the <strong>route pool</strong>, which pays counted weight pro rata through one running sum per route, never more than it holds. Earned stake staked while the route has little paid use weighs up to 12×, fading as the route is used, so early builders keep a larger share (R6.38); with no counted stake, the entry gets it all (<code>UnbPool.pool_split_conserves</code>, <code>UnbPool.no_stake_all_to_entry</code>). Payouts become claims when collected and vest for 14 epochs from then.</p>
+<p><strong>The split at claim.</strong> For each claimed passed line, the contract pays 70% of the contributor share to the serving entry's wallet and adds the rest to the <strong>route pool</strong>, which pays counted weight pro rata through one running sum per route, never more than it holds. Stake staked while the route has little paid use weighs up to 4×, fading as the route is used, so whoever backs a route before it is popular keeps a larger share (R6.38); with no counted stake, the entry gets it all (<code>UnbPool.pool_split_conserves</code>, <code>UnbPool.no_stake_all_to_entry</code>). Payouts become claims when collected and vest for 14 epochs from then.</p>
 <p><strong>Verifiers.</strong> Stake on a route counts only while its wallet has checked the route by using or serving it: its live entry there served a claimed passed line another identity paid, or it paid another identity's entry on the route its listed price for a passed line, a <em>check</em>, since claimed (<code>UnbVerify.lapsed_earns_nothing</code>). A check may come from a fresh payer wallet, so a server can't refuse verifiers, and the payer may claim it itself. A node may verify by use, staking where its agent pays (R6.35). Stake counts from the next epoch close, so nobody stakes just before a large claim batch.</p>
 <p><strong>No delegation.</strong> UNB enters a bond only as the wallet's own stake: the withheld half, a bounty release, or a top-up. A holder that wants pool earnings stakes on a route and checks it, the same as anyone. Delegation was retired by spec §89: it added a second share ledger and a commission to protect a growth path, not to stop a failure. The reserve never stakes for anyone.</p>
 <p><strong>Backing fraud.</strong> An equivocation proof also takes the stake of each <em>backer</em>, a wallet whose recent check went through the fraudulent entry: its stake on the route at the fraud, cooling included, pro rata up to 10 times the fraudster's forfeited bond, so an empty-bonded fraudster takes nothing. The submitter isn't exempt (<code>UnbVerify.backing_within_cap</code>). A credential leak, or a version its contributor retracted before any commitment, spares backers. Taken stake is frozen 7 epochs while unconnected jurors with long-held bonds vote, and a majority of at least 20 revealed votes finding an accident releases it. Otherwise it burns, and each backer is marked for 90 epochs, its pool earnings everywhere burning when collected (<code>UnbVerify.vote_never_convicts</code>, <code>UnbVerify.marked_collects_nothing</code>). No backer loses its bond or stake elsewhere.</p>
@@ -124,13 +124,13 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Treasury</td>
 <td>5% + 10%</td>
-<td>Locked 3 months and 6 months (Section 12)</td>
+<td>Locked 3 months and 6 months (Section 12); never sold</td>
 <td>launch</td>
 </tr>
 <tr>
 <td>Team, any investors</td>
 <td>8%</td>
-<td>Locked 3 months</td>
+<td>Locked 3 months; never sold; then pays bounties</td>
 <td>launch</td>
 </tr>
 <tr>
@@ -142,7 +142,7 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <p><strong>Table 2.</strong> Allocation at genesis. Nothing is minted later.</p>
-<p>The team intends to buy up to 7% of supply at launch, from disclosed wallets: insider UNB, not outside demand. A 4% trade tax (proposed) funds Unbrowse; whether it is the pool's 4% fee or on top of it is TBD.</p>
+<p>Unbrowse sells none of its UNB. The team intends to buy up to 7% of supply at launch, from disclosed wallets, and airdrops 7% of supply from that buy to FDRY holders: 20% at launch and the rest over 12 monthly steps, each 1.5× the last, with a wallet's unclaimed steps burned if it sells. A 4% trade tax (proposed) funds Unbrowse; whether it is the pool's 4% fee or on top of it is TBD.</p>
 <p>The reserve pays no bounty, match or release (§6); it posts listing roots, within its allocation (<code>UnbLaunch.reserve_outflow_le_allocation</code>). Its other role, or removal, is open, as is indexer sponsorship, which bounty replace. Releases per buyer-funded bounty paid a self-funding builder $1.78 per $1 [17] (Appendix B).</p>
 <h2 id="12-vesting">12. Vesting</h2>
 <p>Four clocks each stop one way to cheat. Withdrawals wait 2 epochs, so a payer can't leave before payees claim. Claims vest for 14 epochs, the fraud-proof window, and are never clawed back after it (<code>Unb.forfeit_spares_vested</code>). A leaving wallet's bond returns after 30 epochs, so late fraud still finds it. Unbrowse's lines unlock by time alone (Table 2; <code>Unb.vest_ignores_volume</code>, <code>UnbLaunch.locked_releases_nothing</code>, <code>UnbLaunch.team_release_bounds</code>).</p>
@@ -180,13 +180,13 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Unlocks</td>
-<td>Unbrowse moves nothing before month 3; the reserve pays no bounty.</td>
+<td>Unbrowse moves nothing before month 3 and sells nothing after; the team line pays bounties.</td>
 <td>130M unlocks at month 3 and 230M by month 6. The sell-off model has not been re-run on this allocation.</td>
 </tr>
 <tr>
 <td>Insider buying</td>
-<td>The team's launch buy, up to 7%, is from disclosed wallets.</td>
-<td>It is team-held, not demand; with it insiders may hold up to 30% from launch day.</td>
+<td>The team's launch buy, up to 7%, is from disclosed wallets and goes to FDRY holders.</td>
+<td>It is not demand. Most of the airdrop vests in months 10 to 12; modelled, that holds the month-18 price near its start.</td>
 </tr>
 <tr>
 <td>Founder trust</td>

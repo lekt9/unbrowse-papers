@@ -509,14 +509,15 @@ theorem withhold_on_failed_swap_breaks (cap : Nat) :
     simp [this]
   · omega
 
-/-! ### Early earned stake weighs more: the S-curve reward (spec §93, R6.38)
+/-! ### Early stake weighs more (spec §93, §94, R6.38)
 
-Each route counts `U`, the prices of its claimed counting lines (R4.33). Stake the
-contract adds from a wallet's own work (the withheld part of its claim, R6.9, and
-the builder's part of a released bounty, R8.10) is weighted, once and for good,
-by `earlyMult M U H`: `B` (1x) plus `(M − B)` times a fade that halves every `H`
-of paid use, interpolated linearly inside each half-life. Top-ups weigh their
-UNB. The pool pays weight pro rata (R6.26 with weight in place of stake). -/
+Each route counts `U`, the prices of its claimed counting lines (R4.33). Every
+stake on the route (a top-up, R6.23; the withheld part of a claim, R6.9; a
+builder's part of a released bounty, R8.10; a poster's stake left by a release,
+R8.27) is weighted, once and for good, by `earlyMult M U H`: `B` (1x) plus
+`(M − B)` times a fade that halves every `H` of paid use, interpolated linearly
+inside each half-life. §93 weighted earned stake only; §94 weighs every stake.
+The pool pays weight pro rata (R6.26 with weight in place of stake). -/
 
 /-- One times, in basis points. -/
 def earlyB : Nat := 10000
@@ -530,11 +531,8 @@ def earlyH (U H : Nat) : Nat :=
 /-- The multiplier, in basis points: `B + (M − B)·h / B`. -/
 def earlyMult (M U H : Nat) : Nat := earlyB + (M - earlyB) * earlyH U H / earlyB
 
-/-- The weight of `a` UNB of earned stake staked when the route's paid use is `U`. -/
-def earnedWeight (a M U H : Nat) : Nat := a * earlyMult M U H / earlyB
-
-/-- A top-up (R6.23) or a poster's stake left by a release (R8.27) weighs its UNB. -/
-def topupWeight (a : Nat) : Nat := a
+/-- The weight of `a` UNB staked when the route's paid use is `U`, whatever its source (§94). -/
+def stakeWeight (a M U H : Nat) : Nat := a * earlyMult M U H / earlyB
 
 theorem earlyB_shift (k : Nat) : earlyB >>> k = earlyB / 2 ^ k := Nat.shiftRight_eq_div_pow _ _
 
@@ -605,9 +603,9 @@ theorem early_mult_bounds (M U H : Nat) (hM : earlyB ≤ M) :
 
 /-- Earned stake weighs at least its UNB and at most `M/B` times it. -/
 theorem early_weight_bounds (a M U H : Nat) (hM : earlyB ≤ M) :
-    a ≤ earnedWeight a M U H ∧ earnedWeight a M U H ≤ a * M / earlyB := by
+    a ≤ stakeWeight a M U H ∧ stakeWeight a M U H ≤ a * M / earlyB := by
   obtain ⟨lo, hi⟩ := early_mult_bounds M U H hM
-  unfold earnedWeight
+  unfold stakeWeight
   constructor
   · have : a * earlyB / earlyB = a := Nat.mul_div_cancel a (by decide)
     calc a = a * earlyB / earlyB := this.symm
@@ -624,10 +622,10 @@ theorem early_mult_antitone (M U U' H : Nat) (h : U ≤ U') : earlyMult M U' H �
 
 /-- **A flat multiplier is §71's pro rata**: with `M = B` every UNB weighs one. -/
 theorem early_flat_is_pro_rata (a U H : Nat) :
-    earlyMult earlyB U H = earlyB ∧ earnedWeight a earlyB U H = a := by
+    earlyMult earlyB U H = earlyB ∧ stakeWeight a earlyB U H = a := by
   have e : earlyMult earlyB U H = earlyB := by simp [earlyMult]
   refine ⟨e, ?_⟩
-  unfold earnedWeight
+  unfold stakeWeight
   rw [e]
   exact Nat.mul_div_cancel a (by decide)
 
@@ -644,17 +642,22 @@ theorem add_div_le_succ (x y d : Nat) (hd : 0 < d) : (x + y) / d ≤ x / d + y /
   rw [this]
   omega
 
-/-- **Splitting a deposit gains nothing** (§93): two deposits at the same paid use
+/-- **Splitting a deposit gains nothing** (§93, §94): two deposits at the same paid use
 weigh no more than one of their sum, and less by at most one unit of rounding. -/
 theorem early_weight_split (a b M U H : Nat) :
-    earnedWeight a M U H + earnedWeight b M U H ≤ earnedWeight (a + b) M U H ∧
-    earnedWeight (a + b) M U H ≤ earnedWeight a M U H + earnedWeight b M U H + 1 := by
-  unfold earnedWeight
+    stakeWeight a M U H + stakeWeight b M U H ≤ stakeWeight (a + b) M U H ∧
+    stakeWeight (a + b) M U H ≤ stakeWeight a M U H + stakeWeight b M U H + 1 := by
+  unfold stakeWeight
   rw [Nat.add_mul]
   exact ⟨div_add_div_le _ _ _, add_div_le_succ _ _ _ (by decide)⟩
 
-/-- **Only earned stake is weighted** (§93 item 2): a top-up weighs exactly its UNB. -/
-theorem topup_weight_is_stake (a : Nat) : topupWeight a = a := rfl
+/-- **Waiting or restaking never weighs more** (§94): UNB staked when the route
+has more paid use weighs no more, so a wallet gains nothing by unstaking and
+staking again, and a staker who comes later never outweighs one who came first. -/
+theorem restake_weighs_no_more (a M U U' H : Nat) (h : U ≤ U') :
+    stakeWeight a M U' H ≤ stakeWeight a M U H := by
+  unfold stakeWeight
+  exact Nat.div_le_div_right (Nat.mul_le_mul_left _ (early_mult_antitone M U U' H h))
 
 /-- **The pool still never pays out more than it holds** when it pays weights pro
 rata (R6.26 with weight in place of stake, §93 item 3). -/
@@ -701,5 +704,5 @@ end UnbPool
 #print axioms UnbPool.early_mult_antitone
 #print axioms UnbPool.early_flat_is_pro_rata
 #print axioms UnbPool.early_weight_split
-#print axioms UnbPool.topup_weight_is_stake
+#print axioms UnbPool.restake_weighs_no_more
 #print axioms UnbPool.early_pool_within

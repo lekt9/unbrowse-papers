@@ -31,9 +31,9 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 | Airdrop | {{allocation.airdrop}} | None |
 | Public launch pool | {{allocation.public_pool}} | The open market (R9.4). PROPOSED |
 
-**R9.4** The public launch pool went to the open market at genesis and trades in UNB's {{pool.seeding}} (R9.27). Its LP lock is {{pool.seed_lock}}, OPEN (owner). Unbrowse adds its own liquidity pool later; when and how large is {{pool.own_lp}}, OPEN (owner). Unbrowse does not sell from the public launch pool. There is no airdrop. (spec §49.1a, §68.2 items 4-5, §70.1 item 7)
+**R9.4** The public launch pool went to the open market at genesis and trades in UNB's {{pool.seeding}} (R9.27). Its LP lock is {{pool.seed_lock}}, OPEN (owner). Unbrowse adds its own liquidity pool later; when and how large is {{pool.own_lp}}, OPEN (owner). Unbrowse does not sell from the public launch pool. Genesis allocates no airdrop; the FDRY airdrop comes from the team's launch buy (R9.4a). (spec §49.1a, §68.2 items 4-5, §70.1 item 7, §95 item 3)
 
-**R9.4a** The team intends to buy up to {{allocation.team_launch_buy_max}} of supply on the open market at launch. Those buys are not an allocation: they are team-held, from disclosed wallets, disclosed under R11.6, and MUST NOT be presented as outside demand. They count as insider UNB wherever insiders are bounded. (spec §68.2 item 7)
+**R9.4a** The team intends to buy up to {{allocation.team_launch_buy_max}} of supply on the open market at launch. Those buys are not an allocation: they are team-held, from disclosed wallets, disclosed under R11.6, and MUST NOT be presented as outside demand. They count as insider UNB wherever insiders are bounded until they leave the team's wallets. The team airdrops {{allocation.fdry_airdrop}} of supply from them to FDRY holders on the terms of the claim contract (`unbrowse-ai/unbrowse-claim`): {{allocation.fdry_tge}} at launch, the rest over {{allocation.fdry_steps:n}} monthly steps each {{allocation.fdry_step_ratio:n}}× the last, unclaimed steps burned when a wallet's UNB balance falls below what it has received, and leftovers burned at the deadline. (spec §68.2 item 7, §95 item 3)
 
 ### 9.3 The builders part (retired)
 
@@ -56,6 +56,8 @@ This chapter fixes how much UNB exists, who holds it at genesis, and the only wa
 ### 9.5 Unbrowse's lines
 
 **R9.12** The team and treasury lines unlock by locks: a line locked `L` months moves nothing before month `L` and may move all of itself from month `L`, counted from genesis. The team ({{allocation.team}}) and the treasury's first tranche ({{allocation.treasury_1}}) are locked {{vesting.lock_short}}; the second tranche ({{allocation.treasury_2}}) is locked {{vesting.lock_long}}. Nothing unlocks at genesis. Paid volume, price and usage are not inputs. Investor UNB comes out of the team line and unlocks no faster. *(contract)* (spec §68.2; `UnbLaunch.locked_releases_nothing`, `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.launch_schedule_values`, `UnbLaunch.insiders_unlocked_values`, `Unb.vest_ignores_volume`)
+
+**R9.12b** Unbrowse sells none of its UNB: not the team line, the treasury or the rewards reserve, before or after their locks. The treasury and the reserve are held. From its lock's end the team line pays bounties that Unbrowse posts under §80 as an ordinary holder, sized in dollars, at most {{allocation.team_bounty_pace}} of what is left of the line a month (PROPOSED), and Unbrowse's node checks the routes it posts them on. The wallets are disclosed (R11.6). (spec §95 items 1-2)
 
 **R9.12a** Removed (spec §68). It capped Unbrowse's genesis unlock; nothing unlocks at genesis now.
 

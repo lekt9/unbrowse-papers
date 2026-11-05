@@ -25,7 +25,8 @@ the builder's take on young routes in place of the whole contributor share. The 
 economy.simulate (constant-product pool, withholding, burn batches, top-ups, unstaking and cooling, insiders, anchor,
 float selling, and the psych modules FOMO, panic, speculation, attention and loss aversion when psych.mode = 'on').
 
-Rules: 'pro_rata' (R6.26 before §93), 's93' (spec §93 as adopted, protocol/params.toml), 'auction' (V20: a daily
+Rules: 'pro_rata' (R6.26 before §93), 's93' (earned stake only, as §93 adopted it; pass k=K93 for its 5 Nov values),
+'usage_all' (spec §94: the same curve on every stake, at protocol/params.toml's values), 'auction' (V20: a daily
 uniform-price auction per route for system.auction_q_usd of new weight, at most system.auction_cap weight per UNB).
 """
 import math
@@ -53,8 +54,13 @@ LINKS = {
 }
 
 
+# spec §93 as adopted on 5 Nov 2026 (earned stake only, 12x, 693 USDC); §94 replaced it with the curve on every stake
+# at the values in protocol/params.toml (rule "usage_all"). V18 to V24 compared the old values, so they keep them.
+K93 = {**K, "route_pool.early_multiplier": 12, "route_pool.early_halflife": 693}
+
+
 def early_mult(U, k=K):
-    """spec §93: m(U) / B as a real number. Halves the extra every early_halflife USDC of paid use, linear inside each
+    """spec §93/§94: m(U) / B as a real number. Halves the extra every early_halflife USDC of paid use, linear inside each
     half-life (formal/UnbPool.lean earlyMult; Bps arithmetic dropped)."""
     M, H = float(k["route_pool.early_multiplier"]), float(k["route_pool.early_halflife"])
     j, rho = divmod(max(U, 0.0), H)
@@ -579,12 +585,12 @@ def _vol(px):
     return math.sqrt(sum((x - m) ** 2 for x in r) / (len(r) - 1))
 
 
-def loops(P, rule="s93", at=(24, 48)):
+def loops(P, rule="s93", at=(24, 48), k=K):
     """Cut each coupling in turn: the change it makes to paid use, coverage, price and locked supply."""
-    base = run(P, rule)
+    base = run(P, rule, k=k)
     rows = []
     for link, what in LINKS.items():
-        cut = run(P, rule, cuts=(link,))
+        cut = run(P, rule, cuts=(link,), k=k)
         r = {"link": link, "what": what}
         for m in at:
             b, c = base[m - 1], cut[m - 1]

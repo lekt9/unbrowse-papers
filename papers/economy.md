@@ -83,7 +83,7 @@ Identities are free to make, but capital up front keeps builders out. Each listi
 
 The bond is also stake. Stake taken off a route cools for {{claims.unbond}}, earning nothing and still answering for fraud there, before it can move.
 
-**The split at claim.** For each claimed passed line, the contract pays {{route_pool.entry_share}} of the contributor share to the serving entry's wallet and adds the rest to the **route pool**, which pays counted weight pro rata through one running sum per route, never more than it holds. Earned stake staked while the route has little paid use weighs up to {{route_pool.early_multiplier:n}}×, fading as the route is used, so early builders keep a larger share (R6.38); with no counted stake, the entry gets it all (`UnbPool.pool_split_conserves`, `UnbPool.no_stake_all_to_entry`). Payouts become claims when collected and vest for {{claims.vest}} from then.
+**The split at claim.** For each claimed passed line, the contract pays {{route_pool.entry_share}} of the contributor share to the serving entry's wallet and adds the rest to the **route pool**, which pays counted weight pro rata through one running sum per route, never more than it holds. Stake staked while the route has little paid use weighs up to {{route_pool.early_multiplier:n}}×, fading as the route is used, so whoever backs a route before it is popular keeps a larger share (R6.38); with no counted stake, the entry gets it all (`UnbPool.pool_split_conserves`, `UnbPool.no_stake_all_to_entry`). Payouts become claims when collected and vest for {{claims.vest}} from then.
 
 **Verifiers.** Stake on a route counts only while its wallet has checked the route by using or serving it: its live entry there served a claimed passed line another identity paid, or it paid another identity's entry on the route its listed price for a passed line, a *check*, since claimed (`UnbVerify.lapsed_earns_nothing`). A check may come from a fresh payer wallet, so a server can't refuse verifiers, and the payer may claim it itself. A node may verify by use, staking where its agent pays (R6.35). Stake counts from the next epoch close, so nobody stakes just before a large claim batch.
 
@@ -107,13 +107,13 @@ Genesis allocated the whole supply once, at {{supply.decimals:n}} decimals (Tabl
 |---|---|---|---|
 | Public pool | {{allocation.public_pool}} | Open market, in UNB's public pool; LP lock open | {{allocation.public_pool:status}} |
 | Rewards reserve, in the utility contract | {{allocation.reserve}} | Listing roots; pays no bounty (Section 6); remaining job open | {{allocation.reserve:status}} |
-| Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} (Section 12) | {{allocation.treasury_1:status}} |
-| Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}} | {{allocation.team:status}} |
+| Treasury | {{allocation.treasury_1}} + {{allocation.treasury_2}} | Locked {{vesting.lock_short}} and {{vesting.lock_long}} (Section 12); never sold | {{allocation.treasury_1:status}} |
+| Team, any investors | {{allocation.team}} | Locked {{vesting.lock_short}}; never sold; then pays bounties | {{allocation.team:status}} |
 | Airdrop | none | | {{allocation.airdrop:status}} |
 
 **Table 2.** Allocation at genesis. Nothing is minted later.
 
-The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch, from disclosed wallets: insider UNB, not outside demand. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
+Unbrowse sells none of its UNB. The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch, from disclosed wallets, and airdrops {{allocation.fdry_airdrop}} of supply from that buy to FDRY holders: 20% at launch and the rest over 12 monthly steps, each 1.5× the last, with a wallet's unclaimed steps burned if it sells. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
 
 The reserve pays no bounty, match or release (§6); it posts listing roots, within its allocation (`UnbLaunch.reserve_outflow_le_allocation`). Its other role, or removal, is open, as is indexer sponsorship, which bounty replace. Releases per buyer-funded bounty paid a self-funding builder $1.78 per $1 [17] (Appendix B).
 
@@ -151,8 +151,8 @@ UNB has no issuance, so every UNB a builder gets rides on a delivered route, and
 |---|---|---|
 | Price moves | Fees and earnings are in USDC; capacity and withholding read no price. | Bonds and bounty stakes are in UNB. Modelled: after an 80% fall a bond keeps about a fifth of its dollar value. |
 | Capital farms route pools | Stake earns only while its wallet checks (§9). | Checks cost 35% of contributor fees at 200,000 calls a day (modelled). |
-| Unlocks | Unbrowse moves nothing before month {{vesting.lock_short:n}}; the reserve pays no bounty. | 130M unlocks at month {{vesting.lock_short:n}} and 230M by month {{vesting.lock_long:n}}. The sell-off model has not been re-run on this allocation. |
-| Insider buying | The team's launch buy, up to {{allocation.team_launch_buy_max}}, is from disclosed wallets. | It is team-held, not demand; with it insiders may hold up to 30% from launch day. |
+| Unlocks | Unbrowse moves nothing before month {{vesting.lock_short:n}} and sells nothing after; the team line pays bounties. | 130M unlocks at month {{vesting.lock_short:n}} and 230M by month {{vesting.lock_long:n}}. The sell-off model has not been re-run on this allocation. |
+| Insider buying | The team's launch buy, up to {{allocation.team_launch_buy_max}}, is from disclosed wallets and goes to FDRY holders. | It is not demand. Most of the airdrop vests in months 10 to 12; modelled, that holds the month-18 price near its start. |
 | Founder trust | No judge: each poster verifies by its own call; reserve in a contract; disclosed locks and wallets; picks follow results, so its holding buys no traffic. | The founder's wallet may hold bounty stakes across many routes, on the same terms as anyone's. If others list few routes, the handover stalls. |
 | Small revenue for a long time | Bounties are holders' own UNB; nothing drains the reserve. | The burn and the handover scale with paid use; bounties grow only as holders stake bounty. |
 

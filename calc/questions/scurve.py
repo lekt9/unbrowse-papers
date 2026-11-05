@@ -4,7 +4,6 @@ calc/scurve.py; calc/ECONOMY.md §6."""
 import math
 
 from .. import scurve as SC
-from ..economy import K as _K
 from ..registry import pct, question, Result, table
 
 SRC = "calc/scurve.py (run, robust); deck memory 22 Oct 2026 (Ming Wu: early primary indexer KPI); calc/ECONOMY.md §6"
@@ -17,8 +16,7 @@ CANDS = [("pro rata (R6.26 now)", "pro_rata", "all", 1.0, None),
          ("vintage 6x over 180 days, earned stake", "vintage", "earned", 6.0, 180),
          ("usage 8x, fading per $1k paid, earned stake", "usage", "earned", 8.0, 1_000),
          ("usage 12x, fading per $1k paid, earned stake", "usage", "earned", 12.0, 1_000),
-         ("spec §93 as adopted (protocol/params.toml)", "usage", "earned", float(_K["route_pool.early_multiplier"]),
-          _K["route_pool.early_halflife"] / math.log(2))]
+         ("spec §93 as adopted 5 Nov (12x, 693 USDC)", "usage", "earned", 12.0, 693 / math.log(2))]
 
 
 def _eval(P):
@@ -81,8 +79,7 @@ def v18(P):
 
 
 AUCTION = [("pro rata (R6.26 now)", "pro_rata", "all", 1.0, None),
-           ("spec §93 as adopted", "usage", "earned", float(_K["route_pool.early_multiplier"]),
-            _K["route_pool.early_halflife"] / math.log(2)),
+           ("spec §93 as adopted 5 Nov", "usage", "earned", 12.0, 693 / math.log(2)),
            ("auction, $10 of weight a day, no reserve", "auction", "all", math.inf, 10),
            ("auction, $10 a day, at most 12 weight per UNB", "auction", "all", 12.0, 10),
            ("auction, $100 a day, at most 12 weight per UNB", "auction", "all", 12.0, 100),
