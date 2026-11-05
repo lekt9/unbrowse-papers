@@ -8,7 +8,7 @@ from _path import ROOT
 from pinned import PINNED
 from calc import questions
 from calc.questions import (accelerate, analysis, bounty, chat, economy, flywheel, growth, map, market,  # noqa: F401
-                            new, past, pos, proposals, psych, redteam, ring, scurve, stakebid)
+                            new, past, pos, proposals, psych, redteam, ring, scurve, stakebid, system, curation)
 from calc.params import ParamError, load, parse_set
 from calc.questions import load_all
 from calc.registry import GROUPS, question
@@ -57,7 +57,7 @@ class Questions(unittest.TestCase):
         mods = {"map": map, "ring": ring, "growth": growth, "chat": chat, "redteam": redteam, "market": market,
                 "past": past, "new": new, "pos": pos, "analysis": analysis, "flywheel": flywheel,
                 "proposals": proposals, "bounty": bounty, "economy": economy, "stakebid": stakebid, "psych": psych,
-                "scurve": scurve, "accelerate": accelerate}
+                "scurve": scurve, "accelerate": accelerate, "system": system, "curation": curation}
         self.assertEqual(set(mods), set(questions.MODULES))
         owner = {qid: q.fn.__module__.rsplit(".", 1)[1] for qid, q in load_all().items()}
         self.assertEqual(owner["Q5"], "chat")
@@ -77,8 +77,8 @@ class Questions(unittest.TestCase):
         ids = list(load_all())
         self.assertEqual(ids[:3], ["M1", "R1", "R2"])
         self.assertEqual(ids[ids.index("D1") + 1:ids.index("D1") + 3], ["V1", "V2"])
-        self.assertEqual(ids[-1], "V19")
-        self.assertEqual(len(ids), 86)
+        self.assertEqual(ids[-1], "V25")
+        self.assertEqual(len(ids), 92)
         self.assertTrue({q.group for q in load_all().values()} <= set(GROUPS))
 
     def test_question_rejects_unknown_group_and_duplicate_id(self):
