@@ -1,6 +1,6 @@
 # Unbrowse Protocol Specification
 
-**Status:** draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §89 (3 November 2026; §56 and §69 are proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
+**Status:** draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §91 (4 November 2026; §56 and §69 are proposed). Every number in this document is filled in from `protocol/params.toml` when it is built; the source never states one.
 
 ## 0. Conventions
 
@@ -1019,7 +1019,7 @@ This chapter is the constitution: a permanent list, which no deployment of Unbro
 
 ### 10.2 Redeploy-only parameters
 
-**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond, in UNB, one per wallet and exactly its stake on routes from zero, with no price (`bond.per_wallet`, spec §85); the withheld share (`bond.withheld_share`); the route pool's entry share and check window (`route_pool.*`); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the bounty minimum (`bounty.minimum`) and the respond window (`bounty.respond_window`); the escrow wait (`escrow.wait`); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (`domain.*`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); and the bounty release split (`bounty.builder_share`, `bounty.burn`, `bounty.platform`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)
+**R10.11** These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (`fees.*`); the withdrawal delay (`time.withdrawal_delay`); the bond, in UNB, one per wallet and exactly its stake on routes from zero, with no price (`bond.per_wallet`, spec §85); the withheld share (`bond.withheld_share`); the route pool's entry share (`route_pool.entry_share`; its check window `route_pool.check_every` was retired by spec §91); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (`fraud.*`); the bounty minimum (`bounty.minimum`) and the respond window (`bounty.respond_window`); the escrow wait (`escrow.wait`); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (`domain.*`); the vesting and unbonding periods (`claims.*`); the free-failure cap `ρ` and its floor `N` (`refund.max_fail_rate`, `refund.min_lines`) and its window (`refund.window`); the `burnBatch` caller's margin (`fees.batch_margin`); and the bounty release split (`bounty.builder_share`, `bounty.burn`, `bounty.platform`). *(contract)* (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5, §91)
 
 **R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then. (R0.3; whitepaper Annex B)
 
@@ -1218,7 +1218,7 @@ Every protocol parameter, with its value, status, the date it was decided and th
 | `pool.trade_tax_to` | Unbrowse | launch | 2026-10-29 | spec §68.2 item 6 | where the trade tax goes: to Unbrowse, to fund the company (owner, 29 Oct 2026 21:33 SGT) |
 | `agent.max_fetch` | $0.05 | client | 2026-10-30 | spec §72 item 2 | the owner's maximum for one route fee, skill call or execute price, paid without asking |
 | `agent.auto_stake` | 0 UNB | client | 2026-10-31 | spec §74.1 item 1 | bond the node assigns across the routes its agent paid for, weighted by paid passed uses (R6.35); 0 turns it off, the default until the owner decides (§74.2) |
-| `agent.check_budget` | $0.10 | client | 2026-10-31 | spec §74.1 item 5 | most the node spends an epoch on check fetches for routes its agent picked to verify but doesn't use (R6.35) |
+| `agent.check_budget` | $0.10 | client | 2026-10-31 | spec §74.1 item 5, §91 | most the node spends an epoch on one-time initial checks of routes its agent picks to stake on (R6.35); never on scheduled refresh fetches, which spec §91 retired |
 | `agent.key_cap` | $5.00 | client | 2026-11-01 | spec §76.1 item 2 | cap per epoch on the agent key the app creates for its node as it joins (R1.20): 100 fetches at agent.max_fetch; the owner can raise it |
 | `launch.pilot_agents` | 1,000 | proposed | 2026-10-19 | spec Annex E | agents in the closed pilot, most in light mode (about) |
 | `launch.pilot_length` | not set | open | 2026-10-26 | spec Annex E | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) |
@@ -1263,6 +1263,8 @@ Parameters and the Lean definitions and theorems in `formal/` that use them.
 | `vesting.lock_long` | `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.locked_releases_nothing` |
 | `fees.contributor` | `Unb.split_conserves` |
 | `fees.server` | `UnbLaunch.free_failure_costs_nothing` |
+| `fees.skill_author` | `Unb.call_split_conserves` |
+| `fees.skill_burn` | `Unb.call_burn_at_least_twentieth` |
 | `fees.smallest_unit` | `Unb.bounty_dust_line_never_counts` |
 | `refund.min_lines` | `UnbLaunch.fresh_payer_free_failures` |
 | `refund.max_fail_rate` | `UnbLaunch.fail_backstop_whatever_estimate`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.over_cap_failure_pays_in_full` |

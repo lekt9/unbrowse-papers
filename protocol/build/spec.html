@@ -18,7 +18,7 @@ tr { break-inside: avoid; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="unbrowse-protocol-specification">Unbrowse Protocol Specification</h1>
-<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §89 (3 November 2026; §56 and §69 are proposed). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
+<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §91 (4 November 2026; §56 and §69 are proposed). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
@@ -882,7 +882,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R10.9</strong> The rewards reserve never matches earnings, and it pays no bounty (spec §80). <em>(contract)</em> (whitepaper §7; spec §42.1, §80)</p>
 <p><strong>R10.10</strong> Only a fraud proof forfeits a bond or any part of it (R6.16, R6.31), and a vote may only release what a proof froze (R6.34). What is forfeited is burned, except the reporter's share of the fraudster's own bond (R6.16). <em>(contract)</em> (whitepaper §7; spec §33.2, §73.1 item 6, §73.5 item 6; <code>UnbVerify.fraud_burn_conserves</code>, <code>UnbVerify.vote_never_convicts</code>)</p>
 <h3 id="102-redeploy-only-parameters">10.2 Redeploy-only parameters</h3>
-<p><strong>R10.11</strong> These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (<code>fees.*</code>); the withdrawal delay (<code>time.withdrawal_delay</code>); the bond, in UNB, one per wallet and exactly its stake on routes from zero, with no price (<code>bond.per_wallet</code>, spec §85); the withheld share (<code>bond.withheld_share</code>); the route pool's entry share and check window (<code>route_pool.*</code>); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (<code>fraud.*</code>); the bounty minimum (<code>bounty.minimum</code>) and the respond window (<code>bounty.respond_window</code>); the escrow wait (<code>escrow.wait</code>); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (<code>domain.*</code>); the vesting and unbonding periods (<code>claims.*</code>); the free-failure cap <code>ρ</code> and its floor <code>N</code> (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>) and its window (<code>refund.window</code>); the <code>burnBatch</code> caller's margin (<code>fees.batch_margin</code>); and the bounty release split (<code>bounty.builder_share</code>, <code>bounty.burn</code>, <code>bounty.platform</code>). <em>(contract)</em> (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5)</p>
+<p><strong>R10.11</strong> These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee splits (<code>fees.*</code>); the withdrawal delay (<code>time.withdrawal_delay</code>); the bond, in UNB, one per wallet and exactly its stake on routes from zero, with no price (<code>bond.per_wallet</code>, spec §85); the withheld share (<code>bond.withheld_share</code>); the route pool's entry share (<code>route_pool.entry_share</code>; its check window <code>route_pool.check_every</code> was retired by spec §91); the reporter's share, the reveal delay, the backing cap, the mark's length and the accident vote's terms (<code>fraud.*</code>); the bounty minimum (<code>bounty.minimum</code>) and the respond window (<code>bounty.respond_window</code>); the escrow wait (<code>escrow.wait</code>); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (<code>domain.*</code>); the vesting and unbonding periods (<code>claims.*</code>); the free-failure cap <code>ρ</code> and its floor <code>N</code> (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>) and its window (<code>refund.window</code>); the <code>burnBatch</code> caller's margin (<code>fees.batch_margin</code>); and the bounty release split (<code>bounty.builder_share</code>, <code>bounty.burn</code>, <code>bounty.platform</code>). <em>(contract)</em> (whitepaper §7, §17; spec §70.1 items 2 and 6, §73.1, §73.5, §91)</p>
 <p><strong>R10.12</strong> A redeploy-only parameter whose status is <em>launch</em> or <em>proposed</em> MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is <em>open</em> MUST be set before then. (R0.3; whitepaper Annex B)</p>
 <p><strong>R10.13</strong> Everything else, prices included, is set by the market or by each client. (whitepaper §7)</p>
 <h3 id="103-what-the-protocol-does-not-have">10.3 What the protocol does not have</h3>
@@ -1780,8 +1780,8 @@ a { color: var(--accent); text-decoration: none; }
 <td>$0.10</td>
 <td>client</td>
 <td>2026-10-31</td>
-<td>spec §74.1 item 5</td>
-<td>most the node spends an epoch on check fetches for routes its agent picked to verify but doesn't use (R6.35)</td>
+<td>spec §74.1 item 5, §91</td>
+<td>most the node spends an epoch on one-time initial checks of routes its agent picks to stake on (R6.35); never on scheduled refresh fetches, which spec §91 retired</td>
 </tr>
 <tr>
 <td><code>agent.key_cap</code></td>
@@ -2054,6 +2054,14 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>fees.server</code></td>
 <td><code>UnbLaunch.free_failure_costs_nothing</code></td>
+</tr>
+<tr>
+<td><code>fees.skill_author</code></td>
+<td><code>Unb.call_split_conserves</code></td>
+</tr>
+<tr>
+<td><code>fees.skill_burn</code></td>
+<td><code>Unb.call_burn_at_least_twentieth</code></td>
 </tr>
 <tr>
 <td><code>fees.smallest_unit</code></td>
