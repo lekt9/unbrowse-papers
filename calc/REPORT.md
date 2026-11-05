@@ -2,7 +2,7 @@
 
 > **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
-Generated 2026-11-05 from commit e079713 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-11-05 from commit 2809504 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -1936,7 +1936,7 @@ Source: chat 26 Oct
 
 **Metric.** earner pay over 60 days after -80%, UNB now, as share of before. **Pass threshold:** < 80% (USDC wins: UNB now cannot match it).
 
-**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,850/mo at $25,000/mo paid); USDC earns $1,350/mo under split 55/30/5/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
+**Result.** USDC wins on both user-facing numbers. Buyers' dollar cost per fetch varies by 64% (p90) with UNB-quoted fees and 0 in USDC; earners keep 41% of their pay in the 60 days after an 80% fall under UNB now vs 100% in USDC. UNB now earns the company only the pool fee ($4,400/mo at $25,000/mo paid); USDC earns $1,338/mo under split 55/30/5/5/5. From $200.00/mo growing 25%/mo the trigger is met in month 30.
 
 | number | value |
 |---|---|
@@ -1945,9 +1945,9 @@ Source: chat 26 Oct
 
 | design | buyer $ cost per fetch, p90 deviation | earner pay, 60 days after -80% | company protocol revenue at $25,000/mo paid |
 |---|---|---|---|
-| UNB now, UNB-quoted | 64.4% | 41% | $4,850/mo |
-| UNB now, USD-quoted auto-swap | 4.0% | 60% | $4,850/mo |
-| USDC + ledger | 0.0% | 100% | $1,350/mo |
+| UNB now, UNB-quoted | 64.4% | 41% | $4,400/mo |
+| UNB now, USD-quoted auto-swap | 4.0% | 60% | $4,400/mo |
+| USDC + ledger | 0.0% | 100% | $1,338/mo |
 
 **Verdict at defaults: holds.**
 
@@ -2616,7 +2616,7 @@ Source: §12; memory-index Unbrowse 798fb3b73449 23 Oct; claude-work/4dacad7e...
 
 **Metric.** paid volume needed with the current split and pool fee. **Pass threshold:** <= $100k/month to fund the team early.
 
-**Result.** Under the paper (55/30/5/5/5, 4.0% pool fee) the company keeps 5.40% of paid volume and needs $277,778/month of paid fees to cover $15,000; at $1M/month paid it keeps $54,000/month. Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not counted.
+**Result.** Under the paper (55/30/5/5/5, 4.0% pool fee) the company keeps 5.35% of paid volume and needs $280,374/month of paid fees to cover $15,000; at $1M/month paid it keeps $53,500/month. Fees are paid in USDC (fees.unit = usdc, spec §41), so the pool fee and the flat fee earn only on the burn share's swap; bond buys, onboarding sales and cash-outs are not counted.
 
 | split | company fee | company take of paid $ | paid $/month for $15k |
 |---|---|---|---|
@@ -4479,6 +4479,7 @@ Source: Lewis 27 Oct 2026 brief; spec §33.2, §41, §42, §47.2 (55/30/5/5/5 ad
 **Assumptions.**
 - `fees.split` = 55/30/5/5/5 (spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top))
 - `fees.pool_fee` = 0.04 (Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026))
+- `fees.company_flat_fee` = 0.03 (Annex B Draft 56: flat 3% of UNB trading volume as company revenue (Lewis 24 Oct 2026); mechanism OPEN D-fee3)
 - `fees.unit` = usdc (spec §41 (27 Oct 2026), Draft 57: prices in dollars, paid in USDC; only the burn share, bond buys, onboarding sales and cash-outs cross the pool (alternatives unb, usd_quoted))
 - `flywheel.route_decay` = 0.05 (assumption: share of unmaintained routes that break each month (no route drift rate measured, memory 2026-10-24). Analog, not routes: Fetterly, Manasse, Najork, Wiener (WWW 2003, 151M pages crawled weekly for 11 weeks): 88% of URLs still there after about 10 weeks, about 5.4% a month gone; 3% of pages a week changed in large part)
 - `mapvalue.rebuild_scripted_usd` = 0.00017 (sim/rebuild-2026-10-26/dollars.json + README.md (notes/unb-spec.md §39, was §33 at commit f7840df): merged engine (unbrowse34 CLI on unbrowse-core, contingency/core-merge db3ad68), one learn attempt on each of 35 public eval sites, 26 of 35 kept a route that replayed real data with the browser off, 0 model calls; 12.33 CPU-s and 35.8 s wall per kept route (failures included); AWS Fargate us-east-1 $0.000011244/vCPU-s + $0.000001235/GB-s (fetched 2026-10-26) = $0.000174 per kept route; hi = $0.000994, the whole unit's wall time billed at Browserbase's $0.10/browser-hour (Startup overage, fetched 2026-10-26))
