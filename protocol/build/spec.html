@@ -533,10 +533,18 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="68-stake-on-routes-and-the-route-pool">6.8 Stake on routes and the route pool</h3>
 <p><strong>R6.24</strong> A wallet MAY stake UNB on any route, whether or not it has an entry there, with <code>stakeOn(route, amount)</code>: UNB it sends (a top-up, R6.23). Withheld claims and the builder's part of a bounty release are staked by the contract itself (R6.8). The wallet's bond is the sum, <code>S_a = Σ_r σ_{a,r}</code>. It takes stake back with <code>unstakeFrom(route, amount)</code>. Stake taken off a route cools for 30 epochs: it earns nothing, it is still part of the bond, a fraud on that route committed while the stake was there still reaches it (R6.31), and after it the UNB leaves the bond and is the wallet's to withdraw or stake again. Moves between routes therefore wait out the cooling. Leaving waits for 30 epochs (R6.14). Whether a listing wallet may take its stake below some amount while its entries are live is OPEN (owner). A fraud proof against the wallet forfeits its whole bond (R6.16) and sets every <code>σ_{a,r}</code> to zero. Both writes are sent by the wallet itself (spec §79). <em>(contract)</em> (spec §71.1 item 2, §73.1 items 2 and 7, §73.5 item 7, §85; <code>UnbPool.forfeit_takes_route_stake</code>, <code>UnbPool.stake_bond_forfeit</code>, <code>UnbVerify.backing_loss_bounded</code>)</p>
 <p><strong>R6.25</strong> For each claimed detail line that pays, a passed line or a failed one beyond the free-failure cap (R4.22), the contributor share <code>c</code> (R4.1) is split. <code>e = ⌊φ_e·c⌋</code>, with <code>φ_e</code> = 70%, is paid to the contributor credited for the entry that served the line (R2.18), and <code>c − e</code> is added to the pool of the line's route. If no counted stake is on the route when the line is claimed, the entry's wallet is paid all of <code>c</code>. A failed line within the free-failure cap pays neither (R4.22). The other shares of R4.1 are unchanged. <em>(contract)</em> (spec §71.1 item 3; <code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code>, <code>UnbPool.no_stake_all_to_entry</code>)</p>
-<p><strong>R6.26</strong> A route's pool is paid to the counted stake on it, pro rata, through one running sum per route:
-- at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Σ_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
-- a wallet's pending pool earnings are <code>⌊σ_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted stake on the route changes.</p>
+<p><strong>R6.26</strong> A route's pool is paid to the counted weight on it, pro rata, through one running sum per route. Each stake carries a weight <code>ω_{a,r}</code> fixed when it is staked (R6.38); counted weight <code>Ω_r</code> is the weight of the counted stake (R6.27).
+- at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Ω_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
+- a wallet's pending pool earnings are <code>⌊ω_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted weight on the route changes.</p>
 <p>Rounding dust stays in the pool, and the stakers together are never paid more than was pooled. Pool earnings are USDC claims of the wallet: they vest over 14 epochs (R6.14), and a fraud proof forfeits them while they vest (R6.16). They become claims when the wallet collects them (<code>collectPool(route)</code>), and vest from then; uncollected earnings are forfeited with the bond too. While the wallet is marked, all of it is burned instead (R6.33). They are not detail fees, so they count neither toward capacity (R6.12) nor in any payer's record. <em>(contract)</em> (spec §71.1 item 4, §73.1 items 5 and 8; <code>UnbPool.pool_payouts_within_pool</code>, <code>UnbPool.acc_payouts_within_pool</code>, <code>UnbVerify.collect_conserves</code>)</p>
+<p><strong>R6.38</strong> Early earned stake weighs more. Each route keeps <code>U_r</code>, the sum of the prices of the claimed counting lines (R4.33) on it, in USDC's smallest unit.
+- <strong>Earned stake.</strong> UNB the contract stakes for a wallet from its own work, the withheld part of its claim (R6.9) or the builder's part of a released bounty (R8.10), gets weight <code>ω = a · m(U_r) / B</code>, read when it is staked. Here <code>B = 10000</code>, <code>m(U) = B + (M − B) · h(U) / B</code> and <code>M</code> is 12 × <code>B</code>.
+- <strong>The fade.</strong> <code>h</code> halves every <code>H</code> = $693.00 of the route's paid use, interpolated between halvings: <code>h(U) = (B &gt;&gt; k) · (2H − ρ) / (2H)</code>, with <code>k = ⌊U / H⌋</code> and <code>ρ = U mod H</code>, and <code>h = 0</code> once <code>k ≥ 64</code>.
+- <strong>Everything else weighs its UNB.</strong> Top-ups (R6.23) and the poster's stake left by a release (R8.27) weigh exactly their UNB.
+- <strong>Unstaking.</strong> Unstaking <code>x</code> of a stake <code>σ</code> removes <code>⌊ω · x / σ⌋</code> of its weight. A fraud proof sets both to zero.
+- <strong>Only the pool reads weight.</strong> The bond, backing caps, the reporter's share, the juror test, the warm-up and picks read UNB.</p>
+<p><em>(contract)</em> (spec §93; <code>UnbPool.early_mult_bounds</code>, <code>UnbPool.early_mult_antitone</code>, <code>UnbPool.early_flat_is_pro_rata</code>, <code>UnbPool.early_weight_split</code>, <code>UnbPool.topup_weight_is_stake</code>)</p>
+<p><em>Informative.</em> The weight pays the indexer that builds a route on the flat start of its S-curve, and keeps paying it through the growth that follows. Only earned stake gets it, so a sniper staking at listing, or a wallet that lists the same route only to collect, weighs its UNB until its entry serves paid lines. The model behind the values ran across many S-curve shapes and route sizes and kept verifiers and snipers where pro rata leaves them (spec §93; papers <code>calc/</code> question V18).</p>
 <p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, once the wallet has verified the route: either its live entry on the route has served a claimed counting line (R4.33) paid by another identity, or it has paid for a passed detail line of another identity's entry on the route, at the price in that entry's signed listing (a <em>check</em>), and the line has been claimed (R6.29). A line an identity pays its own entry is neither a serve nor a check. A live entry is one that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14). Failed lines are never checks. Stake added to a route counts from the epoch close after both the stake and the check are on record; stake taken off stops counting at once. Once checked, stake does not lapse on a timer (<code>route_pool.check_every</code> retired by spec §91); ongoing checks on a working route come from frequent and recent users whose agents call the route and stake on it as a side effect of use (R6.35). <em>(contract)</em> (spec §71.1 item 5, §73.1 items 1 to 3, §73.5 items 2 and 7, §91; <code>UnbVerify.unchecked_earns_nothing</code>, <code>UnbVerify.checked_counts_after_warmup</code>, <code>UnbVerify.warmup_earns_nothing</code>, <code>UnbVerify.self_paid_never_counts</code>, <code>UnbVerify.other_paid_serve_counts</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.verifiers_within_pool</code>)</p>
 <p><strong>R6.28</strong> What any wallet is paid on a line, as the entry that served and as a staker together, is at most the line's contributor share, so paying one's own route still loses money (§4.7). <em>(contract)</em> (spec §71; <code>UnbPool.line_pays_wallet_at_most_contrib</code>, <code>UnbPool.wash_pool_never_free</code>)</p>
 <p><strong>R6.29</strong> A payee could keep a verifier out by never claiming its check lines. So a payer MAY submit a passed detail line of its own, with its voucher and the line's proof, with <code>check</code>. That claims the line for its payees exactly as their own claim would (R3.22): the contract pays the line's full split (R4.1), the line is spent, and it counts as a check on the route (R6.27). The claim carries the entry's signed listing, and the line counts only if it paid another identity's entry its listed price. A line paid from a wallet's deposit is that wallet's check, whichever key the wallet granted signed the voucher (spec §76.2 item 2). The check MAY come from a fresh payer wallet: <code>check</code> carries the staker's signature over the payer wallet, which links the two only when the check is submitted, so a server can't tell a verifier from any other payer when it serves. A check costs the checker the price and pays the route; what the checker gets back from it as a staker is under the price. <em>(contract)</em> (spec §73.1 item 4, §73.5 items 2 and 5; <code>UnbVerify.check_never_free</code>, <code>UnbVerify.underpriced_check_never_counts</code>, <code>UnbVerify.self_paid_never_counts</code>)</p>
@@ -862,8 +870,8 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.26</strong> Retired by spec §73 (31 October 2026): the cap on partner bonds out. <code>UnbLaunch.loans_within_cap</code> and <code>UnbLaunch.unguarded_reward_breaks_cap</code> are kept as history.</p>
 <h3 id="99-the-pool">9.9 The pool</h3>
 <p><strong>R9.27</strong> The pool is UNB's existing public UNB–USDC pool on Arc, named in the Settlement contract at deployment. A deploy names that pool and seeds none of its own. Every swap the protocol makes goes through it: stake top-ups bought by a node, the withheld share of claims and the burn share. Bounties are held and paid in UNB and swap nothing (R8.8). Payments for calls never touch it. <em>(contract)</em> (spec §41.1, §70.1 item 7; whitepaper §12)</p>
-<p><strong>R9.28</strong> The public pool charges 4% on every swap, paid to its liquidity providers. That is the pool's own term, not a protocol rule: the protocol names the pool (R9.27) and sets none of its fees. Whether the company instead takes a flat share of UNB volume (D-fee3) is OPEN (owner) (Annex C). (spec §33.1, §35.1, §40.3, §72.2)</p>
-<p><strong>R9.28a</strong> A trade tax of 4% on UNB trades is PROPOSED. It goes to Unbrowse, to fund the company. Whether it is the fee of R9.28 or on top of it is OPEN (owner). (spec §68.2 item 6)</p>
+<p><strong>R9.28</strong> The public pool charges 4% on every swap. That is the pool's own term, not a protocol rule: the protocol names the pool (R9.27) and sets none of its fees. The fee is the trade tax of R9.28a; the company takes no flat share of UNB volume beside it (D-fee3, settled by spec §97) (Annex C). (spec §33.1, §35.1, §40.3, §72.2, §97)</p>
+<p><strong>R9.28a</strong> A trade tax of 4% on UNB trades goes to Unbrowse, to fund the company. It is the pool's own fee of R9.28, not a charge on top of it, so a swap pays it once. How the fee reaches Unbrowse is part of the pool's terms (<code>pool.own_lp</code>, <code>pool.seed_lock</code>, both open). (spec §68.2 item 6, §97)</p>
 <p><em>Informative.</em> Buying <code>k</code> lots of <code>N</code> UNB at once from a pool holding <code>x</code> UNB and <code>y</code> USDC costs more than <code>y·kN/(x − kN)</code>, however the purchase is split, while nobody else trades in between (<code>UnbLaunch.accepted_ge_bound</code>, <code>UnbLaunch.sybil_bonds_cost</code>, <code>UnbLaunch.split_buys_cost</code>). Under the retired bond price (R6.4) this priced many bonds bought at once. Since spec §85 no rule requires a bond of any size, so it bounds only what stake bought in bulk costs; a fake identity is answered by R6.37.</p>
 <h3 id="910-the-burn">9.10 The burn</h3>
 <p><strong>R9.29</strong> UNB is burned from: the burn share of every detail fee (5%) and of every skill call and execute price (5%), swapped from USDC; the burn share of every bounty release (R8.9); a bounty stake whose poster let a report's window pass (R8.28); every bond forfeited for fraud, less the reporter's share of the fraudster's own bond (R6.16); the stake that backed a fraudulent entry, once the vote lets the burn stand (R6.31, R6.34); the UNB bought with unvested claims forfeited for fraud and with a marked wallet's pool earnings (R6.33); and every lost escalation bond (R5.15). Burned UNB is destroyed and paid to nobody. <em>(contract)</em> (spec §41.1, §42.1, §47.1, §73.1 items 6 to 8, §73.5, §80; <code>UnbLaunch.lrun_burned</code>)</p>
@@ -1384,6 +1392,22 @@ a { color: var(--accent); text-decoration: none; }
 <td>share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)</td>
 </tr>
 <tr>
+<td><code>route_pool.early_multiplier</code></td>
+<td>12</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §93 item 2</td>
+<td>pool weight per UNB of earned stake (withheld claims, a builder's bounty part) staked on a route with no paid use yet, fading with the route's paid use (R6.38)</td>
+</tr>
+<tr>
+<td><code>route_pool.early_halflife</code></td>
+<td>$693.00</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §93 item 2</td>
+<td>route paid use over which the early weight's excess halves (R6.38); 693 USDC halves like e^(-U/1,000 USDC)</td>
+</tr>
+<tr>
 <td><code>claims.vest</code></td>
 <td>14 epochs</td>
 <td>proposed</td>
@@ -1717,7 +1741,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>launch</td>
 <td>2026-10-24</td>
 <td>spec §33</td>
-<td>the public UNB–USDC pool's own fee per trade, not set by the protocol (R9.28, §72.2)</td>
+<td>the public UNB–USDC pool's own fee per trade, not set by the protocol; it is the trade tax (trade_tax), so a swap pays it once (R9.28, §72.2, §97)</td>
 </tr>
 <tr>
 <td><code>pool.seed_lock</code></td>
@@ -1746,10 +1770,10 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>pool.trade_tax</code></td>
 <td>4%</td>
-<td>proposed</td>
-<td>2026-10-29</td>
-<td>spec §68.2 item 6</td>
-<td>trade tax on every UNB trade (a launch term); goes to Unbrowse (trade_tax_to); whether it is the pool fee above or on top of it is OPEN (§68.4)</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §68.2 item 6, §97</td>
+<td>trade tax on every UNB trade; goes to Unbrowse (trade_tax_to); it is the pool's own fee (pool.fee above), not a charge on top (§97)</td>
 </tr>
 <tr>
 <td><code>pool.trade_tax_to</code></td>
@@ -2056,6 +2080,14 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.free_failure_costs_nothing</code></td>
 </tr>
 <tr>
+<td><code>fees.skill_author</code></td>
+<td><code>Unb.call_split_conserves</code></td>
+</tr>
+<tr>
+<td><code>fees.skill_burn</code></td>
+<td><code>Unb.call_burn_at_least_twentieth</code></td>
+</tr>
+<tr>
 <td><code>fees.smallest_unit</code></td>
 <td><code>Unb.bounty_dust_line_never_counts</code></td>
 </tr>
@@ -2086,6 +2118,14 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>route_pool.entry_share</code></td>
 <td><code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code></td>
+</tr>
+<tr>
+<td><code>route_pool.early_multiplier</code></td>
+<td><code>UnbPool.early_mult_bounds</code>, <code>UnbPool.early_flat_is_pro_rata</code></td>
+</tr>
+<tr>
+<td><code>route_pool.early_halflife</code></td>
+<td><code>UnbPool.early_mult_antitone</code>, <code>UnbPool.early_weight_split</code></td>
 </tr>
 <tr>
 <td><code>liveness.penalty_cap</code></td>
@@ -2262,14 +2302,14 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="c2-d-team-the-teams-share-settled-29-october-2026">C.2 D-team: the team's share (settled 29 October 2026)</h3>
 <p>Settled by spec §68: the team line is 8%, locked 3 months, and the treasury 5% (locked 3 months) and 10% (locked 6 months); nothing unlocks at genesis (R9.12); any investors hold through the team line, a cap-table matter. The team may buy up to 7% on the open market at launch, disclosed (R9.4a). The trade tax goes to Unbrowse; the public launch pool trades in UNB's existing public pool (spec §70.1 item 7). Still OPEN (owner): whether the tax is the pool fee or on top of it, the LP lock, when and how large Unbrowse's own pool is, and the new values of the reserve-derived caps, which shrink with the reserve (spec §68.3, §68.4). (spec §33.5, §40.3, §50.1, §65, §66, §68)</p>
 <h3 id="c3-d-fee3-the-companys-share-of-unb-volume">C.3 D-fee3: the company's share of UNB volume</h3>
-<p>On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, cash-outs and trading (bounties swap nothing since spec §80), and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the proposed 4% trade tax goes to Unbrowse, which is such a share; whether it replaces R9.28's fee to liquidity providers is OPEN (owner). (spec §35.1, §40.3, §41.4; CONSOLIDATION.md)</p>
+<p>On 24 October 2026 the owner decided the company takes a flat share of all UNB trading volume as revenue. The pool rule (R9.28) pays its fee to liquidity providers in proportion to the liquidity they supply. The two are not reconciled. Since payments moved to USDC (spec §41), UNB volume comes only from bond buys, burn swaps, cash-outs and trading (bounties swap nothing since spec §80), and the company's main income is the platform share of fees. Recorded conflict of interest: a fee on UNB volume must never be a reason to route payments through UNB. Under spec §68.2 item 6 the 4% trade tax goes to Unbrowse, which is such a share. Settled by spec §97 (5 November 2026): the trade tax is the pool's own fee (R9.28), not a charge on top, and it replaces the flat share. (spec §35.1, §40.3, §41.4, §97; CONSOLIDATION.md)</p>
 <h3 id="c4-onboarding-at-the-alternative-budget-retired-31-october-2026">C.4 Onboarding at the alternative budget (retired 31 October 2026)</h3>
 <p>Retired by spec §70.1 item 6: the reserve no longer pays onboarding, so it has no onboarding budget to choose between. Spec §76 then removed the sponsor too (R9.17 to R9.20), so there is no onboarding to budget.</p>
 <h3 id="c5-open-since-the-token-went-live-spec-704">C.5 Open since the token went live (spec §70.4)</h3>
 <ul>
 <li>How UNB's genesis supply is held today against the lines of R9.3, and in which wallets; disclosed before the opening (R11.6).</li>
 <li>The pilot's length (<code>launch.pilot_length</code>), and whether it runs on testnet before mainnet (R11.3).</li>
-<li>The trade tax's relation to the pool fee; Unbrowse's own liquidity (<code>pool.own_lp</code>); the reserve-derived caps (spec §68.3, §68.4).</li>
+<li>Unbrowse's own liquidity (<code>pool.own_lp</code>); the reserve-derived caps (spec §68.3, §68.4). (The trade tax's relation to the pool fee was settled by spec §97: it is the pool fee.)</li>
 </ul>
 <h3 id="c6-retired-capability-bounties">C.6 Retired: capability bounties</h3>
 <p>Retired (owner, 2 November 2026): its questions (the sponsorship rate, how a task is identified, commitments released by fake volume, builders UNB left after the phase) belonged to the capability bounties first written into spec §80, which the bounty design of spec §80 replaced the same day (R8.1). Open bounty questions, if any, are listed with the bounty rules.</p>

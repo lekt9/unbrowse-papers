@@ -113,7 +113,7 @@ Genesis allocated the whole supply once, at 18 decimals (Table 2); how the live 
 
 **Table 2.** Allocation at genesis. Nothing is minted later.
 
-The team intends to buy up to 7% of supply at launch, from disclosed wallets: insider UNB, not outside demand. A 4% trade tax (proposed) funds Unbrowse; whether it is the pool's 4% fee or on top of it is TBD.
+The team intends to buy up to 7% of supply at launch, from disclosed wallets: insider UNB, not outside demand. A 4% trade tax funds Unbrowse: it is the pool's own 4% fee, not a charge on top.
 
 The reserve pays no bounty, match or release (§6); it posts listing roots, within its allocation (`UnbLaunch.reserve_outflow_le_allocation`). Its other role, or removal, is open, as is indexer sponsorship, which bounty replace. Releases per buyer-funded bounty paid a self-funding builder $1.78 per $1 [17] (Appendix B).
 

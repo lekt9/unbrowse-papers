@@ -240,8 +240,8 @@ def _company_month(P, m):
 
 
 @question("V7", "economy", "Company revenue against $15k a month",
-          "From the platform's 5% of detail lines and skill lines (R4.1, R4.9) and the proposed 4% trade tax (OPEN "
-          "§68.4), when does Unbrowse's revenue cover the team's $15k a month?",
+          "From the platform's 5% of detail lines and skill lines (R4.1, R4.9) and the 4% trade tax, which is the pool's "
+          "own fee (§97), when does Unbrowse's revenue cover the team's $15k a month?",
           BASE + ["market.team_cost_month", "economy.trade_tax_mode", "economy.outside_turnover_day", "economy.skill_share"],
           "company revenue at month 24 over team cost, less 1", ">= 0",
           margin=lambda P: _company_month(P, 24) / P["market.team_cost_month"] - 1, source=SRC)
@@ -263,7 +263,7 @@ def v7(P):
         answer=(f"From the platform share alone, $15k a month needs {usd(need)} of paid detail volume a month. On the "
                 f"modelled path revenue is {usd(c24)} at month 24. The trade tax adds 4% of the protocol's own swaps "
                 f"(withholding, the burn, top-ups, sells) plus any outside trading, which this model leaves at "
-                f"{pct(P['economy.outside_turnover_day'])} of depth a day; which mode applies is OPEN (§68.4). The "
+                f"{pct(P['economy.outside_turnover_day'])} of depth a day; the tax is the pool's own fee (§97; the other modes are comparison rows). The "
                 f"withholding buys are the steady source: about 30% of paid volume crosses the pool every epoch. "
                 f"No comparable network reached $300k a month of paid use inside 36 months without a product step "
                 f"(calc/COMPARABLES.md §9), and all agent micropayments over x402 ran about $0.2-0.4M a month raw in "
