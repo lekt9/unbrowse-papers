@@ -98,7 +98,7 @@ The burn is a buyback, and we call it one; nothing promises a price.
 
 **Table 2.** Allocation at launch; no airdrop; the public pool is proposed.
 
-Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, never more (proved). The team intends to buy up to 7% of supply at launch from disclosed wallets: insider UNB, not demand. A 4% trade tax (proposed) funds Unbrowse; whether it is the pool's 4% fee or on top of it is TBD.
+Unbrowse moves nothing before month 3, 130M from then and 230M from month 6, never more (proved). The team intends to buy up to 7% of supply at launch from disclosed wallets: insider UNB, not demand. A 4% trade tax funds Unbrowse: it is the pool's own 4% fee, not a charge on top.
 
 ## 8. The bond and the verifiers
 

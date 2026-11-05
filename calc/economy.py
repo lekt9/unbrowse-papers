@@ -155,7 +155,8 @@ def wash_return(own_pool_share=1.0, serves=True, owns_site=False, owns_platform=
 class Amm:
     """UNB-USDC constant-product pool with a fee on the input. `tax_to` decides where the fee goes:
     'pool_fee' the fee is the trade tax, paid out to Unbrowse; 'on_top' the LP keeps the pool fee and Unbrowse
-    takes pool.trade_tax on top; 'none' the LP keeps the fee and Unbrowse takes nothing (spec §68.2 item 6, OPEN §68.4)."""
+    takes pool.trade_tax on top; 'none' the LP keeps the fee and Unbrowse takes nothing (spec §68.2 item 6). Spec §97 settled
+    'pool_fee'; the other two are comparisons."""
 
     def __init__(self, usdc, unb, fee, tax, tax_to):
         self.usdc, self.unb, self.fee, self.tax, self.tax_to = usdc, unb, fee, tax, tax_to

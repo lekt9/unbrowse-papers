@@ -3312,7 +3312,7 @@ Decided by the owner, 29 Oct 2026 21:33 SGT: the 4% trade tax goes to Unbrowse, 
 
 Still open:
 
-- Whether the trade tax is the pool fee (R9.28) or on top of it.
+- Whether the trade tax is the pool fee (R9.28) or on top of it. *Settled by §97 (5 Nov 2026): it is the pool fee.*
 - When Unbrowse adds its own liquidity pool, and how large (`pool.own_lp`); the launchpad's LP lock (`pool.seed_lock`).
 - The new values of the reserve-derived caps (68.3): they shrink with the reserve, but no new figure is set. How the 10% divides between sponsorships, indexer seeding and bounties.
 - Whether a market maker is engaged, and from which line.
@@ -4229,3 +4229,14 @@ Ming Wu (Eden) wants to profit from being an early primary indexer. Steve's note
 **Open, unchanged.** Idle stake still counts under §91. The model ran the lapse of `UnbRecent.lean` alongside this rule, and earned-only weight is what keeps snipers out without it, but whether stake should lapse stays the owner's call.
 
 **As rules:** R6.38 added; R6.26 amended. Parameters added: `route_pool.early_multiplier` (12) and `route_pool.early_halflife` (693 USDC), both launch values the pilot may tune. Proved in `formal/UnbPool.lean` (`early_mult_bounds`, `early_mult_antitone`, `early_flat_is_pro_rata`, `early_weight_split`, `topup_weight_is_stake`). Built in unbrowse-core.
+
+## 97. The trade tax is the pool's own fee, not a charge on top (owner, 2026-11-05; decided; settles §68.4's first open item and D-fee3; amends R9.28, R9.28a; §94-§96 are reserved for PRs #90 and #91)
+
+The owner, 5 November 2026, asked whether the 4% trade tax is the pool fee or on top of it: "pool's own fee".
+
+1. **One 4% charge per trade.** The trade tax (`pool.trade_tax`, 4%, confirmed by the owner on 4 November) is the public pool's own fee (`pool.fee`, R9.28). Nothing is added on top of it, so a swap through the pool costs 4%, not 8%.
+2. **It goes to Unbrowse.** The fee is paid to `pool.trade_tax_to` (Unbrowse), to fund the company (§68.4, 29 October). How the fee reaches Unbrowse is part of the pool's own terms: Unbrowse's own liquidity (`pool.own_lp`) and the launchpad's LP lock (`pool.seed_lock`) stay open.
+3. **D-fee3 is settled.** The 24 October flat 3% of all UNB volume (Annex C.3) is replaced: the company's share of UNB volume is the pool's 4% fee, not a separate flat share. The rule against routing payments through UNB to earn it (spec §41.4) stands.
+4. **Calculator.** `economy.trade_tax_mode` = `pool_fee` (DECIDED; `on_top` and `none` are kept only as comparison rows in V7). `fees.company_flat_fee` = 0: the old questions that add a flat fee on top of the pool fee (P5, Q7) now count the pool fee alone. H2 is history and keeps the 3% it was written with.
+
+**As rules:** R9.28 and R9.28a amended; Annex C.3 and its open list updated; `pool.trade_tax` becomes a launch value whose calc twin is `fees.pool_fee`. The papers' "TBD: whether the trade tax is the pool fee or on top of it" is removed.

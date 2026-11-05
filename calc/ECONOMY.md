@@ -22,7 +22,7 @@ USDC moves on the use side and UNB on the stake side. The withholding swap and t
 | f10 | Fraud forfeit | R6.16, R6.31 | `fraud_forfeit`, `UnbVerify.fraud_burn_conserves` | own bond, backers | reporter 25% of own bond, rest burned; backers lose ≤ 10× own bond |
 | f11 | Unstake | R6.24 | `simulate` | stake | cools 30 epochs, then the wallet's |
 | f12 | Locks | R9.12 | `insider_unlocked`, `UnbLaunch.team_release_bounds` | month | team 8% and treasury 5% at month 3, treasury 10% at month 6 |
-| f13 | Pool swap | R9.27, §68.2 | `Amm` | USDC or UNB | the other, less the 4% fee; the trade tax mode is OPEN |
+| f13 | Pool swap | R9.27, §68.2 | `Amm` | USDC or UNB | the other, less the 4% fee, which is the trade tax to Unbrowse (§97) |
 | f14 | Capacity | R6.12 | `Unb.capacity_monotone` | clean fees `V_a` | daily cap `K_0 + γ·V_a`; reads no stake |
 
 Composed, one passed $1 line on a route whose builder serves it and holds all its stake (V1):
@@ -122,8 +122,9 @@ The UNDECIDED pass (`python3 -I calc all`) names, for each question, the input t
 - the paid volume of month 0 (`economy.start_usd_month`);
 - whether a product step comes (`economy.step_x`);
 - how fast verifiers go idle (`economy.dormant_share_month`);
-- how fast FDRY airdrop holders sell once nothing is left to forfeit (`system.airdrop_sell_month`);
-- the trade tax's mode, which is Lewis's decision.
+- how fast FDRY airdrop holders sell once nothing is left to forfeit (`system.airdrop_sell_month`).
+
+The trade tax's mode was Lewis's decision: spec §97 (5 Nov 2026) made it the pool's own fee (`pool_fee`).
 
 ## 6. Proposal: bidding for stake so earlier stakers earn more (PROPOSED, nothing adopted)
 

@@ -98,7 +98,7 @@ The burn is a buyback, and we call it one; nothing promises a price.
 
 **Table 2.** Allocation at launch; no airdrop; the public pool is {{allocation.public_pool:status}}.
 
-Unbrowse moves nothing before month {{vesting.lock_short:n}}, 130M from then and 230M from month {{vesting.lock_long:n}}, never more (proved). The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: insider UNB, not demand. A {{pool.trade_tax}} trade tax ({{pool.trade_tax:status}}) funds Unbrowse; whether it is the pool's {{pool.fee}} fee or on top of it is TBD.
+Unbrowse moves nothing before month {{vesting.lock_short:n}}, 130M from then and 230M from month {{vesting.lock_long:n}}, never more (proved). The team intends to buy up to {{allocation.team_launch_buy_max}} of supply at launch from disclosed wallets: insider UNB, not demand. A {{pool.trade_tax}} trade tax funds Unbrowse: it is the pool's own {{pool.fee}} fee, not a charge on top.
 
 ## 8. The bond and the verifiers
 
