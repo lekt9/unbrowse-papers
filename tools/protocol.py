@@ -36,7 +36,8 @@ CALC = os.path.join(REPO, "calc", "params.toml")
 FORMAL = os.path.join(REPO, "formal")
 LEAN_NS = {"Unb": "UnbEconomy.lean", "UnbLaunch": "UnbLaunch.lean", "UnbSeats": "UnbSeats.lean",
            "UnbDesign": "UnbDesign.lean", "UnbShare": "UnbShare.lean", "UnbContest": "UnbContest.lean",
-           "UnbPool": "UnbPool.lean", "UnbVerify": "UnbVerify.lean"}
+           "UnbPool": "UnbPool.lean", "UnbVerify": "UnbVerify.lean",
+           "UnbRoyalty": "UnbRoyalty.lean"}
 STATUSES = {"constant", "launch", "proposed", "open", "client"}
 UNITS = {"UNB", "USDC", "share", "count", "epochs", "months", "hours", "minutes", "blocks", "bps", "ratio", "text"}
 PH = re.compile(r"\{\{\s*([a-z0-9_.-]+)(?::([a-z]+))?\s*\}\}")

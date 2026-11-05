@@ -179,6 +179,9 @@ list_per_day_all = { v = 20, unit = "count", status = "client", since = "2026-10
 reserve_root_interval = { v = 1, unit = "hours", status = "launch", since = "2026-10-26", src = "§38.2, Annex B", desc = "the rewards reserve posts one listing root this often" }
 credit_final = { v = 14, unit = "epochs", status = "open", since = "2026-11-03", src = "§84 item E", lean = ["Unb.credit_final_after_window"], desc = "epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts" }
 
+[royalty]
+units = { v = 1_000_000, unit = "count", status = "proposed", since = "2026-11-05", src = "§96 item 1", lean = ["UnbRoyalty.mint_once", "UnbRoyalty.royalty_payouts_within"], desc = "royalty units minted for an entry at its first claim (R2.18a); its entry share pays staked units pro rata" }
+
 [routes]
 description_max = { v = "not set", unit = "text", status = "open", since = "2026-10-19", src = "§25.3, Annex B", desc = "description length limit, published with the ranking function" }
 binding_window = { v = 30, unit = "epochs", status = "proposed", since = "2026-10-29", src = "§62", desc = "how long a host binding seen by the client's own browser holds before it is re-checked (R2.27)" }

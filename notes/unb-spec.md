@@ -4229,3 +4229,24 @@ Ming Wu (Eden) wants to profit from being an early primary indexer. Steve's note
 **Open, unchanged.** Idle stake still counts under §91. The model ran the lapse of `UnbRecent.lean` alongside this rule, and earned-only weight is what keeps snipers out without it, but whether stake should lapse stays the owner's call.
 
 **As rules:** R6.38 added; R6.26 amended. Parameters added: `route_pool.early_multiplier` (12) and `route_pool.early_halflife` (693 USDC), both launch values the pilot may tune. Proved in `formal/UnbPool.lean` (`early_mult_bounds`, `early_mult_antitone`, `early_flat_is_pro_rata`, `early_weight_split`, `topup_weight_is_stake`). Built in unbrowse-core.
+
+## 96. An entry's credit becomes a royalty its lister can sell: the route token (owner, 2026-11-05; decided; adds R2.18a, amends R6.25; §94 and §95 are in papers PR #90)
+
+The owner, 5 November 2026: "okay lets do route token", after comparing it with the current model and with a coin per route (route coins, spec §100 of `unbrowse-ai/unbrowse-route-coins`).
+
+**Why.** Coverage of routes agents can't learn by themselves (logins, anti-bot walls, complex flows) depends on how much an indexer earns for mapping a route first, and on when it gets the money. The entry share already pays the first lister of an entry for all of that entry's future use (R2.18, R6.25), but only as the use arrives. Letting the lister sell that stream turns future fees into cash now, the one advantage per-route coins showed, without a coin and a curve for every route. In the Monte Carlo of `unbrowse-route-coins` PR #1 (2,000 random worlds over every uncertain input, `calc/montecarlo_models.py`), the current model with a sellable entry share covered 71.7% of agents' calls by month 24 against 66.6% for the current model and 67.7% for route coins, beat the current model in every world and route coins in 98%, and ended with the highest UNB price, because route fees still reach UNB stakers. With markets that start thin (10% of fair value, growing to 90% over two to four years) it still beat the current model in every world (69.3% to 70.9% against 66.3%).
+
+1. **Royalty units.** At an entry's first claim, when the contract records its credited contributor (R2.18), it mints `royalty.units` units for that entry's content identifier to that contributor, already staked. *(contract)*
+2. **The entry share pays staked units.** For each line the entry serves, its entry share (R6.25) is paid pro rata to its staked units through one running sum per entry, as the route pool pays stake (R6.26). Units held without staking earn nothing. *(contract)*
+3. **Units move only once the credit is final.** Until `listing.credit_final` epochs after the first credit, a correction (`correctCredit`, R2.18) may reassign the credit and its units, so units can't be unstaked or transferred. After that they move freely, in whole or in part. *(contract)*
+4. **Withholding applies to every royalty claim.** R6.9 withholds its share of every holder's royalty claim and stakes the UNB it buys on the entry's route for that holder's wallet, whoever holds the units. *(contract)*
+5. **Nothing else changes.** The pool's share of the contributor share (R6.25), UNB staking and the early weight (R6.26, R6.38), picks by pass rate (R5.17), and an exact copy's credit to the earliest listing (R2.4) are unchanged. Holding units buys no traffic.
+6. **No market in the protocol.** The contract mints, pays and transfers units; it runs no curve or pool. Holders trade units wherever they like.
+
+**What it doesn't fix.** Liquidity for small routes' units may be thin; then the lister keeps collecting the entry share, exactly as before. Whether a transferable royalty reads as a security needs counsel before launch.
+
+**Why a peer follows it.** It is a contract rule: no client chooses where the entry share goes. A lister gains an option it didn't have; nobody loses income.
+
+**Mixed versions.** Settlement is immutable (core #94), so royalty units ship with the next deployment, which peers move to by choice; on the current deployment the entry share keeps going to the credited contributor's wallet.
+
+**As rules:** R2.18a added; R6.25 amended. Parameter added: `royalty.units` (1,000,000, proposed). Proved in `formal/UnbRoyalty.lean` (`royalty_payouts_within`, `unstaked_earns_nothing`, `transfer_conserves`, `mint_once`, `transfer_or_correct`). To build in unbrowse-core: one shared ERC-1155 royalty contract keyed by content identifier, minted at first claim; Settlement pays the entry share to it.
