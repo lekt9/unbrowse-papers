@@ -68,6 +68,8 @@ This chapter fixes what a payer's report of a use counts for, how reports become
 
 *Informative.* Since spec §61, exploration covers every intent, not only gaps (R3.4), so a challenger collects evidence where a working entry exists, and under R5.18's fallback that evidence still counts. With exploration on gaps only, no better entrant ever took a default in the model (spec §61). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.
 
+**R5.23** *(Proposed, spec §96.)* While a break report on entry `e` is open and not void (R8.36, R8.37), the client ranks `e` behind every live entry of its route that has none, for the default pick (R5.17) and for picks across routes (R3.3), except for the exploration share (R3.4), which still reaches it so that a pass can void the report. The ranking reads the report, never any stake: R5.21 and R10.6 are unchanged. Demoting a route whose stake falls is not a rule: it would make stake decide a pick (spec §96.4 item 4, OPEN). *(client)* (spec §96 R5.23)
+
 ### 5.7 No stake in picks
 
 **R5.21** No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. Stake buys no pick. Bond assigned to a route earns only a share of that route's pool, paid by the contract from fees the route has already earned (R6.26). This rule is permanent (constitution). *(client)* (spec §27.1, §33.2, §38.4, §71; `Unb.pick_ignores_stake`)

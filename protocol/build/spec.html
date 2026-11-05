@@ -364,6 +364,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R4.24</strong> A payer over the cap is still served at the listed price and pays every failed line in full until paid lines bring it back within the cap. The cap is never a ban. A payer pays by voucher. <em>(contract)</em> (spec §54.1, §70.1 item 2)</p>
 <p><strong>R4.25</strong> Paying for more lines never takes free failures away, and what a payer avoids by marking lines failed is bounded: <code>f_j·p ≤ ρ·max(n_j, N)·p</code>. At <code>ρ</code> = 25% and <code>N</code> = 20, nobody fails for free more than a share <code>ρ</code> of its lines once it has <code>N</code>, and a fresh payer at most <code>ρ·N</code> times. <em>(contract)</em> (<code>UnbLaunch.passed_lines_keep_free</code>, <code>UnbLaunch.free_failures_bounded</code>)</p>
 <p><em>Informative.</em> The Lean model takes lines and failures as given. It proves the cap's arithmetic, not the counts the contract reads from vouchers.</p>
+<p><strong>R4.34</strong> <em>(Proposed, spec §96.)</em> A failed line within the free-failure cap MAY be shown to the break contract for a break report, a void or a confirmation (R8.36 to R8.38). Showing it pays nobody, charges the payer nothing, spends no line and changes no count of R4.21; within the cap it can still not be claimed. This amends R4.20: it is the only path by which a free failure reaches the chain. <em>(contract)</em> (spec §96 R4.34)</p>
 <h3 id="46-the-false-fail-gate">4.6 The false-fail gate</h3>
 <p><strong>R4.26</strong> Each payer's false-fail rate is estimated from public receipts by Dawid–Skene: each payer's error rates are fitted jointly with the latent truth of each route version. Clients and index nodes compute it. <em>(client)</em> (spec §47.1 item three)</p>
 <p><strong>R4.27</strong> A server or contributor that applies the gate MAY decline to serve a payer whose estimated false-fail rate is above <code>τ</code> = 10%, or that has misreported a canary within the suspension period (<code>rating.canary_penalty</code>: not set). <code>τ</code> is a client default. The suspension after a canary misreport is OPEN (owner). <em>(client)</em> (spec §47.1 items two and three, §70.1 item 2; Annex B)</p>
@@ -445,6 +446,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R5.19</strong> No hysteresis is applied to <code>θ̂</code> or to the switch. <em>(client)</em> (spec §46.1, §47.1)</p>
 <p><strong>R5.20</strong> The ranking function, R5.16 to R5.19 included, is part of this specification and is versioned, so two clients with the same registry and intent pick the same default entry. <em>(client)</em> (whitepaper §10)</p>
 <p><em>Informative.</em> Since spec §61, exploration covers every intent, not only gaps (R3.4), so a challenger collects evidence where a working entry exists, and under R5.18's fallback that evidence still counts. With exploration on gaps only, no better entrant ever took a default in the model (spec §61). The Lean theorems take the confidence bound as an abstract input; that the sequential test is accurate, and that payment-graph links are found, are not proved.</p>
+<p><strong>R5.23</strong> <em>(Proposed, spec §96.)</em> While a break report on entry <code>e</code> is open and not void (R8.36, R8.37), the client ranks <code>e</code> behind every live entry of its route that has none, for the default pick (R5.17) and for picks across routes (R3.3), except for the exploration share (R3.4), which still reaches it so that a pass can void the report. The ranking reads the report, never any stake: R5.21 and R10.6 are unchanged. Demoting a route whose stake falls is not a rule: it would make stake decide a pick (spec §96.4 item 4, OPEN). <em>(client)</em> (spec §96 R5.23)</p>
 <h3 id="57-no-stake-in-picks">5.7 No stake in picks</h3>
 <p><strong>R5.21</strong> No rule reads stake or bonds when ranking entries, choosing the default entry, choosing a server or making any pick. Stake buys no pick. Bond assigned to a route earns only a share of that route's pool, paid by the contract from fees the route has already earned (R6.26). This rule is permanent (constitution). <em>(client)</em> (spec §27.1, §33.2, §38.4, §71; <code>Unb.pick_ignores_stake</code>)</p>
 <p><strong>R5.22</strong> An entry whose wallet has reached its capacity is skipped for paid picks until the next epoch, and the next candidate is picked (R6.12). This is the only way the bond chapter touches a pick, and it reads fees earned, never stake. <em>(client)</em> (whitepaper A8)</p>
@@ -533,10 +535,18 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="68-stake-on-routes-and-the-route-pool">6.8 Stake on routes and the route pool</h3>
 <p><strong>R6.24</strong> A wallet MAY stake UNB on any route, whether or not it has an entry there, with <code>stakeOn(route, amount)</code>: UNB it sends (a top-up, R6.23). Withheld claims and the builder's part of a bounty release are staked by the contract itself (R6.8). The wallet's bond is the sum, <code>S_a = Σ_r σ_{a,r}</code>. It takes stake back with <code>unstakeFrom(route, amount)</code>. Stake taken off a route cools for 30 epochs: it earns nothing, it is still part of the bond, a fraud on that route committed while the stake was there still reaches it (R6.31), and after it the UNB leaves the bond and is the wallet's to withdraw or stake again. Moves between routes therefore wait out the cooling. Leaving waits for 30 epochs (R6.14). Whether a listing wallet may take its stake below some amount while its entries are live is OPEN (owner). A fraud proof against the wallet forfeits its whole bond (R6.16) and sets every <code>σ_{a,r}</code> to zero. Both writes are sent by the wallet itself (spec §79). <em>(contract)</em> (spec §71.1 item 2, §73.1 items 2 and 7, §73.5 item 7, §85; <code>UnbPool.forfeit_takes_route_stake</code>, <code>UnbPool.stake_bond_forfeit</code>, <code>UnbVerify.backing_loss_bounded</code>)</p>
 <p><strong>R6.25</strong> For each claimed detail line that pays, a passed line or a failed one beyond the free-failure cap (R4.22), the contributor share <code>c</code> (R4.1) is split. <code>e = ⌊φ_e·c⌋</code>, with <code>φ_e</code> = 70%, is paid to the contributor credited for the entry that served the line (R2.18), and <code>c − e</code> is added to the pool of the line's route. If no counted stake is on the route when the line is claimed, the entry's wallet is paid all of <code>c</code>. A failed line within the free-failure cap pays neither (R4.22). The other shares of R4.1 are unchanged. <em>(contract)</em> (spec §71.1 item 3; <code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code>, <code>UnbPool.no_stake_all_to_entry</code>)</p>
-<p><strong>R6.26</strong> A route's pool is paid to the counted stake on it, pro rata, through one running sum per route:
-- at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Σ_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
-- a wallet's pending pool earnings are <code>⌊σ_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted stake on the route changes.</p>
+<p><strong>R6.26</strong> A route's pool is paid to the counted weight on it, pro rata, through one running sum per route. Each stake carries a weight <code>ω_{a,r}</code> fixed when it is staked (R6.38); counted weight <code>Ω_r</code> is the weight of the counted stake (R6.27).
+- at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Ω_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
+- a wallet's pending pool earnings are <code>⌊ω_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted weight on the route changes.</p>
 <p>Rounding dust stays in the pool, and the stakers together are never paid more than was pooled. Pool earnings are USDC claims of the wallet: they vest over 14 epochs (R6.14), and a fraud proof forfeits them while they vest (R6.16). They become claims when the wallet collects them (<code>collectPool(route)</code>), and vest from then; uncollected earnings are forfeited with the bond too. While the wallet is marked, all of it is burned instead (R6.33). They are not detail fees, so they count neither toward capacity (R6.12) nor in any payer's record. <em>(contract)</em> (spec §71.1 item 4, §73.1 items 5 and 8; <code>UnbPool.pool_payouts_within_pool</code>, <code>UnbPool.acc_payouts_within_pool</code>, <code>UnbVerify.collect_conserves</code>)</p>
+<p><strong>R6.38</strong> Early earned stake weighs more. Each route keeps <code>U_r</code>, the sum of the prices of the claimed counting lines (R4.33) on it, in USDC's smallest unit.
+- <strong>Earned stake.</strong> UNB the contract stakes for a wallet from its own work, the withheld part of its claim (R6.9) or the builder's part of a released bounty (R8.10), gets weight <code>ω = a · m(U_r) / B</code>, read when it is staked. Here <code>B = 10000</code>, <code>m(U) = B + (M − B) · h(U) / B</code> and <code>M</code> is 12 × <code>B</code>.
+- <strong>The fade.</strong> <code>h</code> halves every <code>H</code> = $693.00 of the route's paid use, interpolated between halvings: <code>h(U) = (B &gt;&gt; k) · (2H − ρ) / (2H)</code>, with <code>k = ⌊U / H⌋</code> and <code>ρ = U mod H</code>, and <code>h = 0</code> once <code>k ≥ 64</code>.
+- <strong>Everything else weighs its UNB.</strong> Top-ups (R6.23) and the poster's stake left by a release (R8.27) weigh exactly their UNB.
+- <strong>Unstaking.</strong> Unstaking <code>x</code> of a stake <code>σ</code> removes <code>⌊ω · x / σ⌋</code> of its weight. A fraud proof sets both to zero.
+- <strong>Only the pool reads weight.</strong> The bond, backing caps, the reporter's share, the juror test, the warm-up and picks read UNB.</p>
+<p><em>(contract)</em> (spec §93; <code>UnbPool.early_mult_bounds</code>, <code>UnbPool.early_mult_antitone</code>, <code>UnbPool.early_flat_is_pro_rata</code>, <code>UnbPool.early_weight_split</code>, <code>UnbPool.topup_weight_is_stake</code>)</p>
+<p><em>Informative.</em> The weight pays the indexer that builds a route on the flat start of its S-curve, and keeps paying it through the growth that follows. Only earned stake gets it, so a sniper staking at listing, or a wallet that lists the same route only to collect, weighs its UNB until its entry serves paid lines. The model behind the values ran across many S-curve shapes and route sizes and kept verifiers and snipers where pro rata leaves them (spec §93; papers <code>calc/</code> question V18).</p>
 <p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, once the wallet has verified the route: either its live entry on the route has served a claimed counting line (R4.33) paid by another identity, or it has paid for a passed detail line of another identity's entry on the route, at the price in that entry's signed listing (a <em>check</em>), and the line has been claimed (R6.29). A line an identity pays its own entry is neither a serve nor a check. A live entry is one that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14). Failed lines are never checks. Stake added to a route counts from the epoch close after both the stake and the check are on record; stake taken off stops counting at once. Once checked, stake does not lapse on a timer (<code>route_pool.check_every</code> retired by spec §91); ongoing checks on a working route come from frequent and recent users whose agents call the route and stake on it as a side effect of use (R6.35). <em>(contract)</em> (spec §71.1 item 5, §73.1 items 1 to 3, §73.5 items 2 and 7, §91; <code>UnbVerify.unchecked_earns_nothing</code>, <code>UnbVerify.checked_counts_after_warmup</code>, <code>UnbVerify.warmup_earns_nothing</code>, <code>UnbVerify.self_paid_never_counts</code>, <code>UnbVerify.other_paid_serve_counts</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.verifiers_within_pool</code>)</p>
 <p><strong>R6.28</strong> What any wallet is paid on a line, as the entry that served and as a staker together, is at most the line's contributor share, so paying one's own route still loses money (§4.7). <em>(contract)</em> (spec §71; <code>UnbPool.line_pays_wallet_at_most_contrib</code>, <code>UnbPool.wash_pool_never_free</code>)</p>
 <p><strong>R6.29</strong> A payee could keep a verifier out by never claiming its check lines. So a payer MAY submit a passed detail line of its own, with its voucher and the line's proof, with <code>check</code>. That claims the line for its payees exactly as their own claim would (R3.22): the contract pays the line's full split (R4.1), the line is spent, and it counts as a check on the route (R6.27). The claim carries the entry's signed listing, and the line counts only if it paid another identity's entry its listed price. A line paid from a wallet's deposit is that wallet's check, whichever key the wallet granted signed the voucher (spec §76.2 item 2). The check MAY come from a fresh payer wallet: <code>check</code> carries the staker's signature over the payer wallet, which links the two only when the check is submitted, so a server can't tell a verifier from any other payer when it serves. A check costs the checker the price and pays the route; what the checker gets back from it as a staker is under the price. <em>(contract)</em> (spec §73.1 item 4, §73.5 items 2 and 5; <code>UnbVerify.check_never_free</code>, <code>UnbVerify.underpriced_check_never_counts</code>, <code>UnbVerify.self_paid_never_counts</code>)</p>
@@ -743,6 +753,15 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R8.34</strong> When an unanswered report on one of the owner's stakes has 3 epochs left of its window (R8.28), the node tells its agent that the report owes an answer. If the stake has neither been released nor declined by the window's last epoch, the node declines its unanswered reports in one batch decline, so the stake never burns by silence. <em>(client)</em> (spec §88 item 3)</p>
 <p><strong>R8.35</strong> R8.32 to R8.34 are on by default, and the owner MAY switch them off together; the bounty commands stay. A node whose agent never judges files no report and makes no release under them, and only declines at a window's end. <em>(client)</em> (spec §88 item 4)</p>
 <p><em>Informative.</em> Each of these is a call the node chooses to make, so a peer that skips them changes nothing for anyone else. A builder's node gains by reporting, since reports are free. A poster's node gains by releasing on use, since half the stake stays staked on a route its agent calls, and by declining before the window ends, since silence burns all of it. A poster can still decline a working route and use it from another wallet (spec §88); R8.32's filter means its later bounties go unreported.</p>
+<h3 id="85-breaks-the-staker-who-leaves-proves-it-proposed-spec-96">8.5 Breaks: the staker who leaves proves it (proposed, spec §96)</h3>
+<p><em>Proposed, not decided.</em> Every value below is OPEN (spec §96.4).</p>
+<p><strong>R8.36</strong> A wallet MAY file <code>reportBreak</code> on entry <code>e</code> of route <code>r</code> when: it has checked <code>r</code> through <code>e</code> (R6.27); none of its stake is on <code>r</code> and at least <code>break.min_exit</code> (not set) is cooling from it (R6.24), so the report is its exit; it shows a failed detail line of its own voucher on <code>e</code>, signed by its wallet or an agent key it granted (R1.20), carrying at least the route fee in <code>e</code>'s listing and at least $0.000001, shown within Settlement's claim window, <code>e</code> being another identity's entry (R4.33, R4.34); and no open report is on <code>e</code>. The contract records the entry, the route, the reporter, the epoch and the stake that left. The reporter is <code>e</code>'s first prover while the report is open. <em>(contract)</em> (spec §96 R8.36)</p>
+<p><strong>R8.37</strong> Anyone MAY void an open report on <code>e</code> by showing a passed counting line on <code>e</code> whose voucher epoch is no earlier than the report's, paid by an identity other than <code>e</code>'s contributor, within <code>break.void_window</code> (not set) of the report. A void is final for that report: it pays no prover's share and ends the demotion of R5.23. <em>(contract)</em> (spec §96 R8.37)</p>
+<p><strong>R8.38</strong> A repair bounty is a bounty stake (R8.1) that names an open report on <code>e</code>. It releases by the poster's named call (R8.26) only once the poster has confirmed the report by showing its own failed counting line on <code>e</code> of a voucher epoch no earlier than the report's, while the report was not void, and only on an entry other than <code>e</code>. A later void does not undo a confirmation made before it; for everyone else, and for R5.23, the void is final. <em>(contract)</em> (spec §96 R8.38)</p>
+<p><strong>R8.39</strong> On the release of a repair bounty of <code>x</code> UNB, <code>break.prover_share</code> (not set) of <code>x</code> is paid in UNB to the first prover's wallet, out of the part the poster keeps staked (R8.27). The builder's part, the burn and the platform share are those of R8.9. A reopened repair bounty pays no second prover's share for the same report. <em>(contract)</em> (spec §96 R8.39)</p>
+<p><strong>R8.40</strong> The break contract emits <code>BreakReported</code>, <code>BreakVoided</code> and <code>BreakConfirmed</code>, and <code>RouteStakes</code> emits the route's counted stake with every stake change, so a client reads a fall in a route's stake from one event. <em>(contract)</em> (spec §96 R8.40)</p>
+<p><strong>R8.41</strong> The wallet holding the bounty budget is an ordinary poster (spec §80 item I, R11.13). By default its node watches <code>BreakReported</code> on routes with paid use, calls <code>e</code> once, and voids the report on a pass, or confirms it on a fail and posts a repair bounty of <code>break.repair_bounty</code> (not set) naming it. It MAY post an ordinary bounty on a route whose counted stake falls by <code>break.stake_drop</code> (not set) within <code>break.stake_drop_epochs</code> (not set); that picks nothing (R5.21). <em>(client)</em> (spec §96 R8.41)</p>
+<p><em>Informative.</em> A false report against an honest poster recovers nothing: the poster's call passes and no repair releases. A wash by one owner holding the reporter and builder wallets needs the honest poster's own failed line on <code>e</code>, so it recovers nothing either. If the owner is also the poster, only its own UNB moves and the burn and platform shares leave it (R8.9). An entry's contributor can void a true report before any confirmation for the price of one counting line; that is the open risk of spec §96.4 item 5.</p>
 <h2 id="9-supply-allocation-and-distribution">9. Supply, allocation and distribution</h2>
 <p>This chapter fixes how much UNB exists, who holds it at genesis, and the only ways it leaves each allocation: the public launch pool, locks, the listing roots the reserve posts, and the burn. Amounts here are in UNB unless a rule says USDC (R0.6).</p>
 <table>
@@ -1384,6 +1403,22 @@ a { color: var(--accent); text-decoration: none; }
 <td>share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)</td>
 </tr>
 <tr>
+<td><code>route_pool.early_multiplier</code></td>
+<td>12</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §93 item 2</td>
+<td>pool weight per UNB of earned stake (withheld claims, a builder's bounty part) staked on a route with no paid use yet, fading with the route's paid use (R6.38)</td>
+</tr>
+<tr>
+<td><code>route_pool.early_halflife</code></td>
+<td>$693.00</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §93 item 2</td>
+<td>route paid use over which the early weight's excess halves (R6.38); 693 USDC halves like e^(-U/1,000 USDC)</td>
+</tr>
+<tr>
 <td><code>claims.vest</code></td>
 <td>14 epochs</td>
 <td>proposed</td>
@@ -1622,6 +1657,54 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-11-04</td>
 <td>spec §88 item 3</td>
 <td>epochs left of a report's respond window when the poster's node tells its agent the report owes an answer; at the window's last epoch it batch-declines what is still unanswered (R8.34); value proposed</td>
+</tr>
+<tr>
+<td><code>break.prover_share</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-05</td>
+<td>spec §96 R8.39, open item 1</td>
+<td>share of a released repair bounty paid in UNB to the first prover, out of the poster's kept part (R8.39); proposed 10%, UNMEASURED</td>
+</tr>
+<tr>
+<td><code>break.repair_bounty</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-05</td>
+<td>spec §96 R8.41, open item 2</td>
+<td>UNB the bounty budget's node posts as a repair bounty on a confirmed break (R8.41); proposed source the 8% bounty budget (V24), size not set</td>
+</tr>
+<tr>
+<td><code>break.void_window</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-05</td>
+<td>spec §96 R8.37, open item 3</td>
+<td>epochs after a break report within which a later passed counting line on the entry voids it, until a poster confirms (R8.37); proposed 30, as claims.unbond</td>
+</tr>
+<tr>
+<td><code>break.stake_drop</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-05</td>
+<td>spec §96 R8.41, open item 4</td>
+<td>fall in a route's counted stake, as a share, at which the bounty budget's node checks the route and may post a bounty (R8.41); never a pick rule (R5.21, R10.6); not proposed</td>
+</tr>
+<tr>
+<td><code>break.stake_drop_epochs</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-05</td>
+<td>spec §96 R8.41, open item 4</td>
+<td>window over which break.stake_drop is measured; not proposed</td>
+</tr>
+<tr>
+<td><code>break.min_exit</code></td>
+<td>not set</td>
+<td>open</td>
+<td>2026-11-05</td>
+<td>spec §96 R8.36, open item 6</td>
+<td>least stake cooling from the route a break reporter must have taken off it (R8.36); proposed 1,000 UNB (bounty.minimum), UNMEASURED</td>
 </tr>
 <tr>
 <td><code>fraud.reporter_share</code></td>
@@ -2056,6 +2139,14 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>UnbLaunch.free_failure_costs_nothing</code></td>
 </tr>
 <tr>
+<td><code>fees.skill_author</code></td>
+<td><code>Unb.call_split_conserves</code></td>
+</tr>
+<tr>
+<td><code>fees.skill_burn</code></td>
+<td><code>Unb.call_burn_at_least_twentieth</code></td>
+</tr>
+<tr>
 <td><code>fees.smallest_unit</code></td>
 <td><code>Unb.bounty_dust_line_never_counts</code></td>
 </tr>
@@ -2086,6 +2177,14 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>route_pool.entry_share</code></td>
 <td><code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code></td>
+</tr>
+<tr>
+<td><code>route_pool.early_multiplier</code></td>
+<td><code>UnbPool.early_mult_bounds</code>, <code>UnbPool.early_flat_is_pro_rata</code></td>
+</tr>
+<tr>
+<td><code>route_pool.early_halflife</code></td>
+<td><code>UnbPool.early_mult_antitone</code>, <code>UnbPool.early_weight_split</code></td>
 </tr>
 <tr>
 <td><code>liveness.penalty_cap</code></td>
@@ -2196,6 +2295,36 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>privacy.relay</code></td>
 <td>how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between)</td>
 <td>spec §51.3</td>
+</tr>
+<tr>
+<td><code>break.prover_share</code></td>
+<td>share of a released repair bounty paid in UNB to the first prover, out of the poster's kept part (R8.39); proposed 10%, UNMEASURED</td>
+<td>spec §96 R8.39, open item 1</td>
+</tr>
+<tr>
+<td><code>break.repair_bounty</code></td>
+<td>UNB the bounty budget's node posts as a repair bounty on a confirmed break (R8.41); proposed source the 8% bounty budget (V24), size not set</td>
+<td>spec §96 R8.41, open item 2</td>
+</tr>
+<tr>
+<td><code>break.void_window</code></td>
+<td>epochs after a break report within which a later passed counting line on the entry voids it, until a poster confirms (R8.37); proposed 30, as claims.unbond</td>
+<td>spec §96 R8.37, open item 3</td>
+</tr>
+<tr>
+<td><code>break.stake_drop</code></td>
+<td>fall in a route's counted stake, as a share, at which the bounty budget's node checks the route and may post a bounty (R8.41); never a pick rule (R5.21, R10.6); not proposed</td>
+<td>spec §96 R8.41, open item 4</td>
+</tr>
+<tr>
+<td><code>break.stake_drop_epochs</code></td>
+<td>window over which break.stake_drop is measured; not proposed</td>
+<td>spec §96 R8.41, open item 4</td>
+</tr>
+<tr>
+<td><code>break.min_exit</code></td>
+<td>least stake cooling from the route a break reporter must have taken off it (R8.36); proposed 1,000 UNB (bounty.minimum), UNMEASURED</td>
+<td>spec §96 R8.36, open item 6</td>
 </tr>
 <tr>
 <td><code>fraud.juror_stake</code></td>

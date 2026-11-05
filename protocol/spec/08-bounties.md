@@ -95,3 +95,21 @@ This chapter fixes how growing the map is paid. Using the map is paid in USDC (R
 **R8.35** R8.32 to R8.34 are on by default, and the owner MAY switch them off together; the bounty commands stay. A node whose agent never judges files no report and makes no release under them, and only declines at a window's end. *(client)* (spec §88 item 4)
 
 *Informative.* Each of these is a call the node chooses to make, so a peer that skips them changes nothing for anyone else. A builder's node gains by reporting, since reports are free. A poster's node gains by releasing on use, since half the stake stays staked on a route its agent calls, and by declining before the window ends, since silence burns all of it. A poster can still decline a working route and use it from another wallet (spec §88); R8.32's filter means its later bounties go unreported.
+
+### 8.5 Breaks: the staker who leaves proves it (proposed, spec §96)
+
+*Proposed, not decided.* Every value below is OPEN (spec §96.4).
+
+**R8.36** A wallet MAY file `reportBreak` on entry `e` of route `r` when: it has checked `r` through `e` (R6.27); none of its stake is on `r` and at least `break.min_exit` ({{break.min_exit}}) is cooling from it (R6.24), so the report is its exit; it shows a failed detail line of its own voucher on `e`, signed by its wallet or an agent key it granted (R1.20), carrying at least the route fee in `e`'s listing and at least {{fees.smallest_unit}}, shown within Settlement's claim window, `e` being another identity's entry (R4.33, R4.34); and no open report is on `e`. The contract records the entry, the route, the reporter, the epoch and the stake that left. The reporter is `e`'s first prover while the report is open. *(contract)* (spec §96 R8.36)
+
+**R8.37** Anyone MAY void an open report on `e` by showing a passed counting line on `e` whose voucher epoch is no earlier than the report's, paid by an identity other than `e`'s contributor, within `break.void_window` ({{break.void_window}}) of the report. A void is final for that report: it pays no prover's share and ends the demotion of R5.23. *(contract)* (spec §96 R8.37)
+
+**R8.38** A repair bounty is a bounty stake (R8.1) that names an open report on `e`. It releases by the poster's named call (R8.26) only once the poster has confirmed the report by showing its own failed counting line on `e` of a voucher epoch no earlier than the report's, while the report was not void, and only on an entry other than `e`. A later void does not undo a confirmation made before it; for everyone else, and for R5.23, the void is final. *(contract)* (spec §96 R8.38)
+
+**R8.39** On the release of a repair bounty of `x` UNB, `break.prover_share` ({{break.prover_share}}) of `x` is paid in UNB to the first prover's wallet, out of the part the poster keeps staked (R8.27). The builder's part, the burn and the platform share are those of R8.9. A reopened repair bounty pays no second prover's share for the same report. *(contract)* (spec §96 R8.39)
+
+**R8.40** The break contract emits `BreakReported`, `BreakVoided` and `BreakConfirmed`, and `RouteStakes` emits the route's counted stake with every stake change, so a client reads a fall in a route's stake from one event. *(contract)* (spec §96 R8.40)
+
+**R8.41** The wallet holding the bounty budget is an ordinary poster (spec §80 item I, R11.13). By default its node watches `BreakReported` on routes with paid use, calls `e` once, and voids the report on a pass, or confirms it on a fail and posts a repair bounty of `break.repair_bounty` ({{break.repair_bounty}}) naming it. It MAY post an ordinary bounty on a route whose counted stake falls by `break.stake_drop` ({{break.stake_drop}}) within `break.stake_drop_epochs` ({{break.stake_drop_epochs}}); that picks nothing (R5.21). *(client)* (spec §96 R8.41)
+
+*Informative.* A false report against an honest poster recovers nothing: the poster's call passes and no repair releases. A wash by one owner holding the reporter and builder wallets needs the honest poster's own failed line on `e`, so it recovers nothing either. If the owner is also the poster, only its own UNB moves and the burn and platform shares leave it (R8.9). An entry's contributor can void a true report before any confirmation for the price of one counting line; that is the open risk of spec §96.4 item 5.

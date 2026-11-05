@@ -137,6 +137,14 @@ skip_min_declines = { v = 3, unit = "count", status = "client", since = "2026-11
 skip_decline_share = { v = 0.8, unit = "share", status = "client", since = "2026-11-04", src = "§88 item 1", desc = "share of the reports a poster answered that it declined, at or above which a builder's node skips it (R8.32); value proposed" }
 answer_lead = { v = 3, unit = "epochs", status = "client", since = "2026-11-04", src = "§88 item 3", desc = "epochs left of a report's respond window when the poster's node tells its agent the report owes an answer; at the window's last epoch it batch-declines what is still unanswered (R8.34); value proposed" }
 
+[break]
+prover_share = { v = "not set", unit = "text", status = "open", since = "2026-11-05", src = "§96 R8.39, open item 1", desc = "share of a released repair bounty paid in UNB to the first prover, out of the poster's kept part (R8.39); proposed 10%, UNMEASURED" }
+repair_bounty = { v = "not set", unit = "text", status = "open", since = "2026-11-05", src = "§96 R8.41, open item 2", desc = "UNB the bounty budget's node posts as a repair bounty on a confirmed break (R8.41); proposed source the 8% bounty budget (V24), size not set" }
+void_window = { v = "not set", unit = "text", status = "open", since = "2026-11-05", src = "§96 R8.37, open item 3", desc = "epochs after a break report within which a later passed counting line on the entry voids it, until a poster confirms (R8.37); proposed 30, as claims.unbond" }
+stake_drop = { v = "not set", unit = "text", status = "open", since = "2026-11-05", src = "§96 R8.41, open item 4", desc = "fall in a route's counted stake, as a share, at which the bounty budget's node checks the route and may post a bounty (R8.41); never a pick rule (R5.21, R10.6); not proposed" }
+stake_drop_epochs = { v = "not set", unit = "text", status = "open", since = "2026-11-05", src = "§96 R8.41, open item 4", desc = "window over which break.stake_drop is measured; not proposed" }
+min_exit = { v = "not set", unit = "text", status = "open", since = "2026-11-05", src = "§96 R8.36, open item 6", desc = "least stake cooling from the route a break reporter must have taken off it (R8.36); proposed 1,000 UNB (bounty.minimum), UNMEASURED" }
+
 [fraud]
 reporter_share = { v = 0.25, unit = "share", status = "proposed", since = "2026-10-31", src = "§73.1 item 6", lean = ["UnbVerify.self_report_loses"], desc = "share of the fraudster's own forfeited bond paid in UNB to the wallet that submits the fraud proof; the rest, and all backers' forfeits, are burned (R6.16, R6.32)" }
 mark_epochs = { v = 90, unit = "epochs", status = "proposed", since = "2026-10-31", src = "§73.1 item 8", lean = ["UnbVerify.marked_collects_nothing"], desc = "how long a wallet whose stake backed a route proven fraudulent stays marked; while marked, its pool earnings on every route are burned when collected (R6.33)" }

@@ -4229,3 +4229,79 @@ Ming Wu (Eden) wants to profit from being an early primary indexer. Steve's note
 **Open, unchanged.** Idle stake still counts under §91. The model ran the lapse of `UnbRecent.lean` alongside this rule, and earned-only weight is what keeps snipers out without it, but whether stake should lapse stays the owner's call.
 
 **As rules:** R6.38 added; R6.26 amended. Parameters added: `route_pool.early_multiplier` (12) and `route_pool.early_halflife` (693 USDC), both launch values the pilot may tune. Proved in `formal/UnbPool.lean` (`early_mult_bounds`, `early_mult_antitone`, `early_flat_is_pro_rata`, `early_weight_split`, `topup_weight_is_stake`). Built in unbrowse-core.
+
+## 96. An exit is a signal: the staker who leaves a broken route proves the break, and the proof pays (PROPOSED, owner, 2026-11-05; amends R4.20, R8.9 and R8.26; adds R4.34, R5.23, R8.36 to R8.41; §92 is reserved for PR #86, §94 and §95 are in PR #90)
+
+The owner, 5 November 2026: every API route is a free market for stake. Verifiers test the routes they back, so they are the first to learn that a route broke, and the first to unstake it to save the opportunity cost. Their exit is a reliability signal. The owner approved two rules that make the signal work ("ok let's update it in core and papers"). This section proposes them as rules. Nothing in it is decided until the owner adopts it.
+
+**What happens today.** A staker on a broken route loses only its pool pay: a break is not one of the three forfeiting frauds (R6.15), and stake does not lapse on a clock (§91). Its failed checks never reach the chain: within the free-failure cap a failed line pays nobody (R4.20), so Settlement refuses to claim it and nobody wants to. The staker that sees the break first leaves quietly through `unstakeFrom` and its stake cools for `claims.unbond` (30 epochs, R6.24, §88 item 5). Nothing on chain or in any client changes, so what the leaver knew leaves with it.
+
+**The two rules, as the owner approved them.**
+1. *An exit must change something.* When a break on a route is proven, clients demote the broken entry in the pick, and a repair bounty opens on the route's capability.
+2. *Proving the break must pay more than leaving quietly.* The first verifier to prove a route broken, with a signed failed paid check line, gets a cut of the repair bounty when the repair is released.
+
+The owner's rule 1 also demotes a route whose active stake falls sharply. That part conflicts with the constitution and is left OPEN below (item 4 of the open list).
+
+### 96.1 The rules
+
+**R8.36 A break report is an exit with its evidence.** A wallet MAY file `reportBreak` on entry `e` of route `r` when all of these hold:
+1. it has checked `r` through `e` (R6.27, R6.31's `checkedAt`), so it tested the entry it reports;
+2. it has taken all its stake off `r`: none of its stake is on `r` and some is cooling from it (R6.24). The cooling stake must be at least `break.min_exit`. The report is the wallet's exit, not a claim made from inside the route;
+3. it shows a failed detail line of its own voucher on `e`, signed by its wallet or an agent key it granted (R1.20), that carries at least the route fee in `e`'s listing and at least `fees.smallest_unit` (a counting amount, R4.33), shown while a claim of it could still be made (Settlement's claim window), and `e` is another identity's entry;
+4. no open report is on `e`.
+
+The contract records the entry, the route, the reporter, the epoch and the stake that left. The reporter is the route's *first prover* for `e` while the report stays open. *(contract)*
+
+*Why a peer follows it.* A staker that sees a break leaves either way, and leaving waits out the same cooling (R6.24). Filing the report costs one transaction. It is the only way to the prover's share (R8.39), so for a true break reporting beats leaving quietly whenever that share is worth more than the gas.
+
+**R4.34 A free failure may be shown, never claimed (amends R4.20).** A failed line within the free-failure cap may be shown to the break contract for R8.36, R8.37 or R8.38. Showing it pays nobody, charges the payer nothing, spends no line and changes no count of R4.21. It can still not be claimed within the cap. This is the only path by which a free failure reaches the chain. *(contract)*
+
+**R8.37 A later pass voids a report.** Anyone MAY void an open report on `e` by showing a passed counting line on `e` whose voucher epoch is no earlier than the report's, paid by an identity other than `e`'s contributor, within `break.void_window` epochs of the report. A void is final for that report: it pays no prover's share, clients stop demoting `e` for it (R5.23), and another exited verifier may file a new report. The reporter's cost is the exit it already made: its stake earns nothing while it cools, and comes back to the route only through a new warm-up (R6.27). Whether a void also burns a deposit is OPEN (item 5 of the open list). *(contract)*
+
+**R8.38 A repair bounty names a report, and its poster confirms the break before it releases.** A repair bounty is an ordinary bounty stake (R8.1) that names an open report on an entry `e`. It releases by the poster's named call (R8.26) only when:
+1. the poster has confirmed the report by showing its own failed counting line on `e`, of a voucher epoch no earlier than the report's;
+2. it confirmed while the report was not void; and
+3. the named call pays an entry other than `e`.
+
+A later void does not undo a confirmation made before it: that poster saw the break itself and pays with its own stake. For everyone else, and for the clients' demotion, the void is final. Otherwise the repair bounty follows chapter 8 unchanged: reports, declines, the respond window, withdrawal and reopening. *(contract)*
+
+*Why a peer follows it.* The poster pays, so the poster checks: one call to `e` tells its agent whether the break is real. A pass lets it void the report for free and decline the repair. A fail confirms the break, and a later void can no longer stop its own repair bounty.
+
+**R8.39 The prover's share comes from the poster's part (amends R8.9).** On the release of a repair bounty of `x` UNB, `break.prover_share` of `x` is paid in UNB to the first prover's wallet, out of the part the poster keeps staked (`x − ⌊β·x⌋`, R8.27). The builder's part, the burn and the platform share are unchanged, so the builder still nets 40% of `x`. A reopened repair bounty pays no second prover's share for the same report. *(contract)*
+
+*Why the poster's part.* The builder's 40% is the prize that gets the route repaired, so it stays whole. The poster already chose to fund a repair for this break, and the prover is why it knows to.
+
+**R8.40 The contract says what clients need.** The break contract emits `BreakReported`, `BreakVoided` and `BreakConfirmed`. `RouteStakes` emits the route's counted stake with every stake change, so a client reads a route's stake fall from one event and never sums wallets. *(contract)*
+
+**R5.23 An open break demotes its entry.** While a report on `e` is open and not void, a client ranks `e` behind every live entry of its route that has none, for the default pick (R5.17) and for picks across routes (R3.3), except for the exploration share (R3.4), which still reaches it so that a pass can void the report. The ranking reads the report, never any stake: R5.21 and R10.6 are unchanged. *(client)*
+
+*Why a peer follows it.* A payer that skips the rule calls an entry that a verifier, at the cost of its own exit, says fails. The exploration share keeps the check alive if the verifier was wrong.
+
+**R8.41 The bounty budget's node posts repairs (proposed source).** The wallet holding the 8% bounty budget (V24) is an ordinary poster (§80 item I). By default its node watches `BreakReported` on routes with paid use, calls `e` once, and either voids the report on a pass or confirms it on a fail and posts a repair bounty of `break.repair_bounty` naming the report. It may also post an ordinary bounty on a route whose counted stake falls by `break.stake_drop` or more within `break.stake_drop_epochs`. Every step is a call that node chooses, under the same terms as any holder. *(client)*
+
+### 96.2 What a false report and a wash recover
+
+- **A false report against an honest poster.** The poster's one call to `e` passes, and it voids the report or simply never confirms. No repair bounty releases, so no prover's share is paid. The reporter has paid its exit and the gas.
+- **A wash, with one owner holding the reporter and the builder wallets.** The reporter exits and reports a working entry, and the builder reports a "repair". Against an honest poster, the release needs the poster's own failed line on `e` (R8.38), which an honest poster's agent never signs for a working entry. So the owner recovers nothing, and loses the exit and the gas.
+- **A wash in which the same owner is also the poster.** Only the owner's own UNB moves: its stake goes to its builder and its prover wallets, and the 5% burn and 5% platform share leave it, as §80 item G already bounds. It recovers at most 90% of what it put in.
+- **A false void.** An entry's contributor can void a true report from a fresh wallet for the price of one counting line before any poster confirms. The report pays no prover's share. Clients stop demoting `e`, but the route keeps failing for real payers, so another exited verifier can report again. This griefing is the main residual risk, and the reason item 5 of the open list stays open. UNMEASURED: how often it would happen.
+
+### 96.3 Mixed versions
+
+- **The break contract and the repair-bounty fields are new.** They ship in the next deployment of `Bounties` and the break contract, which peers move to by choice. Settlement is immutable (core #94), but R4.34 needs no change to it: the break contract checks the voucher signature and the line's proof itself, through Settlement's public `voucherDigest` and `lineLeaf`, and claims nothing.
+- **Old clients** ignore the break events and keep ranking by pass rate alone. They pay the cost of calling a broken entry and gain nothing for it.
+- **Old nodes** never report a break. Their owners leave quietly as today and lose nothing they had before.
+- **On a deployment without the break contract,** a bounty names no report and releases as chapter 8 says.
+
+### 96.4 OPEN for the owner (no value here is decided)
+
+| Item | Parameter | Proposed value | Why, and the alternative |
+|---|---|---|---|
+| 1 | `break.prover_share` | 10% of the repair bounty's stake, from the poster's part. UNMEASURED | It must beat leaving quietly, which earns nothing extra, so any share above the report's gas does. It stays well under the builder's 40%, so the repair stays the larger prize, and under the fraud reporter's 25% (R6.16), because a break is the reporter's signed word and one poster's check, not a proof. |
+| 2 | `break.repair_bounty` and its source | The 8% bounty budget (V24), posted by that wallet's node as an ordinary holder (R8.41). Size not set | Alternative: the route's undistributed pool. That pool is USDC and belongs to the route's stakers. Bounties are UNB only (§80, §84, §90) and the contract holds no swap and no price feed (R0.6, R10.17), so it can't fund one without a swap. |
+| 3 | `break.void_window` | 30 epochs, the same as `claims.unbond`. UNMEASURED | The reporter's stake cools for 30 epochs anyway, so the report is settled before the reporter could come back to the route. Shorter windows leave less room for a false void (§96.2), and longer ones leave more time to catch a false report. |
+| 4 | Demotion on a sharp fall of stake, `break.stake_drop` and `break.stake_drop_epochs` | Not proposed as a pick rule | The owner's rule 1 demotes a route when its active stake falls sharply. That makes stake decide a pick, which R5.21 and R10.6 forbid in the constitution. This section uses a stake fall only to prompt a check and a bounty (R8.41), which picks nothing. Demoting on a stake fall needs a chapter 10 decision. The threshold and window are unset. |
+| 5 | A burned deposit on a voided report | None. UNMEASURED | With a deposit, a false report costs more, but a contributor can burn an honest reporter's deposit with one fake pass (§96.2). Without it, the false report costs only the exit. |
+| 6 | `break.min_exit` | One bounty unit, 1,000 UNB (`bounty.minimum`). UNMEASURED | It keeps dust stakes from demoting entries for free. A lower floor lets small verifiers report. |
+
+**As rules (proposed):** R4.20 amended by R4.34; R8.9 amended by R8.39; R8.26 amended by R8.38; R5.23 and R8.36 to R8.41 added. Parameters added, all `open`: `break.prover_share`, `break.repair_bounty`, `break.void_window`, `break.stake_drop`, `break.stake_drop_epochs`, `break.min_exit`. No Lean theorem yet: the bounds in §96.2 are argued here and tested in unbrowse-core's forge suite (the core PR), not proved. To build in unbrowse-core.

@@ -87,6 +87,8 @@
 
 *Informative.* The Lean model takes lines and failures as given. It proves the cap's arithmetic, not the counts the contract reads from vouchers.
 
+**R4.34** *(Proposed, spec §96.)* A failed line within the free-failure cap MAY be shown to the break contract for a break report, a void or a confirmation (R8.36 to R8.38). Showing it pays nobody, charges the payer nothing, spends no line and changes no count of R4.21; within the cap it can still not be claimed. This amends R4.20: it is the only path by which a free failure reaches the chain. *(contract)* (spec §96 R4.34)
+
 ### 4.6 The false-fail gate
 
 **R4.26** Each payer's false-fail rate is estimated from public receipts by Dawid–Skene: each payer's error rates are fitted jointly with the latent truth of each route version. Clients and index nodes compute it. *(client)* (spec §47.1 item three)
