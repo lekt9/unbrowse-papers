@@ -18,6 +18,13 @@ Rules for the weight a deposit gets, all fixed at entry so the pool keeps one ru
 - ladder    the stepped ladder of stakebid.ladder_weight, by the route's cumulative stake (formal/UnbBid.lean).
 - usage     x (1 + (M - 1) exp(-U / U_s)), by the route's cumulative paid USDC U at entry: the reward follows the route's
             own S-curve, whatever the calendar, like a halving driven by use. One counter per route in the contract.
+- auction   staking is bidding for the route's pool (Lewis, 5 Nov 2026; PROPOSED). Each day the route offers a fixed
+            amount of new pool weight q (`scale`, in dollars of weight at the start price) in a uniform-price batch
+            auction: every UNB staked that day, earned or bought, is a bid, and each bid gets weight b x q / B, where B
+            is the day's total bids, capped at M weight per UNB (the reserve price; M=inf for none). Bids stay staked as
+            the slashable stake and come back at par on unstaking, with their weight. Bidders enter while the yield on
+            the clearing price beats the hurdle, so the price rises with demand: cheap on the flat start, dear in the
+            steep middle. Applies to every stake (no 'who').
 
 Who gets the multiplier: 'all' stakers; 'builders' (the wallet whose entry serves the route: its withheld stake and its
 own top-ups there); 'earned' (only stake the contract adds from the wallet's own claims and bounty releases, R6.8 (a)
@@ -37,9 +44,29 @@ def vol(P, day):
     return v_max / (1 + math.exp(-k * (day - t_inf)))
 
 
-def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, sniper_checks=True, who="all", k=K):
+def _clear(q, M, forced, n_budget, yield_at):
+    """The day's auction: forced bids (withheld stake, listing stakes) always enter; of the voluntary bids n_budget, the
+    share f in [0, 1] enters that keeps the yield at the clearing price at or above the hurdle (yield_at(wpu, B) - 1 >= 0).
+    Returns (f, weight per UNB)."""
+    wpu = lambda B: min(M, q / B) if B > 0 else M
+    ok = lambda f: yield_at(wpu(forced + f * n_budget), forced + f * n_budget) >= 0
+    if n_budget <= 0 or ok(1.0):
+        return 1.0, wpu(forced + n_budget)
+    if not ok(1e-9):
+        return 0.0, wpu(forced)
+    lo, hi = 1e-9, 1.0
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+    return lo, wpu(forced + lo * n_budget)
+
+
+def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, sniper_checks=True, who="all", k=K,
+        whale_usd=0.0, whale_month=None, spread_days=1):
     """One S-curve route under one rule. Cohorts keep active and idle stake apart: idle stake counts unless the lapse
-    applies, never leaves on yield (its owner isn't watching) and leaves only at the base rate."""
+    applies, never leaves on yield (its owner isn't watching) and leaves only at the base rate. spread_days > 1 splits the
+    sniper's stake evenly over the first spread_days days and the whale's over spread_days days from whale_month, as a
+    patient bidder would under the auction."""
     days = int(P["scurve.horizon_months"]) * 30
     price = P["economy.price0_usd"]
     hurdle = P["economy.hurdle_apr"]
@@ -50,7 +77,11 @@ def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, snipe
     C, U = 0.0, 0.0
     cohorts = []        # {kind, day, da, wa, di, wi, earned}: stake and weight, active (a) and idle (i)
 
+    today = {"wpu": 1.0}
+
     def weight(d, day, kind="verifier"):
+        if rule == "auction":
+            return d * today["wpu"]
         if rule == "pro_rata" or (who == "builders" and kind not in ("builder", "indexer")) \
                 or (who == "earned" and kind != "builder"):
             return d
@@ -70,9 +101,16 @@ def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, snipe
         return c
 
     counted = lambda x: x["wa"] + (0.0 if lapse else x["wi"])
-    if sniper_usd > 0:
-        add("sniper", sniper_usd / price, 0, active=sniper_checks)
-    ind_stake = add("indexer", P["scurve.indexer_usd"] / price, 0) if P["scurve.indexer_usd"] > 0 else None
+    auction = rule == "auction"
+    q = (scale or 1_000) / price if auction else 0.0
+    whale_day = int(whale_month * 30) if whale_usd > 0 and whale_month is not None else -1
+    sp = max(1, int(spread_days))
+    sniper_on = lambda day: sniper_usd > 0 and day < sp
+    whale_on = lambda day: whale_day >= 0 and whale_day <= day < whale_day + sp
+    ind_stake = None
+    if not auction:
+        if P["scurve.indexer_usd"] > 0:
+            ind_stake = add("indexer", P["scurve.indexer_usd"] / price, 0)
     builder = None
     ind_paid = 0.0
     t0, t1 = P["scurve.inflection_month"] * 30, days            # the steep middle and after: entry competes
@@ -81,11 +119,35 @@ def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, snipe
         v = vol(P, day)
         U += v
         c = v * fc
+        if not auction:                                # listing and patient stakes, before the day's pool is paid
+            if sniper_on(day):
+                add("sniper", sniper_usd / sp / price, day, active=sniper_checks)
+            if whale_on(day):
+                add("whale", whale_usd / sp / price, day)
         W = sum(counted(x) for x in cohorts)
         e, pool = (c * fe, c * (1 - fe)) if W > 0 else (c, 0.0)
         claim = e + v * k["fees.server"] * P["economy.lister_serves"]
         withheld = claim * k["bond.withheld_share"]
         ind_paid += claim - withheld
+        n = P["bid.arrivals_per_usd"] * v
+        f_enter = None
+        if auction:                                    # one uniform-price batch for every UNB staked today
+            forced = withheld / price
+            if day == 0:
+                forced += P["scurve.indexer_usd"] / price
+            if sniper_on(day):
+                forced += sniper_usd / sp / price
+            if whale_on(day):
+                forced += whale_usd / sp / price
+            pool_next = v * fc * (1 - fe)
+            f_enter, today["wpu"] = _clear(q, M, forced, n * budget,
+                                           lambda wpu, B: (pool_next * 365 * wpu / (W + wpu * B) / price) / hurdle - 1)
+            if day == 0 and P["scurve.indexer_usd"] > 0:
+                ind_stake = add("indexer", P["scurve.indexer_usd"] / price, 0)
+            if sniper_on(day):
+                add("sniper", sniper_usd / sp / price, day, active=sniper_checks)
+            if whale_on(day):
+                add("whale", whale_usd / sp / price, day)
         if day % 30 == 0 or builder is None:
             builder = add("builder", withheld / price, day)
         else:
@@ -96,8 +158,12 @@ def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, snipe
         if W > 0:
             for x in cohorts:
                 x["earned"] += pool * counted(x) / W
-        n = P["bid.arrivals_per_usd"] * v
-        if n > 0:
+        if auction:
+            if n > 0 and f_enter > 0:
+                add("verifier", f_enter * n * budget, day)
+                if t0 <= day < t1:
+                    growth_verifiers += f_enter * n
+        elif n > 0:
             wpu = weight(budget, day) / budget
             y = (pool * 365 * wpu / (W + wpu * budget * n) / price) if W > 0 else float("inf")
             if y >= hurdle:
@@ -116,16 +182,19 @@ def run(P, rule="pro_rata", M=2.0, scale=None, lapse=True, sniper_usd=0.0, snipe
                 x["da"] *= 1 - out; x["wa"] *= 1 - out
                 x["di"] *= 1 - base_exit; x["wi"] *= 1 - base_exit
     earned = lambda kinds: sum(x["earned"] for x in cohorts if x["kind"] in kinds)
-    total = earned(("builder", "indexer", "verifier", "sniper"))
+    total = earned(("builder", "indexer", "verifier", "sniper", "whale"))
     flat = [x for x in cohorts if x["kind"] == "verifier" and x["day"] < P["scurve.inflection_month"] * 15]
-    flat_in = sum(x["da"] + x["di"] for x in flat)
+    late = [x for x in cohorts if x["kind"] == "verifier" and x["day"] >= P["scurve.inflection_month"] * 30]
     return {
         "indexer_paid_usd": ind_paid,
         "indexer_pool_usd": earned(("builder", "indexer")),
         "indexer_stake_return": (ind_stake["earned"] / P["scurve.indexer_usd"]) if ind_stake else 0.0,
         "early_verifier_usd": sum(x["earned"] for x in flat),
+        "late_verifier_usd": sum(x["earned"] for x in late),
+        "verifier_usd": earned(("verifier",)),
         "growth_verifiers": growth_verifiers,
         "sniper_share": earned(("sniper",)) / total if total else 0.0,
+        "whale_share": earned(("whale",)) / total if total else 0.0,
         "pool_usd": total,
     }
 

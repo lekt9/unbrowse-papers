@@ -226,6 +226,23 @@ On chain, the rule needs one cumulative-paid counter per route.
 - if it should, vintage or ladder, the size `M`, and the length of the listing window;
 - whether to pair it with the §91 lapse, which the model says it needs.
 
+**Staking as a bidding auction (V20, `scurve.py`, proposed; Lewis, 5 Nov 2026).** Every UNB staked on a route, earned or bought, bids in a daily uniform-price batch auction for a fixed amount of the route's new pool weight. The model:
+
+- each bid gets weight in proportion to its UNB, at that day's clearing price, up to a reserve cap of weight per UNB;
+- bids stay staked as slashable stake and come back at par with their weight on unstaking, so there is no fee and no resale of weight;
+- voluntary bidders enter while the yield at the clearing price beats the hurdle;
+- it runs on the same 18 shapes × 2 route sizes as V18, scored against a patient sniper ($2,000 over the first 90 days) and a whale ($20,000 at the inflection).
+
+**The answer: it rewards early capital, not the early builder.**
+
+- **Early verifiers:** the flat start clears cheap, so they earn 1.6× to 21× pro rata.
+- **The indexer:** its pool earnings stay at 0.94× to 1.05× pro rata at the median, against 1.77× under §93. Its withheld stake bids in the same batches as everyone's. Early on it is small against verifiers' budgets, and late in the curve it pays the high price.
+- **Late verifiers:** they pay for the early gains, down to 0.75× at the median and 0.49× at worst, against 0.74× at worst under §93.
+- **Snipers:** one who bids a little each day through the flat start takes up to 19 points more of the pool than pro rata. Under §93 it gets nothing extra.
+- **Whales:** fixed daily issuance means nobody can buy a pool at once. $20,000 staked on one day ends with 6% or less of the pool's earnings, against 76% pro rata, and spreading it over 90 days still gets only 15–37%.
+
+Settings that make the auction harmless (a large daily issuance, a low reserve) turn it into pro rata.
+
 ## 7. Accelerating adoption while staying secure (V19, `accelerate.py`)
 
 The model is the growth core of the two-sided model, calibrated to production telemetry from 26 October 2026, with contributors paid from fees only. Two levers the old model lacked are added:
