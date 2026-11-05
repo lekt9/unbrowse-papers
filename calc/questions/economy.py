@@ -289,24 +289,24 @@ def v8(P):
     unb = 0.10 * (K["allocation.team"] + K["allocation.treasury_1"]) * K["supply.total"]
     r = E.unlock_impact(P, 0.10)
     m6 = E.month(E.simulate(P), 6)["price"] / P["economy.price0_usd"]
-    m6n = E.month(E.simulate(P.with_({"economy.insider_sell_month": 0.0})), 6)["price"] / P["economy.price0_usd"]
+    m6s = E.month(E.simulate(P.with_({"economy.insider_sell_month": 0.05})), 6)["price"] / P["economy.price0_usd"]
     return Result(
         answer=(f"Selling 10% of the month-3 unlock ({num(unb / 1e6, 0)}M UNB) at once into a {usd(E.depth_usd(P))} "
-                f"pool leaves the price at {pct(r)} of where it was. The locks bound when insiders may sell, not whether "
-                f"(R9.12); spread over months, each month's sells are absorbed only by that month's withholding and burn "
+                f"pool would leave the price at {pct(r)} of where it was. Unbrowse sells none of it (Lewis, 5 Nov 2026: "
+                f"'we dont sell at all. 33% supply always'), so this is what the commitment avoids; spread over months, each month's sells are absorbed only by that month's withholding and burn "
                 f"buys, about 35% of paid volume, so absorbing 1M UNB a month at the starting price needs about "
                 f"{usd(1e6 * P['economy.price0_usd'] / 0.35)} of paid volume a month. The team's intended open-market buy "
-                f"of up to 7% (R9.4a) is not modelled. In the daily model, insiders selling "
-                f"{pct(P['economy.insider_sell_month'])} of unlocked UNB a month leave the price at {m6:.2f}x the start at "
-                f"month 6, against {m6n:.2f}x with no insider sells: at comparable liquidity, unlock sells outweigh "
-                f"every buy from use in the first year. Deeper liquidity (pool.own_lp, OPEN) is the lever."),
+                f"of up to 7% (R9.4a) is not modelled. In the daily model, with no insider sells the price is {m6:.2f}x the "
+                f"start at month 6; selling 5% of unlocked UNB a month would take it to {m6s:.2f}x: at comparable "
+                f"liquidity, unlock sells would outweigh every buy from use in the first year. Holders can't see a "
+                f"promise, so the commitment is worth making checkable (disclosed wallets, R11.6, or an on-chain lock)."),
         verdict="holds" if r >= 0.5 else "breaks", metric=r,
         table=table(["liquidity / market cap (pool USDC side)", "sell 1%", "5%", "10%", "25% of the month-3 unlock"], rows))
 
 
 # --------------------------------------------------------------------------- V9
 
-ACTIVE = {"economy.insider_sell_month": 0.03, "economy.bounty_post_unb_month": 1_000_000,
+ACTIVE = {"economy.bounty_post_unb_month": 1_000_000,
           "economy.fraud_forfeit_month": 0.001}
 
 
@@ -315,8 +315,8 @@ ACTIVE = {"economy.insider_sell_month": 0.03, "economy.bounty_post_unb_month": 1
           "move price, stake and paid use most at months 6, 12 and 24?",
           BASE + BEHAVE + ["economy.contributor_elasticity"],
           "largest price change from cutting one reinforcing link at month 24", "reported",
-          assumptions=["insiders sell 3% of unlocked UNB a month, holders post 1M UNB of bounties a month, 0.1% of stake "
-                       "is forfeited a month, so those loops are visible"], source=SRC)
+          assumptions=["holders post 1M UNB of bounties a month and 0.1% of stake is forfeited a month, so those loops "
+                       "are visible; Unbrowse sells none of its 33% (Lewis, 5 Nov 2026)"], source=SRC)
 def v9(P):
     Q = P.with_(ACTIVE)
     base, rows = E.loop_effects(Q)
@@ -335,8 +335,8 @@ def v9(P):
                 f"staked. Which one dominates depends on economy.topup_elasticity (calibrated to ETH's 2-3 month "
                 f"catch-up, but unmeasured here): with no top-ups, "
                 f"cutting withholding moves the month-24 price {pct(w_only)}. The two substitute for each other: "
-                f"less withheld stake raises the yield and draws more top-ups. The burn is a sixth of withholding's size. Holders taking profit and insider sells are the "
-                f"balancing loops; unstaking on low yield rarely fires, because top-ups stop first. The token reaches "
+                f"less withheld stake raises the yield and draws more top-ups. The burn is a sixth of withholding's size. Holders taking profit and the buyback valuation are the "
+                f"balancing loops (Unbrowse sells none of its 33%); unstaking on low yield rarely fires, because top-ups stop first. The token reaches "
                 f"use through one link only, contributors' real pay, so a price fall slows map growth gently rather "
                 f"than stopping paid use. There is no loop by which the price alone pulls in users."),
         verdict="depends on demand growth and pool depth: the flywheels run on paid use, not on price",

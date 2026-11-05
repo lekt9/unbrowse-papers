@@ -184,5 +184,65 @@ class Accelerate(unittest.TestCase):
         self.assertEqual(A.path(P)["paid"], A.path(P.with_({"accel.seed_sites": 0, "accel.fleet_agents": 0}))["paid"])
 
 
+class Auction(unittest.TestCase):
+    def test_large_issuance_is_pro_rata(self):
+        from calc import scurve as SC
+        P = load().with_({"scurve.horizon_months": 24})
+        a, b = SC.run(P), SC.run(P, "auction", 1.0, 1e9)      # entry decided by the clearing yield, so near, not equal
+        self.assertAlmostEqual(a["indexer_pool_usd"] / b["indexer_pool_usd"], 1.0, delta=1e-3)
+
+    def test_one_day_whale_gets_little(self):
+        from calc import scurve as SC
+        P = load().with_({"scurve.horizon_months": 36})
+        w0 = SC.run(P, whale_usd=20_000, whale_month=18)["whale_share"]
+        w1 = SC.run(P, "auction", 12.0, 10, whale_usd=20_000, whale_month=18)["whale_share"]
+        self.assertLess(w1, w0 / 5)
+
+
+class System(unittest.TestCase):
+    def test_supply_conserved(self):
+        from calc import system as SY
+        from calc.economy import K
+        P = load().with_(SY.ACCEL).with_({"psych.mode": "on", "accel.months": 24})
+        for rule in SY.RULES:
+            for snap in SY.run(P, rule):
+                self.assertAlmostEqual(snap["supply_check"] / K["supply.total"], 1.0, places=9)
+
+    def test_supply_conserved_with_claimed_bounties(self):
+        from calc import system as SY
+        from calc.economy import K
+        P = load().with_(SY.ACCEL).with_({"system.bounty_mode": "claimed", "accel.months": 24})
+        for snap in SY.run(P, "s93"):
+            self.assertAlmostEqual(snap["supply_check"] / K["supply.total"], 1.0, places=9)
+
+    def test_usage_curve_puts_stake_ahead_of_traffic(self):
+        from calc import curation as C
+        P = load().with_({"curation.routes": 120, "curation.months": 48})
+        a, b = C.run(P, "pro_rata")[1], C.run(P, "usage", 4.0, 500.0)[1]
+        self.assertEqual(a["informed_stake"], 0.0)
+        self.assertGreater(b["informed_stake"], 0.0)
+        self.assertLess(b["weak_share"], a["weak_share"])
+
+    def test_flat_early_mult_is_pro_rata(self):
+        from calc import system as SY
+        from calc.economy import K
+        P = load().with_(SY.ACCEL).with_({"accel.months": 24})
+        k = dict(K)
+        k["route_pool.early_multiplier"] = 1
+        a, b = SY.run(P, "pro_rata"), SY.run(P, "s93", k=k)
+        self.assertAlmostEqual(a[-1]["price"], b[-1]["price"], places=12)
+        self.assertAlmostEqual(a[-1]["paid"], b[-1]["paid"], places=6)
+
+    def test_early_mult_matches_spec(self):
+        from calc.system import early_mult
+        from calc.economy import K
+        M, H = K["route_pool.early_multiplier"], K["route_pool.early_halflife"]
+        self.assertEqual(early_mult(0), M)
+        self.assertAlmostEqual(early_mult(H), 1 + (M - 1) / 2)
+        self.assertEqual(early_mult(64 * H), 1.0)
+        xs = [early_mult(u) for u in range(0, 5000, 7)]
+        self.assertTrue(all(a >= b for a, b in zip(xs, xs[1:])))
+
+
 if __name__ == "__main__":
     unittest.main()

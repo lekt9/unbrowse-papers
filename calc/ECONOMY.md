@@ -92,7 +92,7 @@ The inputs are calibrated to real networks (`COMPARABLES.md`). Run `python3 -I c
 | R6 Bounties | flywheel | holders lock UNB → routes; 90% stays staked | contract (R8.9), poster's choice | +12% / +3% / +16% at 1M UNB of bounties a month |
 | B1 Yield dilution | balancing | stake ↑ or price ↑ → yield ↓ → fewer top-ups | arithmetic of R6.26 | pulls yield from 24% at month 12 to 4.4% by month 24 (V2) |
 | B2 Low yield, unstaking | balancing | yield < hurdle → unstake → sell after 30 epochs | holders' choice | never fires: top-ups stop first |
-| B3 Insider sells | balancing | unlocks at months 3 and 6 → sells | R9.12 bounds when, not whether | +144% / −59%: the largest seller |
+| B3 Insider sells | ruled out | Unbrowse never sells: the treasury and reserve (25%) are held and the team line (8%) funds bounties (Lewis, 5 Nov 2026) | decided | had it sold 5% a month: the largest seller (V8) |
 | B4 Profit taking | balancing | price ↑ → holders sell float | holders' choice | +15% / −15% |
 | B6 Burn cap | balancing | burn > 0.5% of pool USDC an epoch → burn waits | contract (R4.6) | binds above $1,005 a day at 3% liquidity (V4) |
 | B7 Buyback valuation | balancing | price far above 12× yearly buybacks → holders sell | holders' choice | +44% / −36% |
@@ -102,7 +102,7 @@ Behaviour adds nine more loops when `psych.mode = on` (`PSYCH.md`, V14, V15): FO
 Four results follow:
 
 1. **Paid use runs the flywheels, and price does not.** Every reinforcing loop of the rational model starts at paid use. With behaviour on, attention adds a link from price to node joins, but paid use still moves only about 14% across all behaviour (V14). The token can't pump the network, and a price crash can't stop paid use.
-2. **The token's first year belongs to unlocks and outside stakers.** At comparable liquidity (a pool with about $10k of USDC), insiders selling 5% of unlocked UNB a month take the price to 0.08× by month 6, against 0.27× with no insider sells (V8). Yield-seeking top-ups are the largest buyer, while paid use at comparable growth is $300–$3k a month in year one.
+2. **The token's first year belongs to outside stakers, and would have belonged to unlocks.** At comparable liquidity (a pool with about $10k of USDC), insiders selling 5% of unlocked UNB a month would take the price to 0.08× by month 6, against 0.27× with none (V8). Unbrowse sells none (Lewis, 5 Nov 2026). Yield-seeking top-ups are the largest buyer, while paid use at comparable growth is $300–$3k a month in year one.
 3. **Withholding and top-ups substitute for each other.** Withheld stake lowers the yield, so fewer top-ups come in. Withholding's job is to keep earners' stake on the routes they serve, not to hold the price up. With behaviour on, withholding has a cost the rational model misses: contributors discount locked UNB and feel losses twice, which costs about 15% of paid use (V14).
 4. **Stake follows fees.** In steady state, counted stake is worth about pool fees × 365 / hurdle. The staked share at month 36 lands at 16–28% of supply across the demand scenarios, inside the 24–68% that GRT, AKT, ETH, LPT, ATOM and SOL show, or just below it (`COMPARABLES.md` §2).
 
@@ -122,7 +122,7 @@ The UNDECIDED pass (`python3 -I calc all`) names, for each question, the input t
 - the paid volume of month 0 (`economy.start_usd_month`);
 - whether a product step comes (`economy.step_x`);
 - how fast verifiers go idle (`economy.dormant_share_month`);
-- how much insiders sell (`economy.insider_sell_month`);
+- how fast FDRY airdrop holders sell once nothing is left to forfeit (`system.airdrop_sell_month`);
 - the trade tax's mode, which is Lewis's decision.
 
 ## 6. Proposal: bidding for stake so earlier stakers earn more (PROPOSED, nothing adopted)
@@ -202,6 +202,7 @@ The model:
 - "Earned stake" means withheld claims and bounty releases, never top-ups.
 - The indexer's pool earnings are 1.77× pro rata's at the median and 1.22× in the worst case.
 - Verifiers stay at 97% or more, and snipers gain nothing.
+- V21 (§8) later found V18's cases too narrow: it tested only routes reaching $10 and $100 a day. Across a Zipf-shaped map, most routes never pass 693 USDC, and active verifiers keep only 0.23× of pro rata's pool earnings.
 
 Why the alternatives fail:
 
@@ -225,6 +226,23 @@ On chain, the rule needs one cumulative-paid counter per route.
 - whether early stake should earn more at all;
 - if it should, vintage or ladder, the size `M`, and the length of the listing window;
 - whether to pair it with the §91 lapse, which the model says it needs.
+
+**Staking as a bidding auction (V20, `scurve.py`, proposed; Lewis, 5 Nov 2026).** Every UNB staked on a route, earned or bought, bids in a daily uniform-price batch auction for a fixed amount of the route's new pool weight. The model:
+
+- each bid gets weight in proportion to its UNB, at that day's clearing price, up to a reserve cap of weight per UNB;
+- bids stay staked as slashable stake and come back at par with their weight on unstaking, so there is no fee and no resale of weight;
+- voluntary bidders enter while the yield at the clearing price beats the hurdle;
+- it runs on the same 18 shapes × 2 route sizes as V18, scored against a patient sniper ($2,000 over the first 90 days) and a whale ($20,000 at the inflection).
+
+**The answer: it rewards early capital, not the early builder.**
+
+- **Early verifiers:** the flat start clears cheap, so they earn 1.6× to 21× pro rata.
+- **The indexer:** its pool earnings stay at 0.94× to 1.05× pro rata at the median, against 1.77× under §93. Its withheld stake bids in the same batches as everyone's. Early on it is small against verifiers' budgets, and late in the curve it pays the high price.
+- **Late verifiers:** they pay for the early gains, down to 0.75× at the median and 0.49× at worst, against 0.74× at worst under §93.
+- **Snipers:** one who bids a little each day through the flat start takes up to 19 points more of the pool than pro rata. Under §93 it gets nothing extra.
+- **Whales:** fixed daily issuance means nobody can buy a pool at once. $20,000 staked on one day ends with 6% or less of the pool's earnings, against 76% pro rata, and spreading it over 90 days still gets only 15–37%.
+
+Settings that make the auction harmless (a large daily issuance, a low reserve) turn it into pro rata.
 
 ## 7. Accelerating adoption while staying secure (V19, `accelerate.py`)
 
@@ -251,3 +269,132 @@ The model is the growth core of the two-sided model, calibrated to production te
    - referrals: safe if paid from the platform share, since a self-referral then returns at most 5% while paying yourself loses at least 10%.
 5. **The accelerants to avoid are the ones the comparables show get farmed:** faucets, airdrops, subsidised calls and FOMO marketing.
 
+
+## 8. The coupled system (V21, `system.py`)
+
+The models above each hold the others fixed:
+
+- V19 grows coverage with no token and no pool rule.
+- V1–V10 run the token on demand that doesn't depend on coverage, under a pro-rata pool.
+- V18 and V20 score pool rules on one route, with nothing feeding back.
+
+`system.py` runs all of them as one model. Routes sit in cohorts by demand rank (Zipf) and by the month they were built, and each cohort has its own pool, split by weight as R6.26 and §93 say. The links it adds:
+
+| Link | What it carries |
+|---|---|
+| pool rule → builder pay | builders' claims (entry share, their pool share, served share), marked to market at the price, are what contributors earn |
+| pool rule → depth worth building | the builder's take on routes under 6 months old sets how deep into the long tail building pays |
+| pool rule → held stake | builders and verifiers each unstake on the yield of their own weight |
+| pool rule → top-ups | verifiers top up on the yield per unit of weight times the weight a new UNB gets |
+| coverage → retention | agents who find routes stay (`system.retention_coverage`, unmeasured, off by default) |
+| seeded bounties → stake | seeded sites' bounty UNB is locked, then released as earned and poster stake |
+| price → agents | attention and FOMO, with `psych.mode` on |
+
+**What it finds:**
+
+- **No pool rule moves coverage.** Every rule lands within about 1% of pro rata's paid use at month 48.
+  - Coverage comes from agents. Cutting discovery (published sites drawing agents) removes nearly all paid use. The coverage-to-retention link, if real, is worth about a quarter of it.
+  - The depth worth building never binds: cutting the rule's route to it changes nothing. Shared learns, not paid builders, add most routes.
+- **§93 as adopted fails at network scale.** Most of the verifier pool sits on the thousands of mid-ranked routes that never earn 693 USDC in total. On those routes the builder's earned stake keeps nearly 12× weight for good.
+  - Network-wide, active verifiers keep 0.23× of pro rata's pool earnings, and builders gain 1.05×.
+  - Top-ups fall, so the price at month 12 is 0.72× pro rata's.
+  - Stake value per paid dollar falls to 0.86× (0.43× with behaviour on, 0.22× on today's telemetry).
+  - V18 tested only routes reaching $10 and $100 a day, so it missed this.
+- **The §91 lapse is the strongest pool rule.** Pro rata with the lapse pays active verifiers 1.33× and lifts stake per paid dollar 1.17×. A small §93 (2×, fading every 100 USDC) on top keeps those gains, at 0.97× and 1.16×, while builders gain 1.03×.
+- **Locked supply doesn't set the price.** Cutting top-ups or withholding buys raises the locked share while the price falls 60–95%. The price follows buying (withholding, top-ups, the burn) against selling (insiders, unstaked UNB).
+
+The §93 rows at other sizes change protocol numbers only inside the run. Changing §93 or adopting the lapse is Lewis's decision.
+
+**Does a rising price get bountied sites indexed? (V22)** With `system.bounty_mode = claimed`, bountied sites wait for a builder. A builder takes one when the builder's part (40%, as stake), valued at the price, beats the cost of indexing a hard site (`system.bounty_cost_usd`, unmeasured, $20).
+
+The answer is yes, but late, because the price falls before it rises:
+
+- Without seeding, the accelerated path's price is 0.22× the start at month 12, as team and treasury unlocks sell into a thin pool. It is 52× by month 48.
+- With 10,000 sites at 10,000 UNB each, half are claimed by month 20 at the live price. If the bounty held its dollar value, half would be claimed by month 8.
+- Paid use at month 24 is 1.33× no seeding at the live price, 1.63× at a held dollar value, and 2.81× if every site were built at month 0.
+- On today's telemetry the price keeps falling, and most bounties go unclaimed.
+
+The rising price comes from paid use, which comes after coverage, so it can't start the loop. To make bounties work early:
+
+- size them in dollars;
+- fund few sites well;
+- protect the year-one price.
+
+The drafted seeding plan (about 1,170 UNB a site) pays the builder $0.47 at the start price.
+
+## 9. Optimising for fast coverage, security and a steady price (V23, `optimise.py`)
+
+Lewis, 5 Nov 2026: "we dont sell at all", then "25% supply held 8% to bounties. 7% supply airdrop to FDRY".
+
+The model reads this as:
+
+- the treasury and reserve (15% + 10%) are held and never sold;
+- the team line (8%) is the bounty budget;
+- the FDRY airdrop (70M UNB, `unbrowse-ai/unbrowse-claim`) comes from the team's launch buy.
+
+Selling, treasury bounties and vesting are therefore not levers. `optimise.search` covers the rest, with behaviour on:
+
+- the pool rule;
+- auto-staking;
+- founder bounties sized at $20 from the launch buy;
+- a platform-fee buyback;
+- pool depth.
+
+**Findings (accelerated case, no market noise):**
+
+- **Not selling is the largest price decision, and it is made.** Against selling 5% of unlocked UNB a month, it cuts the largest drawdown from 91% to 67% and lifts month 48 from 63× to about 100× the start.
+- **Coverage comes from the product.** The levers here add about 20% to paid use at month 24. Retention, default sharing, calls per agent and activated inflow each move it several times over.
+- **Security needs the §91 lapse.** §93 as adopted fails in every setting.
+- **The recommended setting:**
+  - pro rata (or a small §93) with the lapse;
+  - nodes auto-stake by default;
+  - founder bounties sized in dollars;
+  - half the platform fee buys UNB.
+
+  It takes the largest drawdown to about 55%.
+- **What is left** is a year-one trough at about 0.5× the start:
+  - FOMO and panic cause part of it: without them, the drawdown is 40%;
+  - the rest comes from holders marking the token to its buybacks before use has grown;
+  - verifiers' top-ups and withholding hold the price up.
+- **Market noise:** at 7% a day, the largest drawdown stays near 87%.
+- **On today's telemetry no lever saves the price.**
+
+## 10. The FDRY airdrop and the 8% bounty budget (V24)
+
+**The airdrop.** It pays 20% at launch, and the other 80% unlocks over 12 monthly steps, each 1.5× the last. About 57% of the 70M unlocks in months 10–12. A wallet holding less than it was sent forfeits its unclaimed vesting to the burn address.
+
+- **The hold rule keeps holders in until month 12, then frees them at once,** at the end of the year-one trough. With the airdrop, the price is 0.97× the start at month 18, against 2.61× without.
+- **Sellers' forfeits burn about 14M UNB,** which helps later.
+- **Holders can't stake for a year.** `FdryAirdrop` checks `balanceOf < received`, so a route stake counts as a sale and the 427 holders can't stake behind checks for 12 months. Counting route stake as held, with 35% staked, lifts month 18 to 1.23×. The contract is under Argus review and not yet deployed.
+
+**The 8% bounty budget.**
+
+- **Spent as fast as $20 bounties allow,** the budget goes in the trough, when a bounty costs the most UNB. It buys about 600 claimed sites.
+- **Paced at 5% of what's left a month,** it buys about 9,000 sites for 66M UNB by month 48, with a shallower trough.
+- **Bounties add about 3% to paid use,** because agents drive coverage.
+
+## 11. Stake that arrives before a route is popular (V25, `curation.py`)
+
+Lewis wants market forces to put stake on routes before they become popular, so security leads traffic. The other models can't test this, because they know each route's demand in advance.
+
+`curation.py` sets up uncertainty instead:
+
+- 400 routes, each with a heavy-tailed future size and random timing;
+- informed stakers, who see that future with noise;
+- reactive verifiers, who follow today's yield;
+- a spray sniper, who stakes on every route at listing.
+
+| Rule | Under-secured growth-phase paid use (good / poor information) | Pool to informed / reactive | Spray sniper's yield |
+|---|---|---|---|
+| Pro rata | 37% / 37% | 0% / 100% | 3.6% |
+| Usage curve, every stake, 2× per $500 | 6% / 14% | 13% / 87% | 2.9% |
+| Usage curve, every stake, 4× per $500 | 9% / 11% | 17% / 83% | 3.9% |
+| Usage curve, every stake, 12× per $500 | 8% / 11% | 23% / 77% | 5.4% |
+| Bonding curve on stake, K = $200 | 7% / 13% | 45% / 55% | 18.5% |
+
+**Findings:**
+
+- **Pro rata can't do it.** Entering early buys nothing extra, so informed stake waits for fees.
+- **A usage curve does.** A price for weight that rises with the route's own paid use, applied to every stake (§93's curve without the earned-only limit), draws informed stake ahead of traffic. Informed stakers get a share of pools for their foresight.
+- **Keep the multiplier at 4× or below.** At that size a sniper earns no more than the 4% hurdle, because most routes it backs never grow. At 12× the sniper starts to profit.
+- **The network model agrees** (`system.py`, rule `usage_all`). The all-stake curve with the lapse leaves active verifiers, price and security at pro rata's or slightly above. §93's earned-only version cut active verifiers to about a fifth.
