@@ -215,6 +215,14 @@ class System(unittest.TestCase):
         for snap in SY.run(P, "s93"):
             self.assertAlmostEqual(snap["supply_check"] / K["supply.total"], 1.0, places=9)
 
+    def test_usage_curve_puts_stake_ahead_of_traffic(self):
+        from calc import curation as C
+        P = load().with_({"curation.routes": 120, "curation.months": 48})
+        a, b = C.run(P, "pro_rata")[1], C.run(P, "usage", 4.0, 500.0)[1]
+        self.assertEqual(a["informed_stake"], 0.0)
+        self.assertGreater(b["informed_stake"], 0.0)
+        self.assertLess(b["weak_share"], a["weak_share"])
+
     def test_flat_early_mult_is_pro_rata(self):
         from calc import system as SY
         from calc.economy import K

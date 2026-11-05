@@ -372,3 +372,29 @@ Selling, treasury bounties and vesting are therefore not levers. `optimise.searc
 - **Spent as fast as $20 bounties allow,** the budget goes in the trough, when a bounty costs the most UNB. It buys about 600 claimed sites.
 - **Paced at 5% of what's left a month,** it buys about 9,000 sites for 66M UNB by month 48, with a shallower trough.
 - **Bounties add about 3% to paid use,** because agents drive coverage.
+
+## 11. Stake that arrives before a route is popular (V25, `curation.py`)
+
+Lewis wants market forces to put stake on routes before they become popular, so security leads traffic. The other models can't test this, because they know each route's demand in advance.
+
+`curation.py` sets up uncertainty instead:
+
+- 400 routes, each with a heavy-tailed future size and random timing;
+- informed stakers, who see that future with noise;
+- reactive verifiers, who follow today's yield;
+- a spray sniper, who stakes on every route at listing.
+
+| Rule | Under-secured growth-phase paid use (good / poor information) | Pool to informed / reactive | Spray sniper's yield |
+|---|---|---|---|
+| Pro rata | 37% / 37% | 0% / 100% | 3.6% |
+| Usage curve, every stake, 2× per $500 | 6% / 14% | 13% / 87% | 2.9% |
+| Usage curve, every stake, 4× per $500 | 9% / 11% | 17% / 83% | 3.9% |
+| Usage curve, every stake, 12× per $500 | 8% / 11% | 23% / 77% | 5.4% |
+| Bonding curve on stake, K = $200 | 7% / 13% | 45% / 55% | 18.5% |
+
+**Findings:**
+
+- **Pro rata can't do it.** Entering early buys nothing extra, so informed stake waits for fees.
+- **A usage curve does.** A price for weight that rises with the route's own paid use, applied to every stake (§93's curve without the earned-only limit), draws informed stake ahead of traffic. Informed stakers get a share of pools for their foresight.
+- **Keep the multiplier at 4× or below.** At that size a sniper earns no more than the 4% hurdle, because most routes it backs never grow. At 12× the sniper starts to profit.
+- **The network model agrees** (`system.py`, rule `usage_all`). The all-stake curve with the lapse leaves active verifiers, price and security at pro rata's or slightly above. §93's earned-only version cut active verifiers to about a fifth.

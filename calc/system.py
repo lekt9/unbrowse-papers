@@ -34,7 +34,7 @@ import random
 from .economy import Amm, K, burn_batch, depth_usd, insider_unlocked
 from .headline import SPLITS, route_rebuild, zipf_mass, zipf_rank
 
-RULES = ("pro_rata", "s93", "auction")
+RULES = ("pro_rata", "s93", "auction", "usage_all")
 
 LINKS = {
     "price_to_pay": "contributors value withheld UNB at the price (off: at what it cost)",
@@ -196,6 +196,8 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1
             c["bids"] += x * (1 - k["bounty.platform"] - k["bounty.burn"])
 
     def weight_new(c, unb, earned):
+        if rule == "usage_all":                              # §93's curve for every stake (V25)
+            return unb * early_mult(c["U"], k)
         if rule == "s93":
             return unb * (early_mult(c["U"], k) if earned else 1.0)
         if rule == "auction":

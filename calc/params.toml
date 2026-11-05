@@ -390,6 +390,18 @@ airdrop_deterrence = { v = 2.0, cls = "UNMEASURED", lo = 0.0, hi = 4.0, settle =
 auction_q_usd  = { v = 10, cls = "MODEL", src = "V20's auction setting that paid the indexer most: $10 of new weight a route a day at the start price" }
 auction_cap    = { v = 12, cls = "MODEL", src = "V20: at most 12 weight per UNB, the same ceiling as spec §93" }
 
+[curation]
+# Stake that arrives before a route is popular (calc/curation.py, V25): routes with uncertain futures, stakers who differ in what they know.
+routes         = { v = 400, cls = "MODEL", src = "routes in the run, listed uniformly over the first 24 months" }
+months         = { v = 60, cls = "MODEL", src = "months the run lasts" }
+median_usd_month = { v = 30, cls = "UNMEASURED", lo = 3, hi = 300, settle = "measure", src = "assumption: median route's paid use at its top, dollars a month" }
+size_sigma     = { v = 2.0, cls = "UNMEASURED", lo = 1.0, hi = 3.0, settle = "measure", src = "assumption: lognormal spread of routes' top paid use; 2 puts the top 1% about 100x the median (agent demand over sites is Zipf-like, growth.coverage0 telemetry)" }
+signal_sigma   = { v = 0.7, cls = "UNMEASURED", lo = 0.2, hi = 2.0, settle = "measure", src = "assumption: noise (log scale) in what informed stakers know of a route's future size; their timing error is 3x this in months" }
+informed_usd   = { v = 200_000, cls = "UNMEASURED", lo = 0, hi = 2_000_000, settle = "measure", src = "assumption: dollars informed stakers would put to work across routes" }
+informed_cap_usd = { v = 20_000, cls = "MODEL", src = "most informed stake one route takes in a month" }
+horizon_months = { v = 24, cls = "UNMEASURED", lo = 6, hi = 48, settle = "measure", src = "assumption: months informed stakers look ahead" }
+seed_usd       = { v = 10, cls = "MODEL", src = "the first reactive top-up on a route with fees and no stake" }
+
 [scurve]
 # The adoption S-curve (Ming Wu via Steve, 21 Oct 2026: profit from being an early primary indexer). calc/scurve.py, V18.
 v_max_usd_day  = { v = 100, cls = "UNMEASURED", lo = 10, hi = 1000, settle = "measure", src = "assumption: a route's paid use at the top of its S-curve, dollars a day" }
