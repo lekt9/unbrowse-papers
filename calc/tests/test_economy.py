@@ -208,6 +208,13 @@ class System(unittest.TestCase):
             for snap in SY.run(P, rule):
                 self.assertAlmostEqual(snap["supply_check"] / K["supply.total"], 1.0, places=9)
 
+    def test_supply_conserved_with_claimed_bounties(self):
+        from calc import system as SY
+        from calc.economy import K
+        P = load().with_(SY.ACCEL).with_({"system.bounty_mode": "claimed", "accel.months": 24})
+        for snap in SY.run(P, "s93"):
+            self.assertAlmostEqual(snap["supply_check"] / K["supply.total"], 1.0, places=9)
+
     def test_flat_early_mult_is_pro_rata(self):
         from calc import system as SY
         from calc.economy import K

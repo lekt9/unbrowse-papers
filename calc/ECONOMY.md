@@ -304,3 +304,20 @@ The models above each hold the others fixed:
 - **Locked supply doesn't set the price.** Cutting insider selling lifts the price nearly fivefold at month 48 while the locked share falls. Cutting top-ups raises the locked share while the price falls 40%. The price follows buying (withholding, top-ups, the burn) against selling (insiders, unstaked UNB).
 
 The §93 rows at other sizes change protocol numbers only inside the run. Changing §93 or adopting the lapse is Lewis's decision.
+
+**Does a rising price get bountied sites indexed? (V22)** With `system.bounty_mode = claimed`, bountied sites wait for a builder. A builder takes one when the builder's part (40%, as stake), valued at the price, beats the cost of indexing a hard site (`system.bounty_cost_usd`, unmeasured, $20).
+
+The answer is yes, but late, because the price falls before it rises:
+
+- Without seeding, the accelerated path's price is 0.22× the start at month 12, as team and treasury unlocks sell into a thin pool. It is 52× by month 48.
+- With 10,000 sites at 10,000 UNB each, half are claimed by month 20 at the live price. If the bounty held its dollar value, half would be claimed by month 8.
+- Paid use at month 24 is 1.33× no seeding at the live price, 1.63× at a held dollar value, and 2.81× if every site were built at month 0.
+- On today's telemetry the price keeps falling, and most bounties go unclaimed.
+
+The rising price comes from paid use, which comes after coverage, so it can't start the loop. To make bounties work early:
+
+- size them in dollars;
+- fund few sites well;
+- protect the year-one price.
+
+The drafted seeding plan (about 1,170 UNB a site) pays the builder $0.47 at the start price.

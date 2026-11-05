@@ -13,6 +13,7 @@ reaches the others:
   coverage -> retention (agents who find routes stay)  [UNMEASURED link, off by default]
   price -> attention -> agents (psych.mode = on), price -> FOMO and panic (psych.mode = on)
   seeded bounties -> locked UNB, earned stake at the early weight, and coverage at month 0
+  price -> a bounty's dollar value -> builders claim bounties on hard sites -> coverage   [system.bounty_mode = claimed]
   insider unlocks -> sells into a thin pool -> price
 
 Routes are grouped in cohorts by demand rank (Zipf, as accelerate.path) and the month they were built. Each cohort has
@@ -45,6 +46,7 @@ LINKS = {
     "insider_sell": "unlocked team and treasury UNB sold into the pool",
     "topup": "yield above the hurdle draws top-ups",
     "seed_bounty": "seeded sites' bounty UNB locked, released as earned and poster stake",
+    "price_to_bounty": "builders value a bounty at the price (off: at the start price); system.bounty_mode = claimed",
     "attention": "a rising price brings agents (psych)",
     "fomo": "FOMO buying and panic selling (psych)",
 }
@@ -77,8 +79,11 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
     reach, zs, rps = P["map.ceiling_sites"], g("web_zipf_s"), P["map.routes_per_site"]
     S0 = P["map.sites0"]
     seed = P["accel.seed_sites"]
-    routes = (S0 + seed) * rps
-    founder_routes = P["market.founder_share"] * S0 * rps + seed * rps
+    claimed_mode = P["system.bounty_mode"] == "claimed"
+    seed_now = 0 if claimed_mode else seed                  # 'assumed': seeded sites are routes at month 0 (V19)
+    seed_open = seed if claimed_mode else 0.0               # 'claimed': bountied sites wait for a builder
+    routes = (S0 + seed_now) * rps
+    founder_routes = P["market.founder_share"] * S0 * rps + seed_now * rps
     C = max(0.0, P["market.contributors"] - 1.0)
     A, F = gw("agents0"), P["accel.fleet_agents"]
     q_ref, churn0, phi, eta = gw("referral_month"), gw("churn_month"), gw("discovery_share"), gw("discovery_elasticity")
@@ -133,7 +138,7 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
 
     E = E0 + (routes / rps) - S0
     new_cohorts(0.0, E0, 0)
-    if seed > 0:
+    if seed_now > 0:
         new_cohorts(E0, E, 0, seeded=True)
     covered_hi = E
     if seed > 0 and "seed_bounty" not in cuts:
@@ -141,6 +146,22 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
         float_unb -= post
         bounty_locked += post
     seeded_sites = sum(c["hi"] - c["lo"] for c in cohorts if c["seeded"])
+    claimed_cum, pending = 0.0, None                         # bounties claimed so far; release waiting for its cohorts
+
+    def release(rel, cs):
+        """A bounty release (R8.9, R8.10): burn and platform cut, the builder's part as earned stake, the poster's part
+        weighing its UNB, spread over cohorts cs by sites."""
+        nonlocal burned, platform_unb
+        burned += rel * k["bounty.burn"]
+        platform_unb += rel * k["bounty.platform"]
+        n = sum(wt for _, wt in cs)
+        for c, wt in cs:
+            x = rel * wt / n
+            c["Wb"] += weight_new(c, x * bshare, True)
+            c["Sb"] += x * bshare
+            c["Wp"] += x * (1 - k["bounty.builder_share"])
+            c["Sp"] += x * (1 - k["bounty.builder_share"])
+            c["bids"] += x * (1 - k["bounty.platform"] - k["bounty.burn"])
 
     def weight_new(c, unb, earned):
         if rule == "s93":
@@ -164,6 +185,15 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
         if E > covered_hi:
             new_cohorts(covered_hi, E, t)
             covered_hi = E
+        if pending is not None:                              # last month's claimed bounties, on the sites they built
+            rel, a, b = pending
+            cs = [(c, min(c["hi"], b) - max(c["lo"], a)) for c in cohorts if min(c["hi"], b) > max(c["lo"], a)]
+            if cs:
+                release(rel, cs)
+            else:
+                burned += rel * k["bounty.burn"]; platform_unb += rel * k["bounty.platform"]
+                float_unb += rel * (1 - k["bounty.burn"] - k["bounty.platform"])
+            pending = None
         m_maint = min(1.0, (founder_routes + C * g("maintain_per_contributor")) / routes)
         qual = g("quality") * (0.5 + 0.5 * m_maint)
         calls = (A + F) * g("calls_full") * ff
@@ -273,19 +303,10 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                     c["Sv"] += x
                     c["bids"] += x
             # seeded bounties release: the builder's part is earned stake, the poster's weighs its UNB (R8.10)
-            if bounty_locked > 0:
+            if bounty_locked > 0 and not claimed_mode:
                 rel = bounty_locked * P["economy.bounty_release_month"] / 30
                 bounty_locked -= rel
-                burned += rel * k["bounty.burn"]
-                platform_unb += rel * k["bounty.platform"]
-                for c in cohorts:
-                    if c["seeded"]:
-                        x = rel * (c["hi"] - c["lo"]) / seeded_sites
-                        c["Wb"] += weight_new(c, x * bshare, True)
-                        c["Sb"] += x * bshare
-                        c["Wp"] += x * (1 - k["bounty.builder_share"])
-                        c["Sp"] += x * (1 - k["bounty.builder_share"])
-                        c["bids"] += x * (1 - k["bounty.platform"] - k["bounty.burn"])
+                release(rel, [(c, c["hi"] - c["lo"]) for c in cohorts if c["seeded"]])
             # cooling ends: a share of unstaked UNB is sold
             done = cooling.pop(0)
             cooling.append(0.0)
@@ -365,10 +386,24 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
         deep = (calls * fee * qual * take * g("payback_months") / (ZK * unit_cost)) ** (1 / zs)
         added = min(C * g("routes_per_contributor_month") * room, max(0.0, min(deep, reach) - E) * rps)
         lost = g("route_decay") * routes * (1 - m_maint)
+        # bounties claimed: a builder takes a bountied site when the builder's part, valued at the price, beats the
+        # cost of indexing a site agents couldn't learn themselves (the same attraction curve as contributors)
+        claimed, bounty_usd = 0.0, 0.0
+        if seed_open > 0:
+            px = price0 if "price_to_bounty" in cuts else amm.price
+            bounty_usd = P["system.seed_bounty_unb_site"] * bshare * px * (1 - _psy(P, "psych.withheld_discount"))
+            xb = (bounty_usd / P["system.bounty_cost_usd"]) ** g("elasticity")
+            claimed = seed_open * P["system.bounty_claim_month"] * xb / (1 + xb)
+            rel = bounty_locked * claimed / seed_open
+            bounty_locked -= rel
+            seed_open -= claimed
+            pending = (rel, E0 + claimed_cum, E0 + claimed_cum + claimed)
+            claimed_cum += claimed
         # snapshot
-        staked = sum(c["Sb"] + c["Sv"] + c["Si"] + c["Sp"] for c in cohorts)
+        staked = sum(c["Sb"] + c["Sv"] + c["Sp"] + c["Si"] for c in cohorts)
         liquid = amm.unb + float_unb + spec_unb + held_unlocked
-        locked = staked + sum(cooling) + bounty_locked
+        pend = pending[0] if pending is not None else 0.0     # claimed this month, released on next month's cohorts
+        locked = staked + sum(cooling) + bounty_locked + pend
         out.append({"month": t + 1, "paid": paid_month, "coverage": D, "routes": routes, "agents": A + F,
                     "contributors": C, "price": amm.price, "staked": staked, "locked_share": locked / (locked + liquid),
                     "staked_usd_per_paid": staked * amm.price / max(paid_month, 1e-9), "felt": felt, "tau": tau or 0.0,
@@ -376,11 +411,13 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                     "builder_stake": sum(c["Sb"] for c in cohorts),
                     "builder_weight_x": (sum(c["Wb"] for c in cohorts) / max(sum(c["Sb"] for c in cohorts), 1e-12)),
                     "verifier_stake": sum(c["Sv"] + c["Si"] for c in cohorts), "cohorts": len(cohorts),
-                    "supply_check": amm.unb + float_unb + spec_unb + staked + sum(cooling) + bounty_locked
+                    "bounty_open": seed_open, "bounty_claimed": claimed_cum, "bounty_usd": bounty_usd,
+                    "supply_check": amm.unb + float_unb + spec_unb + staked + sum(cooling) + bounty_locked + pend
                     + held_unlocked + platform_unb + amm.tax_unb + (insiders - ins_unlocked) + reserve + burned,
                     **acc})
         C = C + new - gone
-        routes = min(reach * rps, max(1.0, routes + shared + added - lost))
+        routes = min(reach * rps, max(1.0, routes + shared + added - lost + claimed * rps))
+        founder_routes += claimed * rps                      # bountied routes are kept up like seeded ones (V19)
         disc = (1 - phi) + phi * (sites / S0) ** eta
         if keep is not None:
             keep[:] = cohorts

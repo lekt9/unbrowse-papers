@@ -130,3 +130,73 @@ def v21(P):
         verdict="breaks for §93 as adopted at network scale: it costs verifiers and security for a 1% gain in coverage; the lapse is what helps",
         metric=rat(s93, "verifier_pool"), table=t1 + "\n\nWhich links matter (each cut in turn, §93, accelerated, "
                                                     "behaviour on, coverage-to-retention 0.5):\n\n" + t2)
+
+
+BOUNTY = [(10_000, 1_170), (10_000, 10_000), (10_000, 50_000), (1_000, 50_000)]
+
+
+def _bounty_eval(P):
+    key = ("bounty", id(P))
+    if key in _CACHE:
+        return _CACHE[key]
+    rows = []
+    for scen, Q in (("accelerated", P.with_(SY.ACCEL)), ("today's telemetry", P)):
+        none = SY.run(Q.with_({"accel.seed_sites": 0}), "s93")
+        for sites, unb in BOUNTY:
+            Qs = Q.with_({"accel.seed_sites": sites, "system.seed_bounty_unb_site": unb})
+            ass = SY.run(Qs, "s93")
+            r = {"scen": scen, "sites": sites, "unb": unb, "assumed24": ass[23]["paid"] / none[23]["paid"],
+                 "px12": none[11]["price"] / P["economy.price0_usd"], "px48": none[47]["price"] / P["economy.price0_usd"]}
+            for tag, cut in (("live", ()), ("fixed", ("price_to_bounty",))):
+                path = SY.run(Qs.with_({"system.bounty_mode": "claimed"}), "s93", cuts=cut)
+                r[tag + "_half"] = next((p["month"] for p in path if p["bounty_claimed"] >= sites / 2), None)
+                r[tag + "_24"] = path[23]["paid"] / none[23]["paid"]
+                r[tag + "_usd3"] = path[2]["bounty_usd"]
+                r[tag + "_usd48"] = path[47]["bounty_usd"]
+            rows.append(r)
+    _CACHE[key] = rows
+    return rows
+
+
+@question("V22", "economy", "Does a rising price get bountied sites indexed?",
+          "Bounties are paid in UNB, so a rising price makes each one worth more to a builder. If bountied sites wait "
+          "for a builder, who takes one when the builder's part (40%, as stake) valued at the price beats the cost of "
+          "indexing a hard site, how fast are they claimed on the price path the system produces, against a bounty "
+          "whose dollar value holds at the start price, and against building them all at month 0 (V19)?",
+          KEYS + ["system.bounty_cost_usd", "system.bounty_claim_month"],
+          "months until half of 10,000 bountied sites (10,000 UNB each) are claimed at the live price, accelerated case, "
+          "less the months at a fixed dollar value", "<= 6",
+          margin=lambda P: 6 - ((lambda r: (r["live_half"] or 99) - (r["fixed_half"] or 99))(_bounty_eval(P)[1])),
+          slow=True, source=SRC + "; notes/bounty-seeding-plan-2026-11-05.md (amounts as drafted)",
+          assumptions=["system.bounty_mode = claimed; a bounty claimed in a month is built and released the next",
+                       "fixed = builders value the bounty at the start price, as a bounty sized in dollars would be",
+                       "the cost of indexing a bountied site is system.bounty_cost_usd ($20, unmeasured)"])
+def v22(P):
+    rows = _bounty_eval(P)
+    t = table(["case", "bountied sites x UNB each (UNB locked)", "all built at month 0: paid use at month 24",
+               "live price: half claimed by", "live price: paid use at month 24", "fixed dollar value: half claimed by",
+               "fixed: paid use at month 24", "builder's part, month 3 / 48 (live)"],
+              [[r["scen"], f"{r['sites']:,} x {r['unb']:,} ({r['sites'] * r['unb'] / 1e6:,.0f}M)", f"{r['assumed24']:.2f}x",
+                f"month {r['live_half']}" if r["live_half"] else "not by month 48", f"{r['live_24']:.2f}x",
+                f"month {r['fixed_half']}" if r["fixed_half"] else "not by month 48", f"{r['fixed_24']:.2f}x",
+                f"${r['live_usd3']:.2f} / ${r['live_usd48']:,.0f}"] for r in rows])
+    a = [r for r in rows if r["scen"] == "accelerated"]
+    td = [r for r in rows if r["scen"] != "accelerated"]
+    m = a[1]
+    return Result(
+        answer=(f"Yes, but late. The price falls before it rises: without seeding, the accelerated path's price is "
+                f"{a[0]['px12']:.2f}x the start at month 12 (team and treasury unlocks at months 3 and 6 sell into a thin "
+                f"pool) and {a[0]['px48']:.0f}x at month 48. A bounty in UNB loses most of its dollar value in exactly "
+                f"the months the S-curve needs sites indexed, then becomes worth far more than the work once use has "
+                f"grown. With 10,000 sites at 10,000 UNB each, half are claimed by month {m['live_half']} at the live "
+                f"price against month {m['fixed_half']} if the bounty held its dollar value, and paid use at month 24 is "
+                f"{m['live_24']:.2f}x no seeding against {m['fixed_24']:.2f}x (building them all at month 0: "
+                f"{m['assumed24']:.2f}x). On today's telemetry the price keeps falling and bounties go unclaimed "
+                f"({', '.join(f'{r['live_24']:.2f}x' for r in td)} at month 24). The rising price comes from paid use, "
+                f"which comes after coverage, so it can't start the loop. To make bounties work early, size them in "
+                f"dollars (post enough UNB for the builder's part to beat the work at the price when posted) and fund "
+                f"few sites well, and protect the year-one price: insider selling is the largest price link in V21. "
+                f"The drafted plan (about 1,170 UNB a site) pays the builder $0.47 at the start price, below any "
+                f"plausible cost of indexing a hard site."),
+        verdict="depends on the year-one price: a UNB bounty loses value while insider unlocks sell, so sites wait",
+        metric=(m["live_half"] or 99) - (m["fixed_half"] or 99), table=t)
