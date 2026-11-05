@@ -165,16 +165,11 @@ def _relearn(P, split, paid, t, regime):
     return cov, paid * c / (R * P["flywheel.route_decay"] * rb)
 
 
-# H2 is history (registry.HISTORY): it keeps the 3% company fee it was written with on 27 Oct, so it still
-# reproduces; the current 4% (spec §68.2 item 6) is fees.company_flat_fee.
-H2_FLAT_FEE = 0.03
-
-
 @question("H2", "proposals", "Proposal 1 (adopted, §47.2): what the holders' 5% costs contributors, the wash bound and the company",
           "Under 55/30/5/5/5 (and 60/30/5/5 + a holder price): contributor pay, whether a route's contributor pay still "
           "covers relearning it (measured rebuild $0.00017 scripted, $0.126 model-driven), the self-payment loss for each "
           "ownership case, and the company's take.",
-          ["fees.split", "fees.pool_fee", "fees.unit", "flywheel.route_decay",
+          ["fees.split", "fees.pool_fee", "fees.company_flat_fee", "fees.unit", "flywheel.route_decay",
            "mapvalue.rebuild_scripted_usd", "mapvalue.rebuild_model_usd", "market.zipf_s", "holding.demand_low_usd_month",
            "demand.start_usd_month", "demand.arrival_month", "demand.growth_month"] + MAP_PARAMS,
           "self-payment loss owning route, site, holders and platform (the burn per paid $), chosen split",
@@ -191,7 +186,7 @@ def holder_share_cost(P: Params) -> Result:
     splits = (BASE, PROP, PRICE)
     wash = [(lab,) + tuple(pct(self_pay_loss(sp, a, b, c), 2) for sp in splits) for lab, a, b, c in OWN]
     t1 = table(["self-payer owns", *(f"loss per fake $, {sp}" for sp in splits)], wash)
-    take = {sp: company_revenue(sp, 1.0, 0.0, P["fees.pool_fee"], H2_FLAT_FEE, unit=P["fees.unit"])
+    take = {sp: company_revenue(sp, 1.0, 0.0, P["fees.pool_fee"], P["fees.company_flat_fee"], unit=P["fees.unit"])
             for sp in splits}
     fw = {sp: network_path(P.with_({"fees.split": sp})) for sp in splits}
     t2 = table(["split", "contributor share of a paid $", "change vs 60/30/5/5", "company take of paid $ (unit "
