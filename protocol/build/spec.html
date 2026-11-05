@@ -18,7 +18,7 @@ tr { break-inside: avoid; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
 </style></head><body><main><h1 id="unbrowse-protocol-specification">Unbrowse Protocol Specification</h1>
-<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §91 (4 November 2026; §56 and §69 are proposed). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
+<p><strong>Status:</strong> draft, built from whitepaper Draft 63 and spec §1–§55, §57–§68, §70 to §91 and §93 (5 November 2026; §56 and §69 are proposed). Every number in this document is filled in from <code>protocol/params.toml</code> when it is built; the source never states one.</p>
 <h2 id="0-conventions">0. Conventions</h2>
 <p><strong>R0.1</strong> This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. The papers in <code>papers/</code> explain this specification; whitepaper Draft 63, economy Draft 50 and the proposal paper of 28 October 2026 are frozen history in <code>archive/</code>.</p>
 <p><strong>R0.2</strong> MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119. A rule marked <em>(client)</em> binds clients and index nodes that follow this specification; the contracts do not enforce it. A rule marked <em>(contract)</em> is enforced on-chain.</p>
@@ -533,10 +533,18 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="68-stake-on-routes-and-the-route-pool">6.8 Stake on routes and the route pool</h3>
 <p><strong>R6.24</strong> A wallet MAY stake UNB on any route, whether or not it has an entry there, with <code>stakeOn(route, amount)</code>: UNB it sends (a top-up, R6.23). Withheld claims and the builder's part of a bounty release are staked by the contract itself (R6.8). The wallet's bond is the sum, <code>S_a = Σ_r σ_{a,r}</code>. It takes stake back with <code>unstakeFrom(route, amount)</code>. Stake taken off a route cools for 30 epochs: it earns nothing, it is still part of the bond, a fraud on that route committed while the stake was there still reaches it (R6.31), and after it the UNB leaves the bond and is the wallet's to withdraw or stake again. Moves between routes therefore wait out the cooling. Leaving waits for 30 epochs (R6.14). Whether a listing wallet may take its stake below some amount while its entries are live is OPEN (owner). A fraud proof against the wallet forfeits its whole bond (R6.16) and sets every <code>σ_{a,r}</code> to zero. Both writes are sent by the wallet itself (spec §79). <em>(contract)</em> (spec §71.1 item 2, §73.1 items 2 and 7, §73.5 item 7, §85; <code>UnbPool.forfeit_takes_route_stake</code>, <code>UnbPool.stake_bond_forfeit</code>, <code>UnbVerify.backing_loss_bounded</code>)</p>
 <p><strong>R6.25</strong> For each claimed detail line that pays, a passed line or a failed one beyond the free-failure cap (R4.22), the contributor share <code>c</code> (R4.1) is split. <code>e = ⌊φ_e·c⌋</code>, with <code>φ_e</code> = 70%, is paid to the contributor credited for the entry that served the line (R2.18), and <code>c − e</code> is added to the pool of the line's route. If no counted stake is on the route when the line is claimed, the entry's wallet is paid all of <code>c</code>. A failed line within the free-failure cap pays neither (R4.22). The other shares of R4.1 are unchanged. <em>(contract)</em> (spec §71.1 item 3; <code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code>, <code>UnbPool.no_stake_all_to_entry</code>)</p>
-<p><strong>R6.26</strong> A route's pool is paid to the counted stake on it, pro rata, through one running sum per route:
-- at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Σ_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
-- a wallet's pending pool earnings are <code>⌊σ_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted stake on the route changes.</p>
+<p><strong>R6.26</strong> A route's pool is paid to the counted weight on it, pro rata, through one running sum per route. Each stake carries a weight <code>ω_{a,r}</code> fixed when it is staked (R6.38); counted weight <code>Ω_r</code> is the weight of the counted stake (R6.27).
+- at each claim, <code>acc_r ← acc_r + ⌊(c − e)·K / Ω_r⌋</code>, with <code>K</code> the contract's fixed-point scale;
+- a wallet's pending pool earnings are <code>⌊ω_{a,r}·(acc_r − d_{a,r}) / K⌋</code>, with <code>d_{a,r}</code> checkpointed whenever its counted weight on the route changes.</p>
 <p>Rounding dust stays in the pool, and the stakers together are never paid more than was pooled. Pool earnings are USDC claims of the wallet: they vest over 14 epochs (R6.14), and a fraud proof forfeits them while they vest (R6.16). They become claims when the wallet collects them (<code>collectPool(route)</code>), and vest from then; uncollected earnings are forfeited with the bond too. While the wallet is marked, all of it is burned instead (R6.33). They are not detail fees, so they count neither toward capacity (R6.12) nor in any payer's record. <em>(contract)</em> (spec §71.1 item 4, §73.1 items 5 and 8; <code>UnbPool.pool_payouts_within_pool</code>, <code>UnbPool.acc_payouts_within_pool</code>, <code>UnbVerify.collect_conserves</code>)</p>
+<p><strong>R6.38</strong> Early earned stake weighs more. Each route keeps <code>U_r</code>, the sum of the prices of the claimed counting lines (R4.33) on it, in USDC's smallest unit.
+- <strong>Earned stake.</strong> UNB the contract stakes for a wallet from its own work, the withheld part of its claim (R6.9) or the builder's part of a released bounty (R8.10), gets weight <code>ω = a · m(U_r) / B</code>, read when it is staked. Here <code>B = 10000</code>, <code>m(U) = B + (M − B) · h(U) / B</code> and <code>M</code> is 12 × <code>B</code>.
+- <strong>The fade.</strong> <code>h</code> halves every <code>H</code> = $693.00 of the route's paid use, interpolated between halvings: <code>h(U) = (B &gt;&gt; k) · (2H − ρ) / (2H)</code>, with <code>k = ⌊U / H⌋</code> and <code>ρ = U mod H</code>, and <code>h = 0</code> once <code>k ≥ 64</code>.
+- <strong>Everything else weighs its UNB.</strong> Top-ups (R6.23) and the poster's stake left by a release (R8.27) weigh exactly their UNB.
+- <strong>Unstaking.</strong> Unstaking <code>x</code> of a stake <code>σ</code> removes <code>⌊ω · x / σ⌋</code> of its weight. A fraud proof sets both to zero.
+- <strong>Only the pool reads weight.</strong> The bond, backing caps, the reporter's share, the juror test, the warm-up and picks read UNB.</p>
+<p><em>(contract)</em> (spec §93; <code>UnbPool.early_mult_bounds</code>, <code>UnbPool.early_mult_antitone</code>, <code>UnbPool.early_flat_is_pro_rata</code>, <code>UnbPool.early_weight_split</code>, <code>UnbPool.topup_weight_is_stake</code>)</p>
+<p><em>Informative.</em> The weight pays the indexer that builds a route on the flat start of its S-curve, and keeps paying it through the growth that follows. Only earned stake gets it, so a sniper staking at listing, or a wallet that lists the same route only to collect, weighs its UNB until its entry serves paid lines. The model behind the values ran across many S-curve shapes and route sizes and kept verifiers and snipers where pro rata leaves them (spec §93; papers <code>calc/</code> question V18).</p>
 <p><strong>R6.27</strong> A wallet's stake on a route counts in <code>Σ_r</code>, and earns, once the wallet has verified the route: either its live entry on the route has served a claimed counting line (R4.33) paid by another identity, or it has paid for a passed detail line of another identity's entry on the route, at the price in that entry's signed listing (a <em>check</em>), and the line has been claimed (R6.29). A line an identity pays its own entry is neither a serve nor a check. A live entry is one that neither a fraud proof, a moved identity nor the wallet's leaving has ended (R6.16, R6.21, R6.14). Failed lines are never checks. Stake added to a route counts from the epoch close after both the stake and the check are on record; stake taken off stops counting at once. Once checked, stake does not lapse on a timer (<code>route_pool.check_every</code> retired by spec §91); ongoing checks on a working route come from frequent and recent users whose agents call the route and stake on it as a side effect of use (R6.35). <em>(contract)</em> (spec §71.1 item 5, §73.1 items 1 to 3, §73.5 items 2 and 7, §91; <code>UnbVerify.unchecked_earns_nothing</code>, <code>UnbVerify.checked_counts_after_warmup</code>, <code>UnbVerify.warmup_earns_nothing</code>, <code>UnbVerify.self_paid_never_counts</code>, <code>UnbVerify.other_paid_serve_counts</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.verifiers_within_pool</code>)</p>
 <p><strong>R6.28</strong> What any wallet is paid on a line, as the entry that served and as a staker together, is at most the line's contributor share, so paying one's own route still loses money (§4.7). <em>(contract)</em> (spec §71; <code>UnbPool.line_pays_wallet_at_most_contrib</code>, <code>UnbPool.wash_pool_never_free</code>)</p>
 <p><strong>R6.29</strong> A payee could keep a verifier out by never claiming its check lines. So a payer MAY submit a passed detail line of its own, with its voucher and the line's proof, with <code>check</code>. That claims the line for its payees exactly as their own claim would (R3.22): the contract pays the line's full split (R4.1), the line is spent, and it counts as a check on the route (R6.27). The claim carries the entry's signed listing, and the line counts only if it paid another identity's entry its listed price. A line paid from a wallet's deposit is that wallet's check, whichever key the wallet granted signed the voucher (spec §76.2 item 2). The check MAY come from a fresh payer wallet: <code>check</code> carries the staker's signature over the payer wallet, which links the two only when the check is submitted, so a server can't tell a verifier from any other payer when it serves. A check costs the checker the price and pays the route; what the checker gets back from it as a staker is under the price. <em>(contract)</em> (spec §73.1 item 4, §73.5 items 2 and 5; <code>UnbVerify.check_never_free</code>, <code>UnbVerify.underpriced_check_never_counts</code>, <code>UnbVerify.self_paid_never_counts</code>)</p>
@@ -1384,6 +1392,22 @@ a { color: var(--accent); text-decoration: none; }
 <td>share of a claimed passed line's contributor share paid to the serving entry's wallet; the rest goes to the route's pool (R6.25)</td>
 </tr>
 <tr>
+<td><code>route_pool.early_multiplier</code></td>
+<td>12</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §93 item 2</td>
+<td>pool weight per UNB of earned stake (withheld claims, a builder's bounty part) staked on a route with no paid use yet, fading with the route's paid use (R6.38)</td>
+</tr>
+<tr>
+<td><code>route_pool.early_halflife</code></td>
+<td>$693.00</td>
+<td>launch</td>
+<td>2026-11-05</td>
+<td>spec §93 item 2</td>
+<td>route paid use over which the early weight's excess halves (R6.38); 693 USDC halves like e^(-U/1,000 USDC)</td>
+</tr>
+<tr>
 <td><code>claims.vest</code></td>
 <td>14 epochs</td>
 <td>proposed</td>
@@ -2094,6 +2118,14 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>route_pool.entry_share</code></td>
 <td><code>UnbPool.pool_split_conserves</code>, <code>UnbPool.entry_share_at_least</code></td>
+</tr>
+<tr>
+<td><code>route_pool.early_multiplier</code></td>
+<td><code>UnbPool.early_mult_bounds</code>, <code>UnbPool.early_flat_is_pro_rata</code></td>
+</tr>
+<tr>
+<td><code>route_pool.early_halflife</code></td>
+<td><code>UnbPool.early_mult_antitone</code>, <code>UnbPool.early_weight_split</code></td>
 </tr>
 <tr>
 <td><code>liveness.penalty_cap</code></td>
