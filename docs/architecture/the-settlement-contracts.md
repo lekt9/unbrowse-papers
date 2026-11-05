@@ -10,7 +10,7 @@
 flowchart LR
   USDC["USDC (Arc native + gas)"] --> SET["LeanSettlement<br/>Deposits · Agent keys · Batch claims<br/>55 / 30 / 5 / 5 / 5 split · Site DNSSEC escrow"]
   SET --> LST["Listings<br/>Hourly Merkle roots (postRoot)<br/>First claim reveals listing (0 gas to list)"]
-  SET --> RS["RouteStakes<br/>Proportional route stake (stakeOn)<br/>30% verifier pool · 4-epoch check window · Delegation"]
+  SET --> RS["RouteStakes<br/>Proportional route stake (stakeOn)<br/>30% verifier pool · counts once checked, no lapse (§91) · own stake only, no delegation (§89)"]
   RS --> FC["FraudCourt<br/>Commit-reveal fraud proofs · ZK leak verifier<br/>25% reporter reward · 7-epoch accident jury"]
   SET --> POOL["UNB Pool<br/>5% buy-and-burn<br/>50% payout bond top-up"]
 ```

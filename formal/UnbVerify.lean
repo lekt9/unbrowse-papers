@@ -18,6 +18,11 @@
   R6.33); a vote may release that stake and those marks, never add to them
   (R6.34).
 
+  Since then, spec §89 removed delegation (UNB enters a bond only as the
+  wallet's own stake) and §91 retired the check window: stake counts once
+  checked and never lapses (`countedOnceChecked`). The delegation and
+  window lemmas below are kept as history.
+
   Proved for every input: lapsed stake, stake still warming up and self-paid or
   underpriced lines earn or count nothing; serving another identity's payer and
   paying a check both keep stake counting; lapsed stake's earnings are frozen at

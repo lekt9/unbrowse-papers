@@ -281,7 +281,7 @@ Modelled on assumed inputs, from seeded, reproducible runs. None is a forecast.
 - the reserve never matches earnings and pays no bounty;
 - only a fraud proof forfeits a bond or any part of it, a vote may only release what a proof froze, and whatever is forfeited is burned, except the reporter's share of the fraudster's own bond.
 
-**Redeploy-only.** These change only with a new deployment that users choose to join: the splits, the bond as stake only with the withheld share, the route pool's share and check window, the reporter's share and the mark, the capacity rule, the free-failure cap, the vesting periods, and the bounty minimum and release split.
+**Redeploy-only.** These change only with a new deployment that users choose to join: the splits, the bond as stake only with the withheld share, the route pool's share, the reporter's share and the mark, the capacity rule, the free-failure cap, the vesting periods, and the bounty minimum and release split.
 
 The market sets everything else, prices included. The protocol specification holds every rule and number and wins where this paper differs.
 
