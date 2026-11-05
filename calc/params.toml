@@ -364,6 +364,14 @@ fear_exit      = { v = 0.03, cls = "UNMEASURED", lo = 0.01, hi = 0.3, settle = "
 attention_elasticity = { v = 0.5, cls = "UNMEASURED", lo = 0.1, hi = 1.0, settle = "measure", src = "inference (calc/PSYCH.md §8): node joins and map growth per 1.0 of 30-day log return; retail new users 0.9-1.1 per 1.0, building over 7 months (BIS WP 1049); developers +5% in 2022 despite a 70% fall (Electric Capital), so contributors sit between" }
 daily_vol      = { v = 0.07, cls = "MEASURED", lo = 0.045, hi = 0.12, src = "researched 4 Nov 2026 (calc/PSYCH.md §9): daily log-return SD of 18 tokens of $5-50M market cap, median 7.1% (IQR 5.7-11.5%), BTC 2.3%, Nov 2025-Nov 2026 (api.coingecko.com market_chart; survivorship bias)" }
 
+[system]
+# The coupled model (calc/system.py, V21): coverage, the token, the route-pool rule and security in one run.
+bins           = { v = 60, cls = "MODEL", src = "demand-rank bins (log-spaced over map.ceiling_sites) that group routes into cohorts with their own pools" }
+retention_coverage = { v = 0.0, cls = "UNMEASURED", lo = 0.0, hi = 0.8, settle = "measure", src = "assumption: share of monthly churn removed as coverage of demand rises from growth.coverage0 to full (agents who find their sites covered stay); 0 = no link, as V19. Settle by regressing week-4 retention on the share of an agent's calls a route answered" }
+seed_bounty_unb_site = { v = 1_170, cls = "UNMEASURED", lo = 1_000, hi = 10_000, settle = "decide", src = "notes/bounty-seeding-plan-2026-11-05.md as drafted: 13M UNB over 11,100 sites (bracketed amounts, Lewis's to set); 1,000 is the bounty minimum (R8.3)" }
+auction_q_usd  = { v = 10, cls = "MODEL", src = "V20's auction setting that paid the indexer most: $10 of new weight a route a day at the start price" }
+auction_cap    = { v = 12, cls = "MODEL", src = "V20: at most 12 weight per UNB, the same ceiling as spec §93" }
+
 [scurve]
 # The adoption S-curve (Ming Wu via Steve, 21 Oct 2026: profit from being an early primary indexer). calc/scurve.py, V18.
 v_max_usd_day  = { v = 100, cls = "UNMEASURED", lo = 10, hi = 1000, settle = "measure", src = "assumption: a route's paid use at the top of its S-curve, dollars a day" }

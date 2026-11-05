@@ -202,6 +202,7 @@ The model:
 - "Earned stake" means withheld claims and bounty releases, never top-ups.
 - The indexer's pool earnings are 1.77× pro rata's at the median and 1.22× in the worst case.
 - Verifiers stay at 97% or more, and snipers gain nothing.
+- V21 (§8) later found V18's cases too narrow: it tested only routes reaching $10 and $100 a day. Across a Zipf-shaped map, most routes never pass 693 USDC, and active verifiers keep only 0.23× of pro rata's pool earnings.
 
 Why the alternatives fail:
 
@@ -268,3 +269,38 @@ The model is the growth core of the two-sided model, calibrated to production te
    - referrals: safe if paid from the platform share, since a self-referral then returns at most 5% while paying yourself loses at least 10%.
 5. **The accelerants to avoid are the ones the comparables show get farmed:** faucets, airdrops, subsidised calls and FOMO marketing.
 
+
+## 8. The coupled system (V21, `system.py`)
+
+The models above each hold the others fixed:
+
+- V19 grows coverage with no token and no pool rule.
+- V1–V10 run the token on demand that doesn't depend on coverage, under a pro-rata pool.
+- V18 and V20 score pool rules on one route, with nothing feeding back.
+
+`system.py` runs all of them as one model. Routes sit in cohorts by demand rank (Zipf) and by the month they were built, and each cohort has its own pool, split by weight as R6.26 and §93 say. The links it adds:
+
+| Link | What it carries |
+|---|---|
+| pool rule → builder pay | builders' claims (entry share, their pool share, served share), marked to market at the price, are what contributors earn |
+| pool rule → depth worth building | the builder's take on routes under 6 months old sets how deep into the long tail building pays |
+| pool rule → held stake | builders and verifiers each unstake on the yield of their own weight |
+| pool rule → top-ups | verifiers top up on the yield per unit of weight times the weight a new UNB gets |
+| coverage → retention | agents who find routes stay (`system.retention_coverage`, unmeasured, off by default) |
+| seeded bounties → stake | seeded sites' bounty UNB is locked, then released as earned and poster stake |
+| price → agents | attention and FOMO, with `psych.mode` on |
+
+**What it finds:**
+
+- **No pool rule moves coverage.** Every rule lands within about 1% of pro rata's paid use at month 48.
+  - Coverage comes from agents. Cutting discovery (published sites drawing agents) removes nearly all paid use. The coverage-to-retention link, if real, is worth about a quarter of it.
+  - The depth worth building never binds: cutting the rule's route to it changes nothing. Shared learns, not paid builders, add most routes.
+- **§93 as adopted fails at network scale.** Most of the verifier pool sits on the thousands of mid-ranked routes that never earn 693 USDC in total. On those routes the builder's earned stake keeps nearly 12× weight for good.
+  - Network-wide, active verifiers keep 0.23× of pro rata's pool earnings, and builders gain 1.05×.
+  - Top-ups fall, so the price at month 12 is 0.72× pro rata's.
+  - Stake value per paid dollar falls to 0.86× (0.43× with behaviour on, 0.22× on today's telemetry).
+  - V18 tested only routes reaching $10 and $100 a day, so it missed this.
+- **The §91 lapse is the strongest pool rule.** Pro rata with the lapse pays active verifiers 1.33× and lifts stake per paid dollar 1.17×. A small §93 (2×, fading every 100 USDC) on top keeps those gains, at 0.97× and 1.16×, while builders gain 1.03×.
+- **Locked supply doesn't set the price.** Cutting insider selling lifts the price nearly fivefold at month 48 while the locked share falls. Cutting top-ups raises the locked share while the price falls 40%. The price follows buying (withholding, top-ups, the burn) against selling (insiders, unstaked UNB).
+
+The §93 rows at other sizes change protocol numbers only inside the run. Changing §93 or adopting the lapse is Lewis's decision.

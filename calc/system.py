@@ -1,0 +1,425 @@
+"""The whole system in one model: coverage, the token, the route-pool rule and security, coupled (PROPOSED analysis,
+V21; Lewis, 5 Nov 2026: "dig and find other relationships to model together").
+
+The separate models each hold the others fixed: V19 (accelerate.py) grows coverage with no token and no pool rule;
+V1-V10 (economy.simulate) run the token on demand that doesn't depend on coverage, under a pro-rata pool; V18 and V20
+(scurve.py) score pool rules on one route with nothing feeding back. This model runs them together, so a change in one
+reaches the others:
+
+  coverage -> paid use -> withholding and burn buys -> price -> real pay of withheld UNB -> contributors -> coverage
+  pool rule -> builder's share of each young route's pool -> builder pay and the depth worth building -> coverage
+  pool rule -> weight of earned stake -> whether builders keep it staked -> locked supply -> price
+  pool rule -> verifiers' yield on top-ups -> top-up buys and stake behind checks -> security
+  coverage -> retention (agents who find routes stay)  [UNMEASURED link, off by default]
+  price -> attention -> agents (psych.mode = on), price -> FOMO and panic (psych.mode = on)
+  seeded bounties -> locked UNB, earned stake at the early weight, and coverage at month 0
+  insider unlocks -> sells into a thin pool -> price
+
+Routes are grouped in cohorts by demand rank (Zipf, as accelerate.path) and the month they were built. Each cohort has
+its own pool, split by weight between the builder's earned stake, verifiers' stake (active and idle) and posters'
+stake, so the early weight works per route as §93 says, on the cohort's cumulative paid use per route. The coverage
+side steps monthly as accelerate.path, with two changes: contributor pay is what builders actually earn in the token
+model (entry share, their pool share, served share), marked to market at the price; and the depth worth building uses
+the builder's take on young routes in place of the whole contributor share. The token side steps daily as
+economy.simulate (constant-product pool, withholding, burn batches, top-ups, unstaking and cooling, insiders, anchor,
+float selling, and the psych modules FOMO, panic, speculation, attention and loss aversion when psych.mode = 'on').
+
+Rules: 'pro_rata' (R6.26 before §93), 's93' (spec §93 as adopted, protocol/params.toml), 'auction' (V20: a daily
+uniform-price auction per route for system.auction_q_usd of new weight, at most system.auction_cap weight per UNB).
+"""
+import math
+
+from .economy import Amm, K, burn_batch, depth_usd, insider_unlocked
+from .headline import SPLITS, route_rebuild, zipf_mass, zipf_rank
+
+RULES = ("pro_rata", "s93", "auction")
+
+LINKS = {
+    "price_to_pay": "contributors value withheld UNB at the price (off: at what it cost)",
+    "rule_to_frontier": "the depth worth building uses the builder's take on young routes (off: the whole contributor share, as V19)",
+    "pay_to_contributors": "contributor pay is what builders earn in the token model (off: contributor share x paid / contributors, as V19)",
+    "discovery": "published sites draw agents through AI assistants, search and GitHub",
+    "coverage_retention": "agents who find routes stay (needs system.retention_coverage > 0)",
+    "withhold_buy": "withheld claims buy UNB from the pool (R6.9)",
+    "anchor": "holders value UNB at a multiple of yearly buys",
+    "insider_sell": "unlocked team and treasury UNB sold into the pool",
+    "topup": "yield above the hurdle draws top-ups",
+    "seed_bounty": "seeded sites' bounty UNB locked, released as earned and poster stake",
+    "attention": "a rising price brings agents (psych)",
+    "fomo": "FOMO buying and panic selling (psych)",
+}
+
+
+def early_mult(U, k=K):
+    """spec §93: m(U) / B as a real number. Halves the extra every early_halflife USDC of paid use, linear inside each
+    half-life (formal/UnbPool.lean earlyMult; Bps arithmetic dropped)."""
+    M, H = float(k["route_pool.early_multiplier"]), float(k["route_pool.early_halflife"])
+    j, rho = divmod(max(U, 0.0), H)
+    if j >= 64:
+        return 1.0
+    h = 0.5 ** j * (2 * H - rho) / (2 * H)
+    return 1.0 + (M - 1.0) * h
+
+
+def _psy(P, key):
+    return P[key] if P["psych.mode"] == "on" else 0.0
+
+
+def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
+    """Run the coupled model. Returns a list of monthly snapshots."""
+    cuts = set(cuts)
+    T = int(months or P["accel.months"])
+    # ---------------------------------------------------------------- coverage side (accelerate.path)
+    g = lambda key: P["flywheel." + key]
+    gw = lambda key: P["growth." + key]
+    fee = P["fees.fee_usd"]
+    c_split = SPLITS[P["fees.split"]][0]
+    reach, zs, rps = P["map.ceiling_sites"], g("web_zipf_s"), P["map.routes_per_site"]
+    S0 = P["map.sites0"]
+    seed = P["accel.seed_sites"]
+    routes = (S0 + seed) * rps
+    founder_routes = P["market.founder_share"] * S0 * rps + seed * rps
+    C = max(0.0, P["market.contributors"] - 1.0)
+    A, F = gw("agents0"), P["accel.fleet_agents"]
+    q_ref, churn0, phi, eta = gw("referral_month"), gw("churn_month"), gw("discovery_share"), gw("discovery_elasticity")
+    if "discovery" in cuts:
+        phi = 0.0
+    a0 = max(0.0, gw("inflow_month") - 0.012 * gw("agents0"))
+    lam, Mkt = gw("learns_agent_month") * gw("share_rate"), g("agent_market")
+    ZK = zipf_mass(reach, zs)
+    D0 = gw("coverage0")
+    E0 = min(zipf_rank(D0 * ZK, zs), reach)
+    reserve_pay = g("entry_cost_usd") / g("payback_months")
+    per_route = route_rebuild(P)
+    unit_cost = per_route + P["gas.write_usd"] + g("route_decay") * per_route * g("payback_months")
+    ff = (g("fee_ref") / fee) ** g("fee_elasticity") * P["accel.calls_mult"]
+    rho_ret = 0.0 if "coverage_retention" in cuts else P["system.retention_coverage"]
+    # ---------------------------------------------------------------- token side (economy.simulate)
+    price0 = P["economy.price0_usd"]
+    depth = depth_usd(P, k)
+    total = float(k["supply.total"])
+    amm = Amm(depth, depth / price0, k["pool.fee"], k["pool.trade_tax"], P["economy.trade_tax_mode"])
+    reserve = k["allocation.reserve"] * total
+    insiders = (k["allocation.team"] + k["allocation.treasury_1"] + k["allocation.treasury_2"]) * total
+    public = k["allocation.public_pool"] * total
+    float_unb = max(0.0, public - amm.unb)
+    held_unlocked, ins_unlocked, platform_unb, burned, buffer = 0.0, 0.0, 0.0, 0.0, 0.0
+    cooling = [0.0] * int(k["claims.unbond"])
+    basis_usdc, basis_unb = 0.0, 0.0
+    spec_unb = 0.0
+    hurdle = P["economy.hurdle_apr"]
+    tcap = P["economy.max_trade_share"]
+    buy_room = lambda usd: min(usd, tcap * amm.usdc)
+    sell_room = lambda unb: min(unb, tcap * amm.unb)
+    fc, fs, fh, fq = k["fees.contributor"], k["fees.website"], k["fees.server"], k["fees.platform"]
+    fb = 1 - fc - fs - fh - fq
+    fe, wsh = k["route_pool.entry_share"], k["bond.withheld_share"]
+    q_auc = P["system.auction_q_usd"] / price0
+    cap_auc = P["system.auction_cap"]
+    bounty_locked = 0.0
+    bshare = k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"]
+    # ---------------------------------------------------------------- cohorts of routes by demand rank
+    nb = int(P["system.bins"])
+    edges = [0.0] + [reach ** (i / nb) for i in range(1, nb + 1)]
+    cohorts = []
+
+    def new_cohorts(lo, hi, month, seeded=False):
+        for i in range(nb):
+            a, b = max(lo, edges[i]), min(hi, edges[i + 1])
+            if b > a:
+                cohorts.append({"lo": a, "hi": b, "m": month, "U": 0.0, "Sb": 0.0, "Wb": 0.0, "Sv": 0.0, "Wv": 0.0,
+                                "Si": 0.0, "Wi": 0.0, "Sp": 0.0, "Wp": 0.0, "bids": 0.0, "seeded": seeded,
+                                "mass": zipf_mass(b, zs) - zipf_mass(a, zs)})
+
+    E = E0 + (routes / rps) - S0
+    new_cohorts(0.0, E0, 0)
+    if seed > 0:
+        new_cohorts(E0, E, 0, seeded=True)
+    covered_hi = E
+    if seed > 0 and "seed_bounty" not in cuts:
+        post = min(float_unb, seed * P["system.seed_bounty_unb_site"])
+        float_unb -= post
+        bounty_locked += post
+    seeded_sites = sum(c["hi"] - c["lo"] for c in cohorts if c["seeded"])
+
+    def weight_new(c, unb, earned):
+        if rule == "s93":
+            return unb * (early_mult(c["U"], k) if earned else 1.0)
+        if rule == "auction":
+            n = (c["hi"] - c["lo"]) * rps
+            per = c["bids"] / n if n > 0 else 0.0
+            return unb * (min(cap_auc, q_auc / per) if per > 0 else cap_auc)
+        return unb
+
+    out = []
+    px_hist = []
+    r30 = rw = 0.0
+    tau = None
+    paid_month = 0.0
+    for t in range(T):
+        # ---- coverage month: what agents call and pay
+        sites = routes / rps
+        E = E0 + sites - S0
+        D = min(1.0, zipf_mass(min(max(E, 1.0), reach), zs) / ZK)
+        if E > covered_hi:
+            new_cohorts(covered_hi, E, t)
+            covered_hi = E
+        m_maint = min(1.0, (founder_routes + C * g("maintain_per_contributor")) / routes)
+        qual = g("quality") * (0.5 + 0.5 * m_maint)
+        calls = (A + F) * g("calls_full") * ff
+        paid_month = calls * D * qual * fee
+        mass_cov = zipf_mass(min(max(E, 1.0), reach), zs)
+        # month accumulators
+        acc = {"builder_usd": 0.0, "builder_young_usd": 0.0, "contrib_young_usd": 0.0, "verifier_pool_usd": 0.0,
+               "idle_pool_usd": 0.0, "pool_usd": 0.0, "withheld_usd": 0.0, "burn_usd": 0.0, "topup_usd": 0.0,
+               "buy_usd": 0.0, "sell_usd": 0.0}
+        for day in range(30):
+            V = paid_month / 30
+            buys_w = []                                        # (cohort, usd) withheld to buy and stake
+            topups = []
+            for c in cohorts:
+                hi = min(c["hi"], E)
+                if hi <= c["lo"]:
+                    c["bids"] = 0.0
+                    continue
+                share = (c["mass"] * (hi - c["lo"]) / (c["hi"] - c["lo"])) / mass_cov
+                Vc = V * share
+                n_routes = (hi - c["lo"]) * rps
+                cc = Vc * fc
+                W = c["Wb"] + c["Wv"] + c["Wp"] + (0.0 if lapse else c["Wi"])
+                e, pool = (cc * fe, cc * (1 - fe)) if W > 0 else (cc, 0.0)
+                pb = pool * c["Wb"] / W if W > 0 else 0.0
+                pv = pool * c["Wv"] / W if W > 0 else 0.0
+                pi = pool * (0.0 if lapse else c["Wi"]) / W if W > 0 else 0.0
+                claim = e + Vc * fh * P["economy.lister_serves"] + pb + (pv + pi) * P["economy.verifier_lists"]
+                w = claim * wsh
+                acc["builder_usd"] += claim
+                if t - c["m"] < 6:
+                    acc["builder_young_usd"] += claim
+                    acc["contrib_young_usd"] += cc + Vc * fh * P["economy.lister_serves"]
+                acc["verifier_pool_usd"] += pv + pi
+                c["vpool"] = c.get("vpool", 0.0) + pv + pi
+                c["bpool"] = c.get("bpool", 0.0) + pb
+                acc["idle_pool_usd"] += pi
+                acc["pool_usd"] += pool
+                acc["withheld_usd"] += w
+                if w > 0:
+                    buys_w.append((c, w))
+                # top-ups: yield per unit of weight times the weight a new UNB gets
+                S = c["Sb"] + c["Sv"] + c["Sp"] + c["Si"]
+                if "topup" not in cuts and W > 0 and S > 0:
+                    apr_unit = pool * 365 / (W * amm.price)
+                    wpu = weight_new(c, 1.0, False)
+                    spec = _psy(P, "psych.spec_weight") * math.tanh(rw)
+                    perceived = apr_unit * wpu + spec
+                    if perceived > hurdle:
+                        usd = P["economy.topup_elasticity"] / 30 * min(perceived / hurdle - 1, 1.0) * S * amm.price
+                        topups.append((c, usd))
+                c["U"] += Vc / n_routes if n_routes > 0 else 0.0
+                c["bids"] = 0.0
+                # unstaking, per class: builder and posters on their own weight's yield, idle at the base rate
+                if W > 0 and S > 0:
+                    apr_unit = pool * 365 / (W * amm.price)
+                    spec = _psy(P, "psych.spec_weight") * math.tanh(rw)
+                    base = P["economy.unstake_month"] / 30
+                    leave = 0.0
+                    for s_key, w_key, active in (("Sb", "Wb", True), ("Sv", "Wv", True), ("Sp", "Wp", True),
+                                                 ("Si", "Wi", False)):
+                        if c[s_key] <= 0:
+                            continue
+                        r = base
+                        if active:
+                            perc = apr_unit * c[w_key] / c[s_key] + spec
+                            if perc < hurdle:
+                                r += P["economy.topup_elasticity"] / 30 * min(1.0, 1 - perc / hurdle)
+                        x = c[s_key] * min(r, 1.0)
+                        c[w_key] -= c[w_key] * x / c[s_key]
+                        c[s_key] -= x
+                        leave += x
+                    cooling[-1] += leave
+                # dormancy: active verifiers stop using the route and keep their stake (spec §91)
+                f = P["economy.dormant_share_month"] / 30
+                mv, mw = c["Sv"] * f, c["Wv"] * f
+                c["Sv"] -= mv; c["Wv"] -= mw; c["Si"] += mv; c["Wi"] += mw
+            # withholding buys, as one batch at the epoch's close (R6.9), earned stake at the rule's weight
+            tot_w = sum(u for _, u in buys_w)
+            if tot_w > 0 and "withhold_buy" not in cuts:
+                got = amm.buy(tot_w)
+                basis_usdc += tot_w
+                basis_unb += got
+                acc["buy_usd"] += tot_w
+                for c, u in buys_w:
+                    x = got * u / tot_w
+                    c["Wb"] += weight_new(c, x, True)
+                    c["Sb"] += x
+                    c["bids"] += x
+            # burn batch
+            buffer += V * fb
+            xb = burn_batch(buffer, amm.usdc, k)
+            buffer -= xb
+            burned += amm.buy(xb)
+            acc["buy_usd"] += xb
+            acc["burn_usd"] += xb
+            # top-ups, scaled to the traders' daily limit
+            want = sum(u for _, u in topups)
+            if want > 0:
+                usd = buy_room(want)
+                got = amm.buy(usd)
+                acc["buy_usd"] += usd
+                acc["topup_usd"] += usd
+                for c, u in topups:
+                    x = got * u / want
+                    c["Wv"] += weight_new(c, x, False)
+                    c["Sv"] += x
+                    c["bids"] += x
+            # seeded bounties release: the builder's part is earned stake, the poster's weighs its UNB (R8.10)
+            if bounty_locked > 0:
+                rel = bounty_locked * P["economy.bounty_release_month"] / 30
+                bounty_locked -= rel
+                burned += rel * k["bounty.burn"]
+                platform_unb += rel * k["bounty.platform"]
+                for c in cohorts:
+                    if c["seeded"]:
+                        x = rel * (c["hi"] - c["lo"]) / seeded_sites
+                        c["Wb"] += weight_new(c, x * bshare, True)
+                        c["Sb"] += x * bshare
+                        c["Wp"] += x * (1 - k["bounty.builder_share"])
+                        c["Sp"] += x * (1 - k["bounty.builder_share"])
+                        c["bids"] += x * (1 - k["bounty.platform"] - k["bounty.burn"])
+            # cooling ends: a share of unstaked UNB is sold
+            done = cooling.pop(0)
+            cooling.append(0.0)
+            sold = sell_room(done * P["economy.sell_after_unstake"])
+            float_unb += done - sold
+            acc["sell_usd"] += amm.sell(sold)
+            # insiders: unlocked by locks, sold at a monthly rate (R9.12)
+            unlocked_total = insider_unlocked(t, k) * total
+            held_unlocked += unlocked_total - ins_unlocked
+            ins_unlocked = unlocked_total
+            if "insider_sell" not in cuts:
+                x = sell_room(held_unlocked * P["economy.insider_sell_month"] / 30)
+                held_unlocked -= x
+                acc["sell_usd"] += amm.sell(x)
+            # FOMO and panic (psych)
+            if "fomo" not in cuts and rw > 0 and _psy(P, "psych.fomo_buy") > 0:
+                usd = buy_room(P["psych.fomo_buy"] * math.tanh(rw) * amm.usdc)
+                spec_unb += amm.buy(usd)
+                acc["buy_usd"] += usd
+            if spec_unb > 0:
+                x = sell_room(spec_unb / max(P["psych.fomo_hold_days"], 1.0))
+                spec_unb -= x
+                acc["sell_usd"] += amm.sell(x)
+            if "fomo" not in cuts and rw < 0 and _psy(P, "psych.panic_sell") > 0:
+                x = sell_room(min(spec_unb, spec_unb * P["psych.panic_sell"] * math.tanh(-rw)))
+                spec_unb -= x
+                y = sell_room(min(float_unb, float_unb * _psy(P, "psych.capitulation") * math.tanh(-rw) / 30))
+                float_unb -= y
+                acc["sell_usd"] += amm.sell(x + y)
+            # price history, float selling into a rise, the buyback anchor
+            px_hist.append(amm.price)
+            if len(px_hist) > 30:
+                r30 = math.log(px_hist[-1] / px_hist[-31])
+                rise = px_hist[-1] / px_hist[-31] - 1
+                if rise > 0:
+                    x = sell_room(float_unb * P["economy.float_sell_elasticity"] * rise / 30)
+                    float_unb -= x
+                    acc["sell_usd"] += amm.sell(x)
+            win = int(P["psych.window_days"])
+            if len(px_hist) > win:
+                rw = math.log(px_hist[-1] / px_hist[-win - 1])
+            rv = P["economy.anchor_revert_month"]
+            if rv > 0 and "anchor" not in cuts and (t > 0 or day > 0):
+                yearly = 365 * (acc["withheld_usd"] + acc["burn_usd"]) / (day + 1)
+                circ = total - burned - reserve - (insiders - ins_unlocked)
+                fair = P["economy.buyback_multiple"] * yearly / max(circ, 1.0)
+                gap = math.log(max(fair, 1e-12) / amm.price)
+                if gap > 0:
+                    usd = amm.usdc * (math.exp(gap * rv / 30 / 2) - 1)
+                    acc["buy_usd"] += usd
+                    float_unb += amm.buy(usd)
+                elif float_unb > 0:
+                    x = min(float_unb, amm.unb * (math.exp(-gap * rv / 30 / 2) - 1))
+                    float_unb -= x
+                    acc["sell_usd"] += amm.sell(x)
+        # ---- end of month: the token's answer reaches contributors, then coverage steps (accelerate.path)
+        felt = 1.0
+        if "price_to_pay" not in cuts and basis_unb > 0:
+            v = amm.price * basis_unb / basis_usdc
+            la = max(1.0, _psy(P, "psych.loss_aversion"))
+            felt = v if v >= 1 else 1 - la * (1 - v)
+            felt *= 1 - _psy(P, "psych.withheld_discount")
+        real = min(3.0, max(0.05, (1 - wsh) + wsh * felt))
+        if "pay_to_contributors" in cuts:
+            earn = c_split * paid_month / max(C, 1.0)
+        else:
+            earn = acc["builder_usd"] * real / max(C, 1.0)
+        if acc["contrib_young_usd"] > 0:
+            tau = acc["builder_young_usd"] / acc["contrib_young_usd"]
+        take = c_split if ("rule_to_frontier" in cuts or tau is None) else c_split * tau * real
+        xe = (earn / reserve_pay) ** g("elasticity")
+        sx = xe / (1 + xe)
+        new = (g("organic_contributors") + g("contributor_speed") * C) * sx * max(0.0, 1 - C / g("contributor_pool"))
+        gone = min(C, 2 * g("churn") * C * (1 - sx))
+        room = max(0.0, 1 - sites / reach)
+        shared = (A + F) * lam * room
+        deep = (calls * fee * qual * take * g("payback_months") / (ZK * unit_cost)) ** (1 / zs)
+        added = min(C * g("routes_per_contributor_month") * room, max(0.0, min(deep, reach) - E) * rps)
+        lost = g("route_decay") * routes * (1 - m_maint)
+        # snapshot
+        staked = sum(c["Sb"] + c["Sv"] + c["Si"] + c["Sp"] for c in cohorts)
+        liquid = amm.unb + float_unb + spec_unb + held_unlocked
+        locked = staked + sum(cooling) + bounty_locked
+        out.append({"month": t + 1, "paid": paid_month, "coverage": D, "routes": routes, "agents": A + F,
+                    "contributors": C, "price": amm.price, "staked": staked, "locked_share": locked / (locked + liquid),
+                    "staked_usd_per_paid": staked * amm.price / max(paid_month, 1e-9), "felt": felt, "tau": tau or 0.0,
+                    "idle_share": acc["idle_pool_usd"] / acc["pool_usd"] if acc["pool_usd"] else 0.0,
+                    "builder_stake": sum(c["Sb"] for c in cohorts),
+                    "builder_weight_x": (sum(c["Wb"] for c in cohorts) / max(sum(c["Sb"] for c in cohorts), 1e-12)),
+                    "verifier_stake": sum(c["Sv"] + c["Si"] for c in cohorts), "cohorts": len(cohorts),
+                    "supply_check": amm.unb + float_unb + spec_unb + staked + sum(cooling) + bounty_locked
+                    + held_unlocked + platform_unb + amm.tax_unb + (insiders - ins_unlocked) + reserve + burned,
+                    **acc})
+        C = C + new - gone
+        routes = min(reach * rps, max(1.0, routes + shared + added - lost))
+        disc = (1 - phi) + phi * (sites / S0) ** eta
+        if keep is not None:
+            keep[:] = cohorts
+        churn = churn0 * max(0.0, 1 - rho_ret * max(0.0, D - D0) / (1 - D0))
+        att = 1.0
+        if "attention" not in cuts:
+            att = min(2.0, max(0.5, math.exp(_psy(P, "psych.attention_elasticity") * r30)))
+        A = max(0.0, A + (a0 * disc * att + q_ref * A) * max(0.0, 1 - (A + F) / Mkt) - churn * A)
+    return out
+
+
+ACCEL = {"growth.churn_month": 0.30, "growth.share_rate": 0.80, "accel.seed_sites": 10_000, "accel.fleet_agents": 1_000,
+         "accel.calls_mult": 3.0}
+
+
+def summary(path):
+    at = lambda m: path[min(m, len(path)) - 1]
+    first = lambda x: next((p["month"] for p in path if p["paid"] >= x), None)
+    pk = max(p["price"] for p in path)
+    return {"paid_m24": at(24)["paid"], "paid_m48": at(48)["paid"], "coverage_m24": at(24)["coverage"],
+            "coverage_m48": at(48)["coverage"], "to_10k": first(1e4), "to_100k": first(1e5),
+            "price_m12": at(12)["price"], "price_m24": at(24)["price"], "price_m48": at(48)["price"], "price_peak": pk,
+            "locked_m24": at(24)["locked_share"], "locked_m48": at(48)["locked_share"],
+            "security_m24": at(24)["staked_usd_per_paid"], "security_m48": at(48)["staked_usd_per_paid"],
+            "verifier_pool": sum(p["verifier_pool_usd"] for p in path),
+            "active_pool": sum(p["verifier_pool_usd"] - p["idle_pool_usd"] for p in path), "idle_m48": at(48)["idle_share"],
+            "contributors_m48": at(48)["contributors"], "routes_m48": at(48)["routes"]}
+
+
+def loops(P, rule="s93", at=(24, 48)):
+    """Cut each coupling in turn: the change it makes to paid use, coverage, price and locked supply."""
+    base = run(P, rule)
+    rows = []
+    for link, what in LINKS.items():
+        cut = run(P, rule, cuts=(link,))
+        r = {"link": link, "what": what}
+        for m in at:
+            b, c = base[m - 1], cut[m - 1]
+            r[m] = {"paid": c["paid"] / b["paid"] - 1, "coverage": c["coverage"] / b["coverage"] - 1,
+                    "price": c["price"] / b["price"] - 1, "locked": c["locked_share"] - b["locked_share"]}
+        rows.append(r)
+    return base, rows
