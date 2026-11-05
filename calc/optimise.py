@@ -8,10 +8,11 @@ and calls):
 
 - pool rule (protocol): §93 as adopted; pro rata with the §91 lapse; a small §93 (2x, 100 USDC) with the lapse
 - auto-staking (client default): off, opt-in, on by default
-- seeding (Unbrowse, as an ordinary holder): none; 1,000 founder bounties sized at $20 at listing; 300 treasury
-  bounties a month from unlocked UNB at $20; both
-- selling unlocked team and treasury UNB (Unbrowse): 5%, 1% or 0% of what's held a month
-- vesting (token decision, Lewis and steefpls): R9.12 locks, or 24 months linear after each lock
+- seeding (Unbrowse, as an ordinary holder): none, or 1,000 founder bounties sized at $20 at listing, paid from the
+  team's launch buy (R9.4a), never from the 33%
+- Unbrowse never sells or spends its team, treasury and reserve lines (Lewis, 5 Nov 2026: "we dont sell at all. 33%
+  supply always"), so selling, treasury bounties and vesting are not levers; `counterfactual` shows what selling 5% a
+  month would have done
 - buyback (Unbrowse): none, or half the platform fee buys UNB to hold
 - pool depth (Unbrowse's own LP, pool.own_lp OPEN): 3% or 6% of the public allocation's value
 
@@ -28,20 +29,17 @@ SECURITY = {"s93 as adopted": ("s93", None, False), "pro rata + lapse": ("pro_ra
 SEEDING = {"none": {"accel.seed_sites": 0},
            "founder 1,000 at $20": {"accel.seed_sites": 1_000, "system.seed_bounty_usd_site": 20,
                                     "system.bounty_mode": "claimed"},
-           "treasury 300/month at $20": {"accel.seed_sites": 0, "system.treasury_bounty_sites_month": 300,
-                                         "system.bounty_mode": "claimed"},
-           "both": {"accel.seed_sites": 1_000, "system.seed_bounty_usd_site": 20,
-                    "system.treasury_bounty_sites_month": 300, "system.bounty_mode": "claimed"}}
+           }
 LEVERS = {
     "security": list(SECURITY),
     "auto_stake": ["off", "optin", "default"],
     "seeding": list(SEEDING),
-    "insider_sell": [0.05, 0.01, 0.0],
-    "vest": [0, 24],
+    "insider_sell": [0.0],
+    "vest": [0],
     "buyback": [0.0, 0.5],
     "depth": [0.03, 0.06],
 }
-DEFAULT = {"security": "s93 as adopted", "auto_stake": "off", "seeding": "none", "insider_sell": 0.05, "vest": 0,
+DEFAULT = {"security": "s93 as adopted", "auto_stake": "off", "seeding": "none", "insider_sell": 0.0, "vest": 0,
            "buyback": 0.0, "depth": 0.03}
 
 

@@ -152,6 +152,17 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1
         if claimed_mode:
             seed_open = post / unb_site
     vest = P["system.insider_vest_months"]
+    budget_b, spent_b = P["system.bounty_budget_share"] * total, 0.0    # Unbrowse's bounty budget (the team line)
+    # the FDRY airdrop (unbrowse-ai/unbrowse-claim, FdryAirdrop): 20% at launch, 80% over 12 monthly steps each 1.5x the
+    # last; a wallet holding less than it was sent forfeits its unclaimed vesting to the burn address
+    ad_total = 0.0 if "airdrop" in cuts else min(float_unb, P["system.airdrop_share"] * total)
+    float_unb -= ad_total
+    steps, ratio, tge = int(P["system.airdrop_steps"]), P["system.airdrop_step_ratio"], P["system.airdrop_tge"]
+    wsum = sum(ratio ** i for i in range(steps))
+    vested = lambda m: 1.0 if m >= steps else sum(ratio ** i for i in range(max(0, m))) / wsum
+    ad_alive = 1.0                                           # share of the allocation in wallets that haven't sold
+    ad_contract, ad_held, ad_queue = ad_total, 0.0, 0.0     # unclaimed in the contract, claimed and held, being sold
+    ad_burned, ad_staked = 0.0, 0.0                          # ad_staked: moved into route stakes (counted in staked)
 
     def unlocked(t):
         """R9.12 locks (vest = 0), or the same lines vesting linearly over `vest` months after each lock."""
@@ -217,12 +228,50 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1
             pending = None
         # Unbrowse posts bounties from unlocked team and treasury UNB, sized in dollars at today's price (R1.8, R8.12)
         nt = P["system.treasury_bounty_sites_month"]
-        if claimed_mode and nt > 0 and held_unlocked > 0 and "seed_bounty" not in cuts:
+        room_b = budget_b - spent_b
+        if claimed_mode and nt > 0 and held_unlocked > 0 and room_b > 0 and "seed_bounty" not in cuts:
             per = P["system.bounty_usd_site"] / (bshare * amm.price)
-            x = min(held_unlocked, nt * per)
+            x = min(held_unlocked, nt * per, P["system.bounty_budget_pace"] * room_b)
+            spent_b += x
             held_unlocked -= x
             bounty_locked += x
             seed_open += x / per
+        # the airdrop's month: holders claim what has unlocked, a share of wallets sell (keeping what they claimed,
+        # forfeiting the rest to the burn address); the hold rule deters selling while much is still unvested
+        if ad_total > 0:
+            kc = tge + (1 - tge) * vested(t)                    # share of an allocation claimable by now
+            want = ad_alive * kc * ad_total - ad_held
+            if want > 0:
+                x = min(want, ad_contract)
+                ad_contract -= x
+                ad_held += x
+                # if staking on routes counted as holding, a share of each claim is staked as verifier stake
+                st_share = P["system.airdrop_stake_share"]
+                vt = sum(c.get("vc", 0.0) for c in cohorts)
+                if st_share > 0 and vt > 0:
+                    y = x * st_share
+                    ad_held -= y
+                    ad_staked += y
+                    for c in cohorts:
+                        if c.get("vc", 0.0) > 0:
+                            z = y * c["vc"] / vt
+                            c["Wv"] += weight_new(c, z, False)
+                            c["Sv"] += z
+                            c["bids"] += z
+            h = P["system.airdrop_sell_month"] * (1.0 if t >= steps else kc ** P["system.airdrop_deterrence"])
+            if t > 0 and ad_alive > 0 and h > 0:
+                share = min(1.0, h)
+                sold_w = ad_alive * share
+                ad_alive -= sold_w
+                move = ad_held * share
+                ad_held -= move
+                ad_queue += move
+                if t < steps:                                  # unclaimed vesting of the sellers burns
+                    fo = sold_w * (1 - kc) * ad_total
+                    fo = min(fo, ad_contract)
+                    ad_contract -= fo
+                    ad_burned += fo
+                    burned += fo
         m_maint = min(1.0, (founder_routes + C * g("maintain_per_contributor")) / routes)
         qual = g("quality") * (0.5 + 0.5 * m_maint)
         calls = (A + F) * g("calls_full") * ff
@@ -372,6 +421,11 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1
                 x = sell_room(held_unlocked * P["economy.insider_sell_month"] / 30)
                 held_unlocked -= x
                 acc["sell_usd"] += amm.sell(x)
+            # airdrop sellers sell over the month
+            if ad_queue > 0:
+                x = sell_room(ad_queue / max(1, 30 - day))
+                ad_queue -= x
+                acc["sell_usd"] += amm.sell(x)
             # FOMO and panic (psych)
             if "fomo" not in cuts and rw > 0 and _psy(P, "psych.fomo_buy") > 0:
                 usd = buy_room(P["psych.fomo_buy"] * math.tanh(rw) * amm.usdc)
@@ -464,9 +518,9 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1
             claimed_cum += claimed
         # snapshot
         staked = sum(c["Sb"] + c["Sv"] + c["Sp"] + c["Si"] for c in cohorts)
-        liquid = amm.unb + float_unb + spec_unb + held_unlocked
+        liquid = amm.unb + float_unb + spec_unb + held_unlocked + ad_held + ad_queue
         pend = pending[0] if pending is not None else 0.0     # claimed this month, released on next month's cohorts
-        locked = staked + sum(cooling) + bounty_locked + pend
+        locked = staked + sum(cooling) + bounty_locked + pend + ad_contract
         out.append({"month": t + 1, "paid": paid_month, "coverage": D, "routes": routes, "agents": A + F,
                     "contributors": C, "price": amm.price, "staked": staked, "locked_share": locked / (locked + liquid),
                     "staked_usd_per_paid": staked * amm.price / max(paid_month, 1e-9), "felt": felt, "tau": tau or 0.0,
@@ -476,7 +530,10 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1
                     "verifier_stake": sum(c["Sv"] + c["Si"] for c in cohorts), "cohorts": len(cohorts),
                     "bounty_open": seed_open, "bounty_claimed": claimed_cum, "bounty_usd": bounty_usd,
                     "supply_check": amm.unb + float_unb + spec_unb + staked + sum(cooling) + bounty_locked + pend
-                    + held_unlocked + platform_unb + amm.tax_unb + (insiders - ins_unlocked) + reserve + burned, "max_dd": max_dd,
+                    + held_unlocked + platform_unb + amm.tax_unb + (insiders - ins_unlocked) + reserve + burned
+                    + ad_contract + ad_held + ad_queue, "max_dd": max_dd,
+                    "airdrop_burned": ad_burned, "airdrop_held": ad_held, "airdrop_contract": ad_contract,
+                    "bounty_spent": spent_b,
                     **acc})
         C = C + new - gone
         routes = min(reach * rps, max(1.0, routes + shared + added - lost + claimed * rps))

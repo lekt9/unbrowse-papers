@@ -123,10 +123,13 @@ def v21(P):
                 f"{rat(lp, 'security_m48'):.2f}x and the price {rat(lp, 'price_m48'):.2f}x at month 48 "
                 f"({Td[RULES[3][0]]['price_m48'] / Td[RULES[0][0]]['price_m48']:.2f}x on today's telemetry), and a small "
                 f"§93 (2x, 100 USDC) on top keeps that ({rat(s2l, 'active_pool'):.2f}x, {rat(s2l, 'security_m48'):.2f}x) "
-                f"while builders gain {rat(s2l, 'builder'):.2f}x. Locked supply doesn't set the price: cutting insider selling lifts the "
-                f"price {100 * lk['insider_sell'][48]['price']:+.0f}% at month 48 while the locked share falls, and "
-                f"cutting top-ups raises the locked share while the price falls {100 * -lk['topup'][48]['price']:.0f}%. "
-                f"The price follows buying (withholding, top-ups, the burn) against selling (insiders, unstaked UNB)."),
+                f"while builders gain {rat(s2l, 'builder'):.2f}x. Locked supply doesn't set the price: cutting top-ups raises "
+                f"the locked share {100 * lk['topup'][48]['locked']:+.1f} points while the price falls "
+                f"{100 * -lk['topup'][48]['price']:.0f}%, and cutting withholding buys raises it "
+                f"{100 * lk['withhold_buy'][48]['locked']:+.1f} points while the price falls "
+                f"{100 * -lk['withhold_buy'][48]['price']:.0f}%. "
+                f"The price follows buying (withholding, top-ups, the burn) against selling (unstaked UNB, holders taking "
+                f"profit); Unbrowse sells none of its 33% (Lewis, 5 Nov 2026)."),
         verdict="breaks for §93 as adopted at network scale: it costs verifiers and security for a 1% gain in coverage; the lapse is what helps",
         metric=rat(s93, "verifier_pool"), table=t1 + "\n\nWhich links matter (each cut in turn, §93, accelerated, "
                                                     "behaviour on, coverage-to-retention 0.5):\n\n" + t2)
@@ -185,8 +188,8 @@ def v22(P):
     m = a[1]
     return Result(
         answer=(f"Yes, but late. The price falls before it rises: without seeding, the accelerated path's price is "
-                f"{a[0]['px12']:.2f}x the start at month 12 (team and treasury unlocks at months 3 and 6 sell into a thin "
-                f"pool) and {a[0]['px48']:.0f}x at month 48. A bounty in UNB loses most of its dollar value in exactly "
+                f"{a[0]['px12']:.2f}x the start at month 12 (holders mark it to the small buybacks of early use, "
+                f"and FOMO and panic swing it) and {a[0]['px48']:.0f}x at month 48. A bounty in UNB loses most of its dollar value in exactly "
                 f"the months the S-curve needs sites indexed, then becomes worth far more than the work once use has "
                 f"grown. With 10,000 sites at 10,000 UNB each, half are claimed by month {m['live_half']} at the live "
                 f"price against month {m['fixed_half']} if the bounty held its dollar value, and paid use at month 24 is "
@@ -195,18 +198,17 @@ def v22(P):
                 f"({', '.join(f'{r['live_24']:.2f}x' for r in td)} at month 24). The rising price comes from paid use, "
                 f"which comes after coverage, so it can't start the loop. To make bounties work early, size them in "
                 f"dollars (post enough UNB for the builder's part to beat the work at the price when posted) and fund "
-                f"few sites well, and protect the year-one price: insider selling is the largest price link in V21. "
+                f"few sites well, from UNB outside Unbrowse's 33% (it sells none and spends none: Lewis, 5 Nov 2026). "
                 f"The drafted plan (about 1,170 UNB a site) pays the builder $0.47 at the start price, below any "
                 f"plausible cost of indexing a hard site."),
-        verdict="depends on the year-one price: a UNB bounty loses value while insider unlocks sell, so sites wait",
+        verdict="depends on the year-one price: a UNB bounty loses value while the price is below the start, so sites wait",
         metric=(m["live_half"] or 99) - (m["fixed_half"] or 99), table=t)
 
 
-BEST = {"security": "pro rata + lapse", "auto_stake": "default", "seeding": "both", "insider_sell": 0.0, "vest": 24,
-        "buyback": 0.5, "depth": 0.03}
-LEVER_NAMES = {"security": "pool rule", "auto_stake": "auto-staking", "seeding": "seeding", "insider_sell":
-               "Unbrowse selling unlocked UNB", "vest": "vesting (token decision)", "buyback": "platform-fee buyback",
-               "depth": "pool depth"}
+BEST = {"security": "pro rata + lapse", "auto_stake": "default", "seeding": "founder 1,000 at $20", "insider_sell": 0.0,
+        "vest": 0, "buyback": 0.5, "depth": 0.03}
+LEVER_NAMES = {"security": "pool rule", "auto_stake": "auto-staking", "seeding": "seeding", "buyback":
+               "platform-fee buyback", "depth": "pool depth"}
 
 
 def _opt_eval(P):
@@ -217,20 +219,18 @@ def _opt_eval(P):
     A = P.with_(SY.ACCEL)
     calm = A.with_({"psych.daily_vol": 0.0})
     res = {"default_calm": O.evaluate(calm, O.DEFAULT), "default_noisy": O.evaluate(A, O.DEFAULT, seeds=(1, 2, 3)),
-           "ref": O.reference(calm)}
+           "sold_calm": O.evaluate(calm, dict(O.DEFAULT, insider_sell=0.05)), "ref": O.reference(calm)}
     res["best_calm"], res["attr_calm"] = O.attribution(calm, BEST, seeds=(1,))
     res["best_noisy"] = O.evaluate(A, BEST, seeds=(1, 2, 3))
     res["best_today"] = O.evaluate(P.with_({"psych.daily_vol": 0.0}), BEST)
     res["default_today"] = O.evaluate(P.with_({"psych.daily_vol": 0.0}), O.DEFAULT)
-    # where the remaining drawdown comes from: cut one link at a time on the recommended setting, no noise
     rule, kk, lapse = O.SECURITY[BEST["security"]]
-    Qb = calm.with_(O.overrides(BEST)).with_({"psych.mode": "on"})
-    Qt = P.with_({"psych.daily_vol": 0.0}).with_(O.overrides(BEST)).with_({"psych.mode": "on"})
     res["sources"] = []
     for name, cut in (("nothing cut", ()), ("valuation anchor", ("anchor",)), ("FOMO and panic", ("fomo",)),
                       ("top-ups", ("topup",)), ("withholding buys", ("withhold_buy",))):
         row = {"cut": name}
-        for tag, Q in (("accel", Qb), ("today", Qt)):
+        for tag, base in (("accel", calm), ("today", P.with_({"psych.daily_vol": 0.0}))):
+            Q = base.with_(O.overrides(BEST)).with_({"psych.mode": "on"})
             path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else _K, cuts=cut)
             px = [p["price"] for p in path]
             row[tag] = (min(px) / P["economy.price0_usd"], path[-1]["max_dd"], px[47] / P["economy.price0_usd"])
@@ -240,39 +240,36 @@ def _opt_eval(P):
 
 
 @question("V23", "economy", "Optimising for fast coverage, security and a steadily rising price",
-          "Over the levers people can pull (pool rule, auto-staking, seeding, Unbrowse's selling of unlocked UNB, "
-          "vesting, a platform-fee buyback, pool depth; calc/optimise.py), which setting grows coverage fastest while "
-          "staying secure, and which gives the steadiest rising price with the least drawdown? Where does the drawdown "
-          "that is left come from?",
-          KEYS + ["system.auto_stake", "system.treasury_bounty_sites_month", "system.bounty_usd_site",
-                  "system.insider_vest_months", "system.platform_buyback", "economy.liquidity_share",
-                  "economy.anchor_revert_month", "psych.daily_vol"],
+          "Unbrowse never sells or spends its 33% (Lewis, 5 Nov 2026). Over the levers left (pool rule, auto-staking, "
+          "seeding from the team's launch buy, a platform-fee buyback, pool depth; calc/optimise.py), which setting "
+          "grows coverage fastest while staying secure, and which gives the steadiest rising price with the least "
+          "drawdown? Where does the drawdown that is left come from?",
+          KEYS + ["system.auto_stake", "system.seed_bounty_usd_site", "system.platform_buyback",
+                  "economy.liquidity_share", "economy.anchor_revert_month", "psych.daily_vol"],
           "the recommended setting's largest drawdown, accelerated case without market noise, below 70%", "<= 0.70",
           margin=lambda P: 0.70 - _opt_eval(P)["best_calm"]["max_dd"], slow=True,
-          source=SRC + "; calc/optimise.py (search, pareto, attribution)",
-          assumptions=["the full search (calc/optimise.search: 3 x 3 x 4 x 3 x 2 x 2 x 2 = 864 settings, each product "
-                       "case, behaviour on, with and without market noise) chose the recommended row among secure "
-                       "settings on the coverage-drawdown front",
+          source=SRC + "; calc/optimise.py (search, pareto, attribution); Lewis, 5 Nov 2026 ('we dont sell at all. "
+                       "33% supply always')",
+          assumptions=["the search (calc/optimise.search, 72 settings a product case, behaviour on, with and without "
+                       "market noise) chose the recommended row among secure settings on the coverage-drawdown front",
                        "secure = stake value per paid dollar at month 48 and active verifiers' pool earnings at least "
                        "pro rata's with today's defaults",
                        "market noise is psych.daily_vol (7% a day, measured for small-cap tokens); 'calm' sets it to 0",
-                       "vesting changes R9.12 and is a token decision; this question reports and sets nothing"])
+                       "founder bounties come from the team's launch buy (R9.4a, up to 7%), not the 33%"])
 def v23(P):
     from .. import optimise as O
     r = _opt_eval(P)
-    d, b = r["default_calm"], r["best_calm"]
-    rows = [["today's defaults (§93 as adopted, Unbrowse sells 5% a month)", "1.00x", pct(d["max_dd"], 0),
-             f"{d['price_m12'] / P['economy.price0_usd']:.2f}x / {d['price_m48'] / P['economy.price0_usd']:.0f}x",
-             f"{d['security_m48']:.0f}", "no"],
-            ["recommended", f"{b['paid_m24'] / d['paid_m24']:.2f}x", pct(b["max_dd"], 0),
-             f"{b['price_m12'] / P['economy.price0_usd']:.2f}x / {b['price_m48'] / P['economy.price0_usd']:.0f}x",
-             f"{b['security_m48']:.0f}", "yes" if O.secure(b, r["ref"]) else "no"]]
+    d, b, sold = r["default_calm"], r["best_calm"], r["sold_calm"]
+    p0 = P["economy.price0_usd"]
+    line = lambda name, x: [name, f"{x['paid_m24'] / d['paid_m24']:.2f}x", pct(x["max_dd"], 0),
+                            f"{x['price_m12'] / p0:.2f}x / {x['price_m48'] / p0:.0f}x", f"{x['security_m48']:.0f}",
+                            "yes" if O.secure(x, r["ref"]) else "no"]
+    rows = [line("if Unbrowse sold 5% of unlocked UNB a month (ruled out)", sold),
+            line("today's settings (§93 as adopted, no selling)", d), line("recommended", b)]
     for a in r["attr_calm"]:
-        rows.append([f"recommended, but {LEVER_NAMES[a['lever']]} back to default ({O.DEFAULT[a['lever']]})",
-                     f"{a['paid_m24'][0] / d['paid_m24']:.2f}x", pct(a["max_dd"][0], 0),
-                     f"{a['price_m12'][0] / P['economy.price0_usd']:.2f}x / {a['price_m48'][0] / P['economy.price0_usd']:.0f}x",
-                     f"{a['security_m48'][0]:.0f}", "yes" if O.secure({k: v[0] for k, v in a.items() if isinstance(v, tuple)}, r["ref"]) else "no"])
-    t1 = table(["setting (accelerated, behaviour on, no market noise)", "paid use, month 24 vs defaults",
+        rows.append(line(f"recommended, but {LEVER_NAMES[a['lever']]} back to default ({O.DEFAULT[a['lever']]})",
+                         {k: v[0] for k, v in a.items() if isinstance(v, tuple)}))
+    t1 = table(["setting (accelerated, behaviour on, no market noise)", "paid use, month 24 vs today's settings",
                 "largest drawdown", "price vs start, month 12 / 48", "stake value per paid dollar, month 48",
                 "secure"], rows)
     t2 = table(["cut", "accelerated: trough / largest drawdown / month 48", "today's telemetry: trough / largest drawdown / month 48"],
@@ -281,26 +278,96 @@ def v23(P):
     src = {s["cut"]: s for s in r["sources"]}
     dn, bn = r["default_noisy"], r["best_noisy"]
     return Result(
-        answer=(f"Coverage is a product problem and the price follows it. The levers in this search add about "
-                f"{b['paid_m24'] / d['paid_m24'] - 1:.0%} to paid use at month 24; retention, default sharing, calls "
-                f"per agent and activated inflow each move it several times over (see V19 and the lever table in "
-                f"calc/ECONOMY.md §8). Security: only the rules with the §91 lapse pass the bar; §93 as adopted fails "
-                f"in every setting. The recommended setting: pro rata (or a small §93) with the lapse, nodes "
-                f"auto-staking by default, 1,000 founder bounties and 300 treasury bounties a month sized at $20, "
-                f"Unbrowse selling none of its unlocked UNB into the pool (spending it on bounties instead), 24-month "
-                f"vesting and half the platform fee buying UNB. Without market noise it cuts the largest drawdown "
-                f"from {pct(d['max_dd'], 0)} to {pct(b['max_dd'], 0)} and ends month 48 at "
-                f"{b['price_m48'] / P['economy.price0_usd']:.0f}x the start against "
-                f"{d['price_m48'] / P['economy.price0_usd']:.0f}x. The largest single lever is Unbrowse not selling "
-                f"into a $10k pool. What is left: a year-one trough at {src['nothing cut']['accel'][0]:.2f}x the start, "
-                f"from FOMO and panic (cutting them takes the drawdown to {pct(src['FOMO and panic']['accel'][1], 0)}) "
-                f"and holders marking the token to its buybacks before use has grown. Verifiers' top-ups and "
-                f"withholding hold the price up (cut top-ups: {pct(src['top-ups']['accel'][1], 0)} drawdown). With "
-                f"market noise at 7% a day, the largest drawdown is {pct(bn['max_dd'], 0)} recommended against "
-                f"{pct(dn['max_dd'], 0)} default: no lever removes a small-cap token's volatility. On today's "
-                f"telemetry no token lever helps (month 48 at {r['best_today']['price_m48'] / P['economy.price0_usd']:.2f}x "
-                f"the start recommended, {r['default_today']['price_m48'] / P['economy.price0_usd']:.2f}x default): "
-                f"holders sell toward a few thousand dollars of buyback value, and bounty stake on routes nobody pays "
-                f"for is unstaked and sold. A steadily rising price needs paid use to grow into the launch valuation."),
-        verdict="depends on adoption: the levers cut the drawdown when use grows, and none saves the price when it doesn't",
+        answer=(f"Not selling the 33% is the largest price decision, and it is made: against selling 5% of unlocked UNB "
+                f"a month, it cuts the largest drawdown from {pct(sold['max_dd'], 0)} to {pct(d['max_dd'], 0)} and "
+                f"lifts month 48 from {sold['price_m48'] / p0:.0f}x to {d['price_m48'] / p0:.0f}x the start. Coverage "
+                f"is a product problem: the levers here add about {b['paid_m24'] / d['paid_m24'] - 1:.0%} to paid use at "
+                f"month 24, while retention, default sharing, calls per agent and activated inflow each move it several "
+                f"times over. Security needs the §91 lapse: §93 as adopted fails in every setting. The recommended "
+                f"setting is pro rata (or a small §93) with the lapse, nodes auto-staking by default, 1,000 founder "
+                f"bounties sized at $20 from the team's launch buy, and half the platform fee buying UNB. Without "
+                f"market noise it takes the largest drawdown to {pct(b['max_dd'], 0)} and month 48 to "
+                f"{b['price_m48'] / p0:.0f}x the start. What is left is a year-one trough at "
+                f"{src['nothing cut']['accel'][0]:.2f}x the start: FOMO and panic (without them the drawdown is "
+                f"{pct(src['FOMO and panic']['accel'][1], 0)}) and holders marking the token to its buybacks before use "
+                f"has grown. Verifiers' top-ups and withholding hold the price up (cut top-ups: "
+                f"{pct(src['top-ups']['accel'][1], 0)} drawdown). With market noise at 7% a day the largest drawdown is "
+                f"{pct(bn['max_dd'], 0)} recommended against {pct(dn['max_dd'], 0)}: no lever removes a small-cap "
+                f"token's volatility. On today's telemetry no lever helps (month 48 at "
+                f"{r['best_today']['price_m48'] / p0:.2f}x the start recommended, "
+                f"{r['default_today']['price_m48'] / p0:.2f}x today's settings): holders sell toward a few thousand "
+                f"dollars of buyback value. A steadily rising price needs paid use to grow into the launch valuation."),
+        verdict="depends on adoption: with no selling and these levers the drawdown falls when use grows, and nothing saves the price when it doesn't",
         metric=b["max_dd"], table=t1 + "\n\nWhere the recommended setting's drawdown comes from (no market noise):\n\n" + t2)
+
+
+V24_ROWS = [("no airdrop, no bounty budget", {}, ("airdrop",)),
+            ("FDRY airdrop as built (a stake counts as a sale)", {}, ()),
+            ("airdrop, holders may stake 35% and it counts as held", {"system.airdrop_stake_share": 0.35}, ()),
+            ("airdrop + the 8% posted as fast as $20 bounties allow", {"system.treasury_bounty_sites_month": 500}, ()),
+            ("airdrop + the 8% paced at 5% of what's left a month", {"system.treasury_bounty_sites_month": 500,
+                                                                       "system.bounty_budget_pace": 0.05}, ()),
+            ("both fixes: stake counts as held, bounties paced", {"system.airdrop_stake_share": 0.35,
+                                                                  "system.treasury_bounty_sites_month": 500,
+                                                                  "system.bounty_budget_pace": 0.05}, ())]
+
+
+def _v24_eval(P):
+    from .. import optimise as O
+    key = ("v24", id(P))
+    if key in _CACHE:
+        return _CACHE[key]
+    base = P.with_(SY.ACCEL).with_(O.overrides(dict(BEST, seeding="none"))).with_(
+        {"psych.mode": "on", "psych.daily_vol": 0.0, "system.bounty_mode": "claimed"})
+    rows = []
+    for label, o, cuts in V24_ROWS:
+        path = SY.run(base.with_(o), "pro_rata", lapse=True, cuts=cuts)
+        px = [p["price"] / P["economy.price0_usd"] for p in path]
+        rows.append({"label": label, "px": px, "dd": path[-1]["max_dd"], "paid48": path[47]["paid"],
+                     "sec48": path[47]["staked_usd_per_paid"], "sites": path[-1]["bounty_claimed"],
+                     "spent": path[-1]["bounty_spent"], "burned": path[-1]["airdrop_burned"]})
+    _CACHE[key] = rows
+    return rows
+
+
+@question("V24", "economy", "The FDRY airdrop and the 8% bounty budget",
+          "Unbrowse holds 25% of supply, spends 8% on bounties, and 7% goes to FDRY holders (unbrowse-ai/unbrowse-claim: "
+          "20% at launch, 80% over 12 monthly steps each 1.5x the last, a seller's unclaimed vesting burned). What do "
+          "the airdrop's schedule and the bounty budget's pace do to the price path, coverage and security?",
+          KEYS + ["system.airdrop_share", "system.airdrop_sell_month", "system.airdrop_deterrence",
+                  "system.airdrop_stake_share", "system.bounty_budget_share", "system.bounty_budget_pace",
+                  "system.bounty_usd_site"],
+          "bountied sites claimed by month 48 with the budget paced at 5% a month, over sites claimed posting as fast "
+          "as possible, less 2", ">= 0",
+          margin=lambda P: _v24_eval(P)[4]["sites"] / max(_v24_eval(P)[3]["sites"], 1) - 2, slow=True,
+          source=SRC + "; unbrowse-ai/unbrowse-claim (README, contracts/src/FdryAirdrop.sol: hold rule balanceOf < "
+                       "received); Lewis, 5 Nov 2026 ('25% supply held 8% to bounties. 7% supply airdrop to FDRY')",
+          assumptions=["accelerated product case, behaviour on, no market noise, the recommended pool and client "
+                       "settings of V23",
+                       "airdrop wallets sell at system.airdrop_sell_month once nothing is left to forfeit, and at that "
+                       "rate x (share claimable)^system.airdrop_deterrence before; a seller sells what it claimed and "
+                       "its unclaimed vesting burns",
+                       "the 8% is the team line, posted from month 3 as bounties sized at $20 of builder's part"])
+def v24(P):
+    rows = _v24_eval(P)
+    t = table(["setting", "price vs start, month 6 / 12 / 18 / 24 / 48", "largest drawdown", "paid use, month 48",
+               "stake value per paid dollar, month 48", "bountied sites claimed", "bounty UNB spent", "airdrop burned"],
+              [[r["label"], " / ".join(f"{r['px'][m]:.2f}" for m in (5, 11, 17, 23)) + f" / {r['px'][47]:.0f}",
+                pct(r["dd"], 0), f"${r['paid48']:,.0f}", f"{r['sec48']:.0f}", f"{r['sites']:,.0f}",
+                f"{r['spent'] / 1e6:.0f}M", f"{r['burned'] / 1e6:.1f}M"] for r in rows])
+    no, ad, st, fast, paced, both = rows
+    return Result(
+        answer=(f"The airdrop's 1.5x steps unlock about 57% of the 70M UNB in months 10 to 12, so the hold rule keeps "
+                f"holders in until month 12 and then frees them at once, at the end of the year-one trough: the price is "
+                f"{ad['px'][17]:.2f}x the start at month 18 with the airdrop against {no['px'][17]:.2f}x without, and "
+                f"{ad['px'][23]:.2f}x against {no['px'][23]:.2f}x at month 24; sellers' forfeits burn "
+                f"{ad['burned'] / 1e6:.0f}M UNB, which helps later. The hold rule counts a route stake as a sale "
+                f"(FdryAirdrop: balanceOf < received), so for a year the 427 holders can't stake their UNB behind checks; "
+                f"counting route stake as held, with 35% staked, lifts month 18 to {st['px'][17]:.2f}x. The 8% bounty "
+                f"budget posted as fast as $20 bounties allow is spent in the trough, when a $20 bounty costs the most "
+                f"UNB, and buys {fast['sites']:,.0f} claimed sites; paced at 5% of what's left a month it buys "
+                f"{paced['sites']:,.0f} for {paced['spent'] / 1e6:.0f}M UNB by month 48 and a shallower trough "
+                f"({pct(paced['dd'], 0)} largest drawdown against {pct(fast['dd'], 0)}). Bounties add little to paid "
+                f"use here ({paced['paid48'] / ad['paid48'] - 1:+.0%} at month 48), because agents drive coverage."),
+        verdict="holds with two fixes: count route stake as held in FdryAirdrop, and pace the bounty budget",
+        metric=paced["sites"] / max(fast["sites"], 1), table=t)

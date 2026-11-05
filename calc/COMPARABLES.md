@@ -67,7 +67,7 @@ The anchor is on but slow by default (`economy.anchor_revert_month` = 0.1). PUMP
 
 No measured liquidity/FDV ratio for small caps was found, so the 3% central is an inference. At the $1M FDV planning price, the pool's USDC side is then about $10k.
 
-## 7. Unlocks (`economy.insider_sell_month` = 5%, range 0–25%)
+## 7. Unlocks (`economy.insider_sell_month`: decided 0, Lewis, 5 Nov 2026; kept for what selling would do)
 
 | Value | Source |
 |---|---|
