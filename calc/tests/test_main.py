@@ -19,9 +19,9 @@ class Cli(unittest.TestCase):
         code, out, _ = run("list")
         self.assertEqual(code, 0)
         lines = out.splitlines()
-        self.assertEqual(len(lines), 86)
+        self.assertEqual(len(lines), 92)
         self.assertTrue(lines[0].startswith("M1    map"))
-        self.assertTrue(lines[-1].startswith("V19 "))
+        self.assertTrue(lines[-1].startswith("V25 "))
 
     def test_params_prints_value_and_source(self):
         code, out, _ = run("params")
