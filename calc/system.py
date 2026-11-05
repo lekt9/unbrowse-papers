@@ -29,6 +29,7 @@ Rules: 'pro_rata' (R6.26 before §93), 's93' (spec §93 as adopted, protocol/par
 uniform-price auction per route for system.auction_q_usd of new weight, at most system.auction_cap weight per UNB).
 """
 import math
+import random
 
 from .economy import Amm, K, burn_batch, depth_usd, insider_unlocked
 from .headline import SPLITS, route_rebuild, zipf_mass, zipf_rank
@@ -67,9 +68,10 @@ def _psy(P, key):
     return P[key] if P["psych.mode"] == "on" else 0.0
 
 
-def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
-    """Run the coupled model. Returns a list of monthly snapshots."""
+def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None, seed=1):
+    """Run the coupled model. Returns a list of monthly snapshots. seed drives market noise (psych.mode = on)."""
     cuts = set(cuts)
+    rng = random.Random(seed)
     T = int(months or P["accel.months"])
     # ---------------------------------------------------------------- coverage side (accelerate.path)
     g = lambda key: P["flywheel." + key]
@@ -141,10 +143,29 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
     if seed_now > 0:
         new_cohorts(E0, E, 0, seeded=True)
     covered_hi = E
+    unb_site = (P["system.seed_bounty_usd_site"] / (bshare * price0) if P["system.seed_bounty_usd_site"] > 0
+                else P["system.seed_bounty_unb_site"])
     if seed > 0 and "seed_bounty" not in cuts:
-        post = min(float_unb, seed * P["system.seed_bounty_unb_site"])
+        post = min(float_unb, seed * unb_site)
         float_unb -= post
         bounty_locked += post
+        if claimed_mode:
+            seed_open = post / unb_site
+    vest = P["system.insider_vest_months"]
+
+    def unlocked(t):
+        """R9.12 locks (vest = 0), or the same lines vesting linearly over `vest` months after each lock."""
+        if vest <= 0:
+            return insider_unlocked(t, k)
+        u = 0.0
+        for share, lock in ((k["allocation.team"] + k["allocation.treasury_1"], k["vesting.lock_short"]),
+                            (k["allocation.treasury_2"], k["vesting.lock_long"])):
+            if t >= lock:
+                u += share * min(1.0, (t - lock + 1) / vest)
+        return u
+    auto = {"off": 0.0, "optin": P["psych.optin_share"], "default": P["psych.default_share"]}[P["system.auto_stake"]]
+    auto_stock = 0.0
+    peak, max_dd = price0, 0.0
     seeded_sites = sum(c["hi"] - c["lo"] for c in cohorts if c["seeded"])
     claimed_cum, pending = 0.0, None                         # bounties claimed so far; release waiting for its cohorts
 
@@ -194,6 +215,14 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                 burned += rel * k["bounty.burn"]; platform_unb += rel * k["bounty.platform"]
                 float_unb += rel * (1 - k["bounty.burn"] - k["bounty.platform"])
             pending = None
+        # Unbrowse posts bounties from unlocked team and treasury UNB, sized in dollars at today's price (R1.8, R8.12)
+        nt = P["system.treasury_bounty_sites_month"]
+        if claimed_mode and nt > 0 and held_unlocked > 0 and "seed_bounty" not in cuts:
+            per = P["system.bounty_usd_site"] / (bshare * amm.price)
+            x = min(held_unlocked, nt * per)
+            held_unlocked -= x
+            bounty_locked += x
+            seed_open += x / per
         m_maint = min(1.0, (founder_routes + C * g("maintain_per_contributor")) / routes)
         qual = g("quality") * (0.5 + 0.5 * m_maint)
         calls = (A + F) * g("calls_full") * ff
@@ -211,9 +240,11 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                 hi = min(c["hi"], E)
                 if hi <= c["lo"]:
                     c["bids"] = 0.0
+                    c["vc"] = 0.0
                     continue
                 share = (c["mass"] * (hi - c["lo"]) / (c["hi"] - c["lo"])) / mass_cov
                 Vc = V * share
+                c["vc"] = Vc
                 n_routes = (hi - c["lo"]) * rps
                 cc = Vc * fc
                 W = c["Wb"] + c["Wv"] + c["Wp"] + (0.0 if lapse else c["Wi"])
@@ -302,6 +333,26 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                     c["Wv"] += weight_new(c, x, False)
                     c["Sv"] += x
                     c["bids"] += x
+            # defaults: nodes that keep auto-staking on stake a budget on the routes they use (R6.35, calc/PSYCH.md §6)
+            if auto > 0 and "auto_stake" not in cuts:
+                target = auto * V * 30 / P["psych.spend_per_payer_month"] * P["psych.node_budget_usd"]
+                usd = buy_room(max(0.0, target - auto_stock) / 30)
+                vt = sum(c.get("vc", 0.0) for c in cohorts)
+                if usd > 0 and vt > 0:
+                    got = amm.buy(usd)
+                    auto_stock += usd
+                    acc["buy_usd"] += usd
+                    for c in cohorts:
+                        if c.get("vc", 0.0) > 0:
+                            x = got * c["vc"] / vt
+                            c["Wv"] += weight_new(c, x, False)
+                            c["Sv"] += x
+                            c["bids"] += x
+            # Unbrowse buys UNB with a share of its platform fee and holds it (a company choice, not a protocol rule)
+            bb = P["system.platform_buyback"] * V * fq
+            if bb > 0:
+                platform_unb += amm.buy(buy_room(bb))
+                acc["buy_usd"] += bb
             # seeded bounties release: the builder's part is earned stake, the poster's weighs its UNB (R8.10)
             if bounty_locked > 0 and not claimed_mode:
                 rel = bounty_locked * P["economy.bounty_release_month"] / 30
@@ -314,7 +365,7 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
             float_unb += done - sold
             acc["sell_usd"] += amm.sell(sold)
             # insiders: unlocked by locks, sold at a monthly rate (R9.12)
-            unlocked_total = insider_unlocked(t, k) * total
+            unlocked_total = unlocked(t) * total
             held_unlocked += unlocked_total - ins_unlocked
             ins_unlocked = unlocked_total
             if "insider_sell" not in cuts:
@@ -336,8 +387,20 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                 y = sell_room(min(float_unb, float_unb * _psy(P, "psych.capitulation") * math.tanh(-rw) / 30))
                 float_unb -= y
                 acc["sell_usd"] += amm.sell(x + y)
+            # market noise: the token moves with the rest of the market (psych)
+            sig = _psy(P, "psych.daily_vol")
+            if "noise" not in cuts and sig > 0:
+                z = rng.gauss(0.0, 1.0)
+                if z > 0:
+                    float_unb += amm.buy(amm.usdc * sig / 2 * z)
+                elif float_unb > 0:
+                    x = min(float_unb, amm.unb * sig / 2 * -z)
+                    float_unb -= x
+                    amm.sell(x)
             # price history, float selling into a rise, the buyback anchor
             px_hist.append(amm.price)
+            peak = max(peak, amm.price)
+            max_dd = max(max_dd, 1 - amm.price / peak)
             if len(px_hist) > 30:
                 r30 = math.log(px_hist[-1] / px_hist[-31])
                 rise = px_hist[-1] / px_hist[-31] - 1
@@ -391,7 +454,7 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
         claimed, bounty_usd = 0.0, 0.0
         if seed_open > 0:
             px = price0 if "price_to_bounty" in cuts else amm.price
-            bounty_usd = P["system.seed_bounty_unb_site"] * bshare * px * (1 - _psy(P, "psych.withheld_discount"))
+            bounty_usd = bounty_locked / seed_open * bshare * px * (1 - _psy(P, "psych.withheld_discount"))
             xb = (bounty_usd / P["system.bounty_cost_usd"]) ** g("elasticity")
             claimed = seed_open * P["system.bounty_claim_month"] * xb / (1 + xb)
             rel = bounty_locked * claimed / seed_open
@@ -413,7 +476,7 @@ def run(P, rule="s93", months=None, cuts=(), lapse=False, k=K, keep=None):
                     "verifier_stake": sum(c["Sv"] + c["Si"] for c in cohorts), "cohorts": len(cohorts),
                     "bounty_open": seed_open, "bounty_claimed": claimed_cum, "bounty_usd": bounty_usd,
                     "supply_check": amm.unb + float_unb + spec_unb + staked + sum(cooling) + bounty_locked + pend
-                    + held_unlocked + platform_unb + amm.tax_unb + (insiders - ins_unlocked) + reserve + burned,
+                    + held_unlocked + platform_unb + amm.tax_unb + (insiders - ins_unlocked) + reserve + burned, "max_dd": max_dd,
                     **acc})
         C = C + new - gone
         routes = min(reach * rps, max(1.0, routes + shared + added - lost + claimed * rps))
@@ -444,7 +507,17 @@ def summary(path):
             "security_m24": at(24)["staked_usd_per_paid"], "security_m48": at(48)["staked_usd_per_paid"],
             "verifier_pool": sum(p["verifier_pool_usd"] for p in path),
             "active_pool": sum(p["verifier_pool_usd"] - p["idle_pool_usd"] for p in path), "idle_m48": at(48)["idle_share"],
-            "contributors_m48": at(48)["contributors"], "routes_m48": at(48)["routes"]}
+            "contributors_m48": at(48)["contributors"], "routes_m48": at(48)["routes"],
+            "max_dd": path[-1]["max_dd"], "vol": _vol([p["price"] for p in path]),
+            "growth_12_48": (at(48)["price"] / at(12)["price"]) ** (1 / 3) - 1}
+
+
+def _vol(px):
+    r = [math.log(b / a) for a, b in zip(px, px[1:]) if a > 0 and b > 0]
+    if len(r) < 2:
+        return 0.0
+    m = sum(r) / len(r)
+    return math.sqrt(sum((x - m) ** 2 for x in r) / (len(r) - 1))
 
 
 def loops(P, rule="s93", at=(24, 48)):

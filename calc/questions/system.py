@@ -200,3 +200,107 @@ def v22(P):
                 f"plausible cost of indexing a hard site."),
         verdict="depends on the year-one price: a UNB bounty loses value while insider unlocks sell, so sites wait",
         metric=(m["live_half"] or 99) - (m["fixed_half"] or 99), table=t)
+
+
+BEST = {"security": "pro rata + lapse", "auto_stake": "default", "seeding": "both", "insider_sell": 0.0, "vest": 24,
+        "buyback": 0.5, "depth": 0.03}
+LEVER_NAMES = {"security": "pool rule", "auto_stake": "auto-staking", "seeding": "seeding", "insider_sell":
+               "Unbrowse selling unlocked UNB", "vest": "vesting (token decision)", "buyback": "platform-fee buyback",
+               "depth": "pool depth"}
+
+
+def _opt_eval(P):
+    from .. import optimise as O
+    key = ("opt", id(P))
+    if key in _CACHE:
+        return _CACHE[key]
+    A = P.with_(SY.ACCEL)
+    calm = A.with_({"psych.daily_vol": 0.0})
+    res = {"default_calm": O.evaluate(calm, O.DEFAULT), "default_noisy": O.evaluate(A, O.DEFAULT, seeds=(1, 2, 3)),
+           "ref": O.reference(calm)}
+    res["best_calm"], res["attr_calm"] = O.attribution(calm, BEST, seeds=(1,))
+    res["best_noisy"] = O.evaluate(A, BEST, seeds=(1, 2, 3))
+    res["best_today"] = O.evaluate(P.with_({"psych.daily_vol": 0.0}), BEST)
+    res["default_today"] = O.evaluate(P.with_({"psych.daily_vol": 0.0}), O.DEFAULT)
+    # where the remaining drawdown comes from: cut one link at a time on the recommended setting, no noise
+    rule, kk, lapse = O.SECURITY[BEST["security"]]
+    Qb = calm.with_(O.overrides(BEST)).with_({"psych.mode": "on"})
+    Qt = P.with_({"psych.daily_vol": 0.0}).with_(O.overrides(BEST)).with_({"psych.mode": "on"})
+    res["sources"] = []
+    for name, cut in (("nothing cut", ()), ("valuation anchor", ("anchor",)), ("FOMO and panic", ("fomo",)),
+                      ("top-ups", ("topup",)), ("withholding buys", ("withhold_buy",))):
+        row = {"cut": name}
+        for tag, Q in (("accel", Qb), ("today", Qt)):
+            path = SY.run(Q, rule, lapse=lapse, k=_k(*kk) if kk else _K, cuts=cut)
+            px = [p["price"] for p in path]
+            row[tag] = (min(px) / P["economy.price0_usd"], path[-1]["max_dd"], px[47] / P["economy.price0_usd"])
+        res["sources"].append(row)
+    _CACHE[key] = res
+    return res
+
+
+@question("V23", "economy", "Optimising for fast coverage, security and a steadily rising price",
+          "Over the levers people can pull (pool rule, auto-staking, seeding, Unbrowse's selling of unlocked UNB, "
+          "vesting, a platform-fee buyback, pool depth; calc/optimise.py), which setting grows coverage fastest while "
+          "staying secure, and which gives the steadiest rising price with the least drawdown? Where does the drawdown "
+          "that is left come from?",
+          KEYS + ["system.auto_stake", "system.treasury_bounty_sites_month", "system.bounty_usd_site",
+                  "system.insider_vest_months", "system.platform_buyback", "economy.liquidity_share",
+                  "economy.anchor_revert_month", "psych.daily_vol"],
+          "the recommended setting's largest drawdown, accelerated case without market noise, below 70%", "<= 0.70",
+          margin=lambda P: 0.70 - _opt_eval(P)["best_calm"]["max_dd"], slow=True,
+          source=SRC + "; calc/optimise.py (search, pareto, attribution)",
+          assumptions=["the full search (calc/optimise.search: 3 x 3 x 4 x 3 x 2 x 2 x 2 = 864 settings, each product "
+                       "case, behaviour on, with and without market noise) chose the recommended row among secure "
+                       "settings on the coverage-drawdown front",
+                       "secure = stake value per paid dollar at month 48 and active verifiers' pool earnings at least "
+                       "pro rata's with today's defaults",
+                       "market noise is psych.daily_vol (7% a day, measured for small-cap tokens); 'calm' sets it to 0",
+                       "vesting changes R9.12 and is a token decision; this question reports and sets nothing"])
+def v23(P):
+    from .. import optimise as O
+    r = _opt_eval(P)
+    d, b = r["default_calm"], r["best_calm"]
+    rows = [["today's defaults (§93 as adopted, Unbrowse sells 5% a month)", "1.00x", pct(d["max_dd"], 0),
+             f"{d['price_m12'] / P['economy.price0_usd']:.2f}x / {d['price_m48'] / P['economy.price0_usd']:.0f}x",
+             f"{d['security_m48']:.0f}", "no"],
+            ["recommended", f"{b['paid_m24'] / d['paid_m24']:.2f}x", pct(b["max_dd"], 0),
+             f"{b['price_m12'] / P['economy.price0_usd']:.2f}x / {b['price_m48'] / P['economy.price0_usd']:.0f}x",
+             f"{b['security_m48']:.0f}", "yes" if O.secure(b, r["ref"]) else "no"]]
+    for a in r["attr_calm"]:
+        rows.append([f"recommended, but {LEVER_NAMES[a['lever']]} back to default ({O.DEFAULT[a['lever']]})",
+                     f"{a['paid_m24'][0] / d['paid_m24']:.2f}x", pct(a["max_dd"][0], 0),
+                     f"{a['price_m12'][0] / P['economy.price0_usd']:.2f}x / {a['price_m48'][0] / P['economy.price0_usd']:.0f}x",
+                     f"{a['security_m48'][0]:.0f}", "yes" if O.secure({k: v[0] for k, v in a.items() if isinstance(v, tuple)}, r["ref"]) else "no"])
+    t1 = table(["setting (accelerated, behaviour on, no market noise)", "paid use, month 24 vs defaults",
+                "largest drawdown", "price vs start, month 12 / 48", "stake value per paid dollar, month 48",
+                "secure"], rows)
+    t2 = table(["cut", "accelerated: trough / largest drawdown / month 48", "today's telemetry: trough / largest drawdown / month 48"],
+               [[s["cut"], f"{s['accel'][0]:.2f}x / {pct(s['accel'][1], 0)} / {s['accel'][2]:.0f}x",
+                 f"{s['today'][0]:.3f}x / {pct(s['today'][1], 0)} / {s['today'][2]:.2f}x"] for s in r["sources"]])
+    src = {s["cut"]: s for s in r["sources"]}
+    dn, bn = r["default_noisy"], r["best_noisy"]
+    return Result(
+        answer=(f"Coverage is a product problem and the price follows it. The levers in this search add about "
+                f"{b['paid_m24'] / d['paid_m24'] - 1:.0%} to paid use at month 24; retention, default sharing, calls "
+                f"per agent and activated inflow each move it several times over (see V19 and the lever table in "
+                f"calc/ECONOMY.md §8). Security: only the rules with the §91 lapse pass the bar; §93 as adopted fails "
+                f"in every setting. The recommended setting: pro rata (or a small §93) with the lapse, nodes "
+                f"auto-staking by default, 1,000 founder bounties and 300 treasury bounties a month sized at $20, "
+                f"Unbrowse selling none of its unlocked UNB into the pool (spending it on bounties instead), 24-month "
+                f"vesting and half the platform fee buying UNB. Without market noise it cuts the largest drawdown "
+                f"from {pct(d['max_dd'], 0)} to {pct(b['max_dd'], 0)} and ends month 48 at "
+                f"{b['price_m48'] / P['economy.price0_usd']:.0f}x the start against "
+                f"{d['price_m48'] / P['economy.price0_usd']:.0f}x. The largest single lever is Unbrowse not selling "
+                f"into a $10k pool. What is left: a year-one trough at {src['nothing cut']['accel'][0]:.2f}x the start, "
+                f"from FOMO and panic (cutting them takes the drawdown to {pct(src['FOMO and panic']['accel'][1], 0)}) "
+                f"and holders marking the token to its buybacks before use has grown. Verifiers' top-ups and "
+                f"withholding hold the price up (cut top-ups: {pct(src['top-ups']['accel'][1], 0)} drawdown). With "
+                f"market noise at 7% a day, the largest drawdown is {pct(bn['max_dd'], 0)} recommended against "
+                f"{pct(dn['max_dd'], 0)} default: no lever removes a small-cap token's volatility. On today's "
+                f"telemetry no token lever helps (month 48 at {r['best_today']['price_m48'] / P['economy.price0_usd']:.2f}x "
+                f"the start recommended, {r['default_today']['price_m48'] / P['economy.price0_usd']:.2f}x default): "
+                f"holders sell toward a few thousand dollars of buyback value, and bounty stake on routes nobody pays "
+                f"for is unstaked and sold. A steadily rising price needs paid use to grow into the launch valuation."),
+        verdict="depends on adoption: the levers cut the drawdown when use grows, and none saves the price when it doesn't",
+        metric=b["max_dd"], table=t1 + "\n\nWhere the recommended setting's drawdown comes from (no market noise):\n\n" + t2)

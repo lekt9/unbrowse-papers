@@ -321,3 +321,52 @@ The rising price comes from paid use, which comes after coverage, so it can't st
 - protect the year-one price.
 
 The drafted seeding plan (about 1,170 UNB a site) pays the builder $0.47 at the start price.
+
+## 9. Optimising for fast coverage, security and a steady price (V23, `optimise.py`)
+
+`optimise.search` tries all 864 combinations of the levers people can pull, on the coupled model with behaviour on, for each product case:
+
+- the pool rule;
+- auto-staking: off, opt-in, or on by default;
+- seeding: founder bounties sized in dollars, and treasury bounties from unlocked UNB;
+- Unbrowse's selling of unlocked UNB;
+- vesting;
+- a platform-fee buyback;
+- pool depth.
+
+**Secure** means stake value per paid dollar and active verifiers' pool earnings both at least pro rata's with today's defaults.
+
+**Findings (accelerated case, no market noise):**
+
+| Setting | Paid use, month 24 | Largest drawdown | Price vs start, month 12 / 48 | Secure |
+|---|---|---|---|---|
+| Today's defaults | 1.00× | 91% | 0.20× / 63× | no |
+| Recommended | 1.25× | 55% | 0.60× / 367× | yes |
+
+**The recommended setting:**
+
+- pro rata with the §91 lapse, or a small §93 with the lapse;
+- nodes auto-stake by default;
+- 1,000 founder bounties at listing and 300 treasury bounties a month, sized at $20;
+- Unbrowse sells none of its unlocked UNB into the pool;
+- 24-month vesting (a token decision);
+- half the platform fee buys UNB.
+
+**What the search shows:**
+
+- **Coverage comes from the product.** The levers above add about 25% to paid use at month 24. Retention, default sharing, calls per agent and activated inflow each move it several times over:
+
+  | Lever, from today's telemetry | Paid use at month 24 |
+  |---|---|
+  | Churn 92% → 30% | 9.6× |
+  | Calls ×3 | 6.6× |
+  | Fleet of 1,000 agents | 5.9× |
+  | Inflow ×2 | 5.4× |
+  | Sharing 22% → 80% | 2.9× |
+
+- **Security needs the §91 lapse.** §93 as adopted fails in every setting.
+- **The largest single price lever is Unbrowse not selling into a $10k pool.** Selling 5% a month takes the month-48 price from 367× to 97×.
+- **The drawdown that is left** is a year-one trough at about 0.5× the start. FOMO and panic cause part of it: without them, the drawdown is 40%. The rest comes from holders marking the token to its buybacks before use has grown.
+- **What holds the price up:** verifiers' top-ups and withholding buys.
+- **Market noise:** at 7% a day, the largest drawdown stays at 87% under the recommended setting, against 95% by default. No lever removes a small-cap token's volatility.
+- **On today's telemetry no token lever helps.** Holders sell toward a few thousand dollars of buyback value. Bounty stake on routes nobody pays for is unstaked and sold, so dollar-sized treasury bounties should be capped, or tied to paid use growing.
