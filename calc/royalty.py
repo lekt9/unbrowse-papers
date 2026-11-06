@@ -92,6 +92,8 @@ def run(P, k=K, months=None):
     bounties = P["royalty.bounties"] == "on"
     sell_cap, vest, min_buys = gr("sell_cap"), gr("sell_vest_months"), gr("units_min_buys")
     fraud = P["royalty.fraud"]                                   # V27: off, s73, own, none
+    bond_tgt, w_hi = gr("bond_target_months"), gr("withhold_high")   # V28: bond to a multiple of the route's fees
+    buyback = gr("platform_buyback")                             # V28: share of the platform's take that buys and burns UNB
     gain_m, g_rate, g_reach = gr("cheat_gain_months"), gr("grief_month"), gr("grief_reach")
     cap_b, rep_s = k["fraud.backing_cap"], k["fraud.reporter_share"]
     vest_m, mark_m = k["claims.vest"] / 30, k["fraud.mark_epochs"] / 30
@@ -189,7 +191,7 @@ def run(P, k=K, months=None):
     inv_cost = inv_income = inv_lost = inv_back = lister_sales = launch_spent = 0.0
     bond_l = bond_h = 0.0                                        # bonded UNB owned by listers, and by unit holders
     ver_income = ver_cost = ver_back = ver_free = 0.0                       # verifiers: pool income, UNB bought and sold, USD
-    led = dict(sites=0.0, servers=0.0, platform=0.0, burn=0.0, poster=0.0)   # the rest of agents' spend, USD
+    led = dict(sites=0.0, servers=0.0, platform=0.0, burn=0.0, poster=0.0, buyback=0.0)   # the rest of agents' spend, USD
     budget = P["system.bounty_budget_share"] * total if bounties else 0.0    # Unbrowse's bounty UNB (the team line)
     bshare = k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"]
     bounty_spent = bounty_sites = open_unb = bounty_used = bounty_used_usd = 0.0
@@ -246,6 +248,7 @@ def run(P, k=K, months=None):
         rug_rate = sum(recent) / len(recent) if recent else 0.0
         loss_if_rug = var_share if protect else 1.0
         px = amm.price
+        plat0 = led["platform"]
         px_s = px if t == 0 else px_s + (px - px_s) / 6             # stakers size stake on a six-month average price
         acc = dict(purchases=0.0, paid=0.0, lister_cash=0.0, holder_cash=0.0, withheld=0.0, pool=0.0, surge=0.0,
                    wd_l=0.0, wd_h=0.0, ver_d=0.0, bond_back_l=0.0,
@@ -265,6 +268,10 @@ def run(P, k=K, months=None):
             acc["surge"] += b["fresh"] * n * (A + F) * b["p_month"] * fee * q
             cc = paid * fc
             us = min(1.0, b["units"] / b["cov"]) if b["cov"] > 0 else 0.0     # share of covered sites owned
+            wb = wsh                                              # this bin's withheld share
+            if wsh > 0 and bond_tgt > 0 and paid > 0 and max(0.0, b["bond"] - b["pb"]) * px < bond_tgt * paid / covered:
+                wb = w_hi                                         # V28: withhold more until the bond holds N months
+            b["wsh"] = wb
             hz = decay * (1 - m * (1 - mh * b["sold"])) * 12 + rug_rate * 12 * loss_if_rug
             b["cum"] += purchases / covered
             if b["wait"] > 0:
@@ -293,12 +300,12 @@ def run(P, k=K, months=None):
                 to_inv, to_post = hold * b["sold"], hold * post
                 lister = base - plat - to_inv - to_post + bond_pool
                 led["poster"] += to_post
-                inv_income += to_inv * (1 - wsh)
-                acc["holder_cash"] += to_inv * (1 - wsh)
-                acc["lister_cash"] += lister * (1 - wsh)
-                acc["wd_h"] += to_inv * wsh
-                acc["wd_l"] += lister * wsh
-                b["wd"] = (to_inv + lister) * wsh
+                inv_income += to_inv * (1 - wb)
+                acc["holder_cash"] += to_inv * (1 - wb)
+                acc["lister_cash"] += lister * (1 - wb)
+                acc["wd_h"] += to_inv * wb
+                acc["wd_l"] += lister * wb
+                b["wd"] = (to_inv + lister) * wb
                 acc["withheld"] += b["wd"]
                 # what all of a coin's holders' stream is worth to investors, per site, in UNB
                 per_site = ongoing * fee * q * fc * (1 - (1 - fe) * (1 if coin_pool else 0)) * holders_share * (1 - taken)
@@ -319,18 +326,18 @@ def run(P, k=K, months=None):
                     lost = with_units * b["variant"] * var_share
                     holders = (with_units - lost) * b["sold"]
                     lister = entry + bond_pool - holders
-                    inv_income += holders * (1 - wsh)                 # the bonded half is counted as UNB, below
-                    acc["holder_cash"] += holders * (1 - wsh)
-                    acc["wd_h"] += holders * wsh
-                    acc["wd_l"] += lister * wsh
-                    acc["lister_cash"] += lister * (1 - wsh)
-                    b["wd"] = (holders + lister) * wsh
+                    inv_income += holders * (1 - wb)                 # the bonded half is counted as UNB, below
+                    acc["holder_cash"] += holders * (1 - wb)
+                    acc["wd_h"] += holders * wb
+                    acc["wd_l"] += lister * wb
+                    acc["lister_cash"] += lister * (1 - wb)
+                    b["wd"] = (holders + lister) * wb
                     per_site = ongoing * fee * q * fc * (fe + (1 - fe) * sh if pool_on else 1.0)
                     b["fair"] = per_site * (1 - b["variant"] * var_share) * 12 * bond_mult / max(r_inv + hz - g_yr, 0.02)
                     acc["need"] += b["offer"] * n * b["fair"]
                 else:
-                    acc["lister_cash"] += (entry + bond_pool) * (1 - wsh)
-                    b["wd"] = (entry + bond_pool) * wsh
+                    acc["lister_cash"] += (entry + bond_pool) * (1 - wb)
+                    b["wd"] = (entry + bond_pool) * wb
                     acc["wd_l"] += b["wd"]
                 acc["withheld"] += b["wd"]
             if not coin or coin_pool:
@@ -363,6 +370,11 @@ def run(P, k=K, months=None):
         led["sites"] += acc["paid"] * fs
         led["servers"] += acc["paid"] * fh
         led["platform"] += acc["paid"] * fq
+        if buyback > 0:                                           # V28: the platform buys UNB with part of its take
+            x = (led["platform"] - plat0) * buyback
+            led["platform"] -= x
+            led["buyback"] += x
+            buffer += x
         led["burn"] += acc["paid"] * fb
         # ---- the market: investors' capital and callers' auto-buy
         fill = 0.0
@@ -654,7 +666,7 @@ def run(P, k=K, months=None):
                 share_c *= fe
             monthly = new_agents * b["p_life"] * fee * q * fc * share_c
             surge = (A + F) * b["p_month"] * fee * q * fc * share_c
-            keep = H * monthly * bond_mult
+            keep = H * monthly * (bond_mult if coin or bond_tgt <= 0 or wsh == 0 else 1 - w_hi * delta)
             gated = token and min_buys > 0 and (A + F) * b["p_month"] + H * new_agents * b["p_life"] < min_buys
             if token and not gated:
                 value = surge + keep * (1 - sell * fill_seen) + sell * fill_seen * b["fair_new"]
@@ -834,6 +846,30 @@ SCENARIOS = [
 ]
 
 
+def kpis(path, k=K):
+    """Spec §39.10's KPIs, and Lewis's value band (26 Oct 2026), on one run.
+
+    money: the first month of three running at $25k or more of paid use (agents are always far more than 25 payers);
+    security: the bond a cheater forfeits (its own and its holders', at the price) over a month of fees, the attack's
+    cost over its gain, at months 12, 24 and 60, and the month it stays at 1.5 or more from; issuance: paid use over the
+    dollars of UNB released to builders (bounties), median month; band: UNB's value (price x supply less burned) over a
+    year's paid use."""
+    total = k["supply.total"]
+    sec = [(x["lister_bond_usd"] + x["holder_bond_usd"]) / x["paid"] if x["paid"] > 0 else 0.0 for x in path]
+    o = {"money_month": next((i for i in range(len(path) - 2)
+                              if all(y["paid"] >= 25_000 for y in path[i:i + 3])), None),
+         "sec_cross": next((i for i in range(len(sec)) if all(v >= 1.5 for v in sec[i:])), None)}
+    for t in (11, 23, 59):
+        if t < len(path):
+            x = path[t]
+            o[f"sec{t + 1}"] = sec[t]
+            o[f"band{t + 1}"] = x["price"] * (total - x["burned"]) / (12 * x["paid"]) if x["paid"] > 0 else None
+    rel = [b["bounty_used_usd"] - a["bounty_used_usd"] for a, b in zip(path, path[1:])]
+    r = sorted(x["paid"] / d for x, d in zip(path[1:], rel) if d > 0)
+    o["issuance"] = r[len(r) // 2] if r else None
+    return o
+
+
 def summary(path, at=(23, 59)):
     """Month-24 and month-60 numbers of one run, and its totals."""
     o = {}
@@ -858,6 +894,7 @@ def summary(path, at=(23, 59)):
     o["bounty_sites"], o["bounty_spent"], o["poster"] = last["bounty_sites"], last["bounty_spent"], last["led_poster"]
     o["bounty_used"], o["bounty_used_usd"] = last["bounty_used"], last["bounty_used_usd"]
     o["fraud"] = {kk[6:]: v for kk, v in last.items() if kk.startswith("fraud_")}
+    o["kpi"] = kpis(path)
     o["lister_sales"] = last["lister_sales"]
     o["paid"] = sum(p["paid"] for p in path)
     o["purchases"] = sum(p["purchases"] for p in path)

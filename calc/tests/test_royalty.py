@@ -141,6 +141,22 @@ class Royalty(unittest.TestCase):
         self.assertEqual(runs["own"]["fraud_kept_usd"], 0.0)
         self.assertGreater(runs["none"]["fraud_kept_usd"], 0.0)
 
+    def test_kpi_levers(self):
+        """Bonding to a multiple of fees withholds more and bonds more; the buyback moves the platform's take into
+        burned UNB; the KPI block is there for every run."""
+        o = {"royalty.mode": "current"}
+        base = R.run(self.P.with_(o), months=MONTHS)
+        bonded = R.run(self.P.with_(o).with_({"royalty.bond_target_months": 3, "royalty.withhold_high": 1.0}),
+                       months=MONTHS)
+        bought = R.run(self.P.with_(o).with_({"royalty.platform_buyback": 1.0}), months=MONTHS)
+        self.assertGreater(sum(p["withheld"] for p in bonded), sum(p["withheld"] for p in base))
+        self.assertGreater(bonded[-1]["bond_l"], base[-1]["bond_l"])
+        self.assertGreater(bought[-1]["led_buyback"], 0.0)
+        self.assertAlmostEqual(bought[-1]["led_buyback"] + bought[-1]["led_platform"], base[-1]["led_platform"],
+                               delta=base[-1]["led_platform"] * 0.05)
+        for key in ("money_month", "sec_cross", "sec12", "sec24", "band24", "issuance"):
+            self.assertIn(key, R.kpis(base))
+
 
 if __name__ == "__main__":
     unittest.main()

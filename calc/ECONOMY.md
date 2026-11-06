@@ -522,3 +522,42 @@ The improved token gives the same picture (`calc run V27`).
 Limits: the off-chain gain from cheating is a guess over a wide range, so the count of cheats is illustrative; the
 comparison between rules holds across it. No accident vote releases anything here (a griefer's equivocation is
 deliberate; an honest mistake would be spared by the vote or a self-retraction).
+
+## 14. The KPIs, and levers for the two that miss (V28)
+
+Lewis, 6 Nov 2026: "what about our kpis", then "okay yes" to scoring them and testing levers. Spec §39.10 sets three
+KPIs: **money** ($25k a month of verified paid use from 25 unrelated payers, for 3 months), **security** (an attack's
+cost over its gain, target 1.5) and **issuance** (paid dollars over dollars of UNB released, above 1). Lewis's value band
+(26 Oct) wants UNB worth 10-30x a year's paid use. `royalty.kpis` scores every run; V26 and V27 print a KPI table, and
+V28 tests levers on today's model with bounties and fraud proofs that take only the cheater's own bond (D3).
+
+Security here is the bond a cheater forfeits over a month of the fees it could take. Verifiers' stake isn't counted:
+under D3 the attacker doesn't lose it, and under §73 honest verifiers lose it, not the attacker. 200 take-off draws,
+medians:
+
+| Setting | Money (month) | Security, month 12 / 24 / 60 | Security stays at 1.5 from | Issuance | Value band, month 60 | Listers' take |
+|---|---|---|---|---|---|---|
+| D3, as is | 9 | 2.07 / 0.78 / 2.45 | month 48 | 52 | 5.0x | 1.00x |
+| Bond to 1.5 months of fees (80% withheld until then) | 9 | 2.32 / 1.16 / 2.61 | month 35 | 55 | 5.1x | 0.93x |
+| Bond to 3 months of fees (all withheld until then) | 9 | 2.65 / 1.46 / 3.32 | month 24 | 55 | 5.2x | 0.78x |
+| Platform buys and burns UNB with all its take | 9 | 2.06 / 0.78 / 2.45 | month 47 | 52 | 5.0x | 1.00x |
+| Sensitivity: pool at 10% of UNB's value | 9 | 1.50 / 1.95 / 3.41 | month 21 | 52 | 6.7x | 1.10x |
+| Sensitivity: outside holders don't sell into rises | 9 | 1.97 / 2.16 / 3.50 | month 19 | 52 | 78.9x | 1.15x |
+
+**Findings:**
+
+- **Money and issuance pass** once traction takes off. Money passes by month 9 in every draw (the dollars rest on the
+  $0.01 placeholder price). At today's measured traction money never passes.
+- **Security dips in year two.** Bounty bonds carry year one; then fees grow faster than the withheld half bonds them,
+  and a cheater's bond is under one month of fees until about year four.
+- **Bonding a route to a multiple of its fees halves the wait.** Withholding all of a route's claims until its bond
+  holds 3 months of fees lifts month 24 to 1.46 and holds 1.5 from month 24, with coverage unchanged and 4% fewer
+  cheats. Listers pay for it: 0.78x of their five-year take, because early pay is bonded. 1.5 months at 80% costs less
+  (0.93x) and gets to month 35. The contract can check the rule from claimed lines and the bond it holds.
+- **The buyback does nothing.** The platform's whole five-year take is about $0.4M.
+- **Outside holders decide the value band.** UNB is worth about 5x a year's paid use whatever the protocol does, against
+  10-30x. If the outside float didn't sell into rises the band would be 79x; a deeper pool gives 7x. Selling into rises
+  (`economy.float_sell_elasticity`) is UNMEASURED, so the band is a market outcome, not a lever. That matches V23.
+
+Limits: one fixed holder-selling rate in the base runs; the bond rule's cost to listers is counted, but its effect on
+listers deciding to build is only through what bonded pay is worth to them.

@@ -156,6 +156,9 @@ def v26(P):
               "-" if x["lose"] is None else pct(x["lose"], 0),
               "-" if x["ver"] is None else f"{pct(x['ver'], 0)} / {pct(x['ver_exit'], 0)}",
               f"${x['platform'] / 1e6:.2f}M", f"{x['px'] / px0:,.1f}x"] for label, x in r.items()]))
+    off = res["traction takes off (peak, better product)"]
+    kpi_table = "**KPIs, traction takes off** (spec §39.10 and the value band; medians)\n\n" + table(
+        ["economy"] + KPI_COLS, [[label] + _kpi_cells(off[label]) for label, _ in R.SCENARIOS])
     t = R_["traction takes off (peak, better product)"]
     today, tb, tp, ti, c30, ci = (t[BASE], t["today + bounties"], t["route token, protections"],
                                   t["route token, improved"], t["route coins, 30M depth (as decided)"],
@@ -178,7 +181,7 @@ def v26(P):
         verdict=(f"bounties are the biggest lever ({100 * tb['d60']:+.1f} pts alone); the improved token "
                  f"({100 * ti['d60']:+.1f} pts) keeps investors whole and UNB demand; improved coins cover about the "
                  f"same ({100 * ci['d60']:+.1f} pts) with investors losing in {pct(ci['lose'], 0)} of draws"),
-        metric=ti["d60"], table="\n\n".join(tables))
+        metric=ti["d60"], table="\n\n".join(tables + [kpi_table]))
 
 
 FRAUD_KEYS = ["royalty.cheat_gain_months", "royalty.grief_month", "royalty.grief_reach"]
@@ -289,4 +292,97 @@ def v27(P):
                 f"${a['stake'] / 1e6:,.2f}M against ${o['stake'] / 1e6:,.2f}M with own bond only."),
         verdict=(f"own bond only: {100 * o['d60']:+.2f} pts against as adopted, {o['cheats']:,.0f} cheats against "
                  f"{n['cheats']:,.0f} with no proofs"),
-        metric=o["d60"], table=tab)
+        metric=o["d60"], table=tab + "\n\n**KPIs** (medians)\n\n" + table(
+            ["economy", "fraud rule"] + KPI_COLS,
+            [[bl, fl] + _kpi_cells(_eval27(P)[(bl, fl)]) for bl, _ in BASES for fl, _ in FRAUD]))
+
+
+KPI_COLS = ["$25k a month of paid use, held 3 months (month)", "security: cheater's bond / a month of fees, month 12",
+            "month 24", "month 60", "stays at 1.5 from month", "issuance: paid / UNB released",
+            "value band: UNB value / a year's paid use, month 24", "month 60"]
+
+
+def _kpi_cells(rows):
+    k = lambda key: _med([s["kpi"][key] for s in rows])
+    hit = sum(1 for s in rows if s["kpi"]["money_month"] is not None) / len(rows)
+    cross = _med([60 if s["kpi"]["sec_cross"] is None else s["kpi"]["sec_cross"] for s in rows])
+    f = lambda v, fmt: "-" if v is None else format(v, fmt)
+    money = "never" if hit == 0 else f"{f(k('money_month'), '.0f')} ({pct(hit, 0)} of draws)"
+    return [money, f(k("sec12"), ".2f"), f(k("sec24"), ".2f"), f(k("sec60"), ".2f"),
+            "after 60" if cross >= 60 else f"{cross:.0f}", f(k("issuance"), ",.0f"),
+            f"{f(k('band24'), ',.1f')}x", f"{f(k('band60'), ',.1f')}x"]
+
+
+LEVERS = [("D3, as is", {}),
+          ("bond to 1.5 months of fees (80% withheld till then)", {"royalty.bond_target_months": 1.5}),
+          ("bond to 3 months of fees (all withheld till then)", {"royalty.bond_target_months": 3,
+                                                                 "royalty.withhold_high": 1.0}),
+          ("platform buys and burns UNB with all its take", {"royalty.platform_buyback": 1.0}),
+          ("bond to 3 months, and the buyback", {"royalty.bond_target_months": 3, "royalty.withhold_high": 1.0,
+                                                 "royalty.platform_buyback": 1.0}),
+          ("sensitivity: the public pool at 10% of UNB's value", {"economy.liquidity_share": 0.10}),
+          ("sensitivity: outside holders don't sell into rises", {"economy.float_sell_elasticity": 0.0})]
+_CACHE28 = {}
+
+
+def _eval28(P):
+    key = id(P)
+    if key not in _CACHE28:
+        res = {}
+        base = {"royalty.mode": "current", "royalty.fraud": "own", "royalty.bounties": "on"}
+        for d in fraud_draws(P):
+            for ll, lo in LEVERS:
+                res.setdefault(ll, []).append(R.summary(R.run(P.with_(d).with_(base).with_(lo))))
+        _CACHE28[key] = res
+    return _CACHE28[key]
+
+
+def _margin28(P):
+    res = _eval28(P)
+    return _med([s["kpi"]["sec24"] for s in res[LEVERS[2][0]]]) - 1.5
+
+
+@question("V28", "economy", "The KPIs, and levers for the two that miss",
+          "Against spec §39.10's KPIs (money, security, issuance) and Lewis's value band, how does the network do when "
+          "traction takes off, and how much do bonding a route to a multiple of its fees and a platform buyback move "
+          "security and the band?",
+          KEYS + FRAUD_KEYS + ["economy.float_sell_elasticity", "economy.liquidity_share"],
+          "security at month 24 (the cheater's bond over a month of fees), bonding to 3 months, less the 1.5 target",
+          ">= 0", margin=_margin28, slow=True, source=SRC + "; spec §39.10 (KPIs); calc/INPUTS.md flywheel.value_band "
+          "(Lewis 26 Oct 2026); papers PR #86 item D3",
+          assumptions=["today's model with bounties (they ship in the first deployment, §90) and fraud proofs taking "
+                       "only the cheater's own bond (D3), on V27's draws",
+                       "security is the bond a cheater forfeits (its own and its unit holders', at the price) over a "
+                       "month of the fees it could take; verifiers' stake is not counted, since the attacker doesn't "
+                       "lose it",
+                       "bonding to a multiple: a route's claims are withheld at royalty.withhold_high until its own "
+                       "bond holds royalty.bond_target_months of its fees, then at the usual half; new routes start "
+                       "bare, so listers' early pay is mostly bonded",
+                       "the buyback spends a share of the platform's take on UNB through the burn batches",
+                       "the value band is UNB's price times supply less burned, over a year's paid use; money "
+                       "dollars rest on the $0.01 placeholder price"])
+def v28(P):
+    res = _eval28(P)
+    ref = res[LEVERS[0][0]]
+    rows = []
+    for ll, _ in LEVERS:
+        r = res[ll]
+        d60 = _med([s[59]["coverage"] - b[59]["coverage"] for s, b in zip(r, ref)])
+        lister = _med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, ref)])
+        cheats = _med([s["fraud"]["cheats"] for s in r])
+        rows.append([ll] + _kpi_cells(r) + ["-" if ll == LEVERS[0][0] else f"{100 * d60:+.2f} pts", f"{lister:.2f}x",
+                                            f"{cheats / 1e6:.2f}M"])
+    tab = table(["setting"] + KPI_COLS + ["coverage vs D3", "listers' take vs D3", "routes cheated"], rows)
+    k = lambda ll, key: _med([s["kpi"][key] for s in res[ll]])
+    b3, base, fl = LEVERS[2][0], LEVERS[0][0], LEVERS[6][0]
+    return Result(
+        answer=(f"With traction taking off, money passes by month {k(base, 'money_month'):.0f} and issuance easily "
+                f"({k(base, 'issuance'):,.0f}x where bounties are released). Security misses: a cheater's bond holds "
+                f"{k(base, 'sec24'):.2f} months of fees at month 24 against 1.5. Bonding routes to 3 months of fees "
+                f"raises that to {k(b3, 'sec24'):.2f} and cuts the wait for 1.5 from about four years to two, at a "
+                f"cost to listers' early cash. The value band misses too ({k(base, 'band60'):.1f}x a year's paid use "
+                f"against 10-30x). The platform's whole take is too small to move it; whether outside holders sell "
+                f"into rises decides it ({k(fl, 'band60'):.0f}x if they don't)."),
+        verdict=(f"security at month 24: {k(base, 'sec24'):.2f} as is, {k(b3, 'sec24'):.2f} bonding to 3 months; the "
+                 f"value band is set by holders' selling, not by a protocol lever"),
+        metric=k(b3, "sec24") - 1.5, table=tab)
