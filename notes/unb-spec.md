@@ -4240,3 +4240,29 @@ The owner, 5 November 2026, asked whether the 4% trade tax is the pool fee or on
 4. **Calculator.** `economy.trade_tax_mode` = `pool_fee` (DECIDED; `on_top` and `none` are kept only as comparison rows in V7). `fees.company_flat_fee` = 0: the old questions that add a flat fee on top of the pool fee (P5, Q7) now count the pool fee alone. H2 is history and keeps the 3% it was written with.
 
 **As rules:** R9.28 and R9.28a amended; Annex C.3 and its open list updated; `pool.trade_tax` becomes a launch value whose calc twin is `fees.pool_fee`. The papers' "TBD: whether the trade tax is the pool fee or on top of it" is removed.
+
+## 102. Nodes read the contracts they use; `unbrowse://` links (owner, 2026-11-06; decided; adds R7.30 to R7.33)
+
+The owner, 6 November 2026, asked how we enforce conformity to the on-chain contracts, and whether Unbrowse can have `unbrowse://`: "lets do it".
+
+**Conformity, in three layers.** Nobody can make a peer run a client rule. So:
+
+1. **The contract holds what moves money.** A claim pays its lines' own payees whoever sends it, and a peer that deviates can't move money it doesn't own. *(contract)*
+2. **A peer's word is checked against the chain.** A listing counts once its signature and root check (R2.15), and a body must hash to its content id (R7.19). Listings and vouchers sign under Settlement's domain, so one signed for another deployment fails. *(client)*
+3. **A node reads the code it pays into.** New in this section, and the layer that was missing: the node took its network file's word for which contracts were real. *(client)*
+
+**Reading the contracts (R7.30, R7.31).** The network file names Settlement. From that one address a node walks every contract the deployment is made of, as the chain names them, and refuses the deployment unless each holds the code of the client's own build and they name each other. Comparing code leaves out immutables and compiler metadata, so the node reads the immutables' values too: the right code can sit behind the wrong address. *(client)*
+
+- **Why a peer follows it:** it protects that peer's own deposits, and a peer gains nothing by paying into a contract it can't verify.
+- **Mixed versions:** the rule changes no message and no contract. A client without it keeps comparing the file's hash. A conforming deployment passes both, and a node that refuses runs on without Settlement.
+- **What it can't see:** storage a modified constructor wrote, and the values a deploy chooses (the platform address, the open values). On mainnet UNB is the network's own token, held only to the pool's pair.
+
+**Links (R7.32, R7.33).** `unbrowse://<site>` names a site's routes, and `unbrowse://<site>/<entry>` names one route. The entry comes from the body (R2.18), so a link keeps naming one body. Opening a link shows what it names and does nothing else. *(client)*
+
+- **Why a peer follows it:** any page can fire a link at the machine, so a node that ran or paid on a link would hand its owner's money to any page.
+- **Mixed versions:** a client that doesn't know the scheme doesn't open the link. No peer has to agree to anything, and nothing crosses the network that didn't already.
+
+**Built:** core #238 (reading the contracts) and core #239 (links; Mac registers the scheme, Linux and Windows take a link as an argument).
+
+**As rules:** R7.30 to R7.33 added in `protocol/spec/07-serving.md`. No number changes, and no paper states this, so the papers stay as they are.
+
