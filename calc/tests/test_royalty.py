@@ -50,7 +50,7 @@ class Royalty(unittest.TestCase):
             for p in path:
                 sales = p["lister_sales"] - sales0
                 sales0 = p["lister_sales"]
-                money = p["lister_cash"] - sales + p["holder_cash"] + p["withheld"]
+                money = p["lister_cash"] - sales - p["bond_back_l"] + p["holder_cash"] + p["withheld"]
                 self.assertLessEqual(money, p["paid"] * fc * (1 + 1e-9) + 1e-9, (label, p["month"]))
 
     def test_coins_withhold_nothing_and_today_has_no_units(self):

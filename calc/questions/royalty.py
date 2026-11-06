@@ -86,7 +86,9 @@ def _rows(rows):
             c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
             d60=_med([s[59]["coverage"] - b[59]["coverage"] for s, b in zip(r, base)]),
             beat=sum(1 for s, b in zip(r, base) if s[59]["coverage"] > b[59]["coverage"] + 1e-9) / len(r),
-            lister=_med([s["lister_cash"] / max(b["lister_cash"], 1e-9) for s, b in zip(r, base)]),
+            lister=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            ver=_med([s["ver_return_mid"] for s in r]), ver_exit=_med([s["ver_return"] for s in r]),
+            platform=_med([s["ledger"]["platform"] for s in r]),
             ret=_med(rets) if rets else None, lose=(sum(1 for x in rets if x < 0) / len(rets)) if rets else None,
             px=_med([s[59]["price"] for s in r]), paid=_med([s["paid"] for s in r]),
             agents=_med([s[59]["agents"] for s in r]))
@@ -127,29 +129,33 @@ def v26(P):
         px0 = P["economy.price0_usd"]
         tables.append(f"**{case}** ({N_DRAWS} draws, medians)\n\n" + table(
             ["economy", "calls covered, month 24", "month 60", "vs today, month 60", "draws beating today",
-             "listers' 5-year cash vs today", "investors' 5-year return", "draws where investors lose",
+             "listers' 5-year take vs today (cash, bond and coins)", "investors' 5-year return",
+             "draws where investors lose", "verifiers' return (last price / sold at once)", "platform, 5 years",
              "UNB price, month 60"],
             [[label, pct(x["c24"], 1), pct(x["c60"], 1), "-" if label == BASE else f"{100 * x['d60']:+.1f} pts",
               "-" if label == BASE else pct(x["beat"], 0), f"{x['lister']:.2f}x",
               "-" if x["ret"] is None else pct(x["ret"], 0), "-" if x["lose"] is None else pct(x["lose"], 0),
-              f"{x['px'] / px0:,.0f}x"] for label, x in r.items()]))
+              "-" if x["ver"] is None else f"{pct(x['ver'], 0)} / {pct(x['ver_exit'], 0)}",
+              f"${x['platform'] / 1e6:.2f}M", f"{x['px'] / px0:,.0f}x"] for label, x in r.items()]))
     t = R_["traction takes off (peak, better product)"]
     tp, to_, c30, c1 = (t["route token, protections"], t["route token, as built (no protections)"],
                         t["route coins, 30M depth (as decided)"], t["route coins, 1M depth"])
     today = t[BASE]
     best = max(t, key=lambda k: t[k]["c60"])
+    px0 = P["economy.price0_usd"]
     return Result(
-        answer=(f"When traction takes off, {best} covers the most: the route token with protections covers "
-                f"{pct(tp['c60'], 1)} of calls at month 60 against {pct(today['c60'], 1)} for today's model "
-                f"({100 * tp['d60']:+.1f} points, beating it in {pct(tp['beat'], 0)} of draws), route coins "
-                f"{pct(c30['c60'], 1)} at the decided 30M depth and {pct(c1['c60'], 1)} at 1M. Listers get "
-                f"{tp['lister']:.2f}x today's cash with the token and {c30['lister']:.2f}x with coins, but for coins "
-                f"that is the 90% CoinSettlement pays a route with no coin: under §77 a route's holder stream is too "
-                f"small next to its curve for a launch buy to pay, so few coins launch. Coins drop withholding, so "
-                f"nothing buys UNB with claims: UNB ends at {c30['px'] / P['economy.price0_usd']:,.0f}x its start "
-                f"against {today['px'] / P['economy.price0_usd']:,.0f}x today and "
-                f"{tp['px'] / P['economy.price0_usd']:,.0f}x with the token. Investors in units make "
-                f"{pct(tp['ret'], 0)} over five years with protections and {pct(to_['ret'], 0)} without."),
-        verdict=(f"the route token covers most when traction takes off ({100 * tp['d60']:+.1f} points); coins keep "
-                 f"listers' cash but lose UNB demand" if tp["d60"] >= 0 else "breaks: the token covers fewer calls"),
+        answer=(f"When traction takes off, the three economies cover about the same: {pct(today['c60'], 1)} of calls at "
+                f"month 60 today, {pct(tp['c60'], 1)} with the route token and protections ({100 * tp['d60']:+.1f} points), "
+                f"{pct(c30['c60'], 1)} with route coins at the decided 30M depth and {pct(c1['c60'], 1)} at 1M. They differ "
+                f"in where the money goes. Counting cash, bonded UNB and coins at what they would sell for, listers take "
+                f"{tp['lister']:.2f}x today's with the token (units sold pass future income to investors, who make "
+                f"{pct(tp['ret'], 0)} over five years, {pct(to_['ret'], 0)} without protections) and {c30['lister']:.2f}x "
+                f"with coins (a route with no coin pays its lister 90% in cash, unwithheld, and few coins launch; coin "
+                f"investors make {pct(c30['ret'], 0)} at 30M). Coins drop withholding and the route pool, so claims buy no "
+                f"UNB and verifiers have nothing to earn: UNB ends at {c30['px'] / px0:,.0f}x its start against "
+                f"{today['px'] / px0:,.0f}x today, and the platform's 10% cut doubles its take "
+                f"(${c30['platform'] / 1e6:.1f}M against ${today['platform'] / 1e6:.1f}M). Verifiers about break even at "
+                f"the last price ({pct(today['ver'], 0)}) and lose {pct(-today['ver_exit'], 0)} if all sell at once."),
+        verdict=(f"coverage is a wash ({100 * tp['d60']:+.1f} points for the token); the token keeps UNB demand and adds an "
+                 f"investor market, coins pay listers in cash and lose UNB demand"),
         metric=tp["d60"], table="\n\n".join(tables))

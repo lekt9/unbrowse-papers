@@ -32,7 +32,7 @@ and maintenance follow accelerate.path. The month is the step; the horizon is `r
 """
 import math
 
-from .economy import Amm, K, burn_batch, depth_usd
+from .economy import Amm, K, burn_batch, depth_usd, insider_unlocked
 from .headline import zipf_mass, zipf_rank
 
 MODES = ("current", "token", "coin")
@@ -109,6 +109,13 @@ def run(P, k=K, months=None):
     amm = Amm(depth, depth / price0, k["pool.fee"], k["pool.trade_tax"], P["economy.trade_tax_mode"])
     buffer, burned = 0.0, 0.0
     cooling = [0.0] * max(1, int(round(k["claims.unbond"] / 30)))   # bonds of dead entries, by month, until sold
+    # UNB supply, as economy.simulate: the public allocation outside the pool, sold into a rising price, and the team's
+    # and treasury's unlocked UNB, sold at a monthly rate (R9.12)
+    total = float(k["supply.total"])
+    float_unb = max(0.0, k["allocation.public_pool"] * total - amm.unb)
+    held_unlocked = ins_unlocked = 0.0
+    month_cap = lambda unb: min(unb, 30 * P["economy.max_trade_share"] * amm.unb, 0.5 * amm.unb)
+    px_last = amm.price
     # bins of demand rank over sites, log-spaced to the indexable web
     nb = int(gr("bins"))
     edges = [0.0] + [reach ** (i / nb) for i in range(1, nb + 1)]
@@ -147,6 +154,13 @@ def run(P, k=K, months=None):
     out = []
     rug_hist, fill_hist = [], []
     inv_cost = inv_income = inv_lost = inv_back = lister_sales = launch_spent = 0.0
+    bond_l = bond_h = 0.0                                        # bonded UNB owned by listers, and by unit holders
+    ver_income = ver_cost = ver_back = 0.0                       # verifiers: pool income, UNB bought and sold, USD
+    led = dict(sites=0.0, servers=0.0, platform=0.0, burn=0.0)   # where the rest of agents' spend goes, USD
+
+    def exit_usd(x):
+        """What selling `x` UNB into the pool fetches now (constant product, its fee): a holding's value if sold alone."""
+        return amm.usdc * x / (amm.unb + x) * (1 - k["pool.fee"]) if x > 0 else 0.0
     prev_new = None
     for t in range(T):
         for b in bins:
@@ -169,6 +183,7 @@ def run(P, k=K, months=None):
         loss_if_rug = var_share if protect else 1.0
         px = amm.price
         acc = dict(purchases=0.0, paid=0.0, lister_cash=0.0, holder_cash=0.0, withheld=0.0, pool=0.0, surge=0.0,
+                   wd_l=0.0, wd_h=0.0, ver_d=0.0, bond_back_l=0.0,
                    need=0.0, rugs=0.0, variants=0.0, breaks=0.0, rivals=0.0, coin_buy=0.0)
         # ---- money on each bin's covered sites
         for b in bins:
@@ -211,8 +226,10 @@ def run(P, k=K, months=None):
                     lost = with_units * b["variant"] * var_share
                     holders = (with_units - lost) * b["sold"]
                     lister = entry + bond_pool - holders
-                    inv_income += holders
+                    inv_income += holders * (1 - wsh)                 # the bonded half is counted as UNB, below
                     acc["holder_cash"] += holders * (1 - wsh)
+                    acc["wd_h"] += holders * wsh
+                    acc["wd_l"] += lister * wsh
                     acc["lister_cash"] += lister * (1 - wsh)
                     b["wd"] = (holders + lister) * wsh
                     per_site = ongoing * fee * q * fc * (fe + (1 - fe) * sh if pool_on else 1.0)
@@ -221,9 +238,27 @@ def run(P, k=K, months=None):
                 else:
                     acc["lister_cash"] += (entry + bond_pool) * (1 - wsh)
                     b["wd"] = (entry + bond_pool) * wsh
+                    acc["wd_l"] += b["wd"]
                 acc["withheld"] += b["wd"]
-                target = (pool - bond_pool) / covered * 12 / hurdle / px
-                b["sv"] += 0.2 * (target - b["sv"])
+                ver_income += pool - bond_pool
+                # verifiers stake until the route pool yields the hurdle on all the route's stake, bond included
+                target = max(0.0, pool / covered * 12 / hurdle / px - b["bond"])
+                d = 0.2 * (target - b["sv"])
+                b["sv"] += d
+                acc["ver_d"] += d * covered
+            if coin:
+                led["platform"] += cc * COIN_PLATFORM
+        # verifiers buy, or sell, the UNB they stake
+        if acc["ver_d"] > 0:
+            usd = acc["ver_d"] * px
+            amm.buy(usd)
+            ver_cost += usd
+        elif acc["ver_d"] < 0:
+            ver_back += amm.sell(min(-acc["ver_d"], 0.2 * amm.unb))
+        led["sites"] += acc["paid"] * fs
+        led["servers"] += acc["paid"] * fh
+        led["platform"] += acc["paid"] * fq
+        led["burn"] += acc["paid"] * fb
         # ---- the market: investors' capital and callers' auto-buy
         fill = 0.0
         if owned:
@@ -309,6 +344,7 @@ def run(P, k=K, months=None):
                     if token:
                         inv_lost += hit * b["n"] * b["fair"] * b["sold"]
                         cooling[-1] += hit * b["n"] * b["bond"]
+                        b["bond"] *= 1 - hit / b["cov"] if b["cov"] > 0 else 0.0   # the relisted sites start bare
                     else:
                         out_unb += redeem(b, r)
                     b["units"] -= hit
@@ -397,7 +433,10 @@ def run(P, k=K, months=None):
                 built = min(room_hard + room_easy - easy, cap)
                 cap -= built
             if easy + built > 0:
+                old = b["cov"]
                 b["cov"] += (easy + built) / b["n"]
+                b["bond"] *= old / b["cov"]                       # new sites bring no bond and no stake: averages dilute
+                b["sv"] *= old / b["cov"]
                 b["ch"] += min(built, room_hard) / b["n"]
                 b["pending"] += (easy + built) / b["n"]
             stream = new_agents * b["p_life"] * fee * q * fc * holders_share
@@ -408,6 +447,8 @@ def run(P, k=K, months=None):
         # ---- UNB: withheld halves bought and bonded, the burn share bought and burned, bonds of dead entries sold
         if acc["withheld"] > 0:
             got = amm.buy(acc["withheld"])
+            bond_l += got * acc["wd_l"] / acc["withheld"]
+            bond_h += got * acc["wd_h"] / acc["withheld"]
             for b in bins:
                 covered = b["cov"] * b["n"]
                 if b["wd"] > 0 and covered > 0:
@@ -419,8 +460,36 @@ def run(P, k=K, months=None):
             buffer -= xb
         leaving = cooling.pop(0)
         cooling.append(0.0)
-        if leaving > 0:
-            amm.sell(min(leaving, 0.1 * amm.unb))
+        if leaving > 0 and bond_l + bond_h > 0:                   # a dead entry's bond, sold back to its owners
+            x = min(leaving, 0.1 * amm.unb, bond_l + bond_h)
+            fh = bond_h / (bond_l + bond_h)
+            usd = amm.sell(x)
+            bond_l -= x * (1 - fh)
+            bond_h -= x * fh
+            acc["lister_cash"] += usd * (1 - fh)
+            acc["bond_back_l"] += usd * (1 - fh)
+            inv_back += usd * fh
+        # UNB supply: unlocked insiders sell at their monthly rate; the outside float takes profit on a rising price
+        unlocked_total = insider_unlocked(t, k) * total
+        held_unlocked += unlocked_total - ins_unlocked
+        ins_unlocked = unlocked_total
+        x = month_cap(held_unlocked * P["economy.insider_sell_month"])
+        if x > 0:
+            held_unlocked -= x
+            amm.sell(x)
+        rise = amm.price / px_last - 1
+        if rise > 0 and float_unb > 0:
+            x = month_cap(float_unb * min(1.0, P["economy.float_sell_elasticity"] * rise))
+            float_unb -= x
+            amm.sell(x)
+        px_last = amm.price
+        # liquidity providers keep the pool at economy.liquidity_share of UNB's market cap (as fomo.run): it deepens as
+        # the price rises, so buys move the price less and holdings can be sold for more
+        tgt = P["economy.liquidity_share"] * amm.price * (total - burned) / 2
+        if amm.usdc > 0 and tgt > amm.usdc:
+            f = tgt / amm.usdc
+            amm.usdc *= f
+            amm.unb *= f
         # ---- contributors (accelerate.path), paid what listing earns them
         earn = (acc["lister_cash"] + acc["withheld"] * 0.5) / max(C, 1.0)
         xe = (earn / reserve) ** g("elasticity")
@@ -428,8 +497,15 @@ def run(P, k=K, months=None):
         new_c = (g("organic_contributors") + g("contributor_speed") * C) * sx * max(0.0, 1 - C / g("contributor_pool"))
         C = C + new_c - min(C, 2 * g("churn") * C * (1 - sx))
         A = max(0.0, A + new_agents - churn * A)
+        lister_coins = 0.0
+        coin_l_unb = sum(b["Lc"] / (COIN_SUPPLY * b["R"] / (Vc + b["R"])) * b["R"] * b["units"] * b["n"]
+                         for b in bins if b["R"] > 0) if coin else 0.0
+        coin_h_unb = sum(b["sold"] * b["R"] * b["units"] * b["n"] for b in bins) if coin else 0.0
+        ver_unb = sum(b["sv"] * b["cov"] * b["n"] for b in bins)
         if coin:
             mark = sum(b["sold"] * _mcap_unb(b["R"], Vc) * b["units"] * b["n"] for b in bins) * amm.price
+            lister_coins = sum(b["Lc"] * (Vc + b["R"]) ** 2 / (Vc * COIN_SUPPLY) * b["units"] * b["n"]
+                               for b in bins) * amm.price
             cov_eff = D - rival_cut
         else:
             mark = sum(b["sold"] * b["units"] * b["n"] * b["fair"] for b in bins)
@@ -442,7 +518,15 @@ def run(P, k=K, months=None):
                         sold=sold_sites / owned_sites if owned_sites else 0.0, fill=fill, rugs=acc["rugs"],
                         variants=acc["variants"], rivals=acc["rivals"], breaks=acc["breaks"], rug_rate=rug_hist[-1],
                         price=amm.price, burned=burned, lister_sales=lister_sales, launch_spent=launch_spent,
-                        inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark))
+                        inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
+                        bond_l=bond_l, bond_h=bond_h, lister_bond_usd=bond_l * amm.price,
+                        holder_bond_usd=bond_h * amm.price, lister_coins_usd=lister_coins, ver_income=ver_income,
+                        ver_stake_usd=ver_unb * amm.price, ver_cost=ver_cost, ver_back=ver_back,
+                        bond_back_l=acc["bond_back_l"],
+                        # each holding at what selling it alone into the pool fetches
+                        lister_bond_exit=exit_usd(bond_l), holder_bond_exit=exit_usd(bond_h),
+                        lister_coins_exit=exit_usd(coin_l_unb), holder_coins_exit=exit_usd(coin_h_unb),
+                        ver_stake_exit=exit_usd(ver_unb), pool_usdc=amm.usdc, **{"led_" + kk: v for kk, v in led.items()}))
     return out
 
 
@@ -465,6 +549,18 @@ def summary(path, at=(23, 59)):
                                                   "contributors", "sold", "fill", "rug_rate", "price")}
     last = path[-1]
     o["lister_cash"] = sum(p["lister_cash"] for p in path) - last["launch_spent"]
+    # listers: cash (claims, sales, dead bonds sold back, less launch buys), plus what their bond and coins fetch if sold
+    o["lister_bond"], o["lister_coins"] = last["lister_bond_exit"], last["lister_coins_exit"]
+    o["lister_total"] = o["lister_cash"] + o["lister_bond"] + o["lister_coins"]
+    o["lister_total_mid"] = o["lister_cash"] + last["lister_bond_usd"] + last["lister_coins_usd"]   # at the last price
+    # verifiers: pool income and the stake's sale value, against the UNB they bought
+    o["ver_income"], o["ver_stake"] = last["ver_income"], last["ver_stake_exit"]
+    o["ver_return"] = ((last["ver_income"] + last["ver_stake_exit"] + last["ver_back"]) / last["ver_cost"] - 1
+                       if last["ver_cost"] > 0 else None)
+    o["ver_return_mid"] = ((last["ver_income"] + last["ver_stake_usd"] + last["ver_back"]) / last["ver_cost"] - 1
+                           if last["ver_cost"] > 0 else None)
+    o["ledger"] = {kk: last["led_" + kk] for kk in ("sites", "servers", "platform", "burn")}
+    o["pool_usdc"] = last["pool_usdc"]
     o["lister_sales"] = last["lister_sales"]
     o["paid"] = sum(p["paid"] for p in path)
     o["purchases"] = sum(p["purchases"] for p in path)
@@ -475,6 +571,8 @@ def summary(path, at=(23, 59)):
     o["breaks"] = sum(p["breaks"] for p in path)
     o["inv_cost"], o["inv_income"], o["inv_lost"], o["inv_mark"], o["inv_back"] = (
         last["inv_cost"], last["inv_income"], last["inv_lost"], last["inv_mark"], last["inv_back"])
-    o["inv_return"] = ((last["inv_income"] + last["inv_mark"] + last["inv_back"]) / last["inv_cost"] - 1
-                       if last["inv_cost"] > 0 else None)
+    # investors and callers: cash income, the bond and coins at their sale value, units at fair value, what came back
+    held = last["holder_coins_exit"] if last["holder_coins_exit"] > 0 else last["inv_mark"]
+    o["inv_return"] = ((last["inv_income"] + last["holder_bond_exit"] + held + last["inv_back"])
+                       / last["inv_cost"] - 1 if last["inv_cost"] > 0 else None)
     return o

@@ -422,31 +422,38 @@ contributors and maintenance as accelerate.path; breaks rise when a lister has s
 Traction takes off like the 17 Mar 2026 peak (306 weekly users at 37% weekly retention, about 800 new a month) and
 better: 1-3x the peak's arrivals, churn 30-70% a month (92% today), referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent
 market of 0.3M-3M, fleets up to 1,000, callers buying 0-10%. Every UNMEASURED royalty and coin input is drawn over its
-range. 200 draws (medians; seeds 1 and 7 give the same picture):
+range. Every party is counted: listers' cash (claims, unit or coin sales, dead routes' bonds sold back, less coin launch
+buys) plus their bonded UNB and coins at what selling them into the pool would fetch; investors' and callers' cash,
+bonded UNB, units or coins and redemptions against what they paid; verifiers' pool income and stake against the UNB they
+bought; sites, servers, the platform and the burn. UNB is bought by withholding, verifiers, the burn and coin buyers,
+sold by dead bonds, verifiers and outside holders taking profit (insiders never sell, Lewis 5 Nov), and liquidity
+providers keep the pool at `economy.liquidity_share` of market cap (as fomo.run). 200 draws (medians; seed 1 agrees):
 
-| Traction takes off | Calls covered, month 60 | vs today | Listers' 5-year cash | Investors' 5-year return | UNB, month 60 (vs today) |
-|---|---|---|---|---|---|
-| Today's model | 58.1% | | 1.00x | | 1 |
-| Route token, protections | 59.4% | +0.6 pts | 1.00x | 143% | 1.05 |
-| Route token, as built | 59.8% | +1.1 pts | 1.08x | 126% | 1.10 |
-| Route coins, 30M (as decided) | 59.3% | +0.7 pts | 1.82x | 49% | 0.0001 |
-| Route coins, 1M | 59.3% | +0.8 pts | 1.81x | 99% | 0.0004 |
+| Traction takes off | Calls covered, month 60 | vs today | Listers' 5-year take (cash, bond, coins) | Investors' 5-year return | Verifiers (last price / sold at once) | Platform, 5 years | UNB, month 60 |
+|---|---|---|---|---|---|---|---|
+| Today's model | 59.2% | | 1.00x | | 3% / -34% | $1.7M | 1,404x |
+| Route token, protections | 59.8% | +0.5 pts | 0.83x | 137% | 1% / -34% | $1.7M | 1,482x |
+| Route token, as built | 59.5% | +0.6 pts | 0.79x | 84% | 3% / -34% | $1.8M | 1,484x |
+| Route coins, 30M (as decided) | 58.9% | -0.5 pts | 1.08x | 4% (43% of draws lose) | none | $3.5M | 1x |
+| Route coins, 1M | 59.3% | -0.3 pts | 1.05x | 36% | none | $3.5M | 3x |
 
 **Findings:**
 
-- **The choice barely moves coverage.** Once traction takes off, all three are within about a point of each other at
-  month 60. Coverage follows agents and their shared routes; what listing pays changes only the hard sites, and under
-  §77 a route earns from each agent's first fetch, so its stream is small.
-- **What the choice does move is where the money goes.**
-  - **Coins pay listers most** (1.8x), because a route with no coin pays its lister 90% of the contributor share in
-    cash, unwithheld, and few coins launch: a launch buy at the bottom of a 30M or 1M curve rarely pays.
-  - **Coins remove the UNB demand.** With no withholding, claims buy no UNB, and UNB ends at a ten-thousandth of
-    today's price path in this model (the absolute multiples come from a thin pool; compare rows).
-  - **The token keeps today's UNB demand and listers' pay**, and adds a market: investors make 126-143% over five years.
-- **Protections cost a little coverage and protect investors.** Without them listers can sell and rug; investors still
-  make 126%, against 143% with them.
-- **At today's measured traction nothing changes**, and the token does slightly worse (listers who sold maintain less).
+- **The choice barely moves coverage.** Once traction takes off, all three are within about a point at month 60.
+  Coverage follows agents and their shared routes; what listing pays changes only the hard sites, and under §77 a route
+  earns from each agent's first fetch, so its stream is small.
+- **It moves where the money goes.**
+  - **The token passes listers' future income to investors.** Listers take 0.79-0.83x of today's over five years,
+    because units they sell carry the routes' later income; investors make 84-137%.
+  - **Coins pay listers in cash** (1.05-1.08x): a route with no coin pays its lister 90% of the contributor share,
+    unwithheld, and few coins launch, because a launch buy rarely pays on a 30M or 1M curve. Coin investors make little.
+  - **Coins remove UNB demand and verifiers' pay.** No withholding and no route pool: claims buy no UNB, verifiers have
+    nothing to earn, and UNB stays near its start while it rises with the token and today.
+  - **Coins double the platform's take** through their 10% cut.
+- **Verifiers about break even** at the last price under today's model and the token, and lose about a third if they
+  all sell into the pool at once.
+- **At today's measured traction nothing changes**, and token investors lose money in about half the draws.
 
-Limits: units and coins in one bin share one average curve or royalty (redemption is pro rata over the bin); bounty
-launches of coins are left out; investors' returns are sensitive to what listers expect the market to fill (they swung
-from -12% to +143% when that expectation started from actual capital instead of assumed liquidity).
+Limits: units and coins in one bin share one average curve or royalty; bounty launches of coins are left out; investors'
+returns are sensitive to what listers expect the market to fill; UNB's absolute price comes from a pool kept at 3% of
+market cap, so compare rows.
