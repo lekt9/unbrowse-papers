@@ -477,3 +477,48 @@ Fixes to V26 in this pass, each of which changed its earlier numbers (59% covera
 
 Limits: units and coins in one bin share one average curve or royalty; investors' returns are sensitive to what
 listers expect the market to fill; UNB's absolute price comes from a pool kept at 3% of market cap, so compare rows.
+
+## 13. Fraud proofs against opportunity cost alone (V27, `royalty.py`)
+
+Lewis, 6 Nov 2026: "would it be better to remove fraud altogether and juts rely on opp cost to deter? bc attacks can
+happen to hurt a routes dominance". `royalty.fraud` runs three rules in V26's coupled model, on its take-off draws:
+
+- **As adopted** (§73, §73.5, with §91): an equivocation proof forfeits the fraudster's bond and unvested claims, plus
+  up to `fraud.backing_cap` (10) times that bond of the stake of every verifier that ever checked through its entry,
+  and marks them for 90 epochs.
+- **Own bond only** (papers PR #86 item D3, which Lewis agreed on 5 Nov): only the fraudster's bond and unvested
+  claims.
+- **No fraud proofs:** a cheater loses only the route's future income and leaves with its stake.
+
+What's fraud here is what R6.15 can prove: equivocation. A dishonest lister bait-and-switches on a route it serves when
+the off-chain gain (`royalty.cheat_gain_months` of the route's fees, 0-24) beats what it would lose; caught, it leaves
+the ranking. Dishonest listers are `royalty.dishonest` of each new listing and are used up as they're caught. As
+adopted, a griefer also lists an entry on a route with verifiers, is checked through exploration picks, and
+equivocates on purpose to burn `royalty.grief_reach` of the route's verifier stake (`royalty.grief_month`). Verifiers
+price expected forfeits and marks into the yield they need. 200 draws, medians:
+
+| Today's model | Covered, month 60 | Routes cheated, 5 years | A cheater risks (months of its fees) | Backers burned: by cheats / by griefers (their spend) | Stake cheaters kept | Verifiers' stake | UNB, month 60 |
+|---|---|---|---|---|---|---|---|
+| As adopted | 46.6% | 2.49M | 2.1 + 3.4 bond | $475k / $203k ($20k) | | $0.19M | 6.1x |
+| Own bond only | 46.5% | 2.50M | 2.1 + 2.6 bond | | | $0.48M | 13.9x |
+| No proofs | 46.5% | 2.70M | 2.1 | | $111k | $0.48M | 13.8x |
+
+The improved token gives the same picture (`calc run V27`).
+
+**Findings:**
+
+- **Coverage doesn't depend on the rule.** All three are within 0.3 points.
+- **Backers' forfeit drives verifiers away.** Verifiers can't tell a lister that will cheat from one that won't, so
+  they price the forfeit in and stake 60% less. UNB ends at 6x its start against 14x, and honest verifiers lose $475k
+  to other people's cheats.
+- **Griefing works at the cap's leverage.** Griefers spend $20k to burn $203k of verifiers' stake.
+- **The fraudster's own bond more than doubles what cheating costs.** Under §77 a route's future income is about two
+  months of its fees; the withheld bond adds about three. With no proofs, 8% more routes are cheated, and cheaters
+  leave with $111k of stake.
+- **Own bond only does best on every measure but one.** It cheats about as little as the rule as adopted, with no
+  griefing, full verifier stake and UNB demand. The one place it loses: a fresh wallet with no bond risks only the
+  route's income under any rule.
+
+Limits: the off-chain gain from cheating is a guess over a wide range, so the count of cheats is illustrative; the
+comparison between rules holds across it. No accident vote releases anything here (a griefer's equivocation is
+deliberate; an honest mistake would be spared by the vote or a self-retraction).

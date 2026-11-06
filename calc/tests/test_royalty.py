@@ -126,6 +126,21 @@ class Royalty(unittest.TestCase):
                 self.assertGreaterEqual(p["sold"], 0.0, label)
                 self.assertLessEqual(p["sold"], 1.0 + 1e-9, label)
 
+    def test_fraud_rules(self):
+        """Only the rule as adopted burns backers; with no proofs a cheater keeps its stake; off has no cheating."""
+        o = {"royalty.cheat_gain_months": 24, "royalty.grief_month": 0.01}
+        runs = {f: R.run(self.P.with_(o).with_({"royalty.fraud": f}), months=MONTHS)[-1]
+                for f in ("off", "s73", "own", "none")}
+        self.assertEqual(runs["off"]["fraud_cheats"], 0.0)
+        for f in ("s73", "own", "none"):
+            self.assertGreater(runs[f]["fraud_cheats"], 0.0, f)
+        self.assertGreater(runs["s73"]["fraud_backers_unb"], 0.0)
+        self.assertGreater(runs["s73"]["fraud_attacker_usd"], 0.0)
+        for f in ("own", "none"):
+            self.assertEqual(runs[f]["fraud_backers_unb"] + runs[f]["fraud_attacker_usd"], 0.0, f)
+        self.assertEqual(runs["own"]["fraud_kept_usd"], 0.0)
+        self.assertGreater(runs["none"]["fraud_kept_usd"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

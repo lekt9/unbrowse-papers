@@ -179,3 +179,114 @@ def v26(P):
                  f"({100 * ti['d60']:+.1f} pts) keeps investors whole and UNB demand; improved coins cover about the "
                  f"same ({100 * ci['d60']:+.1f} pts) with investors losing in {pct(ci['lose'], 0)} of draws"),
         metric=ti["d60"], table="\n\n".join(tables))
+
+
+FRAUD_KEYS = ["royalty.cheat_gain_months", "royalty.grief_month", "royalty.grief_reach"]
+FRAUD = [("fraud as adopted (§73 with §91)", "s73"), ("own bond only (PR #86 D3)", "own"),
+         ("no fraud proofs (opportunity cost)", "none")]
+BASES = [("today's model", {"royalty.mode": "current"}),
+         ("route token, improved", dict(R.SCENARIOS)["route token, improved"])]
+_CACHE27 = {}
+
+
+def fraud_draws(P, n=N_DRAWS, seed=20261107):
+    """V26's take-off draws, each with the fraud inputs drawn over their ranges (a separate stream, so V26 keeps its
+    draws)."""
+    rng = random.Random(seed)
+    out = []
+    for d in draws(P, n=n):
+        e = {}
+        for key in FRAUD_KEYS:
+            m = P.meta.get(key, {})
+            e[key] = rng.uniform(m["lo"], m["hi"])
+        out.append(dict(d, **e))
+    return out
+
+
+def _eval27(P):
+    key = id(P)
+    if key not in _CACHE27:
+        res = {}
+        for d in fraud_draws(P):
+            for bl, bo in BASES:
+                for fl, fv in FRAUD:
+                    res.setdefault((bl, fl), []).append(R.summary(R.run(P.with_(d).with_(bo).with_({"royalty.fraud": fv}))))
+        _CACHE27[key] = res
+    return _CACHE27[key]
+
+
+def _rows27(P):
+    res = _eval27(P)
+    out = {}
+    for bl, _ in BASES:
+        ref = res[(bl, FRAUD[0][0])]
+        for fl, _ in FRAUD:
+            r = res[(bl, fl)]
+            f = lambda k: _med([s["fraud"][k] for s in r])
+            out[(bl, fl)] = dict(
+                c60=_med([s[59]["coverage"] for s in r]),
+                d60=_med([s[59]["coverage"] - b[59]["coverage"] for s, b in zip(r, ref)]),
+                cheats=f("cheats"), bad=_med([s["fraud"]["bad"] / 60 for s in r]),
+                backers=f("backers_usd"), grief=f("grief_usd"), attacker=f("attacker_usd"), kept=f("kept_usd"),
+                stream_m=f("stream_months"), bond_m=f("bond_months"),
+                ver=_med([s["ver_return_mid"] for s in r]),
+                stake=_med([s["ver_stake"] for s in r]),
+                lister=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, ref)]),
+                px=_med([s[59]["price"] for s in r]))
+    return out
+
+
+def _margin27(P):
+    t = _rows27(P)
+    return t[("today's model", FRAUD[1][0])]["d60"]
+
+
+@question("V27", "economy", "Fraud proofs against opportunity cost alone",
+          "If fraud proofs were removed and only opportunity cost deterred cheating, or if a proof took only the "
+          "fraudster's own bond, how would coverage, cheating, verifiers and griefing compare with fraud as adopted?",
+          KEYS + FRAUD_KEYS, "calls covered at month 60 on today's model, own bond only less fraud as adopted "
+          "(traction takes off, median of draws)", ">= 0", margin=_margin27, slow=True, source=SRC + "; spec §73, "
+          "§73.5, §91 item 3, papers PR #86 item D3",
+          assumptions=["V26's coupled model and take-off draws, with royalty.cheat_gain_months, royalty.grief_month "
+                       "and royalty.grief_reach drawn over their ranges",
+                       "a dishonest lister (royalty.dishonest, acting at royalty.rug_month) equivocates on a route it "
+                       "serves when the off-chain gain (royalty.cheat_gain_months of the route's fee volume) beats "
+                       "what it loses: its future income alone with no proofs, plus its bond and unvested claims "
+                       "with them; that month its calls are answered badly, then an honest builder relists it",
+                       "as adopted, the proof also burns the verifiers who checked through the cheater's entry, up "
+                       "to fraud.backing_cap times its bond, and marks them for fraud.mark_epochs; a griefer lists "
+                       "an entry, is checked through exploration picks and equivocates on purpose, burning "
+                       "royalty.grief_reach of the route's verifier stake with a bond of a tenth of that",
+                       "verifiers price the expected forfeits and marks into the yield they need, so they stake less "
+                       "where they can be burned; no accident vote releases anything (a griefer's equivocation is "
+                       "deliberate)"])
+def v27(P):
+    t = _rows27(P)
+    px0 = P["economy.price0_usd"]
+    tab = table(["economy", "fraud rule", "calls covered, month 60", "vs as adopted", "routes cheated, 5 years",
+                 "calls answered badly, a month", "what a cheater risks (months of its route's fees)",
+                 "backers burned by cheats", "backers burned by griefers (their spend)", "stake cheaters kept",
+                 "verifiers' return", "verifiers' stake, month 60 (sale value)", "listers' take vs as adopted",
+                 "UNB, month 60"],
+                [[bl, fl, pct(x["c60"], 1), "-" if fl == FRAUD[0][0] else f"{100 * x['d60']:+.2f} pts",
+                  f"{x['cheats']:,.0f}", f"{x['bad']:.3%}",
+                  f"{x['stream_m']:.1f}" + ("" if fl == FRAUD[2][0] else f" + {x['bond_m']:.1f} bond"),
+                  f"${x['backers'] / 1e3:,.0f}k", f"${x['grief'] / 1e3:,.0f}k (${x['attacker'] / 1e3:,.0f}k)",
+                  f"${x['kept'] / 1e3:,.0f}k",
+                  "-" if x["ver"] is None else pct(x["ver"], 0), f"${x['stake'] / 1e6:,.2f}M",
+                  f"{x['lister']:.2f}x", f"{x['px'] / px0:,.1f}x"]
+                 for (bl, fl), x in t.items()])
+    a, o, n = (t[("today's model", fl)] for fl, _ in FRAUD)
+    return Result(
+        answer=(f"On today's model, with traction taking off: fraud as adopted covers {pct(a['c60'], 1)} of calls at "
+                f"month 60, own-bond-only {pct(o['c60'], 1)} ({100 * o['d60']:+.2f} points) and no proofs "
+                f"{pct(n['c60'], 1)} ({100 * n['d60']:+.2f}). Routes cheated over five years: {a['cheats']:,.0f} as "
+                f"adopted, {o['cheats']:,.0f} with own bond only, {n['cheats']:,.0f} with no proofs, where cheaters "
+                f"keep ${n['kept'] / 1e3:,.0f}k of stake. A cheater risks {a['stream_m']:.1f} months of its route's fees "
+                f"in future income, and its bond adds {a['bond_m']:.1f} months. As adopted, cheats burn "
+                f"${a['backers'] / 1e3:,.0f}k of backers' stake and griefers ${a['grief'] / 1e3:,.0f}k (spending "
+                f"${a['attacker'] / 1e3:,.0f}k), and verifiers stake "
+                f"${a['stake'] / 1e6:,.2f}M against ${o['stake'] / 1e6:,.2f}M with own bond only."),
+        verdict=(f"own bond only: {100 * o['d60']:+.2f} pts against as adopted, {o['cheats']:,.0f} cheats against "
+                 f"{n['cheats']:,.0f} with no proofs"),
+        metric=o["d60"], table=tab)

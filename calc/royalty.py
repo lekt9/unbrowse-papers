@@ -91,6 +91,10 @@ def run(P, k=K, months=None):
         wsh = 0.0
     bounties = P["royalty.bounties"] == "on"
     sell_cap, vest, min_buys = gr("sell_cap"), gr("sell_vest_months"), gr("units_min_buys")
+    fraud = P["royalty.fraud"]                                   # V27: off, s73, own, none
+    gain_m, g_rate, g_reach = gr("cheat_gain_months"), gr("grief_month"), gr("grief_reach")
+    cap_b, rep_s = k["fraud.backing_cap"], k["fraud.reporter_share"]
+    vest_m, mark_m = k["claims.vest"] / 30, k["fraud.mark_epochs"] / 30
     hurdle = P["economy.hurdle_apr"]
     # growth core (accelerate.path)
     C = max(0.0, P["market.contributors"] - 1.0)
@@ -162,6 +166,9 @@ def run(P, k=K, months=None):
                      "pb": 0.0,          # of the bond, the bounty poster's stake per covered site (token, current)
                      "vr": 0.0,          # token: units released for sale a month, while vesting
                      "wcum": 0.0,        # token: paid first fetches so far of the average waiting site
+                     "dis": cov * d_rug if fraud != "off" else 0.0,   # dishonest listers' share of the bin
+                     "risk": 0.0,        # s73: verifiers' expected yearly loss to backers' forfeits on this bin's routes
+                     "marked": 0.0,      # s73: share of the bin's verifier stake whose wallets are marked
                      "fair": 0.0, "fair_new": 0.0, "wd": 0.0})
         if coin and cov > 0:                                     # today's routes may launch their coins at the start
             bins[-1]["units"] = 0.0
@@ -186,6 +193,9 @@ def run(P, k=K, months=None):
     budget = P["system.bounty_budget_share"] * total if bounties else 0.0    # Unbrowse's bounty UNB (the team line)
     bshare = k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"]
     bounty_spent = bounty_sites = open_unb = bounty_used = bounty_used_usd = 0.0
+    fr = dict(cheats=0.0, bad=0.0, backers_unb=0.0, backers_usd=0.0, grief_usd=0.0, attacker_usd=0.0,
+              burned_unb=0.0, kept_usd=0.0, mark_burn_usd=0.0, griefs=0.0)              # V27 totals
+    deter_w = [0.0, 0.0, 0.0]                                    # V27: months of fee volume at stake, call-weighted
     per_b = 0.0
     burn_b, sb = k["bounty.burn"], k["bounty.platform"]
 
@@ -211,6 +221,7 @@ def run(P, k=K, months=None):
         """What selling `x` UNB into the pool fetches now (constant product, its fee): a holding's value if sold alone."""
         return amm.usdc * x / (amm.unb + x) * (1 - k["pool.fee"]) if x > 0 else 0.0
     prev_new = None
+    bad_prev = 0.0
     for t in range(T):
         for b in bins:
             b["fresh"], b["pending"] = b["pending"], 0.0
@@ -323,10 +334,15 @@ def run(P, k=K, months=None):
                     acc["wd_l"] += b["wd"]
                 acc["withheld"] += b["wd"]
             if not coin or coin_pool:
-                ver_income += pool - bond_pool
+                to_ver = pool - bond_pool
+                if b["marked"] > 0:                               # a marked wallet's pool earnings burn (R6.33)
+                    fr["mark_burn_usd"] += to_ver * b["marked"]
+                    led["burn"] += to_ver * b["marked"]
+                    to_ver *= 1 - b["marked"]
+                ver_income += to_ver
                 # verifiers stake until the route pool yields the hurdle on all the route's stake, bond included
                 pool_full = pool if pool > 0 else (cc * (1 - fe) if coin_pool or not coin else 0.0)
-                target = max(0.0, pool_full / covered * 12 / hurdle / px_s - b["bond"])
+                target = max(0.0, pool_full * (1 - b["marked"]) / covered * 12 / (hurdle + b["risk"]) / px_s - b["bond"])
                 d = 0.2 * (target - b["sv"])
                 b["sv"] += d
                 acc["ver_d"] += d * covered
@@ -447,6 +463,89 @@ def run(P, k=K, months=None):
                     b["pending"] += hit
                     acc["rugs"] += hit * b["n"]
         rug_hist.append(rugs_now / owned_sites if owned_sites > 0 else 0.0)
+        # ---- fraud (V27): a dishonest lister equivocates on a route it serves when the off-chain gain beats what it
+        # would lose; under §73 a griefer equivocates on purpose to burn the backers its entry reached
+        if fraud != "off":
+            grief_buy = 0.0
+            for b in bins:
+                b["marked"] *= max(0.0, 1 - 1 / mark_m)
+                if b["cov"] <= 0:
+                    continue
+                n = b["n"]
+                vol = new_agents * b["p_life"] * fee * q             # a site's fee volume a month
+                fl = fc * ((COIN_LISTER + holders_share) * (fe if coin_pool else 1.0) if coin else fe)
+                stream = H * vol * fl * bond_mult                   # the route's future income to its lister
+                own_bond = max(0.0, b["bond"] - b["pb"])            # UNB per site, the lister's (and holders')
+                unvested = vest_m * vol * fl
+                deter = stream if fraud == "none" else stream + own_bond * px + unvested
+                if t == T - 1 and vol > 0:                          # what a lister risks, in months of its fee volume
+                    wt = b["cov"] * b["w"] * n
+                    deter_w[0] += wt * stream / vol
+                    deter_w[1] += wt * (own_bond * px + unvested) / vol
+                    deter_w[2] += wt
+                dis = min(1.0, b["dis"] / b["cov"])
+                c = dis * rug_m if vol > 0 and gain_m * vol > deter else 0.0
+                risk = 0.0
+                if c > 0:
+                    cheated = b["cov"] * c
+                    sites_c = cheated * n
+                    fr["cheats"] += sites_c
+                    fr["bad"] += cheated * b["w"] * n               # calls answered badly the month it cheats
+                    bs, sv_c = own_bond * sites_c, b["sv"] * sites_c
+                    held_unlocked += b["pb"] * sites_c              # the poster's stake comes home
+                    if fraud == "none":                             # nothing provable costs it: it keeps its stake
+                        cooling[-1] += bs
+                        fr["kept_usd"] += bs * px
+                        ver_free += sv_c
+                    else:                                           # its bond and unvested claims are forfeited
+                        burned += bs * (1 - rep_s)
+                        float_unb += bs * rep_s
+                        fr["burned_unb"] += bs * (1 - rep_s)
+                        tot = bond_l + bond_h
+                        if tot > 0:
+                            bond_l -= min(bond_l, bs * bond_l / tot)
+                            bond_h -= min(bond_h, bs * bond_h / tot)
+                        acc["lister_cash"] -= unvested * sites_c
+                        led["burn"] += unvested * sites_c
+                        if fraud == "s73":                          # every checker went through the serving entry
+                            take = min(cap_b * bs, sv_c)
+                            burned += take
+                            fr["backers_unb"] += take
+                            fr["backers_usd"] += take * px
+                            ver_free += sv_c - take
+                            covered = b["cov"] * n
+                            if covered > 0 and b["sv"] > 0:
+                                b["marked"] = min(1.0, b["marked"] + take / (b["sv"] * covered))
+                            risk += 12 * c * (take / sv_c if sv_c > 0 else 0.0)
+                        else:
+                            ver_free += sv_c
+                    if b["units"] > 0:
+                        ul = b["units"] * c
+                        if token:
+                            inv_lost += ul * n * b["fair"] * b["sold"]
+                        elif coin:
+                            out_unb += redeem(b, c)
+                        b["units"] -= ul
+                    b["cov"] -= cheated                             # caught: off the ranking; the frontier may rebuild it
+                    b["ch"] *= 1 - c
+                    b["dis"] = max(0.0, b["dis"] - cheated)
+                if fraud == "s73" and b["sv"] > 0 and g_rate > 0:   # griefing: burn the backers the entry reached
+                    covered = b["cov"] * n
+                    take = g_rate * covered * b["sv"] * g_reach
+                    x = take / cap_b                                # the griefer's own bond, just enough for the cap
+                    grief_buy += x * px
+                    burned += take + x * (1 - rep_s)
+                    float_unb += x * rep_s
+                    fr["griefs"] += g_rate * covered
+                    fr["backers_unb"] += take
+                    fr["grief_usd"] += take * px
+                    b["sv"] *= 1 - g_rate * g_reach
+                    b["marked"] = min(1.0, b["marked"] + g_rate * g_reach)
+                    risk += 12 * g_rate * g_reach
+                b["risk"] = risk + (b["marked"] * hurdle if fraud == "s73" else 0.0)
+            if grief_buy > 0:
+                amm.buy(grief_buy)
+                fr["attacker_usd"] += grief_buy
         # ---- bought rivals (coins: picks follow security, which money can buy)
         if coin:
             for b in bins:
@@ -473,6 +572,7 @@ def run(P, k=K, months=None):
                 b["vr"] *= 1 - h
             b["wait"] -= b["wait"] * h
             ver_free += lost * b["n"] * b["sv"]                  # verifiers unstake from a dead route
+            b["dis"] *= 1 - h
             cooling[-1] += lost * b["n"] * (b["bond"] - b["pb"])
             held_unlocked += lost * b["n"] * b["pb"]             # the poster's stake on a dead route comes home
             b["cov"] -= lost
@@ -609,6 +709,8 @@ def run(P, k=K, months=None):
                     built += bb
             if easy + built > 0:
                 old = b["cov"]
+                if fraud != "off":
+                    b["dis"] += d_rug * (easy + built) / b["n"]     # new listers bring the same dishonest share
                 b["cov"] += (easy + built) / b["n"]
                 if not b.pop("_skip_dilute", False):               # new sites bring no bond and no stake: averages dilute
                     b["bond"] *= old / b["cov"]
@@ -688,6 +790,8 @@ def run(P, k=K, months=None):
             mark = sum(b["sold"] * b["units"] * b["n"] * b["fair"] for b in bins)
             cov_eff = D
         sold_sites = sum(b["sold"] * b["units"] * b["n"] for b in bins)
+        cov_eff = max(0.0, cov_eff - (fr["bad"] - bad_prev))
+        bad_prev = fr["bad"]
         # each coin's supply is all owned: investors' share, the lister's coins and the poster's
         coin_gap = max((abs(b["sold"] * Qb + b["Lc"] + b["Pc"] - Qb) / Qb
                         for b in bins if coin and b["R"] > 0 and b["units"] > 0
@@ -708,6 +812,9 @@ def run(P, k=K, months=None):
                         lister_bond_exit=exit_usd(bond_l), holder_bond_exit=exit_usd(bond_h),
                         lister_coins_exit=exit_usd(coin_l_unb), holder_coins_exit=exit_usd(coin_h_unb),
                         ver_stake_exit=exit_usd(ver_unb), pool_usdc=amm.usdc, bounty_sites=bounty_sites, coin_gap=coin_gap,
+                        **{"fraud_" + kk: v for kk, v in fr.items()},
+                        fraud_stream_months=deter_w[0] / deter_w[2] if deter_w[2] else 0.0,
+                        fraud_bond_months=deter_w[1] / deter_w[2] if deter_w[2] else 0.0,
                         bounty_spent=bounty_spent, bounty_used=bounty_used, bounty_used_usd=bounty_used_usd, waiting=sum(b["wait"] * b["n"] for b in bins), **{"led_" + kk: v for kk, v in led.items()}))
     return out
 
@@ -750,6 +857,7 @@ def summary(path, at=(23, 59)):
     o["pool_usdc"] = last["pool_usdc"]
     o["bounty_sites"], o["bounty_spent"], o["poster"] = last["bounty_sites"], last["bounty_spent"], last["led_poster"]
     o["bounty_used"], o["bounty_used_usd"] = last["bounty_used"], last["bounty_used_usd"]
+    o["fraud"] = {kk[6:]: v for kk, v in last.items() if kk.startswith("fraud_")}
     o["lister_sales"] = last["lister_sales"]
     o["paid"] = sum(p["paid"] for p in path)
     o["purchases"] = sum(p["purchases"] for p in path)
