@@ -1,6 +1,8 @@
 """Three economies, coupled (calc/royalty.py, V26): the token with nobody buying units is today's model exactly; under
 protections no entry with units is delisted; a month's contributor money is never more than the contributor share of
-what was paid plus what listers sold; coins pay no withholding; and the bins hold every site of the web and every call."""
+what was paid plus what listers sold; coins as built pay no withholding; and the bins hold every site of the web and every
+call. The proposed fixes: bounties spend no more than the 8% budget; the gate leaves thin sites waiting; vesting slows
+sales; coins with withholding and the pool bond and pay verifiers; a bounty launch never gives out more coins than exist."""
 import math
 import unittest
 
@@ -20,6 +22,12 @@ RUNS = {
                          "royalty.callers_buy": 0.0},
     "coin, 30M": {"royalty.mode": "coin", "royalty.protect": "off", "royalty.coin_depth_unb": 30e6},
     "coin, 1M": {"royalty.mode": "coin", "royalty.protect": "off", "royalty.coin_depth_unb": 1e6},
+    "today, bounties": {"royalty.mode": "current", "royalty.bounties": "on"},
+    "token, improved": {"royalty.mode": "token", "royalty.protect": "on", "royalty.bounties": "on",
+                        "royalty.sell_cap": 0.5, "royalty.sell_vest_months": 12, "royalty.units_min_buys": 100},
+    "token, vesting": {"royalty.mode": "token", "royalty.protect": "on", "royalty.sell_vest_months": 12},
+    "coin, improved": {"royalty.mode": "coin", "royalty.protect": "off", "royalty.coin_depth_unb": 30e6,
+                       "royalty.coin_withhold": "on", "royalty.coin_pool": "on", "royalty.bounties": "on"},
 }
 
 
@@ -56,6 +64,7 @@ class Royalty(unittest.TestCase):
     def test_coins_withhold_nothing_and_today_has_no_units(self):
         for label in ("coin, 30M", "coin, 1M"):
             self.assertEqual(sum(p["withheld"] for p in self.paths[label]), 0.0, label)
+            self.assertEqual(self.paths[label][-1]["ver_income"], 0.0, label)
         for p in self.paths["today"]:
             self.assertEqual(p["units_sites"], 0.0)
             self.assertEqual(p["inv_cost"], 0.0)
@@ -84,6 +93,38 @@ class Royalty(unittest.TestCase):
             for p in path:
                 if p["purchases"] > 0:
                     self.assertLessEqual(p["paid"], p["purchases"] * self.P["fees.fee_usd"] * (1 + 1e-9))
+
+    def test_bounties_stay_within_the_budget(self):
+        budget = self.P["system.bounty_budget_share"] * K["supply.total"]
+        for label in ("today, bounties", "token, improved", "coin, improved"):
+            last = self.paths[label][-1]
+            self.assertGreater(last["bounty_sites"], 0.0, label)
+            self.assertLessEqual(last["bounty_used"], last["bounty_spent"] * (1 + 1e-9), label)
+            self.assertLessEqual(last["bounty_spent"], budget * (1 + 1e-9), label)
+        for label in ("today", "token, protections", "coin, 30M"):
+            self.assertEqual(self.paths[label][-1]["bounty_sites"], 0.0, label)
+
+    def test_gate_leaves_thin_sites_waiting(self):
+        gated, open_ = self.paths["token, improved"][-1], self.paths["token, protections"][-1]
+        self.assertGreater(gated["waiting"], 0.0)
+        self.assertLess(gated["units_sites"], open_["units_sites"])
+        self.assertEqual(open_["waiting"], 0.0)
+
+    def test_vesting_slows_sales(self):
+        early = lambda label: self.paths[label][5]["lister_sales"]
+        self.assertLess(early("token, vesting"), early("token, protections"))
+
+    def test_improved_coins_bond_and_pay_verifiers(self):
+        path = self.paths["coin, improved"]
+        self.assertGreater(sum(p["withheld"] for p in path), 0.0)
+        self.assertGreater(path[-1]["ver_income"], 0.0)
+
+    def test_coin_shares_within_supply(self):
+        for label in ("coin, 30M", "coin, improved"):
+            for p in self.paths[label]:
+                self.assertLess(p["coin_gap"], 1e-9, (label, p["month"]))
+                self.assertGreaterEqual(p["sold"], 0.0, label)
+                self.assertLessEqual(p["sold"], 1.0 + 1e-9, label)
 
 
 if __name__ == "__main__":

@@ -400,60 +400,80 @@ Lewis wants market forces to put stake on routes before they become popular, so 
 - **Keep the multiplier at 4× or below.** At that size a sniper earns no more than the 4% hurdle, because most routes it backs never grow. At 12× the sniper starts to profit.
 - **The network model agrees** (`system.py`, rule `usage_all`). The all-stake curve with the lapse leaves active verifiers, price and security at pro rata's or slightly above. §93's earned-only version cut active verifiers to about a fifth.
 
-## 12. Three economies coupled: today's, the route token and route coins (V26, `royalty.py`)
+## 12. Three economies coupled, as built and improved (V26, `royalty.py`)
 
 Lewis asked for the route token (papers PR #95, its spec §96) modelled with everything feeding everything else, over
 every route and five years, with traction that takes off like Unbrowse's March 2026 peak but better, Monte Carlo on top,
-and route coins (§101 with §103) beside it. `royalty.py` runs one month at a time over every site of the indexable web,
-in demand-rank bins, in one of three modes:
+and route coins (§101 with §103) beside it. Then: "isnt paying directly for hard sites done by bounties? also 4 try all
+that yes". `royalty.py` runs one month at a time over every site of the indexable web, in demand-rank bins, in one of
+three modes, each as built and with its proposed fixes:
 
 - **Today's model** (the lean design): the entry share to the lister, half withheld and bonded, the pool to verifiers.
-- **The route token:** units once the credit is final, sold to investors and callers at fair value. Protections stop
-  delisting and price changes, leaving a competing variant.
+  *Improved:* bounties.
+- **The route token:** units once the credit is final, sold to investors and callers at fair value; protections stop
+  delisting and price changes, leaving a competing variant. *Improved:* bounties; a lister sells at most half its units
+  (`royalty.sell_cap`), released over 12 months (`royalty.sell_vest_months`); units mint only after 100 paid first
+  fetches (`royalty.units_min_buys`), so thin sites never get them.
 - **Route coins:** CoinSettlement's split (35% lister, 10% platform, 55% staked coins) with no withholding and no route
-  pool; a coin per route on a curve against UNB (30M or 1M virtual depth), launched by its lister only where that pays;
-  investors buy UNB to buy coins up the curve; a dead route's holders sell back into it; picks follow security, so a
-  rival can buy rank.
+  pool; a coin per route on a curve against UNB, launched by its lister only where that pays; investors buy UNB to buy
+  coins up the curve; a dead route's holders sell back into it; a rival can buy rank. *Improved:* half of claims
+  withheld and bonded (`royalty.coin_withhold`), the route pool to verifiers and the bond (`royalty.coin_pool`), and
+  bounty launches (R6.3): the bounty buys a coin's first coins, half to the builder, half to the poster.
 
-The same in all three: each agent pays an entry once, on its first fetch (§77), and a new entry makes active users pay
-again; `royalty.hard_share` of sites only a person can build, and agents' shared routes cover the rest; agents,
-contributors and maintenance as accelerate.path; breaks rise when a lister has sold (moral hazard); rugs.
+Bounties are the hard-site payment Lewis named: Unbrowse posts them from its 8% (`system.bounty_budget_share`, never
+sold) at 5% of what's left a month (V24's pace), each worth `system.bounty_usd_site` ($20) to the builder at the day's
+price, on uncovered hard sites, highest demand first. A person builds a bountied site when the bounty and what listing
+pays cover `system.bounty_cost_usd`. The builder's part is bonded; the poster's half stays staked on the route and earns
+its pool share.
 
-Traction takes off like the 17 Mar 2026 peak (306 weekly users at 37% weekly retention, about 800 new a month) and
-better: 1-3x the peak's arrivals, churn 30-70% a month (92% today), referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent
-market of 0.3M-3M, fleets up to 1,000, callers buying 0-10%. Every UNMEASURED royalty and coin input is drawn over its
-range. Every party is counted: listers' cash (claims, unit or coin sales, dead routes' bonds sold back, less coin launch
-buys) plus their bonded UNB and coins at what selling them into the pool would fetch; investors' and callers' cash,
-bonded UNB, units or coins and redemptions against what they paid; verifiers' pool income and stake against the UNB they
-bought; sites, servers, the platform and the burn. UNB is bought by withholding, verifiers, the burn and coin buyers,
-sold by dead bonds, verifiers and outside holders taking profit (insiders never sell, Lewis 5 Nov), and liquidity
-providers keep the pool at `economy.liquidity_share` of market cap (as fomo.run). 200 draws (medians; seed 1 agrees):
+The same in every mode: each agent pays an entry once, on its first fetch (§77); `royalty.hard_share` of sites only a
+person can build; agents, contributors and maintenance as accelerate.path; breaks rise when a lister has sold; rugs.
+Every party is counted: listers' cash plus bonded UNB and coins at what selling them into the pool fetches; investors'
+cash, bond, units or coins and redemptions against what they paid; verifiers' pool income and stake against the UNB
+they bought; sites, servers, the platform, the burn and the bounty poster. Traction draws: 1-3x the peak's arrivals
+(about 800 a month), churn 30-70%, referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent market of 0.3M-3M, fleets up
+to 1,000, callers buying 0-10%, and every UNMEASURED royalty and coin input over its range. 200 draws, medians:
 
-| Traction takes off | Calls covered, month 60 | vs today | Listers' 5-year take (cash, bond, coins) | Investors' 5-year return | Verifiers (last price / sold at once) | Platform, 5 years | UNB, month 60 |
-|---|---|---|---|---|---|---|---|
-| Today's model | 59.2% | | 1.00x | | 3% / -34% | $1.7M | 1,404x |
-| Route token, protections | 59.8% | +0.5 pts | 0.83x | 137% | 1% / -34% | $1.7M | 1,482x |
-| Route token, as built | 59.5% | +0.6 pts | 0.79x | 84% | 3% / -34% | $1.8M | 1,484x |
-| Route coins, 30M (as decided) | 58.9% | -0.5 pts | 1.08x | 4% (43% of draws lose) | none | $3.5M | 1x |
-| Route coins, 1M | 59.3% | -0.3 pts | 1.05x | 36% | none | $3.5M | 3x |
+| Traction takes off | Covered, month 60 | vs today | Hard sites bountied | Listers' 5-year take | Investors' 5-year return (dollars in) | Verifiers (last price / sold at once) | Platform | UNB, month 60 |
+|---|---|---|---|---|---|---|---|---|
+| Today's model | 47.9% | | | 1.00x | | 30% / -63% | $0.50M | 14.5x |
+| Today + bounties | 50.0% | +1.9 pts | 5,991 | 1.11x | | 24% / -65% | $0.56M | 15.0x |
+| Token, protections | 48.8% | +0.7 pts | | 1.01x | 45% ($853k), 1% of draws lose | 30% / -62% | $0.52M | 14.7x |
+| Token, improved | 51.0% | +2.7 pts | 10,402 | 1.20x | 28% ($595k), 1% lose | 24% / -64% | $0.58M | 14.8x |
+| Coins, 30M (as decided) | 48.5% | +0.6 pts | | 1.55x | 22% ($79k), 25% lose | none | $1.08M | 0.3x |
+| Coins, improved, 30M | 51.1% | +3.1 pts | 17,123 | 1.04x | 15% ($19k), 49% lose | 22% / -68% | $1.02M | 14.3x |
+| Coins, improved, 1M | 51.1% | +3.0 pts | 17,294 | 1.04x | -10% ($57k), 59% lose | 19% / -68% | $1.02M | 13.8x |
 
 **Findings:**
 
-- **The choice barely moves coverage.** Once traction takes off, all three are within about a point at month 60.
-  Coverage follows agents and their shared routes; what listing pays changes only the hard sites, and under §77 a route
-  earns from each agent's first fetch, so its stream is small.
-- **It moves where the money goes.**
-  - **The token passes listers' future income to investors.** Listers take 0.79-0.83x of today's over five years,
-    because units they sell carry the routes' later income; investors make 84-137%.
-  - **Coins pay listers in cash** (1.05-1.08x): a route with no coin pays its lister 90% of the contributor share,
-    unwithheld, and few coins launch, because a launch buy rarely pays on a 30M or 1M curve. Coin investors make little.
-  - **Coins remove UNB demand and verifiers' pay.** No withholding and no route pool: claims buy no UNB, verifiers have
-    nothing to earn, and UNB stays near its start while it rises with the token and today.
-  - **Coins double the platform's take** through their 10% cut.
-- **Verifiers about break even** at the last price under today's model and the token, and lose about a third if they
-  all sell into the pool at once.
-- **At today's measured traction nothing changes**, and token investors lose money in about half the draws.
+- **Bounties do most of the work.** On today's model alone they add 1.9 points by paying for about 6,000 hard sites.
+  The budget's dollar value is the limit: 8% of supply at the day's UNB price funds about $300k of claims, so a bigger
+  bounty per site can build fewer sites (on today's model $50 a site built more than $20, and $200 the fewest).
+- **The improved token adds 2.7 points and keeps investors whole.** The sell cap, vesting and the gate cut investors'
+  return from 45% to 28% (fewer, slower units on busier sites) and raise listers' take to 1.20x of today's, because
+  listers keep more of their own income.
+- **Improved coins cover the most (3.1 points) and pay investors worst.** Withholding and the pool bring UNB demand
+  and verifiers back (UNB at 14x instead of 0.3x). Coin investors still lose in half the draws, and listers take
+  1.04x: a builder can sell its half of a bounty launch at once, so bounty UNB reaches the pool, where a bonded bounty
+  stays locked.
+- **Coins as decided pay listers most (1.55x) and sink UNB** to 0.3x of its start: no withholding, no pool, no
+  verifiers, and the platform's 10% cut doubles its take.
+- **Coverage differs by a few points at most.** Every version fills the agent market by month 24; the rest is the hard
+  sites that listing and bounties pay for.
+- **At today's measured traction nothing moves.** Coverage stays near 13%, too few contributors exist to claim
+  bounties, and the platform earns nothing in any mode.
 
-Limits: units and coins in one bin share one average curve or royalty; bounty launches of coins are left out; investors'
-returns are sensitive to what listers expect the market to fill; UNB's absolute price comes from a pool kept at 3% of
-market cap, so compare rows.
+Fixes to V26 in this pass, each of which changed its earlier numbers (59% coverage, UNB at 1,400x):
+
+- Agents overshot the market. accelerate.path's step measures the market's room before churn, so one month could add
+  25M agents to a 3M market, then crash. V26 measures room after churn. **accelerate.py has the same step**; the
+  questions that read it are not changed here.
+- Verifiers' stake on a dead route vanished; now it comes back and is restaked or sold.
+- Verifiers sized stake against the day's price in a thin pool and swung it each month; they now use a six-month
+  average.
+- Averaging two coin launches in one bin left coins no one owned, which counted as investors'. They now go to the
+  lister and the poster, and a test checks every coin is owned.
+- Investors' return is now over all draws' dollars. A median of ratios let draws with $300 invested report 1,900%.
+
+Limits: units and coins in one bin share one average curve or royalty; investors' returns are sensitive to what
+listers expect the market to fill; UNB's absolute price comes from a pool kept at 3% of market cap, so compare rows.
