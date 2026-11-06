@@ -157,6 +157,19 @@ class Royalty(unittest.TestCase):
         for key in ("money_month", "sec_cross", "sec12", "sec24", "band24", "issuance"):
             self.assertIn(key, R.kpis(base))
 
+    def test_holder_value(self):
+        """Holders' value is positive with paid use, falls with the discount rate, and matches a direct sum."""
+        path = self.paths["today"]
+        v25, v40 = R.holder_value(path, r=0.25), R.holder_value(path, r=0.40)
+        self.assertTrue(all(a >= b > 0 for a, b in zip(v25, v40)))
+        fc, fs, fh, fq = K["fees.contributor"], K["fees.website"], K["fees.server"], K["fees.platform"]
+        share = (1 - fc - fs - fh - fq) + fc * (1 - K["route_pool.entry_share"])
+        d = 1.25 ** (1 / 12)
+        T = len(path)
+        tv = 12 * path[-1]["paid"] * share * 1.02 / (0.25 - 0.02)
+        direct = sum(path[s]["paid"] * share / d ** s for s in range(1, T)) + tv / d ** (T - 1)
+        self.assertAlmostEqual(v25[0] * (K["supply.total"] - path[0]["burned"]), direct, delta=direct * 1e-9)
+
 
 if __name__ == "__main__":
     unittest.main()

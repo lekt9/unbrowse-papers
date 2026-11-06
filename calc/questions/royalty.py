@@ -386,3 +386,100 @@ def v28(P):
         verdict=(f"security at month 24: {k(base, 'sec24'):.2f} as is, {k(b3, 'sec24'):.2f} bonding to 3 months; the "
                  f"value band is set by holders' selling, not by a protocol lever"),
         metric=k(b3, "sec24") - 1.5, table=tab)
+
+
+VALUE_CASES = [("traction takes off, no cap on agents", True, 1e12),
+               ("traction takes off, agent market 0.3M-3M", True, None),
+               ("today's measured traction", False, 1e12)]
+RATES = (0.15, 0.25, 0.40)
+FEES = (0.001, 0.05)
+_CACHE29 = {}
+
+
+def _paths29(P):
+    key = id(P)
+    if key not in _CACHE29:
+        base = {"royalty.mode": "current", "royalty.fraud": "own", "royalty.bounties": "on"}
+        out = {}
+        for label, take, mkt in VALUE_CASES:
+            ds = fraud_draws(P) if take else draws(P, take_off=False)
+            if mkt:
+                ds = [dict(d, **{"flywheel.agent_market": mkt}) for d in ds]
+            out[label] = [R.run(P.with_(d).with_(base)) for d in ds]
+            if label == VALUE_CASES[0][0]:
+                for fee in FEES:
+                    out[(label, fee)] = [R.run(P.with_(d).with_(base).with_({"fees.fee_usd": fee})) for d in ds]
+        _CACHE29[key] = out
+    return _CACHE29[key]
+
+
+def _value_rows(P, paths, r):
+    g = P["royalty.terminal_growth"]
+    vals = [R.holder_value(p, r=r, g=g) for p in paths]
+    px0 = P["economy.price0_usd"]
+    v1, v60 = [v[0] for v in vals], [v[59] for v in vals]
+    q = lambda xs, f: sorted(xs)[int(f * (len(xs) - 1))]
+    return dict(ev1=st.mean(v1), med1=st.median(v1), lo1=q(v1, .1), hi1=q(v1, .9), ev60=st.mean(v60),
+                above=sum(1 for x in v1 if x > px0) / len(v1), market60=st.median(p[59]["price"] for p in paths))
+
+
+def _margin29(P):
+    paths = _paths29(P)[VALUE_CASES[0][0]]
+    return _value_rows(P, paths, P["royalty.discount_apr"])["ev1"] / P["economy.price0_usd"] - 1
+
+
+@question("V29", "economy", "UNB's expected value, from the cash its holders receive",
+          "What is a UNB worth, as the discounted cash its holders receive (the burn and the route pool), in each "
+          "traction case, and how does that compare with the price the market simulation reaches?",
+          KEYS + FRAUD_KEYS + ["royalty.discount_apr", "royalty.terminal_growth"],
+          "expected value per UNB at month 1 (traction takes off, no cap on agents, royalty.discount_apr) over the start "
+          "price, less 1", ">= 0", margin=_margin29, slow=True,
+          source=SRC + "; calc/royalty.py holder_value; Lewis, 6 Nov 2026: 'the TAM is inifnite bro'",
+          assumptions=["holders' cash each month is the burn share plus the route pool share of paid use (5% + 16.5% "
+                       "at protocol/params.toml's split); withholding is listers' money turned into UNB, demand rather "
+                       "than a flow to holders, and is left out",
+                       "value at month t: the flows after t discounted at royalty.discount_apr a year, plus a terminal "
+                       "value at month 60 (a year's flow growing at royalty.terminal_growth, over r - g), divided by "
+                       "supply less burned; the expected value is the mean over 200 draws",
+                       "today's design with bounties and D3; every agent counts as a payer (a fleet on one node pays "
+                       "once under §77, so fleets mean less); paid use rests on the $0.01 placeholder price, with "
+                       "$0.001 and $0.05 as sensitivities (fees.fee_elasticity moves calls with the price)",
+                       "the expected value over both cases is p x the take-off value + (1 - p) x today's, where p is "
+                       "the chance traction takes off; the model has no number for p"])
+def v29(P):
+    paths = _paths29(P)
+    px0 = P["economy.price0_usd"]
+    money = lambda v: f"${v:,.4f}" if v < 1 else f"${v:,.2f}"
+    rows = []
+    for label, _, _ in VALUE_CASES:
+        for r in RATES:
+            x = _value_rows(P, paths[label], r)
+            rows.append([label, pct(r, 0), "$0.01", money(x["ev1"]), f"{x['ev1'] / px0:,.0f}x",
+                         f"{money(x['lo1'])} to {money(x['hi1'])}", pct(x["above"], 0), money(x["ev60"]),
+                         money(x["market60"])])
+    base = VALUE_CASES[0][0]
+    rd = P["royalty.discount_apr"]
+    for fee in FEES:
+        x = _value_rows(P, paths[(base, fee)], rd)
+        rows.append([base, pct(rd, 0), f"${fee:g}", money(x["ev1"]), f"{x['ev1'] / px0:,.0f}x",
+                     f"{money(x['lo1'])} to {money(x['hi1'])}", pct(x["above"], 0), money(x["ev60"]),
+                     money(x["market60"])])
+    tab = table(["case", "discount a year", "price per entry", "expected value per UNB, month 1", "vs start price",
+                 "10-90% of draws", "draws above the start price", "expected value, month 60",
+                 "simulated market price, month 60 (median)"], rows)
+    a = _value_rows(P, paths[base], rd)
+    c = _value_rows(P, paths[VALUE_CASES[1][0]], rd)
+    t = _value_rows(P, paths[VALUE_CASES[2][0]], rd)
+    lo, hi = _value_rows(P, paths[base], RATES[-1]), _value_rows(P, paths[base], RATES[0])
+    return Result(
+        answer=(f"Holders receive the burn and the route pool, 21.5% of paid use. Discounted at {pct(rd, 0)} a year, a "
+                f"UNB is worth {money(a['ev1'])} at month 1 in expectation if traction takes off with no cap on agents "
+                f"({a['ev1'] / px0:,.0f}x the start price; {money(lo['ev1'])} at 40% and {money(hi['ev1'])} at 15%), "
+                f"{money(c['ev1'])} if the agent market is 0.3M-3M, and {money(t['ev1'])} at today's traction. Over "
+                f"both cases it is p x {money(a['ev1'])}, where p is the chance traction takes off. The market "
+                f"simulation's price at month 60 ({money(a['market60'])}) is above the value of holders' cash then "
+                f"({money(a['ev60'])}): withholding and stake demand hold UNB off the market. The value scales with "
+                f"paid use, so with the price per entry and with whether agents arrive one per payer or in fleets."),
+        verdict=(f"{money(a['ev1'])} a UNB if traction takes off with no cap, {money(c['ev1'])} with a 0.3M-3M market, "
+                 f"about zero at today's traction"),
+        metric=a["ev1"] / px0 - 1, table=tab)

@@ -870,6 +870,30 @@ def kpis(path, k=K):
     return o
 
 
+def holder_value(path, k=K, r=0.25, g=0.02):
+    """UNB's fundamental value per token each month (V29): what the cash UNB's holders receive is worth today.
+
+    Holders receive two flows from each month's paid use: the burn share (fees.burn: USDC buys UNB and burns it, a
+    buyback) and the route pool (the contributor share less the entry share), paid to stake on routes. Both are cash to
+    whoever holds UNB; withholding is listers' money turned into UNB, which is demand, not a flow to holders, so it is
+    left out. The value at month t is the flows after t discounted at `r` a year, plus a terminal value at the last
+    month (a year's flow growing at `g`, over r - g), divided by the supply left after burns:
+
+        V_t = sum_{s>t} CF_s / (1+r)^((s-t)/12) + TV / (1+r)^((T-t)/12),   TV = 12 CF_T (1+g) / (r-g)
+        price_t = V_t / (supply - burned_t)
+    """
+    fc, fs, fh, fq = k["fees.contributor"], k["fees.website"], k["fees.server"], k["fees.platform"]
+    share = (1 - fc - fs - fh - fq) + fc * (1 - k["route_pool.entry_share"])
+    d = (1 + r) ** (1 / 12)
+    cf = [x["paid"] * share for x in path]
+    V = [0.0] * len(path)
+    V[-1] = 12 * cf[-1] * (1 + g) / (r - g)
+    for t in range(len(path) - 2, -1, -1):
+        V[t] = (cf[t + 1] + V[t + 1]) / d
+    total = k["supply.total"]
+    return [v / (total - x["burned"]) for v, x in zip(V, path)]
+
+
 def summary(path, at=(23, 59)):
     """Month-24 and month-60 numbers of one run, and its totals."""
     o = {}

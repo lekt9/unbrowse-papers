@@ -561,3 +561,39 @@ medians:
 
 Limits: one fixed holder-selling rate in the base runs; the bond rule's cost to listers is counted, but its effect on
 listers deciding to build is only through what bonded pay is worth to them.
+
+## 15. UNB's expected value, from the cash its holders receive (V29)
+
+Lewis, 6 Nov 2026: "chart unb price expected value - figure out how to model and derive it", after "the TAM is inifnite
+bro". `royalty.holder_value` values a UNB as the cash its holders receive, discounted:
+
+- **What holders receive.** Each month's paid use sends the burn share (5%: USDC buys UNB and burns it, a buyback) and
+  the route pool (the contributor share less the entry share, 16.5%) to whoever holds UNB, the pool through stake on
+  routes. That is 21.5% of paid use. Withholding is listers' own money turned into UNB: it is demand for the token, not
+  cash to its holders, so it is left out.
+- **The value.** At month t, the flows after t discounted at `royalty.discount_apr` (25%; 15-40% drawn as rows), plus a
+  terminal value at month 60 (a year's flow growing at `royalty.terminal_growth`, 2%, over r - g), divided by supply
+  less burned. The expected value is the mean over 200 draws; over both traction cases it is p times the take-off
+  value, where p is the chance traction takes off, which the model doesn't set.
+
+Today's design with bounties and D3; 200 draws:
+
+| Case | Value per UNB at month 1 (25% a year) | 15% / 40% a year | vs start price | Value at month 60 | Simulated market price, month 60 |
+|---|---|---|---|---|---|
+| Traction takes off, no cap on agents | $1.97 | $4.04 / $0.99 | 1,967x | $3.27 | $12.10 |
+| Traction takes off, agent market 0.3M-3M | $0.0028 | $0.0053 / $0.0016 | 3x | $0.0038 | $0.014 |
+| Today's measured traction | about $0 | | | | $0.0008 |
+
+**Findings:**
+
+- **How many agents can pay decides it.** With no cap a UNB is worth about $2 at month 1; with a 0.3M-3M market,
+  three thousandths of that.
+- **The price per entry matters less than proportionally,** because calls fall as the price rises: $0.001 gives
+  $0.57, $0.05 gives $4.60 (against $1.97 at the $0.01 placeholder).
+- **The simulated market trades above holders' cash** (about 3.5x at month 60), because withholding and stake hold
+  UNB off the market. A price that rests on that demand rather than cash falls if the demand stops.
+- **At today's traction the value is about zero.** The expected value is close to p x $1.97, so it rests on the
+  chance traction takes off.
+
+Limits: every agent counts as a payer (a fleet on one node pays once under §77); no tax, no cost of holding beyond the
+discount; nothing after month 60 but the terminal growth.
