@@ -4266,3 +4266,27 @@ The owner, 6 November 2026, asked how we enforce conformity to the on-chain cont
 
 **As rules:** R7.30 to R7.33 added in `protocol/spec/07-serving.md`. No number changes, and no paper states this, so the papers stay as they are.
 
+## 103. Kept routes are served; only cards ask, and only past a limit (owner, 2026-11-06; decided; amends R1.31, R7.21; adds R1.36, R7.34; the card limit's mechanism is proposed)
+
+The owner, 6 November 2026: "nodes should keep a route and serve by default", and "approval is for cards only", after "its only if it takes more than expected that we ask for approval".
+
+**Keepers serve the listing (R7.21, R7.34).** A node kept a route's body and seeded it (R7.18), but a listing was served only by its contributor or by a node with holding on (§6), which is off by default. The network simulation (core #260) showed the result: with the contributor offline, a node that never fetched the route found nothing, by link or by search, even after a claim and with keepers online. So "you earn while your laptop is asleep" was true only if someone had turned holding on.
+
+A node that fetched and keeps a route now serves its signed listing and announces the site, by default. It serves one only with the body on disk and the listing standing, and stops on a delist. A light node serves none. *(client)*
+
+- **Why a peer follows it:** the serving share pays it for the bodies it serves (R7.6), and it costs a listing already on disk. A seeker checks every listing itself (R2.15), so a keeper can't change one or make one up.
+- **Mixed versions:** a client without this doesn't serve kept listings, and reads them as it reads any other. Nothing changes on the wire or in a contract. Measured: a build without it found a route from newer keepers with the contributor offline.
+- **What it can't do:** a route nobody has fetched still depends on its contributor.
+
+**Only cards ask (R1.31, R1.36).** USDC fees never ask (§70): a fee over the owner's maximum is refused. A card is the one payment the node asks about, and it asks only for what is more than expected. *(client)*
+
+*Proposed, core #265, for the owner's review:* the owner sets a limit on a card and a site, a payment and a day. An agent states what a payment costs, and on a page the amount must be on the page. Within the limit nothing waits, and past it, or with no amount stated, the owner is asked and told why. With no limit set, every payment asks. Setting a limit waits on the owner's yes.
+
+- **What it can't do:** the node can't see what a checkout charges, so a limit goes by the agent's word. A compromised key with a limit set could charge more than it states on that site.
+- **Why a peer follows it:** it is the owner's own card and limit, and no other peer is involved.
+- **Mixed versions:** none: nothing leaves the node.
+
+**Built:** core #263 (keepers) and core #265 (card limits, open).
+
+**As rules:** R1.31 and R7.21 amended, R1.36 and R7.34 added. No number changes.
+

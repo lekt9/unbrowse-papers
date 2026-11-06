@@ -108,7 +108,7 @@
 
 ### 1.5 Confirmations
 
-**R1.31** The node asks its owner for no confirmation. Approvals are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ($0.05 by default, set in the CLI, SDK or app). *(client)* (spec §72 item 2, §72.2)
+**R1.31** The node asks its owner for no confirmation to pay in USDC. Approvals of those are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ($0.05 by default, set in the CLI, SDK or app). *(client)* (spec §72 item 2, §72.2)
 
 **R1.32** Removed (owner, 31 October 2026; spec §72.2). It set a timeout for the node's confirmations; the node asks for none.
 
@@ -129,6 +129,11 @@
 *(client)* (spec §75.1 items 1 and 2, §75.3, §86)
 
 *Informative.* The public record shows that some wallet paid for a route, never which person stands behind an agent key. Grants and deposits come from one wallet, so payments by its agents can be linked to it (whitepaper §13).
+
+**R1.36** A card is the one payment the node asks its owner about, and it asks only for what is more than expected. With no limit set on a card and a site, every payment with it asks. *(client)* (spec §103)
+
+*Informative.* The node can't see what a checkout charges, so the limit proposed in spec §103 goes by the amount the agent states.
+
 
 
 ## 2. Routes, entries and listing
@@ -765,7 +770,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 ### 7.9 Finding peers and sites
 
-**R7.21** Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, MAY publish a provider record under the site's key, `/unbrowse/site/<registrable domain>`, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (R3.2). *(client)* (spec §53.1 items 2 and 3)
+**R7.21** Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, publishes a provider record under the site's key, `/unbrowse/site/<registrable domain>`, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (R3.2). *(client)* (spec §53.1 items 2 and 3)
 
 **R7.22** A peer is a node, not a wallet. One identity MAY run up to 16 nodes, each with its own peer ID, position, routing table and connections, all listed in the identity's metadata (R1.15). They share the identity's reputation, bond and payouts, and any of them MAY serve the identity's entries (R7.1). *(client)* (spec §53.1 item 1)
 
@@ -806,6 +811,12 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 **R7.33** Opening a link MUST show what it names and do nothing else. A node MUST NOT call a route, pay or use a login because a link was opened. It shows other nodes' routes only as they check under R2.15, and says when it can't check them.
 
 *Informative.* Why a peer follows R7.32 and R7.33. Any page can fire a link at the owner's machine, so a node that acted on one would spend its owner's money for that page. A client that doesn't know the scheme doesn't open the link, and no peer has to agree to anything.
+
+### 7.13 Keeping serves
+
+**R7.34** A node that fetched and keeps a route SHOULD serve the route's signed listing and publish a provider record for its site, by default, so a route stays findable while its contributor is offline. It serves a listing only with the body on disk and the listing standing, and stops when the route is delisted or the body is let go. A light node serves none (R1.11).
+
+*Informative.* Why a peer follows R7.34. The serving share pays it for the bodies it serves (R7.6), and the listing is one it already holds. A seeker checks every listing itself (R2.15), so a keeper can neither change one nor make one up. A client without this reads kept listings as it reads any other. A route nobody has fetched still depends on its contributor.
 
 
 

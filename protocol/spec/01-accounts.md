@@ -85,7 +85,7 @@
 
 ### 1.5 Confirmations
 
-**R1.31** The node asks its owner for no confirmation. Approvals are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ({{agent.max_fetch}} by default, set in the CLI, SDK or app). *(client)* (spec §72 item 2, §72.2)
+**R1.31** The node asks its owner for no confirmation to pay in USDC. Approvals of those are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees, skill calls and execute prices from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ({{agent.max_fetch}} by default, set in the CLI, SDK or app). *(client)* (spec §72 item 2, §72.2)
 
 **R1.32** Removed (owner, 31 October 2026; spec §72.2). It set a timeout for the node's confirmations; the node asks for none.
 
@@ -106,3 +106,8 @@
 *(client)* (spec §75.1 items 1 and 2, §75.3, §86)
 
 *Informative.* The public record shows that some wallet paid for a route, never which person stands behind an agent key. Grants and deposits come from one wallet, so payments by its agents can be linked to it (whitepaper §13).
+
+**R1.36** A card is the one payment the node asks its owner about, and it asks only for what is more than expected. With no limit set on a card and a site, every payment with it asks. *(client)* (spec §103)
+
+*Informative.* The node can't see what a checkout charges, so the limit proposed in spec §103 goes by the amount the agent states.
+
