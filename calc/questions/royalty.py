@@ -26,17 +26,31 @@ BASE = "today's model"
 _CACHE = {}
 
 
-def traction(P, rng):
-    """Traction that takes off like Unbrowse's March 2026 peak, and better (a better product): new people a month at 1
-    to 3 times the peak's, churn well under today's 92%, more referrals and sharing, more calls, partner fleets."""
-    return {"growth.inflow_month": P["royalty.peak_inflow_month"] * rng.uniform(1.0, 3.0),
-            "growth.churn_month": rng.uniform(0.30, 0.70),
-            "growth.referral_month": rng.uniform(0.012, 0.06),
-            "growth.share_rate": rng.uniform(0.217, 0.80),
-            "accel.calls_mult": rng.uniform(1.0, 3.0),
-            "flywheel.agent_market": math.exp(rng.uniform(math.log(3e5), math.log(3e6))),
-            "accel.fleet_agents": rng.uniform(0.0, 1_000.0),
-            "royalty.callers_buy": rng.uniform(0.0, 0.10)}
+TAKEOFF = "traction takes off (word of mouth beats churn)"
+PEAK = "the March 2026 peak and better (churn 30-70%)"
+TODAY = "today's measured traction"
+CASES = [(TAKEOFF, "takeoff"), (PEAK, "peak"), (TODAY, None)]
+
+
+def traction(P, rng, kind="takeoff"):
+    """Traction that beats Unbrowse's March 2026 peak: new people a month at 1 to 3 times the peak's, more sharing and
+    calls, partner fleets, and no cap on agents (Lewis, 6 Nov 2026: "the TAM is inifnite bro").
+
+    Since discovery follows the calls listed sites answer (royalty.discovery_basis), growth compounds only when each
+    active person brings in more people than leave: 'takeoff' draws churn of 5-20% a month and referrals of 1.1 to 2
+    times churn; 'peak' keeps the first draws' churn of 30-70% and referrals of 1.2-6%, which never take off."""
+    o = {"growth.inflow_month": P["royalty.peak_inflow_month"] * rng.uniform(1.0, 3.0),
+         "growth.share_rate": rng.uniform(0.217, 0.80),
+         "accel.calls_mult": rng.uniform(1.0, 3.0),
+         "flywheel.agent_market": 1e12,
+         "accel.fleet_agents": rng.uniform(0.0, 1_000.0),
+         "royalty.callers_buy": rng.uniform(0.0, 0.10)}
+    if kind == "peak":
+        o["growth.churn_month"], o["growth.referral_month"] = rng.uniform(0.30, 0.70), rng.uniform(0.012, 0.06)
+    else:
+        churn = rng.uniform(0.05, 0.20)
+        o["growth.churn_month"], o["growth.referral_month"] = churn, churn * rng.uniform(1.1, 2.0)
+    return o
 
 
 def economics(P, rng):
@@ -53,9 +67,11 @@ def economics(P, rng):
     return o
 
 
-def draws(P, n=N_DRAWS, seed=20261106, take_off=True):
+def draws(P, n=N_DRAWS, seed=20261106, take_off=True, kind=None):
+    kind = kind or ("takeoff" if take_off else None)
     rng = random.Random(seed)
-    return [dict(economics(P, rng), **(traction(P, rng) if take_off else {})) for _ in range(n)]
+    return [dict(economics(P, rng), **(traction(P, rng, kind) if kind else {"flywheel.agent_market": 1e12}))
+            for _ in range(n)]
 
 
 def _eval(P):
@@ -63,9 +79,9 @@ def _eval(P):
     if key in _CACHE:
         return _CACHE[key]
     res = {}
-    for case, take_off in (("traction takes off (peak, better product)", True), ("today's measured traction", False)):
+    for case, kind in CASES:
         rows = {label: [] for label, _ in R.SCENARIOS}
-        for d in draws(P, take_off=take_off):
+        for d in draws(P, kind=kind, take_off=kind is not None):
             for label, o in R.SCENARIOS:
                 rows[label].append(R.summary(R.run(P.with_(d).with_(o))))
         res[case] = rows
@@ -103,7 +119,7 @@ def _rows(rows):
 
 
 def _margin(P):
-    t = _rows(_eval(P)["traction takes off (peak, better product)"])
+    t = _rows(_eval(P)[TAKEOFF])
     return t["route token, improved"]["d60"]
 
 
@@ -123,8 +139,9 @@ def _margin(P):
                        "price changes, leaving a competing variant; coins: CoinSettlement's split with no withholding "
                        "or route pool, a launch buy only where it pays, investors buying UNB to buy coins up their "
                        "curve, holders of a dead route selling back into it, and rivals that buy rank",
-                       f"{N_DRAWS} draws: traction from 1 to 3 times the March 2026 peak's new people a month, monthly "
-                       "churn 30-70%, referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent market of 0.3M-3M, fleets "
+                       f"{N_DRAWS} draws a case: 1 to 3 times the March 2026 peak's new people a month, no cap on "
+                       "agents, sharing 22-80%, 1-3x calls, fleets; taking off: churn 5-20% a month and referrals 1.1-2x "
+                       "churn; the peak and better: churn 30-70%, referrals 1.2-6%; today: the telemetry; fleets "
                        "of up to 1,000, callers buying 0-10%; and every UNMEASURED royalty and coin input over its range",
                        "improved versions: Unbrowse posts bounties from its 8% (system.bounty_budget_share) at "
                        "royalty.bounty_pace a month, each worth system.bounty_usd_site to the builder, on uncovered "
@@ -156,31 +173,28 @@ def v26(P):
               "-" if x["lose"] is None else pct(x["lose"], 0),
               "-" if x["ver"] is None else f"{pct(x['ver'], 0)} / {pct(x['ver_exit'], 0)}",
               f"${x['platform'] / 1e6:.2f}M", f"{x['px'] / px0:,.1f}x"] for label, x in r.items()]))
-    off = res["traction takes off (peak, better product)"]
+    off = res[TAKEOFF]
     kpi_table = "**KPIs, traction takes off** (spec §39.10 and the value band; medians)\n\n" + table(
         ["economy"] + KPI_COLS, [[label] + _kpi_cells(off[label]) for label, _ in R.SCENARIOS])
-    t = R_["traction takes off (peak, better product)"]
+    t = R_[TAKEOFF]
     today, tb, tp, ti, c30, ci = (t[BASE], t["today + bounties"], t["route token, protections"],
                                   t["route token, improved"], t["route coins, 30M depth (as decided)"],
                                   t["route coins, improved, 30M"])
+    pk = R_[PEAK][BASE]
+    inv = lambda x: ret(x) if x["ret"] is not None else "-"
     return Result(
-        answer=(f"Bounties are the hard-site payment, and they do most of the work: on today's model they add "
-                f"{100 * tb['d60']:+.1f} points of calls covered at month 60 ({pct(today['c60'], 1)} to "
-                f"{pct(tb['c60'], 1)}) by paying for about {tb['bsites']:,.0f} hard sites. The 8% budget is worth about "
-                f"${tb['busd'] / 1e3:,.0f}k of claims at the day's price, which is the limit, so a bigger bounty per site "
-                f"builds fewer sites. The route token with protections adds {100 * tp['d60']:+.1f} points; improved "
-                f"(bounties, at most half of units sold, vesting over a year, units only after 100 paid fetches) it "
-                f"adds {100 * ti['d60']:+.1f}, listers take {ti['lister']:.2f}x today's, and investors make "
-                f"{ret(ti)} with {pct(ti['lose'], 0)} of draws losing. Coins as decided add {100 * c30['d60']:+.1f} "
-                f"points but sink UNB to {c30['px'] / px0:,.1f}x its start (no withholding, no pool, no verifiers). "
-                f"Coins improved (withholding, the route pool and bounty launches) add {100 * ci['d60']:+.1f} points and "
-                f"bring UNB back to {ci['px'] / px0:,.1f}x, but listers take {ci['lister']:.2f}x and coin investors "
-                f"make {ret(ci)}, losing in {pct(ci['lose'], 0)} of draws: a builder can sell its half of a bounty "
-                f"launch at once, so bounty UNB reaches the pool instead of a bond. Every version fills the agent "
-                f"market, so coverage differs by a few points."),
-        verdict=(f"bounties are the biggest lever ({100 * tb['d60']:+.1f} pts alone); the improved token "
-                 f"({100 * ti['d60']:+.1f} pts) keeps investors whole and UNB demand; improved coins cover about the "
-                 f"same ({100 * ci['d60']:+.1f} pts) with investors losing in {pct(ci['lose'], 0)} of draws"),
+        answer=(f"When word of mouth beats churn, today's design covers {pct(today['c60'], 1)} of calls at month 60. "
+                f"Bounties add {100 * tb['d60']:+.1f} points by paying for about {tb['bsites']:,.0f} hard sites; the 8% "
+                f"budget funds about ${tb['busd'] / 1e3:,.0f}k of claims at the day's price. The route token with "
+                f"protections adds {100 * tp['d60']:+.1f} points; improved (bounties, at most half of units sold, vesting "
+                f"over a year, units only after 100 paid fetches) it adds {100 * ti['d60']:+.1f}, listers take "
+                f"{ti['lister']:.2f}x today's and investors make {inv(ti)}. Coins as decided add {100 * c30['d60']:+.1f} "
+                f"points and leave UNB at {c30['px'] / px0:,.1f}x its start against {today['px'] / px0:,.1f}x (no "
+                f"withholding, pool or verifiers); improved coins add {100 * ci['d60']:+.1f}, listers take "
+                f"{ci['lister']:.2f}x and coin investors make {inv(ci)}. At the March 2026 peak and better (churn "
+                f"30-70%) nothing takes off: {pct(pk['c60'], 1)} of calls covered at month 60."),
+        verdict=(f"taking off: bounties {100 * tb['d60']:+.1f} pts, the improved token {100 * ti['d60']:+.1f} pts, "
+                 f"improved coins {100 * ci['d60']:+.1f} pts; at the peak and better nothing takes off"),
         metric=ti["d60"], table="\n\n".join(tables + [kpi_table]))
 
 
@@ -307,9 +321,9 @@ def _kpi_cells(rows):
     hit = sum(1 for s in rows if s["kpi"]["money_month"] is not None) / len(rows)
     cross = _med([60 if s["kpi"]["sec_cross"] is None else s["kpi"]["sec_cross"] for s in rows])
     f = lambda v, fmt: "-" if v is None else format(v, fmt)
-    money = "never" if hit == 0 else f"{f(k('money_month'), '.0f')} ({pct(hit, 0)} of draws)"
+    money = "never" if hit == 0 else f"{k('money_month') + 1:.0f} ({pct(hit, 0)} of draws)"   # months count from 1
     return [money, f(k("sec12"), ".2f"), f(k("sec24"), ".2f"), f(k("sec60"), ".2f"),
-            "after 60" if cross >= 60 else f"{cross:.0f}", f(k("issuance"), ",.0f"),
+            "after 60" if cross >= 60 else f"{cross + 1:.0f}", f(k("issuance"), ",.0f"),
             f"{f(k('band24'), ',.1f')}x", f"{f(k('band60'), ',.1f')}x"]
 
 
@@ -321,7 +335,7 @@ LEVERS = [("D3, as is", {}),
           ("bond to 3 months, and the buyback", {"royalty.bond_target_months": 3, "royalty.withhold_high": 1.0,
                                                  "royalty.platform_buyback": 1.0}),
           ("sensitivity: the public pool at 10% of UNB's value", {"economy.liquidity_share": 0.10}),
-          ("sensitivity: outside holders don't sell into rises", {"economy.float_sell_elasticity": 0.0})]
+          ("sensitivity: outside holders hold, not trading toward value", {"royalty.float_giveback": 0.0})]
 _CACHE28 = {}
 
 
@@ -346,7 +360,7 @@ def _margin28(P):
           "Against spec §39.10's KPIs (money, security, issuance) and Lewis's value band, how does the network do when "
           "traction takes off, and how much do bonding a route to a multiple of its fees and a platform buyback move "
           "security and the band?",
-          KEYS + FRAUD_KEYS + ["economy.float_sell_elasticity", "economy.liquidity_share"],
+          KEYS + FRAUD_KEYS + ["royalty.float_giveback", "economy.liquidity_share"],
           "security at month 24 (the cheater's bond over a month of fees), bonding to 3 months, less the 1.5 target",
           ">= 0", margin=_margin28, slow=True, source=SRC + "; spec §39.10 (KPIs); calc/INPUTS.md flywheel.value_band "
           "(Lewis 26 Oct 2026); papers PR #86 item D3",
@@ -374,23 +388,26 @@ def v28(P):
                                             f"{cheats / 1e6:.2f}M"])
     tab = table(["setting"] + KPI_COLS + ["coverage vs D3", "listers' take vs D3", "routes cheated"], rows)
     k = lambda ll, key: _med([s["kpi"][key] for s in res[ll]])
-    b3, base, fl = LEVERS[2][0], LEVERS[0][0], LEVERS[6][0]
+    b3, base, bb, fl = LEVERS[2][0], LEVERS[0][0], LEVERS[3][0], LEVERS[6][0]
+    cross = lambda ll: (lambda m: "after month 60" if m >= 60 else f"month {m + 1:.0f}")(
+        _med([60 if s["kpi"]["sec_cross"] is None else s["kpi"]["sec_cross"] for s in res[ll]]))
+    lister3 = _med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(res[b3], ref)])
+    band = k(base, "band60")
+    where = "inside" if 10 <= band <= 30 else ("above" if band > 30 else "under")
     return Result(
-        answer=(f"With traction taking off, money passes by month {k(base, 'money_month'):.0f} and issuance easily "
-                f"({k(base, 'issuance'):,.0f}x where bounties are released). Security misses: a cheater's bond holds "
-                f"{k(base, 'sec24'):.2f} months of fees at month 24 against 1.5. Bonding routes to 3 months of fees "
-                f"raises that to {k(b3, 'sec24'):.2f} and cuts the wait for 1.5 from about four years to two, at a "
-                f"cost to listers' early cash. The value band misses too ({k(base, 'band60'):.1f}x a year's paid use "
-                f"against 10-30x). The platform's whole take is too small to move it; whether outside holders sell "
-                f"into rises decides it ({k(fl, 'band60'):.0f}x if they don't)."),
-        verdict=(f"security at month 24: {k(base, 'sec24'):.2f} as is, {k(b3, 'sec24'):.2f} bonding to 3 months; the "
-                 f"value band is set by holders' selling, not by a protocol lever"),
+        answer=(f"With traction taking off, money passes by month {k(base, 'money_month') + 1:.0f} and issuance easily "
+                f"({k(base, 'issuance'):,.0f}x where bounties are released). A cheater's bond holds {k(base, 'sec24'):.2f} "
+                f"months of fees at month 24 against the 1.5 target and stays above it from {cross(base)}; bonding routes "
+                f"to 3 months of fees raises month 24 to {k(b3, 'sec24'):.2f} and holds from {cross(b3)}, with listers at "
+                f"{lister3:.2f}x. The value band at month 60 is {band:.1f}x a year's paid use, {where} the 10-30x target; "
+                f"a buyback of the platform's whole take gives {k(bb, 'band60'):.1f}x. It depends on how outside holders "
+                f"trade: {k(fl, 'band60'):.0f}x if they hold instead of trading toward UNB's cash value."),
+        verdict=(f"security at month 24: {k(base, 'sec24'):.2f} as is, {k(b3, 'sec24'):.2f} bonding to 3 months; value "
+                 f"band {band:.1f}x"),
         metric=k(b3, "sec24") - 1.5, table=tab)
 
 
-VALUE_CASES = [("traction takes off, no cap on agents", True, 1e12),
-               ("traction takes off, agent market 0.3M-3M", True, None),
-               ("today's measured traction", False, 1e12)]
+VALUE_CASES = [(TAKEOFF, "takeoff", None), (PEAK, "peak", None), (TODAY, None, None)]
 RATES = (0.15, 0.25, 0.40)
 FEES = (0.001, 0.05)
 _CACHE29 = {}
@@ -402,7 +419,7 @@ def _paths29(P):
         base = {"royalty.mode": "current", "royalty.fraud": "own", "royalty.bounties": "on"}
         out = {}
         for label, take, mkt in VALUE_CASES:
-            ds = fraud_draws(P) if take else draws(P, take_off=False)
+            ds = fraud_draws(P) if take == "takeoff" else draws(P, kind=take, take_off=take is not None)
             if mkt:
                 ds = [dict(d, **{"flywheel.agent_market": mkt}) for d in ds]
             out[label] = [R.run(P.with_(d).with_(base)) for d in ds]
@@ -420,6 +437,7 @@ def _value_rows(P, paths, r):
     v1, v60 = [v[0] for v in vals], [v[59] for v in vals]
     q = lambda xs, f: sorted(xs)[int(f * (len(xs) - 1))]
     return dict(ev1=st.mean(v1), med1=st.median(v1), lo1=q(v1, .1), hi1=q(v1, .9), ev60=st.mean(v60),
+                med60=st.median(v60),
                 above=sum(1 for x in v1 if x > px0) / len(v1), market60=st.median(p[59]["price"] for p in paths))
 
 
@@ -432,7 +450,7 @@ def _margin29(P):
           "What is a UNB worth, as the discounted cash its holders receive (the burn and the route pool), in each "
           "traction case, and how does that compare with the price the market simulation reaches?",
           KEYS + FRAUD_KEYS + ["royalty.discount_apr", "royalty.terminal_growth"],
-          "expected value per UNB at month 1 (traction takes off, no cap on agents, royalty.discount_apr) over the start "
+          "expected value per UNB at month 1 (traction takes off, royalty.discount_apr) over the start "
           "price, less 1", ">= 0", margin=_margin29, slow=True,
           source=SRC + "; calc/royalty.py holder_value; Lewis, 6 Nov 2026: 'the TAM is inifnite bro'",
           assumptions=["holders' cash each month is the burn share plus the route pool share of paid use (5% + 16.5% "
@@ -473,13 +491,15 @@ def v29(P):
     lo, hi = _value_rows(P, paths[base], RATES[-1]), _value_rows(P, paths[base], RATES[0])
     return Result(
         answer=(f"Holders receive the burn and the route pool, 21.5% of paid use. Discounted at {pct(rd, 0)} a year, a "
-                f"UNB is worth {money(a['ev1'])} at month 1 in expectation if traction takes off with no cap on agents "
+                f"UNB is worth {money(a['ev1'])} at month 1 in expectation if traction takes off (word of mouth beats churn) "
                 f"({a['ev1'] / px0:,.0f}x the start price; {money(lo['ev1'])} at 40% and {money(hi['ev1'])} at 15%), "
-                f"{money(c['ev1'])} if the agent market is 0.3M-3M, and {money(t['ev1'])} at today's traction. Over "
-                f"both cases it is p x {money(a['ev1'])}, where p is the chance traction takes off. The market "
-                f"simulation's price at month 60 ({money(a['market60'])}) is above the value of holders' cash then "
-                f"({money(a['ev60'])}): withholding and stake demand hold UNB off the market. The value scales with "
+                f"{money(c['ev1'])} at the March 2026 peak and better (churn 30-70%), and {money(t['ev1'])} at today's traction. Over "
+                f"the cases it is close to p x {money(a['ev1'])}, where p is the chance traction takes off. At month 60 the "
+                f"simulated market's median price ({money(a['market60'])}) is "
+                f"{'above' if a['market60'] > a['med60'] else 'below'} the median value of holders' cash "
+                f"({money(a['med60'])}): verifiers stake at a 4% yield (economy.hurdle_apr), well under the 25% the value "
+                f"is discounted at, so stake demand holds UNB above its cash value. The value scales with "
                 f"paid use, so with the price per entry and with whether agents arrive one per payer or in fleets."),
-        verdict=(f"{money(a['ev1'])} a UNB if traction takes off with no cap, {money(c['ev1'])} with a 0.3M-3M market, "
+        verdict=(f"{money(a['ev1'])} a UNB if traction takes off, {money(c['ev1'])} at the peak and better, "
                  f"about zero at today's traction"),
         metric=a["ev1"] / px0 - 1, table=tab)

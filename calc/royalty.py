@@ -69,7 +69,22 @@ def _launch_value(launch_usd, px, fair_unb, V, fill):
 
 
 def run(P, k=K, months=None):
-    """Run the coupled model in `royalty.mode`. Returns a list of monthly snapshots."""
+    """Run the coupled model in `royalty.mode`. Returns a list of monthly snapshots.
+
+    With `royalty.price_anchor` = 'fundamental', outside holders trade UNB toward what its holders' cash is worth
+    (holder_value), as investors with foresight would: the model runs once with no anchor, values that path, and runs
+    again trading toward the value, twice, so the price and the paid use it rests on agree."""
+    if P["royalty.price_anchor"] != "fundamental":
+        return _run(P, k, months)
+    r, g = P["royalty.discount_apr"], P["royalty.terminal_growth"]
+    path = _run(P, k, months)
+    for _ in range(2):
+        path = _run(P, k, months, anchor=holder_value(path, k, r, g))
+    return path
+
+
+def _run(P, k=K, months=None, anchor=None):
+    """One pass of the model; `anchor` is the price per UNB outside holders trade toward each month, or None."""
     T = int(months or P["royalty.months"])
     mode = P["royalty.mode"]
     token, coin = mode == "token", mode == "coin"
@@ -135,6 +150,7 @@ def run(P, k=K, months=None):
     held_unlocked = ins_unlocked = 0.0
     month_cap = lambda unb: min(unb, 30 * P["economy.max_trade_share"] * amm.unb, 0.5 * amm.unb)
     px_last = amm.price
+    outside_in = 0.0                                             # outside money that bought UNB under its value, USD
     # bins of demand rank over sites, log-spaced to the indexable web
     nb = int(gr("bins"))
     edges = [0.0] + [reach ** (i / nb) for i in range(1, nb + 1)]
@@ -771,9 +787,28 @@ def run(P, k=K, months=None):
         if x > 0:
             held_unlocked -= x
             amm.sell(x)
-        rise = amm.price / px_last - 1
-        if rise > 0 and float_unb > 0:
-            x = month_cap(float_unb * min(1.0, P["economy.float_sell_elasticity"] * rise))
+        # outside holders. With an anchor (what holders' cash makes a UNB worth), they close royalty.float_giveback of
+        # the gap each month: selling from the float above it, buying with outside money below it. With none, they give
+        # back that share of each rise. (Selling a share of the whole outside float per point of rise, as before, let a
+        # $1k buy into the $10k starting pool set off a sale of half the pool.)
+        rho = gr("float_giveback")
+        kk = amm.usdc * amm.unb
+        if anchor is not None and rho > 0 and t < len(anchor):
+            a = anchor[t]
+            if amm.price > a and float_unb > 0:
+                x = math.sqrt(kk / (a + (1 - rho) * (amm.price - a))) - amm.unb
+                x = month_cap(min(float_unb, max(0.0, x)))
+                float_unb -= x
+                amm.sell(x)
+            elif amm.price < a:
+                usd = math.sqrt(kk * (amm.price + rho * (a - amm.price))) - amm.usdc
+                usd = min(max(0.0, usd), 30 * P["economy.max_trade_share"] * amm.usdc)
+                if usd > 0:
+                    float_unb += amm.buy(usd)
+                    outside_in += usd
+        elif amm.price > px_last and float_unb > 0 and rho > 0:
+            x = math.sqrt(kk / (px_last + (1 - rho) * (amm.price - px_last))) - amm.unb
+            x = month_cap(min(float_unb, max(0.0, x)))
             float_unb -= x
             amm.sell(x)
         px_last = amm.price
@@ -826,7 +861,7 @@ def run(P, k=K, months=None):
                         # each holding at what selling it alone into the pool fetches
                         lister_bond_exit=exit_usd(bond_l), holder_bond_exit=exit_usd(bond_h),
                         lister_coins_exit=exit_usd(coin_l_unb), holder_coins_exit=exit_usd(coin_h_unb),
-                        ver_stake_exit=exit_usd(ver_unb), pool_usdc=amm.usdc, bounty_sites=bounty_sites, coin_gap=coin_gap,
+                        ver_stake_exit=exit_usd(ver_unb), pool_usdc=amm.usdc, bounty_sites=bounty_sites, coin_gap=coin_gap, outside_in=outside_in,
                         **{"fraud_" + kk: v for kk, v in fr.items()},
                         fraud_stream_months=deter_w[0] / deter_w[2] if deter_w[2] else 0.0,
                         fraud_bond_months=deter_w[1] / deter_w[2] if deter_w[2] else 0.0,

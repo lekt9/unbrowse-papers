@@ -404,196 +404,136 @@ Lewis wants market forces to put stake on routes before they become popular, so 
 
 Lewis asked for the route token (papers PR #95, its spec §96) modelled with everything feeding everything else, over
 every route and five years, with traction that takes off like Unbrowse's March 2026 peak but better, Monte Carlo on top,
-and route coins (§101 with §103) beside it. Then: "isnt paying directly for hard sites done by bounties? also 4 try all
-that yes". `royalty.py` runs one month at a time over every site of the indexable web, in demand-rank bins, in one of
-three modes, each as built and with its proposed fixes:
+and route coins (§101 with §103) beside it; then "isnt paying directly for hard sites done by bounties? also 4 try all
+that yes", "the TAM is inifnite bro", and, on the review below, "okay update it yes". `royalty.py` runs one month at a
+time over every site of the indexable web, in demand-rank bins, in one of three modes, each as built and with its
+proposed fixes:
 
 - **Today's model** (the lean design): the entry share to the lister, half withheld and bonded, the pool to verifiers.
   *Improved:* bounties.
 - **The route token:** units once the credit is final, sold to investors and callers at fair value; protections stop
   delisting and price changes, leaving a competing variant. *Improved:* bounties; a lister sells at most half its units
   (`royalty.sell_cap`), released over 12 months (`royalty.sell_vest_months`); units mint only after 100 paid first
-  fetches (`royalty.units_min_buys`), so thin sites never get them.
+  fetches (`royalty.units_min_buys`).
 - **Route coins:** CoinSettlement's split (35% lister, 10% platform, 55% staked coins) with no withholding and no route
-  pool; a coin per route on a curve against UNB, launched by its lister only where that pays; investors buy UNB to buy
-  coins up the curve; a dead route's holders sell back into it; a rival can buy rank. *Improved:* half of claims
-  withheld and bonded (`royalty.coin_withhold`), the route pool to verifiers and the bond (`royalty.coin_pool`), and
-  bounty launches (R6.3): the bounty buys a coin's first coins, half to the builder, half to the poster.
+  pool; a coin per route on a curve against UNB; investors buy UNB to buy coins up the curve; a rival can buy rank.
+  *Improved:* withholding (`royalty.coin_withhold`), the route pool (`royalty.coin_pool`) and bounty launches (R6.3).
 
-Bounties are the hard-site payment Lewis named: Unbrowse posts them from its 8% (`system.bounty_budget_share`, never
-sold) at 5% of what's left a month (V24's pace), each worth `system.bounty_usd_site` ($20) to the builder at the day's
-price, on uncovered hard sites, highest demand first. A person builds a bountied site when the bounty and what listing
-pays cover `system.bounty_cost_usd`. The builder's part is bonded; the poster's half stays staked on the route and earns
-its pool share.
+Bounties come from Unbrowse's 8% (`system.bounty_budget_share`, never sold) at 5% of what's left a month, each worth
+`system.bounty_usd_site` to the builder, on uncovered hard sites, highest demand first. Every party is counted: listers'
+cash, bond and coins at sale value; investors' cash, bond, units or coins and redemptions against what they paid;
+verifiers' pool income and stake against what they bought; sites, servers, the platform, the burn and the poster.
 
-The same in every mode: each agent pays an entry once, on its first fetch (§77); `royalty.hard_share` of sites only a
-person can build; agents, contributors and maintenance as accelerate.path; breaks rise when a lister has sold; rugs.
-Every party is counted: listers' cash plus bonded UNB and coins at what selling them into the pool fetches; investors'
-cash, bond, units or coins and redemptions against what they paid; verifiers' pool income and stake against the UNB
-they bought; sites, servers, the platform, the burn and the bounty poster. Traction draws: 1-3x the peak's arrivals
-(about 800 a month), churn 30-70%, referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent market of 0.3M-3M, fleets up
-to 1,000, callers buying 0-10%, and every UNMEASURED royalty and coin input over its range. 200 draws, medians:
+**How the model grows and prices, after the review of 7 Nov 2026:**
 
-| Traction takes off | Covered, month 60 | vs today | Hard sites bountied | Listers' 5-year take | Investors' 5-year return (dollars in) | Verifiers (last price / sold at once) | Platform | UNB, month 60 |
-|---|---|---|---|---|---|---|---|---|
-| Today's model | 47.9% | | | 1.00x | | 30% / -63% | $0.50M | 14.5x |
-| Today + bounties | 50.0% | +1.9 pts | 5,991 | 1.11x | | 24% / -65% | $0.56M | 15.0x |
-| Token, protections | 48.8% | +0.7 pts | | 1.01x | 45% ($853k), 1% of draws lose | 30% / -62% | $0.52M | 14.7x |
-| Token, improved | 51.0% | +2.7 pts | 10,402 | 1.20x | 28% ($595k), 1% lose | 24% / -64% | $0.58M | 14.8x |
-| Coins, 30M (as decided) | 48.5% | +0.6 pts | | 1.55x | 22% ($79k), 25% lose | none | $1.08M | 0.3x |
-| Coins, improved, 30M | 51.1% | +3.1 pts | 17,123 | 1.04x | 15% ($19k), 49% lose | 22% / -68% | $1.02M | 14.3x |
-| Coins, improved, 1M | 51.1% | +3.0 pts | 17,294 | 1.04x | -10% ($57k), 59% lose | 19% / -68% | $1.02M | 13.8x |
+- **No cap on agents** (Lewis: "the TAM is inifnite bro"). Agents never pass the market's room after churn.
+- **Discovery follows demand** (`royalty.discovery_basis` = coverage). New people arrive through AI assistants, search
+  and GitHub at a rate that grows with the share of calls listed routes answer, at most 1/coverage0 = 17x today's.
+  Counting every listed site at today's rate per site (accelerate.path's rule, the first runs here) let 125M tail
+  sites each draw as many people as one of today's 512 popular ones, and gave 500M agents.
+- **So traction takes off only when word of mouth beats churn.** The take-off draws have churn of 5-20% a month and
+  referrals of 1.1-2x churn, with 1-3x the March 2026 peak's arrivals; the peak-and-better draws keep the first runs'
+  churn of 30-70% and referrals of 1.2-6%.
+- **Outside holders trade toward UNB's cash value** (`royalty.price_anchor`): with foresight, they close half the gap
+  between the price and V29's value a month (`royalty.float_giveback`). Selling a share of the whole outside float per
+  point of rise, as before, let a $1k buy into the $10k starting pool set off a sale of half the pool.
+- Verifiers' stake on a dead route comes back to them; they size stake on a six-month average price; coins left
+  unowned by bin averaging go to the lister and poster; investors' return is over all draws' dollars.
+
+200 draws a case, medians, traction taking off:
+
+| Economy | Covered, month 60 | vs today | Hard sites bountied | Listers' 5-year take | Investors (dollars in) | UNB, month 60 |
+|---|---|---|---|---|---|---|
+| Today's model | 52.4% | | | 1.00x | | 165x |
+| Today + bounties | 55.4% | +2.6 pts | 18,444 | 1.25x | | 175x |
+| Token, protections | 52.7% | +0.0 pts | | 1.03x | 209% ($677k) | 162x |
+| Token, improved | 55.7% | +3.2 pts | 24,142 | 1.35x | 206% ($763k) | 185x |
+| Coins, as decided | 53.2% | +1.0 pts | | 1.41x | | 14x |
+| Coins, improved, 30M | 57.3% | +4.2 pts | 53,929 | 1.27x | 67% ($7k) | 168x |
 
 **Findings:**
 
-- **Bounties do most of the work.** On today's model alone they add 1.9 points by paying for about 6,000 hard sites.
-  The budget's dollar value is the limit: 8% of supply at the day's UNB price funds about $300k of claims, so a bigger
-  bounty per site can build fewer sites (on today's model $50 a site built more than $20, and $200 the fewest).
-- **The improved token adds 2.7 points and keeps investors whole.** The sell cap, vesting and the gate cut investors'
-  return from 45% to 28% (fewer, slower units on busier sites) and raise listers' take to 1.20x of today's, because
-  listers keep more of their own income.
-- **Improved coins cover the most (3.1 points) and pay investors worst.** Withholding and the pool bring UNB demand
-  and verifiers back (UNB at 14x instead of 0.3x). Coin investors still lose in half the draws, and listers take
-  1.04x: a builder can sell its half of a bounty launch at once, so bounty UNB reaches the pool, where a bonded bounty
-  stays locked.
-- **Coins as decided pay listers most (1.55x) and sink UNB** to 0.3x of its start: no withholding, no pool, no
-  verifiers, and the platform's 10% cut doubles its take.
-- **Coverage differs by a few points at most.** Every version fills the agent market by month 24; the rest is the hard
-  sites that listing and bounties pay for.
-- **At today's measured traction nothing moves.** Coverage stays near 13%, too few contributors exist to claim
-  bounties, and the platform earns nothing in any mode.
+- **Only word of mouth makes it take off.** At the March 2026 peak and better (churn 30-70%) today's design covers
+  24.4% of calls at month 60, and at today's traction 13.0%. No economy changes that.
+- **Bounties are the biggest lever,** +2.6 points; the 8% funds about $922k of claims at the day's price.
+- **The improved token adds 3.2 points and pays everyone more:** listers 1.35x today's, investors 206%.
+- **Coins improved cover the most** (+4.2 points) but coin investors barely buy ($7k).
+- **Coins as decided leave UNB at 14x its start against 165x,** with no withholding, pool or verifiers.
 
-Fixes to V26 in this pass, each of which changed its earlier numbers (59% coverage, UNB at 1,400x):
-
-- Agents overshot the market. accelerate.path's step measures the market's room before churn, so one month could add
-  25M agents to a 3M market, then crash. V26 measures room after churn. **accelerate.py has the same step**; the
-  questions that read it are not changed here.
-- Verifiers' stake on a dead route vanished; now it comes back and is restaked or sold.
-- Verifiers sized stake against the day's price in a thin pool and swung it each month; they now use a six-month
-  average.
-- Averaging two coin launches in one bin left coins no one owned, which counted as investors'. They now go to the
-  lister and the poster, and a test checks every coin is owned.
-- Investors' return is now over all draws' dollars. A median of ratios let draws with $300 invested report 1,900%.
-
-Limits: units and coins in one bin share one average curve or royalty; investors' returns are sensitive to what
-listers expect the market to fill; UNB's absolute price comes from a pool kept at 3% of market cap, so compare rows.
+Limits: units and coins in one bin share one average curve or royalty; how fast discovery grows with coverage
+(`growth.discovery_elasticity`) is unmeasured.
 
 ## 13. Fraud proofs against opportunity cost alone (V27, `royalty.py`)
 
 Lewis, 6 Nov 2026: "would it be better to remove fraud altogether and juts rely on opp cost to deter? bc attacks can
-happen to hurt a routes dominance". `royalty.fraud` runs three rules in V26's coupled model, on its take-off draws:
+happen to hurt a routes dominance". `royalty.fraud` runs three rules on V26's take-off draws:
 
-- **As adopted** (§73, §73.5, with §91): an equivocation proof forfeits the fraudster's bond and unvested claims, plus
-  up to `fraud.backing_cap` (10) times that bond of the stake of every verifier that ever checked through its entry,
-  and marks them for 90 epochs.
-- **Own bond only** (papers PR #86 item D3, which Lewis agreed on 5 Nov): only the fraudster's bond and unvested
-  claims.
-- **No fraud proofs:** a cheater loses only the route's future income and leaves with its stake.
+- **As adopted** (§73, §73.5, with §91): an equivocation proof forfeits the fraudster's bond and unvested claims, plus up
+  to `fraud.backing_cap` (10) times that bond of the stake of every verifier that ever checked through its entry, and
+  marks them for 90 epochs.
+- **Own bond only** (papers PR #86 item D3, which Lewis agreed on 5 Nov): only the fraudster's bond and unvested claims.
+- **No fraud proofs:** a cheater loses only the route's future income and keeps its stake.
 
-What's fraud here is what R6.15 can prove: equivocation. A dishonest lister bait-and-switches on a route it serves when
-the off-chain gain (`royalty.cheat_gain_months` of the route's fees, 0-24) beats what it would lose; caught, it leaves
-the ranking. Dishonest listers are `royalty.dishonest` of each new listing and are used up as they're caught. As
-adopted, a griefer also lists an entry on a route with verifiers, is checked through exploration picks, and
-equivocates on purpose to burn `royalty.grief_reach` of the route's verifier stake (`royalty.grief_month`). Verifiers
-price expected forfeits and marks into the yield they need. 200 draws, medians:
+A dishonest lister bait-and-switches on a route it serves when the off-chain gain (`royalty.cheat_gain_months` of the
+route's fees) beats what it would lose; caught, it leaves the ranking. As adopted, a griefer also lists an entry, is
+checked through exploration picks and equivocates on purpose to burn the verifiers it reached. Verifiers price expected
+forfeits and marks into the yield they need. Today's model, medians:
 
-| Today's model | Covered, month 60 | Routes cheated, 5 years | A cheater risks (months of its fees) | Backers burned: by cheats / by griefers (their spend) | Stake cheaters kept | Verifiers' stake | UNB, month 60 |
+| Rule | Covered, month 60 | Routes cheated, 5 years | A cheater risks (months of its fees) | Backers burned: by cheats / by griefers (their spend) | Stake cheaters kept | Verifiers' stake | UNB, month 60 |
 |---|---|---|---|---|---|---|---|
-| As adopted | 46.6% | 2.49M | 2.1 + 3.4 bond | $475k / $203k ($20k) | | $0.19M | 6.1x |
-| Own bond only | 46.5% | 2.50M | 2.1 + 2.6 bond | | | $0.48M | 13.9x |
-| No proofs | 46.5% | 2.70M | 2.1 | | $111k | $0.48M | 13.8x |
+| As adopted | 51.0% | 1.99M | 2.1 + 1.7 bond | $652k / $348k ($35k) | | $0.94M | 74x |
+| Own bond only | 50.8% | 1.98M | 2.1 + 1.5 bond | | | $2.18M | 159x |
+| No proofs | 50.8% | 2.03M | 2.1 | | $134k | $2.16M | 158x |
 
-The improved token gives the same picture (`calc run V27`).
+**Findings:** coverage doesn't depend on the rule. Backers' forfeit makes verifiers stake 57% less and halves UNB, and
+griefers burn ten times what they spend. With no proofs, 2% more routes are cheated and cheaters leave with their stake.
+Own bond only does best on every measure; a fresh wallet with no bond risks only the route's income under any rule.
 
-**Findings:**
+## 14. The KPIs, and levers for the two that missed (V28)
 
-- **Coverage doesn't depend on the rule.** All three are within 0.3 points.
-- **Backers' forfeit drives verifiers away.** Verifiers can't tell a lister that will cheat from one that won't, so
-  they price the forfeit in and stake 60% less. UNB ends at 6x its start against 14x, and honest verifiers lose $475k
-  to other people's cheats.
-- **Griefing works at the cap's leverage.** Griefers spend $20k to burn $203k of verifiers' stake.
-- **The fraudster's own bond more than doubles what cheating costs.** Under §77 a route's future income is about two
-  months of its fees; the withheld bond adds about three. With no proofs, 8% more routes are cheated, and cheaters
-  leave with $111k of stake.
-- **Own bond only does best on every measure but one.** It cheats about as little as the rule as adopted, with no
-  griefing, full verifier stake and UNB demand. The one place it loses: a fresh wallet with no bond risks only the
-  route's income under any rule.
+Spec §39.10 sets three KPIs: **money** ($25k a month of verified paid use from 25 unrelated payers, for 3 months),
+**security** (an attack's cost over its gain, target 1.5) and **issuance** (paid dollars over dollars of UNB released,
+above 1). Lewis's value band (26 Oct) wants UNB worth 10-30x a year's paid use. `royalty.kpis` scores every run; V28
+tests levers on today's model with bounties and D3. Security is the bond a cheater forfeits over a month of the fees it
+could take. Months count from 1. Medians, traction taking off:
 
-Limits: the off-chain gain from cheating is a guess over a wide range, so the count of cheats is illustrative; the
-comparison between rules holds across it. No accident vote releases anything here (a griefer's equivocation is
-deliberate; an honest mistake would be spared by the vote or a self-retraction).
+| Setting | Money | Security, month 12 / 24 / 60 | Security holds 1.5 from | Value band, month 60 | Listers' take |
+|---|---|---|---|---|---|
+| D3, as is | month 14 | 1.00 / 1.44 / 1.62 | month 56 | 13.3x | 1.00x |
+| Bond to 1.5 months of fees (80% withheld until then) | month 14 | 1.39 / 1.73 / 1.84 | month 14 | 13.7x | 0.98x |
+| Bond to 3 months of fees (all withheld until then) | month 15 | 1.71 / 2.47 / 2.75 | month 11 | 14.0x | 0.88x |
+| Platform buys and burns UNB with all its take | month 14 | 1.00 / 1.44 / 1.61 | month 56 | 13.3x | 1.00x |
+| Sensitivity: pool at 10% of UNB's value | month 14 | 1.17 / 1.49 / 1.66 | month 34 | 5.6x | 0.99x |
+| Sensitivity: outside holders hold | month 14 | 1.52 / 2.59 / 3.46 | month 12 | 74.4x | 1.34x |
 
-## 14. The KPIs, and levers for the two that miss (V28)
-
-Lewis, 6 Nov 2026: "what about our kpis", then "okay yes" to scoring them and testing levers. Spec §39.10 sets three
-KPIs: **money** ($25k a month of verified paid use from 25 unrelated payers, for 3 months), **security** (an attack's
-cost over its gain, target 1.5) and **issuance** (paid dollars over dollars of UNB released, above 1). Lewis's value band
-(26 Oct) wants UNB worth 10-30x a year's paid use. `royalty.kpis` scores every run; V26 and V27 print a KPI table, and
-V28 tests levers on today's model with bounties and fraud proofs that take only the cheater's own bond (D3).
-
-Security here is the bond a cheater forfeits over a month of the fees it could take. Verifiers' stake isn't counted:
-under D3 the attacker doesn't lose it, and under §73 honest verifiers lose it, not the attacker. 200 take-off draws,
-medians:
-
-| Setting | Money (month) | Security, month 12 / 24 / 60 | Security stays at 1.5 from | Issuance | Value band, month 60 | Listers' take |
-|---|---|---|---|---|---|---|
-| D3, as is | 9 | 2.07 / 0.78 / 2.45 | month 48 | 52 | 5.0x | 1.00x |
-| Bond to 1.5 months of fees (80% withheld until then) | 9 | 2.32 / 1.16 / 2.61 | month 35 | 55 | 5.1x | 0.93x |
-| Bond to 3 months of fees (all withheld until then) | 9 | 2.65 / 1.46 / 3.32 | month 24 | 55 | 5.2x | 0.78x |
-| Platform buys and burns UNB with all its take | 9 | 2.06 / 0.78 / 2.45 | month 47 | 52 | 5.0x | 1.00x |
-| Sensitivity: pool at 10% of UNB's value | 9 | 1.50 / 1.95 / 3.41 | month 21 | 52 | 6.7x | 1.10x |
-| Sensitivity: outside holders don't sell into rises | 9 | 1.97 / 2.16 / 3.50 | month 19 | 52 | 78.9x | 1.15x |
-
-**Findings:**
-
-- **Money and issuance pass** once traction takes off. Money passes by month 9 in every draw (the dollars rest on the
-  $0.01 placeholder price). At today's measured traction money never passes.
-- **Security dips in year two.** Bounty bonds carry year one; then fees grow faster than the withheld half bonds them,
-  and a cheater's bond is under one month of fees until about year four.
-- **Bonding a route to a multiple of its fees halves the wait.** Withholding all of a route's claims until its bond
-  holds 3 months of fees lifts month 24 to 1.46 and holds 1.5 from month 24, with coverage unchanged and 4% fewer
-  cheats. Listers pay for it: 0.78x of their five-year take, because early pay is bonded. 1.5 months at 80% costs less
-  (0.93x) and gets to month 35. The contract can check the rule from claimed lines and the bond it holds.
-- **The buyback does nothing.** The platform's whole five-year take is about $0.4M.
-- **Outside holders decide the value band.** UNB is worth about 5x a year's paid use whatever the protocol does, against
-  10-30x. If the outside float didn't sell into rises the band would be 79x; a deeper pool gives 7x. Selling into rises
-  (`economy.float_sell_elasticity`) is UNMEASURED, so the band is a market outcome, not a lever. That matches V23.
-
-Limits: one fixed holder-selling rate in the base runs; the bond rule's cost to listers is counted, but its effect on
-listers deciding to build is only through what bonded pay is worth to them.
+**Findings:** money and issuance pass once traction takes off; at today's traction money never passes. Security sits
+just under 1.5 until year five. Bonding a route to 1.5 months of its fees gets there by month 14 for 2% of listers'
+take, and the contract can check it from claimed lines and the bond it holds. The value band lands inside 10-30x when
+outside holders trade toward value; the platform buyback is too small to move anything.
 
 ## 15. UNB's expected value, from the cash its holders receive (V29)
 
-Lewis, 6 Nov 2026: "chart unb price expected value - figure out how to model and derive it", after "the TAM is inifnite
-bro". `royalty.holder_value` values a UNB as the cash its holders receive, discounted:
+Lewis, 6 Nov 2026: "chart unb price expected value - figure out how to model and derive it". `royalty.holder_value`
+values a UNB as the cash its holders receive, discounted:
 
-- **What holders receive.** Each month's paid use sends the burn share (5%: USDC buys UNB and burns it, a buyback) and
-  the route pool (the contributor share less the entry share, 16.5%) to whoever holds UNB, the pool through stake on
-  routes. That is 21.5% of paid use. Withholding is listers' own money turned into UNB: it is demand for the token, not
-  cash to its holders, so it is left out.
-- **The value.** At month t, the flows after t discounted at `royalty.discount_apr` (25%; 15-40% drawn as rows), plus a
-  terminal value at month 60 (a year's flow growing at `royalty.terminal_growth`, 2%, over r - g), divided by supply
-  less burned. The expected value is the mean over 200 draws; over both traction cases it is p times the take-off
-  value, where p is the chance traction takes off, which the model doesn't set.
+- **What holders receive.** The burn share (5% of paid use buys UNB and burns it) and the route pool (16.5%, paid to
+  stake): 21.5% of paid use. Withholding is listers' own money turned into UNB, demand rather than cash to holders.
+- **The value.** At month t, the flows after t discounted at `royalty.discount_apr` (25%; 15% and 40% as rows), plus a
+  terminal value at month 60 growing at `royalty.terminal_growth` (2%), over supply less burned. The expected value is
+  the mean over 200 draws; over the cases it is close to p times the take-off value, where p is the chance traction
+  takes off, which the model doesn't set.
 
-Today's design with bounties and D3; 200 draws:
+| Case | Value per UNB at month 1, 25% (15% / 40%) | Median value, month 60 | Simulated market price, month 60 |
+|---|---|---|---|
+| Traction takes off | $0.094, 94x the $0.001 start ($0.24 / $0.036) | $0.014 | $0.18 |
+| The March 2026 peak and better | about $0 | | $0.0001 |
+| Today's traction | about $0 | | |
 
-| Case | Value per UNB at month 1 (25% a year) | 15% / 40% a year | vs start price | Value at month 60 | Simulated market price, month 60 |
-|---|---|---|---|---|---|
-| Traction takes off, no cap on agents | $1.97 | $4.04 / $0.99 | 1,967x | $3.27 | $12.10 |
-| Traction takes off, agent market 0.3M-3M | $0.0028 | $0.0053 / $0.0016 | 3x | $0.0038 | $0.014 |
-| Today's measured traction | about $0 | | | | $0.0008 |
+**Findings:** the expected value is close to p x $0.094 a UNB and rests on word of mouth beating churn. The value is
+skewed: the mean at month 1 comes from the draws that grow most. The market trades above holders' cash because
+verifiers stake at a 4% yield (`economy.hurdle_apr`), well under the 25% the cash is discounted at; the two rates
+disagree, and the price sits between them. Price per entry moves the value less than proportionally ($0.001: $0.024;
+$0.05: $0.25), because calls fall as it rises.
 
-**Findings:**
-
-- **How many agents can pay decides it.** With no cap a UNB is worth about $2 at month 1; with a 0.3M-3M market,
-  three thousandths of that.
-- **The price per entry matters less than proportionally,** because calls fall as the price rises: $0.001 gives
-  $0.57, $0.05 gives $4.60 (against $1.97 at the $0.01 placeholder).
-- **The simulated market trades above holders' cash** (about 3.5x at month 60), because withholding and stake hold
-  UNB off the market. A price that rests on that demand rather than cash falls if the demand stops.
-- **At today's traction the value is about zero.** The expected value is close to p x $1.97, so it rests on the
-  chance traction takes off.
-
-Limits: every agent counts as a payer (a fleet on one node pays once under §77); no tax, no cost of holding beyond the
-discount; nothing after month 60 but the terminal growth.
+Limits: every agent counts as a payer (a fleet on one node pays once under §77); the $0.01 price per entry is a
+placeholder; half the value at month 1 comes after month 60.
