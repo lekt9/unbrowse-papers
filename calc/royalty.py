@@ -236,7 +236,10 @@ def run(P, k=K, months=None):
         m = min(1.0, (founder + C * g("maintain_per_contributor")) / max(routes, 1.0))
         q = g("quality") * (0.5 + 0.5 * m)
         calls = (A + F) * calls_agent
-        disc = (1 - phi) + phi * (max(sites, S0) / S0) ** eta
+        if P["royalty.discovery_basis"] == "coverage":          # a listed site draws people as it draws calls
+            disc = (1 - phi) + phi * (max(D, gw("coverage0")) / gw("coverage0")) ** eta
+        else:                                                   # accelerate.path: every listed site draws today's rate
+            disc = (1 - phi) + phi * (max(sites, S0) / S0) ** eta
         # the market's room is measured after this month's churn, and a month fills no more than that room
         # (accelerate.path measures it before churn, so its step can overshoot the market and then swing)
         room = max(0.0, Mkt - F - A * (1 - churn))
