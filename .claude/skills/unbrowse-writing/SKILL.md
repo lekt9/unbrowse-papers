@@ -91,3 +91,11 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **Why I got it wrong before:**
   1. **Repeated 4-day checks vs. recipe caching (`R3.12`, `§91`):** I copied the old `route_pool.check_every = 4 epochs` rule mechanically without noticing that it contradicted recipe caching (`R3.12`): once a node fetches a route recipe, it caches it locally and calls the website at `$0` forever after, so forcing the same staker to pay for synthetic "refresh checks" every 4 days made no sense. Under Spec §91, **a user checks a route once as a side effect of using or serving it**, and **constant checking over time comes from other frequent and recent ("frecent") users** who call the route, see that it works, and end up staking on it.
   2. **Staking your own UNB (`R6.23`, `R6.24`, `§§85, 89`):** When summarizing "Nobody posts anything upfront", I wrote as if a bond *only* fills from 50% of claims, dropping the fact that **any wallet can also stake its own UNB directly (`stakeOn`)** on routes it builds or uses (and in `unbrowse-node`, `free_bond` must include `UNB.balanceOf(me)` because under §85 `b.filled == b.bond`). Always state both: you can start at `$0` (from 50% of claims and bounties) **or** stake your own UNB directly.
+
+## 13. A site is a story, and audit the facts before restyling them (Lewis, 6 Nov 2026)
+
+- **What was wrong:** I planned to run the launch film's plates on the website, then to present the site as a manual of parts. Lewis: "dont use this film use the same concept and coding style", then "update any outdated information and make it tell a story".
+- **Rule:** carry a style across surfaces by its concept and code, never its content. Each surface gets new pictures for its own job.
+- **Rule:** a site tells one story. Every chapter is trouble, what was done, what it costs, and the next trouble, which is also how the whitepaper is built.
+- **Rule:** before rewriting public copy, audit every claim against adopted spec sections, `params.toml` and the shipped product. Checking a package exists is not checking what it installs: `npm install -g unbrowse` is the hosted client, and the node isn't public. Label it.
+- **Owner calls, 6 Nov 2026:** 1000× only as "up to 1000×" with its reasoning beside it (it is unmeasured); the npm line stays, labelled; the trade tax is named at 4% as the pool's own fee (§97).
