@@ -3,13 +3,15 @@ import random
 import unittest
 
 from _path import ROOT  # noqa: F401
-from calc.headline import (SPLITS, capture_fraction, cp_cost_to_buy_value, cp_round_trip, pledge_path, price_path,
-                           refund_padding)
+from calc.headline import SPLITS, capture_fraction, cp_round_trip, pledge_path, price_path, refund_padding
 from calc.headline import (coc_pfc, committee_capture, exit_loss, hypergeom_capture, min_seat_stake, read_share,
                            stake_for_capture)
 from calc.legacy import capture_mc
-from calc.pos import earned_release
-from calc.models import Pool, bounty_chain, bounty_release, bounty_window, self_pay_loss, vested
+from calc.models.pos import earned_release
+from calc.models.bounty import bounty_chain, bounty_release, bounty_window
+from calc.models.fees import self_pay_loss
+from calc.models.pool import Pool, cp_cost_to_buy_value
+from calc.models.treasury import vested
 from calc.params import load
 
 
@@ -65,7 +67,7 @@ class PosSeats(unittest.TestCase):
         a = min_seat_stake(1e4, 1.5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)
         b = min_seat_stake(1e5, 1.5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)
         self.assertGreater(b, a)
-        self.assertGreaterEqual(coc_pfc(b, 1e5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30)[0], 1.5 - 1e-6)
+        self.assertGreaterEqual(coc_pfc(b, 1e5, 1e5, 0.005, 0.1, 67, 0.1, "version", 30).ratio, 1.5 - 1e-6)
 
     def test_earned_release_never_exceeds_budget(self):
         P = load()
@@ -140,15 +142,11 @@ class Bounty(unittest.TestCase):
         self.assertEqual((bounty_window(5, "silence"), bounty_window(5, "decline"), bounty_window(5, "verify")), (5, 0, 0))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Proposals27Oct(unittest.TestCase):
     """H1, H2, B1 (27 Oct 2026 proposals on Draft 58)."""
 
     def test_holder_split_keeps_wash_bound(self):
-        from calc.models import self_pay_loss as spl
+        from calc.models.fees import self_pay_loss as spl
         for own in ((False, False), (True, False), (True, True)):
             self.assertGreaterEqual(spl("55/30/5/5/5", *own), 0.10 - 1e-12)
         self.assertAlmostEqual(spl("55/30/5/5/5", True, True, True), 0.05)          # burn always lost
@@ -159,7 +157,7 @@ class Proposals27Oct(unittest.TestCase):
         # spec §47.2 (27 Oct 2026): 55/30/5/5/5 adopted; Lean wash_route_only / wash_own_site / wash_own_site_holders /
         # wash_own_everything give 45 / 15 / 10 / 5%, wash_real_site 35% (40% without the holders); failed_line_pays_holders 5%
         from calc.headline import SPLITS
-        from calc.models import self_pay_loss as spl
+        from calc.models.fees import self_pay_loss as spl
         from calc.params import load
         P = load()
         self.assertEqual(P["fees.split"], "55/30/5/5/5")
@@ -176,22 +174,26 @@ class Proposals27Oct(unittest.TestCase):
 
     def test_capacity_ramp_matches_spec(self):
         # spec §33.2: about $8 / $73 / $619 a day at days 30 / 60 / 90 for a wallet always at its cap
-        from calc.models import capacity_ramp
+        from calc.models.capacity import capacity_ramp
         r = capacity_ramp(90)
         self.assertAlmostEqual(r[60], 73.1, delta=0.1)
         self.assertAlmostEqual(r[90], 618.7, delta=0.1)
 
     def test_bond_wave_matches_spec(self):
         # spec §33.3: +1,000 joins in a day, next day's price about $73
-        from calc.models import bond_price_path
+        from calc.models.capacity import bond_price_path
         self.assertAlmostEqual(bond_price_path(3, wave_day=0, wave=1000)[0], 72.5)
         self.assertAlmostEqual(bond_price_path(10)[-1], 10.0)
 
     def test_capacity_scale(self):
-        from calc.models import capacity_path
+        from calc.models.capacity import capacity_path
         crash = price_path("crash")
         self.assertEqual(capacity_path(crash, 2.0, "none")["lost_usd"], 0.0)
         self.assertEqual(capacity_path(crash, 2.0, "earned")["lost_usd"], 0.0)       # $2 base unscaled
         w = capacity_path(crash, 2.0, "whole")
         self.assertGreater(w["lost_usd"], 0.0)
         self.assertEqual(capacity_path(price_path("pump"), 2.0, "whole")["lost_usd"], 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,7 +5,8 @@ import math
 
 from .. import scurve as SC
 from ..economy import K as _K
-from ..registry import pct, question, Result, table
+from ..fmt import pct, table
+from ..registry import question, Result
 
 SRC = "calc/scurve.py (run, robust); deck memory 22 Oct 2026 (Ming Wu: early primary indexer KPI); calc/ECONOMY.md §6"
 KEYS = ["scurve.v_max_usd_day", "scurve.inflection_month", "scurve.steepness", "scurve.indexer_usd", "bid.budget_usd",

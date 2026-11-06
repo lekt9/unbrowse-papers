@@ -7,13 +7,15 @@ brief asked for: sites, routes, agents, paid use, honest positions, k = 5R/N, pr
 regimes, at the measured couplings and at the comparables' growth rate, with the per-seat fee in the attack cost."""
 import math
 
-from ..growth import (COMPARABLE_MEDIAN, COMPARABLE_RANGE, LOOP_KEYS, OSM_USERS, comparable_rows, comparable_scenario,
-                      churn_for_doubling, dau_fit, doubling, loop_range, path_doubling)
-from ..headline import (CEILING, REGIMES, SPLITS, doubling_months, fee_ratio, loop_doubling, map_holders, map_routes,
-                        map_sites, network_path, routes_per_holder, seat_fee, sites_at)
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..growth import (churn_for_doubling, COMPARABLE_MEDIAN, COMPARABLE_RANGE, comparable_rows, comparable_scenario,
+                      dau_fit, doubling, LOOP_KEYS, loop_range, OSM_USERS, path_doubling)
+from ..headline import (CEILING, doubling_months, fee_ratio, loop_doubling, map_routes, map_sites, network_path,
+                        REGIMES, routes_per_holder, seat_fee, sites_at, SPLITS)
+from ..models.ring import ring_attack
+from ..params import Params
+from ..registry import question, Result
 from .map import GROWTH_PARAMS, POINTS
-from .ring import _r2
 
 FEE_PARAMS = ["seats.fee_rule", "seats.threshold", "seats.holders", "gas.write_usd", "pos.coc_pfc_margin",
               "mapvalue.rebuild_scripted_usd", "mapvalue.rebuild_model_usd", "seats.honest_seats", "seats.holder_growth",
@@ -29,10 +31,6 @@ MODEL = ("Each month: published sites draw new agents through discovery (AI assi
          "Coverage of demand is the Zipf mass of the covered sites. Both cross-side effects (Rochet-Tirole 2003; "
          "Parker-Van Alstyne 2005) compound, so growth is exponential while the loop's gain beats breakage, then bends "
          "toward the agent market, breakage and the indexable web.")
-
-
-def _path(P):
-    return network_path(P.with_({"map.growth": "network"}))
 
 
 def _fmt_td(x):
@@ -65,8 +63,8 @@ def _g1_margin(P):
           margin=_g1_margin,
           source="Lewis 26 Oct 2026; prod telemetry; Bass 1969; Rochet-Tirole 2003; Parker-Van Alstyne 2005; "
                  "Briscoe-Odlyzko-Tilly 2006; comparables in calc/growth.py")
-def g1(P):
-    p = _path(P)
+def two_sided_growth(P: Params) -> Result:
+    p = network_path(P)
     R = p["routes"]
     td = doubling_months(R, 12, 36)
     loop = loop_doubling(P)
@@ -74,7 +72,7 @@ def g1(P):
     dau, dlo, dhi, ndays = dau_fit()
     c_need = churn_for_doubling(P)
     pc = comparable_scenario(P)
-    rc = _path(pc)["routes"]
+    rc = network_path(pc)["routes"]
     peak = max(range(len(R)), key=lambda t: R[t])
     # comparables
     rows_c = [(n, f"{e:.1f}", f"{l:.1f}", s) for n, e, l, s in comparable_rows()]
@@ -83,7 +81,7 @@ def g1(P):
     # paths
     rows_p = []
     for lab, q in (("measured couplings", P), (f"comparable rate (churn {pc['growth.churn_month']:.2f})", pc)):
-        pp = _path(q)
+        pp = network_path(q)
         for t in (0, 6, 12, 24, 36, 48, 60, 120, 240, LIMIT - 1):
             rows_p.append((lab, t, num(pp["routes"][t] / P["map.routes_per_site"]), num(pp["routes"][t]),
                            num(pp["agents"][t]), usd(pp["paid"][t]), pct(pp["coverage"][t], 1), num(pp["shared"][t]),
@@ -105,7 +103,7 @@ def g1(P):
                    ("churn 0.20, breakage 1%, market 10M", {"growth.churn_month": 0.2, "flywheel.route_decay": 0.01,
                                                            "flywheel.agent_market": 10_000_000})):
         q = P.with_(d)
-        rr = _path(q)["routes"]
+        rr = network_path(q)["routes"]
         rows_s.append((lab, _fmt_td(loop_doubling(q)), _fmt_td(doubling_months(rr, 12, 36)), num(rr[60]),
                        num(max(rr)), num(rr[-1]), pct(rr[-1] / (q["map.ceiling_sites"] * q["map.routes_per_site"]), 3)))
     for mid in (24, 120, 600):
@@ -159,7 +157,7 @@ def _g2_points():
 
 
 def _g2_margin(P):
-    return min(_r2(P, t, r)["ratio"] for t in _g2_points() for r in REGIMES) - P["pos.coc_pfc_margin"]
+    return min(ring_attack(P, t, r)["ratio"] for t in _g2_points() for r in REGIMES) - P["pos.coc_pfc_margin"]
 
 
 @question("G2", "growth", "Per-seat fee as the map grows: attack cost / prize from month 0 to the ceiling, both regimes",
@@ -182,19 +180,19 @@ def _g2_margin(P):
               "with the holders' share of paid use. Who receives the fee is not set in the design note."],
           margin=_g2_margin,
           source="Lewis 26 Oct 2026; notes/design-variables.md §6.1 and formal/UnbDesign.lean (design-variables branch)")
-def g2(P):
+def per_seat_fee_growth(P: Params) -> Result:
     pc = comparable_scenario(P)
     h = SPLITS[P["fees.split"]][2]
     n = P["seats.holders"]
     tabs, worst = [], {}
     for lab, q in (("measured couplings", P), (f"comparable rate (churn {pc['growth.churn_month']:.2f})", pc)):
-        pp = _path(q)
+        pp = network_path(q)
         for regime in REGIMES:
             fee = seat_fee(q, regime) if q["seats.fee_rule"] == "least" else 0.0
             per = (fee + q["gas.write_usd"]) if q["seats.fee_rule"] == "least" else 0.0
             rows = []
             for name, t in POINTS:
-                d = _r2(q, t, regime)
+                d = ring_attack(q, t, regime)
                 if t == CEILING:
                     ag = paid = bill = "not reached by month 1,199"
                 else:
@@ -202,16 +200,16 @@ def g2(P):
                     bill = usd(n * per * (pp["shared"][t] + pp["added"][t] + pp["lost"][t])) + " vs " + usd(h * pp["paid"][t])
                 rows.append((name, num(map_sites(q, t)), num(map_routes(q, t)), ag, paid, num(d["N"]),
                              num(routes_per_holder(q, t)), usd(d["prize"]), usd(d["cost"]), f"{d['ratio']:.3g}x", bill))
-            worst[(lab, regime)] = min(_r2(q, t, regime)["ratio"] for t in _g2_points())
+            worst[(lab, regime)] = min(ring_attack(q, t, regime)["ratio"] for t in _g2_points())
             tabs.append(f"**{lab}, {regime} rebuild (fee ${fee:.3f} + gas ${q['gas.write_usd']:.3f} per seat)**\n\n" + table(
                 ["when", "sites", "routes R", "agents", "paid use / month", "honest positions N", "k = 5R/N",
                  "prize (half the map)", "attack cost", "ratio", "honest fee bill / month vs holders' share of paid use"],
                 rows))
     pn = P.with_({"seats.fee_rule": "none"})
-    none_w = {r: min(_r2(pn, t, r)["ratio"] for t in _g2_points()) for r in REGIMES}
+    none_w = {r: min(ring_attack(pn, t, r)["ratio"] for t in _g2_points()) for r in REGIMES}
     m = min(worst.values())
     M = P["pos.coc_pfc_margin"]
-    p60, pcp = _path(P), _path(pc)
+    p60, pcp = network_path(P), network_path(pc)
 
     def bill(q, pp, regime, t=60):
         per = seat_fee(q, regime) + q["gas.write_usd"]

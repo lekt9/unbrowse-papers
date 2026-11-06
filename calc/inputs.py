@@ -1,12 +1,11 @@
 """calc/INPUTS.md: every input in params.toml with its source class, citation, sweep range, and (after an UNDECIDED pass)
 the questions whose verdict it flips."""
 import collections
-import pathlib
 
-from .params import CLASSES
-from .undecided import fmt, settle
+from .fmt import short
+from .params import CALC_DIR, CLASSES, write_atomic
+from .undecided import settle
 
-HERE = pathlib.Path(__file__).resolve().parent
 # Count per class in params.toml at 4316407 (26 Oct 2026, before map size became a function of time), parsed from
 # `git show 4316407:calc/params.toml`. Hardcoded so the before column does not drift as the file changes.
 BEFORE_SHA = "4316407"
@@ -37,11 +36,11 @@ def _range(P, k):
     if "alts" in m:
         return " / ".join(str(a) for a in m["alts"])
     if "lo" in m:
-        return f"{fmt(m['lo'])} to {fmt(m['hi'])}"
+        return f"{short(m['lo'])} to {short(m['hi'])}"
     return ""
 
 
-def render(P, und=None, R=None):
+def render(P, und=None):
     before, after = counts(P)
     flips_by = collections.defaultdict(list)
     deps_by = collections.defaultdict(int)
@@ -76,7 +75,7 @@ def render(P, und=None, R=None):
           "## Changed on 26 Oct 2026", "", "| input | was | now | source |", "|---|---|---|---|"]
     for k, m in P.meta.items():
         if "was" in m:
-            L.append(f"| `{k}` | {m['was']} | {m['cls']} {fmt(P[k])} | {P.src[k]} |")
+            L.append(f"| `{k}` | {m['was']} | {m['cls']} {short(P[k])} | {P.src[k]} |")
     L += ["", "## Every input", ""]
     if und:
         L += [f"*Flips* lists the questions whose verdict this input flips inside its range (one input at a time); "
@@ -88,7 +87,7 @@ def render(P, und=None, R=None):
         st = settle(P, k) if m["cls"] in ("UNMEASURED",) or (m["cls"] == "MEASURED" and sw) else ""
         fl = ", ".join(flips_by.get(k, [])) if und else ""
         mv = str(deps_by.get(k, 0)) if und and sw else ""
-        L.append(f"| `{k}` | {fmt(P[k])} | {m['cls']} | {sw} | {st} | {fl} | {mv} | {P.src[k]} |")
+        L.append(f"| `{k}` | {short(P[k])} | {m['cls']} | {sw} | {st} | {fl} | {mv} | {P.src[k]} |")
     if und:
         L += ["", "## Inputs that decide the most verdicts", "",
               "Measure or decide these first: each row is one input and the questions it alone can flip.", "",
@@ -98,6 +97,6 @@ def render(P, und=None, R=None):
     return "\n".join(L) + "\n"
 
 
-def write(P, und=None, R=None, path=HERE / "INPUTS.md"):
-    path.write_text(render(P, und, R))
-    return path
+def write(P, und=None, path=CALC_DIR / "INPUTS.md"):
+    """Write INPUTS.md (atomically) and return its path."""
+    return write_atomic(path, render(P, und))

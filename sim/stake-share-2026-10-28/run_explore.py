@@ -8,16 +8,16 @@ default by more than δ when it lists.
 
     ~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_explore.py
 """
-import json
 import os
 import sys
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import simkit  # noqa: E402
 from sim import Params, run, summarise  # noqa: E402
 
 SEEDS = range(1, 7)
-HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = dict(design="backs", bond_mode="lower", reference="bonded")
 SCENARIOS = {
     "no exploration": Params(explore_mode="none", **BASE),
@@ -58,12 +58,8 @@ def main():
              "A better entrant lists after day 0 with a pass rate above its route's default by more than 0.02. "
              "Payers don't self-pay and every payer has the refund right.", "",
              "| | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
-    for k, label, fmt in ROWS:
-        lines.append(f"| {label} | " + " | ".join(fmt.format(res[n][k]) if k in res[n] else "–" for n in names) + " |")
-    with open(os.path.join(HERE, "tables-explore.md"), "w") as f:
-        f.write("\n".join(lines) + "\n")
-    with open(os.path.join(HERE, "results-explore.json"), "w") as f:
-        json.dump(res, f, indent=1)
+    lines += simkit.table_rows(ROWS, res, names, missing="–")
+    simkit.write_outputs(HERE, "tables-explore.md", "\n".join(lines) + "\n", "results-explore.json", res)
     print("\n".join(lines))
 
 

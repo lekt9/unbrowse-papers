@@ -10,11 +10,12 @@ import os
 import sys
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import simkit  # noqa: E402
 from sim import Params, run, summarise  # noqa: E402
 
 SEEDS = range(1, 7)
-HERE = os.path.dirname(os.path.abspath(__file__))
 POOL = dict(coverage=True, routes=1000, design="pool", incumbent_floor=0.7)
 SCEN = {
     "gate (§71 as adopted)": dict(),
@@ -41,17 +42,12 @@ def main():
         res = {}
         for n, kw in SCEN.items():
             p = Params(**POOL, calls_day=calls, **kw)
-            agg = {}
-            for s in SEEDS:
-                o = summarise(p, *run(replace(p, seed=s)))
-                for k, v in o.items():
-                    agg[k] = agg.get(k, 0.0) + v / len(SEEDS)
-            res[n] = agg
+            res[n] = simkit.seed_mean(lambda s, p=p: summarise(p, *run(replace(p, seed=s))), SEEDS)
         out += [f"## {calls:,} calls a day", "", "| | " + " | ".join(SCEN) + " |", "|---|" + "---|" * len(SCEN)]
-        for k, lab, fmt in ROWS:
-            out.append(f"| {lab} | " + " | ".join(fmt.format(res[n][k]) for n in SCEN) + " |")
+        out += simkit.table_rows(ROWS, res, list(SCEN))
         out.append("")
-    open(os.path.join(HERE, "tables-verify.md"), "w").write("\n".join(out))
+    with open(os.path.join(HERE, "tables-verify.md"), "w") as f:
+        f.write("\n".join(out))
     print("\n".join(out))
 
 

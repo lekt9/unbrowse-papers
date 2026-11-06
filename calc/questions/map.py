@@ -8,9 +8,11 @@ indexable web (map.ceiling_sites, sourced: Netcraft, Common Crawl, Verisign), or
 (map.growth = logistic). R(t) = sites(t) x routes per site; map value = R(t) x measured rebuild cost per route, scripted
 or model-driven. The helpers here give every time-dependent question the same checkpoints: months 0, 6, 12, 24, 36, 48,
 60 and the ceiling."""
-from ..headline import (CEILING, MAP_MONTHS, REGIMES, horizon, map_holders, map_peak, map_prize, map_routes, map_sites,
-                        route_rebuild, routes_per_holder, sites_at)
-from ..registry import num, question, Result, table, usd
+from ..fmt import num, table, usd
+from ..growth import comparable_scenario
+from ..headline import CEILING, horizon, map_holders, MAP_MONTHS, map_prize, map_routes, map_sites, routes_per_holder
+from ..params import Params
+from ..registry import question, Result
 
 POINTS = [(f"month {t}", t) for t in MAP_MONTHS] + [("ceiling", CEILING)]
 MAP_PARAMS = ["map.sites0", "map.routes_per_site", "map.ceiling_sites", "map.midpoint_months", "map.shape", "map.growth",
@@ -56,7 +58,6 @@ def scripted_hi(P):
 
 def _comparisons(P):
     """(label, P') map paths M1 compares at months 0..60: the network model's swept couplings and the old curves."""
-    from ..growth import comparable_scenario
     net = P.with_({"map.growth": "network"})
     out = [("two-sided, measured couplings", net), ("two-sided, comparables' growth rate", comparable_scenario(net))]
     for lab, d in (("two-sided, discovery elasticity 0.3", {"growth.discovery_elasticity": 0.3}),
@@ -91,7 +92,7 @@ def _comparisons(P):
               "Rebuild cost per route measured on 35 live sites on 26 Oct 2026: scripted engine $0.00017 (Fargate price; "
               "$0.0010 at Browserbase's price), a model driving $0.126 (median of 26 cold tasks)."],
           source="Lewis 26 Oct 2026; prod telemetry; netcraft.com, commoncrawl.org, Verisign DNIB; sim/rebuild-2026-10-26")
-def m1(P):
+def map_size_over_time(P: Params) -> Result:
     rows = []
     for lab, t in POINTS:
         rows.append((lab, num(map_sites(P, t)), num(map_routes(P, t)), num(map_holders(P, t)), num(routes_per_holder(P, t)),

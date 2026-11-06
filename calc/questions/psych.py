@@ -1,7 +1,8 @@
 """Behaviour and FOMO, V14-V15 (calc/PSYCH.md; economy.simulate with psych.mode = on). Each behaviour is a module
 that can be cut by name (economy.PSYCH_LINKS); runs are repeated over seeds because market noise is random."""
 from .. import economy as E
-from ..registry import pct, question, Result, table
+from ..fmt import pct, table
+from ..registry import question, Result
 
 SRC = "calc/economy.py (PSYCH_LINKS), calc/PSYCH.md, calc/params.toml [psych]"
 KEYS = ["psych.fomo_buy", "psych.fomo_hold_days", "psych.panic_sell", "psych.capitulation", "psych.spec_weight",

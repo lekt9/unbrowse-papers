@@ -1,0 +1,117 @@
+## S1. Cold start: what the network pays in month 1
+Detail fee only on a cache miss. Fetches/month = agents x routes used x (new + refetch after break).
+| agents | routes/agent/mo | fee $ | fetches/mo | network $/mo | contributors 60% | per route (2,000 routes) | lines per route per claim to beat $0.006 gas |
+|---|---|---|---|---|---|---|---|
+| 1,000 | 20 | 0.0001 | 20,000 | $2.00 | $1.20 | $0.0006 | 100 |
+| 1,000 | 20 | 0.001 | 20,000 | $20.00 | $12.00 | $0.0060 | 11 |
+| 1,000 | 20 | 0.01 | 20,000 | $200.00 | $120.00 | $0.0600 | 1 |
+| 10,000 | 50 | 0.001 | 500,000 | $500.00 | $300.00 | $0.1500 | 11 |
+| 100,000 | 50 | 0.01 | 5,000,000 | $50,000.00 | $30,000.00 | $15.0000 | 1 |
+
+## S1b. Agents needed for the first treasury milestone ($100k/mo paid detail fees)
+| fee $ | routes/agent/mo | fetches/agent/mo | agents needed |
+|---|---|---|---|
+| 0.0001 | 20 | 20 | 50,000,000 |
+| 0.0001 | 50 | 50 | 20,000,000 |
+| 0.001 | 20 | 20 | 5,000,000 |
+| 0.001 | 50 | 50 | 2,000,000 |
+| 0.01 | 20 | 20 | 500,000 |
+| 0.01 | 50 | 50 | 200,000 |
+| 0.05 | 20 | 20 | 100,000 |
+| 0.05 | 50 | 50 | 40,000 |
+
+## S1c. Days to fill the $1 listing floor from zero at the withheld half
+| contributor $/day for the entry | days to $1 floor | days of income to pay one claim's gas |
+|---|---|---|
+| $0.0006 | 3,333 | 10.0 |
+| $0.006 | 333 | 1.0 |
+| $0.06 | 33 | 0.1 |
+| $0.6 | 3 | 0.0 |
+S1 row 1 (1,000 agents, $0.0001) gives $0.0006/route/month, i.e. $0.00002/day: the floor never fills and no claim pays its gas.
+
+## S2. Sybil capture of key-share holder sets (zero holding pledge)
+N honest holder nodes, M attacker identities, positions uniform (H(agentId) or H(peer key)).
+A route is captured when the attacker holds >= 3 of its 5 closest slots: it can withhold it (route dead) or
+recombine the key and read the body without paying. 2,000 routes, 20 trials.
+| honest N | attacker M | cost of M ids at $0.006 | routes captured (3 of 5) | routes where attacker holds >= 1 slot |
+|---|---|---|---|---|
+| 20 | 10 | $0.06 | 19% | 87% |
+| 20 | 30 | $0.18 | 69% | 100% |
+| 20 | 100 | $0.60 | 97% | 100% |
+| 200 | 100 | $0.60 | 21% | 87% |
+| 200 | 300 | $1.80 | 70% | 99% |
+| 200 | 1,000 | $6.00 | 97% | 100% |
+| 2,000 | 3,000 | $18.00 | 68% | 99% |
+
+## S3. Faking the treasury milestone with free self-payment
+Owner of route + site + holders pays itself: loss 0 (paper A16, wash_own_everything).
+Costs left: claim gas per batch, pool round trip 1% (0 if the faker is also the LP), voucher signing free.
+| target $/mo | months held | lines/claim batch | fee $ | claims needed | gas $ | pool round trip $ (non-LP) | total $ |
+|---|---|---|---|---|---|---|---|
+| $100,000 | 3 | 10,000 | 0.0001 | 900,000 | $5,400 | $33 | $5,433 |
+| $100,000 | 3 | 10,000 | 0.01 | 9,000 | $54 | $33 | $87 |
+| $100,000 | 3 | 1 | 100.0 | 9,000 | $54 | $33 | $87 |
+| $1,000,000 | 3 | 10,000 | 0.01 | 90,000 | $540 | $333 | $873 |
+Capital needed: about one day of the target, recycled (deposit -> pay -> claim -> deposit), e.g. $3.3k for $100k/mo.
+
+## S4. Bounty and treasury match farming
+Attacker controls funder F, contributor C (2nd wallet), user U (3rd wallet), the domain and the holders.
+Own bounty part: paid to C on F's own first passed use = refund to itself, gain 0, cost gas.
+Treasury match u per passed use by a non-funder wallet, cap m per bounty: U pays the detail fee to itself (loss 0).
+| match per use u | cap per bounty m | bounties posted | uses needed | attacker cost | attacker gain |
+|---|---|---|---|---|---|
+| $0.01 | $5 | 100 | 50,000 | $3.30 | $500 |
+| $0.1 | $50 | 100 | 50,000 | $3.30 | $5,000 |
+| $0.01 | $5 | 10,000 | 5,000,000 | $330.00 | $50,000 |
+
+## S4b. Free route via a bounty the funder never pays
+Funder posts $B, gets the route mapped, fetches details, marks the use failed, takes $B back at the deadline.
+Cost to funder: 0 in fees, a public failure line. Contributor loses the mapping work (say 10 browser minutes).
+
+## S5. Free-riding by marking uses failed, with sponsored identities
+Holders refuse a payer above failure threshold T after n lines. Fresh identities: first 3 writes sponsored ($50/day budget).
+| ids/day (budget-limited) | free fetches per id before refusal | free route bodies/day | days to copy 2,000 routes |
+|---|---|---|---|
+| 2,500 | 10 | 25,000 | 0.08 |
+| 2,500 | 50 | 125,000 | 0.02 |
+| 100 | 10 | 1,000 | 2.00 |
+Unsponsored: one identity = 1 write ($0.006) + a refundable deposit; 2,000 routes at n=10 costs 200 ids = $1.20.
+
+## S6. UNB falls 80%: a contributor's dollars and its pledge
+Entry earning $300/mo before the crash, steady at full pledge ($300 locked). Fees set in UNB.
+| case | contributor $/mo liquid | pledge state | locked UNB value |
+|---|---|---|---|
+| before | $300 | met | $300 |
+| crash, no repricing | $60 | met (E30 in $ falls with price) | $60 |
+| crash, repriced 5x in UNB to restore $ | $150 for ~2 months (half withheld: requirement in UNB is now 5x) | short: needs 5x UNB | $60 -> $300 |
+Floor-level entries: the $1 floor needs 5x the UNB, so every entry earning under $1/mo goes short and half its claims are withheld.
+
+## S6b. Unbonding sell wall after an exit wave
+At $1M/mo calls, ~$700k is locked (paper §9). If 50% of contributors exit after a crash, their pledges unlock
+30 epochs later into a pool already down 80%.
+| pool USDC depth $100,000 | unlock worth $70,000 at post-crash spot | further price fall if dumped at once 65% |
+| pool USDC depth $500,000 | unlock worth $70,000 at post-crash spot | further price fall if dumped at once 23% |
+
+## S7. Sell pressure: FDRY airdrop vesting vs paid demand (constant-product pool)
+Pool starts at $0.001/UNB (spec §20.3 $1M FDV, never public) with depth D USDC. FDRY 100M UNB vests over 9 months;
+recipients sell share s of each month's vest. Paid demand buys UNB each month; earners sell 80% of payouts.
+| depth $ | FDRY sell share | paid demand $/mo | price after 9 months | change |
+|---|---|---|---|---|
+| $100,000 | 30% | $2,000 | $0.000689 | -31% |
+| $100,000 | 30% | $50,000 | $0.004898 | +390% |
+| $100,000 | 70% | $2,000 | $0.000405 | -59% |
+| $100,000 | 70% | $50,000 | $0.002627 | +163% |
+| $500,000 | 30% | $2,000 | $0.000918 | -8% |
+| $500,000 | 30% | $50,000 | $0.001773 | +77% |
+| $500,000 | 70% | $2,000 | $0.000794 | -21% |
+| $500,000 | 70% | $50,000 | $0.001522 | +52% |
+
+## S8. Listing priority race with the reserve's daily root
+A contributor that cannot pay gas waits for the reserve root (avg 12 h, max 24 h) before spreading, or spreads early.
+If it spreads early, a copier sees the content id over gossip and posts its own root next block for $0.006.
+| strategy | contributor cost | time to earn | copier cost to take credit |
+|---|---|---|---|
+| wait for reserve root | $0 | +12 h avg, 24 h max | cannot |
+| post own root | $0.006 | ~1 s | cannot |
+| spread early | $0 | now | $0.006, wins every claim until an earlier root is shown (none exists) |
+| re-encrypt copy (pay one detail fee, new key, new content id) | - | - | one detail fee ($0.0001); competes as a separate entry and undercuts on price |

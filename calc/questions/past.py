@@ -2,11 +2,13 @@
 memory-index (vault work, entity Unbrowse 798fb3b73449), Annex D open decisions."""
 import math
 
-from ..headline import SPLITS, cp_cost_to_buy_value
-from ..models import company_revenue, locked_at_volume, reserve_sale_impact, self_pay_loss
-from ..registry import num, pct, question, Result, table, usd
-from ..headline import map_peak, map_routes, zipf_stats
-from .map import MAP_PARAMS, POINTS, first_month, fmt_month
+from ..fmt import num, pct, table, usd
+from ..headline import map_peak, map_routes, pledge_path, price_path, SPLITS, zipf_stats
+from ..models.fees import company_revenue, locked_at_volume, self_pay_loss
+from ..models.pool import reserve_sale_impact
+from ..params import Params
+from ..registry import question, Result
+from .map import first_month, fmt_month, MAP_PARAMS, POINTS
 
 ER = "unbrowse-economy-review-2026-10-22.md"
 TR = "claude-work/4dacad7e.../TOKEN-RESEARCH.md (26 Oct)"
@@ -19,7 +21,7 @@ MEM = "memory-index Unbrowse 798fb3b73449"
           ["fees.split", "fees.pool_fee"], "loss per fake fee, owning everything, current split", "> 10% to call wash costly",
           margin=lambda P: self_pay_loss(P["fees.split"], True, True) + 2 * P["fees.pool_fee"] - 0.10,
           knobs=[("fees.pool_fee", 0.0, 0.05)], source=f"{MEM} 16 Oct; {ER} C5; Lean wash_* (A16)")
-def p1(P):
+def self_pay_refund_by_split(P: Params) -> Result:
     rows = []
     for split in SPLITS:
         for own_site, own_h, lab in ((False, False, "route only"), (False, True, "route + holders"),
@@ -43,7 +45,7 @@ def p1(P):
           "monthly paid volume at which pledges lock as much as the float, month 0", "<= $1M/month to matter at launch",
           assumptions=["Every route carries its pledge floors ($1 listing + 5 x $0.10 holding), so floors grow with R(t) "
                        "(M1), not with the red team's fixed 2,000 routes."], source=f"{ER} C8; §9")
-def p2(P):
+def pledge_lock_vs_float(P: Params) -> Result:
     float_usd = P["supply.pool_share"] * P["supply.total_unb"] * P["supply.launch_price"]
     c, s, h, _, _ = SPLITS[P["fees.split"]]
     routes = lambda t: max(1, round(map_routes(P, t)))
@@ -68,12 +70,13 @@ def p2(P):
 @question("P3", "past", "Paper §9: about $700k-$715k locked at $1M/month and 10,000 routes",
           "Recompute the paper's lock figure.", ["fees.split", "pledge.k_months"], "total locked", "$700k-$715k",
           source="§9, A18")
-def p3(P):
+def locked_at_one_million(P: Params) -> Result:
     l = locked_at_volume(10_000, 1_000_000, P["fees.split"], P["pledge.k_months"])
     ok = 690_000 <= l["total_high"] <= 720_000
-    return Result(answer=(f"{usd(l['total_high'])} with every entry paying its floor on top ({usd(l['listing_high'])} listing, "
-                          f"{usd(l['holding'])} holding). Matches the paper under 60/30/10; under 60/30/5/5 or 60/35/5 the "
-                          f"holding part disappears."), verdict="holds" if ok else "breaks", metric=l["total_high"])
+    cite = (f"{usd(l['total_high'])} with every entry paying its floor on top ({usd(l['listing_high'])} listing, "
+            f"{usd(l['holding'])} holding).")
+    return Result(answer=cite + " Matches the paper under 60/30/10; under 60/30/5/5 or 60/35/5 the holding part disappears.",
+                  cite=cite, verdict="holds" if ok else "breaks", metric=l["total_high"])
 
 
 @question("P4", "past", "Is the rewards reserve big enough, and is selling it 'a small sale'?",
@@ -84,17 +87,17 @@ def p3(P):
           "price fall from 24 months of sponsorship sales with no buyers", "< 10% to call it small",
           margin=lambda P: 0.10 - reserve_sale_impact(P["reserve.spend_usd_24m"] * P["reserve.sponsor_usdc_share"], P["pool.depth_usd"]),
           knobs=[("pool.depth_usd", 1e4, 1e7)], source=f"§12; {MEM} 23 Oct; {TR}")
-def p4(P):
+def reserve_size_and_sale(P: Params) -> Result:
     sale = P["reserve.spend_usd_24m"] * P["reserve.sponsor_usdc_share"]
     imp = reserve_sale_impact(sale, P["pool.depth_usd"])
     rows = []
     for fdv in (172_000, 1_000_000):
         val = P["supply.reserve_share"] * fdv
         rows.append((usd(fdv), usd(val), pct(P["reserve.spend_usd_24m"] / val), usd(val * (1 + P["shock.crash"]))))
-    return Result(answer=(f"At a $1M FDV the reserve is worth $100k and the budgets use about half. At a $172k FDV (a small launch) it "
-                          f"is worth $17k: the budgets scale down to a third. Selling {usd(sale)} of UNB for gas over 24 months into a "
-                          f"{usd(P['pool.depth_usd'])} pool with no offsetting buyers moves the price {pct(imp)}; the paper calls it "
-                          f"'a small sale'."),
+    cite = (f"Selling {usd(sale)} of UNB for gas over 24 months into a {usd(P['pool.depth_usd'])} pool with no offsetting "
+            f"buyers moves the price {pct(imp)}; the paper calls it 'a small sale'.")
+    return Result(answer=("At a $1M FDV the reserve is worth $100k and the budgets use about half. At a $172k FDV (a small "
+                          "launch) it is worth $17k: the budgets scale down to a third. " + cite), cite=cite,
                   verdict="breaks", metric=imp,
                   table=table(["launch FDV", "reserve value", "budgets as share", "reserve after -80%"], rows))
 
@@ -105,7 +108,7 @@ def p4(P):
           "paid volume needed with the current split and pool fee", "<= $100k/month to fund the team early",
           margin=lambda P: 100_000 - P["market.team_cost_month"] / max(1e-12, company_revenue(P["fees.split"], 1.0, P["market.earner_sell_share"], P["fees.pool_fee"], P["fees.company_flat_fee"], unit=P["fees.unit"])),
           knobs=[("fees.pool_fee", 0.001, 0.05)], source=f"{MEM} 24 Oct; Annex D 'funding development'")
-def p5(P):
+def company_on_protocol_revenue(P: Params) -> Result:
     rows = []
     for split in SPLITS:
         for lab, pf, flat in (("0.5% pool fee", 0.005, 0.0), ("flat 3% (Lewis 24 Oct)", 0.0, 0.03)):
@@ -135,7 +138,7 @@ def _topup_loss(P, depth, unit=None):
           ["pool.depth_usd", "fees.pool_fee", "fees.unit"], "loss on a $1,000 top-up at default depth", "<= 2%",
           margin=lambda P: 0.02 - _topup_loss(P, P["pool.depth_usd"], P["fees.unit"]),
           knobs=[("pool.depth_usd", 5e3, 1e6)], source=f"{MEM} 24 Oct")
-def p6(P):
+def pool_depth_for_topup(P: Params) -> Result:
     loss = lambda d: _topup_loss(P, d)
     rows = [(usd(d), pct(loss(d), 1)) for d in (10_000, 50_000, 100_000, 500_000)]
     lo, hi = 1.0, 1e9
@@ -157,7 +160,7 @@ def p6(P):
           ["market.upkeep_usd_route_month", "fees.fee_usd", "market.agents", "market.routes_per_agent_month", "market.zipf_s"]
           + MAP_PARAMS, "share of routes covering upkeep at pilot demand, on the largest map within 60 months", ">= 50%",
           source=f"{MEM} 24 Oct")
-def p7(P):
+def mapper_economics(P: Params) -> Result:
     c = SPLITS[P["fees.split"]][0]
     need = P["market.upkeep_usd_route_month"] / (c * P["fees.fee_usd"])
     share = lambda a, t: zipf_stats(max(1, round(map_routes(P, t))), P["market.zipf_s"],
@@ -177,8 +180,7 @@ def p7(P):
           "Memory: a 5x pump raised customer dollar cost 400%; after -80% earners got 43% of target pay over 14 days.",
           ["fees.reprice_days", "shock.pump", "shock.crash"], "customer cost change on the pump day, UNB-quoted",
           "reproduces +400%", source=f"{MEM} 22 Oct")
-def p8(P):
-    from ..headline import pledge_path, price_path
+def settlement_after_shocks(P: Params) -> Result:
     pump = 1 + P["shock.pump"]
     crash = price_path("crash", crash=P["shock.crash"])
     r = pledge_path(crash, "usd_anchored", "unb", 1.0, 0.0, 0.0, 10.0, P["fees.reprice_days"])
@@ -194,7 +196,7 @@ def p8(P):
           "If few domains claim their 30%, how much UNB piles up in site escrow, and who could take it?",
           ["market.site_claim_rate", "fees.split", "trigger.usd_month"], "share of all fees stuck in escrow",
           "Annex B: unclaimed escrow rule not set", source="Annex B (open); red team row 30")
-def p9(P):
+def unclaimed_escrow(P: Params) -> Result:
     s = SPLITS[P["fees.split"]][1]
     stuck = s * (1 - P["market.site_claim_rate"])
     return Result(answer=(f"With {pct(P['market.site_claim_rate'])} of sites claiming, {pct(stuck)} of all fees sit in escrow: "
@@ -207,7 +209,7 @@ def p9(P):
           "From the pilot's paid volume, at what growth does the token trigger fire within a year?",
           ["demand.start_usd_month", "trigger.usd_month", "trigger.months"], "monthly growth needed to trigger in 12 months",
           "<= 25%/month (the 24 Oct planning case)", source=TR)
-def p10(P):
+def token_research_trigger(P: Params) -> Result:
     start, target = P["demand.start_usd_month"], P["trigger.usd_month"]
     g = (target / start) ** (1 / (12 - P["trigger.months"])) - 1
     agents = target / (P["fees.fee_usd"] * P["market.routes_per_agent_month"])
@@ -219,7 +221,7 @@ def p10(P):
 @question("P11", "past", "Partner allocation (0.5% of supply) value",
           "Memory 20-23 Oct: one partner may get 0.5% of supply. What is it worth at the planning values?",
           ["supply.total_unb", "supply.launch_price"], "dollar value at launch price", "disclosed", source=f"{MEM} 20-24 Oct")
-def p11(P):
+def partner_allocation(P: Params) -> Result:
     v = 0.005 * P["supply.total_unb"] * P["supply.launch_price"]
     return Result(answer=(f"{usd(v)} at {usd(P['supply.launch_price'])}/UNB ($1M FDV); {usd(v * 0.172)} at a $172k FDV. Annex D "
                           f"says it comes from the treasury, vests and is disclosed."), verdict="holds", metric=v)
@@ -228,7 +230,7 @@ def p11(P):
 @question("P12", "past", "Knob sweeps and price-path sims of 22-24 Oct",
           "Can the calculator re-run the 2,700-setting knob sweep and the price-path sims?",
           [], "reproduced", "yes", source=f"{MEM} 22-24 Oct; formal/knobs (untracked, another agent's work)")
-def p12(P):
+def knob_sweeps(P: Params) -> Result:
     return Result(answer=("Not reproduced. Their code is in untracked formal/knobs/ and explainers/, owned by another agent and "
                           "out of scope for this branch. Their headline claims are covered in spirit by Q2 (price under issuance), "
                           "Q7 (USDC vs UNB) and P5 (company funding), whose answers do not depend on those sweeps."),

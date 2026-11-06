@@ -3,16 +3,16 @@ and results-market.json.
 
     ~/.local/bin/python3.12 -I sim/stake-share-2026-10-28/run_market.py
 """
-import json
 import os
 import sys
 from dataclasses import replace
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
+import simkit  # noqa: E402
 from sim import Params, run, summarise  # noqa: E402
 
 SEEDS = range(1, 7)
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 SCENARIOS = {
     "today": Params(design="today"),
@@ -54,26 +54,16 @@ ROWS = [
 
 
 def main():
-    res = {}
-    for name, p in SCENARIOS.items():
-        agg = {}
-        for s in SEEDS:
-            out = summarise(p, *run(replace(p, seed=s)))
-            for k, v in out.items():
-                agg[k] = agg.get(k, 0.0) + v / len(SEEDS)
-        res[name] = agg
+    res = {name: simkit.seed_mean(lambda s, p=p: summarise(p, *run(replace(p, seed=s))), SEEDS)
+           for name, p in SCENARIOS.items()}
     names = list(SCENARIOS)
     lines = ["# Stake buys share in a free market: tables (spec §71, proposed)", "",
              f"Modelled on assumed inputs; nothing is measured. {len(SEEDS)} seeds, 300 routes, "
              "80 wallets plus 5 a month, 365 days, 20,000 calls a day unless named. "
              "UNB at $0.001 unless named.", "",
              "| | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
-    for k, label, fmt in ROWS:
-        lines.append(f"| {label} | " + " | ".join(fmt.format(res[n][k]) for n in names) + " |")
-    with open(os.path.join(HERE, "tables-market.md"), "w") as f:
-        f.write("\n".join(lines) + "\n")
-    with open(os.path.join(HERE, "results-market.json"), "w") as f:
-        json.dump(res, f, indent=1)
+    lines += simkit.table_rows(ROWS, res, names)
+    simkit.write_outputs(HERE, "tables-market.md", "\n".join(lines) + "\n", "results-market.json", res)
     print("\n".join(lines))
 
 

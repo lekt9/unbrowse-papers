@@ -1,7 +1,8 @@
 """Stake that arrives before a route is popular, V25 (PROPOSED analysis). Lewis, 5 Nov 2026: "i want people to try to
 have natural market forces to weigh to popular routes early for security". calc/curation.py; calc/ECONOMY.md §11."""
 from .. import curation as C
-from ..registry import pct, question, Result, table
+from ..fmt import pct, table
+from ..registry import question, Result
 
 SRC = "calc/curation.py (run); calc/system.py rule usage_all (V21's network check)"
 KEYS = ["curation.size_sigma", "curation.signal_sigma", "curation.informed_usd", "curation.horizon_months",

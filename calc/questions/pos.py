@@ -7,12 +7,16 @@ inactivity-style leak for withholding; stake never ranks routes. Compared agains
 record seats and a fixed $50 seat bond. Epoch = 1 day."""
 import math
 
-from ..headline import (CEILING, REGIMES, SPLITS, committee_capture, coc_pfc, exit_loss, horizon, hypergeom_capture,
-                        lock_days, map_peak, map_prize, map_replacement, map_revenue, map_routes, min_seat_stake,
-                        read_share, route_rebuild, seat_capture, seats_needed, stake_for_capture)
-from .map import MAP_PARAMS, POINTS, first_month, fmt_month, growth_note, label
-from ..pos import accumulate_unb, draft51_insiders, earned_path, earned_split, halving_budget, withholding
-from ..registry import num, pct, question, Result, table, usd
+from ..fmt import num, pct, table, usd
+from ..headline import (CEILING, committee_capture, hypergeom_capture, map_peak, map_prize, map_revenue, map_routes,
+                        read_share, REGIMES, route_rebuild, seat_capture, seats_needed, SPLITS, stake_for_capture)
+from ..models.pool import dump_then_buy_net
+from ..models.pos import (accumulate_unb, draft51_insiders, earned_path, earned_split, earned_stake_security,
+                          halving_budget, lock_period, map_replacement, min_honest_stake, multiples_needed,
+                          seat_coc_pfc, seat_exit_loss, withholding)
+from ..params import Params
+from ..registry import question, Result
+from .map import first_month, fmt_month, growth_note, MAP_PARAMS, POINTS
 
 LIT = {
     "casper": "Casper FFG (Buterin, Griffith, arXiv 1710.09437): only provable, signed faults can be slashed; "
@@ -31,36 +35,6 @@ LIT = {
     "dr": "Durvasula and Roughgarden (arXiv 2407.21785): a margin (CoC >= (1 + g) PfC) bounds cascades; 1.5 used here.",
     "chitra": "Chitra and Evans (arXiv 2006.11156): stake that can be lent or wrapped is not locked in effect.",
 }
-
-
-def _days(P):
-    return lock_days(P["pos.activation_epochs"], P["attack.hold_months"], P["pos.unbond_epochs"])
-
-
-def _loss(P, s, depth=None, read=True):
-    d = P["pool.depth_usd"] if depth is None else depth
-    if read:
-        return exit_loss(s, d, P["fees.pool_fee"], P["identity.capital_apr"], _days(P), P["pos.otc_spread"],
-                         P["pos.p_detect_read"], 0.0)
-    return exit_loss(s, d, P["fees.pool_fee"], P["identity.capital_apr"], _days(P), P["pos.otc_spread"],
-                     P["pos.p_detect_fault"], P["attack.attack_price_impact"])
-
-
-def _ratio(P, H, V, depth=None, resample=None):
-    d = P["pool.depth_usd"] if depth is None else depth
-    return coc_pfc(H, V, d, P["fees.pool_fee"], P["identity.capital_apr"], _days(P), P["pos.otc_spread"],
-                   resample or P["pos.resample"], 30 * P["attack.hold_months"], P["pos.p_detect_read"], 0.0,
-                   P["seats.threshold"], P["seats.holders"])
-
-
-def _min_stake(P, V, crash=False, resample=None):
-    d, f = P["pool.depth_usd"], 1.0
-    if crash:
-        f = 1 + P["shock.crash"]
-        d = d * math.sqrt(f)
-    return min_seat_stake(V, P["pos.coc_pfc_margin"], d, P["fees.pool_fee"], P["identity.capital_apr"], _days(P),
-                          P["pos.otc_spread"], resample or P["pos.resample"], 30 * P["attack.hold_months"],
-                          P["pos.p_detect_read"], 0.0, P["seats.threshold"], P["seats.holders"]) / f
 
 
 def _bond(P):
@@ -89,7 +63,7 @@ def _h_for_target(P):
     share = P["seats.target_route_share"]
     for _ in range(60):
         mid = (lo + hi) / 2
-        if _loss(P, stake_for_capture(10 ** mid, share)) < P["seats.target_cost_usd"]:
+        if seat_exit_loss(P, stake_for_capture(10 ** mid, share)) < P["seats.target_cost_usd"]:
             lo = mid
         else:
             hi = mid
@@ -113,11 +87,11 @@ def _h_for_target(P):
               "attacker's loss. With others reverting the price (Q13, X1) the loss is larger.",
               LIT["casper"], LIT["slasher"], LIT["gans_halaburda"],
               "Seat income the attacker earns while holding is ignored (holders' share is $20/month network-wide at the pilot)."],
-          margin=lambda P: _loss(P, stake_for_capture(P["pos.honest_stake_usd"], P["seats.target_route_share"]))
+          margin=lambda P: seat_exit_loss(P, stake_for_capture(P["pos.honest_stake_usd"], P["seats.target_route_share"]))
           - P["seats.target_cost_usd"],
           knobs=[("pos.honest_stake_usd", 1e4, 1e8), ("pos.otc_spread", 0.0, 0.3), ("identity.capital_apr", 0.02, 0.3),
                  ("pos.unbond_epochs", 0, 365)], source="Lewis PoS brief, 26 Oct")
-def q8(P):
+def pos_capture_cost(P: Params) -> Result:
     share = P["seats.target_route_share"]
     ops = round(1 / P["pos.operator_cap"])
     r1 = []
@@ -132,12 +106,12 @@ def q8(P):
     r2 = []
     for H in (10_000, 50_000, 100_000, 1_000_000, 10_000_000):
         s = stake_for_capture(H, share)
-        r2.append((usd(H), usd(s), usd(_loss(P, s)), usd(_loss(P, s, read=False)), usd(b["bond_value"]), usd(bond_net), usd(rec)))
+        r2.append((usd(H), usd(s), usd(seat_exit_loss(P, s)), usd(seat_exit_loss(P, s, read=False)), usd(b["bond_value"]), usd(bond_net), usd(rec)))
     t2 = table(["honest seat stake", "pos: capital", "pos: net loss, read and exit", "pos: net loss, signed fault",
                 "$50 bond: capital", "$50 bond: net loss", "Draft 51 record seats"], r2)
     H = P["pos.honest_stake_usd"]
     s = stake_for_capture(H, share)
-    net = _loss(P, s)
+    net = seat_exit_loss(P, s)
     h10 = _h_for_target(P)
     return Result(
         answer=(f"At 3 of 5 the committee math is symmetric: 50% of routes needs exactly 50% of seat stake, so the attacker "
@@ -145,15 +119,15 @@ def q8(P):
                 f"network; the fixed bond does not ({usd(b['bond_value'])} for {m} seats, whatever the network is worth) and "
                 f"record seats cost {usd(rec)}. But reading keys signs nothing, so nothing is slashed: the attacker's real "
                 f"cost is the exit loss, {usd(net)} at the default stake ({pct(net / s, 1)} of capital), against "
-                f"{usd(bond_net)} with the $50 bond. A provable fault would cost {usd(_loss(P, s, read=False))}. The "
+                f"{usd(bond_net)} with the $50 bond. A provable fault would cost {usd(seat_exit_loss(P, s, read=False))}. The "
                 f"$10k loss target is met only from about {usd(h10)} of honest seat stake. Per-epoch resampling is worse "
                 f"than per-version: with 20% of stake an attacker reads "
                 f"{pct(read_share(committee_capture(0.2), 'epoch', 30 * P['attack.hold_months']))} of routes in a month."),
         verdict=(f"breaks at {usd(H)} of seat stake; depends on honest seat stake >= {usd(h10)}" if net < P["seats.target_cost_usd"]
                  else "holds"),
         metric=net, table=t1 + "\n\n" + t2,
-        numbers=[("attacker capital for 50% (default stake)", usd(s)), ("net loss, read and exit", usd(net)),
-                 ("net loss, signed fault", usd(_loss(P, s, read=False))), ("$50 bond net loss", usd(bond_net)),
+        numbers=[("attacker capital for 50% (default stake)", usd(s), "capital_50"), ("net loss, read and exit", usd(net), "net_read"),
+                 ("net loss, signed fault", usd(seat_exit_loss(P, s, read=False))), ("$50 bond net loss", usd(bond_net)),
                  ("Draft 51 record seats", usd(rec)), ("honest stake for a $10k loss", usd(h10))])
 
 
@@ -166,11 +140,21 @@ def _sustainable(P, agents):
 
 def _fails_from(P, H, regime=None):
     """First month the honest stake H falls below CoC/PfC 1.5 as the map grows (ratio is exactly proportional to 1 / V)."""
-    r1 = _ratio(P, H, 1.0)[0]
+    r1 = seat_coc_pfc(P, H, 1.0)[0]
     return first_month(P, lambda t: r1 / map_prize(P, t, regime) >= P["pos.coc_pfc_margin"])
 
 
 MAP_SWEEP = (1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000)
+
+
+def _by_regime(f) -> str:
+    """'scripted / model' dollars for a function of the rebuild regime."""
+    return f"{usd(f('scripted'))} / {usd(f('model'))}"
+
+
+# months Q9 reports the map's value at, their labels, and the key missed.py reads each by (None: not read elsewhere)
+Q9_VALUE_AT = ((0, "month 0", "map_value_m0"), (12, "month 12", None), (24, "month 24", None), (48, "month 48", None),
+               (60, "month 60", "map_value_m60"), (CEILING, "ceiling", "map_value_ceiling"))
 
 
 @question("Q9", "pos", "Map-copy value as the map grows, and the seat stake that makes copying it unprofitable",
@@ -194,19 +178,19 @@ MAP_SWEEP = (1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000)
               "After -80% the honest stake's UNB is worth 20% and the pool's USDC side sqrt(0.2); minimum stake is shown in "
               "today's dollars (UNB x today's price) so the two columns compare.",
               LIT["eigen"], LIT["dr"], LIT["budish"], LIT["ford_bohme"], LIT["gans_gandal"]],
-          margin=lambda P: P["pos.honest_stake_usd"] / _min_stake(P, map_prize(P, map_peak(P))) - 1,
+          margin=lambda P: P["pos.honest_stake_usd"] / min_honest_stake(P, map_prize(P, map_peak(P))) - 1,
           knobs=[("pos.honest_stake_usd", 1e4, 1e8), ("map.midpoint_months", 12, 600), ("pos.otc_spread", 0.01, 0.3)],
           source="Lewis PoS brief, 26 Oct; ANALYSIS q13; Lewis 26 Oct map-over-time correction")
-def q9(P):
+def map_value_and_min_stake(P: Params) -> Result:
     H, M = P["pos.honest_stake_usd"], P["pos.coc_pfc_margin"]
-    r1 = _ratio(P, H, 1.0)[0]
+    r1 = seat_coc_pfc(P, H, 1.0)[0]
     rows, mins = [], {}
     for lab, t in POINTS:
         V = {r: map_prize(P, t, r) for r in REGIMES}
-        ms = {r: _min_stake(P, V[r]) for r in REGIMES}
+        ms = {r: min_honest_stake(P, V[r]) for r in REGIMES}
         mins[lab] = ms
         rows.append((lab, num(map_routes(P, t)), usd(V["scripted"]), usd(V["model"]), usd(ms["scripted"]),
-                     usd(ms["model"]), usd(_min_stake(P, V[P["mapvalue.regime"]], crash=True)),
+                     usd(ms["model"]), usd(min_honest_stake(P, V[P["mapvalue.regime"]], crash=True)),
                      f"{r1 / V['scripted']:.3g} / {r1 / V['model']:.3g}"))
     t0 = table(["when", "routes R", "map value, scripted", "map value, model-driven", "min honest stake, scripted",
                 "min honest stake, model-driven", f"min after -80% ({P['mapvalue.regime']}, today's $)",
@@ -214,8 +198,8 @@ def q9(P):
     rows1 = []
     for V in MAP_SWEEP:
         reach = {r: first_month(P, lambda t, r=r: map_prize(P, t, r) < V) for r in REGIMES}
-        rows1.append((usd(V), usd(_min_stake(P, V)), usd(_min_stake(P, V, crash=True)), usd(_min_stake(P, V, resample="epoch")),
-                      f"{_min_stake(P, V) / V:.1f}x",
+        rows1.append((usd(V), usd(min_honest_stake(P, V)), usd(min_honest_stake(P, V, crash=True)), usd(min_honest_stake(P, V, resample="epoch")),
+                      f"{min_honest_stake(P, V) / V:.1f}x",
                       " / ".join(("ceiling only" if map_prize(P, CEILING, r) >= V else "never") if reach[r] is None
                                  else str(reach[r]) for r in REGIMES)))
     t1 = table(["map value", "min honest seat stake, today", "min, after -80% (today's $)", "min, per-epoch resampling",
@@ -227,24 +211,21 @@ def q9(P):
                          P["mapvalue.horizon_months"], P["mapvalue.margin"]) for ag in (1000, 10_000, 100_000)}
     pk = map_peak(P)
     V = map_prize(P, pk)
-    ms = _min_stake(P, V)
+    ms = min_honest_stake(P, V)
     fails = {r: _fails_from(P, H, r) for r in REGIMES}
     a60 = map_replacement(P, 60)
     saved = P["mapvalue.browser_step_ms"] - P["mapvalue.replay_ms"]
     reg = P["mapvalue.regime"]
+    value = {t: _by_regime(lambda r, t=t: map_prize(P, t, r)) for t, _, _ in Q9_VALUE_AT}
+    need = {lab: _by_regime(lambda r, lab=lab: mins[lab][r]) for lab in ("month 60", "ceiling")}
     return Result(
         answer=(f"The prize grows with the map. Rebuilding costs {usd(route_rebuild(P, 'scripted'))} a route with the "
                 f"scripted engine and {usd(route_rebuild(P, 'model'))} with a model driving (measured, 35 live sites), so the "
-                f"whole map is worth {usd(map_prize(P, 0, 'scripted'))} / {usd(map_prize(P, 0, 'model'))} (scripted / model) "
-                f"at month 0, {usd(map_prize(P, 12, 'scripted'))} / {usd(map_prize(P, 12, 'model'))} at month 12, "
-                f"{usd(map_prize(P, 24, 'scripted'))} / {usd(map_prize(P, 24, 'model'))} at 24, "
-                f"{usd(map_prize(P, 48, 'scripted'))} / {usd(map_prize(P, 48, 'model'))} at 48, "
-                f"{usd(map_prize(P, 60, 'scripted'))} / {usd(map_prize(P, 60, 'model'))} at 60 and "
-                f"{usd(map_prize(P, CEILING, 'scripted'))} / {usd(map_prize(P, CEILING, 'model'))} at the ceiling. "
+                f"whole map is worth {value[0]} (scripted / model) at month 0, {value[12]} at month 12, {value[24]} at 24, "
+                f"{value[48]} at 48, {value[60]} at 60 and {value[CEILING]} at the ceiling. "
                 f"{growth_note(P)} CoC/PfC >= {M} needs honest seat stake of about "
-                f"{ms / V:.1f}x the map value (about 5x that after -80%): {usd(mins['month 60']['scripted'])} / "
-                f"{usd(mins['month 60']['model'])} at month 60, {usd(mins['ceiling']['scripted'])} / "
-                f"{usd(mins['ceiling']['model'])} at the ceiling. The default {usd(H)} stays above it until "
+                f"{ms / V:.1f}x the map value (about 5x that after -80%): {need['month 60']} at month 60, "
+                f"{need['ceiling']} at the ceiling. The default {usd(H)} stays above it until "
                 f"{fmt_month(P, fails['scripted'])} scripted and {fmt_month(P, fails['model'])} model-driven: a fixed stake "
                 f"loses to a growing map, so seat stake has to grow with R(t). Upkeep at the assumed "
                 f"{usd(P['market.upkeep_usd_route_month'])} a route a month would be {usd(a60['upkeep_month'])} a month at "
@@ -258,19 +239,13 @@ def q9(P):
                  f"month-{pk} map needs; depends on seat stake growing with the map"),
         metric=H / ms, table=t0 + "\n\n" + t1 + "\n\n" + t2,
         numbers=[("stake seat income pays for, pilot / 100,000 agents",
-                  f"{usd(_sustainable(P, 1000))} / {usd(_sustainable(P, 100_000))}"),
-                 ("map value scripted / model, month 0", f"{usd(map_prize(P, 0, 'scripted'))} / {usd(map_prize(P, 0, 'model'))}"),
-                 ("map value scripted / model, month 12", f"{usd(map_prize(P, 12, 'scripted'))} / {usd(map_prize(P, 12, 'model'))}"),
-                 ("map value scripted / model, month 24", f"{usd(map_prize(P, 24, 'scripted'))} / {usd(map_prize(P, 24, 'model'))}"),
-                 ("map value scripted / model, month 48", f"{usd(map_prize(P, 48, 'scripted'))} / {usd(map_prize(P, 48, 'model'))}"),
-                 ("map value scripted / model, month 60", f"{usd(map_prize(P, 60, 'scripted'))} / {usd(map_prize(P, 60, 'model'))}"),
-                 ("map value scripted / model, ceiling",
-                  f"{usd(map_prize(P, CEILING, 'scripted'))} / {usd(map_prize(P, CEILING, 'model'))}"),
-                 ("min stake, month 60, scripted / model", f"{usd(mins['month 60']['scripted'])} / {usd(mins['month 60']['model'])}"),
-                 ("min stake, ceiling, scripted / model", f"{usd(mins['ceiling']['scripted'])} / {usd(mins['ceiling']['model'])}"),
-                 ("min stake / map value", f"{ms / V:.1f}x"),
+                  (usd(_sustainable(P, 1000)), usd(_sustainable(P, 100_000))), "income_pays"),
+                 *((f"map value scripted / model, {lab}", value[t]) + ((key,) if key else ()) for t, lab, key in Q9_VALUE_AT),
+                 ("min stake, month 60, scripted / model", need["month 60"], "min_stake_m60"),
+                 ("min stake, ceiling, scripted / model", need["ceiling"], "min_stake_ceiling"),
+                 ("min stake / map value", f"{ms / V:.1f}x", "min_stake_per_map"),
                  ("default stake below 1.5 from, scripted / model",
-                  f"{fmt_month(P, fails['scripted'])} / {fmt_month(P, fails['model'])}"),
+                  f"{fmt_month(P, fails['scripted'])} / {fmt_month(P, fails['model'])}", "default_below_from"),
                  ("map value (b) 1k / 10k / 100k agents", f"{usd(b[1000])} / {usd(b[10_000])} / {usd(b[100_000])}")])
 
 
@@ -292,7 +267,7 @@ def q9(P):
           margin=lambda P: _q10(P.with_({"lending.available": True}))["ratio"] - P["pos.coc_pfc_margin"],
           knobs=[("pos.unbond_epochs", 0, 3650), ("lending.borrow_apr", 0.02, 1.0), ("pos.honest_stake_usd", 1e4, 1e8)],
           source="Lewis PoS brief, 26 Oct; ANALYSIS q11")
-def q10(P):
+def rented_stake(P: Params) -> Result:
     Pl = P.with_({"lending.available": True})
     d = _q10(Pl)
     rows = []
@@ -335,7 +310,7 @@ def _q10(P, t=None, regime=None):
     H, V = P["pos.honest_stake_usd"], map_prize(P, map_peak(P) if t is None else t, regime)
     share = P["seats.target_route_share"]
     s = stake_for_capture(H, share)
-    days = _days(P)
+    days = lock_period(P)
     lendable = P["lending.borrow_share_supply"] * P["supply.total_unb"] * P["supply.launch_price"] if P["lending.available"] else 0.0
     rent = P["lending.borrow_apr"] * s * days / 365
     pf = V * read_share(committee_capture(s / (H + s)), P["pos.resample"], 30 * P["attack.hold_months"])
@@ -368,7 +343,7 @@ def _earned_insider(P, agents, month, ban):
               "A ban binds wallets the chain can name (vesting contract, reserve, LP); UNB already paid out cannot be traced."],
           margin=lambda P: 0.01 - _q11_d51(P, 24, P["pos.insider_ban"])["company"],
           knobs=[("pos.honest_stake_usd", 1e4, 1e9)], source="Lewis PoS brief, 26 Oct; ANALYSIS q10")
-def q11(P):
+def insider_capture(P: Params) -> Result:
     rows = []
     for m in (0, 12, 24, 48):
         for ban in (False, True):
@@ -386,18 +361,21 @@ def q11(P):
     d24 = _q11_d51(P, 24, False)
     c24, path = _earned_insider(P, 1000, 24, False)
     sp = earned_split(P)
+    cite = (f"Under Draft 51 supply any one insider block outweighs {usd(P['pos.honest_stake_usd'])} of public stake "
+            f"({num(P['pos.honest_stake_usd'] / P['supply.launch_price'] / 1e6)}M UNB): at month 24 the company's "
+            f"blocks (vested treasury, reserve, LP) hold 3 of 5 on {pct(d24['company'], 1)} of routes; even at month 0 "
+            f"the reserve and LP alone take {pct(_q11_d51(P, 0, False)['company'], 1)}.")
     return Result(
-        answer=(f"Under Draft 51 supply any one insider block outweighs {usd(P['pos.honest_stake_usd'])} of public stake "
-                f"({num(P['pos.honest_stake_usd'] / P['supply.launch_price'] / 1e6)}M UNB): at month 24 the company's "
-                f"blocks (vested treasury, reserve, LP) hold 3 of 5 on {pct(d24['company'], 1)} of routes; even at month 0 "
-                f"the reserve and LP alone take {pct(_q11_d51(P, 0, False)['company'], 1)}. Earned-only does not fix it by "
+        cite=cite,
+        answer=(cite + f" Earned-only does not fix it by "
                 f"itself: the founder earns {pct(sp['founder'])} of every release as the top contributor and holds 3 of 5 "
                 f"on {pct(c24, 1)} of routes at month 24. A ban on named insider wallets takes both to 0, and leaves the "
                 f"seats to whatever little stake outsiders earn (Q14)."),
         verdict="breaks without the insider ban" if d24["company"] >= 0.01 else "holds",
         metric=d24["company"], table=t,
-        numbers=[("company blocks, month 24", pct(d24["company"], 1)), ("all insiders, month 24", pct(d24["all"], 1)),
-                 ("founder under earned-only, month 24", pct(c24, 1))])
+        numbers=[("company blocks, month 24", pct(d24["company"], 1), "company_m24"),
+                 ("all insiders, month 24", pct(d24["all"], 1)),
+                 ("founder under earned-only, month 24", pct(c24, 1), "founder_m24")])
 
 
 def _q11_d51(P, month, ban):
@@ -426,7 +404,7 @@ def _q11_d51(P, month, ban):
               "Bench + leak: benched at once, and the leak runs while benched (inactive)."],
           margin=lambda P: 0.02 - withholding(P, 0.3, "bench+leak")["mean_disrupted"],
           knobs=[("pos.leak_half_epochs", 5, 120)], source="Lewis PoS brief, 26 Oct; reuses E5")
-def q12(P):
+def withholding_leak_vs_bench(P: Params) -> Result:
     H = P["pos.honest_stake_usd"]
     rows = []
     for w in (0.1, 0.3):
@@ -471,7 +449,7 @@ def q12(P):
               "sell pool.panic_follow x as much, the attacker buys in the dip and buys the loan back at the end."],
           margin=lambda P: _q13(P, P["pool.depth_usd"], 1, dump=True)["net"],
           knobs=[("pool.panic_follow", 0.0, 2.0), ("pos.honest_stake_usd", 1e3, 1e6)], source="Lewis PoS brief; N3, Q5")
-def q13(P):
+def pos_accumulation(P: Params) -> Result:
     rows = []
     for depth in (10_000, 100_000, 1_000_000):
         for days in (1, 30, 90, 360):
@@ -486,13 +464,12 @@ def q13(P):
     d = _q13(P, P["pool.depth_usd"], 1, dump=True)
     s30 = _q13(P, P["pool.depth_usd"], 30)
     f1 = _q13(P, P["pool.depth_usd"], 1)
-    from .new import _n3
     return Result(
         answer=(f"Buying {usd(P['pos.honest_stake_usd'])} of stake from a {usd(P['pool.depth_usd'])} pool costs "
                 f"{usd(f1['paid'])} in a day ({f1['premium']:.2f}x spot) and {usd(s30['paid'])} over 30 days "
                 f"({s30['premium']:.2f}x): patience removes most of the premium, as in N3. The net after selling back is "
                 f"{usd(s30['net'])}. Dump-then-stake {'earns ' + usd(-d['net']) if d['net'] < 0 else 'costs ' + usd(d['net'])} "
-                f"at default depth (bond seats, N3: {usd(_n3(P, P['pool.depth_usd'], P['pool.panic_follow']))}). "
+                f"at default depth (bond seats, N3: {usd(dump_then_buy_net(P, P['pool.depth_usd'], P['pool.panic_follow']))}). "
                 f"pos_seats removes the dollar-peg discount but not the dip: with a lending market and panicky holders the "
                 f"stake is cheapest right after a crash the attacker starts."),
         verdict="breaks" if d["net"] <= 0 else "holds", metric=d["net"], table=t,
@@ -513,24 +490,6 @@ def _q13(P, depth, days, dump=False):
 
 
 # ------------------------------------------------------------ Q14
-def _q14(P, agents, months=24, crash=False, regime=None):
-    price = P["supply.launch_price"] * ((1 + P["shock.crash"]) if crash else 1.0)
-    depth = P["pool.depth_usd"] * (math.sqrt(1 + P["shock.crash"]) if crash else 1.0)
-    path = earned_path(P, agents, months)
-    out, first = [], None
-    for x in path:
-        H = (x["founder"] + x["others"]) * price
-        V = map_prize(P, x["month"], regime)       # the map grows while stake is earned
-        r = _ratio(P, H, V, depth)[0] if H > 0 else 0.0
-        out.append((x, H, r, V))
-        if first is None and r >= P["pos.coc_pfc_margin"]:
-            first = x["month"]
-    need = _min_stake(P, out[-1][3])
-    return {"V": out[-1][3], "rows": out, "first": first, "need": need, "mult": need / out[-1][1] if out[-1][1] else math.inf}
-
-
-def _mults(res):
-    return " / ".join("met" if res[a]["mult"] <= 1 else f"{res[a]['mult']:.1f}x" for a in (1000, 10_000, 100_000))
 
 
 def _q14_lead(firsts):
@@ -555,16 +514,16 @@ def _q14_lead(firsts):
               "Earned UNB is valued at the launch price (no market sells it); the founder's stake counts as honest here "
               "(Q11 shows it is the capture risk).",
               LIT["gans_gandal"]],
-          margin=lambda P: _q14(P, 10_000)["rows"][-1][2] - P["pos.coc_pfc_margin"],
+          margin=lambda P: earned_stake_security(P, 10_000)["rows"][-1][2] - P["pos.coc_pfc_margin"],
           knobs=[("issuance.per_paid_usd", 0.1, 100), ("supply.launch_price", 0.0001, 0.1)],
           source="Lewis PoS brief, 26 Oct")
-def q14(P):
+def earned_stake_start(P: Params) -> Result:
     rows, res = [], {}
     for ag in (1000, 10_000, 100_000):
-        r = _q14(P, ag)
-        rc = _q14(P, ag, crash=True)
+        r = earned_stake_security(P, ag)
+        rc = earned_stake_security(P, ag, crash=True)
         res[ag] = r
-        ro = _q14(P, ag, regime="model" if P["mapvalue.regime"] == "scripted" else "scripted")
+        ro = earned_stake_security(P, ag, regime="model" if P["mapvalue.regime"] == "scripted" else "scripted")
         for m in (5, 11, 23):
             x, H, ratio, V = r["rows"][m]
             rows.append((f"{ag:,}", m + 1, usd(x["paid"]), num(x["released"] / 1e6, 2) + "M", usd(H), usd(V),
@@ -581,7 +540,7 @@ def q14(P):
     lo, hi = 0.0, 7.0
     for _ in range(40):
         mid = (lo + hi) / 2
-        if _min_stake(P, 10 ** mid) <= cap24:
+        if min_honest_stake(P, 10 ** mid) <= cap24:
             lo = mid
         else:
             hi = mid
@@ -596,7 +555,7 @@ def q14(P):
                 f"{other}). "
                 f"CoC/PfC at month 24 is {res[1000]['rows'][-1][2]:.3f} / "
                 f"{res[10_000]['rows'][-1][2]:.3f} / {res[100_000]['rows'][-1][2]:.3f}; "
-                f"UNB price multiple needed for 1.5: {_mults(res)}. "
+                f"UNB price multiple needed for 1.5: {multiples_needed(res)}. "
                 f"Earned stake grows with paid volume; the prize grows with R(t). A full budget "
                 f"(every UNB the schedule allows, staked as above) is {usd(cap24)} of stake by month 24 at the launch price, "
                 f"enough for a map worth at most {usd(vmax)}; and paying more UNB per paid dollar is washable without attested "
@@ -605,7 +564,7 @@ def q14(P):
                  "depends on agents: first month " + ", ".join(f"{k:,}: {'never' if v is None else v + 1}" for k, v in firsts.items())),
         metric=res[10_000]["rows"][-1][2], table=t,
         numbers=[("first month CoC/PfC >= 1.5", ", ".join(f"{k:,} agents: {'never (24 mo)' if v is None else v + 1}"
-                                                          for k, v in firsts.items())),
+                                                          for k, v in firsts.items()), "first_month"),
                  ("full halving budget staked by month 24, launch price", usd(cap24)),
                  ("largest map that budget secures at 1.5", usd(vmax)),
-                 ("price multiple needed at month 24, 1k/10k/100k", _mults(res))])
+                 ("price multiple needed at month 24, 1k/10k/100k", multiples_needed(res))])
