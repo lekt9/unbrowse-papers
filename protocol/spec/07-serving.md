@@ -103,3 +103,20 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 **R7.29** What a node does for its peers is bounded per peer. Each peer has a token bucket for the listings it asks for ({{serving.listings_rate}}, `serving.listings_rate`), the bodies it asks for ({{serving.body_rate}}, `serving.body_rate`) and the hash-table streams it opens ({{dht.query_rate}}, `dht.query_rate`). Peers that failed admission share one more bucket per protocol on top of their own ({{serving.strangers_rate}}, `serving.strangers_rate`). A peer past its budget is refused at once with a reason, never left to time out. Listings and bodies are each answered in a fixed number of slots ({{serving.slots}}, `serving.slots`); an ask waits at most {{serving.slot_wait}} (`serving.slot_wait`) for one and is then refused. A free slot goes to the waiting peer that paid this node for the most bodies within the hour, and the newcomer's slot to a waiting peer that hasn't paid, in turn. *(client)* (spec §82)
 
 *Informative.* Why a peer follows R7.29. The budgets protect the node that applies them: without them one peer, or many keys made for free, could take every answer it can make. A refusal at once lets the asker try another provider. Ranking slots by payment, as BitTorrent unchokes peers that reciprocate, serves first the peers that pay, and the newcomer's slot lets a new payer start. A node that sets other budgets changes what it serves and binds no other node.
+
+### 7.11 Reading the contracts
+
+**R7.30** A node MUST read the deployment it uses from the chain. From the Settlement its network file names, it walks every contract the deployment is made of, as the chain names them, and refuses the deployment unless each holds the code of the node's own build, leaving out immutables and compiler metadata. A node MUST NOT take a network file's record of the code as proof of it. A node that refuses keeps running, and only what needs Settlement says why it can't.
+
+**R7.31** Each contract the node walks MUST name the others back, the leak verifier MUST be the proof system's own (`fraud.proof_system`) on the pinned leak program, and unbonding MUST be the deployment's fixed value. Code that matches behind the wrong address is refused.
+
+*Informative.* Why a peer follows R7.30 and R7.31. They protect the deposits of the node that applies them. They add no message and change no contract, so a client without them keeps comparing its file's hash, and a conforming deployment passes both. They can't see storage a modified constructor wrote, or the values a deploy chooses.
+
+### 7.12 Links
+
+**R7.32** `unbrowse://<site>` names a site's routes and `unbrowse://<site>/<entry>` names one route, where `<site>` is a plain ASCII domain and `<entry>` is an entry id (R2.18). A node MUST refuse any other link, including one with a port, a login, a query or a fragment.
+
+**R7.33** Opening a link MUST show what it names and do nothing else. A node MUST NOT call a route, pay or use a login because a link was opened. It shows other nodes' routes only as they check under R2.15, and says when it can't check them.
+
+*Informative.* Why a peer follows R7.32 and R7.33. Any page can fire a link at the owner's machine, so a node that acted on one would spend its owner's money for that page. A client that doesn't know the scheme doesn't open the link, and no peer has to agree to anything.
+
