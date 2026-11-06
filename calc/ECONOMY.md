@@ -399,3 +399,47 @@ Lewis wants market forces to put stake on routes before they become popular, so 
 - **A usage curve does.** A price for weight that rises with the route's own paid use, applied to every stake (§93's curve without the earned-only limit), draws informed stake ahead of traffic. Informed stakers get a share of pools for their foresight.
 - **Keep the multiplier at 4× or below.** At that size a sniper earns no more than the 4% hurdle, because most routes it backs never grow. At 12× the sniper starts to profit.
 - **The network model agrees** (`system.py`, rule `usage_all`). The all-stake curve with the lapse leaves active verifiers, price and security at pro rata's or slightly above. §93's earned-only version cut active verifiers to about a fifth.
+
+## 12. The route token, coupled (V26, `royalty.py`)
+
+Lewis asked for the route token (papers PR #95, its spec §96) modelled with everything feeding everything else, over
+every route and five years. `royalty.py` runs one month at a time over every site of the indexable web, in demand-rank
+bins:
+
+- **Calls and purchases are separate.** Each agent pays an entry once, on its first fetch (§77); later calls are free.
+  A repair or a relist is a new entry, so every active user pays again.
+- **Units.** Once an entry's credit is final its lister gets the units, staked, and offers a share for sale.
+  Investors (capital that grows with agents) and callers (a share of each purchase) buy at fair value: the entry share
+  and the bond's pool share, half bonded and discounted, at the hurdle plus a premium, less growth, plus the break and
+  rug rates investors see.
+- **Feedback.** Sale proceeds make more hard sites worth a person's time, so coverage grows. A lister that sold
+  maintains less, so more routes break. Rugs lower what investors pay. Half of every claim buys UNB and bonds it, and the
+  bond earns part of the pool against verifiers' stake.
+- **Rugs.** A share of listers rug once they have sold most of their units. Without protections they delist and
+  relist; with protections (no delisting, a frozen price, units that cool on unstake) they can only list a competing
+  variant that splits new payers.
+- **Hard sites.** `royalty.hard_share` of sites can't be learned by agents, so a person must build them. Agents' own
+  shared routes cover only the rest.
+
+Results, 100 draws of the unmeasured royalty inputs (medians; all simulated on unmeasured inputs):
+
+| Accelerated case | Calls covered, month 60 | Beats today | Listers' 5-year cash | Investors' 5-year return | Investors lose |
+|---|---|---|---|---|---|
+| Today's model | 45.9% | | 1.00x | | |
+| Token, no protections | 46.2% | 94% | 1.23x | 50% | 0% |
+| Token, protections | 46.3% | 94% | 1.12x | 87% | 0% |
+| Token, protections, callers buy 10% | 46.6% | 100% | 1.22x | 96% | 0% |
+| Token, protections, callers only | 46.0% | 99% | 1.21x | 63% | 0% |
+
+**Findings:**
+
+- **The token's coverage gain is small in the full model**: under half a point at month 60, against eight points in
+  the earlier models that charged every call and held agents' sharing fixed. Two things shrink it. Under §77 an agent
+  pays an entry once, so a route's stream, and the units built on it, are worth much less. And agents' own shared routes
+  cover the easy sites whatever the economics, so only hard sites respond to what listing pays.
+- **Listers gain more than coverage does**: 12-23% more cash over five years, from selling units.
+- **Protections are worth having**: investors make 87% over five years with them, 50% without, because delist-and-relist
+  rugs wipe out units and the rug rate they see lowers what they pay.
+- **Who buys still decides**: callers alone add almost nothing to coverage; investors do.
+- **At today's measured traffic** (92% monthly churn, about 250 agents) nothing changes: no hard site is worth building,
+  and investors lose money in 27-55% of draws.
