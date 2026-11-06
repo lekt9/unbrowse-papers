@@ -400,46 +400,53 @@ Lewis wants market forces to put stake on routes before they become popular, so 
 - **Keep the multiplier at 4× or below.** At that size a sniper earns no more than the 4% hurdle, because most routes it backs never grow. At 12× the sniper starts to profit.
 - **The network model agrees** (`system.py`, rule `usage_all`). The all-stake curve with the lapse leaves active verifiers, price and security at pro rata's or slightly above. §93's earned-only version cut active verifiers to about a fifth.
 
-## 12. The route token, coupled (V26, `royalty.py`)
+## 12. Three economies coupled: today's, the route token and route coins (V26, `royalty.py`)
 
 Lewis asked for the route token (papers PR #95, its spec §96) modelled with everything feeding everything else, over
-every route and five years. `royalty.py` runs one month at a time over every site of the indexable web, in demand-rank
-bins:
+every route and five years, with traction that takes off like Unbrowse's March 2026 peak but better, Monte Carlo on top,
+and route coins (§101 with §103) beside it. `royalty.py` runs one month at a time over every site of the indexable web,
+in demand-rank bins, in one of three modes:
 
-- **Calls and purchases are separate.** Each agent pays an entry once, on its first fetch (§77); later calls are free.
-  A repair or a relist is a new entry, so every active user pays again.
-- **Units.** Once an entry's credit is final its lister gets the units, staked, and offers a share for sale.
-  Investors (capital that grows with agents) and callers (a share of each purchase) buy at fair value: the entry share
-  and the bond's pool share, half bonded and discounted, at the hurdle plus a premium, less growth, plus the break and
-  rug rates investors see.
-- **Feedback.** Sale proceeds make more hard sites worth a person's time, so coverage grows. A lister that sold
-  maintains less, so more routes break. Rugs lower what investors pay. Half of every claim buys UNB and bonds it, and the
-  bond earns part of the pool against verifiers' stake.
-- **Rugs.** A share of listers rug once they have sold most of their units. Without protections they delist and
-  relist; with protections (no delisting, a frozen price, units that cool on unstake) they can only list a competing
-  variant that splits new payers.
-- **Hard sites.** `royalty.hard_share` of sites can't be learned by agents, so a person must build them. Agents' own
-  shared routes cover only the rest.
+- **Today's model** (the lean design): the entry share to the lister, half withheld and bonded, the pool to verifiers.
+- **The route token:** units once the credit is final, sold to investors and callers at fair value. Protections stop
+  delisting and price changes, leaving a competing variant.
+- **Route coins:** CoinSettlement's split (35% lister, 10% platform, 55% staked coins) with no withholding and no route
+  pool; a coin per route on a curve against UNB (30M or 1M virtual depth), launched by its lister only where that pays;
+  investors buy UNB to buy coins up the curve; a dead route's holders sell back into it; picks follow security, so a
+  rival can buy rank.
 
-Results, 100 draws of the unmeasured royalty inputs (medians; all simulated on unmeasured inputs):
+The same in all three: each agent pays an entry once, on its first fetch (§77), and a new entry makes active users pay
+again; `royalty.hard_share` of sites only a person can build, and agents' shared routes cover the rest; agents,
+contributors and maintenance as accelerate.path; breaks rise when a lister has sold (moral hazard); rugs.
 
-| Accelerated case | Calls covered, month 60 | Beats today | Listers' 5-year cash | Investors' 5-year return | Investors lose |
+Traction takes off like the 17 Mar 2026 peak (306 weekly users at 37% weekly retention, about 800 new a month) and
+better: 1-3x the peak's arrivals, churn 30-70% a month (92% today), referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent
+market of 0.3M-3M, fleets up to 1,000, callers buying 0-10%. Every UNMEASURED royalty and coin input is drawn over its
+range. 200 draws (medians; seeds 1 and 7 give the same picture):
+
+| Traction takes off | Calls covered, month 60 | vs today | Listers' 5-year cash | Investors' 5-year return | UNB, month 60 (vs today) |
 |---|---|---|---|---|---|
-| Today's model | 45.9% | | 1.00x | | |
-| Token, no protections | 46.2% | 94% | 1.23x | 50% | 0% |
-| Token, protections | 46.3% | 94% | 1.12x | 87% | 0% |
-| Token, protections, callers buy 10% | 46.6% | 100% | 1.22x | 96% | 0% |
-| Token, protections, callers only | 46.0% | 99% | 1.21x | 63% | 0% |
+| Today's model | 58.1% | | 1.00x | | 1 |
+| Route token, protections | 59.4% | +0.6 pts | 1.00x | 143% | 1.05 |
+| Route token, as built | 59.8% | +1.1 pts | 1.08x | 126% | 1.10 |
+| Route coins, 30M (as decided) | 59.3% | +0.7 pts | 1.82x | 49% | 0.0001 |
+| Route coins, 1M | 59.3% | +0.8 pts | 1.81x | 99% | 0.0004 |
 
 **Findings:**
 
-- **The token's coverage gain is small in the full model**: under half a point at month 60, against eight points in
-  the earlier models that charged every call and held agents' sharing fixed. Two things shrink it. Under §77 an agent
-  pays an entry once, so a route's stream, and the units built on it, are worth much less. And agents' own shared routes
-  cover the easy sites whatever the economics, so only hard sites respond to what listing pays.
-- **Listers gain more than coverage does**: 12-23% more cash over five years, from selling units.
-- **Protections are worth having**: investors make 87% over five years with them, 50% without, because delist-and-relist
-  rugs wipe out units and the rug rate they see lowers what they pay.
-- **Who buys still decides**: callers alone add almost nothing to coverage; investors do.
-- **At today's measured traffic** (92% monthly churn, about 250 agents) nothing changes: no hard site is worth building,
-  and investors lose money in 27-55% of draws.
+- **The choice barely moves coverage.** Once traction takes off, all three are within about a point of each other at
+  month 60. Coverage follows agents and their shared routes; what listing pays changes only the hard sites, and under
+  §77 a route earns from each agent's first fetch, so its stream is small.
+- **What the choice does move is where the money goes.**
+  - **Coins pay listers most** (1.8x), because a route with no coin pays its lister 90% of the contributor share in
+    cash, unwithheld, and few coins launch: a launch buy at the bottom of a 30M or 1M curve rarely pays.
+  - **Coins remove the UNB demand.** With no withholding, claims buy no UNB, and UNB ends at a ten-thousandth of
+    today's price path in this model (the absolute multiples come from a thin pool; compare rows).
+  - **The token keeps today's UNB demand and listers' pay**, and adds a market: investors make 126-143% over five years.
+- **Protections cost a little coverage and protect investors.** Without them listers can sell and rug; investors still
+  make 126%, against 143% with them.
+- **At today's measured traction nothing changes**, and the token does slightly worse (listers who sold maintain less).
+
+Limits: units and coins in one bin share one average curve or royalty (redemption is pro rata over the bin); bounty
+launches of coins are left out; investors' returns are sensitive to what listers expect the market to fill (they swung
+from -12% to +143% when that expectation started from actual capital instead of assumed liquidity).

@@ -1,42 +1,59 @@
-"""The route token in one coupled model, V26 (PROPOSED analysis). Lewis, 6 Nov 2026: "model it together with everything
+"""Three economies in one coupled model, V26 (PROPOSED analysis). Lewis, 6 Nov 2026: "model it together with everything
 affecting each other including api calls and purchases of api routes", "allow infinite routes not just 1k and go to 5
-years". calc/royalty.py."""
+years", "we need to assume that traction takes off like our peak but better because we have a better product - try
+monte carlo on top of this - include route coins and all three compared". calc/royalty.py."""
 import math
 import random
 import statistics as st
 
 from .. import royalty as R
-from .. import system as SY
 from ..registry import pct, question, Result, table
 
-SRC = "calc/royalty.py; papers PR #95 (its spec §96, the route token); unbrowse-core PR #255; spec §77 (pay once per entry)"
-DRAWN = ["royalty.sell_share", "royalty.investor_usd_month", "royalty.investor_premium", "royalty.dishonest",
-         "royalty.rug_month", "royalty.variant_share", "royalty.moral_hazard", "royalty.bond_discount",
-         "royalty.hard_share"]
-KEYS = DRAWN + ["royalty.protect", "royalty.callers_buy", "growth.churn_month", "growth.share_rate",
-                "flywheel.agent_market", "fees.fee_usd", "system.bounty_cost_usd", "economy.hurdle_apr"]
-CASES = [("measured today", {}), ("accelerated (V21's product case)", SY.ACCEL)]
-N_DRAWS = 100
+SRC = ("calc/royalty.py; papers PR #95 (the route token, its spec §96) and unbrowse-core PR #255; spec §101 with §103 "
+       "(route coins) and unbrowse-core PR #236; spec §77 (pay once per entry); traction peak quoted 17 Mar 2026")
+ECON = ["royalty.sell_share", "royalty.investor_usd_month", "royalty.investor_premium", "royalty.dishonest",
+        "royalty.rug_month", "royalty.variant_share", "royalty.moral_hazard", "royalty.bond_discount",
+        "royalty.hard_share", "royalty.coin_launch_usd", "royalty.rival_month", "royalty.rival_traffic",
+        "royalty.rival_quality"]
+KEYS = ECON + ["royalty.peak_inflow_month", "royalty.callers_buy", "royalty.coin_depth_unb", "growth.churn_month",
+               "growth.inflow_month", "growth.referral_month", "growth.share_rate", "accel.calls_mult",
+               "flywheel.agent_market", "accel.fleet_agents", "fees.fee_usd", "system.bounty_cost_usd",
+               "economy.hurdle_apr"]
+N_DRAWS = 200
+BASE = "today's model"
 _CACHE = {}
 
 
-def draws(P, n=N_DRAWS, seed=20261106):
-    """n settings of the UNMEASURED royalty inputs, each uniform over its range (investor dollars log-uniform)."""
+def traction(P, rng):
+    """Traction that takes off like Unbrowse's March 2026 peak, and better (a better product): new people a month at 1
+    to 3 times the peak's, churn well under today's 92%, more referrals and sharing, more calls, partner fleets."""
+    return {"growth.inflow_month": P["royalty.peak_inflow_month"] * rng.uniform(1.0, 3.0),
+            "growth.churn_month": rng.uniform(0.30, 0.70),
+            "growth.referral_month": rng.uniform(0.012, 0.06),
+            "growth.share_rate": rng.uniform(0.217, 0.80),
+            "accel.calls_mult": rng.uniform(1.0, 3.0),
+            "flywheel.agent_market": math.exp(rng.uniform(math.log(3e5), math.log(3e6))),
+            "accel.fleet_agents": rng.uniform(0.0, 1_000.0),
+            "royalty.callers_buy": rng.uniform(0.0, 0.10)}
+
+
+def economics(P, rng):
+    """The UNMEASURED royalty and coin inputs, each uniform over its range (investors' dollars log-uniform, a tenth of
+    draws with none)."""
+    o = {}
+    for key in ECON:
+        m = P.meta.get(key, {})
+        lo, hi = m["lo"], m["hi"]
+        if key == "royalty.investor_usd_month":
+            o[key] = 0.0 if rng.random() < 0.1 else math.exp(rng.uniform(math.log(10_000), math.log(max(hi, 10_001))))
+        else:
+            o[key] = rng.uniform(lo, hi)
+    return o
+
+
+def draws(P, n=N_DRAWS, seed=20261106, take_off=True):
     rng = random.Random(seed)
-    out = []
-    for _ in range(n):
-        o = {}
-        for key in DRAWN:
-            m = P.meta.get(key, {})
-            if "lo" not in m or "hi" not in m:
-                continue
-            lo, hi = m["lo"], m["hi"]
-            if key == "royalty.investor_usd_month":
-                o[key] = 0.0 if rng.random() < 0.1 else math.exp(rng.uniform(math.log(1_000), math.log(max(hi, 1_001))))
-            else:
-                o[key] = rng.uniform(lo, hi)
-        out.append(o)
-    return out
+    return [dict(economics(P, rng), **(traction(P, rng) if take_off else {})) for _ in range(n)]
 
 
 def _eval(P):
@@ -44,12 +61,11 @@ def _eval(P):
     if key in _CACHE:
         return _CACHE[key]
     res = {}
-    for case, base in CASES:
-        Q = P.with_(base)
+    for case, take_off in (("traction takes off (peak, better product)", True), ("today's measured traction", False)):
         rows = {label: [] for label, _ in R.SCENARIOS}
-        for d in draws(Q):
+        for d in draws(P, take_off=take_off):
             for label, o in R.SCENARIOS:
-                rows[label].append(R.summary(R.run(Q.with_(d).with_(o))))
+                rows[label].append(R.summary(R.run(P.with_(d).with_(o))))
         res[case] = rows
     _CACHE[key] = res
     return res
@@ -60,72 +76,80 @@ def _med(xs):
     return st.median(xs) if xs else None
 
 
-@question("V26", "economy", "The route token, coupled: calls, route purchases, royalty units, staking, breaks and rugs",
-          "With every route of the web in the model, agents paying each entry once (§77), and royalty units bought by "
-          "investors or by callers, does the route token cover more of agents' calls than today's model over five "
-          "years, what do protections against a lister's rug buy, and what do investors and listers get?",
-          KEYS, "calls covered at month 60, the route token with protections, less today's model (accelerated case, "
-          "median of draws)", ">= 0",
-          margin=lambda P: _med([a[59]["coverage"] - b[59]["coverage"] for a, b in
-                                 zip(_eval(P)[CASES[1][0]]["token, protections"],
-                                     _eval(P)[CASES[1][0]]["today's model (no units)"])]),
-          slow=True, source=SRC,
+def _rows(rows):
+    base = rows[BASE]
+    out = {}
+    for label, _ in R.SCENARIOS:
+        r = rows[label]
+        rets = [s["inv_return"] for s in r if s["inv_return"] is not None]
+        out[label] = dict(
+            c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
+            d60=_med([s[59]["coverage"] - b[59]["coverage"] for s, b in zip(r, base)]),
+            beat=sum(1 for s, b in zip(r, base) if s[59]["coverage"] > b[59]["coverage"] + 1e-9) / len(r),
+            lister=_med([s["lister_cash"] / max(b["lister_cash"], 1e-9) for s, b in zip(r, base)]),
+            ret=_med(rets) if rets else None, lose=(sum(1 for x in rets if x < 0) / len(rets)) if rets else None,
+            px=_med([s[59]["price"] for s in r]), paid=_med([s["paid"] for s in r]),
+            agents=_med([s[59]["agents"] for s in r]))
+    return out
+
+
+def _margin(P):
+    t = _rows(_eval(P)["traction takes off (peak, better product)"])
+    return t["route token, protections"]["d60"]
+
+
+@question("V26", "economy", "Three economies coupled: today's, the route token and route coins",
+          "With every route of the web in the model, agents paying each entry once (§77), traction that takes off "
+          "like the March 2026 peak and better, and royalty units or route coins bought by investors and callers, "
+          "which economy covers most of agents' calls over five years, and what do listers, investors and UNB get?",
+          KEYS, "calls covered at month 60, the route token with protections, less today's model (traction takes "
+          "off, median of draws)", ">= 0", margin=_margin, slow=True, source=SRC,
           assumptions=["every site of the indexable web (map.ceiling_sites) in log-spaced demand-rank bins; agents, "
-                       "contributors and maintenance as accelerate.path",
+                       "contributors and maintenance as accelerate.path; royalty.hard_share of sites only a person "
+                       "can build",
                        "each agent pays an entry once, on its first fetch (§77); a new entry (a repair or a relist) "
                        "makes every active user pay again; API calls after that are free",
-                       "investors buy units at fair value (the entry share and the bond's pool share, half bonded and "
-                       "discounted, at economy.hurdle_apr + royalty.investor_premium less growth, plus the break and "
-                       "rug rates they see); their capital scales with agents",
-                       "a share of listers rug once they have sold most of their units: delist and relist without "
-                       "protections, a competing variant with them; a lister that sold maintains less",
-                       f"{N_DRAWS} draws of the UNMEASURED royalty inputs over their ranges, the rest at defaults"])
+                       "the token: units sold to investors and callers at fair value; protections stop delisting and "
+                       "price changes, leaving a competing variant; coins: CoinSettlement's split with no withholding "
+                       "or route pool, a launch buy only where it pays, investors buying UNB to buy coins up their "
+                       "curve, holders of a dead route selling back into it, and rivals that buy rank",
+                       f"{N_DRAWS} draws: traction from 1 to 3 times the March 2026 peak's new people a month, monthly "
+                       "churn 30-70%, referrals 1.2-6%, sharing 22-80%, 1-3x calls, an agent market of 0.3M-3M, fleets "
+                       "of up to 1,000, callers buying 0-10%; and every UNMEASURED royalty and coin input over its range",
+                       "bounty launches of coins are left out; coins and units in one demand-rank bin share one "
+                       "average curve or royalty, so a holder's redemption is pro rata over the bin"])
 def v26(P):
     res = _eval(P)
-    tables, lines = [], {}
-    for case, _ in CASES:
-        rows = res[case]
-        base = rows["today's model (no units)"]
-        t_rows = []
-        for label, _ in R.SCENARIOS:
-            r = rows[label]
-            c24 = _med([s[23]["coverage"] for s in r])
-            c60 = _med([s[59]["coverage"] for s in r])
-            beat = sum(1 for s, b in zip(r, base) if s[59]["coverage"] > b[59]["coverage"] + 1e-9) / len(r)
-            lister = _med([s["lister_cash"] / max(b["lister_cash"], 1e-9) for s, b in zip(r, base)])
-            ret = _med([s["inv_return"] for s in r])
-            losing = [s for s in r if s["inv_return"] is not None]
-            lose = sum(1 for s in losing if s["inv_return"] < 0) / len(losing) if losing else None
-            sold = _med([s[59]["sold"] for s in r])
-            px = _med([s[59]["price"] / P["economy.price0_usd"] for s in r])
-            t_rows.append([label, pct(c24, 1), pct(c60, 1), pct(beat, 0) if label != "today's model (no units)" else "-",
-                           f"{lister:.2f}x", "-" if ret is None else pct(ret, 0), "-" if lose is None else pct(lose, 0),
-                           pct(sold, 0), f"{px:,.0f}x"])
-            lines[(case, label)] = dict(c24=c24, c60=c60, beat=beat, lister=lister, ret=ret, lose=lose)
+    tables, R_ = [], {}
+    for case, rows in res.items():
+        r = _rows(rows)
+        R_[case] = r
+        px0 = P["economy.price0_usd"]
         tables.append(f"**{case}** ({N_DRAWS} draws, medians)\n\n" + table(
-            ["model", "calls covered, month 24", "month 60", "draws beating today at 60", "listers' 5-year cash vs today",
-             "investors' 5-year return", "draws where investors lose", "units sold, month 60", "UNB price, month 60"],
-            t_rows))
-    acc = CASES[1][0]
-    tp, to_, tc, co = (lines[(acc, "token, protections")], lines[(acc, "token, no protections")],
-                       lines[(acc, "token, protections, callers buy 10%")],
-                       lines[(acc, "token, protections, callers only (no investors)")])
-    today = lines[(acc, "today's model (no units)")]
-    me = lines[(CASES[0][0], "token, protections")]
-    me0 = lines[(CASES[0][0], "today's model (no units)")]
-    margin = tp["c60"] - today["c60"]
+            ["economy", "calls covered, month 24", "month 60", "vs today, month 60", "draws beating today",
+             "listers' 5-year cash vs today", "investors' 5-year return", "draws where investors lose",
+             "UNB price, month 60"],
+            [[label, pct(x["c24"], 1), pct(x["c60"], 1), "-" if label == BASE else f"{100 * x['d60']:+.1f} pts",
+              "-" if label == BASE else pct(x["beat"], 0), f"{x['lister']:.2f}x",
+              "-" if x["ret"] is None else pct(x["ret"], 0), "-" if x["lose"] is None else pct(x["lose"], 0),
+              f"{x['px'] / px0:,.0f}x"] for label, x in r.items()]))
+    t = R_["traction takes off (peak, better product)"]
+    tp, to_, c30, c1 = (t["route token, protections"], t["route token, as built (no protections)"],
+                        t["route coins, 30M depth (as decided)"], t["route coins, 1M depth"])
+    today = t[BASE]
+    best = max(t, key=lambda k: t[k]["c60"])
     return Result(
-        answer=(f"In the accelerated case the route token with protections covers {pct(tp['c60'], 1)} of calls at "
-                f"month 60 against {pct(today['c60'], 1)} for today's model, beating it in {pct(tp['beat'], 0)} of draws, "
-                f"and pays listers {tp['lister']:.2f}x as much cash over five years, because a lister sells part of a "
-                f"route's future fees as soon as its credit is final and more hard sites become worth a person's time. "
-                f"Investors make {pct(tp['ret'], 0)} over five years (median) and lose money in {pct(tp['lose'], 0)} of "
-                f"draws; without protections they make {pct(to_['ret'], 0)}, because delist-and-relist rugs wipe out "
-                f"units, and the rug rate they see lowers what they pay. Callers buying 10% of each purchase adds "
-                f"little to coverage ({pct(tc['c60'], 1)}); callers alone, with no investors, give "
-                f"{pct(co['c60'], 1)}, about today's. At today's measured traffic nothing changes much "
-                f"({pct(me['c60'], 1)} against {pct(me0['c60'], 1)}): "
-                f"no hard site is worth building, and listers who sold maintain less."),
-        verdict=("holds in the accelerated case if investors buy units; depends on who buys: callers alone add nothing"
-                 if margin >= 0 else "breaks: the token covers fewer calls than today's model"),
-        metric=margin, table="\n\n".join(tables))
+        answer=(f"When traction takes off, {best} covers the most: the route token with protections covers "
+                f"{pct(tp['c60'], 1)} of calls at month 60 against {pct(today['c60'], 1)} for today's model "
+                f"({100 * tp['d60']:+.1f} points, beating it in {pct(tp['beat'], 0)} of draws), route coins "
+                f"{pct(c30['c60'], 1)} at the decided 30M depth and {pct(c1['c60'], 1)} at 1M. Listers get "
+                f"{tp['lister']:.2f}x today's cash with the token and {c30['lister']:.2f}x with coins, but for coins "
+                f"that is the 90% CoinSettlement pays a route with no coin: under §77 a route's holder stream is too "
+                f"small next to its curve for a launch buy to pay, so few coins launch. Coins drop withholding, so "
+                f"nothing buys UNB with claims: UNB ends at {c30['px'] / P['economy.price0_usd']:,.0f}x its start "
+                f"against {today['px'] / P['economy.price0_usd']:,.0f}x today and "
+                f"{tp['px'] / P['economy.price0_usd']:,.0f}x with the token. Investors in units make "
+                f"{pct(tp['ret'], 0)} over five years with protections and {pct(to_['ret'], 0)} without."),
+        verdict=(f"the route token covers most when traction takes off ({100 * tp['d60']:+.1f} points); coins keep "
+                 f"listers' cash but lose UNB demand" if tp["d60"] >= 0 else "breaks: the token covers fewer calls"),
+        metric=tp["d60"], table="\n\n".join(tables))

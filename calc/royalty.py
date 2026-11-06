@@ -1,46 +1,71 @@
-"""The route token in one coupled model: API calls, route purchases, royalty units, staking, breaks and rugs, each
-feeding the others (PROPOSED analysis, V26; Lewis, 6 Nov 2026: "model it together with everything affecting each other
-including api calls and purchases of api routes", "allow infinite routes not just 1k and go to 5 years").
+"""Three economies in one coupled model: today's, the route token and route coins, with API calls, route purchases,
+units or coins, staking, breaks, rugs and bought rivals feeding each other (PROPOSED analysis, V26; Lewis, 6 Nov 2026:
+"model it together with everything affecting each other including api calls and purchases of api routes", "allow
+infinite routes not just 1k and go to 5 years", "include route coins and all three compared").
 
-The route token is papers PR #95 (its spec §96, unbrowse-core PR #255): at an entry's first claim once its credit is
-final, `royalty.units` units are minted to its lister, staked; the entry share of every line it serves is paid to its
-staked units, half withheld as UNB bonded on its route for whoever holds them (R6.9). This model runs that with:
+- 'current': the lean design (protocol/params.toml): the entry share to the lister, half withheld and bonded on the
+  route, the route pool to verifiers' stake.
+- 'token': the route token (papers PR #95, its spec §96; unbrowse-core PR #255): once an entry's credit is final its
+  lister gets `royalty.units`, staked; the entry share (and the bond's pool share) goes to staked units, half bonded for
+  whoever holds them. With `royalty.protect` = 'on' a lister can't delist an entry with units or change its price.
+- 'coin': route coins (spec §101 with §103's no expiry; unbrowse-core PR #236, CoinSettlement): each entry's coin trades
+  against UNB on a curve with virtual reserve `royalty.coin_depth_unb` (no graduation inside it); of each contributor
+  share 35% goes to the lister, 10% to the platform and 55% to staked coins; no withholding and no route pool. Picks
+  follow security, so a rival can buy rank (`royalty.rival_month`).
+
+The links:
 
   agents -> API calls (free after an entry's first fetch, spec §77) -> purchases (each agent pays an entry once)
-  purchases -> entry share -> the lister (before units) or unit holders, half bonded as UNB -> the UNB price
-  a lister's sale of units -> investors' capital and callers' auto-buy -> how much sells (liquidity) -> sale proceeds
-  liquidity and sale proceeds -> the value of building a route -> the frontier of routes worth building -> coverage
-  coverage -> discovery -> agents; coverage -> the share of calls answered
-  contributor pay (cash, bond, sale proceeds) -> contributors -> building capacity and maintenance
-  a lister's retained share -> maintenance -> breaks (moral hazard once it has sold)
-  breaks and repairs -> new entries -> every active user pays again
-  rugs (a dishonest lister who sold delists and relists; under protections it lists a competing variant) -> holders'
-  losses -> the rug rate investors see -> what they pay for units -> liquidity -> coverage
-  pool share -> verifiers' stake and the holders' bond -> how much of the pool the bond earns -> a unit's value
+  purchases -> the contributor share -> listers, unit or coin holders, the bond -> the UNB price
+  investors' capital and callers' auto-buy -> units bought at fair value, or coins bought up their curve -> listers' sales
+  sale proceeds and coin gains -> the value of building a route -> the frontier of hard sites built -> coverage
+  coverage -> discovery -> agents; contributor pay -> contributors -> building capacity and maintenance
+  a lister's sold share -> maintenance -> breaks (moral hazard); breaks and relists -> new entries -> users pay again
+  rugs -> holders' losses -> the rug rate investors see -> what they pay -> liquidity -> coverage
+  bought rivals (coins) -> traffic taken at lower quality -> calls answered, holders' and listers' income
+  pool share -> verifiers' stake and the holders' bond -> a unit's value (token)
 
 Routes are every route of the indexable web: sites up to `map.ceiling_sites` (216.7M, Netcraft July 2026), each with
-`map.routes_per_site` routes, in log-spaced bins of demand rank (Zipf `flywheel.web_zipf_s` over sites, as
-accelerate.path). Agents, contributors and maintenance follow accelerate.path's equations, with the money replaced by
-what §77 and the token pay. The month is the step; the horizon is `royalty.months` (60).
-
-Modes (`royalty.mode`): 'current' (no units: the entry share goes to the lister, as today) and 'token' (units). With
-the token, `royalty.protect` = 'on' stops a lister delisting an entry that has units or changing its price, and makes
-units cool on unstake; a dishonest lister can still list a competing variant, which takes `royalty.variant_share` of
-new payers. Every input not in protocol/params.toml is in calc/params.toml with its class (most are UNMEASURED).
+`map.routes_per_site` routes, in log-spaced bins of demand rank (Zipf `flywheel.web_zipf_s`, as accelerate.path).
+`royalty.hard_share` of sites only a person can build; agents' own shared routes cover the rest. Agents, contributors
+and maintenance follow accelerate.path. The month is the step; the horizon is `royalty.months` (60).
 """
 import math
 
 from .economy import Amm, K, burn_batch, depth_usd
 from .headline import zipf_mass, zipf_rank
 
-MODES = ("current", "token")
+MODES = ("current", "token", "coin")
+COIN_SUPPLY = 1e9                         # route_coin.supply (unbrowse-route-coins params, §101 item 1)
+COIN_LISTER, COIN_PLATFORM = 0.35, 0.10   # route_coin.lister_cut, route_coin.platform_cut (§101 item 5)
+
+
+def _mcap_unb(R, V):
+    """Coins outstanding times their curve price, in UNB, on a constant-product curve with virtual reserve V and real
+    reserve R (no holdback): Q = S R / (V + R), price (V + R)^2 / (V S), so Q x price = R (V + R) / V."""
+    return R * (V + R) / V
+
+
+def _reserve_for(mcap, V):
+    """The real reserve at which the outstanding coins are worth `mcap` UNB."""
+    return (-V + math.sqrt(V * V + 4 * V * max(mcap, 0.0))) / 2
+
+
+def _launch_value(launch_usd, px, fair_unb, V, fill):
+    """What a lister's launch buy is worth once investors fill its curve `fill` of the way to the stream's fair value
+    (UNB): its coins, bought at the bottom, at the curve price there, in dollars."""
+    r0 = launch_usd / px
+    Rf = _reserve_for(fair_unb, V) * fill
+    return r0 / (V + r0) * (V + Rf) ** 2 / V * px
 
 
 def run(P, k=K, months=None):
-    """Run the coupled route-token model. Returns a list of monthly snapshots."""
+    """Run the coupled model in `royalty.mode`. Returns a list of monthly snapshots."""
     T = int(months or P["royalty.months"])
-    token = P["royalty.mode"] == "token"
-    protect = token and P["royalty.protect"] == "on"
+    mode = P["royalty.mode"]
+    token, coin = mode == "token", mode == "coin"
+    owned = token or coin                                       # a route's income can be sold
+    protect = owned and P["royalty.protect"] == "on"
     g = lambda key: P["flywheel." + key]
     gw = lambda key: P["growth." + key]
     gr = lambda key: P["royalty." + key]
@@ -52,6 +77,8 @@ def run(P, k=K, months=None):
     fc, fs, fh, fq = k["fees.contributor"], k["fees.website"], k["fees.server"], k["fees.platform"]
     fb = 1 - fc - fs - fh - fq
     fe, wsh = k["route_pool.entry_share"], k["bond.withheld_share"]
+    if coin:                                                    # CoinSettlement: no withholding, no route pool
+        wsh = 0.0
     hurdle = P["economy.hurdle_apr"]
     # growth core (accelerate.path)
     C = max(0.0, P["market.contributors"] - 1.0)
@@ -66,20 +93,22 @@ def run(P, k=K, months=None):
     calls_agent = g("calls_full") * ff
     life = 1.0 / max(churn, 0.05)                               # an agent's active months
     cost_site = P["system.bounty_cost_usd"] * rps                # a person's cost to index one hard site's routes
-    # token inputs
+    # ownership inputs
     sell, d_rug, rug_m = gr("sell_share"), gr("dishonest"), gr("rug_month")
     var_share, mh, delta = gr("variant_share"), gr("moral_hazard"), gr("bond_discount")
     inv0, prem, b_auto = gr("investor_usd_month"), gr("investor_premium"), gr("callers_buy")
     r_inv = hurdle + prem
-    hard = gr("hard_share")                                      # sites agents can't learn: a person must build them
-    bond_mult = 0.5 + 0.5 * (1 - delta)                          # half paid in cash, half bonded (discounted)
+    hard = gr("hard_share")
+    bond_mult = 1.0 if coin else 0.5 + 0.5 * (1 - delta)       # half of a claim is bonded (discounted); coins pay cash
+    Vc, launch_usd = gr("coin_depth_unb"), gr("coin_launch_usd")
+    rival_m, rival_tr, rival_q = (gr("rival_month"), gr("rival_traffic"), gr("rival_quality")) if coin else (0.0, 0.0, 1.0)
+    holders_share = (1 - COIN_LISTER - COIN_PLATFORM) if coin else fe    # of the contributor share, to holders
     # the UNB pool
     price0 = P["economy.price0_usd"]
     depth = depth_usd(P, k)
     amm = Amm(depth, depth / price0, k["pool.fee"], k["pool.trade_tax"], P["economy.trade_tax_mode"])
     buffer, burned = 0.0, 0.0
     cooling = [0.0] * max(1, int(round(k["claims.unbond"] / 30)))   # bonds of dead entries, by month, until sold
-
     # bins of demand rank over sites, log-spaced to the indexable web
     nb = int(gr("bins"))
     edges = [0.0] + [reach ** (i / nb) for i in range(1, nb + 1)]
@@ -93,25 +122,38 @@ def run(P, k=K, months=None):
         bins.append({"n": n, "w": w, "p_month": 1 - math.exp(-calls_agent * w),
                      "p_life": 1 - math.exp(-calls_agent * w * life),
                      "cov": cov,         # share of the bin's sites listed and working
-                     "ch": cov * hard,   # of which hard sites (logins, anti-bot walls, flows): built by a person
-                     "units": cov if token else 0.0,   # share with units (today's routes: credit long final)
-                     "fresh": 0.0,       # share listed last month: their active users pay their first fetch now
-                     "pending": 0.0,     # share listed this month
-                     "sold": 0.0,        # share of the units' royalty held by investors and callers
-                     "offer": 0.0,       # share of the bin's sites whose royalty is offered, unsold
-                     "variant": 0.0,     # share of units' sites where a competing variant takes new payers
-                     "bond": 0.0,        # bonded UNB per covered site (the lister's, or the unit holders')
-                     "sv": 0.0,          # verifiers' stake per covered site, UNB
+                     "ch": cov * hard,   # of which hard sites, built by a person
+                     "units": cov if owned else 0.0,   # share with units (token) or a launched coin (coin)
+                     "fresh": 0.0,       # listed last month: active users pay their first fetch now
+                     "pending": 0.0,     # listed this month
+                     "sold": 0.0,        # share of the route's income held by investors and callers
+                     "offer": 0.0,       # offered, unsold: token, share of sites' royalties; coin, the lister's coins per site
+                     "variant": 0.0,     # share of owned sites where a competing variant takes new payers
+                     "rival": 0.0,       # coin: share of coin sites where a bought rival takes traffic
+                     "bond": 0.0,        # bonded UNB per covered site (token, current)
+                     "sv": 0.0,          # verifiers' stake per covered site, UNB (token, current)
+                     "R": 0.0,           # coin: real UNB in each coin's curve
+                     "Lc": 0.0,          # coin: the lister's coins per site
                      "fair": 0.0, "fair_new": 0.0, "wd": 0.0})
+        if coin and cov > 0:                                     # today's routes may launch their coins at the start
+            bins[-1]["units"] = 0.0
+            bins[-1]["fresh_launch"] = cov
+            r0 = launch_usd / price0
+            b = bins[-1]
+            b["R"], b["Lc"] = r0, COIN_SUPPLY * r0 / (Vc + r0)
+            b["offer"] = sell * b["Lc"]
+        elif token and cov > 0:
+            bins[-1]["offer"] = sell
     out = []
-    rug_hist, fill_hist = [], [0.0]
-    inv_cost = inv_income = inv_lost = lister_sales = 0.0
+    rug_hist, fill_hist = [], []
+    inv_cost = inv_income = inv_lost = inv_back = lister_sales = launch_spent = 0.0
     prev_new = None
     for t in range(T):
         for b in bins:
             b["fresh"], b["pending"] = b["pending"], 0.0
         sites = sum(b["cov"] * b["n"] for b in bins)
-        D = sum(b["cov"] * b["w"] * b["n"] for b in bins)       # share of calls a working listed route answers
+        D = sum(b["cov"] * b["w"] * b["n"] for b in bins)       # share of calls a listed working route answers
+        rival_cut = sum(b["units"] * b["rival"] * rival_tr * (1 - rival_q) * b["w"] * b["n"] for b in bins)
         routes = sites * rps
         founder = P["market.founder_share"] * S0 * rps
         m = min(1.0, (founder + C * g("maintain_per_contributor")) / max(routes, 1.0))
@@ -125,8 +167,9 @@ def run(P, k=K, months=None):
         recent = rug_hist[-12:]
         rug_rate = sum(recent) / len(recent) if recent else 0.0
         loss_if_rug = var_share if protect else 1.0
+        px = amm.price
         acc = dict(purchases=0.0, paid=0.0, lister_cash=0.0, holder_cash=0.0, withheld=0.0, pool=0.0, surge=0.0,
-                   supply_value=0.0, rugs=0.0, variants=0.0, breaks=0.0, new_units=0.0)
+                   need=0.0, rugs=0.0, variants=0.0, breaks=0.0, rivals=0.0, coin_buy=0.0)
         # ---- money on each bin's covered sites
         for b in bins:
             n, covered = b["n"], b["cov"] * b["n"]
@@ -141,117 +184,227 @@ def run(P, k=K, months=None):
             acc["paid"] += paid
             acc["surge"] += b["fresh"] * n * (A + F) * b["p_month"] * fee * q
             cc = paid * fc
-            pool_on = b["sv"] > 0 or b["bond"] > 0
-            entry, pool = (cc * fe, cc * (1 - fe)) if pool_on else (cc, 0.0)
-            acc["pool"] += pool
-            sh = b["bond"] / (b["bond"] + b["sv"]) if b["bond"] + b["sv"] > 0 else 0.0
-            bond_pool = pool * sh                                 # the bond's share of the route pool
-            if token:
-                us = min(1.0, b["units"] / b["cov"])              # share of covered sites with units
-                with_units = (entry + bond_pool) * us
-                lost = with_units * b["variant"] * var_share      # new payers a variant took
-                holders = (with_units - lost) * b["sold"]
-                lister = entry + bond_pool - holders
-                inv_income += holders
-                acc["holder_cash"] += holders * (1 - wsh)
-                acc["lister_cash"] += lister * (1 - wsh)
-                b["wd"] = (holders + lister) * wsh
-                # a unit's fair value: the entry share and the bond's pool share, half bonded, at the investors' rate
-                per_site = ongoing * fee * q * fc * (fe + (1 - fe) * sh if pool_on else 1.0)
-                hz = decay * (1 - m * (1 - mh * b["sold"])) * 12 + rug_rate * 12 * loss_if_rug
-                b["fair"] = per_site * (1 - b["variant"] * var_share) * 12 * bond_mult / max(r_inv + hz - g_yr, 0.02)
-                acc["supply_value"] += b["offer"] * n * b["fair"]
+            us = min(1.0, b["units"] / b["cov"]) if b["cov"] > 0 else 0.0     # share of covered sites owned
+            hz = decay * (1 - m * (1 - mh * b["sold"])) * 12 + rug_rate * 12 * loss_if_rug
+            if coin:
+                taken = b["rival"] * rival_tr                     # traffic a bought rival takes from coin sites
+                own_cc = cc * (1 - us * taken)
+                hold = own_cc * holders_share * us                # to staked coins of this bin's coin sites
+                lister = own_cc - hold - own_cc * COIN_PLATFORM          # the platform's cut on every line
+                to_inv = hold * b["sold"]
+                inv_income += to_inv
+                acc["holder_cash"] += to_inv
+                acc["lister_cash"] += lister + hold - to_inv
+                # what all of a coin's holders' stream is worth to investors, per site, in UNB
+                per_site = ongoing * fee * q * fc * holders_share * (1 - taken)
+                b["fair"] = per_site * 12 / max(r_inv + hz - g_yr, 0.02) / px
+                need = max(0.0, _reserve_for(b["fair"], Vc) - b["R"]) * px      # dollars to fill to fair value
+                acc["need"] += need * b["units"] * n
             else:
-                acc["lister_cash"] += (entry + bond_pool) * (1 - wsh)
-                b["wd"] = (entry + bond_pool) * wsh
-            acc["withheld"] += b["wd"]
-            # verifiers' stake follows the pool's yield to the hurdle (top-ups), per covered site
-            target = (pool - bond_pool) / covered * 12 / hurdle / amm.price
-            b["sv"] += 0.2 * (target - b["sv"])
-        # ---- the units market: investors' capital and callers' auto-buy against what listers offer
+                pool_on = b["sv"] > 0 or b["bond"] > 0
+                entry, pool = (cc * fe, cc * (1 - fe)) if pool_on else (cc, 0.0)
+                acc["pool"] += pool
+                sh = b["bond"] / (b["bond"] + b["sv"]) if b["bond"] + b["sv"] > 0 else 0.0
+                bond_pool = pool * sh                             # the bond's share of the route pool
+                if token:
+                    with_units = (entry + bond_pool) * us
+                    lost = with_units * b["variant"] * var_share
+                    holders = (with_units - lost) * b["sold"]
+                    lister = entry + bond_pool - holders
+                    inv_income += holders
+                    acc["holder_cash"] += holders * (1 - wsh)
+                    acc["lister_cash"] += lister * (1 - wsh)
+                    b["wd"] = (holders + lister) * wsh
+                    per_site = ongoing * fee * q * fc * (fe + (1 - fe) * sh if pool_on else 1.0)
+                    b["fair"] = per_site * (1 - b["variant"] * var_share) * 12 * bond_mult / max(r_inv + hz - g_yr, 0.02)
+                    acc["need"] += b["offer"] * n * b["fair"]
+                else:
+                    acc["lister_cash"] += (entry + bond_pool) * (1 - wsh)
+                    b["wd"] = (entry + bond_pool) * wsh
+                acc["withheld"] += b["wd"]
+                target = (pool - bond_pool) / covered * 12 / hurdle / px
+                b["sv"] += 0.2 * (target - b["sv"])
+        # ---- the market: investors' capital and callers' auto-buy
         fill = 0.0
-        if token:
+        if owned:
             capital = inv0 * min(1.0, (A + F) / Mkt) + b_auto * acc["paid"]
-            fill = min(1.0, capital / acc["supply_value"]) if acc["supply_value"] > 0 else 0.0
-            for b in bins:
-                if b["offer"] <= 0 or b["units"] <= 0:
-                    continue
-                x = b["offer"] * fill                            # share of the bin's sites whose royalty sold
-                proceeds = x * b["n"] * b["fair"]
-                lister_sales += proceeds
-                inv_cost += proceeds
-                acc["lister_cash"] += proceeds
-                b["sold"] = min(1.0, b["sold"] + x / b["units"])
-                b["offer"] -= x
+            # with nothing yet to buy, capital waiting would fill whatever comes (so a first coin can be worth launching)
+            fill = min(1.0, capital / acc["need"]) if acc["need"] > 0 else (1.0 if capital > 0 else 0.0)
+            if coin:
+                spend = fill * acc["need"]
+                got = amm.buy(spend) if spend > 0 else 0.0       # investors buy UNB to buy coins
+                acc["coin_buy"] = spend
+                inv_cost += spend
+                if spend > 0:
+                    for b in bins:
+                        if b["units"] <= 0 or b["fair"] <= 0:
+                            continue
+                        need_unb = max(0.0, _reserve_for(b["fair"], Vc) - b["R"])
+                        dR = need_unb * fill * (got / max(spend / px, 1e-18))   # UNB actually bought, pro rata
+                        if dR <= 0:
+                            continue
+                        Q0 = COIN_SUPPLY * b["R"] / (Vc + b["R"])
+                        b["R"] += dR
+                        Q1 = COIN_SUPPLY * b["R"] / (Vc + b["R"])
+                        held_inv = b["sold"] * Q0 + (Q1 - Q0)
+                        b["sold"] = held_inv / Q1 if Q1 > 0 else 0.0
+                # the lister sells `sell_share` of its launch coins into the curve once investors have bought in
+                sold_unb = 0.0
+                for b in bins:
+                    if b["offer"] <= 0 or b["Lc"] <= 0 or b["R"] <= 0 or fill <= 0:
+                        continue
+                    Q = COIN_SUPPLY * b["R"] / (Vc + b["R"])
+                    x = min(b["Lc"], b["offer"] * fill)
+                    b["offer"] -= x
+                    R1 = Vc * (Q - x) / (COIN_SUPPLY - (Q - x)) if Q - x > 0 else 0.0
+                    sold_unb += (b["R"] - R1) * b["units"] * b["n"]
+                    lister_coins = b["Lc"] - x
+                    b["R"] = R1
+                    Q1 = Q - x
+                    b["sold"] = 1 - lister_coins / Q1 if Q1 > 0 else 0.0
+                    b["Lc"] = lister_coins
+                if sold_unb > 0:
+                    usd = amm.sell(min(sold_unb, 0.2 * amm.unb))
+                    lister_sales += usd
+                    acc["lister_cash"] += usd
+            else:
+                for b in bins:
+                    if b["offer"] <= 0 or b["units"] <= 0:
+                        continue
+                    x = b["offer"] * fill
+                    proceeds = x * b["n"] * b["fair"]
+                    lister_sales += proceeds
+                    inv_cost += proceeds
+                    acc["lister_cash"] += proceeds
+                    b["sold"] = min(1.0, b["sold"] + x / b["units"])
+                    b["offer"] -= x
         fill_hist.append(fill)
-        fill_seen = sum(fill_hist[-6:]) / len(fill_hist[-6:])
-        # ---- rugs: a dishonest lister that sold most of its units delists and relists, or lists a variant
-        units_sites = sum(b["units"] * b["n"] for b in bins)
-        rugs_now = 0.0
-        if token:
+        fill_seen = sum(fill_hist[-6:]) / len(fill_hist[-6:])         # the liquidity listers expect
+
+        def redeem(b, share):
+            """Holders of `share` of the bin's coin sites sell back into the curve: they get its real UNB, pro rata."""
+            nonlocal inv_back
+            if b["R"] <= 0:
+                return 0.0
+            unb = b["R"] * share * b["units"] * b["n"]
+            back = unb * b["sold"]
+            inv_back += back * px
+            return unb
+        # ---- rugs: a dishonest lister that sold most of its income delists and relists, or lists a variant
+        owned_sites = sum(b["units"] * b["n"] for b in bins)
+        rugs_now, out_unb = 0.0, 0.0
+        if owned:
             for b in bins:
                 if b["units"] <= 0:
                     continue
                 r = d_rug * rug_m * min(1.0, b["sold"] / 0.5) * (1 - b["variant"])
-                hit = b["units"] * r                              # share of the bin's sites hit this month
+                hit = b["units"] * r
                 rugs_now += hit * b["n"]
-                inv_lost += hit * b["n"] * b["fair"] * b["sold"] * loss_if_rug
-                if protect:                                       # no delisting: a variant splits new payers
+                if protect:
                     b["variant"] = min(1.0, b["variant"] + r)
                     acc["variants"] += hit * b["n"]
-                else:                                             # a new entry: holders' units are worthless
+                    if token:
+                        inv_lost += hit * b["n"] * b["fair"] * b["sold"] * var_share
+                else:
+                    if token:
+                        inv_lost += hit * b["n"] * b["fair"] * b["sold"]
+                        cooling[-1] += hit * b["n"] * b["bond"]
+                    else:
+                        out_unb += redeem(b, r)
                     b["units"] -= hit
                     b["pending"] += hit
                     acc["rugs"] += hit * b["n"]
-                    cooling[-1] += hit * b["n"] * b["bond"]
-        rug_hist.append(rugs_now / units_sites if units_sites > 0 else 0.0)
-        # ---- breaks: a lister that sold maintains less (moral hazard); a broken entry's units stop for good
+        rug_hist.append(rugs_now / owned_sites if owned_sites > 0 else 0.0)
+        # ---- bought rivals (coins: picks follow security, which money can buy)
+        if coin:
+            for b in bins:
+                if b["units"] > 0:
+                    add = (1 - b["rival"]) * rival_m
+                    b["rival"] += add
+                    acc["rivals"] += add * b["units"] * b["n"]
+        # ---- breaks: a lister that sold maintains less (moral hazard); a broken entry's units or coin stop for good
         for b in bins:
             if b["cov"] <= 0:
                 continue
-            h = decay * (1 - m * (1 - mh * (b["sold"] if token else 0.0)))
+            h = decay * (1 - m * (1 - mh * (b["sold"] if owned else 0.0)))
             lost = b["cov"] * h
             acc["breaks"] += lost * b["n"]
             if b["units"] > 0:
                 ul = b["units"] * h
-                inv_lost += ul * b["n"] * b["fair"] * b["sold"]
+                if token:
+                    inv_lost += ul * b["n"] * b["fair"] * b["sold"]
+                elif coin:
+                    out_unb += redeem(b, h)
                 b["units"] -= ul
                 b["offer"] = max(0.0, b["offer"] * (1 - h))
-            cooling[-1] += lost * b["n"] * b["bond"]
+            if not coin:
+                cooling[-1] += lost * b["n"] * b["bond"]
             b["cov"] -= lost
             b["ch"] -= b["ch"] * h
-        # ---- units for last month's new entries (credit final within the month); a share offered for sale
+        if out_unb > 0:
+            amm.sell(min(out_unb, 0.2 * amm.unb))
+        # ---- units minted, or coins launched, for last month's new entries
         for b in bins:
-            if token and b["fresh"] > 0:
+            if coin:
+                b["fresh"] += b.pop("fresh_launch", 0.0)
+                if b["fresh"] > 0 and sell * fill_seen * _launch_value(launch_usd, px, b["fair_new"], Vc, fill_seen) \
+                        < launch_usd:
+                    b["fresh"] = 0.0                                # not worth a coin: the lister keeps 90% in cash
+            if owned and b["fresh"] > 0:
                 old = b["units"]
                 b["units"] = old + b["fresh"]
-                b["sold"] *= old / b["units"]
+                if token:
+                    b["sold"] *= old / b["units"]
+                    b["offer"] += b["fresh"] * sell
+                else:                                             # the lister's launch buy, at the bottom of the curve
+                    r0 = launch_usd / px
+                    Rn = (b["R"] * old + r0 * b["fresh"]) / b["units"]
+                    Ln = (b["Lc"] * old + COIN_SUPPLY * r0 / (Vc + r0) * b["fresh"]) / b["units"]
+                    Qn = COIN_SUPPLY * Rn / (Vc + Rn)
+                    held_inv = b["sold"] * COIN_SUPPLY * b["R"] / (Vc + b["R"]) * old / b["units"] if b["R"] > 0 else 0.0
+                    b["offer"] = (b["offer"] * old + sell * COIN_SUPPLY * r0 / (Vc + r0) * b["fresh"]) / b["units"]
+                    b["R"], b["Lc"] = Rn, min(Ln, Qn)
+                    b["sold"] = min(1.0, held_inv / Qn) if Qn > 0 else 0.0
+                    launch_spent += launch_usd * b["fresh"] * b["n"]
                 b["variant"] *= old / b["units"]
-                b["offer"] += b["fresh"] * sell                   # protections: offered now, sold from the next month
-                acc["new_units"] += b["fresh"] * b["n"]
+                b["rival"] *= old / b["units"]
+            b["fresh"] = 0.0
         # ---- the frontier: list uncovered sites, top demand first, while building them pays a person's time
         cap = C * g("routes_per_contributor_month") / rps
-        shared = (A + F) * lam / rps                              # agents' own learned routes, shared
+        shared = (A + F) * lam / rps
         for b in bins:
-            monthly = new_agents * b["p_life"] * fee * q * fc * fe
-            surge = (A + F) * b["p_month"] * fee * q * fc * fe
-            keep = H * monthly * bond_mult                        # the lister's own months of income, half bonded
-            sale = sell * fill_seen * b["fair_new"] if token else 0.0
-            value = surge + keep * (1 - (sell * fill_seen if token else 0.0)) + sale
+            share_c = (COIN_LISTER + holders_share) if coin else fe   # what the lister keeps of a contributor share
+            monthly = new_agents * b["p_life"] * fee * q * fc * share_c
+            surge = (A + F) * b["p_month"] * fee * q * fc * share_c
+            keep = H * monthly * bond_mult
+            if token:
+                value = surge + keep * (1 - sell * fill_seen) + sell * fill_seen * b["fair_new"]
+            elif coin:
+                # the launch coins, worth more once investors fill the curve; their stream share is in `keep`
+                cut_m = new_agents * b["p_life"] * fee * q * fc * COIN_LISTER
+                up = _launch_value(launch_usd, px, b["fair_new"], Vc, fill_seen)
+                with_coin = surge + keep * (1 - sell * fill_seen) + H * cut_m * sell * fill_seen \
+                    + sell * fill_seen * up - launch_usd
+                value = max(surge + keep, with_coin)                      # a lister launches a coin only if it pays
+            else:
+                value = surge + keep
             room_easy = max(0.0, (1 - hard) - (b["cov"] - b["ch"])) * b["n"]
             room_hard = max(0.0, hard - b["ch"]) * b["n"]
-            easy = min(room_easy, shared)                         # agents share what they could learn themselves
+            easy = min(room_easy, shared)
             shared -= easy
             built = 0.0
-            if value >= cost_site and cap > 0:                    # a person builds, hard sites first, if it pays
+            if value >= cost_site and cap > 0:
                 built = min(room_hard + room_easy - easy, cap)
                 cap -= built
             if easy + built > 0:
                 b["cov"] += (easy + built) / b["n"]
                 b["ch"] += min(built, room_hard) / b["n"]
                 b["pending"] += (easy + built) / b["n"]
-            # what a new site's units would fetch, for next month's decision
-            b["fair_new"] = monthly * 12 * bond_mult / max(r_inv + decay * 12 * (1 - m) - g_yr, 0.02)
+            stream = new_agents * b["p_life"] * fee * q * fc * holders_share
+            if coin:
+                b["fair_new"] = stream * 12 / max(r_inv + decay * 12 * (1 - m) - g_yr, 0.02) / px
+            else:
+                b["fair_new"] = stream * 12 * bond_mult / max(r_inv + decay * 12 * (1 - m) - g_yr, 0.02)
         # ---- UNB: withheld halves bought and bonded, the burn share bought and burned, bonds of dead entries sold
         if acc["withheld"] > 0:
             got = amm.buy(acc["withheld"])
@@ -268,35 +421,38 @@ def run(P, k=K, months=None):
         cooling.append(0.0)
         if leaving > 0:
             amm.sell(min(leaving, 0.1 * amm.unb))
-        # ---- contributors (accelerate.path), paid what listing earns them: cash, the bond at half, sale proceeds
+        # ---- contributors (accelerate.path), paid what listing earns them
         earn = (acc["lister_cash"] + acc["withheld"] * 0.5) / max(C, 1.0)
         xe = (earn / reserve) ** g("elasticity")
         sx = xe / (1 + xe)
         new_c = (g("organic_contributors") + g("contributor_speed") * C) * sx * max(0.0, 1 - C / g("contributor_pool"))
         C = C + new_c - min(C, 2 * g("churn") * C * (1 - sx))
         A = max(0.0, A + new_agents - churn * A)
-        mark = sum(b["sold"] * b["units"] * b["n"] * b["fair"] for b in bins)
+        if coin:
+            mark = sum(b["sold"] * _mcap_unb(b["R"], Vc) * b["units"] * b["n"] for b in bins) * amm.price
+            cov_eff = D - rival_cut
+        else:
+            mark = sum(b["sold"] * b["units"] * b["n"] * b["fair"] for b in bins)
+            cov_eff = D
         sold_sites = sum(b["sold"] * b["units"] * b["n"] for b in bins)
-        out.append(dict(month=t, agents=A + F, calls=calls, served=calls * D * q, purchases=acc["purchases"],
-                        paid=acc["paid"], surge=acc["surge"], coverage=D, sites=sites, routes=routes, contributors=C,
-                        lister_cash=acc["lister_cash"], holder_cash=acc["holder_cash"], withheld=acc["withheld"],
-                        units_sites=units_sites, sold=sold_sites / units_sites if units_sites else 0.0, fill=fill,
-                        rugs=acc["rugs"], variants=acc["variants"], breaks=acc["breaks"], rug_rate=rug_hist[-1],
-                        price=amm.price, burned=burned, lister_sales=lister_sales, inv_cost=inv_cost,
-                        inv_income=inv_income, inv_lost=inv_lost, inv_mark=mark))
+        out.append(dict(month=t, agents=A + F, calls=calls, served=calls * cov_eff * q, purchases=acc["purchases"],
+                        paid=acc["paid"], surge=acc["surge"], coverage=cov_eff, listed_share=D, sites=sites,
+                        routes=routes, contributors=C, lister_cash=acc["lister_cash"], holder_cash=acc["holder_cash"],
+                        withheld=acc["withheld"], units_sites=owned_sites,
+                        sold=sold_sites / owned_sites if owned_sites else 0.0, fill=fill, rugs=acc["rugs"],
+                        variants=acc["variants"], rivals=acc["rivals"], breaks=acc["breaks"], rug_rate=rug_hist[-1],
+                        price=amm.price, burned=burned, lister_sales=lister_sales, launch_spent=launch_spent,
+                        inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark))
     return out
 
 
 SCENARIOS = [
-    ("today's model (no units)", {"royalty.mode": "current"}),
-    ("token, no protections", {"royalty.mode": "token", "royalty.protect": "off"}),
-    ("token, protections", {"royalty.mode": "token", "royalty.protect": "on"}),
-    ("token, protections, callers buy 10%", {"royalty.mode": "token", "royalty.protect": "on",
-                                             "royalty.callers_buy": 0.10}),
-    ("token, protections, callers only (no investors)", {"royalty.mode": "token", "royalty.protect": "on",
-                                                         "royalty.callers_buy": 0.10, "royalty.investor_usd_month": 0.0}),
-    ("token, no protections, no buyers", {"royalty.mode": "token", "royalty.protect": "off",
-                                          "royalty.investor_usd_month": 0.0}),
+    ("today's model", {"royalty.mode": "current"}),
+    ("route token, protections", {"royalty.mode": "token", "royalty.protect": "on"}),
+    ("route token, as built (no protections)", {"royalty.mode": "token", "royalty.protect": "off"}),
+    ("route coins, 30M depth (as decided)", {"royalty.mode": "coin", "royalty.protect": "off",
+                                             "royalty.coin_depth_unb": 30e6}),
+    ("route coins, 1M depth", {"royalty.mode": "coin", "royalty.protect": "off", "royalty.coin_depth_unb": 1e6}),
 ]
 
 
@@ -308,14 +464,17 @@ def summary(path, at=(23, 59)):
             o[m] = {key: path[m][key] for key in ("coverage", "sites", "agents", "calls", "purchases", "paid",
                                                   "contributors", "sold", "fill", "rug_rate", "price")}
     last = path[-1]
-    o["lister_cash"] = sum(p["lister_cash"] for p in path)
+    o["lister_cash"] = sum(p["lister_cash"] for p in path) - last["launch_spent"]
     o["lister_sales"] = last["lister_sales"]
     o["paid"] = sum(p["paid"] for p in path)
     o["purchases"] = sum(p["purchases"] for p in path)
     o["calls"] = sum(p["calls"] for p in path)
+    o["served"] = sum(p["served"] for p in path)
     o["rugs"] = sum(p["rugs"] + p["variants"] for p in path)
+    o["rivals"] = sum(p["rivals"] for p in path)
     o["breaks"] = sum(p["breaks"] for p in path)
-    o["inv_cost"], o["inv_income"], o["inv_lost"], o["inv_mark"] = (last["inv_cost"], last["inv_income"],
-                                                                    last["inv_lost"], last["inv_mark"])
-    o["inv_return"] = ((last["inv_income"] + last["inv_mark"]) / last["inv_cost"] - 1) if last["inv_cost"] > 0 else None
+    o["inv_cost"], o["inv_income"], o["inv_lost"], o["inv_mark"], o["inv_back"] = (
+        last["inv_cost"], last["inv_income"], last["inv_lost"], last["inv_mark"], last["inv_back"])
+    o["inv_return"] = ((last["inv_income"] + last["inv_mark"] + last["inv_back"]) / last["inv_cost"] - 1
+                       if last["inv_cost"] > 0 else None)
     return o
