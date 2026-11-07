@@ -34,6 +34,9 @@ RUNS = {
     "stake, junk, no escrow": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.junk_share": 0.3,
                                "royalty.repair_slice": 0.5},
     "stake, no repair": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on"},
+    "stake, servers bond 1.5 months": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                                       "royalty.repair_slice": 0.5, "royalty.fraud": "own",
+                                       "royalty.server_bond_months": 1.5},
 }
 
 
@@ -188,6 +191,19 @@ class Royalty(unittest.TestCase):
         self.assertGreater(esc["junk_sites"], 0.0)
         self.assertGreater(esc["repair_usd"], 0.0)
         self.assertEqual(self.paths["stake, no repair"][-1]["repair_usd"], 0.0)
+
+    def test_server_bonds(self):
+        """V31: with no server rule servers buy nothing; with it they buy UNB, it counts in security, and a route's
+        bond never falls short of the rule by more than a month's price drift."""
+        for p in self.paths["stake, junk, escrow"]:
+            self.assertEqual(p["srv_cost"], 0.0)
+            self.assertEqual(p["server_bond_usd"], 0.0)
+        p = self.paths["stake, servers bond 1.5 months"]
+        self.assertGreater(p[-1]["srv_cost"], 0.0)
+        self.assertGreater(p[-1]["server_bond_usd"], 0.0)
+        late = [x for x in p[12:] if x["paid"] > 0]
+        sec = [(x["lister_bond_usd"] + x["holder_bond_usd"] + x["server_bond_usd"]) / x["paid"] for x in late]
+        self.assertGreater(min(sec), 0.5)
 
 if __name__ == "__main__":
     unittest.main()

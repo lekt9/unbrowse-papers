@@ -526,6 +526,11 @@ T30 = 120
 _CACHE30 = {}
 
 
+def _sec(x):
+    """A cheater's own bond (builders', holders' and servers') over a month of fees."""
+    return (x["lister_bond_usd"] + x["holder_bond_usd"] + x.get("server_bond_usd", 0.0)) / x["paid"] if x["paid"] > 0 else 0.0
+
+
 def _eval30(P):
     key = id(P)
     if key in _CACHE30:
@@ -538,7 +543,7 @@ def _eval30(P):
             path = R.run(P.with_(d).with_(o), months=T30)
             s = R.summary(path, at=(23, 59, T30 - 1))
             last = path[-1]
-            s["sec_end"] = (last["lister_bond_usd"] + last["holder_bond_usd"]) / last["paid"] if last["paid"] > 0 else 0.0
+            s["sec_end"] = _sec(last)
             s["junk_usd"], s["repair_usd"] = last["junk_usd"], last["repair_usd"]
             res[label].append(s)
     _CACHE30[key] = res
@@ -635,3 +640,139 @@ def v30(P):
         verdict=(f"plan {pct(p['c60'], 1)} at month 60 (today + bounties {pct(tb['c60'], 1)}), {pct(p['c120'], 1)} at "
                  f"month 120 ({pct(tb['c120'], 1)}); builders {p['build']:.2f}x; security {p['sec_end']:.1f} at month 120"),
         metric=p["c120"] - tb["c120"], table=tab + "\n\n**Attacks on the plan, priced**\n\n" + attacks)
+
+
+# ---- V31: servers bond their own UNB unless a bounty does, and early bounties are generous. Lewis, 7 Nov 2026: "yeah
+# they have to pay their own unless theres a bounty. we'll be generous with early bounties"
+SB = lambda m, **kw: dict(PLAN, **{"royalty.server_bond_months": m}, **kw)
+SERVER_RUNS = [
+    ("today's model", STAKE_RUNS[0][1]),
+    ("today + bounties", STAKE_RUNS[1][1]),
+    ("route token improved, callers buy 10%", STAKE_RUNS[2][1]),
+    ("stake routes (V30)", PLAN),
+    ("plan, servers bond 1 month of fees", SB(1.0)),
+    ("plan, servers bond 1.5 months", SB(1.5)),
+    ("plan, servers bond 3 months", SB(3.0)),
+    ("plan, 1.5 months, early bounties 3x the size", SB(1.5, **{"royalty.early_bounty_markup": 3.0})),
+    ("plan, 1.5 months, early bounties posted 3x as fast", SB(1.5, **{"royalty.early_bounty_pace": 0.15})),
+    ("plan, 1.5 months, early bounties 3x size and pace", SB(1.5, **{"royalty.early_bounty_markup": 3.0,
+                                                                     "royalty.early_bounty_pace": 0.15})),
+]
+_CACHE31 = {}
+
+
+def _eval31(P):
+    key = id(P)
+    if key in _CACHE31:
+        return _CACHE31[key]
+    rng = random.Random(20261107)
+    ds = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]
+    res = {label: [] for label, _ in SERVER_RUNS}
+    for d in ds:
+        for label, o in SERVER_RUNS:
+            path = R.run(P.with_(d).with_(o), months=T30)
+            s = R.summary(path, at=(23, 59, T30 - 1))
+            last = path[-1]
+            sec = [_sec(x) for x in path]
+            s["sec"] = {t: sec[t] for t in (11, 23, 59, T30 - 1)}
+            s["sec_min"] = min(sec[11:])
+            s["sec_from"] = next((i + 1 for i in range(len(sec)) if all(v >= 1.5 for v in sec[i:])), T30 + 1)
+            s["srv_cost"] = last["srv_cost"]
+            s["srv_fees"] = last["led_servers"] / last["srv_cost"] if last["srv_cost"] else None
+            s["srv_income"] = last["srv_income"] / last["srv_cost"] if last["srv_cost"] else None
+            s["srv_ret"] = ((last["srv_income"] + last["srv_back"] + last["srv_bond_exit"]) / last["srv_cost"] - 1
+                            if last["srv_cost"] else None)
+            s["empty"] = next((i + 1 for i, x in enumerate(path) if x["budget_left"] < 0.01 * x["bounty_spent"]),
+                              T30 + 1)
+            res[label].append(s)
+    _CACHE31[key] = res
+    return res
+
+
+def _p10(xs):
+    xs = sorted(x for x in xs if x is not None)
+    return xs[len(xs) // 10] if xs else float("nan")
+
+
+def _rows31(res):
+    base = res[SERVER_RUNS[0][0]]
+    out = {}
+    for label, _ in SERVER_RUNS:
+        r = res[label]
+        out[label] = dict(
+            c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
+            c120=_med([s[T30 - 1]["coverage"] for s in r]),
+            build=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            builders=_med([s[T30 - 1]["contributors"] for s in r]),
+            **{f"sec{t + 1}": _med([s["sec"][t] for s in r]) for t in (11, 23, 59, T30 - 1)},
+            sec_min10=_p10([s["sec_min"] for s in r]), sec_from=_med([s["sec_from"] for s in r]),
+            srv_cost=_med([s["srv_cost"] for s in r]),
+            srv_income=_med([s["srv_income"] for s in r]) if r[0]["srv_income"] is not None else None,
+            srv_fees=_med([s["srv_fees"] for s in r]) if r[0]["srv_fees"] is not None else None,
+            srv_ret=_med([s["srv_ret"] for s in r]) if r[0]["srv_ret"] is not None else None,
+            empty=_med([s["empty"] for s in r]), px120=_med([s[T30 - 1]["price"] for s in r]))
+    return out
+
+
+def _margin31(P):
+    t = _rows31(_eval31(P))
+    return t["plan, servers bond 1.5 months"]["sec120"] - 1.5
+
+
+@question("V31", "economy", "Stake routes with servers' own bonds and generous early bounties",
+          "Under the stake-routes plan (V30), if payers' clients send calls only to servers whose own bond covers N "
+          "months of the fees they serve (a bounty's builder part counts toward it; servers buy the rest), and Unbrowse "
+          "is generous with early bounties, does security hold 1.5 late, and what does it cost coverage, builders and "
+          "the servers?",
+          KEYS + ["royalty.junk_share", "royalty.escrow_payers", "royalty.repair_slice", "royalty.stake_bounty_markup",
+                  "royalty.server_bond_months", "royalty.early_bounty_markup", "royalty.early_bounty_pace",
+                  "royalty.early_bounty_months"],
+          "security at month 120 with servers bonding 1.5 months of fees, less 1.5 (traction takes off, median of draws)",
+          ">= 0", margin=_margin31, slow=True,
+          source=SRC + "; notes/stake-routes-plan-2026-11-07.md; Lewis, 7 Nov 2026: 'yeah they have to pay their own "
+                       "unless theres a bounty. we'll be generous with early bounties'",
+          assumptions=["V30's draws, plan and own-bond fraud; security counts builders', holders' and servers' own bonds "
+                       "over a month of fees",
+                       "servers top a route's bond up to N months of its fees each month at the six-month average price, "
+                       "buying the UNB; a bountied builder's bond counts first, and a bounty's poster part does not count; "
+                       "servers' bond earns the route pool pro rata like any stake, is forfeited on proven fraud and is "
+                       "sold when its route dies",
+                       "early bounties: the markup over the build cost, or the share of the 8% posted a month, starts at "
+                       "the early value and falls straight to the usual one (1.5x, 5%) by royalty.early_bounty_months",
+                       "the 8% budget and every token number are unchanged"])
+def v31(P):
+    t = _rows31(_eval31(P))
+    money = lambda v: f"${v:,.3f}" if v < 1 else f"${v:,.2f}"
+    tab = table(
+        ["economy", "covered, month 24 / 60 / 120", "builders' 10-year take vs today", "builders, month 120",
+         "security, month 12 / 24 / 60 / 120", "worst month from 12 (10th pct)", "holds 1.5 from month",
+         "servers' UNB bought", "serving fees over it", "pool income over it", "servers' 10-year return", "8% posted by month",
+         "UNB, month 120"],
+        [[label, f"{pct(x['c24'], 1)} / {pct(x['c60'], 1)} / {pct(x['c120'], 1)}", f"{x['build']:.2f}x",
+          f"{x['builders']:,.0f}", f"{x['sec12']:.1f} / {x['sec24']:.1f} / {x['sec60']:.1f} / {x['sec120']:.1f}",
+          f"{x['sec_min10']:.1f}", "never" if x["sec_from"] > T30 else f"{x['sec_from']:.0f}",
+          "none" if not x["srv_cost"] else f"${x['srv_cost'] / 1e6:,.0f}M",
+          "" if x["srv_fees"] is None else pct(x["srv_fees"], 0),
+          "" if x["srv_income"] is None else pct(x["srv_income"], 0),
+          "" if x["srv_ret"] is None else pct(x["srv_ret"], 0),
+          "never" if x["empty"] > T30 else f"{x['empty']:.0f}", money(x["px120"])] for label, x in t.items()])
+    p, s1, s15, s3 = (t[k] for k in ("stake routes (V30)", "plan, servers bond 1 month of fees",
+                                     "plan, servers bond 1.5 months", "plan, servers bond 3 months"))
+    tb = t["today + bounties"]
+    es, ep = t["plan, 1.5 months, early bounties 3x the size"], t["plan, 1.5 months, early bounties posted 3x as fast"]
+    return Result(
+        answer=(f"Servers' own bonds fix the plan's late security. Bonding 1.5 months of fees holds security at "
+                f"{s15['sec120']:.1f} at month 120 against {p['sec120']:.1f} without the rule and {tb['sec120']:.1f} for "
+                f"today's design with bounties, and above 1.5 from month {s15['sec_from']:.0f}; 1 month gives "
+                f"{s1['sec120']:.1f}, 3 months {s3['sec120']:.1f}. Servers buy ${s15['srv_cost'] / 1e6:,.0f}M of UNB over "
+                f"ten years. Serving fees pay them {pct(s15['srv_fees'], 0)} of that over the years (5% of fees on a bond of "
+                f"1.5 months of fees is 40% a year), the pool {pct(s15['srv_income'], 0)}, and the bond itself returns "
+                f"{pct(s15['srv_ret'], 0)} with UNB's rise. It costs little: coverage at month 120 is {pct(s15['c120'], 1)} against "
+                f"{pct(p['c120'], 1)}, and builders take {s15['build']:.2f}x today's against {p['build']:.2f}x, because "
+                f"servers' stake shares the pool with builders'. Generous early bounties don't add coverage: 3x the size "
+                f"pays builders more per site, so the 8% builds fewer sites ({pct(es['c60'], 1)} at month 60 against "
+                f"{pct(s15['c60'], 1)}) and builders take {es['build']:.2f}x, no more in total; posting the 8% three times as fast spends it while UNB is cheapest "
+                f"and buys fewer builds ({pct(ep['c60'], 1)} at month 60)."),
+        verdict=(f"servers bonding 1.5 months: security {s15['sec120']:.1f} at month 120 (plan without it "
+                 f"{p['sec120']:.1f}), coverage {pct(s15['c120'], 1)} ({pct(p['c120'], 1)}); early bounties add nothing"),
+        metric=s15["sec120"] - 1.5, table=tab)

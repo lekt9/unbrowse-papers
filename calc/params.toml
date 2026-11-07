@@ -445,6 +445,10 @@ escrow_payers  = { v = 25, cls = "MODEL", src = "V30: distinct paying identities
 repair_slice   = { v = 0.0, cls = "MODEL", src = "V30 (proposed 7 Nov 2026): share of each route's pool income set aside as its own repair fund, posted as bounties; 0 = none" }
 builder_weight = { v = 1.0, cls = "MODEL", src = "V30: weight a builder's bonded stake carries in its route's pool against verifiers' (spec §94 proposes 4x for early stakes, waiting on steefpls); 1 = none" }
 stake_bounty_markup = { v = 1.5, cls = "MODEL", src = "V30, stake mode: what a bounty pays the builder over system.bounty_cost_usd, after the bond discount (1.5 bought the most coverage in the 7 Nov run; 3 fewer sites)" }
+server_bond_months = { v = 0, cls = "MODEL", src = "V31: payers' clients send calls only to servers whose own bond (a bounty's builder part counts) covers this many months of the fees they serve; servers buy the shortfall. 0 = no rule (V30). Lewis, 7 Nov 2026: servers pay their own bond unless there's a bounty" }
+early_bounty_markup = { v = 0, cls = "MODEL", src = "V31: a bounty's markup at month 0, falling straight to royalty.stake_bounty_markup by royalty.early_bounty_months. 0 = off. Lewis, 7 Nov 2026: \"we'll be generous with early bounties\"" }
+early_bounty_months = { v = 24, cls = "MODEL", src = "V31: months over which an early bounty's markup falls to royalty.stake_bounty_markup" }
+early_bounty_pace = { v = 0, cls = "MODEL", src = "V31: share of the bounty budget left posted a month at month 0, falling straight to royalty.bounty_pace by royalty.early_bounty_months. 0 = off" }
 sell_cap       = { v = 1.0, cls = "MODEL", src = "the most of its units a lister may sell (proposed 6 Nov 2026 for the token: 0.5); 1 = no limit, as core PR #255" }
 sell_vest_months = { v = 0, cls = "MODEL", src = "months over which a lister's units for sale are released (proposed: 12); 0 = all at once" }
 units_min_buys = { v = 0, cls = "MODEL", src = "paid first fetches a site's entry must have before its units mint (proposed: 100, so units aren't sold on routes with no income); 0 = at the credit's finality, as core PR #255" }

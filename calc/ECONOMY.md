@@ -578,7 +578,7 @@ Ten years, 200 take-off draws, own-bond fraud (D3) everywhere, medians:
 
 The attack table is in V30 and in the plan.
 
-Not yet modelled: pledge matching, servers bonding to win calls, and stake leaving a breaking route ahead of its repair.
+Not yet modelled: pledge matching, and stake leaving a breaking route ahead of its repair. Servers' bonds are V31 (§17).
 
 Also tested on 7 Nov and not adopted:
 
@@ -587,3 +587,42 @@ Also tested on 7 Nov and not adopted:
   doesn't change which sites are worth building.
 - **Callers buying units as the only investors** (`royalty.callers_buy`, with `investor_usd_month` at 0) beat outside
   investors from 10% up: 57.0% covered at month 60, security from month 24. That is the route token row above.
+
+## 17. Servers' own bonds and generous early bounties (V31)
+
+Lewis, 7 Nov 2026: "yeah they have to pay their own unless theres a bounty. we'll be generous with early bounties". In
+the model:
+
+- **Servers bond their own UNB** (`royalty.server_bond_months`). Payers' clients send a route's calls only to servers
+  whose own bond covers N months of the fees they serve. A bountied builder's bond counts first. Servers buy the rest
+  each month, and their bond earns the route pool like any stake. Proven fraud forfeits it, and it's sold when its route
+  dies. Security now counts it.
+- **Generous early bounties**, two ways. `royalty.early_bounty_markup` makes each bounty bigger. `royalty.early_bounty_pace`
+  posts more of the 8% a month. Each starts at its early value and falls to the usual one (1.5x, 5% a month) by
+  `royalty.early_bounty_months` (24).
+
+Ten years, V30's 200 draws, medians:
+
+| Economy | Covered, month 60 | Month 120 | Builders' take vs today | Security, month 24 / 120 | Holds 1.5 from | Servers' UNB bought |
+|---|---|---|---|---|---|---|
+| Today + bounties | 53.4% | 80.3% | 1.15x | 2.0 / 1.8 | month 26 | none |
+| Stake routes (V30) | 62.0% | 80.2% | 0.58x | 13.5 / 1.1 | never | none |
+| Plan, servers bond 1 month of fees | 62.0% | 80.1% | 0.56x | 19.9 / 1.8 | month 1 | $73M |
+| Plan, servers bond 1.5 months | 62.0% | 80.1% | 0.55x | 21.3 / 2.2 | month 1 | $117M |
+| Plan, servers bond 3 months | 61.8% | 80.0% | 0.52x | 24.5 / 4.2 | month 1 | $272M |
+| 1.5 months, early bounties 3x the size | 61.8% | 80.1% | 0.54x | 24.6 / 2.2 | month 1 | $117M |
+| 1.5 months, early bounties posted 3x as fast | 61.6% | 80.0% | 0.53x | 22.2 / 2.2 | month 1 | $117M |
+
+**Findings:**
+
+- **Servers' bonds fix the plan's late security.** At 1.5 months, security is 2.2 at month 120 against 1.1. In nine
+  draws of ten it never falls below 1.6 after month 12.
+- **Serving pays for the bond.** Servers earn 5% of fees, so a bond of 1.5 months of fees earns 40% a year at the line.
+  The pool adds about 3% a year.
+- **The cost is small.** Coverage moves 0.1 point. Builders take 0.55x against 0.58x, because servers' stake shares the
+  route pool with theirs.
+- **Generous early bounties don't add coverage.** Bigger bounties build fewer sites with the same 8% and don't raise
+  builders' total. Posting faster spends the 8% while UNB is cheapest. Early coverage is limited by builders and
+  demand, not bounty money. To add coverage early, the bounties would need money from outside the 8% (pledges, rule 5
+  of the plan).
+
