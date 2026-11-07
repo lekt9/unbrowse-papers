@@ -111,3 +111,5 @@
 
 *Informative.* The node can't see what a checkout charges, so the limit proposed in spec §103 goes by the amount the agent states.
 
+**R1.37** A node that walks a page for its owner's agent starts the walk's browser with the session it keeps for that site, unless the owner keeps signed-in calls off. A try of a page's own controls runs with no session. What the walk learns names the session and never carries it (R2.2). *(client)* (spec §104)
+
