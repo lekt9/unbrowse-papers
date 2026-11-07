@@ -630,3 +630,32 @@ Ten years, V30's 200 draws, medians:
   demand, not bounty money. To add coverage early, the bounties would need money from outside the 8% (pledges, rule 5
   of the plan).
 
+## 18. The plan as corrected, with pledges (V32)
+
+Lewis, 7 Nov 2026: "okay now simulate again", after the server bonds were withdrawn. V32 runs the plan with anyone
+serving and no bond, and with no bait and switch anywhere (`royalty.cheat_gain_months` 0). Every payer gets the same
+hash-checked bytes (R7.19), so an author can't send good recipes to checkers and bad ones to others. It adds callers'
+pledges (`royalty.crowd_bounty`, now in mode `stake` too) and Unbrowse matching them from the 8% (`royalty.pledge_match`,
+`royalty.pledge_match_only`). Ten years, V30's 200 draws, medians:
+
+| Economy | Covered, month 60 | Month 120 | Builders' take vs today | Pledged | UNB, month 120 |
+|---|---|---|---|---|---|
+| Today + bounties | 55.2% | 81.5% | 1.14x | none | $12.55 |
+| Route token improved, callers buy 10% | 56.5% | 83.9% | 1.20x | none | $13.28 |
+| Stake routes | 63.6% | 82.1% | 0.60x | none | $20.20 |
+| Plan, pledges 5% of what callers pay, matched 1:1 | 63.8% | 82.5% | 0.68x | $67M | $20.85 |
+| Plan, pledges 10%, matched 1:1 | 63.9% | 82.9% | 0.76x | $137M | $21.52 |
+| Plan, pledges 5%, not matched | 63.7% | 82.5% | 0.69x | $67M | $20.88 |
+| Plan, pledges 5%, 8% posted only as matches | 55.6% | 81.5% | 0.43x | $54M | $18.51 |
+| Stake routes with V27's bait and switch (V30) | 62.0% | 80.2% | 0.55x | none | $17.68 |
+
+**Findings:**
+
+- **The plan leads for five years and the token leads at ten.** The plan is 7.1 points ahead of the token at month 60,
+  and the token is 1.8 points ahead at month 120. Builders earn twice as much under the token.
+- **Pledges add a little:** 0.4 points at month 120 for 5% of what callers pay, and builders' take rises to 0.68x.
+- **Matching adds nothing.** The 8% is all posted within ten years either way, so matching moves only its timing.
+  Posting the 8% only as matches leaves 93% of it unspent at month 120.
+- **Bait and switch cost every design 1.2 to 2.2 points** at month 120. R7.19 rules it out, so V26-V31 understate
+  coverage by that much.
+

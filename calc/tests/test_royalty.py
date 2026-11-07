@@ -37,6 +37,8 @@ RUNS = {
     "stake, servers bond 1.5 months": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
                                        "royalty.repair_slice": 0.5, "royalty.fraud": "own",
                                        "royalty.server_bond_months": 1.5},
+    "stake, pledges matched": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                               "royalty.crowd_bounty": 0.05, "royalty.pledge_match": 1.0},
 }
 
 
@@ -191,6 +193,14 @@ class Royalty(unittest.TestCase):
         self.assertGreater(esc["junk_sites"], 0.0)
         self.assertGreater(esc["repair_usd"], 0.0)
         self.assertEqual(self.paths["stake, no repair"][-1]["repair_usd"], 0.0)
+
+    def test_pledges(self):
+        """V32: pledges buy UNB into bounties in stake mode; a match posts from the 8% and never more than it."""
+        p = self.paths["stake, pledges matched"][-1]
+        self.assertGreater(p["crowd_usd"], 0.0)
+        self.assertGreater(p["match_unb"], 0.0)
+        self.assertGreaterEqual(p["budget_left"], -1e-6)
+        self.assertEqual(self.paths["stake, no repair"][-1]["match_unb"], 0.0)
 
     def test_server_bonds(self):
         """V31: with no server rule servers buy nothing; with it they buy UNB, it counts in security, and a route's

@@ -226,6 +226,7 @@ def _run(P, k=K, months=None, anchor=None):
     bshare = k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"]
     bounty_spent = bounty_sites = open_unb = bounty_used = bounty_used_usd = 0.0
     crowd_open = crowd_usd = crowd_sites = 0.0                   # callers' bounty UNB still open, dollars in, sites
+    match_unb = 0.0                                              # V32: the 8% posted as matches to pledges
     junk_usd = junk_sites = repair_usd = 0.0                     # V30: bounty paid for junk builds; the repair slice
     fr = dict(cheats=0.0, bad=0.0, backers_unb=0.0, backers_usd=0.0, grief_usd=0.0, attacker_usd=0.0,
               burned_unb=0.0, kept_usd=0.0, mark_burn_usd=0.0, griefs=0.0)              # V27 totals
@@ -731,18 +732,26 @@ def _run(P, k=K, months=None, anchor=None):
             pace = gr("bounty_pace")
             if early_t > 0 and gr("early_bounty_pace") > pace:     # V31: more of the 8% posted early
                 pace += (gr("early_bounty_pace") - pace) * max(0.0, 1 - t / early_t)
+            if P["royalty.pledge_match_only"] == "on":             # V32: the 8% only matches pledges (plan rule 5)
+                pace = 0.0
             x = min(held_unlocked, pace * (budget - bounty_spent))
             if x > 0:
                 held_unlocked -= x
                 bounty_spent += x
                 open_unb += x
-            if token and crowd > 0 and acc["paid"] > 0:            # callers' nodes put a share of what they pay
+            if (token or stake) and crowd > 0 and acc["paid"] > 0:  # callers' nodes put a share of what they pay
                 usd = crowd * acc["paid"]                          # into bounties on sites they want
                 got = amm.buy(usd)
                 open_unb += got
                 crowd_open += got
                 crowd_usd += usd
                 inv_cost += usd
+                mx = min(held_unlocked, gr("pledge_match") * got, budget - bounty_spent)   # V32: Unbrowse matches
+                if mx > 0:
+                    held_unlocked -= mx
+                    bounty_spent += mx
+                    open_unb += mx
+                    match_unb += mx
         for b in bins:
             share_c = (COIN_LISTER + holders_share) if coin else fe   # what the lister keeps of a contributor share
             if coin_pool:
@@ -948,7 +957,7 @@ def _run(P, k=K, months=None, anchor=None):
                         sold=sold_sites / owned_sites if owned_sites else 0.0, fill=fill, rugs=acc["rugs"],
                         variants=acc["variants"], rivals=acc["rivals"], breaks=acc["breaks"], rug_rate=rug_hist[-1],
                         price=amm.price, burned=burned, lister_sales=lister_sales, launch_spent=launch_spent,
-                        crowd_usd=crowd_usd, crowd_sites=crowd_sites, junk_usd=junk_usd, junk_sites=junk_sites, repair_usd=repair_usd, open_bounty_usd=open_unb * amm.price, budget_left=budget - bounty_spent, crowd_open_usd=crowd_open * amm.price, inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
+                        crowd_usd=crowd_usd, crowd_sites=crowd_sites, junk_usd=junk_usd, junk_sites=junk_sites, repair_usd=repair_usd, match_unb=match_unb, open_bounty_usd=open_unb * amm.price, budget_left=budget - bounty_spent, crowd_open_usd=crowd_open * amm.price, inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
                         bond_l=bond_l, bond_h=bond_h, lister_bond_usd=bond_l * amm.price,
                         holder_bond_usd=bond_h * amm.price, server_bond_usd=bond_s * amm.price, srv_cost=srv_cost,
                         srv_income=srv_income, srv_back=srv_back, srv_bond_exit=exit_usd(bond_s), lister_coins_usd=lister_coins, ver_income=ver_income,

@@ -778,3 +778,114 @@ def v31(P):
         verdict=(f"servers bonding 1.5 months: security {s15['sec120']:.1f} at month 120 (plan without it "
                  f"{p['sec120']:.1f}), coverage {pct(s15['c120'], 1)} ({pct(p['c120'], 1)}); early bounties add nothing"),
         metric=s15["sec120"] - 1.5, table=tab)
+
+
+# ---- V32: the plan as corrected (anyone serves, no bond), with callers' pledges and Unbrowse's matching (rule 5), and
+# fraud as the spec allows it: bodies are hash-checked (R2.4, R7.19), so an author can't send good recipes to checkers
+# and bad ones to others (royalty.cheat_gain_months 0). Lewis, 7 Nov 2026: "okay now simulate again".
+G0 = {"royalty.cheat_gain_months": 0}
+PL = lambda c, m=1.0, **kw: dict(PLAN, **G0, **{"royalty.crowd_bounty": c, "royalty.pledge_match": m}, **kw)
+PLAN_RUNS = [
+    ("today's model", dict(STAKE_RUNS[0][1], **G0)),
+    ("today + bounties", dict(STAKE_RUNS[1][1], **G0)),
+    ("route token improved, callers buy 10%", dict(STAKE_RUNS[2][1], **G0)),
+    ("stake routes", dict(PLAN, **G0)),
+    ("plan, callers pledge 2% of what they pay, matched 1:1", PL(0.02)),
+    ("plan, pledges 5%, matched 1:1", PL(0.05)),
+    ("plan, pledges 10%, matched 1:1", PL(0.10)),
+    ("plan, pledges 5%, not matched", PL(0.05, 0.0)),
+    ("plan, pledges 5%, matched 3:1", PL(0.05, 3.0)),
+    ("plan, pledges 5%, 8% posted only as matches", PL(0.05, **{"royalty.pledge_match_only": "on"})),
+    ("stake routes, with V27's bait and switch", PLAN),
+]
+_CACHE32 = {}
+
+
+def _eval32(P):
+    key = id(P)
+    if key in _CACHE32:
+        return _CACHE32[key]
+    rng = random.Random(20261107)
+    ds = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]
+    res = {label: [] for label, _ in PLAN_RUNS}
+    for d in ds:
+        for label, o in PLAN_RUNS:
+            path = R.run(P.with_(d).with_(o), months=T30)
+            s = R.summary(path, at=(23, 59, T30 - 1))
+            last = path[-1]
+            s["pledged"], s["matched"] = last["crowd_usd"], last["match_unb"] * last["price"]
+            s["left"] = last["budget_left"] / max(last["budget_left"] + last["bounty_spent"], 1e-9)
+            res[label].append(s)
+    _CACHE32[key] = res
+    return res
+
+
+def _rows32(res):
+    base = res[PLAN_RUNS[0][0]]
+    out = {}
+    for label, _ in PLAN_RUNS:
+        r = res[label]
+        out[label] = dict(
+            c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
+            c120=_med([s[T30 - 1]["coverage"] for s in r]),
+            build=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            builders=_med([s[T30 - 1]["contributors"] for s in r]),
+            pledged=_med([s["pledged"] for s in r]), matched=_med([s["matched"] for s in r]),
+            left=_med([s["left"] for s in r]), px120=_med([s[T30 - 1]["price"] for s in r]))
+    return out
+
+
+def _margin32(P):
+    t = _rows32(_eval32(P))
+    return t["plan, pledges 5%, matched 1:1"]["c120"] - t["plan, pledges 5%, not matched"]["c120"]
+
+
+@question("V32", "economy", "The stake-routes plan as corrected, with pledges and matching",
+          "With anyone serving and no server bond, recipes hash-checked so an author can't bait and switch, and callers "
+          "pledging a share of what they pay into bounties that Unbrowse's 8% matches (plan rule 5), how does the plan "
+          "compare with today's design and the route token over ten years, and does matching add coverage?",
+          KEYS + ["royalty.junk_share", "royalty.escrow_payers", "royalty.repair_slice", "royalty.stake_bounty_markup",
+                  "royalty.crowd_bounty", "royalty.pledge_match", "royalty.pledge_match_only",
+                  "royalty.cheat_gain_months"],
+          "calls covered at month 120, pledges of 5% matched 1:1 less the same pledges unmatched (traction takes off, "
+          "median of draws)",
+          ">= 0", margin=_margin32, slow=True,
+          source=SRC + "; notes/stake-routes-plan-2026-11-07.md; Lewis, 7 Nov 2026: 'okay now simulate again'",
+          assumptions=["V30's draws and plan (escrow, repair 50%), own-bond fraud, no server bond (R7.19: a server "
+                       "can't change what it serves)",
+                       "no bait and switch (royalty.cheat_gain_months 0) in every row but the last: every payer gets the "
+                       "same hash-checked bytes, so an author can't serve good bodies to checkers and bad ones to others",
+                       "pledges: callers' nodes put a share of what they pay into open bounties (royalty.crowd_bounty), "
+                       "buying UNB; the builder's part is paid out as any bounty's, and the rest stays staked on the "
+                       "route in the pledgers' name; Unbrowse posts royalty.pledge_match UNB from its 8% per UNB pledged "
+                       "while the 8% lasts, on top of its 5% a month unless the 8% is posted only as matches",
+                       "the 8% budget and every token number are unchanged"])
+def v32(P):
+    t = _rows32(_eval32(P))
+    money = lambda v: f"${v:,.3f}" if v < 1 else f"${v:,.2f}"
+    tab = table(
+        ["economy", "covered, month 24", "month 60", "month 120", "builders' 10-year take vs today",
+         "builders, month 120", "pledged", "matched from the 8%", "8% unspent at month 120", "UNB, month 120"],
+        [[label, pct(x["c24"], 1), pct(x["c60"], 1), pct(x["c120"], 1), f"{x['build']:.2f}x", f"{x['builders']:,.0f}",
+          f"${x['pledged'] / 1e6:,.0f}M" if x["pledged"] else "none",
+          f"${x['matched'] / 1e6:,.0f}M" if x["matched"] else "none", pct(x["left"], 0), money(x["px120"])]
+         for label, x in t.items()])
+    tb, tk, p = t["today + bounties"], t["route token improved, callers buy 10%"], t["stake routes"]
+    p5, p10, nm, mo = (t[k] for k in ("plan, pledges 5%, matched 1:1", "plan, pledges 10%, matched 1:1",
+                                      "plan, pledges 5%, not matched", "plan, pledges 5%, 8% posted only as matches"))
+    bs = t["stake routes, with V27's bait and switch"]
+    return Result(
+        answer=(f"With no bait and switch, the plan covers {pct(p['c60'], 1)} of calls at month 60 against "
+                f"{pct(tb['c60'], 1)} for today's design with bounties and {pct(tk['c60'], 1)} for the route token, and "
+                f"{pct(p['c120'], 1)} at month 120 against {pct(tb['c120'], 1)} and {pct(tk['c120'], 1)}. Builders take "
+                f"{p['build']:.2f}x today's. Callers pledging 5% of what they pay put in ${p5['pledged'] / 1e6:,.0f}M "
+                f"and lift month 120 to {pct(p5['c120'], 1)} and builders to {p5['build']:.2f}x; 10% gives "
+                f"{pct(p10['c120'], 1)} and {p10['build']:.2f}x. Matching adds nothing: the same pledges unmatched cover "
+                f"{pct(nm['c120'], 1)}, because the 8% is all posted within ten years either way and matching only "
+                f"moves when. Posting the 8% only as matches leaves {pct(mo['left'], 0)} of it unspent and covers "
+                f"{pct(mo['c60'], 1)} at month 60. V27's bait and switch, which R7.19 rules out, cost the plan "
+                f"{(p['c120'] - bs['c120']) * 100:.1f} points at month 120."),
+        verdict=(f"plan {pct(p['c60'], 1)} at month 60, {pct(p['c120'], 1)} at month 120 (today + bounties "
+                 f"{pct(tb['c120'], 1)}, token {pct(tk['c120'], 1)}); pledges of 5% {pct(p5['c120'], 1)}; matching "
+                 f"{(p5['c120'] - nm['c120']) * 100:+.1f} points"),
+        metric=p5["c120"] - nm["c120"], table=tab)

@@ -1,7 +1,8 @@
 <!--
 PROPOSAL for Lewis, 7 Nov 2026. NOT DECIDED. It would reverse the credit (R2.18, R6.25) and the route token (spec §96,
 papers PR #95), so once Lewis is for it, it goes to steefpls once, in the PR description. Modelled as V30
-(calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17). Numbers in
+(calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17, withdrawn),
+the plan as corrected with pledges as V32 (§18). Numbers in
 brackets are proposals.
 -->
 
@@ -39,8 +40,9 @@ route works.
 4. **Each route funds its own repairs.** [50%] of a route's pool income buys UNB into open bounties for uncovered hard
    sites, highest demand first, its own route included once it breaks. This is the bounties' lasting source once
    Unbrowse's 8% runs down. *(contract)*
-5. **Demand is money pledged.** Anyone can add to a site's bounty. Unbrowse's 8% matches pledges [1:1, capped] and
-   picks no targets itself. *(contract; not modelled yet)*
+5. **Demand is money pledged.** Anyone can add to a site's bounty, and the part not paid to the builder stays staked on
+   the route in their name. Unbrowse's 8% keeps being posted at its own pace and doesn't match pledges: in V32, matching
+   only changed when the 8% was spent and added no coverage. *(contract)*
 6. **A route's price is its own use.** Every route shows four numbers, all from sums the contract already keeps:
    - **demand:** fees paid per epoch;
    - **yield:** pool income per staked UNB;
@@ -68,30 +70,40 @@ Under 6 and 7, a client that ignores the numbers picks worse routes and pays mor
 **Mixed versions.** Settlement is immutable (core #94). The plan ships as a new deployment that peers move to by choice.
 On the current deployment, the entry share keeps paying the credited contributor.
 
-## What the model says (V30)
+## What the model says (V32, as corrected)
 
-Ten years, 200 draws in which traction takes off, own-bond fraud everywhere, and a junk share of bountied builds drawn
-from 0-30%. Medians:
+Ten years, 200 draws in which traction takes off, own-bond fraud everywhere, a junk share of bountied builds drawn from
+0-30%, anyone serving with no bond, and no bait and switch: every payer gets the same hash-checked bytes (R7.19), so an
+author can't send good recipes to checkers and bad ones to everyone else. Medians:
 
-| | Covered, month 60 | Month 120 | Builders' take vs today | Verifiers' stake | Security, month 120 | UNB, month 120 |
+| | Covered, month 24 | Month 60 | Month 120 | Builders' take vs today | Builders, month 120 | UNB, month 120 |
 |---|---|---|---|---|---|---|
-| Today + bounties | 53.4% | 80.3% | 1.15x | $169M | 1.8 | $11.77 |
-| Route token, callers buy 10% | 54.5% | 81.7% | 1.25x | $173M | 1.8 | $12.66 |
-| **The plan** (escrow, repair 50%) | **62.0%** | **80.2%** | 0.58x | $243M | 1.1 | $17.68 |
-| Plan, repair 10% | 62.8% | 76.6% | 0.41x | $355M | 0.3 | $25.73 |
-| Plan, no escrow | 61.4% | 79.6% | 0.48x | $241M | 0.9 | $17.65 |
+| Today + bounties | 37.8% | 55.2% | 81.5% | 1.14x | 68,400 | $12.55 |
+| Route token, callers buy 10% | 38.5% | 56.5% | **83.9%** | **1.20x** | 73,350 | $13.28 |
+| **The plan** (escrow, repair 50%) | **43.4%** | **63.6%** | 82.1% | 0.60x | 50,987 | $20.20 |
+| Plan, callers pledge 5% of what they pay | 43.5% | 63.8% | 82.5% | 0.68x | 54,608 | $20.85 |
+| Plan, callers pledge 10% | 43.5% | 63.9% | 82.9% | 0.76x | 57,931 | $21.52 |
+| Plan, 8% posted only as matches to pledges | 37.8% | 55.6% | 81.5% | 0.43x | 40,135 | $18.51 |
 
-- **It covers much more, sooner:** +8.6 points at month 60. All route income goes to stake, so UNB rises and Unbrowse's
-  8% pays for more builds.
-- **By year ten it's level, and only because of the repair slice.** With 10%, the plan falls 3.7 points behind today's
-  design with bounties. With none, it falls 6.6 points behind.
-- **Builders earn about half of what they do today.** The credit paid for every route, including the easy ones agents
-  learn for free. The plan pays only for builds and repairs, so about 48k builders remain against 66k.
-- **The security number is high early and thin late:** 1.1 at month 120 against 1.8. It's the author's own bond over a
-  month of fees. With no credit, an author has little to gain by signing two versions of a recipe, so the number
-  overstates the risk. Leaked credentials are still the author's fraud, and the client's detector (§73.7) catches them
-  before publishing.
-- **Escrow stops $15.7M going to junk builds** and adds builds.
+- **The plan covers much more, sooner:** 8.4 points ahead of today's design at month 60, and 7.1 ahead of the token.
+  All route income goes to stake, so UNB rises and Unbrowse's 8% pays for more builds.
+- **By year ten the token is ahead,** 83.9% against 82.1%. The plan is 0.6 points ahead of today's design.
+- **Builders earn 0.60x of today's.** The credit paid for every route, including the easy ones agents learn for free.
+  The plan pays only for builds and repairs, so about 51k builders remain against 68k.
+- **Pledges help a little.** Callers pledging 5% of what they pay put in $67M over ten years. That adds 0.4 points at
+  month 120 and lifts builders to 0.68x.
+- **Matching pledges from the 8% adds nothing.** The same pledges unmatched cover the same 82.5%. The 8% is all
+  posted within ten years either way, so matching changes only when it's posted. Posting the 8% only as matches is
+  worse: 93% of it is still unspent at month 120, and coverage at month 60 falls to 55.6%.
+- **The repair slice is what keeps the plan level late** (V30): with 10% instead of 50%, it falls 3.7 points behind
+  today's design by year ten.
+- **Escrow stops $15.7M going to junk builds** (V30).
+- **Bait and switch was a model artefact.** V30 assumed an author could gain about 6 months of fees by sending different
+  recipes to checkers and to payers. R7.19 rules that out, and dropping it adds 1.9 points to the plan at month 120 (1.2
+  to today's design, 2.2 to the token).
+- **The security number** (the author's own bond over a month of fees) was 1.1 at month 120 in V30. Without credit or
+  bait and switch, an author has little to gain by signing two versions of a recipe. The client's detector (§73.7)
+  catches leaked credentials before a recipe is listed.
 
 ### Servers' own bonds: tested and withdrawn (V31)
 
@@ -101,8 +113,8 @@ with. Lewis, 7 Nov 2026: "why do they need to bond to serve? they can just copy 
 network". The run stays in the model (`royalty.server_bond_months`, default 0) only as a record.
 
 The same run tested generous early bounties. Within the 8%, they don't add coverage: bigger bounties build fewer
-sites, and posting faster spends UNB while it's cheapest. Early coverage is limited by builders and demand, so early
-generosity helps only with money from outside the 8%, such as matched pledges (rule 5).
+sites, and posting faster spends UNB while it's cheapest. Early coverage is limited by builders and demand. Money from
+outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 
 ## Attacks, priced
 
@@ -121,9 +133,10 @@ generosity helps only with money from outside the 8%, such as matched pledges (r
 
 - **The repair slice is a token number** (the fee split), so its size is Lewis's call. 50% is what kept coverage level at
   year ten.
-- **Not modelled yet:** pledge matching (rule 5) and fake pledges, and stakers who leave a breaking route ahead of a
-  repair. Pledges are the one way left to make early bounties add coverage.
-- **Builders' pay.** If 0.58x is too low to keep builders, raise the bounty markup (`royalty.stake_bounty_markup`, 1.5)
+- **Not modelled yet:** fake pledges, and stakers who leave a breaking route ahead of a repair.
+- **The token still wins at year ten** (83.9% against 82.1%) and pays builders twice as much. The plan wins the first
+  five years. Which matters more is Lewis's call.
+- **Builders' pay.** If 0.60x is too low to keep builders, raise the bounty markup (`royalty.stake_bounty_markup`, 1.5)
   rather than bring back the credit.
 - **Counsel:** stake that earns route income still needs the securities question answered, though the plan has no
   units.
