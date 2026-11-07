@@ -1,5 +1,5 @@
 <!--
-PROPOSAL for Lewis, 7 Nov 2026. NOT DECIDED. It would reverse the credit (R2.18, R6.25) and the route token (spec §96,
+Lewis chose this design on 7 Nov 2026 (core PR #497, docs/STAKE-ROUTES.md); it waits on steefpls. It would reverse the credit (R2.18, R6.25) and the route token (spec §96,
 papers PR #95), so once Lewis is for it, it goes to steefpls once, in the PR description. Modelled as V30
 (calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17, withdrawn),
 the plan as corrected with pledges as V32 (§18), bounties posted on a miss and listers' default stake as V33 (§19),
@@ -36,8 +36,14 @@ route works.
    identities have paid for the route (the contract counts them from claimed lines). If a build dies before that, its
    bounty stays open for the next builder. *(contract)*
 3. **Builders earn as their routes' first stakers.** The builder's part stays bonded on the route it built, and that
-   bond earns the route pool like any stake. If §94's early weight is adopted, it applies here. A builder keeps earning
-   while the route is used and passes, and can leave by unstaking. *(contract)*
+   bond earns the route pool like any stake. A builder keeps earning while the route is used and passes, and can leave
+   by unstaking. *(contract)*
+
+   **Stake is cheaper the earlier it comes on a route.** Every stake, bought or earned, weighs more the less the route
+   has been used when it's staked, and the weight is fixed then ([spec §94: up to 4x, halving every 500 USDC of the
+   route's paid use]; today only earned stake has one, §93). Lewis, 7 Nov 2026: "it should be when its earlier its
+   chepaer for just htat route so people are incentivised to buy earlier". Stake counts only once its owner has checked
+   the route (§73), so spreading stake over new routes to collect weight costs a paid fetch on each. *(contract)*
 
    By default a lister's node also buys UNB with [1%] of its balance and stakes it on each route it lists, so every
    lister owns some of what it lists. A lister can turn it off and rely on bounties. Lewis, 7 Nov 2026: "a default self
