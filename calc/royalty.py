@@ -44,7 +44,7 @@ import math
 from .economy import Amm, K, burn_batch, depth_usd, insider_unlocked
 from .headline import zipf_mass, zipf_rank
 
-MODES = ("current", "token", "coin")
+MODES = ("current", "token", "coin", "stake")
 COIN_SUPPLY = 1e9                         # route_coin.supply (unbrowse-route-coins params, §101 item 1)
 COIN_LISTER, COIN_PLATFORM = 0.35, 0.10   # route_coin.lister_cut, route_coin.platform_cut (§101 item 5)
 
@@ -77,9 +77,12 @@ def run(P, k=K, months=None):
     if P["royalty.price_anchor"] != "fundamental":
         return _run(P, k, months)
     r, g = P["royalty.discount_apr"], P["royalty.terminal_growth"]
+    # V30: with no credit the whole contributor share is pool; the repair slice buys bounties, not holders' cash
+    ps = (0.0 if P["royalty.mode"] == "stake" else k["route_pool.entry_share"])
+    ps = (1 - ps) * (1 - P["royalty.repair_slice"])
     path = _run(P, k, months)
     for _ in range(2):
-        path = _run(P, k, months, anchor=holder_value(path, k, r, g))
+        path = _run(P, k, months, anchor=holder_value(path, k, r, g, pool_share=ps))
     return path
 
 
@@ -88,6 +91,7 @@ def _run(P, k=K, months=None, anchor=None):
     T = int(months or P["royalty.months"])
     mode = P["royalty.mode"]
     token, coin = mode == "token", mode == "coin"
+    stake = mode == "stake"                                     # V30: no credit; builders earn by staking what they build
     owned = token or coin                                       # a route's income can be sold
     protect = owned and P["royalty.protect"] == "on"
     g = lambda key: P["flywheel." + key]
@@ -101,11 +105,16 @@ def _run(P, k=K, months=None, anchor=None):
     fc, fs, fh, fq = k["fees.contributor"], k["fees.website"], k["fees.server"], k["fees.platform"]
     fb = 1 - fc - fs - fh - fq
     fe, wsh = k["route_pool.entry_share"], k["bond.withheld_share"]
+    if stake:
+        fe = 0.0                                                # the whole contributor share goes to the route pool
     coin_pool = coin and P["royalty.coin_pool"] == "on"         # coins with the lean route pool (proposed fix)
     if coin and P["royalty.coin_withhold"] != "on":            # CoinSettlement as built: no withholding
         wsh = 0.0
     bounties = P["royalty.bounties"] == "on"
     sell_cap, vest, min_buys = gr("sell_cap"), gr("sell_vest_months"), gr("units_min_buys")
+    crowd, pres = gr("crowd_bounty"), gr("presale_share")       # callers' nodes fund bounties; funders get units
+    junk, escrow, esc_n = gr("junk_share"), P["royalty.escrow"] == "on", gr("escrow_payers")   # V30
+    repair, bw, markup = gr("repair_slice"), gr("builder_weight"), gr("stake_bounty_markup")
     fraud = P["royalty.fraud"]                                   # V27: off, s73, own, none
     bond_tgt, w_hi = gr("bond_target_months"), gr("withhold_high")   # V28: bond to a multiple of the route's fees
     buyback = gr("platform_buyback")                             # V28: share of the platform's take that buys and burns UNB
@@ -181,6 +190,7 @@ def _run(P, k=K, months=None, anchor=None):
                      "wait": 0.0,        # token: sites waiting for units until they have enough paid fetches
                      "cum": 0.0,         # paid first fetches per covered site so far
                      "bfresh": 0.0, "bpending": 0.0,   # bountied sites listed last month / this month
+                     "cfresh": 0.0, "cpending": 0.0,   # of those, crowdfunded by callers (token)
                      "pb": 0.0,          # of the bond, the bounty poster's stake per covered site (token, current)
                      "vr": 0.0,          # token: units released for sale a month, while vesting
                      "wcum": 0.0,        # token: paid first fetches so far of the average waiting site
@@ -211,6 +221,8 @@ def _run(P, k=K, months=None, anchor=None):
     budget = P["system.bounty_budget_share"] * total if bounties else 0.0    # Unbrowse's bounty UNB (the team line)
     bshare = k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"]
     bounty_spent = bounty_sites = open_unb = bounty_used = bounty_used_usd = 0.0
+    crowd_open = crowd_usd = crowd_sites = 0.0                   # callers' bounty UNB still open, dollars in, sites
+    junk_usd = junk_sites = repair_usd = 0.0                     # V30: bounty paid for junk builds; the repair slice
     fr = dict(cheats=0.0, bad=0.0, backers_unb=0.0, backers_usd=0.0, grief_usd=0.0, attacker_usd=0.0,
               burned_unb=0.0, kept_usd=0.0, mark_burn_usd=0.0, griefs=0.0)              # V27 totals
     deter_w = [0.0, 0.0, 0.0]                                    # V27: months of fee volume at stake, call-weighted
@@ -244,6 +256,7 @@ def _run(P, k=K, months=None, anchor=None):
         for b in bins:
             b["fresh"], b["pending"] = b["pending"], 0.0
             b["bfresh"], b["bpending"] = b["bpending"], 0.0
+            b["cfresh"], b["cpending"] = b["cpending"], 0.0
         sites = sum(b["cov"] * b["n"] for b in bins)
         D = sum(b["cov"] * b["w"] * b["n"] for b in bins)       # share of calls a listed working route answers
         rival_cut = sum(b["units"] * b["rival"] * rival_tr * (1 - rival_q) * b["w"] * b["n"] for b in bins)
@@ -332,10 +345,14 @@ def _run(P, k=K, months=None, anchor=None):
                 need = max(0.0, _reserve_for(b["fair"], Vc) - b["R"]) * px      # dollars to fill to fair value
                 acc["need"] += need * b["units"] * n
             else:
-                pool_on = b["sv"] > 0 or b["bond"] > 0
+                pool_on = stake or b["sv"] > 0 or b["bond"] > 0
                 entry, pool = (cc * fe, cc * (1 - fe)) if pool_on else (cc, 0.0)
+                if repair > 0 and pool > 0:                       # V30: the route's own repair fund, posted as bounties
+                    acc["repair"] = acc.get("repair", 0.0) + pool * repair
+                    pool *= 1 - repair
                 acc["pool"] += pool
-                sh = b["bond"] / (b["bond"] + b["sv"]) if b["bond"] + b["sv"] > 0 else 0.0
+                wbond = bw * b["bond"]                            # builders' stake, with the early weight (§94)
+                sh = wbond / (wbond + b["sv"]) if wbond + b["sv"] > 0 else 0.0
                 bond_pool = pool * sh                             # the bond's share of the route pool
                 to_pb = bond_pool * b["pb"] / b["bond"] if b["bond"] > 0 else 0.0
                 bond_pool -= to_pb                                # the poster's stake earns its own share
@@ -388,6 +405,9 @@ def _run(P, k=K, months=None, anchor=None):
             ver_free = max(0.0, sell_v - x)                       # what the pool couldn't take waits, unstaked
         led["sites"] += acc["paid"] * fs
         led["servers"] += acc["paid"] * fh
+        if acc.get("repair", 0.0) > 0:                            # the repair slice buys UNB for bounties
+            open_unb += amm.buy(acc["repair"])
+            repair_usd += acc["repair"]
         led["platform"] += acc["paid"] * fq
         if buyback > 0:                                           # V28: the platform buys UNB with part of its take
             x = (led["platform"] - plat0) * buyback
@@ -635,7 +655,15 @@ def _run(P, k=K, months=None, anchor=None):
                     settle_shares(b, held_inv)
                     b["variant"] *= old / b["units"]
                     b["rival"] *= old / b["units"]
-            elif token and min_buys > 0 and b["fresh"] > 0:         # the gate: new sites wait for enough paid fetches
+            cfz = min(b["cfresh"], b["fresh"]) if token else 0.0
+            if cfz > 0:                                             # crowdfunded sites mint at once: the funders get
+                old = b["units"]                                    # presale_share of the units, the builder the rest,
+                b["units"] = old + cfz                              # sold to nobody (it was paid up front)
+                b["sold"] = (b["sold"] * old + pres * cfz) / b["units"]
+                b["variant"] *= old / b["units"]
+                b["rival"] *= old / b["units"]
+                b["fresh"] -= cfz
+            if token and min_buys > 0 and b["fresh"] > 0:           # the gate: new sites wait for enough paid fetches
                 first = (A + F) * b["p_month"]
                 b["wcum"] = (b["wcum"] * b["wait"] + first * b["fresh"]) / (b["wait"] + b["fresh"])
                 b["wait"] += b["fresh"]
@@ -673,12 +701,20 @@ def _run(P, k=K, months=None, anchor=None):
         # Unbrowse posts bounties from its unlocked team line (R1.8, R8.12), each worth system.bounty_usd_site to the
         # builder at today's price, paced at royalty.bounty_pace of what's left
         if bounties:
-            per_b = P["system.bounty_usd_site"] / (bshare * px)
+            usd_b = markup * cost_site / (1 - delta) if stake else P["system.bounty_usd_site"]   # V30: covers the build
+            per_b = usd_b / (bshare * px)
             x = min(held_unlocked, gr("bounty_pace") * (budget - bounty_spent))
             if x > 0:
                 held_unlocked -= x
                 bounty_spent += x
                 open_unb += x
+            if token and crowd > 0 and acc["paid"] > 0:            # callers' nodes put a share of what they pay
+                usd = crowd * acc["paid"]                          # into bounties on sites they want
+                got = amm.buy(usd)
+                open_unb += got
+                crowd_open += got
+                crowd_usd += usd
+                inv_cost += usd
         for b in bins:
             share_c = (COIN_LISTER + holders_share) if coin else fe   # what the lister keeps of a contributor share
             if coin_pool:
@@ -715,20 +751,46 @@ def _run(P, k=K, months=None, anchor=None):
                         * (fe if coin_pool else 1.0) * bond_mult + surge
                 else:                                             # the builder's part, bonded, at the bond discount
                     bval = value + per_b * bshare * px * (1 - delta)
-                bb = min(room_hard - built, cap, open_unb / per_b) if bval >= cost_site else 0.0
+                pbb, rel = per_b, 1.0
+                if escrow and not coin:                           # V30: paid out as distinct payers pay for it
+                    months_rel = min(120.0, esc_n / max((A + F) * b["p_month"], 1e-9))
+                    rel = 1.0 / (1.0 + hurdle * months_rel / 12)
+                    if stake:
+                        pbb = per_b / rel                         # funders size the bounty to the wait
+                    bval = value + pbb * bshare * px * (1 - delta) * rel
+                bb = min(room_hard - built, cap, open_unb / pbb) if bval >= cost_site else 0.0
                 if bb > 1e-6:
+                    jb = 0.0 if coin else bb * junk               # V30: junk builds that pass once and die
+                    if jb > 0:
+                        bb -= jb
+                        junk_sites += jb
+                        j_unb = jb * pbb
+                        if escrow:
+                            pass                                  # never paid out: the bounty stays open
+                        else:
+                            open_unb -= j_unb
+                            burned += j_unb * burn_b
+                            led["platform"] += j_unb * sb * px
+                            junk_usd += amm.sell(j_unb * bshare)  # the builder's part, taken and sold
+                            held_unlocked += j_unb * (1 - k["bounty.builder_share"])   # the poster's stake comes home
+                    cf = min(1.0, crowd_open / open_unb) if open_unb > 0 else 0.0   # of this, callers' money
+                    crowd_open = max(0.0, crowd_open - bb * pbb * cf)
                     cap -= bb
-                    open_unb -= bb * per_b
+                    open_unb -= bb * pbb
                     bounty_sites += bb
-                    bounty_used += bb * per_b
-                    bounty_used_usd += bb * per_b * px
+                    bounty_used += bb * pbb
+                    bounty_used_usd += bb * pbb * px
                     if not coin:                                  # released: builder's part bonded, poster's stays
                         covered_after = (b["cov"] + (easy + built + bb) / b["n"]) * b["n"]
-                        b_unb = bb * per_b
+                        b_unb = bb * pbb
                         bond_l += b_unb * bshare
+                        acc["bpay"] = acc.get("bpay", 0.0) + b_unb * bshare * px   # builders' bounty pay
                         burned += b_unb * burn_b
                         led["platform"] += b_unb * sb * px
-                        poster_stake = b_unb * (1 - k["bounty.builder_share"])
+                        poster_stake = b_unb * (1 - k["bounty.builder_share"]) * (1 - cf)
+                        bond_h += b_unb * (1 - k["bounty.builder_share"]) * cf   # the funders' stake, theirs
+                        b["cpending"] += bb * cf / b["n"]
+                        crowd_sites += bb * cf
                         b["bond"] = (b["bond"] * b["cov"] * b["n"] + b_unb * (bshare + 1 - k["bounty.builder_share"])) \
                             / covered_after
                         b["pb"] = (b["pb"] * b["cov"] * b["n"] + poster_stake) / covered_after
@@ -820,7 +882,7 @@ def _run(P, k=K, months=None, anchor=None):
             amm.usdc *= f
             amm.unb *= f
         # ---- contributors (accelerate.path), paid what listing earns them
-        earn = (acc["lister_cash"] + acc["withheld"] * 0.5) / max(C, 1.0)
+        earn = (acc["lister_cash"] + acc["withheld"] * 0.5 + acc.get("bpay", 0.0)) / max(C, 1.0)
         xe = (earn / reserve) ** g("elasticity")
         sx = xe / (1 + xe)
         new_c = (g("organic_contributors") + g("contributor_speed") * C) * sx * max(0.0, 1 - C / g("contributor_pool"))
@@ -853,7 +915,7 @@ def _run(P, k=K, months=None, anchor=None):
                         sold=sold_sites / owned_sites if owned_sites else 0.0, fill=fill, rugs=acc["rugs"],
                         variants=acc["variants"], rivals=acc["rivals"], breaks=acc["breaks"], rug_rate=rug_hist[-1],
                         price=amm.price, burned=burned, lister_sales=lister_sales, launch_spent=launch_spent,
-                        inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
+                        crowd_usd=crowd_usd, crowd_sites=crowd_sites, junk_usd=junk_usd, junk_sites=junk_sites, repair_usd=repair_usd, open_bounty_usd=open_unb * amm.price, budget_left=budget - bounty_spent, crowd_open_usd=crowd_open * amm.price, inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
                         bond_l=bond_l, bond_h=bond_h, lister_bond_usd=bond_l * amm.price,
                         holder_bond_usd=bond_h * amm.price, lister_coins_usd=lister_coins, ver_income=ver_income,
                         ver_stake_usd=ver_unb * amm.price, ver_cost=ver_cost, ver_back=ver_back,
@@ -908,7 +970,7 @@ def kpis(path, k=K):
     return o
 
 
-def holder_value(path, k=K, r=0.25, g=0.02):
+def holder_value(path, k=K, r=0.25, g=0.02, pool_share=None):
     """UNB's fundamental value per token each month (V29): what the cash UNB's holders receive is worth today.
 
     Holders receive two flows from each month's paid use: the burn share (fees.burn: USDC buys UNB and burns it, a
@@ -921,7 +983,9 @@ def holder_value(path, k=K, r=0.25, g=0.02):
         price_t = V_t / (supply - burned_t)
     """
     fc, fs, fh, fq = k["fees.contributor"], k["fees.website"], k["fees.server"], k["fees.platform"]
-    share = (1 - fc - fs - fh - fq) + fc * (1 - k["route_pool.entry_share"])
+    if pool_share is None:                                      # the pool's share of the contributor share
+        pool_share = 1 - k["route_pool.entry_share"]
+    share = (1 - fc - fs - fh - fq) + fc * pool_share
     d = (1 + r) ** (1 / 12)
     cf = [x["paid"] * share for x in path]
     V = [0.0] * len(path)
@@ -970,5 +1034,6 @@ def summary(path, at=(23, 59)):
     # investors and callers: cash income, the bond and coins at their sale value, units at fair value, what came back
     held = last["holder_coins_exit"] if last["holder_coins_exit"] > 0 else last["inv_mark"]
     o["inv_value"] = last["inv_income"] + last["holder_bond_exit"] + held + last["inv_back"]
+    o["inv_value"] += last.get("crowd_open_usd", 0.0)            # callers' bounty money not yet claimed comes back
     o["inv_return"] = o["inv_value"] / last["inv_cost"] - 1 if last["inv_cost"] > 0 else None
     return o

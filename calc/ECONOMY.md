@@ -537,3 +537,53 @@ $0.05: $0.25), because calls fall as it rises.
 
 Limits: every agent counts as a payer (a fleet on one node pays once under §77); the $0.01 price per entry is a
 placeholder; half the value at month 1 comes after month 60.
+
+## 16. Stake routes: no credit, builders paid by bounties (V30, `royalty.py` mode `stake`)
+
+Lewis, 7 Nov 2026: "what if made fraud free market based too and removed credit because we have bounties already", then
+"they should still make money from stkaing the routes - how about the ability to track health and demand with route
+prices". The plan is `notes/stake-routes-plan-2026-11-07.md`. In the model:
+
+- **No credit** (mode `stake`). The whole contributor share goes to the route pool. Builders earn only through their
+  bonded bounty part, as stake (`royalty.builder_weight` for §94's early weight).
+- **Bounties that cover the build.** Each pays `royalty.stake_bounty_markup` (1.5) of the build cost after the bond
+  discount. At today's $20 a site with no credit, builders leave and coverage falls to 39% at month 60. At 3x, fewer
+  sites are bought.
+- **Escrow** (`royalty.escrow`). The builder part is paid once `royalty.escrow_payers` (25) distinct payers have paid,
+  at the route's rate of first fetches. Funders size the bounty for the wait. A junk build (`royalty.junk_share`, drawn
+  0-30%) passes once, dies and is never paid.
+- **Repair slice** (`royalty.repair_slice`). A share of each route's pool income buys UNB into the open bounties.
+  UNB's cash value (`holder_value`) counts the rest of the pool and the burn.
+
+Ten years, 200 take-off draws, own-bond fraud (D3) everywhere, medians:
+
+| Economy | Covered, month 60 | Month 120 | Builders' take vs today | Builders left, month 120 | Security, month 120 | UNB, month 120 |
+|---|---|---|---|---|---|---|
+| Today's model | 50.6% | 77.0% | 1.00x | 59,564 | 1.5 | $9.53 |
+| Today + bounties | 53.4% | 80.3% | 1.15x | 66,405 | 1.8 | $11.77 |
+| Route token improved, callers buy 10% | 54.5% | 81.7% | 1.25x | 71,714 | 1.8 | $12.66 |
+| Stake routes (escrow, repair 50%) | 62.0% | 80.2% | 0.58x | 47,599 | 1.1 | $17.68 |
+| Plan, repair 10% | 62.8% | 76.6% | 0.41x | 34,671 | 0.3 | $25.73 |
+| Plan, no repair slice | 62.9% | 73.7% | 0.36x | 28,997 | 0.2 | $25.38 |
+| Plan, no escrow | 61.4% | 79.6% | 0.48x | 42,697 | 0.9 | $17.65 |
+
+**Findings:**
+
+- **The plan covers 8.6 points more at month 60.** With all route income going to stake, UNB rises, and Unbrowse's 8%
+  pays for more builds.
+- **It's level by month 120 only with a large repair slice,** which keeps bounties funded after the 8% runs down.
+- **Builders earn 0.58x today's.** The credit paid listers of easy routes too.
+- **Security is thin late (1.1).** Builders' bonds stop growing, and verifiers' stake isn't at risk under D3.
+- **Escrow saves $15.7M** that would have been paid for junk builds.
+
+The attack table is in V30 and in the plan.
+
+Not yet modelled: pledge matching, servers bonding to win calls, and stake leaving a breaking route ahead of its repair.
+
+Also tested on 7 Nov and not adopted:
+
+- **Callers' nodes crowdfunding bounties for half the units** (`royalty.crowd_bounty`, `royalty.presale_share`). Money
+  came in, but coverage didn't move: crowd money replaced Unbrowse's on the same sites, because a fixed-size bounty
+  doesn't change which sites are worth building.
+- **Callers buying units as the only investors** (`royalty.callers_buy`, with `investor_usd_month` at 0) beat outside
+  investors from 10% up: 57.0% covered at month 60, security from month 24. That is the route token row above.

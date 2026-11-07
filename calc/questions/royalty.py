@@ -503,3 +503,135 @@ def v29(P):
         verdict=(f"{money(a['ev1'])} a UNB if traction takes off, {money(c['ev1'])} at the peak and better, "
                  f"about zero at today's traction"),
         metric=a["ev1"] / px0 - 1, table=tab)
+
+
+# ---- V30: stake routes. No credit: builders paid by bounties that cover the build, earning as their routes' first
+# stakers; a route's price (demand, yield, backing) carries its health. Lewis, 7 Nov 2026.
+OWN = {"royalty.fraud": "own"}
+PLAN = dict(OWN, **{"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                    "royalty.repair_slice": 0.50})
+STAKE_RUNS = [
+    ("today's model", dict(dict(R.SCENARIOS)["today's model"], **OWN)),
+    ("today + bounties", dict(dict(R.SCENARIOS)["today + bounties"], **OWN)),
+    ("route token improved, callers buy 10%", dict(dict(R.SCENARIOS)["route token, improved"], **OWN,
+                                                   **{"royalty.investor_usd_month": 0.0, "royalty.callers_buy": 0.10})),
+    ("stake routes (the plan)", PLAN),
+    ("plan, repair slice 25%", dict(PLAN, **{"royalty.repair_slice": 0.25})),
+    ("plan, repair slice 10%", dict(PLAN, **{"royalty.repair_slice": 0.10})),
+    ("plan, no repair slice", dict(PLAN, **{"royalty.repair_slice": 0.0})),
+    ("plan, no escrow", dict(PLAN, **{"royalty.escrow": "off"})),
+    ("plan, builders' stake weighted 4x", dict(PLAN, **{"royalty.builder_weight": 4.0})),
+]
+T30 = 120
+_CACHE30 = {}
+
+
+def _eval30(P):
+    key = id(P)
+    if key in _CACHE30:
+        return _CACHE30[key]
+    rng = random.Random(20261107)
+    ds = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]
+    res = {label: [] for label, _ in STAKE_RUNS}
+    for d in ds:
+        for label, o in STAKE_RUNS:
+            path = R.run(P.with_(d).with_(o), months=T30)
+            s = R.summary(path, at=(23, 59, T30 - 1))
+            last = path[-1]
+            s["sec_end"] = (last["lister_bond_usd"] + last["holder_bond_usd"]) / last["paid"] if last["paid"] > 0 else 0.0
+            s["junk_usd"], s["repair_usd"] = last["junk_usd"], last["repair_usd"]
+            res[label].append(s)
+    _CACHE30[key] = res
+    return res
+
+
+def _rows30(res):
+    base = res[STAKE_RUNS[0][0]]
+    out = {}
+    for label, _ in STAKE_RUNS:
+        r = res[label]
+        out[label] = dict(
+            c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
+            c120=_med([s[T30 - 1]["coverage"] for s in r]),
+            build=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            builders=_med([s[T30 - 1]["contributors"] for s in r]),
+            ver=_med([s["ver_return_mid"] for s in r]), vstake=_med([s["ver_stake"] for s in r]),
+            sec24=_med([s["kpi"].get("sec24") for s in r]), sec60=_med([s["kpi"].get("sec60") for s in r]),
+            sec_end=_med([s["sec_end"] for s in r]),
+            junk=_med([s["junk_usd"] for s in r]), repair=_med([s["repair_usd"] for s in r]),
+            px60=_med([s[59]["price"] for s in r]), px120=_med([s[T30 - 1]["price"] for s in r]))
+    return out
+
+
+def _margin30(P):
+    t = _rows30(_eval30(P))
+    return t["stake routes (the plan)"]["c120"] - t["today + bounties"]["c120"]
+
+
+@question("V30", "economy", "Stake routes: no credit, builders paid by bounties and earning as stakers",
+          "With no credit (the whole contributor share to the route pool), bounties that cover a build, paid out as "
+          "distinct payers use the route, and a slice of each route's pool income as its own repair fund, how does "
+          "coverage, builders' and verifiers' take, security and UNB compare with today's design and the route token "
+          "over ten years?",
+          KEYS + ["royalty.junk_share", "royalty.escrow_payers", "royalty.repair_slice", "royalty.builder_weight",
+                  "royalty.stake_bounty_markup"],
+          "calls covered at month 120, the plan less today's design with bounties (traction takes off, median of draws)",
+          ">= 0", margin=_margin30, slow=True,
+          source=SRC + "; notes/stake-routes-plan-2026-11-07.md; Lewis, 7 Nov 2026: 'they should still make money "
+                       "from staking the routes - how about the ability to track health and demand with route prices'",
+          assumptions=["V26's take-off draws over ten years, own-bond fraud (papers PR #86 D3) everywhere, and a junk "
+                       "share of bountied builds drawn from 0-30%: junk passes the claim once and dies",
+                       "the plan: no entry share, so the builder earns only through its bonded bounty part, as stake in "
+                       "its route's pool (with royalty.builder_weight); bounties pay royalty.stake_bounty_markup of the "
+                       "build cost after the bond discount, sized up by funders for the escrow wait (royalty.escrow_payers "
+                       "distinct payers at the route's rate of first fetches, discounted at the hurdle)",
+                       "the repair slice buys UNB into the open bounties each month, which go to uncovered hard sites, "
+                       "highest demand first, including broken ones; Unbrowse's 8% is posted as in V26",
+                       "security is the cheater's own bond over a month of its fees, as V28; verifiers' stake is not at "
+                       "risk under D3, so it is not counted",
+                       "stakers move by yield with a lag (V26's verifiers); stake flight, fake backing and fake demand "
+                       "are priced in the attack table, not run month by month"])
+def v30(P):
+    t = _rows30(_eval30(P))
+    money = lambda v: f"${v:,.3f}" if v < 1 else f"${v:,.2f}"
+    tab = table(
+        ["economy", "covered, month 24", "month 60", "month 120", "builders' 10-year take vs today", "builders, month 120",
+         "verifiers' return", "verifiers' stake", "security, month 24 / 60 / 120", "paid to junk builds",
+         "repair fund, 10 years", "UNB, month 60 / 120"],
+        [[label, pct(x["c24"], 1), pct(x["c60"], 1), pct(x["c120"], 1), f"{x['build']:.2f}x", f"{x['builders']:,.0f}",
+          pct(x["ver"], 0), f"${x['vstake'] / 1e6:,.0f}M",
+          f"{x['sec24']:.1f} / {x['sec60']:.1f} / {x['sec_end']:.1f}", f"${x['junk'] / 1e6:,.1f}M",
+          f"${x['repair'] / 1e6:,.0f}M", f"{money(x['px60'])} / {money(x['px120'])}"] for label, x in t.items()])
+    k = R.K
+    fc = k["fees.contributor"]
+    rs = PLAN["royalty.repair_slice"]
+    hurdle = P["economy.hurdle_apr"]
+    attacks = table(
+        ["attack", "cost", "what stops it"],
+        [["fake demand: pay for your own route", f"{pct(1 - fc * (1 - rs), 0)} of every fake dollar, as the only "
+          f"staker", "the money is spent for real; the burn, sites', servers', platform and repair shares never return"],
+         ["fake backing: stake on your own bad route", f"{pct(hurdle, 0)} a year of the stake (the hurdle)",
+          "yield is income over stake, so fake stake shows as low yield; payers judge by their own calls"],
+         ["junk build: pass once, take the bounty", "none without escrow",
+          f"escrow: paid out only after {P['royalty.escrow_payers']:.0f} distinct payers, or the bounty stays open"],
+         ["fund your own bounty and claim it", f"{pct(k['bounty.burn'] + k['bounty.platform'], 0)} burn and platform",
+          "loses money"],
+         ["self-report your own fraud", "the burned share of the forfeit", "the burn share stays fixed"],
+         ["stake, then leave before a known break", "nothing without a wait", "an unbond wait"]])
+    p, tb, tk = t["stake routes (the plan)"], t["today + bounties"], t["route token improved, callers buy 10%"]
+    nr = t["plan, no repair slice"]
+    ne = t["plan, no escrow"]
+    return Result(
+        answer=(f"The plan covers {pct(p['c60'], 1)} of calls at month 60 against {pct(tb['c60'], 1)} for today's design "
+                f"with bounties and {pct(tk['c60'], 1)} for the route token, and {pct(p['c120'], 1)} at month 120 against "
+                f"{pct(tb['c120'], 1)} and {pct(tk['c120'], 1)}. All the route's income goes to stake, so UNB reaches "
+                f"{money(p['px120'])} at month 120 against {money(tb['px120'])}, and the 8% buys more builds early. "
+                f"Builders take {p['build']:.2f}x today's over ten years, because the credit paid listers of every route "
+                f"forever and the plan pays only for builds and repairs; {p['builders']:,.0f} builders remain against "
+                f"{tb['builders']:,.0f}. The repair slice is what keeps it going after the 8% runs down: without it the "
+                f"plan covers {pct(nr['c120'], 1)} at month 120. Escrow saves ${ne['junk'] / 1e6:,.1f}M paid to junk "
+                f"builds. Security is high early and thin late ({p['sec_end']:.1f} at month 120 against "
+                f"{tb['sec_end']:.1f}), since builders' bonds stop growing once no claims fill them."),
+        verdict=(f"plan {pct(p['c60'], 1)} at month 60 (today + bounties {pct(tb['c60'], 1)}), {pct(p['c120'], 1)} at "
+                 f"month 120 ({pct(tb['c120'], 1)}); builders {p['build']:.2f}x; security {p['sec_end']:.1f} at month 120"),
+        metric=p["c120"] - tb["c120"], table=tab + "\n\n**Attacks on the plan, priced**\n\n" + attacks)

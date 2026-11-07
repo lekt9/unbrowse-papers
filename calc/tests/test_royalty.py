@@ -28,6 +28,12 @@ RUNS = {
     "token, vesting": {"royalty.mode": "token", "royalty.protect": "on", "royalty.sell_vest_months": 12},
     "coin, improved": {"royalty.mode": "coin", "royalty.protect": "off", "royalty.coin_depth_unb": 30e6,
                        "royalty.coin_withhold": "on", "royalty.coin_pool": "on", "royalty.bounties": "on"},
+    "stake, no bounties": {"royalty.mode": "stake"},
+    "stake, junk, escrow": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                            "royalty.junk_share": 0.3, "royalty.repair_slice": 0.5},
+    "stake, junk, no escrow": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.junk_share": 0.3,
+                               "royalty.repair_slice": 0.5},
+    "stake, no repair": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on"},
 }
 
 
@@ -170,6 +176,18 @@ class Royalty(unittest.TestCase):
         direct = sum(path[s]["paid"] * share / d ** s for s in range(1, T)) + tv / d ** (T - 1)
         self.assertAlmostEqual(v25[0] * (K["supply.total"] - path[0]["burned"]), direct, delta=direct * 1e-9)
 
+
+    def test_stake_routes(self):
+        """V30: with no credit and no bounties a lister earns nothing; escrow pays junk builds nothing, and without it
+        they are paid; only a repair slice puts route income into bounties."""
+        for p in self.paths["stake, no bounties"]:
+            self.assertEqual(p["lister_cash"], 0.0)
+        esc, open_ = self.paths["stake, junk, escrow"][-1], self.paths["stake, junk, no escrow"][-1]
+        self.assertEqual(esc["junk_usd"], 0.0)
+        self.assertGreater(open_["junk_usd"], 0.0)
+        self.assertGreater(esc["junk_sites"], 0.0)
+        self.assertGreater(esc["repair_usd"], 0.0)
+        self.assertEqual(self.paths["stake, no repair"][-1]["repair_usd"], 0.0)
 
 if __name__ == "__main__":
     unittest.main()
