@@ -1152,3 +1152,108 @@ def v34(P):
                  f"10th percentile); 3-day vs 30-day wait: UNB {r3['px'] / r30['px'] - 1:+.0%} with price risk, "
                  f"{i3['px'] / i30['px'] - 1:+.1%} without; coverage within {abs(r30['c120'] - r3['c120']) * 100:.1f} points"),
         metric=p["free_lo"], table=tab)
+
+
+# ---- V35: how many fetches at $0.001 each. Lewis, 7 Nov 2026: "assume 0.001 per fetch and try modeling how many
+# fetches we get". Spec §77 sets no price (contributors set it); $0.001 is his assumption, not a decision.
+FEE_CASES = [("$0.01", 0.01, 0.5, "monthly"), ("$0.001", 0.001, 0.5, "monthly"),
+             ("$0.001, use flat", 0.001, 0.0, "monthly"), ("$0.001, use rises strongly", 0.001, 1.0, "monthly"),
+             ("$0.001, V26-V34 timing", 0.001, 0.5, "arrival")]
+FEE_DESIGNS = [("today + bounties", _TB32), ("route token, a miss pledges 10%", MS(_TK32, 0.10)),
+               ("plan, a miss pledges 10%", _P33)]
+_CACHE35 = {}
+
+
+def _eval35(P):
+    key = id(P)
+    if key in _CACHE35:
+        return _CACHE35[key]
+    rng = random.Random(20261107)
+    ds = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]
+    res = {}
+    for dn, do in FEE_DESIGNS:
+        for cn, fee, el, tm in FEE_CASES:
+            rows = []
+            for d in ds:
+                path = R.run(P.with_(d).with_(do).with_({"fees.fee_usd": fee, "flywheel.fee_elasticity": el,
+                                                          "royalty.fetch_timing": tm}), months=T30)
+                money = next((i + 1 for i in range(2, T30) if all(path[j]["paid"] >= 25_000 for j in (i - 2, i - 1, i))), None)
+                rows.append(dict(f={m: path[m - 1]["purchases"] for m in (12, 24, 60, 120)},
+                                 paid={m: path[m - 1]["paid"] for m in (24, 60, 120)},
+                                 cov={m: path[m - 1]["coverage"] for m in (60, 120)},
+                                 agents=path[-1]["agents"], px=path[-1]["price"], money=money,
+                                 cum=sum(x["purchases"] for x in path), cum_paid=sum(x["paid"] for x in path)))
+            res[(dn, cn)] = rows
+    _CACHE35[key] = res
+    return res
+
+
+def _rows35(res):
+    out = {}
+    for (dn, cn), r in res.items():
+        out[(dn, cn)] = dict(
+            f={m: _med([x["f"][m] for x in r]) for m in (12, 24, 60, 120)},
+            paid={m: _med([x["paid"][m] for x in r]) for m in (24, 60, 120)},
+            cov={m: _med([x["cov"][m] for x in r]) for m in (60, 120)},
+            per_agent=_med([x["f"][120] / max(x["agents"], 1) for x in r]), px=_med([x["px"] for x in r]),
+            cum=_med([x["cum"] for x in r]), cum_paid=_med([x["cum_paid"] for x in r]),
+            money=_med([x["money"] or 999 for x in r]), never=sum(x["money"] is None for x in r) / len(r))
+    return out
+
+
+def _margin35(P):
+    t = _rows35(_eval35(P))
+    return t[("plan, a miss pledges 10%", "$0.001")]["paid"][60] - 25_000
+
+
+@question("V35", "economy", "How many fetches at $0.001 each",
+          "If each first fetch of a route costs $0.001 (Lewis's assumption; spec §77 sets no price), how many paid "
+          "fetches do the plan, today's design and the route token get each month over ten years, what do they pay, and "
+          "how much does the answer hang on how much more agents use routes when they're cheaper?",
+          KEYS + ["royalty.miss_pledge_share", "royalty.fetch_timing", "flywheel.fee_elasticity", "flywheel.fee_ref",
+                  "flywheel.calls_full"],
+          "paid use at month 60 less the $25k-a-month money target, the plan with misses pledging 10%, $0.001 a fetch "
+          "(traction takes off, median of draws)",
+          ">= 0", margin=_margin35, slow=True,
+          source=SRC + "; spec §77; Lewis, 7 Nov 2026: 'assume 0.001 per fetch and try modeling how many fetches we get'",
+          assumptions=["V33's draws and designs; the plan is V33's with misses pledging 10%",
+                       "a fetch is an agent's first paid download of an entry (§77); later calls are free",
+                       "fetch timing monthly: each first fetch is booked the month it happens, from the share of active "
+                       "agents not yet holding the entry. V26-V34 booked a new agent's lifetime of first fetches in its "
+                       "first month, which runs ahead of calls while agents grow (and never counted the agents there at "
+                       "the start); that row is shown for comparison",
+                       "calls per agent scale as ($0.01 / fee)^elasticity (flywheel.fee_elasticity, unmeasured): 0.5 by "
+                       "default, so $0.001 gives 3.2x the calls per agent; 0 and 1 bracket it",
+                       "no cap on agents (Lewis, 6 Nov 2026), so the top tenth of draws reaches agent counts far beyond "
+                       "any real market; medians are the numbers to read"])
+def v35(P):
+    t = _rows35(_eval35(P))
+    n = lambda v: f"{v / 1e12:,.1f}T" if v >= 1e12 else (f"{v / 1e9:,.1f}B" if v >= 1e9 else (f"{v / 1e6:,.1f}M" if v >= 1e6 else f"{v / 1e3:,.0f}k"))
+    tab = table(
+        ["design", "fee", "paid fetches a month, month 12 / 24 / 60 / 120", "per agent a month, month 120",
+         "fetches over ten years", "paid a month, month 24 / 60 / 120", "paid over ten years",
+         "money target ($25k a month, 3 months)", "covered, month 60 / 120", "UNB, month 120"],
+        [[dn, cn, " / ".join(n(x["f"][m]) for m in (12, 24, 60, 120)), f"{x['per_agent']:.0f}", n(x["cum"]),
+          " / ".join("$" + n(x["paid"][m]) for m in (24, 60, 120)), "$" + n(x["cum_paid"]),
+          "never" if x["money"] >= 999 else f"month {x['money']:.0f}" + (f" ({pct(x['never'], 0)} never)" if x["never"] else ""),
+          f"{pct(x['cov'][60], 1)} / {pct(x['cov'][120], 1)}", f"${x['px']:,.2f}"]
+         for (dn, cn), x in t.items()])
+    pl = lambda c: t[("plan, a miss pledges 10%", c)]
+    a, b, fl, hi, old = pl("$0.001"), pl("$0.01"), pl("$0.001, use flat"), pl("$0.001, use rises strongly"), pl("$0.001, V26-V34 timing")
+    return Result(
+        answer=(f"At $0.001 a fetch the plan gets {n(a['f'][12])} paid fetches a month at month 12, {n(a['f'][24])} at "
+                f"month 24, {n(a['f'][60])} at month 60 and {n(a['f'][120])} at month 120, {n(a['cum'])} over ten years "
+                f"(${n(a['cum_paid'])}). That pays ${n(a['paid'][24])} a month at month 24, ${n(a['paid'][60])} at month "
+                f"60 and ${n(a['paid'][120])} at month 120, and passes the $25k money target at month {a['money']:.0f} "
+                f"against month {b['money']:.0f} at $0.01. A tenth of the fee brings {a['f'][60] / b['f'][60]:.1f}x the "
+                f"fetches at month 60 but {a['paid'][60] / b['paid'][60]:.0%} of the money, so UNB is ${a['px']:,.2f} at "
+                f"month 120 against ${b['px']:,.2f}; coverage moves to {pct(a['cov'][120], 1)} from "
+                f"{pct(b['cov'][120], 1)}. All of it hangs on how much more agents use routes when they're cheaper: if not "
+                f"at all, $0.001 brings {n(fl['f'][60])} fetches and ${n(fl['paid'][60])} a month at month 60, and the "
+                f"money target waits to month {fl['money']:.0f}; if in proportion, {n(hi['f'][60])} and "
+                f"${n(hi['paid'][60])}. V26-V34 booked a new agent's lifetime of fetches in its first month, which "
+                f"overstated fetches {old['f'][60] / a['f'][60]:.1f}x at month 60 and "
+                f"{old['f'][12] / a['f'][12]:.1f}x at month 12."),
+        verdict=(f"plan at $0.001: {n(a['f'][60])} fetches a month at month 60 (${n(a['paid'][60])}), {n(a['f'][120])} at "
+                 f"month 120; money target at month {a['money']:.0f} (month {b['money']:.0f} at $0.01)"),
+        metric=a["paid"][60] - 25_000, table=tab)

@@ -157,6 +157,10 @@ def _run(P, k=K, months=None, anchor=None):
     lock_prem = 0.0 if lock == "off" else (12 * decay * hurdle * w_days / 365 + (
         gr("exit_year") * 0.4 * gr("unb_vol") * math.sqrt(w_days / 365) if lock == "price" else 0.0))
     proof_d = gr("proof_days")
+    # V35: when an agent pays an entry's first fetch. "arrival" (V26-V34) books a new agent's lifetime of first fetches
+    # in the month it arrives, which runs ahead of calls while agents grow; "monthly" books each first fetch the month it
+    # happens, from the share of active agents who don't hold the entry yet
+    fetch_monthly = P["royalty.fetch_timing"] == "monthly"
     esc = math.exp(-w_days / proof_d) if proof_d > 0 else 0.0   # share of proven frauds whose bond has already left
     hard = gr("hard_share")
     bond_mult = 1.0 if wsh == 0 else 0.5 + 0.5 * (1 - delta)  # half of a claim is bonded (discounted), unless no withholding
@@ -200,6 +204,7 @@ def _run(P, k=K, months=None, anchor=None):
         cov = min(1.0, max(0.0, (E0 - lo) / n)) if E0 > lo else 0.0
         bins.append({"n": n, "w": w, "p_month": 1 - math.exp(-calls_agent * w),
                      "p_life": 1 - math.exp(-calls_agent * w * life),
+                     "hold": 0.0,        # V35 (fetch_timing monthly): share of active agents who hold the entry
                      "cov": cov,         # share of the bin's sites listed and working
                      "ch": cov * hard,   # of which hard sites, built by a person
                      "units": cov if owned else 0.0,   # share with units (token) or a launched coin (coin)
@@ -322,10 +327,13 @@ def _run(P, k=K, months=None, anchor=None):
         for b in bins:
             n, covered = b["n"], b["cov"] * b["n"]
             b["wd"] = 0.0
+            ongoing = new_agents * b["p_life"]                    # payers per site a month on an entry they don't hold
+            if fetch_monthly:                                     # V35: those paying this month
+                ongoing = (A + F) * (1 - b["hold"]) * b["p_month"]
+            b["_ong"] = ongoing
             if covered <= 0:
                 b["fair"] = 0.0
                 continue
-            ongoing = new_agents * b["p_life"]                    # payers per site a month on an entry they don't hold
             purchases = covered * ongoing + b["fresh"] * n * (A + F) * b["p_month"]
             paid = purchases * fee * q
             acc["purchases"] += purchases
@@ -578,7 +586,7 @@ def _run(P, k=K, months=None, anchor=None):
                 if b["cov"] <= 0:
                     continue
                 n = b["n"]
-                vol = new_agents * b["p_life"] * fee * q             # a site's fee volume a month
+                vol = b.get("_ong", new_agents * b["p_life"]) * fee * q             # a site's fee volume a month
                 fl = fc * ((COIN_LISTER + holders_share) * (fe if coin_pool else 1.0) if coin else fe)
                 stream = H * vol * fl * bond_mult                   # the route's future income to its lister
                 own_bond = max(0.0, b["bond"] - b["pb"])            # UNB per site, the lister's (and holders')
@@ -806,15 +814,15 @@ def _run(P, k=K, months=None, anchor=None):
             share_c = (COIN_LISTER + holders_share) if coin else fe   # what the lister keeps of a contributor share
             if coin_pool:
                 share_c *= fe
-            monthly = new_agents * b["p_life"] * fee * q * fc * share_c
+            monthly = b.get("_ong", new_agents * b["p_life"]) * fee * q * fc * share_c
             surge = (A + F) * b["p_month"] * fee * q * fc * share_c
             keep = H * monthly * (bond_mult if coin or bond_tgt <= 0 or wsh == 0 else 1 - w_hi * delta)
-            gated = token and min_buys > 0 and (A + F) * b["p_month"] + H * new_agents * b["p_life"] < min_buys
+            gated = token and min_buys > 0 and (A + F) * b["p_month"] + H * b.get("_ong", new_agents * b["p_life"]) < min_buys
             if token and not gated:
                 value = surge + keep * (1 - sell * fill_seen) + sell * fill_seen * b["fair_new"]
             elif coin:
                 # the launch coins, worth more once investors fill the curve; their stream share is in `keep`
-                cut_m = new_agents * b["p_life"] * fee * q * fc * COIN_LISTER
+                cut_m = b.get("_ong", new_agents * b["p_life"]) * fee * q * fc * COIN_LISTER
                 up = _launch_value(launch_usd, px, b["fair_new"], Vc, fill_seen)
                 with_coin = surge + keep * (1 - sell * fill_seen) + H * cut_m * sell * fill_seen \
                     + sell * fill_seen * up - launch_usd
@@ -868,7 +876,7 @@ def _run(P, k=K, months=None, anchor=None):
                 if coin:                                          # half the launch coins, sold, and the stream they keep
                     rb = per_b * (1 - burn_b - sb)
                     bval = curve_sell(rb, COIN_SUPPLY * rb / (Vc + rb) / 2) * px \
-                        + H * new_agents * b["p_life"] * fee * q * fc * (COIN_LISTER + holders_share / 2) \
+                        + H * b.get("_ong", new_agents * b["p_life"]) * fee * q * fc * (COIN_LISTER + holders_share / 2) \
                         * (fe if coin_pool else 1.0) * bond_mult + surge
                 else:                                             # the builder's part, bonded, at the bond discount
                     bval = value + per_b * bshare * px * (1 - delta)
@@ -939,7 +947,7 @@ def _run(P, k=K, months=None, anchor=None):
                 b["sv"] *= old / b["cov"]
                 b["ch"] += min(built, room_hard) / b["n"]
                 b["pending"] += (easy + built) / b["n"]
-            stream = new_agents * b["p_life"] * fee * q * fc * holders_share * (fe if coin_pool else 1.0)
+            stream = b.get("_ong", new_agents * b["p_life"]) * fee * q * fc * holders_share * (fe if coin_pool else 1.0)
             if coin:
                 b["fair_new"] = stream * 12 / max(r_inv + decay * 12 * (1 - m) - g_yr, 0.02) / px
             else:
@@ -1018,7 +1026,16 @@ def _run(P, k=K, months=None, anchor=None):
         sx = xe / (1 + xe)
         new_c = (g("organic_contributors") + g("contributor_speed") * C) * sx * max(0.0, 1 - C / g("contributor_pool"))
         C = C + new_c - min(C, 2 * g("churn") * C * (1 - sx))
+        A_old = A
         A = max(0.0, A + new_agents - churn * A)
+        if fetch_monthly:                                         # V35: holders who stay, over everyone active next month;
+            for b in bins:                                        # sites newly covered start held by nobody
+                h = (b["hold"] + (1 - b["hold"]) * b["p_month"]) * ((A_old * (1 - churn) + F) / max(A + F, 1e-9))
+                if b["cov"] > b.get("cov_h", 0.0) > 0:
+                    h *= b["cov_h"] / b["cov"]
+                elif b.get("cov_h", 0.0) <= 0:
+                    h = 0.0 if b["cov"] <= 0 else h
+                b["hold"], b["cov_h"] = min(1.0, h), b["cov"]
         lister_coins = 0.0
         coin_l_unb = sum(b["Lc"] / (COIN_SUPPLY * b["R"] / (Vc + b["R"])) * b["R"] * b["units"] * b["n"]
                          for b in bins if b["R"] > 0) if coin else 0.0

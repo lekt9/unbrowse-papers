@@ -747,3 +747,44 @@ The plan is V33's with a miss pledging 10%. Ten years, V33's 200 draws, medians:
 - **A route breaking forfeits nothing** (honest bugs cost $0), so leaving before a known break gains only the wait. The
   wait guards against fraud alone, and needs to be only as long as proofs take to land. Its length is a lock, so it's
   Lewis's call (`pledge.unbond_epochs`, 30 now).
+
+## 21. How many fetches at $0.001 each (V35)
+
+Lewis, 7 Nov 2026: "assume 0.001 per fetch and try modeling how many fetches we get". Spec §77 sets no price, since
+contributors set it, so $0.001 is an assumption for this run only. A fetch is an agent's first paid download of an
+entry; its later calls are free.
+
+**A timing fix** (`royalty.fetch_timing`). V26-V34 booked every first fetch a new agent would make in its life in the
+month it arrived, and never counted the agents there at the start. While agents grow, that runs ahead of calls: at
+month 120 it booked 1.2 fetches per call. V35 books each first fetch the month it happens, from the share of active
+agents not yet holding the entry, so fetches stay below calls (25% of calls at month 12, 77% at month 120). Coverage
+barely moves, but paid use and UNB's price fall. The V26-V34 runs keep the old timing (the default) until it's switched.
+
+Calls per agent scale as ($0.01 / fee) to the power `flywheel.fee_elasticity` (unmeasured, 0.5), so $0.001 gives 3.2x
+the calls per agent. Ten years, V33's 200 draws, monthly timing, medians:
+
+| Design | Fee | Paid fetches a month, month 12 / 24 / 60 / 120 | Paid a month, month 24 / 60 / 120 | Money target | Covered, month 60 / 120 | UNB, month 120 |
+|---|---|---|---|---|---|---|
+| Plan, misses 10% | $0.01 | 2.0M / 11.9M / 197M / 11.6B | $61k / $1.0M / $70M | month 20 | 63.1% / 84.0% | $17.01 |
+| Plan, misses 10% | $0.001 | 5.6M / 35.0M / 586M / 38.7B | $18k / $317k / $23M | month 30 | 61.9% / 87.0% | $10.24 |
+| Plan, misses 10% | $0.001, use flat | 1.9M / 11.0M / 176M / 11.1B | $6k / $84k / $6.6M | month 45 | 57.7% / 83.7% | $3.80 |
+| Plan, misses 10% | $0.001, use rises in proportion | 17.0M / 105M / 1.9B / 129B | $56k / $1.3M / $76M | month 20 | 66.4% / 89.2% | $27.02 |
+| Plan, misses 10% | $0.001, V26-V34 timing | 12.8M / 57.4M / 968M / 57.7B | $30k / $542k / $36M | month 25 | 62.3% / 87.1% | $12.12 |
+| Today + bounties | $0.001 | 3.5M / 18.1M / 384M / 22.3B | $8k / $175k / $11M | month 37 | 51.3% / 74.6% | $1.39 |
+| Route token, misses 10% | $0.001 | 4.8M / 28.0M / 537M / 33.8B | $14k / $275k / $21M | month 32 | 59.4% / 86.4% | $8.49 |
+
+**Findings:**
+
+- **At $0.001 the plan gets about 35M paid fetches a month by month 24 and 590M by month 60.** Over ten years that's
+  567B fetches and $340M. Agents number 3.4M at month 60 and 164M at month 120, each paying about 245 first fetches a
+  month by then.
+- **A tenth of the fee brings 3x the fetches but a third of the money,** at the default elasticity. The money target
+  ($25k a month for three months) moves from month 20 to month 30, and UNB at month 120 from $17.01 to $10.24.
+- **Coverage holds where misses pledge.** A miss pledges a share of the $0.126 browse cost, not of the fee, so more calls
+  mean more misses and more bounties: the plan covers 87.0% at month 120 against 84.0% at $0.01. Today's design, with no
+  miss pledges, falls from 79.9% to 74.6%.
+- **It all hangs on the elasticity, which nobody has measured.** If agents use routes no more when they're cheaper,
+  $0.001 brings 176M fetches and $84k a month at month 60, and the money target waits to month 45. If use rises in
+  proportion to the price cut, revenue holds and coverage rises.
+- **The top tenth of draws is unbounded.** With no cap on agents, it reaches agent counts far beyond any real market.
+  Read the medians.

@@ -49,6 +49,8 @@ RUNS = {
                                   "royalty.lock_cost": "price", "royalty.unbond_days": 3},
     "stake, wait 30 days priced": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
                                    "royalty.lock_cost": "price", "royalty.unbond_days": 30},
+    "stake, fetches monthly": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                               "royalty.fetch_timing": "monthly"},
 }
 
 
@@ -250,6 +252,14 @@ class Royalty(unittest.TestCase):
         for x in idle:
             self.assertLessEqual(x["bond_l"] + x["bond_h"] + x["ver_stake_usd"] / x["price"], 1e9)
 
+
+    def test_fetches_monthly(self):
+        """V35: booked the month they happen, first fetches never exceed calls, and the agents there at the start pay
+        too (the arrival timing counts only newcomers)."""
+        mo = self.paths["stake, fetches monthly"]
+        for x in mo:
+            self.assertLessEqual(x["purchases"], x["calls"] * (1 + 1e-9))
+        self.assertGreater(mo[0]["purchases"], 0.0)
 
 if __name__ == "__main__":
     unittest.main()
