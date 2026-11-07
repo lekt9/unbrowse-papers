@@ -1391,3 +1391,124 @@ def v36(P):
                  f"month 120 ({pct(b['share'][120], 0)} of the market's agents); today's traction with the market: "
                  f"${n(td['paid'][60])} a month at month 60"),
         metric=td["paid"][60] - 25_000, table=tab)
+
+
+# ---- V37: the confirmation. Lewis, 7 Nov 2026: "so did we decide the route coin route token or current yet", then
+# "run the confirmation". Every design under the same corrections: fetches booked the month they happen (V35), the
+# outside market (V36), no bait and switch (V32), misses pledging 10% (V33), builders' take against today's model.
+_FIX = {"royalty.fetch_timing": "monthly", "royalty.demand": "market"}
+_COIN = dict(dict(R.SCENARIOS)["route coins, improved, 30M"], **OWN, **G0)
+CONF_DESIGNS = [
+    ("today's model", dict(PLAN_RUNS[0][1])),
+    ("today + bounties", MS(_TB32, 0.10)),
+    ("route token improved, callers buy 10%", MS(_TK32, 0.10)),
+    ("route coins improved, 30M", MS(_COIN, 0.10)),
+    ("stake routes (the plan)", _P33),
+]
+CONF_CASES = [
+    ("$0.01, market 300M", "takeoff", {}),
+    ("$0.001, market 300M", "takeoff", {"fees.fee_usd": 0.001}),
+    ("$0.01, small market (100M, 1.5x then 1.15x)", "takeoff",
+     {"royalty.market_tasks0": 1e8, "royalty.market_growth0": 0.5, "royalty.market_growth10": 0.15}),
+    ("$0.01, large market (1B, 4x then 1.6x)", "takeoff",
+     {"royalty.market_tasks0": 1e9, "royalty.market_growth0": 3.0, "royalty.market_growth10": 0.6}),
+    ("$0.01, today's traction, market 300M", "today", {}),
+]
+_CACHE37 = {}
+
+
+def _eval37(P):
+    key = id(P)
+    if key in _CACHE37:
+        return _CACHE37[key]
+    rng = random.Random(20261107)
+    sets = {"takeoff": [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]}
+    rng = random.Random(20261107)
+    sets["today"] = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P, take_off=False)]
+    res = {}
+    for cn, kind, co in CONF_CASES:
+        for dn, do in CONF_DESIGNS:
+            rows = []
+            for d in sets[kind]:
+                path = R.run(P.with_(d).with_(do).with_(_FIX).with_(co), months=T30)
+                s = R.summary(path, at=(23, 59, T30 - 1))
+                s["fetch60"], s["paid60"] = path[59]["purchases"], path[59]["paid"]
+                s["miss_usd"] = path[-1]["miss_usd"]
+                rows.append(s)
+            res[(cn, dn)] = rows
+    _CACHE37[key] = res
+    return res
+
+
+def _rows37(res):
+    out = {}
+    for (cn, dn), r in res.items():
+        base = res[(cn, "today's model")]
+        out[(cn, dn)] = dict(
+            c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
+            c120=_med([s[T30 - 1]["coverage"] for s in r]),
+            build=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            build_px=_med([s["lister_total_mid"] / max(b["lister_total_mid"], 1e-9) for s, b in zip(r, base)]),
+            builders=_med([s[T30 - 1]["contributors"] for s in r]), px=_med([s[T30 - 1]["price"] for s in r]),
+            fetch60=_med([s["fetch60"] for s in r]), paid60=_med([s["paid60"] for s in r]),
+            inv=_med([s["inv_return"] for s in r]) if any(s.get("inv_return") is not None for s in r) else None,
+            inv_lose=sum((s.get("inv_return") or 0) < 0 for s in r) / len(r))
+    return out
+
+
+def _margin37(P):
+    t = _rows37(_eval37(P))
+    c = CONF_CASES[0][0]
+    return t[(c, "stake routes (the plan)")]["c60"] - t[(c, "route token improved, callers buy 10%")]["c60"]
+
+
+@question("V37", "economy", "The confirmation: every design under the same corrections",
+          "With fetches booked the month they happen, the outside market of agent web tasks, no bait and switch and "
+          "misses pledging 10% of the browse cost in every design, how do today's design, the route token, route coins "
+          "and the stake-routes plan compare on coverage, builders' take and UNB, at $0.01 and $0.001 a fetch, with a "
+          "small or large market, and at today's traction?",
+          KEYS + ["royalty.miss_pledge_share", "royalty.fetch_timing", "royalty.demand", "royalty.market_tasks0",
+                  "royalty.market_growth0", "royalty.market_growth10", "royalty.market_adopt", "royalty.repair_slice",
+                  "royalty.escrow_payers"],
+          "calls covered at month 60, the plan less the route token ($0.01 a fetch, market 300M, traction takes off, "
+          "median of draws)",
+          ">= 0", margin=_margin37, slow=True,
+          source=SRC + "; notes/stake-routes-plan-2026-11-07.md; spec §96, §101; Lewis, 7 Nov 2026: 'run the "
+                       "confirmation'",
+          assumptions=["every design: fetch timing monthly (V35), the outside market (V36: 300M agent browser tasks a "
+                       "month, 3x then 1.45x a year, 1% a month adopting at full coverage), own-bond fraud with no bait "
+                       "and switch (V32), misses pledging 10% of the browse cost (V33)",
+                       "today's model is the base for builders' take in each case, run under the same corrections, with "
+                       "no bounties and no pledges",
+                       "route coins are V26's improved coins at 30M depth (withholding, a pool, bounty launches); "
+                       "route token is V26's improved token with callers' nodes buying 10% of what they pay",
+                       "builders' take at sale value (every bond sold alone into the pool) and at the month-120 price"])
+def v37(P):
+    t = _rows37(_eval37(P))
+    tab = table(
+        ["case", "design", "covered, month 24 / 60 / 120", "builders' take vs today's model, at sale / at month-120 price",
+         "builders, month 120", "paid fetches a month, month 60", "paid a month, month 60", "UNB, month 120",
+         "investors' or pledgers' return (draws losing)"],
+        [[cn, dn, f"{pct(x['c24'], 1)} / {pct(x['c60'], 1)} / {pct(x['c120'], 1)}",
+          f"{x['build']:.2f}x / {x['build_px']:.2f}x", f"{x['builders']:,.0f}",
+          f"{x['fetch60'] / 1e6:,.0f}M", f"${x['paid60'] / 1e3:,.0f}k", f"${x['px']:,.2f}",
+          "" if x["inv"] is None else f"{pct(x['inv'], 0)} ({pct(x['inv_lose'], 0)})"]
+         for (cn, dn), x in t.items() if dn != "today's model"])
+    c = CONF_CASES[0][0]
+    pl, tk, cn_, tb = (t[(c, d)] for d in ("stake routes (the plan)", "route token improved, callers buy 10%",
+                                            "route coins improved, 30M", "today + bounties"))
+    lead = {cs: t[(cs, "stake routes (the plan)")]["c60"] - t[(cs, "route token improved, callers buy 10%")]["c60"] for cs, _, _ in CONF_CASES}
+    lead120 = {cs: t[(cs, "stake routes (the plan)")]["c120"] - t[(cs, "route token improved, callers buy 10%")]["c120"] for cs, _, _ in CONF_CASES}
+    return Result(
+        answer=(f"At $0.01 with the 300M market the plan covers {pct(pl['c60'], 1)} at month 60 and "
+                f"{pct(pl['c120'], 1)} at month 120, against {pct(tk['c60'], 1)} and {pct(tk['c120'], 1)} for the token, "
+                f"{pct(cn_['c60'], 1)} and {pct(cn_['c120'], 1)} for coins and {pct(tb['c60'], 1)} and "
+                f"{pct(tb['c120'], 1)} for today's design with bounties. Builders take {pl['build']:.2f}x today's model "
+                f"under the plan, {tk['build']:.2f}x under the token, {cn_['build']:.2f}x under coins and "
+                f"{tb['build']:.2f}x under today's design; UNB at month 120 is ${pl['px']:,.2f}, ${tk['px']:,.2f}, "
+                f"${cn_['px']:,.2f} and ${tb['px']:,.2f}. The plan's lead over the token at month 60, by case: "
+                + "; ".join(f"{cs} {lead[cs] * 100:+.1f} points (month 120 {lead120[cs] * 100:+.1f})" for cs in lead) + "."),
+        verdict=(f"plan {pct(pl['c60'], 1)} at month 60 vs token {pct(tk['c60'], 1)}, coins {pct(cn_['c60'], 1)}, today "
+                 f"{pct(tb['c60'], 1)}; builders {pl['build']:.2f}x vs {tk['build']:.2f}x; lead holds in "
+                 f"{sum(v >= 0 for v in lead.values())} of {len(lead)} cases at month 60"),
+        metric=lead[c], table=tab)

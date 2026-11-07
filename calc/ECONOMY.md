@@ -842,3 +842,45 @@ pledging 10%, at $0.001 a fetch, fetches booked the month they happen. Ten years
   cheaper, with no limit on how many agents there are.
 - **The designs keep their order.** With the market, the plan leads at month 60 (71.2%, against 70.6% for the token and
   60.7% for today's design) and stays level with the token at month 120 (91.7% against 91.3%).
+
+## 23. The confirmation: every design under the same corrections (V37)
+
+Lewis, 7 Nov 2026: "so did we decide the route coin route token or current yet", then "run the confirmation". Every
+design runs with every correction so far: fetches booked the month they happen (V35), the outside market of agent web
+tasks (V36), own-bond fraud with no bait and switch (V32), and misses pledging 10% of the browse cost (V33). Builders'
+take is against today's model under the same corrections, with no bounties and no pledges. Ten years, 200 draws, medians.
+
+$0.01 a fetch, market of 300M tasks a month, traction takes off:
+
+| Design | Covered, month 24 / 60 / 120 | Builders' take, at sale / at month-120 price | UNB, month 120 | Investors' or pledgers' return (draws losing) |
+|---|---|---|---|---|
+| Today + bounties | 47.0% / 75.2% / 91.7% | 1.41x / 1.66x | $92.20 | 29% (0%) |
+| Route token, callers buy 10% | 47.1% / 75.4% / 91.9% | 1.40x / 1.53x | $92.48 | 43% (0%) |
+| Route coins, improved, 30M | 47.2% / 74.7% / 91.0% | 1.10x / 1.06x | $102.87 | -18% (94%) |
+| Stake routes (the plan) | 49.7% / 80.7% / 92.0% | 1.30x / 2.08x | $126.55 | 55% (0%) |
+
+The plan's lead over the token, in points of coverage:
+
+| Case | Month 60 | Month 120 |
+|---|---|---|
+| $0.01, market 300M | +5.4 | +0.1 |
+| $0.001, market 300M | +0.6 | +0.4 |
+| $0.01, small market (100M, 1.5x then 1.15x) | +1.0 | 0.0 |
+| $0.01, large market (1B, 4x then 1.6x) | 0.0 | -0.3 |
+| $0.01, today's traction | +3.3 | -0.5 |
+
+**Findings:**
+
+- **The route token adds nothing over today's design once both have bounties and miss pledges.** They're within 0.4
+  points of coverage in every case, builders take the same, and UNB is the same. The token's earlier lead came from
+  comparing it with today's design without miss pledges.
+- **Route coins lose.** Coverage is the same or lower (62.1% at month 60 against 71.2% for the plan at $0.001), builders
+  take 1.10x against 1.30-1.41x, and coin investors lose money in 94% of draws at $0.01.
+- **The plan leads early and ties late.** It's ahead at month 60 in four cases of five (5.4 points in the main case, 3.3
+  at today's traction) and level with every other design by month 120. UNB is highest under it ($126.55 against
+  $92.48) because all route income goes to stake.
+- **Builders' take under the plan depends on how it's valued.** Sold all at once into the pool, it's 1.30x today's model
+  against 1.40x for the token; at the month-120 price it's 2.08x against 1.53x. Builders hold their pay as stake, so its
+  value rises with UNB.
+- **The big lever is bounties posted on a miss, in any design.** With them, today's design comes within a point of the
+  token.
