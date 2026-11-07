@@ -50,22 +50,19 @@ route works.
    Stakers chase yield, payers prefer backing and their own results, and bounties follow stake leaving a route. When a
    route starts breaking, its users stop paying and unstake, and stake falls before pass rate does. *(client, reading
    contract sums)*
-7. **Anyone serves, on their own bond.** Fees go to the route's pool whoever serves it, so copying earns nothing.
-   Payers' clients send a route's calls only to servers whose own bond covers [1.5] months of the fees they serve. A
-   builder's bonded bounty part counts toward it, and otherwise the server stakes its own UNB on the route. Among
-   servers that pass and hold the bond, payers pick the cheapest, so the price falls to serving cost plus the pool's
-   share. *(client for the pick; contract for the bond and its forfeit)*
+7. **Anyone serves, with no bond.** An entry is named by its body's hash (R2.4), and a client checks every body it's
+   served against that hash and drops a server whose body doesn't match (R7.19, R7.20). So a server can hand out a
+   recipe but can't change it, and needs no bond. Any node that has paid for a recipe can seed it. Fees go to the
+   route's pool whoever serves it, and the server of a passed line takes the 5% serving fee, so copying a route earns
+   only that fee. *(client)*
 
-   Lewis, 7 Nov 2026: "they have to pay their own unless theres a bounty". A payer gains by following the rule because a
-   server with more at stake has more to lose by cheating it. If the model or the testnet shows payers skipping it to
-   save a fraction of a cent, the check moves into the contract: a claim from a server below the line pays nothing.
 8. **Fraud: proofs, the cheater's own bond, a fixed burn.** An equivocation or leaked-credential proof forfeits the
    cheater's own bond (papers PR #86 D3), [25%] to whoever proves it and the rest burned, so self-reporting doesn't pay.
    How big a bond to post is the market's call: payers prefer routes with more backing per dollar of fees. Unstaking
    waits [one epoch], so nobody leaves a route just before a break they know is coming. *(contract for the proof, the
    burn and the wait; client for the preference)*
 
-**Why a peer follows these rules.** Rules 1 to 5 and 8, and the bond in 7, are contract rules, so no client chooses where the money goes.
+**Why a peer follows these rules.** Rules 1 to 5 and 8 are contract rules, so no client chooses where the money goes.
 Under 6 and 7, a client that ignores the numbers picks worse routes and pays more.
 
 **Mixed versions.** Settlement is immutable (core #94). The plan ships as a new deployment that peers move to by choice.
@@ -90,33 +87,22 @@ from 0-30%. Medians:
   design with bounties. With none, it falls 6.6 points behind.
 - **Builders earn about half of what they do today.** The credit paid for every route, including the easy ones agents
   learn for free. The plan pays only for builds and repairs, so about 48k builders remain against 66k.
-- **Security is high early and thin late:** 1.1 at month 120 against 1.8. Builders' bonds stop growing once no claims
-  fill them, and verifiers' stake isn't at risk under D3.
+- **The security number is high early and thin late:** 1.1 at month 120 against 1.8. It's the author's own bond over a
+  month of fees. With no credit, an author has little to gain by signing two versions of a recipe, so the number
+  overstates the risk. Leaked credentials are still the author's fraud, and the client's detector (§73.7) catches them
+  before publishing.
 - **Escrow stops $15.7M going to junk builds** and adds builds.
 
-### With servers' own bonds and generous early bounties (V31)
+### Servers' own bonds: tested and withdrawn (V31)
 
-Lewis, 7 Nov 2026: "yeah they have to pay their own unless theres a bounty. we'll be generous with early bounties".
+V31 made servers bond their own UNB to 1.5 months of the fees they serve. It lifted the security number from 1.1 to 2.2
+at month 120, but it guarded against nothing real: a server can't change a recipe (R7.19), so it has nothing to cheat
+with. Lewis, 7 Nov 2026: "why do they need to bond to serve? they can just copy and serve for fun to strengthen the
+network". The run stays in the model (`royalty.server_bond_months`, default 0) only as a record.
 
-| | Covered, month 60 | Month 120 | Builders' take vs today | Security, month 24 / 120 | Holds 1.5 from | Servers' UNB bought |
-|---|---|---|---|---|---|---|
-| The plan (V30) | 62.0% | 80.2% | 0.58x | 13.5 / 1.1 | never | none |
-| Servers bond 1 month of fees | 62.0% | 80.1% | 0.56x | 19.9 / 1.8 | month 1 | $73M |
-| **Servers bond 1.5 months** | **62.0%** | **80.1%** | 0.55x | 21.3 / **2.2** | **month 1** | $117M |
-| Servers bond 3 months | 61.8% | 80.0% | 0.52x | 24.5 / 4.2 | month 1 | $272M |
-| 1.5 months, early bounties 3x the size | 61.8% | 80.1% | 0.54x | 24.6 / 2.2 | month 1 | $117M |
-| 1.5 months, early bounties posted 3x as fast | 61.6% | 80.0% | 0.53x | 22.2 / 2.2 | month 1 | $117M |
-
-- **Servers' bonds fix late security:** 2.2 at month 120 against 1.1. In nine draws of ten it never falls below 1.6 after month
-  12.
-- **Serving pays for the bond.** Servers earn 5% of fees, so a bond of 1.5 months of fees earns 40% a year at the line,
-  plus about 3% from the pool.
-- **The cost is small:** 0.1 point of coverage, and builders take 0.55x against 0.58x because servers' stake shares the
-  pool with theirs.
-- **Generous early bounties don't add coverage, within the 8%.** Bigger bounties pay more per site and build fewer
-  sites, and builders' total doesn't rise. Posting faster spends the 8% while UNB is cheapest. Early coverage is limited
-  by builders and demand. Early generosity adds coverage only with money from outside the 8%, such as matched pledges
-  (rule 5).
+The same run tested generous early bounties. Within the 8%, they don't add coverage: bigger bounties build fewer
+sites, and posting faster spends UNB while it's cheapest. Early coverage is limited by builders and demand, so early
+generosity helps only with money from outside the 8%, such as matched pledges (rule 5).
 
 ## Attacks, priced
 
@@ -129,12 +115,10 @@ Lewis, 7 Nov 2026: "yeah they have to pay their own unless theres a bounty. we'l
 | Report your own fraud | the burned share of the forfeit | The burn share stays fixed. |
 | Stake, then leave before a known break | nothing without a wait | The unbond wait. |
 | Copy a route, relist it, dispute its credit | no gain | Nobody owns a route's income. |
-| Serve with no bond, cheat payers | the server's own bond | Payers' clients send calls only to servers bonded to [1.5] months of fees. |
+| Serve a changed recipe | no gain | The client checks the body against its hash and drops the server (R7.19, R7.20). |
 
 ## Open
 
-- **The server bond line** ([1.5] months of fees) is a rule detail. If payers would skip it, it moves into the
-  contract.
 - **The repair slice is a token number** (the fee split), so its size is Lewis's call. 50% is what kept coverage level at
   year ten.
 - **Not modelled yet:** pledge matching (rule 5) and fake pledges, and stakers who leave a breaking route ahead of a

@@ -590,6 +590,10 @@ Also tested on 7 Nov and not adopted:
 
 ## 17. Servers' own bonds and generous early bounties (V31)
 
+**Withdrawn, 7 Nov 2026.** A server can't change the recipe it serves (R2.4, R7.19), so a server bond guards against
+nothing. Lewis: "why do they need to bond to serve? they can just copy and serve for fun to strengthen the network".
+The table below is a record. The early-bounty finding stands.
+
 Lewis, 7 Nov 2026: "yeah they have to pay their own unless theres a bounty. we'll be generous with early bounties". In
 the model:
 

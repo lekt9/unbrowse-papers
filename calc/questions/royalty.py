@@ -643,7 +643,9 @@ def v30(P):
 
 
 # ---- V31: servers bond their own UNB unless a bounty does, and early bounties are generous. Lewis, 7 Nov 2026: "yeah
-# they have to pay their own unless theres a bounty. we'll be generous with early bounties"
+# they have to pay their own unless theres a bounty. we'll be generous with early bounties". WITHDRAWN the same day for
+# servers: a server can't change the body it serves (R2.4, R7.19), so its bond guards nothing ("why do they need to bond
+# to serve? they can just copy and serve for fun"). Kept as a record; the early-bounty rows stand.
 SB = lambda m, **kw: dict(PLAN, **{"royalty.server_bond_months": m}, **kw)
 SERVER_RUNS = [
     ("today's model", STAKE_RUNS[0][1]),
