@@ -36,8 +36,8 @@ route works.
    identities have paid for the route (the contract counts them from claimed lines). If a build dies before that, its
    bounty stays open for the next builder. *(contract)*
 3. **Builders earn as their routes' first stakers.** The builder's part stays bonded on the route it built, and that
-   bond earns the route pool like any stake. A builder keeps earning while the route is used and passes, and can leave
-   by unstaking. *(contract)*
+   bond earns the route pool like any stake. A builder keeps earning while the route is used and passes, and unstakes
+   when it wants out. *(contract)*
 
    **Stake is cheaper the earlier it comes on a route.** Every stake, bought or earned, weighs more the less the route
    has been used when it's staked, and the weight is fixed then ([spec §94: up to 4x, halving every 500 USDC of the
@@ -69,7 +69,7 @@ route works.
    - **backing:** staked UNB over a month of fees;
    - **pass rate** (R5.17).
 
-   Stakers chase yield, payers prefer backing and their own results, and bounties follow stake leaving a route. When a
+   Stakers chase yield, payers prefer backing and their own results, and stakers unstake from a route they expect to die. When a
    route starts breaking, its users stop paying and unstake, and stake falls before pass rate does. *(client, reading
    contract sums)*
 7. **Anyone serves, with no bond.** An entry is named by its body's hash (R2.4), and a client checks every body it's
@@ -182,7 +182,7 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 | Junk build: pass once, take the bounty | nothing without escrow | Escrow: paid only after 25 distinct payers. |
 | Fund your own bounty and claim it | 10% (burn and platform) | It loses money. |
 | Report your own fraud | the burned share of the forfeit | The burn share stays fixed. |
-| Stake, then leave before a known break | nothing: a break forfeits no stake | Nothing needed. |
+| Unstake before a known break | nothing: a break forfeits no stake, and the repaired route pays the same pool | Nothing needed. |
 | Cheat, then unstake before the proof lands | the bond, if the proof is slower than the wait | The unbond wait, as long as proofs take (V34). |
 | Copy a route, relist it, dispute its credit | no gain | Nobody owns a route's income. |
 | Serve a changed recipe | no gain | The client checks the body against its hash and drops the server (R7.19, R7.20). |
@@ -191,7 +191,7 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 
 - **The repair slice is a token number** (the fee split), so its size is Lewis's call. 50% is what kept coverage level at
   year ten.
-- **Not modelled yet:** stakers who leave a breaking route ahead of a repair. Pledging to a site you then build
+- Pledging to a site you then build
   yourself is the "fund your own bounty" row of the attack table: it loses the 10% burn and platform share.
 - **The pledge default** ([10%] of the browse cost per miss) is a client default, so it's Lewis's call. Nobody has
   measured what nodes would pledge; V33 sweeps 2-25%.
