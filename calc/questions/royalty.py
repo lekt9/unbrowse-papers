@@ -889,3 +889,131 @@ def v32(P):
                  f"{pct(tb['c120'], 1)}, token {pct(tk['c120'], 1)}); pledges of 5% {pct(p5['c120'], 1)}; matching "
                  f"{(p5['c120'] - nm['c120']) * 100:+.1f} points"),
         metric=p5["c120"] - nm["c120"], table=tab)
+
+
+# ---- V33: bounties posted on a miss, and a lister's default stake. Lewis, 7 Nov 2026: "arent bounties intentional if
+# they need to get a route that doesnt exist", then "make a default self purchase of 1% of balance for whatever the
+# lister lists so they own some by default, but they dont have to and can rely on bounties to fund it".
+MS = lambda base, x, **kw: dict(base, **{"royalty.miss_pledge_share": x}, **kw)
+SS = lambda base, **kw: dict(base, **{"royalty.self_stake_share": 0.01}, **kw)
+_P32, _TB32, _TK32 = PLAN_RUNS[3][1], PLAN_RUNS[1][1], PLAN_RUNS[2][1]
+MISS_RUNS = [
+    ("today's model", PLAN_RUNS[0][1]),
+    ("today + bounties", _TB32),
+    ("route token improved, callers buy 10%", _TK32),
+    ("stake routes", _P32),
+    ("plan, a miss pledges 2% of the browse cost", MS(_P32, 0.02)),
+    ("plan, a miss pledges 5%", MS(_P32, 0.05)),
+    ("plan, a miss pledges 10%", MS(_P32, 0.10)),
+    ("plan, a miss pledges 25%", MS(_P32, 0.25)),
+    ("plan, a miss pledges 10%, no 8%", MS(_P32, 0.10, **{"royalty.pledge_match_only": "on"})),
+    ("today + bounties, a miss pledges 10%", MS(_TB32, 0.10)),
+    ("route token, a miss pledges 10%", MS(_TK32, 0.10)),
+    ("plan, listers stake 1% of balance", SS(_P32)),
+    ("plan, a miss pledges 10%, listers stake 1%", SS(MS(_P32, 0.10))),
+]
+_CACHE33 = {}
+
+
+def _eval33(P):
+    key = id(P)
+    if key in _CACHE33:
+        return _CACHE33[key]
+    rng = random.Random(20261107)
+    ds = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]
+    res = {label: [] for label, _ in MISS_RUNS}
+    for d in ds:
+        for label, o in MISS_RUNS:
+            path = R.run(P.with_(d).with_(o), months=T30)
+            s = R.summary(path, at=(23, 59, T30 - 1))
+            last = path[-1]
+            s["miss_usd"], s["miss24"], s["miss_open"] = last["miss_usd"], path[23]["miss_usd"], last["miss_open_usd"]
+            s["self_cost"] = last["self_cost"]
+            res[label].append(s)
+    _CACHE33[key] = res
+    return res
+
+
+def _rows33(res):
+    base = res[MISS_RUNS[0][0]]
+    out = {}
+    for label, _ in MISS_RUNS:
+        r = res[label]
+        out[label] = dict(
+            c24=_med([s[23]["coverage"] for s in r]), c60=_med([s[59]["coverage"] for s in r]),
+            c120=_med([s[T30 - 1]["coverage"] for s in r]),
+            build=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            build_px=_med([s["lister_total_mid"] / max(b["lister_total_mid"], 1e-9) for s, b in zip(r, base)]),
+            builders=_med([s[T30 - 1]["contributors"] for s in r]),
+            miss=_med([s["miss_usd"] for s in r]), miss24=_med([s["miss24"] for s in r]),
+            miss_open=_med([s["miss_open"] for s in r]),
+            pl_ret=_med([s["inv_return"] for s in r]) if r[0]["miss_usd"] > 0 else None,
+            self_cost=_med([s["self_cost"] for s in r]), px120=_med([s[T30 - 1]["price"] for s in r]))
+    return out
+
+
+def _margin33(P):
+    t = _rows33(_eval33(P))
+    return t["plan, a miss pledges 10%"]["c120"] - t["route token improved, callers buy 10%"]["c120"]
+
+
+@question("V33", "economy", "Bounties posted on a miss, and listers' default stake",
+          "If a node that misses an uncovered hard site pledges a share of what browsing it cost to that site's bounty "
+          "(spec §80: a bounty names its site), and a lister's node stakes 1% of its balance on each route it lists by "
+          "default, how do coverage, builders and pledgers fare under the plan, today's design and the route token over "
+          "ten years?",
+          KEYS + ["royalty.junk_share", "royalty.escrow_payers", "royalty.repair_slice", "royalty.stake_bounty_markup",
+                  "royalty.miss_pledge_share", "royalty.self_stake_share", "royalty.lister_balance_usd",
+                  "mapvalue.rebuild_model_usd", "royalty.cheat_gain_months"],
+          "calls covered at month 120, the plan with misses pledging 10% of the browse cost less the route token "
+          "(traction takes off, median of draws)",
+          ">= 0", margin=_margin33, slow=True,
+          source=SRC + "; notes/stake-routes-plan-2026-11-07.md; Lewis, 7 Nov 2026: 'arent bounties intentional if "
+                       "they need to get a route that doesnt exist', 'a default self purchase of 1% of balance for "
+                       "whatever the lister lists'",
+          assumptions=["V32's draws and plan, no bait and switch, no server bond",
+                       "a miss: each call to an uncovered hard site is browsed at mapvalue.rebuild_model_usd; the node "
+                       "buys royalty.miss_pledge_share of that in UNB and stakes it on that site's bounty. A builder takes "
+                       "a site when its pledges, released after the escrow wait, beat the build cost; the builder's part "
+                       "is paid as any bounty's, and the rest stays staked on the route in the pledgers' name. Pledges "
+                       "go before Unbrowse's 8%, which is still posted at 5% a month",
+                       "a lister's default stake: 1% of a balance it doesn't top up (royalty.lister_balance_usd, $100) "
+                       "on each route it lists, so a node listing k routes stakes $100 x (1 - 0.99^k) in all; an agent "
+                       "lists the routes it learns over its active months, a builder a year of its routes. The stake "
+                       "earns the route pool as any builder's bond and doesn't change which sites get built",
+                       "builders' take is shown at sale value (every listing's bond sold alone into the pool, as V26) "
+                       "and at the month-120 price; the two differ most where listers hold much UNB"])
+def v33(P):
+    t = _rows33(_eval33(P))
+    money = lambda v: f"${v:,.3f}" if v < 1 else f"${v:,.2f}"
+    m = lambda v: f"${v / 1e6:,.0f}M" if v >= 1e6 else (f"${v / 1e6:,.1f}M" if v > 0 else "none")
+    tab = table(
+        ["economy", "covered, month 24 / 60 / 120", "builders' take vs today, at sale / at month-120 price",
+         "builders, month 120", "pledged on misses, by month 24 / 120", "pledges waiting, month 120",
+         "pledgers' return", "listers' own stake bought", "UNB, month 120"],
+        [[label, f"{pct(x['c24'], 1)} / {pct(x['c60'], 1)} / {pct(x['c120'], 1)}",
+          f"{x['build']:.2f}x / {x['build_px']:.2f}x", f"{x['builders']:,.0f}",
+          "none" if not x["miss"] else f"{m(x['miss24'])} / {m(x['miss'])}", m(x["miss_open"]),
+          "" if x["pl_ret"] is None else pct(x["pl_ret"], 0), m(x["self_cost"]), money(x["px120"])]
+         for label, x in t.items()])
+    tb, tk, p = t["today + bounties"], t["route token improved, callers buy 10%"], t["stake routes"]
+    p10, p25, n8 = t["plan, a miss pledges 10%"], t["plan, a miss pledges 25%"], t["plan, a miss pledges 10%, no 8%"]
+    tb10, tk10 = t["today + bounties, a miss pledges 10%"], t["route token, a miss pledges 10%"]
+    s1, both = t["plan, listers stake 1% of balance"], t["plan, a miss pledges 10%, listers stake 1%"]
+    return Result(
+        answer=(f"Bounties posted on a miss are the strongest lever modelled. Under the plan, a miss pledging 10% of "
+                f"the browse cost puts in {m(p10['miss'])} over ten years and covers {pct(p10['c120'], 1)} at month "
+                f"120 against {pct(p['c120'], 1)} without it and {pct(tk['c120'], 1)} for the route token; builders take "
+                f"{p10['build']:.2f}x today's against {p['build']:.2f}x, and {p10['builders']:,.0f} remain against "
+                f"{p['builders']:,.0f}. Pledgers make {pct(p10['pl_ret'], 0)}, because the part not paid to the builder "
+                f"stays staked on the route. At 25%: {pct(p25['c120'], 1)} and {p25['build']:.2f}x. It helps late, not "
+                f"early: misses follow agents, so only {m(p10['miss24'])} is pledged by month 24, and month 60 moves "
+                f"from {pct(p['c60'], 1)} to {pct(p10['c60'], 1)}; without the 8% month 60 falls to {pct(n8['c60'], 1)}. "
+                f"It works on every design: today's with bounties reaches {pct(tb10['c120'], 1)}, the token "
+                f"{pct(tk10['c120'], 1)}. Listers staking 1% of a $100 balance buy {m(s1['self_cost'])} of UNB, about "
+                f"$1 a listing, mostly agents' easy listings; coverage moves {(s1['c120'] - p['c120']) * 100:+.1f} "
+                f"points, and listers' take is {s1['build_px']:.2f}x today's at the month-120 price but "
+                f"{s1['build']:.2f}x at sale value, so its gain is UNB's rise. Both together: {pct(both['c120'], 1)}."),
+        verdict=(f"plan with misses pledging 10%: {pct(p10['c120'], 1)} at month 120 (plan {pct(p['c120'], 1)}, token "
+                 f"{pct(tk['c120'], 1)}), builders {p10['build']:.2f}x; listers' 1% stake {(s1['c120'] - p['c120']) * 100:+.1f} points"),
+        metric=p10["c120"] - tk["c120"], table=tab)

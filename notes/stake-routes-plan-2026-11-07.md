@@ -2,8 +2,8 @@
 PROPOSAL for Lewis, 7 Nov 2026. NOT DECIDED. It would reverse the credit (R2.18, R6.25) and the route token (spec §96,
 papers PR #95), so once Lewis is for it, it goes to steefpls once, in the PR description. Modelled as V30
 (calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17, withdrawn),
-the plan as corrected with pledges as V32 (§18). Numbers in
-brackets are proposals.
+the plan as corrected with pledges as V32 (§18), bounties posted on a miss and listers' default stake as V33 (§19).
+Numbers in brackets are proposals.
 -->
 
 # Stake routes: no credit, builders paid by bounties, routes priced by their own use
@@ -37,12 +37,25 @@ route works.
 3. **Builders earn as their routes' first stakers.** The builder's part stays bonded on the route it built, and that
    bond earns the route pool like any stake. If §94's early weight is adopted, it applies here. A builder keeps earning
    while the route is used and passes, and can leave by unstaking. *(contract)*
+
+   By default a lister's node also buys UNB with [1%] of its balance and stakes it on each route it lists, so every
+   lister owns some of what it lists. A lister can turn it off and rely on bounties. Lewis, 7 Nov 2026: "a default self
+   purchase of 1% of balance for whatever the lister lists so they own some by default, but they dont have to".
+   *(client default; the stake itself is contract)*
 4. **Each route funds its own repairs.** [50%] of a route's pool income buys UNB into open bounties for uncovered hard
    sites, highest demand first, its own route included once it breaks. This is the bounties' lasting source once
    Unbrowse's 8% runs down. *(contract)*
-5. **Demand is money pledged.** Anyone can add to a site's bounty, and the part not paid to the builder stays staked on
-   the route in their name. Unbrowse's 8% keeps being posted at its own pace and doesn't match pledges: in V32, matching
-   only changed when the 8% was spent and added no coverage. *(contract)*
+5. **A bounty is posted where a route is missing.** When a node needs a site that has no route, its browser walks the
+   page (about $0.126 of model compute). By default the node pledges [10%] of that cost, in UNB, to that site's bounty
+   each time, so the money lands on the sites agents actually hit (spec §80: a bounty names its site). The part not
+   paid to the builder stays staked on the route in the pledgers' name, so a pledge earns the route's pool once it's
+   built. Unbrowse's 8% keeps being posted at its own pace and doesn't match pledges: in V32, matching only changed
+   when the 8% was spent. Lewis, 7 Nov 2026: "arent bounties intentional if they need to get a route that doesnt
+   exist". *(client default for the pledge; contract for the bounty)*
+
+   A node gains by pledging because it keeps paying $0.126 a call until someone builds the route, and its pledge comes
+   back as stake. It gains more if others pay, so it pledges less than the route is worth to it: [10%] is a guess at
+   that, and V33 sweeps 2-25%.
 6. **A route's price is its own use.** Every route shows four numbers, all from sums the contract already keeps:
    - **demand:** fees paid per epoch;
    - **yield:** pool income per staked UNB;
@@ -70,28 +83,43 @@ Under 6 and 7, a client that ignores the numbers picks worse routes and pays mor
 **Mixed versions.** Settlement is immutable (core #94). The plan ships as a new deployment that peers move to by choice.
 On the current deployment, the entry share keeps paying the credited contributor.
 
-## What the model says (V32, as corrected)
+## What the model says (V33)
 
 Ten years, 200 draws in which traction takes off, own-bond fraud everywhere, a junk share of bountied builds drawn from
 0-30%, anyone serving with no bond, and no bait and switch: every payer gets the same hash-checked bytes (R7.19), so an
 author can't send good recipes to checkers and bad ones to everyone else. Medians:
 
-| | Covered, month 24 | Month 60 | Month 120 | Builders' take vs today | Builders, month 120 | UNB, month 120 |
-|---|---|---|---|---|---|---|
-| Today + bounties | 37.8% | 55.2% | 81.5% | 1.14x | 68,400 | $12.55 |
-| Route token, callers buy 10% | 38.5% | 56.5% | **83.9%** | **1.20x** | 73,350 | $13.28 |
-| **The plan** (escrow, repair 50%) | **43.4%** | **63.6%** | 82.1% | 0.60x | 50,987 | $20.20 |
-| Plan, callers pledge 5% of what they pay | 43.5% | 63.8% | 82.5% | 0.68x | 54,608 | $20.85 |
-| Plan, callers pledge 10% | 43.5% | 63.9% | 82.9% | 0.76x | 57,931 | $21.52 |
-| Plan, 8% posted only as matches to pledges | 37.8% | 55.6% | 81.5% | 0.43x | 40,135 | $18.51 |
+| | Covered, month 24 | Month 60 | Month 120 | Builders' take vs today | Builders, month 120 | Pledgers' return | UNB, month 120 |
+|---|---|---|---|---|---|---|---|
+| Today + bounties | 37.8% | 55.2% | 81.5% | 1.14x | 68,400 | | $12.55 |
+| Route token, callers buy 10% | 38.5% | 56.5% | 83.9% | 1.20x | 73,350 | | $13.28 |
+| The plan, no pledges | 43.4% | 63.6% | 82.1% | 0.60x | 50,987 | | $20.20 |
+| **The plan, a miss pledges 10%** | **43.6%** | **64.2%** | **84.2%** | **1.40x** | **81,738** | 111% | $26.10 |
+| The plan, a miss pledges 25% | 43.9% | 64.7% | 86.6% | 1.87x | 88,505 | 79% | $27.96 |
+| The plan, a miss pledges 10%, no 8% | 39.5% | 56.7% | 83.9% | 1.04x | 74,776 | 116% | $23.61 |
+| Route token, a miss pledges 10% | 39.9% | 57.5% | 84.7% | 1.43x | 78,439 | 96% | $17.43 |
+| The plan, misses 10%, listers stake 1% | 43.8% | 64.5% | 84.5% | 0.72x | 85,122 | 122% | $27.13 |
+
+- **Bounties posted on a miss are the strongest lever modelled.** At 10% of the browse cost, nodes pledge $609M over
+  ten years. Coverage at month 120 rises from 82.1% to 84.2%, and builders' take from 0.60x of today's to 1.40x. About
+  82k builders remain against 51k. Pledgers make 111%, because their stake stays on the routes they asked for.
+- **They pay builders more than today's credit does,** with no credit: 1.40x of today's model, against 1.14x for today's
+  design with bounties.
+- **They help late, not early.** Misses follow agents, so only $1M is pledged by month 24. Early coverage still comes
+  from Unbrowse's 8%: without it, month 60 falls from 64.2% to 56.7%.
+- **They work on every design.** With the same pledges, the route token reaches 84.7% at month 120, ahead of the plan's
+  84.2%. The plan stays 6.7 points ahead at month 60.
+- **Listers' default stake of 1% changes little.** On a $100 balance it costs about $1 a listing and $240M in all,
+  mostly agents' easy listings. Coverage moves 0.1 point. Listers' take is 1.40x today's at the month-120 price but
+  0.36x if they all sold at once, so its gain is UNB's rise, not route income: long-tail routes earn little. (It is
+  the 0.72x in the last row, at sale value.)
+
+From V32 and V30:
 
 - **The plan covers much more, sooner:** 8.4 points ahead of today's design at month 60, and 7.1 ahead of the token.
   All route income goes to stake, so UNB rises and Unbrowse's 8% pays for more builds.
-- **By year ten the token is ahead,** 83.9% against 82.1%. The plan is 0.6 points ahead of today's design.
-- **Builders earn 0.60x of today's.** The credit paid for every route, including the easy ones agents learn for free.
-  The plan pays only for builds and repairs, so about 51k builders remain against 68k.
-- **Pledges help a little.** Callers pledging 5% of what they pay put in $67M over ten years. That adds 0.4 points at
-  month 120 and lifts builders to 0.68x.
+- **Without pledges, builders earn 0.60x of today's.** The credit paid for every route, including the easy ones agents
+  learn for free.
 - **Matching pledges from the 8% adds nothing.** The same pledges unmatched cover the same 82.5%. The 8% is all
   posted within ten years either way, so matching changes only when it's posted. Posting the 8% only as matches is
   worse: 93% of it is still unspent at month 120, and coverage at month 60 falls to 55.6%.
@@ -133,10 +161,12 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 
 - **The repair slice is a token number** (the fee split), so its size is Lewis's call. 50% is what kept coverage level at
   year ten.
-- **Not modelled yet:** fake pledges, and stakers who leave a breaking route ahead of a repair.
-- **The token still wins at year ten** (83.9% against 82.1%) and pays builders twice as much. The plan wins the first
-  five years. Which matters more is Lewis's call.
-- **Builders' pay.** If 0.60x is too low to keep builders, raise the bounty markup (`royalty.stake_bounty_markup`, 1.5)
-  rather than bring back the credit.
+- **Not modelled yet:** stakers who leave a breaking route ahead of a repair. Pledging to a site you then build
+  yourself is the "fund your own bounty" row of the attack table: it loses the 10% burn and platform share.
+- **The pledge default** ([10%] of the browse cost per miss) is a client default, so it's Lewis's call. Nobody has
+  measured what nodes would pledge; V33 sweeps 2-25%.
+- **With pledges, the plan and the token are close at year ten** (84.2% against 84.7%, builders 1.40x against 1.43x).
+  The plan wins the first five years by about 7 points. Which matters more is Lewis's call.
+- **Builders' pay** is no longer the plan's weak spot once misses pledge. Without pledges it's 0.60x.
 - **Counsel:** stake that earns route income still needs the securities question answered, though the plan has no
   units.

@@ -39,6 +39,10 @@ RUNS = {
                                        "royalty.server_bond_months": 1.5},
     "stake, pledges matched": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
                                "royalty.crowd_bounty": 0.05, "royalty.pledge_match": 1.0},
+    "stake, misses pledge": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                             "royalty.miss_pledge_share": 0.1},
+    "stake, listers stake 1%": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                                "royalty.self_stake_share": 0.01},
 }
 
 
@@ -201,6 +205,18 @@ class Royalty(unittest.TestCase):
         self.assertGreater(p["match_unb"], 0.0)
         self.assertGreaterEqual(p["budget_left"], -1e-6)
         self.assertEqual(self.paths["stake, no repair"][-1]["match_unb"], 0.0)
+
+    def test_miss_pledges_and_own_stake(self):
+        """V33: misses pledge to their sites and some get built from it; a lister's default stake is at most 1% of its
+        balance a listing, and none without the default."""
+        p = self.paths["stake, misses pledge"][-1]
+        self.assertGreater(p["miss_usd"], 0.0)
+        self.assertGreater(p["miss_sites"], 0.0)
+        self.assertEqual(self.paths["stake, no repair"][-1]["miss_usd"], 0.0)
+        q = self.paths["stake, listers stake 1%"][-1]
+        self.assertGreater(q["self_cost"], 0.0)
+        self.assertLessEqual(q["self_cost"] / q["self_sites"], 0.01 * self.P["royalty.lister_balance_usd"] + 1e-9)
+        self.assertEqual(self.paths["stake, no repair"][-1]["self_cost"], 0.0)
 
     def test_server_bonds(self):
         """V31: with no server rule servers buy nothing; with it they buy UNB, it counts in security, and a route's

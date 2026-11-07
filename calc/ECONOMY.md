@@ -659,3 +659,43 @@ pledges (`royalty.crowd_bounty`, now in mode `stake` too) and Unbrowse matching 
 - **Bait and switch cost every design 1.2 to 2.2 points** at month 120. R7.19 rules it out, so V26-V31 understate
   coverage by that much.
 
+## 19. Bounties posted on a miss, and listers' default stake (V33)
+
+Lewis, 7 Nov 2026: "arent bounties intentional if they need to get a route that doesnt exist", then "make a default
+self purchase of 1% of balance for whatever the lister lists so they own some by default, but they dont have to and can
+rely on bounties to fund it". V32's pledges came from what callers paid on routes that exist, which was wrong. In V33:
+
+- **A miss pledges to its site** (`royalty.miss_pledge_share`). Each call to an uncovered hard site is browsed at
+  `mapvalue.rebuild_model_usd` ($0.126). The node buys that share of it in UNB and stakes it on the site's bounty. A
+  builder takes the site once the pledges, released after the escrow wait, beat the build cost. The part not paid to
+  the builder stays staked on the route in the pledgers' name.
+- **A lister stakes 1% of its balance** (`royalty.self_stake_share`, `royalty.lister_balance_usd` $100) on each route
+  it lists, from a balance it doesn't top up. So a node listing k routes stakes $100 x (1 - 0.99^k) in all.
+
+Ten years, V30's 200 draws, no bait and switch, medians:
+
+| Economy | Covered, month 60 | Month 120 | Builders' take vs today | Builders, month 120 | Pledged on misses |
+|---|---|---|---|---|---|
+| Today + bounties | 55.2% | 81.5% | 1.14x | 68,400 | none |
+| Route token improved, callers buy 10% | 56.5% | 83.9% | 1.20x | 73,350 | none |
+| Stake routes | 63.6% | 82.1% | 0.60x | 50,987 | none |
+| Plan, a miss pledges 2% of the browse cost | 63.8% | 82.5% | 0.89x | 65,081 | $130M |
+| Plan, a miss pledges 10% | 64.2% | 84.2% | 1.40x | 81,738 | $609M |
+| Plan, a miss pledges 25% | 64.7% | 86.6% | 1.87x | 88,505 | $1,331M |
+| Plan, a miss pledges 10%, no 8% | 56.7% | 83.9% | 1.04x | 74,776 | $566M |
+| Today + bounties, a miss pledges 10% | 57.0% | 84.3% | 1.43x | 77,701 | $580M |
+| Route token, a miss pledges 10% | 57.5% | 84.7% | 1.43x | 78,439 | $589M |
+| Plan, listers stake 1% of balance | 64.1% | 82.2% | 0.36x (1.40x at the last price) | 75,147 | none |
+
+**Findings:**
+
+- **Bounties posted on a miss are the strongest lever modelled.** At 10% of the browse cost, coverage at month 120
+  rises 2.1 points, and builders' take more than doubles. Pledgers make 111%, because their stake stays on the routes
+  they asked for.
+- **They help late, not early.** Misses follow agents, so only $1M is pledged by month 24. Unbrowse's 8% carries the
+  early years.
+- **They work on every design.** With them, the token leads the plan at month 120 (84.7% against 84.2%), and the plan
+  leads at month 60 (64.2% against 57.5%).
+- **Listers' default stake changes coverage by 0.1 point.** It costs about $1 a listing, $240M in all. Its gain is UNB's
+  rise: valued at the last price, listers take 1.40x today's, but selling it all at once fetches 0.36x.
+

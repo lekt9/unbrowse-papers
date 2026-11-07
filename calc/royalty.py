@@ -115,6 +115,8 @@ def _run(P, k=K, months=None, anchor=None):
     crowd, pres = gr("crowd_bounty"), gr("presale_share")       # callers' nodes fund bounties; funders get units
     junk, escrow, esc_n = gr("junk_share"), P["royalty.escrow"] == "on", gr("escrow_payers")   # V30
     repair, bw, markup = gr("repair_slice"), gr("builder_weight"), gr("stake_bounty_markup")
+    miss_s, browse = gr("miss_pledge_share"), P["mapvalue.rebuild_model_usd"]   # V33: bounties posted on a miss
+    self_sh, bal = gr("self_stake_share"), gr("lister_balance_usd")   # V33: a lister's default stake on what it lists
     srv_m = gr("server_bond_months")                             # V31: servers bond their own UNB to N months of fees
     early_mk, early_t = gr("early_bounty_markup"), gr("early_bounty_months")   # V31: bigger bounties early
     fraud = P["royalty.fraud"]                                   # V27: off, s73, own, none
@@ -130,6 +132,10 @@ def _run(P, k=K, months=None, anchor=None):
     q_ref, churn, phi, eta = gw("referral_month"), gw("churn_month"), gw("discovery_share"), gw("discovery_elasticity")
     a0 = max(0.0, gw("inflow_month") - 0.012 * gw("agents0"))
     lam, Mkt = gw("learns_agent_month") * gw("share_rate"), g("agent_market")
+    per_site = lambda k_: P["royalty.lister_balance_usd"] * (1 - (1 - gr("self_stake_share")) ** k_) / k_ if k_ > 0 else 0.0
+    k_a = max(1.0, lam / P["map.routes_per_site"] / max(gw("churn_month"), 0.05))    # sites an agent lists in its life
+    k_c = max(1.0, g("routes_per_contributor_month") / P["map.routes_per_site"] * 12)   # a builder's in a year
+    self_ka, self_kc = per_site(k_a), per_site(k_c)
     reserve = g("entry_cost_usd") / g("payback_months")
     H = g("payback_months")
     decay = g("route_decay")
@@ -193,7 +199,8 @@ def _run(P, k=K, months=None, anchor=None):
                      "cum": 0.0,         # paid first fetches per covered site so far
                      "bfresh": 0.0, "bpending": 0.0,   # bountied sites listed last month / this month
                      "cfresh": 0.0, "cpending": 0.0,   # of those, crowdfunded by callers (token)
-                     "sb": 0.0,          # of the bond, servers' own UNB per covered site (V31)
+                     "sb": 0.0,
+                     "pl": 0.0,          # V33: UNB pledged on a miss, per uncovered hard site          # of the bond, servers' own UNB per covered site (V31)
                      "pb": 0.0,          # of the bond, the bounty poster's stake per covered site (token, current)
                      "vr": 0.0,          # token: units released for sale a month, while vesting
                      "wcum": 0.0,        # token: paid first fetches so far of the average waiting site
@@ -226,6 +233,7 @@ def _run(P, k=K, months=None, anchor=None):
     bshare = k["bounty.builder_share"] - k["bounty.burn"] - k["bounty.platform"]
     bounty_spent = bounty_sites = open_unb = bounty_used = bounty_used_usd = 0.0
     crowd_open = crowd_usd = crowd_sites = 0.0                   # callers' bounty UNB still open, dollars in, sites
+    miss_usd = miss_unb_used = miss_sites = self_cost = self_n = 0.0      # V33: pledged on misses; sites built from them; own stake
     match_unb = 0.0                                              # V32: the 8% posted as matches to pledges
     junk_usd = junk_sites = repair_usd = 0.0                     # V30: bounty paid for junk builds; the repair slice
     fr = dict(cheats=0.0, bad=0.0, backers_unb=0.0, backers_usd=0.0, grief_usd=0.0, attacker_usd=0.0,
@@ -752,6 +760,17 @@ def _run(P, k=K, months=None, anchor=None):
                     bounty_spent += mx
                     open_unb += mx
                     match_unb += mx
+        if bounties and miss_s > 0:                                # V33: a node that misses a hard site pledges to it
+            per_bin = [miss_s * browse * calls * b["w"] * max(0.0, hard - b["ch"]) * b["n"] for b in bins]
+            usd = sum(per_bin)
+            if usd > 0:
+                got = amm.buy(usd)
+                miss_usd += usd
+                inv_cost += usd                                    # pledgers' money, held as their stake
+                for b, u in zip(bins, per_bin):
+                    rh = max(0.0, hard - b["ch"]) * b["n"]
+                    if u > 0 and rh > 0:
+                        b["pl"] += got * u / usd / rh
         for b in bins:
             share_c = (COIN_LISTER + holders_share) if coin else fe   # what the lister keeps of a contributor share
             if coin_pool:
@@ -779,6 +798,40 @@ def _run(P, k=K, months=None, anchor=None):
             if value >= cost_site and cap > 0:
                 built = min(room_hard + room_easy - easy, cap)
                 cap -= built
+            if bounties and b["pl"] > 0 and cap > 0 and room_hard > built and not coin:   # V33: the site's own pledges
+                rel = 1.0
+                if escrow:
+                    months_rel = min(120.0, esc_n / max((A + F) * b["p_month"], 1e-9))
+                    rel = 1.0 / (1.0 + hurdle * months_rel / 12)
+                if value + b["pl"] * bshare * px * (1 - delta) * rel >= cost_site:
+                    bp = min(room_hard - built, cap)
+                    jb = bp * junk
+                    if jb > 0 and not escrow:                     # junk takes the builder's part and dies
+                        j_unb = jb * b["pl"]
+                        burned += j_unb * burn_b
+                        led["platform"] += j_unb * sb * px
+                        junk_usd += amm.sell(j_unb * bshare)
+                        bond_h += j_unb * (1 - k["bounty.builder_share"])
+                        junk_sites += jb
+                        bp -= jb
+                    elif jb > 0:                                  # escrow: never paid, the pledges stay
+                        junk_sites += jb
+                        bp -= jb
+                    b_unb = bp * b["pl"]
+                    cap -= bp + jb
+                    bond_l += b_unb * bshare
+                    acc["bpay"] = acc.get("bpay", 0.0) + b_unb * bshare * px
+                    burned += b_unb * burn_b
+                    led["platform"] += b_unb * sb * px
+                    bond_h += b_unb * (1 - k["bounty.builder_share"])   # the pledgers' stake, theirs
+                    b["_nb"] = b.get("_nb", 0.0) + b_unb * (bshare + 1 - k["bounty.builder_share"])
+                    miss_unb_used += b_unb
+                    miss_sites += bp
+                    bounty_sites += bp
+                    bounty_used += b_unb
+                    bounty_used_usd += b_unb * px
+                    b["bpending"] += bp / b["n"]
+                    built += bp
             bb = 0.0
             if bounties and per_b > 0 and open_unb > 0 and cap > 0 and room_hard > built:
                 if coin:                                          # half the launch coins, sold, and the stream they keep
@@ -818,7 +871,6 @@ def _run(P, k=K, months=None, anchor=None):
                     bounty_used += bb * pbb
                     bounty_used_usd += bb * pbb * px
                     if not coin:                                  # released: builder's part bonded, poster's stays
-                        covered_after = (b["cov"] + (easy + built + bb) / b["n"]) * b["n"]
                         b_unb = bb * pbb
                         bond_l += b_unb * bshare
                         acc["bpay"] = acc.get("bpay", 0.0) + b_unb * bshare * px   # builders' bounty pay
@@ -828,11 +880,8 @@ def _run(P, k=K, months=None, anchor=None):
                         bond_h += b_unb * (1 - k["bounty.builder_share"]) * cf   # the funders' stake, theirs
                         b["cpending"] += bb * cf / b["n"]
                         crowd_sites += bb * cf
-                        b["bond"] = (b["bond"] * b["cov"] * b["n"] + b_unb * (bshare + 1 - k["bounty.builder_share"])) \
-                            / covered_after
-                        b["pb"] = (b["pb"] * b["cov"] * b["n"] + poster_stake) / covered_after
-                        b["sb"] = b["sb"] * b["cov"] * b["n"] / covered_after
-                        b["_skip_dilute"] = True
+                        b["_nb"] = b.get("_nb", 0.0) + b_unb * (bshare + 1 - k["bounty.builder_share"])
+                        b["_npb"] = b.get("_npb", 0.0) + poster_stake
                     else:
                         burned += bb * per_b * burn_b
                         led["platform"] += bb * per_b * sb * px
@@ -843,10 +892,19 @@ def _run(P, k=K, months=None, anchor=None):
                 if fraud != "off":
                     b["dis"] += d_rug * (easy + built) / b["n"]     # new listers bring the same dishonest share
                 b["cov"] += (easy + built) / b["n"]
-                if not b.pop("_skip_dilute", False):               # new sites bring no bond and no stake: averages dilute
-                    b["bond"] *= old / b["cov"]
-                    b["pb"] *= old / b["cov"]
-                    b["sb"] *= old / b["cov"]
+                nb_, npb_ = b.pop("_nb", 0.0), b.pop("_npb", 0.0)    # bounty stake the new sites bring
+                if self_sh > 0 and not coin:                         # V33: each lister stakes its default share
+                    # of a balance it doesn't top up: a node listing k routes stakes bal*(1-(1-s)^k) in all
+                    usd = easy * self_ka + built * self_kc
+                    self_n += easy + built
+                    got = amm.buy(usd)
+                    self_cost += usd
+                    bond_l += got
+                    nb_ += got
+                cn = b["cov"] * b["n"]                               # the rest brings no bond: averages dilute
+                b["bond"] = (b["bond"] * old * b["n"] + nb_) / cn
+                b["pb"] = (b["pb"] * old * b["n"] + npb_) / cn
+                b["sb"] *= old / b["cov"]
                 b["sv"] *= old / b["cov"]
                 b["ch"] += min(built, room_hard) / b["n"]
                 b["pending"] += (easy + built) / b["n"]
@@ -957,7 +1015,9 @@ def _run(P, k=K, months=None, anchor=None):
                         sold=sold_sites / owned_sites if owned_sites else 0.0, fill=fill, rugs=acc["rugs"],
                         variants=acc["variants"], rivals=acc["rivals"], breaks=acc["breaks"], rug_rate=rug_hist[-1],
                         price=amm.price, burned=burned, lister_sales=lister_sales, launch_spent=launch_spent,
-                        crowd_usd=crowd_usd, crowd_sites=crowd_sites, junk_usd=junk_usd, junk_sites=junk_sites, repair_usd=repair_usd, match_unb=match_unb, open_bounty_usd=open_unb * amm.price, budget_left=budget - bounty_spent, crowd_open_usd=crowd_open * amm.price, inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
+                        crowd_usd=crowd_usd, crowd_sites=crowd_sites, junk_usd=junk_usd, junk_sites=junk_sites, repair_usd=repair_usd, match_unb=match_unb, miss_usd=miss_usd, miss_sites=miss_sites,
+                        miss_open_usd=sum(b["pl"] * max(0.0, hard - b["ch"]) * b["n"] for b in bins) * amm.price,
+                        self_cost=self_cost, self_sites=self_n, open_bounty_usd=open_unb * amm.price, budget_left=budget - bounty_spent, crowd_open_usd=crowd_open * amm.price, inv_cost=inv_cost, inv_income=inv_income, inv_lost=inv_lost, inv_back=inv_back, inv_mark=mark,
                         bond_l=bond_l, bond_h=bond_h, lister_bond_usd=bond_l * amm.price,
                         holder_bond_usd=bond_h * amm.price, server_bond_usd=bond_s * amm.price, srv_cost=srv_cost,
                         srv_income=srv_income, srv_back=srv_back, srv_bond_exit=exit_usd(bond_s), lister_coins_usd=lister_coins, ver_income=ver_income,
@@ -1051,8 +1111,9 @@ def summary(path, at=(23, 59)):
     o["lister_cash"] = sum(p["lister_cash"] for p in path) - last["launch_spent"]
     # listers: cash (claims, sales, dead bonds sold back, less launch buys), plus what their bond and coins fetch if sold
     o["lister_bond"], o["lister_coins"] = last["lister_bond_exit"], last["lister_coins_exit"]
-    o["lister_total"] = o["lister_cash"] + o["lister_bond"] + o["lister_coins"]
-    o["lister_total_mid"] = o["lister_cash"] + last["lister_bond_usd"] + last["lister_coins_usd"]   # at the last price
+    own = last.get("self_cost", 0.0)                             # V33: what listers paid for their own default stake
+    o["lister_total"] = o["lister_cash"] + o["lister_bond"] + o["lister_coins"] - own
+    o["lister_total_mid"] = o["lister_cash"] + last["lister_bond_usd"] + last["lister_coins_usd"] - own   # at the last price
     # verifiers: pool income and the stake's sale value, against the UNB they bought
     o["ver_income"], o["ver_stake"] = last["ver_income"], last["ver_stake_exit"]
     o["ver_return"] = ((last["ver_income"] + last["ver_stake_exit"] + last["ver_back"]) / last["ver_cost"] - 1
@@ -1079,5 +1140,6 @@ def summary(path, at=(23, 59)):
     held = last["holder_coins_exit"] if last["holder_coins_exit"] > 0 else last["inv_mark"]
     o["inv_value"] = last["inv_income"] + last["holder_bond_exit"] + held + last["inv_back"]
     o["inv_value"] += last.get("crowd_open_usd", 0.0)            # callers' bounty money not yet claimed comes back
+    o["inv_value"] += last.get("miss_open_usd", 0.0)             # V33: pledges on sites not yet built
     o["inv_return"] = o["inv_value"] / last["inv_cost"] - 1 if last["inv_cost"] > 0 else None
     return o
