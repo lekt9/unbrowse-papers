@@ -4290,3 +4290,19 @@ A node that fetched and keeps a route now serves its signed listing and announce
 
 **As rules:** R1.31 and R7.21 amended, R1.36 and R7.34 added. No number changes.
 
+## 104. A walk carries the site's session the node keeps (owner, 2026-11-07; decided; adds R1.37)
+
+The owner, 7 November 2026, asked whether a node's walk for `unbrowse_do` should use the session the agent signed in with while browsing that site: "Reuse the browse session".
+
+**What was wrong.** A session cookie dies with the browser that got it. An agent that signed in by browsing and closed its tab left the node's browser closed, so the next walk launched a new browser on the site's profile, signed out. The node still held the session in the site's jar, and the routes it called with no browser worked from it. Bank's write check 3 found it: the demo bank's overview, walked signed out, showed its hidden error, and the route learned from it read "An internal error has occurred" on every call. Core #480 stops such a page being kept; this lets the walk see the page as the agent did.
+
+**The rule (R1.37).** The walk's browser starts with the cookies of the site's jar, each set where the site set it, and none of the tokens the site's routes send in headers. A try of a page's own controls still runs in a profile with no account, since its clicks could change what an account holds. With signed-in calls off, a walk starts with nothing. What a walk learns names the session and never carries a value of it (R2.2): a cookie is kept in a route as a name, and its value stays in the jar.
+
+- **Why a peer follows it:** its own agent's walk learns the page the agent asked about, instead of handing it back for browsing.
+- **Mixed versions:** a client without it walks signed out, and hands such a page to hands (core #480). Nothing changes on the wire or in a contract.
+- **What it can't do:** a site that ties its session to one browser (a device check, a bound token) still walks signed out.
+
+**Built:** core #488.
+
+**As rules:** R1.37 added. No number changes.
+

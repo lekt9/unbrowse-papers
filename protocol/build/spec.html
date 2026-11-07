@@ -152,6 +152,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Informative.</em> The public record shows that some wallet paid for a route, never which person stands behind an agent key. Grants and deposits come from one wallet, so payments by its agents can be linked to it (whitepaper §13).</p>
 <p><strong>R1.36</strong> A card is the one payment the node asks its owner about, and it asks only for what is more than expected. With no limit set on a card and a site, every payment with it asks. <em>(client)</em> (spec §103)</p>
 <p><em>Informative.</em> The node can't see what a checkout charges, so the limit proposed in spec §103 goes by the amount the agent states.</p>
+<p><strong>R1.37</strong> A node that walks a page for its owner's agent starts the walk's browser with the session it keeps for that site, unless the owner keeps signed-in calls off. A try of a page's own controls runs with no session. What the walk learns names the session and never carries it (R2.2). <em>(client)</em> (spec §104)</p>
 <h2 id="2-routes-entries-and-listing">2. Routes, entries and listing</h2>
 <h3 id="21-the-route-record">2.1 The route record</h3>
 <table>
