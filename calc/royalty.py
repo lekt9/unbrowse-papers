@@ -148,6 +148,16 @@ def _run(P, k=K, months=None, anchor=None):
     var_share, mh, delta = gr("variant_share"), gr("moral_hazard"), gr("bond_discount")
     inv0, prem, b_auto = gr("investor_usd_month"), gr("investor_premium"), gr("callers_buy")
     r_inv = hurdle + prem
+    # V34: the unbond wait. Stake coming off a dead route sits idle for it before it can restake or sell; stakers price
+    # it in (the yield lost on each move, and, with lock_cost "price", the price risk on the share that leaves UNB); a
+    # fraud proof that lands after the wait finds the cheater's bond gone
+    w_days = gr("unbond_days") or k["claims.unbond"]
+    lock = P["royalty.lock_cost"]
+    w_lo, w_fr = int(w_days / 30), w_days / 30 - int(w_days / 30)
+    lock_prem = 0.0 if lock == "off" else (12 * decay * hurdle * w_days / 365 + (
+        gr("exit_year") * 0.4 * gr("unb_vol") * math.sqrt(w_days / 365) if lock == "price" else 0.0))
+    proof_d = gr("proof_days")
+    esc = math.exp(-w_days / proof_d) if proof_d > 0 else 0.0   # share of proven frauds whose bond has already left
     hard = gr("hard_share")
     bond_mult = 1.0 if wsh == 0 else 0.5 + 0.5 * (1 - delta)  # half of a claim is bonded (discounted), unless no withholding
     sell = min(sell, sell_cap)
@@ -160,6 +170,16 @@ def _run(P, k=K, months=None, anchor=None):
     amm = Amm(depth, depth / price0, k["pool.fee"], k["pool.trade_tax"], P["economy.trade_tax_mode"])
     buffer, burned = 0.0, 0.0
     cooling = [0.0] * max(1, int(round(k["claims.unbond"] / 30)))   # bonds of dead entries, by month, until sold
+    if lock != "off":                                            # V34: index 0 is sold this month
+        cooling = [0.0] * (w_lo + 2)
+    ver_cool = [0.0] * (w_lo + 2)                                # V34: stake off dead routes, idle; index 0 restakes next month
+
+    def park(x):                                                 # V34: a dead route's bond, into the wait
+        if lock == "off":
+            cooling[-1] += x
+        else:
+            cooling[w_lo] += x * (1 - w_fr)
+            cooling[w_lo + 1] += x * w_fr
     # UNB supply, as economy.simulate: the public allocation outside the pool, sold into a rising price, and the team's
     # and treasury's unlocked UNB, sold at a monthly rate (R9.12)
     total = float(k["supply.total"])
@@ -406,7 +426,7 @@ def _run(P, k=K, months=None, anchor=None):
                 ver_income += to_ver
                 # verifiers stake until the route pool yields the hurdle on all the route's stake, bond included
                 pool_full = pool if pool > 0 else (cc * (1 - fe) if coin_pool or not coin else 0.0)
-                target = max(0.0, pool_full * (1 - b["marked"]) / covered * 12 / (hurdle + b["risk"]) / px_s - b["bond"])
+                target = max(0.0, pool_full * (1 - b["marked"]) / covered * 12 / (hurdle + b["risk"] + lock_prem) / px_s - b["bond"])
                 d = 0.2 * (target - b["sv"])
                 b["sv"] += d
                 acc["ver_d"] += d * covered
@@ -422,6 +442,9 @@ def _run(P, k=K, months=None, anchor=None):
                     b["bond"] += nd
                     b["sb"] += nd
         # verifiers restake what came off dead routes, then buy, or sell, the UNB they stake
+        if lock != "off":
+            ver_free += ver_cool.pop(0)
+            ver_cool.append(0.0)
         need_v = acc["ver_d"]
         use = min(ver_free, max(need_v, 0.0))
         ver_free -= use
@@ -537,7 +560,7 @@ def _run(P, k=K, months=None, anchor=None):
                         inv_lost += hit * b["n"] * b["fair"] * b["sold"]
                     else:
                         out_unb += redeem(b, r)
-                    cooling[-1] += hit * b["n"] * (b["bond"] - b["pb"])
+                    park(hit * b["n"] * (b["bond"] - b["pb"]))
                     held_unlocked += hit * b["n"] * b["pb"]
                     f = 1 - hit / b["cov"] if b["cov"] > 0 else 0.0  # the relisted sites start bare
                     b["bond"] *= f
@@ -560,7 +583,7 @@ def _run(P, k=K, months=None, anchor=None):
                 stream = H * vol * fl * bond_mult                   # the route's future income to its lister
                 own_bond = max(0.0, b["bond"] - b["pb"])            # UNB per site, the lister's (and holders')
                 unvested = vest_m * vol * fl
-                deter = stream if fraud == "none" else stream + own_bond * px + unvested
+                deter = stream if fraud == "none" else stream + own_bond * px * (1 - esc) + unvested
                 if t == T - 1 and vol > 0:                          # what a lister risks, in months of its fee volume
                     wt = b["cov"] * b["w"] * n
                     deter_w[0] += wt * stream / vol
@@ -577,10 +600,14 @@ def _run(P, k=K, months=None, anchor=None):
                     bs, sv_c = own_bond * sites_c, b["sv"] * sites_c
                     held_unlocked += b["pb"] * sites_c              # the poster's stake comes home
                     if fraud == "none":                             # nothing provable costs it: it keeps its stake
-                        cooling[-1] += bs
+                        park(bs)
                         fr["kept_usd"] += bs * px
                         ver_free += sv_c
                     else:                                           # its bond and unvested claims are forfeited
+                        if esc > 0:                                 # V34: the part unstaked before the proof landed
+                            park(bs * esc)
+                            fr["kept_usd"] += bs * esc * px
+                            bs *= 1 - esc
                         burned += bs * (1 - rep_s)
                         float_unb += bs * rep_s
                         fr["burned_unb"] += bs * (1 - rep_s)
@@ -655,9 +682,13 @@ def _run(P, k=K, months=None, anchor=None):
                 b["to_offer"] *= 1 - h
                 b["vr"] *= 1 - h
             b["wait"] -= b["wait"] * h
-            ver_free += lost * b["n"] * b["sv"]                  # verifiers unstake from a dead route
+            if lock == "off":
+                ver_free += lost * b["n"] * b["sv"]              # verifiers unstake from a dead route
+            else:                                                # V34: after the wait
+                ver_cool[w_lo] += lost * b["n"] * b["sv"] * (1 - w_fr)
+                ver_cool[w_lo + 1] += lost * b["n"] * b["sv"] * w_fr
             b["dis"] *= 1 - h
-            cooling[-1] += lost * b["n"] * (b["bond"] - b["pb"])
+            park(lost * b["n"] * (b["bond"] - b["pb"]))
             held_unlocked += lost * b["n"] * b["pb"]             # the poster's stake on a dead route comes home
             b["cov"] -= lost
             b["ch"] -= b["ch"] * h
@@ -1022,6 +1053,7 @@ def _run(P, k=K, months=None, anchor=None):
                         holder_bond_usd=bond_h * amm.price, server_bond_usd=bond_s * amm.price, srv_cost=srv_cost,
                         srv_income=srv_income, srv_back=srv_back, srv_bond_exit=exit_usd(bond_s), lister_coins_usd=lister_coins, ver_income=ver_income,
                         ver_stake_usd=ver_unb * amm.price, ver_cost=ver_cost, ver_back=ver_back,
+                        idle_unb=sum(ver_cool) + sum(cooling), ver_free_unb=ver_free, float_unb=float_unb, pool_unb=amm.unb,
                         bond_back_l=acc["bond_back_l"],
                         # each holding at what selling it alone into the pool fetches
                         lister_bond_exit=exit_usd(bond_l), holder_bond_exit=exit_usd(bond_h),

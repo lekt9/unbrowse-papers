@@ -1017,3 +1017,138 @@ def v33(P):
         verdict=(f"plan with misses pledging 10%: {pct(p10['c120'], 1)} at month 120 (plan {pct(p['c120'], 1)}, token "
                  f"{pct(tk['c120'], 1)}), builders {p10['build']:.2f}x; listers' 1% stake {(s1['c120'] - p['c120']) * 100:+.1f} points"),
         metric=p10["c120"] - tk["c120"], table=tab)
+
+
+# ---- V34: a fixed supply of UNB, and the unbond wait. Lewis, 7 Nov 2026: "limited supply of unb implies limited
+# reputation and only so much everyone in total can allocate to the different routes of the intrnet"; then "update and
+# modle". Earlier: "why not make it 3 days?"
+_P33 = MS(_P32, 0.10)
+WT = lambda days, lock="idle", base=None, **kw: dict(base or _P33, **{"royalty.unbond_days": days, "royalty.lock_cost": lock}, **kw)
+RACE = lambda days, pd: WT(days, **{"royalty.fraud": "own", "royalty.cheat_gain_months": 1, "royalty.proof_days": pd})
+WAITS = (1, 3, 7, 30, 90)
+SUPPLY_RUNS = ([("today + bounties", _TB32), ("route token, a miss pledges 10%", MS(_TK32, 0.10)),
+                ("plan, a miss pledges 10%", _P33)]
+               + [(f"wait {d} days, idle stake", WT(d)) for d in WAITS]
+               + [(f"wait {d} days, idle stake and price risk", WT(d, "price")) for d in WAITS]
+               + [(f"wait {d} days, price risk, {int(x * 100)}% of stake leaves UNB a year",
+                   WT(d, "price", **{"royalty.exit_year": x})) for x in (0.1, 1.0) for d in (3, 30)]
+               + [(f"fraud worth a month of fees, proofs in {pd} days, wait {d}", RACE(d, pd))
+                  for pd in (1, 7) for d in (3, 30)])
+_CACHE34 = {}
+
+
+def _eval34(P):
+    key = id(P)
+    if key in _CACHE34:
+        return _CACHE34[key]
+    rng = random.Random(20261107)
+    ds = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]
+    total = P["supply.total_unb"]
+    res = {label: [] for label, _ in SUPPLY_RUNS}
+    for d in ds:
+        for label, o in SUPPLY_RUNS:
+            path = R.run(P.with_(d).with_(o), months=T30)
+            s = R.summary(path, at=(23, 59, T30 - 1))
+            for m in (59, T30 - 1):
+                x = path[m]
+                unb = x["bond_l"] + x["bond_h"] + x["ver_stake_usd"] / x["price"]
+                live = total - x["burned"]
+                s[m].update(staked=unb / live, free=(x["float_unb"] + x["pool_unb"]) / live,
+                            stake_usd=unb * x["price"], idle=x["idle_unb"] / max(unb, 1e-9),
+                            months=unb * x["price"] / x["paid"] if x["paid"] > 0 else 0.0)
+            s["cheats"], s["kept"] = path[-1]["fraud_cheats"], path[-1]["fraud_kept_usd"]
+            res[label].append(s)
+    _CACHE34[key] = res
+    return res
+
+
+def _rows34(res):
+    base = res["plan, a miss pledges 10%"]
+    q = lambda xs, p: sorted(xs)[int(round(p * (len(xs) - 1)))]
+    out = {}
+    for label, _ in SUPPLY_RUNS:
+        r, e = res[label], T30 - 1
+        out[label] = dict(
+            c60=_med([s[59]["coverage"] for s in r]), c120=_med([s[e]["coverage"] for s in r]),
+            st60=_med([s[59]["staked"] for s in r]), st120=_med([s[e]["staked"] for s in r]),
+            st120_hi=q([s[e]["staked"] for s in r], 0.9), free=_med([s[e]["free"] for s in r]),
+            free_lo=q([s[e]["free"] for s in r], 0.1), months=_med([s[e]["months"] for s in r]),
+            stake_usd=_med([s[e]["stake_usd"] for s in r]), idle=_med([s[e]["idle"] for s in r]),
+            px=_med([s[e]["price"] for s in r]),
+            build=_med([s["lister_total"] / max(b["lister_total"], 1e-9) for s, b in zip(r, base)]),
+            cheats=_med([s["cheats"] for s in r]), kept=_med([s["kept"] for s in r]))
+    return out
+
+
+def _margin34(P):
+    return _rows34(_eval34(P))["plan, a miss pledges 10%"]["free_lo"]
+
+
+@question("V34", "economy", "A fixed supply of UNB, and the unbond wait",
+          "UNB's supply is fixed (no minting after launch, §7), so the stake everyone can put on routes is fixed in "
+          "units. Does that cap bind on the plan, today's design or the route token over ten years, and how much do the "
+          "unbond wait's idle stake, its price risk and the race between a fraud proof and the wait change coverage, "
+          "stake and UNB's price?",
+          KEYS + ["royalty.miss_pledge_share", "royalty.unbond_days", "royalty.lock_cost", "royalty.exit_year",
+                  "royalty.unb_vol", "royalty.proof_days", "pledge.unbond_epochs", "supply.total_unb", "flywheel.route_decay",
+                  "economy.hurdle_apr"],
+          "UNB not staked (outside float and pool) over the supply not burned at month 120, the plan with misses "
+          "pledging 10%, 10th percentile of draws",
+          "> 0", margin=_margin34, slow=True,
+          source=SRC + "; notes/stake-routes-plan-2026-11-07.md; Lewis, 7 Nov 2026: 'limited supply of unb implies "
+                       "limited reputation and only so much everyone in total can allocate to the different routes'",
+          assumptions=["V33's draws and runs; the plan is V33's with misses pledging 10%",
+                       "staked UNB: builders' and pledgers' bonds plus stakers' stake on route pools, over the supply "
+                       "left after burns; the cap is enforced by the pool: buying UNB to stake raises its price",
+                       "the wait (royalty.unbond_days): stake coming off a dead route sits idle that long before it can "
+                       "restake or sell (the month step adds about a month of idle stake to every run, so the idle "
+                       "column is read against the 1-day wait); stakers ask for the yield it loses, 12 x route_decay "
+                       "moves a year",
+                       "price risk (lock_cost price, an assumption): stakers also ask, on the share of stake that leaves "
+                       "UNB in a year (royalty.exit_year, 30%), the price of an at-the-money put on the wait, 0.4 x "
+                       "royalty.unb_vol (0.8) x sqrt(days / 365). A liquid staking wrapper (seats.lst_share) would remove "
+                       "most of it; not modelled",
+                       "the proof race: a fraud worth a month of the route's fees (an assumption: R7.19 rules out V27's "
+                       "bait and switch, and no other gain is measured); its proof lands after an exponential wait with "
+                       "mean royalty.proof_days; the share landing after the unbond wait finds the cheater's bond gone"])
+def v34(P):
+    t = _rows34(_eval34(P))
+    b = lambda v: f"${v / 1e9:,.1f}B" if v >= 1e9 else (f"${v / 1e6:,.0f}M" if v >= 1e6 else f"${v / 1e3:,.0f}k")
+    tab = table(
+        ["run", "covered, month 60 / 120", "staked share of supply, month 60 / 120 (90th pct)",
+         "not staked, month 120 (10th pct)", "stake, month 120", "in months of fees", "idle stake, month 120",
+         "builders' take vs plan", "UNB, month 120", "proven frauds' bonds that left first"],
+        [[label, f"{pct(x['c60'], 1)} / {pct(x['c120'], 1)}",
+          f"{pct(x['st60'], 1)} / {pct(x['st120'], 1)} ({pct(x['st120_hi'], 1)})",
+          f"{pct(x['free'], 0)} ({pct(x['free_lo'], 0)})", b(x["stake_usd"]), f"{x['months']:.0f}",
+          pct(x["idle"], 1), f"{x['build']:.2f}x", f"${x['px']:,.2f}",
+          "" if not x["cheats"] else b(x["kept"])]
+         for label, x in t.items()])
+    p, tk, tb = t["plan, a miss pledges 10%"], t["route token, a miss pledges 10%"], t["today + bounties"]
+    i3, i30 = t["wait 3 days, idle stake"], t["wait 30 days, idle stake"]
+    i1 = t["wait 1 days, idle stake"]
+    r3, r30, r90 = (t[f"wait {d} days, idle stake and price risk"] for d in (3, 30, 90))
+    lo3, lo30 = t["wait 3 days, price risk, 10% of stake leaves UNB a year"], t["wait 30 days, price risk, 10% of stake leaves UNB a year"]
+    f73, f730 = t["fraud worth a month of fees, proofs in 7 days, wait 3"], t["fraud worth a month of fees, proofs in 7 days, wait 30"]
+    f13 = t["fraud worth a month of fees, proofs in 1 days, wait 3"]
+    return Result(
+        answer=(f"The cap doesn't bind. Under the plan, {pct(p['st60'], 1)} of UNB is staked at month 60 and "
+                f"{pct(p['st120'], 1)} at month 120 ({pct(p['st120_hi'], 1)} in the busiest tenth of draws); "
+                f"{pct(p['free'], 0)} is still unstaked at month 120, and at least {pct(p['free_lo'], 0)} in nine draws "
+                f"of ten. Today's design stakes {pct(tb['st120'], 1)}, the token {pct(tk['st120'], 1)}. The "
+                f"fixed supply shows up as price instead: stake at month 120 is worth {b(p['stake_usd'])}, "
+                f"{p['months']:.0f} months of fees, at ${p['px']:,.2f} a UNB. The wait costs little in idle stake: "
+                f"30 days instead of 3 leaves {(i30['idle'] - i3['idle']) * 100:.1f} more points of stake idle, moves "
+                f"coverage {(i30['c120'] - i3['c120']) * 100:+.1f} points and UNB {i30['px'] / i3['px'] - 1:+.1%}. If "
+                f"stakers price the risk of being locked in while they want out, it costs more: UNB "
+                f"${r3['px']:,.2f} at 3 days, ${r30['px']:,.2f} at 30, ${r90['px']:,.2f} at 90, and builders' take "
+                f"{r3['build']:.2f}x, {r30['build']:.2f}x and {r90['build']:.2f}x of the plan's; coverage moves "
+                f"{(r30['c120'] - r3['c120']) * 100:+.1f} points. With 10% of stake leaving UNB a year instead of 30%, "
+                f"3 days gives ${lo3['px']:,.2f} and 30 days ${lo30['px']:,.2f}. What the wait buys is the proof race: "
+                f"with a fraud worth a month of fees and proofs landing in 7 days on average, a 3-day wait lets "
+                f"cheaters take {b(f73['kept'])} of bonds out first over ten years, a 30-day wait "
+                f"{b(f730['kept'])}; with proofs in a day, a 3-day wait lets {b(f13['kept'])} out."),
+        verdict=(f"cap doesn't bind ({pct(p['st120'], 1)} staked at month 120, {pct(p['free_lo'], 0)} unstaked at the "
+                 f"10th percentile); 3-day vs 30-day wait: UNB {r3['px'] / r30['px'] - 1:+.0%} with price risk, "
+                 f"{i3['px'] / i30['px'] - 1:+.1%} without; coverage within {abs(r30['c120'] - r3['c120']) * 100:.1f} points"),
+        metric=p["free_lo"], table=tab)

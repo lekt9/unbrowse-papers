@@ -43,6 +43,12 @@ RUNS = {
                              "royalty.miss_pledge_share": 0.1},
     "stake, listers stake 1%": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
                                 "royalty.self_stake_share": 0.01},
+    "stake, wait 30 days idle": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                                 "royalty.lock_cost": "idle", "royalty.unbond_days": 30},
+    "stake, wait 3 days priced": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                                  "royalty.lock_cost": "price", "royalty.unbond_days": 3},
+    "stake, wait 30 days priced": {"royalty.mode": "stake", "royalty.bounties": "on", "royalty.escrow": "on",
+                                   "royalty.lock_cost": "price", "royalty.unbond_days": 30},
 }
 
 
@@ -230,6 +236,20 @@ class Royalty(unittest.TestCase):
         late = [x for x in p[12:] if x["paid"] > 0]
         sec = [(x["lister_bond_usd"] + x["holder_bond_usd"] + x["server_bond_usd"]) / x["paid"] for x in late]
         self.assertGreater(min(sec), 0.5)
+
+    def test_unbond_wait(self):
+        """V34: an unpriced, unparked wait is V33; a wait leaves stake idle; a priced 30-day wait stakes less and prices
+        UNB lower than a priced 3-day one."""
+        off = self.paths["stake, no repair"][-1]
+        self.assertEqual(off["idle_unb"], 0.0)
+        idle = self.paths["stake, wait 30 days idle"]
+        self.assertGreater(max(x["idle_unb"] for x in idle), 0.0)
+        p3, p30 = self.paths["stake, wait 3 days priced"][-1], self.paths["stake, wait 30 days priced"][-1]
+        self.assertGreater(p3["ver_stake_usd"], p30["ver_stake_usd"])
+        self.assertGreaterEqual(p3["price"], p30["price"])
+        for x in idle:
+            self.assertLessEqual(x["bond_l"] + x["bond_h"] + x["ver_stake_usd"] / x["price"], 1e9)
+
 
 if __name__ == "__main__":
     unittest.main()

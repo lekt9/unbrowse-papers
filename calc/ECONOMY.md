@@ -699,3 +699,51 @@ Ten years, V30's 200 draws, no bait and switch, medians:
 - **Listers' default stake changes coverage by 0.1 point.** It costs about $1 a listing, $240M in all. Its gain is UNB's
   rise: valued at the last price, listers take 1.40x today's, but selling it all at once fetches 0.36x.
 
+## 20. A fixed supply of UNB, and the unbond wait (V34)
+
+Lewis, 7 Nov 2026: "limited supply of unb implies limited reputation and only so much everyone in total can allocate to
+the different routes of the intrnet". No UNB is minted after launch (§7), so the UNB that can back routes is fixed in
+units. V34 measures whether that cap binds, and what the unbond wait costs under it. New settings:
+
+- **The wait** (`royalty.unbond_days`, `royalty.lock_cost`). With `idle`, stake coming off a dead route waits that many
+  days before it can restake or sell, and stakers ask for the yield it loses on each move (12 x `flywheel.route_decay`
+  moves a year). With `price`, they also ask for the price risk on the share of stake that leaves UNB in a year
+  (`royalty.exit_year`, 30%), priced as an at-the-money put on the wait: 0.4 x `royalty.unb_vol` (0.8) x sqrt(days /
+  365). Both are assumptions. `off` is V33.
+- **The proof race** (`royalty.proof_days`): proofs land after an exponential wait with this mean. A proof that lands
+  after the unbond wait finds the cheater's bond already unstaked.
+
+The plan is V33's with a miss pledging 10%. Ten years, V33's 200 draws, medians:
+
+| Run | Covered, month 60 / 120 | Staked share of supply, month 120 (90th pct) | Not staked, month 120 (10th pct) | Stake, month 120 | UNB, month 120 | Builders' take vs the plan |
+|---|---|---|---|---|---|---|
+| Today + bounties | 55.2% / 81.5% | 38.4% (62.5%) | 44% (23%) | $4.5B | $12.55 | 0.80x |
+| Route token, a miss pledges 10% | 57.5% / 84.7% | 31.0% (39.0%) | 41% (20%) | $5.9B | $17.43 | 1.08x |
+| Plan, a miss pledges 10% | 64.2% / 84.2% | 40.0% (49.8%) | 44% (23%) | $10.6B | $26.10 | 1.00x |
+| Plan, wait 3 days, idle | 64.2% / 84.2% | 38.8% (48.1%) | 44% (23%) | $10.3B | $26.05 | 1.00x |
+| Plan, wait 30 days, idle | 64.2% / 84.2% | 37.7% (46.5%) | 44% (24%) | $9.7B | $25.44 | 1.00x |
+| Plan, wait 3 days, idle and price risk | 64.1% / 84.2% | 36.3% (44.7%) | 45% (24%) | $8.3B | $22.55 | 0.94x |
+| Plan, wait 30 days, idle and price risk | 64.0% / 84.2% | 31.4% (39.3%) | 47% (26%) | $5.7B | $18.19 | 0.87x |
+| Plan, wait 90 days, idle and price risk | 63.9% / 84.2% | 27.3% (35.8%) | 49% (27%) | $4.5B | $16.17 | 0.83x |
+
+**Findings:**
+
+- **The cap doesn't bind in ten years.** The plan stakes 40.0% of the supply at month 120, and 49.8% in the busiest tenth
+  of draws. At least 23% is still unstaked in nine draws of ten. Comparable networks stake 24-68% of theirs
+  (`economy.stake_ratio_ref`).
+- **The fixed supply shows up as price.** Stake on the plan's routes is worth $10.6B at month 120, 94 months of fees.
+  Stakers buy UNB until its yield falls to what they accept, so the dollar backing on all routes is set by route income
+  over that yield. The unit count only sets how it's divided.
+- **The wait's idle stake costs little.** 30 days instead of 3 leaves 3.3 more points of stake idle and lowers UNB by
+  2.3%. Coverage doesn't move.
+- **Its price risk may cost much more.** If stakers price being locked in while they want out of UNB, UNB is $22.55 at
+  3 days and $18.19 at 30, and builders take 0.94x and 0.87x of the unpriced plan's. With 10% of stake leaving UNB a
+  year instead of 30%, it's $24.43 and $22.18. Coverage still doesn't move, because bounties and demand set it. This
+  rests on two unmeasured numbers, and a liquid staking wrapper would remove most of it.
+- **What the wait buys is the proof race, and it's small.** With a fraud worth a month of a route's fees and proofs
+  landing in 7 days on average, a 3-day wait lets cheaters unstake $281k of bonds ahead of their proofs over ten years,
+  and a 30-day wait $2k. With proofs in a day, a 3-day wait lets $7k out. The fraud itself costs 0.3 points of coverage
+  at month 120 at either wait.
+- **A route breaking forfeits nothing** (honest bugs cost $0), so leaving before a known break gains only the wait. The
+  wait guards against fraud alone, and needs to be only as long as proofs take to land. Its length is a lock, so it's
+  Lewis's call (`pledge.unbond_epochs`, 30 now).

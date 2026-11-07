@@ -2,7 +2,8 @@
 PROPOSAL for Lewis, 7 Nov 2026. NOT DECIDED. It would reverse the credit (R2.18, R6.25) and the route token (spec §96,
 papers PR #95), so once Lewis is for it, it goes to steefpls once, in the PR description. Modelled as V30
 (calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17, withdrawn),
-the plan as corrected with pledges as V32 (§18), bounties posted on a miss and listers' default stake as V33 (§19).
+the plan as corrected with pledges as V32 (§18), bounties posted on a miss and listers' default stake as V33 (§19),
+UNB's fixed supply and the unbond wait as V34 (§20).
 Numbers in brackets are proposals.
 -->
 
@@ -74,8 +75,9 @@ route works.
 8. **Fraud: proofs, the cheater's own bond, a fixed burn.** An equivocation or leaked-credential proof forfeits the
    cheater's own bond (papers PR #86 D3), [25%] to whoever proves it and the rest burned, so self-reporting doesn't pay.
    How big a bond to post is the market's call: payers prefer routes with more backing per dollar of fees. Unstaking
-   waits [one epoch], so nobody leaves a route just before a break they know is coming. *(contract for the proof, the
-   burn and the wait; client for the preference)*
+   waits (30 epochs now, `pledge.unbond_epochs`), so a cheater can't pull its bond before the proof lands. A break
+   forfeits nothing, so the wait guards against fraud alone, and needs to be only as long as a proof takes: [3 days] if
+   proofs land within a day (V34). *(contract for the proof, the burn and the wait; client for the preference)*
 
 **Why a peer follows these rules.** Rules 1 to 5 and 8 are contract rules, so no client chooses where the money goes.
 Under 6 and 7, a client that ignores the numbers picks worse routes and pays more.
@@ -133,6 +135,27 @@ From V32 and V30:
   bait and switch, an author has little to gain by signing two versions of a recipe. The client's detector (§73.7)
   catches leaked credentials before a recipe is listed.
 
+### A fixed supply of UNB (V34)
+
+No UNB is minted after launch (§7), so the stake everyone can put on routes is fixed in units. Lewis, 7 Nov 2026:
+"limited supply of unb implies limited reputation and only so much everyone in total can allocate to the different
+routes of the intrnet".
+
+- **Each UNB backs one route at a time,** so stake on a route is a real signal: it costs the staker the yield it could
+  earn elsewhere. Pass rate, the other half of a route's reputation, isn't scarce, since every call adds to it, and it
+  alone ranks routes.
+- **The cap doesn't bind in ten years.** The plan with misses pledging 10% stakes 40.0% of the supply at month 120
+  (49.8% in the busiest tenth of draws). Comparable networks stake 24-68%.
+- **The fixed supply shows up as price.** Stake is worth $10.6B at month 120, 94 months of fees. Stakers buy UNB until its
+  yield falls to what they accept, so route income sets the dollar backing on all routes, and the supply only sets how
+  it's divided. Long-tail routes draw little stake, which is enough: backing is read against each route's own fees.
+- **A long wait locks scarce stake on dead routes.** Its idle stake costs little: 30 days instead of 3 lowers UNB by
+  2.3% and moves no coverage. If stakers price the risk of being locked in while they want out of UNB (an assumption),
+  it costs more: UNB is $22.55 at 3 days, $18.19 at 30 and $16.17 at 90, and builders take 0.94x, 0.87x and 0.83x.
+- **What the wait buys is small.** With a fraud worth a month of fees and proofs in a week on average, a 3-day wait lets
+  cheaters unstake $281k of bonds ahead of their proofs over ten years, against $2k at 30 days. With proofs in a day, a
+  3-day wait lets $7k out.
+
 ### Servers' own bonds: tested and withdrawn (V31)
 
 V31 made servers bond their own UNB to 1.5 months of the fees they serve. It lifted the security number from 1.1 to 2.2
@@ -153,7 +176,8 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 | Junk build: pass once, take the bounty | nothing without escrow | Escrow: paid only after 25 distinct payers. |
 | Fund your own bounty and claim it | 10% (burn and platform) | It loses money. |
 | Report your own fraud | the burned share of the forfeit | The burn share stays fixed. |
-| Stake, then leave before a known break | nothing without a wait | The unbond wait. |
+| Stake, then leave before a known break | nothing: a break forfeits no stake | Nothing needed. |
+| Cheat, then unstake before the proof lands | the bond, if the proof is slower than the wait | The unbond wait, as long as proofs take (V34). |
 | Copy a route, relist it, dispute its credit | no gain | Nobody owns a route's income. |
 | Serve a changed recipe | no gain | The client checks the body against its hash and drops the server (R7.19, R7.20). |
 
@@ -168,5 +192,8 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 - **With pledges, the plan and the token are close at year ten** (84.2% against 84.7%, builders 1.40x against 1.43x).
   The plan wins the first five years by about 7 points. Which matters more is Lewis's call.
 - **Builders' pay** is no longer the plan's weak spot once misses pledge. Without pledges it's 0.60x.
+- **The unbond wait is a lock** (a token number), so its length is Lewis's call. V34: 3 days instead of 30 lifts UNB by
+  up to 24% if stakers price the lock, and costs $281k of escaped bonds over ten years if proofs take a week. How fast
+  proofs land isn't measured.
 - **Counsel:** stake that earns route income still needs the securities question answered, though the plan has no
   units.
