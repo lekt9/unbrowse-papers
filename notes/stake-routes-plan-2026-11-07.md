@@ -3,7 +3,8 @@ Lewis chose this design on 7 Nov 2026 (core PR #497, docs/STAKE-ROUTES.md); it w
 papers PR #95), so steefpls was asked once, in core PR #497's description. Modelled as V30
 (calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17, withdrawn),
 the plan as corrected with pledges as V32 (§18), bounties posted on a miss and listers' default stake as V33 (§19),
-UNB's fixed supply and the unbond wait as V34 (§20).
+UNB's fixed supply and the unbond wait as V34 (§20). Sellable positions (rule 9) added the same day; core docs
+§9 lists the build phases, and phase 1 of the contracts is a draft core PR.
 Numbers in brackets are proposals.
 -->
 
@@ -85,7 +86,16 @@ route works.
    forfeits nothing, so the wait guards against fraud alone, and needs to be only as long as a proof takes: [3 days] if
    proofs land within a day (V34). *(contract for the proof, the burn and the wait; client for the preference)*
 
-**Why a peer follows these rules.** Rules 1 to 5 and 8 are contract rules, so no client chooses where the money goes.
+9. **Stake you buy can be a position you sell.** New UNB staked on a route can be held as an NFT (ERC-721) with its
+   own wallet, which is the staker of record. Whoever holds it collects its share of the route's fees in USDC, and
+   fees not yet collected go with it when sold, as in Uniswap v3. Its value is its backing plus the fees it will earn:
+   later stake gets its own, lower early weight and backs nobody else's redemption. Earned stake (bounties, withheld
+   pay) and the lister's default stake stay in the bond and can't be sold, so a cheater can't sell its bond ahead of a
+   proof. A position is stake under every other rule: it counts once checked, cools when unstaked, and a proof about
+   the route reaches it whoever holds it. Lewis, 7 Nov 2026: "yeah so should od an LP token with fees", then "okay
+   lets do that version". *(contract)*
+
+**Why a peer follows these rules.** Rules 1 to 5, 8 and 9 are contract rules, so no client chooses where the money goes.
 Under 6 and 7, a client that ignores the numbers picks worse routes and pays more.
 
 **Mixed versions.** Settlement is immutable (core #94). The plan ships as a new deployment that peers move to by choice.
@@ -184,11 +194,16 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 | Report your own fraud | the burned share of the forfeit | The burn share stays fixed. |
 | Unstake before a known break | nothing: a break forfeits no stake, and the repaired route pays the same pool | Nothing needed. |
 | Cheat, then unstake before the proof lands | the bond, if the proof is slower than the wait | The unbond wait, as long as proofs take (V34). |
+| Cheat, then sell your stake | nothing: earned and default stake can't be sold | The bond stays in the wallet. |
+| Sell a position on a route you know is fraudulent | the buyer loses what a proof takes | Buyers call the route first and read its numbers. |
 | Copy a route, relist it, dispute its credit | no gain | Nobody owns a route's income. |
 | Serve a changed recipe | no gain | The client checks the body against its hash and drops the server (R7.19, R7.20). |
 
 ## Open
 
+- **Positions aren't modelled.** V38 is to run the plan with and without them: whether selling stake removes the price
+  UNB loses to the unbond lock (V34), and whether holders who never call their routes cost coverage. A sellable share
+  of fees also sharpens the securities question.
 - **The repair slice is a token number** (the fee split), so its size is Lewis's call. 50% is what kept coverage level at
   year ten.
 - Pledging to a site you then build
