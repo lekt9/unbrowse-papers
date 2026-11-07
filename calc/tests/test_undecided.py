@@ -76,7 +76,7 @@ class Audit(unittest.TestCase):
         # behaviour (V14-V15) added 21 (psych.*) and economy.max_trade_share; the entry fee (V16) added 2 (bid.fee_*);
         # route shares (V17) added 2 (bid.share_*); the S-curve (V18) added 6 (scurve.*);
         # acceleration (V19) added 4 (accel.*); the coupled system (V21) added 5 (system.*); bounty claiming (V22) added 3; the optimisation levers (V23) added 6; the airdrop and bounty budget (V24) added 9; curation (V25) added 9; the three economies, coupled (V26), added 27 (royalty.*); fraud designs (V27) added 4; KPI levers (V28) added 3; UNB's value (V29) added 2; the discovery basis and outside holders' give-back and the price anchor added 3
-        self.assertEqual(sum(after.values()) - sum(before.values()), 205 - len(inputs.REMOVED))
+        self.assertEqual(sum(after.values()) - sum(before.values()), 210 - len(inputs.REMOVED))
         self.assertEqual(sum(after.values()), len(load()))
         self.assertIn("## Count per class", inputs.render(load()))
 

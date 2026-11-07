@@ -788,3 +788,57 @@ the calls per agent. Ten years, V33's 200 draws, monthly timing, medians:
   proportion to the price cut, revenue holds and coverage rises.
 - **The top tenth of draws is unbounded.** With no cap on agents, it reaches agent counts far beyond any real market.
   Read the medians.
+
+## 22. Natural demand: the outside market of agent web tasks (V36)
+
+Lewis, 7 Nov 2026: "didyou model natural demand too", then "okay look at markets of adjacent stuff". Until V35 every
+fetch came from Unbrowse's own users and their word of mouth, with no ceiling on agents. Agents already do web tasks
+for their own reasons, so V36 adds that market (`royalty.demand = market`), sized from adjacent markets read on 7 Nov
+2026:
+
+- **Agent browser tasks now** (`royalty.market_tasks0`): about 300M a month. Browserbase runs 35M+ sessions a month
+  (36.9M in March 2026), scaled 2-3x for peers that publish nothing (Browser Use, Steel, Kernel, Hyperbrowser, Bright
+  Data's browser). The range is 100M to 1B: HUMAN Security puts Browserbase at 2-2.8% of the agent traffic it sees.
+  Agents' web-data API calls are a separate 3B-10B a month (Bright Data alone handles over 100M agent interactions a
+  day), but most are single fetches a route saves little on.
+- **Growth** (`royalty.market_growth0`, `royalty.market_growth10`): 3x in year one (Browserbase about 4x into 2026;
+  DataDome's agent requests +41-45% a quarter; HUMAN's AI traffic 2.9x in 2025; Bright Data about 1.5x a year), falling
+  in a straight line to 1.45x by year ten (AI agent market forecasts of 41.5-45.8% a year).
+- **Adoption** (`royalty.market_adopt`, unmeasured): each month 1% of the market's agents not using Unbrowse start,
+  scaled by the share of calls a listed route answers.
+
+One task is one call, and the room for agents is the market over calls per agent. The plan is V33's with misses
+pledging 10%, at $0.001 a fetch, fetches booked the month they happen. Ten years, 200 draws, medians:
+
+| Run | Agents, month 60 / 120 | Paid fetches a month, month 24 / 60 / 120 | Paid a month, month 60 / 120 | Money target | Covered, month 60 / 120 | UNB, month 120 |
+|---|---|---|---|---|---|---|
+| Plan, no outside market (V35) | 3.4M / 163M | 35M / 586M / 38.7B | $317k / $23M | month 30 | 61.9% / 87.0% | $10.24 |
+| Plan, market 300M, 3x then 1.45x | 15.5M / 417M | 75M / 3.0B / 116B | $1.5M / $66M | month 24 | 71.2% / 91.7% | $23.01 |
+| Small market: 100M, 1.5x then 1.15x | 580k / 1.6M | 20M / 85M / 298M | $48k / $186k | month 44 | 50.7% / 62.1% | $0.24 |
+| Large market: 1B, 4x then 1.6x | 154M / 9.8B | 296M / 35B / 2.7T | $17M / $1.6B | month 17 | 82.9% / 93.9% | $425.93 |
+| Slow to adopt (0.1% a month) | 4.1M / 158M | 37M / 732M / 44B | $395k / $24M | month 29 | 61.3% / 89.1% | $12.31 |
+| Quick to adopt (5% a month) | 36M / 703M | 232M / 8.2B / 198B | $4.1M / $116M | month 17 | 78.5% / 93.1% | $38.95 |
+| Market, $0.01 a fetch | 51M / 1.3B | 67M / 3.8B / 121B | $18M / $694M | month 13 | 80.7% / 92.0% | $126.55 |
+| Today + bounties, market | 13.6M / 399M | 49M / 2.2B / 92B | $1.0M / $51M | month 27 | 60.7% / 78.0% | $6.08 |
+| Route token, misses 10%, market | 15.1M / 416M | 64M / 2.9B / 116B | $1.4M / $66M | month 25 | 70.6% / 91.3% | $19.67 |
+| Today's traction, no outside market | 314 / 355 | 4k / 9k / 13k | $8 / $11 | never | 19.9% / 22.8% | $0.00 |
+| Today's traction, market | 790k / 19.6M | 2.0M / 56M / 2.5B | $33k / $1.5M | month 59 | 43.6% / 72.4% | $1.41 |
+| Today's traction, market, quick to adopt | 5.1M / 114M | 17M / 471M / 16.9B | $268k / $10M | month 36 | 55.9% / 84.3% | $5.88 |
+
+**Findings:**
+
+- **Natural demand roughly triples fetches and gives agents a ceiling.** With the 300M market the plan gets 3.0B paid
+  fetches a month at month 60 against 586M on word of mouth alone, and agents reach 31% of the market's by month 120.
+  The top tenth of draws now stops at 738M agents instead of running unbounded.
+- **It makes Unbrowse grow at today's traction.** On today's telemetry (92% monthly churn), word of mouth alone never
+  takes off: 314 agents at month 60. With the market, agents reach 790k at month 60 and $33k a month, and the money
+  target passes at month 59. If agents adopt at 5% a month, it passes at month 36.
+- **The market's size is the biggest unknown.** 100M tasks slowing to 1.15x a year gives 298M fetches a month at month
+  120 and UNB $0.24; 1B growing 1.6x gives 2.7T and $425.93. Measuring agent browser tasks (Browserbase-style session
+  counts, the node's own misses) would narrow it most.
+- **With a fixed market of tasks, a lower fee doesn't bring more fetches.** If agents' tasks are set by what they need,
+  $0.01 and $0.001 bring about the same fetches at month 120 (121B and 116B), and $0.01 pays ten times the money. Both
+  are far below the $0.126 browse. V35's 3x more fetches at $0.001 came from assuming agents call more when routes are
+  cheaper, with no limit on how many agents there are.
+- **The designs keep their order.** With the market, the plan leads at month 60 (71.2%, against 70.6% for the token and
+  60.7% for today's design) and stays level with the token at month 120 (91.7% against 91.3%).

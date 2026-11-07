@@ -132,6 +132,7 @@ def _run(P, k=K, months=None, anchor=None):
     q_ref, churn, phi, eta = gw("referral_month"), gw("churn_month"), gw("discovery_share"), gw("discovery_elasticity")
     a0 = max(0.0, gw("inflow_month") - 0.012 * gw("agents0"))
     lam, Mkt = gw("learns_agent_month") * gw("share_rate"), g("agent_market")
+    Mkt_inv = Mkt                                                # investors' money scales with the market as set
     per_site = lambda k_: P["royalty.lister_balance_usd"] * (1 - (1 - gr("self_stake_share")) ** k_) / k_ if k_ > 0 else 0.0
     k_a = max(1.0, lam / P["map.routes_per_site"] / max(gw("churn_month"), 0.05))    # sites an agent lists in its life
     k_c = max(1.0, g("routes_per_contributor_month") / P["map.routes_per_site"] * 12)   # a builder's in a year
@@ -161,6 +162,13 @@ def _run(P, k=K, months=None, anchor=None):
     # in the month it arrives, which runs ahead of calls while agents grow; "monthly" books each first fetch the month it
     # happens, from the share of active agents who don't hold the entry yet
     fetch_monthly = P["royalty.fetch_timing"] == "monthly"
+    # V36: natural demand. Agents do web tasks whether or not Unbrowse grows: an outside market of royalty.market_tasks0
+    # tasks a month, growing royalty.market_growth0 a year at first and royalty.market_growth10 by year ten. It sets the
+    # room for agents (tasks over calls per agent), and each month royalty.market_adopt of the agents not yet using
+    # Unbrowse start, in proportion to the share of calls a listed route answers (the saving they'd see)
+    natural = P["royalty.demand"] == "market"
+    if natural:
+        M_t, mg0, mg10, adopt = gr("market_tasks0"), gr("market_growth0"), gr("market_growth10"), gr("market_adopt")
     esc = math.exp(-w_days / proof_d) if proof_d > 0 else 0.0   # share of proven frauds whose bond has already left
     hard = gr("hard_share")
     bond_mult = 1.0 if wsh == 0 else 0.5 + 0.5 * (1 - delta)  # half of a claim is bonded (discounted), unless no withholding
@@ -309,8 +317,13 @@ def _run(P, k=K, months=None, anchor=None):
             disc = (1 - phi) + phi * (max(sites, S0) / S0) ** eta
         # the market's room is measured after this month's churn, and a month fills no more than that room
         # (accelerate.path measures it before churn, so its step can overshoot the market and then swing)
+        if natural:                                             # V36: the outside market of agent web tasks
+            if t > 0:
+                M_t *= (1 + mg0 + (mg10 - mg0) * min(1.0, t / 108)) ** (1 / 12)
+            Mkt = max(M_t / max(calls_agent, 1e-9), A + F + 1.0)
         room = max(0.0, Mkt - F - A * (1 - churn))
-        new_agents = min((a0 * disc + q_ref * A) * room / Mkt, room)
+        pull = adopt * max(D, 0.0) * room if natural else 0.0
+        new_agents = min((a0 * disc + q_ref * A) * room / Mkt + pull, room)
         growth = 0.0 if not prev_new else (new_agents / prev_new) ** 12 - 1
         prev_new = new_agents
         g_yr = max(-0.5, min(growth, 0.5 * r_inv))               # investors' growth estimate, held under the return
@@ -481,7 +494,7 @@ def _run(P, k=K, months=None, anchor=None):
         # ---- the market: investors' capital and callers' auto-buy
         fill = 0.0
         if owned:
-            capital = inv0 * min(1.0, (A + F) / Mkt) + b_auto * acc["paid"]
+            capital = inv0 * min(1.0, (A + F) / Mkt_inv) + b_auto * acc["paid"]
             # with nothing yet to buy, capital waiting would fill whatever comes (so a first coin can be worth launching)
             fill = min(1.0, capital / acc["need"]) if acc["need"] > 0 else (1.0 if capital > 0 else 0.0)
             if coin:
@@ -1056,7 +1069,7 @@ def _run(P, k=K, months=None, anchor=None):
         coin_gap = max((abs(b["sold"] * Qb + b["Lc"] + b["Pc"] - Qb) / Qb
                         for b in bins if coin and b["R"] > 0 and b["units"] > 0
                         for Qb in [COIN_SUPPLY * b["R"] / (Vc + b["R"])]), default=0.0)
-        out.append(dict(month=t, agents=A + F, calls=calls, served=calls * cov_eff * q, purchases=acc["purchases"],
+        out.append(dict(month=t, agents=A + F, market_agents=Mkt if natural else 0.0, calls=calls, served=calls * cov_eff * q, purchases=acc["purchases"],
                         paid=acc["paid"], surge=acc["surge"], coverage=cov_eff, listed_share=D, sites=sites,
                         routes=routes, contributors=C, lister_cash=acc["lister_cash"], holder_cash=acc["holder_cash"],
                         withheld=acc["withheld"], units_sites=owned_sites,

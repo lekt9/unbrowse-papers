@@ -1257,3 +1257,137 @@ def v35(P):
         verdict=(f"plan at $0.001: {n(a['f'][60])} fetches a month at month 60 (${n(a['paid'][60])}), {n(a['f'][120])} at "
                  f"month 120; money target at month {a['money']:.0f} (month {b['money']:.0f} at $0.01)"),
         metric=a["paid"][60] - 25_000, table=tab)
+
+
+# ---- V36: natural demand. Lewis, 7 Nov 2026: "didyou model natural demand too", then "okay look at markets of
+# adjacent stuff". Agents do web tasks whether or not Unbrowse grows; royalty.market_* sizes that market from
+# Browserbase, Bright Data and the bot-traffic reports (sources in calc/params.toml).
+_M = lambda **kw: {"royalty.demand": "market", **{"royalty." + k: v for k, v in kw.items()}}
+_F1 = {"fees.fee_usd": 0.001, "royalty.fetch_timing": "monthly"}
+NAT_RUNS = [
+    ("plan, no outside market (V35)", "takeoff", dict(_P33, **_F1)),
+    ("plan, market 300M tasks a month, 3x then 1.45x a year", "takeoff", dict(_P33, **_F1, **_M())),
+    ("plan, small market: 100M, 1.5x then 1.15x", "takeoff", dict(_P33, **_F1, **_M(market_tasks0=1e8, market_growth0=0.5, market_growth10=0.15))),
+    ("plan, large market: 1B, 4x then 1.6x", "takeoff", dict(_P33, **_F1, **_M(market_tasks0=1e9, market_growth0=3.0, market_growth10=0.6))),
+    ("plan, market with web-data API calls: 3B", "takeoff", dict(_P33, **_F1, **_M(market_tasks0=3e9))),
+    ("plan, market, agents slow to adopt (0.1% a month)", "takeoff", dict(_P33, **_F1, **_M(market_adopt=0.001))),
+    ("plan, market, agents quick to adopt (5% a month)", "takeoff", dict(_P33, **_F1, **_M(market_adopt=0.05))),
+    ("plan, market, $0.01 a fetch", "takeoff", dict(_P33, **{"royalty.fetch_timing": "monthly"}, **_M())),
+    ("today + bounties, market", "takeoff", dict(_TB32, **_F1, **_M())),
+    ("route token, misses 10%, market", "takeoff", dict(MS(_TK32, 0.10), **_F1, **_M())),
+    ("today's traction, plan, no outside market", "today", dict(_P33, **_F1)),
+    ("today's traction, plan, market", "today", dict(_P33, **_F1, **_M())),
+    ("today's traction, plan, market, quick to adopt", "today", dict(_P33, **_F1, **_M(market_adopt=0.05))),
+]
+_CACHE36 = {}
+
+
+def _eval36(P):
+    key = id(P)
+    if key in _CACHE36:
+        return _CACHE36[key]
+    rng = random.Random(20261107)
+    sets = {"takeoff": [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P)]}
+    rng = random.Random(20261107)
+    sets["today"] = [dict(d, **{"royalty.junk_share": rng.uniform(0.0, 0.3)}) for d in draws(P, take_off=False)]
+    res = {}
+    for label, kind, o in NAT_RUNS:
+        rows = []
+        for d in sets[kind]:
+            path = R.run(P.with_(d).with_(o), months=T30)
+            money = next((i + 1 for i in range(2, T30) if all(path[j]["paid"] >= 25_000 for j in (i - 2, i - 1, i))), None)
+            at = {m: path[m - 1] for m in (24, 60, 120)}
+            rows.append(dict(agents={m: x["agents"] for m, x in at.items()},
+                             share={m: x["agents"] / x["market_agents"] if x["market_agents"] else None for m, x in at.items()},
+                             f={m: x["purchases"] for m, x in at.items()}, paid={m: x["paid"] for m, x in at.items()},
+                             cov={m: x["coverage"] for m, x in at.items()}, px=path[-1]["price"], money=money,
+                             cum=sum(x["purchases"] for x in path), cum_paid=sum(x["paid"] for x in path)))
+        res[label] = rows
+    _CACHE36[key] = res
+    return res
+
+
+def _rows36(res):
+    q = lambda xs, p: sorted(xs)[int(round(p * (len(xs) - 1)))]
+    out = {}
+    for label, r in res.items():
+        sh = {m: [x["share"][m] for x in r if x["share"][m] is not None] for m in (24, 60, 120)}
+        out[label] = dict(
+            agents={m: _med([x["agents"][m] for x in r]) for m in (24, 60, 120)},
+            agents_hi=q([x["agents"][120] for x in r], 0.9),
+            share={m: _med(v) if v else None for m, v in sh.items()},
+            f={m: _med([x["f"][m] for x in r]) for m in (24, 60, 120)},
+            f_lo=q([x["f"][120] for x in r], 0.1), f_hi=q([x["f"][120] for x in r], 0.9),
+            paid={m: _med([x["paid"][m] for x in r]) for m in (24, 60, 120)},
+            cov={m: _med([x["cov"][m] for x in r]) for m in (24, 60, 120)},
+            px=_med([x["px"] for x in r]), cum=_med([x["cum"] for x in r]), cum_paid=_med([x["cum_paid"] for x in r]),
+            money=_med([x["money"] or 999 for x in r]), never=sum(x["money"] is None for x in r) / len(r))
+    return out
+
+
+def _margin36(P):
+    t = _rows36(_eval36(P))
+    return t["today's traction, plan, market"]["paid"][60] - 25_000
+
+
+@question("V36", "economy", "Natural demand: the outside market of agent web tasks",
+          "Agents do web tasks whether or not Unbrowse grows. If an outside market of agent browser tasks, sized from "
+          "Browserbase, Bright Data and the bot-traffic reports, sets the room for agents and pulls them in as coverage "
+          "saves them the browse, how many fetches and agents do the plan, today's design and the route token get at "
+          "$0.001 a fetch, and does it make Unbrowse grow even at today's churn?",
+          KEYS + ["royalty.miss_pledge_share", "royalty.fetch_timing", "royalty.demand", "royalty.market_tasks0",
+                  "royalty.market_growth0", "royalty.market_growth10", "royalty.market_adopt", "flywheel.fee_elasticity"],
+          "paid use at month 60 less the $25k-a-month money target, today's traction with the outside market, the plan "
+          "at $0.001 a fetch (median of draws)",
+          ">= 0", margin=_margin36, slow=True,
+          source=SRC + "; calc/params.toml royalty.market_* (Browserbase, Bright Data, HUMAN Security, DataDome, "
+                       "Akamai, AI agent market forecasts, read 7 Nov 2026); Lewis, 7 Nov 2026: 'didyou model natural "
+                       "demand too', 'look at markets of adjacent stuff'",
+          assumptions=["V35's fetches at $0.001, booked the month they happen; the plan is V33's with misses pledging 10%",
+                       "the outside market: royalty.market_tasks0 agent browser tasks a month now (300M: Browserbase's "
+                       "35M+ sessions a month scaled 2-3x for peers), growing royalty.market_growth0 in year one (3x) "
+                       "and falling in a straight line to royalty.market_growth10 by year ten (1.45x, AI agent market "
+                       "forecasts). One task is one call. The room for agents is the market over calls per agent, so it "
+                       "replaces the take-off draws' unbounded market",
+                       "adoption: each month royalty.market_adopt (1%) of the agents in the market not using Unbrowse "
+                       "start, scaled by the share of calls a listed route answers, the saving they'd see; word of mouth "
+                       "and discovery go on as before",
+                       "today's traction: the measured telemetry (about 105 new people a month, 92% monthly churn, 1.2% "
+                       "referrals), V26's draws without take-off",
+                       "the market's growth is a smooth curve; HUMAN's month-on-month series swings from -4% to +27%, "
+                       "so real demand is lumpier"])
+def v36(P):
+    t = _rows36(_eval36(P))
+    n = lambda v: f"{v / 1e12:,.1f}T" if v >= 1e12 else (f"{v / 1e9:,.1f}B" if v >= 1e9 else (f"{v / 1e6:,.1f}M" if v >= 1e6 else (f"{v / 1e3:,.0f}k" if v >= 1e3 else f"{v:,.0f}")))
+    tab = table(
+        ["run", "agents, month 24 / 60 / 120", "share of the market's agents, month 60 / 120",
+         "paid fetches a month, month 24 / 60 / 120", "paid a month, month 24 / 60 / 120", "money target",
+         "covered, month 24 / 60 / 120", "UNB, month 120"],
+        [[label, " / ".join(n(x["agents"][m]) for m in (24, 60, 120)),
+          " / ".join("" if x["share"][m] is None else pct(x["share"][m], 1) for m in (60, 120)),
+          " / ".join(n(x["f"][m]) for m in (24, 60, 120)), " / ".join("$" + n(x["paid"][m]) for m in (24, 60, 120)),
+          "never" if x["money"] >= 999 else f"month {x['money']:.0f}" + (f" ({pct(x['never'], 0)} never)" if x["never"] else ""),
+          " / ".join(pct(x["cov"][m], 1) for m in (24, 60, 120)), f"${x['px']:,.2f}"]
+         for label, x in t.items()])
+    o, b, lo, hi = (t[k] for k in ("plan, no outside market (V35)", "plan, market 300M tasks a month, 3x then 1.45x a year",
+                                   "plan, small market: 100M, 1.5x then 1.15x", "plan, large market: 1B, 4x then 1.6x"))
+    td0, td, tdq = (t[k] for k in ("today's traction, plan, no outside market", "today's traction, plan, market",
+                                   "today's traction, plan, market, quick to adopt"))
+    sl, qk = t["plan, market, agents slow to adopt (0.1% a month)"], t["plan, market, agents quick to adopt (5% a month)"]
+    return Result(
+        answer=(f"With the outside market at 300M agent browser tasks a month, the plan at $0.001 gets {n(b['f'][24])} "
+                f"paid fetches a month at month 24, {n(b['f'][60])} at month 60 and {n(b['f'][120])} at month 120, "
+                f"against {n(o['f'][24])}, {n(o['f'][60])} and {n(o['f'][120])} on Unbrowse's own word of mouth alone. "
+                f"Agents reach {n(b['agents'][60])} at month 60 and {n(b['agents'][120])} at month 120, "
+                f"{pct(b['share'][120], 0)} of the market's; the top tenth of draws stops at {n(b['agents_hi'])} "
+                f"instead of running unbounded. A small market (100M, slowing to 1.15x) gives {n(lo['f'][120])} at "
+                f"month 120, a large one (1B, 1.6x) {n(hi['f'][120])}. Adoption speed matters more early: slow "
+                f"(0.1% a month) gives {n(sl['f'][60])} at month 60, quick (5%) {n(qk['f'][60])}. At today's traction, "
+                f"word of mouth alone reaches {n(td0['agents'][60])} agents and ${n(td0['paid'][60])} a month at month "
+                f"60; with the market, {n(td['agents'][60])} agents and ${n(td['paid'][60])}, money target "
+                + ("never" if td['money'] >= 999 else f"at month {td['money']:.0f}") +
+                f"; quick to adopt, {n(tdq['agents'][60])} and ${n(tdq['paid'][60])}."),
+        verdict=(f"plan at $0.001 with the market: {n(b['f'][60])} fetches a month at month 60, {n(b['f'][120])} at "
+                 f"month 120 ({pct(b['share'][120], 0)} of the market's agents); today's traction with the market: "
+                 f"${n(td['paid'][60])} a month at month 60"),
+        metric=td["paid"][60] - 25_000, table=tab)
