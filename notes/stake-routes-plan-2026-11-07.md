@@ -1,6 +1,6 @@
 <!--
-Lewis chose this design on 7 Nov 2026 (core PR #497, docs/STAKE-ROUTES.md); it waits on steefpls. It would reverse the credit (R2.18, R6.25) and the route token (spec §96,
-papers PR #95), so once Lewis is for it, it goes to steefpls once, in the PR description. Modelled as V30
+Lewis chose this design on 7 Nov 2026 (core PR #497, docs/STAKE-ROUTES.md); it waits on steefpls. It reverses the credit (R2.18, R6.25) and the route token (spec §96,
+papers PR #95), so steefpls was asked once, in core PR #497's description. Modelled as V30
 (calc/royalty.py mode "stake", calc/questions/royalty.py, calc/ECONOMY.md §16), servers' bonds as V31 (§17, withdrawn),
 the plan as corrected with pledges as V32 (§18), bounties posted on a miss and listers' default stake as V33 (§19),
 UNB's fixed supply and the unbond wait as V34 (§20).
