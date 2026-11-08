@@ -1,5 +1,7 @@
 # UNB economy and route upkeep: canonical spec v4 (2026-10-16, supersedes v3)
 
+**Frozen on 8 November 2026.** This is the log of decisions up to that day. New decisions are decision nodes in `unbrowse-ai/unbrowse-graph`, which is the source of truth for the design; don't add sections here.
+
 Owner, 2026-10-16:
 > "All this is solved simply by natural selection of an append only log where agents just keep indexing routes of different permutations and descriptions and the best one wins the favour of other agents by semantic search and various ranking. No need for explicit repair or indexing capabilities … the route can break but it will fall back to another agent's alternative one."
 
