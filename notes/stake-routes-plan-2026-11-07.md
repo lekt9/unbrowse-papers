@@ -50,9 +50,12 @@ route works.
    lister owns some of what it lists. A lister can turn it off and rely on bounties. Lewis, 7 Nov 2026: "a default self
    purchase of 1% of balance for whatever the lister lists so they own some by default, but they dont have to".
    *(client default; the stake itself is contract)*
-4. **Each route funds its own repairs.** [50%] of a route's pool income buys UNB into open bounties for uncovered hard
-   sites, highest demand first, its own route included once it breaks. This is the bounties' lasting source once
-   Unbrowse's 8% runs down. *(contract)*
+4. **A better route replaces a broken one.** Lewis, 8 Nov 2026: "theres no repairing - no such thing. just another
+   person route that doest he same thing but better". A route that stops passing loses its calls to routes that pass.
+   Nodes that miss on its site pledge to the site's bounty again (rule 5), whoever lists a better route takes it, and
+   stakers unstake from the old route and stake on the new one. Each listing keeps its own pool. There's no repair
+   slice, repair bounty or break report. Miss pledges are the bounties' lasting source once Unbrowse's 8% runs down.
+   *(contract for the bounty; client default for the pledge)*
 5. **A bounty is posted where a route is missing.** When a node needs a site that has no route, its browser walks the
    page (about $0.126 of model compute). By default the node pledges [10%] of that cost, in UNB, to that site's bounty
    each time, so the money lands on the sites agents actually hit (spec §80: a bounty names its site). The part not
@@ -140,8 +143,12 @@ From V32 and V30:
 - **Matching pledges from the 8% adds nothing.** The same pledges unmatched cover the same 82.5%. The 8% is all
   posted within ten years either way, so matching changes only when it's posted. Posting the 8% only as matches is
   worse: 93% of it is still unspent at month 120, and coverage at month 60 falls to 55.6%.
-- **The repair slice is what keeps the plan level late** (V30): with 10% instead of 50%, it falls 3.7 points behind
-  today's design by year ten.
+- **The repair slice adds nothing once misses pledge.** V30 found that cutting it from 50% to 10% left the plan 3.7
+  points behind today's design by year ten, but V30 had no miss pledges. Rerun under V37's corrections (200 draws,
+  $0.01, market 300M), the plan covers 80.8% at month 60 and 92.1% at month 120 with no slice, against 80.7% and
+  92.0% with 50%, and UNB at month 120 is $220.48 against $126.55, because stakers keep all of the pool. At today's
+  traction it covers 53.0% and 75.4% without the slice, against 51.3% and 75.9% with it. A broken route's site is a
+  miss again, and its pledges pay for the route that replaces it. Lewis dropped repairs on 8 Nov.
 - **Escrow stops $15.7M going to junk builds** (V30).
 - **Bait and switch was a model artefact.** V30 assumed an author could gain about 6 months of fees by sending different
   recipes to checkers and to payers. R7.19 rules that out, and dropping it adds 1.9 points to the plan at month 120 (1.2
@@ -190,7 +197,6 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 | Fake backing: stake on your own bad route | 4% a year of the stake | Fake stake shows up as low yield. Payers judge by their own calls. |
 | Junk build: pass once, take the bounty | nothing without escrow | Escrow: paid only after 25 distinct payers. |
 | Fund your own bounty and claim it | 10% (burn and platform) | It loses money. |
-| Unstake before a known break | nothing: a break forfeits no stake, and the repaired route pays the same pool | Nothing needed. |
 | Sign two versions of one route | no gain: the lister earns nothing from entries | Payers' own checks. |
 | Sell a position on a route you know is dying | the buyer loses its future fees | Buyers call the route first and read its numbers. |
 | List a recipe carrying a credential | refused before listing; fetchers never run or pay for it | Secrets are vault inputs, and the node refuses unsourced credentials. |
@@ -202,8 +208,6 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 - **Positions aren't modelled.** V38 is to run the plan with and without them: whether selling stake removes the price
   UNB loses to the unbond lock (V34), and whether holders who never call their routes cost coverage. A sellable share
   of fees also sharpens the securities question.
-- **The repair slice is a token number** (the fee split), so its size is Lewis's call. 50% is what kept coverage level at
-  year ten.
 - Pledging to a site you then build
   yourself is the "fund your own bounty" row of the attack table: it loses the 10% burn and platform share.
 - **The pledge default** ([10%] of the browse cost per miss) is a client default, so it's Lewis's call. Nobody has
