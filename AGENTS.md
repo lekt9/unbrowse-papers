@@ -1,5 +1,7 @@
 # Agents working in this repo
 
+**The design lives in unbrowse-graph.** The private repo `unbrowse-ai/unbrowse-graph` (`~/work/unbrowse-graph`) is the source of truth for Unbrowse's design (Lewis, 8 November 2026: "keep the source of truth as the graph in a separate context so we stop getting confused"). Read its `INDEX.md` before any design work. A design change is a PR there first; this repo then carries it in the same pass and cites node ids (`pledge.release`). Never restate a node here. Where this repo and the graph disagree, the graph wins and this repo has drifted.
+
 ## One task, one branch from `staging`
 
 1. **Start:** `git fetch`, then cut one branch from `origin/staging` in its own worktree: `git worktree add ../unbrowse-papers-<task> -b <type>/<task>-<date> origin/staging`. Never work in the main checkout (`~/work/unbrowse-papers`): the owner keeps uncommitted work there.
@@ -32,7 +34,7 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 ## Same-pass rules
 
 - **Token numbers change only on Lewis's written word. Simulations report; they never edit a number.** (Lewis, 29 October 2026.) This covers every allocation, lock, tax, fee split, price, cap and emission rate. A value derived from a number Lewis changed is marked `open` with its old value shown, never recomputed.
-- A decision in `notes/unb-spec.md` goes, in the same PR, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator and README where they state it. Old drafts in `archive/` are frozen and are never updated. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
+- A decision is a node in unbrowse-graph first. It then goes, in the same pass, to `protocol/` (rule or parameter), to any of `papers/` whose argument it changes, and to the X article, arXiv, `formal/` README, calculator and README where they state it. Old drafts in `archive/` are frozen and are never updated. Papers fill numbers from `protocol/params.toml`. Write and edit papers with the `writing-shape` and `stop-slop` skills (`papers/README.md`).
 - **Keep the papers short.** Each paper's body stays at about 3.5k words, with evidence in appendices (`papers/README.md`). A new decision replaces text rather than adding to it: if a paper grows past its budget, cut before merging.
 - Numbers live in `protocol/params.toml`. Check the protocol spec with `python3 -I tools/protocol.py check`.
 - Commits carry no Co-Authored-By or "Generated with" trailer.
