@@ -79,20 +79,19 @@ route works.
    route's pool whoever serves it, and the server of a passed line takes the 5% serving fee, so copying a route earns
    only that fee. *(client)*
 
-8. **Fraud: proofs, the cheater's own bond, a fixed burn.** An equivocation or leaked-credential proof forfeits the
-   cheater's own bond (papers PR #86 D3), [25%] to whoever proves it and the rest burned, so self-reporting doesn't pay.
-   How big a bond to post is the market's call: payers prefer routes with more backing per dollar of fees. Unstaking
-   waits (30 epochs now, `pledge.unbond_epochs`), so a cheater can't pull its bond before the proof lands. A break
-   forfeits nothing, so the wait guards against fraud alone, and needs to be only as long as a proof takes: [3 days] if
-   proofs land within a day (V34). *(contract for the proof, the burn and the wait; client for the preference)*
+8. **No fraud proofs, no bond, no withholding, no skills.** Lewis, 8 Nov 2026: "none of these matter". With no
+   credit a lister earns nothing from its entries, so equivocating gains it nothing; a payer gets the recipe the
+   listing names (R2.4) and doesn't pay for one that fails; routes rank by pass rate, not stake. The fraud court,
+   backing forfeits, the juror vote and marks go. The bond existed only to be forfeited and withholding only filled
+   it, so claims are paid whole in USDC. Unstaking takes 1 epoch (Lewis's number; 30 today). The early weight is set
+   at a stake's first check, and income earned while no stake counts goes to the route's bounty. *(contract)*
 
 9. **Stake you buy can be a position you sell.** New UNB staked on a route can be held as an NFT (ERC-721) with its
    own wallet, which is the staker of record. Whoever holds it collects its share of the route's fees in USDC, and
    fees not yet collected go with it when sold, as in Uniswap v3. Its value is its backing plus the fees it will earn:
-   later stake gets its own, lower early weight and backs nobody else's redemption. Earned stake (bounties, withheld
-   pay) and the lister's default stake stay in the bond and can't be sold, so a cheater can't sell its bond ahead of a
-   proof. A position is stake under every other rule: it counts once checked, cools when unstaked, and a proof about
-   the route reaches it whoever holds it. Lewis, 7 Nov 2026: "yeah so should od an LP token with fees", then "okay
+   later stake gets its own, lower early weight and backs nobody else's redemption. A position takes only new UNB: bounty
+   stake and the lister's default stake stay with their wallets. A position is stake under every other rule: it counts
+   once checked and takes 1 epoch to withdraw, and nothing can forfeit it. Lewis, 7 Nov 2026: "yeah so should od an LP token with fees", then "okay
    lets do that version". *(contract)*
 
 **Why a peer follows these rules.** Rules 1 to 5, 8 and 9 are contract rules, so no client chooses where the money goes.
@@ -191,11 +190,10 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 | Fake backing: stake on your own bad route | 4% a year of the stake | Fake stake shows up as low yield. Payers judge by their own calls. |
 | Junk build: pass once, take the bounty | nothing without escrow | Escrow: paid only after 25 distinct payers. |
 | Fund your own bounty and claim it | 10% (burn and platform) | It loses money. |
-| Report your own fraud | the burned share of the forfeit | The burn share stays fixed. |
 | Unstake before a known break | nothing: a break forfeits no stake, and the repaired route pays the same pool | Nothing needed. |
-| Cheat, then unstake before the proof lands | the bond, if the proof is slower than the wait | The unbond wait, as long as proofs take (V34). |
-| Cheat, then sell your stake | nothing: earned and default stake can't be sold | The bond stays in the wallet. |
-| Sell a position on a route you know is fraudulent | the buyer loses what a proof takes | Buyers call the route first and read its numbers. |
+| Sign two versions of one route | no gain: the lister earns nothing from entries | Payers' own checks. |
+| Sell a position on a route you know is dying | the buyer loses its future fees | Buyers call the route first and read its numbers. |
+| List a recipe carrying a credential | nothing on chain | The node's leak check before it lists. |
 | Copy a route, relist it, dispute its credit | no gain | Nobody owns a route's income. |
 | Serve a changed recipe | no gain | The client checks the body against its hash and drops the server (R7.19, R7.20). |
 
