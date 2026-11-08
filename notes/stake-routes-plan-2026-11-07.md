@@ -33,9 +33,10 @@ route works.
 1. **No credit.** The whole contributor share of a line goes to the route's pool, paid pro rata to stake on the route.
    No entry has a credited contributor, so `correctCredit`, the copy rule (R2.4), `listing.credit_final` and royalty
    units (§96) go. *(contract)*
-2. **Bounties pay for builds, out of escrow.** A bounty's builder part is released only once [25] distinct paying
-   identities have paid for the route (the contract counts them from claimed lines). If a build dies before that, its
-   bounty stays open for the next builder. *(contract)*
+2. **Each pledge pays out when its own pledger uses the route.** When a pledger's own paid line on a route for the
+   site passes, its part is released: the builder's share as stake on that route, the pledger's rest as stake in its
+   own name. A count of [25] payers was dropped on 8 Nov: the builder sets its own price, down to $0.000001, so 25
+   fresh wallets paying dust would release the whole bounty. *(contract)*
 3. **Builders earn as their routes' first stakers.** The builder's part stays bonded on the route it built, and that
    bond earns the route pool like any stake. A builder keeps earning while the route is used and passes, and unstakes
    when it wants out. *(contract)*
@@ -149,7 +150,7 @@ From V32 and V30:
   92.0% with 50%, and UNB at month 120 is $220.48 against $126.55, because stakers keep all of the pool. At today's
   traction it covers 53.0% and 75.4% without the slice, against 51.3% and 75.9% with it. A broken route's site is a
   miss again, and its pledges pay for the route that replaces it. Lewis dropped repairs on 8 Nov.
-- **Escrow stops $15.7M going to junk builds** (V30).
+- **Escrow stops $15.7M going to junk builds** (V30, with the 25-payer count). Per-pledger release isn't modelled yet.
 - **Bait and switch was a model artefact.** V30 assumed an author could gain about 6 months of fees by sending different
   recipes to checkers and to payers. R7.19 rules that out, and dropping it adds 1.9 points to the plan at month 120 (1.2
   to today's design, 2.2 to the token).
@@ -195,7 +196,7 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 |---|---|---|
 | Fake demand: pay for your own route | 72% of every fake dollar, even as its only staker | The money is spent for real. |
 | Fake backing: stake on your own bad route | 4% a year of the stake | Fake stake shows up as low yield. Payers judge by their own calls. |
-| Junk build: pass once, take the bounty | nothing without escrow | Escrow: paid only after 25 distinct payers. |
+| Junk build: pass once, take the bounty | nothing gained | Each pledge releases only on its own pledger's passed call. |
 | Fund your own bounty and claim it | 10% (burn and platform) | It loses money. |
 | Sign two versions of one route | no gain: the lister earns nothing from entries | Payers' own checks. |
 | Sell a position on a route you know is dying | the buyer loses its future fees | Buyers call the route first and read its numbers. |
