@@ -1,4 +1,5 @@
-"""tools/protocol.py graph: extraction, cycles, staleness after an edit, and review clearing it."""
+"""tools/protocol.py graph: extraction (rules, decisions, Lean, calc), cycles, staleness after an edit, and review
+clearing it."""
 import importlib.util
 import pathlib
 import re
@@ -35,7 +36,9 @@ PAPER = "# Title\n\nIntro.\n\n## 1. Model\n\nUses R9.2 and {{fees.website}}.\n\n
 
 
 def node(kind, text, uses=(), assumes=()):
-    return {"kind": kind, "where": "test", "text": text, "uses": set(uses), "assumes": set(assumes), "dangling": []}
+    n = {"kind": kind, "where": "test", "text": text, "dangling": [], **{k: set() for k in protocol.EDGE_KINDS}}
+    n["uses"], n["assumes"] = set(uses), set(assumes)
+    return n
 
 
 class Extraction(unittest.TestCase):
@@ -167,6 +170,157 @@ class Staleness(unittest.TestCase):
         self.assertEqual({n for _, n, _ in deps}, self.G["nodes"][self.rule]["uses"])
         md = protocol.graph_md(self.G)
         self.assertIn(f'### <a id="{self.rule.lower().replace(".", "-")}"></a>{self.rule}', md)
+
+
+NOTES = """# Log
+
+## 47. Fees
+
+Intro.
+
+### 47.2 The split
+
+Adopted.
+
+## 48. Next
+
+Text.
+
+## 47. Fees, again
+
+A second heading with the same number.
+"""
+
+LEAN = """/- header comment naming namespace Fake -/
+namespace Demo
+
+/-- doc comment -/
+def base (n : Nat) : Nat := n + 1  -- a line comment naming other
+
+def other : Nat := base 2
+
+end Demo
+
+namespace Use
+open Demo in
+theorem uses_base : other = 3 := by
+  simp [other, base]
+
+def label : String := s!"base {Demo.other}"
+end Use
+
+theorem loose : True := trivial
+"""
+
+
+class Decisions(unittest.TestCase):
+    def test_sections_hold_their_subsections_and_shared_numbers_merge(self):
+        D = protocol.decision_nodes(NOTES)
+        self.assertEqual(set(D), {"§47", "§47.2", "§48"})
+        self.assertIn("Adopted.", D["§47"][1])
+        self.assertNotIn("Text.", D["§47"][1])
+        self.assertIn("A second heading", D["§47"][1])
+        self.assertNotIn("Intro.", D["§47.2"][1])
+
+    def test_references_follow_the_document_named_before_them(self):
+        refs = protocol.sec_refs
+        self.assertEqual(refs("(spec §38.2, §50.1 item two; whitepaper §6, §17)", False), {"38.2", "50.1"})
+        self.assertEqual(refs("whitepaper §5", False), set())
+        self.assertEqual(refs("§68.2 item 1, §80", True), {"68.2", "80"})
+        self.assertEqual(refs("calc/COMPARABLES.md §10; spec §33.2", True), {"33.2"})
+        self.assertEqual(protocol.resolve_secs({"47.2.3", "99"}, protocol.decision_nodes(NOTES)), {"§47.2", "§99"})
+
+    def test_an_edited_decision_flags_its_parameters_and_what_they_feed(self):
+        notes = protocol.read(protocol.NOTES)
+        G = protocol.graph(protocol.graph_nodes(notes=notes))
+        lock = protocol.graph_lock(G)
+        self.assertIn("§47.2", G["nodes"]["fees.contributor"]["decided"])
+        edited = re.sub(r"^(### 47\.2 .*)$", r"\1\n\nAn edit.", notes, count=1, flags=re.M)
+        self.assertNotEqual(edited, notes)
+        E = protocol.graph(protocol.graph_nodes(notes=edited))
+        stale = {s["id"]: s for s in protocol.graph_stale(E, lock)}
+        self.assertEqual(stale["§47.2"]["status"], "changed")
+        self.assertEqual(stale["fees.contributor"]["status"], "stale")
+        self.assertIn("§47.2", protocol.stale_line(stale["fees.contributor"]))
+        self.assertTrue(any(n.startswith("calc:V") for n in stale), "the calc questions reading the split")
+
+
+class Lean(unittest.TestCase):
+    def test_comments_and_strings_are_blanked_but_interpolations_kept(self):
+        code = protocol.lean_code(LEAN)
+        self.assertEqual(code.count("\n"), LEAN.count("\n"))
+        self.assertNotIn("Fake", code)
+        self.assertNotIn("a line comment", code)
+        self.assertIn("{Demo.other}", code)
+        self.assertNotIn('"base', code)
+
+    def test_declarations_and_their_references(self):
+        decls = protocol.lean_decls({"Demo.lean": LEAN})
+        self.assertEqual(set(decls), {"Demo.base", "Demo.other", "Use.uses_base", "Use.label", "Demo.loose"})
+        self.assertEqual(decls["Use.uses_base"]["decl"], "theorem")
+        refs = protocol.lean_refs(decls)
+        self.assertEqual(refs["Demo.other"], {"Demo.base"})              # same namespace
+        self.assertEqual(refs["Use.uses_base"], {"Demo.base", "Demo.other"})   # through `open Demo in`
+        self.assertEqual(refs["Use.label"], {"Demo.other"})              # inside an interpolation
+        self.assertEqual(refs["Demo.base"], set())
+
+    def test_every_repository_declaration_is_a_node(self):
+        N = protocol.graph_nodes()
+        lean = [n for n, e in N.items() if e["kind"] == "lean"]
+        count = sum(len(re.findall(r"^(?:private\s+|noncomputable\s+)*(?:theorem|lemma|def|abbrev|structure|inductive|class)\s",
+                                   protocol.lean_code(t), re.M)) for t in protocol.lean_files().values())
+        self.assertEqual(len(lean), count)
+
+    def test_editing_a_def_flags_the_theorems_that_use_it(self):
+        files = protocol.lean_files()
+        G = protocol.graph(protocol.graph_nodes(lean=files))
+        N = G["nodes"]
+        d, t = next((d, t) for t, e in sorted(N.items()) if e["kind"] == "lean" and e["decl"] == "theorem"
+                    for d in sorted(e["uses"]) if N.get(d, {}).get("decl") == "def")
+        f, line = N[d]["where"].split("/")[1].split(":")
+        lines = files[f].split("\n")
+        lines.insert(int(line), "  edited")                    # an indented line: part of the def's body
+        E = protocol.graph(protocol.graph_nodes(lean={**files, f: "\n".join(lines)}))
+        stale = {s["id"]: s for s in protocol.graph_stale(E, protocol.graph_lock(G))}
+        self.assertEqual(stale[d]["status"], "changed")
+        self.assertEqual(stale[t]["status"], "stale")
+        self.assertIn("re-run the proof", protocol.stale_line(stale[t]))
+
+
+class Calc(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.calc = protocol.calc_params_raw()
+        cls.G = protocol.graph(protocol.graph_nodes(calc=cls.calc))
+        cls.N = cls.G["nodes"]
+
+    def test_questions_load_with_their_code_and_params(self):
+        qs, err = protocol.calc_questions()
+        self.assertEqual(err, "")
+        self.assertEqual(sum(e["kind"] == "question" for e in self.N.values()), len(qs))
+        v1 = self.N["calc:V1"]
+        self.assertIn("def v1(P):", v1["text"])
+        self.assertIn("calc/economy.py", v1["uses"])
+        self.assertIn("R6.25", v1["cites"])
+        self.assertIn("fees.contributor", self.N["calc/economy.py"]["uses"])   # a protocol key the module reads
+
+    def test_calc_params_keep_their_class_and_mirror_protocol_params(self):
+        self.assertEqual(self.N["calc:supply.reserve_share"]["cls"], self.calc["supply.reserve_share"]["cls"])
+        self.assertIn("allocation.reserve", self.N["calc:supply.reserve_share"]["mirrors"])
+
+    def test_editing_a_calc_param_flags_its_questions(self):
+        q = next(n for n in sorted(self.N) if self.N[n]["kind"] == "question" and
+                 any(d.startswith("calc:") and "." in d for d in self.N[n]["uses"]))
+        k = sorted(d for d in self.N[q]["uses"] if d.startswith("calc:") and "." in d)[0]
+        key = k.removeprefix("calc:")
+        edited = {**self.calc, key: {**self.calc[key], "v": "edited"}}
+        E = protocol.graph(protocol.graph_nodes(calc=edited))
+        stale = {s["id"]: s for s in protocol.graph_stale(E, protocol.graph_lock(self.G))}
+        self.assertEqual(stale[k]["status"], "changed")
+        self.assertEqual(stale[q]["status"], "stale")
+        self.assertIn(f"rerun calc {q.removeprefix('calc:')}", protocol.stale_line(stale[q]))
+        readers = {n for n, e in self.N.items() if e["kind"] == "question" and k in e["uses"]}
+        self.assertTrue(readers <= set(stale))
 
 
 if __name__ == "__main__":
