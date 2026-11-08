@@ -193,7 +193,7 @@ outside the 8%, such as callers' pledges (rule 5), adds a little (V32).
 | Unstake before a known break | nothing: a break forfeits no stake, and the repaired route pays the same pool | Nothing needed. |
 | Sign two versions of one route | no gain: the lister earns nothing from entries | Payers' own checks. |
 | Sell a position on a route you know is dying | the buyer loses its future fees | Buyers call the route first and read its numbers. |
-| List a recipe carrying a credential | nothing on chain | The node's leak check before it lists. |
+| List a recipe carrying a credential | refused before listing; fetchers never run or pay for it | Secrets are vault inputs, and the node refuses unsourced credentials. |
 | Copy a route, relist it, dispute its credit | no gain | Nobody owns a route's income. |
 | Serve a changed recipe | no gain | The client checks the body against its hash and drops the server (R7.19, R7.20). |
 
