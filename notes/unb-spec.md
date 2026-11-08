@@ -3840,7 +3840,7 @@ unbrowse-core #119 listed nine places where the docs promise what core doesn't y
 
 Core #121 (the node's gaps) and #122 (Settlement for §76.1) each left questions open. The owner, 1 Nov 2026, on the recommendations given for all eleven: "i approve this".
 
-1. **A key the wallet granted may sign listings for the wallet's identity.** Several nodes under one wallet then list, serve and earn under the wallet's one ERC-8004 identity. The contract accepts a listing signed by a key that is authorised, unexpired and unrevoked when its first claim shows it. A fraud signed by a granted key is the wallet's (R6.15). *(contract)*
+1. **A key the wallet granted may sign listings for the wallet's identity.** Several nodes under one wallet then list, serve and earn under the wallet's one ERC-8004 identity. The contract accepts a listing signed by a key that is authorised, unexpired and unrevoked when its first claim shows it. A fraud signed by a granted key is the wallet's (R6.15). *(contract)* *(Reversed by §105: only the wallet's own key signs a listing or counts as evidence of fraud.)*
 2. **The wallet stakes, and a line paid from its deposit is its check,** whichever of its granted keys signed the voucher. A node verifying by use then checks for the wallet that pays. *(contract)*
 3. **Wallet grants keep their expiry** (30 days). The app asks the owner to renew in one step before a grant runs out, and never makes a grant that doesn't expire. *(client)*
 4. **The website's sign-in sends the node's agent grant in the same flow as the sign-in signature.** *(client)*
@@ -4306,3 +4306,25 @@ The owner, 7 November 2026, asked whether a node's walk for `unbrowse_do` should
 
 **As rules:** R1.37 added. No number changes.
 
+## 105. Only the wallet's own key signs listings; the free-failure cap counts claimed lines (owner, 2026-11-08; decided; reverses §76.2 item 1; amends R2.14, R4.20, R4.21)
+
+The owner decided two unbrowse-core issues, and both are built and merged there.
+
+**Only the wallet's own key signs listings (core issue #184, core #405).** The owner: "owner key only". Under §76.2 item 1 a key the wallet granted could sign listings for the wallet's identity, and a fraud it signed was the wallet's. So a stolen payment key could sign two listings of one version, forfeit the wallet's whole bond and collect the reporter's share: far more than the cap R1.20 promises. Now only the wallet's own key signs a listing and counts as evidence of fraud. A granted payment or agent key only pays, up to its cap. *(contract)*
+
+- **What it costs:** nodes under one wallet no longer list and earn under its identity through granted keys. Each node lists and earns under its own wallet (R1.13), and paying from the owner's deposit is unchanged.
+- **Why a peer follows it:** the contract refuses a listing or a fraud proof signed by a granted key, and a node's listing check refuses one too.
+- **Mixed versions:** it is a new deployment. On the old one a granted key's listings still verify; on the new one they don't.
+
+**The free-failure cap counts claimed lines (core issue #180, core #509).** R4.21 read the cap from the `lines` and `passedLines` the payer's vouchers carry, which the payer signs and the chain can't check, so a voucher of nothing saying a billion lines bought free failures.
+
+1. `n` is the paid lines claimed: passed lines that paid at least their contributor's fee. It counts only the window's epochs whose claims have closed, all but the voucher's epoch and the one before, so a failed line costs the same whenever it is claimed. An honest payer's free failures lag its paid lines by two epochs, and a fresh payer has only the floor's 5 until then. *(contract)*
+2. `f` is the higher of the signed failed count and the failed lines claimed. *(contract)*
+3. A free failed line is recorded and pays nobody, instead of reverting. So a server can claim a failure the payer's counts left out, and it counts once shown. A free failure pays the server nothing, so it claims one only to show it. *(contract, client)*
+
+- **What it can't do:** a failure whose line the payer never sends to a server can't be claimed, so it can't be shown.
+- **A server's own guard (core #508, issue #181, node only):** a server serves a payer only while its deposit covers what it has signed and owes that server, and claims at once when it doesn't.
+
+**Built:** core #405, #508 and #509.
+
+**As rules:** R2.14, R4.20 and R4.21 amended; R4.25's note follows. No number changes. R1.28 already counts epochs in blocks; Arc testnet's 170,000 blocks an epoch (core #475, issue #199) is a deployment's measurement, not a parameter.
