@@ -91,3 +91,29 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **Why I got it wrong before:**
   1. **Repeated 4-day checks vs. recipe caching (`R3.12`, `§91`):** I copied the old `route_pool.check_every = 4 epochs` rule mechanically without noticing that it contradicted recipe caching (`R3.12`): once a node fetches a route recipe, it caches it locally and calls the website at `$0` forever after, so forcing the same staker to pay for synthetic "refresh checks" every 4 days made no sense. Under Spec §91, **a user checks a route once as a side effect of using or serving it**, and **constant checking over time comes from other frequent and recent ("frecent") users** who call the route, see that it works, and end up staking on it.
   2. **Staking your own UNB (`R6.23`, `R6.24`, `§§85, 89`):** When summarizing "Nobody posts anything upfront", I wrote as if a bond *only* fills from 50% of claims, dropping the fact that **any wallet can also stake its own UNB directly (`stakeOn`)** on routes it builds or uses (and in `unbrowse-node`, `free_bond` must include `UNB.balanceOf(me)` because under §85 `b.filled == b.bond`). Always state both: you can start at `$0` (from 50% of claims and bounties) **or** stake your own UNB directly.
+
+## 13. Servers can't cheat: never put a bond on serving (R2.4, R7.19)
+
+- **What I got wrong (7 Nov 2026):** in the stake-routes plan I proposed that servers bond their own UNB to 1.5 months of the fees they serve, and modelled it (V31), because the security KPI (a cheater's own bond over a month of fees) was thin. Lewis: "why do they need to bond to serve? they can just copy and serve for fun to strengthen the network".
+- **Why it was wrong:** an entry is named by its body's hash (R2.4), and the client checks every served body against that hash and drops a server that doesn't match (R7.19, R7.20). A seeder can serve a recipe but can't change it. Fraud (R6.15: two conflicting statements signed by one key, or a published body with a credential) belongs to the recipe's signer, not to whoever seeds the bytes.
+- **Rule:** before adding a bond, a gate or a check to a role, name the fraud that role can actually commit under the spec. If the content is hash-checked by the client, the role needs no bond. Anyone who has paid for a recipe may seed it (R7.18). And don't treat a KPI number (security ratio) as a goal on its own: check which attack it stands for.
+
+## 14. Stakers unstake; they don't "leave routes" (7 Nov 2026)
+
+- **Why I got it wrong:** In the stake-routes plan I wrote "stake leaving a route", "leave before a known break" and listed "stake that knows a break is coming" as an open problem. Lewis: "why are there leave routes? you should unstake". A route is a staking pool, and the only action is `unstake`. Unstaking from a route you expect to die is the plan working, not a gap to fix.
+- **Rule:** Say "unstake" (or "unstakes from the route"), never "leave a route" or "flee". Don't list a staker's rational unstake as an attack or an open point.
+
+## 15. Credentials never reach a recipe; don't write leaks as a residual risk (8 Nov 2026)
+
+- **Why I got it wrong:** When fraud proofs were removed, I wrote that "a credential leaked in a recipe can no longer be taken down on chain; the node's leak check is the only guard". Lewis: "a credential sohuld never be leaked". The protection is prevention by construction in the node, and it never depended on the court:
+  - secrets are vault-filled inputs, and a recipe with a value for one is refused;
+  - unsourced values that read as credentials are refused before listing;
+  - session values come from each caller's jar;
+  - fetchers never run, keep, seed or pay for a flagged recipe.
+- **Rule:** Describe credential safety as what the node guarantees ("a recipe can't carry a credential"), not as a leak that a later penalty or takedown catches. Check `recipe.rs` and `leak.rs` before writing about it.
+
+## 16. Routes aren't repaired; a better route replaces them (8 Nov 2026)
+
+- **What I got wrong:** the stake-routes plan kept §96's repair machinery: a "repair slice" of [50%] of each route's pool income set aside for "its own repairs", repair bounties (`postRepair`), break reports with a prover's share, and pools keyed on the route identity so "stake carries through a repair". I asked Lewis whether a repair bounty's fund should take the 5% burn and platform cuts. Lewis: "theres no repairing - no such thing. just another person route that doest he same thing but better".
+- **Why it was wrong:** a route that breaks or falls behind is just a route that stops passing. Nodes then miss on that site, walk the page and pledge to its bounty (§80), and someone lists a new route that does the job better. It wins on pass rate, and stakers unstake from the old one and stake on the new one. Nothing is "fixed in place", so there is no repair to fund, prove or release. With miss pledges, the repair slice also adds no coverage (V37 rerun, 200 draws: m120 92.1% without it vs 92.0% with 50%), and taking it out raises UNB.
+- **Rule:** never write "repair", "repair bounty", "repair slice", "fix the route" or "stake carries through a repair". Write that a new route replaces it, built through the site's ordinary bounty. Competing routes for one site are separate routes with separate stake.
