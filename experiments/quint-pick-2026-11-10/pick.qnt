@@ -4,6 +4,7 @@
 /// Attacker revenue is derived from the contract split (R4.1, coin.split), and an identity costs a
 /// paid line, so a sybil has a price. No production parameter changes.
 module pick {
+  import safety.* from "./safety"
   /// Milli-units: a coin's price in mUNB, a fee and payout in micro-USDC.
   pure val SCALE = 1000
   pure val SUPPLY = 1000
@@ -244,19 +245,7 @@ module pick {
     ROUTES.foldl(ROUTES.head(), (best, r) => if (rank(world.routes.get(r), mp) < rank(world.routes.get(best), mp)) r else best)
   }
 
-  // ── the executor boundary, as the audit found it ─────────────────────────────────────────────
-  // A body is admitted when the checks the code runs pass. The audit found a body can carry the
-  // owner's session value in a header while every one of them passes, so `leaks` is a separate
-  // fact, not the negation of `safe`.
-  type Recipe = { dataOnly: bool, hashOk: bool, hostBound: bool, authorised: bool, sessionInHeader: bool }
-  pure def safe(r: Recipe): bool = r.dataOnly and r.hashOk and r.hostBound and r.authorised
-  pure def leaks(r: Recipe): bool = r.sessionInHeader and r.hostBound
-  /// The rule the node runs today.
-  pure def admittedToday(r: Recipe): bool = safe(r)
-  /// The rule the audit's fix gives: a body that names the owner's session outside a cookie or
-  /// header rule is refused before it is admitted.
-  pure def admittedAfterFix(r: Recipe): bool = safe(r) and not(leaks(r))
-  pure val leaky: Recipe = { dataOnly: true, hashOk: true, hostBound: true, authorised: true, sessionInHeader: true }
+  // ── the executor boundary: one definition, in safety.qnt ────────────────────────────────────
 
   type Report = { pickSame: str, pickReducedSame: str, pickDear: str, pickReducedDear: str,
     pickQuiet: str, pickReducedQuiet: str, rankWhale: int, rankCrowd: int, reducedWhale: int,
@@ -266,6 +255,7 @@ module pick {
 
 module tests {
   import pick.* from "./pick"
+  import safety.* from "./safety"
   var t: int
   action init = t' = 0
 

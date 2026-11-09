@@ -1,6 +1,7 @@
 /// Candidate, not production: graph reputation.scoped-endorsement and quint.scoped-endorsement.
 /// All cryptographic authorship and direct HTTP observations are abstract inputs, not proved here.
 module endorsements {
+  import safety.* from "../quint-pick-2026-11-10/safety"
   const SAFETY_OVERRIDE: bool
   const WARNING_BANS: bool
   pure val ACTORS = Set("a", "b", "c", "d")
@@ -82,11 +83,19 @@ module endorsements {
     val following = if (WARNING_BANS) { ...s, blocked: s.blocked.set((client, v), true) } else s
     { ...following, warningDeranked: s.warningDeranked or influence(following, client, v) < influence(s, client, v) }
   }
+  /// The one admission decision, from `safety.qnt`: a recipe that leaks the owner's session is refused
+  /// however much influence stands behind it.
+  pure def admitRecipe(s: State, client: str, v: str, r: Recipe): bool =
+    admittedAfterFix(r) and not(s.blocked.get((client, v)))
+  /// Admission uses the one boundary in `safety.qnt`, so a recipe that leaks the owner's session is refused
+  /// however much influence backs it. `SAFETY_OVERRIDE` keeps the pre-audit comparator.
   pure def attemptState(s: State, client: str, v: str, dataOnly: bool, hashOk: bool, boundHost: bool, authorized: bool): State = {
-    val safe = dataOnly and hashOk and boundHost and authorized
-    val accepted = safe or (SAFETY_OVERRIDE and influence(s, client, v) > 0)
-    { ...s, unsafeAccepted: s.unsafeAccepted or (accepted and not(safe)),
-      sawAllowed: s.sawAllowed or (safe and accepted), sawRejected: s.sawRejected or (not(safe) and not(accepted)) }
+    val r: Recipe = { dataOnly: dataOnly, hashOk: hashOk, hostBound: boundHost, authorised: authorized,
+      sessionInHeader: false }
+    val checks = safe(r)
+    val accepted = admittedAfterFix(r) or (SAFETY_OVERRIDE and influence(s, client, v) > 0)
+    { ...s, unsafeAccepted: s.unsafeAccepted or (accepted and not(checks)),
+      sawAllowed: s.sawAllowed or (checks and accepted), sawRejected: s.sawRejected or (not(checks) and not(accepted)) }
   }
 
   action init = w' = initial
@@ -223,6 +232,13 @@ module endorsements {
   run scoped_coin_recipient_does_not_get_sellers_reputation = init.expect(
     confidence(movedCoins, "c", "b", "endorse", "old") == 0 and
     influence(stakeState(checkState(movedCoins, "b", "old"), "b", "old"), "c", "old") == influence(backed, "c", "old"))
+  /// One boundary: the leaky recipe passes every executor check and is still refused; the clean one admits.
+  run scoped_a_leaking_recipe_is_never_admittedTest = init.expect(
+    not(admitRecipe(backed, "c", "old", leaky))
+    and admitRecipe(backed, "c", "old", clean)
+    and not(admitRecipe(backed, "c", "old", codeCarrying))
+    and not(admitRecipe(backed, "c", "old", unbound))
+    and not(admitRecipe(backed, "c", "old", unauthorisedWrite)))
   run scoped_warning_does_not_move_money = init.expect(
     warningState(backed, "c", "old").liquid == backed.liquid
     and warningState(backed, "c", "old").locked == backed.locked)

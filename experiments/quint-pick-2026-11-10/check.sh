@@ -3,6 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 QUINT=${QUINT:-quint}
+"$QUINT" typecheck safety.qnt
 "$QUINT" typecheck pick.qnt
 "$QUINT" test pick.qnt --main=tests --seed=0x1
 "$QUINT" run pick.qnt --main=numbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
