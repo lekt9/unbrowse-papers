@@ -92,6 +92,24 @@ So the last parameter is now tied down: the attack is not "buy 51% and collect",
 
 Caveat: the model assumes the attacker keeps the top rank through every version, which is the best case for it. Losing the top for one version removes that version's payers entirely.
 
+
+## The version boundary, and who arrives
+
+The seven-version plan assumes nobody contests it. `compete.qnt` puts a rival at each boundary.
+
+| Rival outranks from | Payers by then | Repays at $0.10? |
+|---|---|---|
+| after version 1 | 200 | **no** |
+| after version 3 | 600 | **no** |
+| after version 6 | 1,200 | **no** |
+| after version 7 | 1,400 | yes |
+
+Every boundary before the seventh ends the plan: the capture needs **all seven** versions uncontested. Even where the demand only splits rather than transfers — 200 + six halves — it does not repay (800 < 1,369), and after a rival takes the top the incumbent keeps only the 5% exploration share, which does not close the gap either.
+
+And the symmetry is arithmetic, not a guess: `worthDoingAt` uses the same break-even for the incumbent and for a rival, so **the route worth capturing is the route worth contesting**. A capture plan that needs seven quiet versions is a plan for a site nobody else wants.
+
+Caveat: the model cannot show that a rival *will* appear. It shows that if one does before the seventh boundary, the capture fails — so the attack's viability rests entirely on an uncontested sequence the attacker does not control.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.
