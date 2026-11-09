@@ -142,6 +142,33 @@ The majority's $490k is not an attack: it is the curve's price doubling, which i
 
 Caveat: the average price is the trapezoid over the curve, about 8% above the exact harmonic sum, so read $1.5M as ~$1.4M.
 
+
+## If everyone competes on price
+
+Each lister sets its own fee (R3.30) and payers take the cheaper route, so the best response is to undercut by one unit. `bertrand.qnt` runs that to its end.
+
+| | At one cent | At the floor (0.000001) |
+|---|---|---|
+| 1,000 calls earn | $10.00 | **$0.001** |
+| Holders' part | $3.03 | **$0.0003** |
+| Coin worth (income capitalised at the hurdle) | $363 | **$0.036** |
+
+Undercutting needs 9,999 rounds to take a cent to the floor, and nothing stops it there: the floor is the smallest USDC unit, so the last move is always available. Competition therefore takes the coin from **$363 to 3.6 cents**, a 10,000-fold collapse, and holders' income to a rounding error.
+
+To hold a price above the floor, a route needs a premium of **10,000× the floor per call** — that is, the dearer route must be worth a cent per call more than the free one. Only differentiation does that: a higher pass rate, or being the only route that works for that page.
+
+So the earlier numbers are the *exclusive* case, not the competitive one:
+
+| | One route for the site | Many equivalent routes |
+|---|---|---|
+| Licence revenue at 100M agents | $1.5M | ≈ $0 |
+| Coin value | meaningful | ≈ the unit floor |
+| Staking income | real | zero |
+
+That is the design's real economic fault line: revenue is a function of market power, not of usage. A competitor can always cut to zero, so the only stable prices are where a route has no substitute — and the design's whole point is that routes *do* have substitutes.
+
+What could hold a price above the floor: a pass-rate difference that payers can see before paying and will pay for; a site only one lister can route (a sign-in, an unusual flow); or a licence that is worth more than its fee because it avoids the cost of browsing, which the papers price at about $0.126. Note that the third one is a *ceiling*, not a floor — it caps what a lister can charge, it does not stop undercutting.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.
