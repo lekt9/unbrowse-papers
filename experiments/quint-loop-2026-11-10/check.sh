@@ -60,4 +60,3 @@ if c!=ce:
 print('LOOP_CHECK_PASSED (report values match the models)')
 PY
 rm -f report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json licence.now.itf.json scale.now.itf.json
-scale.now.itf.json
