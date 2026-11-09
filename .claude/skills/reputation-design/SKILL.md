@@ -16,3 +16,8 @@ Separate task competence, factual reliability, cooperative behaviour and financi
 State how newcomers obtain opportunities, how established actors can lose influence, how errors can be corrected, and what stops retaliation, cartel exclusion and reputation resets. A client-selected trusted-reviewer set is a governance assumption to investigate, not an explanation of trust formation.
 
 Use bounded protocol models to test policy invariants and counterexamples. Use behavioural or economic models to test why strategic actors would follow those policies. Label any assumed truthful observations, fixed trust roots, known controllers, or unmodelled external gains. Keep experimental candidates separate from adopted decisions and preserve the user's existing token-number and approval constraints.
+
+
+## Honour the modelling language
+
+Lewis corrected the execution method on 9 November 2026: "do it with quint for all". The mistake was to run the strategic policy grid's transitions and payoff optimisation in Python while the surrounding work used Quint. For this task, define the policy grid, strategic transitions, payoffs, optimisation, eligibility checks and frontier comparisons in Quint. Python may dispatch runs, decode/export their output and format reports, but must not supply the model or recompute its conclusions. Label earlier Python runs separately; do not report them as Quint evidence. Report incomplete parameter coverage, fixed-point bounds and assumed observations explicitly.

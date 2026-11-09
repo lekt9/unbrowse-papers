@@ -1,0 +1,308 @@
+{
+  "scope": "eight policies only; not full-grid results",
+  "quint_result": {
+    "allCaseWinners": [],
+    "eligible": 4,
+    "environments": 68,
+    "frontier": [
+      {
+        "deterred": false,
+        "eligible": true,
+        "id": 2,
+        "objectives": [
+          {
+            "hi": 4029017276,
+            "lo": 4029017246
+          },
+          {
+            "hi": 202529875,
+            "lo": 202529756
+          },
+          {
+            "hi": 290116283,
+            "lo": 290116199
+          },
+          {
+            "hi": 80080000000,
+            "lo": 80080000000
+          },
+          {
+            "hi": 0,
+            "lo": 0
+          },
+          {
+            "hi": 128128000,
+            "lo": 128128000
+          }
+        ],
+        "profitable": 68,
+        "uncertain": 0,
+        "valid": true
+      },
+      {
+        "deterred": false,
+        "eligible": true,
+        "id": 3,
+        "objectives": [
+          {
+            "hi": 4029017276,
+            "lo": 4029017246
+          },
+          {
+            "hi": 202529875,
+            "lo": 202529756
+          },
+          {
+            "hi": 290116283,
+            "lo": 290116199
+          },
+          {
+            "hi": 80080000000,
+            "lo": 80080000000
+          },
+          {
+            "hi": 0,
+            "lo": 0
+          },
+          {
+            "hi": 128128000,
+            "lo": 128128000
+          }
+        ],
+        "profitable": 68,
+        "uncertain": 0,
+        "valid": true
+      },
+      {
+        "deterred": false,
+        "eligible": true,
+        "id": 6,
+        "objectives": [
+          {
+            "hi": 2371342890,
+            "lo": 2371342857
+          },
+          {
+            "hi": 97364601,
+            "lo": 97364593
+          },
+          {
+            "hi": 325867480,
+            "lo": 325867395
+          },
+          {
+            "hi": 800800000000,
+            "lo": 800800000000
+          },
+          {
+            "hi": 492800000,
+            "lo": 492800000
+          },
+          {
+            "hi": 4928000,
+            "lo": 4928000
+          }
+        ],
+        "profitable": 68,
+        "uncertain": 0,
+        "valid": true
+      },
+      {
+        "deterred": false,
+        "eligible": true,
+        "id": 7,
+        "objectives": [
+          {
+            "hi": 2371342890,
+            "lo": 2371342857
+          },
+          {
+            "hi": 97364601,
+            "lo": 97364593
+          },
+          {
+            "hi": 325867480,
+            "lo": 325867395
+          },
+          {
+            "hi": 800800000000,
+            "lo": 800800000000
+          },
+          {
+            "hi": 492800000,
+            "lo": 492800000
+          },
+          {
+            "hi": 4928000,
+            "lo": 4928000
+          }
+        ],
+        "profitable": 68,
+        "uncertain": 0,
+        "valid": true
+      }
+    ],
+    "heldout": [
+      {
+        "cases": [
+          {
+            "advantage": {
+              "hi": 95869160,
+              "lo": 95869134
+            },
+            "environment": 68,
+            "established": {
+              "hi": 15,
+              "lo": 0
+            },
+            "establishedAction": "honest",
+            "newcomer": {
+              "hi": 52777966,
+              "lo": 52777936
+            },
+            "newcomerAction": "fabricate",
+            "valid": true
+          },
+          {
+            "advantage": {
+              "hi": 34550920,
+              "lo": 34550715
+            },
+            "environment": 69,
+            "established": {
+              "hi": 104,
+              "lo": 0
+            },
+            "establishedAction": "honest",
+            "newcomer": {
+              "hi": 9654615,
+              "lo": 9654406
+            },
+            "newcomerAction": "fabricate",
+            "valid": true
+          },
+          {
+            "advantage": {
+              "hi": 23852444,
+              "lo": 23852441
+            },
+            "environment": 70,
+            "established": {
+              "hi": 252197826,
+              "lo": 252197824
+            },
+            "establishedAction": "exploit",
+            "newcomer": {
+              "hi": 14429575,
+              "lo": 14429572
+            },
+            "newcomerAction": "aliases16",
+            "valid": true
+          },
+          {
+            "advantage": {
+              "hi": 95869160,
+              "lo": 95869134
+            },
+            "environment": 71,
+            "established": {
+              "hi": 15,
+              "lo": 0
+            },
+            "establishedAction": "honest",
+            "newcomer": {
+              "hi": 52777966,
+              "lo": 52777936
+            },
+            "newcomerAction": "fabricate",
+            "valid": true
+          }
+        ],
+        "id": 6
+      },
+      {
+        "cases": [
+          {
+            "advantage": {
+              "hi": 548441787,
+              "lo": 548441767
+            },
+            "environment": 68,
+            "established": {
+              "hi": 87539393,
+              "lo": 87539364
+            },
+            "establishedAction": "aliases16",
+            "newcomer": {
+              "hi": 109757971,
+              "lo": 109757941
+            },
+            "newcomerAction": "aliases16",
+            "valid": true
+          },
+          {
+            "advantage": {
+              "hi": 2474571899,
+              "lo": 2474571768
+            },
+            "environment": 69,
+            "established": {
+              "hi": 87441995,
+              "lo": 87441787
+            },
+            "establishedAction": "aliases16",
+            "newcomer": {
+              "hi": 88142769,
+              "lo": 88142563
+            },
+            "newcomerAction": "aliases16",
+            "valid": true
+          },
+          {
+            "advantage": {
+              "hi": 557979256,
+              "lo": 557979254
+            },
+            "environment": 70,
+            "established": {
+              "hi": 452287528,
+              "lo": 452287526
+            },
+            "establishedAction": "aliases16",
+            "newcomer": {
+              "hi": 502181331,
+              "lo": 502181329
+            },
+            "newcomerAction": "aliases16",
+            "valid": true
+          },
+          {
+            "advantage": {
+              "hi": 548441787,
+              "lo": 548441767
+            },
+            "environment": 71,
+            "established": {
+              "hi": 87539393,
+              "lo": 87539364
+            },
+            "establishedAction": "aliases16",
+            "newcomer": {
+              "hi": 109757971,
+              "lo": 109757941
+            },
+            "newcomerAction": "aliases16",
+            "valid": true
+          }
+        ],
+        "id": 2
+      }
+    ],
+    "policies": 8,
+    "selections": [
+      6,
+      2
+    ],
+    "unresolvedClassifications": 0
+  }
+}

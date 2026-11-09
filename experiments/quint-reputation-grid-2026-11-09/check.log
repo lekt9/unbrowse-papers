@@ -1,0 +1,21 @@
+
+  fixtures
+    ok arithmeticTest passed 1 test(s)
+    ok enumerationTest passed 1 test(s)
+    ok massTest passed 1 test(s)
+    ok noFutureTest passed 1 test(s)
+    ok horizonTwoTest passed 1 test(s)
+    ok eligibilityTest passed 1 test(s)
+    ok honestAliasRetentionTest passed 1 test(s)
+    ok warningExcludedTest passed 1 test(s)
+
+  8 passing (412ms)
+
+  coverage
+    ok allPoliciesMonotoneWhenEligibleTest passed 1 test(s)
+    ok waitingHandCalculationTest passed 1 test(s)
+    ok exactCaseTwoStepsTest passed 1 test(s)
+    ok boundaryCannotBeHiddenTest passed 1 test(s)
+
+  4 passing (187ms)
+Expected counterexample confirmed (QNT508).

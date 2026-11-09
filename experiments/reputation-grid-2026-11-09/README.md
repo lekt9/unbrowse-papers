@@ -1,3 +1,7 @@
+# Historical Python-only experiment
+
+This grid was evaluated in Python, not Quint. The requested Quint-only replacement is `../quint-reputation-grid-2026-11-09/`; its results must be reported separately.
+
 # Strategic reputation-policy grid
 
 Graph node: `research.reputation-grid`, in [graph PR 6](https://github.com/unbrowse-ai/unbrowse-graph/pull/6).
