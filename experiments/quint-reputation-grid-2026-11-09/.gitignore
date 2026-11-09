@@ -1,2 +1,7 @@
 results/*/
+!results/full/
+results/full/batch_*
+results/full/analysis.itf.json
+results/full/data.qnt
+results/full/evaluations.json
 pilot.qnt

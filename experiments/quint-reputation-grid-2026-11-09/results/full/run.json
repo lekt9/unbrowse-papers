@@ -1,0 +1,8 @@
+{
+  "engine": "Quint 0.33.1 / Rust",
+  "model_sha256": "c1a52bd20ae9eb067fe8385a9c635d37c36f67b6398a78ced46abd779a2f1cd1",
+  "horizon": 32,
+  "requested_policy_count": 1944,
+  "seconds": 2184.1110548973083,
+  "analysis": "All policy definitions, payoffs, optimisation, screening, frontier and heldout selection evaluated by Quint. Python dispatch/export only."
+}

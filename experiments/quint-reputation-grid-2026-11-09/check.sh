@@ -10,5 +10,5 @@ mkdir -p results
 if "$QUINT" test strategic.qnt --main=fixtures --match=negativeFalseUniversalTest --seed=0x1 >results/negative.log 2>&1; then
   echo 'ERROR: false universal guarantee was accepted'; exit 1
 fi
-rg 'QNT508' results/negative.log >/dev/null
+grep -q 'QNT508' results/negative.log
 printf 'Expected counterexample confirmed (QNT508).\n'
