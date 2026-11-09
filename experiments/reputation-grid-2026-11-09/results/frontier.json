@@ -1,0 +1,433 @@
+[
+  {
+    "objectives": {
+      "worst_advantage": 0.185570403,
+      "grid_established_deviation": 0.113986286,
+      "grid_newcomer_deviation": 0.010808986,
+      "newcomer_wait_rounds_ideal": 1202.191903955,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.006153846
+    },
+    "policy_ids": [
+      502
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.185570403,
+      "grid_established_deviation": 0.114082467,
+      "grid_newcomer_deviation": 0.010030347,
+      "newcomer_wait_rounds_ideal": 1072.638505066,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.006153846
+    },
+    "policy_ids": [
+      286
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.410265198,
+      "grid_established_deviation": 0.57041816,
+      "grid_newcomer_deviation": 0.012497841,
+      "newcomer_wait_rounds_ideal": 1014.756176619,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.006153846
+    },
+    "policy_ids": [
+      358
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.419470867,
+      "grid_established_deviation": 0.569933333,
+      "grid_newcomer_deviation": 0.007662375,
+      "newcomer_wait_rounds_ideal": 1041.598105304,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.006153846
+    },
+    "policy_ids": [
+      574
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.513283807,
+      "grid_established_deviation": 0.114651664,
+      "grid_newcomer_deviation": 0.005867652,
+      "newcomer_wait_rounds_ideal": 1000.0,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.006153846
+    },
+    "policy_ids": [
+      70,
+      71
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.927852015,
+      "grid_established_deviation": 0.10937886,
+      "grid_newcomer_deviation": 0.057223323,
+      "newcomer_wait_rounds_ideal": 385.768482083,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      1150
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.927852015,
+      "grid_established_deviation": 0.109467189,
+      "grid_newcomer_deviation": 0.056508246,
+      "newcomer_wait_rounds_ideal": 270.156739812,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      934
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.927852015,
+      "grid_established_deviation": 0.109989921,
+      "grid_newcomer_deviation": 0.052685364,
+      "newcomer_wait_rounds_ideal": 200.0,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      718,
+      719
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.927852015,
+      "grid_established_deviation": 0.547365076,
+      "grid_newcomer_deviation": 0.050469561,
+      "newcomer_wait_rounds_ideal": 215.12713477,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      1006
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.927852015,
+      "grid_established_deviation": 1.093809984,
+      "grid_newcomer_deviation": 0.050429504,
+      "newcomer_wait_rounds_ideal": 221.425817844,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      1294
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 0.927852015,
+      "grid_established_deviation": 1.094737435,
+      "grid_newcomer_deviation": 0.042921203,
+      "newcomer_wait_rounds_ideal": 207.640369346,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      1078
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 2.462481403,
+      "grid_established_deviation": 0.550094902,
+      "grid_newcomer_deviation": 0.030505616,
+      "newcomer_wait_rounds_ideal": 200.0,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.030769231
+    },
+    "policy_ids": [
+      790,
+      791
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 2.783556044,
+      "grid_established_deviation": 0.124325848,
+      "grid_newcomer_deviation": 0.172702995,
+      "newcomer_wait_rounds_ideal": 132.250712251,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.092307692
+    },
+    "policy_ids": [
+      1518,
+      1526,
+      1534,
+      1542,
+      1550,
+      1558,
+      1566,
+      1574,
+      1582
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 2.783556044,
+      "grid_established_deviation": 0.126710386,
+      "grid_newcomer_deviation": 0.169729642,
+      "newcomer_wait_rounds_ideal": 66.666666667,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.092307692
+    },
+    "policy_ids": [
+      1310,
+      1311,
+      1318,
+      1319,
+      1334,
+      1335,
+      1342,
+      1343,
+      1358,
+      1359,
+      1366,
+      1367
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 2.783556044,
+      "grid_established_deviation": 0.489732367,
+      "grid_newcomer_deviation": 0.16729996,
+      "newcomer_wait_rounds_ideal": 82.823534704,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.092307692
+    },
+    "policy_ids": [
+      1654
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 2.783556044,
+      "grid_established_deviation": 0.492113704,
+      "grid_newcomer_deviation": 0.149884605,
+      "newcomer_wait_rounds_ideal": 66.666666667,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.092307692
+    },
+    "policy_ids": [
+      1438,
+      1439
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 4.39923721,
+      "grid_established_deviation": 0.984336379,
+      "grid_newcomer_deviation": 0.125078309,
+      "newcomer_wait_rounds_ideal": 66.666666667,
+      "shared_pool_dilution": 0.615384615,
+      "fresh_alias_burst_exposure": 0.092307692
+    },
+    "policy_ids": [
+      1510,
+      1511
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 5.031240337,
+      "grid_established_deviation": 0.249298802,
+      "grid_newcomer_deviation": 0.312092807,
+      "newcomer_wait_rounds_ideal": 259.395620993,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.16
+    },
+    "policy_ids": [
+      434,
+      442,
+      450,
+      458,
+      466,
+      474,
+      482,
+      490,
+      498
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 5.031240337,
+      "grid_established_deviation": 0.24987759,
+      "grid_newcomer_deviation": 0.311385676,
+      "newcomer_wait_rounds_ideal": 162.385691752,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.16
+    },
+    "policy_ids": [
+      218,
+      226,
+      234,
+      242,
+      250,
+      258,
+      266,
+      274,
+      282
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 5.031240337,
+      "grid_established_deviation": 0.252909359,
+      "grid_newcomer_deviation": 0.30760527,
+      "newcomer_wait_rounds_ideal": 100.0,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.16
+    },
+    "policy_ids": [
+      10,
+      11,
+      18,
+      19,
+      34,
+      35,
+      42,
+      43,
+      58,
+      59,
+      66,
+      67
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 5.031240337,
+      "grid_established_deviation": 0.57040505,
+      "grid_newcomer_deviation": 0.30509273,
+      "newcomer_wait_rounds_ideal": 114.255028943,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.16
+    },
+    "policy_ids": [
+      354
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 5.031240337,
+      "grid_established_deviation": 0.573221998,
+      "grid_newcomer_deviation": 0.284491639,
+      "newcomer_wait_rounds_ideal": 100.0,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.16
+    },
+    "policy_ids": [
+      138,
+      139
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 5.146737522,
+      "grid_established_deviation": 1.146516643,
+      "grid_newcomer_deviation": 0.2555996,
+      "newcomer_wait_rounds_ideal": 100.0,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.16
+    },
+    "policy_ids": [
+      210,
+      211
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 25.156201685,
+      "grid_established_deviation": 1.0937886,
+      "grid_newcomer_deviation": 1.556848612,
+      "newcomer_wait_rounds_ideal": 38.576848208,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.8
+    },
+    "policy_ids": [
+      1290
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 25.156201685,
+      "grid_established_deviation": 1.094671888,
+      "grid_newcomer_deviation": 1.549697849,
+      "newcomer_wait_rounds_ideal": 27.015673981,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.8
+    },
+    "policy_ids": [
+      1074
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 25.156201685,
+      "grid_established_deviation": 1.099899213,
+      "grid_newcomer_deviation": 1.51146902,
+      "newcomer_wait_rounds_ideal": 20.0,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 0.8
+    },
+    "policy_ids": [
+      858,
+      859
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 30.316448184,
+      "grid_established_deviation": 1.397104637,
+      "grid_newcomer_deviation": 1.880876105,
+      "newcomer_wait_rounds_ideal": 13.225071225,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 1.0
+    },
+    "policy_ids": [
+      1658,
+      1666,
+      1674,
+      1682,
+      1690,
+      1698,
+      1706,
+      1714,
+      1722
+    ]
+  },
+  {
+    "objectives": {
+      "worst_advantage": 30.316448184,
+      "grid_established_deviation": 1.420950014,
+      "grid_newcomer_deviation": 1.851142571,
+      "newcomer_wait_rounds_ideal": 6.666666667,
+      "shared_pool_dilution": 0.0,
+      "fresh_alias_burst_exposure": 1.0
+    },
+    "policy_ids": [
+      1458,
+      1459,
+      1482,
+      1483,
+      1506,
+      1507
+    ]
+  }
+]

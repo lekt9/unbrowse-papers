@@ -87,9 +87,11 @@ python3 experiments/reputation-grid-2026-11-09/grid.py
 Nine code checks pass, including comparison of backward induction with exhaustive small action-tree enumeration,
 no-future and detection edge cases, transition probabilities, alias attacks that retain the main identity, the growing-exposure wait calculation, monotone exposure, and the
 structural exclusion of allegation-based bans. A limited run writes `pilot/`; it never overwrites `results/`.
-The full search is being rerun after validation corrected newcomer wait to account for rising exposure,
-excluded non-monotone exposure settings and restricted objective extrema to nondominated configurations.
-The initial run is not used to recommend a policy.
+The corrected full search completed in 123 seconds with exit code 0. It evaluated all 132,192 pairs, retained
+918 structurally eligible policies and produced 28 nondominated objective vectors representing 95 policies. No
+eligible policy deterred every scenario. `RESULTS.md` interprets the results. Validation corrected newcomer wait
+to account for rising exposure, excluded non-monotone exposure settings and restricted objective extrema to
+nondominated configurations before this run. The initial run is superseded and supplies no recommendation.
 
 The model treats corruption and reliable observation as inputs. It does not explain endogenous trust formation,
 reviewer effort, coalition formation or sanction legitimacy. It does not model the bonding curve, market prices,
