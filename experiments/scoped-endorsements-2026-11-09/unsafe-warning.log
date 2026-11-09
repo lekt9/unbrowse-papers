@@ -1,0 +1,21 @@
+(node:88768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  unsafe_warning_ban
+    1) unsafe_warning_ban::endorsements::scoped_warning_cannot_erase_influence failed after 1 test(s)
+
+  1 failed
+
+  1) unsafe_warning_ban::endorsements::scoped_warning_cannot_erase_influence:
+       Error [QNT508]: Expect condition does not hold true
+        at /Users/lewistham/work/unbrowse-papers/.agent-grid/worktrees/rank-comparison-2026-11-09/experiments/scoped-endorsements-2026-11-09/endorsements.qnt:215:47
+        215:   run scoped_warning_cannot_erase_influence = init.expect(
+                                                           ^^^^^^^^^^^^
+        216:     influence(warningState(backed, "c", "old"), "c", "old") == influence(backed, "c", "old"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    Use --seed=0x1 --match=unsafe_warning_ban::endorsements::scoped_warning_cannot_erase_influence to repeat.
+
+
+  Use --verbosity=3 to show executions.
+  Further debug with: quint test --verbosity=3 endorsements.qnt
+error: Tests failed

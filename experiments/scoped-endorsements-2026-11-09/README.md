@@ -39,8 +39,10 @@ Run with Node on PATH and Quint 0.33.1:
 QUINT=/path/to/quint ./run.sh > results.log 2>&1
 ```
 
-The full check is pending: two seeds, 10,000 sequences each, 40 steps. The runner writes the expected-failure
-outputs to `unsafe-rank.log` and `unsafe-warning.log`.
+The full check completed with exit code 0: 10,000 sequences of up to 40 steps for each requested seed (`0x1`
+and `0x2`), with no violation of the eight candidate invariants. The runs took 257 and 267 seconds. All fourteen
+deterministic scenarios passed, and both weakened variants failed with QNT508 as expected. `results.log`,
+`unsafe-rank.log` and `unsafe-warning.log` retain the output. `results.json` pins the tested model bytes and bounds.
 
 ## What this does not establish
 

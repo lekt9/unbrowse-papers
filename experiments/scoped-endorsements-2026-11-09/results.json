@@ -1,0 +1,16 @@
+{
+  "quint": "0.33.1",
+  "backend": "rust",
+  "model_sha256": "950924821648b1b3337d35b7455deb77e9fa72105c1b7de9e91f2ce78b70afed",
+  "requested_seeds": [
+    "0x1",
+    "0x2"
+  ],
+  "max_samples_per_seed": 10000,
+  "max_steps": 40,
+  "deterministic_scenarios_passed": 14,
+  "expected_assertion_failures": 2,
+  "candidate_invariant_violations_found": 0,
+  "exit_code": 0,
+  "scope": "Bounded candidate-policy model; not an economic equilibrium or production implementation verification."
+}
