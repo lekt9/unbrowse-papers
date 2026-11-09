@@ -8,16 +8,20 @@ QUINT=${QUINT:-quint}
 "$QUINT" typecheck hold.qnt
 "$QUINT" typecheck demandfacts.qnt
 "$QUINT" typecheck compete.qnt
+"$QUINT" typecheck licence.qnt
 "$QUINT" test loop.qnt --main=tests --seed=0x1
 "$QUINT" test hold.qnt --main=holdtests --seed=0x1
 "$QUINT" test demandfacts.qnt --main=demandtests --seed=0x1
 "$QUINT" test compete.qnt --main=competetests --seed=0x1
+"$QUINT" test licence.qnt --main=licencetests --seed=0x1
 "$QUINT" run hold.qnt --main=holdnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=hold.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run demandfacts.qnt --main=demandnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=demand.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run compete.qnt --main=competenumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=compete.now.itf.json --verbosity=1 >/dev/null
+"$QUINT" run licence.qnt --main=licencenumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
+  --mbt --out-itf=licence.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run loop.qnt --main=numbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=report.now.itf.json --verbosity=1 >/dev/null
 python3 - <<'PY'
@@ -37,10 +41,14 @@ d=[v for k,v in json.load(open('demand.now.itf.json'))['states'][-1].items() if 
 de=[v for k,v in json.load(open('report.demand.itf.json'))['states'][-1].items() if 'facts' in k]
 if d!=de:
     raise SystemExit('report.demand.itf.json no longer matches demandfacts.qnt; regenerate and review it')
+l=[v for k,v in json.load(open('licence.now.itf.json'))['states'][-1].items() if 'out' in k]
+le=[v for k,v in json.load(open('report.licence.itf.json'))['states'][-1].items() if 'out' in k]
+if l!=le:
+    raise SystemExit('report.licence.itf.json no longer matches licence.qnt; regenerate and review it')
 c=[v for k,v in json.load(open('compete.now.itf.json'))['states'][-1].items() if 'out' in k]
 ce=[v for k,v in json.load(open('report.compete.itf.json'))['states'][-1].items() if 'out' in k]
 if c!=ce:
     raise SystemExit('report.compete.itf.json no longer matches compete.qnt; regenerate and review it')
 print('LOOP_CHECK_PASSED (report values match the models)')
 PY
-rm -f report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json
+rm -f report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json licence.now.itf.json

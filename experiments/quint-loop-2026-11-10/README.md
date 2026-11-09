@@ -94,6 +94,35 @@ Caveats: arrivals are a fixed rate with a fixed pool; the hurdle is 10% a year; 
 
 So a route coin is a bet on one version of a route lasting until the site changes, and the capture question reduces to two numbers: **what a payer pays per epoch against what the position costs per epoch.** That price ratio, not the size of the site, is what decides it.
 
+
+## Paying for a licence instead of a call
+
+An agent buys **at least one coin** to use a route. That is enforceable where a per-call fee is not: a server withholds the bytes until the caller holds a coin, and the purchase is on chain, so no client edit avoids it.
+
+| Quantity | Value (fixture: 10,000 coins, 0.1 UNB at the open, UNB at $0.10) |
+|---|---|
+| Licence price at the open | 100 mUNB = $0.01 |
+| Licence after 5,000 admitted | $0.02 |
+| Licence after 9,000 | $0.10 |
+| Average over the first 1,000 | **$0.0104** — about one call fee |
+| 1,000 licences raise | **$10.49** |
+| Majority (5,100 coins) costs | $104.08 |
+| Gain with no adoption | **−$5.70** (capital only) |
+| Gain after 1,000 admissions | **+$11.80** |
+| Gain at full adoption (4,900 licences) | **+$161.39** |
+
+Two results, and the second overturns what the fee models said.
+
+**A licence is worth about one fee at this depth.** Revenue per agent is the curve's marginal price, which starts at the opening price and only rises as supply leaves the curve. So switching from a fee to a licence does not change the money unless the opening price or the curve depth is a deliberate choice — a token number.
+
+**But the licence flips who profits.** With virtual reserves the round trip is free, so a majority bought at the open loses only its capital if nothing happens (−$5.70) and earns **+$11.80** on a thousand admissions, **+$161** at the most the remaining supply allows. The fee models had the attacker earning fractions of a cent because fees are 0.3% of a call; here every new agent's licence payment lifts the whole position. So under licences, being early on a route that gets adopted is very profitable — and being early on one that doesn't is a small loss.
+
+That is the intended incentive, and it is also the rush you wanted to avoid. It is not manipulation: the gain needs real admissions, which the attacker cannot manufacture by holding more. But it means the design pays for being first rather than for the route working.
+
+**The supply is the user ceiling.** One coin per agent means a coin's supply caps how many agents can ever be licensed; a party holding 51% leaves only 49% of the supply for everyone else. At 10,000 coins that is 4,900 users — so supply must be large relative to expected users, and `param.route_coin.supply` is not a cosmetic number.
+
+Note: `licence.qnt` uses the fee-free curve quotes, so the round trip here is free; adding the 1% each way costs about 2% of the position.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.
