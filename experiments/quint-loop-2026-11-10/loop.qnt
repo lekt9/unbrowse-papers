@@ -54,8 +54,10 @@ module loop {
   pure def sellQuote(r: Route, n: int): int = if (n <= 0) 0 else n * ur(r) / (cr(r) + n)
   pure def withFee(x: int): int = ceilDiv(x * (BPS + TRADE_FEE), BPS)
   pure def lessFee(x: int): int = x * (BPS - TRADE_FEE) / BPS
-  /// mUNB to µUSDC.
-  pure def usdc(munb: int): int = munb * UNB_PRICE
+  /// mUNB to µUSDC at a given price (µUSDC per mUNB), so the sweep can vary it.
+  pure def usdcAt(munb: int, unbPrice: int): int = munb * unbPrice
+  /// mUNB to µUSDC at the fixture price.
+  pure def usdc(munb: int): int = usdcAt(munb, UNB_PRICE)
 
   /// A payment counts for WINDOW epochs and then stops: that is the decay a broken route relies on.
   pure def livePayout(r: Route, now: int): int = if (now - r.paidAt >= WINDOW) 0 else r.payout
@@ -122,6 +124,24 @@ module loop {
   val a_payment_expires = livePayout({ ...open, payout: 3025, paidAt: 0 }, WINDOW) == 0
   val all_invariants = and { the_curve_has_impact, a_payment_expires }
 
+  // ── the price question: when, if ever, does capture pay? ────────────────────────────────────
+  // Buying 5100 coins always costs the same in UNB; what it costs in dollars moves with UNB's
+  // price, and the fee income does not, because fees are paid in USDC.
+  pure def capturedCoins: int = 5100
+  pure def positionMunb: int = buyQuote(initial.r2, capturedCoins)
+  pure def buyUsdcAt(unbPrice: int): int = usdcAt(withFee(positionMunb), unbPrice)
+  pure def sellUsdcAt(unbPrice: int): int =
+    usdcAt(lessFee(sellQuote({ ...initial.r2, unb: positionMunb, coins: SUPPLY - capturedCoins }, capturedCoins)), unbPrice)
+  /// What the round trip costs at a price: the two trade fees, in µUSDC.
+  pure def roundTripAt(unbPrice: int): int = buyUsdcAt(unbPrice) - sellUsdcAt(unbPrice)
+  /// One payer's contribution to the attacker, holding 51% of the stake and not being the lister.
+  pure def incomePerPayer: int = HOLDERS_PART * capturedCoins / SUPPLY
+  /// Distinct payers needed before the fee income covers the round trip.
+  pure def breakevenPayersAt(unbPrice: int): int = ceilDiv(roundTripAt(unbPrice), bigger(incomePerPayer, 1))
+  /// The fee per call at which three payers would cover the round trip, in µUSDC.
+  /// The holders' part is a share of the fee, so scaling the fee scales it: fee* × (HOLDERS_PART/FEE) × (coins/SUPPLY) × PAYERS = round trip.
+  pure def breakevenFeeAt(unbPrice: int): int = ceilDiv(roundTripAt(unbPrice) * FEE * SUPPLY, PAYERS * HOLDERS_PART * capturedCoins)
+
   // ── fixtures and numbers ────────────────────────────────────────────────────────────────────
   /// The attacker buys 51% of the supply, splits into seven identities, then clients pay it.
   pure def captured: World = payingClients({ ...splitInto(bought(initial, 5100), 7),
@@ -148,12 +168,19 @@ module loop {
     pickAtCapture: pick(captured),
     pickAfterWindow: pick(afterWindow),
     unbPricePerUnb: UNB_PRICE * SCALE,
+    sweep: List({ price: 1, buy: buyUsdcAt(1), roundTrip: roundTripAt(1), breakeven: breakevenPayersAt(1) },
+                { price: 10, buy: buyUsdcAt(10), roundTrip: roundTripAt(10), breakeven: breakevenPayersAt(10) },
+                { price: 100, buy: buyUsdcAt(100), roundTrip: roundTripAt(100), breakeven: breakevenPayersAt(100) },
+                { price: 300, buy: buyUsdcAt(300), roundTrip: roundTripAt(300), breakeven: breakevenPayersAt(300) },
+                { price: 1000, buy: buyUsdcAt(1000), roundTrip: roundTripAt(1000), breakeven: breakevenPayersAt(1000) }),
+    breakevenFeeAt100: breakevenFeeAt(100),
+    incomePerPayer: incomePerPayer,
   }
 
   type Report = { buyCostMunb: int, buyCostUsdc: int, sellBackUsdc: int, priceOpen: int, priceAfter: int,
     identitySpend: int, earnedAfterCapture: int, spentAfterCapture: int, earnedAfterRoundTrip: int,
     netAfterRoundTrip: int, rankTopWhilePaying: int, rankZeroAfterWindow: int, pickAtCapture: str,
-    pickAfterWindow: str, unbPricePerUnb: int }
+    pickAfterWindow: str, unbPricePerUnb: int, sweep: List[{ price: int, buy: int, roundTrip: int, breakeven: int }], breakevenFeeAt100: int, incomePerPayer: int }
 }
 
 module tests {
@@ -173,6 +200,15 @@ module tests {
   run captureDoesNotPayAtThisPriceTest = init.expect(report.netAfterRoundTrip < 0)
   /// A payment expires: once the window passes a broken route ranks zero and loses the pick.
   run paymentExpiresTest = init.expect(report.rankZeroAfterWindow == 0 and report.pickAfterWindow == "r1")
+
+  /// A cheaper coin is cheaper to capture in dollars, so fewer payers are needed.
+  run cheaperCoinNeedsFewerPayersTest = init.expect(breakevenPayersAt(10) < breakevenPayersAt(100))
+  /// At the fixture price a capture needs thousands of distinct payers, not three.
+  run captureNeedsThousandsOfPayersTest = init.expect(breakevenPayersAt(100) > 1000)
+  /// The fee alone would have to be dollars, not a cent, for three payers to cover the round trip.
+  run breakevenFeeIsDollarsTest = init.expect(breakevenFeeAt(100) > 1000000)
+  /// One payer's share is 51% of the holders' part, not the lister cut.
+  run incomePerPayerIsTheStakeShareTest = init.expect(incomePerPayer == HOLDERS_PART * 51 / 100)
   /// The identities are the small part of the cost at any real coin price.
   run identitiesAreCheapNextToStakeTest = init.expect(report.identitySpend < report.buyCostUsdc)
 }

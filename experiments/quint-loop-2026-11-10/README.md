@@ -32,6 +32,27 @@ So the majority can take rank and cannot extract income with it. The only way th
 
 The second result is the time one: a broken route keeps its rank for one window and then falls to zero without anyone selling, which is what `rank.paid-scale` claims and what neither earlier model could show.
 
+
+## When, if ever, capture pays
+
+The two sides are in different units, which is the whole point: the position is priced in UNB, the fee income is paid in USDC. So UNB's price moves the cost and leaves the income alone.
+
+Fixtures: 5,100 coins (51%), a 1% trade fee each way, three payers, a call at 0.01 USDC, the attacker holding 51% of the stake and not being the lister, so **1,542 µUSDC ($0.0015) per payer**.
+
+| UNB price | Cost to buy 51% | Round-trip cost | Payers needed to break even |
+|---|---|---|---|
+| $0.001 | $1.05 | $0.021 | **14** |
+| $0.01 | $10.51 | $0.21 | **136** |
+| $0.10 | $105.12 | $2.08 | **1,351** |
+| $0.30 | $315.37 | $6.25 | **4,051** |
+| $1.00 | $1,051.23 | $20.82 | **13,501** |
+
+Break-even payers scale **linearly** with UNB's price, because the cost is in UNB and the income in USDC. At today's 0.01 USDC a call, capture would need about **1,350 distinct payers** at a ten-cent UNB, and about **13,500** at a dollar. Equivalently, three payers would cover it only if a call cost **$4.50** — 450 times the assumed fee.
+
+So capture pays only where the coin is nearly worthless in dollars relative to the fee: at a tenth of a cent per UNB, fourteen payers do it, and then there is nothing worth capturing. That is the honest answer to "does the majority profit by capturing routes": not while UNB is worth anything, because the curve makes the position expensive in the currency the fees are *not* paid in.
+
+Two caveats. Break-even payers is a *flow* measure: a route that 1,350 people pay once each over its life does pay, so a long-lived popular route is a different case from a fresh capture. And the position is recoverable, so the real cost is the round trip plus the opportunity cost of the capital, which the model does not charge.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.
