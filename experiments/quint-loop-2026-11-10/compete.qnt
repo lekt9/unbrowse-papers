@@ -1,37 +1,36 @@
 /// Experimental: graph nodes quint.demand, quint.compete, route.replace, coin.per-entry.
-/// Under per-entry coins, every version of a route is a new body, so a new coin at the bottom of a fresh
-/// curve. Nothing carries over: not the stake, not the demand, not the income. Competition is therefore
-/// per version, and a losing version repeated stays losing.
+/// A version lasts until the site changes, so a rival does not wait for a boundary: it lists another route
+/// for the same site whenever it likes, which is a different entry, hence a different coin. Payers who have
+/// already paid the incumbent do not pay the rival (pay-once), so a rival can only take payers who have not
+/// arrived yet.
 module compete {
   import economics.* from "./economics"
   import hold.* from "./hold"
   import demandfacts.* from "./demandfacts"
 
-  /// Versions of a site a capture could win, and what winning all of them returns.
-  pure def winAll(unbPrice: int, versions: int): int = versions * perVersionProfit(unbPrice)
-  /// The same where a rival takes half the fresh curves.
-  pure def winHalf(unbPrice: int, versions: int): int =
-    (versions / 2) * perVersionProfit(unbPrice) + (versions - versions / 2) * 0
-  /// A rival wins the version if it buys the new curve first; the incumbency of the last coin counts for nothing.
-  pure def withRivalAt(unbPrice: int, versions: int, rivalFrom: int): int =
-    (rivalFrom - 1) * perVersionProfit(unbPrice)
-
-  /// A coin's income ends with its version, so a position is a bet on one version only.
-  pure def valueOfOneVersion(unbPrice: int): int = perVersionProfit(unbPrice)
+  /// Payers the attacker keeps if a rival outranks it from epoch `k` onwards.
+  pure def payersIfRivalAt(k: int, agents: int): int = smaller(agents, ARRIVALS_PER_EPOCH * k)
+  /// Profit in that case: income from the payers it kept, less the round trip and the capital it held.
+  pure def profitIfRivalAt(k: int, unbPrice: int, agents: int): int =
+    payersIfRivalAt(k, agents) * incomePerPayer - roundTripAt(unbPrice) - capitalPerEpoch(unbPrice) * k
+  /// The same with no rival: it takes every payer the site has.
+  pure def profitAlone(unbPrice: int, agents: int): int = profitForSite(unbPrice, agents)
 
   val competeReport = {
-    profitWinAllAt1: winAll(1, 7),
-    profitWinAllAt100: winAll(100, 7),
-    profitWinHalfAt100: winHalf(100, 7),
-    rivalAt3At100: withRivalAt(100, 7, 3),
-    // Winning every version at ten cents a UNB still loses, so contest only makes it worse.
-    winningEverythingStillLoses: winAll(100, 7) < 0,
-    // One version of a site that size pays at a tenth of a cent a UNB.
-    oneVersionPaysWhenCheap: valueOfOneVersion(1) > 0,
+    alone100: profitAlone(100, SITE_AGENTS),
+    rivalAt10At100: profitIfRivalAt(10, 100, SITE_AGENTS),
+    rivalAt20At100: profitIfRivalAt(20, 100, SITE_AGENTS),
+    rivalAt30At100: profitIfRivalAt(30, 100, SITE_AGENTS),
+    alone1: profitAlone(1, SITE_AGENTS),
+    rivalAt20At1: profitIfRivalAt(20, 1, SITE_AGENTS),
+    // Where every epoch loses money, a rival only shortens the loss.
+    rivalOnlyShortensTheLoss: profitIfRivalAt(20, 100, SITE_AGENTS) > profitAlone(100, SITE_AGENTS),
+    // Where holding pays, a rival takes profit away.
+    rivalTakesProfit: profitIfRivalAt(20, 1, SITE_AGENTS) < profitAlone(1, SITE_AGENTS),
   }
 
-  type CompeteReport = { profitWinAllAt1: int, profitWinAllAt100: int, profitWinHalfAt100: int,
-    rivalAt3At100: int, winningEverythingStillLoses: bool, oneVersionPaysWhenCheap: bool }
+  type CompeteReport = { alone100: int, rivalAt10At100: int, rivalAt20At100: int, rivalAt30At100: int,
+    alone1: int, rivalAt20At1: int, rivalOnlyShortensTheLoss: bool, rivalTakesProfit: bool }
 }
 
 module competetests {
@@ -42,16 +41,18 @@ module competetests {
   var t: int
   action init = t' = 0
 
-  /// Winning every version is still a loss, so no amount of contest helps.
-  run winningEverythingLosesTest = init.expect(winAll(100, 7) < 0)
-  /// Winning fewer of the losing versions loses less, and still loses: contest never turns a loss into a gain.
-  run winningFewerLosesLessTest = init.expect(winHalf(100, 7) > winAll(100, 7) and winHalf(100, 7) <= 0)
-  /// A rival arriving earlier leaves fewer versions to lose money on.
-  run rivalEarlierLeavesLessToLoseTest = init.expect(withRivalAt(100, 7, 3) > withRivalAt(100, 7, 6))
-  /// Per entry: what one version is worth is what that coin is worth, and it ends with the version.
-  run positionIsOneVersionTest = init.expect(valueOfOneVersion(100) == perVersionProfit(100))
-  /// At a tenth of a cent a UNB a version pays, so the price is what decides it.
-  run cheapVersionsPayTest = init.expect(winAll(1, 7) > 0)
+  /// A rival can only take payers who have not arrived: those who already paid stay paid.
+  run rivalTakesOnlyLaterPayersTest = init.expect(payersIfRivalAt(0, SITE_AGENTS) == 0
+    and payersIfRivalAt(epochsToDrain, SITE_AGENTS) == SITE_AGENTS)
+  /// At ten cents every epoch loses money, so a rival arriving early loses less.
+  run rivalShortensTheLossTest = init.expect(profitIfRivalAt(10, 100, SITE_AGENTS) > profitAlone(100, SITE_AGENTS))
+  /// At a tenth of a cent holding pays, so a rival takes profit away.
+  run rivalTakesProfitTest = init.expect(profitIfRivalAt(20, 1, SITE_AGENTS) < profitAlone(1, SITE_AGENTS))
+  /// No rival case turns the loss into a gain at ten cents.
+  run rivalNeverRescuesTest = init.expect(range(0, epochsToDrain + 1).foldl(true, (a, k) =>
+    a and profitIfRivalAt(k, 100, SITE_AGENTS) < 0))
+  /// With no version boundary to wait for, a rival's arrival is bounded only by the payer pool.
+  run noBoundaryToWaitForTest = init.expect(payersIfRivalAt(epochsToDrain / 2, SITE_AGENTS) < SITE_AGENTS)
 }
 
 module competenumbers {
@@ -59,5 +60,5 @@ module competenumbers {
   var out: CompeteReport
   action init = out' = competeReport
   action stay = out' = out
-  val holds = out.profitWinAllAt100 == competeReport.profitWinAllAt100
+  val holds = out.alone100 == competeReport.alone100
 }

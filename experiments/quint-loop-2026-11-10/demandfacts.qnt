@@ -1,50 +1,53 @@
-/// The demand side, under per-entry coins: each version of a route is a new body, so a new entry and a
-/// new coin. Nothing carries across a version boundary — not the stake, not the curve, not the income.
-/// A route is paid once by each distinct agent that needs its site, so income is bounded by the site.
+/// A version lasts until the site changes: there is no scheduled reset. So one coin serves the site for as
+/// long as the route works, and per-entry matters only when the site itself changes. Payers are finite
+/// (each pays once); capital accrues every epoch. That asymmetry decides the capture.
 module demandfacts {
   import economics.* from "./economics"
   import hold.* from "./hold"
 
-  pure val SITE_AGENTS = 200        // agents that need this site, one version of the route
+  pure val SITE_AGENTS = 200        // distinct agents that will ever need this site
   pure val ARRIVALS_PER_EPOCH = 5   // new agents an epoch
   pure val EXPLORATION = 500        // bps of picks given to the route that is not ranked first
-  pure val VERSION_EPOCHS = 90      // epochs a version lasts before the site changes
 
   /// One epoch's demand. All of it pays the attacker while it is top; only the exploration share does otherwise.
   pure def toAttacker(fresh: int, top: bool): int =
     if (top) fresh else fresh * EXPLORATION / BPS
 
-  /// What one version of a capture costs: the round trip on its own coin, plus the capital held for the version.
-  pure def perVersionCost(unbPrice: int): int =
-    roundTripAt(unbPrice) + capitalPerEpoch(unbPrice) * VERSION_EPOCHS
-  /// What one version earns: every agent that needs the site, once.
-  pure def perVersionIncome: int = SITE_AGENTS * incomePerPayer
-  /// Profit of a single version, which is also the profit of each further one: per-entry means no amortising.
-  pure def perVersionProfit(unbPrice: int): int = perVersionIncome - perVersionCost(unbPrice)
-  /// Agents a site needs in ONE version for that version to break even.
-  pure def agentsForOneVersion(unbPrice: int): int =
-    ceilDiv(perVersionCost(unbPrice), bigger(incomePerPayer, 1))
-  /// Repetition cannot rescue a losing version: profit is linear in the number of versions.
-  pure def profitOver(unbPrice: int, versions: int): int = versions * perVersionProfit(unbPrice)
+  // ── the marginal test: income arrives once per payer, capital is charged every epoch ────────────
+  pure def siteIncomePerEpoch: int = ARRIVALS_PER_EPOCH * incomePerPayer
+  pure def marginalCapital(unbPrice: int): int = capitalPerEpoch(unbPrice)
+  /// Whether another epoch still pays: a day of arrivals against a day of capital.
+  pure def holdPaysAtTheMargin(unbPrice: int): bool = siteIncomePerEpoch > marginalCapital(unbPrice)
+  /// When the margin is negative, no site is large enough: income saturates at the pool, capital does not.
+  pure def siteSizeCannotHelp(unbPrice: int): bool = siteIncomePerEpoch <= marginalCapital(unbPrice)
+
+  pure def epochsToDrain: int = ceilDiv(SITE_AGENTS, ARRIVALS_PER_EPOCH)
+  pure def totalIncome: int = SITE_AGENTS * incomePerPayer
+  pure def totalCost(unbPrice: int): int = roundTripAt(unbPrice) + capitalPerEpoch(unbPrice) * epochsToDrain
+  pure def totalProfit(unbPrice: int): int = totalIncome - totalCost(unbPrice)
+  /// The best hold: drain the pool while the margin is positive, otherwise exit at once.
+  pure def bestHold(unbPrice: int): int = if (holdPaysAtTheMargin(unbPrice)) epochsToDrain else 1
+  pure def profitForSite(unbPrice: int, agents: int): int =
+    agents * incomePerPayer - roundTripAt(unbPrice) - capitalPerEpoch(unbPrice) * ceilDiv(agents, ARRIVALS_PER_EPOCH)
 
   val report = {
-    perVersionIncome: perVersionIncome,
-    costAt1: perVersionCost(1),
-    costAt100: perVersionCost(100),
-    costAt1000: perVersionCost(1000),
-    profitAt1: perVersionProfit(1),
-    profitAt100: perVersionProfit(100),
-    profitAt1000: perVersionProfit(1000),
-    agentsAt1: agentsForOneVersion(1),
-    agentsAt100: agentsForOneVersion(100),
-    agentsAt1000: agentsForOneVersion(1000),
-    sevenVersionsAt100: profitOver(100, 7),
-    repetitionCannotRescueAt100: perVersionProfit(100) < 0,
+    siteIncomePerEpoch: siteIncomePerEpoch,
+    marginalCapital100: marginalCapital(100),
+    marginalCapital1: marginalCapital(1),
+    holdsAt100: holdPaysAtTheMargin(100),
+    holdsAt1: holdPaysAtTheMargin(1),
+    epochsToDrain: epochsToDrain,
+    totalIncome: totalIncome,
+    cost100: totalCost(100),
+    profit100: totalProfit(100),
+    profit1: totalProfit(1),
+    siteSizeCannotHelpAt100: siteSizeCannotHelp(100),
+    crossoverPrice: crossoverPrice,
   }
 
-  type Report = { perVersionIncome: int, costAt1: int, costAt100: int, costAt1000: int, profitAt1: int,
-    profitAt100: int, profitAt1000: int, agentsAt1: int, agentsAt100: int, agentsAt1000: int,
-    sevenVersionsAt100: int, repetitionCannotRescueAt100: bool }
+  type Report = { siteIncomePerEpoch: int, marginalCapital100: int, marginalCapital1: int, holdsAt100: bool,
+    holdsAt1: bool, epochsToDrain: int, totalIncome: int, cost100: int, profit100: int, profit1: int,
+    siteSizeCannotHelpAt100: bool, crossoverPrice: int }
 }
 
 module demand {
@@ -52,11 +55,11 @@ module demand {
   import demandfacts.* from "./demandfacts"
 
   type World = {
-    arrived: int,       // distinct agents served this version
-    paidAttacker: int,  // of those, how many paid the attacker's route
+    arrived: int,
+    paidAttacker: int,
     epochs: int,
     top: bool,
-    payouts: int,
+    paidThisEpoch: int,
   }
 
   var w: World
@@ -64,24 +67,19 @@ module demand {
   pure def step1(s: World): World = {
     val fresh = if (s.arrived + ARRIVALS_PER_EPOCH > SITE_AGENTS) SITE_AGENTS - s.arrived else ARRIVALS_PER_EPOCH
     val paid = toAttacker(fresh, s.top)
-    val versionEnds = s.payouts + 1 >= VERSION_EPOCHS
-    { ...s,
-      // A new version is a new coin: the demand it served does not carry into the next one.
-      arrived: if (versionEnds) 0 else s.arrived + fresh,
-      paidAttacker: s.paidAttacker + paid,
-      epochs: s.epochs + 1,
-      payouts: if (versionEnds) 0 else s.payouts + 1 }
+    { ...s, arrived: s.arrived + fresh, paidAttacker: s.paidAttacker + paid, epochs: s.epochs + 1,
+      paidThisEpoch: paid }
   }
 
-  pure val initial: World = { arrived: 0, paidAttacker: 0, epochs: 0, top: true, payouts: 0 }
+  pure val initial: World = { arrived: 0, paidAttacker: 0, epochs: 0, top: true, paidThisEpoch: 0 }
 
   action initialise = w' = initial
-  action epochPasses = all { w.epochs < 400, w' = step1(w) }
+  action epochPasses = all { w.arrived < SITE_AGENTS, w' = step1(w) }
   action advance = any { epochPasses }
 
-  /// A single version cannot pay the attacker more than the site's agents.
-  val payers_are_bounded_by_the_site = w.paidAttacker <= SITE_AGENTS * (w.epochs / VERSION_EPOCHS + 1)
-  val all_invariants = and { payers_are_bounded_by_the_site }
+  /// The pool is finite: once every agent has paid, no epoch adds anything.
+  val income_stops_when_the_pool_drains = w.paidAttacker <= SITE_AGENTS
+  val all_invariants = and { income_stops_when_the_pool_drains }
 }
 
 module demandtests {
@@ -94,20 +92,19 @@ module demandtests {
 
   /// All fresh agents pay the attacker while it is top; only the exploration share when it is not.
   run topTakesAllTest = init.expect(toAttacker(100, true) == 100 and toAttacker(100, false) == 5)
-  /// One version's income is the site's agents, never more.
-  run boundedByTheSiteTest = init.expect(perVersionIncome == SITE_AGENTS * incomePerPayer)
-  /// A two-hundred-agent site loses money every version at ten cents a UNB.
-  run smallSiteLosesEveryVersionTest = init.expect(perVersionProfit(100) < 0)
-  /// At a tenth of a cent a UNB one version pays.
-  run cheapVersionPaysTest = init.expect(perVersionProfit(1) > 0)
-  /// Repeating a losing version only multiplies the loss: per-entry has nothing to amortise.
-  run repetitionCannotRescueTest = init.expect(profitOver(100, 7) == 7 * perVersionProfit(100)
-    and profitOver(100, 7) < profitOver(100, 1))
-  /// The agent threshold is a per-version figure now, and it rises with the price of UNB.
-  run agentsPerVersionScaleWithPriceTest = init.expect(agentsForOneVersion(1000) > agentsForOneVersion(100))
-  /// A new version starts with no agents served: the coin and its demand reset together.
-  run versionBoundaryResetsDemandTest = init.expect(
-    step1({ ...initial, payouts: VERSION_EPOCHS - 1, arrived: 50 }).arrived == 0)
+  /// The margin is what decides: a day of arrivals against a day of capital.
+  run marginDecidesTest = init.expect(holdPaysAtTheMargin(1) and not(holdPaysAtTheMargin(100)))
+  /// When the margin is negative every epoch is extra loss, so no site size helps.
+  run noSiteSizeHelpsAt100Test = init.expect(siteSizeCannotHelp(100)
+    and range(1, 2000).foldl(true, (a, s) => a and profitForSite(100, s) < 0))
+  /// Draining the pool takes agents divided by the arrival rate.
+  run drainTakesSiteOverArrivalsTest = init.expect(epochsToDrain == ceilDiv(SITE_AGENTS, ARRIVALS_PER_EPOCH))
+  /// A cheap UNB pays, and the best hold is to drain the pool rather than exit.
+  run cheapHoldDrainsThePoolTest = init.expect(totalProfit(1) > 0 and bestHold(1) == epochsToDrain)
+  /// At ten cents the best hold is to exit at once, so the capture is a pure round-trip loss.
+  run dearHoldExitsAtOnceTest = init.expect(bestHold(100) == 1 and totalProfit(100) < 0)
+  /// A drained pool adds nothing: the last epoch of arrivals pays nobody new.
+  run poolDrainsTest = init.expect(step1({ ...initial, arrived: SITE_AGENTS }).paidAttacker == 0)
 }
 
 module demandnumbers {
@@ -115,5 +112,5 @@ module demandnumbers {
   var facts: Report
   action init = facts' = report
   action stay = facts' = facts
-  val holds = facts.profitAt100 == report.profitAt100
+  val holds = facts.profit100 == report.profit100
 }

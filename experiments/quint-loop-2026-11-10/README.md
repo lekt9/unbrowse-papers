@@ -76,23 +76,23 @@ So patient holding does not rescue capture while UNB trades above about three ce
 Caveats: arrivals are a fixed rate with a fixed pool; the hurdle is 10% a year; the route must stay ranked first to keep receiving them; and a real hold also carries the risk that the site changes and the route stops paying.
 
 
-## Where the payers come from, per entry
+## Where the payers come from
 
-Each version of a route is a new body, so **a new entry and a new coin** (`coin.per-entry`). Nothing carries across a version boundary — not the stake, not the curve, not the income. So a capture is not one position held for years; it is one coin per version, and each version is judged alone.
+**A version lasts until the site changes.** There is no scheduled reset, so one coin serves the site for as long as its route works; per-entry matters only when the site itself changes. Payers are finite — each agent pays once — while capital is charged every epoch. That asymmetry decides the capture.
 
-Fixtures: a 200-agent site, 90 epochs a version, 10% a year on the capital, 1% each way on the curve.
+| | At $0.10 a UNB | At $0.001 |
+|---|---|---|
+| Income a day (5 arrivals) | $0.0077 | $0.0077 |
+| Capital a day on $105 | **$0.0285** | $0.0003 |
+| Margin | **−$0.0208** | +$0.0074 |
+| 200-agent pool: income / cost / profit | $0.31 / $3.22 / **−$2.91** | $0.31 / $0.04 / **+$0.28** |
+| Best hold | exit at once | drain the pool (40 epochs) |
 
-| UNB price | Income per version | Cost per version | Profit per version | Agents needed in one version |
-|---|---|---|---|---|
-| $0.001 | $0.31 | $0.046 | **+$0.26** | 31 |
-| $0.10 | $0.31 | $4.65 | **−$4.34** | **3,015** |
-| $1.00 | $0.31 | $46.48 | **−$46.17** | 30,144 |
+**Site size cannot rescue it at ten cents.** Income saturates at the payer pool while capital accrues every epoch, so when the margin is negative the loss grows with every agent and every day. The model checks every site size from 1 to 2,000: all lose. The crossover is the same **$0.028 a UNB**.
 
-Cost per version is the round trip on that version's coin ($2.08) plus the capital held for the version ($2.57) at ten cents a UNB. Income is every agent that needs the site, once.
+**A rival doesn't need a boundary.** It lists another route for the site whenever it likes — a different entry, so a different coin. Payers who already paid the incumbent don't pay it (pay-once), so a rival takes only the payers that have not arrived. Where every epoch loses money, that only shortens the loss (−$2.29 instead of −$2.91 at $0.10). Where holding pays, it takes profit away (+$0.13 instead of +$0.28 at $0.001).
 
-**Repetition cannot rescue it.** Profit is linear in the number of versions, so seven losing versions lose seven times as much: **−$30.38** at $0.10. Winning every fresh curve still loses, and a rival taking half only loses less (−$13.02). The earlier "seven versions repay" result came from assuming one coin earned across versions, which per-entry does not allow; the corrected figure is a per-version agent threshold, and it is higher — **3,015** agents in a single version at $0.10, not 1,369 over seven.
-
-So a route coin is a bet on one version of a route. When the site changes, that coin's income ends and a fresh curve starts, which is why the attack has to win a new auction every time and why holders are exposed to version churn.
+So a route coin is a bet on one version of a route lasting until the site changes, and the capture question reduces to two numbers: **what a payer pays per epoch against what the position costs per epoch.** That price ratio, not the size of the site, is what decides it.
 
 ## Why the old "three captures" number moved
 
