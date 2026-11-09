@@ -29,6 +29,24 @@ module supply {
   pure def term(v: int, weight: int, mean: int): int =
     if (v <= 0 or weight <= 0) 0 else isqrt(v * weight * SCALE / (weight + mean))
 
+  /// The linear alternative: Q = Σ_i v_i·w_i/(w_i+m), so splitting is neutral and stake is counted whole.
+  pure def termLinear(v: int, weight: int, mean: int): int =
+    if (v <= 0 or weight <= 0) 0 else v * weight / (weight + mean)
+
+  pure def splitLinear(k: int, total: int, weight: int, mean: int): int =
+    if (k <= 0 or total <= 0) 0 else range(0, k).foldl(0, (a, _) => a + termLinear(total / k, weight, mean))
+
+  pure def crowdLinear(count: int, bps: int, weight: int, mean: int): int =
+    if (count <= 0) 0 else range(0, count).foldl(0, (a, _) => a + termLinear(bps / count, weight, mean))
+
+  pure def versusLinear(coalitionBps: int, count: int, smallWeight: int, coalWeight: int): int =
+    splitLinear(1, coalitionBps, coalWeight, MEAN) - crowdLinear(count, SCALE - coalitionBps, smallWeight, MEAN)
+
+  pure def needsLinear(coalitionBps: int, count: int, smallWeight: int, coalWeight: int): int = {
+    val theirs = crowdLinear(count, SCALE - coalitionBps, smallWeight, MEAN)
+    range(1, 65).foldl(0, (a, k) => if (a == 0 and splitLinear(k, coalitionBps, coalWeight, MEAN) > theirs) k else a)
+  }
+
   pure def holders(world: World, r: str): Set[str] = WHO.filter(i => world.stakes.get((r, i)) > 0)
 
   pure def security(world: World, r: str): int =
@@ -98,7 +116,8 @@ module supply {
     if (fstar <= 0 or routeValue <= 0) 0 else capital * SCALE / (fstar * routeValue)
 
   type Report = { at51_weighted: int, at51_unweighted: int, needs51_weighted: int, needs51_unweighted: int,
-    needs20_weighted: int, needs40_weighted: int, at51_weighted_wide: int, routes51: int, routes20: int }
+    needs20_weighted: int, needs40_weighted: int, at51_weighted_wide: int, routes51: int, routes20: int,
+    lin51: int, lin20: int, lin5: int, lin51_needs: int, lin20_needs: int, lin5_needs: int }
 
   pure val report: Report = {
     at51_weighted: versus(5100, 49, 500, 10000),
@@ -110,6 +129,12 @@ module supply {
     at51_weighted_wide: versus(5100, 200, 500, 10000),
     routes51: routesHeld(UNB_TOTAL * 51 / 100, 5100, 1000),
     routes20: routesHeld(UNB_TOTAL * 20 / 100, 2000, 1000),
+    lin51: versusLinear(5100, 49, 500, 10000),
+    lin20: versusLinear(2000, 49, 500, 10000),
+    lin5: versusLinear(500, 49, 500, 10000),
+    lin51_needs: needsLinear(5100, 49, 500, 10000),
+    lin20_needs: needsLinear(2000, 49, 500, 10000),
+    lin5_needs: needsLinear(500, 49, 500, 10000),
   }
 }
 
@@ -127,6 +152,11 @@ module tests {
   run a5PercentCannotOutrankTest = init.expect(identitiesNeeded(500, 49, 500, 10000) == 0)
   run splittingIsUnboundedTest = init.expect(split(64, 5100, 10000, MEAN) > split(8, 5100, 10000, MEAN) and split(8, 5100, 10000, MEAN) > split(1, 5100, 10000, MEAN))
   run routesScaleTest = init.expect(routesHeld(510000000, 5100, 1000) == 1000000)
+  /// Linear is neutral to splitting up to per-identity integer truncation, and never favours more wallets.
+  run linearSplitIsNeutralTest = init.expect(splitLinear(7, 5100, 10000, MEAN) <= splitLinear(1, 5100, 10000, MEAN)
+    and splitLinear(1, 5100, 10000, MEAN) - splitLinear(7, 5100, 10000, MEAN) <= 7)
+  run linearOneWalletSufficesTest = init.expect(needsLinear(5100, 49, 500, 10000) == 1)
+  run linearMinorityStillLosesTest = init.expect(versusLinear(500, 49, 500, 10000) < 0)
 }
 
 /// Reads the numbers out through an ITF trace, so they come from Quint and not from a script.
