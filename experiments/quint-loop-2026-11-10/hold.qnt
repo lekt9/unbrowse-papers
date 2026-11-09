@@ -23,12 +23,16 @@ module hold {
   pure def profitAt(unbPrice: int, h: int): int =
     payersBy(h) * incomePerPayer - roundTripAt(unbPrice) - capitalPerEpoch(unbPrice) * h
 
-  /// The best holding period and what it earns.
+  /// Profit is piecewise linear in the horizon: income rises until the pool is exhausted, capital rises
+  /// every epoch. So the best hold is one of three points, not 364: exit at once, the kink where the
+  /// pool runs out, or the end of the horizon. A fold over every epoch took 33 s; this is exact and O(1).
+  pure val KINK = POOL / ARRIVALS
+  pure def candidates: List[int] = List(1, KINK, HORIZON_MAX)
   pure def bestProfit(unbPrice: int): int =
-    range(1, HORIZON_MAX).foldl(profitAt(unbPrice, 1), (best, h) =>
+    candidates.foldl(profitAt(unbPrice, 1), (best, h) =>
       if (profitAt(unbPrice, h) > best) profitAt(unbPrice, h) else best)
   pure def bestHorizon(unbPrice: int): int =
-    range(1, HORIZON_MAX).foldl(1, (best, h) =>
+    candidates.foldl(1, (best, h) =>
       if (profitAt(unbPrice, h) > profitAt(unbPrice, best)) h else best)
 
   /// Lifetime payers needed for the best hold to break even.

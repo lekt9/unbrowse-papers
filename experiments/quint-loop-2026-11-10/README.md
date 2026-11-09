@@ -75,6 +75,23 @@ So patient holding does not rescue capture while UNB trades above about three ce
 
 Caveats: arrivals are a fixed rate with a fixed pool; the hurdle is 10% a year; the route must stay ranked first to keep receiving them; and a real hold also carries the risk that the site changes and the route stops paying.
 
+
+## Where the payers come from
+
+A capture's income is bounded by the site's demand, not by its stake. `demandfacts.qnt` assumes the strongest case for the attacker — it wins **every** pick, so every agent that needs the site pays it once — and asks how many agents that takes.
+
+| UNB price | Agents needed | Versions of a 200-agent site |
+|---|---|---|
+| $0.001 | 51 | 1 |
+| $0.10 | 1,369 | **7** |
+| $1.00 | 13,686 | **69** |
+
+A single version of a two-hundred-agent site is not enough at ten cents a UNB (200 < 1,369). It repays only after **seven versions** of the route — seven site changes, each re-paying every agent, roughly 630 epochs at 90 epochs a version. At a dollar a UNB it takes 69 versions.
+
+So the last parameter is now tied down: the attack is not "buy 51% and collect", it is "hold the top rank of a site while that site changes seven times". That is a multi-year position against a moving target, and the version changes are exactly when a competing route can appear.
+
+Caveat: the model assumes the attacker keeps the top rank through every version, which is the best case for it. Losing the top for one version removes that version's payers entirely.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.

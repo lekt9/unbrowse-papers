@@ -6,10 +6,14 @@ QUINT=${QUINT:-quint}
 "$QUINT" typecheck economics.qnt
 "$QUINT" typecheck loop.qnt
 "$QUINT" typecheck hold.qnt
+"$QUINT" typecheck demandfacts.qnt
 "$QUINT" test loop.qnt --main=tests --seed=0x1
 "$QUINT" test hold.qnt --main=holdtests --seed=0x1
+"$QUINT" test demandfacts.qnt --main=demandtests --seed=0x1
 "$QUINT" run hold.qnt --main=holdnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=hold.now.itf.json --verbosity=1 >/dev/null
+"$QUINT" run demandfacts.qnt --main=demandnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
+  --mbt --out-itf=demand.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run loop.qnt --main=numbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=report.now.itf.json --verbosity=1 >/dev/null
 python3 - <<'PY'
