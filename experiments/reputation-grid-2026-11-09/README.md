@@ -6,7 +6,7 @@ This is a behavioural stress experiment extending papers PR 104. It changes no p
 The search enumerates 1,944 policies and 68 hypothetical environments, for 132,192 policy/environment evaluations.
 It keeps incomparable trade-offs on a Pareto frontier rather than combining harm and newcomer access in a weighted
 average. Policies that let unverified allegations remove rivals are comparators and are structurally ineligible.
-Other safety, version, ownership and principal protections belong to the preceding scoped-endorsement model;
+Configurations where gaining evidence reduces exposure are also ineligible. Other safety, version, ownership and principal protections belong to the preceding scoped-endorsement model;
 this grid does not reverify them against real code.
 
 ## Search space
@@ -56,8 +56,9 @@ The model does not establish that such a verifier exists for an authenticated ro
 
 A shared exploration pool limits total exposure to fresh aliases but cannot distinguish newcomers from aliases.
 With ten honest newcomers and sixteen aliases, the equal-share model gives aliases sixteen of twenty-six shares.
-The individual-allowance comparator does not crowd out honest newcomers directly, but its aggregate alias exposure
-can grow up to the total client budget. These are different harms; both remain visible in the objectives.
+The individual-allowance comparator has no shared-pool dilution in this model, but its aggregate alias exposure
+can grow up to the total client budget. This zero is not proof of zero newcomer crowd-out in a real scheduler.
+The grid models one strategic actor against an opportunity budget, not simultaneous population scheduling.
 
 Known finite horizons can encourage end-game exploitation. The output therefore reports both the optimal adaptive
 policy's advantage over always-honest work and one-step deviations at the beginning of the horizon, with honest
@@ -66,12 +67,12 @@ continuation. It does not claim an infinite-horizon equilibrium or generalise an
 ## Objectives and outputs
 
 Minimise each of: worst adaptive attack advantage, worst established/newcomer one-step deviation on the Cartesian
-grid, idealised opportunity wait to earn standing, newcomer crowd-out and fresh-alias burst exposure. No scalar
+grid, idealised abstract-round wait to earn standing, shared-pool dilution and fresh-alias burst exposure. No scalar
 score hides a failure. `all_scenarios_deterred` requires no positive adaptive advantage in any included environment
 and structural eligibility. That is a strict diagnostic, not a promise that arbitrary attacks have been covered.
 The search does not admit the trivial deny-everyone policy: exploration is positive throughout.
 
-`results/summary.json` records counts, missing inputs and a configuration selected by each individual objective;
+`results/summary.json` records counts, missing inputs and a nondominated configuration selected by each individual objective;
 these extrema are not recommendations. `frontier.json` lists nondominated objective vectors and all their policy
 ids. `policies.json` and `policies.csv` retain each policy, including rejected ones. `evaluations.csv.gz` retains
 all policy/environment results. `heldout.json` records the four extra environments and their results.
@@ -83,10 +84,12 @@ python3 -m unittest discover -s experiments/reputation-grid-2026-11-09 -p 'test_
 python3 experiments/reputation-grid-2026-11-09/grid.py
 ```
 
-Seven code checks pass, including comparison of backward induction with exhaustive small action-tree enumeration,
-no-future and detection edge cases, transition probabilities, alias attacks that retain the main identity, and the
+Nine code checks pass, including comparison of backward induction with exhaustive small action-tree enumeration,
+no-future and detection edge cases, transition probabilities, alias attacks that retain the main identity, the growing-exposure wait calculation, monotone exposure, and the
 structural exclusion of allegation-based bans. A limited run writes `pilot/`; it never overwrites `results/`.
-The full search is pending.
+The full search is being rerun after validation corrected newcomer wait to account for rising exposure,
+excluded non-monotone exposure settings and restricted objective extrema to nondominated configurations.
+The initial run is not used to recommend a policy.
 
 The model treats corruption and reliable observation as inputs. It does not explain endogenous trust formation,
 reviewer effort, coalition formation or sanction legitimacy. It does not model the bonding curve, market prices,

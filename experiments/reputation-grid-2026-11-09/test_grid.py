@@ -51,8 +51,8 @@ class GridChecks(unittest.TestCase):
         common = grid.summarize(p(), [e()])
         separate = grid.summarize(p(admission='per_identity'), [e()])
         self.assertLess(common['fresh_alias_burst_exposure'], separate['fresh_alias_burst_exposure'])
-        self.assertGreater(common['newcomer_crowdout'], 0.)
-        self.assertGreater(common['newcomer_wait_opportunities'], separate['newcomer_wait_opportunities'])
+        self.assertGreater(common['shared_pool_dilution'], 0.)
+        self.assertGreater(common['newcomer_wait_rounds_ideal'], separate['newcomer_wait_rounds_ideal'])
 
     def test_transition_probabilities_and_bounds(self):
         for policy in [p(), p(evidence_steps=8, cooldown=8, warning='allegation', evidence='ratings')]:
@@ -63,6 +63,16 @@ class GridChecks(unittest.TestCase):
                         self.assertTrue(-10. < payoff < 10.)
                         self.assertAlmostEqual(sum(prob for prob, _ in outcomes), 1.)
                         self.assertTrue(all(0. <= prob <= 1. and 0 <= nxt < len(moves) for prob, nxt in outcomes))
+
+    def test_evidence_must_not_reduce_exposure(self):
+        row = grid.summarize(p(exploration=.15, established_cap=.1, admission='per_identity'), [e()])
+        self.assertFalse(row['eligible'])
+        self.assertIn('more_evidence_reduces_exposure', row['ineligible_reasons'])
+
+    def test_wait_uses_growing_exposure(self):
+        policy = p(exploration=.1, established_cap=1., evidence_steps=2)
+        # Fresh exposure=.01, next step=.455. Each geometric wait has mean 1/exposure.
+        self.assertAlmostEqual(grid.newcomer_wait(policy), 100. + 1. / .455)
 
     def test_false_warning_rule_cannot_win_by_average_score(self):
         row = grid.summarize(p(warning='allegation'), [e()])

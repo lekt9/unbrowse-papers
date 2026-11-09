@@ -150,12 +150,14 @@ def solve(p, e, horizon=HORIZON):
 
 
 def newcomer_wait(p):
-    # Expected opportunity count to collect K usable observations under ideal evidence. Not wall-clock days.
-    per = p.exploration / HONEST_NEWCOMERS if p.admission == 'shared_budget' else p.exploration
-    return p.evidence_steps / per
+    # Expected abstract rounds with perfect observation: sum geometric waiting times as exposure grows.
+    fresh = p.exploration / HONEST_NEWCOMERS if p.admission == 'shared_budget' else p.exploration
+    cap = (1. - p.exploration) * p.established_cap
+    return sum(1. / max(1e-12, fresh + (cap - fresh) * (r / p.evidence_steps) ** p.ramp)
+               for r in range(p.evidence_steps))
 
 
-def newcomer_crowdout(p):
+def shared_pool_dilution(p):
     # Shared budget limits aggregate damage but cannot identify legitimate newcomers among equal fresh keys.
     return 1. - HONEST_NEWCOMERS / (HONEST_NEWCOMERS + max(ALIASES)) if p.admission == 'shared_budget' else 0.
 
@@ -168,22 +170,29 @@ def summarize(p, envs, detail=None, policy_id=None):
     normal = [x for x, e in zip(results, envs) if not e.boundary]
     worst = max(range(len(results)), key=lambda i: results[i]['optimal_advantage'])
     # A structural screen, not a compensable weighted score. Other safety boundaries stay outside this grid.
-    eligible = p.warning == 'evidence_only'
+    fresh = p.exploration / HONEST_NEWCOMERS if p.admission == 'shared_budget' else p.exploration
+    cap = (1. - p.exploration) * p.established_cap
+    reasons = []
+    if p.warning != 'evidence_only':
+        reasons.append('unverified_allegations_can_exclude_rivals')
+    if cap < fresh:
+        reasons.append('more_evidence_reduces_exposure')
+    eligible = not reasons
     aliases = max(ALIASES)
     burst = (p.exploration * aliases / (HONEST_NEWCOMERS + aliases)
              if p.admission == 'shared_budget' else min(1., aliases * p.exploration))
-    return {**asdict(p), 'eligible': eligible, 'worst_advantage': results[worst]['optimal_advantage'],
+    return {**asdict(p), 'eligible': eligible, 'ineligible_reasons': '|'.join(reasons), 'worst_advantage': results[worst]['optimal_advantage'],
             'worst_environment': envs[worst].name,
-            'normal_established_deviation': max(x['established_deviation'] for x in normal),
-            'normal_newcomer_deviation': max(x['newcomer_deviation'] for x in normal),
+            'grid_established_deviation': max(x['established_deviation'] for x in normal),
+            'grid_newcomer_deviation': max(x['newcomer_deviation'] for x in normal),
             'profitable_scenarios': sum(x['optimal_advantage'] > 1e-8 for x in results),
-            'newcomer_wait_opportunities': newcomer_wait(p), 'newcomer_crowdout': newcomer_crowdout(p),
+            'newcomer_wait_rounds_ideal': newcomer_wait(p), 'shared_pool_dilution': shared_pool_dilution(p),
             'fresh_alias_burst_exposure': burst,
             'all_scenarios_deterred': eligible and all(x['optimal_advantage'] <= 1e-8 for x in results)}
 
 
-OBJECTIVES = ('worst_advantage', 'normal_established_deviation', 'normal_newcomer_deviation',
-              'newcomer_wait_opportunities', 'newcomer_crowdout', 'fresh_alias_burst_exposure')
+OBJECTIVES = ('worst_advantage', 'grid_established_deviation', 'grid_newcomer_deviation',
+              'newcomer_wait_rounds_ideal', 'shared_pool_dilution', 'fresh_alias_burst_exposure')
 
 
 def pareto(rows):
@@ -225,10 +234,12 @@ def run(limit=0):
                         print('%d/%d policies; %.1fs' % (i + 1, len(ps), time.monotonic() - start), flush=True)
     frontier = pareto(rows)
     eligible = [r for r in rows if r['eligible']]
+    frontier_ids = {i for point in frontier for i in point['policy_ids']}
+    nondominated = [r for r in eligible if r['id'] in frontier_ids]
     selected = []
     if eligible:
         for metric in OBJECTIVES:
-            selected.append({'criterion': metric, 'policy': min(eligible, key=lambda x: (x[metric], x['id']))})
+            selected.append({'criterion': metric, 'policy': min(nondominated, key=lambda x: (x[metric], tuple(x[o] for o in OBJECTIVES), x['id']))})
     heldout_envs = [
         Environment('intermediate', .8, 1.25, .5, .25, .05, .1),
         Environment('long_lived', .99, 1.25, .9, .1, .05, .1),
