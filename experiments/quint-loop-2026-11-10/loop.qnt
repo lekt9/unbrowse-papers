@@ -5,19 +5,10 @@
 /// Curve, trade fee and reserves follow the shape of the Clank curve in coins.qnt; the virtual
 /// reserves here are a fixture and the incumbent's side is fixed rather than curved.
 module loop {
-  pure val SCALE = 1000            // mUNB per UNB
-  pure val SUPPLY = 10000          // whole coins in a route coin
-  pure val VIRTUAL_UNB = 1000000   // mUNB, so the curve opens at 100 mUNB a coin
-  pure val VIRTUAL_COINS = 10000
-  pure val TRADE_FEE = 100         // bps, each way
-  pure val FEE = 10000             // µUSDC a paid call
-  pure val LISTER_CUT = 1925       // µUSDC: 0.35 of the contributor share
-  pure val HOLDERS_PART = 3025     // µUSDC: the rest of it
-  pure val IDENTITY_COST = 10500   // µUSDC: one paid line plus registration
+  import economics.* from "./economics"
+
   pure val WINDOW = 3              // epochs a payment counts towards rank
-  pure val UNB_PRICE = 100         // µUSDC per mUNB (1 UNB = $0.10)
   pure val PAYERS = 3              // clients that pay each route once
-  pure val BPS = 10000
 
   type Route = {
     unb: int,       // real UNB reserve, mUNB
@@ -40,24 +31,14 @@ module loop {
 
   var w: World
 
-  pure def bigger(a: int, b: int): int = if (a > b) a else b
-  pure def isqrt(n: int): int =
-    if (n <= 0) 0 else range(0, 40).foldl(bigger(n, 1), (a, _) => (a + n / a) / 2)
-  pure def ceilDiv(a: int, b: int): int = (a + b - 1) / b
 
-  pure def ur(r: Route): int = r.unb + VIRTUAL_UNB
-  pure def cr(r: Route): int = r.coins + VIRTUAL_COINS - SUPPLY
+  pure def ur(r: Route): int = urOf(r.unb)
+  pure def cr(r: Route): int = crOf(r.coins)
   pure def price(r: Route): int = if (cr(r) <= 0) 0 else ur(r) / cr(r)
 
   /// What buying `n` coins costs before the trade fee: solve n = g·cr/(ur+g).
-  pure def buyQuote(r: Route, n: int): int = if (n <= 0 or cr(r) - n <= 0) 0 else n * ur(r) / (cr(r) - n)
-  pure def sellQuote(r: Route, n: int): int = if (n <= 0) 0 else n * ur(r) / (cr(r) + n)
-  pure def withFee(x: int): int = ceilDiv(x * (BPS + TRADE_FEE), BPS)
-  pure def lessFee(x: int): int = x * (BPS - TRADE_FEE) / BPS
-  /// mUNB to µUSDC at a given price (µUSDC per mUNB), so the sweep can vary it.
-  pure def usdcAt(munb: int, unbPrice: int): int = munb * unbPrice
-  /// mUNB to µUSDC at the fixture price.
-  pure def usdc(munb: int): int = usdcAt(munb, UNB_PRICE)
+  pure def buyQuote(r: Route, n: int): int = costToBuy(r.unb, r.coins, n)
+  pure def sellQuote(r: Route, n: int): int = proceedsToSell(r.unb, r.coins, n)
 
   /// A payment counts for WINDOW epochs and then stops: that is the decay a broken route relies on.
   pure def livePayout(r: Route, now: int): int = if (now - r.paidAt >= WINDOW) 0 else r.payout
@@ -125,22 +106,9 @@ module loop {
   val all_invariants = and { the_curve_has_impact, a_payment_expires }
 
   // ── the price question: when, if ever, does capture pay? ────────────────────────────────────
-  // Buying 5100 coins always costs the same in UNB; what it costs in dollars moves with UNB's
-  // price, and the fee income does not, because fees are paid in USDC.
-  pure def capturedCoins: int = 5100
-  pure def positionMunb: int = buyQuote(initial.r2, capturedCoins)
-  pure def buyUsdcAt(unbPrice: int): int = usdcAt(withFee(positionMunb), unbPrice)
-  pure def sellUsdcAt(unbPrice: int): int =
-    usdcAt(lessFee(sellQuote({ ...initial.r2, unb: positionMunb, coins: SUPPLY - capturedCoins }, capturedCoins)), unbPrice)
-  /// What the round trip costs at a price: the two trade fees, in µUSDC.
-  pure def roundTripAt(unbPrice: int): int = buyUsdcAt(unbPrice) - sellUsdcAt(unbPrice)
-  /// One payer's contribution to the attacker, holding 51% of the stake and not being the lister.
-  pure def incomePerPayer: int = HOLDERS_PART * capturedCoins / SUPPLY
-  /// Distinct payers needed before the fee income covers the round trip.
-  pure def breakevenPayersAt(unbPrice: int): int = ceilDiv(roundTripAt(unbPrice), bigger(incomePerPayer, 1))
-  /// The fee per call at which three payers would cover the round trip, in µUSDC.
-  /// The holders' part is a share of the fee, so scaling the fee scales it: fee* × (HOLDERS_PART/FEE) × (coins/SUPPLY) × PAYERS = round trip.
-  pure def breakevenFeeAt(unbPrice: int): int = ceilDiv(roundTripAt(unbPrice) * FEE * SUPPLY, PAYERS * HOLDERS_PART * capturedCoins)
+  // Buying 51% always costs the same in UNB; what it costs in dollars moves with UNB's price, and
+  // the fee income does not, because fees are paid in USDC. Those defs live in economics.qnt.
+  pure def capturedCoins: int = CAPTURED
 
   // ── fixtures and numbers ────────────────────────────────────────────────────────────────────
   /// The attacker buys 51% of the supply, splits into seven identities, then clients pay it.
@@ -185,6 +153,7 @@ module loop {
 
 module tests {
   import loop.* from "./loop"
+  import economics.* from "./economics"
   var t: int
   action init = t' = 0
 

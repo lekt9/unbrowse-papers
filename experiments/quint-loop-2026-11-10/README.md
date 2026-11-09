@@ -53,6 +53,28 @@ So capture pays only where the coin is nearly worthless in dollars relative to t
 
 Two caveats. Break-even payers is a *flow* measure: a route that 1,350 people pay once each over its life does pay, so a long-lived popular route is a different case from a fresh capture. And the position is recoverable, so the real cost is the round trip plus the opportunity cost of the capital, which the model does not charge.
 
+
+## Holding it, not trading it
+
+`hold.qnt` asks the question the round trip avoids: buy, keep earning as new payers arrive once each, pay the cost of the capital every epoch, then sell. Five new payers an epoch, a pool of 1,000 for the route's life, 10% a year on the capital.
+
+The decision is marginal, and it splits the two units again: a day of arrivals brings **7,710 µUSDC** (`5 × 1,542`), while a day of capital on a $105 position costs **28,515 µUSDC**. So holding pays only while UNB is cheap enough that a day of capital is less than a day of arrivals.
+
+| UNB price | Capital a day | Arrivals a day | Best hold | Profit |
+|---|---|---|---|---|
+| $0.001 | $0.0003 | $0.0077 | 200 epochs (pool) | **+$1.46** |
+| $0.01 | $0.0029 | $0.0077 | profitable | **+$0.76** |
+| $0.10 | $0.0285 | $0.0077 | 1 epoch (sell at once) | **−$2.10** |
+| $1.00 | $0.2852 | $0.0077 | 1 epoch | **−$21.10** |
+
+**The crossover is 28 µUSDC a mUNB, or $0.028 a UNB.** Above it, capital costs more per day than arrivals earn and the best hold is to exit immediately — capture is a pure loss. Below it, capture pays, but slowly: at a tenth of a cent a UNB, 200 epochs and 1,000 payers buy $1.46 on a $1.05 position, and the whole thing depends on remaining top-ranked for most of a year.
+
+Lifetime payers needed for the best hold to break even: **51** at $0.001 a UNB, **1,369** at $0.10, **13,686** at $1.
+
+So patient holding does not rescue capture while UNB trades above about three cents. It becomes viable only where the coin is nearly free in dollars, which is the same regime where there is nothing much to win.
+
+Caveats: arrivals are a fixed rate with a fixed pool; the hurdle is 10% a year; the route must stay ranked first to keep receiving them; and a real hold also carries the risk that the site changes and the route stops paying.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.
