@@ -23,5 +23,5 @@ for seed in 0x1 0x2; do
     --seed="$seed" --max-samples="$SAMPLES" --max-steps="$STEPS" --verbosity=1
 done
 "$QUINT" repl -q -r comparison.qnt::comparison \
-  'candidate_report' 'mature_report' 'dust_report' 'pump_comparison' 'identity_comparison' 'unseen_break_report'
+  'candidate_report' 'mature_report' 'dust_report' 'pump_comparison' 'identity_comparison' 'unseen_break_report' </dev/null
 echo 'RANK_COMPARISON_COMPLETE'

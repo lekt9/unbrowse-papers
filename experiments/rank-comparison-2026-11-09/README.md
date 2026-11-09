@@ -49,8 +49,9 @@ scenario removes payment observations without changing elapsed time, because a l
 identity records. The result isolates payout scaling; it does not claim reputation lasts forever.
 
 A pilot checked 1,000 random sequences of 25 steps with seed `0x1`, with no violation of the candidate reserve,
-aggregate budget, identity-splitting, paid-failure exclusion and conservation invariants. The full run uses
-10,000 sequences per seed, two seeds, and records its output in `results.log`. A simulation pass is bounded
+aggregate budget, identity-splitting, paid-failure exclusion and conservation invariants. The full run checked
+10,000 sequences of 25 steps per seed (`0x1` and `0x2`), with no invariant violation. It took 170 and 96 seconds
+respectively. `results.log` records the output. The seven deterministic scenarios passed in that run too. A simulation pass is bounded
 evidence. The deterministic scenarios ensure the important rank states are reachable even if random sampling
 misses them.
 
