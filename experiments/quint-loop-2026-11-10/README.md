@@ -123,6 +123,25 @@ That is the intended incentive, and it is also the rush you wanted to avoid. It 
 
 Note: `licence.qnt` uses the fee-free curve quotes, so the round trip here is free; adding the 1% each way costs about 2% of the position.
 
+
+## At scale: up to a hundred million agents
+
+One licence per agent means the curve has to be deep enough for the population. `scale.qnt` reserves twice the population, so the price doubles over it and the average licence is 1.5 cents.
+
+| Agents | Licence sales | Per agent | Majority cost | Majority gain |
+|---|---|---|---|---|
+| 1,000,000 | **$15,000** | $0.015 | $15,504 | $4,896 |
+| 10,000,000 | **$150,000** | $0.015 | $155,040 | $48,960 |
+| 100,000,000 | **$1,500,000** | $0.015 | $1,550,400 | **$489,600** |
+
+Supply needed at a hundred million agents: **200,000,000 coins** — inside the 1e9 supply, so the fork's number is right and my 10,000 fixture was not.
+
+Revenue is linear in agents because each buys once: a hundred million agents raise **$1.5M** in total, against the fee model's $20k a *month* at 100M calls a month. So the licence is roughly six years of the fee model's revenue, collected once — and it is the enforceable one.
+
+The majority's $490k is not an attack: it is the curve's price doubling, which is what early entry earns. At 32% over however long it takes to reach a hundred million agents, that is about 6% a year over five years — under the 10% hurdle, so it is a bet on reaching scale rather than a free lunch. The lever that changes it is the curve's headroom: reserving twice the population doubles the price, reserving 1.2× multiplies it sixfold and makes the last licences expensive.
+
+Caveat: the average price is the trapezoid over the curve, about 8% above the exact harmonic sum, so read $1.5M as ~$1.4M.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.
