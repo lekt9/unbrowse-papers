@@ -76,39 +76,23 @@ So patient holding does not rescue capture while UNB trades above about three ce
 Caveats: arrivals are a fixed rate with a fixed pool; the hurdle is 10% a year; the route must stay ranked first to keep receiving them; and a real hold also carries the risk that the site changes and the route stops paying.
 
 
-## Where the payers come from
+## Where the payers come from, per entry
 
-A capture's income is bounded by the site's demand, not by its stake. `demandfacts.qnt` assumes the strongest case for the attacker — it wins **every** pick, so every agent that needs the site pays it once — and asks how many agents that takes.
+Each version of a route is a new body, so **a new entry and a new coin** (`coin.per-entry`). Nothing carries across a version boundary — not the stake, not the curve, not the income. So a capture is not one position held for years; it is one coin per version, and each version is judged alone.
 
-| UNB price | Agents needed | Versions of a 200-agent site |
-|---|---|---|
-| $0.001 | 51 | 1 |
-| $0.10 | 1,369 | **7** |
-| $1.00 | 13,686 | **69** |
+Fixtures: a 200-agent site, 90 epochs a version, 10% a year on the capital, 1% each way on the curve.
 
-A single version of a two-hundred-agent site is not enough at ten cents a UNB (200 < 1,369). It repays only after **seven versions** of the route — seven site changes, each re-paying every agent, roughly 630 epochs at 90 epochs a version. At a dollar a UNB it takes 69 versions.
+| UNB price | Income per version | Cost per version | Profit per version | Agents needed in one version |
+|---|---|---|---|---|
+| $0.001 | $0.31 | $0.046 | **+$0.26** | 31 |
+| $0.10 | $0.31 | $4.65 | **−$4.34** | **3,015** |
+| $1.00 | $0.31 | $46.48 | **−$46.17** | 30,144 |
 
-So the last parameter is now tied down: the attack is not "buy 51% and collect", it is "hold the top rank of a site while that site changes seven times". That is a multi-year position against a moving target, and the version changes are exactly when a competing route can appear.
+Cost per version is the round trip on that version's coin ($2.08) plus the capital held for the version ($2.57) at ten cents a UNB. Income is every agent that needs the site, once.
 
-Caveat: the model assumes the attacker keeps the top rank through every version, which is the best case for it. Losing the top for one version removes that version's payers entirely.
+**Repetition cannot rescue it.** Profit is linear in the number of versions, so seven losing versions lose seven times as much: **−$30.38** at $0.10. Winning every fresh curve still loses, and a rival taking half only loses less (−$13.02). The earlier "seven versions repay" result came from assuming one coin earned across versions, which per-entry does not allow; the corrected figure is a per-version agent threshold, and it is higher — **3,015** agents in a single version at $0.10, not 1,369 over seven.
 
-
-## The version boundary, and who arrives
-
-The seven-version plan assumes nobody contests it. `compete.qnt` puts a rival at each boundary.
-
-| Rival outranks from | Payers by then | Repays at $0.10? |
-|---|---|---|
-| after version 1 | 200 | **no** |
-| after version 3 | 600 | **no** |
-| after version 6 | 1,200 | **no** |
-| after version 7 | 1,400 | yes |
-
-Every boundary before the seventh ends the plan: the capture needs **all seven** versions uncontested. Even where the demand only splits rather than transfers — 200 + six halves — it does not repay (800 < 1,369), and after a rival takes the top the incumbent keeps only the 5% exploration share, which does not close the gap either.
-
-And the symmetry is arithmetic, not a guess: `worthDoingAt` uses the same break-even for the incumbent and for a rival, so **the route worth capturing is the route worth contesting**. A capture plan that needs seven quiet versions is a plan for a site nobody else wants.
-
-Caveat: the model cannot show that a rival *will* appear. It shows that if one does before the seventh boundary, the capture fails — so the attack's viability rests entirely on an uncontested sequence the attacker does not control.
+So a route coin is a bet on one version of a route. When the site changes, that coin's income ends and a fresh curve starts, which is why the attack has to win a new auction every time and why holders are exposed to version churn.
 
 ## Why the old "three captures" number moved
 
