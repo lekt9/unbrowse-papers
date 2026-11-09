@@ -117,3 +117,16 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **What I got wrong:** the stake-routes plan kept §96's repair machinery: a "repair slice" of [50%] of each route's pool income set aside for "its own repairs", repair bounties (`postRepair`), break reports with a prover's share, and pools keyed on the route identity so "stake carries through a repair". I asked Lewis whether a repair bounty's fund should take the 5% burn and platform cuts. Lewis: "theres no repairing - no such thing. just another person route that doest he same thing but better".
 - **Why it was wrong:** a route that breaks or falls behind is just a route that stops passing. Nodes then miss on that site, walk the page and pledge to its bounty (§80), and someone lists a new route that does the job better. It wins on pass rate, and stakers unstake from the old one and stake on the new one. Nothing is "fixed in place", so there is no repair to fund, prove or release. With miss pledges, the repair slice also adds no coverage (V37 rerun, 200 draws: m120 92.1% without it vs 92.0% with 50%), and taking it out raises UNB.
 - **Rule:** never write "repair", "repair bounty", "repair slice", "fix the route" or "stake carries through a repair". Write that a new route replaces it, built through the site's ordinary bounty. Competing routes for one site are separate routes with separate stake.
+
+## 17. Saturation, copies and delisting are not the holes I said (10 Nov 2026)
+
+- **What I got wrong**, in one reply about the route-coin design:
+  1. "Saturation kills rank": I said a fully adopted route has no recent payouts, so its rank goes to zero and success zeroes it.
+  2. "Copies are the steady state": I said a copy needs one payer to outrank a saturated original, so every coin is eventually replaced by a copy of itself.
+  3. "A lister can strand holders by delisting": I repeated `open.delist-staked` as an unprotected power over other holders.
+- **Lewis, on each:** "theres always gonna be new users tho"; "copying is for people clonining but theyll usually have less attention and score"; "no need to delist - if user delists someone else will host it peer to peer anyway".
+- **Why I was wrong:**
+  1. The network grows, so payouts are a flow, not a finite pool. Rank tracks new adoption and that keeps arriving. A route decays only if its site stops needing it, which is the design's own definition of a dead route.
+  2. A copy starts with no stake, no market cap, no payers and no identity weight, so it cannot outrank an original that still has users. Copying is a low-attention, low-score activity, not a treadmill. I had assumed the original ranks zero, which is the saturation error again.
+  3. Listings only accumulate and anyone who paid may seed the body (R2.16, R7.18). "Delisting" removes one listing, not the route or its coin; other nodes keep serving what they hold. A lister therefore has no power over holders to begin with.
+- **Rule:** do not write that adoption saturates into a rank collapse, that copies displace originals, or that delisting strands holders. Treat payouts as a continuing flow, a copy as a weaker newcomer that must earn its rank, and delisting as a listing-level act that cannot remove a body from a peer-to-peer network. If a claim needs a finite pool of users or a delist power to hold, it does not hold.
