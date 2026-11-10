@@ -83,6 +83,7 @@ Per entry means a version change is a new coin. A version lasts until the site c
 | If a client shows the price? | `defect` | Users save $125.99 an epoch; 90% move in **45 epochs**; floor in 1,260 |
 | Can a majority split itself? | `supply` | 51% needs **7** paid identities, 20% needs **27**; linear is recommended |
 | Should details need the coin? | `expose` | A look is $0.0003; every gate collects $0.0204 and buys 0 epochs of opacity |
+| Can a pump buy rank? | `pump` | **No**: the market cap is curve-invariant; 20% of supply nets −$0.24 at best |
 
 ## 4. What is secure, and what it cost to learn
 
@@ -137,6 +138,21 @@ flowchart LR
 
 A look behind a gate is a coin bought and sold again, so the gate is priced at 1/33 of a fee: no paywall, a hurdle. It collects nothing more, because every gate binds on the first delivery of a body and nothing after it is chargeable. It protects nothing more, because a hidden fee is shown to the first payer, and the body is already gated by the version's coin. And it falls on the routes with no history, since those are the ones whose only asset is the evidence it removes. **The gate to keep is the version gate.**
 
-## 7. The one-line shape
+## 7. Pumping the coin to be ranked higher
+
+`pump`: buy 20% of a route's supply ($25.25), hold, sell, and let the price fall.
+
+| | value |
+|---|---|
+| rank lift, market cap on circulating supply | **none** (1,000,000 before and after) |
+| rank lift, market cap on the whole supply | 11.2% after the 72-epoch average |
+| fees the lift wins in 30 epochs | $0.0054 |
+| round trip, paid at once | −$0.50 |
+| net at 30 epochs / at the full window | **−$0.40 / −$0.24** |
+| first epoch it pays | **never** |
+
+A constant-product curve fixes circulating supply times price, so a buy cannot raise a market cap read on circulating supply, and the averaged price delivers even the charitable read at a seventy-second an epoch. What a pump does move is the licence buyers' money: they overpay $0.15 for their coins while the pump wins $0.0054 of fees. It is a small transfer from users and a loss to the pumper.
+
+## 8. The one-line shape
 
 A route coin is a **licence and a bond-like asset**: it is priced by the curve, earns the stakers' part of what payers pay, pro rata to stake, and ranks by collateral, market cap and recent payouts. Capture doesn't pay, holding pays only while UNB is cheap, and the only durable revenue is the licence, because a fee falls to the floor as soon as any client shows the price before the pick.
