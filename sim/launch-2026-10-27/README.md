@@ -1,5 +1,7 @@
 # Launch simulation: pure-UNB limits, founder majority, 20% reserve for bounties (27 Oct 2026)
 
+*Records the design as of 27 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Simulates the start of the network under the owner's decision of 27 Oct 2026 (spec §48). Limits are in pure UNB, with no dollar anchor and no price feed. The founder holds the majority of the 1,000,000,000 UNB at launch and distributes it to indexers over time. The 20% rewards reserve pays bounties. Fees stay in USDC (55/30/5/5/5, §47.2). The 5% burn swaps USDC for UNB and burns it.
 
 It answers §48.2: the allocation, the distribution schedule, how the reserve pays bounties, the bond size in UNB, when the founder falls below 50% and 33%, and pump and crash behaviour.

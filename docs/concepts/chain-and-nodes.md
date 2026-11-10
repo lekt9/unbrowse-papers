@@ -1,6 +1,6 @@
 # How the chain and the nodes work together
 
-Unbrowse has three layers. **Your node** runs on your machine: it learns routes, keeps your logins, and calls sites for your agent. **The peer network** connects nodes: they find each other's routes and fetch the recipes. **The chain** (Arc) is where money moves: deposits, payments, bonds, stakes and fraud proofs.
+Unbrowse has three layers. **Your node** runs on your machine: it learns routes, keeps your logins, and calls sites for your agent. **The peer network** connects nodes: they find each other's routes and fetch the recipes. **The chain** (Arc) is where money moves: deposits, payments, route coins, stakes and bounties.
 
 Anything that happens often or needs private data stays off the chain. Anything that moves money, or that a cheating peer could gain by breaking, is on the chain.
 
@@ -26,11 +26,11 @@ flowchart TB
     direction TB
     ID["ERC-8004 identity registry<br/>(Arc's own)"]
     USDC["USDC<br/>(Arc's own; also the gas)"]
-    SET["Settlement<br/>deposits · agent keys · claims · the split<br/>bonds · vesting · site escrow"]
+    SET["Settlement<br/>deposits · agent keys · claims · the split<br/>site escrow"]
     LST["Listings<br/>listing roots · first claim shows a listing"]
-    RS["RouteStakes<br/>stake on routes · route pools · delegation"]
-    FC["FraudCourt<br/>fraud proofs · the accident vote"]
-    POOL["UNB pool<br/>buy and burn · bond top-ups"]
+    RC["Route coins<br/>one coin per entry · its curve · staking"]
+    BT["Bounties<br/>UNB limit orders for missing routes"]
+    POOL["UNB pool<br/>buy and burn · fetches buy coins"]
   end
 
   SITE["Websites' own APIs"]
@@ -43,8 +43,8 @@ flowchart TB
   N -- "deposit · claims · stake" --> SET
   N -- "register identity, once" --> ID
   SET --- LST
-  SET --- RS
-  RS --- FC
+  SET --- RC
+  BT --- RC
   SET --- POOL
   SET --- USDC
   ID -. "where each node is" .-> DHT
@@ -56,9 +56,9 @@ flowchart TB
 | Hash table | Every node, keyed by site | Signed listings, which nodes hold which recipe | Nothing: messages between nodes |
 | Root poster | A node the platform runs at launch | Listing leaves waiting for the next root | The poster pays one `postRoot` an hour |
 | Identity registry | Arc | Your wallet's ERC-8004 identity and where its nodes are | You, once, a few cents |
-| Settlement | Arc | Deposits, agent keys, claimed lines, bonds, vesting, site escrow | Whoever claims or deposits |
+| Settlement | Arc | Deposits, agent keys, claimed lines, site escrow | Whoever claims or deposits |
 | Listings | Arc | Listing roots; a listing appears only when its first claim shows it | The root poster, or the claimer |
-| RouteStakes and FraudCourt | Arc | Stake on each route, route pools, delegations, fraud cases | The staker, delegator or reporter |
+| Route coins and bounties | Arc | Each entry's coin, its curve and its stakes; posted bounties | The launcher, trader, staker or poster |
 
 ## One call, from learning to payout
 
@@ -88,7 +88,7 @@ sequenceDiagram
   S-->>B: JSON
   Note over B: Bob's agent gets the answer.<br/>The receipt line goes into his running voucher.
   A->>C: Claim the line (claimBatch), shown with its listing
-  Note over C: The contract checks Bob's voucher and key cap,<br/>takes the fee from his deposit, and splits it.
+  Note over C: The contract checks Bob's voucher and key cap,<br/>takes the fee from his deposit, splits it,<br/>and buys the route's coin for Bob, staked.
   B-->>C: Backstop: if Alice hasn't claimed by half the window,<br/>Bob's node claims for her (showAndClaim)
 ```
 
@@ -100,44 +100,33 @@ When the contract settles a passed line, it splits the price:
 
 ```mermaid
 flowchart LR
-  F["Bob's fee<br/>from his deposit"] --> R55["55% the route"]
+  F["Bob's fee<br/>from his deposit"] --> R65["65% the route"]
   F --> W30["30% the website<br/>held in escrow"]
-  F --> S5["5% the node that served"]
-  F --> P5["5% the platform"]
   F --> B5["5% bought as UNB<br/>and burned"]
-  R55 --> E70["70% the entry that served<br/>(Alice)"]
-  R55 --> V30["30% the route's pool<br/>(its verifiers, by stake)"]
-  E70 --> HALF["Half swapped for UNB<br/>and staked on this route<br/>(her bond)"]
-  E70 --> VEST["The other half vests 14 days,<br/>then withdrawable"]
+  R65 --> PAID["Coins staked and checked<br/>before this epoch:<br/>their part, in USDC"]
+  R65 --> BUY["Every other coin's part:<br/>swapped to UNB, buys the coin<br/>for Bob, staked for him"]
 ```
 
-If nobody verifies the route, the entry keeps all 55%. The website claims its escrow by proving its domain through DNSSEC, whether or not it has heard of Unbrowse.
+Every coin of the route's fixed supply earns the same part. Alice, who listed the route, earns only through the coins she staked; if the route has no coin yet, she is paid its share. The website claims its escrow by proving its domain, whether or not it has heard of Unbrowse.
 
-## Verifying and fraud
+## Stake and rank
 
 ```mermaid
 sequenceDiagram
-  participant V as A verifier's node
+  participant B as Bob's node
   participant N as A serving node
   participant C as Arc contracts
-  participant X as Anyone
 
-  V->>C: stakeOn(route, amount): adds to its bond
-  loop as frequent/recent users call & stake
-    V->>N: Pay for the route at its listed price
-    N-->>V: The recipe
-    V->>C: The paid line counts as a check
-  end
-  C-->>V: A share of the route's 30% pool, by stake
-  Note over V: Stake stops counting if its checks stop.
-  X->>C: Commit to a fraud proof (salted hash)
-  X->>C: Reveal it the next epoch
-  C->>C: Forfeit the fraudster's whole bond:<br/>25% to the reporter, the rest burned
-  C->>C: For two signed recipes: freeze backers who checked<br/>that exact recipe, up to 10× the fraudster's own bond
-  Note over C: A 7-day juror vote can release backers' stake,<br/>never convict. Otherwise it burns.
+  B->>N: Pay for the route at its listed price
+  N-->>B: The recipe
+  Note over N,C: A payee claims the passed line<br/>(or Bob's node, as a backstop)
+  C->>C: Buy the route's coin for Bob and stake it<br/>(his exit delay: 24 hours by default)
+  Note over B: Bob has checked the route,<br/>so his stake counts in its rank at once.
+  C-->>B: From the next epoch: his coins' part<br/>of later fees, in USDC
+  Note over B: If Bob's own call on the route fails,<br/>his stake stops counting until one passes.
 ```
 
-Three things are fraud, and each is provable from data anyone can check: signing two different recipes for one version, publishing a recipe that contains a credential (proven with a zero-knowledge proof that doesn't reveal it), and listing as a skill a recipe that calls a website. A leak or a mislabelled skill costs only its author's bond.
+There is no bond, no fraud court and no slashing: nothing can forfeit stake. A route that breaks loses rank as its users' calls fail and its holders sell, and a better route replaces it as a new entry with its own coin.
 
 ## On the chain, and off it
 
@@ -147,9 +136,9 @@ Three things are fraud, and each is provable from data anyone can check: signing
 | Finding routes, ranking them, picking one | Your deposit and your agent keys' caps |
 | Signed listings and recipes, passed node to node | One listing root an hour |
 | Vouchers and receipt lines, signed per call | Claimed lines, the fee split, the burn |
-| Checking a recipe's hash, scanning it for credentials | Bonds, stake, route pools, vesting |
-| Pass rates and how routes perform | Fraud proofs and their penalties |
+| Checking a recipe's hash, scanning it for credentials | Route coins, their curves and stakes |
+| Ranking from each coin's price and stake | Bounties and their release |
 
-A peer that runs an old or modified client can choose routes however it likes, but it can't move money except as the contract allows. That is why the money rules live in the contract and everything else lives in the node ([Decentralised by design](decentralised.md#peers-that-dont-all-update)).
+A peer that runs an old or modified client can choose routes however it likes, but it can't move money except as the contract allows. That is why the money rules live in the contract and everything else lives in the node ([Decentralised by design](decentralised.md#designed-for-peers-that-dont-all-update-at-once)).
 
 Related: [What you need to know](../start/what-you-need-to-know.md) · [Payments and UNB](payments-and-unb.md) · [The settlement contracts](../architecture/the-settlement-contracts.md) · [Decentralised by design](decentralised.md).

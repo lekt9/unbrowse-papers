@@ -1,6 +1,8 @@
 # Unbrowse economy calculator: report
 
-> **Historical in part.** The models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
+> **Historical.** This report models the design before route coins (the entry bond, the route pool, bounty shares and the 55/30/5/5/5 split), with protocol numbers from `calc/protocol-before-route-coins.toml`. The current design is in `protocol/spec/`; its evidence is the Quint spec in unbrowse-core (`unbrowse-settlement/spec/coins/`). Verdicts that turn on the split, the bond, the route pool, bounties or forfeits do not carry over.
+>
+> Within that design, the models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
 Generated <<date>> from commit <<sha>> with `python3 -I calc all`<<fast>>. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 

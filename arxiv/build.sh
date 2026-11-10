@@ -1,5 +1,5 @@
 #!/bin/sh
-# The arXiv paper "Mining the Machine Web" (main.tex + references.bib), written by hand.
+# The arXiv paper "Mining the Machine Web" (route coins; main.tex + references.bib), written by hand.
 # It is its own paper, not generated from the whitepaper (src/whitepaper.html is the whitepaper).
 #   ./build.sh        main.tex -> main.pdf -> arxiv-upload.tar.gz (checked to compile from the tarball alone)
 #   ./build.sh v2     the arXiv:2604.00694 v2 replacement (internal-apis-v2/), a separate, older paper
@@ -17,11 +17,29 @@ if [ "$1" = "v2" ]; then
   echo "built internal-apis-v2/unbrowse.pdf and arxiv-upload-v2.tar.gz"
   exit 0
 fi
-# Ancillary files (arXiv serves anc/ next to the paper): the Lean proofs and the Monte Carlo, copied fresh.
+# Ancillary files (arXiv serves anc/ next to the paper): the Quint model of the route-coin rules that the paper's
+# evaluation reports, its check script, and a short README, copied fresh. QUINT_DIR names the model's directory
+# (core draft PR #540, spec/coins); it defaults to the local checkout.
+QUINT_DIR=${QUINT_DIR:-$HOME/unbrowse-work/quint-coins-2026-11-09/unbrowse-settlement/spec/coins}
+[ -f "$QUINT_DIR/coins.qnt" ] || { echo "build.sh: no coins.qnt in $QUINT_DIR (set QUINT_DIR)" >&2; exit 1; }
 rm -rf anc && mkdir -p anc
-cp ../formal/UnbEconomy.lean ../formal/UnbSeats.lean ../formal/UnbDesign.lean ../formal/UnbLaunch.lean ../formal/UnbShare.lean ../formal/UnbPool.lean ../formal/UnbVerify.lean ../formal/UnbMonteCarlo.lean anc/
-# The proposed UnbContest.lean (spec §56) doesn't ship, so the bundled run_mc.sh skips it.
-grep -v 'UnbContest' ../formal/run_mc.sh > anc/run_mc.sh
+cp "$QUINT_DIR/coins.qnt" "$QUINT_DIR/check.sh" anc/
+chmod +x anc/check.sh
+cat > anc/README.md <<'README'
+# The route-coin model
+
+`coins.qnt` is the Quint specification of the route-coin contracts and the client's rank that the paper's
+evaluation reports. Module `coins_current` is the design; the other modules switch one open choice each.
+It needs Quint 0.33.1 (`npm i -g @informalsystems/quint@0.33.1`).
+
+    ./check.sh                                    # every result; hours at the defaults
+    SAMPLES=2000 STEPS=20 ./check.sh              # the sizes of the run the paper reports
+    quint test --main coins_current --match '^n_' coins.qnt     # the 21 scenarios of the current design
+    echo selection_report | quint -r coins.qnt::coins_current   # print one scenario's numbers
+
+`check.sh` prints one line per result and marks any unexpected one. Random simulation samples bounded traces:
+it is not a proof and not exhaustive model checking.
+README
 TEX="pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error"
 $TEX main >/dev/null
 bibtex main >/dev/null
@@ -29,7 +47,7 @@ $TEX main >/dev/null
 $TEX main >/dev/null
 if grep -E 'undefined|Rerun to get' main.log; then echo "build.sh: unresolved references in main.log" >&2; exit 1; fi
 rm -f arxiv-upload.tar.gz
-COPYFILE_DISABLE=1 tar czf arxiv-upload.tar.gz main.tex main.bbl references.bib anc/UnbEconomy.lean anc/UnbSeats.lean anc/UnbDesign.lean anc/UnbLaunch.lean anc/UnbShare.lean anc/UnbPool.lean anc/UnbVerify.lean anc/UnbMonteCarlo.lean anc/run_mc.sh
+COPYFILE_DISABLE=1 tar czf arxiv-upload.tar.gz main.tex main.bbl references.bib anc/coins.qnt anc/check.sh anc/README.md
 # Prove the tarball compiles on its own, as arXiv will (pdflatex only; bibliography from main.bbl).
 T=$(mktemp -d)
 tar xzf arxiv-upload.tar.gz -C "$T"

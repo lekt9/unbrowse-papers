@@ -1,5 +1,7 @@
 # UNB design variables: what we choose, what the world sets, and which settings are best (26 Oct 2026)
 
+*Records the design as of 26 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Owner, 26 Oct 2026: "are you sure that when you did all simulations you reflected on every proper variable that can be tweaked and found the optimal configuration in lean? you seem to miss out on a lot of things."
 
 **Answer: no, until now.** The calculator (branch `sim/calculator`) moves one input at a time and never searched for a joint optimum. The Lean files proved what hand-picked settings guarantee (5 seats, 3 of 5, fee = half the rebuild cost, 1B cap, 48-month halving, 100 UNB per paid dollar). They did not prove those settings best, and several were never questioned. This note lists every variable, says which were tuned, searches the design jointly, and proves optimality where it can be proved.

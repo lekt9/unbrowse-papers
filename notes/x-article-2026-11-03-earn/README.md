@@ -1,5 +1,7 @@
 # X article, 3 November 2026: Unbrowse: Make Money While Your Agent Browses the Internet
 
+*Records the design as of 4 November 2026, before route coins (10 November 2026). The current design is `protocol/spec/`. A draft; this repo records no posting.*
+
 Written using the structural blueprint of the Feb 4 post (*Unbrowse: 100x Faster Than Browser Automation*) and grounded in the full protocol and economic design across `papers/abstract.md`, `papers/whitepaper.md`, `papers/economy.md`, `papers/selection.md`, and `docs/concepts/`.
 
 ## Core thesis

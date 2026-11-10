@@ -49,7 +49,7 @@ The **root key** (the node's identity and the seed every agent token derives fro
 
 ## Serving routes to other nodes
 
-The protocol design is content-addressed. A route's body is named by the hash of its bytes, its content identifier. A node that fetched and paid for a body may seed it by posting a provider record under that hash in the peer table, and any node may fetch from any provider: the client checks the bytes against the hash in the contributor's signed listing, never pays for or uses a mismatch, and drops that provider. Payment follows the listing, whose root is on chain, so the server earns its serving share and the builder its contributor share whoever served. Today's `net` crate keys the table by site only; provider records by content identifier follow. Why, and the limits: [Routes and the map](../concepts/routes-and-registry.md#where-the-route-bytes-live-content-addressed-serving).
+The protocol design is content-addressed. A route's body is named by the hash of its bytes, its content identifier. A node that fetched and paid for a body may seed it by posting a provider record under that hash in the peer table, and any node may fetch from any provider: the client checks the bytes against the hash in the contributor's signed listing, never pays for or uses a mismatch, and drops that provider. Payment follows the listing, whose root is on chain, so the route's share goes to the stakers of the listed entry's coin whoever served; serving itself takes no share of the fee. Today's `net` crate keys the table by site only; provider records by content identifier follow. Why, and the limits: [Routes and the map](../concepts/routes-and-registry.md#torrent-style-serving-on-chain-credit).
 
 ## Startup, in order
 

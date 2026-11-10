@@ -7,11 +7,11 @@ Owner, 28 Oct 2026: keep the papers focused and concise, move unnecessary detail
 | Document | Job | Modelled on | Length |
 |---|---|---|---|
 | `abstract.md`: *Unbrowse in one page* | What it is, who pays, what UNB is for, tokenomics simplified, risks. For investors first. | Celestia's TIA overview, The Graph's tokenomics page (`STRUCTURE.md`) | about 1 page; numbers filled like the papers |
-| `whitepaper.md`: *On Indexing the Entire Internet's APIs for Agents* | The case and the mechanism, for crypto researchers and agent builders. Thesis: the map of the web's internal APIs is a commons, and Ostrom's rules make it last. | Bitcoin, Sia, Filecoin, Chainlink 2.0 (`STRUCTURE.md`) | body about 3.7k words; appendices for measurements, simulations, proofs, the constitution |
-| `economy.md` (companion) | The money: two currencies, the split, bounties, the bond, allocation, launch. | Morpheus's compute paper (one subsystem) | body ≤ 3.5k words + appendices |
-| `selection.md` (companion) | Keeping the map true: ranking, serving, liveness, checks without raters, attacks. | Same | body ≤ 3.5k words + appendices |
+| `whitepaper.md`: *On Indexing the Entire Internet's APIs for Agents* | The case and the mechanism, for crypto researchers and agent builders. Thesis: the map of the web's internal APIs is a commons that rots as sites change; giving each route body its own coin, bought and staked by every paid fetch, makes a route's users its checkers, and a fix overtakes a broken route by natural selection. | Bitcoin, Sia, Filecoin, Chainlink 2.0 (`STRUCTURE.md`) | body about 3.5k words; appendices for measurements, the Quint model, proofs, the design history |
+| `economy.md` (companion): *Paying for the Map: The UNB Economy* | The money: USDC fees and their split, route coins and their curve, how a fetch pays stake then buys, staking and checks, bounties as limit orders, supply, allocation, value flow, risks. No bond. | Morpheus's compute paper (one subsystem) | body ≤ 3.5k words + appendices |
+| `selection.md` (companion): *Keeping the Map True: Rank, Checks and Serving* | Keeping the map true: checks, counted stake, the rank `√(Q·M)` and the pick, breaks and fixes, serving, liveness, credentials, attacks and the costs the design accepts. | Same | body ≤ 3.5k words + appendices |
 | `../protocol/` | Every rule and number, normative. The papers fill their numbers from it. | Morpheus's yellow paper, Ethereum's specs | – |
-| `../arxiv/` | The academic paper, trimmed to the same structure (29 Oct 2026). | – | about 20 pages |
+| `../arxiv/` | The academic paper, trimmed to the same structure on 29 Oct 2026. Still on the design before route coins; to be rewritten from these papers before upload (`arxiv/SUBMISSION.md`). | – | 26 pages |
 
 Retired and frozen in `archive/`:
 - whitepaper Draft 63 (78,500 words, 136 pages);
@@ -20,7 +20,7 @@ Retired and frozen in `archive/`:
 
 ## Rules
 
-- **Structure (29 Oct 2026, `STRUCTURE.md`).** Each long paper opens with a 5–8 sentence "UNB in brief" block, then its abstract, and ends its introduction with a one-sentence map of the sections. The whitepaper runs problem, model, mechanism, governance, threat model, evaluation, limits; the economy paper runs who pays, what UNB does, supply, value flow, risks.
+- **Structure (29 Oct 2026, `STRUCTURE.md`).** Each long paper opens with a 5–8 sentence "UNB in brief" block, then its abstract, and ends its introduction with a one-sentence map of the sections. The whitepaper runs problem, model, mechanism, contract or client, threat model, evaluation, limits; the economy paper runs who pays, what UNB and route coins do, supply, value flow, risks.
 
 - **One concern per paper, one mechanism per section.** If a section explains two mechanisms, split it.
 - **Body for the argument, appendices for evidence.** Measurements, simulation tables, derivations, theorem lists, worked examples and the history of the design go in appendices. A line with only `---` separates body from appendices.

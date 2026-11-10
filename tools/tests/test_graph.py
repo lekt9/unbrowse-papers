@@ -301,7 +301,7 @@ class Calc(unittest.TestCase):
         v1 = self.N["calc:V1"]
         self.assertIn("def v1(P):", v1["text"])
         self.assertIn("calc/economy.py", v1["uses"])
-        self.assertIn("R6.25", v1["cites"])
+        self.assertIn("R4.1", v1["cites"])   # a rule the question cites that the spec still states (R6.25, the bond, is gone)
         self.assertIn("fees.contributor", self.N["calc/economy.py"]["uses"])   # a protocol key the module reads
 
     def test_calc_params_keep_their_class_and_mirror_protocol_params(self):

@@ -30,8 +30,12 @@ def load_toml(*parts: str) -> dict:
 
 
 def protocol_params() -> dict:
-    """protocol/params.toml as read: {section: {key: {v, unit, status, ...}}}."""
-    return load_toml("protocol", "params.toml")
+    """The protocol parameters as they stood before route coins: {section: {key: {v, unit, status, ...}}}.
+
+    The simulations here are of that design (the bond, the bounty shares, the route pool). protocol/params.toml was
+    rewritten from the design graph on 10 Nov 2026 and no longer holds those parameters, so they read the copy the
+    calculator keeps. Their results describe the earlier design."""
+    return load_toml("calc", "protocol-before-route-coins.toml")
 
 
 def calc_params() -> dict:
@@ -91,6 +95,8 @@ def run_copy(where: str, script: str, timeout: int = 300) -> tuple[str, str]:
     for part in ("protocol", "calc"):
         os.makedirs(os.path.join(tmp, part))
         shutil.copy(os.path.join(REPO, part, "params.toml"), os.path.join(tmp, part, "params.toml"))
+    shutil.copy(os.path.join(REPO, "calc", "protocol-before-route-coins.toml"),
+                os.path.join(tmp, "calc", "protocol-before-route-coins.toml"))
     out = subprocess.run([sys.executable, "-I", os.path.join(tmp, "sim", folder, script)], capture_output=True,
                          text=True, timeout=timeout, cwd=tmp)
     if out.returncode:

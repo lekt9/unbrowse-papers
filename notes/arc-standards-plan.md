@@ -1,5 +1,7 @@
 # Building the protocol on Arc's standards
 
+*Records the design as of 28 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 28 October 2026 · Lewis Tham · Planning note, not a spec change
 
 This replaces the note of the same name in PR #9, which was written against `staging` (spec §1–§32). That version had payments in UNB, a pledge per entry, three-of-five key holders, and relayers paid in UNB at the pool's price. Here the sources are the protocol spec (`protocol/spec/`, rules cited as R<chapter>.<n>), `protocol/params.toml` and spec §41–§53. §41 is where the 26 Oct reading pack was applied: USDC is the operating currency and UNB is the bond you lock to work.
