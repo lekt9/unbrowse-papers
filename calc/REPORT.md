@@ -4,7 +4,7 @@
 >
 > Within that design, the models run on Draft 57 defaults and predate spec §70–§72: their verdicts on seats, the refund right and the deposit describe retired rules, and S4 describes the Draft 50 bounty and match that spec §80 retired. D1 checks the bounties of spec §80 (adopted 2 Nov 2026).
 
-Generated 2026-11-05 from commit f2b2cd3 with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
+Generated 2026-11-11 from commit 3e96fcf with `python3 -I calc all`. Defaults are Whitepaper Draft 57 (calc/params.toml, each number tagged with its source). Ask one question: `python3 -I calc ask Q5`; change a number: `python3 -I calc run --set seats.seat_bond_usd=50 Q5`.
 
 ## Verdicts
 
@@ -360,7 +360,7 @@ Source: calc/economy.py, calc/ECONOMY.md; protocol/spec ch. 4, 6, 8, 9; protocol
 | comparables, central | $2,864 | 0.35x | 1.41x | 10% |
 | comparables, low | $31.12 | 0.17x | 0.01x | 9% |
 | comparables + a 5x step from month 18 | $15,488 | 0.35x | 4.29x | 12% |
-| comparables, high | $2,257,710 | 0.86x | 2120.34x | 7% |
+| comparables, high | $2,257,710 | 0.86x | 2120.33x | 7% |
 | old curve: flat 6 months, then +25% a month | $240,139 | 0.22x | 81.38x | 12% |
 
 **Verdict at defaults: holds.**
