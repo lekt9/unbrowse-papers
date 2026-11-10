@@ -1,5 +1,11 @@
 # The model, one page
 
+> **This page predates Lewis's decisions of 10 November 2026.** It pays the route's part of a fee to stakers in USDC and
+> feeds payouts into the rank. The design he then chose has the first fetch buy the coin and stake it for the payer,
+> ranks by `√(Q · M)` with no payout factor and no identity weight, makes a bounty a limit order and lets stakers choose
+> their exit delay. Its model and numbers are in [`../quint-coins-rc-2026-11-10/README.md`](../quint-coins-rc-2026-11-10/README.md);
+> the figures below have not been rerun on it.
+
 Every number here comes from a Quint model in this folder, read from its committed `report.*.itf.json` trace by `check.sh`. Nothing is estimated except where marked.
 
 ## 1. How a call becomes money
