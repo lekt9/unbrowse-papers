@@ -1228,14 +1228,16 @@ module coins {
 
   /// F1, accepted (Lewis, 9 Nov 2026): a near copy launches its own coin, which starts with no stake, market cap or
   /// payouts. It outranks the entry it copies only with more of one of them: more collateral behind it, a bigger
-  /// time-weighted market cap, or more paid to its holders over the window.
+  /// time-weighted market cap, more paid to its holders over the window, or (found on 10 Nov 2026, in `coins_dev_buy`)
+  /// stakers whose paid records carry more weight, so the same collateral counts for more.
   val a_near_copy_outranks_only_with_more_backing = CONTENTS.forall(a => CONTENTS.forall(o => {
     val ka = coinKey(a)
     val ko = coinKey(o)
     (a != o and routeOf(a) == routeOf(o) and ka != ko and security(world, a) > security(world, o)) implies
       (collateralLast(world, ka, countedTotal(world, a)) > collateralLast(world, ko, countedTotal(world, o))
         or marketCap(world.coins.get(ka), world.time) > marketCap(world.coins.get(ko), world.time)
-        or holderPaidOf(world, a) > holderPaidOf(world, o))
+        or holderPaidOf(world, a) > holderPaidOf(world, o)
+        or weightedCollateralBy(world, a, WALLETS.map(x => Set(x))) > weightedCollateralBy(world, o, WALLETS.map(x => Set(x))))
   }))
 
   /// `attack.coin-front-run`, R2.18: a route's coin is launched for the entry first listed for that route, so a later
