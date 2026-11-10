@@ -1,12 +1,13 @@
 // -*- mode: Bluespec; -*-
-/// Research only. Four rank forms on the same worlds, over the route-coin spec as fixed on 10 Nov 2026 (`coins.qnt`,
+/// Research only. Five rank forms on the same worlds, over the route-coin spec as fixed on 10 Nov 2026 (`coins.qnt`,
 /// the release candidate of core PR 540). No adopted or chosen rank is replaced here.
 ///
 ///   nov9          the 9 Nov form: √(Q·M) · p/(p + the route's own mean), with a plain mean paid record.
-///   rc            the release candidate: the same, with network-wide volume-weighted medians and bounty spend as use.
+///   rc            the same with network-wide volume-weighted medians: the release candidate's first rank.
 ///   conservative  graph PR 6's collateral-only candidate: each identity's own last-out value, weighted. No M, no p.
 ///   proposed      one last-out value shared pro rata and weighted by identity, faded by how long ago the entry was
 ///                 last seen working. No M, no p, and nothing read from any other entry.
+///   withCap       the rank `coins.qnt` now carries: √(Q·M), Q linear in stake, M on the fixed supply. No p, no clock.
 module candidates {
   const NETWORK: int
   import coins(GRADUATION = true, KEY_BY_ROUTE = false, DEV_BUY_DEFAULT = false, FRAUD_PROOFS = false,
@@ -17,13 +18,14 @@ module candidates {
 
   // ───────── the four forms
 
-  def rc(w: World, e: str): int = security(w, e)
 
   /// The 9 Nov means: a plain mean paid record, and the mean payout of the route's own entries.
   def plainMean(w: World): int = {
     val t = WALLETS.fold({ s: 0, n: 0 }, (a, x) => { val p = paidOf(w, x); if (p > 0) { s: a.s + p, n: a.n + 1 } else a })
     if (t.n == 0) 1 else max(1, t.s / t.n)
   }
+  /// The market cap those forms read: circulating coins at the time-weighted price.
+  def oldCap(c: Coin, now: int): int = if (c.launched) circulating(c) * twap(c, now) * 1000 / PS else 0
   def nov9(w: World, e: str): int = {
     val c = coinOf(w, e)
     val n = countedTotal(w, e)
@@ -35,7 +37,21 @@ module candidates {
       val v = collateralLast(w, coinKey(e), n)
       val m = plainMean(w)
       val root = WALLETS.fold(0, (a, x) => a + isqrt((countedStake(w, e, x) * v / n) * weightOf(w, x) / (weightOf(w, x) + m)))
-      isqrt(root * root * marketCap(c, w.time)) * p / (p + mp)
+      isqrt(root * root * oldCap(c, w.time)) * p / (p + mp)
+    }
+  }
+  /// The 9 Nov form with the first fixes of 10 Nov: network-wide volume-weighted medians for `m` and `m_p`.
+  def rc(w: World, e: str): int = {
+    val c = coinOf(w, e)
+    val n = countedTotal(w, e)
+    val p = holderPaidOf(w, e)
+    val mp = vwMedian(CONTENTS.map(x => (x, holderPaidOf(w, x))), BG_PAYOUT, NETWORK)
+    if (not(w.entries.get(e).live) or not(c.launched) or n == 0 or p == 0) 0
+    else {
+      val v = collateralLast(w, coinKey(e), n)
+      val m = meanPaid(w)
+      val root = WALLETS.fold(0, (a, x) => a + isqrt((countedStake(w, e, x) * v / n) * weightOf(w, x) / (weightOf(w, x) + m)))
+      isqrt(root * root * oldCap(c, w.time)) * p / (p + mp)
     }
   }
 
@@ -76,24 +92,10 @@ module candidates {
     }
   }
 
-  /// The proposal without the fade and with the market cap back (Lewis, 10 Nov 2026: "market cap allows us to know if a
-  /// route is still preferred and alive"; "we dont need to recheck the verifiers job implicitly is to do that"):
-  ///   S = √(Q · M),  Q = V · Σ_i (n_i / N) · w_i / (w_i + m),  M = the fixed supply at the time-weighted price.
-  /// Linear in stake, no payout factor, no clock. A dead route falls as its holders sell and the price follows.
-  def linearQ(w: World, e: str): int = {
-    val n = countedTotal(w, e)
-    val m = meanPaid(w)
-    if (not(w.entries.get(e).live) or n == 0) 0
-    else {
-      val v = collateralLast(w, coinKey(e), n)
-      WALLETS.fold(0, (a, x) => a + (countedStake(w, e, x) * v / n) * weightOf(w, x) / (weightOf(w, x) + m))
-    }
-  }
-  def fixedCap(w: World, e: str): int = {
-    val c = coinOf(w, e)
-    if (c.launched) route_coin_supply * twap(c, w.time) / PS * 1000 + route_coin_supply * (twap(c, w.time) % PS) * 1000 / PS else 0
-  }
-  def withCap(w: World, e: str): int = isqrt(linearQ(w, e) * fixedCap(w, e))
+  /// The rank the release candidate now carries (Lewis, 10 Nov 2026: "market cap allows us to know if a route is still
+  /// preferred and alive"; "we dont need to recheck the verifiers job implicitly is to do that"): S = √(Q · M), with Q
+  /// linear in stake and M the fixed supply at the time-weighted price. No payout factor, no clock.
+  def withCap(w: World, e: str): int = security(w, e)
   /// b1 breaks and U, who holds most of it, unstakes, waits the day and sells; L stays. Then the window passes.
   val wBrokeSold: World = scSellAll(scUnstakeAll(scBreak(wLive, "b1"), "U", "b1"), "U", "b1")
   val wBrokeSoldLater: World = scTick(wBrokeSold, WIN)

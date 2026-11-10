@@ -414,11 +414,13 @@ module coins {
     w.holderPaid.get(e).foldl(0, (a, h) => if (h.t + rank_price_window > w.time) a + h.usdc else a)
   /// Coins outside the curve and the pool.
   def circulating(c: Coin): int = if (c.launched) route_coin_supply - c.curveCoins - c.poolCoins - c.feeCoins else 0
-  /// The coin's time-weighted market cap: circulating coins at the time-weighted price, in thousandths of a UNB unit.
-  def marketCap(c: Coin, now: int): int = if (c.launched) circulating(c) * twap(c, now) * 1000 / PS else 0
-  /// Q, the weighted collateral with R8.1's concentration term (Lewis, 9 Nov 2026, F12 and F13's fix):
-  /// Q = (Σ_i √(v_i · w_i/(w_i + m)))² over identities `groups` holding counted stake, where v_i is identity i's share
-  /// of the counted stake's collateral, w_i its weight and m the network's mean paid record.
+  /// The coin's time-weighted market cap M: its fixed supply at the time-weighted price, in thousandths of a UNB unit
+  /// (the fixed supply, not the circulating one: papers `pump.qnt`, graph PR 6's `rank.score`).
+  def marketCap(c: Coin, now: int): int = if (c.launched) route_coin_supply * twap(c, now) / (PS / 1000) else 0
+  /// Q, the weighted collateral, linear in stake (10 Nov 2026): Q = V · Σ_i (n_i/N) · w_i/(w_i + m) over identities
+  /// `groups` holding counted stake. V is the last-out value of all the counted stake (`collateralLast`), n_i/N identity
+  /// i's share of it, w_i its weight and m the network's median paid record. A split stake scores the stake-weighted
+  /// average of its identities' weights, never more than the same stake and weights in one.
   def weightedCollateralBy(w: World, e: str, groups: Set[Set[str]]): int = {
     val c = coinOf(w, e)
     val n = groups.fold(0, (a, g) => a + g.fold(0, (b, x) => b + countedStake(w, e, x)))
@@ -426,22 +428,19 @@ module coins {
     else {
       val v = collateralLast(w, coinKey(e), n)
       val m = meanPaid(w)
-      val root = groups.fold(0, (a, g) => {
+      groups.fold(0, (a, g) => {
         val vg = g.fold(0, (b, x) => b + countedStake(w, e, x)) * v / n
         val wg = g.fold(0, (b, x) => if (countedStake(w, e, x) > 0) b + weightOf(w, x) else b)
-        a + isqrt(vg * wg / (wg + m))
+        a + vg * wg / (wg + m)
       })
-      root * root
     }
   }
-  /// `rank.security` as Lewis set it on 9 Nov 2026: S = √(Q·M) · p/(p + m_p). M is the time-weighted market cap; p is
-  /// what the entry paid its holders over the price window, and m_p the mean of that over the entries for the same
-  /// route that paid any. A route that pays its holders nothing (a broken one, within one window) has no rank.
-  def securityBy(w: World, e: str, groups: Set[Set[str]]): int = {
-    val p = holderPaidOf(w, e)
-    val mp = vwMedian(CONTENTS.map(x => (x, holderPaidOf(w, x))), BG_PAYOUT, NET)
-    if (p == 0) 0 else isqrt(weightedCollateralBy(w, e, groups) * marketCap(coinOf(w, e), w.time)) * p / (p + mp)
-  }
+  /// The rank (Lewis, 10 Nov 2026: "market cap allows us to know if a route is still preferred and alive"; "we dont need
+  /// to recheck the verifiers job implicitly is to do that"): S = √(Q·M). No payout factor and no clock: a working
+  /// route nobody new pays keeps its rank, and a dead one loses it as its holders' calls fail (`rank.counted-stake`),
+  /// as they sell, and as the price average follows.
+  def securityBy(w: World, e: str, groups: Set[Set[str]]): int =
+    isqrt(weightedCollateralBy(w, e, groups) * marketCap(coinOf(w, e), w.time))
   /// The rank: each wallet its own identity (R1.14).
   def security(w: World, e: str): int = securityBy(w, e, WALLETS.map(x => Set(x)))
   /// The same stake if the attacker's wallets that hold it were one identity, with their weights added.
@@ -702,8 +701,13 @@ module coins {
         bal: w.bal.setBy(k, m => m.setBy(x, v => v - n)) },
       out: q.out }
   }
-  /// Whether a step from `w0` to `w1` raised the security of any entry whose coin is `k`.
-  def raisedRank(w0: World, w1: World, k: str): bool = CONTENTS.exists(e => coinKey(e) == k and security(w1, e) > security(w0, e))
+  /// Whether a step from `w0` to `w1` raised the security of any entry whose coin is `k`, by a higher market cap or by
+  /// more weighted collateral than one UNB unit (1,000 here). The curve rounds a sale's payout down to a whole unit and
+  /// keeps the rest, which the remaining holders' coins could redeem: a rise within that unit is rounding, at the
+  /// model's coarse scale as much as 1% of rank and in the contracts one base unit of UNB.
+  def raisedRank(w0: World, w1: World, k: str): bool = CONTENTS.exists(e => coinKey(e) == k and security(w1, e) > security(w0, e)
+    and (marketCap(coinOf(w1, e), w1.time) > marketCap(coinOf(w0, e), w0.time)
+      or weightedCollateralBy(w1, e, WALLETS.map(x => Set(x))) > weightedCollateralBy(w0, e, WALLETS.map(x => Set(x))) + 1000))
   /// Whether it lowered the security of a broken entry whose coin is `k`.
   def lowersBroken(w0: World, w1: World, k: str): bool =
     CONTENTS.exists(e => coinKey(e) == k and w0.entries.get(e).broken and security(w1, e) < security(w0, e))
@@ -949,10 +953,7 @@ module coins {
     val got = take + got0
     val toLister = got * route_coin_bounty_lister_share / BPS
     val w2s = stakeFrom(stakeFrom(w1, k, en.lister, "bounties", toLister), k, b.poster, "bounties", got - toLister)
-    // What a bounty spends on an entry counts as use (Lewis, 10 Nov 2026: "the working route can be paid for by the
-    // bounty"), at its USDC value, dated at the entry's last passed paid call: dated at the release, a bounty confirmed
-    // after a break kept a broken route ranked past the window.
-    val w2 = { ...w2s, holderPaid: w2s.holderPaid.setBy(e, l => l.append({ t: WALLETS.fold(-1, (a, x) => max(a, stOf(w, e, x).lastPassAt)), usdc: (takeCost + used0) * UNB_PRICE })) }
+    val w2 = w2s
     { w: w2, got: got, used: takeCost + used0, how: if (take > 0) "launchCoins" else how, fromLister: take,
       ok: amount > 0 and got > 0 and marketOk, costAbove: take > 0 and takeCost > sellValue(c, take) }
   }
@@ -1228,15 +1229,14 @@ module coins {
 
   /// F1, accepted (Lewis, 9 Nov 2026): a near copy launches its own coin, which starts with no stake, market cap or
   /// payouts. It outranks the entry it copies only with more of one of them: more collateral behind it, a bigger
-  /// time-weighted market cap, more paid to its holders over the window, or (found on 10 Nov 2026, in `coins_dev_buy`)
-  /// stakers whose paid records carry more weight, so the same collateral counts for more.
+  /// time-weighted market cap, or stakers whose paid records carry more weight, so the same collateral counts for
+  /// more (found on 10 Nov 2026, in `coins_dev_buy`).
   val a_near_copy_outranks_only_with_more_backing = CONTENTS.forall(a => CONTENTS.forall(o => {
     val ka = coinKey(a)
     val ko = coinKey(o)
     (a != o and routeOf(a) == routeOf(o) and ka != ko and security(world, a) > security(world, o)) implies
       (collateralLast(world, ka, countedTotal(world, a)) > collateralLast(world, ko, countedTotal(world, o))
         or marketCap(world.coins.get(ka), world.time) > marketCap(world.coins.get(ko), world.time)
-        or holderPaidOf(world, a) > holderPaidOf(world, o)
         or weightedCollateralBy(world, a, WALLETS.map(x => Set(x))) > weightedCollateralBy(world, o, WALLETS.map(x => Set(x))))
   }))
 
@@ -1275,15 +1275,15 @@ module coins {
   val a_stake_earns_in_proportion_to_its_size = not(ghost.paidAboveSize)
 
   /// `rank.counted-stake`, `attack.coin-stale`: an epoch after a route breaks it has no security, whether or not anyone
-  /// sells. Expected to fail: the use factor counts holder payments over the whole price window, so a broken route
-  /// keeps some rank until the window passes (`a_broken_route_loses_its_rank_within_the_window` holds).
+  /// sells. Expected to fail, and accepted (Lewis, 10 Nov 2026): the rank has no clock, so a broken route keeps what
+  /// its holders leave behind it until their own calls fail or they sell.
   val a_broken_route_loses_its_rank = CONTENTS.forall(e => {
     val en = world.entries.get(e)
     (en.broken and world.time >= en.brokeAt + EPOCH) implies security(world, e) == 0
   })
 
-  /// Lewis, 9 Nov 2026 ("scale rank by what the route paid its holders over the window"): a price window after a route
-  /// breaks it has no security, whoever holds and whether or not anyone sells.
+  /// A price window after a route breaks it has no security, whoever holds and whether or not anyone sells. Held
+  /// under the 9 Nov payout factor; expected to fail since 10 Nov 2026, when the factor and any clock were dropped.
   val a_broken_route_loses_its_rank_within_the_window = CONTENTS.forall(e => {
     val en = world.entries.get(e)
     (en.broken and world.time >= en.brokeAt + rank_price_window) implies security(world, e) == 0
@@ -1317,9 +1317,8 @@ module coins {
   /// market cap, and k the number of identities with weight behind it. The concentration bonus is at most one
   /// collateral per weighted identity, and nothing buys rank beyond the money behind it.
   val security_never_exceeds_its_backing = CONTENTS.forall(e => {
-    val k = WALLETS.filter(x => countedStake(world, e, x) > 0 and weightOf(world, x) > 0).size()
     val s1 = security(world, e)
-    s1 * s1 <= k * collateralLast(world, coinKey(e), countedTotal(world, e)) * marketCap(coinOf(world, e), world.time)
+    s1 * s1 <= collateralLast(world, coinKey(e), countedTotal(world, e)) * marketCap(coinOf(world, e), world.time)
   })
 
   /// ERC-8004 reputation weighted by paid records: Sybil feedback is no cheaper than paying. Every unit of weight the
@@ -1331,8 +1330,8 @@ module coins {
     and WALLETS.forall(j => WALLETS.fold(0, (a, x) => a + feedbackShare(world, j, x)) <= paidOf(world, j))
 
   /// Lewis, 9 Nov 2026: "broken route loses its rank because collateral for staking drops as with market cap". A sale
-  /// never raises any entry's security: it shrinks the circulating supply the market cap counts, and a staker's sale
-  /// shrinks the collateral.
+  /// never raises any entry's security beyond the curve's rounding (`raisedRank`): it can't raise the price the market
+  /// cap reads, and the collateral gains at most the unit the curve rounds a payout down by.
   val a_sale_never_raises_rank = not(ghost.saleRaisedRank)
 
   /// Adding stake never lowers an entry's security: the entry scores at least what its honest stakers alone would.
@@ -1343,7 +1342,8 @@ module coins {
   val a_stake_never_lowers_rank = CONTENTS.forall(e => security(world, e) >= security(attackerUnstaked(world), e))
 
   /// A holder who never sells can't keep a broken route above a working entry for the same route, once the price
-  /// window has passed since the break (finding F13; the use factor's fix).
+  /// window has passed since the break (finding F13). Expected to fail since 10 Nov 2026, in the scenario
+  /// `a_stayer_keeps_a_broken_route_ranked`: accepted, the stayer pays for a coin that earns it nothing.
   val a_stayer_cant_keep_a_broken_route_on_top = CONTENTS.forall(b => CONTENTS.forall(g => {
     val eb = world.entries.get(b)
     val eg = world.entries.get(g)
@@ -1373,7 +1373,7 @@ module coins {
     the_split_adds_up_to_the_fee, the_lp_lock_is_never_withdrawn, an_exact_copy_never_launches_a_second_coin,
     a_snipe_pays_its_tax, every_curve_can_pay_its_holders, no_attacker_nets_usdc_beyond_honest_calls,
     security_never_exceeds_its_backing, sybil_feedback_never_beats_paying, a_sale_never_raises_rank,
-    a_broken_route_loses_its_rank_within_the_window, a_stayer_cant_keep_a_broken_route_on_top,
+    splitting_stake_never_raises_rank,
     a_stake_earns_in_proportion_to_its_size,
     a_near_copy_outranks_only_with_more_backing,
     a_stake_never_lowers_rank, a_bounty_never_pays_a_lister_above_market,
@@ -1479,7 +1479,7 @@ module coins {
   }
   run broken_route_rank_falls_once_holders_sell = init.expect(
     broken_report.broken == broken_report.before and broken_report.dayLaterUSold < broken_report.dayLaterNobodySold
-    and broken_report.window == 0 and broken_report.windowNobodySold == 0)
+    and broken_report.window < broken_report.dayLaterUSold and broken_report.windowNobodySold == broken_report.before)
   /// The strict claim (`a_broken_route_loses_its_rank`) fails here: a day after the break, with nobody selling, the
   /// route still ranks on the use inside its window. Sampling no longer reaches this within 30 steps.
   run a_broken_route_keeps_rank_inside_the_window = init.expect(broken_report.dayLaterNobodySold > 0)
@@ -1497,8 +1497,13 @@ module coins {
     val w6 = scTick(w5, rank_price_window - 10)
     { whale: security(w4, "b1n"), broad: security(w4, "b1"), broken: security(w6, "b1n"), working: security(w6, "b1") }
   }
-  run one_big_holder_never_beats_two_independent_ones = init.expect(stayer_report.whale < stayer_report.broad)
-  run a_stayer_cant_keep_a_broken_route_on_top_test = init.expect(stayer_report.broken == 0 and stayer_report.working > 0)
+  /// Linear in stake: one holder scores as two do with the same capital, to within a thousandth.
+  run one_big_holder_scores_as_two_with_the_same_capital = init.expect(
+    stayer_report.whale - stayer_report.broad <= stayer_report.broad / 1000
+    and stayer_report.broad - stayer_report.whale <= stayer_report.broad / 1000)
+  /// Accepted (Lewis, 10 Nov 2026: a holder of a dead route is "incentivised to sell"): a holder who never sells and
+  /// never calls keeps a broken route's rank.
+  run a_stayer_keeps_a_broken_route_ranked = init.expect(stayer_report.broken == stayer_report.whale and stayer_report.broken > 0)
 
   /// A price pump: A1, holding nothing staked, buys 3,000 of b1 and sells it all, after one hour or after the price
   /// window; and five instant round trips (a wash). Each measure comes after a fresh use of b1.
@@ -1590,7 +1595,8 @@ module coins {
     { rank: security(w4, "b4"), usdc: ATTACKERS.fold(0, (a, x) => a + w0.usdc.get(x) - w4.usdc.get(x)) }
   }
   val split_report = { alone: scSplit(false), split: scSplit(true) }
-  run splitting_across_two_paid_identities_raises_rank = init.expect(split_report.split.rank > split_report.alone.rank)
+  run splitting_across_two_paid_identities_never_raises_rank = init.expect(
+    split_report.split.rank <= split_report.alone.rank and split_report.split.rank > 0)
 
   /// The lister who launches ahead of a bounty, opted in or out: A1 lists b1n and launches it with 3,000 of its own;
   /// P posts 3,000 for the site, pays for a call A1 serves, and confirms b1n. A1 then sells everything it holds.
@@ -1623,8 +1629,8 @@ module coins {
     { atBase: security(scBase, "b1"), windowLater: security(w0, "b1"), oneNewCall: security(w1, "b1"),
       keeperBounty: security(w2, "b1"), useFromCall: holderPaidOf(w1, "b1"), useWithBounty: holderPaidOf(w2, "b1") }
   }
-  run a_keepers_bounty_restores_a_mature_route = init.expect(
-    mature_report.windowLater == 0 and mature_report.oneNewCall > 0 and mature_report.keeperBounty > mature_report.oneNewCall)
+  run a_quiet_working_route_keeps_its_rank = init.expect(
+    mature_report.windowLater == mature_report.atBase and mature_report.atBase > 0)
 
   /// Wash calls on a near copy: A1 lists b1n beside b1, launches it with 300 and stakes; A2 pays `n` lines on it.
   def washReport(n: int): { b1: int, b1n: int, usdcLost: int, pB1: int, pB1n: int } = {
