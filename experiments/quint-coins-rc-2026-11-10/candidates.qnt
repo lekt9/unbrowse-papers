@@ -1,6 +1,8 @@
 // -*- mode: Bluespec; -*-
 /// Research only. Five rank forms on the same worlds, over the route-coin spec as fixed on 10 Nov 2026 (`coins.qnt`,
-/// the release candidate of core PR 540). No adopted or chosen rank is replaced here.
+/// the release candidate of core PR 540), with its second-round switches off: the 9 Nov fee split, the opt-in, fixed
+/// delays, the 72-hour average and the identity weight, which is the design these forms were weighed on. The design
+/// Lewis then chose (`coins_current` in `coins.qnt`) goes further; its scenarios are the `n_` tests there.
 ///
 ///   nov9          the 9 Nov form: √(Q·M) · p/(p + the route's own mean), with a plain mean paid record.
 ///   rc            the same with network-wide volume-weighted medians: the release candidate's first rank.
@@ -11,7 +13,8 @@
 module candidates {
   const NETWORK: int
   import coins(GRADUATION = true, KEY_BY_ROUTE = false, DEV_BUY_DEFAULT = false, FRAUD_PROOFS = false,
-    BOUNTY_DEV_BUY = false, NET = NETWORK).* from "./coins"
+    BOUNTY_DEV_BUY = false, NET = NETWORK, FETCH_BUYS = false, BOUNTY_LIMIT = false, CHOSEN_EXIT = false,
+    RANK_WINDOW = 4320, FETCH_STAKES = false, NO_WEIGHT = false).* from "./coins"
 
   pure val WIN = rank_price_window
   val SINGLE = WALLETS.map(x => Set(x))
@@ -143,8 +146,8 @@ module candidates {
     val w0 = scStakeAll(scLaunch(scList(wLive, "b4", "A1"), "b4", "A1", 3000), "A1", "b4")
     val n = staked(posOf(w0, "b4", "A1"))
     val w1 = if (split) { ...w0, pos: w0.pos.setBy("b4", m =>
-        m.set("A1", { ...posOf(w0, "b4", "A1"), lots: [{ n: n / 2, since: w0.time, earnFrom: epochOf(w0.time) + 1 }] })
-         .set("A2", { ...posOf(w0, "b4", "A2"), lots: [{ n: n - n / 2, since: w0.time, earnFrom: epochOf(w0.time) + 1 }] })) } else w0
+        m.set("A1", { ...posOf(w0, "b4", "A1"), lots: [{ n: n / 2, since: w0.time, earnFrom: epochOf(w0.time) + 1, delay: route_coin_unstake_delay }] })
+         .set("A2", { ...posOf(w0, "b4", "A2"), lots: [{ n: n - n / 2, since: w0.time, earnFrom: epochOf(w0.time) + 1, delay: route_coin_unstake_delay }] })) } else w0
     val w2 = scPay(scRate(scPay(scTick(w1, 10), "A3", "b4", "A1"), "A3", "A1", 100), "A2", "b4", "A1")
     val w3 = scTick(scPay(scTick(w2, EPOCH), "A3", "b4", "A1"), rank_stake_age - EPOCH)
     scPay(scPay(w3, "A3", "b4", "A1"), "A2", "b4", "A1")

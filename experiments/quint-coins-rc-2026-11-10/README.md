@@ -9,8 +9,34 @@ design", then "thats fine lets quint it"). No graph node is changed by this fold
 - `candidates.qnt` scores the same worlds under five rank forms.
 - `report.candidates_net.txt` and `report.candidates_small.txt` hold every number below, for a network of 1,000 other
   entries and wallets and for one of 10.
-- `check.sh` type-checks both files and runs the 21 spec scenarios and the 8 comparison tests. `../run-quint.sh` calls
+- `check.sh` type-checks both files and runs the 32 spec scenarios and the 8 comparison tests. `../run-quint.sh` calls
   it. The spec's sampled invariants run from its own `check.sh` in unbrowse-core.
+
+## The design Lewis chose after the comparison
+
+`coins_current` in `coins.qnt` now goes past all five forms, on Lewis's answers of 10 November 2026 ("yes first fetch
+buys the coin", "3 is good", "okay lets go with that"). The spec's README in unbrowse-core has each decision with his
+words. In short:
+
+- **The first fetch buys the coin and stakes it for the payer.** Every user is a staker whose stake stops counting
+  when its own call fails.
+- **The rank is `√(Q · M)` with no identity weight**: `Q` the last-out value of the counted stake, `M` the fixed
+  supply at a one-day price average.
+- **A bounty is a limit order**, and **stakers choose their exit delay**, which is what their stake counts by.
+
+| Scenario (`n_` tests, `coins_current`) | Result |
+|---|---|
+| Three more wallets fetch a route | each fetch lifts rank about 9%; the lister's coins go from 302 to 331 in value |
+| A route breaks, its four users' calls fail, nobody sells | −20% |
+| A fix listed with 30 staked, fetched by the same four users | 0, then 350,228, 459,804, 554,560, 641,299, against the broken route's 816,340 |
+| A lister launches ahead of a 3,000 bounty | nets 2,330 with no limit; with a limit of twice the opening price nothing fills and it loses 21 |
+| The same stake with an exit of an hour, a day, a week | 373,224, 798,781, 1,006,716 |
+| An unstaked buy of 3,000, held a day | +89% while held, gone a day after it sells |
+| 100 wash lines against buying and staking the same coins | the same rank; the wash costs 9,500 against 5,500 |
+| A rival's 900 wash lines in a network of 10 | no effect (−95% with the weight on) |
+
+The five-form comparison below was run on the design before these decisions (`coins_before`'s switches), and
+`candidates.qnt` still imports the spec that way.
 
 ## The five forms
 
