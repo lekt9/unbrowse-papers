@@ -9,7 +9,7 @@ find . -name '*.qnt' -not -path './*/results/*' | sort | while read -r f; do
   "$QUINT" typecheck "$f" >/dev/null || { echo "typecheck failed: $f"; exit 1; }
 done
 echo 'typecheck: all models'
-for model in quint-pick-2026-11-10 quint-supply-concentration-2026-11-10 quint-loop-2026-11-10; do
+for model in quint-pick-2026-11-10 quint-supply-concentration-2026-11-10 quint-loop-2026-11-10 quint-coins-rc-2026-11-10; do
   echo "== $model"
   QUINT="$QUINT" sh "$model/check.sh"
 done
