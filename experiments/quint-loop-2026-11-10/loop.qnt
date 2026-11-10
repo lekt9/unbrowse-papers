@@ -55,7 +55,7 @@ module loop {
   pure val open: Route = { unb: 0, coins: SUPPLY, stake: 0, weight: 0, payout: 0, paidAt: 0, paid: 0, works: true }
   /// The incumbent: a thousand coins staked by someone else, a price, a recent payment.
   pure val incumbent: Route =
-    { unb: 100000, coins: 9000, stake: 1000, weight: 100, payout: 3025, paidAt: 0, paid: 1, works: true }
+    { unb: 100000, coins: 9000, stake: 1000, weight: 100, payout: 4950, paidAt: 0, paid: 1, works: true }
 
   pure val initial: World = { r1: incumbent, r2: open, spent: 0, earned: 0, time: 0 }
 
@@ -80,7 +80,9 @@ module loop {
     val r = if (top == "r2") world.r2 else world.r1
     val fresh = if (r.works) PAYERS - r.paid else 0
     val got = fresh * HOLDERS_PART
-    val share = if (r.stake <= 0) 0 else got * r.stake / SUPPLY
+    // The stakers' part is paid pro rata to staked tokens, so a sole staker takes all of it.
+    val stakedTotal = if (r.stake <= 0) 1 else r.stake
+    val share = if (r.stake <= 0) 0 else got * r.stake / stakedTotal
     val paid = { ...r, payout: r.payout + got, paidAt: world.time, paid: r.paid + fresh }
     // Only r2 is the attacker's: income a route it does not hold earns it nothing.
     if (top == "r2") { ...world, r2: paid, earned: world.earned + share }
@@ -102,7 +104,7 @@ module loop {
   /// Buying more never lowers the price paid per coin: the curve has impact.
   val the_curve_has_impact = price({ ...open, unb: 500000, coins: 6000 }) > price(open)
   /// A payment stops counting for rank after the window, whatever the stake.
-  val a_payment_expires = livePayout({ ...open, payout: 3025, paidAt: 0 }, WINDOW) == 0
+  val a_payment_expires = livePayout({ ...open, payout: 4950, paidAt: 0 }, WINDOW) == 0
   val all_invariants = and { the_curve_has_impact, a_payment_expires }
 
   // ── the price question: when, if ever, does capture pay? ────────────────────────────────────
@@ -172,12 +174,14 @@ module tests {
 
   /// A cheaper coin is cheaper to capture in dollars, so fewer payers are needed.
   run cheaperCoinNeedsFewerPayersTest = init.expect(breakevenPayersAt(10) < breakevenPayersAt(100))
-  /// At the fixture price a capture needs thousands of distinct payers, not three.
-  run captureNeedsThousandsOfPayersTest = init.expect(breakevenPayersAt(100) > 1000)
+  /// At the fixture price a capture needs hundreds of distinct payers, not three. The stakers' part is paid only to
+  /// staked tokens, so a sole staker earns all of it and a payer is worth three times what it was under the lister cut.
+  run captureNeedsHundredsOfPayersTest = init.expect(breakevenPayersAt(100) > 300 and breakevenPayersAt(100) < 600)
   /// The fee alone would have to be dollars, not a cent, for three payers to cover the round trip.
   run breakevenFeeIsDollarsTest = init.expect(breakevenFeeAt(100) > 1000000)
   /// One payer's share is 51% of the holders' part, not the lister cut.
-  run incomePerPayerIsTheStakeShareTest = init.expect(incomePerPayer == HOLDERS_PART * 51 / 100)
+  run incomePerPayerIsTheStakeShareTest = init.expect(incomePerPayer == HOLDERS_PART * STAKED_SHARE / BPS
+    and incomePerPayer == 4950)
   /// The identities are the small part of the cost at any real coin price.
   run identitiesAreCheapNextToStakeTest = init.expect(report.identitySpend < report.buyCostUsdc)
 }

@@ -10,8 +10,9 @@ module pick {
   pure val SUPPLY = 1000
   pure val FEE = 10000
   /// R4.1: contributor 55%, of which lister 35% and platform 10%; the rest of the contributor
-  /// share is the holders' part, so 0.55 · 0.55 = 3025 of each fee reaches holders.
-  pure val HOLDERS_PART = 3025
+  /// Every unit of the contributor share but the platform's cut reaches staked holders pro rata to stake, so
+  /// 0.55 − 0.055 = 4950 of each 10,000-unit fee. No cut for listing (decide.split-by-stake).
+  pure val HOLDERS_PART = 4950
   pure val MEAN_WEIGHT = 10
   pure val ROUTES = List("r1", "r2")
   pure val IDS = Set("a", "b", "c")
@@ -153,8 +154,7 @@ module pick {
   // ── fixtures ────────────────────────────────────────────────────────────────────────────────
   /// What a lister keeps of one paid call: its cut of the contributor share (0.35 · 0.55), plus the
   /// holders' part when it holds all the stake.
-  pure val LISTER_CUT = 1925
-  pure val CAPTURE = LISTER_CUT + HOLDERS_PART
+  pure val CAPTURE = HOLDERS_PART
   /// How many captured calls repay one extra identity.
   pure def capturesToRepay(start: int, revenue: int): int =
     if (revenue <= 0) 0 else (start + revenue - 1) / revenue

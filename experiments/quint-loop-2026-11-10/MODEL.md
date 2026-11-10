@@ -14,12 +14,11 @@ flowchart LR
   D --> E[call runs<br/>pass or fail]
   E -- fail --> X[nothing paid<br/>within the free-failure cap]
   E -- pass --> F[split the fee]
-  F --> G[holders 30.25%]
-  F --> H[lister 19.25%]
+  F --> G[stakers 49.5%]
   F --> I[website 30%]
   F --> J[server 5%]
   F --> K[platform 10.5%<br/>burn 5%]
-  G --> L[holders' part × staked share]
+  G --> L[stakers' part, pro rata to stake]
   L --> M[payout]
   M --> N[rank]
   N --> C
@@ -36,7 +35,7 @@ flowchart TD
   B --> U[price rises with the curve]
   U --> R[market cap lifts rank]
   R --> P[picks arrive]
-  P --> Y[fees pay holders]
+  P --> Y[fees pay stakers]
   Y --> U
   C --> S[stake for rank]
   S --> R
@@ -51,16 +50,17 @@ Per entry means a version change is a new coin. A version lasts until the site c
 
 | Question | Model | Result |
 |---|---|---|
-| Does capturing a route pay? | `loop`, `hold` | $104.08 to buy 51%, $103.04 back; income $0.0031 |
-| When does holding pay? | `hold` | Only below a **$0.028 a UNB** crossover; margin, not site size, decides |
-| Where do payers come from? | `demand` | A payer is worth $0.0077 an epoch against $0.0285 of capital at $0.10 |
+| Does capturing a route pay? | `loop`, `hold` | $104.08 to buy 51%, $103.04 back; income $0.0099 |
+| When does holding pay? | `hold` | Only below a **$0.087 a UNB** crossover; margin, not site size, decides |
+| Where do payers come from? | `demand` | A payer is worth $0.0248 an epoch against $0.0285 of capital at $0.10 |
 | Is a rival needed? | `compete` | No boundary to wait for; a rival takes only future payers |
 | A licence instead of a fee? | `licence` | $0.0104 a licence at the fixture — about one fee |
 | At scale? | `scale` | 100M agents: **$1.5M** of licences, 200M coins of supply, majority +$489,600 |
-| If listers undercut? | `bertrand` | Floor in 9,999 rounds; coin **$363 → $0.036** |
+| If listers undercut? | `bertrand` | Floor in 9,999 rounds; coin **$594 → $0.0594** |
 | If the pick never reads price? | `rankpick` | Price bounded by browsing at $0.126: **12.6×** the revenue |
 | If a client shows the price? | `defect` | Users save $125.99 an epoch; 90% move in **45 epochs**; floor in 1,260 |
 | Can a majority split itself? | `supply` | 51% needs **7** paid identities, 20% needs **27**; linear is recommended |
+| Should details need the coin? | `expose` | A look is $0.0003; every gate collects $0.0204 and buys 0 epochs of opacity |
 
 ## 4. What is secure, and what it cost to learn
 
@@ -100,6 +100,21 @@ flowchart LR
 | Capital wants 10% a year | `hold`, `licence` | every coin value is annual income ÷ this rate |
 | Opening price 0.1 UNB, UNB at $0.10 | `economics` | all dollar figures scale with the price of UNB |
 
-## 6. The one-line shape
+## 6. Gating exposure on the coin
 
-A route coin is a **licence and a bond-like asset**: it is priced by the curve, earns the holders' part of what payers pay, and ranks by collateral, market cap and recent payouts. Capture doesn't pay, holding pays only while UNB is cheap, and the only durable revenue is the licence, because a fee falls to the floor as soon as any client shows the price before the pick.
+`expose` weighs three clients: the one as it stands, one that hides the index and the fee behind a coin, and one that hides only the fee.
+
+| | As it stands | Index and fee gated |
+|---|---|---|
+| One look | — | **$0.0003** |
+| Transactions to weigh 100 routes | 1 | **100** |
+| Routes readable before paying | 100 | **0** |
+| New routes with evidence | 92 | **0** |
+| Collected per user | $0.0204 | **$0.0204** |
+| Epochs a hidden fee stays hidden | 0 | **0** |
+
+A look behind a gate is a coin bought and sold again, so the gate is priced at 1/33 of a fee: no paywall, a hurdle. It collects nothing more, because every gate binds on the first delivery of a body and nothing after it is chargeable. It protects nothing more, because a hidden fee is shown to the first payer, and the body is already gated by the version's coin. And it falls on the routes with no history, since those are the ones whose only asset is the evidence it removes. **The gate to keep is the version gate.**
+
+## 7. The one-line shape
+
+A route coin is a **licence and a bond-like asset**: it is priced by the curve, earns the stakers' part of what payers pay, pro rata to stake, and ranks by collateral, market cap and recent payouts. Capture doesn't pay, holding pays only while UNB is cheap, and the only durable revenue is the licence, because a fee falls to the floor as soon as any client shows the price before the pick.

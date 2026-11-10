@@ -8,8 +8,9 @@ module economics {
   pure val TRADE_FEE = 100         // bps, each way
   pure val FEE = 10000             // µUSDC a paid call
   pure val BPS = 10000
-  pure val LISTER_CUT = 1925       // µUSDC: 0.35 of the contributor share
-  pure val HOLDERS_PART = 3025     // µUSDC: the rest of it
+  /// The contributor share less the platform's cut, all of it to staked holders pro rata to stake: no cut for
+  /// listing (decide.split-by-stake, Lewis 10 Nov 2026). 0.55 of the fee, less 10% of that to the platform.
+  pure val HOLDERS_PART = 4950     // µUSDC per 10,000-µUSDC fee
   pure val IDENTITY_COST = 10500   // µUSDC: one paid line plus registration
   pure val UNB_PRICE = 100         // µUSDC per mUNB (1 UNB = $0.10)
   pure val CAPTURED = 5100         // coins a 51% capture buys
@@ -42,8 +43,12 @@ module economics {
   /// What the round trip costs: the two trade fees, in µUSDC.
   pure def roundTripAt(unbPrice: int): int = buyUsdcAt(unbPrice) - sellUsdcAt(unbPrice)
 
-  /// One payer's contribution to an attacker holding 51% and not being the lister.
-  pure def incomePerPayer: int = HOLDERS_PART * CAPTURED / SUPPLY
+  /// The share of a route's staked tokens the attacker holds, in bps. The base case is a capture where it is the
+  /// only staker, so it takes the whole stakers' part; move it to 5000 to see a shared pool.
+  pure val STAKED_SHARE = 10000
+  /// One payer's contribution to the attacker. The stakers' part goes pro rata to staked tokens, so a sole staker
+  /// takes all of it; holding the coin earns nothing (decide.split-by-stake).
+  pure def incomePerPayer: int = HOLDERS_PART * STAKED_SHARE / BPS
   /// Distinct payers needed before the fee income covers the round trip alone.
   pure def breakevenPayersAt(unbPrice: int): int = ceilDiv(roundTripAt(unbPrice), bigger(incomePerPayer, 1))
   /// The fee per call at which three payers would cover the round trip.

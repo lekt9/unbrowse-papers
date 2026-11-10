@@ -13,6 +13,7 @@ QUINT=${QUINT:-quint}
 "$QUINT" typecheck bertrand.qnt
 "$QUINT" typecheck rankpick.qnt
 "$QUINT" typecheck defect.qnt
+"$QUINT" typecheck expose.qnt
 "$QUINT" test loop.qnt --main=tests --seed=0x1
 "$QUINT" test hold.qnt --main=holdtests --seed=0x1
 "$QUINT" test demandfacts.qnt --main=demandtests --seed=0x1
@@ -22,6 +23,7 @@ QUINT=${QUINT:-quint}
 "$QUINT" test bertrand.qnt --main=bertrandtests --seed=0x1
 "$QUINT" test rankpick.qnt --main=rankpicktests --seed=0x1
 "$QUINT" test defect.qnt --main=defecttests --seed=0x1
+"$QUINT" test expose.qnt --main=exposetests --seed=0x1
 "$QUINT" run hold.qnt --main=holdnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=hold.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run demandfacts.qnt --main=demandnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
@@ -38,6 +40,8 @@ QUINT=${QUINT:-quint}
   --mbt --out-itf=rankpick.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run defect.qnt --main=defectnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=defect.now.itf.json --verbosity=1 >/dev/null
+"$QUINT" run expose.qnt --main=exposenumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
+  --mbt --out-itf=expose.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run loop.qnt --main=numbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=report.now.itf.json --verbosity=1 >/dev/null
 python3 - <<'PY'
@@ -81,6 +85,10 @@ c=[v for k,v in json.load(open('compete.now.itf.json'))['states'][-1].items() if
 ce=[v for k,v in json.load(open('report.compete.itf.json'))['states'][-1].items() if 'out' in k]
 if c!=ce:
     raise SystemExit('report.compete.itf.json no longer matches compete.qnt; regenerate and review it')
+x=[v for k,v in json.load(open('expose.now.itf.json'))['states'][-1].items() if 'out' in k]
+xe=[v for k,v in json.load(open('report.expose.itf.json'))['states'][-1].items() if 'out' in k]
+if x!=xe:
+    raise SystemExit('report.expose.itf.json no longer matches expose.qnt; regenerate and review it')
 print('LOOP_CHECK_PASSED (report values match the models)')
 PY
-rm -f defect.now.itf.json rankpick.now.itf.json bertrand.now.itf.json report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json licence.now.itf.json scale.now.itf.json
+rm -f expose.now.itf.json defect.now.itf.json rankpick.now.itf.json bertrand.now.itf.json report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json licence.now.itf.json scale.now.itf.json

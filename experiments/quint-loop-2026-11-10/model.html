@@ -74,11 +74,11 @@
 
       <rect class="box" x="762" y="96" width="150" height="48" rx="9"/>
       <text x="837" y="118" text-anchor="middle">split the fee</text>
-      <text x="837" y="133" text-anchor="middle" class="sm">30.25% holders · 19.25% lister</text>
+      <text x="837" y="133" text-anchor="middle" class="sm">49.5% to stakers, pro rata</text>
 
       <rect class="box" x="950" y="96" width="132" height="48" rx="9"/>
       <text x="1016" y="118" text-anchor="middle">payout</text>
-      <text x="1016" y="133" text-anchor="middle" class="sm">× staked share</text>
+      <text x="1016" y="133" text-anchor="middle" class="sm">÷ stake</text>
 
       <path class="arrow" d="M158 116 L196 52"/>
       <text x="163" y="80" class="sm">no route</text>
@@ -115,7 +115,7 @@
       <text x="661" y="102" text-anchor="middle">price rises</text><text x="661" y="117" text-anchor="middle" class="sm">rank lifts with it</text>
 
       <rect class="box" x="766" y="80" width="130" height="50" rx="9"/>
-      <text x="831" y="102" text-anchor="middle">fees to holders</text><text x="831" y="117" text-anchor="middle" class="sm">payout</text>
+      <text x="831" y="102" text-anchor="middle">fees to stakers</text><text x="831" y="117" text-anchor="middle" class="sm">payout</text>
 
       <rect class="box" x="176" y="160" width="180" height="42" rx="9"/>
       <text x="266" y="186" text-anchor="middle" class="sm">site changes → new body → NEW COIN</text>
@@ -138,7 +138,7 @@
       <div class="bars">
         <div class="bar"><span>51% costs</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">$104.08</span></div>
         <div class="bar"><span>sells back for</span><span class="track"><span class="fill" style="width:99%"></span></span><span class="num">$103.04</span></div>
-        <div class="bar"><span>income, 3 payers</span><span class="track"><span class="fill r" style="width:1%"></span></span><span class="num">$0.0031</span></div>
+        <div class="bar"><span>income, 3 payers</span><span class="track"><span class="fill r" style="width:1%"></span></span><span class="num">$0.0099</span></div>
         <div class="bar"><span>gain, 1,000 admissions</span><span class="track"><span class="fill g" style="width:11%"></span></span><span class="num">+$11.80</span></div>
         <div class="bar"><span>gain, no adoption</span><span class="track"><span class="fill r" style="width:6%"></span></span><span class="num">−$5.70</span></div>
       </div>
@@ -162,15 +162,29 @@
     <strong>Price competition, and who enforces the opacity</strong>
     <table>
       <tr><th>Situation</th><th class="n">1,000 calls earn</th><th class="n">coin worth</th><th>outcome</th></tr>
-      <tr><td>No competition, fee at a cent</td><td class="n">$10</td><td class="n">$363</td><td>baseline</td></tr>
-      <tr><td>Listers undercut to the floor</td><td class="n">$0.001</td><td class="n">$0.036</td><td class="bad">collapses 10,000×</td></tr>
-      <tr><td>Pick ignores price, bounded by browsing</td><td class="n">$126</td><td class="n">$4,574</td><td class="good">12.6× better</td></tr>
-      <tr><td>A client shows the price</td><td class="n">$0.001</td><td class="n">$0.036</td><td class="bad">users leave in 45 epochs</td></tr>
+      <tr><td>No competition, fee at a cent</td><td class="n">$10</td><td class="n">$594</td><td>baseline</td></tr>
+      <tr><td>Listers undercut to the floor</td><td class="n">$0.001</td><td class="n">$0.0594</td><td class="bad">collapses 10,000×</td></tr>
+      <tr><td>Pick ignores price, bounded by browsing</td><td class="n">$126</td><td class="n">$7,484</td><td class="good">12.6× better</td></tr>
+      <tr><td>A client shows the price</td><td class="n">$0.001</td><td class="n">$0.0594</td><td class="bad">users leave in 45 epochs</td></tr>
     </table>
     <p class="sub" style="margin:10px 0 0">The fee holds only while the price stays invisible at pick time — and a client is open source. The licence survives because undercutting it is arbitraged, not passed on.</p>
   </div>
 
-  <h2>4 · Security, as it actually stands</h2>
+  <h2>4 · Should the details need the coin?</h2>
+  <div class="card">
+    <table>
+      <tr><th>&nbsp;</th><th class="n">as it stands</th><th class="n">index and fee gated</th></tr>
+      <tr><td>one look</td><td class="n">—</td><td class="n">$0.0003</td></tr>
+      <tr><td>transactions to weigh 100 routes</td><td class="n">1</td><td class="n">100</td></tr>
+      <tr><td>routes readable before paying</td><td class="n">100</td><td class="n">0</td></tr>
+      <tr><td>new routes with evidence</td><td class="n">92</td><td class="n">0</td></tr>
+      <tr><td>collected per user</td><td class="n">$0.0204</td><td class="n">$0.0204</td></tr>
+      <tr><td>epochs a hidden fee stays hidden</td><td class="n">0</td><td class="n">0</td></tr>
+    </table>
+    <p class="sub" style="margin:10px 0 0">A look behind a gate is a coin bought and sold again, so the gate costs a thirty-third of a fee: a hurdle, not a paywall. It collects nothing more, because every gate binds on the first delivery of a body. It protects nothing more, because a hidden fee is shown to the first payer, and the body is already gated by the version's coin. And it removes the evidence a new route has. <strong>The gate to keep is the version gate.</strong></p>
+  </div>
+
+  <h2>5 · Security, as it actually stands</h2>
   <div class="cols">
     <div class="card">
       <span class="pill">by construction</span>
@@ -204,7 +218,7 @@
     </div>
   </div>
 
-  <h2>5 · What the numbers rest on</h2>
+  <h2>6 · What the numbers rest on</h2>
   <div class="card">
     <table>
       <tr><th>Assumption</th><th>If it fails</th></tr>
@@ -220,7 +234,7 @@
   <p class="foot">
     Models: <code>loop</code>, <code>hold</code>, <code>demand</code>, <code>compete</code>, <code>licence</code>,
     <code>scale</code>, <code>bertrand</code>, <code>rankpick</code>, <code>defect</code>, <code>pick</code>,
-    <code>supply</code>, <code>endorsements</code>. Sources on unbrowse-papers PR&nbsp;104 and unbrowse-graph PR&nbsp;6.
+    <code>supply</code>, <code>expose</code>, <code>endorsements</code>. Sources on unbrowse-papers PR&nbsp;104 and unbrowse-graph PR&nbsp;6.
   </p>
 </div>
 </body>
