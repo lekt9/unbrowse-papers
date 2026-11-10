@@ -29,7 +29,7 @@ class Crash(unittest.TestCase):
         self.assertEqual(d["rec_r"], 1)
         self.assertIsNone(d["rec_c"])                   # contributors never get back to 90% of the path
         self.assertFalse(d["stall"])
-        self.assertAlmostEqual(d["lost_c"], 0.11085953187913111, places=9)
+        self.assertAlmostEqual(d["lost_c"], 0.12405094178288567, places=9)
         self.assertLess(d["x"]["price"][12], d["base"]["price"][12])
 
     def test_f3_reads_the_same_crash_response(self):

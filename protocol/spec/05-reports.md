@@ -34,7 +34,7 @@ This chapter fixes what a payer's report of a use counts for, how reports become
 
 **R5.8** {{rating.canary_share}} of fetches of public routes are canaries. Before each epoch the canary operator commits that epoch's canary set on-chain, and reveals it after the epoch closes, so anyone can check each canary was what it claimed. (spec §47.1)
 
-**R5.9** The canary operator is a disclosed role, the platform at first, and a trust point: it knows which fetches are canaries. Canaries are paid from the platform's share of detail fees ({{fees.platform}}); the split does not change. Who runs canaries later is OPEN (owner). (spec §47.1; whitepaper Annex D)
+**R5.9** The canary operator is a disclosed role, the platform at first, and a trust point: it knows which fetches are canaries. It is paid nothing from a detail fee, since the platform's share of one is retired (R4.3); the platform funds canaries itself at first, and how they are paid later is OPEN (owner). Who runs canaries later is OPEN (owner). (spec §47.1; whitepaper Annex D; owner, `decide.one-part-to-stake`)
 
 **R5.10** A payer that misreports a canary (passes a known-bad response or fails a known-good one) has its `w(j)` cut and MAY be declined by servers and contributors that apply the gate (R4.27), for a period whose length ({{rating.canary_penalty}}) is OPEN (owner). *(client)* (spec §47.1; whitepaper A5)
 

@@ -8,9 +8,10 @@ module economics {
   pure val TRADE_FEE = 100         // bps, each way
   pure val FEE = 10000             // µUSDC a paid call
   pure val BPS = 10000
-  /// The contributor share less the platform's cut, all of it to staked holders pro rata to stake: no cut for
-  /// listing (decide.split-by-stake, Lewis 10 Nov 2026). 0.55 of the fee, less 10% of that to the platform.
-  pure val HOLDERS_PART = 4950     // µUSDC per 10,000-µUSDC fee
+  /// The route's whole part of a fee, all of it to staked holders pro rata to their stake: no cut for listing
+  /// (decide.split-by-stake) and no cut for the platform or a server (decide.one-part-to-stake, Lewis 10 Nov 2026).
+  /// 0.65 of the fee.
+  pure val HOLDERS_PART = 6500     // µUSDC per 10,000-µUSDC fee
   pure val IDENTITY_COST = 10500   // µUSDC: one paid line plus registration
   pure val UNB_PRICE = 100         // µUSDC per mUNB (1 UNB = $0.10)
   pure val CAPTURED = 5100         // coins a 51% capture buys

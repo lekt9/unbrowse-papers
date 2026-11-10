@@ -55,7 +55,7 @@ module loop {
   pure val open: Route = { unb: 0, coins: SUPPLY, stake: 0, weight: 0, payout: 0, paidAt: 0, paid: 0, works: true }
   /// The incumbent: a thousand coins staked by someone else, a price, a recent payment.
   pure val incumbent: Route =
-    { unb: 100000, coins: 9000, stake: 1000, weight: 100, payout: 4950, paidAt: 0, paid: 1, works: true }
+    { unb: 100000, coins: 9000, stake: 1000, weight: 100, payout: 6500, paidAt: 0, paid: 1, works: true }
 
   pure val initial: World = { r1: incumbent, r2: open, spent: 0, earned: 0, time: 0 }
 
@@ -104,7 +104,7 @@ module loop {
   /// Buying more never lowers the price paid per coin: the curve has impact.
   val the_curve_has_impact = price({ ...open, unb: 500000, coins: 6000 }) > price(open)
   /// A payment stops counting for rank after the window, whatever the stake.
-  val a_payment_expires = livePayout({ ...open, payout: 4950, paidAt: 0 }, WINDOW) == 0
+  val a_payment_expires = livePayout({ ...open, payout: 6500, paidAt: 0 }, WINDOW) == 0
   val all_invariants = and { the_curve_has_impact, a_payment_expires }
 
   // ── the price question: when, if ever, does capture pay? ────────────────────────────────────
@@ -181,7 +181,7 @@ module tests {
   run breakevenFeeIsDollarsTest = init.expect(breakevenFeeAt(100) > 1000000)
   /// One payer's share is 51% of the holders' part, not the lister cut.
   run incomePerPayerIsTheStakeShareTest = init.expect(incomePerPayer == HOLDERS_PART * STAKED_SHARE / BPS
-    and incomePerPayer == 4950)
+    and incomePerPayer == 6500)
   /// The identities are the small part of the cost at any real coin price.
   run identitiesAreCheapNextToStakeTest = init.expect(report.identitySpend < report.buyCostUsdc)
 }

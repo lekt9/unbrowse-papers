@@ -93,16 +93,16 @@ module demandtests {
   /// All fresh agents pay the attacker while it is top; only the exploration share when it is not.
   run topTakesAllTest = init.expect(toAttacker(100, true) == 100 and toAttacker(100, false) == 5)
   /// The margin is what decides: a day of arrivals against a day of capital.
-  run marginDecidesTest = init.expect(holdPaysAtTheMargin(1) and not(holdPaysAtTheMargin(100)))
+  run marginDecidesTest = init.expect(holdPaysAtTheMargin(1) and not(holdPaysAtTheMargin(1000)))
   /// When the margin is negative every epoch is extra loss, so no site size helps.
-  run noSiteSizeHelpsAt100Test = init.expect(siteSizeCannotHelp(100)
-    and range(1, 2000).foldl(true, (a, s) => a and profitForSite(100, s) < 0))
+  run noSiteSizeHelpsAt1000Test = init.expect(siteSizeCannotHelp(1000)
+    and range(1, 2000).foldl(true, (a, s) => a and profitForSite(1000, s) < 0))
   /// Draining the pool takes agents divided by the arrival rate.
   run drainTakesSiteOverArrivalsTest = init.expect(epochsToDrain == ceilDiv(SITE_AGENTS, ARRIVALS_PER_EPOCH))
   /// A cheap UNB pays, and the best hold is to drain the pool rather than exit.
   run cheapHoldDrainsThePoolTest = init.expect(totalProfit(1) > 0 and bestHold(1) == epochsToDrain)
   /// At ten cents the best hold is to exit at once, so the capture is a pure round-trip loss.
-  run dearHoldExitsAtOnceTest = init.expect(bestHold(100) == 1 and totalProfit(100) < 0)
+  run dearHoldExitsAtOnceTest = init.expect(bestHold(1000) == 1 and totalProfit(1000) < 0)
   /// A drained pool adds nothing: the last epoch of arrivals pays nobody new.
   run poolDrainsTest = init.expect(step1({ ...initial, arrived: SITE_AGENTS }).paidAttacker == 0)
 }

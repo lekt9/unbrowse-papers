@@ -52,7 +52,7 @@ A challenger needs uses before the test can see it. When exploration went only t
 
 **Finding a site's listings.** A seeker fetches a site's listings from {{dht.listing_sources:n}} providers of different identities in the same table and keeps only listings whose signature and posted root check, so a provider can omit a listing but can't add one. Failing that, it asks an index node, then the browser.
 
-**Payment.** A server releases a body only after checking on chain the payer's funded deposit, authorised agent key and recent failures. The node that served a passed use earns {{fees.server}} of its fee. A **failed use is free** while the payer's failures over {{refund.window}} stay within {{refund.max_fail_rate}} of max(n, {{refund.min_lines:n}}) of its n uses; beyond that it pays full price (proved, `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.
+**Payment.** A server releases a body only after checking on chain the payer's funded deposit, authorised agent key and recent failures. The node that served a passed use earns nothing for it: it earns from the route by its stake. A **failed use is free** while the payer's failures over {{refund.window}} stay within {{refund.max_fail_rate}} of max(n, {{refund.min_lines:n}}) of its n uses; beyond that it pays full price (proved, `free_failure_costs_nothing`, `over_cap_failure_pays_in_full`). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.
 
 ## 5. Liveness and relearning
 
@@ -80,7 +80,7 @@ Callers commit each epoch's reports as hashes and reveal them after the epoch cl
 
 ### Canaries
 
-Raters who never look still pass a known-bad answer, so {{rating.canary_share}} of fetches of public routes are planted responses whose truth is known, as gold questions test crowd workers [9]. The operator commits each epoch's set on chain beforehand and reveals it after. A payer that misreports a canary loses ranking weight and, for a period, may be refused by servers. The platform runs canaries at first, from its {{fees.platform}} share, at about 2.4% of paid volume (modelled); knowing which fetches are canaries makes it a disclosed trust point.
+Raters who never look still pass a known-bad answer, so {{rating.canary_share}} of fetches of public routes are planted responses whose truth is known, as gold questions test crowd workers [9]. The operator commits each epoch's set on chain beforehand and reveals it after. A payer that misreports a canary loses ranking weight and, for a period, may be refused by servers. The platform runs canaries at first, from its own funds, at about 2.4% of paid volume (modelled); knowing which fetches are canaries makes it a disclosed trust point.
 
 ### The false-failure gate
 

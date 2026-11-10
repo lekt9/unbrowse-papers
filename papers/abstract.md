@@ -10,7 +10,7 @@ Every website already runs an API: the requests its own pages send to its backen
 
 ## Who pays, and in what
 
-Agents pay per use in USDC, a dollar stablecoin, never in UNB, at a price each contributor sets and competition pushes down; the only floor is {{fees.smallest_unit}}. Each fee splits {{fees.contributor}} to the contributor that learned the route, {{fees.website}} to the website (escrowed until it proves the domain), {{fees.server}} to the node that served it, {{fees.platform}} to the platform, and {{fees.burn}} buys UNB and destroys it. Skill calls split {{fees.skill_author}} author, {{fees.skill_burn}} burn, {{fees.skill_platform}} platform. All shares are fixed in the contracts.
+Agents pay per use in USDC, a dollar stablecoin, never in UNB, at a price each contributor sets and competition pushes down; the only floor is {{fees.smallest_unit}}. Each fee splits {{fees.contributor}} to the contributor that learned the route, {{fees.website}} to the website (escrowed until it proves the domain), and {{fees.burn}} buys UNB and destroys it; serving and the platform take nothing, so a node earns from a route only what it stakes. Skill calls split {{fees.skill_author}} author, {{fees.skill_burn}} burn, {{fees.skill_platform}} platform. All shares are fixed in the contracts.
 
 ## What UNB is used for
 
@@ -43,7 +43,7 @@ Unlocked supply, millions of UNB (reserve excluded):
 | **Total, at most** | **670** | **670** | **800** | **900** | **900** |
 
 ```
- Agent --USDC--> Settlement --> contributor {{fees.contributor}}, website {{fees.website}}, node {{fees.server}}, platform {{fees.platform}}   (USDC)
+ Agent --USDC--> Settlement --> contributor {{fees.contributor}}, website {{fees.website}}   (USDC)
                      |          contributor share: {{route_pool.entry_share}} to the serving entry, the rest to the route's pool (its verifiers)
                      +--{{fees.burn}} USDC--> UNB/USDC pool --> UNB bought --> destroyed
  Bounty stake (UNB) --> builder {{bounty.builder_share}} (staked on the route as its bond; burn {{bounty.burn}}, platform {{bounty.platform}} out of it), rest staked on the route for the poster

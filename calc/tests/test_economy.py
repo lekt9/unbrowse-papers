@@ -10,7 +10,7 @@ K = E.K
 
 class Rules(unittest.TestCase):
     def test_reads_protocol_params(self):
-        self.assertEqual(K["fees.contributor"], 0.55)
+        self.assertEqual(K["fees.contributor"], 0.65)
         self.assertIn("route_pool.entry_share", K)
         self.assertNotIn("route_pool.check_every", K)          # retired by spec §91
 

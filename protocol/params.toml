@@ -43,11 +43,11 @@ epoch       = { v = 24, unit = "hours", status = "launch", since = "2026-10-19",
 withdrawal_delay = { v = 2, unit = "epochs", status = "constant", since = "2026-10-19", src = "Annex B", desc = "delay on deposit withdrawals" }
 
 [fees]
-contributor = { v = 0.55, unit = "share", status = "constant", since = "2026-10-27", src = "§47.2", lean = ["Unb.split_conserves"], desc = "detail fee: the route's contributor" }
+contributor = { v = 0.65, unit = "share", status = "constant", since = "2026-11-10", src = "§47.2; owner, 10 Nov 2026 (decide.one-part-to-stake)", lean = ["Unb.split_conserves"], desc = "detail fee: the route's contributor, and for an entry with a coin its staked holders; the serving share and the platform share moved into it, owner 10 Nov 2026" }
 website     = { v = 0.30, unit = "share", status = "constant", since = "2026-10-27", src = "§47.2", desc = "detail fee: the website's escrow" }
-server      = { v = 0.05, unit = "share", status = "constant", since = "2026-10-28", src = "§47.2, §51.1 item 2", lean = ["UnbLaunch.free_failure_costs_nothing"], desc = "detail fee: the node that served a passed line (often the contributor); nobody is paid on a failed line within the free-failure cap" }
+server      = { v = 0, unit = "share", status = "constant", since = "2026-11-10", src = "§47.2; owner, 10 Nov 2026 (decide.one-part-to-stake)", lean = ["UnbLaunch.free_failure_costs_nothing"], desc = "detail fee: retired, was the serving share; serving is a duty of stake, so a node earns from a route only what its stake earns, and nobody is paid on a failed line within the free-failure cap" }
 burn        = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§47.2", desc = "detail fee: swapped for UNB and burned; takes the rounding remainder" }
-platform    = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§47.2", desc = "detail fee: platform" }
+platform    = { v = 0, unit = "share", status = "constant", since = "2026-11-10", src = "§47.2; owner, 10 Nov 2026 (decide.one-part-to-stake)", desc = "detail fee: retired; the platform takes nothing from use and keeps its bounty release share (bounty.platform)" }
 skill_author = { v = 0.90, unit = "share", status = "constant", since = "2026-10-24", src = "§33", calc = "fees.skill_split_author", lean = ["Unb.call_split_conserves"], desc = "skill call and execute price: author or site" }
 skill_burn  = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§33", lean = ["Unb.call_burn_at_least_twentieth"], desc = "skill call and execute price: burn" }
 skill_platform = { v = 0.05, unit = "share", status = "constant", since = "2026-10-24", src = "§33", desc = "skill call and execute price: platform" }

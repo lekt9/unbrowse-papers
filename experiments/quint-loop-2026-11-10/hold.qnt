@@ -77,9 +77,12 @@ module holdtests {
   /// Capital cost is linear in the price: the position is priced in UNB, the hurdle is a rate.
   run capitalScalesWithPriceTest = init.expect(bigger(10 * capitalPerEpoch(100), capitalPerEpoch(1000)) - smaller(10 * capitalPerEpoch(100), capitalPerEpoch(1000)) <= 10)
   /// Holding pays at a tenth of a cent a UNB and stops paying at a dollar.
-  run holdPaysWhenCheapTest = init.expect(holdReport.paysToHoldAt1 and not(holdReport.paysToHoldAt100))
-  /// A day of arrivals must beat a day of capital; at a hundredth of a dollar it no longer does.
-  run marginalCrossesOverTest = init.expect(marginalIncome < capitalPerEpoch(100))
+  /// The route's whole part goes to stake, so holding pays at a tenth of a dollar a UNB too, and stops at a dollar.
+  run holdPaysWhenCheapTest = init.expect(holdReport.paysToHoldAt1 and holdReport.paysToHoldAt100
+    and not(holdReport.paysToHoldAt1000))
+  /// A day of arrivals must beat a day of capital; at a dollar a UNB it no longer does.
+  run marginalCrossesOverTest = init.expect(marginalIncome > capitalPerEpoch(100)
+    and marginalIncome < capitalPerEpoch(1000))
   /// Where a day of arrivals beats a day of capital, holding longer pays; where it does not, it only costs.
   run holdingRisesWhenCheapTest = init.expect(profitAt(1, 1) < profitAt(1, 100))
   run holdingFallsWhenDearTest = init.expect(profitAt(100, 300) < profitAt(100, 1))

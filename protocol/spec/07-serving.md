@@ -24,7 +24,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 **R7.5** A server releases a body only on payment: against a voucher covering the detail fee, after checking on-chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether the payer is within the free-failure cap (R4.20). *(client)* (spec §51.1 item 1, §54.1; whitepaper §6, §10)
 
-**R7.6** The node that served a passed line is paid {{fees.server}} of its fee (R4.3). On a failed line within the free-failure cap nobody is paid; beyond it the line pays as a passed line (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser. (spec §51.1 item 2, §70.1 item 2; `UnbLaunch.free_failure_costs_nothing`)
+**R7.6** The node that served a passed line is paid nothing for serving it (R4.3): it earns from a route only what its stake earns. On a failed line within the free-failure cap nobody is paid; beyond it the line pays as a passed line (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser. (spec §51.1 item 2, §70.1 item 2; `UnbLaunch.free_failure_costs_nothing`)
 
 ### 7.2 Re-dealing
 
@@ -74,7 +74,7 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 **R7.20** A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to {{liveness.penalty_cap}}. An entry is dark (R7.11) only when none of its providers serves it. A body proven to leak a credential (R6.15(b)) is taken down: clients stop fetching it, and seeders delete it and withdraw their provider records for it (R6.36). *(client)* (spec §52.1 item 4, §73.7 item 5)
 
-*Informative.* The network runs no infrastructure on the call path; Unbrowse's core infrastructure (R11.13) sits beside it and carries no call, body, listing or payment. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. The serving share pays for each upload, so a popular route can draw many seeders, the way a popular file draws a swarm. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2, §70.1 item 9)
+*Informative.* The network runs no infrastructure on the call path; Unbrowse's core infrastructure (R11.13) sits beside it and carries no call, body, listing or payment. The agent that meets a site learns the route with its own browser and model during its own task. Nodes are agents' own processes, and a recipe is a small text record. Calls go from the caller's own machine and session to the site. The chain holds pointers and receipts. Seeding pays nothing of its own, so a route draws seeders who hold stake in it, the way a swarm draws the peers who already hold the file. Peer-to-peer serving moves the cost of distribution onto the users who already hold the content, and it uses spare capacity their owners already pay for; spec §52.2 gives the literature. (spec §52.1 item 5, §52.2, §70.1 item 9)
 
 ### 7.9 Finding peers and sites
 
@@ -124,5 +124,5 @@ Serving is a market, like listing, and the map is stored peer to peer, the way B
 
 **R7.34** A node that fetched and keeps a route SHOULD serve the route's signed listing and publish a provider record for its site, by default, so a route stays findable while its contributor is offline. It serves a listing only with the body on disk and the listing standing, and stops when the route is delisted or the body is let go. A light node serves none (R1.11).
 
-*Informative.* Why a peer follows R7.34. The serving share pays it for the bodies it serves (R7.6), and the listing is one it already holds. A seeker checks every listing itself (R2.15), so a keeper can neither change one nor make one up. A client without this reads kept listings as it reads any other. A route nobody has fetched still depends on its contributor.
+*Informative.* Why a peer follows R7.34. It holds stake in the routes it serves, so serving them is what its stake is paid for (R7.6), and the listing is one it already holds. A seeker checks every listing itself (R2.15), so a keeper can neither change one nor make one up. A client without this reads kept listings as it reads any other. A route nobody has fetched still depends on its contributor.
 

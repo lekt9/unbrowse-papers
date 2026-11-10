@@ -14,10 +14,9 @@ flowchart LR
   D --> E[call runs<br/>pass or fail]
   E -- fail --> X[nothing paid<br/>within the free-failure cap]
   E -- pass --> F[split the fee]
-  F --> G[stakers 49.5%]
+  F --> G[the route 65%]
   F --> I[website 30%]
-  F --> J[server 5%]
-  F --> K[platform 10.5%<br/>burn 5%]
+  F --> K[burn 5%]
   G --> L[pro rata to stake]
   L --> M[payout]
   M --> N[rank]
@@ -30,22 +29,22 @@ A claimed detail line of one cent (10,000 µUSDC), by the rule that pays it:
 
 | Rule | Recipient | Share | On a cent |
 |---|---|---|---|
-| R4.1 | contributor's part | 55% | 5,500 |
+| R4.1 | the route's part | 65% | 6,500 |
 | R4.1 | website's escrow | 30% | 3,000 |
-| R4.1 | the node that served the passed line | 5% | 500 |
-| R4.1 | platform | 5% | 500 |
 | R4.1 | burn | 5% | 500 |
 | | **total** | **100%** | **10,000** |
+| | the node that served the line | 0% | 0 |
+| | platform | 0% | 0 |
 
-The contributor's 5,500 is then split by `coin.split`, and the only change from R4.1 is inside it:
+`coin.split` gives the route's whole part to its staked holders, and nothing else takes a cut of it:
 
-| `coin.split` on the 5,500 | Share of that part | On a cent |
+| `coin.split` on the 6,500 | Share of that part | On a cent |
 |---|---|---|
-| platform, 10% of the contributor's part | 10% | 550 |
-| staked, checked holders, pro rata to stake | **90%** | **4,950** |
+| staked, checked holders, pro rata to stake | **100%** | **6,500** |
 | listing, or being the credited contributor | 0% | 0 |
+| platform | 0% | 0 |
 
-So by recipient, the whole fee is **49.5% stakers · 30% website · 5% server · 10.5% platform · 5% burn**. Nothing goes to the coin's holders as holders: a wallet that holds without staking earns nothing, and a lister that stakes nothing earns nothing for listing. The stakers' 4,950 is one shared pool divided by stake, not by supply.
+So by recipient, the whole fee is **65% stakers · 30% website · 5% burn**, and nothing else. A wallet that holds a coin without staking earns nothing, a lister that stakes nothing earns nothing for listing, the node that served the line is paid nothing for serving, and the platform takes nothing from use. The stakers' 6,500 is one shared pool divided by stake, not by supply.
 
 The loop closes: a payout raises rank, rank wins the next pick, the pick pays again. Two things break the loop, and both are the design working — a route that stops passing earns nothing, and an agent that has paid runs its copy free, so it never pays that route twice.
 
@@ -73,13 +72,13 @@ Per entry means a version change is a new coin. A version lasts until the site c
 
 | Question | Model | Result |
 |---|---|---|
-| Does capturing a route pay? | `loop`, `hold` | $104.08 to buy 51%, $103.04 back; income $0.0099 |
-| When does holding pay? | `hold` | Only below a **$0.087 a UNB** crossover; margin, not site size, decides |
-| Where do payers come from? | `demand` | A payer is worth $0.0248 an epoch against $0.0285 of capital at $0.10 |
+| Does capturing a route pay? | `loop`, `hold` | $104.08 to buy 51%, $103.04 back; income $0.013 |
+| When does holding pay? | `hold` | Only below a **$0.114 a UNB** crossover; margin, not site size, decides |
+| Where do payers come from? | `demand` | A route is worth $0.0325 an epoch against $0.0285 of capital at $0.10 |
 | Is a rival needed? | `compete` | No boundary to wait for; a rival takes only future payers |
 | A licence instead of a fee? | `licence` | $0.0104 a licence at the fixture — about one fee |
 | At scale? | `scale` | 100M agents: **$1.5M** of licences, 200M coins of supply, majority +$489,600 |
-| If listers undercut? | `bertrand` | Floor in 9,999 rounds; coin **$594 → $0.0594** |
+| If listers undercut? | `bertrand` | Floor in 9,999 rounds; coin **$780 → $0.078** |
 | If the pick never reads price? | `rankpick` | Price bounded by browsing at $0.126: **12.6×** the revenue |
 | If a client shows the price? | `defect` | Users save $125.99 an epoch; 90% move in **45 epochs**; floor in 1,260 |
 | Can a majority split itself? | `supply` | 51% needs **7** paid identities, 20% needs **27**; linear is recommended |

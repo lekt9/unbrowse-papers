@@ -62,17 +62,17 @@ def t1 (n : Nat) (r0 : Rng) : IO Rng := do
   let mut bad := 0
   for _ in [0:n] do
     let (p, r1) := r.price; r := r1
-    -- reference (spec §47.2, 55/30/5/5/5): 55% is 11/20, 30% is 3/10, the
-    -- platform's and the serving holders' 5% are each 1/20, rounded down; the
-    -- burn takes the rest
-    let c := p * 11 / 20
+    -- reference (spec §47.2, revised 10 Nov 2026: 65/30/0/0/5): 65% is 13/20,
+    -- 30% is 3/10, and there is no platform share and no serving share, rounded
+    -- down; the burn takes the rest
+    let c := p * 13 / 20
     let s := p * 3 / 10
-    let q := p / 20
-    let h := p / 20
+    let q := 0
+    let h := 0
     let b := p - c - s - q - h
     if contribShare p != c || siteShare p != s || platformShare p != q || holderShare p != h
        || burnShare p != b || c + s + q + h + b != p || 20 * b < p then bad := bad + 1
-  IO.println s!"T1 split 55/30/5/5/5 {n} prices: {bad} mismatches"
+  IO.println s!"T1 split 65/30/0/0/5 {n} prices: {bad} mismatches"
   return r
 
 /-! ## T2. Paying yourself, against the bounds and an independent formula -/
@@ -88,18 +88,15 @@ def t2 (n : Nat) (r0 : Rng) : IO Rng := do
     let (oh, r3') := r.chance 50; r := r3'
     let g := selfPayGain p os pf oh
     -- reference: what comes back to the self-payer, minus what it paid
-    let back : Int := (p * 11 / 20 : Nat) + (if os then ((p * 3 / 10 : Nat) : Int) else 0)
-      + (if pf then ((p / 20 : Nat) : Int) else 0) + (if oh then ((p / 20 : Nat) : Int) else 0)
+    let back : Int := (p * 13 / 20 : Nat) + (if os then ((p * 3 / 10 : Nat) : Int) else 0)
     if g != back - p then bad := bad + 1
-    -- the bounds of spec §47.2: route only 45%, a site it doesn't own 35% (40%
-    -- without the holders), route and site 15%, route, site and holders 10%,
-    -- everything 5%
-    if !os && !pf && !oh && 20 * g > -(9 * (p : Int)) then bad := bad + 1
+    -- the bounds of spec §47.2 as revised: route only 35%, a site it doesn't
+    -- own 35%, and route and site 5% (the burn) whatever else it owns
+    if !os && !pf && !oh && 20 * g > -(7 * (p : Int)) then bad := bad + 1
     if !os && 20 * (-g) < 7 * (p : Int) then bad := bad + 1
-    if !os && !oh && 5 * (-g) < 2 * (p : Int) then bad := bad + 1
-    if os && !pf && !oh && 20 * g > -(3 * (p : Int)) then bad := bad + 1
-    if os && !pf && oh && 10 * g > -(p : Int) then bad := bad + 1
-    if os && pf && !oh && 10 * g > -(p : Int) then bad := bad + 1
+    if os && !pf && !oh && 20 * g > -(p : Int) then bad := bad + 1
+    if os && !pf && oh && 20 * g > -(p : Int) then bad := bad + 1
+    if os && pf && !oh && 20 * g > -(p : Int) then bad := bad + 1
     if 20 * (-g) < (p : Int) then bad := bad + 1
     if p > 0 && g >= 0 then free := free + 1
   IO.println s!"T2 self-payment     {n} cases: {bad} violations; fake fetches of 1 unit or more that cost nothing: {free}"
@@ -322,14 +319,14 @@ def t8 (n : Nat) (r0 : Rng) : IO Rng := do
     let ok := lines ≥ 20 && 4 * failed ≤ lines
     let right := refundRight 20 2500 lines failed
     let pays := failedLinePays right p
-    -- with the right a failed line pays only the serving holders' 5% (spec §47.2)
-    let refPays := if ok then p / 20 else p
+    -- with the right a failed line pays nobody (spec §47.2, R4.20)
+    let refPays := if ok then 0 else p
     let avoided := failed * (p - pays)
     if right != ok || pays != refPays || pays < holderShare p
        || (ok && avoided * 4 > lines * p)
        || (ok && refundRight 20 2500 (lines + 1) failed != true) then bad := bad + 1
     if ok then withRight := withRight + 1
-  IO.println s!"T8 refund right (history: replaced by the free-failure cap, §70.1) {n} payer records: {bad} violations (right granted wrongly, a failed line paying other than the holders' 5% with the right or the whole fee without it, or avoidance above 25% of fees); {withRight} held the right"
+  IO.println s!"T8 refund right (history: replaced by the free-failure cap, §70.1) {n} payer records: {bad} violations (right granted wrongly, a failed line paying other than nothing with the right or the whole fee without it, or avoidance above 25% of fees); {withRight} held the right"
   return r
 
 /-! ## T9. Treasury time vesting (Draft 51) -/
@@ -884,7 +881,7 @@ def l7 (n : Nat) (r0 : Rng) : IO Rng := do
       px := if upx then px + dx else max 1 (px - dx)
       py := if upy then py + dy else max 1 (py - dy)
       hs := hs ++ [⟨t, p, px, py⟩]
-      let burnRef := p - (p * 5500 / 10000 + p * 3000 / 10000 + 2 * (p * 500 / 10000))
+      let burnRef := p - (p * 6500 / 10000 + p * 3000 / 10000)
       let out := UnbLaunch.unbOut fee px py burnRef
       let refK (d : Nat) : Bool :=
         d < px && 10000 * px * py ≤ (px - d) * (10000 * (py + burnRef) - fee * burnRef)
@@ -1171,11 +1168,11 @@ def p1 (n : Nat) (r0 : Rng) : IO Rng := do
       let (z, r3) := r.below 3; r := r3
       let (x, r4) := if z == 0 then (0, r) else r.below 1000000; r := r4
       ss := ss ++ [x]
-    -- reference (R4.1, R6.25, R6.9): 55/30/5/5/5, then 70/30, then half of the entry withheld
-    let c := p * 11 / 20
+    -- reference (R4.1, R6.25, R6.9): 65/30/0/0/5, then 70/30, then half of the entry withheld
+    let c := p * 13 / 20
     let s := p * 3 / 10
-    let h := p / 20
-    let q := p / 20
+    let h := 0
+    let q := 0
     let b := p - c - s - h - q
     let e := c * 7 / 10
     let pool := c - e

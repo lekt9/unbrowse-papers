@@ -6,15 +6,15 @@
 |---|---|---|
 | {{fees.contributor}} | the contributor credited for the entry (R2.18) | `φ_c` |
 | {{fees.website}} | the escrow of the route's domain (R4.13) | `φ_s` |
-| {{fees.server}} | the serving share: the node that served the line, often the contributor (R4.3) | `φ_h` |
-| {{fees.platform}} | the platform | `φ_q` |
+| {{fees.server}} | retired: nothing is paid for serving (R4.3) | `φ_h` |
+| {{fees.platform}} | retired: the platform takes nothing from use | `φ_q` |
 | {{fees.burn}} and the rounding remainder | swapped for UNB and burned (R4.6) | `φ_b` |
 
 **R4.1** A detail line of price `p`, counted in USDC's smallest unit ({{fees.smallest_unit}}), is split `c(p) = ⌊φ_c·p⌋`, `s(p) = ⌊φ_s·p⌋`, `h(p) = ⌊φ_h·p⌋`, `q(p) = ⌊φ_q·p⌋` and `b(p) = p − c(p) − s(p) − h(p) − q(p)`. *(contract)* (A16; spec §47.2)
 
 **R4.2** The parts add up to the price exactly, the burn is at least `φ_b·p`, and the burn is at least one unit whenever `p` is positive. Rounding costs the contributor less than one unit per line. *(contract)* (A16; `Unb.split_conserves`, `Unb.burn_at_least_twentieth`, `Unb.burn_pos`, `Unb.contrib_rounding`)
 
-**R4.3** The serving share `h(p)` of a passed line is paid to the node the line names as its server (R3.14), often the contributor. On a failed line within the free-failure cap it is paid to nobody; beyond the cap the line pays as a passed line (R4.22). *(contract)* (A16; spec §47.2, §51.1 item 2)
+**R4.3** The serving share `h(p)` is zero: a passed line pays nothing to the node that served it, and nothing to the platform. A node is paid for serving only by what it stakes on the route it serves (R6.26). Serving pays nothing else. *(contract)* (A16; spec §47.2, §51.1 item 2; owner, `decide.one-part-to-stake`)
 
 **R4.4** The split is {{fees.contributor:status}}: fixed in the immutable contracts, and changed only by a new deployment that users choose to move to. That the website whose API a route calls has a share of every detail fee is permanent. *(contract)* (spec §47.2; whitepaper §7 constitution, §11)
 
@@ -99,9 +99,9 @@
 
 ### 4.7 Paying yourself
 
-*Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. A contributor usually serves its own entries, so a wallet owning the route also gets the serving share back: it loses at least `s + q + b` of every fake fee (spec §51.1; `UnbLaunch.wash_route_and_server`). Owning the route with another node serving it, it loses at least `s + h + q + b`; owning and serving the route and owning the site, `q + b`; and the platform owning all of them still loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
+*Informative.* A wallet that pays for its own route from a second wallet gets back only the shares it owns. The platform and the server take nothing, so a wallet owning the route loses exactly the site's share and the burn, `s + b`, more than a third of every fake fee (spec §51.1; `Unb.wash_route_only`, `UnbLaunch.wash_route_and_server`); owning the site as well it loses the burn, `b`; and the platform owning all of them also loses `b`, at least one unit a line. Paying yourself is never free (A16; `Unb.wash_route_only`, `Unb.wash_real_site`, `Unb.wash_own_site`, `Unb.wash_own_site_holders`, `Unb.wash_own_everything`, `Unb.wash_never_free`, `Unb.wash_repeated`).
 
-*Informative.* The platform's share pays for the canaries (spec §47.1 item two). The split's shares do not change for it.
+*Informative.* The platform's share of a detail fee is retired, so canaries are not paid from it; how they are funded is OPEN (R5.9).
 
 ### 4.8 No pay on fetch
 

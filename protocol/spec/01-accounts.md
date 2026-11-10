@@ -7,13 +7,13 @@
 | Payer (calling agent) | any node, through an agent key | searches, fetches route details, calls the website, rates paid uses | nothing |
 | Contributor | any node that lists an entry | learns and lists routes | {{fees.contributor}} of each detail fee for its entry, {{route_pool.entry_share}} of it to the entry and the rest to the route's pool (R6.25) |
 | Skill author | any node that lists a skill | lists derived workflow skills over routes | {{fees.skill_author}} of each skill call |
-| Server | a contributor's node, or a host it names | serves an entry's body to payers, on payment | {{fees.server}} of each detail fee for a passed line it served |
+| Server | a contributor's node, or a host it names | serves an entry's body to payers, on payment | nothing for serving: it earns from a route only what its stake earns (R7.6) |
 | Website | the controller of a route's domain | serves its own API, unchanged | {{fees.website}} of each detail fee on its domain, in escrow; {{fees.skill_author}} of its own execute price |
 | Verifier | any wallet with stake on a route that it serves or checks (R6.27) | stakes bond on a route and keeps checking it with paid fetches | the route's pool, pro rata to counted stake (R6.26) |
 | Index node | anyone, optionally | builds a search index from signed listings | nothing from the protocol |
 | Founder | one disclosed wallet, Unbrowse's | holds the team line as it unlocks, lists routes, posts bounty stakes from its own UNB like any holder (R8.12) | as any wallet, for work it does |
 | Rewards reserve | the minting and rewards allocation, in the utility contract | posts listing roots; pays no bounty (spec §80); its remaining job is OPEN | nothing |
-| Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.platform}} of each detail fee, {{fees.skill_platform}} of each skill call and execute price |
+| Platform | Unbrowse | writes the open-source code; runs the canaries at first and its core infrastructure (R11.13) | {{fees.skill_platform}} of each skill call and execute price, and the bounty release share (R8.30) |
 
 **R1.1** Contributor, skill author, server and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns. (whitepaper §3; spec §8.2)
 
@@ -21,7 +21,7 @@
 
 **R1.3** A contributor lists entries for free and is paid only when its entry is fetched (R4.1). A wallet that lists needs no bond to list; its entry bond starts at zero and is the UNB it stakes on routes, filled from its own payouts under the bond rules (R6.8). (spec §38.2, §50.1 item two)
 
-**R1.4** A contributor serves its own entries, or names hosts to serve them (R7.1, R7.3). No node is assigned routes and nobody buys a place to serve: a server is paid only through the serving share of the passed lines it served (R7.6). *(client)* (spec §51.1 items 1 and 2)
+**R1.4** A contributor serves its own entries, or names hosts to serve them (R7.1, R7.3). No node is assigned routes and nobody buys a place to serve: a server is paid only by the stake it holds on the routes it serves (R7.6). *(client)* (spec §51.1 items 1 and 2)
 
 **R1.5** A website is the relying party: the controller of the domain a route calls. It posts no bond, needs to do nothing for its routes to be usable, and earns whether or not it has heard of the protocol (§4.4). *(contract)* (whitepaper §11; A11)
 

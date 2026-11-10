@@ -10,9 +10,9 @@ module pick {
   pure val SUPPLY = 1000
   pure val FEE = 10000
   /// R4.1: contributor 55%, of which lister 35% and platform 10%; the rest of the contributor
-  /// Every unit of the contributor share but the platform's cut reaches staked holders pro rata to stake, so
-  /// 0.55 − 0.055 = 4950 of each 10,000-unit fee. No cut for listing (decide.split-by-stake).
-  pure val HOLDERS_PART = 4950
+  /// The route's whole part reaches staked holders pro rata to stake: 6,500 of each 10,000-unit fee. No cut for
+  /// listing (decide.split-by-stake), and none for the platform or a server (decide.one-part-to-stake).
+  pure val HOLDERS_PART = 6500
   pure val MEAN_WEIGHT = 10
   pure val ROUTES = List("r1", "r2")
   pure val IDS = Set("a", "b", "c")
@@ -272,7 +272,7 @@ module tests {
   /// Revenue is the split's own number: three calls paid 3 × the holders' part to holders.
   run revenueComesFromTheSplitTest = init.expect(report.threePaysEarned == 3 * 3 * (HOLDERS_PART / 3))
   /// Identity creation has a price, and a captured call repays it in a stated number of calls.
-  run identityHasAPriceTest = init.expect(report.identityCost == FEE + 500 and report.capturesToRepay == 3)
+  run identityHasAPriceTest = init.expect(report.identityCost == FEE + 500 and report.capturesToRepay == 2)
 
   /// Each mutant must be caught by at least one fixture, or the fixtures are blind.
   run mutantNoPriceIsCaughtTest = init.expect(pickNoPrice(dearR1) != pick(dearR1))

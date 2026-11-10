@@ -45,7 +45,7 @@ Withholding has no target, so it never stops: there is no price to fill to. The 
 
 **R6.10** Retired (owner, 2 November 2026; spec §85): a wallet's join epoch, join price and base price `B_a`, the lowest bond price since it joined, which withholding filled to (spec §58). With no price there is nothing to fill to. `UnbPool.wave_never_raises_base`, `UnbPool.fall_lowers_fill`, `Unb.withhold_within_shortfall`, `Unb.fill_closed_form` and `Unb.zero_start_reaches_requirement` are kept as history.
 
-**R6.11** No role needs a bond: listing starts at zero stake (R6.8), and serving is paid only through the serving share (R7.6). A wallet has at stake only its bond, its unvested claims and its uncollected pool earnings; fraud by a wallet with no stake and nothing vesting has nothing to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. *(contract)* (spec §38.3, §51.1 item 4, §85)
+**R6.11** No role needs a bond: listing starts at zero stake (R6.8), and serving is paid only by the stake a node holds on the route it serves (R7.6). A wallet has at stake only its bond, its unvested claims and its uncollected pool earnings; fraud by a wallet with no stake and nothing vesting has nothing to burn. The clause that a key-share seat needed the full bond (spec §50.1) lapsed with spec §51: there are no seats. *(contract)* (spec §38.3, §51.1 item 4, §85)
 
 **R6.37** A new identity costs nothing and has no stake, so a fake one gets nothing that stake gets:
 - it earns nothing from any route's pool, which pays only counted stake, pro rata (R6.26, R6.27);

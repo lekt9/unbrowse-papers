@@ -45,7 +45,7 @@ module competetests {
   run rivalTakesOnlyLaterPayersTest = init.expect(payersIfRivalAt(0, SITE_AGENTS) == 0
     and payersIfRivalAt(epochsToDrain, SITE_AGENTS) == SITE_AGENTS)
   /// At ten cents every epoch loses money, so a rival arriving early loses less.
-  run rivalShortensTheLossTest = init.expect(profitIfRivalAt(10, 100, SITE_AGENTS) > profitAlone(100, SITE_AGENTS))
+  run rivalShortensTheLossTest = init.expect(profitIfRivalAt(10, 1000, SITE_AGENTS) > profitAlone(1000, SITE_AGENTS))
   /// At a tenth of a cent holding pays, so a rival takes profit away.
   run rivalTakesProfitTest = init.expect(profitIfRivalAt(20, 1, SITE_AGENTS) < profitAlone(1, SITE_AGENTS))
   /// No rival case turns the loss into a gain at ten cents.

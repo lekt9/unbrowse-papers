@@ -74,7 +74,7 @@
 
       <rect class="box" x="762" y="96" width="150" height="48" rx="9"/>
       <text x="837" y="118" text-anchor="middle">split the fee</text>
-      <text x="837" y="133" text-anchor="middle" class="sm">49.5% to stakers, pro rata</text>
+      <text x="837" y="133" text-anchor="middle" class="sm">65% to stakers, pro rata</text>
 
       <rect class="box" x="950" y="96" width="132" height="48" rx="9"/>
       <text x="1016" y="118" text-anchor="middle">payout</text>
@@ -98,15 +98,15 @@
     </svg>
     <table style="margin-top:18px">
       <tr><th>rule</th><th>recipient</th><th class="n">share of the fee</th><th class="n">on a one-cent line</th></tr>
-      <tr><td><code>R4.1</code> &rarr; <code>coin.split</code></td><td>staked, checked holders, pro rata to stake</td><td class="n good">49.5%</td><td class="n">4,950</td></tr>
+      <tr><td><code>R4.1</code> &rarr; <code>coin.split</code></td><td>the route's staked holders, pro rata to stake</td><td class="n good">65%</td><td class="n">6,500</td></tr>
       <tr><td><code>R4.1</code></td><td>the website's escrow</td><td class="n">30%</td><td class="n">3,000</td></tr>
-      <tr><td><code>R4.1</code> + <code>coin.split</code></td><td>platform: its own 5%, plus 10% of the contributor's part</td><td class="n">10.5%</td><td class="n">1,050</td></tr>
-      <tr><td><code>R4.1</code></td><td>the node that served the passed line</td><td class="n">5%</td><td class="n">500</td></tr>
       <tr><td><code>R4.1</code></td><td>burn, which takes the rounding remainder</td><td class="n">5%</td><td class="n">500</td></tr>
-      <tr><td>none</td><td>listing, or being the credited contributor</td><td class="n">0%</td><td class="n">0</td></tr>
       <tr><td></td><td><strong>total</strong></td><td class="n"><strong>100%</strong></td><td class="n"><strong>10,000</strong></td></tr>
+      <tr><td>none</td><td>the node that served the passed line</td><td class="n">0%</td><td class="n">0</td></tr>
+      <tr><td>none</td><td>the platform</td><td class="n">0%</td><td class="n">0</td></tr>
+      <tr><td>none</td><td>listing, or being the credited contributor</td><td class="n">0%</td><td class="n">0</td></tr>
     </table>
-    <p class="sub" style="margin:12px 0 0">The contributor's part is 55% (5,500); <code>coin.split</code> gives the platform 10% of it and pays the other <strong>4,950</strong> to the staked pool, divided by stake, not by supply. Holding a coin without staking earns nothing, and a lister that stakes nothing earns nothing for listing.</p>
+    <p class="sub" style="margin:12px 0 0">The route's part is 65% (6,500) and <code>coin.split</code> pays all of it to the staked pool, divided by stake, not by supply. Holding a coin without staking earns nothing, a lister that stakes nothing earns nothing for listing, serving earns nothing of its own, and the platform takes nothing from use.</p>
     <p class="sub" style="margin:8px 0 0">The loop closes. Two things break it, both by design: a route that stops passing earns nothing, and an agent that has paid runs its copy free.</p>
   </div>
 
@@ -149,7 +149,7 @@
       <div class="bars">
         <div class="bar"><span>51% costs</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="num">$104.08</span></div>
         <div class="bar"><span>sells back for</span><span class="track"><span class="fill" style="width:99%"></span></span><span class="num">$103.04</span></div>
-        <div class="bar"><span>income, 3 payers</span><span class="track"><span class="fill r" style="width:1%"></span></span><span class="num">$0.0099</span></div>
+        <div class="bar"><span>income, 3 payers</span><span class="track"><span class="fill r" style="width:1%"></span></span><span class="num">$0.013</span></div>
         <div class="bar"><span>gain, 1,000 admissions</span><span class="track"><span class="fill g" style="width:11%"></span></span><span class="num">+$11.80</span></div>
         <div class="bar"><span>gain, no adoption</span><span class="track"><span class="fill r" style="width:6%"></span></span><span class="num">−$5.70</span></div>
       </div>
@@ -173,10 +173,10 @@
     <strong>Price competition, and who enforces the opacity</strong>
     <table>
       <tr><th>Situation</th><th class="n">1,000 calls earn</th><th class="n">coin worth</th><th>outcome</th></tr>
-      <tr><td>No competition, fee at a cent</td><td class="n">$10</td><td class="n">$594</td><td>baseline</td></tr>
-      <tr><td>Listers undercut to the floor</td><td class="n">$0.001</td><td class="n">$0.0594</td><td class="bad">collapses 10,000×</td></tr>
-      <tr><td>Pick ignores price, bounded by browsing</td><td class="n">$126</td><td class="n">$7,484</td><td class="good">12.6× better</td></tr>
-      <tr><td>A client shows the price</td><td class="n">$0.001</td><td class="n">$0.0594</td><td class="bad">users leave in 45 epochs</td></tr>
+      <tr><td>No competition, fee at a cent</td><td class="n">$10</td><td class="n">$780</td><td>baseline</td></tr>
+      <tr><td>Listers undercut to the floor</td><td class="n">$0.001</td><td class="n">$0.078</td><td class="bad">collapses 10,000×</td></tr>
+      <tr><td>Pick ignores price, bounded by browsing</td><td class="n">$126</td><td class="n">$9,828</td><td class="good">12.6× better</td></tr>
+      <tr><td>A client shows the price</td><td class="n">$0.001</td><td class="n">$0.078</td><td class="bad">users leave in 45 epochs</td></tr>
     </table>
     <p class="sub" style="margin:10px 0 0">The fee holds only while the price stays invisible at pick time — and a client is open source. The licence survives because undercutting it is arbitraged, not passed on.</p>
   </div>
