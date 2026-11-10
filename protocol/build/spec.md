@@ -626,7 +626,7 @@ How a bounty matches an entry is open (`open.coin-bounty-site`).
 
 **coin.bounty-confirm** *(contract)* A bounty releases in two ways. Its poster may confirm a buy once the poster's own paid call on the entry has passed and been claimed as a counting line (R4.33), and the release then buys as `coin.bounty-launch` says. And every counting line on the site after posting releases its share by use (`coin.bounty-by-use`), so the poster takes back only what nobody used.
 
-**coin.bounty-by-use** *(contract)* Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most a capped share of the USDC it paid (`route_coin.bounty_use_cap`: not set, open under `open.use-match-after-split`). The poster can take back the rest.
+**coin.bounty-by-use** *(contract)* Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most 5% of the USDC it paid (`decide.bounty-cap-five`): no more than the burn's share, which a faker that owns the site and the stake never gets back. The poster can take back the rest.
 
 **coin.bounty-limit** *(contract)* A bounty's poster names the most it pays per coin, fees and tax included. A release buys only as much as fills at or under that price, and what doesn't fill stays the poster's. A poster that names no limit buys at market.
 
@@ -837,7 +837,7 @@ Every parameter, its value, status, date and source. The values come from the gr
 | `domain.witness_fee` | not set | open | 2026-11-03 | spec §81, §85 item 6; graph param.domain.witness_fee | paid from the round's deposit to each witness that reveals an answer, in USDC, as every fee for work is (was 0.2% of the retired `bond.floor`, `Domains.FEE_BPS`) |
 | `domain.witnesses` | 5 | proposed | 2026-11-01 | spec §81; graph param.domain.witnesses | witnesses drawn for an HTTP domain request or a re-check (R4.15); `Domains.WITNESSES` |
 | `route_coin.bounty_lister_share` | 50% | proposed | 2026-11-05 | spec fork §101, fork §101 item 2; graph param.route_coin.bounty_lister_share | share of the coins a launching bounty buys that go to the entry's credited contributor; the rest to the poster (R6.3) |
-| `route_coin.bounty_use_cap` | not set | open | 2026-11-10 | spec graph param.route_coin.bounty_use_cap | most of a counting paid line's USDC that the line releases from a bounty by use (`coin.bounty-by-use`) |
+| `route_coin.bounty_use_cap` | 5% | constant | 2026-11-10 | spec decide.bounty-cap-five; graph param.route_coin.bounty_use_cap | most of a counting paid line's USDC that the line releases from a bounty by use (`coin.bounty-by-use`) |
 | `route_coin.curve_share` | 78% | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.curve_share | share of supply sold on the curve; the rest is held back to seed the UNB pool at graduation (R6.4) |
 | `route_coin.snipe_start` | 50% | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.snipe_start | snipe tax on a buy at the moment of launch, sent to the burn (R6.6) |
 | `route_coin.snipe_window` | 5 minutes | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.snipe_window | after launch, buys pay a snipe tax that falls to zero over this window (R6.6) |
@@ -923,7 +923,6 @@ Every parameter, its value, status, date and source. The values come from the gr
 | `domain.deposit` | an HTTP domain request's anti-spam deposit, in USDC, since anyone may request and may hold no stake: returned less the fees when bound, burned less them when the request fails (was 2% of the retired `bond.floor`, `Domains.DEPOSIT_BPS`) | spec §81, §85 item 6; graph param.domain.deposit |
 | `domain.minority_loss` | share of its answer deposit a witness loses, burned, when it names a wallet other than the settled answer that domain.majority reveals agree on; deters answering the requested wallet without fetching, bounded so a site that serves different files to different witnesses can only make an honest witness lose this much | spec §87; graph param.domain.minority_loss |
 | `domain.witness_fee` | paid from the round's deposit to each witness that reveals an answer, in USDC, as every fee for work is (was 0.2% of the retired `bond.floor`, `Domains.FEE_BPS`) | spec §81, §85 item 6; graph param.domain.witness_fee |
-| `route_coin.bounty_use_cap` | most of a counting paid line's USDC that the line releases from a bounty by use (`coin.bounty-by-use`) | spec graph param.route_coin.bounty_use_cap |
 | `ranking.evidence_cap` | cap on an entry's weighted uses in its pass rate (the simulation used 10) | spec A8; graph param.ranking.evidence_cap |
 | `rating.canary_penalty` | how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate | spec §47.1; graph param.rating.canary_penalty |
 | `rating.decay` | δ: decay of a report's weight per epoch; the pilot fits it | spec A5, Annex B; graph param.rating.decay |
@@ -973,7 +972,6 @@ Each is an `open.*` node, with who must answer it.
 | `open.steefpls-review` | steefpls | Does steefpls accept route coins' change to the constitution (R10.1)? |
 | `open.team-line-bounties` | Lewis | Does Unbrowse post bounties from its team line? |
 | `open.treasury-staker` | Lewis | How is Unbrowse's holding of the coins its bounties bought disclosed (R11.13)? |
-| `open.use-match-after-split` | Lewis | Should a line's bounty release by use stay capped at the old value of `route_coin.bounty_use_cap` now that the platform takes no part of a line? The parameter is open. |
 | `open.use-to-own` | Lewis | Should a node buy and stake a coin on its own after a route works for its agent, beyond what a fetch buys? |
 | `open.witness-backing` | Lewis | Who may enlist as an HTTP domain witness, and what backs and weighs its pledge (R4.15)? |
 
@@ -1021,7 +1019,7 @@ These parameters are live in the graph, but every rule that named them is supers
 
 ## Annex D. Decisions behind the chosen rules
 
-*Informative.* The chosen rules cite these decision nodes: `decide.route-coins`, `decide.route-coins-only`, `decide.route-coins-direction`, `decide.build-on-arc-native`, `decide.fetch-buys`, `decide.users-stake-no-weight`, `decide.one-part-to-stake`, `decide.split-by-stake`, `decide.rank-cap-no-clock`, `decide.rank-collateral`, `decide.capital-copy-accepted`, `decide.quint-round-2`, `decide.quint-round-3`, `decide.quint-fixes-10nov`, `decide.bounty-confirm`, `decide.miss-pledges`, `decide.coins-keep-91`, `decide.coins-never-expire`, `decide.early-cheaper`, `decide.stake-earns`, `decide.no-bond`, `decide.no-fraud`, `decide.no-execute`, `decide.execute-to-site`, `decide.no-repairs`, `decide.no-server-bond`, `decide.no-credential-leak`, `decide.seeding-natural`, `decide.delist-not-a-power`.
+*Informative.* The chosen rules cite these decision nodes: `decide.route-coins`, `decide.route-coins-only`, `decide.route-coins-direction`, `decide.build-on-arc-native`, `decide.fetch-buys`, `decide.users-stake-no-weight`, `decide.one-part-to-stake`, `decide.split-by-stake`, `decide.rank-cap-no-clock`, `decide.rank-collateral`, `decide.capital-copy-accepted`, `decide.quint-round-2`, `decide.quint-round-3`, `decide.quint-fixes-10nov`, `decide.bounty-cap-five`, `decide.bounty-confirm`, `decide.miss-pledges`, `decide.coins-keep-91`, `decide.coins-never-expire`, `decide.early-cheaper`, `decide.stake-earns`, `decide.no-bond`, `decide.no-fraud`, `decide.no-execute`, `decide.execute-to-site`, `decide.no-repairs`, `decide.no-server-bond`, `decide.no-credential-leak`, `decide.seeding-natural`, `decide.delist-not-a-power`.
 
 ## Annex E. Rules whose node lacks a field
 

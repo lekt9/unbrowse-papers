@@ -101,19 +101,19 @@ Three costs follow from ranking by locked capital, and we state them plainly.
 
 **Rank can be bought by locking capital.** With no identity weight, `Q` is what is staked, by whoever stakes it, once one of its wallets has fetched the entry. In the model a holder staking ten times a lister's stake on a rival route outranked it about six to one. When that route broke, the callers it drew lost nothing, since failed calls are free, the holder earned nothing, and it sold its stake for slightly less than it paid. Rank is all the capital buys.
 
-**A far larger copy of a working route can out-earn backing the original.** A copy starts a curve from the bottom, while buying much of the original climbs its curve. In the model, against a lister with 300 staked, backing the original paid more up to about three times that stake, and far above it copying won, leaving the first lister about an eighth of its income (Appendix A). Callers are served either way. Lewis accepted it as competition (`decide.capital-copy-accepted`), because a copy and a fix are the same act: a new body with its own coin. A rule against one would be a rule against the other.
+**A far larger copy of a working route can out-earn backing the original.** A copy starts a curve from the bottom, while buying much of the original climbs its curve. In the model, against a lister with 300 staked, backing the original paid more up to about three times that stake. At ten times, copying already earned more over 48 days, and far above it copying left the first lister about an eighth of its income (Appendix A). Callers are served either way. Lewis accepted it as competition (`decide.capital-copy-accepted`), because a copy and a fix are the same act: a new body with its own coin. A rule against one would be a rule against the other.
 
 **A silent holder keeps a broken route ranked.** A holder that neither calls nor sells keeps its stake counting, and its share of the market cap stays. Only the users' share drains as their calls fail. Holders paid nothing on a dead route have reason to sell, and nothing forces them to.
 
 ## 12. What stays open
 
-Whether to keep the latest-call rule (`open.latest-call-rule`); how exit delay scales rank (`open.exit-delay-scale`); the rank window's length (`open.rank-window`); the curve's depth, which sets how cheap early rank is (`open.curve-depth`); whether graduation stays (`open.graduation`); what the default entry and its switch test are for, now that rank picks (`open.coin-switch-test`); what catches a bad signed-in route that nobody else can rerun (`open.signed-in-route`); whether a payer that marks a fetch failed and keeps the body is bounded enough (`open.fail-keep-body`); whether a proof should end a listing (`open.coin-fraud`); the cap on what a paid line releases from a bounty, set against the earlier fee split (`open.use-match-after-split`); and whether the constitution's ban on stake in picks gives way to route coins (`open.steefpls-review`). A scoped endorsement, where stake names a route version after the endorser's own use, is being tested as a candidate and is not part of the design (`decide.scoped-endorsement-trial`).
+Whether to keep the latest-call rule (`open.latest-call-rule`); how exit delay scales rank (`open.exit-delay-scale`); the rank window's length (`open.rank-window`); the curve's depth, which sets how cheap early rank is (`open.curve-depth`); whether graduation stays (`open.graduation`); what the default entry and its switch test are for, now that rank picks (`open.coin-switch-test`); what catches a bad signed-in route that nobody else can rerun (`open.signed-in-route`); whether a payer that marks a fetch failed and keeps the body is bounded enough (`open.fail-keep-body`); whether a proof should end a listing (`open.coin-fraud`); and whether the constitution's ban on stake in picks gives way to route coins (`open.steefpls-review`). A scoped endorsement, where stake names a route version after the endorser's own use, is being tested as a candidate and is not part of the design (`decide.scoped-endorsement-trial`).
 
 ---
 
 ## Appendix A. Modelled results
 
-Source: the Quint spec `coins.qnt`, module `coins_current`, core draft PR #540, README sections "The design of 10 November", "The fix overtakes the broken route" and "The pick, and buying rank on a working copy" (`quint.coins-rc`). Amounts are coarse integers, UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit, the fee split is the current one, and rank is in thousandths of a UNB unit. The pick is an action in the random runs, in proportion to rank with an exploration share, and the 20 invariants hold over 2,000 random runs of 20 steps. Read directions, not sizes.
+Source: the Quint spec `coins.qnt`, module `coins_current`, core draft PR #540, README sections "The design of 10 November", "The fix overtakes the broken route" and "The pick, and buying rank on a working copy" (`quint.coins-rc`). Amounts are coarse integers, UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit, the fee split is the current one, and rank is in thousandths of a UNB unit. The pick is an action in the random runs, in proportion to rank with an exploration share, and the 20 invariants hold over 2,000 random runs of 20 steps, two to stated bounds (a stake lowers rank, and a sale lifts it, by no more than rounding or, for a sale in the pool, the fee coins it leaves there). Read directions, not sizes.
 
 **Rank under use and failure.**
 
@@ -150,7 +150,7 @@ The count moves with how much the stayers hold against the size of a fetch.
 | 1,000 | 3,537 | 4,539 | 1,083 | 2,591 | 95 |
 | 10,000 | 7,998 | 4,422 | 315 | 6,619 | 141 |
 
-With ten times the lister's stake, over 48 days, copying earned 18,087 against 15,914 for backing.
+At ten times the lister's stake copying already earns more: over 48 days, 18,087 against 15,914 for backing.
 
 **What the model leaves out.** The scenarios above read the pick as its expected value; capacity, deposits, vouchers and Merkle proofs are left out, and every failed line is free.
 

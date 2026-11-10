@@ -10,7 +10,7 @@ How a bounty matches an entry is open (`open.coin-bounty-site`).
 
 **coin.bounty-confirm** *(contract)* A bounty releases in two ways. Its poster may confirm a buy once the poster's own paid call on the entry has passed and been claimed as a counting line (R4.33), and the release then buys as `coin.bounty-launch` says. And every counting line on the site after posting releases its share by use (`coin.bounty-by-use`), so the poster takes back only what nobody used.
 
-**coin.bounty-by-use** *(contract)* Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most a capped share of the USDC it paid (`route_coin.bounty_use_cap`: {{route_coin.bounty_use_cap}}, open under `open.use-match-after-split`). The poster can take back the rest.
+**coin.bounty-by-use** *(contract)* Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most {{route_coin.bounty_use_cap}} of the USDC it paid (`decide.bounty-cap-five`): no more than the burn's share, which a faker that owns the site and the stake never gets back. The poster can take back the rest.
 
 **coin.bounty-limit** *(contract)* A bounty's poster names the most it pays per coin, fees and tax included. A release buys only as much as fills at or under that price, and what doesn't fill stays the poster's. A poster that names no limit buys at market.
 

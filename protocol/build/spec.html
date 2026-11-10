@@ -347,7 +347,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>coin.bounty-launch</strong> <em>(contract)</em> Anyone may post a bounty for a site or intent, in UNB, held by the bounty contract. When an entry is listed for it, the bounty releases on its poster's confirmation, after the poster's own paid call on that entry passes (<code>coin.bounty-confirm</code>). The release launches the coin with the bounty as its first buy, or buys on the curve if the coin already trades, within the poster's limit (<code>coin.bounty-limit</code>). Of the coins bought, 50% go to the entry's credited contributor (R2.18) and the rest to the poster, both staked and both checked from the approving call. A bounty that approves no entry by its deadline goes back to the poster.</p>
 <p>How a bounty matches an entry is open (<code>open.coin-bounty-site</code>).</p>
 <p><strong>coin.bounty-confirm</strong> <em>(contract)</em> A bounty releases in two ways. Its poster may confirm a buy once the poster's own paid call on the entry has passed and been claimed as a counting line (R4.33), and the release then buys as <code>coin.bounty-launch</code> says. And every counting line on the site after posting releases its share by use (<code>coin.bounty-by-use</code>), so the poster takes back only what nobody used.</p>
-<p><strong>coin.bounty-by-use</strong> <em>(contract)</em> Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most a capped share of the USDC it paid (<code>route_coin.bounty_use_cap</code>: not set, open under <code>open.use-match-after-split</code>). The poster can take back the rest.</p>
+<p><strong>coin.bounty-by-use</strong> <em>(contract)</em> Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most 5% of the USDC it paid (<code>decide.bounty-cap-five</code>): no more than the burn's share, which a faker that owns the site and the stake never gets back. The poster can take back the rest.</p>
 <p><strong>coin.bounty-limit</strong> <em>(contract)</em> A bounty's poster names the most it pays per coin, fees and tax included. A release buys only as much as fills at or under that price, and what doesn't fill stays the poster's. A poster that names no limit buys at market.</p>
 <p><strong>coin.bounty-no-slicing</strong> <em>(contract)</em> A bounty that finds its coin already trading buys at market at once, up to its limit; its buy isn't split into slices over the time-weighted price window.</p>
 <h3 id="82-the-founders-bounties">8.2 The founder's bounties</h3>
@@ -834,10 +834,10 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>route_coin.bounty_use_cap</code></td>
-<td>not set</td>
-<td>open</td>
+<td>5%</td>
+<td>constant</td>
 <td>2026-11-10</td>
-<td>spec graph param.route_coin.bounty_use_cap</td>
+<td>spec decide.bounty-cap-five; graph param.route_coin.bounty_use_cap</td>
 <td>most of a counting paid line's USDC that the line releases from a bounty by use (<code>coin.bounty-by-use</code>)</td>
 </tr>
 <tr>
@@ -1442,11 +1442,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>spec §81, §85 item 6; graph param.domain.witness_fee</td>
 </tr>
 <tr>
-<td><code>route_coin.bounty_use_cap</code></td>
-<td>most of a counting paid line's USDC that the line releases from a bounty by use (<code>coin.bounty-by-use</code>)</td>
-<td>spec graph param.route_coin.bounty_use_cap</td>
-</tr>
-<tr>
 <td><code>ranking.evidence_cap</code></td>
 <td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 <td>spec A8; graph param.ranking.evidence_cap</td>
@@ -1670,11 +1665,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>How is Unbrowse's holding of the coins its bounties bought disclosed (R11.13)?</td>
 </tr>
 <tr>
-<td><code>open.use-match-after-split</code></td>
-<td>Lewis</td>
-<td>Should a line's bounty release by use stay capped at the old value of <code>route_coin.bounty_use_cap</code> now that the platform takes no part of a line? The parameter is open.</td>
-</tr>
-<tr>
 <td><code>open.use-to-own</code></td>
 <td>Lewis</td>
 <td>Should a node buy and stake a coin on its own after a route works for its agent, beyond what a fetch buys?</td>
@@ -1785,7 +1775,7 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <h2 id="annex-d-decisions-behind-the-chosen-rules">Annex D. Decisions behind the chosen rules</h2>
-<p><em>Informative.</em> The chosen rules cite these decision nodes: <code>decide.route-coins</code>, <code>decide.route-coins-only</code>, <code>decide.route-coins-direction</code>, <code>decide.build-on-arc-native</code>, <code>decide.fetch-buys</code>, <code>decide.users-stake-no-weight</code>, <code>decide.one-part-to-stake</code>, <code>decide.split-by-stake</code>, <code>decide.rank-cap-no-clock</code>, <code>decide.rank-collateral</code>, <code>decide.capital-copy-accepted</code>, <code>decide.quint-round-2</code>, <code>decide.quint-round-3</code>, <code>decide.quint-fixes-10nov</code>, <code>decide.bounty-confirm</code>, <code>decide.miss-pledges</code>, <code>decide.coins-keep-91</code>, <code>decide.coins-never-expire</code>, <code>decide.early-cheaper</code>, <code>decide.stake-earns</code>, <code>decide.no-bond</code>, <code>decide.no-fraud</code>, <code>decide.no-execute</code>, <code>decide.execute-to-site</code>, <code>decide.no-repairs</code>, <code>decide.no-server-bond</code>, <code>decide.no-credential-leak</code>, <code>decide.seeding-natural</code>, <code>decide.delist-not-a-power</code>.</p>
+<p><em>Informative.</em> The chosen rules cite these decision nodes: <code>decide.route-coins</code>, <code>decide.route-coins-only</code>, <code>decide.route-coins-direction</code>, <code>decide.build-on-arc-native</code>, <code>decide.fetch-buys</code>, <code>decide.users-stake-no-weight</code>, <code>decide.one-part-to-stake</code>, <code>decide.split-by-stake</code>, <code>decide.rank-cap-no-clock</code>, <code>decide.rank-collateral</code>, <code>decide.capital-copy-accepted</code>, <code>decide.quint-round-2</code>, <code>decide.quint-round-3</code>, <code>decide.quint-fixes-10nov</code>, <code>decide.bounty-cap-five</code>, <code>decide.bounty-confirm</code>, <code>decide.miss-pledges</code>, <code>decide.coins-keep-91</code>, <code>decide.coins-never-expire</code>, <code>decide.early-cheaper</code>, <code>decide.stake-earns</code>, <code>decide.no-bond</code>, <code>decide.no-fraud</code>, <code>decide.no-execute</code>, <code>decide.execute-to-site</code>, <code>decide.no-repairs</code>, <code>decide.no-server-bond</code>, <code>decide.no-credential-leak</code>, <code>decide.seeding-natural</code>, <code>decide.delist-not-a-power</code>.</p>
 <h2 id="annex-e-rules-whose-node-lacks-a-field">Annex E. Rules whose node lacks a field</h2>
 <p><em>Informative.</em> Client and both-rules whose graph node has no <code>why_follow</code>, so this spec cannot say why a peer follows them: R1.4, R1.6, R1.13, R1.15, R1.18, R1.19, R1.20, R1.22, R1.23, R1.24, R1.25, R1.29, R1.30, R1.31, R1.33, R1.35, R1.36, R1.37, R2.2, R2.5, R2.7, R2.8, R2.9, R2.10, R2.11, R2.12, R2.13, R2.14a, R2.15, R2.16, R2.19, R2.20, R2.21, R2.22, R2.24, R2.25, R2.26, R2.27, R2.28, R2.29, R3.1, R3.2, R3.3, R3.4, R3.6, R3.7, R3.9, R3.10, R3.11, R3.12, R3.17, R3.18, R3.19, R3.21, R3.22, R3.28, R3.31, R3.32, R3.33, R3.34, R3.36, R3.37, R4.15, R4.17, R4.19, R4.21, R4.26, R4.27, R4.32, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.16, R5.17, R5.18, R5.19, R5.20, R5.22, R6.12, R7.1, R7.3, R7.4, R7.5, R7.9, R7.11, R7.12, R7.13, R7.16, R7.17, R7.18, R7.19, R7.20, R7.21, R7.22, R7.23, R7.24, R7.25, R7.26, R7.27, R7.28, R7.29, R10.1, R11.10.</p>
 <p>Rules whose graph node has no <code>where</code>: R0.1, R0.2, R0.3, R0.4, R0.5, R0.6, R0.7, R1.1, R1.2, R1.3, R1.8, R1.9, R1.11, R1.12, R1.14, R1.34, R2.1, R2.3, R2.4, R2.6, R2.23, R3.16, R3.30, R4.7, R4.8, R4.16, R4.31, R6.13, R7.6, R7.15, R7.30, R7.31, R7.32, R7.33, R7.34, R8.12, R9.2, R9.4, R9.4a, R9.16, R9.28, R9.28a, R9.30, R10.12, R10.13, R10.14, R10.15, R11.1, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.11, R11.12, R11.13, R11.14.</p></main></body></html>

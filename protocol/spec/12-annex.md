@@ -47,7 +47,6 @@ Each is an `open.*` node, with who must answer it.
 | `open.steefpls-review` | steefpls | Does steefpls accept route coins' change to the constitution (R10.1)? |
 | `open.team-line-bounties` | Lewis | Does Unbrowse post bounties from its team line? |
 | `open.treasury-staker` | Lewis | How is Unbrowse's holding of the coins its bounties bought disclosed (R11.13)? |
-| `open.use-match-after-split` | Lewis | Should a line's bounty release by use stay capped at the old value of `route_coin.bounty_use_cap` now that the platform takes no part of a line? The parameter is {{route_coin.bounty_use_cap:status}}. |
 | `open.use-to-own` | Lewis | Should a node buy and stake a coin on its own after a route works for its agent, beyond what a fetch buys? |
 | `open.witness-backing` | Lewis | Who may enlist as an HTTP domain witness, and what backs and weighs its pledge (R4.15)? |
 
@@ -77,7 +76,7 @@ These parameters are live in the graph, but every rule that named them is supers
 
 ## Annex D. Decisions behind the chosen rules
 
-*Informative.* The chosen rules cite these decision nodes: `decide.route-coins`, `decide.route-coins-only`, `decide.route-coins-direction`, `decide.build-on-arc-native`, `decide.fetch-buys`, `decide.users-stake-no-weight`, `decide.one-part-to-stake`, `decide.split-by-stake`, `decide.rank-cap-no-clock`, `decide.rank-collateral`, `decide.capital-copy-accepted`, `decide.quint-round-2`, `decide.quint-round-3`, `decide.quint-fixes-10nov`, `decide.bounty-confirm`, `decide.miss-pledges`, `decide.coins-keep-91`, `decide.coins-never-expire`, `decide.early-cheaper`, `decide.stake-earns`, `decide.no-bond`, `decide.no-fraud`, `decide.no-execute`, `decide.execute-to-site`, `decide.no-repairs`, `decide.no-server-bond`, `decide.no-credential-leak`, `decide.seeding-natural`, `decide.delist-not-a-power`.
+*Informative.* The chosen rules cite these decision nodes: `decide.route-coins`, `decide.route-coins-only`, `decide.route-coins-direction`, `decide.build-on-arc-native`, `decide.fetch-buys`, `decide.users-stake-no-weight`, `decide.one-part-to-stake`, `decide.split-by-stake`, `decide.rank-cap-no-clock`, `decide.rank-collateral`, `decide.capital-copy-accepted`, `decide.quint-round-2`, `decide.quint-round-3`, `decide.quint-fixes-10nov`, `decide.bounty-cap-five`, `decide.bounty-confirm`, `decide.miss-pledges`, `decide.coins-keep-91`, `decide.coins-never-expire`, `decide.early-cheaper`, `decide.stake-earns`, `decide.no-bond`, `decide.no-fraud`, `decide.no-execute`, `decide.execute-to-site`, `decide.no-repairs`, `decide.no-server-bond`, `decide.no-credential-leak`, `decide.seeding-natural`, `decide.delist-not-a-power`.
 
 ## Annex E. Rules whose node lacks a field
 

@@ -36,7 +36,7 @@ A passed detail line of price `p` splits in the contract (`R4.1`):
 | {{fees.server}} | the node that served it |
 | {{fees.platform}} | the platform |
 
-The parts add up to the price exactly; rounding goes to the burn (`R4.2`, `lean.Unb.split_conserves`). The split is fixed in immutable contracts (`R4.4`).
+The parts add up to the price exactly; rounding goes to the burn (`R4.2`, `lean.Unb.split_conserves`). The split is fixed in immutable contracts (`R4.4`). The live deployment still pays the earlier split, with shares to the server and the platform, until this design is adopted and peers move to its new deployment (`deploy.new`).
 
 Under route coins the route is the one paid party besides the website and the burn (`decide.one-part-to-stake`). Lewis: "remove this. contirbutor gets those instead ... keep this clean. just only tsaked holders get it". Serving is unpaid work any holder of a body may do, and a node that serves a route it stakes in is paid through its stake. The platform takes nothing from use.
 
@@ -91,7 +91,7 @@ Earnings are USDC claims taken against each epoch's root whenever the holder cho
 
 Bounties fund routes that don't exist. They come from nodes that need a missing route, and callers on existing routes pay nothing into them (`decide.miss-pledges`). Anyone may post one for a site or intent, in UNB (`coin.bounty-launch`).
 
-A bounty is a limit order: its poster names the most it pays per coin, fees and tax included, and a release buys only what fills at or under that price (`coin.bounty-limit`). It releases two ways (`coin.bounty-confirm`). The poster may confirm a buy once its own paid call on the entry has passed. And every counted paid line on the site after posting, from any wallet, releases a share in proportion to the USDC it paid, capped at a part of that USDC (`coin.bounty-by-use`); the cap's value is open (`open.use-match-after-split`). The poster takes back what nobody used. A release launches the entry's coin with the bounty as its first buy, or buys on the curve at market at once (`coin.bounty-no-slicing`). Of the coins it buys, {{route_coin.bounty_lister_share}} go to the lister and the rest to the poster, both staked.
+A bounty is a limit order: its poster names the most it pays per coin, fees and tax included, and a release buys only what fills at or under that price (`coin.bounty-limit`). It releases two ways (`coin.bounty-confirm`). The poster may confirm a buy once its own paid call on the entry has passed. And every counted paid line on the site after posting, from any wallet, releases a share in proportion to the USDC it paid, at most {{route_coin.bounty_use_cap:pct}} of that USDC (`coin.bounty-by-use`). The cap is the burn's share because it must not exceed what a faker can never get back: a faker that owns the site and the stake loses only the burn (`decide.bounty-cap-five`). The poster takes back what nobody used. A release launches the entry's coin with the bounty as its first buy, or buys on the curve at market at once (`coin.bounty-no-slicing`). Of the coins it buys, {{route_coin.bounty_lister_share}} go to the lister and the rest to the poster, both staked.
 
 Lewis, on why a lister needs nothing upfront: "bounties will share 50% of the bounty with the dev and 50% with itself so they dont need upfront costs - only if the bounty approves it" (`coin.bounty-launch`).
 
@@ -140,16 +140,16 @@ Four mechanisms touch UNB. A fetch's buy swaps USDC into UNB and leaves it in a 
 
 - **UNB and every coin can fall.** Nothing promises a price, and a route that stops working loses calls and holders.
 - **Rank can be bought by locking capital.** With no identity weight, rank is what is staked; a holder with ten times a lister's stake outranked it about six to one in the model and earned nothing for it when its route broke (selection paper).
-- **A far larger copy can out-earn backing the original.** In the model backing a working route earned more than copying it up to about three times the lister's stake; far above it, copying earned more, and the first lister kept about an eighth of its income (`attack.capital-copy`). Lewis accepted it as competition (`decide.capital-copy-accepted`).
+- **A far larger copy can out-earn backing the original.** In the model backing a working route earned more than copying it up to about three times the lister's stake; at ten times, copying already earned more over 48 days (18,087 against 15,914), and far above it the first lister kept about an eighth of its income (`attack.capital-copy`). Lewis accepted it as competition (`decide.capital-copy-accepted`).
 - **A silent holder keeps a broken route ranked**, since only failed calls and sales take stake out.
 - **Insiders can sell ahead of a break** they know of (`attack.insider-exit`).
-- **A limit protects only a poster who sets one**, and release by use releases a small part of what lines paid.
+- **A limit protects only a poster who sets one**, and release by use releases at most {{route_coin.bounty_use_cap:pct}} of what lines paid.
 - **The evidence is a coarse model.** Earlier runs found coins covered fewer calls than other designs and coin investors losing money in most draws (`open.coins-evidence`); those runs predate the 10 November rules.
 - **Legal and audit.** Whether staking income on a traded coin is a security is for counsel (`open.counsel`). The token launched before the contract audit and legal opinion that gate the opening, which must be disclosed as a risk (`R11.8`).
 
 ## 17. Open questions
 
-Beyond those above: the cap on what a paid line releases from a bounty, set against the earlier fee split (`open.use-match-after-split`); whether claims still vest (`open.claims-vest`); whether a node posts a bounty by default when it misses a site (`open.coin-miss-bounty`); how a bounty matches an entry (`open.coin-bounty-site`); whether wash calls should pay stakers (`open.coin-wash-calls`); whether a node buys and stakes a route's coin on its own after it works (`open.use-to-own`); whether the pilot runs route coins (`open.pilot-coins`); and whether steefpls accepts the change to the constitution and the fee split (`open.steefpls-review`).
+Beyond those above: whether claims still vest (`open.claims-vest`); whether a node posts a bounty by default when it misses a site (`open.coin-miss-bounty`); how a bounty matches an entry (`open.coin-bounty-site`); whether wash calls should pay stakers (`open.coin-wash-calls`); whether a node buys and stakes a route's coin on its own after it works (`open.use-to-own`); whether the pilot runs route coins (`open.pilot-coins`); and whether steefpls accepts the change to the constitution and the fee split (`open.steefpls-review`).
 
 ---
 
