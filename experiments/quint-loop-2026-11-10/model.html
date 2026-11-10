@@ -26,8 +26,8 @@
   .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);font-family:var(--mono)}
   .bars{margin-top:6px}
   .bar{display:grid;grid-template-columns:150px 1fr 96px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
-  .track{height:9px;background:#0e131c;border-radius:5px;overflow:hidden}
-  .fill{height:100%;border-radius:5px;background:var(--blue)}
+  .track{display:block;height:10px;background:#0e131c;border-radius:5px;overflow:hidden;border:1px solid #1d2434}
+  .fill{display:block;height:100%;border-radius:4px;background:var(--blue)}
   .fill.g{background:var(--green)} .fill.r{background:var(--red)} .fill.a{background:var(--amber)}
   .num{font-family:var(--mono);text-align:right;color:var(--dim)}
   .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
@@ -91,8 +91,10 @@
       <path class="arrow" d="M724 164 L762 130"/>
       <path class="arrow" d="M912 120 L950 120"/>
 
-      <path class="arrow" d="M1016 96 Q1016 8 284 8 L284 172"/>
-      <text x="640" y="20" class="sm">payout raises rank → wins the next pick</text>
+      <path d="M1016 96 L1016 10 L176 10 L176 190 L188 190" fill="none" stroke="#5b6b8a" stroke-width="1.4"
+            stroke-dasharray="6 5"/>
+      <path d="M182 184 L192 190 L182 196" fill="none" stroke="#5b6b8a" stroke-width="1.4"/>
+      <text x="560" y="26" class="sm">payout raises rank → wins the next pick</text>
     </svg>
     <p class="sub" style="margin:10px 0 0">The loop closes. Two things break it, both by design: a route that stops passing earns nothing, and an agent that has paid runs its copy free.</p>
   </div>
