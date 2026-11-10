@@ -8,7 +8,7 @@ Unbrowse skips the browser:
 
 1. **Learn once:** The first time an agent needs something from a site, your local node walks the page once in its browser, captures the exact request that answered the goal, and saves it as a reusable **route**.
 2. **Call forever:** Every time after, your node sends that single HTTP request directly (`950 ms` average across 94 domains, `67 ms` cached) and returns clean JSON. No browser opens.
-3. **Share the map:** Your node can share routes it learned with other nodes on a peer-to-peer network and earn USDC when other agents use them.
+3. **Share the map:** Your node can share routes it learned with other nodes on a peer-to-peer network. Each route body can have its own coin, and its staked holders earn USDC when other agents fetch it.
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,7 @@ flowchart LR
 | **Use Unbrowse on your machine in 2 minutes** | [Install](start/install.md) → [Your first call](start/your-first-call.md) |
 | **See costs, gas, waits, and privacy up front** | [What you need to know](start/what-you-need-to-know.md) |
 | **Understand how the engine & network work** | [Why Unbrowse](concepts/why-unbrowse.md) → [How it works](concepts/how-it-works.md) → [Chain & nodes](concepts/chain-and-nodes.md) |
-| **See how fees, route stakes & UNB work** | [Payments and UNB](concepts/payments-and-unb.md) → [Search and ranking](concepts/search-and-ranking.md) |
+| **See how fees, route coins & UNB work** | [Payments and UNB](concepts/payments-and-unb.md) → [Search and ranking](concepts/search-and-ranking.md) |
 | **Read the code & contract architecture** | [Browser engine](architecture/the-browser-engine.md) · [The node](architecture/the-node.md) · [Settlement contracts](architecture/the-settlement-contracts.md) |
 
 ---
@@ -51,6 +51,6 @@ Runs on **macOS**, **Linux**, and **Windows**. See [Platforms](guides/platforms.
 
 ## Built vs. design
 
-Unbrowse is young. The local node, in-process browser engine, route learner, browserless replay, vault, and local settlement contracts are built and running today. The peer-to-peer content-addressed network and mainnet economics are protocol design being rolled out across releases.
+Unbrowse is young. The local node, in-process browser engine, route learner, browserless replay, vault, and local settlement contracts are built and running today. The peer-to-peer content-addressed network and the route-coin economics are protocol design being rolled out across releases; route coins ship as a new deployment of the contracts.
 
 Where that line matters, every page states what runs today and what is design. The deepest source of truth is the protocol specification (`protocol/`, parameters in `protocol/params.toml`) and the papers ([`papers/abstract.md`](../papers/abstract.md)).

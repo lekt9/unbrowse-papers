@@ -1602,7 +1602,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>open.exit-delay-scale</code></td>
 <td>Lewis</td>
-<td>How does a stake's exit delay scale what it counts for in rank (<code>rank.exit-delay</code>)?</td>
+<td>How does a stake's exit delay scale what it counts for in rank (<code>rank.exit-delay</code>)? The Quint model counts a stake at <code>delay / (delay + one day)</code> and tests delays of one hour, one day and one week.</td>
 </tr>
 <tr>
 <td><code>open.exposure-gate</code></td>
@@ -1642,7 +1642,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>open.rank-window</code></td>
 <td>Lewis</td>
-<td>How long, if at all, does the rank's market-cap term average (72 hours until answered)?</td>
+<td>How long, if at all, does the rank's market-cap term average (72 hours until answered; the Quint model runs one day, so its results hold for a one-day window)?</td>
 </tr>
 <tr>
 <td><code>open.signed-in-route</code></td>
@@ -1707,10 +1707,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>listing.credit_final</code></td>
 <td><code>Unb.credit_final_after_window</code></td>
-</tr>
-<tr>
-<td><code>fees.contributor</code></td>
-<td><code>Unb.split_conserves</code></td>
 </tr>
 <tr>
 <td><code>fees.server</code></td>

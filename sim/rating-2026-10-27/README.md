@@ -1,5 +1,7 @@
 # Honest ratings and refund policing: agent-based simulation (27 Oct 2026)
 
+*Records the design as of 27 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Compares mechanisms that make callers report honestly whether a route worked, and that police the earned refund right. Baseline is Whitepaper Draft 57 (`src/whitepaper.html` §4 step 3–5, §10 "Rating", A5, A23; spec §28, §38.4, §41). 22 mechanisms (M0–M21), 16 combinations, a sensitivity sweep, a replicator robustness test, a time-to-switch lab and a check-cost sweep. M20 and M21 fix the two gaps the first round found (bought rank, cheap demotion of signed-in routes); see "Fixing the two gaps". Proposal branch `proposal/rating-mechanisms-2026-10-27`; nothing here is decided.
 
 Literature behind M10–M19 and the EXTERNAL calibrations: `LITERATURE.md` (this folder).

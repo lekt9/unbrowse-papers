@@ -1,5 +1,7 @@
 # Contests on results (28 Oct 2026, spec §56, proposed)
 
+*Records the design as of 28 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Owner, 28 Oct 2026: "i want a reason for people to stake more than the minimum", choosing contests on results. This models them on top of staging's ranking rules (R5.16–R5.21).
 
 **Status:** modelled on assumed inputs. Nothing is measured.

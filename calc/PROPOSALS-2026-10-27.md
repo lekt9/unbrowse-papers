@@ -1,5 +1,7 @@
 # Two proposals through calc, 27 Oct 2026
 
+*Records the design as of 27 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 > **Adopted the same day (spec §47).** 55/30/5/5/5 is now the `fees.split` default in `params.toml`, and a failed line
 > under the refund right pays the serving holders 5%. The numbers below are the pre-adoption write-up against the old
 > default 60/30/5/5; the current verdicts are in `REPORT.md`.

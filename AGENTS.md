@@ -1,6 +1,6 @@
 # Agents working in this repo
 
-**The design lives in unbrowse-graph.** The private repo `unbrowse-ai/unbrowse-graph` (`~/work/unbrowse-graph`) is the source of truth for Unbrowse's design (Lewis, 8 November 2026: "keep the source of truth as the graph in a separate context so we stop getting confused"). Read its `INDEX.md` before any design work. A design change is a PR there first; this repo then carries it in the same pass and cites node ids (`pledge.release`). Never restate a node here. Where this repo and the graph disagree, the graph wins and this repo has drifted.
+**The design lives in unbrowse-graph.** The private repo `unbrowse-ai/unbrowse-graph` (`~/work/unbrowse-graph`) is the source of truth for Unbrowse's design (Lewis, 8 November 2026: "keep the source of truth as the graph in a separate context so we stop getting confused"). Read its `INDEX.md` before any design work. A design change is a PR there first; this repo then carries it in the same pass and cites node ids (`coin.fetch-pays`). Never restate a node here. Where this repo and the graph disagree, the graph wins and this repo has drifted.
 
 ## One task, one branch from `staging`
 
@@ -20,7 +20,7 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 - **Reviewed** means the owner has approved the change (in the session or on the PR), or a reviewer has approved the PR.
 - **Ping steefpls only for an important decision, and don't merge it.** Important means it sets the direction, it's hard to undo, and Lewis hasn't decided it:
   - what Unbrowse builds or sells, for whom, the launch phases and gates, and customer-facing prices;
-  - the token: supply, allocation, the fee split, the bond and the burn;
+  - the token: supply, allocation, the fee split, route coins and the burn;
   - the constitution (chapter 10), and reversing a decision already adopted.
 - **Everything else is Lewis's: merge it yourself** once it's reviewed and the checks pass. Don't request steefpls's review or @-mention him. That holds even when the change touches money:
   - carrying a decision Lewis has already made (an adopted spec section, or his word in a session) into the papers, `protocol/`, proofs, simulations, the node or the contracts;
@@ -43,7 +43,7 @@ steefpls, 29 October 2026: "If its been reviewed and doesnt need my decision, me
 
 Lewis, 31 October 2026: "we need to account for how this protocol is peer to peer with some on chain stuff to make it work ... may not be able to convince all to update if the peers are agreeing on the network design."
 
-The network is peer to peer. Only the contracts (bonds, claims, payouts, forfeits, the burn) are on chain, and everything else is a client rule that each peer runs, or doesn't. When you write or change a rule:
+The network is peer to peer. Only the contracts (deposits, claims, payouts, route coins and their stakes, site escrow, the burn) are on chain, and everything else is a client rule that each peer runs, or doesn't. When you write or change a rule:
 
 - **Put it in the contract if it moves money or must hold against a peer that cheats.** Mark it *(contract)*.
 - **Make a client rule one that each peer gains by following.** If a peer could skip the rule and do better, as a payer could by ignoring a stake split and calling the best route, the rule doesn't hold. Move it on chain or drop it.
@@ -53,11 +53,11 @@ The network is peer to peer. Only the contracts (bonds, claims, payouts, forfeit
 
 Lewis, 31 October 2026: "need to think when and how to keep things on smart contract level when it makes sense to." The contract costs gas on every write, can't be changed once deployed, and sees only what is written to it. Use it where those costs buy something:
 
-- **On chain when:** the rule moves money or stake; a peer would gain by breaking it; every peer needs the same answer (balances, bonded totals, who owns an identity); and the contract can check it from data it already holds (signatures, claimed receipt lines, roots, block hashes).
+- **On chain when:** the rule moves money or stake; a peer would gain by breaking it; every peer needs the same answer (balances, staked totals, who owns an identity); and the contract can check it from data it already holds (signatures, claimed receipt lines, roots, block hashes).
 - **Off chain when:** it is decided per call or many times a second (picks, ranking, serving); it needs data the chain doesn't hold (bodies, ratings' content, latency, what a payer fetches); it must change fast; or it takes judgment.
 - **Decide off chain, settle on chain.** Clients choose and the contract pays per claimed line, so a client that deviates can't move money. Where a rule both moves money and must follow a client choice, put the money part in the contract. Split fees on chain rather than asking clients to split calls.
-- **Prove, don't compute.** Prefer a fraud proof anyone can submit, an optimistic check, to the contract recomputing a result. Batch writes (one root or claim batch an epoch), and keep running sums rather than loops over all wallets, as `Bond.sol` does for `φ̄`.
-- **Arc's own contracts first.** Lewis, 31 October 2026: "use arc native contracts whenever possible to do our things so we dont rewrite". Use the contract Arc already runs (ERC-8004 registries, native USDC and its authorisations, Permit2, CCTP and Gateway, Multicall3From) before writing one. Deploy only what Arc lacks (spec §75.4).
+- **Prove, don't compute.** Prefer a check the contract makes from what it already holds (a signature, a Merkle proof against a posted root) to the contract recomputing a result. Batch writes (one root or claim batch an epoch), and keep running sums rather than loops over all wallets, as the coin's staking contract does for its holders' share (`coin.holders-share`, `coin.claims`).
+- **Arc's own contracts first.** Lewis, 31 October 2026: "use arc native contracts whenever possible to do our things so we dont rewrite". Use the contract Arc already runs (ERC-8004 registries, native USDC and its authorisations, Permit2, CCTP and Gateway, Multicall3From) before writing one. Deploy only what Arc lacks (`decide.build-on-arc-native`).
 
 ## Turn corrections into skills
 

@@ -1,5 +1,7 @@
 # Which hosts real pages call for data, and what binds them (29 Oct 2026, spec §62)
 
+*Measured on 29 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Owner, 29 Oct 2026: "can you measure and fill gaps", on §62's open item: what share of routes call a host on another domain, and how many of those each kind of evidence in R2.27 binds.
 
 **Status:** measured once, on 29 October 2026, from one machine in Singapore. Each page was loaded once, cookieless, so signed-in pages aren't covered.

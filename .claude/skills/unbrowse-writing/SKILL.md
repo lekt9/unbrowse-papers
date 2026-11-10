@@ -40,7 +40,7 @@ Never write that a plain browser agent is "mapping the web for free", and never 
 
 ## 3. Replicate the viral Feb 4 article blueprint
 
-*(Pre-route-coin design; see section 0 for what is current.)*
+*(Pre-route-coin design: the bond, withholding, route and verifier pools, delegation, fraud forfeits, skills and execute prices named here were dropped on 10 November 2026. Kept as the record of the correction; see section 0 for what is current.)*
 
 When writing an X article for Unbrowse, follow the structural pattern that worked on the Feb 4 viral post (*Unbrowse: 100x Faster Than Browser Automation*):
 
@@ -64,7 +64,7 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 
 ## 5. Verify code vs. spec on gas, payments, and contracts
 
-*(Pre-route-coin design; see section 0 for what is current.)*
+*(Pre-route-coin design: the bond, withholding, route and verifier pools, delegation, fraud forfeits, skills and execute prices named here were dropped on 10 November 2026. Kept as the record of the correction; see section 0 for what is current.)*
 
 - **Hot path is 100% off-chain (`$0` gas):** Running the node, learning routes, calling websites, fetching recipes with signed vouchers, and listing routes (`0 gas` off-chain leaf posted in an hourly Merkle root by the reserve poster; revealed on first claim via `showAndClaim`).
 - **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin` (`10%`).
@@ -79,14 +79,14 @@ Most readers on X have never heard of Unbrowse and have not read the whitepapers
 
 ## 7. Use visuals to explain mechanisms, and say "fraud" instead of "paying yourself"
 
-*(Pre-route-coin design; see section 0 for what is current.)*
+*(Pre-route-coin design: the bond, withholding, route and verifier pools, delegation, fraud forfeits, skills and execute prices named here were dropped on 10 November 2026. Kept as the record of the correction; see section 0 for what is current.)*
 
 - **Visuals over prose walls:** Whenever a section introduces a pipeline (how Unbrowse captures an API), a fee split (`55 / 30 / 5 / 5 / 5` + offline BitTorrent seeding), an earning breakdown, or a penalty ladder, draw a dedicated visual diagram (with proportional bars, step flows, or ladders) and keep the surrounding prose to 2–3 short sentences.
 - **Say "fraud" instead of "paying yourself":** Frame bad-faith behavior as **fraud** (`recipe fraud` for conflicting recipes/leaked keys/disguised skills, and `fake-volume fraud` for faking calls to game rank, which loses 40% on every dollar).
 
 ## 8. Explain bonding, staking, and security as one simple 4-step chain (Part 2 pattern)
 
-*(Pre-route-coin design; see section 0 for what is current.)*
+*(Pre-route-coin design: the bond, withholding, route and verifier pools, delegation, fraud forfeits, skills and execute prices named here were dropped on 10 November 2026. Kept as the record of the correction; see section 0 for what is current.)*
 
 When explaining how strangers trust a route and how UNB bonding/staking works, use the simple 4-step structure from *How strangers keep a shared map of the web honest* (`notes/x-article-2026-11-01-part-2/`):
 1. **Start at `$0` (bond fills from earnings):** No tokens to buy upfront and `$0` gas to list; your refundable UNB bond fills automatically from half of your route payouts and from UNB bounties (and UNB is used because a dollar issuer can freeze balances and nobody can print UNB).
@@ -108,10 +108,11 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 
 - **Animate where motion is the point (1–2 clips per article):** Use `cinetic` launch-video animations (`.mp4` + `.gif`) for time-based workflows or races (e.g., `01-how-it-works.{mp4,gif}` showing the terminal command -> Live walk -> `Kept as a route` capture, and `02-loop.{mp4,gif}` showing the split-screen race of 1,000 browser VMs vs. 999 direct HTTP calls). Never repeat the same video twice.
 - **Use static 2× retina `cinetic`-styled `.png` stills where scanning at a glance is the point:** Keep fee splits (`03-split.png`), bonding/verifier rules (`04-bond-and-stake.png`), and mistakes-vs-fraud ledgers (`05-penalties.png`) as crisp static `.png` frames on the `#04060E` Night stage so readers can read and bookmark them immediately without waiting for a video loop.
+- *Note:* the stills named are from the November 3 article. The bond, verifier and fraud mechanics they draw were dropped on 10 November 2026; the format rule stands.
 
 ## 12. Never drop own-UNB staking (`stakeOn`) or re-introduce repeated check timers (§§85, 89, 90)
 
-*(Pre-route-coin design; see section 0 for what is current.)*
+*(Pre-route-coin design: the bond, withholding, route and verifier pools, delegation, fraud forfeits, skills and execute prices named here were dropped on 10 November 2026. Kept as the record of the correction; see section 0 for what is current.)*
 
 - **Why I got it wrong before:**
   1. **Repeated 4-day checks vs. recipe caching (`R3.12`, `§91`):** I copied the old `route_pool.check_every = 4 epochs` rule mechanically without noticing that it contradicted recipe caching (`R3.12`): once a node fetches a route recipe, it caches it locally and calls the website at `$0` forever after, so forcing the same staker to pay for synthetic "refresh checks" every 4 days made no sense. Under Spec §91, **a user checks a route once as a side effect of using or serving it**, and **constant checking over time comes from other frequent and recent ("frecent") users** who call the route, see that it works, and end up staking on it.
@@ -122,6 +123,7 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **What I got wrong (7 Nov 2026):** in the stake-routes plan I proposed that servers bond their own UNB to 1.5 months of the fees they serve, and modelled it (V31), because the security KPI (a cheater's own bond over a month of fees) was thin. Lewis: "why do they need to bond to serve? they can just copy and serve for fun to strengthen the network".
 - **Why it was wrong:** an entry is named by its body's hash (R2.4), and the client checks every served body against that hash and drops a server that doesn't match (R7.19, R7.20). A seeder can serve a recipe but can't change it. Fraud (R6.15: two conflicting statements signed by one key, or a published body with a credential) belongs to the recipe's signer, not to whoever seeds the bytes.
 - **Rule:** before adding a bond, a gate or a check to a role, name the fraud that role can actually commit under the spec. If the content is hash-checked by the client, the role needs no bond. Anyone who has paid for a recipe may seed it (R7.18). And don't treat a KPI number (security ratio) as a goal on its own: check which attack it stands for.
+- *Note:* the fraud proofs this section names (R6.15) were dropped on 10 November 2026 (`fraud.none`), and the server's fee share is now zero (`decide.one-part-to-stake`): a server earns only through its own stake. The rule stands.
 
 ## 14. Stakers unstake; they don't "leave routes" (7 Nov 2026)
 
@@ -142,3 +144,4 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **What I got wrong:** the stake-routes plan kept §96's repair machinery: a "repair slice" of [50%] of each route's pool income set aside for "its own repairs", repair bounties (`postRepair`), break reports with a prover's share, and pools keyed on the route identity so "stake carries through a repair". I asked Lewis whether a repair bounty's fund should take the 5% burn and platform cuts. Lewis: "theres no repairing - no such thing. just another person route that doest he same thing but better".
 - **Why it was wrong:** a route that breaks or falls behind is just a route that stops passing. Nodes then miss on that site, walk the page and pledge to its bounty (§80), and someone lists a new route that does the job better. It wins on pass rate, and stakers unstake from the old one and stake on the new one. Nothing is "fixed in place", so there is no repair to fund, prove or release. With miss pledges, the repair slice also adds no coverage (V37 rerun, 200 draws: m120 92.1% without it vs 92.0% with 50%), and taking it out raises UNB.
 - **Rule:** never write "repair", "repair bounty", "repair slice", "fix the route" or "stake carries through a repair". Write that a new route replaces it, built through the site's ordinary bounty. Competing routes for one site are separate routes with separate stake.
+- *Note:* since 10 November 2026 a new route wins on rank, not pass rate, and each body has its own coin (`route.replace`, `rank.score`, `coin.per-entry`); bounties are limit orders (`coin.bounty-limit`). The rule stands.

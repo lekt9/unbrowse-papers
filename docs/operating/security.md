@@ -1,6 +1,6 @@
 # Security
 
-> **In 30 seconds:** Security in Unbrowse rests on four boundaries: **local isolation** (separate owner token vs capped agent API, credentials stored in OS Keychain and referenced only by placeholder), **signed P2P & binary updates** (Ed25519 release signatures and `ERC-8004` peer admission), **immutable on-chain settlement** (zero admin keys, 421 Lean 4 theorems), and **4-step zero-knowledge credential leak protection**.
+> **In 30 seconds:** Security in Unbrowse rests on four boundaries: **local isolation** (separate owner token vs capped agent API, credentials stored in OS Keychain and referenced only by placeholder), **signed P2P & binary updates** (Ed25519 release signatures and `ERC-8004` peer admission), **immutable on-chain settlement** (zero admin keys, Lean 4 proofs), and **credential checks that keep secrets out of every recipe**.
 
 ---
 
@@ -23,29 +23,29 @@
 
 ---
 
-## 3. On chain
+## 3. In recipes
 
-### Leaked credentials
+### Credentials never reach a recipe
 
-What if a buggy or modified node tries to publish a route recipe that accidentally includes a secret API key or session token?
+What if a buggy or modified node tries to publish a route recipe that includes a secret API key or session token? The protection is prevention, built into every node, with no penalty or takedown to wait for:
 
 ```mermaid
 flowchart LR
-  P["1. Prevent<br/>Vault strips logins to {{placeholders}}<br/>Local pinned scanner blocks listing"] --> D["2. Detect<br/>Verifiers scan every recipe<br/>they fetch on paid checks"]
-  D --> Z["3. Prove (Zero-Knowledge)<br/>ZK proof shows hash matches pattern k<br/>without revealing the secret on chain"]
-  Z --> T["4. Take Down & Rotate<br/>Entry disabled · seeders purge bytes<br/>Domain alerted · leaker's bond slashed"]
+  P["1. Placeholders<br/>Secrets are vault inputs<br/>a recipe holding a value is refused"] --> S["2. Scan before listing<br/>Pinned detector refuses<br/>unsourced credential-like values"]
+  S --> F["3. Scan after fetching<br/>Every fetcher refuses to run,<br/>keep, seed or pay for a flagged recipe"]
 ```
 
-1. **Prevent:** Everything from your vault becomes a `{{placeholder}}` filled only at call time, and your node scans the exact canonical recipe bytes against a pinned detector before signing a listing.
-2. **Detect:** Verifiers scan recipes they fetch during paid checks; finding a leak pays the **25% reporter reward**.
-3. **Prove without revealing (ZK):** Publishing a leaked key on a public blockchain would hand it to bots. Instead, the reporter submits a **zero-knowledge proof** that the recipe matching `cid` triggers pattern $k$ of pinned detector version $v$.
-4. **Take down:** The contract immediately disables the entry, seeders purge the bytes, an event alerts the domain to rotate the credential, and the leaker loses its bond (while innocent verifiers lose nothing: `leak_takes_only_leaker`).
+1. **Placeholders:** Everything from your vault becomes a `{{placeholder}}` filled only at call time, and a recipe that holds a value for a secret input is refused. Session values come from each caller's own cookie jar.
+2. **Scan before listing:** Your node reads the exact canonical bytes it would publish and refuses any value the walk saw no public source for that reads as a credential, and any token in a header, using a pinned credential detector.
+3. **Scan after fetching:** Every node scans what it is served and never runs, keeps, seeds or pays for a flagged recipe.
+
+Each check protects the node that runs it: a node that lists a credential leaks its own owner's, and one that runs a flagged recipe risks its owner's sessions.
 
 ---
 
 ## Honest limits
 
-* **No on-chain re-execution of HTTP calls:** Well-formed but inaccurate data is caught off-chain by callers' client checks and active verifiers, not by an on-chain oracle.
+* **No on-chain re-execution of HTTP calls:** Well-formed but inaccurate data is caught off-chain by callers' client checks, not by an on-chain oracle; a route that fails them loses rank as its users' stake stops counting.
 * **Chain liveness:** If Arc halts, new voucher settlements pause while already-cached routes continue working directly against websites.
 * **Chrome App-Bound Encryption:** On the newest Windows/macOS Chrome builds where app-bound encryption blocks profile cookie copy, the app tells you plainly and lets you sign in once inside Unbrowse's browser instead.
 

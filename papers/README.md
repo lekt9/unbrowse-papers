@@ -11,7 +11,7 @@ Owner, 28 Oct 2026: keep the papers focused and concise, move unnecessary detail
 | `economy.md` (companion): *Paying for the Map: The UNB Economy* | The money: USDC fees and their split, route coins and their curve, how a fetch pays stake then buys, staking and checks, bounties as limit orders, supply, allocation, value flow, risks. No bond. | Morpheus's compute paper (one subsystem) | body ≤ 3.5k words + appendices |
 | `selection.md` (companion): *Keeping the Map True: Rank, Checks and Serving* | Keeping the map true: checks, counted stake, the rank `√(Q·M)` and the pick, breaks and fixes, serving, liveness, credentials, attacks and the costs the design accepts. | Same | body ≤ 3.5k words + appendices |
 | `../protocol/` | Every rule and number, normative. The papers fill their numbers from it. | Morpheus's yellow paper, Ethereum's specs | – |
-| `../arxiv/` | The academic paper, trimmed to the same structure (29 Oct 2026). | – | about 20 pages |
+| `../arxiv/` | The academic paper, trimmed to the same structure on 29 Oct 2026. Still on the design before route coins; to be rewritten from these papers before upload (`arxiv/SUBMISSION.md`). | – | 26 pages |
 
 Retired and frozen in `archive/`:
 - whitepaper Draft 63 (78,500 words, 136 pages);

@@ -1,5 +1,7 @@
 # Comparables: real networks behind the economy model's inputs
 
+> **Status (11 November 2026).** These comparables calibrate the economy model of the design before route coins (parameters in `calc/protocol-before-route-coins.toml`). The current design is in `protocol/spec/`; its evidence is the Quint spec in unbrowse-core (`unbrowse-settlement/spec/coins/`). The sourced figures describe other networks, not the design, and stay usable as inputs to a model of route coins.
+
 The economy model (`economy.py`, questions V1 to V10) had assumed its behaviour inputs. This page sources each one from networks that already run a similar mechanism, and gives the value `calc/params.toml` `[economy]` uses with its range. It was researched on 4 November 2026. (P) marks a primary source or first-party report, (S) a secondary one. Where nothing could be found, the page says so and the input stays UNMEASURED.
 
 These numbers calibrate model inputs only. No protocol number changes because of them.

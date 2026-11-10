@@ -1,5 +1,7 @@
 # X article, 1 November 2026, part 2: How strangers keep a shared map of the web honest
 
+*Records the design as of 1 November 2026, before route coins (10 November 2026). The current design is `protocol/spec/`. A draft; this repo records no posting.*
+
 Part 2 of two. Part 1 (`../x-article-2026-11-01/`) tells the developer story and never names the token. This part explains UNB through one job: it is the stake behind route verification. The owner, 1 Nov 2026: "focus on token has a verifiability mechanism NOT investment".
 
 - **`article.md`**: the article, in X-safe markdown.

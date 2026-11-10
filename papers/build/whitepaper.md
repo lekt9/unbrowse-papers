@@ -155,7 +155,7 @@ Measured on Unbrowse's earlier hosted route index and benchmark harness. No meas
 
 ## Appendix B. The route-coin model
 
-Source: the Quint spec `coins.qnt`, module `coins_current`, in core draft PR #540, and its README's section "The design of 10 November" (`quint.coins-rc`). Amounts are small integers: one coin unit is 1,000 coins and one UNB unit is 10,000 UNB. UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit and moves with each fetch's buy, and one model fetch is about a fifth of the lister's launch buy. Rank is in thousandths of a UNB unit. The fee split is the current one, 65% to the route, 30% to the site and 5% to the burn. The pick is an action in the random runs, in proportion to rank with an exploration share. The 20 invariants hold over 2,000 random runs of 20 steps, two of them to stated bounds: a stake lowers rank by no more than rounding, and a sale lifts it by no more than rounding on the curve or the fee coins it leaves in the pool. That is simulation, not proof.
+Source: the Quint spec `coins.qnt`, module `coins_current`, in core draft PR #540, and its README's section "The design of 10 November" (`quint.coins-rc`). In the model the exploration share goes to entries with no rank yet, and a stake counts at `delay / (delay + one day)` over a one-day rank window; the protocol leaves both scales open. Amounts are small integers: one coin unit is 1,000 coins and one UNB unit is 10,000 UNB. UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit and moves with each fetch's buy, and one model fetch is about a fifth of the lister's launch buy. Rank is in thousandths of a UNB unit. The fee split is the current one, 65% to the route, 30% to the site and 5% to the burn. The pick is an action in the random runs, in proportion to rank with an exploration share. The 20 invariants hold over 2,000 random runs of 20 steps, two of them to stated bounds: a stake lowers rank by no more than rounding, and a sale lifts it by no more than rounding on the curve or the fee coins it leaves in the pool. That is simulation, not proof.
 
 **The fix overtakes the broken route.** The broken route b1 is backed by its lister's 300 and four users. Their calls fail and nobody sells. A fix launches with 30 and the four users fetch it in turn.
 
@@ -197,7 +197,7 @@ The Lean theorems in `formal/` that the current rules rely on. They were written
 
 | Theorem | Statement |
 |---|---|
-| `UnbEconomy.split_conserves` (`lean.Unb.split_conserves`) | The shares of a detail fee add up to the price exactly |
+| `UnbEconomy.split_conserves` (`lean.Unb.split_conserves`) | The shares of a detail fee add up to the price exactly. Proved for the earlier shares of 55, 30, 5, 5 and 5; the current split is built the same way and has no proof of its own |
 | `UnbVerify.self_paid_never_counts` (`lean.UnbVerify.self_paid_never_counts`) | A line an identity pays its own entry is never a check or a serve |
 | `UnbVerify.serving_counts_as_check` (`lean.UnbVerify.serving_counts_as_check`) | Serving another's paid line counts as a check |
 | `UnbVerify.unchecked_earns_nothing` (`lean.UnbVerify.unchecked_earns_nothing`) | A wallet that never checked earns nothing |

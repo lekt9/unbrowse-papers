@@ -1,5 +1,7 @@
 # X article, 1 November 2026, part 1: We open-sourced the entire internet's APIs for agents
 
+*Records the design as of 1 November 2026, before route coins (10 November 2026). The current design is `protocol/spec/`. A draft; this repo records no posting.*
+
 Part 1 of two (owner, 1 Nov 2026: split the article into one without the token and one with it). This part carries the developer story and never names the token. Part 2, `../x-article-2026-11-01-part-2/`, explains UNB as the stake behind route verification, never as an investment. Post part 1 first and link part 2 in a reply under it.
 
 - **`article.md`**: the article, in X-safe markdown (headings, bold, italic, links, lists, quotes, images; no tables, code blocks or dividers).

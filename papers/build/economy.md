@@ -36,7 +36,7 @@ A passed detail line of price `p` splits in the contract (`R4.1`):
 | 0% | the node that served it |
 | 0% | the platform |
 
-The parts add up to the price exactly; rounding goes to the burn (`R4.2`, `lean.Unb.split_conserves`). The split is fixed in immutable contracts (`R4.4`). The live deployment still pays the earlier split, with shares to the server and the platform, until this design is adopted and peers move to its new deployment (`deploy.new`).
+The parts add up to the price exactly; rounding goes to the burn (`R4.2`). The split is fixed in immutable contracts (`R4.4`). The live deployment still pays the earlier split, with shares to the server and the platform, until this design is adopted and peers move to its new deployment (`deploy.new`).
 
 Under route coins the route is the one paid party besides the website and the burn (`decide.one-part-to-stake`). Lewis: "remove this. contirbutor gets those instead ... keep this clean. just only tsaked holders get it". Serving is unpaid work any holder of a body may do, and a node that serves a route it stakes in is paid through its stake. The platform takes nothing from use.
 
@@ -186,4 +186,4 @@ Source: the Quint spec `coins.qnt`, module `coins_current`, core draft PR #540, 
 
 ## Appendix C. Proofs
 
-`UnbEconomy.split_conserves`: a fee's shares add to its price exactly (`lean.Unb.split_conserves`). `UnbLaunch.free_failure_costs_nothing` and `UnbLaunch.free_failures_bounded`: a failed line within the cap costs nothing, and what a payer avoids is bounded. `UnbVerify.self_paid_never_counts` and `UnbVerify.unchecked_earns_nothing`: self-payment is never a check, and an unchecked wallet earns nothing. These were written for the earlier route pool; the coin contracts have no proof yet.
+`UnbEconomy.split_conserves`: a fee's shares add to its price exactly, proved for the earlier shares of 55, 30, 5, 5 and 5 (`lean.Unb.split_conserves`); the current split is built the same way, with the burn taking the remainder, and has no proof of its own. `UnbLaunch.free_failure_costs_nothing` and `UnbLaunch.free_failures_bounded`: a failed line within the cap costs nothing, and what a payer avoids is bounded. `UnbVerify.self_paid_never_counts` and `UnbVerify.unchecked_earns_nothing`: self-payment is never a check, and an unchecked wallet earns nothing. These were written for the earlier route pool; the coin contracts have no proof yet.

@@ -1,5 +1,7 @@
 # A new contributor's first months (29 Oct 2026, spec §63)
 
+*Records the design as of 29 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Owner, 29 Oct 2026: "can you identify payment points and friction points in the network and protocol design and see if adoption is easy".
 
 ```

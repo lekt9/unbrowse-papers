@@ -55,10 +55,10 @@ Rules, numbers and what was derived from them form one graph, so a change shows 
 
 | Node | What it is | Relies on |
 |---|---|---|
-| rule `R2.3` | each `**R2.3**` in `spec/*.md` | the rules (a range like R6.24–R6.29 names each rule in it), `{{params}}` and Lean names its text cites; the `spec §N` it cites (decided) |
+| rule `R2.3` | each `**R2.3**` in `spec/*.md` | the rules (a range like R7.11–R7.13 names each rule in it), `{{params}}` and Lean names its text cites; the `spec §N` it cites (decided) |
 | parameter `fees.burn` | each `params.toml` entry | the sections its `src` names (decided) |
 | decision `§47.2` | each numbered section of `notes/unb-spec.md`, its subsections included | nothing |
-| Lean `UnbPool.forfeit` | each theorem, def, structure and inductive in `formal/*.lean` | the declarations its body names; the parameters whose `lean` field lists it |
+| Lean `UnbLaunch.free_failures_bounded` | each theorem, def, structure and inductive in `formal/*.lean` | the declarations its body names; the parameters whose `lean` field lists it |
 | calc parameter `calc:fees.fee_usd` | each `calc/params.toml` entry, with its `cls` | the protocol parameter whose `calc` field names it (mirrors); the `spec §N` its `src` cites |
 | calc question `calc:V1` | each `@question` in `calc/questions/` | its declared params; its function's code and the same-file helpers it reaches; the calc modules they use; the rules, sections and Lean names its source and ask cite |
 | calc module `calc/economy.py` | each calc module a question reaches | the modules it imports and the parameter keys it names |
@@ -69,9 +69,9 @@ Only `R<chapter>.<n>` ids are rule nodes of this graph: `tools/protocol.py` does
 Each node's hash covers its own text and the hashes of what it relies on, as in a Merkle tree, so a change re-hashes everything downstream. Nodes that rely on each other form cycles; each cycle is hashed as one unit, so a change to any member flags them all. `graph.lock` records each node's dependency hashes as last reviewed, and a node whose dependencies' hashes moved is stale. Staleness asks for a review, a proof run (`sh formal/run_mc.sh`) or a calc rerun (`python3 -I calc ask V1`). It never edits text or recomputes a value: a value derived from a changed token number is marked open, by hand, with its old value shown.
 
 ```
-python3 -I tools/protocol.py graph dependents R6.27    # what a change to R6.27 touches
+python3 -I tools/protocol.py graph dependents R6.12    # what a change to R6.12 touches
 python3 -I tools/protocol.py graph stale               # after an edit: each node to review, and the edit upstream that moved it
-python3 -I tools/protocol.py graph review R6.27 'R7.*' # after reading them: record them as reviewed
+python3 -I tools/protocol.py graph review R6.12 'R7.*' # after reading them: record them as reviewed
 python3 -I tools/protocol.py graph md                  # rebuild protocol/build/graph.md
 ```
 

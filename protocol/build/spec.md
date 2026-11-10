@@ -959,7 +959,7 @@ Each is an `open.*` node, with who must answer it.
 | `open.core-vendored-v4` | core | The node vendors a v4 PoolManager; a live network uses Arc's (`arc.v4-poolmanager`). |
 | `open.counsel` | counsel | Is staking income on a traded route coin a security (R11.9)? |
 | `open.curve-depth` | Lewis | How deep is each coin's curve (30,000,000 UNB of virtual UNB, or shallower)? |
-| `open.exit-delay-scale` | Lewis | How does a stake's exit delay scale what it counts for in rank (`rank.exit-delay`)? |
+| `open.exit-delay-scale` | Lewis | How does a stake's exit delay scale what it counts for in rank (`rank.exit-delay`)? The Quint model counts a stake at `delay / (delay + one day)` and tests delays of one hour, one day and one week. |
 | `open.exposure-gate` | Lewis | Should a route's details be shown only to holders of its coin? |
 | `open.fail-keep-body` | Lewis | A payer can mark a fetch failed and keep the body; is the free-failure cap enough of a bound? |
 | `open.graduation` | Lewis | Keep graduation (`coin.graduate`)? |
@@ -967,7 +967,7 @@ Each is an `open.*` node, with who must answer it.
 | `open.leftovers` | Lewis | Which leftovers of the bond, fraud, skills and route pool go from the adopted rules and the contracts? |
 | `open.licences` | core | Every file borrowed from the Clank sources must carry its own SPDX licence, checked before reuse. |
 | `open.pilot-coins` | Lewis | Does the closed pilot run route coins, and how (R11.3)? |
-| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average (72 hours until answered)? |
+| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average (72 hours until answered; the Quint model runs one day, so its results hold for a one-day window)? |
 | `open.signed-in-route` | Lewis | What catches a bad signed-in route kept on top, when nobody else can re-run it? |
 | `open.steefpls-review` | steefpls | Does steefpls accept route coins' change to the constitution (R10.1)? |
 | `open.team-line-bounties` | Lewis | Does Unbrowse post bounties from its team line? |
@@ -1000,7 +1000,6 @@ These parameters are live in the graph, but every rule that named them is supers
 | Parameter | Lean |
 |---|---|
 | `listing.credit_final` | `Unb.credit_final_after_window` |
-| `fees.contributor` | `Unb.split_conserves` |
 | `fees.server` | `UnbLaunch.free_failure_costs_nothing` |
 | `fees.smallest_unit` | `Unb.bounty_dust_line_never_counts` |
 | `refund.max_fail_rate` | `UnbLaunch.fail_backstop_whatever_estimate`, `UnbLaunch.free_failures_bounded`, `UnbLaunch.over_cap_failure_pays_in_full` |
