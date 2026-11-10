@@ -18,11 +18,34 @@ flowchart LR
   F --> I[website 30%]
   F --> J[server 5%]
   F --> K[platform 10.5%<br/>burn 5%]
-  G --> L[stakers' part, pro rata to stake]
+  G --> L[pro rata to stake]
   L --> M[payout]
   M --> N[rank]
   N --> C
 ```
+
+### Where a fee goes
+
+A claimed detail line of one cent (10,000 µUSDC), by the rule that pays it:
+
+| Rule | Recipient | Share | On a cent |
+|---|---|---|---|
+| R4.1 | contributor's part | 55% | 5,500 |
+| R4.1 | website's escrow | 30% | 3,000 |
+| R4.1 | the node that served the passed line | 5% | 500 |
+| R4.1 | platform | 5% | 500 |
+| R4.1 | burn | 5% | 500 |
+| | **total** | **100%** | **10,000** |
+
+The contributor's 5,500 is then split by `coin.split`, and the only change from R4.1 is inside it:
+
+| `coin.split` on the 5,500 | Share of that part | On a cent |
+|---|---|---|
+| platform, 10% of the contributor's part | 10% | 550 |
+| staked, checked holders, pro rata to stake | **90%** | **4,950** |
+| listing, or being the credited contributor | 0% | 0 |
+
+So by recipient, the whole fee is **49.5% stakers · 30% website · 5% server · 10.5% platform · 5% burn**. Nothing goes to the coin's holders as holders: a wallet that holds without staking earns nothing, and a lister that stakes nothing earns nothing for listing. The stakers' 4,950 is one shared pool divided by stake, not by supply.
 
 The loop closes: a payout raises rank, rank wins the next pick, the pick pays again. Two things break the loop, and both are the design working — a route that stops passing earns nothing, and an agent that has paid runs its copy free, so it never pays that route twice.
 
