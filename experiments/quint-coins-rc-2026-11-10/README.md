@@ -35,6 +35,12 @@ words. In short:
 | 100 wash lines against buying and staking the same coins | the same rank; the wash costs 9,500 against 5,500 |
 | A rival's 900 wash lines in a network of 10 | no effect (−95% with the weight on) |
 
+Two results since: a fix overtakes a broken route at its seventh fetch (`n_the_fix_overtakes_the_broken_route`), and
+`coins_pays` models a proposed, undecided split in which a fetch pays earlier stake in USDC and buys with the rest. Both
+are in the spec's README. The loop, pick, pump, rank-comparison, supply-concentration and reputation-grid models that
+shared this branch were built on the rules before 10 November and were removed that day; they are in the branch's
+history.
+
 The five-form comparison below was run on the design before these decisions (`coins_before`'s switches), and
 `candidates.qnt` still imports the spec that way.
 

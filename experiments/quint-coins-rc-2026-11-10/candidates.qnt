@@ -14,7 +14,7 @@ module candidates {
   const NETWORK: int
   import coins(GRADUATION = true, KEY_BY_ROUTE = false, DEV_BUY_DEFAULT = false, FRAUD_PROOFS = false,
     BOUNTY_DEV_BUY = false, NET = NETWORK, FETCH_BUYS = false, BOUNTY_LIMIT = false, CHOSEN_EXIT = false,
-    RANK_WINDOW = 4320, FETCH_STAKES = false, NO_WEIGHT = false).* from "./coins"
+    RANK_WINDOW = 4320, FETCH_STAKES = false, NO_WEIGHT = false, FETCH_PAYS = false).* from "./coins"
 
   pure val WIN = rank_price_window
   val SINGLE = WALLETS.map(x => Set(x))
