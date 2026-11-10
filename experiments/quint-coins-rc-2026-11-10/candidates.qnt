@@ -76,6 +76,28 @@ module candidates {
     }
   }
 
+  /// The proposal without the fade and with the market cap back (Lewis, 10 Nov 2026: "market cap allows us to know if a
+  /// route is still preferred and alive"; "we dont need to recheck the verifiers job implicitly is to do that"):
+  ///   S = √(Q · M),  Q = V · Σ_i (n_i / N) · w_i / (w_i + m),  M = the fixed supply at the time-weighted price.
+  /// Linear in stake, no payout factor, no clock. A dead route falls as its holders sell and the price follows.
+  def linearQ(w: World, e: str): int = {
+    val n = countedTotal(w, e)
+    val m = meanPaid(w)
+    if (not(w.entries.get(e).live) or n == 0) 0
+    else {
+      val v = collateralLast(w, coinKey(e), n)
+      WALLETS.fold(0, (a, x) => a + (countedStake(w, e, x) * v / n) * weightOf(w, x) / (weightOf(w, x) + m))
+    }
+  }
+  def fixedCap(w: World, e: str): int = {
+    val c = coinOf(w, e)
+    if (c.launched) route_coin_supply * twap(c, w.time) / PS * 1000 + route_coin_supply * (twap(c, w.time) % PS) * 1000 / PS else 0
+  }
+  def withCap(w: World, e: str): int = isqrt(linearQ(w, e) * fixedCap(w, e))
+  /// b1 breaks and U, who holds most of it, unstakes, waits the day and sells; L stays. Then the window passes.
+  val wBrokeSold: World = scSellAll(scUnstakeAll(scBreak(wLive, "b1"), "U", "b1"), "U", "b1")
+  val wBrokeSoldLater: World = scTick(wBrokeSold, WIN)
+
   // ───────── the worlds (scBase: L's b1, launched with 300 and staked; U's 3,000 bought and staked; one payout)
 
   /// A staker re-checks: U pays for a call on b1 that L serves.
@@ -138,13 +160,14 @@ module candidates {
   // ───────── the report: one row per form
 
   type Row = {
-    live: int, quiet: int, kept: int, brokeStay: int, brokeSeen: int,
+    live: int, quiet: int, kept: int, brokeStay: int, brokeSeen: int, brokeSold: int, brokeSoldLater: int,
     rival: int, rivalWashed100: int, rivalWashed900: int, copy1: int, copy100: int, copy900: int,
     unpumped: int, pumped: int, broad: int, whale: int, alone: int, split: int, weightlessStaked: int, weightlessHeld: int,
   }
   def row(f: (World, str) => int): Row = {
     live: f(wLive, "b1"), quiet: f(wQuiet, "b1"), kept: f(wKept, "b1"),
     brokeStay: f(wBrokeStay, "b1"), brokeSeen: f(wBrokeSeen, "b1"),
+    brokeSold: f(wBrokeSold, "b1"), brokeSoldLater: f(wBrokeSoldLater, "b1"),
     rival: f(washed(0), "b1"), rivalWashed100: f(washed(100), "b1"), rivalWashed900: f(washed(900), "b1"),
     copy1: f(washed(0), "b1n"), copy100: f(washed(100), "b1n"), copy900: f(washed(900), "b1n"),
     unpumped: f(wUnpumped, "b1"), pumped: f(wPumped, "b1"),
@@ -152,7 +175,7 @@ module candidates {
     alone: f(splitWorld(false), "b4"), split: f(splitWorld(true), "b4"),
     weightlessStaked: f(wWeightless, "b4"), weightlessHeld: f(attackerUnstaked(wWeightless), "b4"),
   }
-  val report = { nov9: row(nov9), rc: row(rc), conservative: row(conservative), proposed: row(proposed) }
+  val report = { nov9: row(nov9), rc: row(rc), conservative: row(conservative), proposed: row(proposed), withCap: row(withCap) }
 
   // ───────── what the report shows, as tests (each fails if a form's behaviour drifts)
 
@@ -199,6 +222,14 @@ module candidates {
   run cand_weightless_stake = init.expect(
     report.rc.weightlessStaked >= report.rc.weightlessHeld and report.conservative.weightlessStaked >= report.conservative.weightlessHeld
     and report.proposed.weightlessStaked >= report.proposed.weightlessHeld)
+  /// The linear form with the market cap and no clock: a quiet working route keeps its rank; a broken one falls as its
+  /// holders sell and again as the price average follows; a rival's wash does nothing in a large network; a split stake
+  /// doesn't score more; and an unstaked buy lifts it while the capital is held.
+  run cand_with_cap = init.expect(
+    report.withCap.quiet == report.withCap.live and report.withCap.brokeStay == report.withCap.live
+    and report.withCap.brokeSold < report.withCap.live / 2 and report.withCap.brokeSoldLater < report.withCap.brokeSold
+    and (NETWORK >= 1000 implies report.withCap.rivalWashed900 == report.withCap.rival)
+    and report.withCap.split <= report.withCap.alone and report.withCap.pumped > report.withCap.unpumped)
 }
 
 module candidates_net { import candidates(NETWORK = 1000).* }
