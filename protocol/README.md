@@ -1,11 +1,11 @@
 # Protocol specification
 
-The normative rules of the Unbrowse network, and every protocol number, in one place. Rewritten from scratch on 10 November 2026 from the design graph (`unbrowse-ai/unbrowse-graph`, read its `INDEX.md` first), which is the source of truth: this spec states every graph node whose status is *adopted* or *chosen*, cites each by its node id, and adds no rule the graph does not hold. Where this spec and the graph disagree, the graph wins.
+The normative rules and parameters of the Unbrowse network in one place. Derived from the Unbrowse design graph (`unbrowse-ai/unbrowse-graph`, read its `INDEX.md` first), which serves as the single source of truth: this specification states every graph node whose status is *adopted* or *chosen*, cites each by node id, and adds no rule outside the graph. Where this specification and the design graph disagree, the graph governs.
 
-- `params.toml`: every live `param.*` node of the graph, once, keyed by the node id without its `param.` prefix (`param.fees.contributor` is `fees.contributor`), with value, unit, status, date, source and node id. Values come only from the graph; a token number changes only on Lewis's written word, in the graph first.
-- `spec/*.md`: the rules, one chapter per file. Each rule starts with its node id in bold (`**R4.1**`, `**coin.fetch-pays**`) and says where it holds: *(contract)*, *(client)* or *(both)*; a client rule says why a peer follows it, or carries *(client†)* when its node has no `why_follow` yet. Rules never state a number; they name a parameter as `{{key}}`, `{{key:n}}` (bare number) or `{{key:pct}}` (percentage).
-- `graph.lock`: the dependency graph's hashes as last reviewed (below). Written by `tools/protocol.py graph`, never by hand.
-- `build/`: generated. `spec.md` with every number filled in, `spec.html`, `spec.pdf`, and `graph.md`, each rule with what it uses and what uses it.
+- `params.toml`: Every live `param.*` node of the graph in one file, keyed without its `param.` prefix (`param.fees.contributor` becomes `fees.contributor`), carrying its value, unit, status, date, decision source and graph node id. Token supply, allocation, fee-split and tax numbers change only on explicit written decision recorded in the graph first.
+- `spec/*.md`: Normative rules organised into thirteen chapters. Every rule starts with its bold node id (`**R4.1**`, `**coin.fetch-pays**`), states its enforcement boundary (*(contract)*, *(client)* or *(both)*), explains why a peer gains by following any client rule (or marks *(client†)* where the graph node still awaits `why_follow`), and references every number via `{{key}}`, `{{key:n}}` or `{{key:pct}}`.
+- `graph.lock`: Merkle dependency hashes of rules, parameters, proofs, calculator models and paper sections as last reviewed; maintained by `tools/protocol.py graph`, never edited by hand.
+- `build/`: Generated outputs: `spec.md` (all parameter values filled in), `spec.html`, `spec.pdf`, and `graph.md` (rule dependency index).
 
 ## Chapters
 

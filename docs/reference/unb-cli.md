@@ -1,37 +1,37 @@
 # The `unb` command
 
-`unb` is the client an agent uses — the thin front end over the node's local API. The `unbrowse` command routes anything that isn't a node or window command to `unb`, so `unbrowse do …` and `unb do …` are the same.
+`unb` is the lightweight CLI client that talks to your local node's agent API on `127.0.0.1:7788`. The top-level `unbrowse` command forwards all task subcommands directly to `unb`, so `unbrowse do …` and `unb do …` behave identically.
 
-## Commands
+## Subcommands
 
-| Command | What it does |
+| Command | Purpose |
 | --- | --- |
-| `do <goal> --url <page>` | Ask for something. The node calls the route that does it, or walks the page once, keeps the call that answers, and calls that. Returns the site's JSON. |
-| `browse <command…>` | Drive the node's browser by hand: `open`, `goto`, `click`, `fill`, `type`, `press`, `select`, `snapshot`, `eval`, `screenshot`, `close`, and more. The node learns from every step. |
-| `search [words]` | Find routes other nodes have listed. |
-| `call <id> [name=value …]` | Call a learned route by its id, with its inputs. |
-| `logins` | What logins the vault holds (as references, never values). |
-| `whoami` | This node's identity. |
-| `connect` | Connect the client to the node. |
+| `do <goal> --url <page>` | Execute a known route immediately, or walk the page once, distil the winning API request, and return clean JSON. |
+| `browse <command…>` | Drive the node's browser step by step (`open`, `goto`, `click`, `fill`, `type`, `press`, `select`, `snapshot`, `eval`, `screenshot`, `close`), learning routes along the way. |
+| `search [words]` | Search signed route listings across the peer network. |
+| `call <id> [name=value …]` | Call a specific learned route ID directly with typed parameters. |
+| `logins` | List available vault login references (symbolic handles only, never secret values). |
+| `whoami` | Print this node's wallet and `ERC-8004` identity. |
+| `connect` | Verify connectivity to the local node daemon. |
 
-## Through `unbrowse`
+## Unified `unbrowse` routing
 
 ```sh
-unbrowse app                 open the window
-unbrowse start               run the node without the window
-unbrowse do <goal> --url …   → unb do
-unbrowse browse <command…>   → unb browse
-unbrowse search / call / …   → unb
-unbrowse agent|vault|wallet  the node's own commands
-unbrowse skill [dir]         install the agent skill
-unbrowse where               where the programs are
+unbrowse app                 open the native desktop window
+unbrowse start               start the headless node daemon
+unbrowse do <goal> --url …   -> unb do
+unbrowse browse <command…>   -> unb browse
+unbrowse search / call / …   -> unb
+unbrowse agent|vault|wallet  owner key, vault and wallet commands
+unbrowse skill [dir]         install the AI agent skill
+unbrowse where               print resolved binary locations
 ```
 
-## As a library
+## Programmatic SDK
 
-The same surface is a typed library. `new Unbrowse()` (TypeScript) or `Unbrowse()` (Python) talks to the local node; `do`, `browse`, `search` and `call` are methods. `npm install unbrowse` (no `-g`) in a project gives you just the client. See [The SDK](../architecture/the-sdk.md).
+The exact same methods (`do`, `browse`, `search`, `call`) are available as typed functions via `new Unbrowse()` in TypeScript or `Unbrowse()` in Python (`npm install unbrowse` or `pip install unbrowse`). See [The SDK](../architecture/the-sdk.md).
 
-## The golden rules
+## Two habits that save compute
 
-* Always go **through the node** — never a browser of your own.
-* **Use the route once learned** — when a reply names a route, call it; stop re-driving that flow.
+* Route every web interaction **through your local node** rather than an external browser.
+* **Call learned route IDs directly** once discovered instead of re-driving multi-step UI flows.

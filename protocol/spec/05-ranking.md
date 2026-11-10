@@ -1,68 +1,68 @@
-## 5. Ranking, the pick and reports
+## 5. Ranking, selection and diagnostic reports
 
-### 5.1 The rank
+*Informative:* Because local caching hides repeat calls and cheap wallets make Sybil identities trivial, Unbrowse ranks competing entries using signals an attacker must commit real capital to move and that real users automatically withdraw when a route breaks: verified staked collateral (`Q`) and time-weighted market cap (`M`).
 
-**rank.score** *(client)* An entry's rank is `S = √(Q · M)`. `Q` is the collateral value of its counted stake (`rank.counted-stake`, `rank.collateral`), valued as the last out (`rank.last-out`), each stake counted by the exit delay its holder chose (`rank.exit-delay`). `M` is its coin's market cap: the coin's fixed supply ({{route_coin.supply:n}} coins) times its time-weighted price over the rank's window ({{rank.price_window}} until `open.rank-window` is answered). Nothing else enters: no identity weight, no payout factor and no clock.
-*Why a peer follows it:* a client gains by ranking on what an attacker would have to buy and hold, the coin's market and the stake behind it; it picks the routes least likely to fail for its own owner, and an old client ranking otherwise only picks for itself.
+### 5.1 Collateral-and-market rank
 
-**rank.counted-stake** *(client)* A coin counts in an entry's counted stake only if it is staked (`coin.stake`) by a wallet that has checked the entry (`coin.check`), counted by its exit delay (`rank.exit-delay`), and the wallet's own latest paid call on the entry passed. When that call fails, its stake stops counting until one passes again. The latest-call clause is proposed (`open.latest-call-rule`).
-*Why a peer follows it:* a client that counted a failing verifier's stake would pick routes more likely to fail for its own owner.
+**rank.score** *(client)* Each entry's selection score is the geometric mean `S = √(Q · M)`. Here `Q` is the conservative UNB collateral value of the entry's counted stake (`rank.counted-stake`, `rank.collateral`), valued last-out (`rank.last-out`) and scaled by each holder's chosen unstaking delay (`rank.exit-delay`). `M` is the entry coin's time-weighted market cap: its fixed {{route_coin.supply:n}} total supply multiplied by its time-weighted price in UNB over {{rank.price_window}} (pending `open.rank-window`). No per-identity reputation weight, historical payout multiplier or decay clock enters `S`.
+*Why a peer follows it:* Ranking by `√(Q · M)` steers the client toward entries backed by both live market preference and verified users whose calls currently succeed, minimising failed calls for its own owner; a peer using a different local rank affects only its own choices.
 
-**rank.exit-delay** *(both)* A staker names its own exit delay when it stakes, the contract holds its coins for that long after it asks to leave, and its stake counts in rank in proportion to the delay, from the moment it is staked. There is no stake age. How the delay is scaled is open (`open.exit-delay-scale`); {{route_coin.unstake_delay}} is the default a client names.
-*Why a peer follows it:* a client that counts slow money for more ranks by the stake that will still be there when a route is tested, which is the stake that protects its owner's picks; a client that counts every stake alike only picks worse for itself.
+**rank.counted-stake** *(client)* Staked coins enter an entry's counted stake `Q` if and only if they are actively locked (`coin.stake`) by a wallet that has verified the entry (`coin.check`), weighted by exit delay (`rank.exit-delay`), and **that wallet's own latest paid call on the entry passed**. As soon as a wallet's paid call fails, its entire stake drops out of `Q` until a subsequent paid call passes (retaining the latest-call clause is tracked under `open.latest-call-rule`).
+*Why a peer follows it:* Counting stake from callers whose own requests just failed would route the client's owner toward broken endpoints.
 
-**rank.collateral** *(client)* A route's security is measured in collateral value: each counted stake is valued as its staked coins at the lower of the coin's time-weighted price in UNB over {{rank.price_window}} and their sale value now (`rank.twap-cap`), never as a count of coins, and valued as the last out (`rank.last-out`). A route that breaks loses its rank as its holders sell and the price that values every stake on it falls; security takes no pass-rate input.
-*Why a peer follows it:* collateral is what an attacker would have to hold and what holders pull when a route breaks, so a client that ranks by it picks the route least likely to fail for its own owner.
+**rank.exit-delay** *(both)* When staking, a holder commits to an unstaking cooldown (`{{route_coin.unstake_delay}}` by default); the staking contract holds coins earning zero yield for that duration after unstake is requested, and `Q` weights the stake in proportion to that chosen delay immediately from block one without a blind warm-up age (exact scaling curve tracked under `open.exit-delay-scale`).
+*Why a peer follows it:* Weighting slower-exiting capital higher favours backing that cannot flee instantaneously before callers test the route.
 
-**rank.twap-cap** *(client)* Counted stake is valued at the lower of its coins' time-weighted price over {{rank.price_window}} and what selling them now would return from the curve, as the last out.
-*Why a peer follows it:* a client that values stake at what it would really fetch ranks by money that stands behind the route, not by a spike, which protects its own picks.
+**rank.collateral** *(client)* Counted stake is measured in UNB collateral value rather than raw coin counts: each stake is priced at the lower of its {{rank.price_window}} time-weighted average price and its immediate last-out liquidation value (`rank.twap-cap`, `rank.last-out`). When a route breaks, failing fetches pull callers out of `Q` and holder sales depress the curve price valuing all remaining stake, dropping rank without needing an on-chain pass-rate counter.
+*Why a peer follows it:* Valuing stake by realisable UNB collateral measures genuine economic skin in the game.
 
-**rank.last-out** *(client)* Staked coins are valued as the last out: their sale value is computed as if every unstaked coin had first been sold back to the curve, so capital that isn't staked adds no collateral to anyone. The market cap's time-weighted lift stays.
-*Why a peer follows it:* a client that values stake as the last out ranks by money that stands behind the route, not by a buyer's passing capital, so it picks better for its own owner.
+**rank.twap-cap** *(client)* Every counted stake is valued at `min(TWAP, spot last-out sale value)` over {{rank.price_window}}.
+*Why a peer follows it:* Taking the minimum prevents single-block flash buys from inflating `Q` while ensuring falling spot reserves lower `Q` immediately without waiting for the moving average to catch up.
 
-*Informative:* a copy of a working route launched with far more capital than its first lister staked is accepted as competition, and no rule stands against it (`decide.capital-copy-accepted`). A copy and a replacement are the same act, a new body with its own coin (`coin.per-entry`).
+**rank.last-out** *(client)* Spot liquidation value for staked coins is computed as if every unstaked circulating coin were sold back into the curve ahead of them, so unstaked speculative holdings contribute zero collateral to `Q` (affecting `M` only while held across the time-weighted window).
+*Why a peer follows it:* Ignoring unstaked float prevents hit-and-run traders who refuse to lock coins from inflating verified collateral.
 
-### 5.2 The pick
+*Informative:* Because any modified recipe hashes to a new entry with a fresh curve (`coin.per-entry`), a challenger deploying far more capital than an incumbent lister can launch a working copy and out-earn backing the original; this is accepted as open competition (`decide.capital-copy-accepted`), since a copy and a legitimate post-break replacement are indistinguishable on chain.
 
-**rank.pick** *(client)* A client picks among an intent's entries in proportion to their rank (`rank.score`), keeping the exploration share for entries with too few paid calls to measure (R3.4). The weighted pass rate (R5.16) is reported but doesn't pick, and capacity (R5.22) still applies after the pick.
-*Why a peer follows it:* picking by security gives the caller the route its own verifiers back and find working. Old clients that pick by pass rate stay safe: they only pick differently for their own owner.
+### 5.2 Proportional pick and per-wallet capacity
 
-**R5.22** *(client†)* An entry whose wallet has reached its capacity (R6.12) is skipped for paid picks until the next epoch, and the next candidate is picked. Capacity reads fees earned, never stake.
+**rank.pick** *(client)* Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to `S` (`rank.score`), subject to daily wallet capacity (R5.22). Diagnostic pass rates (R5.16) remain visible to users and agents without driving selection.
+*Why a peer follows it:* Proportional selection concentrates calls on the strongest verified entries while letting a rising replacement gain traffic smoothly as its rank climbs; older clients still picking by pass rate remain safe and affect only their own owner.
 
-**R6.12** *(client†)* A wallet's entries take paid detail fees up to `K_a = K_0 + γ·V_a` a day, with `K_0` = {{capacity.base}} and `γ` = {{capacity.clean_share}}. `V_a` is the wallet's clean fees to date, counted as the route share `c` of the lines its entries served: fees from payers that an audit cannot link to the wallet, on lines that passed, counted when they are claimed. A line drops out if its payer is later found linked. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed.
+**R5.22** *(client†)* Entries belonging to a wallet that has reached its daily fee cap (R6.12) are skipped for paid picks until the next epoch.
 
-*Note:* R6.12 rested on R6.14 (vesting), R6.16 (fraud forfeits) and R6.25 (the route pool), all superseded.
+**R6.12** *(client†)* Across all its listed entries, a wallet accepts paid detail fees up to `K_a = K_0 + γ · V_a` per epoch, with base allowance `K_0` = {{capacity.base}} and growth factor `γ` = {{capacity.clean_share}}, where `V_a` sums cumulative route shares `c(p)` claimed from unlinked callers on passed lines. Exceeding `K_a` pauses paid picks until the next epoch without delisting the wallet's entries.
 
-**R6.13** Capacity reads no price and no stake: a larger stake buys no capacity, and splitting into many wallets buys no more capacity. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route coins, are open (Lewis).
+*Note:* R6.12's historical references to claim vesting (R6.14), fraud forfeits (R6.16) and route pools (R6.25) are superseded.
 
-### 5.3 The reported pass rate and the default entry
+**R6.13** Daily capacity `K_a` depends strictly on clean earned fees, never on token price or staked UNB, so neither whale capital nor Sybil wallet splitting expands initial capacity. Link-audit criteria, on-chain enforcement, and whether `K_a` remains necessary alongside route coins are open (`open`).
 
-*Informative:* under `rank.pick` the pass rate and the default entry no longer decide picks. What they are for is open (`open.coin-switch-test`). The rules stand as adopted.
+### 5.3 Diagnostic pass rate and legacy default switch
 
-**R5.16** *(client†)* Among the entries of one route, each entry `r` has the weighted pass rate `θ̂_r = (a₀ + P_r) / (a₀ + b₀ + P_r + F_r)`, where `P_r` and `F_r` are the decayed, payer-weighted passes and non-passes, and `Beta(a₀, b₀)` is the prior with `a₀` = {{ranking.prior_a}} and `b₀` = {{ranking.prior_b}}. Volume and share of picks never enter `θ̂_r`. Whether an entry's weighted evidence is capped, and where ({{ranking.evidence_cap}}), is open (Lewis).
+*Informative:* Under `rank.pick`, the Bayesian pass rate and sequential switch test below no longer govern automatic traffic selection; their ongoing diagnostic or UI role is tracked under `open.coin-switch-test`.
 
-**R5.17** *(client†)* The incumbent default entry `i` keeps the default until, for a challenger `c`, a one-sided sequential test shows `P(θ_c − θ_i > δ)` at or above {{ranking.switch_confidence}}, with `δ` = {{ranking.switch_margin}}. Then `c` becomes the default. Otherwise, ties included, the entry with the earlier listing root stays. Adding passes to a challenger never makes it lose a switch it had won, and a better incumbent never makes switching easier.
+**R5.16** *(client†)* Each entry's diagnostic weighted pass rate is `θ̂_r = (a₀ + P_r) / (a₀ + b₀ + P_r + F_r)` under a `Beta(a₀, b₀)` prior (`a₀` = {{ranking.prior_a}}, `b₀` = {{ranking.prior_b}}) over decayed, payer-weighted passes `P_r` and failures `F_r` (whether total evidence is capped at {{ranking.evidence_cap}} is open).
 
-**R5.18** *(client†)* Evidence for a switch (`P_c`, `F_c` in R5.17) counts only from payers not linked to the challenger's contributor within {{ranking.link_hops:n}} hops of the payment graph. Uses whose evidence does not count never change the switch decision. If the pilot measures link recall for self-payers below {{ranking.link_recall_min}}, switch evidence counts only from exploration picks.
+**R5.17** *(client†)* For diagnostic default labelling, an incumbent `i` retains default status until a challenger `c` satisfies a one-sided sequential test `P(θ_c − θ_i > δ) ≥` {{ranking.switch_confidence}} with margin `δ` = {{ranking.switch_margin}} (ties preserve the earlier-rooted entry).
 
-**R5.19** *(client†)* No hysteresis is applied to `θ̂` or to the switch.
+**R5.18** *(client†)* Switch evidence (`P_c`, `F_c`) counts only from callers more than {{ranking.link_hops:n}} hops away from the challenger's lister in the payment graph (falling back to exploration picks alone if pilot self-payer link recall measures below {{ranking.link_recall_min}}).
 
-**R5.20** *(client†)* The ranking function, R5.16 to R5.19 and `rank.score` included, is part of this specification and is versioned, so two clients with the same registry and intent rank the same way.
+**R5.19** *(client†)* No artificial hysteresis is added to `θ̂_r` or R5.17.
 
-### 5.4 Reports and reputation
+**R5.20** *(client†)* Both `rank.score` and R5.16–R5.19 are versioned together so compliant nodes rank deterministically.
 
-**R5.2** *(client†)* The reputation of entry `r` is `ρ_r = Σ_k w(j_k)·δ^(t−t_k)·o_k / Σ_k w(j_k)·δ^(t−t_k)` over the set `K_r` of its revealed reports, each bound to a claimed receipt line. `o_k` is one for a passed line and zero for a failed one. `w(j) = g(age_j, spend_j, spread_j)`, where spread is the number of distinct routes and sites the payer has paid for; `g` is increasing in each argument and zero for a payer with no record. The weight function `g` ({{rating.payer_weight}}) and the decay `δ` per epoch ({{rating.decay}}) are open (Lewis); the pilot fits them. An entry with an empty `K_r` is unverified (R3.36) and eligible for exploration (R3.4).
+### 5.4 Shared reputation reports
 
-**R5.3** *(client†)* A passed line counts in shared reputation from any payer, weighted by `w(j)`.
+**R5.2** *(client†)* Entry reputation across revealed epoch reports `K_r` (each bound to a settled receipt line) is `ρ_r = Σ_k w(j_k) · δ^(t−t_k) · o_k / Σ_k w(j_k) · δ^(t−t_k)`, with `o_k ∈ {0, 1}`, caller weight `w(j) = g(age_j, spend_j, spread_j)` ({{rating.payer_weight}}, open), and per-epoch decay `δ` ({{rating.decay}}, open). Entries with empty `K_r` qualify as unverified for exploration (R3.4, R3.36).
 
-**R5.4** *(client†)* A failed line counts in shared reputation only from a verified person, at most {{rating.complaints_per_day:n}} complaint per verified person per route per day. Every other failure demotes the entry only in the payer's own client, for {{rating.local_demotion}}.
+**R5.3** *(client†)* Passed lines contribute to shared reputation from any caller weighted by `w(j)`.
 
-*Note:* R5.4's void-report clause (R5.12) went with `fraud.none`.
+**R5.4** *(client†)* Failed lines enter shared reputation (`F_r`) only from callers holding optional proof of personhood (R1.33), capped at {{rating.complaints_per_day:n}} complaint per person per route per day; unverified failures demote the entry locally in that caller's own client for {{rating.local_demotion}}.
 
-**R5.5** *(client†)* Reputation that travels to a contributor's entries on other sites counts only uses by payers with a record, on domains whose escrow was claimed by a wallet other than the contributor's. A use on a domain whose escrow nobody has claimed counts for nobody until it is claimed. Uses on the contributor's own domain lift only its entries there.
+*Note:* Voiding reports via fraud rulings (R5.12) retired with `fraud.none`.
 
-**R5.6** *(client†)* For a state-changing route, the caller's client runs a read-back route after a delay. The read-back never changes what the line paid. Whether a write's receipt line passes only after its read-back confirms, or the read-back feeds only the payer's own client, is open (Lewis).
+**R5.5** *(client†)* Contributor reputation carrying across domains counts only uses by established callers on domains claimed by independent website owners (R4.19).
 
-*Note:* R5.6 had a skill name the read-back route and its delay; with skills gone (`skills.none`) the graph does not say what names them (Annex B).
+**R5.6** *(client†)* State-changing routes trigger a delayed read-back check in the caller's client without altering settled line payouts (how read-back routes are linked now that `skills.none` retired skills, and whether read-back gates `passed`, are open in Annex B).
 
-**R5.7** *(client†)* Pass/fail reports for uses in an epoch are committed, as a hash, while that epoch is open, and revealed after it closes. Clients and index nodes MUST count a report in shared reputation only after its epoch closes, only if its reveal matches its commitment, and only the first commitment per receipt line. Where commitments are recorded, and how a payee's claim of a line during its epoch (which shows the line's pass/fail mark) is kept from revealing the report early, are open (Lewis).
+**R5.7** *(client†)* Shared reputation reports commit by hash during their active epoch and reveal after epoch close so servers cannot retaliate mid-epoch (storage of commitments and interaction with mid-epoch claims under R3.16 remain open).

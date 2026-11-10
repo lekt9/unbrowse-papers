@@ -2,7 +2,7 @@
 
 **Turn any website into an API your agent can call in one request.**
 
-Every website already has internal APIs: the requests its own pages make to fetch data and submit actions. Usually, an AI agent reaches those APIs the slow way — by launching a browser, loading the DOM, waiting for scripts, and clicking buttons (`7.1 s` median per task).
+Every website already has internal APIs: the requests its own pages make to fetch data and submit actions. Usually, an AI agent reaches those APIs the slow way, launching a browser, loading the DOM, waiting for scripts, and clicking buttons (`7.1 s` median per task).
 
 Unbrowse skips the browser:
 

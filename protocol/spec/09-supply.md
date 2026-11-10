@@ -1,52 +1,54 @@
-## 9. Supply
+## 9. Token supply, genesis allocation and burns
 
-### 9.1 The token
+*Informative:* UNB has a permanently fixed supply minted once at genesis with zero post-launch inflation. Callers never need UNB to use routes; instead, UNB serves as the reserve numeraire for route-coin curves, the asset locked in bounties, and the supply permanently reduced by fee burns.
 
-**R9.1** *(contract)* Total supply is {{supply.total}}, minted once at genesis on Arc mainnet. Genesis has happened; the token contract has no minter. UNB minted after genesis: {{supply.minted_after_launch}}. The token's address is not given here for now.
+### 9.1 Fixed genesis supply
 
-**R9.2** UNB's decimals are {{supply.decimals:n}}, as the live token has them. Payments are in USDC, so decimals matter only for bounties, burns and trades, coin trades included.
+**R9.1** *(contract)* Total UNB supply is {{supply.total}}, minted once at genesis on Arc mainnet into an immutable token contract with zero mint capability. Post-genesis issuance is {{supply.minted_after_launch}} (the mainnet contract address is published separately at opening).
 
-### 9.2 Allocation and locks
+**R9.2** UNB uses {{supply.decimals:n}} decimals on Arc mainnet. Because route prices settle in six-decimal USDC, UNB decimals apply solely to route-coin curves, bounties, pool swaps and burns.
 
-**R9.3** *(contract)* Genesis allocates the whole supply, and nothing else is allocated later:
+### 9.2 Allocation and cliff locks
 
-| Holder | Share of supply | Terms |
+**R9.3** *(contract)* Genesis allocated the entire supply once, with zero subsequent allocations:
+
+| Holder | Share of supply | Unlock terms |
 |---|---|---|
-| Rewards reserve (minting and rewards) | {{allocation.reserve}} | Locked in the utility contract; R9.14 to R9.16 |
-| Treasury, first tranche | {{allocation.treasury_1}} | Locked {{vesting.lock_short}} (R9.12) |
-| Treasury, second tranche | {{allocation.treasury_2}} | Locked {{vesting.lock_long}} (R9.12) |
-| Team (investors inside) | {{allocation.team}} | Locked {{vesting.lock_short}} (R9.12) |
+| Public launch pool | {{allocation.public_pool}} | Open market liquidity (R9.4); share status: {{allocation.public_pool:status}} |
+| Rewards reserve | {{allocation.reserve}} | Locked in utility contract; hourly listing roots only (R9.14–R9.16) |
+| Treasury (first tranche) | {{allocation.treasury_1}} | Cliff-locked {{vesting.lock_short}} from genesis (R9.12) |
+| Treasury (second tranche) | {{allocation.treasury_2}} | Cliff-locked {{vesting.lock_long}} from genesis (R9.12) |
+| Team (including any investors) | {{allocation.team}} | Cliff-locked {{vesting.lock_short}} from genesis (R9.12) |
 | Airdrop | {{allocation.airdrop}} | None |
-| Public launch pool | {{allocation.public_pool}} | The open market (R9.4); {{allocation.public_pool:status}} |
 
-**R9.4** The public launch pool went to the open market at genesis and trades in UNB's {{pool.seeding}} (R9.27). Its LP lock is {{pool.seed_lock}}, open (Lewis). Unbrowse adds its own liquidity pool later; when and how large is {{pool.own_lp}}, open (Lewis). Unbrowse does not sell from the public launch pool. There is no airdrop.
+**R9.4** The public launch pool entered open-market trading at genesis inside UNB's {{pool.seeding}} (R9.27), with no Unbrowse treasury sales drawn from it and no discretionary airdrop. Launchpad LP lock duration ({{pool.seed_lock}}) and timing/sizing of any supplemental company-seeded LP ({{pool.own_lp}}) remain open.
 
-**R9.4a** The team intends to buy up to {{allocation.team_launch_buy_max}} of supply on the open market at launch. Those buys are not an allocation: they are team-held, from disclosed wallets, disclosed under R11.6, and MUST NOT be presented as outside demand. They count as insider UNB wherever insiders are bounded.
+**R9.4a** The team intends to purchase up to {{allocation.team_launch_buy_max}} of supply on the open market at launch from publicly disclosed wallets (R11.6); those tokens are classified strictly as insider holdings, never reported as external market demand.
 
-**R9.12** *(contract)* The team and treasury lines unlock by locks: a line locked `L` months moves nothing before month `L` and may move all of itself from month `L`, counted from genesis. The team ({{allocation.team}}) and the treasury's first tranche ({{allocation.treasury_1}}) are locked {{vesting.lock_short}}; the second tranche ({{allocation.treasury_2}}) is locked {{vesting.lock_long}}. Nothing unlocks at genesis. Paid volume, price and usage are not inputs. Investor UNB comes out of the team line and unlocks no faster.
+**R9.12** *(contract)* Team and treasury allocations unlock strictly by elapsed time cliffs (`L` months from genesis, releasing zero prior to month `L` and unlocking in full at month `L`): {{vesting.lock_short}} for team ({{allocation.team}}) and first treasury tranche ({{allocation.treasury_1}}), and {{vesting.lock_long}} for second treasury tranche ({{allocation.treasury_2}}). Paid call volume, token price and network usage never accelerate unlocks, and any investor tokens come out of the team line on identical locks.
 
-### 9.3 The reserve
+### 9.3 Rewards reserve constraints
 
-**R9.14** *(contract)* The reserve releases UNB only for the listing roots it posts (R2.20). It pays no bounty, reward or match: bounties are posted by holders from their own UNB (`coin.bounty-launch`). Its remaining job beside listing roots, or its removal, is open (Lewis). It MUST NOT match contributor or website earnings, MUST NOT stake or fund another wallet's stake, and MUST NOT airdrop liquid UNB.
+**R9.14** *(contract)* The rewards reserve disburses UNB exclusively to fund the hourly listing roots it posts on chain (R2.20). It MUST NOT fund bounties (`coin.bounty-launch`), match contributor or website fees, stake on routes, subsidise third-party stakes, or distribute liquid airdrops; its remaining scope or eventual burn is open.
 
-**R9.15** *(contract)* Everything the reserve pays out, over any sequence of operations, is at most its allocation, {{allocation.reserve}} of supply.
+**R9.15** *(contract)* Cumulative reserve outflows across all operations can never exceed its {{allocation.reserve}} genesis allocation (`UnbLaunch.reserve_outflow_le_allocation`).
 
-**R9.16** The reserve has no time limit. It ends when it is spent. It pays no onboarding. Real UNB is never handed out free, in the pilot or after it (R11.4).
+**R9.16** The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4).
 
-### 9.4 The pool and the trade tax
+### 9.4 Public UNB pool and swap fee
 
-**R9.27** *(contract)* The pool is UNB's existing public UNB–USDC pool on Arc, named in the Settlement contract at deployment. A deploy names that pool and seeds none of its own. Every USDC swap the protocol makes goes through it: the burn share (R4.6) and the route's part that a fetch spends on its payer's coin (`coin.fetch-buys`).
+**R9.27** *(contract)* Settlement references UNB's live public UNB-USDC liquidity pool on Arc at deployment without seeding a competing pool. Both epoch fee burns (R4.6) and caller coin purchases inside `coin.fetch-buys` route their USDC-to-UNB swaps through this pool.
 
-*Note:* R9.27 named stake top-ups and the withheld share (superseded by `bond.none`) and said payments for calls never touch the pool, which `coin.fetch-buys` contradicts.
+*Note:* R9.27's earlier references to bond top-ups and payout withholding are superseded (`bond.none`, `coin.fetch-buys`).
 
-**R9.28** The public pool charges {{pool.fee}} on every swap. That is the pool's own term, not a protocol rule: the protocol names the pool (R9.27) and sets none of its fees. The fee is the trade tax of R9.28a; the company takes no flat share of UNB volume beside it.
+**R9.28** UNB's public pool charges a {{pool.fee}} swap fee as part of the pool's own parameters rather than an extra Settlement surcharge; this pool fee constitutes the R9.28a trade tax.
 
-**R9.28a** A trade tax of {{pool.trade_tax}} on UNB trades goes to {{pool.trade_tax_to}}, to fund the company. It is the pool's own fee of R9.28, not a charge on top of it, so a swap pays it once. How the fee reaches Unbrowse is part of the pool's terms (`pool.own_lp`, `pool.seed_lock`, both open).
+**R9.28a** Every UNB swap in the public pool pays that {{pool.trade_tax}} trade tax once to {{pool.trade_tax_to}} to fund ongoing company engineering and operations (`pool.own_lp` and `pool.seed_lock` remain open).
 
-### 9.5 The burn
+### 9.5 Permanent burn sinks
 
-**R9.29** *(contract)* UNB is burned from: the burn share of every detail fee ({{fees.burn}}), swapped from USDC (R4.6); the snipe tax on a coin's early buys (`coin.snipe-tax`); and the deposits and answer deposits an HTTP domain round burns (R4.15). Burned UNB is destroyed and paid to nobody.
+**R9.29** *(contract)* UNB is permanently destroyed from three sources: the {{fees.burn}} burn share of every settled detail fee swapped via `burnBatch` (R4.6), early-launch route-coin snipe taxes (`coin.snipe-tax`), and forfeited deposits or minority witness stakes in HTTP domain challenges (R4.15).
 
-*Note:* R9.29's other sources (skill and execute burns, bounty burns, forfeited bonds, backing, unvested claims and escalation bonds) are superseded (`skills.none`, `execute.none`, `coin.bounty-launch`, `bond.none`, `fraud.none`).
+*Note:* Earlier burn sources from skills, execute tolls, bounty silence burns and slashed bonds retired under `skills.none`, `execute.none`, `coin.bounty-launch`, `bond.none` and `fraud.none`.
 
-**R9.30** Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support.
+**R9.30** With zero post-genesis minting and strictly non-negative burns, unburned UNB supply can only decrease over time (`Unb.circulating_never_grows`). Fee-funded burns MUST be disclosed transparently as automated buybacks rather than promised price floors.

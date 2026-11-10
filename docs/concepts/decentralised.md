@@ -4,7 +4,7 @@
 
 ---
 
-## What is decentralised — and why
+## What is decentralised, and why
 
 | Layer | How it works without a central server | Why it matters |
 | --- | --- | --- |
@@ -28,6 +28,6 @@ In a real peer-to-peer network, old and modified clients stay online. Unbrowse p
 ## Honest failure modes
 
 * **If the Arc chain halts or is compromised:** On-chain claims and new-route voucher checks pause. Routes your node has already fetched keep running directly against websites with zero chain dependency.
-* **Telemetry & release signing:** Release builds report anonymous usage events (which you can disable anytime with `unbrowse-node telemetry off`) and verify binary updates against Unbrowse's offline Ed25519 release signing key — a compromised npm mirror or TLS certificate authority can at most delay an update, never install fake code.
+* **Telemetry & release signing:** Release builds report anonymous usage events (which you can disable anytime with `unbrowse-node telemetry off`) and verify binary updates against Unbrowse's offline Ed25519 release signing key: a compromised npm mirror or TLS certificate authority can at most delay an update, never install fake code.
 
 Next: [Design rationale](design-rationale.md).

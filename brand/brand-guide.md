@@ -213,10 +213,10 @@ Check `protocol/params.toml` and `git log` before copying a number. If this tabl
 
 ### Design (label "proposed" or "coming", or leave out)
 - The peer-to-peer network, seeders, on-chain settlement. Never call it fully decentralised today.
-- Detail fee split **65% route / 30% website escrow / 5% bought and burned** (`R4.1`, `decide.one-part-to-stake`, 10 November 2026). The server and the platform take nothing from a fee. There are no skills and no execute prices. A failed line pays nobody and costs the caller nothing, within a 25% cap on its failed lines (`R4.20`).
-- Prices set and paid in dollars (USDC), by each lister; never state a price. No rule reads a price feed.
-- Each route body has its own coin, traded against UNB. A paid fetch pays the coins already staked and checked, in USDC, and spends the rest of the route's 65% buying the coin for the payer and staking it (`coin.fetch-pays`). Rank follows the staked coins of wallets whose own calls pass and the coin's market (`rank.score`). There is no bond. Never describe staking income as a promised return.
-- x402: built in the product only, not part of the protocol (`R4.31`). Don't present it as protocol payments.
+- Detail fee split **65% route / 30% website escrow / 5% bought and burned** (`protocol/spec/04-fees.md`). Neither the serving peer nor the platform takes a cut of route fees, and there are no skills or execute prices. Failed fetches pay nobody and cost the caller nothing within a 25% rolling failure allowance.
+- Prices set and paid in dollars (USDC) by each lister; never quote a fixed call price, and no rule reads an external price feed.
+- Each distinct route body can launch its own fixed-supply coin traded against UNB. Every passed fetch pays verified prior stakers in USDC and swaps the remaining share into UNB to buy and stake the coin for the caller (`protocol/spec/06-route-coins.md`). Routes rank by verified passing callers' collateral and time-weighted market cap (`protocol/spec/05-ranking.md`), with zero upfront bond. Never describe staking payouts as a promised return.
+- x402: built in the product only, outside protocol settlement (`R4.31`). Don't present it as protocol payments.
 
 ### Never say
 - A guaranteed return, a price target or price support. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support. Explain UNB through its mechanism: every route coin trades against it, paid use buys it and burns it, and supply is fixed and only falls. It can fall.
