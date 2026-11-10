@@ -417,7 +417,7 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 
 ### 5.1 The rank
 
-**rank.score** *(client)* An entry's rank is `S = √(Q · M)`. `Q` is the collateral value of its counted stake (`rank.counted-stake`, `rank.collateral`), valued as the last out (`rank.last-out`), each stake counted by the exit delay its holder chose (`rank.exit-delay`). `M` is its coin's market cap: the coin's fixed supply (1,000,000,000 coins) times its time-weighted price over the rank's window (72 hours until `open.rank-window` is answered). Nothing else enters: no identity weight, no payout factor and no clock.
+**rank.score** *(client)* An entry's rank is `S = √(Q · M)`. `Q` is the collateral value of its counted stake (`rank.counted-stake`, `rank.collateral`), valued as the last out (`rank.last-out`), each stake counted by the exit delay its holder chose (`rank.exit-delay`). `M` is its coin's market cap: the coin's fixed supply (1,000,000,000 coins) times its time-weighted price over the rank's window (24 hours until `open.rank-window` is answered). Nothing else enters: no identity weight, no payout factor and no clock.
 *Why a peer follows it:* a client gains by ranking on what an attacker would have to buy and hold, the coin's market and the stake behind it; it picks the routes least likely to fail for its own owner, and an old client ranking otherwise only picks for itself.
 
 **rank.counted-stake** *(client)* A coin counts in an entry's counted stake only if it is staked (`coin.stake`) by a wallet that has checked the entry (`coin.check`), counted by its exit delay (`rank.exit-delay`), and the wallet's own latest paid call on the entry passed. When that call fails, its stake stops counting until one passes again. The latest-call clause is proposed (`open.latest-call-rule`).
@@ -426,10 +426,10 @@ Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own 
 **rank.exit-delay** *(both)* A staker names its own exit delay when it stakes, the contract holds its coins for that long after it asks to leave, and its stake counts in rank in proportion to the delay, from the moment it is staked. There is no stake age. How the delay is scaled is open (`open.exit-delay-scale`); 24 hours is the default a client names.
 *Why a peer follows it:* a client that counts slow money for more ranks by the stake that will still be there when a route is tested, which is the stake that protects its owner's picks; a client that counts every stake alike only picks worse for itself.
 
-**rank.collateral** *(client)* A route's security is measured in collateral value: each counted stake is valued as its staked coins at the lower of the coin's time-weighted price in UNB over 72 hours and their sale value now (`rank.twap-cap`), never as a count of coins, and valued as the last out (`rank.last-out`). A route that breaks loses its rank as its holders sell and the price that values every stake on it falls; security takes no pass-rate input.
+**rank.collateral** *(client)* A route's security is measured in collateral value: each counted stake is valued as its staked coins at the lower of the coin's time-weighted price in UNB over 24 hours and their sale value now (`rank.twap-cap`), never as a count of coins, and valued as the last out (`rank.last-out`). A route that breaks loses its rank as its holders sell and the price that values every stake on it falls; security takes no pass-rate input.
 *Why a peer follows it:* collateral is what an attacker would have to hold and what holders pull when a route breaks, so a client that ranks by it picks the route least likely to fail for its own owner.
 
-**rank.twap-cap** *(client)* Counted stake is valued at the lower of its coins' time-weighted price over 72 hours and what selling them now would return from the curve, as the last out.
+**rank.twap-cap** *(client)* Counted stake is valued at the lower of its coins' time-weighted price over 24 hours and what selling them now would return from the curve, as the last out.
 *Why a peer follows it:* a client that values stake at what it would really fetch ranks by money that stands behind the route, not by a spike, which protects its own picks.
 
 **rank.last-out** *(client)* Staked coins are valued as the last out: their sale value is computed as if every unstaked coin had first been sold back to the curve, so capital that isn't staked adds no collateral to anyone. The market cap's time-weighted lift stays.
@@ -846,7 +846,7 @@ Every parameter, its value, status, date and source. The values come from the gr
 | `route_coin.unstake_delay` | 24 hours | proposed | 2026-11-05 | spec fork §101, fork §101 item 4; graph param.route_coin.unstake_delay | unstaking takes this long, earning nothing (R6.7) |
 | `route_coin.virtual_unb` | 30,000,000 UNB | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.virtual_unb | virtual UNB reserve of each coin's curve: its depth (R6.4) |
 | `rank.identity_window` | 720 hours | proposed | 2026-11-05 | spec fork §101, fork §101 item 6; graph param.rank.identity_window | window over which an identity's record of paid checks is counted (R8.3) |
-| `rank.price_window` | 72 hours | proposed | 2026-11-05 | spec fork §101, fork §101 item 6; graph param.rank.price_window | window of the time-weighted price that values stake in security (R8.1) |
+| `rank.price_window` | 24 hours | proposed | 2026-11-11 | spec Lewis, 10 Nov 2026 (a shorter average; one day is the Quint model's length); was 72 (fork §101 item 6); graph param.rank.price_window | window of the time-weighted price that values stake in security (R8.1) |
 | `ranking.evidence_cap` | not set | open | 2026-10-27 | spec A8; graph param.ranking.evidence_cap | cap on an entry's weighted uses in its pass rate (the simulation used 10) |
 | `ranking.exploration_share` | 5% | proposed | 2026-10-26 | spec §61, §38.5; graph param.ranking.exploration_share | ε: share of picks given to unverified entries on every intent, only for payers within the free-failure cap (R3.4, §61); the pilot fits it |
 | `ranking.link_hops` | 2 | proposed | 2026-10-27 | spec §47.1; graph param.ranking.link_hops | switch evidence counts only from payers not linked to the challenger's contributor within this many hops of the payment graph |
@@ -967,7 +967,7 @@ Each is an `open.*` node, with who must answer it.
 | `open.leftovers` | Lewis | Which leftovers of the bond, fraud, skills and route pool go from the adopted rules and the contracts? |
 | `open.licences` | core | Every file borrowed from the Clank sources must carry its own SPDX licence, checked before reuse. |
 | `open.pilot-coins` | Lewis | Does the closed pilot run route coins, and how (R11.3)? |
-| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average (72 hours until answered; the Quint model runs one day, so its results hold for a one-day window)? |
+| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average (24 hours until answered, the window the Quint model runs; Lewis approved a shorter average than the fork's, and whether it goes shorter still, or to spot, is open)? |
 | `open.signed-in-route` | Lewis | What catches a bad signed-in route kept on top, when nobody else can re-run it? |
 | `open.steefpls-review` | steefpls | Does steefpls accept route coins' change to the constitution (R10.1)? |
 | `open.team-line-bounties` | Lewis | Does Unbrowse post bounties from its team line? |

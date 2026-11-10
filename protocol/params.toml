@@ -95,7 +95,7 @@ virtual_unb = { v = 30_000_000, unit = "UNB", status = "proposed", since = "2026
 
 [rank]
 identity_window = { v = 720, unit = "hours", status = "proposed", since = "2026-11-05", src = "fork §101, fork §101 item 6; graph param.rank.identity_window", node = "param.rank.identity_window", graph = "proposed", desc = "window over which an identity's record of paid checks is counted (R8.3)" }
-price_window = { v = 72, unit = "hours", status = "proposed", since = "2026-11-05", src = "fork §101, fork §101 item 6; graph param.rank.price_window", node = "param.rank.price_window", graph = "proposed", desc = "window of the time-weighted price that values stake in security (R8.1)" }
+price_window = { v = 24, unit = "hours", status = "proposed", since = "2026-11-11", src = "Lewis, 10 Nov 2026 (a shorter average; one day is the Quint model's length); was 72 (fork §101 item 6); graph param.rank.price_window", node = "param.rank.price_window", graph = "proposed", desc = "window of the time-weighted price that values stake in security (R8.1)" }
 
 [ranking]
 evidence_cap = { v = "not set", unit = "text", status = "open", since = "2026-10-27", src = "A8; graph param.ranking.evidence_cap", node = "param.ranking.evidence_cap", graph = "open", desc = "cap on an entry's weighted uses in its pass rate (the simulation used 10)" }

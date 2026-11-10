@@ -48,7 +48,7 @@ Write `Q` for the sum of these values over an entry's counted stake. `Q` is line
 
 ## 6. The rank and the pick
 
-An entry's rank is `S = √(Q · M)` (`rank.score`), where `M` is its coin's market cap: the coin's fixed supply of {{route_coin.supply:n}} times its time-weighted price over the rank's window. The window's length is open; the parameter reads {{rank.price_window}} and the model uses a day (`open.rank-window`). Using the fixed supply makes `M` move only with price: circulating supply times the curve's marginal price would be the same at every point of the curve.
+An entry's rank is `S = √(Q · M)` (`rank.score`), where `M` is its coin's market cap: the coin's fixed supply of {{route_coin.supply:n}} times its time-weighted price over the rank's window. The window is {{rank.price_window}}, the length the model uses; whether it should be shorter, or spot, is open (`open.rank-window`). Using the fixed supply makes `M` move only with price: circulating supply times the curve's marginal price would be the same at every point of the curve.
 
 Nothing else enters: no identity weight, no payout factor, no clock (`decide.rank-cap-no-clock`, `decide.users-stake-no-weight`). Lewis on the clock: "we dont need to recheck the verifiers job implicitly is to do that". Each factor answers one question. `M` says whether the market still prefers the route; `Q` says whether the people standing behind it still find that it works.
 
@@ -113,7 +113,7 @@ Whether to keep the latest-call rule (`open.latest-call-rule`); how exit delay s
 
 ## Appendix A. Modelled results
 
-Source: the Quint spec `coins.qnt`, module `coins_current`, core draft PR #540, README sections "The design of 10 November", "The fix overtakes the broken route" and "The pick, and buying rank on a working copy" (`quint.coins-rc`). In the model the exploration share goes to entries with no rank yet, and a stake counts at `delay / (delay + one day)` over a one-day rank window; the protocol leaves both scales open. Amounts are coarse integers, UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit, the fee split is the current one, and rank is in thousandths of a UNB unit. The pick is an action in the random runs, in proportion to rank with an exploration share, and the 20 invariants hold over 2,000 random runs of 20 steps, two to stated bounds (a stake lowers rank, and a sale lifts it, by no more than rounding or, for a sale in the pool, the fee coins it leaves there). Read directions, not sizes.
+Source: the Quint spec `coins.qnt`, module `coins_current`, core draft PR #540, README sections "The design of 10 November", "The fix overtakes the broken route" and "The pick, and buying rank on a working copy" (`quint.coins-rc`). In the model the exploration share goes to entries with no rank yet, and a stake counts at `delay / (delay + one day)`; the protocol leaves both open. Amounts are coarse integers, UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit, the fee split is the current one, and rank is in thousandths of a UNB unit. The pick is an action in the random runs, in proportion to rank with an exploration share, and the 20 invariants hold over 2,000 random runs of 20 steps, two to stated bounds (a stake lowers rank, and a sale lifts it, by no more than rounding or, for a sale in the pool, the fee coins it leaves there). Read directions, not sizes.
 
 **Rank under use and failure.**
 

@@ -240,7 +240,7 @@ A coin counts in entry $e$'s counted stake only if it is staked, its wallet has 
 
 The latest-call clause needs nobody to report a failure: the failing payer's own client marks its own line. It removes only that payer's stake, so a false failure can sink nobody else's. Whether to keep the clause is open, since the clause sees a failure only on a paid fetch: a first fetch, or a refetch after a cached copy failed.
 
-\paragraph{Valuing stake.} Counted stake is valued in \unb, never counted in coins. Each stake is valued at the lower of its coins' time-weighted price over the rank's window and what selling them now would return from the curve, so a short spike adds nothing. Sale value is computed as the last out, as if every unstaked coin had first been sold back to the curve, so capital that buys and does not stake adds no collateral to anyone. Each stake counts in proportion to a weight $w(d)$ that increases with the exit delay $d$ its holder chose, from the moment it is staked; there is no stake age. Let $Q_e$ be the sum of these values over $e$'s counted stake, and let $M_e = N \cdot \bar{p}_e$ be its coin's market cap at the time-weighted price $\bar{p}_e$ over the window. The window's parameter reads 72 hours until an open question on its length is answered; the model uses one day. How $w$ scales is open; the model uses $w(d) = d/(d + \tilde{d})$ with $\tilde{d}$ the median delay.
+\paragraph{Valuing stake.} Counted stake is valued in \unb, never counted in coins. Each stake is valued at the lower of its coins' time-weighted price over the rank's window and what selling them now would return from the curve, so a short spike adds nothing. Sale value is computed as the last out, as if every unstaked coin had first been sold back to the curve, so capital that buys and does not stake adds no collateral to anyone. Each stake counts in proportion to a weight $w(d)$ that increases with the exit delay $d$ its holder chose, from the moment it is staked; there is no stake age. Let $Q_e$ be the sum of these values over $e$'s counted stake, and let $M_e = N \cdot \bar{p}_e$ be its coin's market cap at the time-weighted price $\bar{p}_e$ over the window. The window is 24 hours, the length the model uses; whether it should be shorter, or spot, is open. How $w$ scales is open; the model uses $w(d) = d/(d + \tilde{d})$ with $\tilde{d}$ the median delay.
 
 \begin{definition}[Rank]
 Entry $e$'s rank is
@@ -408,7 +408,7 @@ We wrote the route-coin contracts and the client's rank as an executable specifi
 
 We run the model three ways, all with Quint~0.33.1. \emph{Random simulation} samples traces from the initial state and checks a property on every state. \emph{Reachability witnesses} are properties that say a path is never taken, so finding one violated shows that the simulation reaches the path that a guarding invariant covers. \emph{Scenario tests} run fixed action sequences and check their outcome; they produce every number in this section.
 
-\paragraph{What the model is not.} Random simulation explores a sample of traces of bounded length. It is not exhaustive model checking: a property that held could fail on a trace the sample missed, and on a longer one. It is not a proof: no property here is proved for all states, and the Lean proofs written for an earlier design of this protocol do not cover route coins. It is not a measurement: the sizes are coarse, honest wallets act at random, and the attacker does not optimise. The model's own simplifications differ from the specification in four places: its \unb{} pool takes no swap fee where the public pool charges 4\%; its burn share stays in a buffer and is never swapped; its rank window is one day where the parameter reads 72 hours; and it scales stake by exit delay as $d/(d+\tilde{d})$, a choice the specification leaves open.
+\paragraph{What the model is not.} Random simulation explores a sample of traces of bounded length. It is not exhaustive model checking: a property that held could fail on a trace the sample missed, and on a longer one. It is not a proof: no property here is proved for all states, and the Lean proofs written for an earlier design of this protocol do not cover route coins. It is not a measurement: the sizes are coarse, honest wallets act at random, and the attacker does not optimise. The model's own simplifications differ from the specification in three places: its \unb{} pool takes no swap fee where the public pool charges 4\%; its burn share stays in a buffer and is never swapped; and it scales stake by exit delay as $d/(d+\tilde{d})$, a choice the specification leaves open.
 
 \subsection{Invariants}
 
@@ -491,7 +491,7 @@ The model supports the direction of four claims: users' failing calls lower a br
 \section{Limitations}
 \label{sec:limits}
 
-\paragraph{The evidence is a coarse model.} The model samples bounded traces at coarse sizes; it proves nothing and checks nothing exhaustively, and no live network or participant has been measured. It also departs from the specification in four places: no swap fee, no burn swap, a one-day rank window and an exit-delay scaling the specification leaves open (Appendix~\ref{app:model}). The coin contracts are unaudited and have no proof. Earlier runs found coins covering fewer calls than other designs did, before the current rules; that comparison has not been redone.
+\paragraph{The evidence is a coarse model.} The model samples bounded traces at coarse sizes; it proves nothing and checks nothing exhaustively, and no live network or participant has been measured. It also departs from the specification in three places: no swap fee, no burn swap and an exit-delay scaling the specification leaves open (Appendix~\ref{app:model}). The coin contracts are unaudited and have no proof. Earlier runs found coins covering fewer calls than other designs did, before the current rules; that comparison has not been redone.
 
 \paragraph{Accepted costs.} Rank can be bought by locking capital (F4), a far larger copy can out-earn backing the original (F18), a silent holder keeps a broken route ranked (F13), insiders can sell ahead of a break, and a bounty without a limit can be front-run. Section~\ref{sec:security} states each.
 
@@ -547,7 +547,7 @@ All measurements except the first and last rows come from Unbrowse's earlier hos
 \section{The route-coin model}
 \label{app:model}
 
-Source: \texttt{coins.qnt} (ancillary), Quint~0.33.1. Module \texttt{coins\_\allowbreak{}current} is the design of 10~November~2026. Every number below was printed from a named report in that module on 11~November~2026 and matches the latest full run. The model departs from the specification in four places, and each number below carries them: its \unb{}/USDC pool takes no swap fee, where the public pool charges 4\%; its burn share accrues in a USDC buffer that no action swaps for \unb{} or burns; \texttt{coins\_\allowbreak{}current} sets the rank window to one day, where \texttt{rank.price\_\allowbreak{}window} reads 72 hours; and a stake counts in rank by $d/(d+\tilde{d})$, its exit delay $d$ against the median delay $\tilde{d}$, where the specification leaves the scaling open.
+Source: \texttt{coins.qnt} (ancillary), Quint~0.33.1. Module \texttt{coins\_\allowbreak{}current} is the design of 10~November~2026. Every number below was printed from a named report in that module on 11~November~2026 and matches the latest full run. The model departs from the specification in three places, and each number below carries them: its \unb{}/USDC pool takes no swap fee, where the public pool charges 4\%; its burn share accrues in a USDC buffer that no action swaps for \unb{} or burns; and a stake counts in rank by $d/(d+\tilde{d})$, its exit delay $d$ against the median delay $\tilde{d}$, where the specification leaves the scaling open.
 
 \begin{table}[htbp]
   \centering\footnotesize
@@ -666,7 +666,7 @@ Every protocol number in the paper, from the specification's parameter file. \em
     Coin trade fee & 1\% & proposed & each coin trade \\
     Snipe window, starting tax & 5 minutes, 50\% & proposed & early buys \\
     Default exit delay & 24 hours & proposed & staking \\
-    Rank price window & 72 hours & proposed & rank \\
+    Rank price window & 24 hours & proposed & rank \\
     Exploration share & 5\% & proposed & the pick \\
     Bounty lister share & 50\% & proposed & bounty release \\
     Bounty release by use cap & 5\% & constant & bounty release \\

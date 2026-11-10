@@ -42,7 +42,7 @@ Each is an `open.*` node, with who must answer it.
 | `open.leftovers` | Lewis | Which leftovers of the bond, fraud, skills and route pool go from the adopted rules and the contracts? |
 | `open.licences` | core | Every file borrowed from the Clank sources must carry its own SPDX licence, checked before reuse. |
 | `open.pilot-coins` | Lewis | Does the closed pilot run route coins, and how (R11.3)? |
-| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average ({{rank.price_window}} until answered; the Quint model runs one day, so its results hold for a one-day window)? |
+| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average ({{rank.price_window}} until answered, the window the Quint model runs; Lewis approved a shorter average than the fork's, and whether it goes shorter still, or to spot, is open)? |
 | `open.signed-in-route` | Lewis | What catches a bad signed-in route kept on top, when nobody else can re-run it? |
 | `open.steefpls-review` | steefpls | Does steefpls accept route coins' change to the constitution (R10.1)? |
 | `open.team-line-bounties` | Lewis | Does Unbrowse post bounties from its team line? |

@@ -21,8 +21,8 @@ Instead, Unbrowse relies on two signals:
 
 `S = √(Q·M)`, and nothing else enters: no identity weight, no payout factor, no clock.
 
-* **`Q`, counted stake:** coins staked by wallets that have checked the route and whose own latest paid call on it passed. Each stake counts in proportion to the exit delay its holder chose. It is valued at the lower of the coin's time-weighted price over 72 hours and what selling it now would return, as if every unstaked coin had been sold first, so capital that isn't staked adds nothing.
-* **`M`, market cap:** the coin's fixed supply (1,000,000,000) times its time-weighted price over 72 hours.
+* **`Q`, counted stake:** coins staked by wallets that have checked the route and whose own latest paid call on it passed. Each stake counts in proportion to the exit delay its holder chose. It is valued at the lower of the coin's time-weighted price over 24 hours and what selling it now would return, as if every unstaked coin had been sold first, so capital that isn't staked adds nothing.
+* **`M`, market cap:** the coin's fixed supply (1,000,000,000) times its time-weighted price over 24 hours.
 
 A route that breaks loses rank on its own: each user's stake stops counting the moment that user's call fails, and holders sell.
 

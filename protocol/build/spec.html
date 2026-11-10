@@ -240,15 +240,15 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Note:</em> R4.33 named the superseded bounty stakes (R8.26), jurors (R6.34) and route stake (R6.27); the chosen nodes that read a counting line take their place.</p>
 <h2 id="5-ranking-the-pick-and-reports">5. Ranking, the pick and reports</h2>
 <h3 id="51-the-rank">5.1 The rank</h3>
-<p><strong>rank.score</strong> <em>(client)</em> An entry's rank is <code>S = √(Q · M)</code>. <code>Q</code> is the collateral value of its counted stake (<code>rank.counted-stake</code>, <code>rank.collateral</code>), valued as the last out (<code>rank.last-out</code>), each stake counted by the exit delay its holder chose (<code>rank.exit-delay</code>). <code>M</code> is its coin's market cap: the coin's fixed supply (1,000,000,000 coins) times its time-weighted price over the rank's window (72 hours until <code>open.rank-window</code> is answered). Nothing else enters: no identity weight, no payout factor and no clock.
+<p><strong>rank.score</strong> <em>(client)</em> An entry's rank is <code>S = √(Q · M)</code>. <code>Q</code> is the collateral value of its counted stake (<code>rank.counted-stake</code>, <code>rank.collateral</code>), valued as the last out (<code>rank.last-out</code>), each stake counted by the exit delay its holder chose (<code>rank.exit-delay</code>). <code>M</code> is its coin's market cap: the coin's fixed supply (1,000,000,000 coins) times its time-weighted price over the rank's window (24 hours until <code>open.rank-window</code> is answered). Nothing else enters: no identity weight, no payout factor and no clock.
 <em>Why a peer follows it:</em> a client gains by ranking on what an attacker would have to buy and hold, the coin's market and the stake behind it; it picks the routes least likely to fail for its own owner, and an old client ranking otherwise only picks for itself.</p>
 <p><strong>rank.counted-stake</strong> <em>(client)</em> A coin counts in an entry's counted stake only if it is staked (<code>coin.stake</code>) by a wallet that has checked the entry (<code>coin.check</code>), counted by its exit delay (<code>rank.exit-delay</code>), and the wallet's own latest paid call on the entry passed. When that call fails, its stake stops counting until one passes again. The latest-call clause is proposed (<code>open.latest-call-rule</code>).
 <em>Why a peer follows it:</em> a client that counted a failing verifier's stake would pick routes more likely to fail for its own owner.</p>
 <p><strong>rank.exit-delay</strong> <em>(both)</em> A staker names its own exit delay when it stakes, the contract holds its coins for that long after it asks to leave, and its stake counts in rank in proportion to the delay, from the moment it is staked. There is no stake age. How the delay is scaled is open (<code>open.exit-delay-scale</code>); 24 hours is the default a client names.
 <em>Why a peer follows it:</em> a client that counts slow money for more ranks by the stake that will still be there when a route is tested, which is the stake that protects its owner's picks; a client that counts every stake alike only picks worse for itself.</p>
-<p><strong>rank.collateral</strong> <em>(client)</em> A route's security is measured in collateral value: each counted stake is valued as its staked coins at the lower of the coin's time-weighted price in UNB over 72 hours and their sale value now (<code>rank.twap-cap</code>), never as a count of coins, and valued as the last out (<code>rank.last-out</code>). A route that breaks loses its rank as its holders sell and the price that values every stake on it falls; security takes no pass-rate input.
+<p><strong>rank.collateral</strong> <em>(client)</em> A route's security is measured in collateral value: each counted stake is valued as its staked coins at the lower of the coin's time-weighted price in UNB over 24 hours and their sale value now (<code>rank.twap-cap</code>), never as a count of coins, and valued as the last out (<code>rank.last-out</code>). A route that breaks loses its rank as its holders sell and the price that values every stake on it falls; security takes no pass-rate input.
 <em>Why a peer follows it:</em> collateral is what an attacker would have to hold and what holders pull when a route breaks, so a client that ranks by it picks the route least likely to fail for its own owner.</p>
-<p><strong>rank.twap-cap</strong> <em>(client)</em> Counted stake is valued at the lower of its coins' time-weighted price over 72 hours and what selling them now would return from the curve, as the last out.
+<p><strong>rank.twap-cap</strong> <em>(client)</em> Counted stake is valued at the lower of its coins' time-weighted price over 24 hours and what selling them now would return from the curve, as the last out.
 <em>Why a peer follows it:</em> a client that values stake at what it would really fetch ranks by money that stands behind the route, not by a spike, which protects its own picks.</p>
 <p><strong>rank.last-out</strong> <em>(client)</em> Staked coins are valued as the last out: their sale value is computed as if every unstaked coin had first been sold back to the curve, so capital that isn't staked adds no collateral to anyone. The market cap's time-weighted lift stays.
 <em>Why a peer follows it:</em> a client that values stake as the last out ranks by money that stands behind the route, not by a buyer's passing capital, so it picks better for its own owner.</p>
@@ -906,10 +906,10 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rank.price_window</code></td>
-<td>72 hours</td>
+<td>24 hours</td>
 <td>proposed</td>
-<td>2026-11-05</td>
-<td>spec fork §101, fork §101 item 6; graph param.rank.price_window</td>
+<td>2026-11-11</td>
+<td>spec Lewis, 10 Nov 2026 (a shorter average; one day is the Quint model's length); was 72 (fork §101 item 6); graph param.rank.price_window</td>
 <td>window of the time-weighted price that values stake in security (R8.1)</td>
 </tr>
 <tr>
@@ -1642,7 +1642,7 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>open.rank-window</code></td>
 <td>Lewis</td>
-<td>How long, if at all, does the rank's market-cap term average (72 hours until answered; the Quint model runs one day, so its results hold for a one-day window)?</td>
+<td>How long, if at all, does the rank's market-cap term average (24 hours until answered, the window the Quint model runs; Lewis approved a shorter average than the fork's, and whether it goes shorter still, or to spot, is open)?</td>
 </tr>
 <tr>
 <td><code>open.signed-in-route</code></td>
