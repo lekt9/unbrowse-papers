@@ -67,6 +67,11 @@ module pump {
   pure def netAt(h: int): int = feesAt(h) + usdc(exitMunbAt(payersAt(h))) - usdc(buyMunb) - capitalUsdc(h)
   pure def breakEven: int = scan.be
 
+  /// Were the rank's price read spot instead of averaged, the lift would arrive at once. This is how many
+  /// epochs the trade would then need to recover its round trip, so that the window's own worth is measured.
+  pure def spotBreakEven: int =
+    ceilDiv(usdc(buyMunb) - usdc(exitMunbAt(0)), bigger(1, ARRIVALS * extraBps(WINDOW) * PAYER_USDC / BPS))
+
   /// What the licence buyers paid over what an un-pumped route charges, for the coins they had to buy.
   pure def overpayMunb: int = pumpPrice - openPrice
   pure def buyersOverpayUsdc(h: int): int = payersAt(h) * overpayMunb * UNB_PRICE
@@ -91,6 +96,7 @@ module pump {
     netAt30: netAt(30),
     netAtWindow: netAt(WINDOW),
     breakEven: breakEven,
+    spotBreakEven: spotBreakEven,
     // Were rank read on circulating supply, the market cap would be the same before and after the pump,
     // the lift would be nothing and the trade would be only its round trip. That is why it is not.
     circulatingLiftIsNothing: capCirculatingAt(WINDOW) == capBefore,
@@ -110,7 +116,7 @@ module pump {
   type PumpReport = { openPrice: int, pumpPrice: int, buyUsdc: int, exitUsdcAt0: int, liftAt1: int,
     rootLiftAt1: int, liftAtWindow: int, rootLiftAtWindow: int, shareAt1: int, shareAtWindow: int,
     payersAt30: int, feesAt30: int, netAt1: int, netAt7: int, netAt30: int, netAtWindow: int,
-    circulatingCapBefore: int, circulatingCapPumped: int, breakEven: int, buyersOverpayAt30: int,
+    circulatingCapBefore: int, circulatingCapPumped: int, breakEven: int, spotBreakEven: int, buyersOverpayAt30: int,
     flashPumpLoses: bool, harmIsTheBuyers: bool, linearIsClose: bool, circulatingLiftIsNothing: bool,
     beatsTheHurdle: bool }
 }
@@ -138,6 +144,9 @@ module pumptests {
     and pumpReport.buyersOverpayAt30 > 0)
   /// Circulating supply would be curve-invariant, which is the reason rank.score reads the fixed supply.
   run circulatingMarketCapIsInvariantTest = init.expect(pumpReport.circulatingLiftIsNothing)
+  /// The averaging window is not what stops the pump: even a spot price would need more than a year of
+  /// holding to recover the round trip, because a payer is worth so little next to the coins moved.
+  run aSpotPriceWouldStillNotPayTest = init.expect(spotBreakEven > 365)
   /// On the fixed supply the lift is real, and the best case still does not clear the hurdle.
   run theBestCaseMissesTheHurdleTest = init.expect(not(pumpReport.beatsTheHurdle))
   /// The linear branch stands in for the root across the range a pump moves.

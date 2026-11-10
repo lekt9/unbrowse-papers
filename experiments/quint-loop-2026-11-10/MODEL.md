@@ -148,7 +148,7 @@ A look behind a gate is a coin bought and sold again, so the gate is priced at 1
 | fees the lift wins in 30 epochs | $0.0054 |
 | round trip, paid at once | −$0.50 |
 | net at 30 epochs / at the full window | **−$0.40 / −$0.24** |
-| first epoch it pays | **never** |
+| first epoch it pays | **never** (524 even at a spot price) |
 
 Rank reads the coin's fixed supply times its averaged price, so a buy does lift the market cap; the 72-epoch average then delivers the lift at a seventy-second an epoch, which is why the fees it wins never cover the round trip. Read on circulating supply the term would be curve-invariant and would fall as the coin is staked, which is why `rank.score` fixes the supply. What a pump does move is the licence buyers' money: they overpay $0.15 for their coins while the pump wins $0.0054 of fees. It is a small transfer from users and a loss to the pumper.
 
