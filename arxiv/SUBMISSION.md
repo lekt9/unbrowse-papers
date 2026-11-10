@@ -4,7 +4,7 @@
 
 **THE arXiv paper is "Mining the Machine Web"** (Lewis, 24 October 2026, "okay lets do that"). The main title stays; the subtitle "Paid by Use, Not Issuance" was replaced, since the new mechanism is that users' stake sets rank. The paper follows the house structure (`../papers/STRUCTURE.md`): problem, model and goals, one mechanism per section, contract or client, threat model and security analysis, evaluation, related work, limits, conclusion, with the evidence in appendices. It is its own paper, written by hand in `main.tex` + `references.bib`, not generated from the whitepaper, and it makes the whitepaper's argument in academic form. Every protocol number matches `protocol/params.toml` (Appendix C lists them with their status); every model number was printed on 11 November 2026 from a named report in module `coins_current` of the Quint model and matches its README's section "The design of 10 November". The protocol specification wins where the paper differs.
 
-`./build.sh` compiles it with pdfLaTeX + BibTeX (no shell-escape, as arXiv does), copies the Quint model into `anc/` from `QUINT_DIR` (default `~/unbrowse-work/quint-coins-2026-11-09/unbrowse-settlement/spec/coins`, core commit 6a6595b80), packs `arxiv-upload.tar.gz` and checks that the tarball compiles on its own. **The rewrite was built with Tectonic 0.17 only** (pdfLaTeX is not installed on the machine it was written on): 24 pages, no undefined references, no overfull boxes. Run `./build.sh` once with real pdfLaTeX before uploading.
+`./build.sh` compiles it with pdfLaTeX + BibTeX (no shell-escape, as arXiv does), copies the Quint model into `anc/` from `QUINT_DIR` (default `~/unbrowse-work/quint-coins-2026-11-09/unbrowse-settlement/spec/coins`, core commit 8994cc1b8), packs `arxiv-upload.tar.gz` and checks that the tarball compiles on its own. **The rewrite was built with Tectonic 0.17 only** (pdfLaTeX is not installed on the machine it was written on): 24 pages, no undefined references, no overfull boxes. Run `./build.sh` once with real pdfLaTeX before uploading.
 
 **Title:** Mining the Machine Web: A Peer-to-Peer Index of Websites' Internal APIs, Ranked by the Stake of Its Users
 
@@ -27,7 +27,7 @@ Every website runs an API for machines: the requests its own pages send to its b
 
 ## Upload bundle
 
-`arxiv-upload.tar.gz`: `main.tex`, `main.bbl`, `references.bib`, `anc/coins.qnt`, `anc/check.sh`, `anc/README.md`. `anc/coins.qnt` is byte-identical to the model at core commit 6a6595b80 (the comment fixes of 11 November 2026). No figures directory: both figures are TikZ inside `main.tex`. `references.bib` holds only the 46 entries the paper cites.
+`arxiv-upload.tar.gz`: `main.tex`, `main.bbl`, `references.bib`, `anc/coins.qnt`, `anc/check.sh`, `anc/README.md`. `anc/coins.qnt` is byte-identical to the model at core commit 8994cc1b8 (the comment fixes of 11 November 2026). No figures directory: both figures are TikZ inside `main.tex`. `references.bib` holds only the 46 entries the paper cites.
 
 ## Decisions the paper reflects
 
