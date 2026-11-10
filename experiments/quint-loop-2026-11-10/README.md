@@ -169,6 +169,22 @@ That is the design's real economic fault line: revenue is a function of market p
 
 What could hold a price above the floor: a pass-rate difference that payers can see before paying and will pay for; a site only one lister can route (a sign-in, an unusual flow); or a licence that is worth more than its fee because it avoids the cost of browsing, which the papers price at about $0.126. Note that the third one is a *ceiling*, not a floor — it caps what a lister can charge, it does not stop undercutting.
 
+
+## Who enforces the opacity? A client that shows the price
+
+The 12.6× result rests on the payer not seeing the price before the pick. `defect.qnt` adds a client that shows it, and its users take the cheapest route.
+
+| | Rank-sorting client | Price-sorting client |
+|---|---|---|
+| Pays per call | $0.126 | **$0.000001** |
+| Saves per 1,000 calls | — | **$125.99** |
+
+A user on the price-sorting client saves $125.99 an epoch — more than the *entire* revenue of a route priced at a cent ($10). So the migration is not marginal: at two percent of users an epoch, ninety percent have moved in **45 epochs**. Listers chase them downward and reach the floor in 1,260 epochs at a hundred units a step.
+
+So the fee is only worth what a payer will bear while the payer cannot see it. Clients are open source and a client that sorts on price serves its own owner better, at 126,000 times less cost per call. Nothing in the contract can stop that, because the price is chosen at pick time on the client.
+
+That leaves the licence as the only price that survives, and only because it is an asset: a licence bought cheap can be resold at the market's price, so undercutting a licence is arbitraged rather than passed on. The fee has no such floor.
+
 ## Why the old "three captures" number moved
 
 That figure was `identity cost ÷ income per captured call`, with two assumptions I did not state: that the attacker is the **lister** (so it takes the 1,925 cut as well) and that it holds **all** the stake (so it takes the whole 3,025 holders' part). Under those, income per call is 4,950 and an identity costing about one fee plus a registration repays in three calls. Drop either assumption and it changes: as a non-lister holding 51%, income per call is 1,542 and repayment takes seven. Raise the registration cost and it changes again. The ratio is a property of the role and the stake share, not of the design, which is why this model reports dollars and the curve instead.

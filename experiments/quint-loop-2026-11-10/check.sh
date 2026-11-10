@@ -12,6 +12,7 @@ QUINT=${QUINT:-quint}
 "$QUINT" typecheck scale.qnt
 "$QUINT" typecheck bertrand.qnt
 "$QUINT" typecheck rankpick.qnt
+"$QUINT" typecheck defect.qnt
 "$QUINT" test loop.qnt --main=tests --seed=0x1
 "$QUINT" test hold.qnt --main=holdtests --seed=0x1
 "$QUINT" test demandfacts.qnt --main=demandtests --seed=0x1
@@ -20,6 +21,7 @@ QUINT=${QUINT:-quint}
 "$QUINT" test scale.qnt --main=scaletests --seed=0x1
 "$QUINT" test bertrand.qnt --main=bertrandtests --seed=0x1
 "$QUINT" test rankpick.qnt --main=rankpicktests --seed=0x1
+"$QUINT" test defect.qnt --main=defecttests --seed=0x1
 "$QUINT" run hold.qnt --main=holdnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=hold.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run demandfacts.qnt --main=demandnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
@@ -34,6 +36,8 @@ QUINT=${QUINT:-quint}
   --mbt --out-itf=bertrand.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run rankpick.qnt --main=rankpicknumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=rankpick.now.itf.json --verbosity=1 >/dev/null
+"$QUINT" run defect.qnt --main=defectnumbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
+  --mbt --out-itf=defect.now.itf.json --verbosity=1 >/dev/null
 "$QUINT" run loop.qnt --main=numbers --step=stay --invariant=holds --max-steps=0 --n-threads=1 \
   --mbt --out-itf=report.now.itf.json --verbosity=1 >/dev/null
 python3 - <<'PY'
@@ -53,6 +57,10 @@ d=[v for k,v in json.load(open('demand.now.itf.json'))['states'][-1].items() if 
 de=[v for k,v in json.load(open('report.demand.itf.json'))['states'][-1].items() if 'facts' in k]
 if d!=de:
     raise SystemExit('report.demand.itf.json no longer matches demandfacts.qnt; regenerate and review it')
+df=[v for k,v in json.load(open('defect.now.itf.json'))['states'][-1].items() if 'out' in k]
+dfe=[v for k,v in json.load(open('report.defect.itf.json'))['states'][-1].items() if 'out' in k]
+if df!=dfe:
+    raise SystemExit('report.defect.itf.json no longer matches defect.qnt; regenerate and review it')
 rp=[v for k,v in json.load(open('rankpick.now.itf.json'))['states'][-1].items() if 'out' in k]
 rpe=[v for k,v in json.load(open('report.rankpick.itf.json'))['states'][-1].items() if 'out' in k]
 if rp!=rpe:
@@ -75,4 +83,4 @@ if c!=ce:
     raise SystemExit('report.compete.itf.json no longer matches compete.qnt; regenerate and review it')
 print('LOOP_CHECK_PASSED (report values match the models)')
 PY
-rm -f rankpick.now.itf.json bertrand.now.itf.json report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json licence.now.itf.json scale.now.itf.json
+rm -f defect.now.itf.json rankpick.now.itf.json bertrand.now.itf.json report.now.itf.json hold.now.itf.json demand.now.itf.json compete.now.itf.json licence.now.itf.json scale.now.itf.json
