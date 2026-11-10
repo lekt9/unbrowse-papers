@@ -12,6 +12,6 @@ SCENARIOS='^(broken_route_rank_falls_once_holders_sell|a_broken_route_keeps_rank
 "$QUINT" test coins.qnt --main=coins_before_small --match "$SCENARIOS" --seed=0x1
 "$QUINT" test coins.qnt --main=coins_current --match '^n_' --seed=0x1
 "$QUINT" test coins.qnt --main=coins_weighted --match '^n_' --seed=0x1
-"$QUINT" test coins.qnt --main=coins_pays --match '^n_' --seed=0x1
+"$QUINT" test coins.qnt --main=coins_all_buy --match '^n_' --seed=0x1
 "$QUINT" test candidates.qnt --main=candidates_net --match '^cand_' --seed=0x1
 "$QUINT" test candidates.qnt --main=candidates_small --match '^cand_' --seed=0x1
