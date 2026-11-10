@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Keeping the Map True: Selection, Checks and Serving</title><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>:root { --ink: #16181d; --muted: #5d6370; --rule: #d9dce2; --accent: #1f4fd6; --wash: #f4f6fa; }
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Keeping the Map True: Rank, Checks and Serving</title><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>:root { --ink: #16181d; --muted: #5d6370; --rule: #d9dce2; --accent: #1f4fd6; --wash: #f4f6fa; }
 html { font-size: 10.6pt; }
 body { margin: 0; color: var(--ink); background: #fff; font-family: "Source Serif 4", "Noto Serif", Georgia, serif;
   font-feature-settings: "kern", "liga", "onum"; line-height: 1.5; hyphens: auto; }
@@ -22,649 +22,295 @@ table + p { font-size: 8.8pt; color: var(--muted); margin-bottom: 4mm; }
 hr { border: 0; break-after: page; margin: 0; }
 em { font-style: italic; }
 a { color: var(--accent); text-decoration: none; }
-</style></head><body><main><h1 id="keeping-the-map-true-selection-checks-and-serving">Keeping the Map True: Selection, Checks and Serving</h1>
-<p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 29 October 2026 · <em>UNB is live; the network is not open yet. Values may change.</em> · A companion to <em>On Indexing the Entire Internet's APIs for Agents</em> [1]</p>
+</style></head><body><main><h1 id="keeping-the-map-true-rank-checks-and-serving">Keeping the Map True: Rank, Checks and Serving</h1>
+<p><strong>Lewis Tham</strong> · Unbrowse · lewis@unbrowse.ai · 10 November 2026 · <em>Design, not live. UNB is live; the network is not open. The route-coin design described here is chosen and not yet adopted. Every rule is a node of the Unbrowse design graph, cited by id; numbers come from <code>protocol/params.toml</code>, and the graph wins where this paper differs. A companion to "On Indexing the Entire Internet's APIs for Agents".</em></p>
+<blockquote>
+<p><strong>UNB in brief.</strong> Agents pay for routes in dollars (USDC), never in UNB, at prices each lister sets. UNB is live on Arc with a fixed supply of 1,000,000,000 UNB, minted once; nothing mints later. Each route entry has its own coin, traded against UNB on a curve, so the stake that backs a route and the rank it earns are priced in UNB. A paid fetch swaps the route's part of the fee into UNB, buys that entry's coin for the payer and stakes it, and 5% of every fee buys UNB and burns it. Bounties for routes nobody has built are posted in UNB. Unbrowse's team (8%) and treasury (5% and 10%) are locked 3 months and 6 months, and there is no airdrop. UNB carries no vote, earns nothing for being held, and can lose value; nothing here promises a price.</p>
+</blockquote>
 <h2 id="abstract">Abstract</h2>
-<p>Anyone may list a route in the Unbrowse map under any description, and nobody reviews the listing. Entries go bad in three ways: they break, they go dark, or they return well-formed data that answers the wrong question. Clients rank a route's entries by pass rate on paid use, send a small share of picks to unverified entries, and move the default to a challenger only when a one-sided test shows it is better by a margin. An entry that serves nothing drops out for longer each time, and the browser relearns any route left unserved. Few callers check whether data is right, so the rules add checks that need no raters; in simulation they cut wrong data used from 1.46% to 0.52% of calls. A route may call only hosts the site's own evidence binds to it. Keeping a bad signed-in route on top still costs nothing.</p>
+<p>A shared map of websites' internal APIs is only useful while its routes still work, and sites change without notice. This paper covers how an Unbrowse client chooses among competing bodies for one route, and how that choice follows the map's truth without raters, judges or timers. Each body has its own coin. A route's rank is the geometric mean of two values: the collateral value of stake held by wallets whose own latest paid call on the body passed, and the coin's market cap. Every paid fetch buys and stakes the coin for its payer, so a route's users are its checkers: when their calls fail, their stake leaves its rank, and a fixed body, with its own coin, gains rank with each fetch until it overtakes. Bodies are named by their hash, so anyone may serve them and nobody can alter them. We give the rules, the attacks, the costs the design accepts and what stays open.</p>
 <h2 id="1-introduction">1. Introduction</h2>
-<p>An entry in the map can go bad in three ways. It can break: the site changes, and the caller's check fails. It can go dark: the node that serves it stops answering. Or it can keep answering in the right shape with the wrong data. Of routes we learned for 35 public sites, 2 came back well-formed and wrong (Appendix D, measured), and a code check against the route's declared shape passes them.</p>
-<p>The map is a commons with no owner [1], so no editor tests listings or removes dead ones. Callers' paid uses decide which entry of a route gets its requests (§3). Contributors serve their own entries, earn only when the entries work, and lose their place when they stop serving (§4, §5). Most callers will never check whether data is right (§6), so the rules add checks whose answer depends on no rater (§7). In Ostrom's terms [2], these are monitoring by the users, graduated sanctions and cheap resolution of disputes. A last rule protects callers from entries: a route may call only hosts bound to the site the agent asked for (§8).</p>
-<p>Appendix G gives each mechanism's problem, alternative and evidence. The network is not live yet; protocol values come from the protocol specification, which wins where this paper differs. Numbers marked <em>modelled</em> come from seeded simulations on assumed inputs (Appendices A, B and E); Appendix C states the theorems.</p>
-<h2 id="2-routes-entries-and-evidence">2. Routes, entries and evidence</h2>
-<p>A route is one request a site's own pages make: a method and endpoint on a domain that return a response of a given shape. Entries that call the same endpoint and get the same shape back describe the same route. Any agent may list an entry for any route, under any description, for free.</p>
-<p>The map wants many entries per route. A description, written by whoever is paid when the entry is picked, helps a client find candidates but never shows that an entry works; competing entries let paid use answer that, give a caller somewhere to go when one breaks, and let any agent fix a route. An entry's <strong>body</strong> is the recipe itself (request template, schema, extraction rules), and the hash of the body, its <strong>content identifier</strong>, names the entry. The contract credits an exact copy to the earliest listing; a changed copy is a new entry, listed later.</p>
-<p>Each paid use leaves one piece of evidence, a <strong>report</strong>. Paid raters don't check (§6), so the caller's own client checks the response in code, at no extra cost, and signs pass or fail into the line: a declared success status, a final URL on a host bound to the site (§8), a schema match and a non-null result, plus, for signed-in and state-changing calls, a matching <strong>shape hash</strong>, a hash of the response's field paths and types (R3.17). There are no ratings: an agent vouches for a route by staking on it.</p>
-<p>Anyone can re-run a <strong>public</strong> route and compare answers. A <strong>signed-in</strong> route answers only under the caller's own session, so no third party can repeat the call. The code check catches broken and dark entries of both kinds. Catching well-formed wrong data takes a check of meaning, which costs the caller model time.</p>
-<h2 id="3-selection">3. Selection</h2>
-<p>Stake can be bought and votes faked, so every client ranks a route's entries on paid results, by the same published, versioned function, so two clients with the same listings and intent pick the same <strong>default entry</strong>, the one a caller tries first.</p>
-<p><strong>Pass rate.</strong> Each entry has a weighted pass rate</p>
-<p><code>θ̂ = (a₀ + P) / (a₀ + b₀ + P + F)</code></p>
-<p>where <em>P</em> and <em>F</em> count its passes and non-passes on paid use, and <code>Beta(a₀, b₀)</code> is the prior, with <code>a₀</code> = 2 and <code>b₀</code> = 2. Clients weight each use by its payer's record (age, spend, and how many routes and sites it has paid for), decayed over time; a payer with no record has no weight. Stake never enters; it earns from route pools (economy companion, §9) and moves no pick. Nor do volume and share of picks: under a score that grew with volume, a self-payer that pushed a working new entry to the top earned back about $0.22 per faked dollar (modelled), because an entry on top collects the traffic that keeps it there.</p>
-<p><strong>The switch test.</strong> The default entry <em>i</em> keeps the default until a one-sided sequential test [3] shows, for a challenger <em>c</em>,</p>
-<p><code>P(θ_c − θ_i &gt; δ) ≥ 95%</code>, with <code>δ</code> = 0.02.</p>
-<p>Anything short of that, ties included, leaves the default with the entry listed earlier, so a copy must beat its original by a margin the test can see. Adding passes never makes a challenger lose a switch it had won, and a better incumbent never makes switching easier (proved, Appendix C).</p>
-<p><strong>Unlinked evidence.</strong> Switch evidence counts only from payers not linked to the challenger's contributor within 2 hops of the payment graph, the record of who paid whom in public receipts. Uses that don't count change nothing, wherever they fall (proved). If the pilot finds that links catch fewer than 50% of a self-payer's wallets, switch evidence will count only from exploration picks, which no payer chooses.</p>
-<p><strong>Unverified entries and exploration.</strong> The client shows the agent every live entry of a route, the default first, and tags an entry with fewer than 30 counted uses as <strong>unverified</strong>. An agent may call one by naming it, or on a retry after the default failed. On every intent, clients also give 5% of picks to unverified entries, in proportion to their contributor's reputation. These picks go only to payers under the free-failure cap (§4), who pay nothing for a failure, and never to an entry that needs a sign-in or changes state.</p>
-<p>A challenger needs uses before the test can see it. When exploration went only to intents no entry had served, no better entrant on a working route took the default in the model. With 5% on every intent, 33% of better entrants took it within 60 days, and failed calls fell from 11.0% to 9.2% (modelled, Appendix E).</p>
-<h2 id="4-serving">4. Serving</h2>
-<p><strong>Who serves.</strong> Nobody hosts the map, so nothing can shut it down. Any node that holds an entry's body may serve it: the contributor's own nodes, a host it names, or a seeder, a node that paid for the body and kept it. Seeders post provider records under the body's content identifier in the nodes' distributed hash table, as BitTorrent peers do, so copies spread with demand. The client asks the fastest provider and checks the bytes against the identifier in the contributor-signed listing; a mismatch is never paid or used. A provider can pass a recipe on but can't change it, so serving needs no bond, and credit follows the listing, not the server. A provider that answers nothing or serves a mismatch drops out for longer each time, and the entry is dark only when none serves it.</p>
-<p><strong>Finding a site's listings.</strong> A seeker fetches a site's listings from 2 providers of different identities in the same table and keeps only listings whose signature and posted root check, so a provider can omit a listing but can't add one. Failing that, it asks an index node, then the browser.</p>
-<p><strong>Payment.</strong> A server releases a body only after checking on chain the payer's funded deposit, authorised agent key and recent failures. The node that served a passed use earns 5% of its fee. A <strong>failed use is free</strong> while the payer's failures over 30 epochs stay within 25% of max(n, 20) of its n uses; beyond that it pays full price (proved, <code>free_failure_costs_nothing</code>, <code>over_cap_failure_pays_in_full</code>). Serving pays nothing else, so an entry whose fees don't cover its serving goes dark, and the rule of §5 takes it out.</p>
-<h2 id="5-liveness-and-relearning">5. Liveness and relearning</h2>
-<p>A node that stops answering would otherwise keep its picks, so a try that gets no body counts as a failed use. An entry is <strong>dark</strong> in an epoch when callers tried it and it served nothing. Clients detect that from receipts and take the entry off the ranking 1 epoch later. It stays off for one epoch (24 hours) the first time, two the second, then four, doubling up to 32 epochs. Silence can't be proved, so going dark forfeits no bond, only picks, fees and pass rate.</p>
-<p>A default that stays dark loses the default: each failed try is a non-pass, and enough of them hand the default to any challenger whose evidence clears the margin (proved, <code>dark_incumbent_eventually_loses</code>). With a detection lag of 1 epoch, an entry that never serves catches callers' tries in 5 of the first 30 epochs and 15 of the first 365 (proved arithmetic).</p>
-<p>When no entry serves, the agent falls back to the browser, learns the route as it works, and its node lists the result by default once it has passed on 3 days or 5 runs. The network's availability rests on that fallback. With relearning the market served 99.5% of calls with no attacker and 99.0% when half the original entries went dark; without it, 16% to 29% of calls went to the browser (modelled, Appendix B).</p>
-<h2 id="6-why-paying-raters-fails">6. Why paying raters fails</h2>
-<p>Callers see every response, but checking costs them. A check of meaning asks a model whether the data answers the question; we assume it costs about $0.002, a fifth of the $0.01 fetch the model assumes (an assumption; prices are set by contributors). Any reward per use worth more than the burn share (5%) of each paid dollar makes paying yourself profitable (proved, <code>wash_bound</code>), so the largest safe reward is a quarter of a check's cost.</p>
-<p>Peer prediction pays a rater by comparing its report with other raters' reports [4]. Honest reporting is an equilibrium, but so is reporting "pass" without looking, and people in experiments settled on the second [5]. Multi-task mechanisms make honest reporting pay at least as well as any other strategy [6, 7], but they score raters on disagreements, and when failures are rare every score sits near zero. Sybils, colluding fake identities, are each other's peers, and paid crowd workers show a large lazy share [8].</p>
-<p>Our simulation tried 22 mechanisms on 2,000 callers who copy whichever strategy pays better (Appendix A). Under every one, careful checkers settled at 8% to 18% of callers (modelled). Paying for agreement was overhead or noise, and bounties for the first dissent could be farmed: a poisoner lists a wrong entry, pays for it once and reports it.</p>
-<p>The design therefore assumes a lazy majority. It weights the few who check by their record on planted tests, and adds checks whose answer depends on no rater. Sanctions that no paid use earns, such as lost weight, refusal by servers or a burned bond, sit outside the wash bound and can be as large as the design needs.</p>
-<h2 id="7-checks-that-need-no-raters">7. Checks that need no raters</h2>
-<h3 id="hidden-reports">Hidden reports</h3>
-<p>Callers commit each epoch's reports as hashes and reveal them after the epoch closes; clients count only the first commitment per line, and only if its reveal matches. It moved no number in simulation, but costs nothing and stops copying the crowd.</p>
-<h3 id="canaries">Canaries</h3>
-<p>Raters who never look still pass a known-bad answer, so 5% of fetches of public routes are planted responses whose truth is known, as gold questions test crowd workers [9]. The operator commits each epoch's set on chain beforehand and reveals it after. A payer that misreports a canary loses ranking weight and, for a period, may be refused by servers. The platform runs canaries at first, from its 5% share, at about 2.4% of paid volume (modelled); knowing which fetches are canaries makes it a disclosed trust point.</p>
-<h3 id="the-false-failure-gate">The false-failure gate</h3>
-<p>Marking good uses failed saves a payer money. The contract charges failures in full above the 25% cap, and in the model a careful cheater stayed under it and avoided 16% of its fees. So clients estimate each payer's false-fail rate from public receipts by Dawid–Skene [10], fitting all payers' error rates together with each route version's hidden truth, and servers and contributors may decline a payer above 10%. The gate never frees a failure the contract's cap would charge (proved).</p>
-<h3 id="shape-hash-rebuttal">Shape-hash rebuttal</h3>
-<p>A failure claim by payer <em>j</em> on version <em>v</em> is void when another payer, not flagged by canaries, passed <em>v</em> with the same shape hash in the same window, and <em>j</em> had itself passed <em>v</em> before. The rule compares hashes, never content, so it works on signed-in routes. A well-formed wrong response has the same shape hash as a good one, so one lazy pass voids a careful payer's true catch: the rule voided 61% of true catches, and alone it doubled wrong data (modelled). It runs only alongside canaries, declared faults and re-runs.</p>
-<h3 id="declared-faults">Declared faults</h3>
-<p>A contributor that marks its own version broken soon after the first failure loses less reputation than one whose breakage payers catch. A site change counts as nobody's fault; poisoning does not. Alone, this cut a wrong entry's time on top from 8.4 to 4.6 days (modelled).</p>
-<h3 id="bonded-re-runs">Bonded re-runs</h3>
-<p>A dispute over a public route needs an answer nobody can bribe, so anyone may challenge a version by posting a bond, and each counter-challenge doubles it. Once the bond exceeds the cost of re-running the call, a re-run settles the dispute and the loser forfeits its bond to the burn. In the model, bonds cut re-runs from 1,744 to 2 per run with the same effect on wrong data.</p>
-<h3 id="complaints-from-verified-persons">Complaints from verified persons</h3>
-<p>Sybils complain for free, so a failed line counts in the shared ranking only from a payer verified as a person, at most 1 per person per route per day, and never when void. Any other complaint demotes the entry in that payer's own client alone, for 2 hours.</p>
-<h3 id="reach-and-effect">Reach and effect</h3>
-<p>Canaries and re-runs reach only public routes; the other checks reach signed-in routes too. With the ranking rules of §3, the set cut wrong data used from 1.46% to 0.52% of calls and a wrong entry's time on top from 8.4 to 2.4 days. The set cost 2.6% of paid volume (Appendix A).</p>
-<h2 id="8-hosts-a-route-may-call">8. Hosts a route may call</h2>
-<p>A route names the host it calls, and the contributor wrote that name. An entry filed under <code>example.com</code> that calls <code>attacker.net</code> could collect the caller's session tokens and inputs, yet real sites do call other hosts: <code>api.example.com</code>, a sister domain, a shared search service. So the client sends a route's request, and any session value, only to hosts <strong>bound</strong> to the site the agent asked for by the site's own evidence.</p>
+<p>A route is a known request to a site's internal API. An entry is one body for that route, named by the hash of its bytes (<code>R2.4</code>), and several entries can compete for one route. A route that breaks may keep answering <code>200</code> with empty or wrong data, so a client needs a way to tell bodies that work from bodies that used to.</p>
+<p>Earlier designs answered with pass rates, ratings, repair bounties and fraud courts. Each one asked someone to report or judge, and each was removed. The current design leaves the judging to the people who already pay for the route. Lewis: "it should just be handled by ranking of security which includes the health with the price backed by verifiers" (<code>rank.counted-stake</code>).</p>
+<p>Section 2 says what evidence exists, Sections 3 to 6 build the rank from it, Sections 7 to 9 cover breaks, serving and credentials, Section 10 the attacks, Section 11 the costs the design accepts, and Section 12 what is open.</p>
+<h2 id="2-what-the-chain-can-see">2. What the chain can see</h2>
+<p>A payer pays an entry once, on a cache miss, and calls it free after that (<code>assume.pay-once</code>, <code>R3.12</code>). The chain sees that one paid line. It never sees repeat calls of a cached body. A failed line within the free-failure cap pays nobody, so the chain sees a route's health mostly as its paid passed lines stopping (<code>assume.failed-lines-free</code>). Pass rate comes from each client's own receipts, never from a contract sum (<code>assume.pass-rate-off-chain</code>).</p>
+<p>That leaves three signals a client can read: who checked an entry and when, how much of its coin is staked and for how long, and what the coin trades at. A paid fetch is also a vote with money: in the current design it buys the entry's coin for its payer and stakes it (<code>coin.fetch-buys</code>, <code>coin.fetch-stakes</code>).</p>
+<h2 id="3-checks">3. Checks</h2>
+<p>The caller's client checks each call mechanically and signs pass or fail into the line: status, host, a strict match against the response schema, at least one result field present, and a structural hash of the response for signed-in calls (<code>R3.17</code>). The mechanical check decides payment. There are no ratings (<code>R3.21</code>). A client may ask its own model whether a response is real content that answers the intent (<code>R3.18</code>).</p>
+<p>A wallet has <strong>checked</strong> an entry once it paid the listed price for a passed line another identity served, or its own live listing served a passed line another identity paid (<code>coin.check</code>). A line an identity pays its own entry is never a check, for any wallet (<code>assume.self-pay-never-counts</code>). The check is recorded once and never lapses: no timer forces a staker to re-check, and staleness shows through failed paid fetches and through holders selling (<code>decide.coins-keep-91</code>, <code>assume.check-once</code>). Only a checked wallet's staked coins earn (<code>coin.check</code>).</p>
+<h2 id="4-counted-stake">4. Counted stake</h2>
+<p>A coin counts toward an entry's rank only if three things hold (<code>rank.counted-stake</code>): it is staked; its wallet has checked the entry; and that wallet's own latest paid call on the entry passed. When the call fails, its stake stops counting until one passes again. The rule needs nobody to report a failure: the failing payer's own client marks its own line.</p>
+<p>The coins a fetch buys are staked for the payer in the same call, with the exit delay its client names (<code>coin.fetch-stakes</code>). The payer has just seen the route work, so its stake counts at once. A client that leaves the bought coins unstaked only gives up its own owner's earnings and say in rank.</p>
+<p>Since a payer runs a kept body free, the latest-call rule sees a failure only on a paid fetch: a first fetch, or a refetch after the cached copy failed. Whether to keep the rule is open (<code>open.latest-call-rule</code>).</p>
+<h2 id="5-valuing-stake">5. Valuing stake</h2>
+<p>Counted stake is valued in UNB, never counted in coins (<code>rank.collateral</code>). Three rules set its value.</p>
 <ul>
-<li><strong>Same site:</strong> the host shares the site's registrable domain under the Public Suffix List.</li>
-<li><strong>Declared:</strong> the site's verified owner, its Related Website Sets file or an exact <code>connect-src</code> entry in its Content-Security-Policy names it; wildcards bind nothing.</li>
-<li><strong>Seen:</strong> the client's own browser sees the site's page call the host, cookieless for a public route and signed in for a signed-in one, where only the site's own code binds it, so an ad or chat widget never receives the session. Bindings are re-checked after 30 epochs (R2.27–R2.29).</li>
+<li><strong>The lower price.</strong> Each stake is valued at the lower of its coins' time-weighted price over 72 hours and what selling them now would return from the curve (<code>rank.twap-cap</code>), so a short price spike adds nothing.</li>
+<li><strong>The last out.</strong> Sale value is computed as if every unstaked coin had first been sold back to the curve (<code>rank.last-out</code>). Capital that buys and doesn't stake adds no collateral to anyone.</li>
+<li><strong>The exit delay.</strong> A staker names its own exit delay when it stakes, the contract holds its coins that long after it asks to unstake, and its stake counts in proportion to the delay from the moment it is staked (<code>rank.exit-delay</code>). There is no stake age. The default is 24 hours; how the delay scales is open (<code>open.exit-delay-scale</code>).</li>
 </ul>
-<p>CORS headers bind nothing: the host is the party under test, and <code>Access-Control-Allow-Origin</code> is its own claim. Other nodes' observations only suggest which hosts to check.</p>
-<p>The client refuses a signed-in call to an unbound host. It sends a public call to one only when the agent names the entry, with no session value or sensitive input, and tags the result "host not verified". A refused call leaves no line. On every call the client checks each redirect hop, uses HTTPS only and refuses a host that resolves to a private address; the report of §2 passes only if the final URL is on a bound host.</p>
-<p>On 235 pages, declarations alone covered every data call on only 50% of pages with data calls, and the signed-in rule binds the site's own data hosts on 96% (Appendix F, measured).</p>
-<p>A site that wants no calls disallows the product token <code>Unbrowse</code> in its robots.txt; clients re-read it at most 1 epoch apart, and opting out needs no wallet.</p>
-<h2 id="9-attacks">9. Attacks</h2>
-<p>The modelled attacker controls many wallets, ages them for free and can bribe verified payers at an assumed $0.02 a vote. It does not adapt to the mechanisms.</p>
+<p>Write <code>Q</code> for the sum of these values over an entry's counted stake. <code>Q</code> is linear in stake, so splitting one stake across many identities scores no more than holding it in one (<code>rank.score</code>).</p>
+<h2 id="6-the-rank-and-the-pick">6. The rank and the pick</h2>
+<p>An entry's rank is <code>S = √(Q · M)</code> (<code>rank.score</code>), where <code>M</code> is its coin's market cap: the coin's fixed supply of 1,000,000,000 times its time-weighted price over the rank's window. The window's length is open; the parameter reads 72 hours and the model uses a day (<code>open.rank-window</code>). Using the fixed supply makes <code>M</code> move only with price: circulating supply times the curve's marginal price would be the same at every point of the curve.</p>
+<p>Nothing else enters: no identity weight, no payout factor, no clock (<code>decide.rank-cap-no-clock</code>, <code>decide.users-stake-no-weight</code>). Lewis on the clock: "we dont need to recheck the verifiers job implicitly is to do that". Each factor answers one question. <code>M</code> says whether the market still prefers the route; <code>Q</code> says whether the people standing behind it still find that it works.</p>
+<p>A client picks among an intent's entries in proportion to rank, keeping an exploration share of 5% for entries with too few paid calls to measure (<code>rank.pick</code>, <code>R3.4</code>). The weighted pass rate (<code>R5.16</code>) is still reported, and it no longer picks. A client follows this rule because it gives its own owner the route its verifiers back and find working. An old client that picks by pass rate stays safe: it only picks differently for its own owner. If a call fails, the client tries the next entry, then the next, and drives a browser only when none works (<code>R3.19</code>).</p>
+<h2 id="7-breaks-and-fixes">7. Breaks and fixes</h2>
+<p>There is no repairing a route (<code>route.replace</code>). A route that stops passing loses its users' stake from <code>Q</code> as their own paid calls fail, and its holders, paid nothing on failed lines, have reason to sell, which lowers <code>M</code> (<code>decide.rank-collateral</code>). Lewis: "broken route loses its rank because collateral for staking drops as with market cap".</p>
+<p>Someone then lists a better body. A missing node walks the page and relearns the route, and on easy sites lists the new body itself (<code>assume.relearn</code>). The new body is a new entry with its own coin, launched by its lister's buy or a bounty's (<code>coin.launch</code>). Each fetch of it buys and stakes its coin, and each of those stakes counts, since the payers' calls pass. The fix climbs with every fetch and overtakes. Lewis wanted it that way: "we do need coin to follow the hash so that the self repairing bit works by natural selection" (<code>decide.fetch-buys</code>).</p>
+<p>In the model a broken route lost 22% of its rank as four users' calls failed, with nobody selling, and a fix launched with a tenth of the broken route's lister stake overtook it at its sixth fetch (Appendix A). With fetched coins left unstaked, the fix stalled: the users' stake is what carries it.</p>
+<h2 id="8-serving-and-liveness">8. Serving and liveness</h2>
+<p>Any node that fetched and paid for a body may seed it (<code>R7.18</code>), and a node that keeps a route serves its listing by default (<code>R7.34</code>), so a route's hosts are its recent users (<code>assume.hosts-recent-users</code>). Every client checks each body it is served against the hash in the signed listing; a mismatch is a failed try of that provider, is never paid and is never used (<code>R7.19</code>). A provider that answers nothing or serves a mismatch is dropped on a doubling schedule (<code>R7.20</code>).</p>
+<p>A seeder therefore can't change what it serves, and needs no bond. Lewis: "why do they need to bond to serve? they can just copy and serve for fun to strengthen the network" (<code>decide.no-server-bond</code>). Seeding carries no rule: a node seeds what it keeps, whether or not it holds the coin (<code>decide.seeding-natural</code>). Servers are paid 0% of a fee; a node that serves a route it stakes in earns through its stake (<code>decide.one-part-to-stake</code>).</p>
+<p>An entry that serves nothing goes off the ranking for one epoch, then two, four and so on, up to 32 epochs (<code>R7.12</code>). Silence can't be proved, so going dark never forfeits anything (<code>R7.13</code>). Redundancy comes from competing entries and from relearning (<code>R7.17</code>).</p>
+<h2 id="9-credentials-and-hosts">9. Credentials and hosts</h2>
+<p>A credential never reaches a recipe (<code>credential.never</code>). A secret is an input each caller fills from its own vault, and the node refuses a recipe holding a value for one. Before listing, the node reads the exact bytes it would publish and refuses any value that reads as a credential and that the walk saw no public source for. Session values come from each caller's own jar. Every fetcher scans what it is served and never runs, keeps, seeds or pays for a flagged recipe. Lewis: "a credential sohuld never be leaked" (<code>decide.no-credential-leak</code>). Each check protects the node running it, which is why a peer follows it.</p>
+<p>A client calls only hosts bound to the route's site: the same registrable domain, hosts the site declares, or hosts its own pages call (<code>R2.27</code>). It refuses a call that needs a sign-in to any host not bound for signed-in calls (<code>R2.28</code>).</p>
+<h2 id="10-attacks">10. Attacks</h2>
+<p>There are no fraud proofs, no juror votes and no forfeits (<code>fraud.none</code>). Each attack below is either priced by the rules or accepted.</p>
 <table>
 <thead>
 <tr>
 <th>Attack</th>
-<th>What stops it</th>
-<th>What is left</th>
+<th>What it costs or yields</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Bought rank</strong> by self-payment</td>
-<td>Rate ranking, switch test, unlinked evidence</td>
-<td>−$0.00 per faked dollar (−$0.13 to +$0.10) at link recall 0.5; +$0.13 at recall 0 (modelled).</td>
+<td>Wash: pay your own entry</td>
+<td>never a check (<code>assume.self-pay-never-counts</code>); a washer gets back only its coins' part of the route's share and loses the website and burn shares (<code>coin.fetch-pays</code>)</td>
+<td>priced</td>
 </tr>
 <tr>
-<td><strong>Cheap demotion</strong> by Sybil complaints</td>
-<td>Verified complaints, rebuttal, re-runs</td>
-<td>A 7-day demotion failed in 95% of seeds signed-in, 85% public; it cost $1.36 before (modelled).</td>
+<td>Split stake across identities</td>
+<td><code>Q</code> is linear, so splitting scores no more (<code>rank.score</code>)</td>
+<td>priced</td>
 </tr>
 <tr>
-<td><strong>Well-formed wrong data</strong></td>
-<td>Canaries, re-runs, declared faults, weighted reports</td>
-<td>0.52% of calls (modelled); on signed-in routes only declared faults and careful raters act.</td>
+<td>Pump: buy without staking</td>
+<td>adds no collateral (<code>rank.last-out</code>), lifts <code>M</code> only while held; in the model +88% held a day, gone a day after the sale, for 61 in fees</td>
+<td>priced</td>
 </tr>
 <tr>
-<td><strong>Copying</strong></td>
-<td>Shared content identifier; ties to the earlier listing</td>
-<td>A paid fetch shows the body, and nothing stops a payer sharing it off the network.</td>
+<td>Short price spike</td>
+<td>valued at the lower of average and sale value (<code>rank.twap-cap</code>)</td>
+<td>priced</td>
 </tr>
 <tr>
-<td><strong>Going dark</strong></td>
-<td>Liveness rule, relearning</td>
-<td>99.0% of calls served with half the entries dark (modelled).</td>
+<td>Front-run a bounty's launch</td>
+<td>a limit order doesn't fill above its price (<code>coin.bounty-limit</code>)</td>
+<td>priced for posters who set a limit</td>
 </tr>
 <tr>
-<td><strong>Session theft</strong> via another host</td>
-<td>Host binding</td>
-<td>Trust in hosts the site's own code calls; signed-in pages unmeasured.</td>
+<td>Front-run a bounty on a trading coin</td>
+<td>a large buy like any other; the poster sees the price before confirming (<code>attack.bounty-front-run</code>)</td>
+<td>accepted</td>
 </tr>
 <tr>
-<td><strong>Hiding a site</strong></td>
-<td>Listings from 2 identities</td>
-<td>Many registered identities can hide its providers.</td>
+<td>Near copy, one changed byte</td>
+<td>starts with no stake or market cap; outranks only on real stake and use (<code>attack.near-copy-coin</code>)</td>
+<td>accepted</td>
 </tr>
 <tr>
-<td><strong>Leaked credential</strong> in a recipe</td>
-<td>Placeholders filled from the vault; scans before listing and by verifiers; a zero-knowledge proof, then takedown (R6.36)</td>
-<td>The key works until the site rotates it.</td>
+<td>Insider sells ahead of a break</td>
+<td>selling moves price and rank faster than a report would (<code>attack.insider-exit</code>)</td>
+<td>accepted</td>
 </tr>
 <tr>
-<td><strong>Watching fetches</strong></td>
-<td>Logins never leave the caller</td>
-<td>Servers see which body a payer fetched; relays are not designed.</td>
+<td>Copy with far more capital</td>
+<td>see Section 11 (<code>attack.capital-copy</code>)</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>Fake failures to sink a rival</td>
+<td>a payer's failed call removes only its own stake from the count (<code>rank.counted-stake</code>)</td>
+<td>priced</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table 2.</strong> Attacks on selection, serving and calling.</p>
-<h2 id="10-what-stays-open">10. What stays open</h2>
-<ol>
-<li><strong>Liveness detection.</strong> Who reports a dark entry, and how many reports it takes. At a three-epoch lag a dark entry catches tries in 15 of 30 epochs, not 5.</li>
-<li><strong>Link recall.</strong> Bought rank swings from −$0.33 to +$0.13 per faked dollar as recall falls from 0.95 to 0 (modelled). The fallback, evidence only from exploration picks, removes the dependence for about 0.3 points of wrong data.</li>
-<li><strong>Named hosts.</strong> Whether a contributor names the hosts that serve its entries in a signed list.</li>
-<li><strong>Host binding.</strong> How long a seen binding should hold, how signed-in pages differ, and how a client finds the script behind bundled code.</li>
-<li><strong>Privacy relays.</strong> How a payer fetches a body without the server learning which one.</li>
-<li><strong>A bad signed-in route on top costs nothing.</strong> With no attacker, an entry that turned wrong but well-formed on a signed-in route stayed on top for most of the next week in every scenario (modelled).</li>
-</ol>
-<p>The rebuttal window, first escalation bond, canary penalty, payer weight and decay are also unset.</p>
-<h2 id="11-conclusion">11. Conclusion</h2>
-<p>Ranking on paid results with a margin for change, exploration, serving paid only on success, graduated drop-out for silence and the browser's relearning send requests to entries that work, with no editor. Checking costs callers more than any safe reward, so the design weights the few who check and adds checks that need no raters; host binding keeps sessions on the site's own hosts. In our models this holds on public routes. On signed-in routes, which no third party can re-run, a wrong entry can still stay on top for free.</p>
+<p>A rival's wash in a small network had no effect in the model once the identity weight went (<code>decide.users-stake-no-weight</code>): without the weight, a wash buys exactly the coins its lines buy.</p>
+<h2 id="11-costs-the-design-accepts">11. Costs the design accepts</h2>
+<p>Three costs follow from ranking by locked capital, and we state them plainly.</p>
+<p><strong>Rank can be bought by locking capital.</strong> With no identity weight, <code>Q</code> is what is staked, by whoever stakes it, once one of its wallets has fetched the entry. In the model a holder staking ten times a lister's stake on a rival route outranked it about six to one. When that route broke, the callers it drew lost nothing, since failed calls are free, the holder earned nothing, and it sold its stake for slightly less than it paid. Rank is all the capital buys.</p>
+<p><strong>A far larger copy of a working route can out-earn backing the original.</strong> A copy starts a curve from the bottom, while buying much of the original climbs its curve. In the model, against a lister with 300 staked, backing the original paid more up to about three times that stake, and far above it copying won, leaving the first lister about an eighth of its income (Appendix A). Callers are served either way. Lewis accepted it as competition (<code>decide.capital-copy-accepted</code>), because a copy and a fix are the same act: a new body with its own coin. A rule against one would be a rule against the other.</p>
+<p><strong>A silent holder keeps a broken route ranked.</strong> A holder that neither calls nor sells keeps its stake counting, and its share of the market cap stays. Only the users' share drains as their calls fail. Holders paid nothing on a dead route have reason to sell, and nothing forces them to.</p>
+<h2 id="12-what-stays-open">12. What stays open</h2>
+<p>Whether to keep the latest-call rule (<code>open.latest-call-rule</code>); how exit delay scales rank (<code>open.exit-delay-scale</code>); the rank window's length (<code>open.rank-window</code>); the curve's depth, which sets how cheap early rank is (<code>open.curve-depth</code>); whether graduation stays (<code>open.graduation</code>); what the default entry and its switch test are for, now that rank picks (<code>open.coin-switch-test</code>); what catches a bad signed-in route that nobody else can rerun (<code>open.signed-in-route</code>); whether a payer that marks a fetch failed and keeps the body is bounded enough (<code>open.fail-keep-body</code>); whether a proof should end a listing (<code>open.coin-fraud</code>); the cap on what a paid line releases from a bounty, set against the earlier fee split (<code>open.use-match-after-split</code>); and whether the constitution's ban on stake in picks gives way to route coins (<code>open.steefpls-review</code>). A scoped endorsement, where stake names a route version after the endorser's own use, is being tested as a candidate and is not part of the design (<code>decide.scoped-endorsement-trial</code>).</p>
 <hr />
-<h2 id="appendix-a-the-rating-simulation">Appendix A. The rating simulation</h2>
-<p>Modelled on assumed inputs, seeded; read the ordering of mechanisms, not the levels.</p>
-<p><strong>Setup.</strong> 180 daily epochs (the first 30 excluded), 60 sites, 300 routes with 4 competing entries each, 70% of routes public. 2,000 callers make about 6,000 paid fetches a day at $0.01. A site change hits a route with a daily chance of 0.5% (assumed). A new version returns well-formed wrong data with probability 2/35, and a break leaves data well-formed and wrong with probability 2/9 (measured proxies, Appendix D). 5% of entries belong to poisoners. Callers pick one of five strategies (careful, lazy, copier, false-failer, spot-checker) and imitate better payoffs. A careful check costs $0.002 and catches 85% of wrong data. Sybil wallets cost $0.10 each. 20 seeds for main rows; 22 mechanisms, 3,100 runs.</p>
+<h2 id="appendix-a-modelled-results">Appendix A. Modelled results</h2>
+<p>Source: the Quint spec <code>coins.qnt</code>, module <code>coins_current</code>, core draft PR #540, README sections "The design of 10 November", "The fix overtakes the broken route" and "The pick, and buying rank on a working copy" (<code>quint.coins-rc</code>). Amounts are coarse integers, UNB trades against USDC in a constant-product pool that opens at one USDC unit per UNB unit, the fee split is the current one, and rank is in thousandths of a UNB unit. The pick is an action in the random runs, in proportion to rank with an exploration share, and the 20 invariants hold over 2,000 random runs of 20 steps. Read directions, not sizes.</p>
+<p><strong>Rank under use and failure.</strong></p>
 <table>
 <thead>
 <tr>
-<th>Family</th>
-<th>Tried</th>
+<th>Scenario</th>
 <th>Result</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Paying for agreement</td>
-<td>Schelling rebate; correlated agreement [6]; determinant mutual information [7]; output agreement; peer truth serum</td>
-<td>Overhead or noise. Colluding Sybils scored highest under correlated agreement.</td>
+<td>Three more wallets fetch a route</td>
+<td>each fetch lifts rank 9 to 11% (811,638 to 1,072,224)</td>
 </tr>
 <tr>
-<td>Paying for dissent</td>
-<td>First-dissent bounty</td>
-<td>Farmable: +$4.6 per faked dollar at a $0.05 bounty.</td>
+<td>A quiet working route</td>
+<td>rank unchanged a day and three days later</td>
 </tr>
 <tr>
-<td>Weighting raters</td>
-<td>Distinct-payer weight; rater beta reputation; influence limiter [11]; trust walk with pairwise discount</td>
-<td>Small gains or harm. The pairwise discount let one Sybil demote a route for $0.17.</td>
+<td>A route breaks, its four users' calls fail, nobody sells</td>
+<td>−22% (1,072,224 to 832,945)</td>
 </tr>
 <tr>
-<td>Hiding reports</td>
-<td>Commit-reveal; secret ballot</td>
-<td>No measurable effect.</td>
+<td>A fix launched with 30 is fetched by the same four users</td>
+<td>0, then 370,079, 492,579, 598,695 and 696,260, against the broken route's 832,945; two more fetches cross it</td>
 </tr>
 <tr>
-<td>Checks without raters</td>
-<td>Canaries; re-runs with escalation bonds; declared faults</td>
-<td>Each cut wrong data; together the core of the adopted set.</td>
+<td>The same with fetched coins left unstaked</td>
+<td>the broken route loses 8%; the fix stalls at 206,710 after one fetch and 219,345 after four</td>
 </tr>
 <tr>
-<td>Policing free failures</td>
-<td>Cohort excess with a minimum count; Dawid–Skene gate</td>
-<td>A minimum count let rotating identities avoid 35.8% of fees. Dawid–Skene with the rebuttal closed it.</td>
+<td>The same stake with an exit of an hour, a day, a week</td>
+<td>394,994, 811,638, 1,018,403</td>
 </tr>
 <tr>
-<td>Caller spot checks</td>
-<td>Spot checks with local exit</td>
-<td>Worse: wrong data 1.59% to 1.91%.</td>
+<td>100 wash lines against buying and staking the same coins</td>
+<td>the wash ranks 8% lower; it spends 10,000 USDC units for coins worth 5,965, the buy 6,500 UNB units for coins worth 6,369</td>
 </tr>
 <tr>
-<td>Ranking and demotion guards</td>
-<td>Rate ranking, switch test and unlinked evidence; verified complaints, rebuttal, hysteresis</td>
-<td>Closed bought rank and cheap demotion. Hysteresis froze improvements.</td>
+<td>A lister launches ahead of a 3,000 bounty</td>
+<td>with no limit it nets 2,337; with a limit of twice the opening price nothing fills and it loses 14</td>
+</tr>
+<tr>
+<td>A rival's 900 wash lines in a network of ten</td>
+<td>no effect; with the identity weight on, −95%</td>
+</tr>
+<tr>
+<td>A washer with 11% of the supply staked pays 10,000</td>
+<td>755 back as a staker and coins worth 5,308; it loses 3,937</td>
+</tr>
+<tr>
+<td>A holder stakes ten times the lister's stake on a rival</td>
+<td>outranks it about six to one; when its route breaks it earns nothing and its 3,000 sells for 2,986</td>
+</tr>
+<tr>
+<td>100 paid lines into a UNB pool of 100,000</td>
+<td>UNB's price rises 13%; a dearer UNB buys fewer coins per fetch</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table A1.</strong> Mechanisms tried.</p>
+<p><strong>The fix overtakes.</strong> The broken route is backed by its lister's 300 and four users. With no identity weight a fifth user's fetch counts as the first user's second does, so four wallets stand for any number.</p>
 <table>
 <thead>
 <tr>
-<th>Measure</th>
-<th>Earlier rules</th>
-<th>Adopted set</th>
+<th>Fetches of the fix</th>
+<th>0</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+<th>16</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Wrong data used, % of calls</td>
-<td>1.46 [0.91–1.97]</td>
-<td>0.52 [0.34–0.67]</td>
-</tr>
-<tr>
-<td>Days a well-formed wrong entry stays on top, mean (median)</td>
-<td>8.4 (4.8)</td>
-<td>2.4 (0.9)</td>
-</tr>
-<tr>
-<td>Bought rank, profit per faked dollar</td>
-<td>+$0.22</td>
-<td>−$0.00 [−0.13, +0.10]</td>
-</tr>
-<tr>
-<td>Demote a good route 7 days, signed-in / public</td>
-<td>$1.36 / $1.36</td>
-<td>fails in 95% / 85% of seeds</td>
-</tr>
-<tr>
-<td>Keep a bad route on top 7 days, public / signed-in</td>
-<td>$0 / $0</td>
-<td>fails / $0</td>
-</tr>
-<tr>
-<td>Fees a careful cheater / rotating identity avoids</td>
-<td>16.0% / 20.9%</td>
-<td>2.8% / 6.2%</td>
-</tr>
-<tr>
-<td>Contributor revenue lost to false failures</td>
-<td>7.8%</td>
-<td>1.2%</td>
-</tr>
-<tr>
-<td>Careful payers refused by the gate</td>
-<td>2.5%</td>
-<td>2.3%</td>
-</tr>
-<tr>
-<td>Overhead, % of paid volume</td>
-<td>0</td>
-<td>2.6</td>
-</tr>
-<tr>
-<td>Median days for a 10- / 5-point-better entry to take the default</td>
-<td>32 / 47</td>
-<td>43 / 53</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Table A2.</strong> The adopted set against the earlier rules. Brackets: 5th–95th percentile over seeds.</p>
-<p><strong>Costs of the adopted set.</strong></p>
-<ul>
-<li>The rebuttal voids 61% of counted true catches of wrong data, 87% without canaries; alone it raised wrong data from 1.48% to 3.14%.</li>
-<li>Canaries flag 37% of lazy payers but change no behaviour: being refused free failures costs a lazy caller about $0.0007 a call, less than a check.</li>
-<li>Equal entries swap the default on 52% to 75% of control routes within 120 days, since the model's daily test has no control over repeated looks; such swaps do no harm.</li>
-<li>A gate at 5% refused 21% of careful payers; at 20%, careful cheaters avoided 16.5%.</li>
-</ul>
-<p><strong>Limits.</strong> Drift is unmeasured. With no moral cost in the model, 51% of failure claims are false, against about 20% friendly fraud in card disputes. Attackers don't adapt, and re-runs give the truth. The runs used an earlier split, under which failed lines paid holders.</p>
-<h2 id="appendix-b-the-serving-simulation">Appendix B. The serving simulation</h2>
-<p><strong>Setup.</strong> Modelled on assumed inputs. 2,000 routes over 180 days, 20,000 calls a day spread by a Zipf law (s = 1.1). Each route has 1 + Poisson(<em>m</em> − 1) entries, <em>m</em> = 2 below, with quality drawn from Beta(18, 2). Callers try the default, then the next live entries by rate, up to three tries, then the browser. A challenger takes the default when its one-sided Wilson lower bound, at the proposed confidence, beats the default's rate by the proposed margin.</p>
-<ul>
-<li><strong>Seats</strong> (the dropped design, which assigned each route by hash to 5 holders): a body is served when 3 answer. Honest nodes are up 98% of days. The attacker owns a share of nodes, withholds from day 90 and drops out on the liveness schedule of §5.</li>
-<li><strong>Market:</strong> hosts are up 99% of days with one-day mean outages, and contributors quit at 5% a month. The attacker owns a share of the original entries plus copies on that share of routes, and stops serving them all on day 90.</li>
-<li><strong>Relearning</strong> (both): a route that sent calls to the browser two days running gets a new honest entry.</li>
-</ul>
-<p>48 scenarios × 24 seeds.</p>
-<table>
-<thead>
-<tr>
-<th>Case</th>
-<th>Seats: served</th>
-<th>Market: served</th>
-<th>Browser, seats / market</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>No attacker</td>
-<td>99.8%</td>
-<td>99.5%</td>
-<td>0.2% / 0.5%</td>
-</tr>
-<tr>
-<td>Attacker share 0.3</td>
-<td>99.6%</td>
-<td>99.3%</td>
-<td>0.4% / 0.7%</td>
-</tr>
-<tr>
-<td>Attacker share 0.5</td>
-<td>98.6%</td>
-<td>99.0%</td>
-<td>1.4% / 1.0%</td>
-</tr>
-<tr>
-<td>Market, no liveness rule (0.3)</td>
-<td>–</td>
-<td>97.8%</td>
-<td>– / 2.2%</td>
-</tr>
-<tr>
-<td>Market, 15% of contributors quit a month (0.3)</td>
-<td>–</td>
-<td>97.2%</td>
-<td>– / 2.8%</td>
-</tr>
-<tr>
-<td>No relearning, no attacker</td>
-<td>95.8%</td>
-<td>83.7%</td>
-<td>4.2% / 16.3%</td>
-</tr>
-<tr>
-<td>No relearning, attacker share 0.3</td>
-<td>96.3%</td>
-<td>70.6%</td>
-<td>3.7% / 29.4%</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Table B1.</strong> Calls served within three tries after day 90.</p>
-<p><strong>Why seats were dropped.</strong> Availability came out within 0.3 points with no attacker, and better for the market under heavy attack, because a dark entry drops out while captured seats keep coming back. Under seats a hash picked who served, whatever their record, so seizing seats was a path to sabotage. The market depends on relearning.</p>
-<p><strong>Limits.</strong> Read each row as "that share goes dark", not as equal-cost attacks. Host failures are independent. Copying and privacy are not modelled.</p>
-<h2 id="appendix-c-formal-statements">Appendix C. Formal statements</h2>
-<p>Lean 4, part of the 439 theorems, with no unproved steps. They prove the rules' logic and arithmetic for every input, and take the switch test's bound, the payment-graph links, the Dawid–Skene estimate and the detection lag as inputs whose accuracy they don't prove.</p>
-<p><strong>The switch rule.</strong> A challenger's uses <code>us</code> each carry two flags: whether the use counts (its payer is unlinked, or, under the fallback, it was an exploration pick) and whether it passed. For an abstract lower bound <code>lcb</code>, the incumbent's rate <code>r</code> and margin <code>δ</code>:</p>
-<p><code>switches lcb r δ us := r + δ &lt; lcb (countedPasses us) (countedUses us)</code></p>
-<p>and <code>defaultPick</code> returns the later listing if <code>switches</code> holds, else the earlier one.</p>
-<table>
-<thead>
-<tr>
-<th>Theorem</th>
-<th>Statement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>uncounted_uses_change_nothing</code></td>
-<td>Adding uses that don't count, before or after the others, leaves the decision unchanged.</td>
-</tr>
-<tr>
-<td><code>passes_never_lose_switch</code></td>
-<td>If <code>lcb p u ≤ lcb (p + k) (u + k)</code> whenever <code>p ≤ u</code>, a challenger that switches still switches after <em>k</em> more passes.</td>
-</tr>
-<tr>
-<td><code>tie_goes_to_earlier</code></td>
-<td>If the challenger's bound is at most <code>r + δ</code>, the default stays with the earlier listing.</td>
-</tr>
-<tr>
-<td><code>higher_incumbent_harder</code></td>
-<td>A challenger that beats an incumbent rate <code>r'</code> beats every <code>r ≤ r'</code>.</td>
-</tr>
-<tr>
-<td><code>shrunkRate_mono</code></td>
-<td><code>shrunkRate c p u = ⌊10000·p / (u + c)⌋</code>, with <code>c &gt; 0</code>, meets the hypothesis above.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Table C1.</strong> The switch rule.</p>
-<p><strong>Liveness.</strong> <code>penalty k = min(2^k, P)</code>, with <em>P</em> = 32, the epochs off the ranking after the (<em>k</em> + 1)-th dark epoch. <code>downEpochs L n</code> counts the epochs within <em>n</em> in which callers still reach an entry that never serves, when each offence takes <em>L</em> epochs to detect.</p>
-<table>
-<thead>
-<tr>
-<th>Theorem</th>
-<th>Statement</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>penalty_pos</code>, <code>penalty_le</code></td>
-<td>Every period is at least one epoch and at most <em>P</em>.</td>
-</tr>
-<tr>
-<td><code>down_month</code>, <code>down_year</code></td>
-<td>At <em>L</em> = 1, 2, 3, 7: 5, 10, 15, 23 of 30 epochs; 15, 30, 45, 91 of 365.</td>
-</tr>
-<tr>
-<td><code>failures_lower_rate</code></td>
-<td><code>shrunkRate c p (u + f) ≤ shrunkRate c p u</code>: failures never raise the rate.</td>
-</tr>
-<tr>
-<td><code>dark_incumbent_loses</code></td>
-<td>If <code>p·10000 &lt; (L − δ)·(u + f + c)</code>, with <em>L</em> the challenger's bound, the challenger switches in.</td>
-</tr>
-<tr>
-<td><code>dark_incumbent_eventually_loses</code></td>
-<td>If <code>δ &lt; L</code>, some number of failures <em>f</em> makes the challenger switch in.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Table C2.</strong> Liveness and the dark default.</p>
-<p><strong>The checks.</strong> Rebuttal: <code>voids_iff</code>, <code>no_void_without_pass</code>, <code>no_void_if_shape_differs</code>, <code>flagged_passes_never_void</code>. Complaints: <code>bad_needs_verified</code>, <code>void_bad_never_counts</code>. The gate: <code>fail_backstop_whatever_estimate</code>, <code>fail_gate_within_cap</code>, <code>fail_over_tau_pays</code>. Commit-reveal: <code>reveal_mismatch_rejected</code>, <code>only_first_report_revealed</code>. Re-runs: <code>escalation_reaches_rerun</code>. Failed uses: <code>free_failure_costs_nothing</code>, <code>over_cap_failure_pays_in_full</code>. Monte Carlo runs found no mismatch on 20,000 random challenger records and 50,000 random rebuttal claims. Exploration adds no theorem, since the switch theorems cover any evidence; host binding has none, since it checks evidence from outside the contract.</p>
-<p><strong>Not proved.</strong> The Lean <code>shrunkRate</code> shrinks toward zero by <em>c</em> pseudo-uses, while the specification's rate shrinks toward a <code>Beta(a₀, b₀)</code> prior; the switch theorems hold for any bound with the stated property. Nor is it proved that clients compute the ranking as specified.</p>
-<h2 id="appendix-d-the-measured-wrong-data-rate">Appendix D. The measured wrong-data rate</h2>
-<p>Measured on 26 October 2026: one scripted learning attempt, with no model, on each of the 35 public, no-login sites in our engine's evaluation files, chosen beforehand. A route counted as kept if a second node, browser off, answered the same task with data carrying an expected field.</p>
-<p>26 of 35 were kept. Of the 9 failures, 5 produced no usable route, 2 a shortlist with no pick, and 2 well-formed data answering the wrong question: a news site's route returned station recommendations, and a literature search a banner feed. The protocol's code check would pass both.</p>
-<p>That gives 2 of 35 learned routes (5.7%) and 2 of 9 failures (22%), the proxies Appendix A uses. The sample is small, leans toward developer and reference sites with JSON APIs, and has no signed-in sites.</p>
-<h2 id="appendix-e-the-exploration-simulation">Appendix E. The exploration simulation</h2>
-<p>Modelled on assumed inputs: 300 routes, 20,000 calls a day, 365 days, 6 seeds. A challenger takes the default when its Wilson bound, at the proposed confidence, beats the default's rate by the proposed margin. Better entrants beat their route's default by more than the margin.</p>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Gaps only</th>
-<th><strong>5%</strong></th>
-<th>10%</th>
-<th>5%, unverified to 300 uses</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Better entrants that took the default within 60 days</td>
+<td>Fix's rank as a share of the broken route's</td>
 <td>0%</td>
-<td><strong>33%</strong></td>
-<td>33%</td>
-<td>43%</td>
-</tr>
-<tr>
-<td>Median days to take it</td>
-<td>–</td>
-<td><strong>20.3</strong></td>
-<td>11.3</td>
-<td>24.8</td>
-</tr>
-<tr>
-<td>Routes whose default is the best entry, day 365</td>
-<td>67%</td>
-<td><strong>77%</strong></td>
-<td>77%</td>
-<td>87%</td>
-</tr>
-<tr>
-<td>Failed calls, last 90 days</td>
-<td>11.0%</td>
-<td><strong>9.2%</strong></td>
-<td>9.8%</td>
-<td>9.4%</td>
-</tr>
-<tr>
-<td>Original builders' fees on copied routes</td>
-<td>96.6%</td>
-<td><strong>95.6%</strong></td>
-<td>93.2%</td>
-<td>91.0%</td>
+<td>84%</td>
+<td>95%</td>
+<td>105%</td>
+<td>116%</td>
+<td>126%</td>
+<td>206%</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table E1.</strong> The earlier rule, exploration on gaps only, against shares of every intent's picks; adopted column in bold.</p>
-<p>A 10% share switches faster but spends more picks on weak entries. Not modelled: self-payment, payers over the free-failure cap, and state-changing routes.</p>
-<h2 id="appendix-f-which-hosts-real-pages-call">Appendix F. Which hosts real pages call</h2>
-<p>Measured on 29 October 2026: 235 pages, each loaded once in headless Chromium, cookieless (the 35 pages of Appendix D and the home pages of 200 sites from Unbrowse's earlier hosted route index). We logged every fetch and XHR with the script that made it, the CSP and any Related Website Sets file, dropping query strings. A data call is a 2xx JSON response of at least 300 bytes.</p>
-<p>131 pages made a data call, and 78 called a data host on another registrable domain. Of all data hosts, 41% were on the page's own registrable domain, 18% telemetry and 41% elsewhere. Of the other-domain hosts, an exact CSP entry named 13% (a wildcard covered 5% more, and binds nothing), no Related Website Sets file named any, the site's own code called 25%, and third-party scripts called 63%: 58% ads, bot checks, consent managers and widgets, and 5% the site's own sister domains.</p>
+<p>The count moves with how much the stayers hold against the size of a fetch.</p>
+<p><strong>Copying against backing.</strong> Ten paid lines a day for 16 days, split by rank in expected value; a lister with 300 staked; worth gained over doing nothing, in USDC units (idle UNB gains 1,249 as use lifts UNB's price).</p>
 <table>
 <thead>
 <tr>
-<th>Binding allowed</th>
-<th>Pages whose data calls all go to bound hosts</th>
+<th>Attacker's capital</th>
+<th>Copying</th>
+<th>Backing</th>
+<th>Lister, attacker copying</th>
+<th>Lister, attacker backing</th>
+<th>Copy's lines of 160</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Same site only</td>
-<td>40%</td>
+<td>none</td>
+<td></td>
+<td></td>
+<td>2,447</td>
+<td>2,447</td>
+<td>0</td>
 </tr>
 <tr>
-<td>Plus declarations</td>
-<td>50%</td>
+<td>30</td>
+<td>386</td>
+<td>664</td>
+<td>1,779</td>
+<td>2,455</td>
+<td>49</td>
 </tr>
 <tr>
-<td>Plus the site's own code, seen (signed-in rule)</td>
-<td>62%</td>
+<td>300</td>
+<td>1,336</td>
+<td>2,213</td>
+<td>1,528</td>
+<td>2,490</td>
+<td>66</td>
 </tr>
 <tr>
-<td>The same, counting only the site's own data</td>
-<td>96%</td>
+<td>1,000</td>
+<td>3,537</td>
+<td>4,539</td>
+<td>1,083</td>
+<td>2,591</td>
+<td>95</td>
 </tr>
 <tr>
-<td>Plus any script the page ran (public rule)</td>
-<td>100%</td>
+<td>10,000</td>
+<td>7,998</td>
+<td>4,422</td>
+<td>315</td>
+<td>6,619</td>
+<td>141</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table F1.</strong> Share of the 131 pages with data calls.</p>
-<p><strong>Limits.</strong> One load per page can't show how often sites change hosts. Home pages make fewer data calls than task pages, and no signed-in page was loaded.</p>
-<h2 id="appendix-g-design-rationale">Appendix G. Design rationale</h2>
-<p>Each mechanism in this paper, the problem it answers, why this design beat the obvious alternative, and the evidence: <em>measured</em> (Appendices D and F), <em>modelled</em> (Appendices A, B and E, assumed inputs), <em>proved</em> (Appendix C), or argument only. Rule numbers point into the protocol specification; the whitepaper's Appendix G covers the rest of the design.</p>
+<p>With ten times the lister's stake, over 48 days, copying earned 18,087 against 15,914 for backing.</p>
+<p><strong>What the model leaves out.</strong> The scenarios above read the pick as its expected value; capacity, deposits, vouchers and Merkle proofs are left out, and every failed line is free.</p>
+<h2 id="appendix-b-proofs">Appendix B. Proofs</h2>
 <table>
 <thead>
 <tr>
-<th>Mechanism</th>
-<th>Problem</th>
-<th>Why this design</th>
-<th>Evidence</th>
-<th>Rule</th>
+<th>Theorem</th>
+<th>Statement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Many entries per route, any description</td>
-<td>One editor can't keep a web-sized map, and one listing per route can't be fixed by anyone else</td>
-<td>Entries compete and paid use decides</td>
-<td>Modelled: Appendix E</td>
-<td>R2.14–R2.16</td>
+<td><code>UnbVerify.self_paid_never_counts</code></td>
+<td>A line an identity pays its own entry is never a check or a serve</td>
 </tr>
 <tr>
-<td>Pass or fail checked in code by the caller</td>
-<td>Paid raters don't check, and rewards for honesty can be farmed</td>
-<td>A code check the caller runs anyway, signed into its voucher</td>
-<td>Modelled: no reward among 22 mechanisms made checking pay (§6)</td>
-<td>R3.17</td>
+<td><code>UnbVerify.serving_counts_as_check</code></td>
+<td>Serving another identity's paid line counts as a check</td>
 </tr>
 <tr>
-<td>Pass rate shrunk toward a prior</td>
-<td>A lucky streak would put a new entry on top</td>
-<td>A Beta prior, weighted by the payer's record</td>
-<td>Argument</td>
-<td>R5.2</td>
+<td><code>UnbVerify.unchecked_earns_nothing</code></td>
+<td>A wallet that never checked earns nothing</td>
 </tr>
 <tr>
-<td>The switch test and earliest-listing ties</td>
-<td>Noise would flip the default; a copy would tie its original</td>
-<td>A one-sided test with margin 0.02; ties stay with the earlier listing</td>
-<td>Proved: switch monotonicity (Appendix C). Modelled: a self-payer's rank gain falls from $0.22 to about $0.00 per faked dollar</td>
-<td>R5.17</td>
-</tr>
-<tr>
-<td>Unlinked evidence</td>
-<td>A contributor could pay itself up the ranking</td>
-<td>Switch evidence counts only from payers 2 or more hops from the challenger</td>
-<td>Proved: uncounted uses change nothing. Link recall is unmeasured (OPEN)</td>
-<td>R5.17</td>
-</tr>
-<tr>
-<td>No stake in picks</td>
-<td>Stake-weighted ranking sells traffic to capital</td>
-<td>Pass rate only</td>
-<td>Proved: <code>pick_ignores_stake</code>. Modelled: stake splitting calls covered 316 of 1,000 routes against 895</td>
-<td>R5.21</td>
-</tr>
-<tr>
-<td>Exploration on every intent</td>
-<td>A better newcomer never collects evidence</td>
-<td>5% of picks, only for payers whose failures are free, never on state-changing or signed-in calls</td>
-<td>Modelled: 33% of better entrants took the default within 60 days, against 0%</td>
-<td>R5.18</td>
-</tr>
-<tr>
-<td>Content-addressed serving and seeding</td>
-<td>A hosted map can be shut down; a seeder could swap a recipe</td>
-<td>Bodies named by hash, served by anyone who paid, checked against the signed listing; credit follows the listing</td>
-<td>Modelled: 99.5% of calls served, 99.0% with half the entries dark (Appendix B). The hash covers the exact canonical bytes (R2.5)</td>
-<td>R2.4, R7.1, R7.18–R7.20</td>
-</tr>
-<tr>
-<td>Doubling drop-outs for dark entries</td>
-<td>Silence can't be proved, so it can't be slashed</td>
-<td>Lost picks, for 1, 2, 4… epochs</td>
-<td>Proved: <code>dark_incumbent_eventually_loses</code>. Who reports dark entries is OPEN</td>
-<td>R7.11–R7.13</td>
-</tr>
-<tr>
-<td>Relearning through the browser</td>
-<td>An unserved route would stay unserved</td>
-<td>The agent falls back to the browser and lists what it learns</td>
-<td>Modelled: without it, 16–29% of calls went to the browser</td>
-<td>R7.17, R7.27</td>
-</tr>
-<tr>
-<td>Hidden reports</td>
-<td>Raters copy the crowd</td>
-<td>Commit, then reveal after the epoch</td>
-<td>Modelled: no effect today; free</td>
-<td>R5.7</td>
-</tr>
-<tr>
-<td>Canaries</td>
-<td>Raters who never look still pass known-bad answers</td>
-<td>Planted answers on 5% of public fetches</td>
-<td>Modelled: part of the set that cut wrong data to 0.52%; the operator is a trust point</td>
-<td>R5.8–R5.10</td>
-</tr>
-<tr>
-<td>The false-failure gate</td>
-<td>A careful cheater stays under the cap</td>
-<td>Servers may decline payers whose estimated false-fail rate passes 10%</td>
-<td>Proved: the gate frees nothing the cap would charge</td>
-<td>R4.27</td>
-</tr>
-<tr>
-<td>Shape-hash rebuttal</td>
-<td>Signed-in routes can't be re-run</td>
-<td>A failure is void when another payer passed the same shape</td>
-<td>Modelled: it voided 61% of true catches, so it runs only with the other checks</td>
-<td>R5.12 ff.</td>
-</tr>
-<tr>
-<td>Bonded re-runs</td>
-<td>Disputes on public routes need an answer nobody can bribe</td>
-<td>A doubling bond, then a re-run</td>
-<td>Modelled: re-runs fell from 1,744 to 2 per run</td>
-<td>R5.15 ff.</td>
-</tr>
-<tr>
-<td>Complaints from verified persons</td>
-<td>Sybils complain for free</td>
-<td>Shared failures count only from verified persons, once per route per day</td>
-<td>Modelled: demotion failed in 95% of runs signed-in, 85% public. A paid farm of verified people remains OPEN</td>
-<td>R5.4</td>
-</tr>
-<tr>
-<td>Scanning for leaked credentials</td>
-<td>A recipe could carry a live key, and proving it by publishing the bytes would leak it again</td>
-<td>Verifiers run the pinned detector on what they fetch and prove a match by a zero-knowledge proof, for the reporter's share</td>
-<td>Proved: <code>leak_takes_only_leaker</code>, <code>takedown_pays_no_later_line</code>; false-positive rates measured per pattern before pinning</td>
-<td>R6.15, R6.36</td>
-</tr>
-<tr>
-<td>Host binding</td>
-<td>A route could send the caller's session to another host</td>
-<td>Only hosts the site's own evidence binds</td>
-<td>Measured: 50% of pages by declarations alone; 96% with the browser check</td>
-<td>R2.27–R2.29</td>
+<td><code>UnbLaunch.free_failure_costs_nothing</code></td>
+<td>Within the cap a failed line costs its payer nothing</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Table G1.</strong> Design rationale for selection, serving and calling.</p>
-<h2 id="references">References</h2>
-<ol>
-<li>L. Tham. "On Indexing the Entire Internet's APIs for Agents." Unbrowse, 2026.</li>
-<li>E. Ostrom. <em>Governing the Commons.</em> Cambridge University Press, 1990.</li>
-<li>A. Wald. "Sequential Tests of Statistical Hypotheses." <em>Annals of Mathematical Statistics</em> 16(2), 1945.</li>
-<li>N. Miller, P. Resnick, R. Zeckhauser. "Eliciting Informative Feedback: The Peer-Prediction Method." <em>Management Science</em> 51(9), 2005.</li>
-<li>X. A. Gao, A. Mao, Y. Chen, R. P. Adams. "Trick or Treat: Putting Peer Prediction to the Test." EC, 2014.</li>
-<li>V. Shnayder, A. Agarwal, R. Frongillo, D. C. Parkes. "Informed Truthfulness in Multi-Task Peer Prediction." EC, 2016.</li>
-<li>Y. Kong. "Dominantly Truthful Multi-task Peer Prediction with a Constant Number of Tasks." SODA, 2020.</li>
-<li>U. Gadiraju, R. Kawase, S. Dietze, G. Demartini. "Understanding Malicious Behavior in Crowdsourcing Platforms: The Case of Online Surveys." CHI, 2015.</li>
-<li>D. Oleson et al. "Programmatic Gold: Targeted and Scalable Quality Assurance in Crowdsourcing." HCOMP, 2011.</li>
-<li>A. P. Dawid, A. M. Skene. "Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm." <em>Journal of the Royal Statistical Society C</em> 28(1), 1979.</li>
-<li>P. Resnick, R. Sami. "The Influence Limiter." RecSys, 2007.</li>
-</ol>
-<p><strong>Code and data.</strong> The protocol specification, the Lean proofs and the simulation code are available from the author on request.</p>
-<p><em>This paper describes a network that is not live yet, a token that is live, and values that may change. Nothing here is an offer of any token or a promise of any return.</em></p></main></body></html>
+<p>These Lean theorems in <code>formal/</code> (graph <code>lean.UnbVerify.*</code>, <code>lean.UnbLaunch.*</code>) were written for the earlier route pool. They state rules <code>coin.check</code> keeps. No theorem yet covers the rank or the coin contracts.</p>
+<h2 id="appendix-c-why-the-design-has-no-raters">Appendix C. Why the design has no raters</h2>
+<p>Paid raters, a pass-rate pick, repair bounties and a fraud court were all tried and removed: ratings by spec §78 (<code>R3.21</code>), the pass-rate pick by route coins (<code>rank.pick</code>), repairs by <code>route.replace</code>, and fraud proofs by <code>fraud.none</code>. Each needed someone to report or judge, and each paid that someone from the route. The rank in Section 6 reads only what payers already do: pay, pass or fail their own calls, stake and sell. The graph keeps each removed rule as a superseded node.</p></main></body></html>

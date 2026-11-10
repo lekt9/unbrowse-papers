@@ -7,13 +7,28 @@ description: Mandatory rules and learned corrections for writing Unbrowse X arti
 
 Every rule below comes directly from owner corrections. Read this before writing or editing any Unbrowse article, paper, or documentation page.
 
+## 0. The current design is route coins (10 Nov 2026); older sections describe the bond design
+
+On 9 November 2026 Lewis kept route coins as the only contract design ("remove everything about all other contract designs except for the coin based one from the papers - clear them lets rewrite it all", graph `decide.route-coins-only`), and on 10 November he had the papers rewritten from the design graph (`~/work/unbrowse-graph-split`, the source of truth). Sections 3, 5, 7, 8 and 12 below describe the earlier bond, route-pool and fraud-proof design. They are kept as the record of the corrections, marked *pre-route-coin*; never write their mechanics as current. The current design, each point a graph node:
+
+- The lister sets its price; a payer pays a body once, in USDC, and calls it free after (`R3.30`, `R3.12`). Never write a set price.
+- A passed fee splits route / website / burn by `fees.contributor`, `fees.website`, `fees.burn`; the server and the platform get nothing (`decide.one-part-to-stake`).
+- Each entry (one body, named by its hash) has its own coin on a curve against UNB (`coin.per-entry`, `coin.curve`). A coin launches only with a buy, the lister's or a bounty's (`coin.launch`).
+- A fetch pays the stake before it in USDC (staked, checked coins' part of the fixed supply), and the rest buys the coin for the payer and stakes it (`coin.fetch-pays`, `coin.fetch-buys`, `coin.fetch-stakes`). No lister cut: a lister earns as a staker.
+- Rank is `S = √(Q·M)`: `Q` the last-out value of counted stake, `M` the coin's fixed supply at a time-weighted price; no identity weight, no clock (`rank.score`). Stake counts only while its holder's own latest paid call passed (`rank.counted-stake`). Clients pick in proportion to rank (`rank.pick`).
+- A broken route loses rank as its users' calls fail; a fix is a new body with its own coin and overtakes it by natural selection (`route.replace`).
+- Bounties are limit orders in UNB, released by the poster's confirmation or by use (`coin.bounty-limit`, `coin.bounty-by-use`). Stakers choose their exit delay (`rank.exit-delay`).
+- There is no bond, no withholding, no route pool, no fraud court, no server bond, no execute price and no skill (`bond.none`, `fraud.none`, `decide.no-server-bond`, `execute.none`, `skills.none`).
+- State the accepted costs plainly: rank can be bought by locking capital; a far larger copy of a working route can out-earn backing the original (backing wins up to about three times the lister's stake, copying far above it); a silent holder keeps a broken route ranked.
+- Modelled numbers come from the Quint spec README ("The design of 10 November"), labelled as modelled with coarse sizes. Before quoting a model figure, check that the model runs the same fee split and rules as the graph (correction of 10 Nov 2026: the model ran 55/30/5/5/5 while the graph had moved to 65/30/5/0/0; the cross-check caught it, and the papers had to drop caveats once the model was rerun).
+
 ## 1. Read the entire `unbrowse-papers` before writing public copy
 
 Before writing an X article or summary about how Unbrowse works or how nodes earn, read all four core documents so you do not miss the point of the protocol:
 - `papers/abstract.md` (*Unbrowse in one page*)
 - `papers/whitepaper.md` (*On Indexing the Entire Internet's APIs for Agents*)
-- `papers/economy.md` (*Two Currencies for a Commons: The UNB Economy*)
-- `papers/selection.md` (*Keeping the Map True: Selection, Checks and Serving*)
+- `papers/economy.md` (*Paying for the Map: The UNB Economy*)
+- `papers/selection.md` (*Keeping the Map True: Rank, Checks and Serving*)
 
 ## 2. Get the causal hook right (why you install Unbrowse first, and why you sell second)
 
@@ -24,6 +39,8 @@ Never write that a plain browser agent is "mapping the web for free", and never 
 - **Why sell it (value for other agents second):** Once your agent figures out how to pull data from a website for itself, any other agent visiting that site **could use** that same recipe to skip the browser and save compute (they don't *need* it because they could still browse on their own, but buying the shortcut for pennies in USDC is 100x faster and cheaper than burning `$0.126` in Chrome). So while your agent is already browsing, why not sell what it learned?
 
 ## 3. Replicate the viral Feb 4 article blueprint
+
+*(Pre-route-coin design; see section 0 for what is current.)*
 
 When writing an X article for Unbrowse, follow the structural pattern that worked on the Feb 4 viral post (*Unbrowse: 100x Faster Than Browser Automation*):
 
@@ -47,6 +64,8 @@ When writing an X article for Unbrowse, follow the structural pattern that worke
 
 ## 5. Verify code vs. spec on gas, payments, and contracts
 
+*(Pre-route-coin design; see section 0 for what is current.)*
+
 - **Hot path is 100% off-chain (`$0` gas):** Running the node, learning routes, calling websites, fetching recipes with signed vouchers, and listing routes (`0 gas` off-chain leaf posted in an hourly Merkle root by the reserve poster; revealed on first claim via `showAndClaim`).
 - **No relayer and no pay-on-fetch (Spec §79):** Both are retired. Every writer pays its own writes in USDC on Arc; `burnBatch` repays its caller's gas plus `fees.batch_margin` (`10%`).
 - **Node key gas:** Only needed for one-time `ERC-8004` registration (`~$0.02`) and vested USDC withdrawals (`~$0.0023`, batched with the payout transfer in `withdraw_vested_to`). Payer backstop claims (`§76.2`) ensure gasless earners still get paid at `$0` gas.
@@ -60,10 +79,14 @@ Most readers on X have never heard of Unbrowse and have not read the whitepapers
 
 ## 7. Use visuals to explain mechanisms, and say "fraud" instead of "paying yourself"
 
+*(Pre-route-coin design; see section 0 for what is current.)*
+
 - **Visuals over prose walls:** Whenever a section introduces a pipeline (how Unbrowse captures an API), a fee split (`55 / 30 / 5 / 5 / 5` + offline BitTorrent seeding), an earning breakdown, or a penalty ladder, draw a dedicated visual diagram (with proportional bars, step flows, or ladders) and keep the surrounding prose to 2–3 short sentences.
 - **Say "fraud" instead of "paying yourself":** Frame bad-faith behavior as **fraud** (`recipe fraud` for conflicting recipes/leaked keys/disguised skills, and `fake-volume fraud` for faking calls to game rank, which loses 40% on every dollar).
 
 ## 8. Explain bonding, staking, and security as one simple 4-step chain (Part 2 pattern)
+
+*(Pre-route-coin design; see section 0 for what is current.)*
 
 When explaining how strangers trust a route and how UNB bonding/staking works, use the simple 4-step structure from *How strangers keep a shared map of the web honest* (`notes/x-article-2026-11-01-part-2/`):
 1. **Start at `$0` (bond fills from earnings):** No tokens to buy upfront and `$0` gas to list; your refundable UNB bond fills automatically from half of your route payouts and from UNB bounties (and UNB is used because a dollar issuer can freeze balances and nobody can print UNB).
@@ -87,6 +110,8 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **Use static 2× retina `cinetic`-styled `.png` stills where scanning at a glance is the point:** Keep fee splits (`03-split.png`), bonding/verifier rules (`04-bond-and-stake.png`), and mistakes-vs-fraud ledgers (`05-penalties.png`) as crisp static `.png` frames on the `#04060E` Night stage so readers can read and bookmark them immediately without waiting for a video loop.
 
 ## 12. Never drop own-UNB staking (`stakeOn`) or re-introduce repeated check timers (§§85, 89, 90)
+
+*(Pre-route-coin design; see section 0 for what is current.)*
 
 - **Why I got it wrong before:**
   1. **Repeated 4-day checks vs. recipe caching (`R3.12`, `§91`):** I copied the old `route_pool.check_every = 4 epochs` rule mechanically without noticing that it contradicted recipe caching (`R3.12`): once a node fetches a route recipe, it caches it locally and calls the website at `$0` forever after, so forcing the same staker to pay for synthetic "refresh checks" every 4 days made no sense. Under Spec §91, **a user checks a route once as a side effect of using or serving it**, and **constant checking over time comes from other frequent and recent ("frecent") users** who call the route, see that it works, and end up staking on it.

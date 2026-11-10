@@ -21,7 +21,10 @@ import pathlib
 import random
 import tomllib
 
-PROTO = pathlib.Path(__file__).resolve().parents[1] / "protocol" / "params.toml"
+# This model is of the design before route coins (the bond, the route pool, bounty shares, skills). protocol/params.toml
+# was rewritten from the design graph on 10 Nov 2026 and no longer holds those parameters, so the model reads them as
+# they stood on staging that day. It has not been rebuilt for route coins: its results describe the earlier design.
+PROTO = pathlib.Path(__file__).resolve().parent / "protocol-before-route-coins.toml"
 UNIT = 1_000_000            # USDC smallest units per dollar (fees.smallest_unit = 1e-6)
 BPS = 10_000
 
