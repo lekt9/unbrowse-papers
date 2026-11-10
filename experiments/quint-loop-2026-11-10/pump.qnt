@@ -22,11 +22,11 @@ module pump {
   /// The price the rank reads after `h` epochs: the averaging window has moved h/72 of the way there.
   pure def twapMunb(h: int): int =
     if (h >= WINDOW) pumpPrice else (openPrice * (WINDOW - h) + pumpPrice * h) / WINDOW
-  /// The rank's market cap, read the charitable way: the coin's whole supply times the averaged price,
-  /// so a buy lifts it. Read on circulating supply instead and the lift is zero (see `capCirculatingAt`).
+  /// The rank's market cap: the coin's fixed supply times the averaged price (rank.score).
   pure def capAt(h: int): int = SUPPLY * twapMunb(h)
-  /// The same on circulating supply. A constant-product curve keeps circulating times marginal price
-  /// fixed, so this is the opening market cap at every price: buying can not lift it.
+  /// What the rejected reading would give: circulating supply times the same price. A constant-product
+  /// curve keeps circulating times marginal price fixed, so it is the opening market cap at every price,
+  /// which is why rank.score uses the fixed supply.
   pure def capCirculatingAt(h: int): int = (SUPPLY - BOUGHT) * twapMunb(h)
 
   /// Rank moves with the square root of market cap; the exact factor, used as a check.
@@ -91,8 +91,8 @@ module pump {
     netAt30: netAt(30),
     netAtWindow: netAt(WINDOW),
     breakEven: breakEven,
-    // Read on circulating supply, the market cap is the same before and after the pump, so the lift is
-    // nothing and the trade is only its round trip.
+    // Were rank read on circulating supply, the market cap would be the same before and after the pump,
+    // the lift would be nothing and the trade would be only its round trip. That is why it is not.
     circulatingLiftIsNothing: capCirculatingAt(WINDOW) == capBefore,
     // Read on the whole supply, the lift is real but small, and the trade has to clear the hurdle.
     beatsTheHurdle: netAt(WINDOW) > capitalUsdc(WINDOW),
@@ -136,9 +136,9 @@ module pumptests {
   /// The price the buyers pay is the pumped one, not the opening one.
   run theBuyersPayThePumpedPriceTest = init.expect(pumpReport.pumpPrice > pumpReport.openPrice
     and pumpReport.buyersOverpayAt30 > 0)
-  /// Read on circulating supply, the pump buys no rank at all: the curve's market cap is fixed.
+  /// Circulating supply would be curve-invariant, which is the reason rank.score reads the fixed supply.
   run circulatingMarketCapIsInvariantTest = init.expect(pumpReport.circulatingLiftIsNothing)
-  /// Read on the whole supply, the lift is real, and the best case still does not clear the hurdle.
+  /// On the fixed supply the lift is real, and the best case still does not clear the hurdle.
   run theBestCaseMissesTheHurdleTest = init.expect(not(pumpReport.beatsTheHurdle))
   /// The linear branch stands in for the root across the range a pump moves.
   run theLinearBranchIsCloseTest = init.expect(pumpReport.linearIsClose)

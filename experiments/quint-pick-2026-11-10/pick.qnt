@@ -52,9 +52,10 @@ module pick {
 
   pure def sqrtQ(route: Route): int = IDS.fold(0, (a, i) => a + term(route, i))
 
-  pure def circulating(route: Route): int = SUPPLY - IDS.fold(0, (a, i) => a + route.stake.get(i))
-
-  pure def marketcap(route: Route): int = circulating(route) * route.price
+  /// The coin's market cap is its fixed supply times its price (rank.score). Circulating supply is
+  /// deliberately not used: circulating times the curve's marginal price is the same at every point of
+  /// the curve, so the term would never move, and staking would lower it, punishing the act that earns.
+  pure def marketcap(route: Route): int = SUPPLY * route.price
 
   /// rank.score as written: S = sqrt(Q·M) · p/(p + m_p), with sqrt(Q·M) = sqrt(Q)·sqrt(M).
   pure def rank(route: Route, meanPayout: int): int =

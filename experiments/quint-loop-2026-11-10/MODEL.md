@@ -83,7 +83,7 @@ Per entry means a version change is a new coin. A version lasts until the site c
 | If a client shows the price? | `defect` | Users save $125.99 an epoch; 90% move in **45 epochs**; floor in 1,260 |
 | Can a majority split itself? | `supply` | 51% needs **7** paid identities, 20% needs **27**; linear is recommended |
 | Should details need the coin? | `expose` | A look is $0.0003; every gate collects $0.0204 and buys 0 epochs of opacity |
-| Can a pump buy rank? | `pump` | **No**: the market cap is curve-invariant; 20% of supply nets −$0.24 at best |
+| Can a pump buy rank? | `pump` | 11.2% of rank at best, and **−$0.24** net: never pays inside the window |
 
 ## 4. What is secure, and what it cost to learn
 
@@ -144,14 +144,13 @@ A look behind a gate is a coin bought and sold again, so the gate is priced at 1
 
 | | value |
 |---|---|
-| rank lift, market cap on circulating supply | **none** (1,000,000 before and after) |
-| rank lift, market cap on the whole supply | 11.2% after the 72-epoch average |
+| rank lift, on the fixed supply (`rank.score`) | 11.2% after the 72-epoch average |
 | fees the lift wins in 30 epochs | $0.0054 |
 | round trip, paid at once | −$0.50 |
 | net at 30 epochs / at the full window | **−$0.40 / −$0.24** |
 | first epoch it pays | **never** |
 
-A constant-product curve fixes circulating supply times price, so a buy cannot raise a market cap read on circulating supply, and the averaged price delivers even the charitable read at a seventy-second an epoch. What a pump does move is the licence buyers' money: they overpay $0.15 for their coins while the pump wins $0.0054 of fees. It is a small transfer from users and a loss to the pumper.
+Rank reads the coin's fixed supply times its averaged price, so a buy does lift the market cap; the 72-epoch average then delivers the lift at a seventy-second an epoch, which is why the fees it wins never cover the round trip. Read on circulating supply the term would be curve-invariant and would fall as the coin is staked, which is why `rank.score` fixes the supply. What a pump does move is the licence buyers' money: they overpay $0.15 for their coins while the pump wins $0.0054 of fees. It is a small transfer from users and a loss to the pumper.
 
 ## 8. The one-line shape
 

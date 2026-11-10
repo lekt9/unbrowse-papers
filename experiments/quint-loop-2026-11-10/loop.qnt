@@ -45,10 +45,11 @@ module loop {
   /// One identity's term, and the route's sqrt(Q).
   pure def sqrtQ(r: Route): int =
     if (r.stake <= 0 or r.weight <= 0) 0 else isqrt(r.stake * r.weight * SCALE / (r.weight + 10))
-  pure def circulating(r: Route): int = SUPPLY - r.stake
+  /// The market cap in rank is the coin's fixed supply times its price (rank.score); circulating supply
+  /// would make the term curve-invariant and would fall as the route is staked, so it is not used.
   pure def rank(r: Route, now: int): int = {
     val p = livePayout(r, now)
-    if (p == 0) 0 else sqrtQ(r) * isqrt(circulating(r) * price(r)) * p / (p + 1)
+    if (p == 0) 0 else sqrtQ(r) * isqrt(SUPPLY * price(r)) * p / (p + 1)
   }
   pure def pick(world: World): str = if (rank(world.r2, world.time) > rank(world.r1, world.time)) "r2" else "r1"
 
