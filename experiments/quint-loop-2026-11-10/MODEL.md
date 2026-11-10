@@ -148,9 +148,18 @@ A look behind a gate is a coin bought and sold again, so the gate is priced at 1
 | fees the lift wins in 30 epochs | $0.0054 |
 | round trip, paid at once | −$0.50 |
 | net at 30 epochs / at the full window | **−$0.40 / −$0.24** |
-| first epoch it pays | **never** (524 even at a spot price) |
+| first epoch it pays | **never** |
 
-Rank reads the coin's fixed supply times its averaged price, so a buy does lift the market cap; the 72-epoch average then delivers the lift at a seventy-second an epoch, which is why the fees it wins never cover the round trip. Read on circulating supply the term would be curve-invariant and would fall as the coin is staked, which is why `rank.score` fixes the supply. What a pump does move is the licence buyers' money: they overpay $0.15 for their coins while the pump wins $0.0054 of fees. It is a small transfer from users and a loss to the pumper.
+Rank reads the coin's fixed supply times its averaged price, so a buy does lift the market cap; the 72-epoch average then delivers the lift at a seventy-second an epoch, which is why the fees it wins never cover the round trip. Read on circulating supply the term would be curve-invariant and would fall as the coin is staked, which is why `rank.score` fixes the supply. `window` then prices the averaging window itself, holding the pumper's horizon at 72 epochs for all four:
+
+| window | a real rise waits | the pump's best exit | first epoch it pays |
+|---|---|---|---|
+| 1 (spot) | 1 epoch | −$0.21 | never |
+| 7 | 7 | −$0.21 | never |
+| 30 | 30 | −$0.22 | never |
+| 72 (today) | 72 | −$0.24 | never |
+
+No window makes a pump pay, and the shorter the average the better the pumper does, because it collects the lift sooner: so on this term the average costs its own length in lag and buys no safety. Even at spot the trade needs **524 epochs** to recover its round trip. What a pump does move is the licence buyers' money: they overpay $0.15 for their coins while the pump wins $0.0054 of fees. It is a small transfer from users and a loss to the pumper.
 
 ## 8. The one-line shape
 
