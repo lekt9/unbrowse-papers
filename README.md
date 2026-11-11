@@ -35,7 +35,7 @@ Every rule in Unbrowse solves a concrete failure mode of browser automation or d
 
 | Artefact | Location |
 |---|---|
-| Executable Quint model of route coins, curves, bounties and ranking (bounded simulation, not formal proof) | [`arxiv/anc/coins.qnt`](arxiv/anc/coins.qnt) and [`arxiv/anc/check.sh`](arxiv/anc/check.sh); results summarised in paper appendices |
+| Executable Quint model of route coins, curves, bounties and ranking (bounded simulation, not formal proof) | [`experiments/quint-coins-rc-2026-11-10/`](experiments/quint-coins-rc-2026-11-10/) and [`arxiv/anc/coins.qnt`](arxiv/anc/coins.qnt); results summarised in paper appendices |
 | Lean 4 machine-checked proofs and Monte Carlo checks (447 theorems on the pre-coin suite; six conserved theorems apply directly to current rules) | [`formal/`](formal/) (`formal/README.md`) |
 | Standalone mechanism simulations and empirical website benchmarks | [`sim/`](sim/) |
 | Parametric economy calculator (pinned to pre-route-coin baseline parameters) | [`calc/`](calc/) (`calc/MODULE.md`) |

@@ -1,5 +1,5 @@
 /-
-  UNB economy, lean design (route detail fees split 55/30/5/5/5, one entry
+  UNB economy, lean design (route detail fees split 65/30/0/0/5, one entry
   bond per wallet): properties proved for every scenario.
 
   Amounts are natural numbers in a token's smallest unit (USDC's for payments
@@ -13,17 +13,22 @@
 
 namespace Unb
 
-/-! ## 1. The split of one route detail fee (spec §47.2, 27 October 2026):
-55% contributor, 30% website escrow, 5% platform, 5% the holders that served
-the use, 5% bought and burned (the remainder) -/
+/-! ## 1. The split of one route detail fee (spec §47.2, revised 10 November
+2026): 65% the route (a route coin pays its staked holders), 30% website escrow,
+5% bought and burned (the remainder). No platform share and no serving share:
+both moved to the route (`decide.one-part-to-stake`). -/
 
-def contribShare (p : Nat) : Nat := p * 5500 / 10000
+def contribShare (p : Nat) : Nat := p * 6500 / 10000
 def siteShare (p : Nat) : Nat := p * 3000 / 10000
-def platformShare (p : Nat) : Nat := p * 500 / 10000
-/-- The serving holders' share: 5% of the fee, split among the holders that
-served the use. Paid on passed lines and, for a payer with the refund right,
-on failed lines too (section 10). -/
-def holderShare (p : Nat) : Nat := p * 500 / 10000
+/-- Retired on 10 November 2026: the platform takes no share of a detail fee. -/
+def platformShare (p : Nat) : Nat := 0
+/-- Where the platform is still paid 5%: a skill call and a bounty release. A
+detail line's platform share is the retired `platformShare` above. -/
+def platformTake (p : Nat) : Nat := p * 500 / 10000
+/-- Retired on 10 November 2026: serving is a duty of stake, and the share it
+used to take went to the route. Kept as a named zero so every proof that
+composes the split still reads the same five parts. -/
+def holderShare (p : Nat) : Nat := 0
 /-- The burn takes the remainder (at least 5%). -/
 def burnShare (p : Nat) : Nat :=
   p - contribShare p - siteShare p - platformShare p - holderShare p
@@ -41,22 +46,22 @@ theorem burn_pos {p : Nat} (h : 0 < p) : 0 < burnShare p := by
   have := burn_at_least_twentieth p; omega
 
 /-- Rounding costs a contributor less than one smallest unit per fetch:
-55% of p is under its share plus one. -/
-theorem contrib_rounding (p : Nat) : 11 * p < 20 * contribShare p + 20 := by
+65% of p is under its share plus one. -/
+theorem contrib_rounding (p : Nat) : 13 * p < 20 * contribShare p + 20 := by
   unfold contribShare; omega
 
 /-- Skill calls and opt-in execute prices, one candidate split (the split is an
 open parameter): 90% to the author or site, 5% platform, 5% burned (the
 remainder). -/
 def authorShare (p : Nat) : Nat := p * 9000 / 10000
-def callBurn (p : Nat) : Nat := p - authorShare p - platformShare p
+def callBurn (p : Nat) : Nat := p - authorShare p - platformTake p
 
 theorem call_split_conserves (p : Nat) :
-    authorShare p + platformShare p + callBurn p = p := by
-  unfold callBurn authorShare platformShare; omega
+    authorShare p + platformTake p + callBurn p = p := by
+  unfold callBurn authorShare platformTake; omega
 
 theorem call_burn_at_least_twentieth (p : Nat) : p ≤ 20 * callBurn p := by
-  unfold callBurn authorShare platformShare; omega
+  unfold callBurn authorShare platformTake; omega
 
 /-! ## 2. Paying yourself (fake volume and fake ratings)
 
@@ -70,43 +75,43 @@ def selfPayGain (p : Nat) (ownsSite isPlatform ownsHolders : Bool) : Int :=
     + (if isPlatform then (platformShare p : Int) else 0)
     + (if ownsHolders then (holderShare p : Int) else 0) - p
 
-/-- Owning only the route, it loses at least 45% of every fake fee. -/
+/-- Owning only the route, it loses the site's share and the burn, 35% of every
+fake fee. -/
 theorem wash_route_only (p : Nat) :
-    20 * selfPayGain p false false false ≤ -(9 * p : Int) := by
+    20 * selfPayGain p false false false ≤ -(7 * p : Int) := by
   have := split_conserves p
-  have : 20 * contribShare p ≤ 11 * p := by unfold contribShare; omega
+  have : 20 * contribShare p ≤ 13 * p := by unfold contribShare; omega
   simp [selfPayGain]; omega
 
-/-- On a site it doesn't own, it loses at least the site's 30% and the burn,
-35%, even as the platform owning the serving holders; and at least 40% unless
-it owns the holders. -/
+/-- On a site it doesn't own, it loses exactly the site's share and the burn,
+35%, whatever else it owns. -/
 theorem wash_real_site (p : Nat) (pf oh : Bool) :
-    (7 * p : Int) ≤ 20 * (-(selfPayGain p false pf oh))
-      ∧ (oh = false → (2 * p : Int) ≤ 5 * (-(selfPayGain p false pf oh))) := by
-  have := split_conserves p
-  have : 20 * contribShare p ≤ 11 * p := by unfold contribShare; omega
-  have : 20 * platformShare p ≤ p := by unfold platformShare; omega
-  have : 20 * holderShare p ≤ p := by unfold holderShare; omega
-  cases pf <;> cases oh <;> simp [selfPayGain] <;> omega
+    selfPayGain p false pf oh = -(((siteShare p + burnShare p : Nat)) : Int)
+      ∧ (7 * p : Int) ≤ 20 * (-(selfPayGain p false pf oh)) := by
+  have hzero : platformShare p = 0 ∧ holderShare p = 0 := ⟨rfl, rfl⟩
+  have h1 := split_conserves p
+  have hs : 20 * contribShare p ≤ 13 * p := by unfold contribShare; omega
+  constructor
+  · simp [selfPayGain, hzero.1, hzero.2]; omega
+  · simp [selfPayGain, hzero.1, hzero.2]; omega
 
-/-- Owning the route and the site, it still loses the platform share, the
-holders' share and the burn, at least 15%. -/
+/-- Owning the route and the site, it still loses the burn, 5%. -/
 theorem wash_own_site (p : Nat) :
     selfPayGain p true false false
         = -(((platformShare p + holderShare p + burnShare p : Nat)) : Int)
-      ∧ 20 * selfPayGain p true false false ≤ -(3 * p : Int) := by
+      ∧ 20 * selfPayGain p true false false ≤ -(p : Int) := by
   have := split_conserves p
-  have : 20 * (contribShare p + siteShare p) ≤ 17 * p := by
+  have : 20 * (contribShare p + siteShare p) ≤ 19 * p := by
     unfold contribShare siteShare; omega
   constructor <;> simp [selfPayGain] <;> omega
 
 /-- Owning the route, the site and the holders that serve it, it still loses
-the platform share and the burn, at least 10%. -/
+the platform share and the burn: the burn, 5%. -/
 theorem wash_own_site_holders (p : Nat) :
     selfPayGain p true false true = -(((platformShare p + burnShare p : Nat)) : Int)
-      ∧ 10 * selfPayGain p true false true ≤ -(p : Int) := by
+      ∧ 20 * selfPayGain p true false true ≤ -(p : Int) := by
   have := split_conserves p
-  have : 10 * (contribShare p + siteShare p + holderShare p) ≤ 9 * p := by
+  have : 20 * (contribShare p + siteShare p + holderShare p) ≤ 19 * p := by
     unfold contribShare siteShare holderShare; omega
   constructor <;> simp [selfPayGain] <;> omega
 
@@ -735,21 +740,22 @@ points. Draft 51 values: 20 lines and 2500 (25%). -/
 def refundRight (minLines thrBps lines failed : Nat) : Bool :=
   decide (minLines ≤ lines) && decide (failed * 10000 ≤ thrBps * lines)
 
-/-- What a line its payer marks failed still pays. With the right, the serving
-holders' 5% (`holderShare`, the same share a passed line pays them; spec §47.2,
-replacing §38's 10%) and nothing to the contributor or the site; without it,
-the whole fee, as if paid on fetch. -/
+/-- What a line its payer marks failed still pays. With the right, nothing: no
+party is paid for a failed line (spec §47.2, R4.20; the serving share it used to
+cost is retired, `decide.one-part-to-stake`); without it, the whole fee, as if
+paid on fetch. -/
 def failedLinePays (right : Bool) (p : Nat) : Nat :=
   if right then holderShare p else p
 
-/-- A failed line always pays the serving holders their 5% (rounded down, as on
-a passed line), with or without the right: failing is never free. -/
+/-- A failed line pays nobody under the right and the whole fee without it, so
+a payer within the cap fails for nothing. -/
 theorem failed_line_pays_holders (right : Bool) (p : Nat) :
-    holderShare p ≤ failedLinePays right p ∧ holderShare p = p / 20 := by
+    holderShare p ≤ failedLinePays right p
+      ∧ (right = true → failedLinePays right p = 0) := by
   unfold failedLinePays holderShare
   constructor
   · split <;> omega
-  · omega
+  · intro h; simp [h]
 
 /-- A payer with no record (fewer lines than the threshold, a fresh identity
 included) pays the whole fee on every fetch, failed or not. -/
@@ -861,7 +867,7 @@ theorem no_record_never_counts (cl : Option Nat) (c : Nat) : repCounts false cl 
 A buyer posts a bounty of `B` in USDC's smallest unit. At payout the escrowed
 USDC is swapped through the pool, which keeps a fee of `f` basis points (400,
 4%, at launch), and the UNB bought is split 90 / 5 / 5 like a skill call
-(`authorShare`, `platformShare`, `callBurn`): builder, platform, burn. The
+(`authorShare`, `platformTake`, `callBurn`): builder, platform, burn. The
 rewards reserve adds a match worth `m` basis points of the bounty (proposed
 500, 5%, the burn share b). Every amount is valued in USDC's smallest unit at
 the swap's price, so UNB's price does not enter. A self-funded bounty is one
@@ -898,14 +904,14 @@ liquidity provider, so the pool fee and the platform's 5% come back to it
 too; only the burn is lost. The match is measured on `base`. -/
 def bountyOwnerBack (f m B base : Nat) : Nat :=
   (B - bountySwap f B) + authorShare (bountySwap f B)
-    + platformShare (bountySwap f B) + bountyMatch m base
+    + platformTake (bountySwap f B) + bountyMatch m base
 
 /-- Mirror of `wash_profitable`: with a match above the burn (m > 5%), that
 funder profits from any self-funded bounty of 30,000 units ($0.03) or more,
 whatever the pool fee. So m ≤ b is needed. -/
 theorem bounty_match_over_burn_profits (f m B : Nat) (hm : 500 < m) (hB : 30000 ≤ B) :
     B < bountyOwnerBack f m B B := by
-  unfold bountyOwnerBack bountyMatch authorShare platformShare bountySwap
+  unfold bountyOwnerBack bountyMatch authorShare platformTake bountySwap
   have h1 : B * 501 ≤ B * m := Nat.mul_le_mul_left _ (by omega)
   have h2 : B * (10000 - f) ≤ B * 10000 := Nat.mul_le_mul_left _ (by omega)
   omega
