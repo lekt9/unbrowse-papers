@@ -8,7 +8,7 @@
 
 **build.oz-erc20** *(contract)* Every route coin clones OpenZeppelin's standard `ERC20` implementation: the entire {{route_coin.supply:n}} supply mints once into the bonding curve at launch, with zero owner, admin, mint, burn, pause or transfer-hook functions.
 
-**build.clank** *(contract)* Bonding-curve math, launch snipe taxes, pool graduation and permanent LP locking adapt Clank's open EVM launch contracts with both audit findings resolved (`CL-02` removing owner fee fallback on failed launches, and `CL-03` enforcing explicit trade deadlines and slippage minimums) and all owner roles stripped, preserving upstream SPDX licences (`open.licences`).
+**build.clank** *(contract)* Bonding-curve math and launch snipe taxes adapt Clank's open EVM launch contracts with both audit findings resolved (`CL-02` removing owner fee fallback on failed launches, and `CL-03` enforcing explicit trade deadlines and slippage minimums) and all owner roles stripped, preserving upstream SPDX licences (`open.licences`).
 
 **arc.unb** *(contract)* UNB is the live base token on Arc mainnet, reached by Settlement and route-coin contracts via the `V4UnbPool` adapter connected to UNB's existing public liquidity pool. Every route coin prices against UNB, and epoch fee burns swap through that pool.
 
@@ -16,17 +16,19 @@
 
 **coin.launch** *(contract)* Publishing a route listing deploys no contract and grants zero free coins. An entry's coin launches in a single atomic transaction (gas paid by the launcher) that deploys the ERC-20 clone, initialises its curve (`coin.curve`), and executes an opening purchase funded either by a releasing bounty (`coin.bounty-launch`) or by the entry's credited contributor (R2.18).
 
+**decide.dev-buy-default-on** *(client)* A lister's node launches its entry's coin with a first buy by default, sized at {{route_coin.dev_buy_share}} of the wallet's UNB at listing; a wallet holding no UNB lists without launching. The owner can change the share or turn the buy off. A peer follows it because a lister that buys first sits at the bottom of its own curve and has stake behind its route from the first fetch; a client that skips it harms nobody but its owner.
+
 **coin.snipe-tax** *(contract)* To prevent automated bots from capturing the bottom of a freshly opened curve in its opening blocks, buys executed within {{route_coin.snipe_window}} of launch pay an extra surcharge on top of the curve fee, decaying linearly from {{route_coin.snipe_start}} at launch block to zero at window end and routed entirely to the UNB burn buffer (R4.6). The atomic opening purchase inside `coin.launch` is exempt.
 
-### 6.3 Constant-product curve, non-expiry and graduation
+### 6.3 Constant-product curve and non-expiry
 
-**coin.curve** *(contract)* Each launched coin trades against UNB on an ownerless constant-product bonding curve with virtual reserves (`build.clank`): {{route_coin.curve_share}} of fixed supply is offered on the curve (holding back the remaining share for pool graduation), anchored by a virtual reserve of {{route_coin.virtual_unb}}. Every buy and sell specifies an execution deadline and minimum output, and pays {{route_coin.trade_fee}} of its UNB notional to the platform. Price rises monotonically with cumulative net purchases, rewarding earliest backers, while redemptions never exceed actual UNB reserves held by the curve.
+**coin.curve** *(contract)* Each launched coin trades against UNB on an ownerless constant-product bonding curve with virtual reserves (`build.clank`): {{route_coin.curve_share}} of the fixed supply is offered on the curve, with nothing held back, anchored by a virtual reserve of {{route_coin.virtual_unb}}. Every buy and sell specifies an execution deadline and minimum output, and pays {{route_coin.trade_fee}} of its UNB notional to the platform. Price rises monotonically with cumulative net purchases, rewarding earliest backers, while redemptions never exceed actual UNB reserves held by the curve.
 
-**coin.graduate** *(contract)* Should cumulative demand buy the entire {{route_coin.curve_share}} curve allocation, any caller MAY trigger graduation: all UNB raised by the curve pairs with the reserved coins to seed a full-range liquidity position in Arc's canonical Uniswap v4 `PoolManager` (`arc.v4-poolmanager`), locked permanently in a non-withdrawable contract whose swap fees are claimable pro rata by verified stakers (`open.graduation` tracks whether graduation remains needed alongside non-expiring curves).
+**decide.no-graduation** *(contract)* A route coin does not graduate: its curve is the permanent market. No supply is held back, there is no coin pool and no pool fee, and a buy can never exhaust the curve, since the price rises without bound toward the last coin. Graduation came with the launcher design the coins were modelled on; its reason was to settle money stuck in a curve that never filled, which no longer applies with no expiry and no refunds (`coin.no-expiry`). The model holds without it: every invariant and scenario passes, and a replacement still overtakes a broken route on its sixth fetch.
 
-**arc.v4-poolmanager** *(contract)* Graduated pools deploy into Arc's live Uniswap v4 `PoolManager` (configured from deployment environment variables rather than hardcoded repo constants; vendored v4 contracts are restricted strictly to local test suites).
+**arc.v4-poolmanager** *(contract)* UNB's own public pool lives in Arc's Uniswap v4 `PoolManager`, reached through an adapter whose addresses come from deployment environment variables, never hardcoded repo constants. Route coins use no pool.
 
-**coin.no-expiry** *(contract)* Route coins have no expiration date or forced-redemption deadline: curves remain open indefinitely until graduation, holders exit whenever they wish by selling into the curve, and no party can drain curve reserves.
+**coin.no-expiry** *(contract)* Route coins have no expiration date or forced-redemption deadline: curves remain open indefinitely, holders exit whenever they wish by selling into the curve, and no party can drain curve reserves.
 
 ### 6.4 Staking, counterparty verification and zero forfeiture
 
@@ -38,11 +40,13 @@
 
 **fraud.none** *(contract)* There are no on-chain fraud proofs, dispute courts, juror votes, backer slashes or stake forfeitures; a holder's sole financial exposure is market price and call volume on the entry's coin (`open.coin-fraud` tracks whether cryptographic equivocation should delist an entry without slashing).
 
+*Note (`decide.no-bond-no-slash-11nov`):* The absence of a bond and of slashing was tested against the model before the contracts were built. The only fault the chain can prove is a lister signing two bodies under one version, and that lister already earns nothing. A lister bond does not reach the harm users suffer (a lister that sells before a break commits no provable act) and rations listing by wealth; slashing on failure reports lets a rival take an honest route's bond or its stakers' coins for free; slashing staked coins takes from users whose fetch bought and staked the coin for them. So no function takes coins, UNB or USDC from a wallet except at that wallet's own call, a failure report changes only the reporter's own counted-stake flag, and no report or proof pays a reward. Each stake lot unlocks after its own exit delay, and coins staked for a wallet by someone else go in their own lot, so nobody can lengthen another wallet's exit.
+
 ### 6.5 Pay-then-buy settlement on every passed fetch
 
 **coin.fetch-pays** *(contract)* One symmetric rule governs how a passed detail line's {{fees.contributor}} route share divides between cash yield and curve purchases, eliminating any special lister royalty: every coin in the entry's fixed {{route_coin.supply:n}} supply holds an equal `1 / supply` claim on the route share. Coins staked *prior to the current epoch* by verified wallets (`coin.check`) receive their proportional share directly in USDC; the share attributable to every remaining coin (unsold on the curve, held unstaked, or staked during the current epoch) buys the entry's coin for the caller (`coin.fetch-buys`) and stakes it (`coin.fetch-stakes`). Because newly staked coins earn starting next epoch, a caller never pays itself on its own fetch, and the lister earns purely through its own staked coins.
 
-**coin.fetch-buys** *(contract)* Inside the claim transaction for a passed counting line, the portion of the route share not paid out in USDC to prior verified stakers (`coin.fetch-pays`) swaps atomically from USDC to UNB through UNB's public pool and buys the entry's coin on its curve (or graduated pool) on the caller's behalf, without the caller ever holding UNB. Entries without a launched coin (or sub-unit dust remainders) credit directly to the credited contributor under `coin.split`.
+**coin.fetch-buys** *(contract)* Inside the claim transaction for a passed counting line, the portion of the route share not paid out in USDC to prior verified stakers (`coin.fetch-pays`) swaps atomically from USDC to UNB through UNB's public pool and buys the entry's coin on its curve on the caller's behalf, without the caller ever holding UNB. Entries without a launched coin (or sub-unit dust remainders) credit directly to the credited contributor under `coin.split`.
 
 **coin.fetch-stakes** *(both)* Coins purchased by `coin.fetch-buys` lock immediately in the entry's staking contract for the caller under its client-specified exit delay ({{route_coin.unstake_delay}} default). Because the caller just passed a counterparty fetch (`coin.check`), those coins enter counted collateral `Q` immediately and drop out of `Q` if a later paid call by that caller fails (`rank.counted-stake`).
 *Why a peer follows it:* Auto-staking fetched coins boosts the ranking stability of a route the caller's own agent uses and earns future USDC fees, while remaining withdrawable after the caller's chosen cooldown.
@@ -51,4 +55,4 @@
 
 **coin.holders-share** *(contract)* Each coin staked before the current epoch by a verified wallet accrues `1 / supply` of the route share in USDC via a single `O(1)` global accumulator (`coin.fetch-pays`), ensuring a tiny dust stake earns strictly its tiny fraction of total supply rather than capturing the whole pot when few coins are staked.
 
-**coin.claims** *(contract)* Accrued staker USDC balances settle via wallet-initiated claims against epoch Merkle roots whenever the holder chooses, avoiding gas-unbounded loops over token holders.
+**coin.claims** *(contract)* Accrued staker USDC balances settle via wallet-initiated claims against a running sum kept per coin, whenever the holder chooses, so the contract never loops over holders. Nothing vests: a claim pays what is owed at once (`decide.no-claims-vest`), since the hold existed so a fraud forfeit could reach claims and there is no forfeit and no bond.

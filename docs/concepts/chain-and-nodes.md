@@ -102,7 +102,7 @@ Notice that Bob's API call never waits for block confirmation: his node exchange
 ```mermaid
 flowchart LR
   F["Bob's passed fetch fee<br/>(USDC from deposit)"] --> R65["65% to the route"]
-  F --> W30["30% website escrow<br/>(claimed via DNSSEC or HTTP witnesses)"]
+  F --> W30["30% website escrow<br/>(claimed by DNSSEC proof)"]
   F --> B5["5% epoch buy-and-burn<br/>(permanently removes UNB)"]
   R65 --> PAID["Coins staked & verified<br/>before this epoch:<br/>paid pro rata in USDC"]
   R65 --> BUY["Remaining supply's share:<br/>swapped to UNB to buy & stake<br/>the route's coin for Bob"]

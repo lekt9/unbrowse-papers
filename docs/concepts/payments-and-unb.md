@@ -45,7 +45,7 @@ Neither the peer serving the bytes nor the platform takes a cut of route fees, k
 
 If one shared pool represented "the route for Site X", someone would have to judge who gets to overwrite it when the site changes. Instead, each byte-exact recipe (`entry`, named by its hash) can launch at most one standard ERC-20 coin with a fixed supply of **1,000,000,000** units. An identical copy shares the same hash and cannot open a duplicate coin; an updated recipe after a site redesign gets a new hash and competes on its own coin.
 
-Listing is free and launches nothing on chain. A coin launches only when backed by a real purchase from its credited lister or a confirming bounty. **78%** of supply sells on a constant-product bonding curve against UNB where price rises as coins are bought, rewarding early discovery. Curve trades pay **1%** in UNB to the platform, and buys during the opening **5 minutes** pay an extra anti-snipe tax decaying from **50%** to zero into the UNB burn. Coins never expire; if a curve sells out completely, anyone may graduate it into a permanently locked Uniswap v4 pool on Arc (whether graduation stays alongside non-expiring curves remains open).
+Listing is free and launches nothing on chain. A coin launches only when backed by a real purchase from its credited lister or a confirming bounty. The whole supply sells on a constant-product bonding curve against UNB where price rises as coins are bought, rewarding early discovery. Curve trades pay **1%** in UNB to the platform, and buys during the opening **5 minutes** pay an extra anti-snipe tax decaying from **50%** to zero into the UNB burn. Coins never expire; if a curve sells out completely, anyone may graduate it into a permanently locked Uniswap v4 pool on Arc (whether graduation stays alongside non-expiring curves remains open).
 
 ### How one rule handles early discovery and mature cash yield
 
@@ -65,7 +65,7 @@ Early in a route's life, almost the entire supply sits unsold on the curve, so n
 | **Verify once by use** | Staked coins earn only after your wallet has checked the route via a real counterparty call (paying the listed price for a passed fetch served by another identity, or serving one paid by another identity). Self-paid calls never count, and your check never expires on a timer. |
 | **Exit delay** | You choose your unstaking cooldown when staking (`24 hours` default). Unstaking pauses earnings for that duration before returning your coins, and longer delays earn higher weight in route ranking. |
 | **Claim** | Accrued USDC sits waiting as Merkle claims you withdraw whenever you choose. |
-| **Sell** | Exit anytime by selling back into the curve (or graduated pool). |
+| **Sell** | Exit anytime by selling back into the curve, which is the coin's permanent market. |
 
 Outside the automatic coin purchase inside each passed fetch, your node never buys, stakes or sells coins unless you explicitly ask.
 

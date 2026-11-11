@@ -236,7 +236,7 @@ Because peers upgrade software voluntarily, old and modified clients coexist alo
 **R2.27** *(client†)* To prevent a route listed under one site from exfiltrating cookies or inputs to an unrelated server, a target host is **bound** to a site only when at least one of the following holds:
 
 - (a) **Same registrable domain:** The host shares the site's registrable domain under the pinned Public Suffix List (including private suffixes, isolating multi-tenant hosts such as `app.herokuapp.com`).
-- (b) **Site-declared API host:** The verified domain owner lists the exact host in its on-chain site policy (R4.17, available to HTTP-bound owners after seasoning under R4.15), in `/.well-known/related-website-set.json`, or in an exact HTTPS `Content-Security-Policy` `connect-src` entry (wildcards and bare schemes never bind).
+- (b) **Site-declared API host:** The verified domain owner lists the exact host in its on-chain site policy (R4.17), in `/.well-known/related-website-set.json`, or in an exact HTTPS `Content-Security-Policy` `connect-src` entry (wildcards and bare schemes never bind).
 - (c) **Observed first-party browser provenance:** The client's own browser loads a top-level page of the site and observes a successful request from the main frame to the host. Public calls accept any main-frame request; **signed-in calls** bind only if the site's own first-party script initiated the call (requests triggered by third-party ad, analytics, bot-check or widget scripts bind for public calls only). Browser-observed bindings cache for 30 epochs and re-verify upon expiry, call failure, or script hash change, scoping multi-tenant hosts to the exact observed path prefix.
 
 Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claims never bind a host, as the target server cannot vouch for its own authority over the site's session.
@@ -372,19 +372,9 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 **R4.13** *(contract)* Every settled passed line on domain `d` credits `s(p)` USDC to `E_d`, that domain's on-chain escrow balance, whether or not the website operator has registered or heard of Unbrowse.
 
-**R4.14** *(contract)* Domains with DNSSEC claim escrow trustlessly via `claimEscrow`, submitting an on-chain cryptographic proof of a signed `_unbrowse.<domain>` TXT record naming their payout wallet. After a fixed security wait of 14 epochs (`escrow.wait`), `releaseEscrow` transfers the accrued balance and routes subsequent shares directly to that wallet. Newer DNSSEC signatures can rotate the payout wallet (restarting the wait) and immediately supersede any HTTP witness binding (R4.15).
+**R4.14** *(contract)* Domains with DNSSEC claim escrow trustlessly via `claimEscrow`, submitting an on-chain cryptographic proof of a signed `_unbrowse.<domain>` TXT record naming their payout wallet. After a fixed security wait of 14 epochs (`escrow.wait`), `releaseEscrow` transfers the accrued balance and routes subsequent shares directly to that wallet. Newer DNSSEC signatures can rotate the payout wallet (restarting the wait).
 
-**R4.15** *(both: contract state machine + client HTTP fetch)* Domains without DNSSEC prove control through randomly drawn HTTP witnesses checking `https://<domain>/.well-known/unbrowse-escrow` for `wallet=0x<address>`. The `Domains` contract manages deposits, random witness draws, commit-reveal voting, challenges and payouts, placing only witness answer deposits at risk:
-
-1. **Request.** Anyone MAY call `requestDomain(domain, wallet)` with an anti-spam USDC deposit (`domain.deposit`: not set), provided the domain is not DNSSEC-proven and has no unseasoned HTTP request open. The request locks its randomness seed block 8 blocks (`domain.seed_delay`) ahead.
-2. **Draw.** Once the seed block is mined (and before EIP-2935 block-hash history expires after 8,191 blocks, `domain.draw_history`, which burns stale requests to prevent selective redrawing), anyone calls `draw` to select 5 witnesses (`domain.witnesses`) weighted by enlisted pledge, excluding parties linked to the requester, target wallet or prior round. If fewer than 5 eligible witnesses are found within 64 probes (`domain.max_probes`), the request cancels and refunds its deposit.
-3. **Commit and reveal.** Within 1 epoch (`domain.commit_window`), each drawn witness fetches the well-known file over HTTPS and commits a hash of the wallet found (or none) alongside an answer deposit of 10% (`domain.stake`) of its pledge in UNB. Once commits close, witnesses reveal within 1 epoch (`domain.reveal_window`). Unreachable sites may be skipped with zero penalty and zero fee; every revealing witness earns not set (`domain.witness_fee`) in USDC from the request deposit regardless of outcome.
-4. **Binding and minority slash.** If at least 3 reveals (`domain.majority`) confirm the requested wallet, the domain binds to that wallet (holding shares for `escrow.wait` and isolating pre-binding backlog for DNSSEC only) and refunds the request deposit net of witness fees; otherwise the remainder of the request deposit burns. Whenever 3 or more witnesses agree on a single wallet, witnesses naming a conflicting wallet forfeit not set (`domain.minority_loss`) of their answer deposit to the burn, while "no file found" reveals forfeit nothing.
-5. **Challenge during seasoning.** For 90 epochs (`domain.seasoning`) after binding, anyone MAY stake 1× (`domain.recheck`) the largest held witness deposit in UNB to trigger a fresh witness re-check (pausing payouts). If 3 re-check reveals disagree with the bound wallet, the binding and its policy clear, initial affirmative witnesses forfeit their answer deposits (split between challenger reward and burn), and the challenger recovers its stake net of fees; otherwise the binding stands and the challenger's stake pays the round's fees and rewards the initial witnesses.
-6. **HTTP-bound rights.** An HTTP-bound owner collects post-binding shares (after `escrow.wait`) and MAY set a fee floor or delist routes immediately (R4.17), unlocking custom host declarations (R2.27(b)) only after `domain.seasoning` passes unchallenged. Pre-binding escrow backlog releases exclusively to cryptographic DNSSEC proofs (R4.14).
-7. **Final release.** Both verification paths settle via `releaseEscrow`, returning held witness answer deposits (`release`) once seasoning completes unchallenged or DNSSEC supersedes the binding.
-
-*Note:* R4.15 originally drew witnesses from bonded route stakers (R6.27) and used `param.fraud.reporter_share` for challenger rewards. With both superseded (`coin.check`, `fraud.none`), witness eligibility and backing (`open.witness-backing`) plus challenger reward shares are open items in Annex B.
+**decide.dnssec-only** *(contract)* A domain is bound to a payout wallet only by the DNSSEC proof of R4.14. There are no HTTP witnesses: no drawn committee of nodes fetches a file and votes, and there is no witness pledge, answer deposit, witness fee, re-check or seasoning. A domain without DNSSEC cannot be bound until its owner enables DNSSEC with its DNS provider; its share keeps accruing in escrow meanwhile, and nothing is lost by waiting. The witness path was the last place a committee of nodes decided something about money, and it carried weaknesses the contract could not close (a block proposer could grind the draw, and a pledge split across unlinked wallets bought extra seats). DNSSEC needs no third party: the contract verifies the DNS signature chain itself.
 
 **R4.16** Disposition of long-unclaimed domain escrow (not set) is open (`open`).
 
@@ -401,6 +391,8 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 ### 4.4 Bounded free failures
 
 **R4.20** *(contract)* Failed fetches pay nobody and cost the caller nothing while the caller stays within its rolling free-failure allowance: `f_j ≤ ρ · max(n_j, N)` over the past 30 epochs, where `n_j` counts claimed passed lines paying at least their listed fee, `f_j` counts failed lines including the current one (R4.21), `ρ` = 25% (constant), and `N` = 20 (proposed). A brand-new wallet with zero history therefore receives at most `ρ · N` (five) free failures before paying.
+
+**decide.fail-value-five** *(contract)* Past that floor a failed line is free only while the value of the payer's free failed lines stays within 5% of the value of its counted paid lines, where a paid line counts only when its contributor is another party than the payer. The share equals the burn (5%): a payer that pays its own route through wallets the chain cannot link, on a site it owns, gets back the route's and the site's shares and loses only the burn, so a larger allowance would be worth more than it costs.
 
 **R4.21** *(both)* To prevent callers from inflating `n_j` with unsubmitted self-vouchers, Settlement counts `n_j` strictly from lines settled in closed epochs (`failFree(agentId, epoch)`), while taking `f_j` as the maximum of voucher-declared and settled failures. Servers MAY submit within-cap failed lines at zero payout solely to record unreported failures on chain, and refuse vouchers whose failure counters contradict local receipts or exceed remaining deposit coverage (R3.11).
 
@@ -503,7 +495,7 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 **build.oz-erc20** *(contract)* Every route coin clones OpenZeppelin's standard `ERC20` implementation: the entire 1,000,000,000 supply mints once into the bonding curve at launch, with zero owner, admin, mint, burn, pause or transfer-hook functions.
 
-**build.clank** *(contract)* Bonding-curve math, launch snipe taxes, pool graduation and permanent LP locking adapt Clank's open EVM launch contracts with both audit findings resolved (`CL-02` removing owner fee fallback on failed launches, and `CL-03` enforcing explicit trade deadlines and slippage minimums) and all owner roles stripped, preserving upstream SPDX licences (`open.licences`).
+**build.clank** *(contract)* Bonding-curve math and launch snipe taxes adapt Clank's open EVM launch contracts with both audit findings resolved (`CL-02` removing owner fee fallback on failed launches, and `CL-03` enforcing explicit trade deadlines and slippage minimums) and all owner roles stripped, preserving upstream SPDX licences (`open.licences`).
 
 **arc.unb** *(contract)* UNB is the live base token on Arc mainnet, reached by Settlement and route-coin contracts via the `V4UnbPool` adapter connected to UNB's existing public liquidity pool. Every route coin prices against UNB, and epoch fee burns swap through that pool.
 
@@ -511,17 +503,19 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 **coin.launch** *(contract)* Publishing a route listing deploys no contract and grants zero free coins. An entry's coin launches in a single atomic transaction (gas paid by the launcher) that deploys the ERC-20 clone, initialises its curve (`coin.curve`), and executes an opening purchase funded either by a releasing bounty (`coin.bounty-launch`) or by the entry's credited contributor (R2.18).
 
+**decide.dev-buy-default-on** *(client)* A lister's node launches its entry's coin with a first buy by default, sized at 1% of the wallet's UNB at listing; a wallet holding no UNB lists without launching. The owner can change the share or turn the buy off. A peer follows it because a lister that buys first sits at the bottom of its own curve and has stake behind its route from the first fetch; a client that skips it harms nobody but its owner.
+
 **coin.snipe-tax** *(contract)* To prevent automated bots from capturing the bottom of a freshly opened curve in its opening blocks, buys executed within 5 minutes of launch pay an extra surcharge on top of the curve fee, decaying linearly from 50% at launch block to zero at window end and routed entirely to the UNB burn buffer (R4.6). The atomic opening purchase inside `coin.launch` is exempt.
 
-### 6.3 Constant-product curve, non-expiry and graduation
+### 6.3 Constant-product curve and non-expiry
 
-**coin.curve** *(contract)* Each launched coin trades against UNB on an ownerless constant-product bonding curve with virtual reserves (`build.clank`): 78% of fixed supply is offered on the curve (holding back the remaining share for pool graduation), anchored by a virtual reserve of 30,000,000 UNB. Every buy and sell specifies an execution deadline and minimum output, and pays 1% of its UNB notional to the platform. Price rises monotonically with cumulative net purchases, rewarding earliest backers, while redemptions never exceed actual UNB reserves held by the curve.
+**coin.curve** *(contract)* Each launched coin trades against UNB on an ownerless constant-product bonding curve with virtual reserves (`build.clank`): 100% of the fixed supply is offered on the curve, with nothing held back, anchored by a virtual reserve of 30,000,000 UNB. Every buy and sell specifies an execution deadline and minimum output, and pays 1% of its UNB notional to the platform. Price rises monotonically with cumulative net purchases, rewarding earliest backers, while redemptions never exceed actual UNB reserves held by the curve.
 
-**coin.graduate** *(contract)* Should cumulative demand buy the entire 78% curve allocation, any caller MAY trigger graduation: all UNB raised by the curve pairs with the reserved coins to seed a full-range liquidity position in Arc's canonical Uniswap v4 `PoolManager` (`arc.v4-poolmanager`), locked permanently in a non-withdrawable contract whose swap fees are claimable pro rata by verified stakers (`open.graduation` tracks whether graduation remains needed alongside non-expiring curves).
+**decide.no-graduation** *(contract)* A route coin does not graduate: its curve is the permanent market. No supply is held back, there is no coin pool and no pool fee, and a buy can never exhaust the curve, since the price rises without bound toward the last coin. Graduation came with the launcher design the coins were modelled on; its reason was to settle money stuck in a curve that never filled, which no longer applies with no expiry and no refunds (`coin.no-expiry`). The model holds without it: every invariant and scenario passes, and a replacement still overtakes a broken route on its sixth fetch.
 
-**arc.v4-poolmanager** *(contract)* Graduated pools deploy into Arc's live Uniswap v4 `PoolManager` (configured from deployment environment variables rather than hardcoded repo constants; vendored v4 contracts are restricted strictly to local test suites).
+**arc.v4-poolmanager** *(contract)* UNB's own public pool lives in Arc's Uniswap v4 `PoolManager`, reached through an adapter whose addresses come from deployment environment variables, never hardcoded repo constants. Route coins use no pool.
 
-**coin.no-expiry** *(contract)* Route coins have no expiration date or forced-redemption deadline: curves remain open indefinitely until graduation, holders exit whenever they wish by selling into the curve, and no party can drain curve reserves.
+**coin.no-expiry** *(contract)* Route coins have no expiration date or forced-redemption deadline: curves remain open indefinitely, holders exit whenever they wish by selling into the curve, and no party can drain curve reserves.
 
 ### 6.4 Staking, counterparty verification and zero forfeiture
 
@@ -533,11 +527,13 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 **fraud.none** *(contract)* There are no on-chain fraud proofs, dispute courts, juror votes, backer slashes or stake forfeitures; a holder's sole financial exposure is market price and call volume on the entry's coin (`open.coin-fraud` tracks whether cryptographic equivocation should delist an entry without slashing).
 
+*Note (`decide.no-bond-no-slash-11nov`):* The absence of a bond and of slashing was tested against the model before the contracts were built. The only fault the chain can prove is a lister signing two bodies under one version, and that lister already earns nothing. A lister bond does not reach the harm users suffer (a lister that sells before a break commits no provable act) and rations listing by wealth; slashing on failure reports lets a rival take an honest route's bond or its stakers' coins for free; slashing staked coins takes from users whose fetch bought and staked the coin for them. So no function takes coins, UNB or USDC from a wallet except at that wallet's own call, a failure report changes only the reporter's own counted-stake flag, and no report or proof pays a reward. Each stake lot unlocks after its own exit delay, and coins staked for a wallet by someone else go in their own lot, so nobody can lengthen another wallet's exit.
+
 ### 6.5 Pay-then-buy settlement on every passed fetch
 
 **coin.fetch-pays** *(contract)* One symmetric rule governs how a passed detail line's 65% route share divides between cash yield and curve purchases, eliminating any special lister royalty: every coin in the entry's fixed 1,000,000,000 supply holds an equal `1 / supply` claim on the route share. Coins staked *prior to the current epoch* by verified wallets (`coin.check`) receive their proportional share directly in USDC; the share attributable to every remaining coin (unsold on the curve, held unstaked, or staked during the current epoch) buys the entry's coin for the caller (`coin.fetch-buys`) and stakes it (`coin.fetch-stakes`). Because newly staked coins earn starting next epoch, a caller never pays itself on its own fetch, and the lister earns purely through its own staked coins.
 
-**coin.fetch-buys** *(contract)* Inside the claim transaction for a passed counting line, the portion of the route share not paid out in USDC to prior verified stakers (`coin.fetch-pays`) swaps atomically from USDC to UNB through UNB's public pool and buys the entry's coin on its curve (or graduated pool) on the caller's behalf, without the caller ever holding UNB. Entries without a launched coin (or sub-unit dust remainders) credit directly to the credited contributor under `coin.split`.
+**coin.fetch-buys** *(contract)* Inside the claim transaction for a passed counting line, the portion of the route share not paid out in USDC to prior verified stakers (`coin.fetch-pays`) swaps atomically from USDC to UNB through UNB's public pool and buys the entry's coin on its curve on the caller's behalf, without the caller ever holding UNB. Entries without a launched coin (or sub-unit dust remainders) credit directly to the credited contributor under `coin.split`.
 
 **coin.fetch-stakes** *(both)* Coins purchased by `coin.fetch-buys` lock immediately in the entry's staking contract for the caller under its client-specified exit delay (24 hours default). Because the caller just passed a counterparty fetch (`coin.check`), those coins enter counted collateral `Q` immediately and drop out of `Q` if a later paid call by that caller fails (`rank.counted-stake`).
 *Why a peer follows it:* Auto-staking fetched coins boosts the ranking stability of a route the caller's own agent uses and earns future USDC fees, while remaining withdrawable after the caller's chosen cooldown.
@@ -546,7 +542,7 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 **coin.holders-share** *(contract)* Each coin staked before the current epoch by a verified wallet accrues `1 / supply` of the route share in USDC via a single `O(1)` global accumulator (`coin.fetch-pays`), ensuring a tiny dust stake earns strictly its tiny fraction of total supply rather than capturing the whole pot when few coins are staked.
 
-**coin.claims** *(contract)* Accrued staker USDC balances settle via wallet-initiated claims against epoch Merkle roots whenever the holder chooses, avoiding gas-unbounded loops over token holders.
+**coin.claims** *(contract)* Accrued staker USDC balances settle via wallet-initiated claims against a running sum kept per coin, whenever the holder chooses, so the contract never loops over holders. Nothing vests: a claim pays what is owed at once (`decide.no-claims-vest`), since the hold existed so a fraud forfeit could reach claims and there is no forfeit and no bond.
 
 
 ## 7. Peer-to-peer serving, liveness and the hash table
@@ -696,7 +692,7 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 ### 9.5 Permanent burn sinks
 
-**R9.29** *(contract)* UNB is permanently destroyed from three sources: the 5% burn share of every settled detail fee swapped via `burnBatch` (R4.6), early-launch route-coin snipe taxes (`coin.snipe-tax`), and forfeited deposits or minority witness stakes in HTTP domain challenges (R4.15).
+**R9.29** *(contract)* UNB is permanently destroyed from two sources: the 5% burn share of every settled detail fee swapped via `burnBatch` (R4.6) and early-launch route-coin snipe taxes (`coin.snipe-tax`).
 
 *Note:* Earlier burn sources from skills, execute tolls, bounty silence burns and slashed bonds retired under `skills.none`, `execute.none`, `coin.bounty-launch`, `bond.none` and `fraud.none`.
 
@@ -727,7 +723,7 @@ Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claim
 
 ### 10.2 Immutable parameters and exit-based governance
 
-**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), HTTP domain-witness parameters (`domain.*`), claim vesting window (`claims.vest`: 14 epochs, whose retention is tracked under `open.claims-vest`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
+**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
 
 *Note:* Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether `route_coin.*` curve parameters are likewise compiled as immutable factory constants is noted in Annex B.
 
@@ -832,31 +828,20 @@ Complete table of normative parameters generated from `protocol/params.toml` (mi
 | `fees.suggested_detail` | not set | open | 2026-11-01 | spec §41, §77; graph param.fees.suggested_detail | the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides |
 | `fees.website` | 30% | constant | 2026-10-27 | spec §47.2; graph param.fees.website | detail fee: the website's escrow |
 | `refund.false_fail_gate` | 10% | client | 2026-10-27 | spec §47.1 item 3; graph param.refund.false_fail_gate | τ: estimated false-fail rate above which servers and contributors may decline to serve a payer |
+| `refund.fail_value` | 5% | constant | 2026-11-11 | spec decide.fail-value-five (Lewis, 11 Nov 2026: "2. decide"); was 0.10 in the contract; graph param.refund.fail_value | past the free-failure floor, failed lines are free only while their value stays within this share of the value of the payer's counted paid lines (contract) |
 | `refund.max_fail_rate` | 25% | constant | 2026-10-26 | spec §70.1 item 2; graph param.refund.max_fail_rate | ρ: failed lines over the window above ρ·max(n, N) pay as passed lines; within it a failed line is free (contract) |
 | `refund.min_lines` | 20 | proposed | 2026-10-31 | spec §70.1 item 2; graph param.refund.min_lines | n: the floor of the free-failure cap ρ·max(n, N); a fresh payer fails for free at most ρ·N times |
 | `refund.window` | 30 epochs | proposed | 2026-10-26 | spec §70.1 item 2; graph param.refund.window | window over which a payer's paid and failed lines are counted for the free-failure cap |
 | `escrow.unclaimed` | not set | open | 2026-10-20 | spec Annex B; graph param.escrow.unclaimed | what happens to site escrow that is never claimed |
 | `escrow.wait` | 14 epochs | constant | 2026-11-03 | spec §27.8, §76.2 item 11, §81, §83; graph param.escrow.wait | waiting period before a proven domain's escrow is released to its wallet, and how long an HTTP binding's shares are held before they are paid (R4.14, R4.15); fixed when the contracts deploy, as Settlement and Domains already do on the devnet and testnet |
-| `domain.commit_window` | 1 epoch | proposed | 2026-11-01 | spec §81; graph param.domain.commit_window | time from the draw in which a witness commits to its answer |
-| `domain.deposit` | not set | open | 2026-11-03 | spec §81, §85 item 6; graph param.domain.deposit | an HTTP domain request's anti-spam deposit, in USDC, since anyone may request and may hold no stake: returned less the fees when bound, burned less them when the request fails (was 2% of the retired `bond.floor`, `Domains.DEPOSIT_BPS`) |
-| `domain.draw_history` | 8,191 blocks | proposed | 2026-11-01 | spec §81; graph param.domain.draw_history | how old a seed block may be when drawn, from EIP-2935's history (about 70 minutes on Arc); older, the request ends and its deposit burns |
-| `domain.majority` | 3 | proposed | 2026-11-01 | spec §81; graph param.domain.majority | reveals naming the wallet that bind it; in a re-check, reveals not naming it that overturn the binding; `Domains.MAJORITY` |
-| `domain.max_probes` | 64 | proposed | 2026-11-01 | spec §81; graph param.domain.max_probes | tries one draw makes on the witness list before it ends the round for too few witnesses (`Domains.MAX_PROBES`) |
-| `domain.minority_loss` | not set | open | 2026-11-03 | spec §87; graph param.domain.minority_loss | share of its answer deposit a witness loses, burned, when it names a wallet other than the settled answer that domain.majority reveals agree on; deters answering the requested wallet without fetching, bounded so a site that serves different files to different witnesses can only make an honest witness lose this much |
-| `domain.recheck` | 1 | proposed | 2026-11-03 | spec §81, §85 item 6; graph param.domain.recheck | a re-check's deposit, in UNB, as a multiple of the largest answer deposit the first witnesses still hold, so a challenger risks what it can win (was 10% of the retired `bond.floor`, `Domains.RECHECK_BPS`) |
-| `domain.reveal_window` | 1 epoch | proposed | 2026-11-01 | spec §81; graph param.domain.reveal_window | time after the commit window in which a witness reveals it |
-| `domain.seasoning` | 90 epochs | proposed | 2026-11-01 | spec §81; graph param.domain.seasoning | how long an HTTP binding stands, with no re-check open, before its owner may set an execute price or declare hosts; until then anyone may re-check it (`Domains.SEASONING`) |
-| `domain.seed_delay` | 8 blocks | proposed | 2026-11-01 | spec §81; graph param.domain.seed_delay | blocks between a request and the block whose hash seeds its draw (`Domains.SEED_DELAY`) |
-| `domain.stake` | 10% | proposed | 2026-11-03 | spec §81, §85 item 6; graph param.domain.stake | a witness's answer deposit, as a share of the pledge it was drawn with, at most its own counted stake (R6.27), in UNB from its own UNB and held by `Domains`, never taken from the bond; lost only when a re-check overturns the wallet it named (`Domains.STAKE_BPS`; was a share of the retired `bond.floor`) |
-| `domain.witness_fee` | not set | open | 2026-11-03 | spec §81, §85 item 6; graph param.domain.witness_fee | paid from the round's deposit to each witness that reveals an answer, in USDC, as every fee for work is (was 0.2% of the retired `bond.floor`, `Domains.FEE_BPS`) |
-| `domain.witnesses` | 5 | proposed | 2026-11-01 | spec §81; graph param.domain.witnesses | witnesses drawn for an HTTP domain request or a re-check (R4.15); `Domains.WITNESSES` |
 | `route_coin.bounty_lister_share` | 50% | proposed | 2026-11-05 | spec fork §101, fork §101 item 2; graph param.route_coin.bounty_lister_share | share of the coins a launching bounty buys that go to the entry's credited contributor; the rest to the poster (R6.3) |
 | `route_coin.bounty_use_cap` | 5% | constant | 2026-11-10 | spec decide.bounty-cap-five; graph param.route_coin.bounty_use_cap | most of a counting paid line's USDC that the line releases from a bounty by use (`coin.bounty-by-use`) |
-| `route_coin.curve_share` | 78% | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.curve_share | share of supply sold on the curve; the rest is held back to seed the UNB pool at graduation (R6.4) |
+| `route_coin.curve_share` | 100% | proposed | 2026-11-11 | spec decide.no-graduation (Lewis, 11 Nov 2026); was 0.78 (fork §101 item 3); graph param.route_coin.curve_share | share of supply sold on the curve: all of it, since a coin does not graduate and nothing is held back |
 | `route_coin.snipe_start` | 50% | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.snipe_start | snipe tax on a buy at the moment of launch, sent to the burn (R6.6) |
 | `route_coin.snipe_window` | 5 minutes | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.snipe_window | after launch, buys pay a snipe tax that falls to zero over this window (R6.6) |
 | `route_coin.supply` | 1,000,000,000 | proposed | 2026-11-05 | spec fork §101, fork §101 item 1; graph param.route_coin.supply | coins in each entry's coin, fixed at launch (R6.1) |
 | `route_coin.trade_fee` | 1% | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.trade_fee | share of each curve trade's UNB paid to the platform (R6.4) |
+| `route_coin.dev_buy_share` | 1% | client | 2026-11-11 | spec decide.dev-buy-default-on (Lewis, 11 Nov 2026; the size he named on 5 and 7 Nov); graph param.route_coin.dev_buy_share | the share of its wallet's UNB a lister's node spends on the first buy when it launches an entry's coin, by default; the owner can change it or turn it off (client) |
 | `route_coin.unstake_delay` | 24 hours | proposed | 2026-11-05 | spec fork §101, fork §101 item 4; graph param.route_coin.unstake_delay | unstaking takes this long, earning nothing (R6.7) |
 | `route_coin.virtual_unb` | 30,000,000 UNB | proposed | 2026-11-05 | spec fork §101, fork §101 item 3; graph param.route_coin.virtual_unb | virtual UNB reserve of each coin's curve: its depth (R6.4) |
 | `rank.identity_window` | 720 hours | proposed | 2026-11-05 | spec fork §101, fork §101 item 6; graph param.rank.identity_window | window over which an identity's record of paid checks is counted (R8.3) |
@@ -899,7 +884,6 @@ Complete table of normative parameters generated from `protocol/params.toml` (mi
 | `privacy.relay` | not set | open | 2026-10-28 | spec §51.3; graph param.privacy.relay | how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between) |
 | `capacity.base` | $2.00 | proposed | 2026-10-24 | spec §33.2; graph param.capacity.base | fees a day any listing wallet may earn |
 | `capacity.clean_share` | 0.2 | proposed | 2026-10-24 | spec §33.2; graph param.capacity.clean_share | γ: added capacity per dollar of clean fees |
-| `claims.vest` | 14 epochs | proposed | 2026-10-24 | spec §33.2; graph param.claims.vest | claims vest after this many epochs; vested earnings are never clawed back |
 | `fraud.detector` | not set | open | 2026-10-31 | spec §73.7 item 3; graph param.fraud.detector | the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36) |
 | `supply.decimals` | 18 | constant | 2026-10-31 | spec §70.1 item 1; graph param.supply.decimals | uNB decimals (the live token on Arc mainnet) |
 | `supply.minted_after_launch` | 0 UNB | constant | 2026-10-14 | spec §7; graph param.supply.minted_after_launch | uNB minted after launch |
@@ -934,9 +918,6 @@ Complete table of normative parameters generated from `protocol/params.toml` (mi
 | `routes.description_max` | description length limit, published with the ranking function | spec §25.3; graph param.routes.description_max |
 | `fees.suggested_detail` | the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides | spec §41, §77; graph param.fees.suggested_detail |
 | `escrow.unclaimed` | what happens to site escrow that is never claimed | spec Annex B; graph param.escrow.unclaimed |
-| `domain.deposit` | an HTTP domain request's anti-spam deposit, in USDC, since anyone may request and may hold no stake: returned less the fees when bound, burned less them when the request fails (was 2% of the retired `bond.floor`, `Domains.DEPOSIT_BPS`) | spec §81, §85 item 6; graph param.domain.deposit |
-| `domain.minority_loss` | share of its answer deposit a witness loses, burned, when it names a wallet other than the settled answer that domain.majority reveals agree on; deters answering the requested wallet without fetching, bounded so a site that serves different files to different witnesses can only make an honest witness lose this much | spec §87; graph param.domain.minority_loss |
-| `domain.witness_fee` | paid from the round's deposit to each witness that reveals an answer, in USDC, as every fee for work is (was 0.2% of the retired `bond.floor`, `Domains.FEE_BPS`) | spec §81, §85 item 6; graph param.domain.witness_fee |
 | `ranking.evidence_cap` | cap on an entry's weighted uses in its pass rate (the simulation used 10) | spec A8; graph param.ranking.evidence_cap |
 | `rating.canary_penalty` | how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate | spec §47.1; graph param.rating.canary_penalty |
 | `rating.decay` | δ: decay of a report's weight per epoch; the pilot fits it | spec A5, Annex B; graph param.rating.decay |
@@ -957,9 +938,7 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 
 | Node | Owner | Open question |
 |---|---|---|
-| `open.claims-vest` | Lewis | Should USDC claims still vest over 14 epochs now that slashable fraud forfeits are gone? |
 | `open.coin-bounty-site` | Lewis | How strictly does a posted bounty match a target site (for example `www.` vs apex domain, and timing relative to first fetch)? |
-| `open.coin-dev-buy-default` | Lewis | Should a contributor's node suggest or execute a small default opening purchase when launching an entry's coin? |
 | `open.coin-fraud` | Lewis | Should cryptographic proof of equivocation or a leaked secret delist an entry without slashing stake, or stay purely off chain (`fraud.none`)? |
 | `open.coin-miss-bounty` | Lewis | Should a node offer or post a bounty automatically when its agent misses on an unmapped site? |
 | `open.coin-switch-test` | Lewis | What diagnostic or UI role do R5.16–R5.19 retain now that `rank.pick` drives traffic selection? |
@@ -976,7 +955,6 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 | `open.exit-delay-scale` | Lewis | What exact curve maps a holder's chosen unstaking delay to its collateral weight in `Q` (`rank.exit-delay`; Quint models `d / (d + median)`)? |
 | `open.exposure-gate` | Lewis | Keep route metadata and pricing visible to all peers rather than gating visibility behind coin ownership (Quint `expose` found gating adds no revenue)? |
 | `open.fail-keep-body` | Lewis | Does R4.20's free-failure cap sufficiently bound callers who mark a working fetch failed while caching its bytes? |
-| `open.graduation` | Lewis | Retain Uniswap v4 pool graduation (`coin.graduate`), or keep coins on their non-expiring bonding curve permanently? |
 | `open.latest-call-rule` | Lewis | Retain the `rank.counted-stake` rule disqualifying a caller's stake on a failed paid call, given that cached calls happen off chain? |
 | `open.leftovers` | Lewis | Clean up residual references to bonds, skills and pools across adopted rules and contract interfaces. |
 | `open.licences` | Core | Verify per-file SPDX licence headers across all adapted Clank contract sources before mainnet deployment. |
@@ -987,7 +965,6 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 | `open.team-line-bounties` | Lewis | May Unbrowse post standard bounties from unlocked team tokens? |
 | `open.treasury-staker` | Lewis | How should Unbrowse disclose staked route-coin positions earned as the sponsor half of early bounties (R11.13)? |
 | `open.use-to-own` | Lewis | Should a node optionally buy and stake additional coins after a route proves useful to its agent, or act strictly on manual owner instruction? |
-| `open.witness-backing` | Lewis | Who qualifies as an HTTP domain witness under R4.15, and what stake backs witness pledges now that route bonds are retired? |
 
 ### B.3 Proposed candidates not yet adopted as rules
 
