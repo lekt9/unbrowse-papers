@@ -204,7 +204,7 @@ Lean 4 theorems in `formal/` carrying over to conserved rules (coin contracts re
 
 | Theorem | Verified statement |
 |---|---|
-| `Unb.split_conserves` | Fee shares sum to exact price with zero remainder loss (proved on 5-way split; identical floor structure) |
+| `Unb.split_conserves` | Fee shares sum to exact price with zero remainder loss (`65 / 30 / 0 / 0 / 5` split) |
 | `UnbVerify.self_paid_never_counts` | Self-paid lines never count as a check or serve |
 | `UnbVerify.serving_counts_as_check` | Serving another identity's counting line records a check |
 | `UnbVerify.unchecked_earns_nothing` | Unchecked wallets earn zero staking payout |

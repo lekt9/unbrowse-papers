@@ -146,7 +146,20 @@ When generating an animation of how Unbrowse or the network works, never draw a 
 - **Rule:** never write "repair", "repair bounty", "repair slice", "fix the route" or "stake carries through a repair". Write that a new route replaces it, built through the site's ordinary bounty. Competing routes for one site are separate routes with separate stake.
 - *Note:* since 10 November 2026 a new route wins on rank, not pass rate, and each body has its own coin (`route.replace`, `rank.score`, `coin.per-entry`); bounties are limit orders (`coin.bounty-limit`). The rule stands.
 
-## 17. Write tastefully with intention, nuance, and causal "why", never like an internal spec dump (11 Nov 2026)
+## 17. Saturation, copies and delisting are not the holes I said (10 Nov 2026)
+
+- **What I got wrong**, in one reply about the route-coin design:
+  1. "Saturation kills rank": I said a fully adopted route has no recent payouts, so its rank goes to zero and success zeroes it.
+  2. "Copies are the steady state": I said a copy needs one payer to outrank a saturated original, so every coin is eventually replaced by a copy of itself.
+  3. "A lister can strand holders by delisting": I repeated `open.delist-staked` as an unprotected power over other holders.
+- **Lewis, on each:** "theres always gonna be new users tho"; "copying is for people clonining but theyll usually have less attention and score"; "no need to delist - if user delists someone else will host it peer to peer anyway".
+- **Why I was wrong:**
+  1. The network grows, so payouts are a flow, not a finite pool. Rank tracks new adoption and that keeps arriving. A route decays only if its site stops needing it, which is the design's own definition of a dead route.
+  2. A copy starts with no stake, no market cap, no payers and no identity weight, so it cannot outrank an original that still has users. Copying is a low-attention, low-score activity, not a treadmill. I had assumed the original ranks zero, which is the saturation error again.
+  3. Listings only accumulate and anyone who paid may seed the body (R2.16, R7.18). "Delisting" removes one listing, not the route or its coin; other nodes keep serving what they hold. A lister therefore has no power over holders to begin with.
+- **Rule:** do not write that adoption saturates into a rank collapse, that copies displace originals, or that delisting strands holders. Treat payouts as a continuing flow, a copy as a weaker newcomer that must earn its rank, and delisting as a listing-level act that cannot remove a body from a peer-to-peer network. If a claim needs a finite pool of users or a delist power to hold, it does not hold.
+
+## 18. Write tastefully with intention, nuance, and causal "why", never like an internal spec dump (11 Nov 2026)
 
 - **What I got wrong (10–11 Nov 2026):** When rewriting `papers/`, `protocol/`, `arxiv/`, and `docs/` from `unbrowse-graph`, I produced clipped, mechanical prose that read like a database dump rather than thoughtful human writing:
   1. I pasted raw internal chat quotes with typos (`"keep this clean. just only tsaked holders get it"`, `"a credential sohuld never be leaked"`, `"doest he same thing"`) directly into public whitepapers.

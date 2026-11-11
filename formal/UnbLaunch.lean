@@ -1298,16 +1298,15 @@ theorem gate_passed_lines_keep_right (minLines capBps tauBps lines failed est k 
   simp only [gateRight, Bool.and_eq_true] at *
   exact ⟨passed_lines_keep_right minLines capBps lines failed k h.1, h.2⟩
 
-/-- **Failed lines pay the serving holders their 5% under the gate too**
-(`Unb.failed_line_pays_holders`, spec §47.2): exactly ⌊p/20⌋ with the right,
-the whole fee without it. -/
+/-- **A failed line pays nobody under the gate too** (`Unb.failed_line_pays_holders`,
+spec §47.2, R4.20): nothing with the right, the whole fee without it, so a payer
+within the cap fails for free. -/
 theorem gate_failed_line_pays_holders (minLines capBps tauBps lines failed est p : Nat) :
     holderShare p ≤ failedLinePays (gateRight minLines capBps tauBps lines failed est) p ∧
     (gateRight minLines capBps tauBps lines failed est = true →
-      failedLinePays true p = p / 20) := by
+      failedLinePays true p = 0) := by
   refine ⟨(failed_line_pays_holders _ p).1, fun _ => ?_⟩
-  simp only [failedLinePays, ↓reduceIte]
-  exact (failed_line_pays_holders true p).2
+  exact (failed_line_pays_holders true p).2 rfl
 
 /-! ### 6.5 Escalation re-runs (§47.1 item 6)
 
@@ -2723,24 +2722,22 @@ def failedLineCost (right : Bool) (p : Nat) : Nat := if right then Unb.holderSha
 nothing; the serving share is burned. -/
 def failedLineServer (right : Bool) (p : Nat) : Nat := if right then 0 else Unb.holderShare p
 
-/-- **Failing is never free and never pays the server**: under the refund
-right a failed line costs the payer exactly the 5% serving share (rounded
-down), and the server gets nothing from it. -/
+/-- **Failing within the cap is free and pays nobody**: under the free-failure
+cap a failed line costs its payer nothing, and the server gets nothing from it
+(R4.20; the 5% serving share is retired). -/
 theorem failed_line_pays_nobody (p : Nat) :
-    failedLineCost true p = p / 20 ∧ failedLineServer true p = 0 := by
-  simp [failedLineCost, failedLineServer, Unb.holderShare]; omega
+    failedLineCost true p = 0 ∧ failedLineServer true p = 0 := by
+  simp [failedLineCost, failedLineServer, Unb.holderShare]
 
-/-- **Paying yourself when you serve your own route**: since §51 the
-contributor usually serves its own entry, so a self-payer owning the route
-gets the serving share back too (`ownsHolders` in `Unb.selfPayGain` is now
-"owns the server"). It still loses at least 40% of every fake fee on a site it
-doesn't own, and at least 10% owning the site as well (`Unb.wash_own_site_holders`). -/
+/-- **Paying yourself when you serve your own route**: a self-payer owning the
+route gets everything a route is paid, so it still loses the site's share and
+the burn, 35% of every fake fee on a site it doesn't own, and the burn, 5%,
+owning the site as well (`Unb.wash_own_site`). -/
 theorem wash_route_and_server (p : Nat) :
-    5 * Unb.selfPayGain p false false true ≤ -(2 * p : Int) := by
+    20 * Unb.selfPayGain p false false true ≤ -(7 * p : Int) := by
   have := Unb.split_conserves p
-  have : 20 * (Unb.contribShare p + Unb.holderShare p) ≤ 12 * p := by
-    unfold Unb.contribShare Unb.holderShare; omega
-  simp [Unb.selfPayGain]; omega
+  have : 20 * Unb.contribShare p ≤ 13 * p := by unfold Unb.contribShare; omega
+  simp [Unb.selfPayGain, Unb.platformShare, Unb.holderShare]; omega
 
 /-- Failures never raise an entry's shrunk rate (with at least one use or
 pseudo-use; at zero, `n / 0 = 0` in Lean). -/

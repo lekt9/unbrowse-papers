@@ -174,7 +174,7 @@ Source: `coins.qnt` (`coins_current`, Quint 0.33.1; ancillary in `arxiv/anc/`). 
 
 ## Appendix C. Machine-checked proofs
 
-Lean 4 theorems in `formal/` verifying conserved properties (coin contracts await formal proof): `Unb.split_conserves` (exact fee conservation with remainder to burn), `UnbLaunch.free_failure_costs_nothing` and `UnbLaunch.free_failures_bounded` (zero cost within cap and strict upper bound `ρ · max(n, N)`), and `UnbVerify.self_paid_never_counts` and `UnbVerify.unchecked_earns_nothing` (no self-verification and zero payout without a counterparty check).
+Lean 4 theorems in `formal/` verifying conserved properties (`Unb.split_conserves` proves exact fee conservation on the `65 / 30 / 0 / 0 / 5` split with remainder to burn; `UnbLaunch.free_failure_costs_nothing` and `UnbLaunch.free_failures_bounded` prove zero cost within cap and strict upper bound `ρ · max(n, N)`; and `UnbVerify.self_paid_never_counts` and `UnbVerify.unchecked_earns_nothing` prove no self-verification and zero payout without a counterparty check; the route-coin curve and staking contracts themselves await formal proof).
 
 ## Appendix D. Normative specification mapping
 
