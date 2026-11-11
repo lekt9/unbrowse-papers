@@ -60,11 +60,10 @@ def v1(P):
                 f"builder holds all the stake and serves its own entry, a $0.01 line pays the builder "
                 f"{pct(f0['builder paid now'] / p, 1)} in USDC now and stakes {pct(f0['builder withheld -> stake'] / p, 1)} "
                 f"as UNB bought from the pool; {pct(f0['website escrow'] / p)} goes to the site's escrow, "
-                f"{pct(f0['platform'] / p)} to the platform and {pct(f0['burn'] / p)} to the burn. So "
-                f"{pct(f0['builder withheld -> stake'] / p)} of every paid dollar becomes a UNB buy that stays staked, "
-                f"more than four times the burn. When other wallets verify the route, the "
-                f"{pct(K['fees.contributor'] * (1 - K['route_pool.entry_share']))} pool moves to them pro rata, and half "
-                f"of what they collect is withheld too if they also list."),
+                f"{pct(f0['platform'] / p)} to the platform and {pct(f0['burn'] / p)} to the burn. So about 30% of "
+                f"every paid dollar becomes a UNB buy that stays staked, six times the burn. When other wallets "
+                f"verify the route, the 16.5% pool moves to them pro rata, and half of what they collect is withheld too "
+                f"if they also list."),
         verdict="holds" if bad == 0 else "breaks", metric=bad,
         numbers=[("builder now", pct(f0["builder paid now"] / p, 1)), ("withheld to stake", pct(f0["builder withheld -> stake"] / p, 1)),
                  ("burn", pct(f0["burn"] / p))], table=t)
@@ -93,11 +92,9 @@ def v2(P):
     a12 = E.month(path, 12)["apr"]
     hurdle = P["economy.hurdle_apr"]
     return Result(
-        answer=(f"Pool yield is {pct(a12, 1)} at month 12 against a {pct(hurdle)} hurdle. The pool is "
-                f"{pct(K['fees.contributor'] * (1 - K['route_pool.entry_share']))} of detail fees "
-                f"({pct(1 - K['route_pool.entry_share'])} of the {pct(K['fees.contributor'])} contributor share), paid in "
-                f"USDC to counted stake valued in UNB, so yield = fees x "
-                f"{K['fees.contributor'] * (1 - K['route_pool.entry_share']):.3f} x 365 / (stake x price). Three things pull it down: more stake (top-ups come while yield "
+        answer=(f"Pool yield is {pct(a12, 1)} at month 12 against a {pct(hurdle)} hurdle. The pool is 16.5% of detail "
+                f"fees (30% of the 55% contributor share), paid in USDC to counted stake valued in UNB, so yield = "
+                f"fees x 0.165 x 365 / (stake x price). Three things pull it down: more stake (top-ups come while yield "
                 f"beats the hurdle, which is the balancing loop that holds it near the hurdle), a higher UNB price, and "
                 f"withholding, which keeps adding builder stake whether or not the yield is high. Volume pulls it up. "
                 f"At $1,000 of paid volume a day, $1M of stake earns "
@@ -244,9 +241,8 @@ def _company_month(P, m):
 
 
 @question("V7", "economy", "Company revenue against $15k a month",
-          "From the platform's skill-line share (R4.9), its bounty release share (R8.30) and the 4% trade tax, which is "
-          "the pool's own fee (§97), when does Unbrowse's revenue cover the team's $15k a month? The platform keeps "
-          "nothing from a detail line (R4.3).",
+          "From the platform's 5% of detail lines and skill lines (R4.1, R4.9) and the 4% trade tax, which is the pool's "
+          "own fee (§97), when does Unbrowse's revenue cover the team's $15k a month?",
           BASE + ["market.team_cost_month", "economy.trade_tax_mode", "economy.outside_turnover_day", "economy.skill_share"],
           "company revenue at month 24 over team cost, less 1", ">= 0",
           margin=lambda P: _company_month(P, 24) / P["market.team_cost_month"] - 1, source=SRC)
@@ -259,13 +255,13 @@ def v7(P):
         first = next((s["month"] for s in path if s["company_usd"] >= cost), None)
         rows.append([mode, usd(E.month(path, 12)["company_usd"]), usd(E.month(path, 24)["company_usd"]),
                      usd(E.month(path, 36)["company_usd"]), first or "not by month %d" % len(path)])
-    need = cost / K["fees.skill_platform"]
+    need = cost / K["fees.platform"]
     c24 = _company_month(P, 24)
     sc = _scenarios(P, [("revenue m24", lambda pa: usd(E.month(pa, 24)["company_usd"])),
                         ("revenue m36", lambda pa: usd(E.month(pa, 36)["company_usd"])),
                         ("first month >= $15k", lambda pa: next((s["month"] for s in pa if s["company_usd"] >= cost), "none"))])
     return Result(
-        answer=(f"From the skill-line share alone, $15k a month needs {usd(need)} of paid skill volume a month. On the "
+        answer=(f"From the platform share alone, $15k a month needs {usd(need)} of paid detail volume a month. On the "
                 f"modelled path revenue is {usd(c24)} at month 24. The trade tax adds 4% of the protocol's own swaps "
                 f"(withholding, the burn, top-ups, sells) plus any outside trading, which this model leaves at "
                 f"{pct(P['economy.outside_turnover_day'])} of depth a day; the tax is the pool's own fee (§97; the other modes are comparison rows). The "
@@ -274,7 +270,7 @@ def v7(P):
                 f"(calc/COMPARABLES.md §9), and all agent micropayments over x402 ran about $0.2-0.4M a month raw in "
                 f"2026, so the protocol's own share covers the team only at the scale of the whole category today."),
         verdict="holds" if c24 >= cost else "breaks", metric=c24 / cost,
-        numbers=[("paid skill volume for $15k from the skill share", usd(need) + " a month")],
+        numbers=[("paid volume for $15k from the platform share", usd(need) + " a month")],
         table=table(["trade tax mode", "month 12", "month 24", "month 36", "first month >= $15k"], rows) + "\n\n" + sc)
 
 

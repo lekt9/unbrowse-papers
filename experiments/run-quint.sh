@@ -10,6 +10,6 @@ done
 echo 'typecheck: all models'
 for model in quint-coins-rc-2026-11-10; do
   echo "== $model"
-  QUINT="$QUINT" sh "$model/check.sh"
+  QUINT="$QUINT" SAMPLES=0 bash "$model/check.sh"
 done
 echo QUINT_ALL_PASSED

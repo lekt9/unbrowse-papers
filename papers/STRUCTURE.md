@@ -29,18 +29,18 @@ The investor reads this first and may read nothing else. Filecoin's abstract nam
 | Choice | Where | From |
 |---|---|---|
 | A one-page summary answering the investor's six questions in order, with a fee table, an allocation table and one flow diagram | `abstract.md` | Celestia's "TIA at a glance" table, then a section per role [13]; The Graph's role lines [8]; Helium's supply and burn [6] |
-| A 5–8 sentence "UNB in brief" block above each paper's abstract | `whitepaper.md`, `economy.md` | Filecoin naming the token in its abstract [4] |
-| A one-sentence map of the sections at the end of each introduction | both papers | Solana's "Outline" section [14]; the feature list in Uniswap v3's introduction [10] |
-| Whitepaper order: problem, model, storage, five mechanism sections, governance, threat model, evaluation, limits | `whitepaper.md` | (a) above: Bitcoin [1], Filecoin [4], Chainlink 2.0 [9] |
-| The token after the mechanisms, never before | whitepaper §7 | Bitcoin's incentive after the network rules [1]; The Graph's token economics after design [8] |
-| Governance after the mechanisms, so its table points back to rules already introduced | whitepaper §9 | Ethereum.org's habit of listing prerequisites before a page leans on them [16] |
-| Measured, modelled and proved results in one table, each with its appendix | whitepaper §11 | Bitcoin's "Calculations" [1] |
-| Economy order: who pays (2–5), what UNB does (6–10), supply (11–13), value flow (14–15), risks (16–17) | `economy.md` | (b) above: Celestia [13], The Graph [8], Helium [6] |
+| A 5–8 sentence "UNB in brief" block above each paper's abstract | `whitepaper.md`, `economy.md`, `selection.md` | Filecoin naming the token in its abstract [4] |
+| A one-sentence map of the sections at the end of each introduction | all three long papers | Solana's "Outline" section [14]; the feature list in Uniswap v3's introduction [10] |
+| Whitepaper order: problem, model, eight mechanism sections, contract or client, threat model, evaluation, limits | `whitepaper.md` | (a) above: Bitcoin [1], Filecoin [4], Chainlink 2.0 [9] |
+| Route coins after listing and payment, never before; UNB's own uses in the brief block and the economy paper | whitepaper §5 and §6 | Bitcoin's incentive after the network rules [1]; The Graph's token economics after design [8] |
+| Governance (contract or client) after the mechanisms, so its table points back to rules already introduced | whitepaper §11 | Ethereum.org's habit of listing prerequisites before a page leans on them [16] |
+| Measured, modelled and proved results in one table, each with its appendix | whitepaper §13 | Bitcoin's "Calculations" [1] |
+| Economy order: who pays (2–5), what UNB and route coins do (6–10), supply and holdings (11–12), value flows and demand (13), risks and open questions (14) | `economy.md` | (b) above: Celestia [13], The Graph [8], Helium [6] |
 | Every number in one normative file, filled into the papers | `protocol/params.toml` | The Yellow Paper beside the whitepaper [3] |
 | A status line on every paper ("Design, not live") | all papers | Ethereum.org's "Before you read" box on the whitepaper [2] |
 | The README routes by what the reader wants, not by file | `README.md` | Stripe's docs start from the job, not the product list [15]; Uniswap's docs offer task cards, then audience cards [17] |
 
-The selection paper (`selection.md`) keeps its structure: it already runs problem, mechanisms, attacks and limits.
+The selection paper (`selection.md`) runs evidence, mechanisms (checks, counted stake, valuing stake, rank and pick, breaks, serving, credentials), attacks, accepted costs and limits. All four papers were rewritten from the design graph on 10 November 2026, around route coins only.
 
 ## Sources
 

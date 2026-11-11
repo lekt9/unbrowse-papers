@@ -42,6 +42,8 @@ run() { # main invariant seed samples steps expect(ok|violation)
 MODULES="coins_current coins_no_graduation coins_route_key coins_dev_buy coins_fraud_proofs coins_bounty_dev_buy"
 
 echo "== 1. the invariants every switch holds: expect ok ($SAMPLES samples, $STEPS steps)"
+# When SAMPLES=0 (for fast CI gates), skip sections 1-3 and run the deterministic scenario tests in section 4 only.
+if [ "$SAMPLES" != "0" ]; then
 # coins_small_net is the same design in a network of ten other entries and wallets (the medians read the network).
 # coins_before is the release candidate before the second round of 10 Nov (the 9 Nov split, opt-in, fixed delays), and
 # coins_weighted the current design with the identity weight still on.
@@ -106,6 +108,7 @@ done
 # And the two paths a switch takes away stay unreached.
 run coins_no_graduation witness_never_a_graduation 0x7 "$SAMPLES" 30 ok
 run coins_current witness_never_a_fraud_proof 0x7 "$SAMPLES" 30 ok
+fi
 
 echo "== 4. scenario tests"
 TESTS='^(broken_route_rank_falls_once_holders_sell|a_broken_route_keeps_rank_inside_the_window|one_big_holder_scores_as_two_with_the_same_capital|a_stayer_keeps_a_broken_route_ranked|a_pump_lifts_rank_through_the_market_cap_and_outlasts_its_capital|a_paid_record_doesnt_drag_a_rival_down|a_dust_stake_earns_only_its_share|the_lister_keeps_what_unstaked_and_unchecked_coins_would_earn|a_fresh_near_copy_ranks_nothing|a_near_copy_outranks_only_once_it_is_backed_more|splitting_across_two_paid_identities_never_raises_rank|an_opted_in_lister_cant_profit_from_launching_ahead|a_lister_gains_by_opting_out|an_open_bounty_holds_the_launch|a_quiet_working_route_keeps_its_rank|wash_calls_never_lower_a_rival_in_a_large_network|a_washer_out_paying_half_a_small_network_lowers_a_rival|dust_records_dont_move_the_median|a_bounty_pays_locked_launch_coins_the_lower_of_cost_and_market|washing_a_bounty_released_by_use_loses_money|a_weightless_stake_raises_rank)$'

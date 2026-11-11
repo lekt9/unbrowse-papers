@@ -1,93 +1,79 @@
 # What you need to know
 
-> **In 30 seconds:** Read this before your node joins the network. It covers what Unbrowse costs, who pays gas, how long withdrawals take, how your refundable UNB bond works, what counts as provable fraud, and what stays private on your machine.
+> **In 30 seconds:** Read this before turning on peer networking. It explains what Unbrowse costs, who pays gas, how withdrawals and unstaking work, why passed fetches buy and stake route coins for you, and what stays private on your machine.
 
 ---
 
-## The user journey
+## Your progression, step by step
 
-You take each step only when you want to. Blue boxes move money on Arc; grey boxes are completely free and off-chain.
+Every step is optional. Blue boxes touch USDC or route coins on Arc; grey boxes run locally for free with zero chain writes.
 
 ```mermaid
 flowchart LR
-  A[1. Install] --> C[2. Your node's own wallet<br/>no account · no sign-in]
+  A[1. Install] --> C[2. Node's own Arc wallet<br/>no account · no sign-in]
   A -.-> B[Optional: stay local<br/>network off · 100% on your machine]
-  C --> D[Add USDC on Arc]
+  C --> D[Deposit USDC on Arc]
   D --> E[Fetch peers' routes<br/>pay once per version]
-  C --> F[Your routes list by default<br/>0 gas · earn USDC when used]
-  F --> G[Earnings vest 14 days]
+  C --> F[Proven routes list by default<br/>0 gas · $0 upfront]
+  E --> I[Passed fetch buys & stakes<br/>the route's coin for you]
+  I --> G[Staked coins earn USDC<br/>from subsequent fetches]
   G --> H[Withdraw USDC]
-  E --> I[Optional: Verify routes you use<br/>stake UNB · earn 30% pool]
-  I --> H
   classDef money fill:#e3ebfa,stroke:#1d4fa8,color:#1d4fa8;
   class D,E,G,H,I money;
 ```
 
 | Step | What you do | Cost | Who pays gas |
 |---|---|---|---|
-| **Join the network** | Nothing: the node uses its own Arc wallet (`ERC-8004` identity) | **$0** | Your node, once (~a few cents of USDC on Arc) |
-| **Stay local (optional)** | Switch the peer network off; browse & call your own routes on `127.0.0.1` | **$0** | No transactions |
-| **Add USDC** | Deposit USDC on Arc (also used as Arc's native gas) | Your chosen deposit | You (a fraction of a cent in USDC) |
-| **Call a peer's route** | Paid once per route version; every call after is **$0** | Set by contributor (default cap `$0.05` / fetch) | Batch-claimed on chain |
-| **Earn from your routes** | Listed by default once the node is on the network | **$0 up front** | **0 gas to list** (signed off-chain; root poster batches hourly) |
-| **Verify routes you use** | Optional toggle (`Earn from routes I use`) | Stakes UNB across routes you check | You, in USDC |
-| **Get paid & withdraw** | Earnings vest 14 days, then go to your wallet | **$0 fee** | Your node, a fraction of a cent in USDC — or the payer's backstop claim, at **$0 to you** |
+| **Join the network** | Nothing: your node uses its own locally generated Arc wallet (`ERC-8004` identity) | **$0** | Your node, once (a few cents of USDC on Arc) |
+| **Stay local (optional)** | Toggle peer networking off; learn and run your own routes on `127.0.0.1` | **$0** | Zero transactions |
+| **Add USDC** | Fund your deposit in USDC on Arc (also Arc's native gas currency) | Your chosen deposit | You (a fraction of a cent in USDC) |
+| **Fetch a peer's route** | Paid once per version; all local calls after are **$0**. Passed fetches also buy and stake that route's coin for you | Set by the lister (default node cap: `$0.05` / fetch) | Batch-settled on chain |
+| **List routes you learn** | Shared automatically after passing 3 days or 5 runs (unless marked private); earn by staking your route's coin | **$0 upfront** | **0 gas to list** (anchored hourly by reserve root poster) |
+| **Trade or stake extra coins** | Strictly when you explicitly ask | Your choice | You, in USDC |
+| **Claim & withdraw** | Withdraw earned USDC whenever you choose | **$0 protocol fee** | Your node (sub-cent USDC), or payer backstop claim at **$0 to you** |
 
 ---
 
 ## Where every route fee goes
 
-Every passed route fetch splits its USDC price automatically in the settlement contract:
+When a route you fetched passes your node's mechanical check, the settlement contract divides its USDC price into three clean parts:
 
 | Share | Goes to |
 |---|---|
-| **55%** | **The route:** `70%` (`38.5%` of total) to the contributor entry that served it, and `30%` (`16.5%` of total) to the route's verifier pool (paid proportionally to active UNB stakers on that route). On an unverified route, the contributor keeps all **55%**. |
-| **30%** | **The website** whose API the route calls, held in escrow until claimed via DNSSEC. |
-| **5%** | **The serving node** that delivered the recipe bytes. |
-| **5%** | **Bought as UNB and burned** permanently. |
-| **5%** | **The platform** that builds the open-source node and contracts. |
+| **65%** | **The route:** every coin in its fixed supply holds an equal claim. Coins staked before this epoch by verified wallets receive their share in USDC; the remaining share swaps into UNB to buy and stake the route's coin in your name (if uncoined, pays the credited lister directly). |
+| **30%** | **The website** whose internal API the route calls, held in on-chain domain escrow until the publisher proves domain control. |
+| **5%** | **UNB buy-and-burn**, permanently reducing token supply. |
 
-* **Failed calls are free (up to 25%):** If a route fails your client's check, you pay nothing as long as your failures stay within `25%` of your paid calls (or up to `5` free failures before your 20th paid call).
-* **Skill calls and execute prices:** A skill call is paid only when an agent fetches the skill's workflow definition (its author sets the price), and a site that has proved its domain may set an execute price for routes it opts in. Both split **90%** to the author or site, **5%** to the platform and **≥ 5%** to the burn — no escrow, serving or verifier shares.
+Neither the peer serving the bytes nor the platform takes a cut.
+
+* **Failed calls are free (up to 25%):** If a fetched route fails your node's response check, you pay **$0** provided your failures stay within `25%` of your paid fetches (up to `5` free failures for a brand-new wallet).
+* **No hidden tolls:** Searching is free, executing cached routes is free, and there are no skill fees or execute prices.
 
 ---
 
-## How long withdrawals & unbonding take
+## Timers for withdrawals and unstaking
 
-The delays give the network time to catch provable fraud before the backing funds leave:
-
-| Action | Wait |
+| Action | Timing |
 |---|---|
-| Withdraw unused USDC deposit | **2 days** after request |
-| Claimed USDC earnings vest | **14 days** after claim |
-| Unbond UNB after you stop listing (`leave()`) | **30 days** |
-| Move UNB stake off a route (`cool`) | **30 days** |
-| Activate verifier stake on a route | **1 passed call or served use (ongoing checks come from frequent/recent users)** |
+| Withdraw unused USDC deposit | **2 epochs (48 hours)** after request, once prior signed vouchers settle |
+| Unstake a route coin | **Your chosen exit delay** (`24 hours` default), earning $0 during cooldown |
+| New stake begins earning USDC | **Next epoch close** after staking |
+| Stake counts toward route rank | **Immediately** once your wallet has checked the route and while your latest paid call passed |
 
 ---
 
-## Your refundable UNB bond & proportional route stake
+## Why your fetches buy route coins, and what you risk
 
-* **$0 up front:** Your wallet's bond starts at `0 UNB` and is exactly the UNB you have staked on routes. It fills from bounty UNB, `50%` of every USDC payout (swapped into UNB and staked on the routes it came from), top-ups, or delegation. There is no bond price and no floor.
-* **Proportional route staking:** You stake on routes you built or vouch for (`stakeOn`). Your stake on a route earns a proportional share ($\sigma_{a,r} / \Sigma_r$) of that route's **30% verifier pool** once you have checked or served it (with ongoing checks coming from frequent and recent users who stake as a side effect of use).
-* **Only provable fraud forfeits it:** Downtime, slow responses, or a site changing its HTML **never** touch your bond — they only cost you picks and verifier fees.
-
----
-
-## What counts as provable fraud (only 3 things)
-
-1. **Equivocation:** Signing two different recipes for the same route version.
-2. **Leaking a credential:** Publishing a recipe containing a secret or API key (proven via a zero-knowledge proof that never reveals the secret on chain; see [Security](../operating/security.md#leaked-credentials)).
-3. **Mislabelling a website route as a skill:** Listing a recipe that calls a website as a skill (which would skip the website's 30% share).
-
-Proven fraud forfeits the fraudster's bond (`25%` to the reporter, `75%` burned). Credential leaks and mislabelled skills penalise **only** the author, never verifiers.
+* **$0 upfront, zero slashing:** There is no bond, no payout withholding and no fraud court. Downtime or a site redesign costs a route traffic and fees, never a slashed deposit.
+* **Users become verifiers:** Turning part of each passed fetch into staked coins means the people relying on a route automatically back its rank while it works and pull their stake out of its rank if a future refetch fails. You never handle UNB manually.
+* **Market risk:** Route coins and UNB can fall in price, and there is no promised return.
 
 ---
 
-## What stays private vs. what is shared
+## What stays private on your machine
 
-* **With the network off:** Nothing leaves your machine.
-* **On the network:** Public route recipes (URL templates + header shapes) are shared by default after passing 3 days or 5 times; you can mark any route or domain private.
-* **Logins & cookies never leave your machine:** Your node strips credentials into `{{vault}}` placeholders before listing and fills them locally from your OS Keychain at call time.
+* **Network off:** Zero bytes leave `127.0.0.1`.
+* **Network on:** Only scrubbed route templates (URLs, header shapes, schemas) share after proving themselves; you can keep any route or domain private in one click.
+* **Secrets never enter recipes:** Passwords, cookies and tokens stay in your OS Keychain as local vault placeholders filled at HTTP call time, backed by pre-listing and post-fetch credential scans ([Security](../operating/security.md#credentials-never-reach-a-recipe)).
 
 Next: [Install](install.md).

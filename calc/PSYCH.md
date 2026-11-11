@@ -1,5 +1,7 @@
 # Behaviour and FOMO in the economy model
 
+> **Status (11 November 2026).** These behaviour modules run inside the economy model of the design before route coins (parameters in `calc/protocol-before-route-coins.toml`), so V14 and V15 describe that design. The current design is in `protocol/spec/`; its evidence is the Quint spec in unbrowse-core (`unbrowse-settlement/spec/coins/`). The studies and the calibrated behaviour values are about people, not the design, and stay usable as inputs to a model of route coins.
+
 The rational model (`psych.mode = off`, the default for V1 to V13) assumes stakers compare yield with a fixed hurdle, sellers sell a fixed share, and contributors value withheld UNB at its market price. Real holders don't behave that way. Turning `psych.mode` on adds nine behaviour modules to `economy.simulate`, each calibrated from published studies (researched 4 November 2026). Each can be cut by name (`economy.PSYCH_LINKS`). V14 and V15 always run with them on, over 10 seeds of market noise, and report the median with the 10th to 90th percentile. Any question takes `--set psych.mode=on`.
 
 ## The modules

@@ -1,49 +1,47 @@
 # Identity and the vault
 
-> **In 30 seconds:** Your node has its own Arc wallet, made from its root key, and joins the network with it: there is no sign-in. Keep it local by switching the network off, link a wallet of yours if you want, and turn on verifying when you choose. A wallet is a portable identity (`ERC-8004`) across your machines, agents spend only through capped, expiring **spending keys**, and your **vault** keeps cookies and passwords in your OS Keychain so agents use logins by reference (`{{login}}`) without ever seeing a secret.
+> **In 30 seconds:** Your node creates its own Arc wallet from a local root key and joins the network with zero sign-up. You can run 100% locally by toggling peer networking off, link an external wallet whenever you wish, delegate strictly capped **spending keys** to agents, and store cookies and passwords inside your OS **Keychain** so agents use logins by symbolic reference (`{{session:host}}`) without ever seeing a secret.
 
 ---
 
-## Three steps, each when you want it
+## Progressive onboarding at your pace
 
 ```mermaid
 flowchart LR
-  S1["On the network<br/>The node's own Arc wallet · no sign-in<br/>A few cents of USDC to register, once"] --> S3["Verifying (optional)<br/>Turn on 'Earn from routes I use'<br/>Stake UNB on routes you vouch for"]
-  S0["Local (optional)<br/>Peer network off<br/>Nothing leaves your machine"] -.-> S1
+  S1["Join the peer network<br/>Node's own Arc wallet · zero sign-in<br/>A few cents of USDC once for identity gas"] --> S3["Automatic route coins<br/>Passed fetches buy & stake<br/>coins of routes you use"]
+  S0["Local-only mode (optional)<br/>Peer network switched off<br/>Zero bytes leave 127.0.0.1"] -.-> S1
 ```
 
-| Step | What you need | What leaves your machine |
+| Mode | What you need | What leaves your machine |
 | --- | --- | --- |
-| **On the network** | `npm i -g unbrowse`, and a few cents of USDC on Arc in the node's own wallet | Signed route recipes (with secrets stripped) and payment vouchers. |
-| **Local** | The peer network switched off | **Nothing.** All routes and calls stay on `127.0.0.1`. |
-| **A linked wallet** | Optional: email/Google or your own wallet | Nothing more: withdrawals go to it. |
-| **Verifying** | Opt-in toggle (`Earn from routes I use`) | On-chain `stakeOn` transactions backing routes you check. |
+| **Peer network (default)** | `npm i -g unbrowse` + a few cents of Arc USDC in the node's wallet | Scrubbed route templates (secrets stripped) and signed payment vouchers. |
+| **Local-only** | Toggle `peer_network` off in Settings | **Nothing.** All routes and calls stay on `127.0.0.1`. |
+| **Linked wallet (optional)** | One signature from your own or email-backed wallet | Nothing extra; directs withdrawals or shared funding. |
+| **Route coins** | Automatic on passed fetches; manual buys/sales strictly on your command | On-chain Settlement claim and stake entries. |
 
 ---
 
-## Identity & capped spending keys
+## Portable identity and capped spending keys
 
-* **One wallet identity (`ERC-8004`):** Registered automatically, from the node's own wallet, when it first joins. A new node's wallet comes from 12 seed words that open it in any wallet app. Whether you run one laptop or five servers, they share one reputation, deposit, and bond.
-* **Root key in your OS Keychain:** Stored in macOS Keychain, Windows Credential Manager, or Linux Secret Service (`0600` file on headless Linux).
-* **Capped spending keys (`authorizeAgent`):** Your agent never touches your root key. The node creates a delegated spending key with a strict **per-epoch USDC cap** (default `5 USDC/epoch`), a **per-fetch price cap** (default `$0.05`), and an **expiry timestamp**. You can revoke it in one click.
+* **Single `ERC-8004` wallet identity:** Registered automatically on Arc when your node first joins, backed by a standard 12-word `BIP-39` mnemonic portable to any Ethereum wallet. One laptop or five cloud workers can share the same identity, deposit and route coins.
+* **OS Keychain root isolation:** Your root key lives in macOS Keychain, Windows Credential Manager, or Linux Secret Service (`0600` file on headless Linux) and is never exposed to agent processes.
+* **Delegated spending keys (`authorizeAgent`):** Agents sign vouchers using a scoped spending key bounded by an on-chain **per-epoch USDC cap** (`$5` default), a **per-fetch ceiling** (`$0.05` default), and a **block expiry**, revocable in one click.
 
 ---
 
-## How the vault keeps secrets out of prompts and recipes
+## How the vault keeps credentials out of prompts and recipes
 
-Many useful routes require a logged-in session. If an AI agent saw your raw password or session cookie, it could leak it into an LLM prompt, a log file, or a published route.
-
-Unbrowse prevents this by giving agents **references, never values**:
+Handing raw cookies or passwords to an LLM agent risks leaking them into model context windows, logs or shared listings. Unbrowse isolates secrets by giving agents **symbolic handles, never literal values**:
 
 ```mermaid
 flowchart LR
-  A["AI Agent"] -- "1. Asks to call route<br/>with ref {{session:x.com}}" --> N["Your Local Node"]
-  V["OS Keychain & Vault<br/>jars/x.com.json"] -- "2. Injects cookie at HTTP call time<br/>(stripped before any recipe is shared)" --> N
+  A["AI Agent"] -- "1. Calls route referencing<br/>{{session:x.com}}" --> N["Your Local Node"]
+  V["OS Keychain & Local Jars<br/>jars/x.com.json"] -- "2. Injects cookie at HTTP transport layer<br/>(stripped before any listing is compiled)" --> N
   N -- "3. Direct HTTPS request" --> SITE["Website API"]
 ```
 
-* **Sessions (`jars/<host>.json`):** Per-host cookie jars captured when you walk a site once or import that single site's cookies from your browser.
-* **Logins & 2FA:** Passwords and TOTP keys live in your OS Keychain. Agents reference `<login:github>` and never read the plaintext string.
-* **Scoped 1-site import:** When you import a session from Chrome/Brave/Edge, the node copies and decrypts cookies for **that one domain you named**, never sweeping all your open accounts.
+* **Per-host cookie jars (`jars/<host>.json`):** Captured when you sign in once or [import a single domain's session](../guides/sessions-and-passwords.md).
+* **Passwords & TOTP:** Stored in your OS Keychain behind handles like `<login:github>` so plaintext secrets never enter agent memory.
+* **Domain-scoped imports:** Browser session imports decrypt cookies solely for **the single domain you named**, never sweeping your entire browser profile.
 
 Next: [Decentralised by design](decentralised.md).

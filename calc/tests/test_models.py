@@ -154,23 +154,23 @@ class Proposals27Oct(unittest.TestCase):
         self.assertLess(spl("60/30/5/5+5h", True, True, True), 0.05)                # burn on the fee only
 
     def test_adopted_split_is_default(self):
-        # spec §47.2 (10 Nov 2026): 65/30/5/0/0, the serving share and the platform share retired; Lean wash_route_only
-        # and wash_real_site give 35%, wash_own_site and wash_own_site_holders the burn, 5%; a failed line pays nobody
+        # spec §47.2 (27 Oct 2026): 55/30/5/5/5 adopted; Lean wash_route_only / wash_own_site / wash_own_site_holders /
+        # wash_own_everything give 45 / 15 / 10 / 5%, wash_real_site 35% (40% without the holders); failed_line_pays_holders 5%
         from calc.headline import SPLITS
         from calc.models.fees import self_pay_loss as spl
         from calc.params import load
         P = load()
-        self.assertEqual(P["fees.split"], "65/30/5/0/0")
+        self.assertEqual(P["fees.split"], "55/30/5/5/5")
         self.assertIn("60/30/5/5", P.meta["fees.split"]["alts"])
-        self.assertEqual(SPLITS[P["fees.split"]], (0.65, 0.30, 0.00, 0.05, 0.00))
+        self.assertEqual(SPLITS[P["fees.split"]], (0.55, 0.30, 0.05, 0.05, 0.05))
         sp = P["fees.split"]
-        self.assertAlmostEqual(spl(sp, False, False), 0.35)
-        self.assertAlmostEqual(spl(sp, True, False), 0.05)
-        self.assertAlmostEqual(spl(sp, True, True), 0.05)
+        self.assertAlmostEqual(spl(sp, False, False), 0.45)
+        self.assertAlmostEqual(spl(sp, True, False), 0.15)
+        self.assertAlmostEqual(spl(sp, True, True), 0.10)
         self.assertAlmostEqual(spl(sp, True, True, True), 0.05)
         self.assertAlmostEqual(spl(sp, False, True, True), 0.35)
-        self.assertAlmostEqual(spl(sp, False, False, True), 0.35)
-        self.assertAlmostEqual(SPLITS[sp][2], 0.0)                                  # a failed line with the right pays nobody
+        self.assertAlmostEqual(spl(sp, False, False, True), 0.40)
+        self.assertAlmostEqual(SPLITS[sp][2], 0.05)                                 # failed line with the right pays holders 5%
 
     def test_capacity_ramp_matches_spec(self):
         # spec §33.2: about $8 / $73 / $619 a day at days 30 / 60 / 90 for a wallet always at its cap

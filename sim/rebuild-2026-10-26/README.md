@@ -1,5 +1,7 @@
 # What it costs to rebuild a route (measured 26 Oct 2026)
 
+*Measured on 26 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Spec §39.1 and §39.6 (§33 on the PR #3 branch) priced a map copy at its rebuild cost. The $1.52 a route used there came from assumed inputs (calculator `calc/params.toml` `[mapvalue]`: $0.50 of model per attempt, 3 attempts, 60 browser steps). This folder replaces it with a measurement.
 
 ## What was run

@@ -1,6 +1,8 @@
 # The UNB economy: functions, relations and loops
 
-This page maps the economy the protocol specifies now (spec §68 to §91; `protocol/spec` chapters 4, 6, 8 and 9). It covers the functions that move money, how each one feeds the next, and the loops they close. `calc/economy.py` implements every function and loop below. Questions V1 to V10 measure them (`python3 -I calc ask V9`). Lean proves the contract functions (`formal/`). Protocol numbers come from `protocol/params.toml` by key. The model's own inputs are `calc/params.toml` `[economy]`, calibrated where possible to real networks (`COMPARABLES.md`).
+> **Status (11 November 2026).** This page maps the design before route coins, whose parameters are in `calc/protocol-before-route-coins.toml`. The current design is in `protocol/spec/`; its evidence is the Quint spec in unbrowse-core (`unbrowse-settlement/spec/coins/`). Of the functions below, the burn batch (f7), the locks (f12), the pool swap and its fee (f13) and capacity (f14) are rules the current spec keeps; the split (f1), the entry and pool (f2 to f6), the skill split (f8), the bounty release (f9), the forfeit (f10) and the unstake cooling (f11) are not, and the loops built on them describe the earlier design.
+
+This page maps the economy the protocol specified before route coins (spec §68 to §91 of `notes/unb-spec.md`). It covers the functions that move money, how each one feeds the next, and the loops they close. `calc/economy.py` implements every function and loop below. Questions V1 to V10 measure them (`python3 -I calc ask V9`). Lean proves the contract functions (`formal/`). Protocol numbers come from `calc/protocol-before-route-coins.toml` by key. The model's own inputs are `calc/params.toml` `[economy]`, calibrated where possible to real networks (`COMPARABLES.md`).
 
 Simulations report. They never set a protocol number.
 
@@ -128,7 +130,7 @@ The trade tax's mode was Lewis's decision: spec §97 (5 Nov 2026) made it the po
 
 ## 6. Proposal: bidding for stake so earlier stakers earn more (PROPOSED, nothing adopted)
 
-This section answers Lewis's question of 4 November 2026. Today a route's pool pays counted stake pro rata (R6.26), so a UNB staked in month 1 earns what a UNB staked in month 24 earns. `calc/stakebid.py` models the alternatives on one route, and `formal/UnbBid.lean` proves the ladder.
+This section answers Lewis's question of 4 November 2026. Under that design a route's pool paid counted stake pro rata (R6.26), so a UNB staked in month 1 earns what a UNB staked in month 24 earns. `calc/stakebid.py` models the alternatives on one route, and `formal/UnbBid.lean` proves the ladder.
 
 **The rules compared:**
 

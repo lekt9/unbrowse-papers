@@ -33,9 +33,6 @@ SPLITS = {
     # Default since spec §47.2 (adopted 27 Oct 2026, settles D-holders): 5% to the holders that served the use, out of
     # the contributor's 60%; a failed line with the refund right pays the holders this 5% (index 2) and nothing else.
     "55/30/5/5/5": (0.55, 0.30, 0.05, 0.05, 0.05),
-    # Default since 10 Nov 2026 (owner, decide.one-part-to-stake): the route takes the whole contributor share, and the
-    # serving share (index 2) and the platform share (index 4) are retired, so a failed line with the right pays nobody.
-    "65/30/5/0/0": (0.65, 0.30, 0.00, 0.05, 0.00),
     # Variant: 60/30/5/5 plus a holder price of 5% of the detail fee paid on top; shares per dollar the buyer pays
     # (60, 30, 5, 5, 5 over 105), so the burn and platform shares of a paid dollar are 4.76%, not 5%.
     "60/30/5/5+5h": (0.60 / 1.05, 0.30 / 1.05, 0.05 / 1.05, 0.05 / 1.05, 0.05 / 1.05),

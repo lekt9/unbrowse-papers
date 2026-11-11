@@ -1,5 +1,7 @@
 # Bounty model (2 Nov 2026)
 
+*Records the design as of 2 November 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 Models the bounty rules of spec §80, adopted by the owner on 2 November 2026, as amended by §84 on 3 November 2026 after the contracts audit (`protocol/spec/08-bounties.md` R8.1 to R8.31): a bounty is a stake in UNB that releases only by the poster's own counting call to the entry whose signed line names the stake and the report (no separate approval); the builder gets `bounty.builder_share` (50%) with the burn (5%) and platform (5%) shares taken from it; the rest stays staked on the route in the poster's name; silence on a report past `bounty.respond_window` (30 epochs) burns the whole stake; a failed route's remaining stake moves to the next route the poster verifies, whose builder gets 50% of what remains.
 
 It replaces, for bounties, `sim/launch-2026-10-27/`, whose reserve-paid, founder-judged bounties and match §80 retired.

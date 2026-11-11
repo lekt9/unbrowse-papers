@@ -1,4 +1,5 @@
 <!--
+Records the design as of 5 November 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.
 DRAFT for Lewis. NOT SENT. Replaces /home/deck/work/launch-2026-10-26/eden/first-dibs.md (22 Oct). That draft
 quoted retired rules: a 60% mapper share, the hosted service keeping 100%, and a reserve funding onboarding.
 Source of the ask: Steve's notes on the 21 Oct call, "Ming's KPI: profit from being an early primary indexer.

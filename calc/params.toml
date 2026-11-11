@@ -23,7 +23,7 @@ issuance_after_launch = { v = 0.0, cls = "DOCUMENTED", src = "§7 constitution: 
 
 [fees]
 fee_usd        = { v = 0.01, cls = "DOCUMENTED", src = "model input only: the client suggests no price since spec §77 (1 Nov 2026); kept at the old illustrative $0.01 (Draft 50 used $0.0001)" }
-split          = { v = "65/30/5/0/0", cls = "DOCUMENTED", alts = ["65/30/5/0/0", "55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5", "60/30/5/5+5h"], src = "spec §47.2, adopted 27 Oct 2026 and revised 10 Nov 2026 (owner, decide.one-part-to-stake): route detail fees 65% contributor / 30% website escrow / 5% burn, with the serving share and the platform share retired into the contributor share, so a failed line with the right pays nobody. Until 10 Nov 2026 the default was 55/30/5/5/5, with 5% to the node that served the use (§51) and 5% to the platform. Alternatives kept for comparison: 55/30/5/5/5 (27 Oct 2026 to 10 Nov 2026), 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top)", was = "55/30/5/5/5 (27 Oct 2026 to 10 Nov 2026); 60/30/5/5 before that" }
+split          = { v = "55/30/5/5/5", cls = "DOCUMENTED", alts = ["55/30/5/5/5", "60/30/5/5", "60/30/10", "60/35/5", "60/30/5/5+5h"], src = "spec §47.2, adopted 27 Oct 2026 (settles D-holders): route detail fees 55% contributor / 30% website escrow / 5% burn / 5% platform / 5% the node that served the use (§51); a failed line from a payer with the refund right pays nobody, and its serving share is burned (§51.1 item 2). Alternatives kept for comparison: 60/30/5/5 (Draft 56-58, decided 24 Oct 2026), 60/30/10 (Draft 51), 60/35/5 (old fork), 60/30/5/5+5h (holder price on top)", was = "60/30/5/5 (Draft 56-58; 60/30/10 in Draft 51)" }
 skill_split_author = { v = 0.90, cls = "DOCUMENTED", src = "Annex B" }
 pool_fee       = { v = 0.04, cls = "DOCUMENTED", src = "Annex B Draft 56: 4% per trade, 3% at 20,000 daily active agents (16 and 24 Oct 2026)", was = "0.005 (Draft 51)" }
 company_flat_fee = { v = 0.0, cls = "DECIDED", src = "spec §97 (5 Nov 2026): no flat fee on top; the 4% trade tax is the pool's own fee (fees.pool_fee), paid to Unbrowse", was = "0.03 (Annex B Draft 56, Lewis 24 Oct 2026, D-fee3); 0.0 (Draft 51)" }
@@ -261,8 +261,7 @@ crash_kind     = { v = "transient", cls = "MODEL", src = "F3: transient = hit to
 
 [holding]
 # Holders paid on passed lines: Proposal 1 of 27 Oct 2026, adopted the same day (spec §47.2, 55/30/5/5/5 is now the
-# fees.split default since 10 Nov 2026; there is no holder share to read, so H1 and H2 hold nothing. Compare an old
-# split with --set fees.split=55/30/5/5/5 (or 60/30/5/5).
+# fees.split default). Read by H1 and H2 only; compare the old split with --set fees.split=60/30/5/5 (or 60/30/5/5+5h).
 cost_usd_route_month = { v = 0.003, cls = "UNMEASURED", lo = 0.0003, hi = 0.3, settle = "measure", src = "assumption: one holder's cost to hold and serve one route a month = E6's holder cost, 0.01 fee units per route-day at the $0.01 fee x 30 days (archive/sim/market_mc.py E6; lo / hi = E6's 0.001 and 1.0 fee units). Bodies are about 100 KB a domain, so storage is a negligible part (0.0001 GB); the binding cost is serving and uptime, which nobody has measured", was = "new" }
 demand_low_usd_month = { v = 20.0, cls = "UNMEASURED", lo = 2.0, hi = 200.0, settle = "measure", src = "assumption: the low-demand case, paid $ a month held flat (= demand.start_usd_month's lo end, growth 0)", was = "new" }
 

@@ -1,5 +1,7 @@
 # Onboarding friction audit (31 October 2026)
 
+*Records the design as of 31 October 2026, before route coins (10 November 2026). The current design is `protocol/spec/`.*
+
 This is a read-only audit of what a new user meets, from install to withdrawal. It covers unbrowse-core on `route-pool-2026-10-31` (PR #116, unmerged) and the website's `main`, against spec §74 and §75. No transaction was sent. Gas figures are local estimates in USDC. File references are to unbrowse-core (`unbrowse-node/app/src`, `ui`) and the website (`~/unbrowse-landing`).
 
 The user-facing version is `docs/start/what-you-need-to-know.md`. A visual version, with filters, was published as a private artifact for the owner.

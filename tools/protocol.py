@@ -274,17 +274,11 @@ def check_params(P) -> list[str]:
 def check_sums(P) -> list[str]:
     """The sums and orderings the rules require."""
     errs = []
+    # R4.1: the detail-fee split. There are no skill or execute splits (skills.none, execute.none), and a bounty
+    # buys coins rather than splitting a stake (coin.bounty-launch), so those sums are gone with their parameters.
     s = sum(P[f"fees.{x}"]["v"] for x in ("contributor", "website", "server", "burn", "platform"))
     if not same(s, 1.0):
         errs.append(f"params: detail-fee split sums to {s}")
-    s = sum(P[f"fees.{x}"]["v"] for x in ("skill_author", "skill_burn", "skill_platform"))
-    if not same(s, 1.0):
-        errs.append(f"params: skill split sums to {s}")
-    # spec §80: the burn and platform shares come out of the builder's part of a bounty stake (R8.9)
-    if P["bounty.burn"]["v"] + P["bounty.platform"]["v"] > P["bounty.builder_share"]["v"] + 1e-12:
-        errs.append("params: bounty burn + platform exceed the builder's part (R8.9)")
-    if not (0 < P["bounty.builder_share"]["v"] <= 1):
-        errs.append("params: bounty.builder_share must be in (0, 1]")
     s = sum(P[f"allocation.{x}"]["v"] for x in ("reserve", "treasury_1", "treasury_2", "team", "public_pool", "airdrop"))
     if not same(s, 1.0):
         errs.append(f"params: allocation sums to {s}")
@@ -301,9 +295,15 @@ def check_calc(P) -> tuple[list[str], list[str]]:
     errs, notes = [], []
     with open(CALC, "rb") as fh:
         calc = tomllib.load(fh)
+    # the calculator states the whole split as one string; a known difference is explained by fees.contributor's
+    # calc_note (it has no `calc` key, so the loop below never reads that note)
     split = "/".join(f"{round(P[f'fees.{x}']['v'] * 100)}" for x in ("contributor", "website", "burn", "platform", "server"))
+    note = P["fees.contributor"].get("calc_note")
     if calc_value(calc, "fees.split") != split:
-        errs.append(f"calc: fees.split is {calc_value(calc, 'fees.split')}, protocol {split}")
+        (notes if note else errs).append(f"calc: fees.split is {calc_value(calc, 'fees.split')}, protocol {split}"
+                                         + (f"  [known: {note}]" if note else ""))
+    elif note:
+        errs.append("calc: fees.contributor has calc_note but calc's fees.split now agrees; remove the note")
     for k, e in P.items():
         ck = e.get("calc")
         if not ck:

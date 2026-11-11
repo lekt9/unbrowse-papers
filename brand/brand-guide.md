@@ -2,7 +2,7 @@
 
 **Version 2.0 · 24 October 2026.** Built on the U-magnet, palette and type of the landing site and the film *Don't Browse, Unbrowse*. Supersedes v1 (the periwinkle route-glyph squircle, Inter and Source Serif), which is retired.
 
-Sources, newest wins: `notes/unb-spec.md` for numbers and status, this guide for look and voice. The landing site's `public/` folder holds the master logo files; copies live in `brand/assets/`.
+Sources, newest wins: `protocol/spec/` and `protocol/params.toml` for numbers and status (the design graph wins over both), this guide for look and voice. The landing site's `public/` folder holds the master logo files; copies live in `brand/assets/`.
 
 ---
 
@@ -191,14 +191,14 @@ Mantra: **Say less. Move faster. Pick a fight with the browser.**
 ### Words
 - **Unbrowse**, capital U, one word; lowercase only in code and URLs. **UNB** for the token.
 - **×** in multipliers (100×). A space before units (67 ms, 7.1 s).
-- **Route** = one learned way to talk to a site. **Route call**, **skill call** (never "skill fee"), **execute price**, **serving node**.
+- **Route** = one learned way to talk to a site. **Route call**, **route coin**, **serving node**. There are no skills and no execute prices.
 - Keep route, node, split and stake off the homepage; subpages can carry them.
 
 ---
 
 ## 8. Claims and numbers
 
-Check `notes/unb-spec.md` and `git log` before copying a number. If this table and the spec disagree, the spec wins.
+Check `protocol/params.toml` and `git log` before copying a number. If this table and the spec (`protocol/spec/`) disagree, the spec wins.
 
 ### Live (October 2026)
 | Claim | Say it like |
@@ -209,18 +209,18 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 | Fresh sites | 42 of 100 fresh sites replay with no browser. |
 | Works on unknown sites | Learned on first use, in a browser; after that, one call. |
 | Interfaces | CLI, MCP, API. |
-| Free | Free and open source. Search is free; running a route is free unless the site opts in. |
+| Free | Free and open source. Search is free; running a route is free. |
 
 ### Design (label "proposed" or "coming", or leave out)
 - The peer-to-peer network, seeders, on-chain settlement. Never call it fully decentralised today.
-- Detail fee split **55% contributor / 30% website escrow / 5% serving node / 5% platform / 5% bought and burned** (decided 27 October 2026, spec §47.2). Skill call 90% author / 5% burn / 5% platform. Execute price 90% site / 5% burn / 5% platform. A failed line pays nobody and costs the caller nothing, within a 25% cap on its failed lines (spec §70).
-- Prices set and paid in dollars (USDC). UNB is the bond and what bounties pay builders in; no rule reads a price feed.
-- One refundable bond per listing wallet, in UNB. It fills from bounty rewards and withheld earnings, and the wallet stakes it on routes it keeps checking, its own or others', where it earns part of their fees: 30% of each passed call's contributor share is pooled for the route's verifiers (spec §71, §73). Anyone may delegate UNB to a verifier. Stake never ranks an entry or moves a call. Never describe the pool share as a promised return.
-- x402: built in the product only, not part of the protocol (spec §54). Don't present it as protocol payments.
+- Detail fee split **65% route / 30% website escrow / 5% bought and burned** (`protocol/spec/04-fees.md`). Neither the serving peer nor the platform takes a cut of route fees, and there are no skills or execute prices. Failed fetches pay nobody and cost the caller nothing within a 25% rolling failure allowance.
+- Prices set and paid in dollars (USDC) by each lister; never quote a fixed call price, and no rule reads an external price feed.
+- Each distinct route body can launch its own fixed-supply coin traded against UNB. Every passed fetch pays verified prior stakers in USDC and swaps the remaining share into UNB to buy and stake the coin for the caller (`protocol/spec/06-route-coins.md`). Routes rank by verified passing callers' collateral and time-weighted market cap (`protocol/spec/05-ranking.md`), with zero upfront bond. Never describe staking payouts as a promised return.
+- x402: built in the product only, outside protocol settlement (`R4.31`). Don't present it as protocol payments.
 
 ### Never say
-- A guaranteed return, a price target or price support. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support. Do explain UNB's value through its mechanism: it is staked as the bond, paid use burns it, supply is fixed and only falls, so it can appreciate as use grows, and it can fall.
-- That the node never solves CAPTCHAs or never passes a bot check. It can (spec §32). Public copy says nothing about bot checks beyond "learned in your own browser"; papers carry the full disclosure.
+- A guaranteed return, a price target or price support. No price floor. The 5% buy-and-burn is a fixed fee rule, never described as price support. Explain UNB through its mechanism: every route coin trades against it, paid use buys it and burns it, and supply is fixed and only falls. It can fall.
+- That the node never solves CAPTCHAs or never passes a bot check. It can (counsel reviews it, `R11.9`). Public copy says nothing about bot checks beyond "learned in your own browser"; papers carry the full disclosure.
 - Free-call quotas on marketing pages ("500 free calls"). It conflicts with "free and open source".
 
 ---
@@ -248,7 +248,7 @@ Check `notes/unb-spec.md` and `git log` before copying a number. If this table a
 - Social: "Pages are for people. Your agent isn't one." · "Your agent is renting a computer to read a website." · "Stop paying a model to read HTML." · "67 ms. The browser hasn't finished loading the cookie banner."
 - Homepage: "Your agent uses websites without a browser." · "Every site, as an API your agent can call."
 - Product UI: "Learning airbnb.com. About a minute the first time." · "Route saved. Next call skips the browser." · "No route for this yet. Want to learn it now?"
-- Network (volume 0): "No price floor. A bond lets you list; it never ranks you." · "Prices are in dollars, paid in dollars. UNB is the bond you stake to list."
+- Network (volume 0): "Listing is free. You set your price." · "Prices are in dollars, paid in dollars. Every fetch buys the route's coin for you."
 
 ### Tagline bank
 Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, minus the browser. · Faster than the page loads. · Built for agents. Paid to sites.
@@ -263,7 +263,7 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 ### Network thread (volume 0, label "proposed")
 1. Proposed: every agent runs a node. Nodes learn routes from pages they already load and list them on an open registry. *(diagram-network-abcd)*
 2. One call: search free, pay a signed USDC voucher, fetch the route from any node that holds it and check it against its content identifier, call the site from your node. *(diagram-five-step-call)*
-3. Where a detail fee goes: 55% to the node that learned it (70% of that to the entry that served, 30% shared with the wallets staked on the route), 30% to the website, 5% to the node that served it, 5% bought and burned, 5% to the platform. Nothing is minted for it. *(diagram-fee-split)*
+3. Where a detail fee goes: 65% to the route (the wallets staked on its coin, and a buy of the coin for you), 30% to the website, 5% bought and burned. Nothing is minted for it. *(diagram-fee-split)*
 
 ---
 
@@ -283,7 +283,7 @@ Don't browse. Unbrowse. · Skip the page. · Pages are for people. · The web, m
 | `assets/og-banner-light.svg` | 1200 × 630 | Research card: "Mining the machine web." |
 | `assets/x-header-banner.svg` | 1500 × 500 | Profile header, blue band; bottom left kept clear for the avatar |
 | `assets/diagram-five-step-call.svg` | 1200 × 460 | One call in five steps (protocol design) |
-| `assets/diagram-fee-split.svg` | 1200 × 560 | 55 / 30 / 5 / 5 / 5 detail fee split; the contributor's 55% splits 70 / 30 with the route's pool (protocol design, 31 October 2026) |
+| `assets/diagram-fee-split.svg` | 1200 × 560 | The 65 / 30 / 5 split (route / website / burn), redrawn 11 November 2026 |
 | `assets/diagram-network-abcd.svg` | | How a newcomer gets a route (README §6.0) |
 | `assets/card-cost-speed-benchmark.svg` | 1200 × 630 | Measured speed, with sources |
 | `assets/png/*.png` | | PNG exports of the cards and banners for upload |

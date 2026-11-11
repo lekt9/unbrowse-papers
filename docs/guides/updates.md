@@ -1,33 +1,31 @@
 # Updates and versions
 
-A node installed from a release keeps itself current, and the network can require a minimum release. This is how a decentralised network changes without anyone controlling it.
+Release builds of `unbrowse-node` update automatically using offline cryptographic signatures, and the peer network enforces a minimum protocol version during rollouts so peers stay compatible without central servers.
 
-## How a node updates
+## How automatic updates work
 
-A released node checks for a newer release when it starts and every six hours. When there is one, it:
+A release node checks for updates at startup and every six hours:
 
-1. fetches the release from the package registry (npm);
-2. verifies it against **Unbrowse's release key** — a signature, not a server or a certificate authority;
-3. unpacks it into `~/.unbrowse/versions/<version>`;
-4. restarts into it **once no call is in flight**.
+1. downloads the new archive from the configured package registry (npm by default);
+2. verifies the archive against **Unbrowse's offline Ed25519 release public key** rather than trusting HTTPS or registry servers;
+3. unpacks verified files into `~/.unbrowse/versions/<version>`; and
+4. restarts cleanly **only once zero calls are in flight**.
 
-A node started from an older install runs the newest verified version there. Turn updates off in **Settings** ("Keep up to date"); a node built from source never updates itself.
+You can disable automatic updates anytime in **Settings** (*Keep up to date*). Nodes compiled from source never self-update.
 
-## Why a signature, not TLS
+## Why offline Ed25519 signatures beat TLS trust
 
-The update path trusts the **signature on the release**, not whoever answered the network request. So a compromised package registry, a mirror, or a forged TLS certificate (as in the October 2026 eMudhra CA key compromise) can at most **withhold** an update — it cannot install one. The signing key's private half never leaves the release workflow; the public half is in the node, and nothing unsigned is installed.
+Relying solely on HTTPS means a compromised npm account, mirror or certificate authority could push malicious code. Because `unbrowse-node` verifies an offline Ed25519 signature whose private key never touches registry servers, a compromised mirror can at most **delay** an update, never execute untrusted code. Additional guards block version rollbacks below the network floor, cap archive download sizes, and reject symlinks or path traversal outside the target version directory.
 
-Other guards: an older signed manifest can't roll a node back below the network's minimum, every download is size-bounded, and a package unpacks to its own files and folders only — no links, nothing outside its directory.
+## Minimum network version
 
-## The network minimum version
+When a protocol upgrade requires network-wide compatibility:
 
-To require an upgrade across the network, the minimum version is raised. Then:
+* nodes below the minimum version continue working locally while staying off the peer DHT until updated; and
+* updated peers decline DHT handshakes from outdated or unversioned nodes.
 
-* a node **below** it stays off the peer network until it updates;
-* peers, which tell each other their release, **refuse** anything older, or anything that doesn't say.
+Versioned wire protocols allow adjacent releases to overlap smoothly during rollout: see [Decentralised by design](../concepts/decentralised.md).
 
-This is the closest a decentralised network comes to forcing an upgrade: old nodes fall off the network until they're current, while versioned protocols let old and new overlap during the roll-out. See [Decentralised from launch](../concepts/decentralised.md).
+## Checking status
 
-## What the app shows
-
-Settings states where updates stand: the version you run, the latest, a version waiting to be installed, or that the node is older than the network takes.
+The **Settings** screen displays your active version, the latest verified release, any staged update awaiting idle restart, and whether your build meets the peer network's current minimum.
