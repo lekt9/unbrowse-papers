@@ -48,7 +48,7 @@ A domain owner claims its accrued balance at any time without posting a bond. Do
 
 In an open marketplace where anyone can list a route for free, buyers need protection against broken or stale recipes, while sellers need protection against buyers lying about successful deliveries to avoid paying.
 
-Unbrowse balances both with a mechanical client check and a bounded failure allowance. If a fetched route returns an error status, redirects off-site, fails schema validation or returns empty data, the caller's client signs a failed receipt line. Failed lines pay nobody and debit nothing from the caller as long as the caller's failures over the past 30 epochs stay within 25% of its claimed paid lines (with a floor of 20 lines, letting a brand-new wallet fail up to five times for free). Beyond that cap, failed lines settle at full price like passed ones, strictly bounding how much a dishonest caller can save by marking working fetches failed.
+Unbrowse balances both with a mechanical client check and a bounded failure allowance. If a fetched route returns an error status, redirects off-site, fails schema validation or returns empty data, the caller's client signs a failed receipt line. Failed lines pay nobody and debit nothing from the caller as long as the caller's failures over the past 30 epochs stay within 25% of its claimed paid lines (with a floor of 20 lines, letting a brand-new wallet fail up to five times for free). Beyond that cap, failed lines settle at full price like passed ones. The cap counts lines, not dollars, so a caller that pads its count with cheap or self-paid lines can still mark working fetches failed and keep them; counting dollars paid to other identities instead is proposed (`refund.usd-others`, Appendix B).
 
 Free failures also do essential economic work for route quality: because broken routes generate failed lines that pay $0, stakers sitting on a dead route immediately lose 100% of their USDC cash flow.
 
@@ -171,6 +171,15 @@ Source: `coins.qnt` (`coins_current`, Quint 0.33.1; ancillary in `arxiv/anc/`). 
 | 100 paid lines (`6,500` into `100,000` UNB pool) | UNB price rises 13%; at 2.25× UNB price, identical fetches buy 30% fewer coins |
 | Lister front-runs a `3,000` bounty | Uncapped: nets `2,337`; with 2× limit price: `0` fills and front-runner loses `14` in fees |
 | Three additional callers fetch a working route | Rank rises 9–11% per fetch; lister's stake value grows from `303` to `337` |
+
+`coins.qnt` fails a line only on a broken route, so the free-failure cap is modelled separately (`experiments/quint-failcap-2026-11-11/`, `sim/fail-cap-2026-11-11/`). A caller after 1,000 routes others listed, marking working fetches failed and keeping them:
+
+| Strategy | Line cap (R4.20) | Dollars paid to others (`refund.usd-others`, proposed) |
+|---|---|---|
+| No padding | 20% of price avoided | 20% |
+| Pad with self-paid or cheap lines | about 100% | 20% |
+| Second wallet padding on its own domain | about 100% | 80% (only the burn leaves) |
+| Fresh wallets spending the floor | 52% at $0.01, 99.5% at $1 | the same |
 
 ## Appendix C. Machine-checked proofs
 

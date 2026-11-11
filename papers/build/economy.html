@@ -72,7 +72,7 @@ a { color: var(--accent); text-decoration: none; }
 <p>A domain owner claims its accrued balance at any time without posting a bond. Domains with DNSSEC prove ownership trustlessly on chain via a signed TXT record naming their wallet; after a 14 epochs security wait, accumulated USDC releases and future shares stream directly to that wallet. Domains without DNSSEC prove control by hosting a well-known verification file checked by randomly drawn HTTP witnesses (whose stake backing under route coins remains an open parameter). Verified domain owners may also set a minimum fee floor for routes calling their site, while any site can opt out of Unbrowse traffic immediately and for free by disallowing <code>Unbrowse</code> in <code>robots.txt</code>. How long-unclaimed escrow is handled remains open.</p>
 <h2 id="5-free-failures-within-a-cap">5. Free failures within a cap</h2>
 <p>In an open marketplace where anyone can list a route for free, buyers need protection against broken or stale recipes, while sellers need protection against buyers lying about successful deliveries to avoid paying.</p>
-<p>Unbrowse balances both with a mechanical client check and a bounded failure allowance. If a fetched route returns an error status, redirects off-site, fails schema validation or returns empty data, the caller's client signs a failed receipt line. Failed lines pay nobody and debit nothing from the caller as long as the caller's failures over the past 30 epochs stay within 25% of its claimed paid lines (with a floor of 20 lines, letting a brand-new wallet fail up to five times for free). Beyond that cap, failed lines settle at full price like passed ones, strictly bounding how much a dishonest caller can save by marking working fetches failed.</p>
+<p>Unbrowse balances both with a mechanical client check and a bounded failure allowance. If a fetched route returns an error status, redirects off-site, fails schema validation or returns empty data, the caller's client signs a failed receipt line. Failed lines pay nobody and debit nothing from the caller as long as the caller's failures over the past 30 epochs stay within 25% of its claimed paid lines (with a floor of 20 lines, letting a brand-new wallet fail up to five times for free). Beyond that cap, failed lines settle at full price like passed ones. The cap counts lines, not dollars, so a caller that pads its count with cheap or self-paid lines can still mark working fetches failed and keep them; counting dollars paid to other identities instead is proposed (<code>refund.usd-others</code>, Appendix B).</p>
 <p>Free failures also do essential economic work for route quality: because broken routes generate failed lines that pay $0, stakers sitting on a dead route immediately lose 100% of their USDC cash flow.</p>
 <h2 id="6-what-unb-does">6. What UNB does</h2>
 <p>While USDC handles everyday payments, UNB serves as the scarce capital asset coordinating ownership, ranking and cold-start discovery across the map:</p>
@@ -285,6 +285,38 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td>Three additional callers fetch a working route</td>
 <td>Rank rises 9–11% per fetch; lister's stake value grows from <code>303</code> to <code>337</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>coins.qnt</code> fails a line only on a broken route, so the free-failure cap is modelled separately (<code>experiments/quint-failcap-2026-11-11/</code>, <code>sim/fail-cap-2026-11-11/</code>). A caller after 1,000 routes others listed, marking working fetches failed and keeping them:</p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Line cap (R4.20)</th>
+<th>Dollars paid to others (<code>refund.usd-others</code>, proposed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No padding</td>
+<td>20% of price avoided</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>Pad with self-paid or cheap lines</td>
+<td>about 100%</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>Second wallet padding on its own domain</td>
+<td>about 100%</td>
+<td>80% (only the burn leaves)</td>
+</tr>
+<tr>
+<td>Fresh wallets spending the floor</td>
+<td>52% at $0.01, 99.5% at $1</td>
+<td>the same</td>
 </tr>
 </tbody>
 </table>

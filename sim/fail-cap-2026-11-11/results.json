@@ -1,0 +1,449 @@
+{
+ "inputs": {
+  "rho": 0.25,
+  "floor_lines": 20,
+  "website": 0.3,
+  "burn": 0.05,
+  "contributor": 0.65,
+  "smallest_unit": 1e-06,
+  "write_usd": 0.006,
+  "lines_per_claim": 10000,
+  "register_usd": 0.006
+ },
+ "attack": {
+  "lines|shade|0.001": {
+   "cost": 0.8006000000000001,
+   "full": 1.0,
+   "avoided": 0.1993999999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "lines|shade|0.01": {
+   "cost": 8.0006,
+   "full": 10.0,
+   "avoided": 0.19994,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "lines|shade|0.1": {
+   "cost": 80.0006,
+   "full": 100.0,
+   "avoided": 0.1999939999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "lines|shade|1.0": {
+   "cost": 800.0006,
+   "full": 1000.0,
+   "avoided": 0.19999940000000005,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "lines|self-pad|0.001": {
+   "cost": 0.0043809999999999995,
+   "full": 1.0,
+   "avoided": 0.995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|self-pad|0.01": {
+   "cost": 0.0043809999999999995,
+   "full": 10.0,
+   "avoided": 0.9995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|self-pad|0.1": {
+   "cost": 0.0043809999999999995,
+   "full": 100.0,
+   "avoided": 0.99995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|self-pad|1.0": {
+   "cost": 0.0043809999999999995,
+   "full": 1000.0,
+   "avoided": 0.999995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|pad-3p|0.001": {
+   "cost": 0.0043809999999999995,
+   "full": 1.0,
+   "avoided": 0.995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|pad-3p|0.01": {
+   "cost": 0.0043809999999999995,
+   "full": 10.0,
+   "avoided": 0.9995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|pad-3p|0.1": {
+   "cost": 0.0043809999999999995,
+   "full": 100.0,
+   "avoided": 0.99995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|pad-3p|1.0": {
+   "cost": 0.0043809999999999995,
+   "full": 1000.0,
+   "avoided": 0.999995619,
+   "locked": 0.0025870000000000003,
+   "pad_lines": 3980
+  },
+  "lines|pad-own|0.001": {
+   "cost": 0.0031869999999999997,
+   "full": 1.0,
+   "avoided": 0.996813,
+   "locked": 0.0037809999999999996,
+   "pad_lines": 3980
+  },
+  "lines|pad-own|0.01": {
+   "cost": 0.0031869999999999997,
+   "full": 10.0,
+   "avoided": 0.9996813,
+   "locked": 0.0037809999999999996,
+   "pad_lines": 3980
+  },
+  "lines|pad-own|0.1": {
+   "cost": 0.0031869999999999997,
+   "full": 100.0,
+   "avoided": 0.99996813,
+   "locked": 0.0037809999999999996,
+   "pad_lines": 3980
+  },
+  "lines|pad-own|1.0": {
+   "cost": 0.0031869999999999997,
+   "full": 1000.0,
+   "avoided": 0.999996813,
+   "locked": 0.0037809999999999996,
+   "pad_lines": 3980
+  },
+  "lines|sybil|0.001": {
+   "cost": 4.8006,
+   "full": 1.0,
+   "avoided": -3.8006,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "lines|sybil|0.01": {
+   "cost": 4.8006,
+   "full": 10.0,
+   "avoided": 0.51994,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "lines|sybil|0.1": {
+   "cost": 4.8006,
+   "full": 100.0,
+   "avoided": 0.951994,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "lines|sybil|1.0": {
+   "cost": 4.8006,
+   "full": 1000.0,
+   "avoided": 0.9951994,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "usd-others|shade|0.001": {
+   "cost": 0.8006000000000001,
+   "full": 1.0,
+   "avoided": 0.1993999999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|shade|0.01": {
+   "cost": 8.0006,
+   "full": 10.0,
+   "avoided": 0.19994,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|shade|0.1": {
+   "cost": 80.0006,
+   "full": 100.0,
+   "avoided": 0.1999939999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|shade|1.0": {
+   "cost": 800.0006,
+   "full": 1000.0,
+   "avoided": 0.19999940000000005,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|self-pad|0.001": {
+   "cost": 0.8006000000000001,
+   "full": 1.0,
+   "avoided": 0.1993999999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|self-pad|0.01": {
+   "cost": 8.0006,
+   "full": 10.0,
+   "avoided": 0.19994,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|self-pad|0.1": {
+   "cost": 80.0006,
+   "full": 100.0,
+   "avoided": 0.1999939999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|self-pad|1.0": {
+   "cost": 800.0006,
+   "full": 1000.0,
+   "avoided": 0.19999940000000005,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|pad-3p|0.001": {
+   "cost": 0.8006000000000001,
+   "full": 1.0,
+   "avoided": 0.1993999999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|pad-3p|0.01": {
+   "cost": 8.0006,
+   "full": 10.0,
+   "avoided": 0.19994,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|pad-3p|0.1": {
+   "cost": 80.0006,
+   "full": 100.0,
+   "avoided": 0.1999939999999999,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|pad-3p|1.0": {
+   "cost": 800.0006,
+   "full": 1000.0,
+   "avoided": 0.19999940000000005,
+   "locked": 0.0,
+   "paid": 800,
+   "failed": 200
+  },
+  "usd-others|pad-own|0.001": {
+   "cost": 0.201988,
+   "full": 1.0,
+   "avoided": 0.7980119999999999,
+   "locked": 3.7809999999999997,
+   "pad_usd": 3.98
+  },
+  "usd-others|pad-own|0.01": {
+   "cost": 1.9929886,
+   "full": 10.0,
+   "avoided": 0.8007011399999999,
+   "locked": 37.81,
+   "pad_usd": 39.800000000000004
+  },
+  "usd-others|pad-own|0.1": {
+   "cost": 19.902988,
+   "full": 100.0,
+   "avoided": 0.80097012,
+   "locked": 378.09999999999997,
+   "pad_usd": 398.0
+  },
+  "usd-others|pad-own|1.0": {
+   "cost": 199.002988,
+   "full": 1000.0,
+   "avoided": 0.8009970120000001,
+   "locked": 3781.0,
+   "pad_usd": 3980.0
+  },
+  "usd-others|sybil|0.001": {
+   "cost": 4.8006,
+   "full": 1.0,
+   "avoided": -3.8006,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "usd-others|sybil|0.01": {
+   "cost": 4.8006,
+   "full": 10.0,
+   "avoided": 0.51994,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "usd-others|sybil|0.1": {
+   "cost": 4.8006,
+   "full": 100.0,
+   "avoided": 0.951994,
+   "locked": 0.0,
+   "wallets": 200
+  },
+  "usd-others|sybil|1.0": {
+   "cost": 4.8006,
+   "full": 1000.0,
+   "avoided": 0.9951994,
+   "locked": 0.0,
+   "wallets": 200
+  }
+ },
+ "mixed": {
+  "lines": {
+   "cost": 0.8000000000000006,
+   "full": 200.8,
+   "avoided": 0.9960159362549801,
+   "locked": 0.0,
+   "failed_dear": 200
+  },
+  "usd-others": {
+   "cost": 160.8,
+   "full": 200.8,
+   "avoided": 0.19920318725099595,
+   "locked": 0.0,
+   "failed_dear": 40
+  }
+ },
+ "honest": {
+  "lines|5|0.05": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.007665808149208162
+  },
+  "lines|5|0.1": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.01404514956724763
+  },
+  "lines|5|0.2": {
+   "charged_share": 0.0012635690299817796,
+   "charged_usd": 0.00013218489912946859,
+   "failed_usd": 0.03819526562308822
+  },
+  "lines|20|0.05": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.03308138468519982
+  },
+  "lines|20|0.1": {
+   "charged_share": 0.004626437466723289,
+   "charged_usd": 0.0009513376298379764,
+   "failed_usd": 0.06651568888381476
+  },
+  "lines|20|0.2": {
+   "charged_share": 0.13111929999241398,
+   "charged_usd": 0.03321235871617583,
+   "failed_usd": 0.15482650480764587
+  },
+  "lines|50|0.05": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.06781054310195381
+  },
+  "lines|50|0.1": {
+   "charged_share": 0.017562011486548828,
+   "charged_usd": 0.005587018064646281,
+   "failed_usd": 0.15056226854008847
+  },
+  "lines|50|0.2": {
+   "charged_share": 0.3576801094702994,
+   "charged_usd": 0.16413594156581218,
+   "failed_usd": 0.3778825484233958
+  },
+  "lines|200|0.05": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.2971259543018643
+  },
+  "lines|200|0.1": {
+   "charged_share": 0.008264972413647799,
+   "charged_usd": 0.0059426093413920055,
+   "failed_usd": 0.6411068697318297
+  },
+  "lines|200|0.2": {
+   "charged_share": 0.4875229263925337,
+   "charged_usd": 0.7705051039273308,
+   "failed_usd": 1.4812218107761093
+  },
+  "usd-others|5|0.05": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.007665808149208162
+  },
+  "usd-others|5|0.1": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.01404514956724763
+  },
+  "usd-others|5|0.2": {
+   "charged_share": 0.0012635690299817796,
+   "charged_usd": 0.00013218489912946859,
+   "failed_usd": 0.03819526562308822
+  },
+  "usd-others|20|0.05": {
+   "charged_share": 0.0,
+   "charged_usd": 0.0,
+   "failed_usd": 0.03308138468519982
+  },
+  "usd-others|20|0.1": {
+   "charged_share": 0.0001628514916129715,
+   "charged_usd": 2.9197338297735133e-05,
+   "failed_usd": 0.06651568888381476
+  },
+  "usd-others|20|0.2": {
+   "charged_share": 0.09819968337703909,
+   "charged_usd": 0.02759098717499031,
+   "failed_usd": 0.15482650480764587
+  },
+  "usd-others|50|0.05": {
+   "charged_share": 0.0014982317012277007,
+   "charged_usd": 0.0005926126134358166,
+   "failed_usd": 0.06781054310195381
+  },
+  "usd-others|50|0.1": {
+   "charged_share": 0.03930307650978993,
+   "charged_usd": 0.015851273607284368,
+   "failed_usd": 0.15056226854008847
+  },
+  "usd-others|50|0.2": {
+   "charged_share": 0.32164767540648254,
+   "charged_usd": 0.1714817108798696,
+   "failed_usd": 0.3778825484233958
+  },
+  "usd-others|200|0.05": {
+   "charged_share": 0.007875873165501054,
+   "charged_usd": 0.006563977029239845,
+   "failed_usd": 0.2971259543018643
+  },
+  "usd-others|200|0.1": {
+   "charged_share": 0.08063730248024463,
+   "charged_usd": 0.07889559389038817,
+   "failed_usd": 0.6411068697318297
+  },
+  "usd-others|200|0.2": {
+   "charged_share": 0.45565298247572145,
+   "charged_usd": 0.780740218121065,
+   "failed_usd": 1.4812218107761093
+  }
+ }
+}

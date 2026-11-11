@@ -4,7 +4,7 @@ Each folder is one dated experiment: the question it answers, its inputs, the sc
 Folders are snapshots. A later decision replaces an experiment rather than editing it, so an older folder stays as the
 evidence for what was decided then. The folder's README says what it models and its status.
 
-Every model here is of a design before route coins (10 November 2026): the bond, the route pool, bounty shares and
+Every model here except `fail-cap-2026-11-11/` is of a design before route coins (10 November 2026): the bond, the route pool, bounty shares and
 the 55/30/5/5/5 split. The current design is `protocol/spec/`, and its evidence is the Quint spec in unbrowse-core
 (`unbrowse-settlement/spec/coins/`, core draft PR #540). Only the two measurements, `rebuild-2026-10-26/` and
 `host-binding-2026-10-29/`, measure the world rather than a design.
@@ -22,6 +22,7 @@ the 55/30/5/5/5 split. The current design is `protocol/spec/`, and its evidence 
 | `host-binding-2026-10-29/` | which hosts real pages call for data, and what binds them (spec §62) | measured once, 29 Oct 2026; the binding rule it measured is still `R2.27` |
 | `capability-bounties-2026-11-02/` | launch sponsorship and agent commitments (PR #43) | superseded the same day by bounty stakes (spec §80) |
 | `bounty-2026-11-02/` | bounty stakes of spec §80 as amended by §84 | superseded by bounties as limit orders (`coin.bounty-limit`, 10 Nov 2026) |
+| `fail-cap-2026-11-11/` | whether the free-failure cap bounds marking working fetches failed (`open.fail-keep-body`); replaces calc S5/E4 | route-coin design; evidence for `refund.usd-others` (proposed) |
 
 ## Running one
 
