@@ -114,12 +114,12 @@ With no fraud court or slashing, security relies on making each attack either un
 Choosing linear, identity-free collateral without slashable bonds entails three honest trade-offs:
 
 1. **Locked capital can buy rank.** Once a wallet checks an entry, staking ten times an incumbent's collateral outranked it roughly six-to-one in simulation. Because failed calls within the 25% cap are free for callers and pay $0 to stakers, buying rank on a broken route steals no fees from callers and leaves the whale paying curve fees upon exit; capital buys attention, not guaranteed income.
-2. **A heavily capitalised copy can out-earn backing the original.** Launching a modified working copy starts at the bottom of a fresh curve, whereas buying into an established entry climbs its curve. Up to roughly three times the original lister's stake in our model, backing the original earned more; at ten times and above over 48 days, copying earned more and compressed the first lister's income. Callers still get a working route, and because a copy and a post-break fix are both simply new hashes with new coins, outlawing one would outlaw permissionless replacement.
+2. **A heavily capitalised copy can out-earn backing the original.** Launching a modified working copy starts at the bottom of a fresh curve, whereas buying into an established entry climbs its curve. Up to ten times the original lister's stake in our model, backing the original earned more; at thirty times, copying earned about 5% more and left the first lister about a tenth of its income. Callers still get a working route, and because a copy and a post-break fix are both simply new hashes with new coins, outlawing one would outlaw permissionless replacement.
 3. **Dormant holders slow a broken route's decay.** A staker who neither submits a failing paid call nor sells keeps its portion of `Q` and `M` standing after a break; active callers strip their own stake immediately and zero yield nudges rational holders out, though no clock forces silent wallets to exit. Insiders spotting a site break early can likewise sell before public callers fail, accelerating price discovery on dying routes.
 
 ## 12. What stays open
 
-Before mainnet deployment, the pilot and engineering review must settle several open questions: whether to keep the latest-paid-call disqualification clause given off-chain caching; the exact function mapping exit delay to `Q`; whether the 24 hours averaging window goes shorter; virtual curve depth (30,000,000 UNB); whether graduation remains necessary; what role the legacy Bayesian pass-rate switch retains now that `S` drives picks; how to detect degraded signed-in routes that third parties cannot replay; whether free-failure bounds adequately limit callers who mark a working fetch failed and cache the bytes; whether cryptographic proofs of equivocation should delist entries without slashing; and constitutional sign-off on stake-weighted selection. Separately, scoped version endorsements (where stake vouches for a specific version after personal use) remain under evaluation in Quint as an experimental comparison rather than part of the chosen design.
+Before mainnet deployment, the pilot and engineering review must settle several open questions: whether to keep the latest-paid-call disqualification clause given off-chain caching; the exact function mapping exit delay to `Q`; whether the 24 hours averaging window goes shorter; virtual curve depth (30,000,000 UNB); what role the legacy Bayesian pass-rate switch retains now that `S` drives picks; how to detect degraded signed-in routes that third parties cannot replay; whether free-failure bounds adequately limit callers who mark a working fetch failed and cache the bytes; whether cryptographic proofs of equivocation should delist entries without slashing; and constitutional sign-off on stake-weighted selection. Separately, scoped version endorsements (where stake vouches for a specific version after personal use) remain under evaluation in Quint as an experimental comparison rather than part of the chosen design.
 
 ---
 
@@ -129,12 +129,12 @@ Source: `coins.qnt` (`coins_current`, Quint 0.33.1; ancillary in `arxiv/anc/`). 
 
 | Simulated scenario (`coins_current`) | Model outcome |
 |---|---|
-| Three additional callers fetch a working route | Rank climbs 9–11% per fetch (`811,638` to `1,072,224`) |
+| Three additional callers fetch a working route | Rank climbs 9–11% per fetch (`845,985` to `1,117,598`) |
 | Quiet working route over 1–3 days | Rank stays flat (no artificial decay clock) |
-| Route breaks; 4 callers fail fetches; nobody sells | Rank drops 22% immediately (`1,072,224` to `832,945`) |
-| Replacement launched at `30` (vs `300` lister) fetched by users | Climbs `0 → 370,079 → 492,579 → 598,695 → 696,260` (4 fetches), overtaking on 6th fetch (`877,913`) |
-| Identical break with fetched coins left unstaked | Broken route drops 8%; replacement stalls at `206,710` (1 fetch) and `219,345` (4 fetches) |
-| Same stake with 1-hour, 1-day, 1-week exit delay | Rank `394,994`, `811,638`, `1,018,403` |
+| Route breaks; 4 callers fail fetches; nobody sells | Rank drops 22% immediately (`1,117,598` to `868,191`) |
+| Replacement launched at `30` (vs `300` lister) fetched by users | Climbs `0 → 385,748 → 513,435 → 624,034 → 725,730` (4 fetches), overtaking on 6th fetch (`915,074`) |
+| Identical break with fetched coins left unstaked | Broken route drops 8%; replacement stalls at `215,480` (1 fetch) and `228,651` (4 fetches) |
+| Same stake with 1-hour, 1-day, 1-week exit delay | Rank `411,719`, `845,985`, `1,061,496` |
 | 100 wash lines (`10,000` USDC) vs open curve buy (`6,500` UNB) | Wash ranks 8% lower (`5,965` vs `6,369` coin value) |
 | 900 rival wash lines in a 10-route network | 0% impact (vs −95% when identity weights were active) |
 | Whale stakes `3,000` (10× lister) on rival route | Outranks ~6:1; earns `0` when broken and redeems `3,000` for `2,986` |
@@ -143,13 +143,13 @@ Source: `coins.qnt` (`coins_current`, Quint 0.33.1; ancillary in `arxiv/anc/`). 
 
 | Challenger capital | Copying | Backing | Lister (copied) | Lister (backed) | Copy's share of 160 lines |
 |---|---|---|---|---|---|
-| none | | | 2,447 | 2,447 | 0 |
-| 30 | 386 | 664 | 1,779 | 2,455 | 49 |
-| 300 | 1,336 | 2,213 | 1,528 | 2,490 | 66 |
-| 1,000 | 3,537 | 4,539 | 1,083 | 2,591 | 95 |
-| 10,000 | 7,998 | 4,422 | 315 | 6,619 | 141 |
+| none | | | 2,497 | 2,497 | 0 |
+| 30 | 364 | 692 | 1,792 | 2,509 | 49 |
+| 300 | 1,322 | 2,284 | 1,538 | 2,550 | 66 |
+| 1,000 | 3,589 | 4,613 | 1,053 | 2,667 | 97 |
+| 10,000 | 8,323 | 7,942 | 260 | 5,679 | 145 |
 
-Over 48 days at `3,000` capital (10× lister), copying netted `18,087` vs `15,914` for backing.
+Over 48 days at `3,000` capital (10× lister), backing netted `20,382` vs `18,183` for copying.
 
 ## Appendix B. Machine-checked proofs
 
@@ -163,6 +163,6 @@ Paid caller ratings (`R3.21`), pass-rate default switches (`rank.pick`), in-plac
 
 - **§2–§6:** `assume.pay-once`, `assume.failed-lines-free`, `assume.pass-rate-off-chain`, `assume.self-pay-never-counts`, `assume.check-once`, `R3.4`, `R3.12`, `R3.17`–`R3.21`, `R4.33`, `R5.16`–`R5.22`, `R6.12`, `R6.13`, `coin.check`, `coin.stake`, `coin.fetch-buys`, `coin.fetch-stakes`, `rank.counted-stake`, `rank.collateral`, `rank.twap-cap`, `rank.last-out`, `rank.exit-delay`, `rank.score`, `rank.pick`, `decide.coins-keep-91`, `decide.rank-cap-no-clock`, `decide.users-stake-no-weight`.
 - **§7–§9:** `route.replace`, `decide.no-repairs`, `decide.rank-collateral`, `decide.fetch-buys`, `assume.relearn`, `assume.hosts-recent-users`, `R7.1`, `R7.3`, `R7.6`, `R7.12`–`R7.26`, `R7.34`, `decide.no-server-bond`, `decide.seeding-natural`, `decide.one-part-to-stake`, `credential.never`, `decide.no-credential-leak`, `R2.27`–`R2.29`.
-- **§10–§12:** `fraud.none`, `coin.fetch-pays`, `coin.bounty-limit`, `attack.bounty-front-run`, `attack.near-copy-coin`, `attack.insider-exit`, `attack.capital-copy`, `attack.coin-bought-rank`, `attack.stayer`, `decide.capital-copy-accepted`, `decide.scoped-endorsement-trial`, `quint.coins-rc`, `open.latest-call-rule`, `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.graduation`, `open.coin-switch-test`, `open.signed-in-route`, `open.fail-keep-body`, `open.coin-fraud`, `open.steefpls-review`.
+- **§10–§12:** `fraud.none`, `coin.fetch-pays`, `coin.bounty-limit`, `attack.bounty-front-run`, `attack.near-copy-coin`, `attack.insider-exit`, `attack.capital-copy`, `attack.coin-bought-rank`, `attack.stayer`, `decide.capital-copy-accepted`, `decide.scoped-endorsement-trial`, `quint.coins-rc`, `open.latest-call-rule`, `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.coin-switch-test`, `open.signed-in-route`, `open.fail-keep-body`, `open.coin-fraud`, `open.steefpls-review`.
 
 *This paper describes an unlaunched network design and parameters that may change. Nothing here is an offer of any token or a promise of any return.*

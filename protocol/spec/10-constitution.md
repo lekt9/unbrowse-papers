@@ -22,7 +22,7 @@
 
 ### 10.2 Immutable parameters and exit-based governance
 
-**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), HTTP domain-witness parameters (`domain.*`), claim vesting window (`claims.vest`: {{claims.vest}}, whose retention is tracked under `open.claims-vest`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
+**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
 
 *Note:* Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether `route_coin.*` curve parameters are likewise compiled as immutable factory constants is noted in Annex B.
 

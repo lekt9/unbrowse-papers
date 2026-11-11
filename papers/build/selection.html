@@ -143,11 +143,11 @@ a { color: var(--accent); text-decoration: none; }
 <p>Choosing linear, identity-free collateral without slashable bonds entails three honest trade-offs:</p>
 <ol>
 <li><strong>Locked capital can buy rank.</strong> Once a wallet checks an entry, staking ten times an incumbent's collateral outranked it roughly six-to-one in simulation. Because failed calls within the 25% cap are free for callers and pay $0 to stakers, buying rank on a broken route steals no fees from callers and leaves the whale paying curve fees upon exit; capital buys attention, not guaranteed income.</li>
-<li><strong>A heavily capitalised copy can out-earn backing the original.</strong> Launching a modified working copy starts at the bottom of a fresh curve, whereas buying into an established entry climbs its curve. Up to roughly three times the original lister's stake in our model, backing the original earned more; at ten times and above over 48 days, copying earned more and compressed the first lister's income. Callers still get a working route, and because a copy and a post-break fix are both simply new hashes with new coins, outlawing one would outlaw permissionless replacement.</li>
+<li><strong>A heavily capitalised copy can out-earn backing the original.</strong> Launching a modified working copy starts at the bottom of a fresh curve, whereas buying into an established entry climbs its curve. Up to ten times the original lister's stake in our model, backing the original earned more; at thirty times, copying earned about 5% more and left the first lister about a tenth of its income. Callers still get a working route, and because a copy and a post-break fix are both simply new hashes with new coins, outlawing one would outlaw permissionless replacement.</li>
 <li><strong>Dormant holders slow a broken route's decay.</strong> A staker who neither submits a failing paid call nor sells keeps its portion of <code>Q</code> and <code>M</code> standing after a break; active callers strip their own stake immediately and zero yield nudges rational holders out, though no clock forces silent wallets to exit. Insiders spotting a site break early can likewise sell before public callers fail, accelerating price discovery on dying routes.</li>
 </ol>
 <h2 id="12-what-stays-open">12. What stays open</h2>
-<p>Before mainnet deployment, the pilot and engineering review must settle several open questions: whether to keep the latest-paid-call disqualification clause given off-chain caching; the exact function mapping exit delay to <code>Q</code>; whether the 24 hours averaging window goes shorter; virtual curve depth (30,000,000 UNB); whether graduation remains necessary; what role the legacy Bayesian pass-rate switch retains now that <code>S</code> drives picks; how to detect degraded signed-in routes that third parties cannot replay; whether free-failure bounds adequately limit callers who mark a working fetch failed and cache the bytes; whether cryptographic proofs of equivocation should delist entries without slashing; and constitutional sign-off on stake-weighted selection. Separately, scoped version endorsements (where stake vouches for a specific version after personal use) remain under evaluation in Quint as an experimental comparison rather than part of the chosen design.</p>
+<p>Before mainnet deployment, the pilot and engineering review must settle several open questions: whether to keep the latest-paid-call disqualification clause given off-chain caching; the exact function mapping exit delay to <code>Q</code>; whether the 24 hours averaging window goes shorter; virtual curve depth (30,000,000 UNB); what role the legacy Bayesian pass-rate switch retains now that <code>S</code> drives picks; how to detect degraded signed-in routes that third parties cannot replay; whether free-failure bounds adequately limit callers who mark a working fetch failed and cache the bytes; whether cryptographic proofs of equivocation should delist entries without slashing; and constitutional sign-off on stake-weighted selection. Separately, scoped version endorsements (where stake vouches for a specific version after personal use) remain under evaluation in Quint as an experimental comparison rather than part of the chosen design.</p>
 <hr />
 <h2 id="appendix-a-bounded-quint-simulation-results">Appendix A. Bounded Quint simulation results</h2>
 <p>Source: <code>coins.qnt</code> (<code>coins_current</code>, Quint 0.33.1; ancillary in <code>arxiv/anc/</code>). Coarse integer scale (<code>1,000,000</code> coin units, <code>3,000</code> virtual UNB reserve units, 1:1 opening UNB/USDC pool, delay weight <code>d / (d + 1 day)</code>, rank in thousandths of a UNB unit). Twenty invariants held across 10 modules over 2,000 20-step traces.</p>
@@ -161,7 +161,7 @@ a { color: var(--accent); text-decoration: none; }
 <tbody>
 <tr>
 <td>Three additional callers fetch a working route</td>
-<td>Rank climbs 9–11% per fetch (<code>811,638</code> to <code>1,072,224</code>)</td>
+<td>Rank climbs 9–11% per fetch (<code>845,985</code> to <code>1,117,598</code>)</td>
 </tr>
 <tr>
 <td>Quiet working route over 1–3 days</td>
@@ -169,19 +169,19 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td>Route breaks; 4 callers fail fetches; nobody sells</td>
-<td>Rank drops 22% immediately (<code>1,072,224</code> to <code>832,945</code>)</td>
+<td>Rank drops 22% immediately (<code>1,117,598</code> to <code>868,191</code>)</td>
 </tr>
 <tr>
 <td>Replacement launched at <code>30</code> (vs <code>300</code> lister) fetched by users</td>
-<td>Climbs <code>0 → 370,079 → 492,579 → 598,695 → 696,260</code> (4 fetches), overtaking on 6th fetch (<code>877,913</code>)</td>
+<td>Climbs <code>0 → 385,748 → 513,435 → 624,034 → 725,730</code> (4 fetches), overtaking on 6th fetch (<code>915,074</code>)</td>
 </tr>
 <tr>
 <td>Identical break with fetched coins left unstaked</td>
-<td>Broken route drops 8%; replacement stalls at <code>206,710</code> (1 fetch) and <code>219,345</code> (4 fetches)</td>
+<td>Broken route drops 8%; replacement stalls at <code>215,480</code> (1 fetch) and <code>228,651</code> (4 fetches)</td>
 </tr>
 <tr>
 <td>Same stake with 1-hour, 1-day, 1-week exit delay</td>
-<td>Rank <code>394,994</code>, <code>811,638</code>, <code>1,018,403</code></td>
+<td>Rank <code>411,719</code>, <code>845,985</code>, <code>1,061,496</code></td>
 </tr>
 <tr>
 <td>100 wash lines (<code>10,000</code> USDC) vs open curve buy (<code>6,500</code> UNB)</td>
@@ -214,45 +214,45 @@ a { color: var(--accent); text-decoration: none; }
 <td>none</td>
 <td></td>
 <td></td>
-<td>2,447</td>
-<td>2,447</td>
+<td>2,497</td>
+<td>2,497</td>
 <td>0</td>
 </tr>
 <tr>
 <td>30</td>
-<td>386</td>
-<td>664</td>
-<td>1,779</td>
-<td>2,455</td>
+<td>364</td>
+<td>692</td>
+<td>1,792</td>
+<td>2,509</td>
 <td>49</td>
 </tr>
 <tr>
 <td>300</td>
-<td>1,336</td>
-<td>2,213</td>
-<td>1,528</td>
-<td>2,490</td>
+<td>1,322</td>
+<td>2,284</td>
+<td>1,538</td>
+<td>2,550</td>
 <td>66</td>
 </tr>
 <tr>
 <td>1,000</td>
-<td>3,537</td>
-<td>4,539</td>
-<td>1,083</td>
-<td>2,591</td>
-<td>95</td>
+<td>3,589</td>
+<td>4,613</td>
+<td>1,053</td>
+<td>2,667</td>
+<td>97</td>
 </tr>
 <tr>
 <td>10,000</td>
-<td>7,998</td>
-<td>4,422</td>
-<td>315</td>
-<td>6,619</td>
-<td>141</td>
+<td>8,323</td>
+<td>7,942</td>
+<td>260</td>
+<td>5,679</td>
+<td>145</td>
 </tr>
 </tbody>
 </table>
-<p>Over 48 days at <code>3,000</code> capital (10× lister), copying netted <code>18,087</code> vs <code>15,914</code> for backing.</p>
+<p>Over 48 days at <code>3,000</code> capital (10× lister), backing netted <code>20,382</code> vs <code>18,183</code> for copying.</p>
 <h2 id="appendix-b-machine-checked-proofs">Appendix B. Machine-checked proofs</h2>
 <p>Lean 4 theorems in <code>formal/</code> verifying conserved check and failure rules (rank and curve contracts await formal proof): <code>UnbVerify.self_paid_never_counts</code>, <code>UnbVerify.serving_counts_as_check</code>, <code>UnbVerify.unchecked_earns_nothing</code>, and <code>UnbLaunch.free_failure_costs_nothing</code>.</p>
 <h2 id="appendix-c-why-raters-repair-pools-and-fraud-courts-were-retired">Appendix C. Why raters, repair pools and fraud courts were retired</h2>
@@ -261,6 +261,6 @@ a { color: var(--accent); text-decoration: none; }
 <ul>
 <li><strong>§2–§6:</strong> <code>assume.pay-once</code>, <code>assume.failed-lines-free</code>, <code>assume.pass-rate-off-chain</code>, <code>assume.self-pay-never-counts</code>, <code>assume.check-once</code>, <code>R3.4</code>, <code>R3.12</code>, <code>R3.17</code>–<code>R3.21</code>, <code>R4.33</code>, <code>R5.16</code>–<code>R5.22</code>, <code>R6.12</code>, <code>R6.13</code>, <code>coin.check</code>, <code>coin.stake</code>, <code>coin.fetch-buys</code>, <code>coin.fetch-stakes</code>, <code>rank.counted-stake</code>, <code>rank.collateral</code>, <code>rank.twap-cap</code>, <code>rank.last-out</code>, <code>rank.exit-delay</code>, <code>rank.score</code>, <code>rank.pick</code>, <code>decide.coins-keep-91</code>, <code>decide.rank-cap-no-clock</code>, <code>decide.users-stake-no-weight</code>.</li>
 <li><strong>§7–§9:</strong> <code>route.replace</code>, <code>decide.no-repairs</code>, <code>decide.rank-collateral</code>, <code>decide.fetch-buys</code>, <code>assume.relearn</code>, <code>assume.hosts-recent-users</code>, <code>R7.1</code>, <code>R7.3</code>, <code>R7.6</code>, <code>R7.12</code>–<code>R7.26</code>, <code>R7.34</code>, <code>decide.no-server-bond</code>, <code>decide.seeding-natural</code>, <code>decide.one-part-to-stake</code>, <code>credential.never</code>, <code>decide.no-credential-leak</code>, <code>R2.27</code>–<code>R2.29</code>.</li>
-<li><strong>§10–§12:</strong> <code>fraud.none</code>, <code>coin.fetch-pays</code>, <code>coin.bounty-limit</code>, <code>attack.bounty-front-run</code>, <code>attack.near-copy-coin</code>, <code>attack.insider-exit</code>, <code>attack.capital-copy</code>, <code>attack.coin-bought-rank</code>, <code>attack.stayer</code>, <code>decide.capital-copy-accepted</code>, <code>decide.scoped-endorsement-trial</code>, <code>quint.coins-rc</code>, <code>open.latest-call-rule</code>, <code>open.exit-delay-scale</code>, <code>open.rank-window</code>, <code>open.curve-depth</code>, <code>open.graduation</code>, <code>open.coin-switch-test</code>, <code>open.signed-in-route</code>, <code>open.fail-keep-body</code>, <code>open.coin-fraud</code>, <code>open.steefpls-review</code>.</li>
+<li><strong>§10–§12:</strong> <code>fraud.none</code>, <code>coin.fetch-pays</code>, <code>coin.bounty-limit</code>, <code>attack.bounty-front-run</code>, <code>attack.near-copy-coin</code>, <code>attack.insider-exit</code>, <code>attack.capital-copy</code>, <code>attack.coin-bought-rank</code>, <code>attack.stayer</code>, <code>decide.capital-copy-accepted</code>, <code>decide.scoped-endorsement-trial</code>, <code>quint.coins-rc</code>, <code>open.latest-call-rule</code>, <code>open.exit-delay-scale</code>, <code>open.rank-window</code>, <code>open.curve-depth</code>, <code>open.coin-switch-test</code>, <code>open.signed-in-route</code>, <code>open.fail-keep-body</code>, <code>open.coin-fraud</code>, <code>open.steefpls-review</code>.</li>
 </ul>
 <p><em>This paper describes an unlaunched network design and parameters that may change. Nothing here is an offer of any token or a promise of any return.</em></p></main></body></html>

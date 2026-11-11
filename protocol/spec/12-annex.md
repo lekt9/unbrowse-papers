@@ -18,9 +18,7 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 
 | Node | Owner | Open question |
 |---|---|---|
-| `open.claims-vest` | Lewis | Should USDC claims still vest over {{claims.vest}} now that slashable fraud forfeits are gone? |
 | `open.coin-bounty-site` | Lewis | How strictly does a posted bounty match a target site (for example `www.` vs apex domain, and timing relative to first fetch)? |
-| `open.coin-dev-buy-default` | Lewis | Should a contributor's node suggest or execute a small default opening purchase when launching an entry's coin? |
 | `open.coin-fraud` | Lewis | Should cryptographic proof of equivocation or a leaked secret delist an entry without slashing stake, or stay purely off chain (`fraud.none`)? |
 | `open.coin-miss-bounty` | Lewis | Should a node offer or post a bounty automatically when its agent misses on an unmapped site? |
 | `open.coin-switch-test` | Lewis | What diagnostic or UI role do R5.16–R5.19 retain now that `rank.pick` drives traffic selection? |
@@ -37,7 +35,6 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 | `open.exit-delay-scale` | Lewis | What exact curve maps a holder's chosen unstaking delay to its collateral weight in `Q` (`rank.exit-delay`; Quint models `d / (d + median)`)? |
 | `open.exposure-gate` | Lewis | Keep route metadata and pricing visible to all peers rather than gating visibility behind coin ownership (Quint `expose` found gating adds no revenue)? |
 | `open.fail-keep-body` | Lewis | Does R4.20's free-failure cap sufficiently bound callers who mark a working fetch failed while caching its bytes? |
-| `open.graduation` | Lewis | Retain Uniswap v4 pool graduation (`coin.graduate`), or keep coins on their non-expiring bonding curve permanently? |
 | `open.latest-call-rule` | Lewis | Retain the `rank.counted-stake` rule disqualifying a caller's stake on a failed paid call, given that cached calls happen off chain? |
 | `open.leftovers` | Lewis | Clean up residual references to bonds, skills and pools across adopted rules and contract interfaces. |
 | `open.licences` | Core | Verify per-file SPDX licence headers across all adapted Clank contract sources before mainnet deployment. |
@@ -48,7 +45,6 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 | `open.team-line-bounties` | Lewis | May Unbrowse post standard bounties from unlocked team tokens? |
 | `open.treasury-staker` | Lewis | How should Unbrowse disclose staked route-coin positions earned as the sponsor half of early bounties (R11.13)? |
 | `open.use-to-own` | Lewis | Should a node optionally buy and stake additional coins after a route proves useful to its agent, or act strictly on manual owner instruction? |
-| `open.witness-backing` | Lewis | Who qualifies as an HTTP domain witness under R4.15, and what stake backs witness pledges now that route bonds are retired? |
 
 ### B.3 Proposed candidates not yet adopted as rules
 

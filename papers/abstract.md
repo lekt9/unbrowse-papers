@@ -46,7 +46,7 @@ The team intends to buy up to {{allocation.team_launch_buy_max}} at launch from 
 ## Value flow
 
 ```text
-caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (DNSSEC or HTTP witnesses)
+caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (claimed by DNSSEC proof)
                                  ├─  5% burn    ──▶ swap to UNB ──▶ burned
                                  └─ 65% route   ─┬─ verified prior stakers ──▶ paid pro rata in USDC
                                                  └─ remaining supply share ──▶ swap to UNB ──▶ buy & stake coin for caller

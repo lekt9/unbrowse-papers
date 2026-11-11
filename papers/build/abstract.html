@@ -101,7 +101,7 @@ a { color: var(--accent); text-decoration: none; }
 </table>
 <p>The team intends to buy up to 7% at launch from disclosed wallets (insider holdings, never outside demand). UNB's pool charges a 4% swap fee (paid once per swap) to fund Unbrowse; route-coin trades pay 1% to the platform.</p>
 <h2 id="value-flow">Value flow</h2>
-<pre><code class="language-text">caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (DNSSEC or HTTP witnesses)
+<pre><code class="language-text">caller ──USDC fee──▶ Settlement ─┬─ 30% website ──▶ domain escrow (claimed by DNSSEC proof)
                                  ├─  5% burn    ──▶ swap to UNB ──▶ burned
                                  └─ 65% route   ─┬─ verified prior stakers ──▶ paid pro rata in USDC
                                                  └─ remaining supply share ──▶ swap to UNB ──▶ buy &amp; stake coin for caller

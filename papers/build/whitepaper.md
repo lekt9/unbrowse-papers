@@ -47,13 +47,13 @@ Pricing routes in a volatile token would force agent builders to hold speculativ
 
 Payment follows a mechanical check in the caller's client rather than ratings: HTTP status, bound host, strict schema match, at least one non-null result field, and a structural shape hash on signed-in or state-changing calls (optionally tightened by the caller's local model). Failed fetches pay nobody and cost nothing while a caller's failures stay within 25% of its claimed paid lines over 30 epochs (floored at 20 lines, giving a new wallet up to five free failures). Above that cap, failed lines pay in full, bounding false-failure abuse while keeping unfamiliar routes free to try.
 
-Each passed line splits once in the settlement contract: 65% to the route, 30% to on-chain escrow for the website's domain, and 5% batch-swapped once per epoch into UNB and burned. Neither the server (0%) nor the platform (0%) takes a cut, leaving three clean flows. Domains accrue escrow automatically and claim it after 14 epochs via DNSSEC or drawn HTTP witnesses; sites opt out for free by disallowing `Unbrowse` in `robots.txt`.
+Each passed line splits once in the settlement contract: 65% to the route, 30% to on-chain escrow for the website's domain, and 5% batch-swapped once per epoch into UNB and burned. Neither the server (0%) nor the platform (0%) takes a cut, leaving three clean flows. Domains accrue escrow automatically and claim it with a DNSSEC proof, paid after 14 epochs; sites opt out for free by disallowing `Unbrowse` in `robots.txt`.
 
 ## 5. One coin per route body
 
 If one shared pool represented "the route for Site X", someone would have to judge which updated recipe deserves that slot when the site changes. Unbrowse avoids governance over route names by binding each coin to exact bytes: every entry can deploy at most one OpenZeppelin ERC-20 coin at an address derived from its hash, with a fixed supply of 1,000,000,000 coins and no owner, mint or pause. An exact copy shares the hash and cannot open a second coin; any modified recipe gets a new hash and competes on its own coin.
 
-Listing deploys nothing on chain. A coin launches atomically with its first buy, funded by its credited lister or a bounty. At launch, 78% of supply opens on an ownerless Clank-derived constant-product curve against UNB with a virtual reserve of 30,000,000 UNB. Price rises as coins are bought, rewarding early discovery, while trades pay 1% in UNB to the platform. Buys in the first 5 minutes pay an extra tax decaying from 50% to zero into the UNB burn (exempting the launch buy) so bots cannot snipe the bottom of a new curve. Coins never expire; holders exit anytime into the curve's real reserve. If the curve sells out, anyone may graduate it, locking the raised UNB and the remaining 22% of supply permanently into Arc's Uniswap v4 PoolManager with trading fees paid to verified stakers.
+Listing deploys nothing on chain. A coin launches atomically with its first buy, funded by its credited lister or a bounty. At launch, the whole supply opens on an ownerless Clank-derived constant-product curve against UNB with a virtual reserve of 30,000,000 UNB. Price rises as coins are bought, rewarding early discovery, while trades pay 1% in UNB to the platform. Buys in the first 5 minutes pay an extra tax decaying from 50% to zero into the UNB burn (exempting the launch buy) so bots cannot snipe the bottom of a new curve. Coins never expire; holders exit anytime into the curve's real reserve. The curve is the coin's permanent market: nothing is held back and a coin never moves to a pool (`decide.no-graduation`).
 
 ## 6. A fetch pays prior stake, then buys
 
@@ -123,7 +123,7 @@ Wash-paying your own entry never counts as a check and loses the 30% site share 
 In exchange for dropping identity weights, slashable bonds and fraud courts, the design accepts **three explicit costs**:
 
 1. **Locked capital can buy rank.** Staking ten times an incumbent's stake after one check outranked it ~6:1 in our model. Free failures bound the harm: if the promoted route is broken, callers pay $0 within their cap, the holder earns $0, and exiting pays curve fees.
-2. **A heavily funded copy can out-earn backing the original.** Changing a byte starts a fresh curve at base price. Up to ~3× the original lister's stake, backing the original coin pays better; at 10× and above over 48 model days, launching a copy earns more and leaves the first lister a fraction of fees (callers get a working route either way). Because a modified copy and a genuine fix after a site break look identical on chain, blocking one would block permissionless replacement, so well-funded copies are accepted as competition.
+2. **A heavily funded copy can out-earn backing the original.** Changing a byte starts a fresh curve at base price. Up to 10× the original lister's stake, backing the original coin pays better; at 30× launching a copy earns about 5% more and leaves the first lister about a tenth of its fees (callers get a working route either way). Because a modified copy and a genuine fix after a site break look identical on chain, blocking one would block permissionless replacement, so well-funded copies are accepted as competition.
 3. **Silent holders slow decay.** A staker who neither fails a paid call nor sells keeps its slice of `Q` after a break; active callers drain their share immediately and $0 yield pushes rational holders out, though no timer forces a dormant wallet to exit.
 
 Insiders who spot an upcoming site break early can also sell ahead of others, accelerating price discovery on dying routes.
@@ -138,7 +138,7 @@ Empirical website benchmarks come from Unbrowse's reference engine; economic res
 | Accounting, curve and rank invariants (20 total) | Quint (10 variants) | Held across 2,000 random 20-step traces per variant (simulation, not proof) |
 | Broken route rank loss before any sales | Quint scenario | Four callers' failed fetches immediately drop rank 22% |
 | Replacement overtaking broken incumbent | Quint scenario | Fix at 1/10th lister stake overtakes on 6th fetch; stalls if unstaked |
-| Pay-then-buy lifecycle shift | Quint scenario | At 3%, 25% and 45% staked supply, next fetch pays ~that share in USDC |
+| Pay-then-buy lifecycle shift | Quint scenario | At 2%, 23% and 42% staked supply, next fetch pays ~that share in USDC |
 | Wash volume vs open buy; rival wash | Quint scenario | 100 wash lines rank 8% lower at ~40% loss; 900 rival washes move rank 0% |
 | Bounty limit order vs launch front-run | Quint scenario | 2× price cap fills zero overpriced coins; front-runner loses curve fees |
 
@@ -146,7 +146,7 @@ Six Lean 4 theorems verify conserved split, check and failure-cap bounds (Append
 
 ## 14. Limits and open questions
 
-Evidence for route coins rests on bounded simulations rather than live traffic. Earlier whole-web Monte Carlo runs prior to the 10 November rules found coins covering slightly fewer calls than alternatives; rerunning whole-web comparisons and measuring the closed pilot (~1,000 agents) remain ahead. Open parameters include whether to keep the latest-paid-call rule (since cached calls run off chain), exit-delay scaling, rank window length (24 hours), curve depth (30,000,000 UNB), pool graduation, wash-call payouts, signed-in route verification, and optional fetch relays for privacy. Finally, UNB launched before the contract audit and legal opinion that gate public opening, securities treatment of staked route-coin income awaits counsel, and the founder remains the main operational trust point until community listings overtake initial coverage.
+Evidence for route coins rests on bounded simulations rather than live traffic. Earlier whole-web Monte Carlo runs prior to the 10 November rules found coins covering slightly fewer calls than alternatives; rerunning whole-web comparisons and measuring the closed pilot (~1,000 agents) remain ahead. Open parameters include whether to keep the latest-paid-call rule (since cached calls run off chain), exit-delay scaling, rank window length (24 hours), curve depth (30,000,000 UNB), wash-call payouts, signed-in route verification, and optional fetch relays for privacy. Finally, UNB launched before the contract audit and legal opinion that gate public opening, securities treatment of staked route-coin income awaits counsel, and the founder remains the main operational trust point until community listings overtake initial coverage.
 
 ---
 
@@ -166,21 +166,21 @@ Measured on Unbrowse's earlier hosted index and benchmark harness; no live route
 
 Source: `coins.qnt` (`coins_current`, Quint 0.33.1; ancillary in `arxiv/anc/`). Coarse integer units: 1 coin unit = 1,000 coins (`1,000,000` supply), 1 UNB unit = 10,000 UNB (`3,000` virtual reserve), 1:1 initial UNB/USDC pool, exit-delay weight `delay / (delay + 1 day)`, and 65% / 30% / 5% split. Twenty invariants held across all ten modules over 2,000 20-step traces (seed `0x1`), up to rounding bounds.
 
-**Replacement overtaking a broken route.** Broken route `b1` (lister `300` units + 4 callers, rank `1,072,224`) drops 22% to `832,945` when all four callers fail without selling. A replacement launched with `30` units overtakes on its sixth fetch:
+**Replacement overtaking a broken route.** Broken route `b1` (lister `300` units + 4 callers, rank `1,117,598`) drops 22% to `868,191` when all four callers fail without selling. A replacement launched with `30` units overtakes on its sixth fetch:
 
 | Replacement fetches | 0 | 4 | 5 | 6 | 7 | 8 | 16 |
 |---|---|---|---|---|---|---|---|
 | Replacement / broken rank | 0% | 84% | 95% | 105% | 116% | 126% | 206% |
 
-Leaving fetched coins unstaked cut `b1` by 8% and stalled the replacement at `206,710` (1 fetch) and `219,345` (4 fetches).
+Leaving fetched coins unstaked cut `b1` by 8% and stalled the replacement at `215,480` (1 fetch) and `228,651` (4 fetches).
 
 **Pay-then-buy progression** (route share `65` per fetch, one fetch per day):
 
 | Fetches so far | 1 | 4 | 16 | 48 |
 |---|---|---|---|---|
-| Supply staked (`σ`) | 3% | 9% | 25% | 45% |
-| Next fetch paid to stakers (USDC units) | 2 | 5 | 16 | 29 |
-| Coin units bought for next caller | 20,393 | 17,349 | 9,757 | 4,043 |
+| Supply staked (`σ`) | 2% | 8% | 23% | 42% |
+| Next fetch paid to stakers (USDC units) | 1 | 5 | 15 | 27 |
+| Coin units bought for next caller | 19,072 | 15,959 | 9,127 | 3,854 |
 
 100 paid lines (`6,500` into a `100,000` pool) lifted UNB 13%; starting UNB at 2.25 bought 30% fewer coins and left rank at 42%.
 
@@ -188,15 +188,15 @@ Leaving fetched coins unstaked cut `b1` by 8% and stalled the replacement at `20
 
 | Challenger capital | Copying | Backing original | Lister (copied) | Lister (backed) |
 |---|---|---|---|---|
-| none | | | 2,447 | 2,447 |
-| 30 | 386 | 664 | 1,779 | 2,455 |
-| 300 | 1,336 | 2,213 | 1,528 | 2,490 |
-| 1,000 | 3,537 | 4,539 | 1,083 | 2,591 |
-| 10,000 | 7,998 | 4,422 | 315 | 6,619 |
+| none | | | 2,497 | 2,497 |
+| 30 | 364 | 692 | 1,792 | 2,509 |
+| 300 | 1,322 | 2,284 | 1,538 | 2,550 |
+| 1,000 | 3,589 | 4,613 | 1,053 | 2,667 |
+| 10,000 | 8,323 | 7,942 | 260 | 5,679 |
 
-At `3,000` capital (10× lister) over 48 days, copying yielded `18,087` vs `15,914` for backing.
+At `3,000` capital (10× lister) over 48 days, backing yielded `20,382` vs `18,183` for copying.
 
-**Other checks.** 100 wash lines (`10,000` USDC) ranked 8% below buying `6,500` UNB openly (`5,965` vs `6,369` coin worth); a washer with 11% staked recovered `755` USDC + `5,308` coins, losing `3,937`. Staking `3,000` on a rival outranked 6:1, earned 0 on break, and sold back for `2,986`. An unstaked `3,000` buy lifted rank +88% for one day and cost `61` in fees. Front-running a `3,000` bounty netted `2,337` uncapped vs `0` filled and `-14` loss under a 2× limit.
+**Other checks.** 100 wash lines (`10,000` USDC) ranked 8% below buying `6,500` UNB openly (`5,965` vs `6,369` coin worth); a washer with 10% staked recovered `695` USDC + `5,360` coins, losing `3,945`. Staking `3,000` on a rival outranked 6:1, earned 0 on break, and sold back for `2,986`. An unstaked `3,000` buy lifted rank +88% for one day and cost `61` in fees. Front-running a `3,000` bounty netted `2,337` uncapped vs `0` filled and `-14` loss under a 2× limit.
 
 ## Appendix C. Machine-checked proofs
 
@@ -219,9 +219,9 @@ Subjective caller ratings were dropped after 22 simulated reward schemes failed 
 
 - **§1–§2:** `assume.browse-cost`, `assume.relearn`, `assume.hash-named`, `assume.pay-once`, `assume.cheap-identity`, `decide.route-coins`, `decide.peers-mixed`, `R1.1`, `R1.14`, `arc.erc8004`, `R2.1`, `R2.4`, `R2.14`, `R2.18`.
 - **§3–§4:** `R2.8`–`R2.21`, `credential.never`, `decide.no-credential-leak`, `bond.none`, `R3.10`, `R3.12`, `R3.17`–`R3.21`, `R3.30`, `R3.33`, `decide.delist-not-a-power`, `R4.1`–`R4.8`, `R4.13`–`R4.15`, `R4.20`–`R4.25`, `R4.32`, `R10.4`, `R10.5`, `execute.none`, `skills.none`, `decide.one-part-to-stake`.
-- **§5–§6:** `coin.per-entry`, `build.oz-erc20`, `build.clank`, `coin.launch`, `coin.curve`, `coin.snipe-tax`, `coin.no-expiry`, `coin.graduate`, `arc.v4-poolmanager`, `coin.split`, `coin.holders-share`, `coin.fetch-pays`, `coin.fetch-buys`, `coin.fetch-stakes`, `coin.stake`, `coin.check`, `coin.claims`, `assume.self-pay-never-counts`, `decide.early-cheaper`, `decide.coins-never-expire`, `decide.split-by-stake`, `decide.coins-keep-91`.
+- **§5–§6:** `coin.per-entry`, `build.oz-erc20`, `build.clank`, `coin.launch`, `coin.curve`, `coin.snipe-tax`, `coin.no-expiry`, `decide.no-graduation`, `coin.split`, `coin.holders-share`, `coin.fetch-pays`, `coin.fetch-buys`, `coin.fetch-stakes`, `coin.stake`, `coin.check`, `coin.claims`, `assume.self-pay-never-counts`, `decide.early-cheaper`, `decide.coins-never-expire`, `decide.split-by-stake`, `decide.coins-keep-91`.
 - **§7–§10:** `rank.score`, `rank.counted-stake`, `rank.collateral`, `rank.twap-cap`, `rank.last-out`, `rank.exit-delay`, `rank.pick`, `R3.4`, `decide.rank-cap-no-clock`, `decide.users-stake-no-weight`, `route.replace`, `decide.no-repairs`, `decide.rank-collateral`, `decide.fetch-buys`, `R3.19`, `R7.1`–`R7.26`, `R7.34`, `decide.no-server-bond`, `decide.seeding-natural`, `coin.bounty-launch`, `coin.bounty-limit`, `coin.bounty-confirm`, `coin.bounty-by-use`, `coin.bounty-no-slicing`, `R8.12`, `decide.miss-pledges`, `decide.bounty-cap-five`.
-- **§11–§14:** `R9.1`–`R9.30`, `R10.1`–`R10.15`, `R11.1`–`R11.14`, `deploy.new`, `fraud.none`, `decide.capital-copy-accepted`, `attack.capital-copy`, `attack.coin-bought-rank`, `attack.stayer`, `attack.insider-exit`, `attack.near-copy-coin`, `attack.bounty-front-run`, `quint.coins-rc`, `open.steefpls-review`, `open.coins-evidence`, `open.latest-call-rule`, `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.graduation`, `open.coin-unb-capture`, `open.coin-wash-calls`, `open.signed-in-route`, `open.fail-keep-body`, `open.counsel`, `open.pilot-coins`.
+- **§11–§14:** `R9.1`–`R9.30`, `R10.1`–`R10.15`, `R11.1`–`R11.14`, `deploy.new`, `fraud.none`, `decide.capital-copy-accepted`, `attack.capital-copy`, `attack.coin-bought-rank`, `attack.stayer`, `attack.insider-exit`, `attack.near-copy-coin`, `attack.bounty-front-run`, `quint.coins-rc`, `open.steefpls-review`, `open.coins-evidence`, `open.latest-call-rule`, `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.coin-unb-capture`, `open.coin-wash-calls`, `open.signed-in-route`, `open.fail-keep-body`, `open.counsel`, `open.pilot-coins`.
 
 ## References
 
