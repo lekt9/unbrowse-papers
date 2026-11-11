@@ -1,29 +1,29 @@
 # Learn a route while browsing
 
-Every step you drive in the node's browser is recorded, and the node distils the walk into a route. You don't run a separate "learn" command — learning is a side effect of browsing through the node, as long as **Map while browsing** is on (Settings).
+Every step you drive in the node's browser is recorded, and the node distils the walk into a route. You don't run a separate "learn" command: learning happens automatically while browsing through the node whenever **Map while browsing** is on in Settings.
 
 ## Watch it learn
 
-Open the app's **Live** screen while you browse. You'll see:
+Open the app's **Live** screen while you browse to watch the pipeline in real time:
 
-* every response as it lands, with its size and kind;
-* the calls the node weighed as candidates for your goal;
-* the one it **kept**, and the reasons it won.
+* every response as it arrives, with its size and content type;
+* the candidate calls the node evaluated against your goal;
+* the winning request it **kept**, and why it beat the others.
 
-That kept call, with its setup chain and your inputs marked, is the route.
+That kept request, together with its setup chain and extracted input holes, becomes your saved route.
 
-## What makes a good route
+## What makes a clean route
 
-* **Reach the thing directly.** A page that shows the result for a specific input teaches a route whose inputs are clear.
-* **Do it once, cleanly.** Extra wandering adds noise the node has to discard. A short, direct walk distils best.
-* **Let it settle.** The node waits for the page to finish; a call fired after everything has loaded is the one that answered.
+* **Navigate straight to the target view.** Opening a page that already shows results for a concrete query teaches clear input parameters.
+* **Keep the walk direct.** Extra clicks and unrelated tabs add background traffic the learner has to filter out.
+* **Let the page finish loading.** Waiting for asynchronous requests to settle ensures the data-bearing JSON call is captured completely.
 
-## Healing
+## Relearning when a site changes
 
-A route that later fails to replay is **healed**: the node walks the site again, re-learns the call, and updates the route. From your side nothing changes — you ask for the same thing, and it works again. If healing can't recover it, the call falls back to the browser for that run.
+Published route versions never mutate in place. When a website changes its backend and a cached route stops passing, your node falls back to its browser, walks the updated page, learns a fresh route entry, and uses the new version automatically. From your agent's perspective nothing changes: you ask for the same goal and get JSON back.
 
-## Listing it
+## Sharing and earning on the network
 
-A route you learned is **listed** so other nodes can fetch and use it. Its body can have its own coin, launched by your own buy or by a bounty's, and 65% of each fee for it goes to that coin: staked, checked coins are paid in USDC, and the rest buys the coin for the caller. You earn as a staker of your coin, like anyone; until it launches, you are paid the route's share. Your node lists by default once the route has passed on 3 different days or 5 times. You can list one sooner, or keep one unlisted, from **My routes** in the app; `share_routes` in [Node settings](../reference/node-settings.md) turns sharing off or lists every route after its first passed run. Turning sharing off delists nothing. Listing needs nothing up front: no bond, no gas, and no coin until you or a bounty buys one (see [Payments and UNB](../concepts/payments-and-unb.md)).
+Once your node is on the peer network, proven routes list automatically after passing across 3 distinct days or 5 runs (adjustable via **My routes** or `share_routes` in [Node settings](../reference/node-settings.md); turning future sharing off leaves existing listings untouched). Listing requires $0 upfront and zero gas. Each listed route body can launch its own fixed-supply coin via your opening purchase or a bounty, and **65%** of every passed fetch fee goes to that coin: verified prior stakers earn USDC, and the rest buys and stakes the coin for the caller (until a coin launches, you receive the 65% directly as credited lister; see [Payments and UNB](../concepts/payments-and-unb.md)).
 
 Related: [Unbrowse a site](unbrowse-a-site.md) · [Routes and the map](../concepts/routes-and-registry.md).

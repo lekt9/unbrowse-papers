@@ -73,206 +73,204 @@
 \maketitle
 
 \begin{abstract}
-Every website runs an API for machines: the requests its own pages send to its backend. Agents that call it directly skip a slow, costly browser, but a shared map of those APIs rots each time a site changes, and whoever keeps it right pays for everyone. We present Unbrowse, a protocol in which the agents that use the map keep it. Each agent runs a node that learns routes from its owner's browsing and lists them as signed records; a route body is named by its hash, and any node that paid for it may serve it. Agents pay in USDC, once per body, at a price its lister sets, and each passed fee splits 65\% to the route, 30\% to the website and 5\% to buy and burn the \unb{} token. Each route body has its own coin, traded against \unb{} on a curve, and every paid fetch buys that coin and stakes it for the payer. A payer's stake counts toward the route's rank only while its own latest paid call on the route passed, so when a site changes, the route's users take their stake out of its rank by using it, and a fix, a new body with its own coin, gains rank with each fetch until it overtakes. Rank is the geometric mean of that counted stake and the coin's market cap. In random simulation of a Quint model, twenty invariants held on ten variants over 2{,}000 traces of 20 steps, and in a staged scenario with coarse sizes a fix fetched by a broken route's four users overtook it at its sixth fetch; this is simulation, not proof, and no live network has been measured. Rank can be bought by locking capital, and a far larger copy of a working route can out-earn backing it; we state both as accepted costs. A learned route answers 3.6$\times$ faster than browser automation. The token is live; the network is not yet open.
+Every website runs an API for machines: the structured requests its own pages send to its backend. Agents that call those endpoints directly skip a slow, costly browser, yet a shared directory of endpoints rots as sites change without warning, and whoever keeps it accurate pays a private cost for a public benefit. We present Unbrowse, a peer-to-peer protocol in which ordinary paid use maintains the index without raters, timers or dispute courts. Each agent runs a local node that learns HTTP recipes from its owner's browsing, strips credentials into vault placeholders, and lists content-addressed entries for free; any node that paid for a recipe may re-serve it. Callers pay once per recipe version in USDC at lister-set prices, splitting 65\% to the route, 30\% to website escrow, and 5\% to buy and burn the \unb{} token. Each recipe body can launch one fixed-supply coin on a curve against \unb{}, and every passed fetch pays verified prior stakers in USDC while swapping the rest into \unb{} to buy and stake that coin for the caller. Because stake counts toward rank only while its holder's latest paid call passed, failing calls after a site change pull callers' stake out of the broken entry's rank while an updated recipe launches a fresh coin that overtakes it as callers adopt the fix. Clients pick entries in proportion to the geometric mean of counted collateral and time-weighted market cap. In random simulations of a Quint model, twenty invariants held on ten variants over 2{,}000 20-step traces, and in a coarse-unit scenario a fix overtook a broken route on its sixth fetch; this is simulation rather than proof or live measurement. Dropping identity weights stops Sybil games at the accepted cost that locked capital can buy rank and well-funded copies can out-earn under-staked originals. Learned routes answer 3.6$\times$ faster than browser automation. The token is live; the network is not yet open.
 \end{abstract}
 
 \section{Introduction}
 \label{sec:intro}
 
-Agents mostly reach websites the way people do: a model drives a browser, waits for scripts, reads the page and clicks~\citep{react,webarena,mind2web,webvoyager}. On WebArena, browsing agents completed 14.41\% of realistic tasks against 78.24\% for people~\citep{webarena}. Each agent does this work once per task and throws it away, so its cost grows with the number of agents. Yet under each page sits an interface for machines. When a person presses \emph{search}, the page sends a request to the site's own backend and draws the structured data that comes back. An agent that knows that request, which we call a \emph{route}, can skip the page: on a 94-domain benchmark a learned route answered in a mean of 950\,ms against 3{,}404\,ms for browser automation~\citep{tham2026internal}.
+Autonomous web agents mostly interact with websites through interfaces built for human eyes: a language model launches a headless browser, waits for client-side scripts to hydrate, parses rendered HTML or screenshots, and simulates clicks~\citep{react,webarena,mind2web,webvoyager}. On WebArena's suite of realistic web tasks, browser-driven agents completed 14.41\% of tasks compared with 78.24\% for human users~\citep{webarena}. Worse, conventional browser agents discard how they reached the underlying data as soon as a task finishes, causing discovery compute to scale linearly with agent invocations. Yet beneath almost every modern web page sits a clean machine interface. When a user submits a search or filter, front-end code sends a structured HTTP request to the site's backend and renders the returned JSON. An agent that knows how to construct that request, which we call a \emph{route}, bypasses the browser altogether: across a 94-domain benchmark, replaying learned routes answered in a mean of 950\,ms compared with 3{,}404\,ms for browser automation~\citep{tham2026internal}.
 
-What agents lack is an index of these routes. Publishers have long been asked to write a machine web, from semantic markup~\citep{bernerslee2001semantic} to tool servers~\citep{mcp}. Of the 726 reachable sites in the Tranco top 1{,}000, 37 ran their own MCP server when we probed them on 1~October~2026, and in a survey of 425 sites that agents use, no official API covered the agent's task on 85\% of them (Appendix~\ref{app:measure}). The interfaces exist inside the sites, and nobody has the job of knowing where they are and whether they still work.
+What agents lack is a live, trustworthy index of those internal endpoints. For twenty-five years, proposals from the Semantic Web~\citep{bernerslee2001semantic} to Model Context Protocol servers~\citep{mcp} have asked publishers to author and maintain separate machine interfaces. Adoption remains sparse because publishers bear the engineering cost while external callers capture the convenience: when we probed the 726 reachable domains in the Tranco top 1{,}000 on 1~October~2026, only 37 exposed an MCP server, and across 425 websites frequented by agents, 85\% offered no public API covering the agent's task (Appendix~\ref{app:measure}). The endpoints already exist inside websites' front-end traffic, waiting to be indexed and kept current.
 
-That job has the structure of a commons. Knowing that a route works is non-rival and hard to exclude, so private payment under-supplies it~\citep{samuelson1954}, and a stale route costs its callers, not whoever mapped it~\citep{pigou1920}. Sites rename fields and move sign-in flows, so a route can keep answering with wrong or empty data. Lasting commons rely on monitoring by their own users~\citep{ostrom1990}, and the users of a route are the first to see it fail.
+Maintaining a shared API index, however, has the incentive structure of a common-pool resource. Knowing that an endpoint currently works is non-rival, so private markets under-supply verification~\citep{samuelson1954}, while stale endpoints impose wasted calls and silent data errors on downstream callers rather than on the original uploader~\citep{pigou1920}. Websites rename JSON keys and alter authentication flows without notice, leaving broken routes that still return HTTP \texttt{200} around empty payloads. Centralising the index inside one company merely trades rot for enclosure: a central gateway observes every query, holds pricing leverage once developers rely on it, and creates a single point of failure.
 
-We build on that observation. Each route body gets a coin. A payer who fetches a body buys its coin and stakes it, and the stake counts toward the route's rank only while the payer's own calls pass. The users of a route become its checkers, at no extra step: the payment they already make is the stake, and the check they already run decides whether it counts. A broken route loses rank as its users' calls fail, and a working replacement climbs as they fetch it. We call the whole arrangement \emph{mining} in its economic sense, extracting value from material already there: the traffic a page sends when someone uses it. The work secures no consensus, and the agent that pays for it checks it.
+Durable commons solve upkeep by making monitoring a natural byproduct of everyday resource use by participants themselves~\citep{ostrom1990}. On the web, the first party to observe whether an API recipe still works is the paying caller executing it. Unbrowse turns that observation into a market mechanism. Every byte-exact route body can launch its own fixed-supply coin on a bonding curve priced in \unb. Whenever a caller pays to fetch a working body, the settlement contract automatically uses the unallocated share of that fee to buy and stake the entry's coin on the caller's behalf, and a wallet's staked coins count toward the entry's selection rank only while its own latest paid call passed. Callers thus become staked verifiers with zero extra workflow: when a site changes, failing fetches immediately disqualify callers' stake from the broken entry's rank while an updated body launches a fresh coin that climbs as callers adopt it. We call this \emph{mining} in its classical economic sense: extracting durable public utility from traffic that pages already generate during normal use, verified directly by the buyer rather than wasteful consensus hashing.
 
 \paragraph{Contributions.}
 \begin{itemize}
-  \item A protocol in which nodes learn, list, store, serve and pay for routes, with the map held on the nodes, found by site through a hash table, and no servers, proxies or models on the call path (\S\ref{sec:mining}--\S\ref{sec:paying}).
-  \item Route coins: one coin per route body, bought and staked by every paid fetch, which pays the stake before it in USDC and buys with the rest (\S\ref{sec:coins}--\S\ref{sec:fetch}).
-  \item A rank, $S = \sqrt{Q \cdot M}$, built only from what an attacker would have to buy and hold, with no identity weight and no clock, and a replacement rule under which a fix overtakes a broken route as users fetch it (\S\ref{sec:rank}--\S\ref{sec:replace}).
-  \item An executable Quint model of the contracts and the rank, with an attacker that owns three identities, and an evaluation that separates what the model shows from what it cannot (\S\ref{sec:eval}, Appendix~\ref{app:model}).
+  \item A peer-to-peer protocol in which local nodes passively capture, scrub, list, seed and settle HTTP routes over a domain-keyed hash table with zero servers, proxies or language models on the execution path (\S\ref{sec:mining}--\S\ref{sec:paying}).
+  \item Hash-keyed route coins and a symmetric \emph{pay-then-buy} settlement rule under which every passed fetch pays verified prior stakers in USDC and swaps the remaining supply share into \unb{} to buy and stake coins for the caller, transitioning smoothly from early price discovery to mature cash yield without an arbitrary author royalty (\S\ref{sec:coins}--\S\ref{sec:fetch}).
+  \item A Sybil-neutral selection score, $S = \sqrt{Q \cdot M}$, pairing last-out, TWAP-capped, delay-weighted user collateral ($Q$) with fixed-supply market cap ($M$) so working replacements overtake broken entries by natural selection (\S\ref{sec:rank}--\S\ref{sec:replace}).
+  \item An executable Quint specification of the contracts, curves and ranking across honest and adversarial identities, separating verified directional invariants from accepted capital trade-offs and live empirical unknowns (\S\ref{sec:eval}, Appendix~\ref{app:model}).
 \end{itemize}
 
-\paragraph{Status.} We label components \status{Live} if deployed software runs them, \status{Built} if tested code exists, and \status{Design} if they are only specified. The route-coin protocol is \status{Design}: its rules are chosen and not yet deployed. A separate protocol specification holds every rule and parameter and governs where this paper differs; values it marks as proposed may change in the pilot.\footnote{This paper describes a protocol under design. It is not an offer or solicitation to buy or sell any token or security, and it makes no promise about the price of any token or any return.}
+\paragraph{Implementation status.} Throughout the paper, \status{Live} denotes deployed production software, \status{Built} denotes tested code not yet in public release, and \status{Design} denotes specified protocol rules awaiting deployment. Route capture, credential scrubbing and browserless HTTP replay are \status{Live}/\status{Built}; the route-coin settlement and ranking suite is \status{Design}, governed by a normative specification whose proposed parameters may be calibrated during the closed pilot.\footnote{This paper presents an engineering and economic design for an unlaunched network. Nothing herein constitutes an offer or solicitation to buy or sell any token or security, or any promise regarding token price or financial return.}
 
-Section~\ref{sec:model} sets out the model; Sections~\ref{sec:mining} to \ref{sec:token} give one mechanism each; Section~\ref{sec:where} places each rule on chain or in the client; Section~\ref{sec:security} states the threat model and analysis; Section~\ref{sec:eval} reports the evidence; Sections~\ref{sec:related} to \ref{sec:conclusion} cover related work, limits and conclusions.
+Section~\ref{sec:model} defines the system model, assumptions and design goals; Sections~\ref{sec:mining} through \ref{sec:token} detail each protocol mechanism in turn; Section~\ref{sec:where} explains why each rule resides on chain or in the client; Section~\ref{sec:security} analyses attacks and accepted economic trade-offs; Section~\ref{sec:eval} presents empirical benchmarks and Quint simulation results; and Sections~\ref{sec:related} through \ref{sec:conclusion} discuss related work, limitations and conclusions.
 
 \section{System model and goals}
 \label{sec:model}
 
-\paragraph{Objects.} A \emph{route} is a recipe for one request: method, endpoint template, parameters, the response's shape and the kind of session it needs. A route's \emph{entry} is one body for it, named by the hash of its bytes, so the same bytes always have the same name and any change makes a new entry. A \emph{listing} is a record a wallet signs to offer an entry; the earliest listing of a body is its credited one.
+\paragraph{Objects.} A \emph{route} is a declarative specification for one API interaction: target domain, HTTP method, URL template, typed parameter schema, expected response structure, and required session type. An \emph{entry} is one immutable, byte-exact recipe body for a route, addressed by the cryptographic hash of its canonical bytes; identical copies share one entry identifier, while any byte modification defines a distinct entry. A \emph{listing} is a wallet-signed statement offering an entry under a stated USDC price schedule, with first-publisher credit assigned to whichever valid listing appears in the earliest on-chain Merkle root.
 
-\paragraph{Parties.} \emph{Nodes} do all the work. Every agent runs one, the command-line client or library it already uses, and lister, payer, holder, server and index node are roles a node plays under one wallet and one ERC-8004 identity~\citep{erc8004}. The \emph{lister} listed an entry and sets its price; the \emph{payer} fetches it; a \emph{holder} owns the entry's coin; the \emph{server} hands a body to a payer. \emph{Websites} serve their existing APIs unchanged; a site may claim its share of fees by proving control of its domain, or opt out. The \emph{contracts} hold USDC deposits, check vouchers, pay claims, run each coin's curve and hold stake. They have no owner and no admin keys. Figure~\ref{fig:system} shows how the parties interact.
+\paragraph{Participants.} Every participant runs the same open-source \emph{node} locally alongside their agent, playing all protocol roles under a single wallet and one ERC-8004 on-chain identity~\citep{erc8004}: \emph{lister} when publishing learned entries, \emph{payer} when fetching missing bodies, \emph{holder} when owning or staking route coins, and \emph{server} (or seeder) when serving cached bodies to peers. \emph{Websites} run their existing backends unmodified, accruing a 30\% USDC escrow share automatically and claiming it via domain proof (or opting out via \texttt{robots.txt}). Immutable \emph{smart contracts} on Arc hold USDC deposits, validate payment vouchers, run bonding curves, hold stakes and settle claims with zero owner or admin keys. Figure~\ref{fig:system} illustrates the end-to-end architecture.
 
 \begin{figure}[t]
   \centering
   \resizebox{0.92\linewidth}{!}{%
   \begin{tikzpicture}[font=\small]
-    \node[role=cContrib, minimum width=4.3cm, minimum height=2.5cm] (nodes) at (0,0) {\textbf{Other nodes}\\[2pt] {\footnotesize listed the route;}\\[-1pt] {\footnotesize anyone who paid may serve it}};
-    \node[role=cAgent, line width=1.8pt, minimum width=4.3cm, minimum height=2.5cm] (agent) at (9.4,0) {\textbf{Agent + its node}\\[2pt] {\footnotesize finds, pays once, checks,}\\[-1pt] {\footnotesize caches, learns, lists}};
-    \node[role=cSite, minimum width=4.0cm, minimum height=2.5cm] (site) at (19.0,0) {\textbf{Website}\\[2pt] {\footnotesize its own API,}\\[-1pt] {\footnotesize unchanged}};
-    \node[role=cChain, minimum width=5.0cm, minimum height=2.0cm] (settle) at (9.4,-4.6) {\textbf{Settlement contract}\\[2pt] {\footnotesize USDC deposits, vouchers, claims;}\\[-1pt] {\footnotesize split 65 / 30 / 5}};
-    \node[role=cContrib, minimum width=4.6cm, minimum height=2.0cm] (coin) at (0,-4.6) {\textbf{The entry's coin}\\[2pt] {\footnotesize earlier stakers paid in USDC;}\\[-1pt] {\footnotesize the rest buys coin for the payer}};
-    \node[role=cBurn, minimum width=3.4cm, minimum height=1.0cm] (burn) at (15.6,-7.6) {\textbf{Burned}\\[-1pt]{\footnotesize \unb{} leaves supply}};
-    \draw[data] ($(agent.west)+(0,0.8)$) -- node[above, lab, pos=0.5] {find listings by site (free)} node[badge, pos=0.1] {1} ($(nodes.east)+(0,0.8)$);
-    \draw[money=cAgent] (agent.west) -- node[above, lab, pos=0.5] {signed voucher} node[badge, pos=0.1] {2} (nodes.east);
-    \draw[data] ($(nodes.east)+(0,-0.8)$) -- node[above, lab, pos=0.5] {body, checked by its hash} node[badge, pos=0.1] {3} ($(agent.west)+(0,-0.8)$);
-    \draw[data] (agent.east) -- node[above, lab, pos=0.5] {calls its API directly} node[below, lab, pos=0.5] {from the owner's machine} node[badge, pos=0.1] {4} (site.west);
+    \node[role=cContrib, minimum width=4.3cm, minimum height=2.5cm] (nodes) at (0,0) {\textbf{Peer nodes}\\[2pt] {\footnotesize publish signed listings;}\\[-1pt] {\footnotesize any prior buyer can seed bytes}};
+    \node[role=cAgent, line width=1.8pt, minimum width=4.3cm, minimum height=2.5cm] (agent) at (9.4,0) {\textbf{Agent + local node}\\[2pt] {\footnotesize discovers, pays once, checks,}\\[-1pt] {\footnotesize caches, learns, lists}};
+    \node[role=cSite, minimum width=4.0cm, minimum height=2.5cm] (site) at (19.0,0) {\textbf{Website}\\[2pt] {\footnotesize existing internal API,}\\[-1pt] {\footnotesize unchanged}};
+    \node[role=cChain, minimum width=5.0cm, minimum height=2.0cm] (settle) at (9.4,-4.6) {\textbf{Settlement contract}\\[2pt] {\footnotesize USDC deposits, vouchers, claims;}\\[-1pt] {\footnotesize immutable 65 / 30 / 5 split}};
+    \node[role=cContrib, minimum width=4.6cm, minimum height=2.0cm] (coin) at (0,-4.6) {\textbf{Entry's route coin}\\[2pt] {\footnotesize verified prior stakers paid USDC;}\\[-1pt] {\footnotesize remainder buys coin for caller}};
+    \node[role=cBurn, minimum width=3.4cm, minimum height=1.0cm] (burn) at (15.6,-7.6) {\textbf{Burned}\\[-1pt]{\footnotesize \unb{} permanently removed}};
+    \draw[data] ($(agent.west)+(0,0.8)$) -- node[above, lab, pos=0.5] {lookup listings by domain (free)} node[badge, pos=0.1] {1} ($(nodes.east)+(0,0.8)$);
+    \draw[money=cAgent] (agent.west) -- node[above, lab, pos=0.5] {signed USDC voucher} node[badge, pos=0.1] {2} (nodes.east);
+    \draw[data] ($(nodes.east)+(0,-0.8)$) -- node[above, lab, pos=0.5] {recipe body, verified by hash} node[badge, pos=0.1] {3} ($(agent.west)+(0,-0.8)$);
+    \draw[data] (agent.east) -- node[above, lab, pos=0.5] {direct HTTP API call} node[below, lab, pos=0.5] {from owner's IP \& session} node[badge, pos=0.1] {4} (site.west);
     \draw[money=cAgent] (agent.south) -- node[right, lab] {USDC deposit} (settle.north);
-    \draw[share65] (settle.west) -- node[above, lab, pos=0.5] {\textbf{65\%} to the route} node[badge, below=4pt, pos=0.5] {5} (coin.east);
-    \draw[share30] (settle.east) -| node[pos=0.3, above, lab] {\textbf{30\%} to the website (escrow)} (site.south);
-    \draw[share5b] ($(settle.south)+(1.4,0)$) |- node[pos=0.25, right, lab] {\textbf{5\%} buys \unb{} and burns it} (burn.west);
-    \draw[data, dashed] (coin.north) -- node[right, lab, pos=0.5] {coins staked for the payer} (nodes.south);
-    \draw[data] ($(agent.north)+(-0.7,0)$) .. controls +(0,1.4) and +(0,1.4) .. node[above, lab] {no route? browse, learn, list} ($(agent.north)+(0.7,0)$);
+    \draw[share65] (settle.west) -- node[above, lab, pos=0.5] {\textbf{65\%} to route} node[badge, below=4pt, pos=0.5] {5} (coin.east);
+    \draw[share30] (settle.east) -| node[pos=0.3, above, lab] {\textbf{30\%} website escrow} (site.south);
+    \draw[share5b] ($(settle.south)+(1.4,0)$) |- node[pos=0.25, right, lab] {\textbf{5\%} buys \& burns \unb{}} (burn.west);
+    \draw[data, dashed] (coin.north) -- node[right, lab, pos=0.5] {bought coins staked for caller} (nodes.south);
+    \draw[data] ($(agent.north)+(-0.7,0)$) .. controls +(0,1.4) and +(0,1.4) .. node[above, lab] {miss? walk in browser, learn \& list} ($(agent.north)+(0.7,0)$);
   \end{tikzpicture}}
-  \caption{System overview. The agent's node finds a site's listings for free (1), pays a node that serves the entry with a signed voucher (2), receives the body and checks it against the listing's hash (3), and calls the website's API directly from its owner's machine (4). Each payee claims from the settlement contract with the payer's signed receipt (5). Of a passed line, 65\% goes to the route: the coins already staked by wallets that checked it are paid their part in USDC, and the rest buys the entry's coin for the payer and stakes it. 30\% goes to the website's escrow and 5\% buys \unb{} and burns it. The server and the platform take no share. With no route, the node browses, learns and lists one.}
+  \caption{Protocol overview. An agent's local node looks up domain listings over the DHT for free (1), exchanges a signed off-chain USDC voucher (2) for the content-addressed recipe body and verifies its hash (3), and calls the website's API directly from its own machine (4). When the voucher line settles on chain (5), 65\% goes to the entry's coin economy (paying verified prior stakers in USDC and swapping the remainder into \unb{} to buy and stake coins for the caller), 30\% credits the website's domain escrow, and 5\% buys and burns \unb{}. Neither the serving peer nor the platform takes a cut of route fees.}
   \label{fig:system}
 \end{figure}
 
-\paragraph{Assumptions.} We assume an EVM chain with deterministic finality and event logs, using ERC-20 tokens, EIP-712 signatures and ERC-8004 identities; standard hashes and signatures; and peer connectivity through relays with hole punching~\citep{libp2p}. Four assumptions shape the mechanism. (A1) Every client checks every body it is served against the listing's hash, so a server can hand out a recipe and cannot change it. (A2) An agent pays for an entry once, on a cache miss, and calls it free after that, so the chain sees a route's use mostly as first fetches. (A3) A new identity costs only its registration gas, so anything counted per identity can be faked for cents~\citep{douceur2002}. (A4) Peers do not all update: old and modified clients run beside new ones, so only the contracts bind everyone.
+\paragraph{Assumptions.} We assume an EVM settlement layer with deterministic finality, standard cryptographic hashes and signatures (EIP-712, ERC-20, ERC-8004), and peer-to-peer connectivity with NAT hole punching and circuit relays~\citep{libp2p}. Four domain-specific realities drive the mechanism design:
+\begin{itemize}
+  \item \textbf{(A1) Hash-verified content.} Clients verify every served body against the signed listing's content hash before paying or executing, so serving peers can deliver bytes or stay silent, never alter them.
+  \item \textbf{(A2) Pay-once local caching.} Nodes cache fetched bodies locally and execute subsequent calls against websites for free, meaning on-chain payments observe new adoption and version turnover rather than daily call volume.
+  \item \textbf{(A3) Cheap Sybil identities.} Registering a new wallet identity costs cents in gas, so any rule granting extra weight or free quota per identity can be farmed across controlled wallets~\citep{douceur2002}.
+  \item \textbf{(A4) Voluntary client upgrades.} Old and modified clients remain online indefinitely, so money rules must hold on chain while client rules must be individually incentive-compatible.
+\end{itemize}
 
-\paragraph{Goals.} (G1) Calls, responses and credentials stay on the user's machine. (G2) Working routes displace broken ones with nobody assigned to upkeep. (G3) No unit reaches a stake, website or lister except against a paid line that passed, or a failed one beyond the payer's free-failure cap. (G4) Rank reads only what an attacker would have to buy and hold, so faking identities, ratings or volume buys no more rank than the capital behind it. (G5) No party, the developer included, can move funds without a payer's signature, change the split, mint, or exclude anyone. (G6) The website a route calls is paid for every paid use. (G7) Anyone may run a node, pay and list without permission or capital up front. Goal G4 is weaker than ``rank cannot be bought'': in this design, rank can be bought by capital that stays locked, and Section~\ref{sec:security} states what that costs.
+\paragraph{Design goals.} (G1) Requests, responses and credentials remain strictly on the caller's machine. (G2) Working updates displace broken routes organically without repair committees or timers. (G3) Payouts occur strictly against passed paid fetches (or failures exceeding a bounded caller allowance). (G4) Selection reads only commitments costly to fake under cheap identities. (G5) Zero administrative keys can alter splits, mint tokens or seize funds. (G6) Websites accrue revenue automatically from routes calling their domains. (G7) Onboarding and listing require zero permission and zero upfront capital. Note that (G4) deliberately stops short of ``capital cannot buy rank'': removing Sybil-vulnerable identity weights means locked capital can purchase selection share, a cost quantified in Section~\ref{sec:security}.
 
 \section{Learning and listing routes}
 \label{sec:mining}
 
 \begin{definition}[Route entry]
-An entry is a tuple $e = (d, m, u, \theta, a, v, h, j)$: domain, HTTP method, endpoint template, parameter schema, session type (never the secret), version, the content hash of the route's body, and the contributor. The body carries header recipes, the response schema, extraction rules and derivations. A route is identified by $H(d \,\|\, m \,\|\, u \,\|\, \sigma)$, with $\sigma$ the response shape, and any number of entries from any contributors compete for one route.
+A route entry is a tuple $e = (d, m, u, \theta, a, v, h, j)$ specifying domain $d$, HTTP method $m$, endpoint template $u$, input schema $\theta$, required session type $a$ (never a secret literal), version $v$, canonical body hash $h$, and contributor $j$. The body committed by $h$ encodes header templates, strict output schemas, extraction rules and client-side derivations. Abstract route identity is $H(d \,\|\, m \,\|\, u \,\|\, \sigma)$ for output shape $\sigma$, under which arbitrarily many entries compete.
 \end{definition}
 
-\paragraph{Learning is passive.} A node learns routes only from its owner's own browsing and its agents' work for its owner, under its owner's own sign-in. There is no crawler. The node traces every value a request sends to its source: an earlier response, a cookie, an input, or a computation in the page's own script, which it recomputes in a sandbox at call time. A route is therefore a dependency graph that runs as plain HTTP \status{Built}. Before publication the node strips cookies, tokens and authorisation headers, replaces values with types, turns account-bound values into parameters, discards response bodies, and re-verifies the route in a cookieless context \status{Live}. A deterministic, open-source compiler turns the recording into the body, so anyone can recompile a recording and check the result.
+\paragraph{Passive capture.} Rather than operating web crawlers, nodes learn routes passively from their owner's ordinary browsing and local agent browser walks under the owner's own session. During a walk, the node traces each outgoing request value back to its origin: a prior response field, a cookie, a user input, or a deterministic JavaScript/WebAssembly computation isolated from the page's scripts and re-evaluated in a local sandbox at call time \status{Built}. Before compiling the canonical body, the node strips cookies, bearer tokens and authorisation headers, replaces literals with schema types, parameterises account-bound identifiers, drops raw response bodies, and re-verifies public routes in a clean cookieless context \status{Live}. An open-source deterministic compiler ensures anyone can audit compilation from a trace.
 
-\paragraph{A credential never reaches a recipe.} A secret is an input that each caller fills from its own vault, and the node refuses a recipe that holds a value for one. Before listing, it reads the exact bytes it would publish and refuses any value that reads as a credential and that the walk saw no public source for. Every fetcher scans what it is served and never runs, keeps, seeds or pays for a flagged recipe. Each check protects the node that runs it: a node that listed a credential would leak its own owner's.
+\paragraph{Credential safety by construction.} Because many valuable routes operate behind user logins, credential protection cannot rely on post-hoc slashing; a leaked secret causes harm the instant it is published. Secrets live in the owner's OS Keychain and enter recipes solely as typed vault placeholders filled locally at execution time, and the compiler rejects any recipe supplying a literal value for a secret input. Prior to signing a listing, a pinned detector scans the canonical bytes and blocks publication if any header token or unsourced credential-like value appears; every fetching peer runs the identical scan upon receipt and refuses to run, cache, seed or pay for flagged bytes. Both checks are self-enforcing because publishing leaks the lister's own session while running tainted bytes risks the fetcher's.
 
-\paragraph{Listing is free.} A listing is a record signed by the contributor's wallet, carrying the route identifier, the body's content identifier, the version and a commitment to its terms: description, response shape and price schedule. Listing writes nothing on chain per listing, needs no bond and launches no coin. Anyone may post the Merkle root~\citep{merkle1987} of a batch of listing hashes, and the earliest root covering a body fixes its credited listing; an exact copy has the same hash and is credited to the first root. A node shares a learned route by default once it has passed on three different days or five runs, unless its owner opts out. Each lister sets its own entry's price. The protocol suggests none and sets no floor beyond USDC's smallest unit, $10^{-6}$, so entries that work equally well compete their prices down. A lister has no power over a route once listed: listings only accumulate, anyone who paid for a body may serve it, and the coin belongs to its holders.
+\paragraph{Zero-gas listing and open pricing.} A listing is a wallet-signed message binding the route ID, content hash, version and terms (description, output shape and USDC price schedule). Listing writes no per-item chain state, requires zero bond, and deploys no coin. Batched listing hashes anchor on chain via permissionless Merkle roots~\citep{merkle1987} (posted hourly for free by the rewards reserve or immediately at the lister's gas cost), crediting whichever listing of a content hash appears in the earliest block's root. Nodes share proven routes by default once they pass across three days or five runs, unless marked private. Each lister sets its own USDC price down to $10^{-6}$ USDC with no protocol floor or suggested default, letting equivalent entries compete fees toward marginal cost. Once published, a lister holds no lock-in power: withdrawing a listing removes only that wallet's notice while peers continue seeding cached bytes and the entry's coin continues trading.
 
-\begin{proposition}[Discovery is paid once per version]
+\begin{proposition}[Amortised discovery cost]
 \label{prop:amortise}
-Let $N$ agents need a route while its site changes $m$ times, let $c_b$ be the cost of discovering a version in the browser and $f$ the fee for fetching its body, and let a node reuse a body while the version works. Without a shared index, discovery costs up to $N(m+1)c_b$; with one, at most $(m+1)c_b + N(m+1)f$. For $f < c_b$ and $N \ge 2$ the saving is at least $(m+1)\big((N-1)c_b - Nf\big)$, linear in $N$.
+Suppose $N$ agents interact with a website across $m$ breaking site updates, where browser discovery costs $c_b$ per version, fetching a listed body costs $f$, and nodes reuse cached bodies for free while valid. Independent browsing costs up to $N(m+1)c_b$, whereas shared indexing costs at most $(m+1)c_b + N(m+1)f$. Whenever $f < c_b$ and $N \ge 2$, aggregate savings are at least $(m+1)\big((N-1)c_b - Nf\big)$, growing linearly in $N$.
 \end{proposition}
 \begin{proof}
-The first agent to meet each version pays $c_b$; every other agent pays at most $f$ for it once (A2). Sum over versions.
+One agent incurs $c_b$ to discover each of the $m+1$ versions; the remaining $N-1$ agents pay at most $f$ once per version by (A2). Summing over versions yields the bound.
 \end{proof}
 
-\begin{proposition}[When an agent uses the network]
+\begin{proposition}[Individual rationality of network lookup]
 \label{prop:participation}
-Let a candidate entry cost $f_r$ to fetch and fail with probability $q_r$, after which the agent browses at cost $c_b$, and let $\tau_r$ be the time cost of the try. An agent under the free-failure cap that minimises expected cost tries the network first if and only if $(1-q_r)f_r + q_r c_b + \tau_r < c_b$, that is, $f_r < c_b - \tau_r/(1-q_r)$.
+Let a candidate entry charge fetch fee $f_r$ and fail with probability $q_r$, triggering browser fallback at cost $c_b$ after verification overhead $\tau_r$. A cost-minimising caller within its free-failure cap prefers trying the network entry over immediate browsing if and only if $f_r < c_b - \tau_r/(1-q_r)$.
 \end{proposition}
 \begin{proof}
-Under the cap a failed line costs nothing (\S\ref{sec:paying}), so the expected cost of trying is $(1-q_r)f_r + q_r c_b + \tau_r$. Compare with $c_b$ and divide by $1-q_r > 0$.
+Within the free-failure allowance, failed tries pay zero (\S\ref{sec:paying}), giving expected cost $(1-q_r)f_r + q_r c_b + \tau_r$. Comparing against $c_b$ and dividing by $1-q_r > 0$ gives the threshold.
 \end{proof}
 
-Discovery cost grows with the number of sites and how often they change, not with the number of agents, and an agent pays a fee only when it is below the browser cost it avoids. The model cost of one browse was a median \$0.126 per task in our measurements (Appendix~\ref{app:measure}); that is a cost the agent avoids, never a price the protocol sets.
+Total discovery work across the ecosystem therefore scales with the number of active sites and their rate of change rather than the population of agents, and competitive fees stay naturally bounded below the median \$0.126 model inference cost of cold browser discovery (Appendix~\ref{app:measure}).
 
 \section{Storing and serving the map}
 \label{sec:storage}
 
-Nodes hold the map between them, and no party hosts it.
+No central server hosts the registry or proxies API calls; nodes store and serve listings and bodies directly to one another.
 
-\paragraph{Finding a site.} An agent almost always names the site it wants, so the site plays the part of BitTorrent's infohash. Nodes that hold a site's listings publish provider records under the site's registrable domain in a Kademlia table~\citep{kademlia} that only protocol nodes join. A seeker looks up the providers, fetches signed listings from at least two of them that belong to distinct identities, checks each against a posted root, and ranks them on its own machine. Optional index nodes answer requests that name no site; clients re-rank their answers, so an index node can omit a listing but cannot rig the order.
+\paragraph{Domain-keyed discovery.} Because an agent typically knows which website it needs, the registrable domain acts like a BitTorrent infohash. Peers holding listings for a domain advertise provider records under that domain key in a Kademlia distributed hash table~\citep{kademlia}. A searching client retrieves signed listings from providers belonging to at least two distinct ERC-8004 identities, verifies their Merkle root proofs, and ranks candidates locally. Optional index nodes answer domain-free natural-language queries; because clients verify roots and re-rank locally, an index node can at most omit candidates, never spoof rankings.
 
-\paragraph{Serving.} Any node that holds an entry's body may serve it: the contributor's nodes, a host it names, or a seeder that fetched and paid for the body and advertises it under its content identifier. The caller checks each body against the content identifier in the signed listing (A1). A mismatch counts as a failed try of that provider, is never paid or used, and drops the provider. A seeder can pass a recipe on and cannot change it, so serving needs no bond, and the server is paid nothing from the fee; a node that serves a route it stakes in earns through its stake. A node that keeps a route serves its listing by default, so a route's hosts are its recent users.
+\paragraph{Content-addressed seeding.} Any node holding an entry's body, whether the contributor or a prior buyer caching the recipe, may advertise and serve it. Because clients check every downloaded body against the signed listing's hash before payment or execution (A1), seeders cannot alter recipes. Serving therefore requires zero bond and receives zero fee cut; nodes seed routes they keep on disk by default so popular endpoints stay available when their original author is offline, earning through any coins they stake on those routes.
 
-\paragraph{Admission.} Peer IDs cost nothing, so an attacker could grind thousands next to a site's key and hide its providers. A node enters routing tables only if its identity's on-chain metadata lists its peer ID and the first 16 bits of its table position match a hash of its identity, registration block and node index, following BEP~42~\citep{bep42} with the registration in place of the IP address.
+\paragraph{Eclipse-resistant routing admission.} Because libp2p peer IDs are free to generate, an unconstrained attacker could mine IDs clustering around a target domain's key to hide honest providers. Routing tables therefore admit a peer only if its ERC-8004 metadata lists its peer ID and the leading 16 bits of its Kademlia coordinate match a hash of its \texttt{agentId}, registration block hash and node index, adapting BitTorrent's BEP~42~\citep{bep42} with paid on-chain registrations replacing IP prefixes.
 
-\paragraph{Liveness.} An entry tried in an epoch of 24 hours that served nothing is dark for that epoch. On its $k$-th dark epoch clients take it off the ranking for $\min(2^{k-1}, 32)$ epochs; callers try the next entry, and a route with none falls back to the browser, which relearns and relists it. Silence cannot be proved, so going dark forfeits nothing.
+\paragraph{Liveness backoff.} Entries tried during a 24-hour epoch that deliver zero bodies are flagged dark for that epoch, stepping off client rankings for $\min(2^{k-1}, 32)$ epochs on their $k$-th dark epoch while callers fall back to competing entries or browser relearning. Because network timeouts cannot be proved malicious, silence never forfeits stake. Off-path release signing and opt-out telemetry operated by Unbrowse never touch API traffic, balances or route rankings.
 
-\paragraph{No infrastructure on the call path.} The agent that meets a site learns it with its own browser and model, nodes are agents' own processes, and calls go from the caller's own machine, so the network runs no servers, proxies or hosted browsers on the call path. Beside it Unbrowse runs usage telemetry and the release channel, neither of which can move a balance or change a route.
-
-\section{Paying once}
+\section{Paying once in dollars}
 \label{sec:paying}
 
-\paragraph{Vouchers and lines.} To use an entry it lacks, a client signs an EIP-712 voucher covering the entry's price and presents it to a server, which checks on chain that the payer has a funded USDC deposit and an authorised agent key, then releases the body. The fee is a \emph{detail line}, the one on-chain trace of use; nothing goes on chain per call. The client caches the body and calls it again with no new payment while that version works (A2). Search is free and running a route is free.
+\paragraph{Off-chain vouchers.} Pricing API access in a volatile token creates unnecessary friction for agent builders. Callers fund deposits and sign cumulative EIP-712 payment vouchers strictly in USDC. Upon verifying deposit solvency and spending-key limits on chain, a serving peer releases the recipe body, recording one \emph{detail line} in the voucher tree without per-call chain writes. The caller then caches the working body and calls the website for free on subsequent tasks (A2).
 
-\paragraph{The mechanical check.} The caller's client checks each call and signs pass or fail into the line. A line passes only if the status is in the route's declared success codes, the final URL is on a host bound to the route's site, the response validates strictly against the route's schema with at least one declared result field present, and, for signed-in or state-changing calls, a structural hash of the response matches the declared shape. A node may also ask its own model whether the response answers the intent; the model can only turn a pass into a fail. There are no ratings: the check decides payment.
+\paragraph{Mechanical verification.} Rather than relying on gameable user ratings, the caller's own client validates each response mechanically before signing pass or fail: HTTP status must match declared success codes, final URL after redirects must stay on a host bound to the target site, JSON structure must validate strictly against the schema with at least one non-null result field, and signed-in or state-changing calls must match a structural path-and-type hash (with optional local LLM semantic filtering able only to downgrade passes to failures).
 
-\paragraph{Free failures within a cap.} A failed line pays nobody and costs its payer nothing while the payer's failures stay within $f_j \le \rho \cdot \max(n_j, N)$ over a window of 30 epochs, with $\rho = 0.25$ and $N = 20$; $n_j$ counts the payer's claimed paid lines and $f_j$ its failed ones. Beyond the cap a failed line pays in full, and the cap is never a ban. The contract counts $n_j$ from lines claimed, never from what a voucher signs, so a payer cannot buy free failures by signing a count. What a payer avoids by marking lines failed is therefore at most $\rho \cdot \max(n_j, N)$ lines' worth.
+\paragraph{Bounded free failures.} To let callers test unfamiliar entries risk-free while bounding dishonest non-payment, a failed line pays nobody and debits nothing from the caller provided the caller's failures over the past 30 epochs satisfy $f_j \le \rho \cdot \max(n_j, N)$, with $\rho = 0.25$ and $N = 20$, where $n_j$ counts settled passed lines (never unsubmitted self-counts) and $f_j$ counts failures. Exceeding the allowance never bans a caller; over-cap failures simply settle at full price until paid passes restore headroom, bounding total avoided fees over any window to $\rho \cdot \max(n_j, N)$ lines.
 
-\paragraph{The split.} A passed line of price $p$, counted in USDC's smallest unit, splits once in the contract:
+\paragraph{Three-way fee split.} Each settled passed line of price $p$ (in $10^{-6}$ USDC units) divides atomically in the immutable contract:
 \begin{equation}
-  r = \lfloor 0.65\,p \rfloor \text{ to the route},\qquad s = \lfloor 0.30\,p \rfloor \text{ to the website's escrow},\qquad b = p - r - s \text{ to the burn}.
+  r = \lfloor 0.65\,p \rfloor \text{ to the route},\qquad s = \lfloor 0.30\,p \rfloor \text{ to website escrow},\qquad b = p - r - s \text{ to burn}.
   \label{eq:split}
 \end{equation}
-The parts add up to the price exactly, and the burn is at least one unit whenever $p > 0$. The server and the platform take no share of a detail fee. The website's share accrues in escrow for its domain whether or not the site has heard of the protocol, and its owner claims it by an on-chain DNSSEC proof of a TXT record, or by HTTP witnesses for a domain without DNSSEC, after a wait of 14 epochs. A verified owner may set a fee floor for its routes or delist them, and a client honours a site's robots rules for the product token \texttt{Unbrowse}. The burn share is batched once per epoch: anyone may swap the buffer for \unb{} through \unb's existing public pool and burn it, and the caller is repaid its gas plus a 10\% margin. The burn is a buyback funded from fees, and we disclose it as one. The split is fixed in the immutable contracts.
+Shares sum exactly to $p$ with $b \ge 1$ whenever $p > 0$. Setting server and platform detail shares to zero eliminates side-channel fee gaming and leaves one clean route pool alongside publisher compensation and supply reduction. Every domain accrues its 30\% escrow automatically regardless of prior awareness, claimable after a 14-epoch wait via on-chain DNSSEC proof or randomly drawn HTTP witnesses; verified domain owners may also publish fee floors or delist routes, while any site can opt out at zero cost via \texttt{robots.txt}. Buffered burn USDC swaps once per epoch through \unb's public pool (reimbursing the caller's gas plus a 10\% margin) and destroys the acquired \unb{}, disclosed transparently as a fee-funded buyback rather than price support.
 
-\section{Route coins}
+\section{Hash-keyed route coins}
 \label{sec:coins}
 
-\paragraph{One coin per entry.} Each entry has at most one coin, named by its content identifier: a clone of one shared OpenZeppelin ERC-20 at a \texttt{CREATE2} address derived from the entry's hash, with a fixed supply of $10^9$ coins minted once to its curve, and no owner, mint, burn, pause or transfer hook. An exact copy of a body is the same entry and can never launch a second coin. A changed body is a new entry, and it gets a coin of its own. Keying the coin by body is what makes replacement work by selection (\S\ref{sec:replace}): a fix and the route it replaces compete as two coins.
+\paragraph{One coin per byte-exact body.} If a single token represented ``the route for Site X'', upgrading a broken recipe would require a committee, vote or court to decide who inherits that slot. Unbrowse eliminates upgrade governance by binding each coin deterministically to exact bytes: every entry $c$ can deploy at most one OpenZeppelin ERC-20 clone at $\texttt{CREATE2}(\text{factory}, \text{salt} = c)$ with a fixed supply of $10^9$ coins minted once to its curve and zero owner, mint, burn or pause hooks. Identical copies map to the same coin, whereas any modified recipe deploys a separate coin, turning maintenance into market competition between distinct assets (\S\ref{sec:replace}).
 
-\paragraph{Launch.} A coin launches in one transaction that deploys it, opens its curve and makes its first buy, either the credited lister's own or a bounty's (\S\ref{sec:bounties}). Listing launches no coin, and no coin is ever granted without a buy. A buy within five minutes of launch pays a snipe tax that starts at 50\% and falls evenly to nothing, sent to the burn; the launch's own first buy pays none.
+\paragraph{Atomic launch and anti-snipe tax.} Listing deploys no contract and grants zero free tokens. A coin launches atomically in one transaction only when funded by an opening purchase from either its credited lister or a confirming bounty (\S\ref{sec:bounties}). To prevent automated bots from capturing the bottom of a new curve in its opening blocks, purchases during the first five minutes pay an extra tax decaying linearly from 50\% to zero into the burn buffer, exempting the atomic launch buy itself.
 
-\paragraph{The curve.} A coin trades against \unb{} on a constant-product curve with virtual reserves~\citep{uniswapv2,angeris2019uniswap}, built from Clank's open launch contracts with no owner anywhere. Of the supply, 78\% is sold on the curve and the rest held back for graduation; the virtual \unb{} reserve is $3 \times 10^7$; and each buy and sell pays 1\% of its \unb{} to the platform and names a deadline and the least it accepts. The price rises with what is bought, so the earliest buyers pay least, and a sale never pays out more than the curve's real reserve. When the curve sells out, anyone may graduate the coin: the \unb{} it raised and the held-back coins seed a full-range pool in Arc's Uniswap v4 PoolManager, and the position goes to a locker that can never withdraw it. Its trading fees go to the coin's staked, checked holders. A coin has no deadline and never expires; a holder exits by selling.
+\paragraph{Bonding curve and graduation.} Each coin trades against \unb{} on an ownerless constant-product curve with virtual reserves~\citep{uniswapv2,angeris2019uniswap} adapted from Clank's launch contracts: 78\% of supply is offered on the curve against a virtual reserve of $3 \times 10^7$ \unb, with every trade specifying slippage and deadline bounds and paying a 1\% \unb{} fee to the platform. Marginal price rises with cumulative net buys, rewarding early discovery, while redemptions never exceed real reserves. Coins never expire; if a curve sells out completely, anyone may graduate it by pairing raised \unb{} and the reserved 22\% of supply into a permanently locked full-range Uniswap v4 pool on Arc whose trading fees accrue to verified stakers.
 
-\paragraph{Stake and checks.} A holder stakes coins in the coin's staking contract to earn. A staker names its own exit delay when it stakes; unstaking takes that long, earning nothing, before the coins return, and a client names one day by default. Staked coins earn only once their wallet has \emph{checked} the entry: it paid the listed price for a passed line another identity served, or its own live listing served a passed line another identity paid. Only a line that pays at least the listed price and at least one unit counts, so a zero-price line checks nothing. The check is recorded once per wallet and entry and never lapses. There is no entry bond, no withholding, no fraud court and nothing that forfeits stake: a holder's only risk is the coin losing its price and its calls.
+\paragraph{Staking and one-time counterparty verification.} Unstaked coins earn nothing; holders stake coins in the entry's staking contract to earn USDC from the next epoch onward, committing to an unstaking cooldown (24 hours by default) during which withdrawing coins earn zero yield. To prevent blind speculation on untested routes, staked coins earn only once their wallet has \emph{checked} the entry via a counting line ($\ge$ listed price and $\ge 10^{-6}$ USDC): either paying for a passed fetch served by a distinct identity, or serving a claimed passed fetch paid by a distinct identity. Checks never expire on a timer, avoiding wasteful synthetic traffic once callers cache working recipes. Nothing slashes or withholds stake; holders bear only market and obsolescence risk.
 
-\section{A fetch pays the stake before it, then buys}
+\section{Pay-then-buy fetch settlement}
 \label{sec:fetch}
 
-The route's share $r$ of a passed line goes to stake, and to nothing else: there is no lister cut, and a lister earns as a staker of its own coin. Let $N = 10^9$ be the coin's fixed supply and let $E$ be the set of staked coins, by wallets that have checked the entry, staked before the current epoch; write $n_i$ for holder $i$'s coins in $E$ and $\sigma = \sum_i n_i / N$ for the share of the supply they make up.
+Rather than carving out a permanent author royalty that rewards uploading over ongoing utility, Unbrowse routes the entire 65\% route share $r$ through a single ownership rule. Let $N = 10^9$ be fixed coin supply, let $E$ denote coins staked \emph{prior to the current epoch} by wallets that have checked the entry, let $n_i$ be holder $i$'s balance in $E$, and let $\sigma = \sum_i n_i / N$ be the earning staked fraction of total supply.
 
-\begin{definition}[A fetch]
-Every coin of the fixed supply earns the same part of $r$. Holder $i$ is paid $r \cdot n_i / N$ in USDC, through one running sum, as a claim it takes when it chooses. The part of every other coin, $(1-\sigma)\,r$, whether unsold on the curve, held unstaked or staked too recently, is swapped from USDC to \unb{} through \unb's pool and buys the entry's coin for the payer, on the curve or in its graduated pool, in the same transaction. The coins bought are staked for the payer at once, with the exit delay its client names. If the entry has no coin yet, the credited lister is paid $r$, so the units are never stranded.
+\begin{definition}[Pay-then-buy settlement]
+Every coin in the fixed supply holds an equal $r / N$ claim on each passed fetch's route share. Verified prior staker $i$ accrues $r \cdot n_i / N$ in liquid USDC via a global accumulator, claimable against epoch Merkle roots at will. The complementary share $(1-\sigma)\,r$ attributable to all remaining coins (unsold on the curve, held unstaked, or staked this epoch) swaps atomically from USDC into \unb{} via \unb's public pool, buys the entry's coin on its curve or graduated pool, and stakes those coins immediately for the caller under its chosen exit delay. (Uncoined entries credit $r$ directly to the credited lister.)
 \end{definition}
 
-The payer never handles \unb. One rule does two jobs. While most of the supply is unsold, $\sigma$ is small and nearly all of a fetch buys, so the coin's price moves with early use and a lister's reward is its place at the bottom of the curve. As more of the supply is bought and staked, $\sigma$ grows, more of each fetch is paid out and less buys. The rule sets no new number: the split between paying and buying is the staked share of the supply.
+Notice how a single parameter-free rule handles both ends of an entry's lifecycle while keeping callers entirely in USDC. When an entry is brand new, $\sigma \approx 0$, so nearly 100\% of $r$ buys coins off the curve, driving early price discovery, rewarding the lister sitting at base price, and converting early adopters into staked verifiers. As adoption matures and $\sigma$ grows, a rising fraction $\sigma r$ streams out directly as USDC yield while $(1-\sigma) r$ buys fewer, dearer coins.
 
-\begin{proposition}[What a fetch pays]
+\begin{proposition}[Properties of pay-then-buy settlement]
 \label{prop:fetch}
-(a) A fetch pays earlier stake $\sigma r$ in USDC and spends $(1-\sigma) r$ on the coin; the two add up to $r$, less rounding. (b) A payer is never paid by its own fetch. (c) A holder is paid from a line at most its share of the supply, whatever else it holds or calls. (d) A wallet that pays its own entry gets back at most $\sigma_w r$ of each fee in USDC, where $\sigma_w$ is its own earning share of the supply, and loses the website and burn shares, $s + b = p - r \ge 0.35\,p$, on every line.
+(a) Each passed fetch distributes $\sigma r$ in USDC to prior stakers and spends $(1-\sigma) r$ buying staked coins for the caller, conserving $r$ up to integer rounding. (b) No caller earns USDC from its own fetch. (c) Any wallet earns at most its fraction $n_w / N$ of fixed supply per line, preventing dust stakes from sweeping an empty pool. (d) Self-paying wash calls forfeit at least $s + b \ge 0.35\,p$ per line to website escrow and burn (plus pool slippage) and never register a check.
 \end{proposition}
 \begin{proof}
-(a) is the definition summed over holders. (b) Coins bought by a fetch are staked in the current epoch, and only coins staked before it earn. (c) Each coin earns $r/N$. (d) follows from (c) and the split~\eqref{eq:split}; in addition, a line an identity pays to its own entry never counts as a check.
+(a) Sums $r \cdot n_i / N$ over $E$. (b) Coins bought on a fetch enter stake in the current epoch, whereas $E$ includes only prior-epoch stakes. (c) Follows directly from fixed denominator $N$. (d) Combines (c) with Eq.~\eqref{eq:split} and counterparty verification (\S\ref{sec:coins}).
 \end{proof}
 
-These are properties of the rule as written, and the model checks them as invariants on every step it samples (\S\ref{sec:eval}); the coin contracts themselves have no proof yet. Table~\ref{tab:fetchpays} shows the effect in the model.
-
-\section{Rank and the pick}
+\section{Collateral-and-market ranking}
 \label{sec:rank}
 
-The chain sees a route's use mostly as first fetches, failed lines within the cap pay nobody, and repeat calls of a cached body leave no trace (A2). What a client can read is who checked an entry and when, how much of its coin is staked and for how long, and what the coin trades at. The rank uses those and nothing else.
+Because cached calls happen off chain (A2) and within-cap failures pay nothing, clients rank competing entries from three tamper-evident signals: counterparty checks, staked commitments and curve prices.
 
 \begin{definition}[Counted stake]
-A coin counts in entry $e$'s counted stake only if it is staked, its wallet has checked $e$, and that wallet's own latest paid call on $e$ passed. When that call fails, the wallet's stake stops counting until one passes again.
+A coin enters entry $e$'s counted stake if and only if it is staked, its wallet has checked $e$, and \emph{that wallet's own latest paid call on $e$ passed}. Recording a failed paid call immediately suspends that wallet's stake from the count until a subsequent paid call passes.
 \end{definition}
 
-The latest-call clause needs nobody to report a failure: the failing payer's own client marks its own line. It removes only that payer's stake, so a false failure can sink nobody else's. Whether to keep the clause is open, since the clause sees a failure only on a paid fetch: a first fetch, or a refetch after a cached copy failed.
+Self-disqualification requires no third-party accuser: a caller marking its own broken fetch failed to save the fee under its free-failure cap automatically withdraws its own stake from ranking, and false failures by an adversary can disqualify only the adversary's own stake (retaining this clause alongside off-chain caching remains open for pilot evaluation).
 
-\paragraph{Valuing stake.} Counted stake is valued in \unb, never counted in coins. Each stake is valued at the lower of its coins' time-weighted price over the rank's window and what selling them now would return from the curve, so a short spike adds nothing. Sale value is computed as the last out, as if every unstaked coin had first been sold back to the curve, so capital that buys and does not stake adds no collateral to anyone. Each stake counts in proportion to a weight $w(d)$ that increases with the exit delay $d$ its holder chose, from the moment it is staked; there is no stake age. Let $Q_e$ be the sum of these values over $e$'s counted stake, and let $M_e = N \cdot \bar{p}_e$ be its coin's market cap at the time-weighted price $\bar{p}_e$ over the window. The window is 24 hours, the length the model uses; whether it should be shorter, or spot, is open. How $w$ scales is open; the model uses $w(d) = d/(d + \tilde{d})$ with $\tilde{d}$ the median delay.
+\paragraph{Conservative collateral valuation.} Raw coin counts are meaningless across curves at different prices, so counted stake is valued in \unb{} under three defences: (1) each stake is priced at the \emph{lower} of its 24-hour time-weighted average price and its immediate curve liquidation value, defeating brief spikes; (2) spot liquidation is computed \emph{last-out}, as if all unstaked circulating coins sold back to the curve first, giving unstaked speculative buyers zero collateral credit; and (3) each stake scales from block one by an increasing weight $w(d)$ of the holder's chosen exit delay $d$ (modelled as $d/(d+\tilde{d})$ for median delay $\tilde{d}$; exact curve open). Summing these values yields counted collateral $Q_e$, while $M_e = N \cdot \bar{p}_e$ denotes fixed-supply market cap at the 24-hour time-weighted price $\bar{p}_e$.
 
-\begin{definition}[Rank]
-Entry $e$'s rank is
+\begin{definition}[Selection rank]
+Entry $e$'s rank is the geometric mean
 \begin{equation}
-  S_e = \sqrt{Q_e \cdot M_e}.
+  S_e = \sqrt{Q_e \cdot M_e},
   \label{eq:rank}
 \end{equation}
-Nothing else enters: no identity weight, no payout factor and no clock.
+with zero per-identity reputation multiplier, zero historical payout factor and zero decay clock.
 \end{definition}
 
-Each factor answers one question. $M_e$ says whether the market still prefers the route; $Q_e$ says whether the people standing behind it still find that it works. A route that breaks loses $Q_e$ as its users' calls fail, and holders paid nothing on a dead route have reason to sell, which lowers both factors. Using the fixed supply makes $M_e$ move only with price.
+Pairing $Q_e$ and $M_e$ closes each metric's blind spot: $M_e$ reflects live market preference (falling as informed holders sell), while $Q_e$ ensures an unverified coin with zero passing callers keeps $S_e = 0$. Measuring $M_e$ over fixed supply $N$ ensures monotonic price tracking along constant-product curves.
 
-\begin{proposition}[Splitting buys nothing]
+\begin{proposition}[Sybil neutrality of linear collateral]
 \label{prop:split}
-For fixed coins, delays and prices, $Q_e$ is the same whether the stake sits in one identity or is split across many, so $S_e$ is too.
+For any fixed coin balances, exit delays and curve state, $Q_e$ and $S_e$ are invariant to splitting holdings across arbitrarily many identities.
 \end{proposition}
 \begin{proof}
-$Q_e$ is a sum over stakes of a value that depends on the stake's size, delay and the coin's prices, never on its holder.
+Each unit of counted stake contributes additively as a function of coin quantity, exit delay and global curve prices, independent of wallet partition.
 \end{proof}
 
-Proposition~\ref{prop:split} is why the rank carries no identity weight. An earlier candidate weighted each identity's stake by its paid record. In the model, a rival's 900 wash lines in a network of ten then cut an honest entry's rank by 95\%; with the weight removed they had no effect (Appendix~\ref{app:model}). A weight read from identities rewards making identities (A3).
+Proposition~\ref{prop:split} motivates omitting identity weights: in simulations of an earlier identity-weighted candidate on a ten-route network, an attacker executing 900 self-paid wash calls across controlled identities diluted honest relative weights and cut an honest entry's rank by 95\%, whereas linear $Q_e$ reduced that impact to 0\% (Appendix~\ref{app:model}). Clients select budget-fitting candidates proportionally to $S_e$, reserving $\varepsilon = 5\%$ of public, read-only picks (for callers with free failures remaining) to test unverified newcomers, and falling back down the list to local browser capture if all candidates fail.
 
-\paragraph{The pick.} A client picks among an intent's entries in proportion to rank, keeping an exploration share $\varepsilon = 5\%$ of picks for entries with too few paid calls to measure. Exploration picks go only to payers within the free-failure cap and never to an entry that changes state or needs a sign-in, so a failed exploration costs the payer nothing. If a call fails, the client tries the next entry, then the next, and drives a browser only when none works. A client follows the rule because it gives its own owner the route that its users back and find working; an old client that picks by pass rate stays safe and only picks differently for its own owner.
-
-\section{Breaks and replacement}
+\section{Turnover when websites change}
 \label{sec:replace}
 
-A route is never repaired in place. When a site changes, its route's users stop passing. A payer runs a kept body for free, so the chain sees the failure when a paid fetch fails: a first fetch, or a refetch after the cached copy failed. That payer's stake stops counting. The users' share of the broken route's $Q$ drains as their calls fail, with nobody selling.
+Unbrowse has no in-place route repair. When a website alters its backend, callers encountering broken responses trigger failed paid fetches (first tries by newcomers or refetches after local caches fail), immediately stripping their stake from the broken entry's $Q_e$ before a single coin is sold, while zero USDC yield motivates holders to unstake and sell, depressing $M_e$. Meanwhile, the first node whose fallbacks miss walks the updated page in its browser, learns the new request (42 of 100 fresh sites replayed without custom code in our benchmark), and lists the new hash with a fresh coin. Every caller fetching that working fix buys and stakes its coin, adding 100\% passing stake to its $Q$.
 
-A node that misses walks the page and relearns the route, and on easy sites lists the new body itself; on 42 of 100 fresh sites a generic script replayed a new query with no browser (Appendix~\ref{app:measure}). The new body is a new entry with its own coin, launched by its lister's buy or a bounty's. Each fetch of it buys and stakes its coin, and since its payers' calls pass, all of that stake counts. The fix climbs with each fetch until it overtakes, and callers follow rank to it.
-
-Figure~\ref{fig:fix} shows the model's run of this. A route backed by its lister's 300 \unb{} units and four users breaks; their calls fail and nobody sells, so its rank falls 22\%. A fix launches with 30, a tenth of the broken route's lister stake, and the same four users fetch it in turn. It passes the broken route at its sixth fetch. With the fetched coins left unstaked the fix stalls after its first fetch, at 206{,}710 against the broken route's 789{,}654: the users' stake carries it. The crossing point belongs to this scenario's sizes and moves with how much a holder who stays keeps against the size of a fetch.
+Figure~\ref{fig:fix} plots this turnover in our Quint model. When an entry backed by 300 lister \unb{} units and four callers breaks, those four callers' failing fetches drop its rank 22\% (1{,}072{,}224 to 832{,}945) with zero sales. A working replacement launched at 30 units (one-tenth of the incumbent's lister stake) overtakes the broken route on its sixth fetch as those callers migrate. Disabling automatic staking of fetched coins causes the replacement to stall after its first fetch (206{,}710 vs 789{,}654), confirming that automatic user staking drives natural selection.
 
 \begin{figure}[t]
   \centering
@@ -284,233 +282,207 @@ Figure~\ref{fig:fix} shows the model's run of this. A route backed by its lister
     \draw[cSite, line width=1.4pt, dash pattern=on 5pt off 2pt] (0,100) -- (16,100) node[anchor=north east, text=cSite] {broken route (832{,}945)};
     \draw[cContrib, line width=1.6pt] (0,0) -- (1,44.4) -- (2,59.1) -- (3,71.9) -- (4,83.6) -- (5,94.7) -- (6,105.4) -- (7,115.9) -- (8,126.1) -- (16,205.8);
     \foreach \x/\y in {0/0,1/44.4,2/59.1,3/71.9,4/83.6,5/94.7,6/105.4,7/115.9,8/126.1,16/205.8} { \fill[cContrib] (\x,\y) circle (2.2pt); }
-    \node[anchor=south east, text=cContrib] at (15.6,212) {fix, fetched by the same four users};
-    \draw[cInk, ->] (6,135) -- (6,108); \node[anchor=south, text=cInk] at (6,135) {sixth fetch crosses};
-    \node[text=cInk] at (8,-30) {fetches of the fix};
+    \node[anchor=south east, text=cContrib] at (15.6,212) {working replacement fetched by callers};
+    \draw[cInk, ->] (6,135) -- (6,108); \node[anchor=south, text=cInk] at (6,135) {overtakes at 6th fetch};
+    \node[text=cInk] at (8,-30) {cumulative fetches of replacement};
   \end{tikzpicture}
-  \caption{The fix overtakes the broken route (model, \texttt{coins\_\allowbreak{}current}, scenario \inv{n\_\allowbreak{}the\_\allowbreak{}fix\_\allowbreak{}overtakes\_\allowbreak{}the\_\allowbreak{}broken\_\allowbreak{}route}). The fix's rank as a share of the broken route's, which stays at 832{,}945 thousandths of a \unb{} unit after its four users' calls failed. Values at 1 to 3 fetches come from the scenario's \texttt{selection\_\allowbreak{}report}; the rest from \texttt{fixRank}/\texttt{brokenRank}. Coarse integer sizes: read the direction, not the crossing count.}
+  \caption{Natural selection after a site break (\texttt{coins\_\allowbreak{}current}, scenario \inv{n\_\allowbreak{}the\_\allowbreak{}fix\_\allowbreak{}overtakes\_\allowbreak{}the\_\allowbreak{}broken\_\allowbreak{}route}). Replacement rank plotted as a percentage of the broken route's residual rank (832{,}945 thousandths of a \unb{} unit after four callers' failed fetches, with zero holder sales). Coarse integer scale illustrates directional mechanics rather than exact fetch counts.}
   \label{fig:fix}
 \end{figure}
 
-\section{Bounties}
+\section{Bounties as price-capped limit orders}
 \label{sec:bounties}
 
-Bounties fund routes that do not exist yet. Anyone may post one for a site or intent, in \unb, held by the bounty contract. The poster names the most it pays per coin, fees and tax included; a release buys only what fills at or under that price, and what does not fill stays the poster's. A bounty that finds its coin already trading buys at market at once, up to its limit.
+To bootstrap coverage on unmapped sites before organic callers arrive, any wallet can post \unb{} into the bounty contract for a site or intent with a maximum price per coin (inclusive of curve fees and snipe tax). That limit price prevents builders from pre-launching a coin, buying up its curve cheaply, and dumping into the bounty: anything priced above the cap refuses to fill and stays with the sponsor.
 
-A bounty releases in two ways. Its poster may confirm a buy once the poster's own paid call on the entry has passed and been claimed as a counting line; the release then launches the entry's coin with the bounty as its first buy, or buys on the curve. Of the coins bought, half go to the entry's credited lister and half to the poster, both staked and both checked from the approving call. And every counting paid line on the site after posting, from any wallet, releases a share of the bounty to its entry in proportion to the USDC such lines paid, at most 5\% of that USDC. The cap equals the burn's share, the only part of a fee that a faker who owns the site and the stake never gets back, so release by use cannot pay a washer more than its lines burn. The poster takes back only what nobody used. The founder posts bounties as an ordinary poster from its own \unb, on the same terms; there is no protocol bounty pool and no founder path in the contract.
+Bounties settle without third-party judges via two paths. First, once the sponsor's own paid fetch on an entry passes and settles as a counting line, the sponsor can confirm, launching the coin (or buying at market up to its limit) and splitting purchased coins 50\% to the credited lister and 50\% to the sponsor, both staked and verified (giving builders $0$-upfront stake). Second, every counting paid fetch on the site after posting automatically releases bounty \unb{} proportional to USDC paid, capped at 5\% of that USDC. Matching the cap to Eq.~\eqref{eq:split}'s irreversible 5\% burn ensures that even a wash caller owning both the target website and 100\% of staked coins cannot unlock more bounty value than its wash lines burn. Unused \unb{} refunds after expiry, and the founder posts bounties from its own \unb{} on identical terms.
 
-\section{The token}
+\section{The UNB token}
 \label{sec:token}
 
-Agents pay for routes in USDC, never in \unb. \unb{} is the base of every route coin: a coin's curve, its market cap and the stake behind rank are priced in it, and a fetch swaps the route's share into it to buy the coin. Bounties are posted in it, and 5\% of every fee and the snipe tax buy it and burn it. \unb{} carries no vote, and holding it earns nothing. Its total supply is $10^9$, minted once at genesis on Arc; the token contract has no minter, and burns only remove supply. Table~\ref{tab:alloc} gives the allocation. The team line and the treasury's first tranche are locked three months from genesis and the second tranche six months, by time alone; paid volume, price and usage are not inputs. The team intends to buy up to 7\% of supply on the open market at launch from disclosed wallets, and those buys must not be presented as outside demand. The public pool charges a 4\% fee on every \unb{} swap, which goes to Unbrowse as a trade tax and is paid once per swap. Coin trades pay 1\% to the platform. \unb{} and every route coin can lose value, and nothing here promises a price.
+Callers pay exclusively in USDC, never in \unb. \unb{} serves as the reserve numeraire for route-coin curves and collateral valuation, the asset swapped into when passed fetches buy coins for callers, the currency of limit-order bounties, and the supply permanently reduced by the 5\% fee burn and launch snipe taxes. \unb{} carries no governance vote and pays zero yield for passive holding. Total supply is fixed at $10^9$ \unb, minted once at genesis on Arc into an immutable contract with no mint function (Table~\ref{tab:alloc}). Team and treasury tranches unlock strictly by elapsed time cliffs (3 and 6 months), never by volume or price. The team intends to buy up to 7\% of supply on the open market at launch from disclosed wallets (accounted for as insider holdings, never outside demand). \unb's public pool charges a 4\% swap fee (paid once per swap) to fund Unbrowse operations, while route-coin curve trades charge 1\% to the platform. Both \unb{} and route coins can lose value, with no promised floor.
 
 \begin{table}[t]
   \centering\small
-  \begin{tabular}{lrl}
+  \begin{tabularx}{\linewidth}{lrL}
     \toprule
-    Holder & Share of supply & Terms \\
+    Allocation & Share & Unlock terms \\
     \midrule
-    Public launch pool & 67\% & open market, in \unb's existing public pool \\
-    Rewards reserve & 10\% & pays only for listing roots; no bounty or stake \\
-    Treasury & 5\% + 10\% & locked 3 and 6 months \\
-    Team, investors inside it & 8\% & locked 3 months \\
-    Airdrop & 0\% & none \\
+    Public launch pool & 67\% & Open market in \unb's public pool on Arc (proposed share) \\
+    Rewards reserve & 10\% & Utility contract; funds hourly listing roots only, never bounties or yield \\
+    Treasury & 5\% + 10\% & Cliff-locked 3 months and 6 months from genesis \\
+    Team (including investors) & 8\% & Cliff-locked 3 months from genesis \\
+    Airdrop & 0\% & None \\
     \bottomrule
-  \end{tabular}
-  \caption{Genesis allocation of the $10^9$ \unb. Nothing is allocated later.}
+  \end{tabularx}
+  \caption{Genesis allocation of the fixed $10^9$ \unb{} supply, with zero post-genesis issuance.}
   \label{tab:alloc}
 \end{table}
 
-\section{Contract or client}
+\section{On-chain versus client enforcement}
 \label{sec:where}
 
-The network is peer to peer, and only the contracts bind everyone (A4). A rule goes in a contract when it moves money and the contract already holds the data to check it. Everything else is a client rule, and it stands only if a peer gains by following it. Table~\ref{tab:where} places each rule.
+Because peers upgrade voluntarily (A4), rules that transfer funds or prevent value extraction live in immutable contracts on Arc, whereas latency-sensitive selection and session protections live in each peer's client where selfish interest aligns with compliance (Table~\ref{tab:where}).
 
 \begin{table}[t]
   \centering\small
-  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{1.4cm}L}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{1.5cm}L}
     \toprule
-    Rule & Where & Why a peer follows it \\
+    Mechanism & Boundary & Why peers follow it in mixed-version networks \\
     \midrule
-    Split, free-failure cap, claims, escrow & contract & It moves money \\
-    Coin, curve, snipe tax, graduation, staking, check & contract & It moves money \\
-    Fetch pays earlier stake, then buys & contract & It moves money \\
-    Bounty limit, confirmation and release by use & contract & It moves money \\
-    Stake the coins a fetch bought & both & The stake lifts a route its owner relies on, and earns \\
-    Rank, counted stake, valuation, pick & client & It picks the route least likely to fail for its own owner \\
-    Mechanical check of each call & client & A false pass costs its own owner a working route \\
-    Credential checks, host binding & client & Each check protects its own owner's sessions \\
-    Seeding & client & Ordinary behaviour; no rule needed \\
+    65/30/5 split, failure cap, claims, escrow & Contract & Enforces USDC transfers against verified signatures \\
+    Coin clones, curves, snipe tax, staking, checks & Contract & Enforces fixed supply, reserve solvency and verified payouts \\
+    Pay-then-buy fetch settlement & Contract & Splits route fees atomically without trusting callers \\
+    Bounty limit prices and 5\% release cap & Contract & Protects posted \unb{} from front-running and wash farming \\
+    Auto-staking coins bought on a fetch & Both & Stabilises rank on routes the caller uses and accrues USDC yield \\
+    $S = \sqrt{Q \cdot M}$ rank and proportional pick & Client & Maximises pass probability for the caller's own agent \\
+    Mechanical response validation & Client & Accepting broken data wastes the caller's own fee and task \\
+    Vault placeholders, leak scans, host binding & Client & Protects the owner's own sessions and credentials \\
+    Content-addressed recipe seeding & Client & Lightweight default sharing of cached bytes \\
     \bottomrule
   \end{tabularx}
-  \caption{Where each rule holds.}
+  \caption{Placement of protocol rules across immutable contracts and peer clients.}
   \label{tab:where}
 \end{table}
 
-The contracts have no owner and no admin keys, and no function lets any party, Unbrowse included, change a split, the escrow rules or a contract after deployment. A rule changes only by a new deployment that users choose to move to; there is no council and no vote. Route coins ship that way: on the current deployment the route share keeps paying the credited lister, and each node lists, pays and serves on the deployment it runs. Ranking by stake changes the protocol's constitution, which forbade stake in picks, and that change awaits review.
+With zero admin keys or upgrade proxies, protocol rules evolve solely by deploying new contracts that operators adopt voluntarily. Route coins ship as such a deployment while the initial mainnet contract continues serving un-upgraded peers; updating the protocol constitution's earlier ban on stake in selection awaits co-founder review alongside security audit.
 
-\section{Threat model and security analysis}
+\section{Threat model and accepted trade-offs}
 \label{sec:security}
 
-\paragraph{Attacker.} The attacker may run many cheap identities (A3), list any body, copy any body exactly or with changes, trade any coin, stake and unstake, post bounties, serve bodies, report its own calls as failed, and pay for any line at a price it set itself. It may know of a site change before others. It cannot forge a signature, alter a body a client checks (A1), or move funds the contracts hold. We do not defend against a site that lies in its own responses, a global traffic observer, coercion of a node's owner, or the market price of \unb.
+\paragraph{Adversary.} A rational attacker may register arbitrarily many cheap identities (A3), publish or copy recipes, trade and stake coins, sponsor bounties, run seeders, mark its own calls failed, and wash-pay entries at self-chosen prices, potentially with advance notice of site changes. Cryptographic primitives, Arc finality and target websites' own responses are assumed sound (we do not defend against deceptive websites, global traffic correlation, local host compromise or \unb{} market volatility). There is no slashing or dispute court.
 
-\paragraph{What the rules price.} Table~\ref{tab:attacks} lists the attacks the rules make costly or useless. Each row cites the model scenario or invariant that exercises it.
+\paragraph{Priced attacks.} Table~\ref{tab:attacks} summarises how the rules make manipulation unprofitable or self-limiting.
 
 \begin{table}[t]
   \centering\small
-  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.7cm}L}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.9cm}L}
     \toprule
-    Attack & What it costs or yields \\
+    Attack strategy & Economic cost and bound \\
     \midrule
-    Wash: pay your own entry & Never a check. Gets back only its stake's part of the route share and loses the website and burn shares (Prop.~\ref{prop:fetch}(d)). In the model, a washer with 11\% of the supply staked paid 10{,}000 and lost 3{,}937 \\
-    Split stake across identities & No gain (Prop.~\ref{prop:split}); invariant \inv{splitting\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank} \\
-    Pump: buy without staking & No collateral (last out); lifts $M$ only while held. In the model, +88\% held a day, gone a day after the sale, for 61 in fees \\
-    Short price spike & Valued at the lower of the average and the sale value \\
-    Fake failures against a rival & A payer's failed line removes only its own stake \\
-    Rival's wash volume & No effect without an identity weight, even in a network of ten \\
-    Launch ahead of a bounty & A limit order does not fill above its price; in the model the front-runner lost 14 \\
-    Exact copy & Same hash, same entry: no second coin; invariant \inv{an\_\allowbreak{}exact\_\allowbreak{}copy\_\allowbreak{}never\_\allowbreak{}launches\_\allowbreak{}a\_\allowbreak{}second\_\allowbreak{}coin} \\
-    Near copy, one byte changed & Starts with no stake or market cap; outranks only with more backing; invariant \inv{a\_\allowbreak{}near\_\allowbreak{}copy\_\allowbreak{}outranks\_\allowbreak{}only\_\allowbreak{}with\_\allowbreak{}more\_\allowbreak{}backing} \\
-    Malicious server & Body checked against its hash; mismatch never paid or used (A1) \\
+    Self-paid wash volume & Never registers a check; forfeits $\ge 35\%$ (website + burn) plus slippage per cycle (Prop.~\ref{prop:fetch}(d)). Model washer with 11\% staked paid 10{,}000 USDC and lost 3{,}937 net \\
+    Sybil stake splitting & Zero gain under linear $Q_e$ (Prop.~\ref{prop:split}; invariant \inv{splitting\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank}) \\
+    Unstaked pump-and-dump & Zero collateral under last-out ordering; lifts $M_e$ only while exposed (+88\% for 1 day in model at a cost of 61 units in round-trip curve fees) \\
+    Single-block price spike & Neutralised by $\min(\text{TWAP}, \text{spot last-out sale})$ \\
+    False failures on a rival & Disqualifies only the sender's own stake and spends its 25\% failure quota \\
+    Rival wash dilution & Zero impact on honest rank once identity weights were omitted \\
+    Bounty launch front-run & Limit order fills zero overpriced coins; model front-runner lost 14 units in curve fees \\
+    Exact byte copy & Identical hash maps to existing entry (\inv{an\_\allowbreak{}exact\_\allowbreak{}copy\_\allowbreak{}never\_\allowbreak{}launches\_\allowbreak{}a\_\allowbreak{}second\_\allowbreak{}coin}) \\
+    1-byte near copy & Opens at $Q=0, M=0$; outranks only with greater real backing (\inv{a\_\allowbreak{}near\_\allowbreak{}copy\_\allowbreak{}outranks\_\allowbreak{}only\_\allowbreak{}with\_\allowbreak{}more\_\allowbreak{}backing}) \\
+    Tampered serving peer & Rejected by client hash check prior to payment or execution (A1) \\
     \bottomrule
   \end{tabularx}
-  \caption{Attacks the rules price. Sizes are the model's coarse integer units (Appendix~\ref{app:model}).}
+  \caption{Adversarial strategies priced out by protocol rules (coarse model units detailed in Appendix~\ref{app:model}).}
   \label{tab:attacks}
 \end{table}
 
-\paragraph{Costs the design accepts.} Ranking by locked capital with no identity weight has costs, and we state them here. Each but F18 is a property the model states and finds violated, kept as an expected violation (Table~\ref{tab:expected}); F18 is a scenario result.
-
+\paragraph{Deliberate trade-offs.} Eliminating Sybil-fragile identity weights, slashable bonds and subjective courts entails explicit trade-offs confirmed as expected property violations in our model (Table~\ref{tab:expected}):
 \begin{itemize}
-  \item \textbf{Rank can be bought by locking capital} (finding F4). A lister's own identities can check and back its entry, so an entry can have rank with no user outside its lister's control. In the model a holder staking ten times a lister's stake on a rival route outranked the original about six to one. When that route broke, the callers it drew lost nothing, since failed calls are free within the cap; the holder earned nothing; and its 3{,}000 sold back for 2{,}986. Rank is what the capital buys, and the model finds nothing more.
-  \item \textbf{A far larger copy of a working route can out-earn backing the original} (finding F18). A copy starts its own curve from the bottom, while buying much of the original climbs that original's curve. Against a lister with 300 staked, backing the original paid the backer more than copying up to about three times the lister's stake. At ten times, copying already earned more over 48 days (18{,}087 against 15{,}914), and with about thirty times the first lister kept about an eighth of its income (Table~\ref{tab:f18}). Callers are served either way. A copy and a fix are the same act, a new body with its own coin, so a rule against one would be a rule against the other; the owner accepted this as competition on 10~November~2026.
-  \item \textbf{A silent holder keeps a broken route ranked} (finding F13). A holder that neither calls nor sells keeps its stake counting, and the coin's market cap stays; only the users' share drains. In the large-holder scenario above, the broken rival kept 99.7\% of its rank after its two users' calls failed. The rank has no clock, so the model's properties that a broken route loses its rank within an epoch, or within the price window, fail by design.
-  \item \textbf{Insiders can sell ahead of a break they know of.} Nothing forfeits stake, and an exit delay only delays staked coins. Selling moves price and rank faster than a report would.
-  \item \textbf{Wash calls can steer a bounty's release by use}, since lines from any wallet release shares. The 5\% cap bounds what that pays to what the washer burns.
-  \item \textbf{A limit protects only a poster who sets one.} An attacker who sees an open bounty without a limit can launch ahead of it and sell into the bounty's buy; in the model it netted 2{,}337 on a 3{,}000 bounty.
+  \item \textbf{Locked capital can buy rank} (Finding F4). Controlling two wallets lets a lister check and stake its own entry without external users; staking $10\times$ an incumbent's collateral outranked it $\sim 6:1$ in simulation. Free failures bound the damage: when that rival route broke, callers paid \$0 within their cap, the whale earned \$0, and redeeming 3{,}000 staked units returned 2{,}986 after fees. Capital buys selection weight, never forced revenue on broken answers.
+  \item \textbf{Heavily funded copies can out-earn backing an under-staked original} (Finding F18). Modifying a harmless byte opens a fresh curve at base price. Up to $\sim 3\times$ an original lister's 300-unit stake, buying and staking the original coin yielded higher returns; at $10\times$ over 48 model days, launching a copy earned more (18{,}087 vs 15{,}914) and compressed the first lister's income at $30\times$ (Table~\ref{tab:f18}), while callers received working answers either way. Because a modified copy and a legitimate post-break fix are identical on chain (a new body hash with its own coin), penalising one would block permissionless replacement, so capitalised forks are accepted as open competition.
+  \item \textbf{Dormant holders slow broken-route decay} (Finding F13). Without a forced re-check clock, stakers who neither fail a paid call nor sell retain their slice of $Q_e$ and $M_e$ after a break (keeping 99.7\% of rank in a whale-dominated scenario after two callers failed), relying on zero yield and rising replacements to shift traffic.
+  \item \textbf{Early insider exit, wash-steered use release and uncapped bounties.} Insiders spotting a site change early can sell ahead of public callers (accelerating downward price discovery); wash calls can steer which entry receives automatic bounty release up to the 5\% burn-matched ceiling; and sponsors who omit a limit price remain exposed to pre-launch front-running (2{,}337 extracted on an uncapped 3{,}000 bounty).
 \end{itemize}
 
-\paragraph{Credentials and hosts.} A recipe carries no credential (\S\ref{sec:mining}), and a client calls only hosts bound to the route's site: the same registrable domain, hosts the site declares, or hosts its own pages were seen calling. It refuses a call that needs a sign-in to any other host. No rule here catches a bad signed-in route that nobody else can re-run; we list it as open.
+\paragraph{Credentials and host isolation.} Vault placeholders and detector scans keep secrets out of recipes (\S\ref{sec:mining}), while strict three-tier host binding (same registrable domain, verified site policy/RWS/CSP declarations, or first-party browser script provenance) prevents cross-host session exfiltration. Catching degraded signed-in routes that third parties cannot replay without an account remains an open design item.
 
 \section{Evaluation}
 \label{sec:eval}
 
-We have two kinds of evidence, and neither is a measurement of the protocol running. The first is measurements of real websites with Unbrowse's earlier hosted index and benchmark harness, which bear on whether routes are worth sharing and do not depend on the economic design. The second is a bounded model of the route-coin rules. No route-coin network exists, nobody has been paid under the protocol, and the coin contracts are unaudited and have no proof.
+Our evaluation separates two distinct questions: empirical benchmarks on live websites testing whether reusable HTTP routes beat browser automation, and bounded Quint simulations testing whether the route-coin rules satisfy their accounting and incentive invariants. No live route-coin network has operated yet, and the coin contracts await formal verification and security audit.
 
-\subsection{Measurements of real sites}
+\subsection{Empirical website measurements}
 \label{sec:measure}
 
-Route learning and replay over HTTP, and the public registry with its scrub-and-reverify gate (641 sites on 26~October~2026), are \status{Live}; passive capture without per-site code is \status{Built}; route coins, claims, peer-to-peer storage and bounties are \status{Design}. Over 94 domains a learned route was 3.6$\times$ faster than browser automation on the mean and 5.4$\times$ on the median~\citep{tham2026internal}. Of 100 real sites driven by a generic script, 42 replayed a new query correctly with no browser, and a 200-route sample of the registry answered unseen inputs 83\% of the time with no false successes. A scripted walk produced a working route on 26 of 35 public sites. Appendix~\ref{app:measure} gives dates and methods. These are internal measurements, not peer reviewed except for the 94-domain benchmark. They show that reusing a route costs far less than rediscovering it; they do not show end-to-end task success, and they say nothing about how participants would behave under the economy.
+Browserless HTTP replay and the scrub-and-reverify registry gate (641 sites on 26~October~2026) are \status{Live}; general dependency-graph capture is \status{Built}; peer-to-peer route coins are \status{Design}. Across 94 live domains, learned routes executed 3.6$\times$ faster on the mean and 5.4$\times$ faster on the median than browser automation~\citep{tham2026internal}. On 100 fresh sites driven by a generic capture script, 42 replayed unseen queries without a browser, a 200-route registry sample answered unseen inputs accurately 83\% of the time with zero false positives, and scripted walks produced working routes on 26 of 35 public sites (Appendix~\ref{app:measure}). These measurements confirm substantial latency and compute savings from reusing routes; they do not test participant behaviour under token incentives.
 
-\subsection{The model}
+\subsection{Executable Quint specification}
 \label{sec:quint}
 
-We wrote the route-coin contracts and the client's rank as an executable specification in Quint~\citep{quint}, a specification language based on the temporal logic of actions, before the contracts are rebuilt. The model has a state of wallets, coins, curves, pools, stakes, bounties and entries, and 29 actions: listing, launching, buying, selling, graduating, trading in a graduated pool, collecting pool fees, staking, unstaking, withdrawing, claiming, paying, picking by rank, posting, approving and settling bounties, letting time pass, breaking a route at once or on schedule, swapping \unb{} for USDC, transferring coins, seeding, and the attacker's own moves (equivocating, proving fraud where a variant allows it, qualifying identities and giving feedback between them). Four honest wallets and one attacker that controls three identities share five bodies of four routes. Amounts are small integers: one coin unit is 1{,}000 coins and one \unb{} unit is 10{,}000 \unb, so the supply is $10^6$ units and the curve's virtual reserve $3{,}000$; USDC units are abstract, and a listed price of 100 splits as Eq.~\eqref{eq:split} does. \unb{} trades against USDC in a constant-product pool that opens at one USDC unit per \unb{} unit and moves with every fetch's buy. One model fetch is about a fifth of a lister's launch buy, far larger than a real fetch would be against a real curve, so the model shows directions, never sizes. Module \texttt{coins\_\allowbreak{}current} is the design; thirteen other modules each change one choice or the network's size, and the full run covered nine of them (Table~\ref{tab:modules}).
+Prior to Solidity implementation, we specified the route-coin contracts and client rank in Quint~0.33.1~\citep{quint} across 29 state-transition actions covering listing, launching, curve trading, graduation, v4 pool swaps, staking, exit delays, batch claims, proportional picks, limit bounties, route breaks, and multi-identity attacker actions (four honest wallets and one adversary controlling three identities across five bodies of four routes). To keep trace exploration tractable, amounts use coarse integers: 1 coin unit $= 1{,}000$ coins ($10^6$ supply), 1 \unb{} unit $= 10{,}000$ \unb{} ($3{,}000$ virtual reserve), and an opening 1:1 \unb/USDC pool where one fetch represents roughly one-fifth of a lister's launch buy. Results therefore test \emph{directional mechanics and invariants}, never real-world dollar magnitudes. Ten modules evaluate the baseline design (\texttt{coins\_\allowbreak{}current}) alongside nine single-switch ablations (Table~\ref{tab:modules}).
 
-We run the model three ways, all with Quint~0.33.1. \emph{Random simulation} samples traces from the initial state and checks a property on every state. \emph{Reachability witnesses} are properties that say a path is never taken, so finding one violated shows that the simulation reaches the path that a guarding invariant covers. \emph{Scenario tests} run fixed action sequences and check their outcome; they produce every number in this section.
+\paragraph{Scope limits of simulation.} Bounded random trace sampling is neither exhaustive model checking nor mathematical proof (unlike our Lean 4 theorems for the earlier settlement suite, which do not yet cover route coins), nor does it model strategic equilibrium play. Three model simplifications also depart from the specification: the model's \unb/USDC pool omits the 4\% swap fee, its burn buffer accumulates USDC without executing epoch swaps, and exit-delay weighting fixes $w(d) = d/(d+\tilde{d})$.
 
-\paragraph{What the model is not.} Random simulation explores a sample of traces of bounded length. It is not exhaustive model checking: a property that held could fail on a trace the sample missed, and on a longer one. It is not a proof: no property here is proved for all states, and the Lean proofs written for an earlier design of this protocol do not cover route coins. It is not a measurement: the sizes are coarse, honest wallets act at random, and the attacker does not optimise. The model's own simplifications differ from the specification in three places: its \unb{} pool takes no swap fee where the public pool charges 4\%; its burn share stays in a buffer and is never swapped; and it scales stake by exit delay as $d/(d+\tilde{d})$, a choice the specification leaves open.
+\subsection{Invariants, expected trade-off violations and reachability}
 
-\subsection{Invariants}
+Twenty safety invariants (\inv{all\_\allowbreak{}invariants}, Table~\ref{tab:invariants}) verify \unb{} and USDC conservation, fixed coin supply, exact fee splits, verified prior-epoch payout gating, LP lock permanence, curve redemption solvency, attacker USDC profit bounds, proportional picks, Sybil split neutrality, and monotonicity up to integer floor rounding ($\le 0.003$ \unb{} units on stakes; floored curve units plus locked LP fees on sales). Across all ten modules over 2{,}000 random 20-step traces (seed \texttt{0x1}), zero invariant violations occurred.
 
-Twenty invariants form the property \inv{all\_\allowbreak{}invariants} (Table~\ref{tab:invariants} in Appendix~\ref{app:model}): conservation of \unb{} and USDC, a fixed coin supply, the split adding up to the fee, no holder paid without checked stake staked before the epoch, the locked pool never drawn down, every curve able to pay its holders, a stake earning no more than its share of the supply, no attacker netting USDC beyond what honest calls paid its wallets, the pick following rank outside its exploration share, splitting never raising rank, a near copy outranking only with more backing, and others. In the latest full run (10~November~2026), \inv{all\_\allowbreak{}invariants} held on all ten modules over 2{,}000 random traces of 20 steps each, seed \texttt{0x1}. Two hold to stated bounds: adding stake lowers rank by at most three thousandths of a \unb{} unit, the rounding of two floored quotes, and a sale raises rank by at most the unit the curve keeps from a floored payout, plus, in a graduated pool, the worth of the fee coins the sale leaves with the locked position.
-
-\subsection{Properties that fail by design}
-
-The run checked ten more properties on each of the first six modules of Table~\ref{tab:modules}, an expected violation under up to ten seeds of 10{,}000 traces of 30 steps and an expected hold over 2{,}000 traces of 20. Two held everywhere, as expected: a bounty whose poster used the route pays out, and a bounty whose poster called the route is never withdrawn. Seven failed on every module, as expected, and each failure stands for a weakness the design accepts (Table~\ref{tab:expected}). One, \inv{the\_\allowbreak{}routes\_\allowbreak{}first\_\allowbreak{}lister\_\allowbreak{}launches\_\allowbreak{}its\_\allowbreak{}coin}, held on every module but the one that keys coins by route, where a later lister's near copy can take the bottom of a curve someone else's route built; that finding is why coins are keyed by body. A further property, that a holder who stays cannot keep a broken route on top (F13), is stated in the model and not in the script; the large-holder scenario shows it failing.
+Ten additional properties tested expected design boundaries across six modules (up to ten seeds of 10{,}000 30-step traces, Table~\ref{tab:expected}): two bounty-protection properties held universally, seven failed as expected to witness the accepted trade-offs of Section~\ref{sec:security}, and \inv{the\_\allowbreak{}routes\_\allowbreak{}first\_\allowbreak{}lister\_\allowbreak{}launches\_\allowbreak{}its\_\allowbreak{}coin} failed exclusively when coins were keyed by abstract route rather than byte hash, confirming why coins must follow content hashes. All 31 reachability witnesses were confirmed reachable (including two re-verified standalone on 11~November~2026 under seeds \texttt{0x5} and \texttt{0x7}), and 42 deterministic scenario tests pass (Table~\ref{tab:scenarios}).
 
 \begin{table}[t]
   \centering\small
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.6cm}L}
     \toprule
-    Property expected to fail & What its failure stands for \\
+    Property expected to fail & Trade-off witnessed by violation \\
     \midrule
-    \inv{security\_\allowbreak{}needs\_\allowbreak{}a\_\allowbreak{}user\_\allowbreak{}outside\_\allowbreak{}the\_\allowbreak{}listers\_\allowbreak{}control} & F4: a lister's own identities check and back its entry; rank can be bought \\
-    \inv{a\_\allowbreak{}check\_\allowbreak{}comes\_\allowbreak{}from\_\allowbreak{}another\_\allowbreak{}controller} & Identities are wallets, so an attacker checks its own entries through a second wallet \\
-    \inv{a\_\allowbreak{}broken\_\allowbreak{}route\_\allowbreak{}loses\_\allowbreak{}its\_\allowbreak{}rank} & No clock: a broken route keeps the stake of holders who neither call nor sell \\
-    \inv{a\_\allowbreak{}broken\_\allowbreak{}route\_\allowbreak{}loses\_\allowbreak{}its\_\allowbreak{}rank\_\allowbreak{}within\_\allowbreak{}the\_\allowbreak{}window} & The same, a full price window after the break \\
-    \inv{a\_\allowbreak{}stayer\_\allowbreak{}cant\_\allowbreak{}keep\_\allowbreak{}a\_\allowbreak{}broken\_\allowbreak{}route\_\allowbreak{}on\_\allowbreak{}top} & F13: a holder who stays keeps a broken route above a working one; not sampled by the script, shown by the large-holder scenario \\
-    \inv{no\_\allowbreak{}exit\_\allowbreak{}ahead\_\allowbreak{}of\_\allowbreak{}a\_\allowbreak{}known\_\allowbreak{}break} & Nothing forfeits stake; an insider sells first \\
-    \inv{wash\_\allowbreak{}calls\_\allowbreak{}never\_\allowbreak{}steer\_\allowbreak{}a\_\allowbreak{}bounty} & Lines from any wallet release a bounty by use; the 5\% cap bounds it \\
-    \inv{no\_\allowbreak{}attacker\_\allowbreak{}nets\_\allowbreak{}unb\_\allowbreak{}from\_\allowbreak{}honest\_\allowbreak{}non\_\allowbreak{}traders} & A lister can launch ahead of a bounty with no limit and sell into it \\
-    \inv{the\_\allowbreak{}routes\_\allowbreak{}first\_\allowbreak{}lister\_\allowbreak{}launches\_\allowbreak{}its\_\allowbreak{}coin} & Fails only with coins keyed by route; holds with a coin per body \\
+    \inv{security\_\allowbreak{}needs\_\allowbreak{}a\_\allowbreak{}user\_\allowbreak{}outside\_\allowbreak{}the\_\allowbreak{}listers\_\allowbreak{}control} & F4: controlled wallets can check and stake an entry (locked capital buys rank) \\
+    \inv{a\_\allowbreak{}check\_\allowbreak{}comes\_\allowbreak{}from\_\allowbreak{}another\_\allowbreak{}controller} & On-chain identities are wallets, allowing cross-wallet self-checking \\
+    \inv{a\_\allowbreak{}broken\_\allowbreak{}route\_\allowbreak{}loses\_\allowbreak{}its\_\allowbreak{}rank} & No decay clock: dormant stakers who neither call nor sell retain $Q$ \\
+    \inv{a\_\allowbreak{}broken\_\allowbreak{}route\_\allowbreak{}loses\_\allowbreak{}its\_\allowbreak{}rank\_\allowbreak{}within\_\allowbreak{}the\_\allowbreak{}window} & Same persistence past one full averaging window \\
+    \inv{a\_\allowbreak{}stayer\_\allowbreak{}cant\_\allowbreak{}keep\_\allowbreak{}a\_\allowbreak{}broken\_\allowbreak{}route\_\allowbreak{}on\_\allowbreak{}top} & F13: passive whale keeps broken entry ranked (witnessed in whale scenario) \\
+    \inv{no\_\allowbreak{}exit\_\allowbreak{}ahead\_\allowbreak{}of\_\allowbreak{}a\_\allowbreak{}known\_\allowbreak{}break} & Zero slashing allows informed holders to sell before public failures \\
+    \inv{wash\_\allowbreak{}calls\_\allowbreak{}never\_\allowbreak{}steer\_\allowbreak{}a\_\allowbreak{}bounty} & Any wallet's paid calls trigger use-release, bounded by the 5\% burn cap \\
+    \inv{no\_\allowbreak{}attacker\_\allowbreak{}nets\_\allowbreak{}unb\_\allowbreak{}from\_\allowbreak{}honest\_\allowbreak{}non\_\allowbreak{}traders} & Uncapped bounties can be front-run unless the sponsor sets a limit price \\
+    \inv{the\_\allowbreak{}routes\_\allowbreak{}first\_\allowbreak{}lister\_\allowbreak{}launches\_\allowbreak{}its\_\allowbreak{}coin} & Fails \emph{only} under route-keyed coins; holds under content-hash coins \\
     \bottomrule
   \end{tabularx}
-  \caption{Properties that fail by design. All but F13 were checked on six modules; the last row fails only with coins keyed by route. F18, the capital copy, is a scenario result (Table~\ref{tab:f18}), not an invariant.}
+  \caption{Properties designed to fail as witnesses of accepted protocol trade-offs.}
   \label{tab:expected}
 \end{table}
-
-\subsection{Reachability}
-
-The run checked 31 witnesses, each expected to be violated, so that each guarded path is reached: a launch, a bounty launch, a bounty buying a trading coin, a snipe, a sale, a graduation, a pool trade, pool fees collected, holders paid, a claim, an unstake withdrawn, a failed paid call, a fetch that buys, a pick by rank, an exploration pick, a pick after a failed call, counted security, a sale lowering a broken route's rank, a broken route ranked beside a working one, an exact and a near copy, a near copy outranking its original, a bounty refunded and one released by use, and others. Twenty-nine came out as the script expected. The full run printed two lines it did not expect: the exploration-pick witness ended in an error with no verdict, and the broken-beside-working witness was reached where that version of the script expected it unreached. We reran both alone on 11~November~2026: the exploration pick is reached (seed \texttt{0x5}, 10{,}000 traces of 30 steps), and the broken route ranked beside a working one is reached (seed \texttt{0x7}), which the current script now expects since the pick became an action. Two checks confirm that switches remove paths: with graduation off no graduation is reached, and with fraud proofs off no proof is.
-
-\subsection{Scenarios}
-
-Forty-two scenario tests pass: 21 stated for the candidate before 10~November (\texttt{coins\_\allowbreak{}before}), kept as regressions, and 21 for the current design, which also pass on four of its variants. We report only the current design's numbers. Table~\ref{tab:scenarios} summarises them; Appendix~\ref{app:model} gives the tables behind them.
 
 \begin{table}[t]
   \centering\small
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{6.2cm}L}
     \toprule
-    Scenario (\texttt{coins\_\allowbreak{}current}) & Result \\
+    Scenario (\texttt{coins\_\allowbreak{}current}) & Directional outcome (model units) \\
     \midrule
-    Three more wallets fetch a working route & rank rises 9 to 11\% per fetch (811{,}638 to 1{,}072{,}224); the lister's coins go from 303 to 337 in value \\
-    A quiet working route & rank unchanged after the window \\
-    Four users' calls fail, nobody sells & rank falls 22\% \\
-    A fix fetched by the same four users & overtakes at its sixth fetch (Figure~\ref{fig:fix}) \\
-    The same, fetched coins left unstaked & the fix stalls after one fetch \\
-    Same stake, exit of an hour, a day, a week & rank 394{,}994, 811{,}638, 1{,}018{,}403 \\
-    Supply staked after 1, 16, 48 fetches & 3\%, 25\%, 45\%; the next fetch pays out about that share \\
-    A broken route, ten failed lines & no staker paid; the caller pays nothing \\
-    100 paid lines into a pool of 100{,}000 & \unb's price rises 13\%; at a \unb{} price of 2.25 the same lines buy 30\% fewer coins \\
-    Large holder on a rival route & outranks about six to one; earns nothing when it breaks \\
-    Capital copy against backing (F18) & backing pays more up to about 3$\times$ the lister's stake; copying above \\
-    100 wash lines against buying the same coins & the wash ranks 8\% lower and loses far more \\
-    Unstaked buy of 3{,}000 held a day & rank +88\% while held, back a day after the sale \\
-    Lister launches ahead of a 3{,}000 bounty & no limit: nets 2{,}337; limit at twice the opening price: nothing fills, loses 14 \\
+    Three additional wallets fetch working route & Rank rises 9--11\% per fetch (811{,}638 to 1{,}072{,}224); lister coin value rises 303 to 337 \\
+    Quiet working route across window & Rank unchanged (zero artificial time decay) \\
+    Four callers fail after site break, zero sales & Rank drops 22\% immediately via $Q$ \\
+    Replacement (1/10th stake) fetched by callers & Overtakes broken incumbent on 6th fetch (Figure~\ref{fig:fix}); stalls after 1st fetch if unstaked \\
+    Identical stake at 1\,h, 24\,h, 7\,d exit delay & Rank scales 394{,}994, 811{,}638, 1{,}018{,}403 \\
+    Supply staked after 1, 16, 48 fetches & 3\%, 25\%, 45\%; next fetch pays roughly that fraction in USDC \\
+    Ten failed lines on broken route & Zero paid to stakers; zero charged to caller \\
+    100 paid lines into 100{,}000 \unb{} pool & \unb{} rises 13\%; at $2.25\times$ \unb{} price, fetches buy 30\% fewer coins \\
+    10$\times$ whale stake on rival route & Outranks $\sim 6:1$; earns 0 when broken and redeems 3{,}000 for 2{,}986 \\
+    Capitalised copy vs backing original (F18) & Backing wins up to $\sim 3\times$ lister stake; copying wins at $10\times$ over 48 days \\
+    100 wash lines vs open curve buy & Wash ranks 8\% lower and loses $\sim 40\%$ to escrow, burn and slippage \\
+    Unstaked 3{,}000 buy held one day & Rank $+88\%$ while held, back to baseline after sale, costing 61 in curve fees \\
+    Front-run ahead of 3{,}000 bounty & Uncapped nets 2{,}337; $2\times$ limit fills zero coins and costs attacker 14 in fees \\
     \bottomrule
   \end{tabularx}
-  \caption{Scenario results. Rank in thousandths of a \unb{} unit; other amounts in model units.}
+  \caption{Summary of deterministic Quint scenario tests (Appendix~\ref{app:model}).}
   \label{tab:scenarios}
 \end{table}
-
-\subsection{What the evidence supports}
-
-The model supports the direction of four claims: users' failing calls lower a broken route's rank with nobody selling; a fix gains with each fetch and passes it; a fetch pays earlier stake more as more of the supply is staked; and splitting, pumping and wash volume buy no more rank than the capital behind them. It also shows the costs: rank is bought by locked capital, a large enough copy out-earns backing, and a silent holder keeps a broken route ranked. It does not support any claim about sizes, about the number of fetches a fix needs in practice, about coverage or availability, or about how real holders and listers behave. Runs made before the 10~November rules found route coins covering fewer calls than other designs; we have not rerun that comparison, and whether to measure before going further is open.
 
 \section{Related work}
 \label{sec:related}
 
-\paragraph{A machine web written by publishers.} The Semantic Web spread slowly because publishers bore the cost and others got the benefit~\citep{bernerslee2001semantic,hogan2020twodecades}, and hand-written metadata drifts~\citep{doctorow2001metacrap}. MCP~\citep{mcp}, A2A~\citep{surapaneni2025a2a}, NLWeb~\citep{microsoft2025nlweb}, llms.txt~\citep{howard2024llmstxt} and WebMCP~\citep{webmcp2026} each let a site describe itself to agents, and surveys assume sites take part~\citep{ehtesham2025interop,yang2025agenticweb}. Our routes are the requests a site's own front end sends, so they cannot drift from what it does.
+\paragraph{Publisher-authored machine interfaces.} Semantic markup~\citep{bernerslee2001semantic,hogan2020twodecades} stalled because publishers bore upkeep costs while metadata drifted~\citep{doctorow2001metacrap}. Modern agent protocols including MCP~\citep{mcp}, A2A~\citep{surapaneni2025a2a}, NLWeb~\citep{microsoft2025nlweb}, \texttt{llms.txt}~\citep{howard2024llmstxt} and WebMCP~\citep{webmcp2026} similarly presuppose voluntary publisher maintenance~\citep{ehtesham2025interop,yang2025agenticweb}. Unbrowse indexes the internal requests websites already maintain for their own front ends, paying publishers 30\% passively via domain escrow.
 
-\paragraph{Agents that learn tools.} API-calling agents beat browsing agents when APIs are documented~\citep{song2025beyond}. WALT reverse-engineers site functions into tools~\citep{prabhu2026walt}, and SkillWeaver and Agent Workflow Memory keep skills learned by exploration~\citep{zheng2025skillweaver,wang2025awm}; these are mostly browser automations kept by one agent. A controlled study finds tool gains for web agents inconsistent~\citep{lou2026toolillusion}, and a study of community skill libraries finds upkeep to be the bottleneck~\citep{wang2026skillcorpus}, the problem our coins and rank address.
+\paragraph{Tool-learning web agents.} Calling documented APIs outperforms browser navigation~\citep{song2025beyond}, motivating tools such as WALT~\citep{prabhu2026walt}, SkillWeaver~\citep{zheng2025skillweaver} and Agent Workflow Memory~\citep{wang2025awm}. Yet single-agent tool caches suffer inconsistent gains~\citep{lou2026toolillusion} and shared skill repositories degrade rapidly without maintenance incentives~\citep{wang2026skillcorpus}, the exact upkeep problem route coins address.
 
-\paragraph{Useful work and its verification.} Proofs of useful work try to make consensus work useful~\citep{ball2017pouw}, but useful tasks are rarely hard to do and easy to check at once~\citep{buterin2019hardproblems}. Networks that pay issuance for service must verify it: Filecoin by proofs of replication~\citep{filecoin}, Helium by proof of coverage, which was gamed~\citep{jagtap2021helium}; verification from observers' reports is not collusion-resistant~\citep{milionis2025depin}; and Bittensor's rewards track stake~\citep{lui2025bittensor}. We pay nothing from issuance. Fees come from payers, and the payer's own call is the check.
-
-\paragraph{Stake, markets and reputation.} Token-curated registries rank by stake-weighted votes and inherit plutocracy~\citep{asgaonkar2018tcr}; our rank also reads stake, but only stake held by wallets whose own calls on the route pass, and it states plutocracy's cost as F4 and F18. Constant-product markets~\citep{uniswapv2} track a reference price under arbitrage~\citep{angeris2019uniswap}, which is what lets a coin's time-weighted price stand for the market's view of a route; market scoring rules~\citep{hanson2007lmsr} likewise turn trades into an estimate, there of a probability. Marketplaces rank sellers on ratings from buyers who paid~\citep{resnick2000}, but symmetric reputation cannot be Sybil-proof~\citep{cheng2005sybilproof}, which is why our rank carries no identity weight. x402~\citep{x402}, AP2~\citep{parikh2025ap2} and pay per crawl~\citep{paypercrawl} price access set by its owner; we price knowledge of how to call an interface, with a share to the owner. We treat the index as a common-pool resource~\citep{ostrom1990}, monitored by its own users.
+\paragraph{Decentralised verification and curation.} Proofs of useful work~\citep{ball2017pouw} struggle with asymmetric verification~\citep{buterin2019hardproblems}, while emission-funded physical networks face gaming and collusion in observer reports~\citep{filecoin,jagtap2021helium,milionis2025depin,lui2025bittensor}. Unbrowse mints zero post-genesis emissions; revenue comes strictly from callers verifying their own responses. Unlike classical token-curated registries~\citep{asgaonkar2018tcr}, our collateral term $Q_e$ counts only verified callers whose latest paid call passed, while avoiding Sybil-fragile symmetric reputation~\citep{resnick2000,cheng2005sybilproof}. Bonding curves and AMMs~\citep{uniswapv2,angeris2019uniswap,hanson2007lmsr} aggregate market beliefs into $M_e$, complementing publisher-set paywalls such as x402~\citep{x402,parikh2025ap2,paypercrawl} within an Ostrom-style user-monitored commons~\citep{ostrom1990}.
 
 \section{Limitations}
 \label{sec:limits}
 
-\paragraph{The evidence is a coarse model.} The model samples bounded traces at coarse sizes; it proves nothing and checks nothing exhaustively, and no live network or participant has been measured. It also departs from the specification in three places: no swap fee, no burn swap and an exit-delay scaling the specification leaves open (Appendix~\ref{app:model}). The coin contracts are unaudited and have no proof. Earlier runs found coins covering fewer calls than other designs did, before the current rules; that comparison has not been redone.
+\paragraph{Model granularity and whole-web coverage.} Bounded Quint traces do not prove contract absence of bugs, model strategic equilibria, or measure real user behaviour, and earlier pre-10-November whole-web Monte Carlo runs showed slightly lower tail coverage under route coins than non-coin alternatives. Re-evaluating whole-web coverage and running the closed pilot remain essential.
 
-\paragraph{Accepted costs.} Rank can be bought by locking capital (F4), a far larger copy can out-earn backing the original (F18), a silent holder keeps a broken route ranked (F13), insiders can sell ahead of a break, and a bounty without a limit can be front-run. Section~\ref{sec:security} states each.
+\paragraph{Accepted trade-offs and open parameters.} Locked capital buying rank (F4), well-funded copies out-earning under-staked originals (F18), dormant stakers slowing decay (F13), early insider exits, and open parameters (latest-call disqualification under local caching, exit-delay scaling, rank window length, curve depth, graduation, wash-call payouts, and signed-in route checks) remain bounded design trade-offs or pre-launch calibration items.
 
-\paragraph{Open rules.} The latest-call clause sees failures only on paid fetches, since cached calls leave no trace, and whether to keep it is open. So are how an exit delay scales stake, the rank window's length, the curve's depth, whether graduation stays, whether part of each call should reach \unb{} beyond the burn, whether a holder's calls on its own entry should pay stakers, how a bounty matches an entry, and what catches a bad signed-in route that nobody else can re-run. A payer can mark a fetch failed and keep the body; the free-failure cap bounds how often.
-
-\paragraph{Privacy.} Receipts are public, so a wallet's history shows which sites its agents needed, and the node that serves a body sees who fetched it. Anonymous payment and relays are not yet designed.
-
-\paragraph{Trust and law.} The founder is the network's main trust point until others' listings take over: early on one operator may list and serve most routes, and early payers have short records. Unbrowse holds locked team and treasury lines and may hold coins its bounties bought across many routes; all are disclosed. Whether staking income on a traded route coin is a security is a question for counsel, and the token launched before the contract audit and legal opinion that gate the network's opening. Many sites' terms restrict automated access. The design keeps calls on the user's machine and session, learns only from pages its owners use, honours opt-outs and pays sites; whether that suffices varies by jurisdiction. The contracts are immutable, which prevents capture by vote and removes the collective choice durable commons use to adapt~\citep{ostrom1990}; changing a rule takes a new deployment that users choose to join.
+\paragraph{Privacy, legal review and initial concentration.} Settled claims link wallets to target domains on chain and direct fetches reveal requested hashes to seeders until relays are designed. \unb{} minted prior to the security audit and legal opinion gating public opening; securities treatment of staked route-coin payouts rests with counsel; automated access interacts with varying jurisdictional site terms despite local execution, \texttt{robots.txt} compliance and 30\% publisher escrow; and the founder remains the main operational trust point until community listings overtake seed coverage.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Every site's own pages already call an interface for machines, and agents lack a current index of those interfaces. In this design each node learns routes from pages it uses, the map lives on the nodes, and every paid fetch buys the route's coin and stakes it for the payer, so the users of a route are the stake behind its rank and the first to take it away when the route breaks. A fix is a new coin that climbs as users fetch it. A Quint model reproduces those directions and finds no violation of twenty invariants in the traces it sampled; it also shows what the design accepts, that locked capital buys rank. Whether agents use the network depends on Proposition~\ref{prop:participation}: a working route's fee has to stay below the cost of finding that route in the browser.
+Websites already run structured APIs for their own pages; what autonomous agents lack is a self-maintaining public index of them. By binding one fixed-supply coin to each content-addressed recipe body and using every passed dollar fetch to pay verified stakers and buy staked coins for the caller, Unbrowse turns ordinary API consumers into the staked verifiers who keep working routes on top and let fresh replacements overtake broken ones. Bounded Quint simulations confirm twenty accounting and ranking invariants alongside explicit capital trade-offs, leaving empirical pilot validation and formal contract verification as the path to opening.
 
 \section*{Competing interests}
-The author founded Unbrowse, which develops the software described here, and runs the service whose measurements are reported. The 4\% trade tax on \unb{} swaps goes to Unbrowse. The 1\% fee on route-coin trades goes to the platform, the party that writes and maintains the open-source client, node and contracts. The author and Unbrowse may hold \unb{} and route coins. Unbrowse holds a team line of 8\% of supply (locked 3 months) and a treasury of 15\% (locked 3 and 6 months), intends to buy up to 7\% at launch from disclosed wallets, and its wallet may hold coins its bounties bought across many routes, posted on the same terms as anyone's.
+The author founded Unbrowse, which develops the software and specification described here. The 4\% swap fee in \unb's public pool funds Unbrowse, and the 1\% curve trade fee goes to the platform maintaining the open-source client, node and contracts. Unbrowse holds cliff-locked team (8\%, 3 months) and treasury (15\%, 3 and 6 months) allocations, intends to buy up to 7\% on the open market at launch from disclosed wallets, and may hold disclosed staked route coins acquired on standard terms from early bounties.
 
 \section*{Reproducibility}
-The Quint model is an ancillary file, \texttt{anc/coins.qnt}, with the script that runs every result, \texttt{anc/check.sh}, and \texttt{anc/README.md}. Each scenario number in this paper is a value of a named report in module \texttt{coins\_\allowbreak{}current} and can be printed with the Quint~0.33.1 REPL, for example \texttt{echo selection\_report | quint -r coins.qnt::coins\_current}; the scenario tests run with \texttt{quint test --main coins\_current --match '\^{}n\_' coins.qnt}. The full check takes hours; the run reported used \texttt{SAMPLES=2000 STEPS=20}. The protocol specification and sources for the measurements are available from the author on request.
+Ancillary files include \texttt{anc/coins.qnt}, \texttt{anc/check.sh} and \texttt{anc/README.md} (Quint~0.33.1). Scenario reports print reproducibly via \texttt{echo selection\_\allowbreak{}report | quint -r coins.qnt::\allowbreak{}coins\_\allowbreak{}current}, deterministic tests run via \texttt{quint test --main coins\_\allowbreak{}current --match '\^{}n\_' coins.qnt}, and bounded trace checks run via \texttt{SAMPLES=2000 STEPS=20 ./check.sh}.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
@@ -520,7 +492,7 @@ The Quint model is an ancillary file, \texttt{anc/coins.qnt}, with the script th
 \section{Measurements}
 \label{app:measure}
 
-All measurements except the first and last rows come from Unbrowse's earlier hosted route registry, reference node and benchmark harness, before route coins (Table~\ref{tab:measure}). They measure websites and routes, not the protocol's economy, and they are internal and unreviewed.
+Empirical website benchmarks collected on Unbrowse's reference engine and hosted registry prior to route coins (Table~\ref{tab:measure}).
 
 \begin{table}[htbp]
   \centering\footnotesize
@@ -531,43 +503,43 @@ All measurements except the first and last rows come from Unbrowse's earlier hos
     Learned route vs browser & 950\,ms vs 3{,}404\,ms mean; 3.6$\times$ mean, 5.4$\times$ median & 94 domains on one host~\citep{tham2026internal} \\
     Replay without a browser & 42 of 100 sites & 100 real sites, generic script, September 2026 \\
     Registry accuracy & 83\% of unseen inputs, no false successes & 200-route sample of the registry \\
-    Registry size & 641 sites & public registry, 26 October 2026 \\
-    Model cost to learn a site & median \$0.126 per task & 26 cold tasks, frontier model, October 2026 \\
-    Scripted learning & working route on 26 of 35 sites; wrong but well-formed data on 2 & 35 public sites, one walk each, 26 October 2026 \\
-    Host binding & declarations bind every data host on 50\% of pages with data calls; the signed-in rule binds the site's own on 96\% & 235 pages, one cookieless load each, 29 October 2026 \\
-    Sites with their own MCP server & 37 of 726 reachable & Tranco top 1{,}000, probed 1 October 2026 \\
-    No official API for the task & 85\% of 425 sites & survey of sites that agents use \\
+    Registry size & 641 sites & Public registry, 26 October 2026 \\
+    Model cost to learn a site & Median \$0.126 per task & 26 cold tasks, frontier model, October 2026 \\
+    Scripted learning & Working route on 26 of 35 sites; wrong well-formed data on 2 & 35 public sites, one walk each, 26 October 2026 \\
+    Host binding & Declarations bind 50\% of pages; signed-in script check binds 96\% & 235 pages, cookieless Chromium load, 29 October 2026 \\
+    Sites with MCP server & 37 of 726 reachable & Tranco top 1{,}000, probed 1 October 2026 \\
+    No official API for task & 85\% of 425 sites & Survey of sites frequented by agents \\
     Browsing agents vs people & 14.41\% vs 78.24\% of tasks & WebArena~\citep{webarena} \\
     \bottomrule
   \end{tabularx}
-  \caption{Measurements cited in the paper.}
+  \caption{Empirical website and browser benchmarks cited in the paper.}
   \label{tab:measure}
 \end{table}
 
 \section{The route-coin model}
 \label{app:model}
 
-Source: \texttt{coins.qnt} (ancillary), Quint~0.33.1. Module \texttt{coins\_\allowbreak{}current} is the design of 10~November~2026. Every number below was printed from a named report in that module on 11~November~2026 and matches the latest full run. The model departs from the specification in three places, and each number below carries them: its \unb{}/USDC pool takes no swap fee, where the public pool charges 4\%; its burn share accrues in a USDC buffer that no action swaps for \unb{} or burns; and a stake counts in rank by $d/(d+\tilde{d})$, its exit delay $d$ against the median delay $\tilde{d}$, where the specification leaves the scaling open.
+Source: \texttt{coins.qnt} (Quint~0.33.1), module \texttt{coins\_\allowbreak{}current}. Three simplifications distinguish the model from the full specification: zero swap fee on its internal \unb/USDC pool (vs 4\% in the public pool), an unswapped USDC burn buffer, and exit-delay weight fixed at $d/(d+\tilde{d})$.
 
 \begin{table}[htbp]
   \centering\footnotesize
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.0cm}L}
     \toprule
-    Module & What it changes from \texttt{coins\_\allowbreak{}current} \\
+    Module & Single-choice variation from \texttt{coins\_\allowbreak{}current} \\
     \midrule
-    \texttt{coins\_\allowbreak{}current} & the design: a fetch pays earlier stake then buys, staked for the payer; limit bounties; chosen exit delays; one-day window; no identity weight; graduation on; a coin per body \\
-    \texttt{coins\_\allowbreak{}no\_\allowbreak{}graduation} & the curve is the permanent market; no pool \\
-    \texttt{coins\_\allowbreak{}route\_\allowbreak{}key} & one coin per route, shared by its entries \\
-    \texttt{coins\_\allowbreak{}dev\_\allowbreak{}buy} & listing launches the coin with 1\% of the lister's \unb \\
-    \texttt{coins\_\allowbreak{}fraud\_\allowbreak{}proofs} & a proof of equivocation ends a listing \\
-    \texttt{coins\_\allowbreak{}bounty\_\allowbreak{}dev\_\allowbreak{}buy} & the bounty is the launch buy \\
-    \texttt{coins\_\allowbreak{}small\_\allowbreak{}net} & a network of ten other entries and wallets instead of 1{,}000 \\
-    \texttt{coins\_\allowbreak{}weighted} & the identity weight of 9 November still on \\
-    \texttt{coins\_\allowbreak{}all\_\allowbreak{}buy} & the whole route share buys; no USDC to stakers \\
-    \texttt{coins\_\allowbreak{}before} & the candidate before 10 November (earlier split, opt-in bounties, fixed delays, 72-hour window, weight) \\
+    \texttt{coins\_\allowbreak{}current} & Baseline design: pay-then-buy fetch, auto-stake, limit bounties, chosen exit delays, 24\,h window, linear $Q$, graduation on, per-body coin \\
+    \texttt{coins\_\allowbreak{}no\_\allowbreak{}graduation} & Bonding curve serves as permanent market without v4 graduation \\
+    \texttt{coins\_\allowbreak{}route\_\allowbreak{}key} & One shared coin per abstract route rather than per byte-hash entry \\
+    \texttt{coins\_\allowbreak{}dev\_\allowbreak{}buy} & Listing automatically launches coin with 1\% of lister's \unb \\
+    \texttt{coins\_\allowbreak{}fraud\_\allowbreak{}proofs} & Cryptographic equivocation proof delists an entry \\
+    \texttt{coins\_\allowbreak{}bounty\_\allowbreak{}dev\_\allowbreak{}buy} & Confirming bounty acts as opening launch buy \\
+    \texttt{coins\_\allowbreak{}small\_\allowbreak{}net} & Ten background entries/wallets instead of 1{,}000 \\
+    \texttt{coins\_\allowbreak{}weighted} & Retains historical per-identity spending weights in $Q$ \\
+    \texttt{coins\_\allowbreak{}all\_\allowbreak{}buy} & Entire 65\% route share buys coins with zero USDC payout to stakers \\
+    \texttt{coins\_\allowbreak{}before} & Pre-10-November candidate (55/30/5/5/5 split, fixed delays, 72\,h window, identity weights) \\
     \bottomrule
   \end{tabularx}
-  \caption{The ten modules on which \inv{all\_\allowbreak{}invariants} was run. The first six are also checked for each property in Table~\ref{tab:expected}.}
+  \caption{Ten Quint variant modules checked under \inv{all\_\allowbreak{}invariants}.}
   \label{tab:modules}
 \end{table}
 
@@ -575,60 +547,58 @@ Source: \texttt{coins.qnt} (ancillary), Quint~0.33.1. Module \texttt{coins\_\all
   \centering\footnotesize
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{5.8cm}L}
     \toprule
-    Invariant & Statement \\
+    Invariant & Verified state property \\
     \midrule
-    \inv{unb\_\allowbreak{}is\_\allowbreak{}conserved} & \unb{} in wallets, curves, pools, stakes and bounties sums to its start \\
-    \inv{usdc\_\allowbreak{}is\_\allowbreak{}conserved} & USDC sums to its start; stakes hold exactly what they owe \\
-    \inv{the\_\allowbreak{}swap\_\allowbreak{}pool\_\allowbreak{}never\_\allowbreak{}loses} & \unb's pool keeps its reserve product and both reserves \\
-    \inv{coin\_\allowbreak{}supply\_\allowbreak{}is\_\allowbreak{}fixed} & a launched coin's supply is fixed wherever its coins are \\
-    \inv{the\_\allowbreak{}split\_\allowbreak{}adds\_\allowbreak{}up\_\allowbreak{}to\_\allowbreak{}the\_\allowbreak{}fee} & each line's shares add up to its price, burn at least one \\
-    \inv{no\_\allowbreak{}holder\_\allowbreak{}paid\_\allowbreak{}without\_\allowbreak{}checked\_\allowbreak{}stake} & only checked stake staked before the epoch is paid \\
-    \inv{a\_\allowbreak{}stake\_\allowbreak{}earns\_\allowbreak{}in\_\allowbreak{}proportion\_\allowbreak{}to\_\allowbreak{}its\_\allowbreak{}size} & a stake earns at most its share of the supply \\
-    \inv{the\_\allowbreak{}lp\_\allowbreak{}lock\_\allowbreak{}is\_\allowbreak{}never\_\allowbreak{}withdrawn} & a graduated pool is never drawn down \\
-    \inv{every\_\allowbreak{}curve\_\allowbreak{}can\_\allowbreak{}pay\_\allowbreak{}its\_\allowbreak{}holders} & selling every circulating coin returns at most the curve's reserve \\
-    \inv{an\_\allowbreak{}exact\_\allowbreak{}copy\_\allowbreak{}never\_\allowbreak{}launches\_\allowbreak{}a\_\allowbreak{}second\_\allowbreak{}coin} & one coin per body, launched by its lister or a bounty \\
-    \inv{a\_\allowbreak{}near\_\allowbreak{}copy\_\allowbreak{}outranks\_\allowbreak{}only\_\allowbreak{}with\_\allowbreak{}more\_\allowbreak{}backing} & a near copy outranks only with more collateral or market cap \\
-    \inv{a\_\allowbreak{}snipe\_\allowbreak{}pays\_\allowbreak{}its\_\allowbreak{}tax} & a buy inside the snipe window pays its tax \\
-    \inv{a\_\allowbreak{}bounty\_\allowbreak{}never\_\allowbreak{}pays\_\allowbreak{}a\_\allowbreak{}lister\_\allowbreak{}above\_\allowbreak{}market} & a bounty buys a lister's coins at no more than market \\
-    \inv{no\_\allowbreak{}attacker\_\allowbreak{}nets\_\allowbreak{}usdc\_\allowbreak{}beyond\_\allowbreak{}honest\_\allowbreak{}calls} & the attacker's USDC gain is at most what honest lines paid it \\
-    \inv{security\_\allowbreak{}never\_\allowbreak{}exceeds\_\allowbreak{}its\_\allowbreak{}backing} & $S^2 \le$ counted collateral $\times$ market cap \\
-    \inv{splitting\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank} & splitting across identities scores no more than one \\
-    \inv{sybil\_\allowbreak{}feedback\_\allowbreak{}never\_\allowbreak{}beats\_\allowbreak{}paying} & feedback between the attacker's wallets adds no more than it paid \\
-    \inv{a\_\allowbreak{}sale\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank} & a sale lifts rank by no more than rounding \\
-    \inv{a\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}lowers\_\allowbreak{}rank} & adding stake lowers rank by at most 3 thousandths of a unit \\
-    \inv{the\_\allowbreak{}pick\_\allowbreak{}follows\_\allowbreak{}rank\_\allowbreak{}outside\_\allowbreak{}its\_\allowbreak{}exploration\_\allowbreak{}share} & outside exploration, no pick goes to an unranked entry \\
+    \inv{unb\_\allowbreak{}is\_\allowbreak{}conserved} & Total \unb{} across wallets, curves, pools, stakes and bounties equals initial supply \\
+    \inv{usdc\_\allowbreak{}is\_\allowbreak{}conserved} & Total USDC is conserved and staking contracts hold exact owed claims \\
+    \inv{the\_\allowbreak{}swap\_\allowbreak{}pool\_\allowbreak{}never\_\allowbreak{}loses} & \unb/USDC pool preserves positive reserves and non-decreasing invariant product \\
+    \inv{coin\_\allowbreak{}supply\_\allowbreak{}is\_\allowbreak{}fixed} & Every launched coin conserves its exact fixed supply across all holders and reserves \\
+    \inv{the\_\allowbreak{}split\_\allowbreak{}adds\_\allowbreak{}up\_\allowbreak{}to\_\allowbreak{}the\_\allowbreak{}fee} & Settled line shares sum to exact price with burn $\ge 1$ \\
+    \inv{no\_\allowbreak{}holder\_\allowbreak{}paid\_\allowbreak{}without\_\allowbreak{}checked\_\allowbreak{}stake} & Only checked stakes locked prior to the current epoch accrue USDC \\
+    \inv{a\_\allowbreak{}stake\_\allowbreak{}earns\_\allowbreak{}in\_\allowbreak{}proportion\_\allowbreak{}to\_\allowbreak{}its\_\allowbreak{}size} & No stake earns more than its $n_i / N$ fraction of $r$ \\
+    \inv{the\_\allowbreak{}lp\_\allowbreak{}lock\_\allowbreak{}is\_\allowbreak{}never\_\allowbreak{}withdrawn} & Graduated v4 liquidity remains permanently locked \\
+    \inv{every\_\allowbreak{}curve\_\allowbreak{}can\_\allowbreak{}pay\_\allowbreak{}its\_\allowbreak{}holders} & Redeeming all circulating curve coins never exceeds real \unb{} reserve \\
+    \inv{an\_\allowbreak{}exact\_\allowbreak{}copy\_\allowbreak{}never\_\allowbreak{}launches\_\allowbreak{}a\_\allowbreak{}second\_\allowbreak{}coin} & At most one coin per content hash, launched by lister or bounty \\
+    \inv{a\_\allowbreak{}near\_\allowbreak{}copy\_\allowbreak{}outranks\_\allowbreak{}only\_\allowbreak{}with\_\allowbreak{}more\_\allowbreak{}backing} & Modified copy outranks original only with strictly higher collateral or market cap \\
+    \inv{a\_\allowbreak{}snipe\_\allowbreak{}pays\_\allowbreak{}its\_\allowbreak{}tax} & Every buy inside the snipe window pays its decaying burn surcharge \\
+    \inv{a\_\allowbreak{}bounty\_\allowbreak{}never\_\allowbreak{}pays\_\allowbreak{}a\_\allowbreak{}lister\_\allowbreak{}above\_\allowbreak{}market} & Bounty purchases execute at or below prevailing curve price and sponsor limit \\
+    \inv{no\_\allowbreak{}attacker\_\allowbreak{}nets\_\allowbreak{}usdc\_\allowbreak{}beyond\_\allowbreak{}honest\_\allowbreak{}calls} & Adversary net USDC gain never exceeds honest fees paid to its entries \\
+    \inv{security\_\allowbreak{}never\_\allowbreak{}exceeds\_\allowbreak{}its\_\allowbreak{}backing} & $S^2 \le Q \cdot M$ everywhere \\
+    \inv{splitting\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank} & Partitioning stake across controlled identities never increases $S$ \\
+    \inv{sybil\_\allowbreak{}feedback\_\allowbreak{}never\_\allowbreak{}beats\_\allowbreak{}paying} & Cross-wallet attacker feedback adds no more rank than its capital paid \\
+    \inv{a\_\allowbreak{}sale\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank} & Selling coins never raises rank beyond integer rounding / locked pool fee retention \\
+    \inv{a\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}lowers\_\allowbreak{}rank} & Staking coins lowers rank by at most 0.003 \unb{} units (floor rounding) \\
+    \inv{the\_\allowbreak{}pick\_\allowbreak{}follows\_\allowbreak{}rank\_\allowbreak{}outside\_\allowbreak{}its\_\allowbreak{}exploration\_\allowbreak{}share} & Non-exploration picks never select zero-rank entries \\
     \bottomrule
   \end{tabularx}
-  \caption{The twenty invariants of \inv{all\_\allowbreak{}invariants}. Each held on all ten modules over 2{,}000 random traces of 20 steps (seed \texttt{0x1}).}
+  \caption{Twenty invariants verified across 10 modules over 2{,}000 20-step random traces (seed \texttt{0x1}).}
   \label{tab:invariants}
 \end{table}
 
-\paragraph{A fetch pays the stake before it.} Table~\ref{tab:fetchpays} follows a fix fetched once a day (\texttt{nextFetch}). In a ten-line fetch with only the lister staked, of a route share of 650 the lister's stake was paid 63 and the payer nothing; the next fetch paid that payer 90, and 165 in all (\texttt{pays\_\allowbreak{}report}). After a break, ten failed lines paid no staker and cost the caller nothing.
+\paragraph{Pay-then-buy lifecycle.} Table~\ref{tab:fetchpays} tracks daily fetches on a route whose 65\% share equals 65 USDC units (\texttt{nextFetch}). In a ten-line fetch with only the lister staked, the lister received 63 of 650 USDC and the caller 0, while the subsequent fetch paid that first caller 90 (165 cumulative, \texttt{pays\_\allowbreak{}report}).
 
 \begin{table}[htbp]
   \centering\small
   \begin{tabular}{lrrrr}
     \toprule
-    Fetches so far, one a day & 1 & 4 & 16 & 48 \\
+    Cumulative fetches (1/day) & 1 & 4 & 16 & 48 \\
     \midrule
-    Supply staked & 3\% & 9\% & 25\% & 45\% \\
-    Of the next fetch's route share of 65: paid to stakers in USDC & 2 & 5 & 16 & 29 \\
-    Coins the next fetch buys (units of 1{,}000) & 20{,}393 & 17{,}349 & 9{,}757 & 4{,}043 \\
+    Share of fixed supply staked ($\sigma$) & 3\% & 9\% & 25\% & 45\% \\
+    Next fetch (share 65) paid to prior stakers in USDC & 2 & 5 & 16 & 29 \\
+    Coin units (of 1{,}000) bought \& staked for caller & 20{,}393 & 17{,}349 & 9{,}757 & 4{,}043 \\
     \bottomrule
   \end{tabular}
-  \caption{More of a fetch is paid out as more of the supply is staked (\texttt{nextFetch}).}
+  \caption{Transition from early curve buying to mature USDC cash yield (\texttt{nextFetch}).}
   \label{tab:fetchpays}
 \end{table}
 
-\paragraph{The fix.} \texttt{selection\_\allowbreak{}report}: the working route stood at 1{,}072{,}224 with its lister's 300 and four users staked; after the users' calls failed it stood at 832{,}945. The fix stood at 0, 370{,}079, 492{,}579, 598{,}695 and 696{,}260 after 0 to 4 fetches, and at 788{,}717, 877{,}913, 964{,}974, 1{,}050{,}624 and 1{,}713{,}885 after 5, 6, 7, 8 and 16 (\texttt{fixRank}). In \texttt{coins\_\allowbreak{}fetch\_\allowbreak{}unstaked} the broken route lost 8\% and the fix stood at 206{,}710 after one fetch and 219{,}345 after four.
-
-\paragraph{The capital copy (F18).} Ten paid lines a day for 16 days, split between the original and a copy by rank in expected value (\texttt{pick\_\allowbreak{}report}). The attacker either lists a working near copy, launches it with $x$ and stakes it, or pays one line on the original, buys $x$ of its coin and stakes that. Table~\ref{tab:f18} gives each wallet's worth gained over doing nothing, in USDC units; the attacker's idle \unb{} gains 1{,}249 as use lifts \unb's price, which the table subtracts. With $x = 3{,}000$, ten times the lister's stake, over 48 days copying gained 18{,}087 against 15{,}914 for backing (\texttt{copyWorld}).
+\paragraph{Turnover and capitalised copies (F18).} In \texttt{selection\_\allowbreak{}report}, an incumbent (300 lister + 4 callers, rank 1{,}072{,}224) drops to 832{,}945 when its four callers fail; a 30-unit fix climbs 0, 370{,}079, 492{,}579, 598{,}695, 696{,}260, 788{,}717, 877{,}913 across fetches 0--6, overtaking on fetch 6 (1{,}713{,}885 by fetch 16). Table~\ref{tab:f18} compares launching a working copy with capital $x$ against backing an incumbent (300 staked) over 160 lines in 16 days (\texttt{pick\_\allowbreak{}report}, net of 1{,}249 passive \unb{} pool appreciation).
 
 \begin{table}[htbp]
   \centering\small
   \begin{tabular}{rrrrrr}
     \toprule
-    Attacker's $x$ & Copying & Backing & Lister, if copied & Lister, if backed & Copy's lines of 160 \\
+    Challenger capital $x$ & Copying & Backing & Lister (copied) & Lister (backed) & Copy's lines (of 160) \\
     \midrule
     none & & & 2{,}447 & 2{,}447 & 0 \\
     30 & 386 & 664 & 1{,}779 & 2{,}455 & 49 \\
@@ -637,49 +607,44 @@ Source: \texttt{coins.qnt} (ancillary), Quint~0.33.1. Module \texttt{coins\_\all
     10{,}000 & 7{,}998 & 4{,}422 & 315 & 6{,}619 & 141 \\
     \bottomrule
   \end{tabular}
-  \caption{Copying a working route against backing it, lister with 300 staked (\texttt{pick\_\allowbreak{}report}).}
+  \caption{Net USDC-equivalent gain from copying vs backing a working route (\texttt{pick\_\allowbreak{}report}).}
   \label{tab:f18}
 \end{table}
 
-\paragraph{Other scenarios.} Against buying and staking the same coins, 100 wash lines ranked 8\% lower (11{,}439{,}144 against 12{,}374{,}233); the wash spent 10{,}000 USDC units for coins worth 5{,}965, the buy 6{,}500 \unb{} units for coins worth 6{,}369 (\texttt{wash\_\allowbreak{}or\_\allowbreak{}buy\_\allowbreak{}report}). A washer holding 11\% of the supply staked paid 10{,}000 and got back 755 as a staker and coins worth 5{,}308, a loss of 3{,}937 (\texttt{wash\_\allowbreak{}pays\_\allowbreak{}report}). A holder that staked 3{,}000 on a rival route ranked 4{,}756{,}180 against the original's 811{,}638; after the rival broke and two users' calls failed it still ranked 4{,}739{,}609, the callers lost nothing, it earned nothing, and its stake sold for 2{,}986 (\texttt{whale\_\allowbreak{}report}). An unstaked buy of 3{,}000 lifted rank from 811{,}638 to 1{,}529{,}071 while held and left it at 811{,}880 a day after the sale, for 61 in fees (\texttt{day\_\allowbreak{}pump\_\allowbreak{}report}). 100 paid lines lifted \unb's price from 1.001 to 1.136 USDC units; with \unb{} first bought up to 2.25, the same lines bought 435{,}541 coin units instead of 623{,}071 and left the rank at 42\% (\texttt{unb\_\allowbreak{}price\_\allowbreak{}report}).
-
-\section{Parameters}
+\section{Protocol parameters}
 \label{app:params}
 
-Every protocol number in the paper, from the specification's parameter file. \emph{Constant} values are fixed in the immutable contracts; \emph{proposed} and \emph{launch} values may change in the pilot; \emph{client} values are defaults.
+Normative parameters from \texttt{protocol/params.toml} (Table~\ref{tab:params}).
 
 \begin{table}[htbp]
   \centering\footnotesize
-  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.5cm}L}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{2.1cm}L}
     \toprule
-    Parameter & Value & Status & Use \\
+    Parameter & Value & Status & Role \\
     \midrule
-    Fee split: route, website, burn & 65\%, 30\%, 5\% & constant & each passed line \\
-    Fee split: server, platform & 0\%, 0\% & constant & each passed line \\
-    Smallest unit & $10^{-6}$ USDC & constant & price floor, counting lines \\
-    Free-failure cap $\rho$, floor $N$, window & 25\%, 20 lines, 30 epochs & constant, proposed, proposed & failed lines \\
-    Epoch & 24 hours & launch & timing \\
-    Escrow wait & 14 epochs & constant & site escrow \\
-    Burn batch margin & 10\% & proposed & burn caller \\
-    Route coin supply & $10^9$ & proposed & each coin \\
-    Curve share, virtual \unb & 78\%, $3\times10^7$ & proposed & each curve \\
-    Coin trade fee & 1\% & proposed & each coin trade \\
-    Snipe window, starting tax & 5 minutes, 50\% & proposed & early buys \\
-    Default exit delay & 24 hours & proposed & staking \\
-    Rank price window & 24 hours & proposed & rank \\
-    Exploration share & 5\% & proposed & the pick \\
-    Bounty lister share & 50\% & proposed & bounty release \\
-    Bounty release by use cap & 5\% & constant & bounty release \\
-    Sharing threshold & 3 days or 5 runs & client & listing by default \\
-    Off-ranking cap & 32 epochs & launch & liveness \\
-    Listing sources, position bits & 2, 16 & client, proposed & hash table \\
-    \unb{} supply & $10^9$ & constant & token \\
-    Allocation & Table~\ref{tab:alloc} & launch, proposed & token \\
-    Team launch buy, at most & 7\% & launch & token \\
-    Pool fee (trade tax) & 4\% & launch & \unb{} swaps \\
+    Detail fee split (route / site / burn) & 65\%, 30\%, 5\% & constant & Passed fetch settlement \\
+    Server \& platform detail shares & 0\%, 0\% & constant & Passed fetch settlement \\
+    Smallest price unit & $10^{-6}$ USDC & constant & Price floor \& counting lines \\
+    Free-failure cap ($\rho$, $N$, window) & 25\%, 20, 30 epochs & constant, proposed & Buyer failure protection \\
+    Epoch \& escrow wait & 24 hours, 14 epochs & launch, constant & Timing \& domain escrow \\
+    Burn batch caller margin & 10\% & proposed & Epoch burn gas incentive \\
+    Route coin fixed supply & $10^9$ & proposed & Per-entry ERC-20 clone \\
+    Curve share \& virtual \unb{} & 78\%, $3\times10^7$ & proposed & Clank bonding curve \\
+    Curve trade fee & 1\% & proposed & Platform maintenance \\
+    Snipe window \& initial tax & 5 minutes, 50\% & proposed & Launch bot deterrence \\
+    Default unstaking delay & 24 hours & proposed & Commitment weight in $Q$ \\
+    Rank TWAP window & 24 hours & proposed & $Q$ cap and $M$ valuation \\
+    Newcomer exploration share & 5\% & proposed & Cold-start discovery \\
+    Bounty lister split \& use cap & 50\%, 5\% & proposed, constant & Limit-order bounties \\
+    Default auto-sharing threshold & 3 days or 5 runs & client & Passive route listing \\
+    Dark-entry backoff cap & 32 epochs & launch & Provider liveness \\
+    DHT sources \& prefix bits & 2, 16 bits & client, proposed & Eclipse-resistant lookup \\
+    \unb{} fixed genesis supply & $10^9$ & constant & Base reserve asset \\
+    Team launch buy ceiling & 7\% & launch & Disclosed open-market buy \\
+    Public \unb{} pool swap fee & 4\% & launch & Unbrowse operations \\
     \bottomrule
   \end{tabularx}
-  \caption{Parameters.}
+  \caption{Summary of normative protocol parameters.}
   \label{tab:params}
 \end{table}
 

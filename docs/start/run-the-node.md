@@ -1,35 +1,35 @@
 # Run the node
 
-The node is one program, `unbrowse-node`. You rarely run it by that name — `unbrowse start` runs it without the window, and `unbrowse app` starts it for you.
+The local daemon is a single binary, `unbrowse-node`. Most users start it via `unbrowse app` (with the desktop window) or `unbrowse start` (headless in the foreground):
 
 ```sh
-unbrowse start          # run the node in the foreground, no window
+unbrowse start          # run on 127.0.0.1:7788 without opening a window
 ```
 
-Agents reach it on `127.0.0.1:7788` (change the port in [Settings](../reference/node-settings.md)). It keeps all of its state under `~/.unbrowse` (override with `UNBROWSE_HOME`).
+Agents connect on `127.0.0.1:7788` (configurable in [Node settings](../reference/node-settings.md)), and all local state lives under `~/.unbrowse` (override with `UNBROWSE_HOME`).
 
-## What it needs
+## Runtime dependencies
 
-* **A Chromium browser** to walk sites — Chrome, Brave, Edge, Arc, Vivaldi, or the Chrome for Testing it downloads when there's none. Safari and Firefox can't be driven the way the node records.
-* **Foundry's Anvil** (`~/.foundry/bin/anvil`, from `foundryup`) for the local chain it runs for payments.
+* **A Chromium browser** for initial page walks: Chrome, Brave, Edge, Arc, Vivaldi, or **Chrome for Testing** downloaded automatically if none is installed (Safari and Firefox lack the CDP capture hooks required for provenance tracing).
+* **Foundry's Anvil** (`~/.foundry/bin/anvil` via `foundryup`) when running local devnet settlement.
 
-## Pausing
+## Pausing and CLI management
 
-A paused node gives agents a clear refusal while it's paused, and resumes on command. Pause it in the app's Settings, or `unbrowse` exposes the node's own commands:
+Pausing the node in Settings makes the agent API return an explicit paused status until you resume. Owner subcommands manage keys, vault entries and balances from the terminal:
 
 ```sh
-unbrowse agent …        # authorise / list / revoke agent keys
-unbrowse vault …        # logins and sessions
-unbrowse wallet …       # balance, deposit, withdraw
-unbrowse where          # where the programs are
+unbrowse agent …        # authorise, list or revoke capped agent spending keys
+unbrowse vault …        # manage stored logins and per-site cookie jars
+unbrowse wallet …       # view balances, deposit USDC or withdraw earnings
+unbrowse where          # print resolved binary paths
 ```
 
-## Keeping it current
+## Automatic signed updates
 
-A node installed from a release keeps itself up to date: it checks for newer releases, verifies them against Unbrowse's signing key, and restarts into them once no call is in flight. Turn it off in Settings. A node built from source never updates itself. See [Updates and versions](../guides/updates.md).
+Release builds verify and apply signed updates automatically when no calls are active (toggleable in Settings; source builds never self-update). See [Updates and versions](../guides/updates.md).
 
-## Headless Linux
+## Headless Linux servers
 
-On a Linux box with no desktop session there's no Secret Service to hold the root key, so the node keeps it in `~/.unbrowse/root.key`, readable only by its user. Everything else works the same; the window needs GTK (4, or 3).
+On Linux machines without a desktop Secret Service keyring, the node stores its root key in `~/.unbrowse/root.key` with strict `0600` user-only permissions while keeping all API, learning and P2P features identical.
 
 Related: [Node settings](../reference/node-settings.md) · [Platforms](../guides/platforms.md).

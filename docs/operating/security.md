@@ -17,7 +17,7 @@
 
 ## 2. On the wire (P2P & updates)
 
-* **Updates trust an offline Ed25519 signature, not TLS:** A release node installs an update only if signed by Unbrowse's release key. A compromised npm registry, mirror, or Certificate Authority can at most delay an update — never execute code.
+* **Updates trust an offline Ed25519 signature, not TLS:** A release node installs an update only if signed by Unbrowse's release key. A compromised npm registry, mirror, or Certificate Authority can at most delay an update, never execute code.
 * **Sybil-resistant P2P admission:** Peers enter the Kademlia DHT at positions fixed by their paid `ERC-8004` on-chain registration, preventing free peer-ID eclipse attacks on a target domain.
 * **Chrome-shaped TLS replay:** Route calls use a patched BoringSSL transport matching the exact TLS handshake of the browser that learned the route.
 

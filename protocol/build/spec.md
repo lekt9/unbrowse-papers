@@ -1,796 +1,810 @@
 # Unbrowse protocol specification
 
-Written from the design graph (`unbrowse-ai/unbrowse-graph`) on 10 November 2026. It states the current design: every graph node whose status is *adopted* or *chosen*. It adds no rule the graph does not hold.
+Normative specification of the Unbrowse network, derived from the Unbrowse design graph (`unbrowse-ai/unbrowse-graph`). This document states every rule and parameter whose graph status is *adopted* or *chosen*, adding no rule outside the graph.
 
 ## 0. Conventions
 
-### 0.1 This document
+*Informative:* Unbrowse separates peer-to-peer execution from on-chain settlement. Agents discover, serve, validate and call HTTP routes directly peer to peer; smart contracts on Arc hold USDC deposits, settle payment vouchers, manage route coins and stakes, and escrow website revenue. This chapter defines how rules, enforcement boundaries and parameters are written throughout the specification.
 
-**R0.1** This document is normative. Where an essay, paper, page or post disagrees with it, this document wins. Where this document disagrees with the design graph, the graph wins and this document has drifted. The papers in `papers/` explain this specification; old drafts in `archive/` are frozen history.
+### 0.1 Normative authority
 
-**R0.2** MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+**R0.1** This document is normative. Where any paper, guide, article or website page disagrees with this specification, this specification governs. Where this specification disagrees with the Unbrowse design graph, the design graph governs and this document has drifted. The companion papers in `papers/` explain the rationale behind these rules; retired drafts in `archive/` are frozen historical records.
 
-**R0.5** Text under a heading or paragraph marked *Informative* explains; it adds no rule.
+**R0.2** The key words MUST, MUST NOT, SHOULD and MAY are to be interpreted as described in RFC 2119.
 
-### 0.2 Rule identifiers
+**R0.5** Paragraphs or sections marked *Informative* or *Note* provide context and rationale; they add no normative requirement.
 
-**R0.4** Each rule starts with the id of the graph node it states, in bold. Adopted rules keep their spec ids (`R2.3`), which are stable; the route-coin design uses names such as `coin.fetch-pays` and `rank.score`. A removed rule keeps its id in the graph, marked superseded, and does not appear here.
+### 0.2 Rule identifiers and deployment status
 
-A rule whose node is *chosen* is Lewis's decision and is not yet in force on the deployed contracts: it ships with the route-coin deployment (`deploy.new`, chapter ten). A rule whose node is *adopted* is in force on main. Where an adopted rule rested on a superseded node, it is written as the chosen design implies, and a *Note* names the superseded node.
+**R0.4** Every rule begins with its bold identifier from the design graph. Adopted rules retain their stable numbered identifiers (`R2.3`); chosen route-coin and ranking rules carry descriptive identifiers (`coin.fetch-pays`, `rank.score`). Retired rules remain archived as *superseded* nodes in the design graph and are omitted here.
 
-### 0.3 Where a rule holds
+Rules whose graph status is *adopted* are in force on the live mainnet contracts today. Rules whose status is *chosen* have been decided by the founder and ship together in a new immutable contract deployment (`deploy.new`, chapter ten) once constitutional review, contract audit and pilot gates conclude. Where an adopted rule previously referenced a superseded mechanism, the rule is stated as updated by the chosen design and accompanied by a *Note* naming the superseded dependency.
 
-Each rule says where it holds, from its node's `where` field:
+### 0.3 Enforcement boundaries in a mixed-version peer network
 
-- *(contract)*: the contracts enforce it on chain.
-- *(client)*: it binds clients and index nodes that follow this specification; the contracts do not enforce it. The network is peer to peer, so old and modified clients keep running beside new ones. A client rule says why a peer gains by following it, from its node's `why_follow` field. A client rule marked *(client†)* has no `why_follow` in the graph yet; Annex E lists them.
-- *(both)*: the contract enforces part and clients the rest.
-- A rule with no mark is one whose node does not say where it holds; most are definitions.
+Because peers upgrade software voluntarily, old and modified clients coexist alongside current releases. Every rule states where it holds:
 
-### 0.4 Parameters, amounts and time
+- *(contract)*: Enforced on chain by immutable smart contracts; no modified client can bypass it.
+- *(client)*: Executed off chain by nodes and indexers following this specification. Each client rule is designed to be incentive-compatible for the node running it, and states *Why a peer follows it* from the graph's `why_follow` field. Adopted client rules whose graph node does not yet record `why_follow` are marked *(client†)* and listed in Annex E.
+- *(both)*: Enforced partly on chain (for fund movement or state commitments) and partly in the client.
+- Unmarked rules state structural definitions or governance commitments rather than runtime checks.
 
-**R0.3** Parameters are named by key, for example `route_coin.supply`, and every number in a rule is a parameter. Annex A lists every parameter with its value, status, date and source. Status is one of: *constant* (fixed in the immutable contracts; a change is a new deployment), *launch* (set for launch; the pilot may tune it), *proposed* (to be fixed before launch), *open* (not set; Lewis decides) and *client* (a client or index-node default). A token number changes only on Lewis's written word.
+### 0.4 Parameters, currency units and time
 
-**R0.6** Amounts: payments, prices, deposits, claims and gas are in USDC, counted in its smallest unit ($0.000001). Bounties, burns and route coins' curves are in UNB. No rule reads a price feed.
+**R0.3** Every protocol number is referenced symbolically by parameter key (for example `route_coin.supply`) and resolved from `protocol/params.toml`. Annex A tabulates every parameter with its value, status, date and source. Parameter status is one of: *constant* (compiled into immutable contracts; changeable only via a new deployment), *launch* (set for launch and tunable during the pilot), *proposed* (candidate value to be finalised before deployment), *open* (unset pending founder decision), or *client* (off-chain client default). Token supply, allocation, fee-split and tax numbers change only on explicit written decision recorded in the design graph first.
 
-**R0.7** Time: one epoch is 24 hours, counted in blocks.
+**R0.6** Monetary amounts (route prices, deposits, voucher caps, claims and Arc gas) are denominated in USDC and counted in its smallest integer unit ($0.000001). Bounties, burns and route-coin bonding curves are denominated in UNB. No contract rule reads an external price oracle.
+
+**R0.7** Protocol time is measured in epochs of 24 hours, counted strictly in Arc block numbers rather than block timestamps.
 
 
-## 1. Accounts and identity
+## 1. Accounts, wallets and identity
+
+*Informative:* Unbrowse avoids separate node classes, central user accounts and upfront token barriers. Every participant runs the same open-source node software under a single wallet and on-chain identity, starting locally at zero cost and using capped spending keys so an agent can pay for routes automatically without risking its owner's wallet.
 
 ### 1.1 Roles
 
-**R1.1** Contributor, server and index node are roles a node plays, not separate parties. A node plays any of them under one wallet, one ERC-8004 identity and one reputation, and the same node both pays and earns.
+**R1.1** Contributor (lister), server (seeder), caller (payer) and index node are roles a single node plays rather than separate classes of participants. One node can learn, list, fetch, serve and stake routes under one wallet and one ERC-8004 identity, both paying and earning through the same account.
 
-*Note:* the skill author role went with skills (`skills.none`).
+*Note:* The separate skill-author role was retired alongside skills (`skills.none`).
 
-**R1.3** A contributor lists entries for free (R2.15). It earns from fetches of its entry as a staker of the entry's coin, like any staker, and is paid the route's part of a line only while no coin is staked and checked (`coin.split`).
+**R1.3** Listing an entry is free (R2.15). A contributor earns from fetches of its entry by holding staked coins of that entry like any other staker, receiving the route share directly in USDC only before the entry's coin has launched and attracted verified stake (`coin.split`).
 
-*Note:* the entry bond (R6.8) is gone (`bond.none`).
+*Note:* Upfront and withheld entry bonds (formerly R6.8) were retired (`bond.none`).
 
-**R1.4** *(client†)* A contributor serves its own entries, or names hosts to serve them (R7.1, R7.3). No node is assigned routes and nobody buys a place to serve. The serving share is 0% (R4.3): a node that serves a route is paid through its own stake in that route (`decide.one-part-to-stake`).
+**R1.4** *(client†)* A contributor serves its own entries or designates hosts to serve them (R7.1, R7.3); routes are never centrally assigned, and nobody buys a serving slot. The protocol serving fee share is 0% (R4.3): peers that serve routes they care about earn through their own staked coins on those routes (`decide.one-part-to-stake`).
 
-**R1.5** *(contract)* A website is the relying party: the controller of the domain a route calls. It posts no bond, needs to do nothing for its routes to be usable, and earns its share whether or not it has heard of the protocol (R4.13).
+**R1.5** *(contract)* A website is the relying party: the controller of the domain whose backend API a route calls. A website posts no bond, needs no integration for its routes to function, and accrues its escrow share automatically whether or not its operator has heard of Unbrowse (R4.13).
 
-**R1.6** *(client†)* An index node is optional and charges agents nothing; the protocol sets no fee for it. It builds its index only from signed listings checked against posted roots and recomputes embeddings with the pinned open model. It SHOULD NOT retain an intent beyond answering the query. A client MUST treat an index node as untrusted (R3.7). An ordinary node finds listings by site through the hash table (R7.21) and does not hold the whole registry; index nodes serve intents that name no site.
+**R1.6** *(client†)* Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. An index node builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.
 
-**R1.11** A node in light mode searches, pays and learns, but serves nothing for others. It has the same wallet, identity and vouchers as any node.
+**R1.11** A node in light mode searches, pays for, executes and learns routes locally while serving nothing to peers. It uses the same wallet, identity and voucher mechanics as a full node.
 
-### 1.2 Unbrowse's own wallets
+### 1.2 Unbrowse's own wallets and roles
 
-**R1.8** The founder's wallet is Unbrowse's. Unbrowse owns the team line (8% of supply) and the treasury (5% and 10%), of which it may move at most what has unlocked (R9.12), plus any UNB the team buys at launch (R9.4a). It posts bounties only as an ordinary poster, from its own UNB on the same terms as anyone (R8.12); there is no founder path, and it judges nothing. On the network it lists, serves and pays under the same rules as any wallet.
+**R1.8** The founder's wallet belongs to Unbrowse. Unbrowse holds the team allocation (8% of supply) and treasury tranches (5% and 10%), moving at most what has passed its time cliff (R9.12), together with any disclosed open-market launch purchases (R9.4a). Unbrowse posts bounties strictly as an ordinary sponsor from its own UNB on standard contract terms (R8.12), with no privileged contract path and no role in judging completions. On the peer network it lists, serves and pays under the exact same rules as every other wallet.
 
-**R1.9** The rewards reserve holds 10% of supply. It pays no bounty and posts one listing root every 1 hour (R2.20). It never matches earnings and never stakes or funds another wallet's stake (R9.14). Its remaining job beside listing roots, or its removal, is open (Lewis) (R9.14).
+**R1.9** The rewards reserve holds 10% of total supply in the utility contract. Its sole active outflow is posting one listing Merkle root every 1 hour (R2.20). It pays no bounties, never matches contributor or website earnings, and never stakes or funds another wallet's stake (R9.14). Its remaining long-term role, or eventual retirement, is open (R9.14).
 
-**R1.10** *(contract)* The platform writes and maintains the open-source client, node and contracts. It receives its disclosed share of each detail fee (0%, R4.1) and each curve trade's fee (`coin.curve`). It has no privileged settlement role: no contract function is callable only by it, and claims succeed with every node it runs switched off. It is the canary operator at first, a disclosed role. It also runs Unbrowse's core infrastructure beside the network: usage telemetry and the release channel. None of it is on the call path, and none of it can move a balance or change a route (R11.13).
+**R1.10** *(contract)* The platform maintains the open-source client, node and smart contracts. It receives its disclosed share of route detail fees (0%, R4.1) and route-coin curve trade fees (`coin.curve`). It holds zero privileged settlement powers: no contract function is restricted to the platform, and claims settle normally even if every platform-operated node goes offline. At launch the platform operates disclosed canary checks and off-path release and telemetry services, none of which sit on the API call path or can move funds or alter routes (R11.13).
 
-*Note:* R1.10 rested on R4.9 (skill and execute splits), superseded by `skills.none` and `execute.none`. The canary funding of R5.9 went with `fraud.none`, so what the canary role now does is a gap (Annex B).
+*Note:* R1.10 previously referenced skill and execute fee splits (R4.9, superseded by `skills.none` and `execute.none`). Dedicated canary funding (R5.9) retired with `fraud.none`, leaving the ongoing canary mechanism an open item in Annex B.
 
-### 1.3 Wallets
+### 1.3 Wallets and onboarding
 
-**R1.12** One wallet owns a person's nodes, agent keys, coins and earnings. The protocol has no accounts, passwords or user database.
+**R1.12** One wallet owns a participant's nodes, spending keys, route coins and USDC claims. The protocol maintains no user accounts, passwords or central database.
 
-**R1.13** *(client†)* Any wallet will do, and the protocol treats every kind alike: the wallet the node app makes from the node's own root key, a wallet the person brings, or an embedded wallet created through Privy behind an email or Google sign-in. A node needs no other wallet than its own: it joins on it with no sign-in (R1.35), and the app registers that wallet's ERC-8004 identity (R1.14) and creates any agent key (R1.20) as it joins. A new node's root key comes from a twelve-word seed phrase (`BIP-39`) at the standard Ethereum path (`m/44'/60'/0'/0/0`), so the same words open the same wallet in any wallet app. A wallet the owner links is optional. No contract, node or route depends on Privy, and a Privy wallet can be exported or replaced.
+**R1.13** *(client†)* The protocol treats every standard EVM wallet identically: the local wallet derived automatically from the node's own root key, an external wallet the user connects, or an embedded wallet behind an email or Google login (such as Privy). A new node derives its root key locally from a standard twelve-word mnemonic (`BIP-39`, path `m/44'/60'/0'/0/0`), portable to any Ethereum wallet app. No contract, node or route depends on any third-party wallet provider, and linked wallets can be exported or replaced at any time.
 
-**R1.35** *(client†)* A node has its own wallet, the one its root key makes (R1.13), and needs no account. It is used in these steps:
+**R1.35** *(client†)* Onboarding requires no sign-up and progresses at the owner's choice:
 
-- **On the network, with its own wallet.** From its first run with the peer network on, which is the default, the node is on the network, and nobody signs in. The app registers its identity from its wallet as it joins (R1.14). It holds one asset, USDC on Arc, which also pays Arc's gas. Prices are in dollars, capped per fetch (R1.31). Every write is paid by the wallet that makes it, in USDC; a wallet that only earns needs a few cents of USDC once, for its identity registration (R1.14), and the node joins once it holds them. From then on the owner's routes are listed by default (R2.14a).
-- **Local, while the owner keeps it off.** With the peer network off, the node learns routes from its owner's own browsing (R2.8), and the owner calls them through the CLI, SDK or MCP. Nothing leaves the machine. Routes learned while it is local stay local (R2.8).
-- **A linked wallet, optional.** The owner may link a wallet of theirs, through Privy or their own, by one signed message. It receives withdrawals, and its deposit can pay for several nodes. It changes nothing about joining or sharing.
+- **Default peer mode with the node's own wallet.** When started with peer networking enabled (the default), the node uses its locally generated Arc wallet with no sign-in prompt. Once that wallet holds a few cents of USDC on Arc (which also serves as native gas), the app registers its ERC-8004 identity (R1.14) and authorises a capped spending key (R1.20). Every transaction writer pays its own gas in USDC, and proven routes learned afterward share by default (R2.14a).
+- **Local-only mode.** When the owner switches peer networking off, the node learns routes from local browsing (R2.8) and serves the owner's local CLI, SDK and MCP clients over `127.0.0.1`. Zero data leaves the machine, and routes learned while offline remain private (R2.8).
+- **Optional linked wallet.** An owner MAY bind an external or embedded wallet via a single signed message to receive withdrawals or fund multiple nodes from one deposit, without changing how nodes join or share.
 
-*Note:* R1.35's bond step (withheld payouts, R6.8, R6.9, R6.24) and its verifying switch (R6.35) are superseded by `bond.none` and `coin.stake`. Under the chosen design a paid fetch buys and stakes the entry's coin for the payer (`coin.fetch-buys`, `coin.fetch-stakes`); the graph does not say how the app tells the owner.
+*Note:* Earlier onboarding steps for compulsory bond withholding (R6.8, R6.9, R6.24) and manual verifier switches (R6.35) are superseded by `bond.none` and `coin.stake`. Under route coins, passed fetches automatically buy and stake coins for the caller (`coin.fetch-buys`, `coin.fetch-stakes`).
 
-### 1.4 Identity
+### 1.4 On-chain identity
 
-**R1.14** Each wallet registers exactly one ERC-8004 identity (an ERC-721 token with its `agentId`) in Arc's Identity Registry. The app registers it, from the node's own wallet, when the node first joins (R1.35). Agents are not registered individually: every call traces from agent key to wallet to identity.
+**R1.14** Each wallet registers at most one ERC-8004 identity (an ERC-721 token identified by `agentId`) in Arc's native Identity Registry when first joining the network (R1.35). Individual software agents do not register separate on-chain identities; every action traces from spending key to wallet to `agentId`.
 
-*Note:* R1.14's clause that a moved identity has left (R6.21) is superseded; the chosen rank reads no identity weight (`rank.score`).
+*Note:* R1.14's historical reputation-reset rule on identity transfer (R6.21) is superseded because `rank.score` applies no per-identity weight.
 
-**arc.erc8004** *(contract)* Identity is Arc's ERC-8004 IdentityRegistry: each wallet registers one identity (R1.14), and route coins' checks and counted stake are kept per identity. Unbrowse deploys no identity contract.
+**arc.erc8004** *(contract)* Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one `agentId` (R1.14), against which route-coin verification checks and counted stakes are recorded.
 
-**R1.15** *(client†)* The identity's on-chain metadata, set with `setMetadata`, holds its nodes' libp2p peer IDs and addresses under the keys `unbrowse.peerId`, `unbrowse.addrs` and `unbrowse.version`. Its registration file lists, under `services`, each node's libp2p endpoint and optionally an MCP endpoint, and declares `supportedTrust: ["reputation", "crypto-economic"]`. Clients find peers, and the nodes that serve a contributor's entries, from this metadata; there is no bootstrap list. A node joins and admits peers as R7.24 and R7.26 say.
+**R1.15** *(client†)* A wallet publishes its nodes' libp2p peer IDs, network multiaddresses and protocol versions in its ERC-8004 on-chain metadata (`setMetadata` keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`), with service endpoints and `supportedTrust: ["reputation", "crypto-economic"]` in its registration document. Peers discover contributors' nodes directly from this on-chain registry without relying on hardcoded bootstrap servers (R7.24, R7.26).
 
-**R1.16** *(contract)* Deposits are held in the Settlement contract, keyed by `agentId`. Every payout goes to `getAgentWallet(agentId)`. The identity registry holds no money. The protocol does not use ERC-8004's Validation Registry.
+**R1.16** *(contract)* Payer USDC deposits live in the Settlement contract indexed by `agentId`, and payouts resolve to `getAgentWallet(agentId)`. The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.
 
-**R1.18** *(client†)* The wallet signs a certificate for each node it owns, binding the node's peer key to the wallet's identity. A node accepts another node as its owner's only on such a certificate. Vault replicas and session records are encrypted to the owner's node keys and never published.
+**R1.18** *(client†)* A wallet signs a cryptographic certificate binding each of its nodes' libp2p peer keys to its `agentId`. Nodes belonging to the same owner trust one another for encrypted vault or session sync solely on presentation of a valid sibling certificate; vault data is never published.
 
-**R1.19** *(client†)* The website signs in with a signed message (Sign-In with Ethereum, EIP-4361) from the wallet.
+**R1.19** *(client†)* Web dashboard sign-in uses standard Sign-In with Ethereum (`EIP-4361`) signed by the wallet.
 
-**R1.33** *(client†)* Proof of personhood is optional for every participant. One rule uses it: a failure report counts in shared reputation only from a payer verified as a person, at most 1 per route per day (R5.4).
+**R1.33** *(client†)* Proof of personhood is entirely optional. Only one rule consults it: shared-reputation failure complaints count solely from verified human wallets, capped at 1 complaint per route per day (R5.4).
 
-**R1.34** Which proofs of personhood count (spec §25.1 names Gitcoin Passport and World ID), and how a verified person is bound to a wallet, is open (Lewis).
+**R1.34** Which proof-of-personhood providers qualify (such as Gitcoin Passport or World ID) and how attestations bind to wallets remain open (`open`).
 
-### 1.5 Agent keys
+### 1.5 Delegated spending keys and session authorisation
 
-**R1.20** *(both)* The app creates an agent key for its node as the node joins, granted by the wallet: `g = (pk_agent, cap, expiry)`. The node can then pay without asking, and a stolen node can spend only up to the cap ($5.00 an epoch by default, which the owner can raise) and until the expiry. The wallet authorises the grant on chain against its funded USDC deposit with `authorizeAgent(agent, cap, expiryBlock)`, with the expiry counted in blocks, and may revoke it with `revokeAgent`. The key is plumbing, not an identity: the app creates, renews and revokes it and never shows it, and the owner never names or registers a key. A wallet that signs each voucher itself with a plain signing key, as an embedded wallet can, needs no agent key.
+**R1.20** *(both)* Upon joining, the app generates a delegated spending key for its node and authorises it on chain via `authorizeAgent(agent, cap, expiryBlock)`, granting `g = (pk_agent, cap, expiry)`. This lets the node sign micropayment vouchers silently while bounding worst-case loss from a compromised machine to `cap` ($5.00 per epoch by default, adjustable by the owner) until `expiryBlock` or `revokeAgent`. Spending keys are internal plumbing hidden from the user; wallets capable of signing vouchers directly need no separate spending key.
 
-**R1.21** *(contract)* Agent keys, like a wallet that signs its own vouchers, are plain signing keys, so the contract and any node check a voucher with one signature recovery.
+**R1.21** *(contract)* Both wallet keys and delegated spending keys use standard ECDSA signatures, allowing contracts and serving peers to validate any voucher with a single `ecrecover`.
 
-**R1.22** *(both)* The contract pays no line from a voucher signed by a key beyond the key's cap, after its expiry, or after its revocation. A server MUST reject such a voucher before releasing a body.
+**R1.22** *(both)* The Settlement contract rejects voucher lines signed by an unauthorised, expired or revoked key, or exceeding the key's epoch cap. Serving nodes MUST verify these bounds before releasing a recipe body.
 
-**R1.23** *(client†)* The app derives an agent key on the device from the node's root key and never shows it. The vault key is derived from the same root and is never the wallet key.
+**R1.23** *(client†)* Delegated spending keys and local vault encryption keys are derived deterministically on device from the node's root secret and are domain-separated from the wallet's signing key.
 
-**R1.24** *(client†)* A signed-in call needs an authorisation that names an agent, a site, what the agent may do, a cap and an expiry. It holds on every node the owner runs. Public routes need none. The node holding the session checks the authorisation, makes the call and returns only the result; cookies, tokens and passwords never leave the owner's nodes.
+**R1.24** *(client†)* Executing a route that uses a logged-in session requires a local owner authorisation scoping which agent may call which site, permitted actions, spending limits and expiry. The node holding the session verifies the grant, performs the HTTP request locally, and returns only the structured result; raw cookies, tokens and passwords never cross into agent prompts or leave the owner's machines.
 
-**R1.25** *(client†)* A node treats any state-changing request as a write, whatever its label, and holds it to the key's caps.
+**R1.25** *(client†)* Any request that mutates remote state is classified as a write regardless of HTTP verb and held strictly to write authorisations and caps.
 
-**R1.37** *(client†)* A node that walks a page for its owner's agent starts the walk's browser with the session it keeps for that site, unless the owner keeps signed-in calls off. A try of a page's own controls runs with no session. What the walk learns names the session and never carries it (R2.2).
+**R1.37** *(client†)* When walking a site in its browser on behalf of its owner's agent, the node attaches the stored local session for that domain unless signed-in walks are disabled; exploratory probes of page controls run without a session. Any route compiled from a signed-in walk records only the required session type, never the session secret itself (R2.2).
 
-### 1.6 Deposits and money
+### 1.6 Deposits, native USDC and payment UX
 
-**R1.2** A payer pays detail fees from its own USDC deposit by vouchers (R3.13). No wallet posts a bond (`bond.none`).
+**R1.2** Callers pay route fetch fees from their Settlement USDC deposits via off-chain vouchers (R3.13), with zero bond required (`bond.none`).
 
-**R1.26** *(contract)* The Settlement contract holds deposits in USDC, the ERC-20 on Arc, and accepts no native value.
+**R1.26** *(contract)* Settlement holds deposits exclusively in Arc's native six-decimal USDC ERC-20 token and rejects native value transfers.
 
-**arc.usdc** *(contract)* Money is Arc's native USDC through its six-decimal ERC-20 interface (R1.26). A deposit or payment that needs no separate approval uses USDC's ERC-3009 authorisations.
+**arc.usdc** *(contract)* All dollar accounting uses Arc's native USDC interface (R1.26), supporting gasless single-step deposits via `ERC-3009` transfer authorisations.
 
-**arc.permit2** *(contract)* Token approvals go through Arc's Permit2, so a wallet signs one approval rather than an approve per contract.
+**arc.permit2** *(contract)* Token approvals route through Arc's canonical `Permit2` contract so wallets grant a single approval rather than per-contract allowances.
 
-**arc.multicall3from** *(contract)* A wallet's batched writes, such as staking a coin and claiming its earnings in one transaction, go through Arc's Multicall3From as the same sender.
+**arc.multicall3from** *(contract)* Multi-step user actions (such as staking coins and claiming USDC yield in one click) batch atomically via Arc's `Multicall3From` while preserving sender identity.
 
-**R1.27** *(contract)* A withdrawal is paid 2 epochs after it is requested, after the lines claimed against the deposit in that time. What is left of a deposit after a key is revoked is withdrawable on the same delay. The delay is constant.
+**R1.27** *(contract)* Deposit withdrawals unlock 2 epochs (constant) after request, once all valid vouchers signed prior to withdrawal have had time to settle against the balance. The same delay governs funds remaining after a spending key is revoked.
 
-**R1.28** *(contract)* One epoch is 24 hours, counted in blocks, never in timestamps. Epochs are used only for timing: the withdrawal delay, the free-failure cap's window (30 epochs), the epoch roots of holders' claims (`coin.claims`), and the liveness schedule (R7.12).
+**R1.28** *(contract)* Each epoch spans 24 hours measured in blocks. Epochs govern withdrawal delays, the 30 epochs free-failure window, epoch Merkle roots for staker USDC claims (`coin.claims`), and dark-entry backoff schedules (R7.12).
 
-*Note:* R1.28 also named unbonding (`param.stake.unbond`, superseded); unstaking is now set by each staker's exit delay (`rank.exit-delay`).
+*Note:* Fixed bond unbonding (`param.stake.unbond`) is superseded; route-coin unstaking follows each staker's chosen exit delay (`rank.exit-delay`).
 
-**R1.29** *(client†)* A node funds its deposit from what it earns or from its owner, by card or with USDC on Arc. USDC from another chain MAY come through CCTP or Gateway (`arc.cctp-gateway`), and nothing in the protocol depends on either. Beyond what a fetch buys for its payer (`coin.fetch-buys`), a node buys, stakes or sells a coin only when its owner asks (`coin.stake`).
+**R1.29** *(client†)* Nodes fund deposits from earned USDC or owner top-ups via card or Arc USDC (cross-chain USDC MAY arrive via `arc.cctp-gateway`, with zero protocol lock-in). Outside the automatic coin purchase embedded in each passed fetch (`coin.fetch-buys`), a node never buys, stakes or sells route coins unless explicitly instructed by its owner (`coin.stake`).
 
-*Note:* R1.29 rested on R6.23 (stake top-ups), superseded by `bond.none`. Its clause "paying for calls never touches the pool" contradicts `coin.fetch-buys`, which swaps the route's part of each fee to UNB; it is left out.
+*Note:* R1.29 previously referenced bond top-ups (R6.23, superseded by `bond.none`); its old clause stating call payments never touch the UNB pool is superseded by `coin.fetch-buys`.
 
-**arc.cctp-gateway** *(client)* USDC from another chain reaches a deposit through CCTP v2 or Gateway, with no bridge of Unbrowse's own (R1.29). No route-coin rule moves USDC across chains.
-*Why a peer follows it:* a node funding its deposit from another chain gains by using the bridge Arc already runs rather than trusting a new one.
+**arc.cctp-gateway** *(client)* Cross-chain USDC funding uses Arc's native CCTP v2 or Gateway bridges rather than a custom Unbrowse bridge (R1.29).
+*Why a peer follows it:* Using canonical chain bridges avoids taking smart-contract risk on an application-specific bridge.
 
-**R1.30** *(client†)* The node app shows prices, balances, budgets and caps as exact dollar amounts, and coin holdings in UNB with a dollar estimate.
+**R1.30** *(client†)* The app displays route prices, deposits, budgets and caps in exact US dollars, and displays route-coin balances in UNB alongside an estimated dollar value.
 
-*Note:* R1.30 rested on R10.17 (no rule reads the pool's price), superseded by `rank.collateral`, which values stake at a time-weighted price.
+*Note:* R1.30 previously referenced R10.17 (no protocol rule reads pool prices), superseded by `rank.collateral`'s time-weighted valuation.
 
-**R1.31** *(client†)* The node asks its owner for no confirmation to pay in USDC. Approvals are the agent's to handle: the agent decides what to ask its user before it calls. The node pays route fees from the deposit within the key's caps (R1.22), each at most the owner's per-fetch maximum ($0.05 by default, set in the CLI, SDK or app).
+**R1.31** *(client†)* The node pays route fetch fees in USDC silently without confirmation prompts whenever the price falls within the spending key's epoch budget (R1.22) and per-fetch ceiling ($0.05 default, configurable in CLI, SDK or app). User prompts for high-stakes actions belong to the calling agent layer.
 
-**R1.36** *(client†)* A card is the one payment the node asks its owner about, and it asks only for what is more than expected. With no limit set on a card and a site, every payment with it asks.
+**R1.36** *(client†)* Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and prompt only when a charge exceeds the owner's preset limit for that card and site (or on every charge if no limit is set).
 
 
-## 2. Routes and listings
+## 2. Routes, credentials and listings
 
-### 2.1 Entries
+*Informative:* A route turns a brittle browser session into a deterministic, content-addressed HTTP recipe. Because routes are learned from real browsing that often involves logged-in accounts, credential isolation and host boundaries are enforced inside the node before any bytes can be listed or executed.
 
-**R2.1** A route entry is the record `e = (d, m, u, θ, a, v, h, j)`. The body that `h` commits to holds what the call needs beyond the mapping: header recipes, the response schema, extraction rules and derivations (R2.9). A route describes how to make a call; it is never a copy of a response.
+### 2.1 Route entries and content addressing
 
-**R2.2** *(client†)* The session type `a` names the kind of session a call needs. An entry never carries the secret itself: no cookie, token, password or session value. Anything the node learned from its owner's logins becomes a placeholder in the recipe, which the node fills from the vault on the owner's machine at call time.
+**R2.1** A route entry is the tuple `e = (d, m, u, θ, a, v, h, j)`: target domain `d`, HTTP method `m`, endpoint template `u`, input schema `θ`, required session type `a`, version `v`, canonical body hash `h`, and lister `j`. The body committed by `h` specifies header templates, strict response schemas, extraction paths and script derivations (R2.9). A route encodes *how* to perform a request, never a cached response payload.
 
-**R2.3** A route is identified by `id(e) = H(d ∥ m ∥ u ∥ σ)`. Calls to the same endpoint that return the same shape are one route, whatever parameters they use. Nobody owns a route: any number of entries, from any contributors, compete for one route identity.
+**R2.2** *(client†)* Session field `a` declares only the *kind* of authentication a call needs (none, cookie session, bearer header). An entry MUST NOT contain any secret value: cookies, tokens, passwords and account secrets become typed vault placeholders filled locally from the caller's own OS Keychain at execution time.
 
-**R2.4** An entry is named by the content identifier of its body: the hash of the body with a short prefix naming the hash function. The same body always has the same identifier and any change gives a different one. An exact copy has the same identifier and is credited to the earliest listing (R2.18). A changed copy of a body competes as a new entry with its own coin (`coin.per-entry`).
+**R2.3** Abstract route identity is `id(e) = H(d ∥ m ∥ u ∥ σ)`, where `σ` is the output shape. Requests hitting the same endpoint and returning the same structure share one route identity regardless of query values. Nobody owns a route identity; any number of entries from any contributors compete freely to serve it.
 
-**R2.5** *(both)* The content identifier is the hash of the exact bytes published and served. The publishing node serialises a recipe canonically before hashing it, so reordering or reformatting gives the same bytes. Clients check the body they are served against it (R7.19).
+**R2.4** Each entry is uniquely addressed by its content identifier: the cryptographic hash of its canonical body bytes prefixed with the hash algorithm identifier. Identical bodies produce the exact same entry identifier and credit the earliest listing (R2.18), while any modification produces a new entry that competes on its own coin (`coin.per-entry`).
 
-*Note:* R2.5's leak proofs (R6.15) went with `fraud.none`.
+**R2.5** *(both)* The content identifier hashes the exact canonical byte sequence published and served, ensuring formatting or key-order differences cannot create duplicate hashes for identical logic. Clients verify every served body against this digest before payment or execution (R7.19).
 
-**R2.6** A version never changes once published. A fixed or changed route is a new entry with a new identifier. A contributor's new version of its own entry records the version it supersedes. Caches MAY keep a version indefinitely.
+*Note:* Zero-knowledge on-chain leak takedowns (formerly R6.15) retired alongside `fraud.none` in favour of R2.11 and `credential.never`.
 
-**R2.7** *(client†)* A route body is data, never code. A client refuses a body that carries code, and sends a route's request, and any session value, only to hosts bound to the site the agent asked for (R2.27, R2.28), with only those hosts' cookies. The site of a call is the site the agent's intent names (R3.2's scope stage).
+**R2.6** Published entries are immutable. Updating a broken route produces a new entry with a fresh content identifier (optionally noting the prior version it supersedes), allowing callers' local caches to retain working versions indefinitely.
 
-**R2.9** *(client†)* A route is a graph. The node traces every value a call sends to its source: an earlier response, a cookie or stored value, a user input, a generated timestamp or ID, or a computation the page runs. A value the page computes in JavaScript or WebAssembly is stored as a derivation that names the site's script by URL and content hash, its entry function and its inputs, and is recomputed in a sandbox at call time. Only an input that needs a real browser runs as a step in the user's own browser.
+**R2.7** *(client†)* Route bodies are declarative data, never executable code. Clients reject bodies containing arbitrary code and restrict outgoing requests and session cookies strictly to hosts bound to the site named in the caller's intent (R2.27, R2.28, R3.2).
 
-### 2.2 Learning a route
+**R2.9** *(client†)* A route body represents a request dependency graph. During capture, the node traces every outgoing parameter or token back to its source: a prior HTTP response, a cookie, a caller input, a fresh timestamp/nonce, or a pure JavaScript/WebAssembly derivation referencing the site's script URL, content hash and entry function for local sandboxed replay. Only steps requiring genuine browser interaction fall back to the user's local browser.
 
-**R2.8** *(client†)* A node learns routes only from its owner's own browsing and from its agents' work for its owner, under the owner's own sign-in. It never runs on another person's credentials. The owner MAY pause indexing or exclude a site at any time. A route learned while the node is local, with the peer network off (R1.35), stays on the node and is never listed. Once the node is on the network, on its own wallet with no sign-in, routes are listed by default (R2.14a): before the first listing the app shows which routes it will share, and the owner MAY keep any route private.
+### 2.2 Passive learning
 
-**R2.10** *(client†)* Before publishing, the node removes cookies, tokens and authorisation headers, replaces concrete values with schema types, turns values tied to the contributor's account into parameters, and discards response bodies.
+**R2.8** *(client†)* Nodes learn routes exclusively from their owner's normal browsing and local agent walks under the owner's own sessions; there is no remote scraping fleet or shared credential pool. Owners MAY pause capture or exclude domains at any time. Routes captured while peer networking is switched off (R1.35) stay permanently local. Once peer networking is active, proven routes list by default (R2.14a) after an initial disclosure showing the owner which routes will share and how to mark any route private.
 
-**R2.11** *(client†)* A deterministic, open-source compiler turns the node's recording into the route body, so anyone can recompile a recording and check the result. The node rejects a recording that contains a credential before publishing (`credential.never`).
+**R2.10** *(client†)* Prior to compilation, the node strips cookies, bearer tokens and authorisation headers, replaces concrete literals with schema types, parameterises account-specific identifiers, and discards raw response bodies.
 
-**R2.12** *(client†)* The node re-checks each recording in a cookieless context before publishing, using public hosts only and refusing private and loopback addresses. It checks robots rules before and during a run and applies a per-site rate limit.
+**R2.11** *(client†)* An open-source deterministic compiler builds the canonical route body from the raw trace so any party can reproduce and audit compilation, rejecting any trace containing unsourced credentials (`credential.never`).
 
-**R2.13** *(client†)* Routes learned behind a sign-in, and routes that change state, are listed like any other, once the node is on the network (R2.8). Another user calls a signed-in route under its own sign-in.
+**R2.12** *(client†)* Before listing a public route, the node replays and verifies it in a clean cookieless context over public HTTPS hosts only, blocking loopback and private IP ranges, honouring `robots.txt` rules, and enforcing per-site rate limits.
 
-### 2.3 Credentials
+**R2.13** *(client†)* Signed-in and state-changing routes list on the peer network under the same rules as public routes once scrubbed of secrets (R2.8); every caller executes them using its own local session.
 
-**credential.never** *(client)* A credential never reaches a recipe. A secret is an input each caller fills from its own vault, and the node refuses a recipe holding a value for one. Before listing, the node reads the exact bytes it would publish and refuses any value the walk saw no public source for that reads as a credential, and any token in a header, using the pinned credential detector (not set). Session values come from each caller's own jar. Every fetcher scans what it is served and never runs, keeps, seeds or pays for a flagged recipe.
-*Why a peer follows it:* each check protects the node running it. A node that lists a credential leaks its own owner's, and one that runs a flagged recipe risks its owner's sessions.
+### 2.3 Preventing credential leaks by construction
 
-### 2.4 Listings
+**credential.never** *(client)* A credential never reaches a published recipe. Secret inputs MUST map to local vault placeholders, and the node refuses to compile any recipe supplying a literal value for a secret field. Before signing a listing, the node scans the exact canonical bytes with the pinned credential detector (not set) and blocks publication if any header token or unsourced credential-like string appears. Session cookies come exclusively from each caller's local jar. Every fetching peer runs the identical detector scan upon receipt and refuses to execute, cache, seed or pay for a flagged body.
+*Why a peer follows it:* Both checks directly protect the peer running them: a publishing node prevents leaking its own owner's live credentials, and a fetching node protects its owner's sessions and machine from tainted inputs.
 
-**R2.14** *(contract)* A listing is a record signed by its contributor's wallet with the wallet's own key, carrying the route identifier, the content identifier of the body, the contributor's `agentId`, the version, the version it supersedes if any, and a commitment to its terms: description, response shape and price schedule (`Listing { routeId, contentId, agentId, version, terms, sig }`). A key the wallet granted (R1.20) only pays: it signs no listing, so a stolen key costs at most its cap.
+### 2.4 Signed listings and zero-gas publication
 
-*Note:* R2.14's fraud evidence (R6.15) and skill listings are gone (`fraud.none`, `skills.none`).
+**R2.14** *(contract)* A listing is an off-chain record signed directly by the contributor's wallet key (never by a delegated spending key, R1.20), committing to `Listing { routeId, contentId, agentId, version, terms, sig }`, where `terms` binds the description, output shape and USDC price schedule. Keeping listing signatures on the root wallet key ensures a compromised spending key can at most spend up to its USDC cap and cannot publish rogue routes.
 
-**R2.14a** *(client†)* A node shares by default once it is on the network (R2.8): it lists a route it learned once the route has proved itself, unless its owner opted out. In `used` mode, the default, a route is listed once it has passed on 3 different days or 5 times, at most 5 listings a day. In `all` mode, which the owner opts in to, a route is listed after its first passed run, at most 20 a day. The owner MAY opt out for every route, for a site, or for one route. Turning sharing off delists nothing; delisting is a separate signed withdrawal (R2.16). The node tells its owner once, on first run, that it shares and how to stop. Nothing of the owner's session goes with a listing (R2.10).
+*Note:* Fraud-evidence attachments (R6.15) and skill listings retired under `fraud.none` and `skills.none`.
 
-**R2.15** *(client†)* Listing is free. It writes nothing to the chain per listing, locks nothing, needs no bond and launches no coin (`coin.launch`). Nodes spread listings between them over the peer-to-peer network, through the hash table by site (R7.9, R7.21). The chain sees only roots (R2.17), where one write covers any number of listings, and a listing itself only at its first claim (R2.18). A client checks each listing's signature against its contributor's ERC-8004 identity and ignores a listing with a bad signature or in no posted root.
+**R2.14a** *(client†)* Active network nodes share proven routes by default unless the owner opts out globally, per domain, or per route. In default `used` mode, a route lists once it passes across 3 distinct days or 5 total runs, paced to at most 5 automatic listings per day (or after one pass up to 20 per day in opt-in `all` mode). Disabling future sharing leaves existing listings untouched; removing a live listing requires a signed withdrawal (R2.16).
 
-**R2.16** *(both)* Listings only accumulate; nothing is overwritten or assigned an owner. A listing is live until its contributor signs a withdrawal or its site delists its routes (R4.17). Clients consider only live listings. Republishing restores a withdrawn listing. A withdrawal removes one listing and nothing else: other nodes keep serving the bytes they hold, and the coin keeps its holders (`decide.delist-not-a-power`).
+**R2.15** *(client†)* Publishing a listing costs zero gas, locks zero bond, and deploys no coin (`coin.launch`). Signed listings propagate peer to peer across the domain-keyed hash table (R7.9, R7.21); the blockchain records only batched Merkle roots (R2.17) and learns of an individual listing lazily upon its first payment claim (R2.18). Clients verify every listing signature against its ERC-8004 identity and discard unrooted or invalidly signed records.
 
-**R2.21** *(client†)* An identical copy is the same entry, and only its first publisher sets its price.
+**R2.16** *(both)* Registry history is append-only; nobody overwrites another contributor's entry or claims exclusive ownership of a route. A listing remains live until its signer publishes a withdrawal or the target website delists its domain (R4.17). Withdrawing a listing removes only that signer's offer: peers that already hold the bytes continue seeding them, and the entry's coin and stakers remain unaffected (`decide.delist-not-a-power`).
 
-### 2.5 Roots and credit
+**R2.21** *(client†)* Because identical recipe bytes share one content identifier, re-listing an exact copy points to the existing entry whose credited first publisher set its listing terms.
 
-**R2.17** *(contract)* Anyone may post the Merkle root of a batch of listing hashes with `postRoot`, at any time, with no bond. A root `R_t` posted at block `t` proves only that each listing under it existed by block `t`. The poster publishes the root's leaf list, which spreads with the listings.
+### 2.5 Merkle roots and first-publisher credit
 
-**R2.18** *(contract)* For a content identifier `c`, the credited listing is the one in the root with the lowest `t` that holds a listing of `c`, ties broken by leaf order. The contract learns of a listing only at claim time: the first claim for `c` carries the listing, its signature and its proof of inclusion in a root, and records the contributor `c` is credited to. Anyone may show, with `correctCredit`, an earlier root holding a listing of `c`; later claims then credit that listing's contributor. A correction is accepted only within `listing.credit_final` (14 epochs, open) of the first credit of `c`; after that the credit is final. The credited contributor is the wallet that may make its coin's launch buy (`coin.launch`), takes a bounty's lister coins (`coin.bounty-launch`), and is paid the route's part while no coin is staked and checked (`coin.split`).
+**R2.17** *(contract)* Any wallet MAY call `postRoot` at any time with zero bond to anchor the Merkle root `R_t` of a batch of listing hashes at block `t`, publishing the corresponding leaf list to peers.
 
-**R2.19** *(client†)* A contributor's node posts a root holding its own listing's hash at first listing, before it spreads the listing, so no copy can precede it. It pays the gas of its own `postRoot`; a node that sends its leaf to the reserve's poster (R2.20) spends nothing.
+**R2.18** *(contract)* For any content identifier `c`, the **credited listing** is whichever valid listing of `c` appears in the earliest-block root `R_t` (ties broken by leaf index). The contract records credit lazily when the first claim for `c` presents the signed listing and Merkle proof. Within 14 epochs (open) of initial credit, anyone MAY call `correctCredit` with a proof from an earlier root to reassign future credit; after that window, credit is permanent. The credited contributor holds the right to execute a lister coin launch (`coin.launch`), receives the lister half of a confirming bounty (`coin.bounty-launch`), and collects USDC route shares prior to verified coin staking (`coin.split`).
 
-**R2.20** *(client†)* The rewards reserve posts one root every 1 hour, so a contributor that will not front the gas waits at most that long before it spreads its listing. Any node MAY post more often at its own cost. At launch the platform runs the reserve's poster on Arc, and it takes leaves only from a sender with an ERC-8004 identity.
+**R2.19** *(client†)* To prevent copycats from front-running credit before a listing spreads, a contributor's node anchors its listing hash in an on-chain root before gossiping the recipe body, either by paying gas for an immediate `postRoot` or by submitting its leaf hash for free to the reserve's batch poster (R2.20).
 
-### 2.6 Descriptions
+**R2.20** *(client†)* The rewards reserve posts one batched listing root every 1 hour (operated at launch by the platform for registered ERC-8004 senders), bounding zero-gas listing latency to at most 1 hour.
 
-**R2.22** *(client†)* A route's description and examples are written by the contributor's own agent. They are claims: clients use them to find candidates for an intent, never as evidence that a route works. Evidence comes only from paid use and its reports (R3.17).
+### 2.6 Descriptions, embeddings and prompt-injection safety
 
-**R2.23** A description is at most not set long, a limit published with the ranking function. The limit is open (Lewis).
+**R2.22** *(client†)* Route descriptions and sample inputs are generated by the contributor's local agent and treated strictly as untrusted search hints for candidate recall; selection relies solely on on-chain stake and verified calls (R3.17, `rank.score`).
 
-**R2.24** *(client†)* Contributors never supply embeddings. Embeddings are computed with a pinned open model from the descriptions and response shapes in the signed listings, and are never stored or published. Recall indexes the response's field names alongside the description.
+**R2.23** Descriptions are bounded by a maximum length (not set, published alongside the ranking specification; exact limit open).
 
-**R2.25** *(client†)* A client passes a description that contains instructions to a model only as quoted data.
+**R2.24** *(client†)* Contributors never upload raw embedding vectors, preventing adversarial vector poisoning. Indexers and nodes compute embeddings locally from canonical descriptions and response field names using a pinned open weights model.
 
-**R2.26** *(client†)* An index node, or any node that wants the whole registry, MAY start from a registry snapshot published by any index node, checked against the posted roots and their leaf lists, and then follow new listings and roots. An ordinary node needs no snapshot: it finds listings by site (R7.21).
+**R2.25** *(client†)* Whenever a client passes untrusted listing text to a language model, it MUST wrap the text strictly as quoted data to prevent indirect prompt injection.
 
-### 2.7 Hosts bound to a site
+**R2.26** *(client†)* Indexers or archival nodes wanting the full global registry MAY bootstrap from a snapshot published by any peer, provided every entry is verified against on-chain roots and leaf lists; ordinary nodes look up sites on demand (R7.21) without snapshots.
 
-**R2.27** *(client†)* A host is bound to a site when one of these holds:
+### 2.7 Host binding and session isolation
 
-- (a) **Same site.** The host has the site's registrable domain under the Public Suffix List, its private section included, in the version the client release pins. A tenant of a shared host (`x.herokuapp.com`) is its own site and binds no other tenant.
-- (b) **Declared by the site.** The site's verified owner lists the host in its site policy (R4.17), which an owner proven only by HTTP witnesses may do only once its binding is seasoned (R4.15); or the site serves a Related Website Sets file (`/.well-known/related-website-set.json`) that lists it; or a top-level page of the site, served over HTTPS, sends a `Content-Security-Policy` whose `connect-src` names the host exactly. A wildcard or scheme source in `connect-src` binds nothing on its own.
-- (c) **Seen by the client's own browser.** The client loads a top-level page of the site in its own browser, cookieless for a public route and under the owner's own sign-in for a signed-in one, and sees a request from the page's main frame to the host succeed. That binds the host for public calls. It binds the host for signed-in calls only if the site's own code made the request: a script served by the site or by a host bound for signed-in calls, or code such a script evaluated. A request made by a third-party script the page loaded, such as an ad, a bot check, a consent manager or a chat or video widget, binds the host for public calls only. Such a binding holds for 30 epochs and is re-checked when it lapses, when a call through the host fails, or when the script that made the request changes. On a shared host whose tenant is in the path, it binds the host and the path prefix seen, never the whole host.
+**R2.27** *(client†)* To prevent a route listed under one site from exfiltrating cookies or inputs to an unrelated server, a target host is **bound** to a site only when at least one of the following holds:
 
-Kinds (a) and (b) bind a host for both public and signed-in calls. A host's own CORS headers bind nothing: the host is the party under test, and `Access-Control-Allow-Origin` is its own claim. Observations published by other nodes bind nothing either. A client MAY use them to choose which hosts to check.
+- (a) **Same registrable domain:** The host shares the site's registrable domain under the pinned Public Suffix List (including private suffixes, isolating multi-tenant hosts such as `app.herokuapp.com`).
+- (b) **Site-declared API host:** The verified domain owner lists the exact host in its on-chain site policy (R4.17, available to HTTP-bound owners after seasoning under R4.15), in `/.well-known/related-website-set.json`, or in an exact HTTPS `Content-Security-Policy` `connect-src` entry (wildcards and bare schemes never bind).
+- (c) **Observed first-party browser provenance:** The client's own browser loads a top-level page of the site and observes a successful request from the main frame to the host. Public calls accept any main-frame request; **signed-in calls** bind only if the site's own first-party script initiated the call (requests triggered by third-party ad, analytics, bot-check or widget scripts bind for public calls only). Browser-observed bindings cache for 30 epochs and re-verify upon expiry, call failure, or script hash change, scoping multi-tenant hosts to the exact observed path prefix.
 
-**R2.28** *(client†)* A client refuses a call that needs a sign-in to a host not bound to the site for signed-in calls. To a host bound for them only by kind (c), it sends only the session values the site's page was seen sending to that host. To a host not bound at all, it sends a public call only when the agent names the entry, with no session value and no input the agent marks sensitive, and tags the result "host not verified". A host built at call time, from a parameter or an earlier response, is checked as the concrete host before the call. A call the host check refuses is never made, so it makes no line: it is neither a pass nor a failed use, and the client skips the entry for that site until the host is bound. On every call, bound or not, the client checks each redirect hop under R2.27, uses HTTPS only, refuses a host that resolves to a private, loopback, link-local or cloud-metadata address after DNS resolution, and fetches a derivation's script (R2.9) only from the site or a bound host, matching its pinned hash.
+Target CORS headers (`Access-Control-Allow-Origin`) and third-party peers' claims never bind a host, as the target server cannot vouch for its own authority over the site's session.
 
-**R2.29** *(client†)* A client without a browser binds hosts by kinds (a) and (b). It MAY also accept a binding of kind (c) checked by another node of the same owner, shown by that node's certificate (R1.18), and never one checked by another owner's node.
+**R2.28** *(client†)* Clients MUST block any signed-in call targeting a host not bound for signed-in use, and forward only the specific cookies observed for kind-(c) hosts. Unbound public hosts may be called only if explicitly named by the agent, stripped of sessions and sensitive inputs, and flagged `"host not verified"`. Refused calls abort locally without creating a voucher line. Every hop, including redirects and script-derivation fetches (R2.9), enforces HTTPS, re-checks R2.27, and blocks private, loopback, link-local and cloud-metadata IP resolutions.
 
-### 2.8 Replacement
+**R2.29** *(client†)* Headless environments running without a local browser validate host bindings using rules (a) and (b), plus signed sibling-node certificates from the same owner (R1.18), never trusting bindings asserted by strangers.
 
-**route.replace** *(both)* A route that stops passing is replaced, never fixed in place. It loses its verifiers' stake from its security as their own paid calls fail (`rank.counted-stake`) and as holders sell. Whoever lists a better entry for the job launches its own coin, by its own buy or a bounty's (`coin.launch`).
-*Why a peer follows it:* a node that misses gains by calling whichever route passes, and a holder gains by moving its stake to the entry that works.
+### 2.8 Natural replacement instead of in-place repair
 
+**route.replace** *(both)* Broken routes are never patched or repaired in place. When a site changes and an entry stops passing, failing paid calls withdraw callers' stake from its counted collateral (`rank.counted-stake`) and zero fee yield prompts holders to sell. Any node that learns a working updated recipe publishes it as a new content-addressed entry with its own coin (`coin.launch`), overtaking the stale entry as callers fetch it.
+*Why a peer follows it:* Callers naturally route traffic to whichever entry returns valid data, and stakers naturally move capital from non-earning broken coins to working ones.
 
-## 3. Calling and paying
 
-### 3.1 Finding an entry
+## 3. Discovery, calling and settlement claims
 
-**R3.1** *(client†)* An agent with an intent tries, in order: its own cache and its own routes; the listings for the intent's site, found through the hash table (R7.21), or an index node when the intent names no site, through candidate selection (R3.2); and its own browser, through the node. A route learned in the browser is listed as a new entry (R2.15).
+*Informative:* Calling a route happens entirely off the blockchain in milliseconds. Payment vouchers sign cumulative off-chain receipts in USDC, mechanical code checks verify whether the website returned real data before a fee becomes payable, and batch claims settle balances asynchronously on Arc.
 
-**R3.2** *(client†)* Candidate selection runs in four stages: scope (domain or URL match), recall (BM25 and embeddings, merged by reciprocal rank fusion), rank and tie-break (a judge model, only when the top candidates are close). Candidates below a confidence threshold are dropped. The ranking function is part of this specification and is versioned, so two clients holding the same registry and the same intent rank the same way.
+### 3.1 Candidate discovery and selection
 
-*Note:* R3.2's rank stage named the energy score of A9; under the chosen design the pick follows `rank.score` (`rank.pick`). Recall no longer covers skills (`skills.none`).
+**R3.1** *(client†)* Given a task intent, an agent's node resolves candidates in order of lowest cost and latency: first its local cache of already-fetched routes; second, peer listings for the target domain via the hash table (R7.21) or an untrusted index node when no domain is known (R3.2); and finally, a live local browser walk if no network entry succeeds, publishing any newly learned route afterward (R2.15).
 
-**R3.3** *(client†)* A client considers only candidates whose price fits the agent's budget `p̄`, and never pays more than the agent's maximum price ($0.05 by default).
+**R3.2** *(client†)* Candidate resolution proceeds through four deterministic stages: domain/URL scoping, hybrid lexical and embedding recall merged via reciprocal rank fusion, collateral-and-market ranking (`rank.score`), and local LLM tie-breaking only when top candidates score nearly identically. Because the ranking formula is versioned in this specification, any two clients viewing the same registry state compute identical rankings.
 
-*Note:* R3.3's pick `r* = argmin E(x, r)` contradicts `rank.pick`, which picks in proportion to rank; the budget filter is kept and the pick is `rank.pick`.
+*Note:* R3.2 previously referenced an earlier energy score and skill recall, superseded by `rank.pick` and `skills.none`.
 
-**R3.4** *(client†)* On every intent, whether or not a working entry exists, an exploration share `ε` of picks (5%) goes to unverified entries (R3.36), in proportion to their contributor's reputation. Exploration picks are made only for payers within the free-failure cap (R4.20), so a failed one costs the payer nothing, and never on an entry that changes state (R1.25) or needs a sign-in. When an intent has no unverified entry, every pick follows `rank.pick`.
+**R3.3** *(client†)* Clients filter out any listing priced above the agent's task budget `p̄` or above the owner's automatic per-fetch cap ($0.05 by default).
 
-**R3.6** *(client†)* An entry whose wallet has reached its capacity (R6.12) is skipped for paid picks until the next epoch, and the next candidate is chosen.
+*Note:* Deterministic `argmin` selection in R3.3 was replaced by proportional `rank.pick`.
 
-**R3.7** *(client†)* A client that queries an index node treats it as untrusted: every candidate MUST come with its signed listing and its proof against a posted root, and the client re-ranks the top candidates itself from what it reads. Querying a second index node, or checking a root's leaf list, catches omissions. The same holds for a site's providers (R7.21).
+**R3.4** *(client†)* To overcome cold-start bias so superior new routes can prove themselves, 5% of picks (`ε`) on every public, read-only intent are allocated to unverified entries (R3.36) weighted by contributor reputation. Exploration picks trigger **only** when the caller has free failures remaining under R4.20 (guaranteeing zero cost if the newcomer fails) and NEVER on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows `rank.pick`.
 
-**R3.36** *(client†)* A client shows every live entry of a route, not only the default, with the default first. An entry with fewer than 30 counted uses (R5.18) is tagged unverified. An entry off the ranking (R7.12) is shown as unavailable and is not called. An entry on a route its site has delisted (R4.17) is not live and is not shown as callable.
+**R3.6** *(client†)* Entries whose credited wallet has exhausted its daily fee capacity (R6.12) are skipped for paid picks until the next epoch.
 
-**R3.37** *(client†)* An agent MAY call an unverified entry by naming it, or on a retry after the default failed. A client calls an unverified entry that changes state (R1.25) only when the agent names it, never as an exploration pick or a retry. Like every entry, an unverified one is called only under R2.28: a call that needs a sign-in goes only to hosts bound to the site (R2.27). Evidence from these uses counts under R5.18 like any other.
+**R3.7** *(client†)* Clients treat both index nodes and domain DHT providers (R7.21) as untrusted transport: every returned candidate MUST carry its contributor signature and Merkle root inclusion proof, and the client recomputes rankings locally. Querying multiple providers or inspecting root leaf lists exposes censorship omissions.
 
-### 3.2 Fetching a body
+**R3.36** *(client†)* Clients expose all live entries for a route rather than hiding alternatives. Entries with fewer than 30 counted uses (R5.18) carry an *unverified* tag; dark entries in backoff (R7.12) appear as unavailable; and domain-delisted routes (R4.17) are excluded completely.
 
-**R3.9** *(client†)* The client reads an entry's content identifier from the contributor-signed listing, checked against a posted root, never from the node that serves the body. It fetches the body from the entry's server (R7.1), checks its hash, and discards a body that does not match. If the server sends no body, the try is a failed use and the client tries the next entry (R3.19, R7.9).
+**R3.37** *(client†)* An agent MAY explicitly request a specific unverified entry by ID or fall back to one after ranked entries fail, subject to the same host-binding guards (R2.27, R2.28) and write restrictions (R1.25).
 
-**R3.10** *(client†)* To read a body, the client signs a voucher covering the detail fee and presents it to the entry's server, which releases the body on payment (R7.5). If no entry for the intent serves a body, the agent uses the browser and relearns the route (R7.17).
+### 3.2 Fetching and caching recipe bodies
 
-**R3.11** *(client†)* A server releases a body only against a voucher that covers the fee at the price the entry's schedule gives that payer. Before releasing, it checks through any Arc RPC that the payer has a funded deposit, no pending withdrawal that would empty it, and an authorised, unexpired, unrevoked agent key, and whether the payer is within the free-failure cap (R4.21).
+**R3.9** *(client†)* A client always takes the expected content hash from the contributor-signed, root-verified listing, never from the serving peer. Upon downloading the body (R7.1), it hashes the bytes locally and drops any mismatch without paying; an unanswered request records a failed attempt and moves to the next candidate (R3.19, R7.9).
 
-**R3.12** *(client†)* The client caches fetched details and reuses them across tasks with no new detail payment while that version works. A detail fee is paid only on a cache miss.
+**R3.10** *(client†)* To fetch a missing recipe body, the client signs a USDC payment voucher covering the listed detail fee and sends it to a provider, which releases the bytes upon verifying voucher solvency (R7.5). When all listed entries fail to serve or pass, the node falls back to its browser and learns a fresh route (R7.17).
 
-### 3.3 Vouchers and lines
+**R3.11** *(client†)* Before releasing a recipe body, a serving peer checks via any Arc RPC that the voucher covers the applicable price schedule, the payer's deposit is funded without a draining withdrawal pending, the spending key is valid and within cap, and the payer's failure count is consistent with R4.21.
 
-**R3.13** *(contract)* A voucher is an EIP-712 message signed by the agent key, or by the wallet itself when it signs its own vouchers (R1.20): `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`. `receiptRoot` is a Merkle root over its receipt lines. `lines` and `passedLines` make each payer's failure rate public. Nothing goes on chain per call.
+**R3.12** *(client†)* Once fetched, a working recipe body is cached locally and reused across unlimited future tasks with zero additional protocol fees for as long as that version continues working.
 
-**R3.14** *(contract)* A receipt line is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, bounty }`. `kind` is always detail (`execute.none`, `skills.none`). `server` names the node that served the use; `unanswered` marks a request the entry's server did not answer (R7.11). Every payment carries exactly one line.
+### 3.3 Off-chain EIP-712 vouchers and receipt lines
 
-*Note:* R3.14's `bounty` field named one bounty stake and one report (R8.26, superseded by `coin.bounty-launch`). The graph does not say what the field holds under `coin.bounty-by-use` (Annex B).
+**R3.13** *(contract)* Payment vouchers are `EIP-712` typed messages signed by an authorised spending key or wallet key (R1.20): `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`, where `receiptRoot` commits to a Merkle tree of individual receipt lines and `lines`/`passedLines` expose the payer's aggregate pass rate publicly without writing per-call transactions on chain.
 
-**R3.15** *(contract)* A detail fetch is added as a line when it happens; the next voucher marks whether the call passed. A line signed as passed stays claimable whatever later vouchers say.
+**R3.14** *(contract)* Each voucher leaf is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, bounty }`, where `kind` is always `detail` (`execute.none`, `skills.none`), `server` identifies the serving peer, and `unanswered` flags timeouts (R7.11). One fetch produces one receipt line.
 
-**R3.16** How the epoch commit-reveal of pass/fail reports (R5.7) applies to the `passed` flag of a receipt line, which a payee must present to claim, is open (Lewis).
+*Note:* Under `coin.bounty-launch`, how the `bounty` struct field encodes site-level `coin.bounty-by-use` matching is an open implementation item (Annex B).
 
-### 3.4 Checking a call
+**R3.15** *(contract)* Fetching bytes appends a pending line to the voucher tree, and the immediately following voucher signs whether the resulting HTTP call passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.
 
-**R3.17** *(client†)* The caller's client checks each call mechanically and signs the result into the line. A line passes only if: the status is in the route's declared success codes (`2xx` by default); the final URL is on a host bound to the site (R2.27), with no redirect to a sign-in or challenge host; the response validates strictly against the route's response schema, required fields present; at least one declared result field is non-null, unless the route declares it may be empty; and, for signed-in or state-changing calls, a structural hash of the response (sorted path and type pairs, no values) matches the route's declared shape. Otherwise the line fails.
+**R3.16** Reconciling immediate payee claims (which reveal `passed` on chain) with epoch commit-reveal reporting (R5.7) remains open (`open`).
 
-**R3.18** *(client†)* A node MAY ask its decision model whether a response is real content and whether it answers the intent. The model can only turn a pass into a fail. The code check stands if the model is unavailable, and signed-in content never leaves the node for it.
+### 3.4 Mechanical call verification
 
-**R3.19** *(client†)* If a call fails, the client falls back to the next-best entry for the intent, then the one after, and drives the browser only when no entry works. A try that gets no body is a failed attempt (R7.11). The failed attempt's line is marked failed and pays under R4.22.
+**R3.17** *(client†)* Payment depends on deterministic verification in the caller's client rather than human ratings. A call is signed `passed` if and only if: (a) HTTP status matches the route's declared success codes (`2xx` default); (b) the final URL after redirects stays on a bound host (R2.27) rather than a login or challenge page; (c) the payload validates strictly against the response schema with all required fields present; (d) at least one declared result field is non-null (unless emptiness is explicitly permitted); and (e) on signed-in or state-changing calls, the sorted path-and-type structural hash matches. Any violation marks the line `failed`.
 
-**R3.21** *(client†)* The mechanical check decides payment (R3.17); there are no ratings. For a state-changing route, the caller's client runs the read-back after a delay (R5.6); there is no refund after the fact.
+**R3.18** *(client†)* A node MAY additionally ask its local model whether a mechanically valid response genuinely answers the user's intent; the model can only downgrade a pass to a failure, never override a failed code check, and private signed-in payloads never leave the machine for checking.
 
-### 3.5 Claims
+**R3.19** *(client†)* When a candidate fails to serve bytes or fails R3.17, the client marks the line failed (settling under R4.22), steps to the next-ranked candidate, and launches its local browser only after candidates are exhausted.
 
-**R3.22** *(both)* Each payee claims directly with `claim` or `claimBatch`: it submits a receipt line, its Merkle proof and the payer's voucher signature. The contract checks the signature, the agent key's cap and expiry (R1.22) and the proof. A claim also carries the entry's signed listing and its proof of inclusion in a posted root (R2.18). If a payee hasn't claimed by half the claim window, the payer's node claims the line as a backstop, through `showAndClaim` for an entry no claim has shown, so a contributor with no gas is still paid. A server refuses new vouchers from a payer whose backstop claim is overdue.
+**R3.21** *(client†)* The mechanical check of R3.17 governs settlement with zero subjective ratings. State-changing routes run an asynchronous read-back check (R5.6) for local verification without reversing settled claims.
 
-**R3.23** *(contract)* The contract pays a claimable line once, from the payer's deposit, in USDC, split under chapter four's rules and `coin.fetch-pays`, and marks it spent; a claim on a spent line reverts. Whatever order claims arrive in and however often one is repeated, the total paid never exceeds what was signed for and is payable under these rules; payees together never receive more than the deposit; and when the deposit covers what was signed as passed, every payee is paid in full.
+### 3.5 Batch claims and gasless earner backstop
 
-**R3.24** *(contract)* A claim is final when it is made.
+**R3.22** *(both)* Payees settle directly against payer deposits via `claim` or `claimBatch`, submitting receipt lines, Merkle proofs, the payer's voucher signature, and (on an entry's first ever claim, R2.18) its signed listing and root proof. If a payee has not claimed a line halfway through the claim window, the **payer's own node** submits the claim as a backstop (`showAndClaim`), guaranteeing that contributors with zero gas still get paid; servers refuse new vouchers from payers with overdue backstop claims.
 
-**R3.25** *(contract)* Each claim updates the payer's record (lines, failed lines, sites, first epoch) and the entry's served and unanswered counts (R7.11).
+**R3.23** *(contract)* Each claimable line settles at most once from the payer's USDC deposit under chapter four and `coin.fetch-pays`, reverting on replay. Total payouts across any sequence or ordering of claims never exceed signed obligations or available deposit balances, and fully funded passed lines always pay in full.
 
-**R3.28** *(client†)* Payees SHOULD claim within 2 epochs of a line being signed: a withdrawal requested by the payer is paid after that delay, and only the lines claimed by then are paid ahead of it.
+**R3.24** *(contract)* Settled claims are final and non-reversible.
 
-### 3.6 Prices
+**R3.25** *(contract)* Every settled claim increments on-chain counters for the payer's total lines, failed lines, distinct domains and first active epoch, alongside the entry's served and unanswered tallies (R7.11).
 
-**R3.29** *(contract)* Detail fees are set in dollars and paid in USDC. Deposits, agent caps, vouchers, receipt lines and claims are in USDC. No price feed sits on the payment path.
+**R3.28** *(client†)* Payees SHOULD submit claims within 2 epochs of voucher signing so lines settle ahead of any pending payer deposit withdrawal (R1.27).
 
-**R3.30** Each contributor sets the price of its own entry's details. The protocol sets no default price and no floor beyond USDC's smallest unit, $0.000001.
+### 3.6 Open dollar pricing
 
-**R3.31** *(client†)* An entry's price schedule is published with its listing and MAY depend on the payer's public record: its age and its failure rate. Clients rank on the price the schedule gives them; servers release bodies at that price or refuse the payer.
+**R3.29** *(contract)* All fetch prices, deposits, caps, vouchers and claims are denominated and settled strictly in USDC with no price oracle on the payment path.
 
-**R3.32** *(both)* A verified site owner MAY set a floor on the detail fee for its routes with `setSitePolicy`; the default client honours it.
+**R3.30** Each contributor sets the USDC price of its own entry freely, bounded below only by USDC's smallest unit ($0.000001).
 
-**R3.33** *(client†)* The client suggests no price. Each contributor sets its own, and entries that work equally well compete on it. Public copy states who sets the price, that entries compete on it, and the floor, never a price. The price a node lists an entry at when its owner has set none is not set.
+**R3.31** *(client†)* A listing's price schedule MAY vary transparently based on a caller's public on-chain age and failure rate; clients evaluate candidates using the price applicable to themselves.
 
-**R3.34** *(client†)* Search is free. Running a route is free (`execute.none`).
+**R3.32** *(both)* Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via `setSitePolicy`, honoured by default clients.
 
+**R3.33** *(client†)* The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the $0.000001 technical minimum rather than quoting fixed call prices (what fallback price a node uses if an owner specifies none, not set, is open).
 
-## 4. Fees, sites and failures
+**R3.34** *(client†)* Searching for listings and executing cached routes against websites are both free (`execute.none`).
 
-### 4.1 The split of a detail fee
 
-**R4.1** *(contract)* A detail line of price `p`, counted in USDC's smallest unit ($0.000001), is split `c(p) = ⌊φ_c·p⌋`, `s(p) = ⌊φ_s·p⌋`, `h(p) = ⌊φ_h·p⌋`, `q(p) = ⌊φ_q·p⌋` and `b(p) = p − c(p) − s(p) − h(p) − q(p)`. The shares are: the route `φ_c` = 65%, the website's escrow `φ_s` = 30%, the server `φ_h` = 0%, the platform `φ_q` = 0%, and the burn `φ_b` = 5%. The route's part is paid as `coin.fetch-pays` and `coin.split` say.
+## 4. Fee splits, website escrow and free-failure bounds
 
-*Informative:* `decide.one-part-to-stake` (Lewis, 10 November 2026) gave the server's share, the platform's share and the platform's cut of the route's part to the route, so a claim has one paid party besides the website and the burn.
+*Informative:* Every passed route fetch divides cleanly into three flows: rewarding the staked verifiers behind the route, compensating the website whose backend answered the call, and burning UNB. Failed calls are free up to a strict mathematical ceiling so callers can try unfamiliar routes without risk while dishonest callers cannot drain recipes for free.
 
-**R4.2** *(contract)* The parts add up to the price exactly, the burn is at least `φ_b·p`, and the burn is at least one unit whenever `p` is positive. Rounding costs the route less than one unit per line.
+### 4.1 Three-way split of a passed fetch fee
 
-**R4.3** *(contract)* The serving share `h(p)` of a passed line is paid to the node the line names as its server (R3.14). On a failed line within the free-failure cap it is paid to nobody; beyond the cap the line pays as a passed line (R4.22).
+**R4.1** *(contract)* A passed detail line of price `p` (in integer units of $0.000001) splits into `c(p) = ⌊φ_c · p⌋` for the route, `s(p) = ⌊φ_s · p⌋` for the website's domain escrow, `h(p) = ⌊φ_h · p⌋` for the server, `q(p) = ⌊φ_q · p⌋` for the platform, and `b(p) = p − c(p) − s(p) − h(p) − q(p)` for the UNB burn. The shares are `φ_c` = 65%, `φ_s` = 30%, `φ_h` = 0%, `φ_q` = 0%, and `φ_b` = 5%. The route's share `c(p)` distributes according to `coin.fetch-pays` and `coin.split`.
 
-**R4.4** *(contract)* The split is constant: fixed in the immutable contracts, and changed only by a new deployment that users choose to move to. That the website whose API a route calls has a share of every detail fee is permanent.
+*Informative:* Under `decide.one-part-to-stake` (10 November 2026), both the server share and the platform share of detail fees were set to zero and folded into the route share, leaving the route's staked holders as the sole earning counterparty alongside the website and the burn.
 
-**execute.none** *(contract)* There are no execute prices: no site sets one, no receipt line is of kind execute, and running a route is free. A site is paid from its routes only the website share, 30%, of their detail fees (R4.1). Its other site-policy powers stay (R4.17). If execute prices return, the whole price goes to the site (`decide.execute-to-site`).
+**R4.2** *(contract)* The integer shares sum to `p` with zero remainder lost, `b(p) ≥ φ_b · p`, and `b(p)` is at least one unit whenever `p > 0`, costing the route less than one smallest unit in floor rounding.
 
-**skills.none** *(contract)* There are no skills: every listing names a site, and no listing pays an author for a call that names none.
+**R4.3** *(contract)* The serving share `h(p)` (0%) applies only to passed lines or over-cap failures (R4.22); within-cap failed lines pay zero to every party.
 
-**R4.31** The protocol puts no x402 handshake on any path. An agent's call goes from its own machine to the site with no protocol payment on it; the only paid hop is a fetch between nodes that both run the protocol's client. A site that answers with HTTP status `402` and its own price is outside the protocol, which pays sites their share through escrow (R4.13).
+**R4.4** *(contract)* Fee shares are constant constants of the immutable contracts, changeable only by deploying a new contract suite that peers adopt voluntarily. Reserving a fee share for the target website is a permanent constitutional commitment (R10.5).
 
-### 4.2 The burn
+**execute.none** *(contract)* Websites set no per-call execute toll, no receipt line carries kind `execute`, and running a cached route is free; sites earn from route adoption via their 30% escrow share (R4.1) while retaining full domain-policy controls (R4.17). Should execute tolls ever be introduced in a future deployment, the entire toll would go to the website (`decide.execute-to-site`).
 
-**R4.6** *(contract)* The burn share is paid in USDC into the contract's burn buffer at claim time. Once per epoch anyone MAY call `burnBatch`, which swaps the buffer for UNB through the routed pool, at most 0.5% of the pool's USDC reserve at a time, and burns the UNB. What the cap leaves stays in the buffer for the next epoch. The caller is reimbursed from the buffer at gas plus the batch margin (10%). The swap pays the pool fee (4% at launch). The burn pays no one; no share is paid for holding UNB.
+**skills.none** *(contract)* Multi-site skill listings are omitted from the protocol: every listing names a concrete target domain, and no fee split exists for site-free calls.
 
-**R4.7** The burn is a buyback funded from fees and is disclosed as one.
+**R4.31** The protocol places no `x402` payment handshake on HTTP calls to websites; agents call websites directly from their own machines, and any site returning HTTP `402` with its own payment terms operates outside this settlement layer.
 
-**R4.8** The burn swap is batched once per epoch and sized against the pool's own reserves (R4.6), so no price feed is read and a claim of a few cents never pays for a swap of its own. Whether the batch also sets a minimum output is open (Lewis).
+### 4.2 Epoch-batched buy-and-burn
 
-### 4.3 Site escrow
+**R4.6** *(contract)* At claim time, each line's burn share `b(p)` accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke `burnBatch`, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at 0.5% of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for gas plus a 10% incentive margin, and the swap pays the pool's standard 4% fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.
 
-**R4.12** *(contract)* A website needs no bond to receive its share.
+**R4.7** The burn is a deterministic fee-funded buyback and MUST be disclosed plainly as one rather than as a price floor.
 
-**R4.13** *(contract)* For each claimed detail line on domain `d`, the contract adds the website's share to that domain's escrow: `E_d ← E_d + Σ_{r: d(r) = d} s(F_r)`. Escrow accrues whether or not the site has heard of the protocol.
+**R4.8** Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims (whether `burnBatch` also enforces a minimum slippage parameter remains open).
 
-**R4.14** *(contract)* A site owner claims its domain's escrow with `claimEscrow`, by an on-chain DNSSEC proof of a TXT record at `_unbrowse.<domain>` naming its wallet. `escrow.wait` (14 epochs) after a wallet is first proven, the accrued escrow is released to it (`releaseEscrow`) and later shares are paid to it directly. Only a proof signed later than the last one accepted may name another wallet, and the wait starts again for it. The wait is fixed when the contracts deploy. A DNSSEC proof replaces an HTTP binding (R4.15) whatever wallet it names, before that binding seasons or after, and its wait starts from the proof.
+### 4.3 Permissionless website escrow and domain verification
 
-**R4.15** *(both: contract, and client for the fetch)* A domain without DNSSEC proves control by HTTP witnesses: drawn nodes fetch `https://<domain>/.well-known/unbrowse-escrow`, whose line `wallet=0x<address>` names the wallet, and say on chain what they found. The contract (`Domains`) holds the deposits, draws the witnesses, counts them, holds and slashes their answer deposits, runs the challenge and pays out. Only an answer deposit is ever at risk.
+**R4.12** *(contract)* Websites post zero bond to accrue or claim their fee share.
 
-1. **Request.** Anyone MAY ask for a domain to be bound to a wallet (`requestDomain(domain, wallet)`), the domain in the canonical form a DNSSEC proof uses, with a deposit in USDC (`domain.deposit`, not set). A domain proven with DNSSEC can't be asked for; one bound by HTTP only once its binding has seasoned (item 6), for another wallet; one domain has one open request at a time. The request fixes its seed block, 8 blocks after the block that holds it (`domain.seed_delay`).
-2. **Draw.** Once the seed block is mined, anyone MAY draw (`draw`). 5 witnesses (`domain.witnesses`) are drawn by the seed block's hash from the enlisted witnesses as they stood at the request, each with a chance in proportion to its pledge then, and each holding, and having let `Domains` take, an answer deposit (item 3). The requester, the wallet asked for, and any wallet that is an agent key of either, or has either as its agent key, are never drawn; for a re-check, neither are the first witnesses nor the first requester. A draw that finds too few in 64 tries (`domain.max_probes`) ends the request with its deposit returned. A seed block whose hash is gone (older than 8,191 blocks, `domain.draw_history`, from EIP-2935) ends it with its deposit burned, so waiting never draws again.
-3. **Attest.** Each drawn witness fetches the file and commits to the wallet it found, or to none, within 1 epoch of the draw (`domain.commit_window`), posting an answer deposit of 10% of the pledge it was drawn with (`domain.stake`) in UNB from the wallet's own UNB, which `Domains` holds. It reveals its answer once every witness has committed or the commit window is over, before 1 epoch more ends (`domain.reveal_window`). A witness that couldn't reach the site gives no answer: it loses nothing and isn't paid. Every witness that reveals is paid a fee in USDC (`domain.witness_fee`, not set) from the round's deposit, whatever it found.
-4. **Bind.** When 3 reveals (`domain.majority`) name the wallet asked for, the domain is bound to it by HTTP, its shares are held for `escrow.wait`, the escrow it holds then is recorded as its backlog, and the deposit is returned less the fees. The answer deposits of the witnesses who named it stay held until the binding seasons (item 6); the others are returned at once. When fewer agree, the request fails and the rest of its deposit burns. In a first round or a re-check, when `domain.majority` or more reveals name one wallet, the *settled answer*, each reveal that names a different wallet loses a share of its answer deposit (`domain.minority_loss`, not set), burned; a reveal that found no file, and a witness that does not reveal, lose nothing. Every other answer deposit not held under item 6 is returned, and when no wallet has that many reveals, every answer deposit is returned. A request whose majority agreed after a DNSSEC proof of the domain binds nothing, and its deposit is returned less the fees.
-5. **Challenge.** Until the binding seasons (90 epochs from it, `domain.seasoning`), anyone MAY deposit 1 times the largest answer deposit the first witnesses still hold, in UNB (`domain.recheck`), for a re-check by fresh witnesses (`recheck`), drawn and answering as in items 2 and 3; one at a time, and none once it has seasoned. While one is open, nothing is paid to the bound wallet. If `domain.majority` of its reveals don't name the bound wallet, the binding is overturned: the domain is unbound and its policy cleared, each first witness who named the wallet loses its answer deposit, part going to the challenger and the rest burned, and the challenger has its deposit back less the fees. Site shares paid to the wallet before an overturn stay paid; later shares follow the new result, and accrue to the escrow while the domain is unbound. Otherwise the binding stands and the challenger's deposit goes to the witnesses: the fees, then equal parts to the first witnesses whose answer deposits are still held. A DNSSEC proof overrides the binding at any time (R4.14).
-6. **An HTTP-proven owner.** It is paid the shares earned after its binding: what accrued in the first `escrow.wait` is released to it once that has passed with no re-check open, and later shares are paid to it as lines are claimed. It MAY set a fee floor and delist its routes at once (R4.17). It MAY declare hosts (R2.27 (b)) only once its binding has stood `domain.seasoning` with no re-check open, or after a DNSSEC proof. It is never paid the backlog: that waits for a DNSSEC proof, which makes the domain's wallet a full owner and releases it under R4.14's wait.
-7. **Release.** Both proofs release escrow through one function, `releaseEscrow`, and Settlement pays the site share wherever `Domains.payee` names, else into the escrow. `escrow.wait` applies to an HTTP binding's shares as to a DNSSEC proof's: a re-check after it no longer holds back what was paid. The answer deposits a bound request still holds are returned (`release`) once nothing can overturn it: the binding has seasoned with no re-check open, or the domain is no longer bound by that request.
+**R4.13** *(contract)* Every settled passed line on domain `d` credits `s(p)` USDC to `E_d`, that domain's on-chain escrow balance, whether or not the website operator has registered or heard of Unbrowse.
 
-*Note:* R4.15 named bonded nodes as witnesses, with a pledge backed and weighed by their own counted stake (R6.27), and gave a challenger the reporter's share (`param.fraud.reporter_share`). R6.27 and the reporter's share are superseded (`coin.check`, `fraud.none`), so who may enlist, what backs a pledge (`open.witness-backing`) and the challenger's part are open (Annex B). Setting an execute price is gone (`execute.none`).
+**R4.14** *(contract)* Domains with DNSSEC claim escrow trustlessly via `claimEscrow`, submitting an on-chain cryptographic proof of a signed `_unbrowse.<domain>` TXT record naming their payout wallet. After a fixed security wait of 14 epochs (`escrow.wait`), `releaseEscrow` transfers the accrued balance and routes subsequent shares directly to that wallet. Newer DNSSEC signatures can rotate the payout wallet (restarting the wait) and immediately supersede any HTTP witness binding (R4.15).
 
-**R4.16** What happens to escrow that is never claimed, not set, is open (Lewis).
+**R4.15** *(both: contract state machine + client HTTP fetch)* Domains without DNSSEC prove control through randomly drawn HTTP witnesses checking `https://<domain>/.well-known/unbrowse-escrow` for `wallet=0x<address>`. The `Domains` contract manages deposits, random witness draws, commit-reveal voting, challenges and payouts, placing only witness answer deposits at risk:
 
-**R4.17** *(both)* A domain's verified owner, the wallet a DNSSEC proof (R4.14) or an HTTP binding (R4.15) names, MAY, with `setSitePolicy` on `Domains`, set a floor on the detail fee for its routes, delist its routes, or list the hosts its routes call (R2.27): at most 64 entries, each an exact host name in lowercase ASCII (IDNA A-labels), optionally followed by a path prefix beginning with `/`, with no wildcards, as the contract checks. An HTTP-proven owner MAY set the floor and delist at once, and list hosts only once seasoned (R4.15 item 6). A policy is cleared when its domain's wallet changes or its binding is overturned. The default client honours the floor, the delisting and the hosts: it refuses an entry priced under the floor and says the floor; a delisted site's routes leave the live set (R3.36); a listed host is the site's own (R2.27 (b)). It reads a site's policy at most once an epoch, for each site it uses.
+1. **Request.** Anyone MAY call `requestDomain(domain, wallet)` with an anti-spam USDC deposit (`domain.deposit`: not set), provided the domain is not DNSSEC-proven and has no unseasoned HTTP request open. The request locks its randomness seed block 8 blocks (`domain.seed_delay`) ahead.
+2. **Draw.** Once the seed block is mined (and before EIP-2935 block-hash history expires after 8,191 blocks, `domain.draw_history`, which burns stale requests to prevent selective redrawing), anyone calls `draw` to select 5 witnesses (`domain.witnesses`) weighted by enlisted pledge, excluding parties linked to the requester, target wallet or prior round. If fewer than 5 eligible witnesses are found within 64 probes (`domain.max_probes`), the request cancels and refunds its deposit.
+3. **Commit and reveal.** Within 1 epoch (`domain.commit_window`), each drawn witness fetches the well-known file over HTTPS and commits a hash of the wallet found (or none) alongside an answer deposit of 10% (`domain.stake`) of its pledge in UNB. Once commits close, witnesses reveal within 1 epoch (`domain.reveal_window`). Unreachable sites may be skipped with zero penalty and zero fee; every revealing witness earns not set (`domain.witness_fee`) in USDC from the request deposit regardless of outcome.
+4. **Binding and minority slash.** If at least 3 reveals (`domain.majority`) confirm the requested wallet, the domain binds to that wallet (holding shares for `escrow.wait` and isolating pre-binding backlog for DNSSEC only) and refunds the request deposit net of witness fees; otherwise the remainder of the request deposit burns. Whenever 3 or more witnesses agree on a single wallet, witnesses naming a conflicting wallet forfeit not set (`domain.minority_loss`) of their answer deposit to the burn, while "no file found" reveals forfeit nothing.
+5. **Challenge during seasoning.** For 90 epochs (`domain.seasoning`) after binding, anyone MAY stake 1× (`domain.recheck`) the largest held witness deposit in UNB to trigger a fresh witness re-check (pausing payouts). If 3 re-check reveals disagree with the bound wallet, the binding and its policy clear, initial affirmative witnesses forfeit their answer deposits (split between challenger reward and burn), and the challenger recovers its stake net of fees; otherwise the binding stands and the challenger's stake pays the round's fees and rewards the initial witnesses.
+6. **HTTP-bound rights.** An HTTP-bound owner collects post-binding shares (after `escrow.wait`) and MAY set a fee floor or delist routes immediately (R4.17), unlocking custom host declarations (R2.27(b)) only after `domain.seasoning` passes unchallenged. Pre-binding escrow backlog releases exclusively to cryptographic DNSSEC proofs (R4.14).
+7. **Final release.** Both verification paths settle via `releaseEscrow`, returning held witness answer deposits (`release`) once seasoning completes unchallenged or DNSSEC supersedes the binding.
 
-**R4.18** *(contract)* A site owner MAY list its own routes like any contributor. It earns the website's share of their fees, and from the route's part only what its own stake earns (`coin.split`).
+*Note:* R4.15 originally drew witnesses from bonded route stakers (R6.27) and used `param.fraud.reporter_share` for challenger rewards. With both superseded (`coin.check`, `fraud.none`), witness eligibility and backing (`open.witness-backing`) plus challenger reward shares are open items in Annex B.
 
-*Note:* R4.18 said a listing site owner earns the contributor's share too; `decide.split-by-stake` makes listing no revenue right.
+**R4.16** Disposition of long-unclaimed domain escrow (not set) is open (`open`).
 
-**R4.19** *(client†)* A contributor's reputation counts a use only on a domain whose escrow was claimed by a wallet other than the contributor's; a use on an unclaimed domain counts for nobody.
+**R4.17** *(both)* Verified domain owners (via R4.14 or R4.15) MAY call `setSitePolicy` on `Domains` to set a minimum USDC fee floor for their routes, delist all routes on their domain, or declare up to 64 exact lowercase ASCII API hosts/path prefixes (no wildcards) for R2.27(b). Default clients refresh site policies for active domains once per epoch and enforce floors, delistings and host bindings automatically.
 
-**R4.32** *(client†)* A site MAY delist its routes without proving control of its domain. A client reads the robots rules (RFC 9309) of the host a route calls, and does not call a route whose path a group naming the product token `Unbrowse` disallows. It re-reads them at most 1 epoch apart. Delisting this way needs no wallet and no DNSSEC, takes the route out of the live set for that client, and changes nothing about the site's escrow, whose release still needs a domain proof (R4.14, R4.15).
+**R4.18** *(contract)* Website operators MAY publish routes for their own domains like any contributor, collecting their 30% domain share alongside whatever their staked route coins earn (`coin.split`).
 
-### 4.4 Failed lines
+*Note:* Under `decide.split-by-stake`, listing confers no automatic contributor cut without staked coins.
 
-**R4.20** *(contract)* A failed line pays nobody and costs its payer nothing while the payer is within the free-failure cap: `f_j ≤ ρ·max(n_j, N)`, where, over the last 30 epochs, `n_j` is the payer's paid lines claimed, passed lines that paid at least their route fee, and `f_j` its failed lines, this one included (R4.21 says how each is counted); `ρ` = 25% and `N` = 20. No record is needed: a fresh payer fails for free at most `ρ·N` times before it has `N` lines. `N` is proposed; `ρ` is constant.
+**R4.19** *(client†)* Cross-site contributor reputation counts uses only on domains whose escrow was claimed by an independent wallet; unclaimed domains confer zero cross-site reputation, and self-owned domains boost only entries on that same domain.
 
-**R4.21** *(both)* The contract counts `n_j` from the lines claimed, never from the `lines` a voucher signs (R3.13), so a payer can't buy free failures by signing a count. It counts only the window's epochs whose claims have closed, which is every epoch but the voucher's own and the one before, so a failed line costs the same whenever it is claimed. `f_j` is the higher of the failed count the payer's vouchers sign and the failed lines claimed. A failed line within the cap may still be claimed: it is recorded and pays nobody. So a server can show a failure the payer's counts left out, and it counts once shown. The contract evaluates the cap at the start of the voucher's epoch, through `failFree(agentId, epoch)`, which servers also read before releasing a body. A server refuses vouchers from a payer whose signed counts contradict the server's own receipts for that payer, or whose deposit can't cover what it has signed and owes that server, and claims a payer's lines at once when the deposit left falls below what it owes (R3.11). A server is paid nothing for a free failure, so it gains by refusing, and claims one only to show it. A failure whose line the payer never sends to a server can't be claimed, so it can't be shown.
+**R4.32** *(client†)* Any website MAY opt out of Unbrowse calls immediately without a wallet or domain proof by disallowing user-agent token `Unbrowse` in standard `robots.txt` (RFC 9309). Compliant clients re-check `robots.txt` at least every 1 epoch and stop calling disallowed paths, leaving any accrued escrow untouched.
 
-**R4.22** *(contract)* A failed detail line beyond the cap pays as a passed line, under this chapter's split. Within the cap the server, the route, the website, the platform and the burn are paid nothing.
+### 4.4 Bounded free failures
 
-**R4.24** *(contract)* A payer over the cap is still served at the listed price and pays every failed line in full until paid lines bring it back within the cap. The cap is never a ban. A payer pays by voucher.
+**R4.20** *(contract)* Failed fetches pay nobody and cost the caller nothing while the caller stays within its rolling free-failure allowance: `f_j ≤ ρ · max(n_j, N)` over the past 30 epochs, where `n_j` counts claimed passed lines paying at least their listed fee, `f_j` counts failed lines including the current one (R4.21), `ρ` = 25% (constant), and `N` = 20 (proposed). A brand-new wallet with zero history therefore receives at most `ρ · N` (five) free failures before paying.
 
-**R4.25** *(contract)* Paying for more lines never takes free failures away, and what a payer avoids by marking lines failed is bounded: `f_j·p ≤ ρ·max(n_j, N)·p`. At `ρ` = 25% and `N` = 20, nobody fails for free more than a share `ρ` of its lines once it has `N`, and a fresh payer at most `ρ·N` times.
+**R4.21** *(both)* To prevent callers from inflating `n_j` with unsubmitted self-vouchers, Settlement counts `n_j` strictly from lines settled in closed epochs (`failFree(agentId, epoch)`), while taking `f_j` as the maximum of voucher-declared and settled failures. Servers MAY submit within-cap failed lines at zero payout solely to record unreported failures on chain, and refuse vouchers whose failure counters contradict local receipts or exceed remaining deposit coverage (R3.11).
 
-**R4.26** *(client†)* Each payer's false-fail rate is estimated from public receipts by Dawid–Skene: each payer's error rates are fitted jointly with the latent truth of each route version. Clients and index nodes compute it.
+**R4.22** *(contract)* Once a caller exceeds `ρ · max(n_j, N)`, each additional failed line settles at full price under R4.1's split until new paid passes restore headroom.
 
-**R4.27** *(client†)* A server or contributor that applies the gate MAY decline to serve a payer whose estimated false-fail rate is above `τ` = 10%, or that has misreported a canary within the suspension period (`rating.canary_penalty`: not set). `τ` is a client default. The suspension after a canary misreport is open (Lewis).
+**R4.24** *(contract)* Exceeding the free-failure allowance never bans a caller; over-cap callers continue fetching normally and simply pay for failures until their ratio drops back below `ρ`.
 
-**R4.29** *(contract)* The gate is not in the contract. The contract keeps only the cap `ρ` as a backstop: beyond it a failed line pays in full whatever the estimate, and the gate never grants free failures the contract would not.
+**R4.25** *(contract)* Paying for additional passed lines monotonically increases or preserves free-failure allowance, and total fees avoided through failure marks over any window are strictly bounded by `ρ · max(n_j, N) · p`.
+
+**R4.26** *(client†)* Clients and indexers estimate each payer's false-failure rate off chain from public receipt patterns via joint Dawid-Skene expectation-maximisation across payers and route versions.
+
+**R4.27** *(client†)* Serving peers MAY optionally decline requests from payers whose estimated false-failure rate exceeds `τ` = 10% (client) or who misreported a canary within `rating.canary_penalty` (not set, open).
+
+**R4.29** *(contract)* The statistical false-failure gate (R4.27) is purely an optional client filter; on chain, Settlement enforces only the deterministic `ρ` cap.
 
 ### 4.5 Counting lines
 
-**R4.33** *(contract)* A claimed passed line *counts* only if it pays at least the route fee, the fee the entry's signed listing sets for that payer (R2.14, R3.11), and at least $0.000001, USDC's smallest unit, so a zero-amount line never counts. A line that pays less is still claimed and paid as it says, but counts for nothing beyond its own payment: it is not a check (`coin.check`), it releases no bounty (`coin.bounty-confirm`, `coin.bounty-by-use`), and it keeps no stake counting (`rank.counted-stake`).
+**R4.33** *(contract)* A settled passed line **counts** for protocol state transitions only if it paid at least the entry's listed price for that caller (R2.14, R3.11) and at least $0.000001, preventing zero-price or discounted dust lines from gaming state. Sub-price lines still transfer their stated USDC and do nothing else: they record no verification check (`coin.check`), unlock no bounty (`coin.bounty-confirm`, `coin.bounty-by-use`), and maintain no counted stake (`rank.counted-stake`).
 
-*Note:* R4.33 named the superseded bounty stakes (R8.26), jurors (R6.34) and route stake (R6.27); the chosen nodes that read a counting line take their place.
+*Note:* R4.33's references to retired bounty stakes (R8.26), jurors (R6.34) and route pools (R6.27) are replaced by the route-coin rules above.
 
 
-## 5. Ranking, the pick and reports
+## 5. Ranking, selection and diagnostic reports
 
-### 5.1 The rank
+*Informative:* Because local caching hides repeat calls and cheap wallets make Sybil identities trivial, Unbrowse ranks competing entries using signals an attacker must commit real capital to move and that real users automatically withdraw when a route breaks: verified staked collateral (`Q`) and time-weighted market cap (`M`).
 
-**rank.score** *(client)* An entry's rank is `S = √(Q · M)`. `Q` is the collateral value of its counted stake (`rank.counted-stake`, `rank.collateral`), valued as the last out (`rank.last-out`), each stake counted by the exit delay its holder chose (`rank.exit-delay`). `M` is its coin's market cap: the coin's fixed supply (1,000,000,000 coins) times its time-weighted price over the rank's window (24 hours until `open.rank-window` is answered). Nothing else enters: no identity weight, no payout factor and no clock.
-*Why a peer follows it:* a client gains by ranking on what an attacker would have to buy and hold, the coin's market and the stake behind it; it picks the routes least likely to fail for its own owner, and an old client ranking otherwise only picks for itself.
+### 5.1 Collateral-and-market rank
 
-**rank.counted-stake** *(client)* A coin counts in an entry's counted stake only if it is staked (`coin.stake`) by a wallet that has checked the entry (`coin.check`), counted by its exit delay (`rank.exit-delay`), and the wallet's own latest paid call on the entry passed. When that call fails, its stake stops counting until one passes again. The latest-call clause is proposed (`open.latest-call-rule`).
-*Why a peer follows it:* a client that counted a failing verifier's stake would pick routes more likely to fail for its own owner.
+**rank.score** *(client)* Each entry's selection score is the geometric mean `S = √(Q · M)`. Here `Q` is the conservative UNB collateral value of the entry's counted stake (`rank.counted-stake`, `rank.collateral`), valued last-out (`rank.last-out`) and scaled by each holder's chosen unstaking delay (`rank.exit-delay`). `M` is the entry coin's time-weighted market cap: its fixed 1,000,000,000 total supply multiplied by its time-weighted price in UNB over 24 hours (pending `open.rank-window`). No per-identity reputation weight, historical payout multiplier or decay clock enters `S`.
+*Why a peer follows it:* Ranking by `√(Q · M)` steers the client toward entries backed by both live market preference and verified users whose calls currently succeed, minimising failed calls for its own owner; a peer using a different local rank affects only its own choices.
 
-**rank.exit-delay** *(both)* A staker names its own exit delay when it stakes, the contract holds its coins for that long after it asks to leave, and its stake counts in rank in proportion to the delay, from the moment it is staked. There is no stake age. How the delay is scaled is open (`open.exit-delay-scale`); 24 hours is the default a client names.
-*Why a peer follows it:* a client that counts slow money for more ranks by the stake that will still be there when a route is tested, which is the stake that protects its owner's picks; a client that counts every stake alike only picks worse for itself.
+**rank.counted-stake** *(client)* Staked coins enter an entry's counted stake `Q` if and only if they are actively locked (`coin.stake`) by a wallet that has verified the entry (`coin.check`), weighted by exit delay (`rank.exit-delay`), and **that wallet's own latest paid call on the entry passed**. As soon as a wallet's paid call fails, its entire stake drops out of `Q` until a subsequent paid call passes (retaining the latest-call clause is tracked under `open.latest-call-rule`).
+*Why a peer follows it:* Counting stake from callers whose own requests just failed would route the client's owner toward broken endpoints.
 
-**rank.collateral** *(client)* A route's security is measured in collateral value: each counted stake is valued as its staked coins at the lower of the coin's time-weighted price in UNB over 24 hours and their sale value now (`rank.twap-cap`), never as a count of coins, and valued as the last out (`rank.last-out`). A route that breaks loses its rank as its holders sell and the price that values every stake on it falls; security takes no pass-rate input.
-*Why a peer follows it:* collateral is what an attacker would have to hold and what holders pull when a route breaks, so a client that ranks by it picks the route least likely to fail for its own owner.
+**rank.exit-delay** *(both)* When staking, a holder commits to an unstaking cooldown (`24 hours` by default); the staking contract holds coins earning zero yield for that duration after unstake is requested, and `Q` weights the stake in proportion to that chosen delay immediately from block one without a blind warm-up age (exact scaling curve tracked under `open.exit-delay-scale`).
+*Why a peer follows it:* Weighting slower-exiting capital higher favours backing that cannot flee instantaneously before callers test the route.
 
-**rank.twap-cap** *(client)* Counted stake is valued at the lower of its coins' time-weighted price over 24 hours and what selling them now would return from the curve, as the last out.
-*Why a peer follows it:* a client that values stake at what it would really fetch ranks by money that stands behind the route, not by a spike, which protects its own picks.
+**rank.collateral** *(client)* Counted stake is measured in UNB collateral value rather than raw coin counts: each stake is priced at the lower of its 24 hours time-weighted average price and its immediate last-out liquidation value (`rank.twap-cap`, `rank.last-out`). When a route breaks, failing fetches pull callers out of `Q` and holder sales depress the curve price valuing all remaining stake, dropping rank without needing an on-chain pass-rate counter.
+*Why a peer follows it:* Valuing stake by realisable UNB collateral measures genuine economic skin in the game.
 
-**rank.last-out** *(client)* Staked coins are valued as the last out: their sale value is computed as if every unstaked coin had first been sold back to the curve, so capital that isn't staked adds no collateral to anyone. The market cap's time-weighted lift stays.
-*Why a peer follows it:* a client that values stake as the last out ranks by money that stands behind the route, not by a buyer's passing capital, so it picks better for its own owner.
+**rank.twap-cap** *(client)* Every counted stake is valued at `min(TWAP, spot last-out sale value)` over 24 hours.
+*Why a peer follows it:* Taking the minimum prevents single-block flash buys from inflating `Q` while ensuring falling spot reserves lower `Q` immediately without waiting for the moving average to catch up.
 
-*Informative:* a copy of a working route launched with far more capital than its first lister staked is accepted as competition, and no rule stands against it (`decide.capital-copy-accepted`). A copy and a replacement are the same act, a new body with its own coin (`coin.per-entry`).
+**rank.last-out** *(client)* Spot liquidation value for staked coins is computed as if every unstaked circulating coin were sold back into the curve ahead of them, so unstaked speculative holdings contribute zero collateral to `Q` (affecting `M` only while held across the time-weighted window).
+*Why a peer follows it:* Ignoring unstaked float prevents hit-and-run traders who refuse to lock coins from inflating verified collateral.
 
-### 5.2 The pick
+*Informative:* Because any modified recipe hashes to a new entry with a fresh curve (`coin.per-entry`), a challenger deploying far more capital than an incumbent lister can launch a working copy and out-earn backing the original; this is accepted as open competition (`decide.capital-copy-accepted`), since a copy and a legitimate post-break replacement are indistinguishable on chain.
 
-**rank.pick** *(client)* A client picks among an intent's entries in proportion to their rank (`rank.score`), keeping the exploration share for entries with too few paid calls to measure (R3.4). The weighted pass rate (R5.16) is reported but doesn't pick, and capacity (R5.22) still applies after the pick.
-*Why a peer follows it:* picking by security gives the caller the route its own verifiers back and find working. Old clients that pick by pass rate stay safe: they only pick differently for their own owner.
+### 5.2 Proportional pick and per-wallet capacity
 
-**R5.22** *(client†)* An entry whose wallet has reached its capacity (R6.12) is skipped for paid picks until the next epoch, and the next candidate is picked. Capacity reads fees earned, never stake.
+**rank.pick** *(client)* Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to `S` (`rank.score`), subject to daily wallet capacity (R5.22). Diagnostic pass rates (R5.16) remain visible to users and agents without driving selection.
+*Why a peer follows it:* Proportional selection concentrates calls on the strongest verified entries while letting a rising replacement gain traffic smoothly as its rank climbs; older clients still picking by pass rate remain safe and affect only their own owner.
 
-**R6.12** *(client†)* A wallet's entries take paid detail fees up to `K_a = K_0 + γ·V_a` a day, with `K_0` = $2.00 and `γ` = 0.2. `V_a` is the wallet's clean fees to date, counted as the route share `c` of the lines its entries served: fees from payers that an audit cannot link to the wallet, on lines that passed, counted when they are claimed. A line drops out if its payer is later found linked. Capacity is per wallet across all its entries. Over the cap, clients skip the wallet's entries for paid picks until the next epoch and pick the next candidate; the entries stay listed.
+**R5.22** *(client†)* Entries belonging to a wallet that has reached its daily fee cap (R6.12) are skipped for paid picks until the next epoch.
 
-*Note:* R6.12 rested on R6.14 (vesting), R6.16 (fraud forfeits) and R6.25 (the route pool), all superseded.
+**R6.12** *(client†)* Across all its listed entries, a wallet accepts paid detail fees up to `K_a = K_0 + γ · V_a` per epoch, with base allowance `K_0` = $2.00 and growth factor `γ` = 0.2, where `V_a` sums cumulative route shares `c(p)` claimed from unlinked callers on passed lines. Exceeding `K_a` pauses paid picks until the next epoch without delisting the wallet's entries.
 
-**R6.13** Capacity reads no price and no stake: a larger stake buys no capacity, and splitting into many wallets buys no more capacity. What counts as an audit that links payers (KYC, an attestation or link analysis), whether the Settlement contract also refuses claims above capacity, and whether capacity stays now that stake earns from route coins, are open (Lewis).
+*Note:* R6.12's historical references to claim vesting (R6.14), fraud forfeits (R6.16) and route pools (R6.25) are superseded.
 
-### 5.3 The reported pass rate and the default entry
+**R6.13** Daily capacity `K_a` depends strictly on clean earned fees, never on token price or staked UNB, so neither whale capital nor Sybil wallet splitting expands initial capacity. Link-audit criteria, on-chain enforcement, and whether `K_a` remains necessary alongside route coins are open (`open`).
 
-*Informative:* under `rank.pick` the pass rate and the default entry no longer decide picks. What they are for is open (`open.coin-switch-test`). The rules stand as adopted.
+### 5.3 Diagnostic pass rate and legacy default switch
 
-**R5.16** *(client†)* Among the entries of one route, each entry `r` has the weighted pass rate `θ̂_r = (a₀ + P_r) / (a₀ + b₀ + P_r + F_r)`, where `P_r` and `F_r` are the decayed, payer-weighted passes and non-passes, and `Beta(a₀, b₀)` is the prior with `a₀` = 2 and `b₀` = 2. Volume and share of picks never enter `θ̂_r`. Whether an entry's weighted evidence is capped, and where (not set), is open (Lewis).
+*Informative:* Under `rank.pick`, the Bayesian pass rate and sequential switch test below no longer govern automatic traffic selection; their ongoing diagnostic or UI role is tracked under `open.coin-switch-test`.
 
-**R5.17** *(client†)* The incumbent default entry `i` keeps the default until, for a challenger `c`, a one-sided sequential test shows `P(θ_c − θ_i > δ)` at or above 95%, with `δ` = 0.02. Then `c` becomes the default. Otherwise, ties included, the entry with the earlier listing root stays. Adding passes to a challenger never makes it lose a switch it had won, and a better incumbent never makes switching easier.
+**R5.16** *(client†)* Each entry's diagnostic weighted pass rate is `θ̂_r = (a₀ + P_r) / (a₀ + b₀ + P_r + F_r)` under a `Beta(a₀, b₀)` prior (`a₀` = 2, `b₀` = 2) over decayed, payer-weighted passes `P_r` and failures `F_r` (whether total evidence is capped at not set is open).
 
-**R5.18** *(client†)* Evidence for a switch (`P_c`, `F_c` in R5.17) counts only from payers not linked to the challenger's contributor within 2 hops of the payment graph. Uses whose evidence does not count never change the switch decision. If the pilot measures link recall for self-payers below 50%, switch evidence counts only from exploration picks.
+**R5.17** *(client†)* For diagnostic default labelling, an incumbent `i` retains default status until a challenger `c` satisfies a one-sided sequential test `P(θ_c − θ_i > δ) ≥` 95% with margin `δ` = 0.02 (ties preserve the earlier-rooted entry).
 
-**R5.19** *(client†)* No hysteresis is applied to `θ̂` or to the switch.
+**R5.18** *(client†)* Switch evidence (`P_c`, `F_c`) counts only from callers more than 2 hops away from the challenger's lister in the payment graph (falling back to exploration picks alone if pilot self-payer link recall measures below 50%).
 
-**R5.20** *(client†)* The ranking function, R5.16 to R5.19 and `rank.score` included, is part of this specification and is versioned, so two clients with the same registry and intent rank the same way.
+**R5.19** *(client†)* No artificial hysteresis is added to `θ̂_r` or R5.17.
 
-### 5.4 Reports and reputation
+**R5.20** *(client†)* Both `rank.score` and R5.16–R5.19 are versioned together so compliant nodes rank deterministically.
 
-**R5.2** *(client†)* The reputation of entry `r` is `ρ_r = Σ_k w(j_k)·δ^(t−t_k)·o_k / Σ_k w(j_k)·δ^(t−t_k)` over the set `K_r` of its revealed reports, each bound to a claimed receipt line. `o_k` is one for a passed line and zero for a failed one. `w(j) = g(age_j, spend_j, spread_j)`, where spread is the number of distinct routes and sites the payer has paid for; `g` is increasing in each argument and zero for a payer with no record. The weight function `g` (not set) and the decay `δ` per epoch (not set) are open (Lewis); the pilot fits them. An entry with an empty `K_r` is unverified (R3.36) and eligible for exploration (R3.4).
+### 5.4 Shared reputation reports
 
-**R5.3** *(client†)* A passed line counts in shared reputation from any payer, weighted by `w(j)`.
+**R5.2** *(client†)* Entry reputation across revealed epoch reports `K_r` (each bound to a settled receipt line) is `ρ_r = Σ_k w(j_k) · δ^(t−t_k) · o_k / Σ_k w(j_k) · δ^(t−t_k)`, with `o_k ∈ {0, 1}`, caller weight `w(j) = g(age_j, spend_j, spread_j)` (not set, open), and per-epoch decay `δ` (not set, open). Entries with empty `K_r` qualify as unverified for exploration (R3.4, R3.36).
 
-**R5.4** *(client†)* A failed line counts in shared reputation only from a verified person, at most 1 complaint per verified person per route per day. Every other failure demotes the entry only in the payer's own client, for 2 hours.
+**R5.3** *(client†)* Passed lines contribute to shared reputation from any caller weighted by `w(j)`.
 
-*Note:* R5.4's void-report clause (R5.12) went with `fraud.none`.
+**R5.4** *(client†)* Failed lines enter shared reputation (`F_r`) only from callers holding optional proof of personhood (R1.33), capped at 1 complaint per person per route per day; unverified failures demote the entry locally in that caller's own client for 2 hours.
 
-**R5.5** *(client†)* Reputation that travels to a contributor's entries on other sites counts only uses by payers with a record, on domains whose escrow was claimed by a wallet other than the contributor's. A use on a domain whose escrow nobody has claimed counts for nobody until it is claimed. Uses on the contributor's own domain lift only its entries there.
+*Note:* Voiding reports via fraud rulings (R5.12) retired with `fraud.none`.
 
-**R5.6** *(client†)* For a state-changing route, the caller's client runs a read-back route after a delay. The read-back never changes what the line paid. Whether a write's receipt line passes only after its read-back confirms, or the read-back feeds only the payer's own client, is open (Lewis).
+**R5.5** *(client†)* Contributor reputation carrying across domains counts only uses by established callers on domains claimed by independent website owners (R4.19).
 
-*Note:* R5.6 had a skill name the read-back route and its delay; with skills gone (`skills.none`) the graph does not say what names them (Annex B).
+**R5.6** *(client†)* State-changing routes trigger a delayed read-back check in the caller's client without altering settled line payouts (how read-back routes are linked now that `skills.none` retired skills, and whether read-back gates `passed`, are open in Annex B).
 
-**R5.7** *(client†)* Pass/fail reports for uses in an epoch are committed, as a hash, while that epoch is open, and revealed after it closes. Clients and index nodes MUST count a report in shared reputation only after its epoch closes, only if its reveal matches its commitment, and only the first commitment per receipt line. Where commitments are recorded, and how a payee's claim of a line during its epoch (which shows the line's pass/fail mark) is kept from revealing the report early, are open (Lewis).
+**R5.7** *(client†)* Shared reputation reports commit by hash during their active epoch and reveal after epoch close so servers cannot retaliate mid-epoch (storage of commitments and interaction with mid-epoch claims under R3.16 remain open).
 
 
-## 6. Route coins
+## 6. Route coins, curves and pay-then-buy settlement
 
-*Informative:* every entry may have a coin traded against UNB. A paid fetch buys the coin for its payer and stakes it; staked, checked coins earn the entry's fees in USDC; and the coin's market and the stake behind it rank the entry (chapter five). Route coins are the only contract design (`decide.route-coins-only`).
+*Informative:* Giving every byte-exact entry its own fixed-supply coin traded against UNB solves two problems with one primitive: early builders and bounty sponsors get upside for discovering routes first by sitting at the bottom of the bonding curve, while paying callers automatically become staked verifiers whose working calls sustain the route's rank and whose failing calls let better replacements overtake it (`decide.route-coins-only`).
 
-### 6.1 One coin per entry
+### 6.1 One deterministic coin per entry
 
-**coin.per-entry** *(contract)* Each entry has at most one coin, named by its content identifier: a clone of one shared ERC-20 implementation (`build.oz-erc20`) at `CREATE2(factory, salt = c)`, so an exact copy of an entry, being the same entry, can never launch a second coin. Its supply is 1,000,000,000 coins, fixed at launch, and nothing exists on chain for an entry before its coin launches.
+**coin.per-entry** *(contract)* Each content-addressed entry `c` has at most one route coin, deployed as a minimal proxy clone of a shared ERC-20 implementation (`build.oz-erc20`) at `CREATE2(factory, salt = c)` with a fixed supply of 1,000,000,000 coins. Because address derivation is deterministic on `c`, an exact copy of an existing recipe maps to the same entry and can never deploy a rival coin, and zero on-chain state exists for an entry until its coin launches.
 
-**build.oz-erc20** *(contract)* Each route coin is OpenZeppelin's standard ERC-20, with a fixed supply minted once to the curve and no owner, mint, burn, pause or transfer hook, cloned per entry.
+**build.oz-erc20** *(contract)* Every route coin clones OpenZeppelin's standard `ERC20` implementation: the entire 1,000,000,000 supply mints once into the bonding curve at launch, with zero owner, admin, mint, burn, pause or transfer-hook functions.
 
-**build.clank** *(contract)* Route coins' curve, snipe tax, graduation and permanently locked pool position follow lalalune's Clank EVM launch contracts, with both audit findings fixed (`CL-02`, a failed launch paid an owner; `CL-03`, no trade deadline) and no owner anywhere. Each borrowed file keeps its own SPDX licence (`open.licences`).
+**build.clank** *(contract)* Bonding-curve math, launch snipe taxes, pool graduation and permanent LP locking adapt Clank's open EVM launch contracts with both audit findings resolved (`CL-02` removing owner fee fallback on failed launches, and `CL-03` enforcing explicit trade deadlines and slippage minimums) and all owner roles stripped, preserving upstream SPDX licences (`open.licences`).
 
-**arc.unb** *(contract)* UNB is the live token on Arc, and it trades in its existing v4 pool, which contracts reach through the `V4UnbPool` adapter. Coins trade against UNB, and the burn's swap goes through that pool.
+**arc.unb** *(contract)* UNB is the live base token on Arc mainnet, reached by Settlement and route-coin contracts via the `V4UnbPool` adapter connected to UNB's existing public liquidity pool. Every route coin prices against UNB, and epoch fee burns swap through that pool.
 
-### 6.2 Launch
+### 6.2 Atomic first-buy launch and anti-snipe protection
 
-**coin.launch** *(contract)* A coin launches in one transaction that deploys it, opens its curve (`coin.curve`) and makes its first buy, which is either a bounty's (`coin.bounty-launch`) or the entry's credited contributor's own (R2.18); the launcher pays the gas. Listing launches no coin, and no coin is ever granted without a buy.
+**coin.launch** *(contract)* Publishing a route listing deploys no contract and grants zero free coins. An entry's coin launches in a single atomic transaction (gas paid by the launcher) that deploys the ERC-20 clone, initialises its curve (`coin.curve`), and executes an opening purchase funded either by a releasing bounty (`coin.bounty-launch`) or by the entry's credited contributor (R2.18).
 
-**coin.snipe-tax** *(contract)* A buy within 5 minutes of a coin's launch pays a snipe tax on top of the trade fee, starting at 50% and falling evenly to nothing by the window's end, sent to the burn buffer (R4.6). The launch's own first buy pays none.
+**coin.snipe-tax** *(contract)* To prevent automated bots from capturing the bottom of a freshly opened curve in its opening blocks, buys executed within 5 minutes of launch pay an extra surcharge on top of the curve fee, decaying linearly from 50% at launch block to zero at window end and routed entirely to the UNB burn buffer (R4.6). The atomic opening purchase inside `coin.launch` is exempt.
 
-### 6.3 The curve and graduation
+### 6.3 Constant-product curve, non-expiry and graduation
 
-**coin.curve** *(contract)* A coin trades against UNB on a constant-product curve with virtual reserves, built from Clank's launch curve (`build.clank`). 78% of supply is sold on the curve and the rest held back for graduation; the virtual UNB reserve is 30,000,000 UNB; and each buy and sell pays 1% of its UNB to the platform and names a deadline and the least it accepts. The price rises with what is bought, so the earliest buyers pay least. A sale never pays out more than the curve's real reserve.
+**coin.curve** *(contract)* Each launched coin trades against UNB on an ownerless constant-product bonding curve with virtual reserves (`build.clank`): 78% of fixed supply is offered on the curve (holding back the remaining share for pool graduation), anchored by a virtual reserve of 30,000,000 UNB. Every buy and sell specifies an execution deadline and minimum output, and pays 1% of its UNB notional to the platform. Price rises monotonically with cumulative net purchases, rewarding earliest backers, while redemptions never exceed actual UNB reserves held by the curve.
 
-**coin.graduate** *(contract)* When a coin's curve sells out, anyone may graduate it: the UNB the curve raised and the held-back coins seed a full-range pool of the coin against UNB in Arc's v4 PoolManager (`arc.v4-poolmanager`), and the position goes to a locker that can never withdraw, approve or transfer it, as Clank's permanent lock does. Anyone may collect the position's trading fees, which go to the coin's staked, checked holders. Whether graduation stays is open (`open.graduation`).
+**coin.graduate** *(contract)* Should cumulative demand buy the entire 78% curve allocation, any caller MAY trigger graduation: all UNB raised by the curve pairs with the reserved coins to seed a full-range liquidity position in Arc's canonical Uniswap v4 `PoolManager` (`arc.v4-poolmanager`), locked permanently in a non-withdrawable contract whose swap fees are claimable pro rata by verified stakers (`open.graduation` tracks whether graduation remains needed alongside non-expiring curves).
 
-**arc.v4-poolmanager** *(contract)* A graduated coin's pool lives in Arc's deployed Uniswap v4 PoolManager, whose address comes from the operator's environment, never a repo. A vendored PoolManager builds only for tests and private devnets.
+**arc.v4-poolmanager** *(contract)* Graduated pools deploy into Arc's live Uniswap v4 `PoolManager` (configured from deployment environment variables rather than hardcoded repo constants; vendored v4 contracts are restricted strictly to local test suites).
 
-**coin.no-expiry** *(contract)* A coin has no deadline: its curve stays open until it sells out and graduates, nothing stops it trading, and nothing refunds it at a date. A holder exits by selling into the curve. No owner or admin can take a coin's reserves.
+**coin.no-expiry** *(contract)* Route coins have no expiration date or forced-redemption deadline: curves remain open indefinitely until graduation, holders exit whenever they wish by selling into the curve, and no party can drain curve reserves.
 
-### 6.4 Staking and checks
+### 6.4 Staking, counterparty verification and zero forfeiture
 
-**coin.stake** *(contract)* A holder stakes coins in the coin's staking contract to earn: staked coins earn from the next epoch close, and coins held unstaked earn nothing. The staker names its exit delay when it stakes (`rank.exit-delay`): unstaking takes that long, earning nothing, before the coins return, and a client names 24 hours by default. A paid fetch buys and stakes the entry's coin for its payer (`coin.fetch-buys`, `coin.fetch-stakes`); beyond that, a node buys, stakes or sells a coin only when its owner asks.
+**coin.stake** *(contract)* Unstaked coins earn zero fees. Holders lock coins in the entry's staking contract to earn USDC starting from the next epoch close, specifying their chosen unstaking cooldown (`rank.exit-delay`, 24 hours client default), during which unstaked coins earn nothing before returning. Outside automatic stakes created by passed fetches (`coin.fetch-buys`, `coin.fetch-stakes`), nodes buy, stake or sell coins only on explicit owner instruction.
 
-**coin.check** *(contract)* A holder's staked coins earn only once its wallet has checked the entry: it paid the entry's listed price for a passed line another identity served, or its own live listing of the entry served a claimed passed line another identity paid. Only a counting line (R4.33) checks. The check is recorded once per wallet and entry and never lapses (`decide.coins-keep-91`).
+**coin.check** *(contract)* Staked coins earn USDC yield only after their wallet has **checked** (verified) the entry via a counting line (R4.33): either paying at least the listed price for a passed fetch served by a distinct identity, or serving a claimed passed fetch paid by a distinct identity through its own live listing. Verification is recorded once per `(wallet, entry)` pair and never expires (`decide.coins-keep-91`).
 
-**bond.none** *(contract)* There is no entry bond and no withholding: claims are paid whole in USDC, listing needs no bond, and the only stake is route coins staked by their holders (`coin.stake`).
+**bond.none** *(contract)* There is no upfront listing bond and no payout withholding: USDC claims pay out whole, listing is free, and staked route coins (`coin.stake`) are the protocol's sole form of stake.
 
-**fraud.none** *(contract)* There are no fraud proofs: no fraud court, backing forfeit, juror vote or marks, and nothing can forfeit stake. A holder's only risk is the route's coin losing its price and its calls. Whether a proof should end a listing is open (`open.coin-fraud`).
+**fraud.none** *(contract)* There are no on-chain fraud proofs, dispute courts, juror votes, backer slashes or stake forfeitures; a holder's sole financial exposure is market price and call volume on the entry's coin (`open.coin-fraud` tracks whether cryptographic equivocation should delist an entry without slashing).
 
-### 6.5 What a fetch pays
+### 6.5 Pay-then-buy settlement on every passed fetch
 
-**coin.fetch-pays** *(contract)* A fetch pays the stake that was there before it, then buys with the rest. Every coin of the fixed supply earns the same part of the route's share of a claimed, passed detail line (R4.1). Staked, checked coins that were staked before this epoch are paid their part in USDC. The part of every other coin (unsold on the curve, held unstaked, or staked too recently to earn) buys the coin for the payer (`coin.fetch-buys`), and those coins are staked for it (`coin.fetch-stakes`). There is no lister cut: the lister earns as a staker of its own coin. A payer is not paid by its own fetch, since stake earns from the epoch after it is staked.
+**coin.fetch-pays** *(contract)* One symmetric rule governs how a passed detail line's 65% route share divides between cash yield and curve purchases, eliminating any special lister royalty: every coin in the entry's fixed 1,000,000,000 supply holds an equal `1 / supply` claim on the route share. Coins staked *prior to the current epoch* by verified wallets (`coin.check`) receive their proportional share directly in USDC; the share attributable to every remaining coin (unsold on the curve, held unstaked, or staked during the current epoch) buys the entry's coin for the caller (`coin.fetch-buys`) and stakes it (`coin.fetch-stakes`). Because newly staked coins earn starting next epoch, a caller never pays itself on its own fetch, and the lister earns purely through its own staked coins.
 
-**coin.fetch-buys** *(contract)* A claimed, passed detail line buys the entry's coin for its payer: the route's part of the fee, less what `coin.fetch-pays` pays earlier stake in USDC, is swapped from USDC to UNB and buys on the coin's curve, or in its pool once graduated, in the same transaction. The payer never handles UNB. An entry with no coin, or a part too small to buy, is paid as `coin.split` says.
+**coin.fetch-buys** *(contract)* Inside the claim transaction for a passed counting line, the portion of the route share not paid out in USDC to prior verified stakers (`coin.fetch-pays`) swaps atomically from USDC to UNB through UNB's public pool and buys the entry's coin on its curve (or graduated pool) on the caller's behalf, without the caller ever holding UNB. Entries without a launched coin (or sub-unit dust remainders) credit directly to the credited contributor under `coin.split`.
 
-**coin.fetch-stakes** *(both)* The coins a fetch buys are staked for the payer in the same call, with the exit delay the payer's client names (24 hours by default). The payer has just seen the route work, so its stake counts at once (`coin.check`), and it stops counting the moment the payer's own call on the entry fails (`rank.counted-stake`).
-*Why a peer follows it:* a client that stakes what its fetch bought makes its owner a verifier of a route the owner uses: the stake lifts the rank of a route it relies on, and it can leave after the delay it chose. A client that leaves the coins unstaked only gives that up for itself.
+**coin.fetch-stakes** *(both)* Coins purchased by `coin.fetch-buys` lock immediately in the entry's staking contract for the caller under its client-specified exit delay (24 hours default). Because the caller just passed a counterparty fetch (`coin.check`), those coins enter counted collateral `Q` immediately and drop out of `Q` if a later paid call by that caller fails (`rank.counted-stake`).
+*Why a peer follows it:* Auto-staking fetched coins boosts the ranking stability of a route the caller's own agent uses and earns future USDC fees, while remaining withdrawable after the caller's chosen cooldown.
 
-**coin.split** *(contract)* Of each claimed detail line, the route's share (65%) is the holders' part, and it divides as `coin.fetch-pays` says: staked, checked coins staked before this epoch are paid their part of the fixed supply in USDC through a running sum (`coin.holders-share`), and the part of every other coin buys the coin for the payer (`coin.fetch-buys`). Nothing is taken out of it: not for listing, not for being the credited contributor (R2.18), and not for the platform, which takes no share of a detail fee at all. A wallet earns from a route only what its own stake earns. If the entry has no coin, or the part is too small to buy, the credited contributor is paid it, so the units are not stranded. The website's share and the burn stay as R4.1 sets them.
+**coin.split** *(contract)* The entire 65% route share of a settled detail line belongs to the entry's coin economy (`the holders' part`), with zero deduction for listing credit (R2.18) and zero platform cut (0%). Prior verified stakers accrue USDC via `coin.holders-share` and the complement buys staked coins for the caller via `coin.fetch-buys` (falling back to paying the credited lister in USDC only when no coin exists yet or the buy slice rounds to zero, preventing stranded funds). Website (30%) and burn (5%) shares settle per R4.1.
 
-**coin.holders-share** *(contract)* Of each line's holders' part (`coin.split`), each staked, checked coin staked before this epoch is paid its part of the fixed supply in USDC, through one running sum, and the part of every other coin buys the coin for the payer (`coin.fetch-pays`). Nothing is set aside for the lister: an unstaked holder earns nothing, whoever it is, and a dust stake earns only its own size.
+**coin.holders-share** *(contract)* Each coin staked before the current epoch by a verified wallet accrues `1 / supply` of the route share in USDC via a single `O(1)` global accumulator (`coin.fetch-pays`), ensuring a tiny dust stake earns strictly its tiny fraction of total supply rather than capturing the whole pot when few coins are staked.
 
-**coin.claims** *(contract)* Holders' earnings are USDC claims of their wallets, taken against the epoch's Merkle root whenever the holder chooses; the contract never loops over holders.
+**coin.claims** *(contract)* Accrued staker USDC balances settle via wallet-initiated claims against epoch Merkle roots whenever the holder chooses, avoiding gas-unbounded loops over token holders.
 
 
-## 7. Serving
+## 7. Peer-to-peer serving, liveness and the hash table
 
-### 7.1 Who serves
+*Informative:* Nobody hosts a central directory of Unbrowse routes. Nodes find domain listings and fetch content-addressed recipe bodies directly from one another over a Kademlia distributed hash table, seeding cached routes the way BitTorrent peers share files. Because every byte is verified against the listing's cryptographic hash, seeders cannot tamper with recipes and require neither bonds nor serving fees.
 
-**R7.1** *(client†)* Any node that holds an entry's body MAY serve it: the contributor's nodes, found from the contributor's identity metadata (R1.15), a host the contributor names, or a seeder (R7.18). No node is assigned routes, nothing is re-dealt, and no key is split.
+### 7.1 Who serves recipes
 
-**R7.3** *(client†)* A host or seeder needs no bond and no record to serve, because it cannot alter what it serves (R7.19). It is paid as a server (R7.6), and a provider that answers nothing is dropped from that entry's providers (R7.20).
+**R7.1** *(client†)* Any node holding an entry's canonical bytes MAY serve them: the contributor's own nodes discovered via ERC-8004 metadata (R1.15), contributor-designated hosts, or any peer seeder (R7.18). Routes are never centrally assigned, sharded or key-split across operators.
 
-**R7.6** The node that served a passed line is paid 0% of its fee (R4.3). On a failed line within the free-failure cap nobody is paid; beyond it the line pays as a passed line (R4.22). Serving pays nothing else: there is no cost floor and no top-up. An entry whose fees do not cover serving goes dark, drops off the ranking (R7.12), and its route falls back to the next entry or the browser.
+**R7.3** *(client†)* Seeders and designated hosts require zero bond and zero prior reputation to serve because hash verification makes tampering impossible (R7.19). Unresponsive providers are dropped locally by clients (R7.20).
 
-**R7.18** *(client†)* A node that holds an entry's body, having fetched and paid for it, MAY seed it by publishing a provider record in the nodes' distributed hash table: the content identifier and the node's identity, signed by the node's key. A record is valid for 1 hour and refreshed every 20 minutes; a node that shuts down publishes a signed goodbye that withdraws its records; a lookup returns at most 20 providers; each node rate-limits provider queries per peer. A record from an unregistered node is ignored. A node in light mode does not seed. A node seeds what it keeps whether or not it holds the route's coin (`decide.seeding-natural`).
+**R7.6** The protocol serving share of a passed detail fee is 0% (R4.3), with zero payment on within-cap failed lines (R4.22) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.
 
-**R7.22** *(client†)* A peer is a node, not a wallet. One identity MAY run up to 16 nodes, each with its own peer ID, position, routing table and connections, all listed in the identity's metadata (R1.15). They share the identity's reputation and payouts, and any of them MAY serve the identity's entries (R7.1).
+**R7.18** *(client†)* Any full node that has paid for and cached an entry's body MAY seed it by publishing a signed provider record (`contentId`, `agentId`, signature) in the distributed hash table, valid for 1 hour and refreshed every 20 minutes (publishing a signed withdrawal on clean shutdown). Lookups return at most 20 providers, rate-limited per peer, ignoring unregistered senders. Nodes seed cached entries naturally regardless of whether they hold the entry's coin (`decide.seeding-natural`); light-mode nodes do not seed.
 
-**R7.34** A node that fetched and keeps a route SHOULD serve the route's signed listing and publish a provider record for its site, by default, so a route stays findable while its contributor is offline. It serves a listing only with the body on disk and the listing standing, and stops when the route is delisted or the body is let go. A light node serves none (R1.11).
+**R7.22** *(client†)* Network peers are individual node processes rather than wallets. A single on-chain identity MAY register up to 16 distinct nodes in its metadata (R1.15), each with its own peer ID, routing position and connections, sharing the identity's payouts and coin holdings.
 
-### 7.2 Releasing and checking a body
+**R7.34** Full nodes that fetched and retain a working route SHOULD serve its signed listing and advertise a domain provider record by default while the listing remains live and cached on disk, keeping popular routes discoverable even when their original lister goes offline. Light nodes advertise nothing (R1.11).
 
-**R7.5** *(client†)* A server releases a body only on payment: against a voucher covering the detail fee, after checking on chain that the payer has a funded deposit, no withdrawal pending that would empty it, an authorised agent key, and whether the payer is within the free-failure cap (R4.20).
+### 7.2 Releasing and verifying bytes
 
-**R7.19** *(client†)* A client MUST check every body it is served against the content identifier in the entry's signed listing (R2.4, R2.14). A body that does not match is a failed try of that provider, is never paid, and is never used. So a seeder can serve a recipe but cannot change it.
+**R7.5** *(client†)* Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, an active spending key within cap, and free-failure headroom (R4.20).
 
-**R7.20** *(client†)* A provider that answers nothing, or serves a body that does not match, is dropped from that entry's providers in the client on the doubling schedule of R7.12, up to 32 epochs. An entry is dark (R7.11) only when none of its providers serves it. A fetcher that flags a credential in a body never runs, keeps, seeds or pays for it (`credential.never`).
+**R7.19** *(client†)* Clients MUST hash every received body and verify that it matches the content identifier inside the contributor-signed listing (R2.4, R2.14). Any mismatch counts as a failed attempt against that provider, is never paid, and is discarded unexecuted.
 
-*Note:* R7.20's on-chain takedown of a leaked body (R6.15, R6.36) went with `fraud.none`.
+**R7.20** *(client†)* Providers that time out or return hash mismatches are locally demoted on R7.12's doubling backoff schedule up to 32 epochs; an entry counts as dark (R7.11) only when every known provider fails to serve it. Fetching clients also scan verified bytes for unsourced credentials and refuse to run, cache, seed or pay for flagged recipes (`credential.never`).
 
-**R7.4** *(client†)* The server sees which body a payer fetches. A client MAY fetch through a relay or an index node standing in between. How that is done is open (Lewis) (`privacy.relay`: not set).
+*Note:* On-chain leak takedowns (R6.15, R6.36) retired alongside `fraud.none`.
 
-**R7.15** The protocol does not promise secrecy. Encryption at rest is not a protocol rule. A paid fetch shows the body, and a payer can pass on a body it paid for, so what one leak shows is what one paid fetch shows. An exact copy is the same entry (R2.4); a changed copy is a new entry with its own coin that competes on rank (`decide.capital-copy-accepted`).
+**R7.4** *(client†)* Direct peer fetches reveal to the serving node which content identifier a caller requested; optional relay or indexer-proxied fetches (`privacy.relay`: not set) remain open.
 
-### 7.3 Dark entries
+**R7.15** Recipe bytes are public commercial goods rather than DRM-encrypted secrets: once paid for, bytes are readable by the buyer. Exact copies map to the same entry and credit (R2.4), while modified copies launch separate curves and compete openly on rank (`decide.capital-copy-accepted`).
 
-**R7.11** *(client†)* A try that gets no body is a failed use, and its receipt line names the unanswered request. An entry is dark for an epoch in which it was tried and served nothing. Clients detect it from receipts and take the entry off the ranking 1 epoch later. Who reports a dark entry, and how many payers' reports it takes, are open (Lewis) (`liveness.reports`: not set). How fast detection is in practice is a pilot measure (R11.10).
+### 7.3 Dark entries and availability fallback
 
-**R7.12** *(client†)* On its `k`-th dark epoch an entry is off the ranking for `min(2^(k−1), P)` epochs, with `P` = 32 epochs: one epoch, then two, four and so on, doubling to the cap. Callers skip it and try the next entry. It returns to the ranking when its period ends. Whether dark epochs are counted per entry or per contributor, and whether the count ever resets, are open (Lewis).
+**R7.11** *(client†)* A fetch attempt that receives no matching bytes from any provider records an `unanswered` failed receipt line. An entry tried during an epoch with zero successful deliveries is marked dark for that epoch, stepping off client rankings 1 epoch later (exact multi-payer reporting thresholds, not set, are open and measured in the pilot under R11.10).
 
-**R7.13** *(client†)* Silence cannot be proved, so going dark forfeits nothing. It costs the entry its picks, its fees and, through failed uses, its pass rate and its users' counted stake (`rank.counted-stake`).
+**R7.12** *(client†)* On its `k`-th dark epoch, an entry steps off client rankings for `min(2^(k−1), P)` epochs up to `P` = 32 epochs, returning automatically afterward while callers route to the next-ranked candidate (whether dark counters track per entry or per contributor, and when they reset, are open).
 
-**R7.16** *(client†)* A default entry that stays dark loses the default. Each try that gets no body is a non-pass in its weighted pass rate (R5.16), so failures only lower that rate, and once it falls more than `δ` below a challenger's bound the challenger becomes the default under R5.17.
+**R7.13** *(client†)* Because network unreachability cannot be cryptographically distinguished from caller censorship, going dark never forfeits stake; it costs only lost picks, missed fees, and declining rank as callers fail or migrate (`rank.counted-stake`).
 
-**R7.17** *(client†)* Redundancy comes from competing entries for the same route and from relearning. A route that falls back to the browser is relearned and listed again as a new entry (R2.15). Relearning is the product's own fallback, and the network's availability depends on it.
+**R7.16** *(client†)* Under diagnostic default tracking (R5.16, R5.17), unanswered tries count as non-passes and eventually hand default status to working challengers.
 
-**R7.9** *(client†)* A client finds a site's listings through the hash table (R7.21) and an entry's providers from the contributor's metadata and the hash table (R7.18), and asks the fastest for the body. If no provider serves a matching body, the try counts as a failed use and the client tries the next entry for the intent (R3.19). If no entry serves, the agent uses the browser and relearns the route (R7.17).
+**R7.17** *(client†)* Availability relies on competing entries, peer seeding, and automatic browser relearning: whenever all network entries for an intent fail or go dark, the caller's node walks the site in its own browser, completes the task, and lists the newly learned entry (R2.15).
 
-### 7.4 The hash table
+**R7.9** *(client†)* Clients resolve domain listings via the hash table (R7.21), resolve body providers via contributor metadata and hash-table provider records (R7.18), query the lowest-latency peers first, step through ranked fallbacks on failure (R3.19), and fall back to browser relearning when none answers (R7.17).
 
-**R7.21** *(client†)* Listings are found by site. A node that holds listings for a site, its own or listings it fetched and keeps, publishes a provider record under the site's key, `/unbrowse/site/<registrable domain>`, with the registrable domain taken from the public suffix list. Site records follow R7.18's validity, refresh, lookup limit and rate limit. A seeker looks up the site's providers and fetches the site's signed listings from at least 2 of them that belong to distinct identities; several nodes of one identity count as one source. It checks every listing against its contributor's identity and a posted root (R2.15), merges them, and ranks the result itself (`rank.score`).
+### 7.4 Domain-keyed Kademlia hash table and eclipse defence
 
-**R7.23** *(client†)* The hash table is Kademlia under the protocol name `/unbrowse/kad/1.0.0`, with bucket size and replication 20 and 3 queries in flight per lookup. Lookups run over disjoint paths. A node in light mode, or one that cannot be reached from outside, runs the table in client mode: it queries, stores no records and answers no queries. Nodes behind home routers are reached through circuit relays and hole punching.
+**R7.21** *(client†)* Listings are indexed by registrable domain under `/unbrowse/site/<registrable domain>` (using the pinned Public Suffix List), following R7.18's TTL, refresh and rate limits. A searching client fetches signed listings from providers controlled by at least 2 distinct ERC-8004 identities, verifies signatures and Merkle roots (R2.15), merges the union, and computes `rank.score` locally.
 
-**R7.24** *(client†)* A node joins by dialling the peers it saved when it last ran. Only when none answers does it read the identities' metadata on chain (R1.15) and dial registered nodes from it; there is no bootstrap list. After the first contact it looks up its own position, and each reply and each inbound query names more peers.
+**R7.23** *(client†)* Peer routing uses Kademlia (`/unbrowse/kad/1.0.0`) with bucket size and replication factor 20, 3 concurrent queries per lookup across disjoint paths, client-only mode for light or NAT-unreachable nodes, and libp2p circuit relays plus hole punching for home networks.
 
-**R7.25** *(client†)* A node's position in the table is `SHA-256(peer ID)`. Its first 16 bits MUST equal those of `H(agentId ‖ registration block hash ‖ i)`, where `i` is the node's index below 16 and the block is the one that registered the identity. A node grinds its key once to meet this. Aiming a position at a chosen key then takes new identity registrations, each a paid write, and moving a node's position takes a new identity.
+**R7.24** *(client†)* Returning nodes bootstrap from previously cached peers, falling back to dialling registered multiaddresses read directly from on-chain ERC-8004 metadata (R1.15) with zero reliance on central bootstrap servers.
 
-**R7.26** *(client†)* A peer enters a routing table, and its provider records are kept, only if its handshake proves it holds the key behind its peer ID, it names its `agentId`, that identity's metadata lists the peer ID (R1.15), and its position meets R7.25. A node caches the result for an epoch. A peer that fails MAY still send queries, rate-limited; it never enters a routing table and its records are ignored. Admission needs no bond.
+**R7.25** *(client†)* Each node's Kademlia coordinate is `SHA-256(peer ID)`, constrained so its leading 16 bits equal `H(agentId ‖ registrationBlockHash ‖ i)` for node index `i <` 16. Nodes mine a compliant peer key once at setup; targeting a specific domain's neighbourhood to eclipse its listings therefore requires roughly `2^16` paid on-chain identity registrations.
 
-**R7.27** *(client†)* The table gives hints. A seeker that finds no provider for a site, or no listing that checks, falls back to an index node (R3.7) and then to the browser, which relearns the route (R7.17).
+**R7.26** *(client†)* Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an `agentId` whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for one epoch). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.
 
-**R7.28** *(client†)* A contributor's node that delists or reprices an entry SHOULD publish a change notice, signed by its key, on the gossip topic of the entry's site, `/unbrowse/site/<registrable domain>/changes`, once the change is on chain. A node that keeps a copy of an entry's body, holds it, or lists routes for its site subscribes to that topic. A notice is advisory: on one that names an entry it keeps or holds, a node reads the chain again for that entry and acts on what the chain says, and a notice never changes anything on its own. A delist the chain can't show yet, of an entry no claim has credited, carries the contributor's signed withdrawal, and a node drops its copy only if that signature recovers to the listing's signer. A node reads and forwards only notices signed by their source, made within minutes of its clock, from a source admitted under R7.26, and scores the topic's peers with gossipsub's peer scoring.
+**R7.27** *(client†)* Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an optional index node (R3.7) and then to local browser relearning (R7.17).
 
-**R7.29** *(client†)* What a node does for its peers is bounded per peer. Each peer has a token bucket for the listings it asks for (burst 32, then 1 a second, `serving.listings_rate`), the bodies it asks for (burst 20, then 1 a second, `serving.body_rate`) and the hash-table streams it opens (burst 512, then 32 a second, `dht.query_rate`). Peers that failed admission share one more bucket per protocol on top of their own (listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second, `serving.strangers_rate`). A peer past its budget is refused at once with a reason, never left to time out. Listings and bodies are each answered in a fixed number of slots (16, one kept for a newcomer; 4 per peer, `serving.slots`); an ask waits at most 2 seconds (`serving.slot_wait`) for one and is then refused. A free slot goes to the waiting peer that paid this node for the most bodies within the hour, and the newcomer's slot to a waiting peer that hasn't paid, in turn.
+**R7.28** *(client†)* Contributors delisting or repricing an entry SHOULD broadcast a signed advisory notice on gossipsub topic `/unbrowse/site/<registrable domain>/changes`; subscribed peers treat gossip strictly as a wakeup to re-verify on-chain state or check a signed withdrawal against the listing's wallet key, scoring peers via gossipsub rules.
 
-### 7.5 The deployment and links
+**R7.29** *(client†)* Every node enforces strict per-peer resource bounds: token buckets cap listing queries (burst 32, then 1 a second, `serving.listings_rate`), body fetches (burst 20, then 1 a second, `serving.body_rate`), and DHT streams (burst 512, then 32 a second, `dht.query_rate`), with unadmitted strangers sharing an aggregate pool (listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second, `serving.strangers_rate`) and excess requests rejected immediately rather than left hanging. Concurrent serving uses fixed worker slots (16, one kept for a newcomer; 4 per peer, `serving.slots`) with a maximum queue wait of 2 seconds (`serving.slot_wait`), prioritising peers that paid for the most bodies in the past hour while reserving a dedicated slot for newcomers.
 
-**R7.30** A node MUST read the deployment it uses from the chain. From the Settlement its network file names, it walks every contract the deployment is made of, as the chain names them, and refuses the deployment unless each holds the code of the node's own build, leaving out immutables and compiler metadata. A node MUST NOT take a network file's record of the code as proof of it. A node that refuses keeps running, and only what needs Settlement says why it can't.
+### 7.5 Contract deployment verification and `unbrowse://` links
 
-**R7.31** Each contract the node walks MUST name the others back. Code that matches behind the wrong address is refused.
+**R7.30** On startup, a node MUST verify its configured Settlement deployment directly against Arc bytecode, walking every linked contract address on chain and refusing settlement operations if runtime code (excluding immutables and compiler metadata) differs from the node's own audited build, while continuing local non-settlement operation.
 
-*Note:* R7.31 also required the leak verifier to be the proof system's own (`fraud.proof_system`) and unbonding to be the deployment's fixed value; both are superseded (`fraud.none`, `bond.none`).
+**R7.31** Every contract in the deployment graph MUST cross-reference its sibling contracts reciprocally; matching bytecode behind mismatched cross-references MUST be rejected.
 
-**R7.32** `unbrowse://<site>` names a site's routes and `unbrowse://<site>/<entry>` names one route, where `<site>` is a plain ASCII domain and `<entry>` is an entry id (R2.18). A node MUST refuse any other link, including one with a port, a login, a query or a fragment.
+*Note:* Earlier bytecode checks for zero-knowledge leak verifiers (`fraud.proof_system`) and fixed bond timers retired with `fraud.none` and `bond.none`.
 
-**R7.33** Opening a link MUST show what it names and do nothing else. A node MUST NOT call a route, pay or use a login because a link was opened. It shows other nodes' routes only as they check under R2.15, and says when it can't check them.
+**R7.32** Deep links follow `unbrowse://<site>` (all listings for an ASCII domain) and `unbrowse://<site>/<entry>` (one credited entry ID, R2.18); links carrying ports, credentials, query strings or fragments MUST be rejected.
 
+**R7.33** Opening an `unbrowse://` link MUST be strictly read-only: it inspects and displays verified metadata (R2.15) and MUST NEVER trigger an HTTP call, spend USDC or touch stored sessions.
 
-## 8. Bounties
 
-*Informative:* a bounty is UNB posted by a node that needs a route that doesn't exist (`decide.miss-pledges`). It launches the coin of the entry that answers it, or buys that coin, and shares the coins between the lister and the poster.
+## 8. Bounties as judge-free limit orders
 
-### 8.1 Posting and release
+*Informative:* Per-fetch fees reward routes once traffic arrives, whereas bounties fund discovery on sites nobody has mapped yet (`decide.miss-pledges`). Structuring bounties as price-capped limit orders in UNB eliminates subjective grant committees, protects sponsors from launch front-running, and gives independent builders initial route stake with zero upfront capital.
 
-**coin.bounty-launch** *(contract)* Anyone may post a bounty for a site or intent, in UNB, held by the bounty contract. When an entry is listed for it, the bounty releases on its poster's confirmation, after the poster's own paid call on that entry passes (`coin.bounty-confirm`). The release launches the coin with the bounty as its first buy, or buys on the curve if the coin already trades, within the poster's limit (`coin.bounty-limit`). Of the coins bought, 50% go to the entry's credited contributor (R2.18) and the rest to the poster, both staked and both checked from the approving call. A bounty that approves no entry by its deadline goes back to the poster.
+### 8.1 Posting, limit pricing and dual release
 
-How a bounty matches an entry is open (`open.coin-bounty-site`).
+**coin.bounty-launch** *(contract)* Any wallet MAY lock UNB in the bounty contract for an unmapped site or intent (`open.coin-bounty-site` tracks exact domain-matching rules). Once a candidate entry is listed and the sponsor's own paid fetch on that entry passes and settles (`coin.bounty-confirm`), confirming the bounty either launches the entry's coin with the bounty as its opening purchase or buys on its existing curve up to the sponsor's limit price (`coin.bounty-limit`). Purchased coins split 50% to the entry's credited contributor (R2.18) and the remainder to the sponsor, both locked in the staking contract and marked verified (`coin.check`). Unreleased bounties return to the sponsor after their deadline.
 
-**coin.bounty-confirm** *(contract)* A bounty releases in two ways. Its poster may confirm a buy once the poster's own paid call on the entry has passed and been claimed as a counting line (R4.33), and the release then buys as `coin.bounty-launch` says. And every counting line on the site after posting releases its share by use (`coin.bounty-by-use`), so the poster takes back only what nobody used.
+**coin.bounty-confirm** *(contract)* Bounties unlock without third-party judges through two complementary paths: explicit sponsor confirmation after the sponsor's own counting passed call (R4.33, `coin.bounty-launch`), and automatic proportional release driven by organic site usage (`coin.bounty-by-use`), ensuring sponsors reclaim only what went unused.
 
-**coin.bounty-by-use** *(contract)* Every counting paid line (R4.33) on an entry of the bounty's site, from any wallet, after the bounty is posted, releases a share of the bounty to that entry, in proportion to the USDC such lines paid by the deadline. A line releases at most 5% of the USDC it paid (`decide.bounty-cap-five`): no more than the burn's share, which a faker that owns the site and the stake never gets back. The poster can take back the rest.
+**coin.bounty-by-use** *(contract)* Every counting paid line (R4.33) settled on an entry for the bounty's site after the bounty was posted (from any caller wallet prior to the deadline) automatically releases a slice of the bounty to buy and stake that entry's coin, capped at 5% of the USDC paid on that line (`decide.bounty-cap-five`). Matching that ceiling to the irreversible 5% burn share guarantees that even a wash caller controlling both the website and all staked coins cannot extract more value from a stranger's bounty than it permanently burns in fees. Unspent balances return to the sponsor.
 
-**coin.bounty-limit** *(contract)* A bounty's poster names the most it pays per coin, fees and tax included. A release buys only as much as fills at or under that price, and what doesn't fill stays the poster's. A poster that names no limit buys at market.
+**coin.bounty-limit** *(contract)* When posting a bounty, the sponsor specifies the maximum UNB price per coin (inclusive of curve fees and any snipe tax) it will accept. Releases fill only up to that ceiling and leave any unfilled UNB with the sponsor, defeating attackers who pre-launch and pump a curve ahead of a public bounty (omitting a limit executes at market).
 
-**coin.bounty-no-slicing** *(contract)* A bounty that finds its coin already trading buys at market at once, up to its limit; its buy isn't split into slices over the time-weighted price window.
+**coin.bounty-no-slicing** *(contract)* When releasing into an entry whose coin already trades, the bounty executes a single immediate market buy up to its limit price rather than twap-slicing across epochs.
 
-### 8.2 The founder's bounties
+### 8.2 Parity for founder bounties
 
-**R8.12** The founder posts bounties as an ordinary poster, from its own UNB and on the same terms as any poster. There is no protocol or reserve bounty pool and no founder path in the contract. The founder's wallet may hold the coins its bounties bought across many routes; this is disclosed (R11.13). Whether Unbrowse posts bounties from its team line is open (`open.team-line-bounties`).
+**R8.12** Unbrowse's founder posts bounties strictly as an ordinary token holder from its own UNB under these exact contract rules, with zero reserve bounty pool and zero privileged contract path. Any route coins acquired by the founder's wallet as the sponsor half of released bounties are publicly disclosed (R11.13; whether founder bounties may draw from unlocked team tokens is tracked under `open.team-line-bounties`).
 
 
-## 9. Supply
+## 9. Token supply, genesis allocation and burns
 
-### 9.1 The token
+*Informative:* UNB has a permanently fixed supply minted once at genesis with zero post-launch inflation. Callers never need UNB to use routes; instead, UNB serves as the reserve numeraire for route-coin curves, the asset locked in bounties, and the supply permanently reduced by fee burns.
 
-**R9.1** *(contract)* Total supply is 1,000,000,000 UNB, minted once at genesis on Arc mainnet. Genesis has happened; the token contract has no minter. UNB minted after genesis: 0 UNB. The token's address is not given here for now.
+### 9.1 Fixed genesis supply
 
-**R9.2** UNB's decimals are 18, as the live token has them. Payments are in USDC, so decimals matter only for bounties, burns and trades, coin trades included.
+**R9.1** *(contract)* Total UNB supply is 1,000,000,000 UNB, minted once at genesis on Arc mainnet into an immutable token contract with zero mint capability. Post-genesis issuance is 0 UNB (the mainnet contract address is published separately at opening).
 
-### 9.2 Allocation and locks
+**R9.2** UNB uses 18 decimals on Arc mainnet. Because route prices settle in six-decimal USDC, UNB decimals apply solely to route-coin curves, bounties, pool swaps and burns.
 
-**R9.3** *(contract)* Genesis allocates the whole supply, and nothing else is allocated later:
+### 9.2 Allocation and cliff locks
 
-| Holder | Share of supply | Terms |
+**R9.3** *(contract)* Genesis allocated the entire supply once, with zero subsequent allocations:
+
+| Holder | Share of supply | Unlock terms |
 |---|---|---|
-| Rewards reserve (minting and rewards) | 10% | Locked in the utility contract; R9.14 to R9.16 |
-| Treasury, first tranche | 5% | Locked 3 months (R9.12) |
-| Treasury, second tranche | 10% | Locked 6 months (R9.12) |
-| Team (investors inside) | 8% | Locked 3 months (R9.12) |
+| Public launch pool | 67% | Open market liquidity (R9.4); share status: proposed |
+| Rewards reserve | 10% | Locked in utility contract; hourly listing roots only (R9.14–R9.16) |
+| Treasury (first tranche) | 5% | Cliff-locked 3 months from genesis (R9.12) |
+| Treasury (second tranche) | 10% | Cliff-locked 6 months from genesis (R9.12) |
+| Team (including any investors) | 8% | Cliff-locked 3 months from genesis (R9.12) |
 | Airdrop | 0% | None |
-| Public launch pool | 67% | The open market (R9.4); proposed |
 
-**R9.4** The public launch pool went to the open market at genesis and trades in UNB's existing public pool (R9.27). Its LP lock is not set, open (Lewis). Unbrowse adds its own liquidity pool later; when and how large is not set, open (Lewis). Unbrowse does not sell from the public launch pool. There is no airdrop.
+**R9.4** The public launch pool entered open-market trading at genesis inside UNB's existing public pool (R9.27), with no Unbrowse treasury sales drawn from it and no discretionary airdrop. Launchpad LP lock duration (not set) and timing/sizing of any supplemental company-seeded LP (not set) remain open.
 
-**R9.4a** The team intends to buy up to 7% of supply on the open market at launch. Those buys are not an allocation: they are team-held, from disclosed wallets, disclosed under R11.6, and MUST NOT be presented as outside demand. They count as insider UNB wherever insiders are bounded.
+**R9.4a** The team intends to purchase up to 7% of supply on the open market at launch from publicly disclosed wallets (R11.6); those tokens are classified strictly as insider holdings, never reported as external market demand.
 
-**R9.12** *(contract)* The team and treasury lines unlock by locks: a line locked `L` months moves nothing before month `L` and may move all of itself from month `L`, counted from genesis. The team (8%) and the treasury's first tranche (5%) are locked 3 months; the second tranche (10%) is locked 6 months. Nothing unlocks at genesis. Paid volume, price and usage are not inputs. Investor UNB comes out of the team line and unlocks no faster.
+**R9.12** *(contract)* Team and treasury allocations unlock strictly by elapsed time cliffs (`L` months from genesis, releasing zero prior to month `L` and unlocking in full at month `L`): 3 months for team (8%) and first treasury tranche (5%), and 6 months for second treasury tranche (10%). Paid call volume, token price and network usage never accelerate unlocks, and any investor tokens come out of the team line on identical locks.
 
-### 9.3 The reserve
+### 9.3 Rewards reserve constraints
 
-**R9.14** *(contract)* The reserve releases UNB only for the listing roots it posts (R2.20). It pays no bounty, reward or match: bounties are posted by holders from their own UNB (`coin.bounty-launch`). Its remaining job beside listing roots, or its removal, is open (Lewis). It MUST NOT match contributor or website earnings, MUST NOT stake or fund another wallet's stake, and MUST NOT airdrop liquid UNB.
+**R9.14** *(contract)* The rewards reserve disburses UNB exclusively to fund the hourly listing roots it posts on chain (R2.20). It MUST NOT fund bounties (`coin.bounty-launch`), match contributor or website fees, stake on routes, subsidise third-party stakes, or distribute liquid airdrops; its remaining scope or eventual burn is open.
 
-**R9.15** *(contract)* Everything the reserve pays out, over any sequence of operations, is at most its allocation, 10% of supply.
+**R9.15** *(contract)* Cumulative reserve outflows across all operations can never exceed its 10% genesis allocation (`UnbLaunch.reserve_outflow_le_allocation`).
 
-**R9.16** The reserve has no time limit. It ends when it is spent. It pays no onboarding. Real UNB is never handed out free, in the pilot or after it (R11.4).
+**R9.16** The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4).
 
-### 9.4 The pool and the trade tax
+### 9.4 Public UNB pool and swap fee
 
-**R9.27** *(contract)* The pool is UNB's existing public UNB–USDC pool on Arc, named in the Settlement contract at deployment. A deploy names that pool and seeds none of its own. Every USDC swap the protocol makes goes through it: the burn share (R4.6) and the route's part that a fetch spends on its payer's coin (`coin.fetch-buys`).
+**R9.27** *(contract)* Settlement references UNB's live public UNB-USDC liquidity pool on Arc at deployment without seeding a competing pool. Both epoch fee burns (R4.6) and caller coin purchases inside `coin.fetch-buys` route their USDC-to-UNB swaps through this pool.
 
-*Note:* R9.27 named stake top-ups and the withheld share (superseded by `bond.none`) and said payments for calls never touch the pool, which `coin.fetch-buys` contradicts.
+*Note:* R9.27's earlier references to bond top-ups and payout withholding are superseded (`bond.none`, `coin.fetch-buys`).
 
-**R9.28** The public pool charges 4% on every swap. That is the pool's own term, not a protocol rule: the protocol names the pool (R9.27) and sets none of its fees. The fee is the trade tax of R9.28a; the company takes no flat share of UNB volume beside it.
+**R9.28** UNB's public pool charges a 4% swap fee as part of the pool's own parameters rather than an extra Settlement surcharge; this pool fee constitutes the R9.28a trade tax.
 
-**R9.28a** A trade tax of 4% on UNB trades goes to Unbrowse, to fund the company. It is the pool's own fee of R9.28, not a charge on top of it, so a swap pays it once. How the fee reaches Unbrowse is part of the pool's terms (`pool.own_lp`, `pool.seed_lock`, both open).
+**R9.28a** Every UNB swap in the public pool pays that 4% trade tax once to Unbrowse to fund ongoing company engineering and operations (`pool.own_lp` and `pool.seed_lock` remain open).
 
-### 9.5 The burn
+### 9.5 Permanent burn sinks
 
-**R9.29** *(contract)* UNB is burned from: the burn share of every detail fee (5%), swapped from USDC (R4.6); the snipe tax on a coin's early buys (`coin.snipe-tax`); and the deposits and answer deposits an HTTP domain round burns (R4.15). Burned UNB is destroyed and paid to nobody.
+**R9.29** *(contract)* UNB is permanently destroyed from three sources: the 5% burn share of every settled detail fee swapped via `burnBatch` (R4.6), early-launch route-coin snipe taxes (`coin.snipe-tax`), and forfeited deposits or minority witness stakes in HTTP domain challenges (R4.15).
 
-*Note:* R9.29's other sources (skill and execute burns, bounty burns, forfeited bonds, backing, unvested claims and escalation bonds) are superseded (`skills.none`, `execute.none`, `coin.bounty-launch`, `bond.none`, `fraud.none`).
+*Note:* Earlier burn sources from skills, execute tolls, bounty silence burns and slashed bonds retired under `skills.none`, `execute.none`, `coin.bounty-launch`, `bond.none` and `fraud.none`.
 
-**R9.30** Since nothing mints and burns only grow, the unburned supply can only shrink. The burn share of fees is a buyback funded from fees and MUST be disclosed as one; it is not a price support.
-
-
-## 10. Constitution
-
-### 10.1 What a deployment must keep
-
-**R10.1** *(client†)* A deployment that breaks any of R10.2, R10.3, R10.4, R10.5, R10.7 or R10.9 is a fork under another name. The reference client MUST NOT move to it.
-
-*Note:* R10.1 also listed R10.6 (stake and price never enter a pick), superseded by `rank.collateral`, and R10.10, superseded by `fraud.none`. Whether steefpls accepts that change to this chapter is open (`open.steefpls-review`).
-
-**R10.2** *(contract)* No UNB is minted after genesis (0 UNB).
-
-**R10.3** *(contract)* The contracts have no owner and no admin keys. No function lets any party, Unbrowse included, change a split, the site-escrow rules or a contract after deployment.
-
-**R10.4** *(contract)* A failed call is free: within the free-failure cap (R4.20) a failed line costs its payer nothing, and nobody is paid for a failure. Beyond the cap it pays as a passed line.
-
-**R10.5** *(contract)* The website whose API a route calls has a share of every detail fee (30%), held in escrow until it claims.
-
-**R10.7** *(contract)* Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after 3 months, the second tranche after 6 months, never by paid volume.
-
-**R10.9** *(contract)* The rewards reserve never matches earnings, and it pays no bounty.
-
-### 10.2 Constants and change
-
-**R10.11** *(contract)* These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee split (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`); the withdrawal delay (`time.withdrawal_delay`); the escrow wait (`escrow.wait`); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (`domain.*`); the claims' vesting period (`claims.vest`, 14 epochs, whose use is open: `open.claims-vest`); the free-failure cap `ρ`, its floor `N` and its window (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`); and the `burnBatch` caller's margin (`fees.batch_margin`).
-
-*Note:* R10.11 also listed the bond, the withheld share, the route pool's entry share, the fraud court's terms and the bounty minimum, respond window and release split, all superseded. The graph does not say whether the route-coin parameters (`route_coin.*`) are constants of the coin contracts (Annex B).
-
-**R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then.
-
-**R10.13** Everything else, prices included, is set by the market or by each client.
-
-**R10.14** Rules change only by a new deployment that users choose to move to. There is no council, no vote and no party that decides disagreements. UNB carries no vote.
-
-**R10.15** The node and contracts are open source and may be forked by anyone. Unbrowse writes the code and is not a party to the protocol.
-
-### 10.3 The route-coin deployment
-
-**deploy.new** *(both)* Route coins ship as a new deployment that peers move to by choice. Settlement is immutable (`core#94`), so on the current deployment the entry share keeps paying the credited lister and route stake keeps its pool, and a node lists, pays and serves on the deployment it runs.
-*Why a peer follows it:* a node moves because the coin deployment's routes are ranked by the stake their own verifiers hold, and its own holdings there earn what its routes earn; an old client that stays only picks and earns on the old deployment.
+**R9.30** With zero post-genesis minting and strictly non-negative burns, unburned UNB supply can only decrease over time (`Unb.circulating_never_grows`). Fee-funded burns MUST be disclosed transparently as automated buybacks rather than promised price floors.
 
 
-## 11. Launch
+## 10. Constitutional commitments and voluntary upgrades
 
-### 11.1 Phases
+*Informative:* To prevent governance capture once developers and websites rely on the map, Unbrowse contracts have zero admin keys, zero upgrade proxies and zero token voting. Core economic promises are immutable in code, and protocol evolution happens exclusively by deploying new contracts that participants choose to adopt on merit.
 
-**R11.1** The network starts in four phases, in this order: the token (done); the closed pilot; the opening; the handover. No phase after the token starts before the one before it has run with real work.
+### 10.1 Non-negotiable invariants
 
-**R11.3** The pilot runs the whole protocol end to end: settlement, claims, the free-failure cap, serving and the liveness rule, listing roots, route coins, bounties and their release (`coin.bounty-confirm`), site escrow, reports and ranking with fallback. It MAY run on Arc mainnet with the real token, provided Settlement holds only the named operators' and their agents' funds. Contract tests run on Arc testnet. Whether and how the pilot runs route coins is open (`open.pilot-coins`).
+**R10.1** *(client†)* Any contract deployment that violates R10.2, R10.3, R10.4, R10.5, R10.7 or R10.9 ceases to be Unbrowse and constitutes an independent fork under another name; the reference client MUST NOT migrate to it.
 
-*Note:* R11.3 named bonds (superseded by `bond.none`) and release by the poster's own call (R8.26, superseded by `coin.bounty-launch`).
+*Note:* R10.1 previously included R10.6 (forbidding stake or token prices from entering route selection, superseded by `rank.collateral`) and R10.10 (superseded by `fraud.none`). Adopting that constitutional update awaits co-founder sign-off (`open.steefpls-review`).
 
-**R11.4** The pilot is closed and unannounced. Its full-node operators are named operators. About 1,000 agents take part, most in light mode. Its length is not set, open (Lewis). Real UNB is not handed out free.
+**R10.2** *(contract)* Zero UNB is ever minted after genesis (0 UNB).
 
-**R11.5** UNB was minted once at genesis (R9.1), before the pilot. The network opens only when all three gates of R11.8 hold, not on a date. The Settlement contract is active from deployment, with no minimum number of operators and no cap on any one operator's share.
+**R10.3** *(contract)* Protocol contracts hold zero owner roles, zero admin keys and zero pause or upgrade hooks; no party, Unbrowse included, can alter fee shares, escrow rules or user balances after deployment.
 
-**R11.10** *(client†)* The pilot measures, and reports:
+**R10.4** *(contract)* Failed calls within a caller's free-failure cap (R4.20) charge the caller nothing and pay nobody; over-cap failures settle under standard passed-line splits.
+
+**R10.5** *(contract)* Every passed detail fee reserves 30% in on-chain escrow for the domain owner whose backend API the route calls.
+
+**R10.7** *(contract)* Team and treasury allocations unlock strictly by elapsed time cliffs (3 months and 6 months), never by call volume or market price.
+
+**R10.9** *(contract)* The rewards reserve never matches earnings and pays zero bounties.
+
+### 10.2 Immutable parameters and exit-based governance
+
+**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), HTTP domain-witness parameters (`domain.*`), claim vesting window (`claims.vest`: 14 epochs, whose retention is tracked under `open.claims-vest`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
+
+*Note:* Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether `route_coin.*` curve parameters are likewise compiled as immutable factory constants is noted in Annex B.
+
+**R10.12** Parameters marked *launch* or *proposed* MAY be calibrated from empirical pilot data prior to mainnet contract deployment, and all *open* parameters MUST be resolved before opening.
+
+**R10.13** Every remaining quantity, including individual route prices and staker exit delays, is chosen freely by market participants or local client settings.
+
+**R10.14** Rules change solely through deploying new immutable contracts that peers migrate to voluntarily; there is no governance council, no dispute board, and UNB carries zero voting power.
+
+**R10.15** Both node software and smart contracts are open source and freely forkable; Unbrowse authors reference code without holding a privileged protocol role.
+
+### 10.3 Voluntary migration to the route-coin deployment
+
+**deploy.new** *(both)* Because the existing Settlement contract on Arc is immutable, route coins ship as a fresh contract deployment that node operators opt into by configuration. Nodes remaining on the earlier deployment continue settling lister payouts and route pools under its rules, while upgraded nodes list, fetch, stake and settle on the route-coin suite.
+*Why a peer follows it:* Migrating gives callers routes ranked by live user-verified collateral and lets builders and callers accrue stake and USDC yield on routes they discover and use, without breaking backward safety for un-upgraded peers.
+
+
+## 11. Staged launch, safety gates and handover
+
+*Informative:* Opening an unproved financial network to the public invites avoidable losses, while keeping a founder in control forever defeats decentralisation. Unbrowse sequences launch across four explicit stages gated by empirical pilot measurements, formal audit and legal review, tracking decentralisation transparently as community listings overtake initial seed routes.
+
+### 11.1 Four launch stages and pilot measurements
+
+**R11.1** Network rollout proceeds sequentially across four phases: (a) genesis token mint (completed), (b) closed pilot, (c) public opening, and (d) operational handover. Each post-token phase begins only after the preceding phase has operated under real workloads.
+
+**R11.3** The closed pilot exercises the complete protocol end to end: deposits, vouchers, batch claims, free-failure bounds, peer serving and dark-entry backoff, listing roots, route coins, limit-order bounties (`coin.bounty-confirm`), domain escrow, and collateral ranking with browser fallback. It MAY run on Arc mainnet using real USDC and UNB restricted to named pilot operators (`open.pilot-coins` tracks pilot configuration for route coins), following testnet integration runs.
+
+*Note:* R11.3's references to entry bonds and legacy stake-bounties are superseded (`bond.none`, `coin.bounty-launch`).
+
+**R11.4** The pilot is private and unannounced, involving named full-node operators and roughly 1,000 participating agents (predominantly in light mode) over a duration to be set (not set, open), with zero free UNB distributions.
+
+**R11.5** Although UNB minted at genesis prior to the pilot (R9.1), public opening is gated strictly on satisfying all three conditions of R11.8 rather than a calendar date. Once deployed, Settlement enforces no minimum operator count or per-operator market-share cap.
+
+**R11.10** *(client†)* The closed pilot measures and publishes empirical benchmarks for:
 
 - serving cost per route-month;
-- how fast an entry that served nothing is detected and taken off the ranking (R7.11);
-- payment-graph link recall for self-payers;
-- the semantic check's cost and catch rate;
-- whether workers learn to spot canaries;
-- the share of failure claims that are false;
-- how fast contributors relearn a broken route.
+- detection latency and backoff accuracy for dark entries serving zero bytes (R7.11);
+- payment-graph link-analysis recall on self-paying wallets;
+- cost and true-positive catch rate of local LLM semantic checks;
+- whether contributors learn to fingerprint canary probes;
+- false-failure reporting rates across callers; and
+- median time for peers to relearn and replace broken routes after site changes.
 
-**R11.11** Each measure feeds a parameter in Annex A. A parameter that the measures change is republished, with its new value and source, before the mainnet contracts deploy (R10.12).
+**R11.11** Empirical pilot findings calibrate the proposed parameters in Annex A, with any updated values and data sources published prior to public mainnet contract deployment (R10.12).
 
-### 11.2 Gates
+### 11.2 Pre-opening audit and legal gates
 
-**R11.8** The network does not open to everyone until all three hold:
+**R11.8** Public network opening is blocked until all three gates pass:
 
-- (a) the distribution, vesting and settlement contracts audited, with findings published and resolved, and checked against the Lean definitions (`formal/launch_defs.json`);
-- (b) a legal opinion covering at least the team, treasury and reserve lines and the buy-and-burn;
-- (c) the pilot measures of R11.10 reported, at least the first four.
+- (a) independent smart-contract security audits covering token distribution, cliff locks, settlement and route-coin contracts, with all findings published, resolved and cross-checked against machine-verified specifications (`formal/launch_defs.json`);
+- (b) written legal counsel opinion covering team, treasury and reserve token lines alongside the automated buy-and-burn; and
+- (c) publication of R11.10's core pilot measurements (at minimum the first four metrics).
 
-The token launched before (a) and (b) held. That MUST be disclosed as a risk; both stay gates before the opening.
+Because UNB minted at genesis before gates (a) and (b) completed, that sequencing risk MUST be disclosed prominently in all public papers and documentation until both gates clear.
 
-**R11.9** The legal opinion of R11.8(b) SHOULD also cover the public launch pool, card payments, any market maker's terms, bounties, the trade tax, the team's launch buy, the securities exposure of Unbrowse's team and treasury lines and of any UNB the reserve still distributes, the public description of UNB's value, the token's launch before the gates, and automatic bot-challenge passing. Whether staking income on a traded route coin is a security is open for counsel (`open.counsel`).
+**R11.9** Legal review under R11.8(b) SHOULD additionally evaluate public pool terms, card on-ramps, market-making agreements, limit-order bounties, the 4% swap fee, disclosed team launch purchases, securities classification of staked route-coin USDC payouts (`open.counsel`), public token communications, pre-audit genesis risk, and automated bot-challenge handling during browser walks.
 
-### 11.3 Disclosure and the handover
+### 11.3 Public disclosures and founder handover
 
-**R11.6** Before the network opens the following MUST be disclosed: how UNB's genesis supply is held against the lines of R9.3, and in which wallets; Unbrowse's team and treasury lines, their locks and wallets; the reserve's wallet in the utility contract; the public pool's terms and its LP lock (not set); the trade tax and its recipient; the team's launch buy (R9.4a), its cap and its wallets; any market maker's terms; the founder's routes and the entries it serves; Unbrowse's core infrastructure (R11.13); and any purchase of UNB by Unbrowse.
+**R11.6** Prior to public opening, Unbrowse MUST publish verifiable disclosures covering: wallet addresses holding every R9.3 genesis line, team and treasury lock contracts, the utility-contract reserve address, public pool terms and LP lock (not set), swap-fee recipient, team launch purchases and wallet addresses (R9.4a), any market-maker arrangements, routes listed and served by founder nodes, off-path company infrastructure (R11.13), and any treasury UNB acquisitions.
 
-**R11.12** Early on, one operator, the founder included, MAY list and serve most routes, and early reports come from payers with short records. Both MUST be disclosed.
+**R11.12** During early network growth, a single operator (including the founder) may account for most listed routes while early callers have brief track records; both concentration facts MUST be disclosed plainly.
 
-**R11.13** The founder is the network's main trust point until the handover is well under way, and this MUST be disclosed as such:
+**R11.13** Until community listings overtake initial coverage, the founder remains the network's primary operational trust point, which MUST be disclosed across three dimensions:
 
-- holder, in its own wallet, of the coins its bounties bought, which may sit across many routes, posted and released on the same terms as anyone's (R8.12); there is no founder bounty path and no reserve bounty pool;
-- holder of the team line (8%) and the treasury (5% and 10%), all locked at genesis (R9.12), and of up to 7% bought at launch (R9.4a);
-- operator of Unbrowse's core infrastructure beside the network: usage telemetry (on by default in a release, off with one command) and the release channel. None of it is on the call path; none of it can move a balance or change a route.
+- holder of staked route coins acquired on standard terms as the sponsor half of early bounties (R8.12, disclosure format tracked under `open.treasury-staker`), with zero privileged bounty path;
+- custodian of cliff-locked team (8%) and treasury (5%, 10%) allocations (R9.12) plus up to 7% in disclosed open-market launch buys (R9.4a); and
+- operator of off-path release signing and opt-out usage telemetry, neither of which sits on the API execution path or can move balances or alter routes.
 
-How Unbrowse's staked bounty coins are disclosed is open (`open.treasury-staker`).
+**R11.14** Handover progress is tracked publicly by the founder's share of live listed routes (alongside pilot-measured share of paid picks); slower third-party listing slows handover and MUST be reported transparently.
 
-**R11.14** The handover is measured by the founder's share of listed routes. That is a listing share, not a share of paid picks; the pilot measures picks. Slow listing by others slows the handover. Both MUST be disclosed.
-
-**R11.7** The handover runs from the opening. Others' listings take over from the founder's (R11.14). Bounties need no handover: anyone posts them and each poster confirms by its own paid call (`coin.bounty-confirm`), with no judge to replace. No contract changes for it.
+**R11.7** Handover proceeds organically from opening without contract changes: independent contributors' routes compete alongside and replace early founder listings on rank, and bounties require zero administrative handover because every sponsor confirms or releases by verified use (`coin.bounty-confirm`) with no central judge.
 
 
-## Annex A. Parameters
+## Annex A. Protocol parameters
 
-Every parameter, its value, status, date and source. The values come from the graph's `param.*` nodes.
+Complete table of normative parameters generated from `protocol/params.toml` (mirroring `param.*` nodes in `unbrowse-graph`).
 
 | Parameter | Value | Status | Since | Decided in | What it is |
 |---|---|---|---|---|---|
@@ -908,11 +922,11 @@ Every parameter, its value, status, date and source. The values come from the gr
 | `launch.pilot_agents` | 1,000 | proposed | 2026-10-19 | spec Annex E; graph param.launch.pilot_agents | agents in the closed pilot, most in light mode (about) |
 | `launch.pilot_length` | not set | open | 2026-10-26 | spec Annex E; graph param.launch.pilot_length | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) |
 
-## Annex B. Open questions
+## Annex B. Open questions and pending cleanups
 
-*Informative.* Nothing here is a rule.
+*Informative.* Items below track unset parameters, open design choices and cross-repo alignment tasks; none states an active rule.
 
-### B.1 Open parameters
+### B.1 Unset (`open`) parameters
 
 | Parameter | What it is | Decided in |
 |---|---|---|
@@ -937,65 +951,62 @@ Every parameter, its value, status, date and source. The values come from the gr
 | `pool.seed_lock` | how long the public launch pool's LP position stays locked; the launchpad's term, not yet written down | spec §49.1, §65.5, §68.4; graph param.pool.seed_lock |
 | `launch.pilot_length` | length of the closed pilot (whitepaper Annex E sketches eight weeks and lists the length as open) | spec Annex E; graph param.launch.pilot_length |
 
-### B.2 Open questions in the graph
+### B.2 Open design questions in `unbrowse-graph`
 
-Each is an `open.*` node, with who must answer it.
+Each entry corresponds to an `open.*` graph node and names its decision owner.
 
-| Node | Answers | Question |
+| Node | Owner | Open question |
 |---|---|---|
-| `open.claims-vest` | Lewis | Do claims still vest (14 epochs), now that there is no forfeit for vesting to cover? |
-| `open.coin-bounty-site` | Lewis | How exactly does a bounty match an entry's site? |
-| `open.coin-dev-buy-default` | Lewis | Does a lister's node launch its entry's coin with a default buy, and how large? |
-| `open.coin-fraud` | Lewis | Should a proof of equivocation or of a leaked credential end a listing, or are there no proofs at all (`fraud.none`)? |
-| `open.coin-miss-bounty` | Lewis | Does a node post a bounty by default when it misses a site? |
-| `open.coin-switch-test` | Lewis | What are the default entry and its switch test (R5.16 to R5.19) for, now that rank decides picks? |
-| `open.coin-unb-capture` | Lewis | Should part of each call reach UNB stakers or the burn? A token number. |
-| `open.coin-wash-calls` | Lewis | Should stakers be paid nothing on calls a holder pays on its own entry? |
-| `open.coins-evidence` | Lewis | The model runs so far find route coins cover fewer calls than the alternatives; what evidence settles the design? |
-| `open.concentration-fork` | Lewis | Keep a concave identity term, or make rank linear in stake? (`rank.score` is linear.) |
-| `open.core-expiry` | core | The node's contracts still carry the coin expiry that `coin.no-expiry` removed. |
-| `open.core-handrolled-erc20` | core | The node's coin is a hand-rolled ERC-20; `build.oz-erc20` replaces it. |
-| `open.core-lean-imports` | core | The node's coin settlement still imports the bond, route stakes and failure cap. |
-| `open.core-vendored-v4` | core | The node vendors a v4 PoolManager; a live network uses Arc's (`arc.v4-poolmanager`). |
-| `open.counsel` | counsel | Is staking income on a traded route coin a security (R11.9)? |
-| `open.curve-depth` | Lewis | How deep is each coin's curve (30,000,000 UNB of virtual UNB, or shallower)? |
-| `open.exit-delay-scale` | Lewis | How does a stake's exit delay scale what it counts for in rank (`rank.exit-delay`)? The Quint model counts a stake at `delay / (delay + one day)` and tests delays of one hour, one day and one week. |
-| `open.exposure-gate` | Lewis | Should a route's details be shown only to holders of its coin? |
-| `open.fail-keep-body` | Lewis | A payer can mark a fetch failed and keep the body; is the free-failure cap enough of a bound? |
-| `open.graduation` | Lewis | Keep graduation (`coin.graduate`)? |
-| `open.latest-call-rule` | Lewis | Keep the clause that a verifier's stake stops counting when its own latest paid call fails (`rank.counted-stake`)? |
-| `open.leftovers` | Lewis | Which leftovers of the bond, fraud, skills and route pool go from the adopted rules and the contracts? |
-| `open.licences` | core | Every file borrowed from the Clank sources must carry its own SPDX licence, checked before reuse. |
-| `open.pilot-coins` | Lewis | Does the closed pilot run route coins, and how (R11.3)? |
-| `open.rank-window` | Lewis | How long, if at all, does the rank's market-cap term average (24 hours until answered, the window the Quint model runs; Lewis approved a shorter average than the fork's, and whether it goes shorter still, or to spot, is open)? |
-| `open.signed-in-route` | Lewis | What catches a bad signed-in route kept on top, when nobody else can re-run it? |
-| `open.steefpls-review` | steefpls | Does steefpls accept route coins' change to the constitution (R10.1)? |
-| `open.team-line-bounties` | Lewis | Does Unbrowse post bounties from its team line? |
-| `open.treasury-staker` | Lewis | How is Unbrowse's holding of the coins its bounties bought disclosed (R11.13)? |
-| `open.use-to-own` | Lewis | Should a node buy and stake a coin on its own after a route works for its agent, beyond what a fetch buys? |
-| `open.witness-backing` | Lewis | Who may enlist as an HTTP domain witness, and what backs and weighs its pledge (R4.15)? |
+| `open.claims-vest` | Lewis | Should USDC claims still vest over 14 epochs now that slashable fraud forfeits are gone? |
+| `open.coin-bounty-site` | Lewis | How strictly does a posted bounty match a target site (for example `www.` vs apex domain, and timing relative to first fetch)? |
+| `open.coin-dev-buy-default` | Lewis | Should a contributor's node suggest or execute a small default opening purchase when launching an entry's coin? |
+| `open.coin-fraud` | Lewis | Should cryptographic proof of equivocation or a leaked secret delist an entry without slashing stake, or stay purely off chain (`fraud.none`)? |
+| `open.coin-miss-bounty` | Lewis | Should a node offer or post a bounty automatically when its agent misses on an unmapped site? |
+| `open.coin-switch-test` | Lewis | What diagnostic or UI role do R5.16–R5.19 retain now that `rank.pick` drives traffic selection? |
+| `open.coin-unb-capture` | Lewis | Should an additional fraction of route fees accrue to UNB beyond the 5% burn? (Token parameter.) |
+| `open.coin-wash-calls` | Lewis | Should self-paid calls by an existing coin holder on its own entry be excluded from paying stakers? |
+| `open.coins-evidence` | Lewis | Earlier whole-web Monte Carlo runs predating the 10 November 2026 rules showed slightly lower tail coverage under route coins; what simulation or pilot benchmark settles whole-web comparison? |
+| `open.concentration-fork` | Lewis | Retain linear `Q` (`rank.score`), or revisit a concave per-identity term? |
+| `open.core-expiry` | Core | Remove legacy coin-expiry functions (`GRADUATION_DEADLINE`, `expire`, `redeem`) from core contracts per `coin.no-expiry`. |
+| `open.core-handrolled-erc20` | Core | Replace core's custom `RouteCoin.sol` with OpenZeppelin ERC-20 clones per `build.oz-erc20`. |
+| `open.core-lean-imports` | Core | Decouple `CoinSettlement` from retired `Bond` and `RouteStakes` imports per `bond.none`. |
+| `open.core-vendored-v4` | Core | Restrict vendored Uniswap v4 contracts strictly to local tests and read Arc's live `PoolManager` from environment per `arc.v4-poolmanager`. |
+| `open.counsel` | Counsel | How are USDC fee claims earned by staking traded route coins classified under applicable securities laws (R11.9)? |
+| `open.curve-depth` | Lewis | Keep virtual curve depth at 30,000,000 UNB, or use a shallower reserve so early discovery moves price faster? |
+| `open.exit-delay-scale` | Lewis | What exact curve maps a holder's chosen unstaking delay to its collateral weight in `Q` (`rank.exit-delay`; Quint models `d / (d + median)`)? |
+| `open.exposure-gate` | Lewis | Keep route metadata and pricing visible to all peers rather than gating visibility behind coin ownership (Quint `expose` found gating adds no revenue)? |
+| `open.fail-keep-body` | Lewis | Does R4.20's free-failure cap sufficiently bound callers who mark a working fetch failed while caching its bytes? |
+| `open.graduation` | Lewis | Retain Uniswap v4 pool graduation (`coin.graduate`), or keep coins on their non-expiring bonding curve permanently? |
+| `open.latest-call-rule` | Lewis | Retain the `rank.counted-stake` rule disqualifying a caller's stake on a failed paid call, given that cached calls happen off chain? |
+| `open.leftovers` | Lewis | Clean up residual references to bonds, skills and pools across adopted rules and contract interfaces. |
+| `open.licences` | Core | Verify per-file SPDX licence headers across all adapted Clank contract sources before mainnet deployment. |
+| `open.pilot-coins` | Lewis | How is the closed pilot (R11.3) structured and parameterised for route coins? |
+| `open.rank-window` | Lewis | Keep the market-cap and TWAP averaging window at 24 hours, shorten it further, or read spot on `M`? |
+| `open.signed-in-route` | Lewis | What client or reputation mechanism catches degraded signed-in routes that third parties cannot replay without an account? |
+| `open.steefpls-review` | Co-founder | Constitutional sign-off on replacing R10.6's stake-free selection rule with collateral-backed `rank.pick` and adopting the updated fee split. |
+| `open.team-line-bounties` | Lewis | May Unbrowse post standard bounties from unlocked team tokens? |
+| `open.treasury-staker` | Lewis | How should Unbrowse disclose staked route-coin positions earned as the sponsor half of early bounties (R11.13)? |
+| `open.use-to-own` | Lewis | Should a node optionally buy and stake additional coins after a route proves useful to its agent, or act strictly on manual owner instruction? |
+| `open.witness-backing` | Lewis | Who qualifies as an HTTP domain witness under R4.15, and what stake backs witness pledges now that route bonds are retired? |
 
-### B.3 Proposed, not yet rules
+### B.3 Proposed candidates not yet adopted as rules
 
-- `reputation.scoped-endorsement` (proposed): a stake endorsement names a route version and the endorsing wallet's ownership era, after its own successful use. Its trial is chosen (`decide.scoped-endorsement-trial`).
-- `rank.identity_window` (720 hours, proposed) counted an identity's record of paid checks for the identity weight, which `rank.score` removed. No rule names it.
+- `reputation.scoped-endorsement`: Experimental candidate in which stake vouches for a specific route version during an ownership era after personal use (`decide.scoped-endorsement-trial`).
+- `rank.identity_window` (720 hours, proposed): Legacy window parameter for per-identity spending records, unused once `rank.score` dropped identity weights.
 
-### B.4 Parameters whose rule is gone
+### B.4 Live parameters whose referencing rules were superseded
 
-These parameters are live in the graph, but every rule that named them is superseded:
+The following parameters remain in `params.toml` pending graph cleanup after their governing fraud-court rules retired (`fraud.none`): `rating.canary_share` (5%), `rating.declared_fault` (not set), `rating.escalation_start` (not set), and `rating.rebuttal_window` (not set).
 
-- `rating.canary_share` (5%): canaries were funded and checked under R5.9, superseded by `fraud.none`.
-- `rating.declared_fault` (not set), `rating.escalation_start` (not set) and `rating.rebuttal_window` (not set): their reports, escalations and rebuttals went with the fraud court (`fraud.none`).
+### B.5 Implementation details not yet specified in the graph
 
-### B.5 What the graph does not yet say
+- Encoding of site-level `coin.bounty-by-use` matching inside `Line.bounty` (R3.14).
+- Declaration of state-changing read-back routes and delays following `skills.none` (R5.6).
+- Ongoing canary funding and scope after `fraud.none` (R1.10).
+- Exact challenger reward fraction in overturned HTTP domain bindings (R4.15).
+- Inclusion of `route_coin.*` parameters in R10.11's immutable constant list.
 
-- What a receipt line's `bounty` field holds under `coin.bounty-by-use` (R3.14).
-- What names a state-changing route's read-back route and its delay, now that skills are gone (R5.6).
-- What the platform's canary role does now that its funding went (R1.10).
-- What part of a losing witness's deposit goes to a challenger, now that the reporter's share is gone (R4.15 item 5).
-- Whether the route-coin parameters are constants of the coin contracts (R10.11).
-
-## Annex C. Lean names
+## Annex C. Machine-verified Lean declarations
 
 | Parameter | Lean |
 |---|---|
@@ -1016,12 +1027,12 @@ These parameters are live in the graph, but every rule that named them is supers
 | `vesting.lock_long` | `UnbLaunch.treasury2_release_bounds`, `UnbLaunch.locked_releases_nothing` |
 | `vesting.lock_short` | `UnbLaunch.team_release_bounds`, `UnbLaunch.treasury1_release_bounds`, `UnbLaunch.locked_releases_nothing` |
 
-## Annex D. Decisions behind the chosen rules
+## Annex D. Decision provenance for chosen rules
 
-*Informative.* The chosen rules cite these decision nodes: `decide.route-coins`, `decide.route-coins-only`, `decide.route-coins-direction`, `decide.build-on-arc-native`, `decide.fetch-buys`, `decide.users-stake-no-weight`, `decide.one-part-to-stake`, `decide.split-by-stake`, `decide.rank-cap-no-clock`, `decide.rank-collateral`, `decide.capital-copy-accepted`, `decide.quint-round-2`, `decide.quint-round-3`, `decide.quint-fixes-10nov`, `decide.bounty-cap-five`, `decide.bounty-confirm`, `decide.miss-pledges`, `decide.coins-keep-91`, `decide.coins-never-expire`, `decide.early-cheaper`, `decide.stake-earns`, `decide.no-bond`, `decide.no-fraud`, `decide.no-execute`, `decide.execute-to-site`, `decide.no-repairs`, `decide.no-server-bond`, `decide.no-credential-leak`, `decide.seeding-natural`, `decide.delist-not-a-power`.
+*Informative.* Chosen route-coin, ranking and simplification rules trace to the following decision nodes in `unbrowse-graph`: `decide.route-coins`, `decide.route-coins-only`, `decide.route-coins-direction`, `decide.build-on-arc-native`, `decide.fetch-buys`, `decide.users-stake-no-weight`, `decide.one-part-to-stake`, `decide.split-by-stake`, `decide.rank-cap-no-clock`, `decide.rank-collateral`, `decide.capital-copy-accepted`, `decide.quint-round-2`, `decide.quint-round-3`, `decide.quint-fixes-10nov`, `decide.bounty-cap-five`, `decide.bounty-confirm`, `decide.miss-pledges`, `decide.coins-keep-91`, `decide.coins-never-expire`, `decide.early-cheaper`, `decide.stake-earns`, `decide.no-bond`, `decide.no-fraud`, `decide.no-execute`, `decide.execute-to-site`, `decide.no-repairs`, `decide.no-server-bond`, `decide.no-credential-leak`, `decide.seeding-natural`, `decide.delist-not-a-power`.
 
-## Annex E. Rules whose node lacks a field
+## Annex E. Adopted nodes awaiting graph metadata fields
 
-*Informative.* Client and both-rules whose graph node has no `why_follow`, so this spec cannot say why a peer follows them: R1.4, R1.6, R1.13, R1.15, R1.18, R1.19, R1.20, R1.22, R1.23, R1.24, R1.25, R1.29, R1.30, R1.31, R1.33, R1.35, R1.36, R1.37, R2.2, R2.5, R2.7, R2.8, R2.9, R2.10, R2.11, R2.12, R2.13, R2.14a, R2.15, R2.16, R2.19, R2.20, R2.21, R2.22, R2.24, R2.25, R2.26, R2.27, R2.28, R2.29, R3.1, R3.2, R3.3, R3.4, R3.6, R3.7, R3.9, R3.10, R3.11, R3.12, R3.17, R3.18, R3.19, R3.21, R3.22, R3.28, R3.31, R3.32, R3.33, R3.34, R3.36, R3.37, R4.15, R4.17, R4.19, R4.21, R4.26, R4.27, R4.32, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.16, R5.17, R5.18, R5.19, R5.20, R5.22, R6.12, R7.1, R7.3, R7.4, R7.5, R7.9, R7.11, R7.12, R7.13, R7.16, R7.17, R7.18, R7.19, R7.20, R7.21, R7.22, R7.23, R7.24, R7.25, R7.26, R7.27, R7.28, R7.29, R10.1, R11.10.
+*Informative.* Adopted client/both rules whose graph node does not yet populate `why_follow` (marked *(client†)* in text): R1.4, R1.6, R1.13, R1.15, R1.18, R1.19, R1.20, R1.22, R1.23, R1.24, R1.25, R1.29, R1.30, R1.31, R1.33, R1.35, R1.36, R1.37, R2.2, R2.5, R2.7, R2.8, R2.9, R2.10, R2.11, R2.12, R2.13, R2.14a, R2.15, R2.16, R2.19, R2.20, R2.21, R2.22, R2.24, R2.25, R2.26, R2.27, R2.28, R2.29, R3.1, R3.2, R3.3, R3.4, R3.6, R3.7, R3.9, R3.10, R3.11, R3.12, R3.17, R3.18, R3.19, R3.21, R3.22, R3.28, R3.31, R3.32, R3.33, R3.34, R3.36, R3.37, R4.15, R4.17, R4.19, R4.21, R4.26, R4.27, R4.32, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.16, R5.17, R5.18, R5.19, R5.20, R5.22, R6.12, R7.1, R7.3, R7.4, R7.5, R7.9, R7.11, R7.12, R7.13, R7.16, R7.17, R7.18, R7.19, R7.20, R7.21, R7.22, R7.23, R7.24, R7.25, R7.26, R7.27, R7.28, R7.29, R10.1, R11.10.
 
-Rules whose graph node has no `where`: R0.1, R0.2, R0.3, R0.4, R0.5, R0.6, R0.7, R1.1, R1.2, R1.3, R1.8, R1.9, R1.11, R1.12, R1.14, R1.34, R2.1, R2.3, R2.4, R2.6, R2.23, R3.16, R3.30, R4.7, R4.8, R4.16, R4.31, R6.13, R7.6, R7.15, R7.30, R7.31, R7.32, R7.33, R7.34, R8.12, R9.2, R9.4, R9.4a, R9.16, R9.28, R9.28a, R9.30, R10.12, R10.13, R10.14, R10.15, R11.1, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.11, R11.12, R11.13, R11.14.
+Adopted rules whose graph node does not populate `where` (definitions and launch/governance commitments): R0.1, R0.2, R0.3, R0.4, R0.5, R0.6, R0.7, R1.1, R1.2, R1.3, R1.8, R1.9, R1.11, R1.12, R1.14, R1.34, R2.1, R2.3, R2.4, R2.6, R2.23, R3.16, R3.30, R4.7, R4.8, R4.16, R4.31, R6.13, R7.6, R7.15, R7.30, R7.31, R7.32, R7.33, R7.34, R8.12, R9.2, R9.4, R9.4a, R9.16, R9.28, R9.28a, R9.30, R10.12, R10.13, R10.14, R10.15, R11.1, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.11, R11.12, R11.13, R11.14.

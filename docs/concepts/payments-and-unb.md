@@ -1,120 +1,116 @@
 # Payments and UNB
 
 > **In 30 seconds:**
-> * **Calls are paid in dollars (USDC)** once per route version, never in UNB. Every call after your first fetch of that version costs **$0**.
-> * **Each listed route body has its own coin**, traded against UNB. When your fetch passes, the route's **65%** pays the coins already staked on it and buys that route's coin for you with the rest, staked in your name.
-> * **30%** goes to the website, and **5%** buys UNB on the open market and burns it.
+> * **Agents pay in dollars (USDC)** once per route version, never in UNB. Every subsequent call to that cached version costs **$0**.
+> * **Each distinct route body can launch its own coin** on a curve against UNB. When your fetch passes, the route's **65%** share pays verified prior stakers in USDC and uses the rest to buy and stake that route's coin for you automatically.
+> * **30%** goes to escrow for the website whose API is called, and **5%** buys UNB on the open market and burns it.
 
-*UNB is live on Arc mainnet. Route coins ship as a new deployment of the contracts that nodes move to by choice (`protocol/spec/10-constitution.md`), and the network opens to everyone only after the pilot, a contract audit and a legal opinion (`protocol/spec/11-launch.md`). The rules are in `protocol/spec/04-fees.md` and `protocol/spec/06-route-coins.md`; every number comes from `protocol/params.toml`.*
+*UNB is live on Arc mainnet. Route coins ship as a new immutable contract deployment that nodes adopt voluntarily (`protocol/spec/10-constitution.md`), opening publicly only after the closed pilot, contract audit and legal review (`protocol/spec/11-launch.md`). Normative rules live in `protocol/spec/04-fees.md` and `protocol/spec/06-route-coins.md`, with parameters in `protocol/params.toml`.*
 
 ---
 
-## Two currencies, two jobs
+## Why two currencies exist
+
+Forcing developers to hold a volatile token just to let their agent read a web page adds needless friction. Unbrowse separates everyday API payments from route ownership and ranking:
 
 | Job | Currency | Why |
 | --- | --- | --- |
-| **Using the map** (fetching route recipes, paying gas on Arc) | **USDC** (dollars) | Contributors and websites are paid in dollars, and a payer never handles a token. |
-| **Owning and ranking routes** (route coins, bounties, the 5% burn) | **UNB** (fixed supply `1B`) | Each route's coin trades against UNB, bounties are posted in UNB, and the burn destroys UNB. |
+| **Using the map** (fetching route recipes, paying Arc gas) | **USDC** (dollars) | Predictable dollar costs for builders, dollar payouts for stakers and websites, and zero token handling for callers. |
+| **Owning and ranking routes** (bonding curves, bounties, the 5% burn) | **UNB** (fixed `1B` supply) | Common reserve asset pricing every route coin's curve and collateral, funding bounties, and shrinking via fee burns. |
 
-UNB trades at a market price in its public pool on Arc. No protocol rule reads a price feed.
+UNB trades freely in its public pool on Arc, and no contract rule relies on an external price oracle.
 
 ---
 
-## How route pricing and the fee split work
+## Open pricing and the three-way fee split
 
-Nobody sets a central price. Whoever lists a route sets its price in USDC, down to USDC's smallest unit (`$0.000001`), and a site that has proved its domain may set a floor for its own routes. Entries that work equally well compete on price, and your node never pays more than its per-fetch maximum (`$0.05` by default). You pay **once** when your node fetches a route version; re-running that route locally costs **$0**.
+Nobody sets a central price table. Whoever lists a route sets its USDC price down to `$0.000001`, and verified domain owners may set a minimum floor for routes on their site. Equivalent routes compete side by side on price, and your node never spends above your per-fetch cap (`$0.05` default) without asking. You pay **once** when fetching a new route version; re-running your cached copy against the website costs **$0**.
 
 ```mermaid
 flowchart LR
-  FEE["Route fetch fee<br/>(paid once in USDC)"] --> R["65% the route<br/>pays its staked coins ·<br/>the rest buys its coin for you"]
-  FEE --> W["30% website escrow<br/>(claimed by proving the domain)"]
-  FEE --> BURN["5% buys & burns UNB<br/>(removed from supply)"]
+  FEE["Route fetch fee<br/>(paid once in USDC)"] --> R["65% to the route<br/>pays verified prior stakers in USDC ·<br/>remainder buys & stakes its coin for you"]
+  FEE --> W["30% website escrow<br/>(claimed by proving domain control)"]
+  FEE --> BURN["5% buys & burns UNB<br/>(permanently removed from supply)"]
 ```
 
-The node that served the recipe and the platform take no share of a fee. Searching is free, running a route is free, and there are no skill fees or execute prices.
+Neither the peer serving the bytes nor the platform takes a cut of route fees, keeping settlement clean with no side shares to game. Searching is free, executing cached routes is free, and there are no protocol execute tolls or skill fees.
 
-* **Free failures within a 25% cap:** If a fetched route fails your client's mechanical check, **you pay nothing** and nobody is paid, as long as your failures stay within **25%** of your paid calls over 30 epochs (at most **5 free failures** before your 20th paid call). Beyond the cap a failed call pays like a passed one.
+* **Risk-free trials (25% free-failure cap):** If a fetched route fails your client's mechanical check, **you pay $0** and nobody gets paid, provided your failures stay within **25%** of your paid fetches over 30 epochs (with up to **5 free failures** before your 20th paid fetch). Above that ceiling, failed calls settle like passed ones so dishonest callers cannot drain recipes for free forever.
 
 ---
 
-## Route coins
+## How route coins work, and why
 
-### One coin per route body
+### One coin per byte-exact recipe
 
-An entry is one recipe body, named by its hash, and it may have one coin with a fixed supply of **1,000,000,000**. An exact copy is the same entry and can't launch a second coin; a changed body is a new entry with its own coin. Listing is free and launches nothing. A coin launches only with a buy: the lister's own, or a bounty's.
+If one shared pool represented "the route for Site X", someone would have to judge who gets to overwrite it when the site changes. Instead, each byte-exact recipe (`entry`, named by its hash) can launch at most one standard ERC-20 coin with a fixed supply of **1,000,000,000** units. An identical copy shares the same hash and cannot open a duplicate coin; an updated recipe after a site redesign gets a new hash and competes on its own coin.
 
-**78%** of the supply sells on a curve against UNB, and the price rises as coins are bought, so the earliest buyers pay least. Each curve trade pays **1%** of its UNB to the platform. A buy in the first **5 minutes** after launch also pays a snipe tax that starts at **50%** and falls to nothing, and the tax is burned. When the curve sells out, anyone may graduate the coin into a pool whose position is locked forever; whether graduation stays is open.
+Listing is free and launches nothing on chain. A coin launches only when backed by a real purchase from its credited lister or a confirming bounty. **78%** of supply sells on a constant-product bonding curve against UNB where price rises as coins are bought, rewarding early discovery. Curve trades pay **1%** in UNB to the platform, and buys during the opening **5 minutes** pay an extra anti-snipe tax decaying from **50%** to zero into the UNB burn. Coins never expire; if a curve sells out completely, anyone may graduate it into a permanently locked Uniswap v4 pool on Arc (whether graduation stays alongside non-expiring curves remains open).
 
-### What your fetch does
+### How one rule handles early discovery and mature cash yield
 
-1. Your passed fetch pays the route's **65%** in USDC.
-2. Every coin of the fixed supply earns the same part of it. Coins staked before this epoch, by a wallet that has checked the route, are paid their part in USDC.
-3. The part of every other coin (unsold on the curve, held unstaked, or staked too recently) is swapped to UNB and buys the route's coin for you in the same transaction. You never handle UNB.
-4. Those coins are staked for you with your client's exit delay (**24 hours** by default). You have just seen the route work, so your stake counts in its rank at once and earns from the next epoch.
+Rather than giving the original uploader a permanent cut even if they walk away, the entire **65%** route share follows a single symmetric ownership rule:
 
-There is no lister cut: the lister earns as a staker of its own coin, like anyone. If an entry has no coin yet, or the part is too small to buy, the credited lister is paid it so nothing is stranded. On a new route almost nothing is staked, so nearly all of a fetch buys; as more of the supply is staked, more is paid out.
+1. Every coin in the fixed `1,000,000,000` supply holds an equal claim on that **65%**.
+2. Coins staked **before the current epoch** by wallets that verified the route receive their proportional share directly in liquid USDC.
+3. The share belonging to every remaining coin (still unsold on the curve, held unstaked, or staked this epoch) swaps automatically into UNB, buys the route's coin, and stakes it in your name under your client's exit delay (**24 hours** default).
 
-### Staking, checks and exit
+Early in a route's life, almost the entire supply sits unsold on the curve, so nearly all of each fetch buys coins, lifting the curve to reward early backers while turning early callers into staked owners. As more callers adopt the route and keep their bought coins staked, a growing fraction of each fee pays out directly in USDC cash flow. If an entry has not launched a coin yet, its credited lister receives the 65% in USDC directly.
+
+### Staking, verification and exit
 
 | Step | How it works |
 | --- | --- |
-| **Stake** | Coins earn only while staked, from the epoch after they were staked. Coins you hold unstaked earn nothing. |
-| **Check** | Staked coins earn only once your wallet has checked the route: you paid its listed price for a passed call another identity served, or your own listing served a passed call another identity paid. The check is recorded once and never lapses. A call you pay to your own entry is never a check. |
-| **Exit delay** | You name your exit delay when you stake. Unstaking takes that long, earning nothing, and a longer delay counts for more in rank (how much is open). |
-| **Claim** | Earnings are USDC claims of your wallet, taken whenever you choose. |
-| **Sell** | You exit by selling into the curve, or into the pool once the coin has graduated. Coins never expire. |
+| **Stake** | Staked coins start earning from the next epoch close; unstaked coins earn $0. |
+| **Verify once by use** | Staked coins earn only after your wallet has checked the route via a real counterparty call (paying the listed price for a passed fetch served by another identity, or serving one paid by another identity). Self-paid calls never count, and your check never expires on a timer. |
+| **Exit delay** | You choose your unstaking cooldown when staking (`24 hours` default). Unstaking pauses earnings for that duration before returning your coins, and longer delays earn higher weight in route ranking. |
+| **Claim** | Accrued USDC sits waiting as Merkle claims you withdraw whenever you choose. |
+| **Sell** | Exit anytime by selling back into the curve (or graduated pool). |
 
-Beyond what a fetch buys, your node buys, stakes or sells a coin only when you ask.
-
----
-
-## What you can lose
-
-There is no bond, no slashing and no fraud court, and nothing can forfeit stake. A holder's only risk is the route's coin losing its price and its calls. A slow site, downtime or a changed page costs the route picks and fees. Credentials never reach a recipe in the first place: see [Security](../operating/security.md#credentials-never-reach-a-recipe).
+Outside the automatic coin purchase inside each passed fetch, your node never buys, stakes or sells coins unless you explicitly ask.
 
 ---
 
-## Bounties
+## No bonds and no slashing
 
-A bounty is UNB posted by anyone who needs a route that doesn't exist yet, for a site or an intent, and held by the bounty contract.
-
-* **A limit order:** the poster names the most it pays per coin, fees and tax included. A release buys only what fills at or under that price, and what doesn't fill stays the poster's. With no limit, it buys at market.
-* **Release by confirmation:** once the poster's own paid call on an entry has passed and been claimed, the poster may confirm. The release launches the entry's coin with the bounty as its first buy, or buys on the curve if the coin already trades. **50%** of the coins bought go to the entry's credited lister and the rest to the poster, both staked and both checked.
-* **Release by use:** every counted paid call on the site after posting, from any wallet, releases a share of the bounty to that entry, in proportion to the USDC it paid and at most **5%** of that USDC. That is the burn's share, which a faker who owns the site and the stake never gets back.
-* **Deadline:** a bounty that approves no entry by its deadline goes back to the poster, and the poster takes back whatever nobody used.
-
-There is no judge and no reserve bounty pool. The founder posts bounties from its own UNB on the same terms as anyone, and its wallet may hold the coins they bought across many routes; that is disclosed. How a bounty matches an entry's site is still open.
+Listing requires $0 upfront, nothing is withheld from payouts into a bond, and no court or vote can forfeit your stake. A holder's sole risk is the route's coin losing market price and call volume if a better route replaces it. Credential leaks are prevented locally before publication rather than punished after the fact: see [Security](../operating/security.md#credentials-never-reach-a-recipe).
 
 ---
 
-## Buy-and-burn
+## Limit-order bounties for missing sites
 
-**5%** of every passed fee is swapped for UNB once an epoch through the public pool and burned, and the snipe tax burns too. The burn is a buyback funded from fees and is disclosed as one, not as a price support. Nobody is paid for holding UNB.
+Anyone needing an unmapped site or workflow can lock UNB in the bounty contract as a **limit order**:
+
+* **Front-run protection:** The sponsor names the maximum UNB price per coin (fees and snipe tax included) it will pay. If someone pre-launches and pumps a curve ahead of the bounty, anything above the limit refuses to fill and stays with the sponsor.
+* **Sponsor confirmation:** Once the sponsor's own paid call on a listed entry passes, confirming splits the bought coins **50%** to the credited lister and **50%** to the sponsor (both staked and verified), letting builders earn initial stake with $0 upfront.
+* **Automatic release by use:** Every counting paid call on the site after posting releases bounty UNB up to **5%** of that call's USDC (matching the irreversible 5% burn share so wash callers can never profit). Unspent UNB returns to the sponsor after the deadline.
+
+Unbrowse's founder posts bounties from its own UNB under these exact rules, disclosing any resulting staked positions.
 
 ---
 
-## Supply and allocation (`1,000,000,000 UNB`)
+## Buy-and-burn, supply and allocation (`1,000,000,000 UNB`)
 
-Minted once on Arc mainnet with no mint function: supply can only fall as fees burn UNB.
+**5%** of every passed fetch fee swaps for UNB once per epoch through UNB's public pool and burns permanently, alongside early-launch snipe taxes. This is disclosed plainly as a fee-funded buyback rather than a price floor. Total supply was minted once at genesis on Arc mainnet with zero mint function, so supply can only shrink:
 
 | Allocation | Share | Unlock schedule |
 | --- | --- | --- |
-| **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis |
-| **Rewards reserve** | **10%** (`100M UNB`) | Locked in utility contract; posts listing roots, pays no bounty; remaining role open |
-| **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` locked 3 months · `10%` locked 6 months |
-| **Team (incl. any investors)** | **8%** (`80M UNB`) | Locked 3 months |
+| **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis in UNB's public pool |
+| **Rewards reserve** | **10%** (`100M UNB`) | Utility contract; posts hourly listing roots only, never bounties or yield |
+| **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` cliff-locked 3 months · `10%` cliff-locked 6 months |
+| **Team (incl. investors)** | **8%** (`80M UNB`) | Cliff-locked 3 months |
 | **Airdrop** | **0%** | None |
 
-*Note: The team intends to buy up to 7% of supply on the open market at launch from disclosed wallets; that is counted as insider UNB, never outside demand. Every UNB trade in the public pool pays its 4% fee, the trade tax, to Unbrowse.*
+*Note: The team intends to buy up to 7% of supply on the open market at launch from disclosed wallets (insider holdings, never outside demand). Swaps in UNB's public pool pay its 4% swap fee once to Unbrowse to fund operations.*
 
 ---
 
-## Honest caveats
+## Honest trade-offs
 
-* **No governance vote:** UNB carries no vote. Rules change only by a new deployment that users choose to move to.
-* **Rank can be bought by locking capital:** rank reads a coin's market and the stake behind it, so a holder with more capital can outrank a better route until its own calls fail or it sells.
-* **A far larger copy can out-earn the original:** a copy of a working route launched with much more capital than its lister staked is accepted as competition.
-* **A silent holder keeps a broken route ranked:** only failed calls and sales take stake out of rank.
-* **Price can rise or fall:** there is no price floor and no promised return.
+* **Exit over token voting:** UNB carries no governance vote; rules change only via new contract deployments that users adopt by choice.
+* **Locked capital can buy rank:** Removing Sybil-fragile identity weights means large locked stake can outrank a smaller route, though within-cap failed calls remain free for callers and pay $0 to the holder.
+* **Well-funded copies compete openly:** Because a modified copy and a genuine fix after a site break look identical on chain, a heavily funded copy can out-earn backing an under-staked original.
+* **Dormant holders slow decay:** Only failing paid calls and sales pull stake out of a broken route's rank.
+* **Market risk:** Both UNB and route coins can fall in value with no promised return.
 
 Next: [Identity and the vault](identity-and-vault.md).

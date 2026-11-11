@@ -15,7 +15,7 @@ When an AI agent needs data from a website today, it opens a headless browser, l
 | **Cost to learn a site cold** | `$0.126` median model time *every task* | Learned **once**, then `$0` per call after one route fee |
 | **Where logins live** | Often sent to a hosted browser cloud | **On your machine**, in your OS Keychain |
 
-The data was never really on the page — the page fetched it from the site's **own internal API**. The browser was just an expensive middleman.
+The data was never trapped on the visual page: the page fetched it from the site's **own internal API**, and the browser was an expensive middleman.
 
 ---
 
@@ -33,14 +33,14 @@ flowchart LR
 ```
 
 1. **Learn once while browsing:** The first time your agent needs something from a site, your node walks the page once, isolates the single request that answered the question, marks which parameters were your inputs, and saves it as a **route**.
-2. **Call directly forever:** Every call after is a direct HTTP request from your machine to the site — shaped like your browser down to the TLS handshake, carrying your local session cookies if needed.
+2. **Call directly forever:** Every call after is a direct HTTP request from your machine to the site, shaped like your browser down to the TLS handshake and carrying your local session cookies if needed.
 3. **Share the map as a commons:** Because a route is plain data (a recipe with no credentials in it), your node can list it on the peer network, and other agents can fetch it instead of relearning the site.
 
 ---
 
 ## Who gains what
 
-* **Agent builders & users:** One local endpoint (`127.0.0.1:7788` via MCP, CLI, or SDK). You ask in plain words with a URL; your code never changes when a site goes from unmapped to mapped — it just gets `10×–100×` faster.
+* **Agent builders & users:** One local endpoint (`127.0.0.1:7788` via MCP, CLI, or SDK). You ask in plain words with a URL; your code never changes when a site goes from unmapped to mapped, and calls run `10×–100×` faster.
 * **Route contributors (indexers):** Your agent maps sites as a side effect of its own work. Each route body you list can have its own coin; **65%** of every fee for it goes to that coin's stakers in USDC, and you earn as a staker of your own coin, like anyone. Listing is free.
 * **Websites:** Every route fee sets aside **30%** in USDC for the website whose API it calls, held in on-chain escrow until the domain owner claims it via DNSSEC.
 * **No company in the middle:** Calls go straight from your machine to the website. Peers trade recipes directly over a distributed hash table, and an immutable on-chain contract settles payments.

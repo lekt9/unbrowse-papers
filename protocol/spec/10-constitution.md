@@ -1,38 +1,40 @@
-## 10. Constitution
+## 10. Constitutional commitments and voluntary upgrades
 
-### 10.1 What a deployment must keep
+*Informative:* To prevent governance capture once developers and websites rely on the map, Unbrowse contracts have zero admin keys, zero upgrade proxies and zero token voting. Core economic promises are immutable in code, and protocol evolution happens exclusively by deploying new contracts that participants choose to adopt on merit.
 
-**R10.1** *(client†)* A deployment that breaks any of R10.2, R10.3, R10.4, R10.5, R10.7 or R10.9 is a fork under another name. The reference client MUST NOT move to it.
+### 10.1 Non-negotiable invariants
 
-*Note:* R10.1 also listed R10.6 (stake and price never enter a pick), superseded by `rank.collateral`, and R10.10, superseded by `fraud.none`. Whether steefpls accepts that change to this chapter is open (`open.steefpls-review`).
+**R10.1** *(client†)* Any contract deployment that violates R10.2, R10.3, R10.4, R10.5, R10.7 or R10.9 ceases to be Unbrowse and constitutes an independent fork under another name; the reference client MUST NOT migrate to it.
 
-**R10.2** *(contract)* No UNB is minted after genesis ({{supply.minted_after_launch}}).
+*Note:* R10.1 previously included R10.6 (forbidding stake or token prices from entering route selection, superseded by `rank.collateral`) and R10.10 (superseded by `fraud.none`). Adopting that constitutional update awaits co-founder sign-off (`open.steefpls-review`).
 
-**R10.3** *(contract)* The contracts have no owner and no admin keys. No function lets any party, Unbrowse included, change a split, the site-escrow rules or a contract after deployment.
+**R10.2** *(contract)* Zero UNB is ever minted after genesis ({{supply.minted_after_launch}}).
 
-**R10.4** *(contract)* A failed call is free: within the free-failure cap (R4.20) a failed line costs its payer nothing, and nobody is paid for a failure. Beyond the cap it pays as a passed line.
+**R10.3** *(contract)* Protocol contracts hold zero owner roles, zero admin keys and zero pause or upgrade hooks; no party, Unbrowse included, can alter fee shares, escrow rules or user balances after deployment.
 
-**R10.5** *(contract)* The website whose API a route calls has a share of every detail fee ({{fees.website}}), held in escrow until it claims.
+**R10.4** *(contract)* Failed calls within a caller's free-failure cap (R4.20) charge the caller nothing and pay nobody; over-cap failures settle under standard passed-line splits.
 
-**R10.7** *(contract)* Unbrowse's team and treasury lines unlock by time only: nothing at genesis, the team and the treasury's first tranche after {{vesting.lock_short}}, the second tranche after {{vesting.lock_long}}, never by paid volume.
+**R10.5** *(contract)* Every passed detail fee reserves {{fees.website}} in on-chain escrow for the domain owner whose backend API the route calls.
 
-**R10.9** *(contract)* The rewards reserve never matches earnings, and it pays no bounty.
+**R10.7** *(contract)* Team and treasury allocations unlock strictly by elapsed time cliffs ({{vesting.lock_short}} and {{vesting.lock_long}}), never by call volume or market price.
 
-### 10.2 Constants and change
+**R10.9** *(contract)* The rewards reserve never matches earnings and pays zero bounties.
 
-**R10.11** *(contract)* These are constants of the immutable contracts and change only with a new deployment that users choose to move to: the fee split (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`); the withdrawal delay (`time.withdrawal_delay`); the escrow wait (`escrow.wait`); the HTTP domain proof's witnesses, majority, windows, deposits, fee, re-check, seasoning and draw (`domain.*`); the claims' vesting period (`claims.vest`, {{claims.vest}}, whose use is open: `open.claims-vest`); the free-failure cap `ρ`, its floor `N` and its window (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`); and the `burnBatch` caller's margin (`fees.batch_margin`).
+### 10.2 Immutable parameters and exit-based governance
 
-*Note:* R10.11 also listed the bond, the withheld share, the route pool's entry share, the fraud court's terms and the bounty minimum, respond window and release split, all superseded. The graph does not say whether the route-coin parameters (`route_coin.*`) are constants of the coin contracts (Annex B).
+**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), HTTP domain-witness parameters (`domain.*`), claim vesting window (`claims.vest`: {{claims.vest}}, whose retention is tracked under `open.claims-vest`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
 
-**R10.12** A redeploy-only parameter whose status is *launch* or *proposed* MAY be tuned in the pilot and is fixed when the mainnet contracts deploy. One whose status is *open* MUST be set before then.
+*Note:* Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether `route_coin.*` curve parameters are likewise compiled as immutable factory constants is noted in Annex B.
 
-**R10.13** Everything else, prices included, is set by the market or by each client.
+**R10.12** Parameters marked *launch* or *proposed* MAY be calibrated from empirical pilot data prior to mainnet contract deployment, and all *open* parameters MUST be resolved before opening.
 
-**R10.14** Rules change only by a new deployment that users choose to move to. There is no council, no vote and no party that decides disagreements. UNB carries no vote.
+**R10.13** Every remaining quantity, including individual route prices and staker exit delays, is chosen freely by market participants or local client settings.
 
-**R10.15** The node and contracts are open source and may be forked by anyone. Unbrowse writes the code and is not a party to the protocol.
+**R10.14** Rules change solely through deploying new immutable contracts that peers migrate to voluntarily; there is no governance council, no dispute board, and UNB carries zero voting power.
 
-### 10.3 The route-coin deployment
+**R10.15** Both node software and smart contracts are open source and freely forkable; Unbrowse authors reference code without holding a privileged protocol role.
 
-**deploy.new** *(both)* Route coins ship as a new deployment that peers move to by choice. Settlement is immutable (`core#94`), so on the current deployment the entry share keeps paying the credited lister and route stake keeps its pool, and a node lists, pays and serves on the deployment it runs.
-*Why a peer follows it:* a node moves because the coin deployment's routes are ranked by the stake their own verifiers hold, and its own holdings there earn what its routes earn; an old client that stays only picks and earns on the old deployment.
+### 10.3 Voluntary migration to the route-coin deployment
+
+**deploy.new** *(both)* Because the existing Settlement contract on Arc is immutable, route coins ship as a fresh contract deployment that node operators opt into by configuration. Nodes remaining on the earlier deployment continue settling lister payouts and route pools under its rules, while upgraded nodes list, fetch, stake and settle on the route-coin suite.
+*Why a peer follows it:* Migrating gives callers routes ranked by live user-verified collateral and lets builders and callers accrue stake and USDC yield on routes they discover and use, without breaking backward safety for un-upgraded peers.

@@ -1,22 +1,22 @@
 # What you need to know
 
-> **In 30 seconds:** Read this before your node joins the network. It covers what Unbrowse costs, who pays gas, how long withdrawals take, what the route coins your fetches buy do, and what stays private on your machine.
+> **In 30 seconds:** Read this before turning on peer networking. It explains what Unbrowse costs, who pays gas, how withdrawals and unstaking work, why passed fetches buy and stake route coins for you, and what stays private on your machine.
 
 ---
 
-## The user journey
+## Your progression, step by step
 
-You take each step only when you want to. Blue boxes move money on Arc; grey boxes are completely free and off-chain.
+Every step is optional. Blue boxes touch USDC or route coins on Arc; grey boxes run locally for free with zero chain writes.
 
 ```mermaid
 flowchart LR
-  A[1. Install] --> C[2. Your node's own wallet<br/>no account · no sign-in]
+  A[1. Install] --> C[2. Node's own Arc wallet<br/>no account · no sign-in]
   A -.-> B[Optional: stay local<br/>network off · 100% on your machine]
-  C --> D[Add USDC on Arc]
+  C --> D[Deposit USDC on Arc]
   D --> E[Fetch peers' routes<br/>pay once per version]
-  C --> F[Your routes list by default<br/>0 gas · free]
-  E --> I[Each passed fetch buys<br/>the route's coin, staked for you]
-  I --> G[Staked coins earn USDC<br/>from later fetches]
+  C --> F[Proven routes list by default<br/>0 gas · $0 upfront]
+  E --> I[Passed fetch buys & stakes<br/>the route's coin for you]
+  I --> G[Staked coins earn USDC<br/>from subsequent fetches]
   G --> H[Withdraw USDC]
   classDef money fill:#e3ebfa,stroke:#1d4fa8,color:#1d4fa8;
   class D,E,G,H,I money;
@@ -24,63 +24,56 @@ flowchart LR
 
 | Step | What you do | Cost | Who pays gas |
 |---|---|---|---|
-| **Join the network** | Nothing: the node uses its own Arc wallet (`ERC-8004` identity) | **$0** | Your node, once (~a few cents of USDC on Arc) |
-| **Stay local (optional)** | Switch the peer network off; browse & call your own routes on `127.0.0.1` | **$0** | No transactions |
-| **Add USDC** | Deposit USDC on Arc (also used as Arc's native gas) | Your chosen deposit | You (a fraction of a cent in USDC) |
-| **Call a peer's route** | Paid once per route version; every call after is **$0**. The fee also buys the route's coin for you, staked | Set by the contributor (your node's default cap: `$0.05` / fetch) | Batch-claimed on chain |
-| **List your routes** | Listed by default once the node is on the network; you earn as a staker of a route's coin | **$0 up front** | **0 gas to list** (signed off-chain; root poster batches hourly) |
-| **Buy, stake or sell more coins** | Only when you ask | Your choice | You, in USDC |
-| **Get paid & withdraw** | Claim staked coins' USDC earnings whenever you choose | **$0 fee** | Your node, a fraction of a cent in USDC, or the payer's backstop claim for a line, at **$0 to you** |
+| **Join the network** | Nothing: your node uses its own locally generated Arc wallet (`ERC-8004` identity) | **$0** | Your node, once (a few cents of USDC on Arc) |
+| **Stay local (optional)** | Toggle peer networking off; learn and run your own routes on `127.0.0.1` | **$0** | Zero transactions |
+| **Add USDC** | Fund your deposit in USDC on Arc (also Arc's native gas currency) | Your chosen deposit | You (a fraction of a cent in USDC) |
+| **Fetch a peer's route** | Paid once per version; all local calls after are **$0**. Passed fetches also buy and stake that route's coin for you | Set by the lister (default node cap: `$0.05` / fetch) | Batch-settled on chain |
+| **List routes you learn** | Shared automatically after passing 3 days or 5 runs (unless marked private); earn by staking your route's coin | **$0 upfront** | **0 gas to list** (anchored hourly by reserve root poster) |
+| **Trade or stake extra coins** | Strictly when you explicitly ask | Your choice | You, in USDC |
+| **Claim & withdraw** | Withdraw earned USDC whenever you choose | **$0 protocol fee** | Your node (sub-cent USDC), or payer backstop claim at **$0 to you** |
 
 ---
 
 ## Where every route fee goes
 
-Every passed route fetch splits its USDC price automatically in the settlement contract:
+When a route you fetched passes your node's mechanical check, the settlement contract divides its USDC price into three clean parts:
 
 | Share | Goes to |
 |---|---|
-| **65%** | **The route:** each coin of its fixed supply earns the same part. Coins staked and checked before this epoch are paid in USDC; the part of every other coin buys the route's coin for you, staked in your name. Until the route has a coin, its credited lister is paid this share. |
-| **30%** | **The website** whose API the route calls, held in escrow until it proves its domain. |
-| **5%** | **Bought as UNB and burned** permanently. |
+| **65%** | **The route:** every coin in its fixed supply holds an equal claim. Coins staked before this epoch by verified wallets receive their share in USDC; the remaining share swaps into UNB to buy and stake the route's coin in your name (if uncoined, pays the credited lister directly). |
+| **30%** | **The website** whose internal API the route calls, held in on-chain domain escrow until the publisher proves domain control. |
+| **5%** | **UNB buy-and-burn**, permanently reducing token supply. |
 
-The node that served the recipe and the platform take no share.
+Neither the peer serving the bytes nor the platform takes a cut.
 
-* **Failed calls are free (up to 25%):** If a route fails your client's check, you pay nothing as long as your failures stay within `25%` of your paid calls (or up to `5` free failures before your 20th paid call).
-* **Nothing else is charged:** search is free, running a route is free, and there are no skill fees or execute prices.
+* **Failed calls are free (up to 25%):** If a fetched route fails your node's response check, you pay **$0** provided your failures stay within `25%` of your paid fetches (up to `5` free failures for a brand-new wallet).
+* **No hidden tolls:** Searching is free, executing cached routes is free, and there are no skill fees or execute prices.
 
 ---
 
-## How long withdrawals & unstaking take
+## Timers for withdrawals and unstaking
 
-| Action | Wait |
+| Action | Timing |
 |---|---|
-| Withdraw unused USDC deposit | **2 days** after request, after the lines claimed against it in that time |
-| Unstake a route coin | **The exit delay you chose** when staking (**24 hours** by default), earning nothing meanwhile |
-| Stake starts earning | **From the next epoch** after it is staked |
-| Stake counts in rank | **Once your wallet has checked the route** (one passed paid call, or your listing served one) and while your own latest call on it passed |
+| Withdraw unused USDC deposit | **2 epochs (48 hours)** after request, once prior signed vouchers settle |
+| Unstake a route coin | **Your chosen exit delay** (`24 hours` default), earning $0 during cooldown |
+| New stake begins earning USDC | **Next epoch close** after staking |
+| Stake counts toward route rank | **Immediately** once your wallet has checked the route and while your latest paid call passed |
 
 ---
 
-## Route coins: what your fetches buy
+## Why your fetches buy route coins, and what you risk
 
-* **$0 up front:** There is no bond. Listing is free and locks nothing.
-* **Bought as you use:** Each passed fetch buys the route's coin with the part of the fee earlier stakers aren't paid, and stakes it for you. You never handle UNB, and your node buys, stakes or sells more only when you ask.
-* **Earned by stake:** Staked, checked coins earn their part of every later fee on that route in USDC. A lister earns the same way, as a staker of its own coin; there is no lister cut.
-* **Nothing is forfeited:** Downtime, slow responses, or a site changing its HTML cost a route picks and fees. A coin can lose its price, and there is no promised return.
-
----
-
-## No fraud penalties
-
-There is no fraud court and no slashing. A broken route loses rank as its users' calls fail, and a better route replaces it as a new entry with its own coin. Credentials never reach a recipe: your node refuses to list one that holds a secret, and every fetcher refuses to run, keep, seed or pay for one (see [Security](../operating/security.md#credentials-never-reach-a-recipe)).
+* **$0 upfront, zero slashing:** There is no bond, no payout withholding and no fraud court. Downtime or a site redesign costs a route traffic and fees, never a slashed deposit.
+* **Users become verifiers:** Turning part of each passed fetch into staked coins means the people relying on a route automatically back its rank while it works and pull their stake out of its rank if a future refetch fails. You never handle UNB manually.
+* **Market risk:** Route coins and UNB can fall in price, and there is no promised return.
 
 ---
 
-## What stays private vs. what is shared
+## What stays private on your machine
 
-* **With the network off:** Nothing leaves your machine.
-* **On the network:** Public route recipes (URL templates + header shapes) are shared by default after passing 3 days or 5 times; you can mark any route or domain private.
-* **Logins & cookies never leave your machine:** Your node strips credentials into `{{vault}}` placeholders before listing and fills them locally from your OS Keychain at call time.
+* **Network off:** Zero bytes leave `127.0.0.1`.
+* **Network on:** Only scrubbed route templates (URLs, header shapes, schemas) share after proving themselves; you can keep any route or domain private in one click.
+* **Secrets never enter recipes:** Passwords, cookies and tokens stay in your OS Keychain as local vault placeholders filled at HTTP call time, backed by pre-listing and post-fetch credential scans ([Security](../operating/security.md#credentials-never-reach-a-recipe)).
 
 Next: [Install](install.md).

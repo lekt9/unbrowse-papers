@@ -1,36 +1,36 @@
 # Unbrowse a site
 
-The goal: turn a site you can browse into a route you can call. Most of the time, you don't do this by hand — you just ask for what you want, and the node learns on the way.
+The goal is simple: turn a website you would normally browse into a direct HTTP route your agent can call. Most of the time you don't construct routes manually: you ask for what you want, and your node learns along the way.
 
-## The easy path
+## Automatic capture (`unbrowse do`)
 
 ```sh
-unbrowse do "<what you want>" --url "<a page that does it>"
+unbrowse do "<what you want>" --url "<a page that shows it>"
 ```
 
-The node walks that page once, keeps the single call that answered your goal, works out which parts of it were your inputs, and saves the route. The next time you ask, it's a call.
+Your node walks that page once in its browser, isolates the single backend request that answered your goal, identifies which parameters came from your input, and saves the route. Every subsequent `do` call skips the browser and hits that endpoint directly.
 
-Pick a URL that **already shows the thing** — a search results page for a query, an item page for an id. The node reads your inputs from the URL and the goal, so a URL that carries them (`?q=tokio`, `/item/123`) teaches a cleaner route.
+Pick a URL that **already displays the target data**, such as a search results URL (`?q=tokio`) or an item URL (`/item/123`), so your node can map your input parameters cleanly on the first walk.
 
-## When a page needs hands
+## Multi-step flows (`unbrowse browse`)
 
-Some tasks need clicks and typing — a multi-step form, a filtered search, a flow behind a login. Drive the node's browser:
+Some workflows genuinely require clicks and typing first, such as multi-step forms, interactive filters or login screens. Drive the node's browser step by step:
 
 ```sh
 unbrowse browse open "https://example.com/login"
 unbrowse browse fill "#user" "me@example.com"
-unbrowse browse fill "#pass" "<reference>"
+unbrowse browse fill "#pass" "<login:example>"
 unbrowse browse click "Sign in"
 ```
 
-The node records every step. What needed a browser today becomes a route tomorrow — ask for the same thing with `do` and it replays as a call.
+Because the node records every network frame during `browse`, a workflow that needed a browser today distils into a reusable `do` call tomorrow.
 
 ## Signed-in routes
 
-If the route needs a session, get one first: walk the site once and sign in, or [import the site's session](sessions-and-passwords.md) from your browser. Then calls run signed in.
+When a route requires an authenticated session, establish it once: either sign in inside the node's browser, or [import that single site's session](sessions-and-passwords.md) from your desktop browser. Future route calls attach your local cookies automatically without exposing them to your agent.
 
-## Keeping a site out
+## Excluding sensitive sites
 
-Some sites you never want learned. Exclude them in Settings; a walk there is refused before the browser opens.
+To keep specific domains strictly off limits, add them to your excluded list in Settings; the node refuses walks on excluded domains before a browser window ever opens.
 
 Related: [Learn a route while browsing](learn-a-route.md) · [How it works](../concepts/how-it-works.md).

@@ -1,24 +1,24 @@
 # Your first call
 
-Say what you want and a URL of a page that does it. The node calls the route that does it, or walks the page once, keeps the call that answers you, and calls that — then hands you JSON.
+Give your node a plain-English goal and the URL of a page that performs it. Your node either calls a known route immediately or walks the page once in its browser, extracts the winning API call, runs it, and returns clean JSON:
 
 ```sh
 unbrowse do "search Rust crates" --url "https://crates.io/search?q=tokio"
 ```
 
-The **first** time, the node walks the page in its browser (a few seconds) and keeps the one call that answered. **After** that, the same command is a single HTTP request (950 ms on average, under 100 ms for a well-cached route) because the route is learned.
+On the **first** run, walking the page takes a few seconds while the node captures and distils the underlying API request. On **every subsequent run**, the same command fires a single direct HTTP request (`950 ms` uncached average across 94 domains, under `100 ms` when cached locally) with zero browser overhead.
 
 ## From an AI agent
 
-With the skill installed, an agent asks the node directly. It says what it wants with a URL, and gets the site's JSON back — no browser in its own process. When a page needs clicks and typing, the agent drives the node's browser (`unbrowse browse …`) and the node learns from every step.
+With the Unbrowse agent skill installed, Claude, Cursor, Codex or custom agents talk straight to your local node without spinning up a browser in their own process. When a multi-step workflow needs clicks or form fills, the agent drives `unbrowse browse …` and the node learns reusable routes from every step.
 
-## From your own code
+## From TypeScript or Python
 
-Install the client (without `-g`) and call the node:
+Install the lightweight client locally (`npm install unbrowse` or `pip install unbrowse`) to call your node from code:
 
 ```ts
 import { Unbrowse } from "unbrowse";
-const u = new Unbrowse();                 // talks to the local node
+const u = new Unbrowse();                 // connects to 127.0.0.1:7788
 const data = await u.do("search Rust crates", { url: "https://crates.io/search?q=tokio" });
 ```
 
@@ -28,8 +28,8 @@ u = Unbrowse()
 data = u.do("search Rust crates", url="https://crates.io/search?q=tokio")
 ```
 
-## The rule
+## One rule to remember
 
-Always go **through the node**. Don't drive a browser of your own — only the node learns a route, and only the node can reuse it. The first walk is the price you pay once; every call after is the payoff.
+Always route web tasks **through your local node** rather than launching a standalone Playwright or Puppeteer browser: only your node learns routes, and only your node turns today's browser walk into tomorrow's millisecond HTTP call.
 
 Next: [The app](the-app.md) · [Unbrowse a site](../guides/unbrowse-a-site.md).

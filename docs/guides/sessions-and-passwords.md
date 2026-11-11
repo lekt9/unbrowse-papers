@@ -1,34 +1,32 @@
 # Import sessions and passwords
 
-Many routes need the node signed in to a site. The vault holds what that takes, so agents get a *reference* to a login, never its value. There are three ways to get a site's credentials and session into the node — all owner-initiated, all scoped.
+Many high-value routes run behind a login. Your node's local vault stores credentials in your operating-system keystore and hands AI agents a symbolic *reference* (`<login:site>` or `{{session:host}}`), never the raw secret. Three owner-initiated, domain-scoped paths bring sessions into the vault.
 
-## Import passwords
+## 1. Import passwords (`Vault -> Import passwords`)
 
-**Vault → Import passwords.** Export your passwords as a CSV from your browser or password manager, then choose the file. Each login goes into your **Keychain** (or the OS keystore), as a reference agents fill without ever seeing the value. Delete the CSV afterwards — it holds every password in plain text; the app reminds you.
+Export a CSV from your password manager or browser and select it in the app. Each credential is written directly into your OS **Keychain** (macOS), **Credential Manager** (Windows), or **Secret Service** (Linux) behind an opaque reference. Delete the plaintext CSV immediately afterward, as the app reminds you. Nothing is ever read from disk without your explicit file selection.
 
-The import reads the CSV *you* chose. Nothing is read behind your back.
+## 2. Import one site's live session (`Vault -> Import a site's session`)
 
-## Import a site's session
+Name a single domain you are already signed into in your desktop browser. Your node:
 
-**Vault → Import a site's session.** Name a site you're already signed in to in your browser. The node:
+1. locates the profile of your configured browser;
+2. copies **only** its cookie database into a temporary directory;
+3. launches that copy **headlessly** and asks the browser over DevTools for the cookies belonging to **that single host**; and
+4. stores only that host's cookies in `~/.unbrowse/jars/<host>.json` and deletes the temporary copy.
 
-1. finds your chosen browser's profile (the one set in Settings);
-2. copies **just** its cookie files into a throwaway profile;
-3. opens that copy **with no window** and asks the browser, over DevTools, for the cookies it would send to **that one host** — the browser decrypts them, exactly as it does for you;
-4. keeps only that host's cookies as the node's session, and deletes the copy.
+Your node never implements custom database decryption, never reads cookies for any other domain, and lets your first API call run signed in without walking a login screen.
 
-The node never reads the cookie store itself, never reads another site's cookies, and only touches the browser you chose. Your first call to the site is then already signed in, instead of walking the login page.
+### Why imports are strictly one site at a time
 
-### Why one site at a time
+Sweeping every open session from your daily browser into a daemon that serves AI agents would turn a single misconfiguration into total account exposure. Scoping imports to **one domain at a time, on your explicit command**, keeps your blast radius minimal.
 
-A node holding **every** live session from **every** browser — a node that also serves routes to agents and joins a peer network — is one compromise away from leaking every account you're logged in to. So this is deliberately scoped: **one host, on your word**, never a sweep. It is the cookie counterpart of importing one site's password, not a vacuum.
+### Chrome App-Bound Encryption
 
-### A limit, stated plainly
+Recent Windows and macOS Chrome releases bind cookie encryption to the main Chrome binary, preventing temporary profile copies from decrypting cookies. When that occurs, the app tells you plainly and offers a one-time sign-in inside Unbrowse's browser instead (Brave, Chromium, Edge, older Chrome builds and Linux import directly).
 
-The newest Chrome locks its cookies to itself (app-bound encryption), so a copied profile can't decrypt them. When that leaves nothing to import, the node says so and points you to sign in through Unbrowse once instead. Brave, Chromium, Edge, older Chrome, and Linux import fully.
+## 3. Sign in once inside Unbrowse
 
-## Walk once
-
-The oldest way, and always available: let the node open the site in its browser, sign in there, and the session is kept. The next call runs signed in.
+You can always open the target site once in Unbrowse's browser and sign in normally; the node captures and reuses that host's session jar automatically.
 
 Related: [Identity and the vault](../concepts/identity-and-vault.md) · [Security](../operating/security.md).

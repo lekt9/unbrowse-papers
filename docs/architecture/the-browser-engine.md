@@ -1,32 +1,32 @@
 # The browser engine
 
-`unbrowse-browser/` — the engine that turns a walked page into a reusable call. It is a Rust library (`agent-browser-core`) with a thin CLI (`agent-browser`) in front of it. The node links the library directly.
+`unbrowse-browser/` turns an interactive page walk into a deterministic, browserless HTTP call. Implemented in Rust as a library (`agent-browser-core`) with a thin CLI (`agent-browser`), it links directly into `unbrowse-node` in-process.
 
 ## Layout
 
 ```
 unbrowse-browser/
-├── core/        agent-browser-core: the engine, as a library
-│   └── src/cdp/        transport, Chrome launch, discovery, DevTools protocol types
-│       capture         the passive JSON-lines log of a walk
-│       session         MintedSession and mint(): a walk as one call
-│       connection      timeouts; paths (browser cache); CA (TLS roots)
-└── cli/         agent-browser: a thin front end over the engine
+├── core/        agent-browser-core: in-process Rust library
+│   └── src/cdp/        DevTools transport, Chrome launch, OS browser discovery
+│       capture         passive pre-navigation JSONL network recorder
+│       session         MintedSession and mint(): single-call session bootstrap
+│       connection      timeouts, browser cache paths, TLS root store
+└── cli/         agent-browser: thin standalone CLI wrapper
 ```
 
-## What it provides
+## Core capabilities
 
-* **`mint()`** launches Chrome in-process, attaches over the DevTools (CDP) transport, navigates, settles, and returns a `MintedSession` — the cookies and widget tokens the site handed out. One call; no daemon, no CLI round-trip.
-* **Capture** subscribes to network traffic *before* navigation and records every request and response — method, URL, status, headers, body — into a passive log. Subscribing first is what makes the log complete.
-* **Cookie reading** goes through the browser over CDP (`Network.getAllCookies`). The engine never decrypts a cookie store itself; it asks the browser, which decrypts for the owner as usual. (The node's [session import](../guides/sessions-and-passwords.md) reuses exactly this.)
-* **A browser-shaped replay transport** sends a learned route's request the way the browser that learned it would — down to the TLS handshake — so sites that judge the handshake (bot-walls) let it through. It is built on a BoringSSL fork patched with the two extensions Chrome sends that stock BoringSSL does not; the handshake bytes were captured from a live browser.
+* **`mint()`:** Launches Chrome in-process, attaches over CDP, navigates, waits for network settle, and returns a `MintedSession` containing the site's issued cookies and setup tokens in one function call with zero socket daemon round-trips.
+* **Pre-navigation capture:** Subscribes to CDP network events *before* navigation begins so every initial handshake, redirect and token-minting request enters the passive log.
+* **Delegated cookie reading:** Queries `Network.getAllCookies` over CDP rather than re-implementing browser SQLite decryption, letting the user's own browser decrypt cookies cleanly for [single-site session imports](../guides/sessions-and-passwords.md).
+* **Chrome-shaped TLS replay:** Replays learned HTTP routes over a BoringSSL fork patched with the exact TLS handshake extensions captured from live Chrome builds, avoiding false bot-wall blocks triggered by standard HTTP client fingerprints.
 
-## Why in-process
+## Why link in-process instead of running a browser daemon
 
-The node does **not** drive a long-lived `agent-browser` daemon over a socket. That boundary was a bug family: stale daemons, environment captured once at launch, sessions that survived their own relaunch, capture that missed a page's setup. Linking the engine as a library removes the whole class. The CLI still exists for people and for the node's interactive `browse` path, but the learning pipeline runs in-process.
+Driving a long-lived browser daemon over an IPC socket caused an entire class of subtle bugs: stale environment variables, orphaned processes surviving restarts, and missed pre-navigation headers. Linking `agent-browser-core` directly into the node eliminates that boundary completely, keeping the standalone CLI strictly for human debugging and interactive `browse` steps.
 
-## Platforms
+## Cross-platform IPC
 
-The engine runs on macOS, Linux and Windows. The one platform-specific seam is how a browser daemon is reached when the CLI is used: a Unix socket on macOS and Linux, a loopback TCP port on Windows (the browser writes its port beside the session). See [Platforms](../guides/platforms.md).
+On macOS, Linux and Windows, interactive CLI sessions connect over a Unix domain socket (macOS/Linux) or a loopback TCP port recorded beside the session file (Windows). See [Platforms](../guides/platforms.md).
 
 Related: [How it works](../concepts/how-it-works.md) · [The node](the-node.md).

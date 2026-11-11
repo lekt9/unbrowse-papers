@@ -35,7 +35,7 @@ The investor reads this first and may read nothing else. Filecoin's abstract nam
 | Route coins after listing and payment, never before; UNB's own uses in the brief block and the economy paper | whitepaper §5 and §6 | Bitcoin's incentive after the network rules [1]; The Graph's token economics after design [8] |
 | Governance (contract or client) after the mechanisms, so its table points back to rules already introduced | whitepaper §11 | Ethereum.org's habit of listing prerequisites before a page leans on them [16] |
 | Measured, modelled and proved results in one table, each with its appendix | whitepaper §13 | Bitcoin's "Calculations" [1] |
-| Economy order: who pays (2–5), what UNB and route coins do (6–10), supply (11–13), value flow (14–15), risks and open questions (16–17) | `economy.md` | (b) above: Celestia [13], The Graph [8], Helium [6] |
+| Economy order: who pays (2–5), what UNB and route coins do (6–10), supply and holdings (11–12), value flows and demand (13), risks and open questions (14) | `economy.md` | (b) above: Celestia [13], The Graph [8], Helium [6] |
 | Every number in one normative file, filled into the papers | `protocol/params.toml` | The Yellow Paper beside the whitepaper [3] |
 | A status line on every paper ("Design, not live") | all papers | Ethereum.org's "Before you read" box on the whitepaper [2] |
 | The README routes by what the reader wants, not by file | `README.md` | Stripe's docs start from the job, not the product list [15]; Uniswap's docs offer task cards, then audience cards [17] |
