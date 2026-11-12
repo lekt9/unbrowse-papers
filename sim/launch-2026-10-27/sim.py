@@ -431,6 +431,14 @@ def ledger_check(L, rel=1e-9):
 
 
 # =====================================================================================================================
+def retired_protocol_value(key: str) -> float:
+    """The value a retired protocol parameter had before it was retired: its `old` field in protocol/params.toml."""
+    import tomllib
+    with open(os.path.join(REPO, "protocol", "params.toml"), "rb") as fh:
+        sec, _, name = key.partition(".")
+        return float(tomllib.load(fh)[sec][name]["old"])
+
+
 # 2. Parameters: value, label, source. calc keys are read from calc/params.toml.
 # =====================================================================================================================
 @functools.lru_cache(maxsize=1)
@@ -548,7 +556,8 @@ def params_table() -> dict[str, dict]:
     _c("capital_apr", "identity.capital_apr")
     _p("lock_days", CH.lock_days(CP["pos.activation_epochs"], CP["attack.hold_months"], CP["pos.unbond_epochs"]), "DECIDED",
        "calc lock_days(pos.activation_epochs 7, attack.hold_months 1, pos.unbond_epochs 30) = 67 days")
-    _p("record_usd", CP["refund.min_lines"] * CP["fees.fee_usd"], "DOCUMENTED",
+    # refund.min_lines was retired on 12 Nov 2026 by decide.failed-fetch-always-free; this sim models the rule before that.
+    _p("record_usd", retired_protocol_value("refund.min_lines") * CP["fees.fee_usd"], "DOCUMENTED",
        "a seat needs a payer record: refund.min_lines 20 x fees.fee_usd $0.01")
     _c("register_usd", "ring.register_usd")
     _c("rebuild_model", "mapvalue.rebuild_model_usd")
