@@ -8,7 +8,7 @@
 
 **R7.3** *(client†)* Seeders and designated hosts require zero bond and zero prior reputation to serve because hash verification makes tampering impossible (R7.19). Unresponsive providers are dropped locally by clients (R7.20).
 
-**R7.6** The protocol serving share of a passed detail fee is {{fees.server}} (R4.3), with zero payment on within-cap failed lines (R4.22) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.
+**R7.6** The protocol serving share of a passed detail fee is {{fees.server}} (R4.3), with zero payment on every failed line (`decide.failed-fetch-always-free`) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.
 
 **R7.18** *(client†)* Any full node that has paid for and cached an entry's body MAY seed it by publishing a signed provider record (`contentId`, `agentId`, signature) in the distributed hash table, valid for {{serving.provider_record}} and refreshed every {{serving.provider_refresh}} (publishing a signed withdrawal on clean shutdown). Lookups return at most {{serving.max_providers:n}} providers, rate-limited per peer, ignoring unregistered senders. Nodes seed cached entries naturally regardless of whether they hold the entry's coin (`decide.seeding-natural`); light-mode nodes do not seed.
 
@@ -18,7 +18,7 @@
 
 ### 7.2 Releasing and verifying bytes
 
-**R7.5** *(client†)* Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, an active spending key within cap, and free-failure headroom (R4.20).
+**R7.5** *(client†)* Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, and an active spending key within cap. No free-failure headroom is checked: a failed line is always free (`decide.failed-fetch-always-free`).
 
 **R7.19** *(client†)* Clients MUST hash every received body and verify that it matches the content identifier inside the contributor-signed listing (R2.4, R2.14). Any mismatch counts as a failed attempt against that provider, is never paid, and is discarded unexecuted.
 

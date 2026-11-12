@@ -134,7 +134,7 @@ def issuance_runway(P: Params) -> Result:
 @question("Q3", "chat", "Can locked, issued starter grants secure early routes?",
           "Locked starter grants as day-1 bonds: attack cost and gain on never-paid routes, and grant farming by "
           "Sybils with and without a record requirement.",
-          ["attack.never_paid_gain_usd", "attack.p_detect", "fees.fee_usd", "refund.min_lines", "identity.personhood_usd",
+          ["attack.never_paid_gain_usd", "attack.p_detect", "fees.fee_usd", "refund51.min_lines", "identity.personhood_usd",
            "pledge.deposit_usd", "identity.capital_apr", "identity.sponsor_budget_day"],
           "width of the grant window [deter, farm-proof] in dollars", "> 0 (some grant both deters and is not farmed)",
           assumptions=["A grant deters fraud only through what the attacker loses if it burns: its value when it would "
@@ -273,7 +273,7 @@ def seat_bonds_through_pool(P: Params) -> Result:
     fast10 = [r for d, lab, r in rows if d == 10_000 and lab.startswith("fast, 1")][0]
     slow10 = [r for d, lab, r in rows if d == 10_000 and lab == "12 months"][0]
     dump10 = [r for d, lab, r in rows if d == 10_000 and lab.startswith("dump")][0]
-    dep = P["refund.min_lines"] * P["fees.fee_usd"]
+    dep = P["refund51.min_lines"] * P["fees.fee_usd"]
     rec_self = m * id_cost(P, "refund", True, sponsored=False, deposit=dep) + 3 * P["identity.domain_usd_year"] / 12
     rec_paid = m * id_cost(P, "refund", False, sponsored=False, deposit=dep)
     honest = seat_capture(P["seats.honest_seats"], 0.5, b10, 10_000, P["fees.pool_fee"])["paid"]

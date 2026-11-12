@@ -35,7 +35,7 @@ flowchart LR
 
 Neither the peer serving the bytes nor the platform takes a cut of route fees, keeping settlement clean with no side shares to game. Searching is free, executing cached routes is free, and there are no protocol execute tolls or skill fees.
 
-* **Risk-free trials (25% free-failure cap):** If a fetched route fails your client's mechanical check, **you pay $0** and nobody gets paid, provided your failures stay within **25%** of your paid fetches over 30 epochs (with up to **5 free failures** before your 20th paid fetch). Above that ceiling, failed calls settle like passed ones so dishonest callers cannot drain recipes for free forever.
+* **Risk-free trials:** If a fetched route fails your client's mechanical check, **you pay $0** and nobody gets paid, however many of your fetches fail. The cost: a payer signs pass or fail itself, so one that marks working fetches failed gets answers unpaid, and nothing on chain stops it. Each server decides for itself whether to keep serving such a payer.
 
 ---
 

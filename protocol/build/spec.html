@@ -91,7 +91,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>arc.permit2</strong> <em>(contract)</em> Token approvals route through Arc's canonical <code>Permit2</code> contract so wallets grant a single approval rather than per-contract allowances.</p>
 <p><strong>arc.multicall3from</strong> <em>(contract)</em> Multi-step user actions (such as staking coins and claiming USDC yield in one click) batch atomically via Arc's <code>Multicall3From</code> while preserving sender identity.</p>
 <p><strong>R1.27</strong> <em>(contract)</em> Deposit withdrawals unlock 2 epochs (constant) after request, once all valid vouchers signed prior to withdrawal have had time to settle against the balance. The same delay governs funds remaining after a spending key is revoked.</p>
-<p><strong>R1.28</strong> <em>(contract)</em> Each epoch spans 24 hours measured in blocks. Epochs govern withdrawal delays, the 30 epochs free-failure window, epoch Merkle roots for staker USDC claims (<code>coin.claims</code>), and dark-entry backoff schedules (R7.12).</p>
+<p><strong>R1.28</strong> <em>(contract)</em> Each epoch spans 24 hours measured in blocks. Epochs govern withdrawal delays, epoch Merkle roots for staker USDC claims (<code>coin.claims</code>), and dark-entry backoff schedules (R7.12).</p>
 <p><em>Note:</em> Fixed bond unbonding (<code>param.stake.unbond</code>) is superseded; route-coin unstaking follows each staker's chosen exit delay (<code>rank.exit-delay</code>).</p>
 <p><strong>R1.29</strong> <em>(client†)</em> Nodes fund deposits from earned USDC or owner top-ups via card or Arc USDC (cross-chain USDC MAY arrive via <code>arc.cctp-gateway</code>, with zero protocol lock-in). Outside the automatic coin purchase embedded in each passed fetch (<code>coin.fetch-buys</code>), a node never buys, stakes or sells route coins unless explicitly instructed by its owner (<code>coin.stake</code>).</p>
 <p><em>Note:</em> R1.29 previously referenced bond top-ups (R6.23, superseded by <code>bond.none</code>); its old clause stating call payments never touch the UNB pool is superseded by <code>coin.fetch-buys</code>.</p>
@@ -161,7 +161,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Note:</em> R3.2 previously referenced an earlier energy score and skill recall, superseded by <code>rank.pick</code> and <code>skills.none</code>.</p>
 <p><strong>R3.3</strong> <em>(client†)</em> Clients filter out any listing priced above the agent's task budget <code>p̄</code> or above the owner's automatic per-fetch cap ($0.05 by default).</p>
 <p><em>Note:</em> Deterministic <code>argmin</code> selection in R3.3 was replaced by proportional <code>rank.pick</code>.</p>
-<p><strong>R3.4</strong> <em>(client†)</em> To overcome cold-start bias so superior new routes can prove themselves, 5% of picks (<code>ε</code>) on every public, read-only intent are allocated to unverified entries (R3.36) weighted by contributor reputation. Exploration picks trigger <strong>only</strong> when the caller has free failures remaining under R4.20 (guaranteeing zero cost if the newcomer fails) and NEVER on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows <code>rank.pick</code>.</p>
+<p><strong>R3.4</strong> <em>(client†)</em> To overcome cold-start bias so superior new routes can prove themselves, 5% of picks (<code>ε</code>) on every public, read-only intent are allocated to unverified entries (R3.36) weighted by contributor reputation. A failed exploration pick costs the caller nothing (<code>decide.failed-fetch-always-free</code>). Exploration picks NEVER fire on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows <code>rank.pick</code>.</p>
 <p><strong>R3.6</strong> <em>(client†)</em> Entries whose credited wallet has exhausted its daily fee capacity (R6.12) are skipped for paid picks until the next epoch.</p>
 <p><strong>R3.7</strong> <em>(client†)</em> Clients treat both index nodes and domain DHT providers (R7.21) as untrusted transport: every returned candidate MUST carry its contributor signature and Merkle root inclusion proof, and the client recomputes rankings locally. Querying multiple providers or inspecting root leaf lists exposes censorship omissions.</p>
 <p><strong>R3.36</strong> <em>(client†)</em> Clients expose all live entries for a route rather than hiding alternatives. Entries with fewer than 30 counted uses (R5.18) carry an <em>unverified</em> tag; dark entries in backoff (R7.12) appear as unavailable; and domain-delisted routes (R4.17) are excluded completely.</p>
@@ -169,7 +169,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="32-fetching-and-caching-recipe-bodies">3.2 Fetching and caching recipe bodies</h3>
 <p><strong>R3.9</strong> <em>(client†)</em> A client always takes the expected content hash from the contributor-signed, root-verified listing, never from the serving peer. Upon downloading the body (R7.1), it hashes the bytes locally and drops any mismatch without paying; an unanswered request records a failed attempt and moves to the next candidate (R3.19, R7.9).</p>
 <p><strong>R3.10</strong> <em>(client†)</em> To fetch a missing recipe body, the client signs a USDC payment voucher covering the listed detail fee and sends it to a provider, which releases the bytes upon verifying voucher solvency (R7.5). When all listed entries fail to serve or pass, the node falls back to its browser and learns a fresh route (R7.17).</p>
-<p><strong>R3.11</strong> <em>(client†)</em> Before releasing a recipe body, a serving peer checks via any Arc RPC that the voucher covers the applicable price schedule, the payer's deposit is funded without a draining withdrawal pending, the spending key is valid and within cap, and the payer's failure count is consistent with R4.21.</p>
+<p><strong>R3.11</strong> <em>(client†)</em> Before releasing a recipe body, a serving peer checks via any Arc RPC that the voucher covers the applicable price schedule, the payer's deposit is funded without a draining withdrawal pending, the spending key is valid and within cap. The chain keeps no failure count; a peer MAY apply its own policy from what it saw itself (R4.26, R4.27).</p>
 <p><strong>R3.12</strong> <em>(client†)</em> Once fetched, a working recipe body is cached locally and reused across unlimited future tasks with zero additional protocol fees for as long as that version continues working.</p>
 <h3 id="33-off-chain-eip-712-vouchers-and-receipt-lines">3.3 Off-chain EIP-712 vouchers and receipt lines</h3>
 <p><strong>R3.13</strong> <em>(contract)</em> Payment vouchers are <code>EIP-712</code> typed messages signed by an authorised spending key or wallet key (R1.20): <code>Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }</code>, where <code>receiptRoot</code> commits to a Merkle tree of individual receipt lines and <code>lines</code>/<code>passedLines</code> expose the payer's aggregate pass rate publicly without writing per-call transactions on chain.</p>
@@ -180,7 +180,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="34-mechanical-call-verification">3.4 Mechanical call verification</h3>
 <p><strong>R3.17</strong> <em>(client†)</em> Payment depends on deterministic verification in the caller's client rather than human ratings. A call is signed <code>passed</code> if and only if: (a) HTTP status matches the route's declared success codes (<code>2xx</code> default); (b) the final URL after redirects stays on a bound host (R2.27) rather than a login or challenge page; (c) the payload validates strictly against the response schema with all required fields present; (d) at least one declared result field is non-null (unless emptiness is explicitly permitted); and (e) on signed-in or state-changing calls, the sorted path-and-type structural hash matches. Any violation marks the line <code>failed</code>.</p>
 <p><strong>R3.18</strong> <em>(client†)</em> A node MAY additionally ask its local model whether a mechanically valid response genuinely answers the user's intent; the model can only downgrade a pass to a failure, never override a failed code check, and private signed-in payloads never leave the machine for checking.</p>
-<p><strong>R3.19</strong> <em>(client†)</em> When a candidate fails to serve bytes or fails R3.17, the client marks the line failed (settling under R4.22), steps to the next-ranked candidate, and launches its local browser only after candidates are exhausted.</p>
+<p><strong>R3.19</strong> <em>(client†)</em> When a candidate fails to serve bytes or fails R3.17, the client marks the line failed (free to the caller, <code>decide.failed-fetch-always-free</code>), steps to the next-ranked candidate, and launches its local browser only after candidates are exhausted.</p>
 <p><strong>R3.21</strong> <em>(client†)</em> The mechanical check of R3.17 governs settlement with zero subjective ratings. State-changing routes run an asynchronous read-back check (R5.6) for local verification without reversing settled claims.</p>
 <h3 id="35-batch-claims-and-gasless-earner-backstop">3.5 Batch claims and gasless earner backstop</h3>
 <p><strong>R3.22</strong> <em>(both)</em> Payees settle directly against payer deposits via <code>claim</code> or <code>claimBatch</code>, submitting receipt lines, Merkle proofs, the payer's voucher signature, and (on an entry's first ever claim, R2.18) its signed listing and root proof. If a payee has not claimed a line halfway through the claim window, the <strong>payer's own node</strong> submits the claim as a backstop (<code>showAndClaim</code>), guaranteeing that contributors with zero gas still get paid; servers refuse new vouchers from payers with overdue backstop claims.</p>
@@ -195,13 +195,13 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R3.32</strong> <em>(both)</em> Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via <code>setSitePolicy</code>, honoured by default clients.</p>
 <p><strong>R3.33</strong> <em>(client†)</em> The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the $0.000001 technical minimum rather than quoting fixed call prices (what fallback price a node uses if an owner specifies none, not set, is open).</p>
 <p><strong>R3.34</strong> <em>(client†)</em> Searching for listings and executing cached routes against websites are both free (<code>execute.none</code>).</p>
-<h2 id="4-fee-splits-website-escrow-and-free-failure-bounds">4. Fee splits, website escrow and free-failure bounds</h2>
-<p><em>Informative:</em> Every passed route fetch divides cleanly into three flows: rewarding the staked verifiers behind the route, compensating the website whose backend answered the call, and burning UNB. Failed calls are free up to a strict mathematical ceiling so callers can try unfamiliar routes without risk while dishonest callers cannot drain recipes for free.</p>
+<h2 id="4-fee-splits-website-escrow-and-free-failures">4. Fee splits, website escrow and free failures</h2>
+<p><em>Informative:</em> Every passed route fetch divides cleanly into three flows: rewarding the staked verifiers behind the route, compensating the website whose backend answered the call, and burning UNB. Failed calls are always free, so callers can try unfamiliar routes without risk; the cost is that a payer that marks working fetches failed is not stopped on chain (§4.4).</p>
 <h3 id="41-three-way-split-of-a-passed-fetch-fee">4.1 Three-way split of a passed fetch fee</h3>
 <p><strong>R4.1</strong> <em>(contract)</em> A passed detail line of price <code>p</code> (in integer units of $0.000001) splits into <code>c(p) = ⌊φ_c · p⌋</code> for the route, <code>s(p) = ⌊φ_s · p⌋</code> for the website's domain escrow, <code>h(p) = ⌊φ_h · p⌋</code> for the server, <code>q(p) = ⌊φ_q · p⌋</code> for the platform, and <code>b(p) = p − c(p) − s(p) − h(p) − q(p)</code> for the UNB burn. The shares are <code>φ_c</code> = 65%, <code>φ_s</code> = 30%, <code>φ_h</code> = 0%, <code>φ_q</code> = 0%, and <code>φ_b</code> = 5%. The route's share <code>c(p)</code> distributes according to <code>coin.fetch-pays</code> and <code>coin.split</code>.</p>
 <p><em>Informative:</em> Under <code>decide.one-part-to-stake</code> (10 November 2026), both the server share and the platform share of detail fees were set to zero and folded into the route share, leaving the route's staked holders as the sole earning counterparty alongside the website and the burn.</p>
 <p><strong>R4.2</strong> <em>(contract)</em> The integer shares sum to <code>p</code> with zero remainder lost, <code>b(p) ≥ φ_b · p</code>, and <code>b(p)</code> is at least one unit whenever <code>p &gt; 0</code>, costing the route less than one smallest unit in floor rounding.</p>
-<p><strong>R4.3</strong> <em>(contract)</em> The serving share <code>h(p)</code> (0%) applies only to passed lines or over-cap failures (R4.22); within-cap failed lines pay zero to every party.</p>
+<p><strong>R4.3</strong> <em>(contract)</em> The serving share <code>h(p)</code> (0%) applies only to passed lines; a failed line pays zero to every party.</p>
 <p><strong>R4.4</strong> <em>(contract)</em> Fee shares are constant constants of the immutable contracts, changeable only by deploying a new contract suite that peers adopt voluntarily. Reserving a fee share for the target website is a permanent constitutional commitment (R10.5).</p>
 <p><strong>execute.none</strong> <em>(contract)</em> Websites set no per-call execute toll, no receipt line carries kind <code>execute</code>, and running a cached route is free; sites earn from route adoption via their 30% escrow share (R4.1) while retaining full domain-policy controls (R4.17). Should execute tolls ever be introduced in a future deployment, the entire toll would go to the website (<code>decide.execute-to-site</code>).</p>
 <p><strong>skills.none</strong> <em>(contract)</em> Multi-site skill listings are omitted from the protocol: every listing names a concrete target domain, and no fee split exists for site-free calls.</p>
@@ -221,16 +221,14 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Note:</em> Under <code>decide.split-by-stake</code>, listing confers no automatic contributor cut without staked coins.</p>
 <p><strong>R4.19</strong> <em>(client†)</em> Cross-site contributor reputation counts uses only on domains whose escrow was claimed by an independent wallet; unclaimed domains confer zero cross-site reputation, and self-owned domains boost only entries on that same domain.</p>
 <p><strong>R4.32</strong> <em>(client†)</em> Any website MAY opt out of Unbrowse calls immediately without a wallet or domain proof by disallowing user-agent token <code>Unbrowse</code> in standard <code>robots.txt</code> (RFC 9309). Compliant clients re-check <code>robots.txt</code> at least every 1 epoch and stop calling disallowed paths, leaving any accrued escrow untouched.</p>
-<h3 id="44-bounded-free-failures">4.4 Bounded free failures</h3>
-<p><strong>R4.20</strong> <em>(contract)</em> Failed fetches pay nobody and cost the caller nothing while the caller stays within its rolling free-failure allowance: <code>f_j ≤ ρ · max(n_j, N)</code> over the past 30 epochs, where <code>n_j</code> counts claimed passed lines paying at least their listed fee, <code>f_j</code> counts failed lines including the current one (R4.21), <code>ρ</code> = 25% (constant), and <code>N</code> = 20 (proposed). A brand-new wallet with zero history therefore receives at most <code>ρ · N</code> (five) free failures before paying.</p>
-<p><strong>decide.fail-value-five</strong> <em>(contract)</em> Past that floor a failed line is free only while the value of the payer's free failed lines stays within 5% of the value of its counted paid lines, where a paid line counts only when its contributor is another party than the payer. The share equals the burn (5%): a payer that pays its own route through wallets the chain cannot link, on a site it owns, gets back the route's and the site's shares and loses only the burn, so a larger allowance would be worth more than it costs.</p>
-<p><strong>R4.21</strong> <em>(both)</em> To prevent callers from inflating <code>n_j</code> with unsubmitted self-vouchers, Settlement counts <code>n_j</code> strictly from lines settled in closed epochs (<code>failFree(agentId, epoch)</code>), while taking <code>f_j</code> as the maximum of voucher-declared and settled failures. Servers MAY submit within-cap failed lines at zero payout solely to record unreported failures on chain, and refuse vouchers whose failure counters contradict local receipts or exceed remaining deposit coverage (R3.11).</p>
-<p><strong>R4.22</strong> <em>(contract)</em> Once a caller exceeds <code>ρ · max(n_j, N)</code>, each additional failed line settles at full price under R4.1's split until new paid passes restore headroom.</p>
-<p><strong>R4.24</strong> <em>(contract)</em> Exceeding the free-failure allowance never bans a caller; over-cap callers continue fetching normally and simply pay for failures until their ratio drops back below <code>ρ</code>.</p>
-<p><strong>R4.25</strong> <em>(contract)</em> Paying for additional passed lines monotonically increases or preserves free-failure allowance, and total fees avoided through failure marks over any window are strictly bounded by <code>ρ · max(n_j, N) · p</code>.</p>
-<p><strong>R4.26</strong> <em>(client†)</em> Clients and indexers estimate each payer's false-failure rate off chain from public receipt patterns via joint Dawid-Skene expectation-maximisation across payers and route versions.</p>
-<p><strong>R4.27</strong> <em>(client†)</em> Serving peers MAY optionally decline requests from payers whose estimated false-failure rate exceeds <code>τ</code> = 10% (client) or who misreported a canary within <code>rating.canary_penalty</code> (not set, open).</p>
-<p><strong>R4.29</strong> <em>(contract)</em> The statistical false-failure gate (R4.27) is purely an optional client filter; on chain, Settlement enforces only the deterministic <code>ρ</code> cap.</p>
+<h3 id="44-failed-fetches-are-free">4.4 Failed fetches are free</h3>
+<p><strong>decide.failed-fetch-always-free</strong> <em>(contract)</em> A failed fetch never costs its payer anything, whatever share of its fetches fail. Settlement charges no failed line and pays nobody for one, and it keeps no count of a payer's failures. There is no free-failure cap: its rate (<code>refund.max_fail_rate</code>, removed; was 25%), floor (<code>refund.min_lines</code>, removed; was 20), window (<code>refund.window</code>, removed; was 30 epochs) and value limit (<code>refund.fail_value</code>, removed; was 5%) are removed, along with R4.20 to R4.25 and <code>decide.fail-value-five</code>. This replaces the cap adopted in §70.1 item 2 and changes R10.4 and R10.11. Proved: a failed line is charged nothing whatever the history (<code>UnbLaunch.free_failure_costs_nothing</code>), a payer is charged exactly its passed lines (<code>UnbLaunch.charge_is_passed_lines</code>), and a payer that always signs fail pays nothing (<code>UnbLaunch.always_fail_pays_nothing</code>).</p>
+<p><em>Why:</em> a payer that hits a broken route many times did nothing wrong, yet the cap charged it in full for failures past a quarter of its paid lines. The owner decided on 12 November 2026 that failed fetches stay free regardless of the failure rate.</p>
+<p><em>What it costs:</em> the payer's own client signs pass or fail, so a payer that signs every fetch failed gets every answer unpaid and keeps the body, and nothing on chain bounds it (<code>attack.fail-keep-body</code>). The owner accepted this cost over three alternatives: servers reading an on-chain failure record, a dispute raised by the server, and a higher cap.</p>
+<p><em>Kind and why a peer follows it:</em> the money part is in the contract, which never charges a failed line, so no client version can make a failed line cost its payer anything or pay anyone. Declining a payer (R4.27) is a client choice: a server earns nothing from a payer that always signs fail, so each server gains by refusing such a payer, and a server that keeps serving it only loses its own bandwidth. While some peers still run a client that counts failures against the old cap, they can only refuse a payer earlier; no peer can charge for a failure, because the contract has no path that does. The rule binds only a deployment built with it: a Settlement already deployed with the cap keeps charging over-cap failures, so peers get the rule by moving to the new deployment, as with every contract change (<code>deploy.new</code>).</p>
+<p><strong>R4.26</strong> <em>(client†)</em> A serving peer MAY estimate a payer's false-failure rate from the lines it served that payer and the receipts it holds itself. The chain records no failures for it to read.</p>
+<p><strong>R4.27</strong> <em>(client†)</em> Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds <code>τ</code> = 10% (client) or who misreported a canary within <code>rating.canary_penalty</code> (not set, open). Each server sets its own policy; declining is not a network rule.</p>
+<p><strong>R4.29</strong> <em>(contract)</em> Settlement enforces nothing about failures: it charges no failed line and keeps no failure count. The false-failure gate of R4.27 is only a client filter: whatever a server estimates, it can decline a payer but never charge it for a failed line (<code>UnbLaunch.fail_gate_never_charges</code>).</p>
 <h3 id="45-counting-lines">4.5 Counting lines</h3>
 <p><strong>R4.33</strong> <em>(contract)</em> A settled passed line <strong>counts</strong> for protocol state transitions only if it paid at least the entry's listed price for that caller (R2.14, R3.11) and at least $0.000001, preventing zero-price or discounted dust lines from gaming state. Sub-price lines still transfer their stated USDC and do nothing else: they record no verification check (<code>coin.check</code>), unlock no bounty (<code>coin.bounty-confirm</code>, <code>coin.bounty-by-use</code>), and maintain no counted stake (<code>rank.counted-stake</code>).</p>
 <p><em>Note:</em> R4.33's references to retired bounty stakes (R8.26), jurors (R6.34) and route pools (R6.27) are replaced by the route-coin rules above.</p>
@@ -307,12 +305,12 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="71-who-serves-recipes">7.1 Who serves recipes</h3>
 <p><strong>R7.1</strong> <em>(client†)</em> Any node holding an entry's canonical bytes MAY serve them: the contributor's own nodes discovered via ERC-8004 metadata (R1.15), contributor-designated hosts, or any peer seeder (R7.18). Routes are never centrally assigned, sharded or key-split across operators.</p>
 <p><strong>R7.3</strong> <em>(client†)</em> Seeders and designated hosts require zero bond and zero prior reputation to serve because hash verification makes tampering impossible (R7.19). Unresponsive providers are dropped locally by clients (R7.20).</p>
-<p><strong>R7.6</strong> The protocol serving share of a passed detail fee is 0% (R4.3), with zero payment on within-cap failed lines (R4.22) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.</p>
+<p><strong>R7.6</strong> The protocol serving share of a passed detail fee is 0% (R4.3), with zero payment on every failed line (<code>decide.failed-fetch-always-free</code>) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.</p>
 <p><strong>R7.18</strong> <em>(client†)</em> Any full node that has paid for and cached an entry's body MAY seed it by publishing a signed provider record (<code>contentId</code>, <code>agentId</code>, signature) in the distributed hash table, valid for 1 hour and refreshed every 20 minutes (publishing a signed withdrawal on clean shutdown). Lookups return at most 20 providers, rate-limited per peer, ignoring unregistered senders. Nodes seed cached entries naturally regardless of whether they hold the entry's coin (<code>decide.seeding-natural</code>); light-mode nodes do not seed.</p>
 <p><strong>R7.22</strong> <em>(client†)</em> Network peers are individual node processes rather than wallets. A single on-chain identity MAY register up to 16 distinct nodes in its metadata (R1.15), each with its own peer ID, routing position and connections, sharing the identity's payouts and coin holdings.</p>
 <p><strong>R7.34</strong> Full nodes that fetched and retain a working route SHOULD serve its signed listing and advertise a domain provider record by default while the listing remains live and cached on disk, keeping popular routes discoverable even when their original lister goes offline. Light nodes advertise nothing (R1.11).</p>
 <h3 id="72-releasing-and-verifying-bytes">7.2 Releasing and verifying bytes</h3>
-<p><strong>R7.5</strong> <em>(client†)</em> Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, an active spending key within cap, and free-failure headroom (R4.20).</p>
+<p><strong>R7.5</strong> <em>(client†)</em> Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, and an active spending key within cap. No free-failure headroom is checked: a failed line is always free (<code>decide.failed-fetch-always-free</code>).</p>
 <p><strong>R7.19</strong> <em>(client†)</em> Clients MUST hash every received body and verify that it matches the content identifier inside the contributor-signed listing (R2.4, R2.14). Any mismatch counts as a failed attempt against that provider, is never paid, and is discarded unexecuted.</p>
 <p><strong>R7.20</strong> <em>(client†)</em> Providers that time out or return hash mismatches are locally demoted on R7.12's doubling backoff schedule up to 32 epochs; an entry counts as dark (R7.11) only when every known provider fails to serve it. Fetching clients also scan verified bytes for unsourced credentials and refuse to run, cache, seed or pay for flagged recipes (<code>credential.never</code>).</p>
 <p><em>Note:</em> On-chain leak takedowns (R6.15, R6.36) retired alongside <code>fraud.none</code>.</p>
@@ -421,12 +419,12 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Note:</em> R10.1 previously included R10.6 (forbidding stake or token prices from entering route selection, superseded by <code>rank.collateral</code>) and R10.10 (superseded by <code>fraud.none</code>). Adopting that constitutional update awaits co-founder sign-off (<code>open.steefpls-review</code>).</p>
 <p><strong>R10.2</strong> <em>(contract)</em> Zero UNB is ever minted after genesis (0 UNB).</p>
 <p><strong>R10.3</strong> <em>(contract)</em> Protocol contracts hold zero owner roles, zero admin keys and zero pause or upgrade hooks; no party, Unbrowse included, can alter fee shares, escrow rules or user balances after deployment.</p>
-<p><strong>R10.4</strong> <em>(contract)</em> Failed calls within a caller's free-failure cap (R4.20) charge the caller nothing and pay nobody; over-cap failures settle under standard passed-line splits.</p>
+<p><strong>R10.4</strong> <em>(contract)</em> A failed call charges the caller nothing and pays nobody, whatever share of its calls fail; there is no free-failure cap (<code>decide.failed-fetch-always-free</code>, <code>UnbLaunch.free_failure_costs_nothing</code>).</p>
 <p><strong>R10.5</strong> <em>(contract)</em> Every passed detail fee reserves 30% in on-chain escrow for the domain owner whose backend API the route calls.</p>
 <p><strong>R10.7</strong> <em>(contract)</em> Team and treasury allocations unlock strictly by elapsed time cliffs (3 months and 6 months), never by call volume or market price.</p>
 <p><strong>R10.9</strong> <em>(contract)</em> The rewards reserve never matches earnings and pays zero bounties.</p>
 <h3 id="102-immutable-parameters-and-exit-based-governance">10.2 Immutable parameters and exit-based governance</h3>
-<p><strong>R10.11</strong> <em>(contract)</em> The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (<code>fees.contributor</code>, <code>fees.website</code>, <code>fees.server</code>, <code>fees.platform</code>, <code>fees.burn</code>), deposit withdrawal delay (<code>time.withdrawal_delay</code>), website escrow wait (<code>escrow.wait</code>), free-failure cap parameters (<code>refund.max_fail_rate</code>, <code>refund.min_lines</code>, <code>refund.window</code>), and the <code>burnBatch</code> caller margin (<code>fees.batch_margin</code>).</p>
+<p><strong>R10.11</strong> <em>(contract)</em> The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (<code>fees.contributor</code>, <code>fees.website</code>, <code>fees.server</code>, <code>fees.platform</code>, <code>fees.burn</code>), deposit withdrawal delay (<code>time.withdrawal_delay</code>), website escrow wait (<code>escrow.wait</code>), and the <code>burnBatch</code> caller margin (<code>fees.batch_margin</code>).</p>
 <p><em>Note:</em> Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether <code>route_coin.*</code> curve parameters are likewise compiled as immutable factory constants is noted in Annex B.</p>
 <p><strong>R10.12</strong> Parameters marked <em>launch</em> or <em>proposed</em> MAY be calibrated from empirical pilot data prior to mainnet contract deployment, and all <em>open</em> parameters MUST be resolved before opening.</p>
 <p><strong>R10.13</strong> Every remaining quantity, including individual route prices and staker exit delays, is chosen freely by market participants or local client settings.</p>
@@ -439,7 +437,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Informative:</em> Opening an unproved financial network to the public invites avoidable losses, while keeping a founder in control forever defeats decentralisation. Unbrowse sequences launch across four explicit stages gated by empirical pilot measurements, formal audit and legal review, tracking decentralisation transparently as community listings overtake initial seed routes.</p>
 <h3 id="111-four-launch-stages-and-pilot-measurements">11.1 Four launch stages and pilot measurements</h3>
 <p><strong>R11.1</strong> Network rollout proceeds sequentially across four phases: (a) genesis token mint (completed), (b) closed pilot, (c) public opening, and (d) operational handover. Each post-token phase begins only after the preceding phase has operated under real workloads.</p>
-<p><strong>R11.3</strong> The closed pilot exercises the complete protocol end to end: deposits, vouchers, batch claims, free-failure bounds, peer serving and dark-entry backoff, listing roots, route coins, limit-order bounties (<code>coin.bounty-confirm</code>), domain escrow, and collateral ranking with browser fallback. It MAY run on Arc mainnet using real USDC and UNB restricted to named pilot operators (<code>open.pilot-coins</code> tracks pilot configuration for route coins), following testnet integration runs.</p>
+<p><strong>R11.3</strong> The closed pilot exercises the complete protocol end to end: deposits, vouchers, batch claims, free failed lines, peer serving and dark-entry backoff, listing roots, route coins, limit-order bounties (<code>coin.bounty-confirm</code>), domain escrow, and collateral ranking with browser fallback. It MAY run on Arc mainnet using real USDC and UNB restricted to named pilot operators (<code>open.pilot-coins</code> tracks pilot configuration for route coins), following testnet integration runs.</p>
 <p><em>Note:</em> R11.3's references to entry bonds and legacy stake-bounties are superseded (<code>bond.none</code>, <code>coin.bounty-launch</code>).</p>
 <p><strong>R11.4</strong> The pilot is private and unannounced, involving named full-node operators and roughly 1,000 participating agents (predominantly in light mode) over a duration to be set (not set, open), with zero free UNB distributions.</p>
 <p><strong>R11.5</strong> Although UNB minted at genesis prior to the pilot (R9.1), public opening is gated strictly on satisfying all three conditions of R11.8 rather than a calendar date. Once deployed, Settlement enforces no minimum operator count or per-operator market-share cap.</p>
@@ -646,7 +644,7 @@ a { color: var(--accent); text-decoration: none; }
 <td>constant</td>
 <td>2026-11-10</td>
 <td>spec §47.2, §51.1 item 2; decide.one-part-to-stake; graph param.fees.server</td>
-<td>detail fee: the node that served a passed line (often the contributor); nobody is paid on a failed line within the free-failure cap</td>
+<td>detail fee: the node that served a passed line (often the contributor); nobody is paid on a failed line</td>
 </tr>
 <tr>
 <td><code>fees.smallest_unit</code></td>
@@ -678,39 +676,39 @@ a { color: var(--accent); text-decoration: none; }
 <td>client</td>
 <td>2026-10-27</td>
 <td>spec §47.1 item 3; graph param.refund.false_fail_gate</td>
-<td>τ: estimated false-fail rate above which servers and contributors may decline to serve a payer</td>
+<td>τ: estimated false-fail rate above which a server may decline to serve a payer, from what it saw itself; each server's own choice, not a network rule (client)</td>
 </tr>
 <tr>
 <td><code>refund.fail_value</code></td>
-<td>5%</td>
+<td>removed; was 5%</td>
 <td>constant</td>
-<td>2026-11-11</td>
-<td>spec decide.fail-value-five (Lewis, 11 Nov 2026: "2. decide"); was 0.10 in the contract; graph param.refund.fail_value</td>
-<td>past the free-failure floor, failed lines are free only while their value stays within this share of the value of the payer's counted paid lines (contract)</td>
+<td>2026-11-12</td>
+<td>spec decide.failed-fetch-always-free (Lewis, 12 Nov 2026: "on failures, i'd want failed fetches to stay free regardless of the failure rate"); retires decide.fail-value-five; graph param.refund.fail_value</td>
+<td>retired: the value limit on free failed lines; the contract has no free-failure cap and charges no failed line, whatever share of a payer's lines fail (contract)</td>
 </tr>
 <tr>
 <td><code>refund.max_fail_rate</code></td>
-<td>25%</td>
+<td>removed; was 25%</td>
 <td>constant</td>
-<td>2026-10-26</td>
-<td>spec §70.1 item 2; graph param.refund.max_fail_rate</td>
-<td>ρ: failed lines over the window above ρ·max(n, N) pay as passed lines; within it a failed line is free (contract)</td>
+<td>2026-11-12</td>
+<td>spec decide.failed-fetch-always-free (Lewis, 12 Nov 2026: "on failures, i'd want failed fetches to stay free regardless of the failure rate"); retires §70.1 item 2; graph param.refund.max_fail_rate</td>
+<td>retired: ρ, the share of paid lines past which failed lines paid in full; the contract has no free-failure cap and charges no failed line (contract)</td>
 </tr>
 <tr>
 <td><code>refund.min_lines</code></td>
-<td>20</td>
-<td>proposed</td>
-<td>2026-10-31</td>
-<td>spec §70.1 item 2; graph param.refund.min_lines</td>
-<td>n: the floor of the free-failure cap ρ·max(n, N); a fresh payer fails for free at most ρ·N times</td>
+<td>removed; was 20</td>
+<td>constant</td>
+<td>2026-11-12</td>
+<td>spec decide.failed-fetch-always-free (Lewis, 12 Nov 2026: "on failures, i'd want failed fetches to stay free regardless of the failure rate"); retires §70.1 item 2; graph param.refund.min_lines</td>
+<td>retired: N, the floor of the free-failure cap ρ·max(n, N); with no cap there is no floor</td>
 </tr>
 <tr>
 <td><code>refund.window</code></td>
-<td>30 epochs</td>
-<td>proposed</td>
-<td>2026-10-26</td>
-<td>spec §70.1 item 2; graph param.refund.window</td>
-<td>window over which a payer's paid and failed lines are counted for the free-failure cap</td>
+<td>removed; was 30 epochs</td>
+<td>constant</td>
+<td>2026-11-12</td>
+<td>spec decide.failed-fetch-always-free (Lewis, 12 Nov 2026: "on failures, i'd want failed fetches to stay free regardless of the failure rate"); retires §70.1 item 2; graph param.refund.window</td>
+<td>retired: the window over which paid and failed lines were counted for the free-failure cap; the contract keeps no count of failures</td>
 </tr>
 <tr>
 <td><code>escrow.unclaimed</code></td>
@@ -1489,11 +1487,6 @@ a { color: var(--accent); text-decoration: none; }
 <td>Keep route metadata and pricing visible to all peers rather than gating visibility behind coin ownership (Quint <code>expose</code> found gating adds no revenue)?</td>
 </tr>
 <tr>
-<td><code>open.fail-keep-body</code></td>
-<td>Lewis</td>
-<td>Does R4.20's free-failure cap sufficiently bound callers who mark a working fetch failed while caching its bytes?</td>
-</tr>
-<tr>
 <td><code>open.latest-call-rule</code></td>
 <td>Lewis</td>
 <td>Retain the <code>rank.counted-stake</code> rule disqualifying a caller's stake on a failed paid call, given that cached calls happen off chain?</td>
@@ -1584,14 +1577,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>fees.smallest_unit</code></td>
 <td><code>Unb.bounty_dust_line_never_counts</code></td>
-</tr>
-<tr>
-<td><code>refund.max_fail_rate</code></td>
-<td><code>UnbLaunch.fail_backstop_whatever_estimate</code>, <code>UnbLaunch.free_failures_bounded</code>, <code>UnbLaunch.over_cap_failure_pays_in_full</code></td>
-</tr>
-<tr>
-<td><code>refund.min_lines</code></td>
-<td><code>UnbLaunch.fresh_payer_free_failures</code></td>
 </tr>
 <tr>
 <td><code>ranking.prior_a</code></td>

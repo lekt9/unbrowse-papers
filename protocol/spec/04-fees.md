@@ -1,6 +1,6 @@
-## 4. Fee splits, website escrow and free-failure bounds
+## 4. Fee splits, website escrow and free failures
 
-*Informative:* Every passed route fetch divides cleanly into three flows: rewarding the staked verifiers behind the route, compensating the website whose backend answered the call, and burning UNB. Failed calls are free up to a strict mathematical ceiling so callers can try unfamiliar routes without risk while dishonest callers cannot drain recipes for free.
+*Informative:* Every passed route fetch divides cleanly into three flows: rewarding the staked verifiers behind the route, compensating the website whose backend answered the call, and burning UNB. Failed calls are always free, so callers can try unfamiliar routes without risk; the cost is that a payer that marks working fetches failed is not stopped on chain (§4.4).
 
 ### 4.1 Three-way split of a passed fetch fee
 
@@ -10,7 +10,7 @@
 
 **R4.2** *(contract)* The integer shares sum to `p` with zero remainder lost, `b(p) ≥ φ_b · p`, and `b(p)` is at least one unit whenever `p > 0`, costing the route less than one smallest unit in floor rounding.
 
-**R4.3** *(contract)* The serving share `h(p)` ({{fees.server}}) applies only to passed lines or over-cap failures (R4.22); within-cap failed lines pay zero to every party.
+**R4.3** *(contract)* The serving share `h(p)` ({{fees.server}}) applies only to passed lines; a failed line pays zero to every party.
 
 **R4.4** *(contract)* Fee shares are {{fees.contributor:status}} constants of the immutable contracts, changeable only by deploying a new contract suite that peers adopt voluntarily. Reserving a fee share for the target website is a permanent constitutional commitment (R10.5).
 
@@ -50,25 +50,21 @@
 
 **R4.32** *(client†)* Any website MAY opt out of Unbrowse calls immediately without a wallet or domain proof by disallowing user-agent token `Unbrowse` in standard `robots.txt` (RFC 9309). Compliant clients re-check `robots.txt` at least every {{routes.optout_recheck}} and stop calling disallowed paths, leaving any accrued escrow untouched.
 
-### 4.4 Bounded free failures
+### 4.4 Failed fetches are free
 
-**R4.20** *(contract)* Failed fetches pay nobody and cost the caller nothing while the caller stays within its rolling free-failure allowance: `f_j ≤ ρ · max(n_j, N)` over the past {{refund.window}}, where `n_j` counts claimed passed lines paying at least their listed fee, `f_j` counts failed lines including the current one (R4.21), `ρ` = {{refund.max_fail_rate}} ({{refund.max_fail_rate:status}}), and `N` = {{refund.min_lines:n}} ({{refund.min_lines:status}}). A brand-new wallet with zero history therefore receives at most `ρ · N` (five) free failures before paying.
+**decide.failed-fetch-always-free** *(contract)* A failed fetch never costs its payer anything, whatever share of its fetches fail. Settlement charges no failed line and pays nobody for one, and it keeps no count of a payer's failures. There is no free-failure cap: its rate (`refund.max_fail_rate`, {{refund.max_fail_rate}}), floor (`refund.min_lines`, {{refund.min_lines}}), window (`refund.window`, {{refund.window}}) and value limit (`refund.fail_value`, {{refund.fail_value}}) are removed, along with R4.20 to R4.25 and `decide.fail-value-five`. This replaces the cap adopted in §70.1 item 2 and changes R10.4 and R10.11. Proved: a failed line is charged nothing whatever the history (`UnbLaunch.free_failure_costs_nothing`), a payer is charged exactly its passed lines (`UnbLaunch.charge_is_passed_lines`), and a payer that always signs fail pays nothing (`UnbLaunch.always_fail_pays_nothing`).
 
-**decide.fail-value-five** *(contract)* Past that floor a failed line is free only while the value of the payer's free failed lines stays within {{refund.fail_value}} of the value of its counted paid lines, where a paid line counts only when its contributor is another party than the payer. The share equals the burn ({{fees.burn}}): a payer that pays its own route through wallets the chain cannot link, on a site it owns, gets back the route's and the site's shares and loses only the burn, so a larger allowance would be worth more than it costs.
+*Why:* a payer that hits a broken route many times did nothing wrong, yet the cap charged it in full for failures past a quarter of its paid lines. The owner decided on 12 November 2026 that failed fetches stay free regardless of the failure rate.
 
-**R4.21** *(both)* To prevent callers from inflating `n_j` with unsubmitted self-vouchers, Settlement counts `n_j` strictly from lines settled in closed epochs (`failFree(agentId, epoch)`), while taking `f_j` as the maximum of voucher-declared and settled failures. Servers MAY submit within-cap failed lines at zero payout solely to record unreported failures on chain, and refuse vouchers whose failure counters contradict local receipts or exceed remaining deposit coverage (R3.11).
+*What it costs:* the payer's own client signs pass or fail, so a payer that signs every fetch failed gets every answer unpaid and keeps the body, and nothing on chain bounds it (`attack.fail-keep-body`). The owner accepted this cost over three alternatives: servers reading an on-chain failure record, a dispute raised by the server, and a higher cap.
 
-**R4.22** *(contract)* Once a caller exceeds `ρ · max(n_j, N)`, each additional failed line settles at full price under R4.1's split until new paid passes restore headroom.
+*Kind and why a peer follows it:* the money part is in the contract, which never charges a failed line, so no client version can make a failed line cost its payer anything or pay anyone. Declining a payer (R4.27) is a client choice: a server earns nothing from a payer that always signs fail, so each server gains by refusing such a payer, and a server that keeps serving it only loses its own bandwidth. While some peers still run a client that counts failures against the old cap, they can only refuse a payer earlier; no peer can charge for a failure, because the contract has no path that does. The rule binds only a deployment built with it: a Settlement already deployed with the cap keeps charging over-cap failures, so peers get the rule by moving to the new deployment, as with every contract change (`deploy.new`).
 
-**R4.24** *(contract)* Exceeding the free-failure allowance never bans a caller; over-cap callers continue fetching normally and simply pay for failures until their ratio drops back below `ρ`.
+**R4.26** *(client†)* A serving peer MAY estimate a payer's false-failure rate from the lines it served that payer and the receipts it holds itself. The chain records no failures for it to read.
 
-**R4.25** *(contract)* Paying for additional passed lines monotonically increases or preserves free-failure allowance, and total fees avoided through failure marks over any window are strictly bounded by `ρ · max(n_j, N) · p`.
+**R4.27** *(client†)* Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds `τ` = {{refund.false_fail_gate}} ({{refund.false_fail_gate:status}}) or who misreported a canary within `rating.canary_penalty` ({{rating.canary_penalty}}, open). Each server sets its own policy; declining is not a network rule.
 
-**R4.26** *(client†)* Clients and indexers estimate each payer's false-failure rate off chain from public receipt patterns via joint Dawid-Skene expectation-maximisation across payers and route versions.
-
-**R4.27** *(client†)* Serving peers MAY optionally decline requests from payers whose estimated false-failure rate exceeds `τ` = {{refund.false_fail_gate}} ({{refund.false_fail_gate:status}}) or who misreported a canary within `rating.canary_penalty` ({{rating.canary_penalty}}, open).
-
-**R4.29** *(contract)* The statistical false-failure gate (R4.27) is purely an optional client filter; on chain, Settlement enforces only the deterministic `ρ` cap.
+**R4.29** *(contract)* Settlement enforces nothing about failures: it charges no failed line and keeps no failure count. The false-failure gate of R4.27 is only a client filter: whatever a server estimates, it can decline a payer but never charge it for a failed line (`UnbLaunch.fail_gate_never_charges`).
 
 ### 4.5 Counting lines
 

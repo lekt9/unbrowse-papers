@@ -94,7 +94,7 @@
 
 **R1.27** *(contract)* Deposit withdrawals unlock {{time.withdrawal_delay}} ({{time.withdrawal_delay:status}}) after request, once all valid vouchers signed prior to withdrawal have had time to settle against the balance. The same delay governs funds remaining after a spending key is revoked.
 
-**R1.28** *(contract)* Each epoch spans {{time.epoch}} measured in blocks. Epochs govern withdrawal delays, the {{refund.window}} free-failure window, epoch Merkle roots for staker USDC claims (`coin.claims`), and dark-entry backoff schedules (R7.12).
+**R1.28** *(contract)* Each epoch spans {{time.epoch}} measured in blocks. Epochs govern withdrawal delays, epoch Merkle roots for staker USDC claims (`coin.claims`), and dark-entry backoff schedules (R7.12).
 
 *Note:* Fixed bond unbonding (`param.stake.unbond`) is superseded; route-coin unstaking follows each staker's chosen exit delay (`rank.exit-delay`).
 

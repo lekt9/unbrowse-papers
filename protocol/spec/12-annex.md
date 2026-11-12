@@ -34,7 +34,6 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 | `open.curve-depth` | Lewis | Keep virtual curve depth at {{route_coin.virtual_unb}}, or use a shallower reserve so early discovery moves price faster? |
 | `open.exit-delay-scale` | Lewis | What exact curve maps a holder's chosen unstaking delay to its collateral weight in `Q` (`rank.exit-delay`; Quint models `d / (d + median)`)? |
 | `open.exposure-gate` | Lewis | Keep route metadata and pricing visible to all peers rather than gating visibility behind coin ownership (Quint `expose` found gating adds no revenue)? |
-| `open.fail-keep-body` | Lewis | Does R4.20's free-failure cap sufficiently bound callers who mark a working fetch failed while caching its bytes? |
 | `open.latest-call-rule` | Lewis | Retain the `rank.counted-stake` rule disqualifying a caller's stake on a failed paid call, given that cached calls happen off chain? |
 | `open.leftovers` | Lewis | Clean up residual references to bonds, skills and pools across adopted rules and contract interfaces. |
 | `open.licences` | Core | Verify per-file SPDX licence headers across all adapted Clank contract sources before mainnet deployment. |

@@ -32,7 +32,7 @@ Each half covers the other's blind spot: `Q` ensures an unverified coin pumped w
 
 ```mermaid
 flowchart TB
-  Q["Candidate entries for your intent<br/>(within your price cap)"] --> EXP{"5% newcomer exploration?<br/>(only when you have free failures left,<br/>public & read-only)"}
+  Q["Candidate entries for your intent<br/>(within your price cap)"] --> EXP{"5% newcomer exploration?<br/>(public & read-only;<br/>a failed try costs $0)"}
   EXP -- "Yes (5%)" --> NEW["Test an unverified entry (< 30 uses)<br/>at $0 failure risk"]
   EXP -- "No (95%)" --> RANK["Pick in proportion to rank<br/>S = √(Q · M)"]
   RANK --> CAP["Skip wallets that hit<br/>their daily fee capacity"]
@@ -40,7 +40,7 @@ flowchart TB
 
 1. **Budget filter first:** Candidates priced above your task budget or per-fetch ceiling (`$0.05` default) are skipped, and verified website fee floors are honoured.
 2. **Proportional selection:** Outside exploration, an entry with twice the rank is picked roughly twice as often. Historical pass rates are still shown for diagnostics without driving selection.
-3. **Risk-free 5% newcomer exploration:** Entries below 30 counted uses carry an *unverified* tag. On public, read-only requests where you have free-failure headroom remaining, 5% of picks test unverified entries so superior newcomers can earn initial stake at $0 risk to you if they fail.
+3. **Risk-free 5% newcomer exploration:** Entries below 30 counted uses carry an *unverified* tag. On public, read-only requests, 5% of picks test unverified entries so superior newcomers can earn initial stake at $0 risk to you if they fail.
 4. **Daily wallet capacity:** Each listing wallet can absorb paid fees up to a daily ceiling (`$2` base plus `20%` of cumulative clean fees earned, independent of stake), preventing brand-new wallets from capturing an entire site's paid volume overnight.
 
 If the chosen entry fails, your client steps automatically to the next candidate and opens its local browser only if every network entry fails.
@@ -54,6 +54,6 @@ Suppose a lister repeatedly pays its own entry from a second wallet to inflate r
 * Calls within the same identity never count as a counterparty check.
 * Every self-paid pass forfeits **30%** to the target website's escrow and **5%** to the permanent UNB burn, while paying pool swap fees and pushing up its own curve price.
 
-Wash volume is therefore strictly more expensive than simply buying and staking the coin openly on the curve (`8%` less rank at roughly `40%` net loss in bounded simulations). Locking real capital openly *can* buy rank, an explicit trade-off of Sybil-free linear collateral, bounded by the fact that broken routes pay $0 within callers' free-failure allowance.
+Wash volume is therefore strictly more expensive than simply buying and staking the coin openly on the curve (`8%` less rank at roughly `40%` net loss in bounded simulations). Locking real capital openly *can* buy rank, an explicit trade-off of Sybil-free linear collateral, bounded by the fact that broken routes pay $0 on every failed fetch.
 
 Next: [Payments and UNB](payments-and-unb.md).

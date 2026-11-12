@@ -12,15 +12,15 @@ from ..registry import question, Result
 @question("N1", "new", "Self-paid records satisfy every 'record' boundary",
           "Draft 51's boundaries (refund right, key-share seat) need a payer record of 20 paid lines on 3 sites over 2 "
           "epochs. What does a record cost if the lines are paid to yourself?",
-          ["refund.min_lines", "refund.min_sites", "fees.fee_usd", "identity.domain_usd_year", "gas.write_usd"],
+          ["refund51.min_lines", "refund51.min_sites", "fees.fee_usd", "identity.domain_usd_year", "gas.write_usd"],
           "cost of one record, self-paid, excluding the shared domains", ">= $0.20 (what the paper assumes)",
           assumptions=["Self-payment on an own route, own site and own holders loses 0 (A16, Lean wash_own_everything).",
                        "A23 and A25 count lines on any 3 sites; only travelling reputation requires domains another wallet claimed."],
-          margin=lambda P: id_cost(P, "refund", True, sponsored=False, deposit=0) - P["refund.min_lines"] * P["fees.fee_usd"],
+          margin=lambda P: id_cost(P, "refund", True, sponsored=False, deposit=0) - P["refund51.min_lines"] * P["fees.fee_usd"],
           knobs=[("fees.fee_usd", 0.0001, 0.1)], source="calculator sweep, 26 Oct")
 def self_paid_records(P: Params) -> Result:
     c = id_cost(P, "refund", True, sponsored=False, deposit=0)
-    paid = P["refund.min_lines"] * P["fees.fee_usd"]
+    paid = P["refund51.min_lines"] * P["fees.fee_usd"]
     return Result(answer=(f"{usd(c)} per record (one write) plus {usd(3 * P['identity.domain_usd_year'])}/year for 3 domains shared "
                           f"by every identity, against {usd(paid)} if the 20 lines are paid to others. Fix: count only lines on "
                           f"domains whose escrow another wallet claimed, as travelling reputation already does (§10), or require "
@@ -31,14 +31,14 @@ def self_paid_records(P: Params) -> Result:
 @question("N2", "new", "Splits without a holder share make failed lines free and leave keys unheld",
           "60/30/5/5 and 60/35/5 (Annex D) drop the holders' share (§38's 10%; 5% under 55/30/5/5/5, adopted in spec "
           "§47.2). What happens to rules that lean on it?",
-          ["fees.split", "fees.fee_usd", "refund.max_fail_rate"], "holder share under the chosen split", "> 0",
+          ["fees.split", "fees.fee_usd", "refund51.max_fail_rate"], "holder share under the chosen split", "> 0",
           margin=lambda P: SPLITS[P["fees.split"]][2] - 1e-9, source="calculator, Annex D vs A23/§6")
 def splits_without_holders(P: Params) -> Result:
     rows = []
     R = max(1, round(map_routes(P, map_peak(P))))
     for s in SPLITS:
         h = SPLITS[s][2]
-        pad = refund_padding(R, P["fees.fee_usd"], h, P["refund.max_fail_rate"], P["refund.min_lines"],
+        pad = refund_padding(R, P["fees.fee_usd"], h, P["refund51.max_fail_rate"], P["refund51.min_lines"],
                              P["gas.write_usd"], P["gas.lines_per_claim"])
         rows.append((s, pct(h), usd(h * P["fees.fee_usd"]), usd(pad["cost"]), "yes" if h > 0 else "no holders (E6)"))
     return Result(answer=("Under 60/30/5/5 or 60/35/5 a failed line pays nothing (the constitution's 'every failed line pays the holders' "
@@ -46,7 +46,7 @@ def splits_without_holders(P: Params) -> Result:
                           "gas, and no route attracts a key-share holder (E6). Choosing a fork means redesigning holding and "
                           "the refund right's floor."
                           + (f" Under the chosen split {P['fees.split']} holders take {pct(SPLITS[P['fees.split']][2], 2)} of "
-                             f"each line, so a failed line pays them and copying by padding costs {usd(refund_padding(R, P['fees.fee_usd'], SPLITS[P['fees.split']][2], P['refund.max_fail_rate'], P['refund.min_lines'], P['gas.write_usd'], P['gas.lines_per_claim'])['cost'])} (H1)."
+                             f"each line, so a failed line pays them and copying by padding costs {usd(refund_padding(R, P['fees.fee_usd'], SPLITS[P['fees.split']][2], P['refund51.max_fail_rate'], P['refund51.min_lines'], P['gas.write_usd'], P['gas.lines_per_claim'])['cost'])} (H1)."
                              if SPLITS[P["fees.split"]][2] > 0 else "")),
                   verdict="holds" if SPLITS[P["fees.split"]][2] > 0 else "breaks", metric=SPLITS[P["fees.split"]][2],
                   table=table(["split", "holder share", "a failed line pays", f"copy {num(R)} bodies by padding", "holders"], rows))

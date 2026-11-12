@@ -12,7 +12,7 @@
 
 **R10.3** *(contract)* Protocol contracts hold zero owner roles, zero admin keys and zero pause or upgrade hooks; no party, Unbrowse included, can alter fee shares, escrow rules or user balances after deployment.
 
-**R10.4** *(contract)* Failed calls within a caller's free-failure cap (R4.20) charge the caller nothing and pay nobody; over-cap failures settle under standard passed-line splits.
+**R10.4** *(contract)* A failed call charges the caller nothing and pays nobody, whatever share of its calls fail; there is no free-failure cap (`decide.failed-fetch-always-free`, `UnbLaunch.free_failure_costs_nothing`).
 
 **R10.5** *(contract)* Every passed detail fee reserves {{fees.website}} in on-chain escrow for the domain owner whose backend API the route calls.
 
@@ -22,7 +22,7 @@
 
 ### 10.2 Immutable parameters and exit-based governance
 
-**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), free-failure cap parameters (`refund.max_fail_rate`, `refund.min_lines`, `refund.window`), and the `burnBatch` caller margin (`fees.batch_margin`).
+**R10.11** *(contract)* The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (`fees.contributor`, `fees.website`, `fees.server`, `fees.platform`, `fees.burn`), deposit withdrawal delay (`time.withdrawal_delay`), website escrow wait (`escrow.wait`), and the `burnBatch` caller margin (`fees.batch_margin`).
 
 *Note:* Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether `route_coin.*` curve parameters are likewise compiled as immutable factory constants is noted in Annex B.
 

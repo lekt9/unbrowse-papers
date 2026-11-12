@@ -6,7 +6,7 @@
 
 **R11.1** Network rollout proceeds sequentially across four phases: (a) genesis token mint (completed), (b) closed pilot, (c) public opening, and (d) operational handover. Each post-token phase begins only after the preceding phase has operated under real workloads.
 
-**R11.3** The closed pilot exercises the complete protocol end to end: deposits, vouchers, batch claims, free-failure bounds, peer serving and dark-entry backoff, listing roots, route coins, limit-order bounties (`coin.bounty-confirm`), domain escrow, and collateral ranking with browser fallback. It MAY run on Arc mainnet using real USDC and UNB restricted to named pilot operators (`open.pilot-coins` tracks pilot configuration for route coins), following testnet integration runs.
+**R11.3** The closed pilot exercises the complete protocol end to end: deposits, vouchers, batch claims, free failed lines, peer serving and dark-entry backoff, listing roots, route coins, limit-order bounties (`coin.bounty-confirm`), domain escrow, and collateral ranking with browser fallback. It MAY run on Arc mainnet using real USDC and UNB restricted to named pilot operators (`open.pilot-coins` tracks pilot configuration for route coins), following testnet integration runs.
 
 *Note:* R11.3's references to entry bonds and legacy stake-bounties are superseded (`bond.none`, `coin.bounty-launch`).
 
