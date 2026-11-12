@@ -50,6 +50,8 @@ Anyone can list a route for free, so a buyer needs protection against broken or 
 
 The cost is plain. The payer signs pass or fail itself, so a payer that signs every fetch failed gets every answer unpaid and keeps the body, and nothing on chain bounds it. A server earns nothing from such a payer and may stop serving it on its own judgment; no network rule makes it.
 
+The coin limits who gains. A fetch signed failed pays no fee, so it buys the payer none of the route's coin (§8), and a wallet that has never paid for a passed call has not checked the route, so coin it buys on the curve earns nothing. A caller that wants to hold a route therefore pays for its fetch, and the lie pays only a caller that wants no stake.
+
 Free failures also do economic work: a broken route's failed lines pay $0, so stakers on a dead route lose all of their USDC cash flow at once.
 
 ## 6. What UNB does
@@ -177,7 +179,7 @@ Lean 4 theorems in `formal/` verifying conserved properties (`Unb.split_conserve
 
 ## Appendix D. Normative specification mapping
 
-- **§2–§5:** `arc.usdc`, `R1.29`, `R3.10`, `R3.12`, `R3.30`–`R3.33`, `execute.none`, `skills.none`, `assume.pay-once`, `assume.demand-is-adoption`, `R4.1`–`R4.8`, `R4.13`–`R4.19`, `decide.failed-fetch-always-free`, `R4.26`–`R4.29`, `attack.fail-keep-body`, `R4.32`, `R10.4`, `R10.5`, `decide.one-part-to-stake`, `deploy.new`, `decide.dnssec-only`, `decide.failed-fetch-always-free`.
+- **§2–§5:** `arc.usdc`, `R1.29`, `R3.10`, `R3.12`, `R3.30`–`R3.33`, `execute.none`, `skills.none`, `assume.pay-once`, `assume.demand-is-adoption`, `R4.1`–`R4.8`, `R4.13`–`R4.19`, `decide.failed-fetch-always-free`, `R4.26`–`R4.29`, `attack.fail-keep-body`, `coin.fetch-buys`, `coin.check`, `R4.32`, `R10.4`, `R10.5`, `decide.one-part-to-stake`, `deploy.new`, `decide.dnssec-only`, `decide.failed-fetch-always-free`.
 - **§6–§10:** `arc.unb`, `coin.per-entry`, `build.oz-erc20`, `build.clank`, `coin.launch`, `coin.curve`, `coin.snipe-tax`, `coin.no-expiry`, `decide.no-graduation`, `coin.split`, `coin.holders-share`, `coin.fetch-pays`, `coin.fetch-buys`, `coin.fetch-stakes`, `coin.stake`, `coin.check`, `coin.claims`, `rank.exit-delay`, `bond.none`, `fraud.none`, `assume.self-pay-never-counts`, `coin.bounty-launch`, `coin.bounty-limit`, `coin.bounty-confirm`, `coin.bounty-by-use`, `coin.bounty-no-slicing`, `decide.early-cheaper`, `decide.split-by-stake`, `decide.coins-keep-91`, `decide.miss-pledges`, `decide.bounty-cap-five`, `open.curve-depth`, `open.exit-delay-scale`.
 - **§11–§14:** `R8.12`, `R9.1`–`R9.30`, `R10.2`, `R10.9`, `R10.14`, `R11.8`, `R11.13`, `decide.capital-copy-accepted`, `attack.capital-copy`, `attack.insider-exit`, `quint.coins-rc`, `open.treasury-staker`, `open.team-line-bounties`, `open.coin-unb-capture`, `open.coins-evidence`, `open.counsel`, `open.coin-miss-bounty`, `open.coin-bounty-site`, `open.coin-wash-calls`, `open.use-to-own`, `open.pilot-coins`, `open.steefpls-review`.
 

@@ -118,7 +118,7 @@ The contracts have no owner, admin key or token vote; rules change only when use
 
 An attacker may create cheap identities, list or copy recipes, trade and stake coins, post bounties, mark its own calls failed, and wash-pay entries at chosen prices. Standard signatures, hashes and Arc settlement hold; nothing forfeits stake.
 
-Wash-paying your own entry never counts as a check and loses the {{fees.website}} site share plus {{fees.burn}} burn on every pass, underperforming an open curve buy. Splitting stake gains nothing under linear `Q`. Unstaked buys add zero last-out collateral and lift `M` only while paying curve fees and holding risk. The payer signs pass or fail itself, so a payer that signs every fetch failed gets every answer unpaid and keeps the body; nothing on chain bounds it, a cost the owner accepted to keep failures free.
+Wash-paying your own entry never counts as a check and loses the {{fees.website}} site share plus {{fees.burn}} burn on every pass, underperforming an open curve buy. Splitting stake gains nothing under linear `Q`. Unstaked buys add zero last-out collateral and lift `M` only while paying curve fees and holding risk. The payer signs pass or fail itself, so a payer that signs every fetch failed gets every answer unpaid and keeps the body; nothing on chain bounds it, a cost the owner accepted to keep failures free. That payer gets no coin from the fetch and, having checked nothing, earns nothing on coin it buys, so the lie pays only a caller that does not want to hold the route.
 
 In exchange for dropping identity weights, slashable bonds and fraud courts, the design accepts **three explicit costs**, besides the unbounded false failure above:
 
