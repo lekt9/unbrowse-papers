@@ -61,10 +61,10 @@ def fake_failures(P: Params) -> Result:
 
 @question("E4", "market", "Payers marking uses failed, under the earned refund right",
           "How many honest payers lose the right, and what can a cheater avoid?",
-          ["refund.max_fail_rate", "refund.min_lines", "fees.split"], "share of fees a payer with the right can avoid",
+          ["refund51.max_fail_rate", "refund51.min_lines", "fees.split"], "share of fees a payer with the right can avoid",
           "<= 25% (Lean bound, A23)", source=SRC + "; Lean refund_avoidance_bounded")
 def refund_fail_marking(P: Params) -> Result:
-    r = m51.fail_marking_draft51(T=P["refund.max_fail_rate"], min_lines=P["refund.min_lines"],
+    r = m51.fail_marking_draft51(T=P["refund51.max_fail_rate"], min_lines=P["refund51.min_lines"],
                    holder_share=SPLITS[P["fees.split"]][2])
     a, b, c = r["honest_lose_right_at_20_50_500"]
     return Result(answer=(f"Fresh wallets get nothing free. Honest payers losing the right: {pct(a, 1)} at 20 lines, {pct(b, 1)} at 50, "
@@ -78,7 +78,7 @@ def refund_fail_marking(P: Params) -> Result:
 
 @question("E5", "market", "Withholding holders under Draft 51 (moved off the ring)",
           "Does stepping withholders off the ring keep routes alive, and what does re-entry cost a seat attacker?",
-          ["refund.min_lines", "seats.evict_max_epochs"], "routes dead on day 30, 30% withholding, EVICT rule", "0%",
+          ["refund51.min_lines", "seats.evict_max_epochs"], "routes dead on day 30, 30% withholding, EVICT rule", "0%",
           source=SRC + " (EVICT rows = Draft 51 rule)")
 def withholding_holders(P: Params) -> Result:
     re_entry = 3 * id_cost(P, "refund", True, sponsored=False)

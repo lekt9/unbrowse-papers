@@ -326,7 +326,7 @@ def t8 (n : Nat) (r0 : Rng) : IO Rng := do
        || (ok && avoided * 4 > lines * p)
        || (ok && refundRight 20 2500 (lines + 1) failed != true) then bad := bad + 1
     if ok then withRight := withRight + 1
-  IO.println s!"T8 refund right (history: replaced by the free-failure cap, §70.1) {n} payer records: {bad} violations (right granted wrongly, a failed line paying other than nothing with the right or the whole fee without it, or avoidance above 25% of fees); {withRight} held the right"
+  IO.println s!"T8 refund right (history: replaced by the free-failure cap of §70.1, itself removed on 12 Nov 2026: a failed line is always free) {n} payer records: {bad} violations (right granted wrongly, a failed line paying other than nothing with the right or the whole fee without it, or avoidance above 25% of fees); {withRight} held the right"
   return r
 
 /-! ## T9. Treasury time vesting (Draft 51) -/

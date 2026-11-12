@@ -23,7 +23,7 @@ def _grind(P, honest=None):
           "Seats are the 5 ring positions nearest a route and positions are H(agentId). With capture counted without "
           "replacement, holders shared by nearby routes, and ERC-8004's sequential agentId, what does reading one chosen "
           "route cost an attacker, against relearning it?",
-          ["seats.honest_seats", "seats.threshold", "seats.holders", "ring.register_usd", "refund.min_lines", "fees.fee_usd",
+          ["seats.honest_seats", "seats.threshold", "seats.holders", "ring.register_usd", "refund51.min_lines", "fees.fee_usd",
            "identity.capital_apr", "identity.sponsored_writes", "identity.sponsor_budget_day", "pos.coc_pfc_margin"]
           + MAP_PARAMS,
           "cost to read one chosen route by grinding / cost to relearn it", ">= 1.5 (CoC/PfC margin)",
@@ -111,7 +111,7 @@ def _r2_margin(P):
           "As the map grows from month 0 toward the indexable web, each honest ring position holds key shares for k = 5R/N "
           "routes. What does an attacker pay to hold 3 of 5 seats on half the routes (register attacker positions, each "
           "with a seat record), and is that still 1.5x half the map's rebuild value, scripted and model-driven?",
-          ["seats.threshold", "ring.register_usd", "refund.min_lines", "fees.fee_usd", "identity.capital_apr",
+          ["seats.threshold", "ring.register_usd", "refund51.min_lines", "fees.fee_usd", "identity.capital_apr",
            "pos.coc_pfc_margin", "seats.fee_rule", "gas.write_usd"] + MAP_PARAMS + [k for k in GROWTH_PARAMS if k not in MAP_PARAMS],
           "min over months 0..60 of (cost of positions for 50% of routes / half the map's rebuild value)",
           ">= 1.5 (CoC/PfC margin)",

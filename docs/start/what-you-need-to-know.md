@@ -46,7 +46,7 @@ When a route you fetched passes your node's mechanical check, the settlement con
 
 Neither the peer serving the bytes nor the platform takes a cut.
 
-* **Failed calls are free (up to 25%):** If a fetched route fails your node's response check, you pay **$0** provided your failures stay within `25%` of your paid fetches (up to `5` free failures for a brand-new wallet).
+* **Failed calls are free:** If a fetched route fails your node's response check, you pay **$0**, however many of your fetches fail. A server earns nothing on a failed fetch and may choose to stop serving a payer that fails too often.
 * **No hidden tolls:** Searching is free, executing cached routes is free, and there are no skill fees or execute prices.
 
 ---

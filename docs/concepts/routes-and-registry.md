@@ -49,6 +49,6 @@ flowchart LR
 1. **Free DHT lookup:** Your node queries the hash table under the target domain, gathers signed listings from at least two distinct `ERC-8004` identities, verifies their root proofs, and ranks them locally by `√(Q · M)`.
 2. **Fetch & hash check:** It exchanges a signed off-chain USDC voucher for the top candidate's bytes and verifies the content hash.
 3. **Direct execution & code check:** It fires the HTTP request straight from your machine to the website and validates status, bound host, JSON schema and non-empty fields in code.
-4. **Settle on pass, or fall back for free:** If the call passes, your node signs the passed line into its running voucher (buying and staking the route's coin for you on settlement) and caches the recipe for **$0** local reuse from then on. If it fails, you pay **$0** within your 25% free-failure allowance and your node steps to the next candidate or walks the page in its own browser.
+4. **Settle on pass, or fall back for free:** If the call passes, your node signs the passed line into its running voucher (buying and staking the route's coin for you on settlement) and caches the recipe for **$0** local reuse from then on. If it fails, you pay **$0** and your node steps to the next candidate or walks the page in its own browser.
 
 Next: [Search and ranking](search-and-ranking.md).

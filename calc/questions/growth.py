@@ -19,7 +19,7 @@ from .map import GROWTH_PARAMS, POINTS
 
 FEE_PARAMS = ["seats.fee_rule", "seats.threshold", "seats.holders", "gas.write_usd", "pos.coc_pfc_margin",
               "mapvalue.rebuild_scripted_usd", "mapvalue.rebuild_model_usd", "seats.honest_seats", "seats.holder_growth",
-              "ring.register_usd", "refund.min_lines", "fees.fee_usd", "fees.split", "identity.capital_apr"]
+              "ring.register_usd", "refund51.min_lines", "fees.fee_usd", "fees.split", "identity.capital_apr"]
 LIMIT = 1200
 
 MODEL = ("Each month: published sites draw new agents through discovery (AI assistants, search and GitHub index the "

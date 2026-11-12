@@ -119,10 +119,10 @@ Before = params.toml at 4316407, the commit before map size became a function of
 | `pledge.unbond_epochs` | 30 | DOCUMENTED |  |  |  |  | Annex B, proposed |
 | `pledge.mode` | usd_anchored | DOCUMENTED |  |  |  |  | §9 (alternative unb_proportional = Lewis 26 Oct Q4) |
 | `pledge.deposit_usd` | 5 | DOCUMENTED |  |  |  |  | §12: $5 eligibility deposit for trial credits |
-| `refund.min_lines` | 20 | DOCUMENTED |  |  |  |  | Annex B refund right / A23 |
-| `refund.min_sites` | 3 | DOCUMENTED |  |  |  |  | Annex B / A23 |
-| `refund.min_epochs` | 2 | DOCUMENTED |  |  |  |  | Annex B / A23 |
-| `refund.max_fail_rate` | 0.25 | DOCUMENTED |  |  |  |  | Annex B / A23 |
+| `refund51.min_lines` | 20 | DOCUMENTED |  |  |  |  | history: Annex B refund right / A23 |
+| `refund51.min_sites` | 3 | DOCUMENTED |  |  |  |  | history: Annex B / A23 |
+| `refund51.min_epochs` | 2 | DOCUMENTED |  |  |  |  | history: Annex B / A23 |
+| `refund51.max_fail_rate` | 0.25 | DOCUMENTED |  |  |  |  | history: Annex B / A23 |
 | `refund.honest_fail_mean` | 0.103 | MEASURED | 0.08 to 0.17 | measure |  | 0 | unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 19 of 185 sampled routes with a fresh input failed (sample includes generic read_page tools retired 2026-09-28); 17% if the 15 with no fresh input count as failures; E4 used Beta(2,23) mean 0.08 |
 | `seats.threshold` | 3 | DOCUMENTED |  |  |  |  | Annex B key threshold 3 of 5 |
 | `seats.holders` | 5 | DOCUMENTED |  |  |  |  | Annex B |

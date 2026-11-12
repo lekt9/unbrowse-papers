@@ -44,6 +44,7 @@ Graph node ids and spec rule ids, as in `protocol/spec/` of 10 November 2026.
 - Rank $S = \sqrt{Q \cdot M}$ with counted stake, collateral at the lower of TWAP and sale value, last out, chosen exit delay, no identity weight and no clock (`rank.score`, `rank.counted-stake`, `rank.collateral`, `rank.twap-cap`, `rank.last-out`, `rank.exit-delay`, `decide.users-stake-no-weight`, `decide.rank-cap-no-clock`, `decide.rank-collateral`); the pick in proportion to rank with a 5% exploration share (`rank.pick`, R3.4).
 - Bounties as limit orders, released by the poster's confirmation or by use capped at 5% (`coin.bounty-launch`, `coin.bounty-confirm`, `coin.bounty-by-use`, `coin.bounty-limit`, `decide.bounty-cap-five`); the founder posts as an ordinary poster (R8.12).
 - A far larger copy of a working route out-earning backing is accepted as competition (`decide.capital-copy-accepted`).
+- A failed fetch is always free, with no cap and no failure count; a payer that signs every fetch failed is not bounded on chain, an accepted cost (`decide.failed-fetch-always-free`, 12 Nov 2026; `main.tex`, `main.pdf` and the tarball rebuilt with Tectonic that day).
 - Supply, allocation, locks, the team's launch buy and the 4% trade tax to Unbrowse (R9.1, R9.3, R9.4a, R9.12, R9.28a); contracts with no owner or admin, change only by redeployment (R10.3, R10.14).
 
 ## Stated as open or as limits in the paper

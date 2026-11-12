@@ -12,7 +12,7 @@ class IdCost(unittest.TestCase):
         carry = P["pledge.deposit_usd"] * P["identity.capital_apr"] * 30 / 365          # the deposit held 30 days
         self.assertAlmostEqual(id_cost(P), carry)                                        # sponsored write, no record
         self.assertAlmostEqual(id_cost(P, "refund", self_paid=True, sponsored=False), P["gas.write_usd"] + carry)
-        paid = P["refund.min_lines"] * P["fees.fee_usd"]                                 # 20 lines paid to others
+        paid = P["refund51.min_lines"] * P["fees.fee_usd"]                                 # 20 lines paid to others
         self.assertAlmostEqual(id_cost(P, "refund", self_paid=False, sponsored=False),
                                P["gas.write_usd"] + paid + carry)
         self.assertAlmostEqual(id_cost(P, "personhood"), P["identity.personhood_usd"] + carry)

@@ -117,7 +117,7 @@ Alice earns through the coins she staked when launching her route's curve (or di
 | Capturing routes, storing Keychain logins, calling websites | `ERC-8004` identities and peer endpoint metadata |
 | Querying the DHT, computing `√(Q · M)` rank, picking entries | Payer USDC deposits and spending-key budgets |
 | Gossiping signed listings and seeding recipe bytes | Hourly listing Merkle roots |
-| Signing off-chain running vouchers per fetch | Settled claims, 65 / 30 / 5 split, free-failure cap, burns |
+| Signing off-chain running vouchers per fetch | Settled claims, 65 / 30 / 5 split, free failed lines, burns |
 | Verifying content hashes and scanning for leaked credentials | Route coins, bonding curves, stakes and exit delays |
 | Falling back to competing entries or local browser walks | Price-capped limit-order bounties |
 

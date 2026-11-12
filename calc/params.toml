@@ -44,11 +44,18 @@ unbond_epochs  = { v = 30, cls = "DOCUMENTED", src = "Annex B, proposed" }
 mode           = { v = "usd_anchored", cls = "DOCUMENTED", src = "§9 (alternative unb_proportional = Lewis 26 Oct Q4)" }
 deposit_usd    = { v = 5.0, cls = "DOCUMENTED", src = "§12: $5 eligibility deposit for trial credits" }
 
+[refund51]
+# History only: the Draft 51 earned refund right (Annex B / A23), kept so the history questions (S5, E4, N1, N2 and the
+# identity "record" cost) reproduce their past results. These are not protocol parameters: the free-failure cap that
+# later reused the rate and floor (spec §70.1 item 2) was removed by decide.failed-fetch-always-free (Lewis, 12 Nov 2026:
+# "on failures, i'd want failed fetches to stay free regardless of the failure rate"), so the protocol charges no
+# failed line, counts no failures and has no cap.
+min_lines      = { v = 20, cls = "DOCUMENTED", src = "history: the Draft 51 earned refund right (Annex B / A23); not a protocol parameter since decide.failed-fetch-always-free" }
+min_sites      = { v = 3, cls = "DOCUMENTED", src = "history: the Draft 51 earned refund right (Annex B / A23)" }
+min_epochs     = { v = 2, cls = "DOCUMENTED", src = "history: the Draft 51 earned refund right (Annex B / A23)" }
+max_fail_rate  = { v = 0.25, cls = "DOCUMENTED", src = "history: the Draft 51 earned refund right (Annex B / A23); not a protocol parameter since decide.failed-fetch-always-free" }
+
 [refund]
-min_lines      = { v = 20, cls = "DOCUMENTED", src = "Annex B refund right / A23" }
-min_sites      = { v = 3, cls = "DOCUMENTED", src = "Annex B / A23" }
-min_epochs     = { v = 2, cls = "DOCUMENTED", src = "Annex B / A23" }
-max_fail_rate  = { v = 0.25, cls = "DOCUMENTED", src = "Annex B / A23" }
 honest_fail_mean = { v = 0.103, cls = "MEASURED", lo = 0.08, hi = 0.17, src = "unbrowse6/docs/eval/registry-sample-latest.json (2026-09-26): 19 of 185 sampled routes with a fresh input failed (sample includes generic read_page tools retired 2026-09-28); 17% if the 15 with no fresh input count as failures; E4 used Beta(2,23) mean 0.08", was = "UNMEASURED 0.08 (E4 Beta(2,23))" }
 
 [seats]

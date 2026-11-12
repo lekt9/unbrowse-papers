@@ -51,7 +51,7 @@ class Questions(unittest.TestCase):
         # Q9: more honest seat stake covers more of the stake the map needs
         self.assertGreater(m("Q9", pos__honest_stake_usd=500_000.0), m("Q9"))
         # S5: a lower failure cap leaves the copier paying a larger share of what the bodies cost
-        self.assertGreater(m("S5", refund__max_fail_rate=0.05), m("S5"))
+        self.assertGreater(m("S5", refund51__max_fail_rate=0.05), m("S5"))
 
     def test_each_module_owns_its_questions(self):
         mods = {"map": map, "ring": ring, "growth": growth, "chat": chat, "redteam": redteam, "market": market,

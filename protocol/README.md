@@ -58,7 +58,7 @@ Rules, numbers and what was derived from them form one graph, so a change shows 
 | rule `R2.3` | each `**R2.3**` in `spec/*.md` | the rules (a range like R7.11–R7.13 names each rule in it), `{{params}}` and Lean names its text cites; the `spec §N` it cites (decided) |
 | parameter `fees.burn` | each `params.toml` entry | the sections its `src` names (decided) |
 | decision `§47.2` | each numbered section of `notes/unb-spec.md`, its subsections included | nothing |
-| Lean `UnbLaunch.free_failures_bounded` | each theorem, def, structure and inductive in `formal/*.lean` | the declarations its body names; the parameters whose `lean` field lists it |
+| Lean `UnbLaunch.free_failure_costs_nothing` | each theorem, def, structure and inductive in `formal/*.lean` | the declarations its body names; the parameters whose `lean` field lists it |
 | calc parameter `calc:fees.fee_usd` | each `calc/params.toml` entry, with its `cls` | the protocol parameter whose `calc` field names it (mirrors); the `spec §N` its `src` cites |
 | calc question `calc:V1` | each `@question` in `calc/questions/` | its declared params; its function's code and the same-file helpers it reaches; the calc modules they use; the rules, sections and Lean names its source and ask cite |
 | calc module `calc/economy.py` | each calc module a question reaches | the modules it imports and the parameter keys it names |

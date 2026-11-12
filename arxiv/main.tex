@@ -139,7 +139,7 @@ Section~\ref{sec:model} defines the system model, assumptions and design goals; 
   \item \textbf{(A4) Voluntary client upgrades.} Old and modified clients remain online indefinitely, so money rules must hold on chain while client rules must be individually incentive-compatible.
 \end{itemize}
 
-\paragraph{Design goals.} (G1) Requests, responses and credentials remain strictly on the caller's machine. (G2) Working updates displace broken routes organically without repair committees or timers. (G3) Payouts occur strictly against passed paid fetches (or failures exceeding a bounded caller allowance). (G4) Selection reads only commitments costly to fake under cheap identities. (G5) Zero administrative keys can alter splits, mint tokens or seize funds. (G6) Websites accrue revenue automatically from routes calling their domains. (G7) Onboarding and listing require zero permission and zero upfront capital. Note that (G4) deliberately stops short of ``capital cannot buy rank'': removing Sybil-vulnerable identity weights means locked capital can purchase selection share, a cost quantified in Section~\ref{sec:security}.
+\paragraph{Design goals.} (G1) Requests, responses and credentials remain strictly on the caller's machine. (G2) Working updates displace broken routes organically without repair committees or timers. (G3) Payouts occur strictly against passed paid fetches; a failed fetch pays nobody. (G4) Selection reads only commitments costly to fake under cheap identities. (G5) Zero administrative keys can alter splits, mint tokens or seize funds. (G6) Websites accrue revenue automatically from routes calling their domains. (G7) Onboarding and listing require zero permission and zero upfront capital. Note that (G4) deliberately stops short of ``capital cannot buy rank'': removing Sybil-vulnerable identity weights means locked capital can purchase selection share, a cost quantified in Section~\ref{sec:security}.
 
 \section{Learning and listing routes}
 \label{sec:mining}
@@ -164,10 +164,10 @@ One agent incurs $c_b$ to discover each of the $m+1$ versions; the remaining $N-
 
 \begin{proposition}[Individual rationality of network lookup]
 \label{prop:participation}
-Let a candidate entry charge fetch fee $f_r$ and fail with probability $q_r$, triggering browser fallback at cost $c_b$ after verification overhead $\tau_r$. A cost-minimising caller within its free-failure cap prefers trying the network entry over immediate browsing if and only if $f_r < c_b - \tau_r/(1-q_r)$.
+Let a candidate entry charge fetch fee $f_r$ and fail with probability $q_r$, triggering browser fallback at cost $c_b$ after verification overhead $\tau_r$. A cost-minimising caller prefers trying the network entry over immediate browsing if and only if $f_r < c_b - \tau_r/(1-q_r)$.
 \end{proposition}
 \begin{proof}
-Within the free-failure allowance, failed tries pay zero (\S\ref{sec:paying}), giving expected cost $(1-q_r)f_r + q_r c_b + \tau_r$. Comparing against $c_b$ and dividing by $1-q_r > 0$ gives the threshold.
+Failed tries pay zero (\S\ref{sec:paying}), giving expected cost $(1-q_r)f_r + q_r c_b + \tau_r$. Comparing against $c_b$ and dividing by $1-q_r > 0$ gives the threshold.
 \end{proof}
 
 Total discovery work across the ecosystem therefore scales with the number of active sites and their rate of change rather than the population of agents, and competitive fees stay naturally bounded below the median \$0.126 model inference cost of cold browser discovery (Appendix~\ref{app:measure}).
@@ -192,7 +192,7 @@ No central server hosts the registry or proxies API calls; nodes store and serve
 
 \paragraph{Mechanical verification.} Rather than relying on gameable user ratings, the caller's own client validates each response mechanically before signing pass or fail: HTTP status must match declared success codes, final URL after redirects must stay on a host bound to the target site, JSON structure must validate strictly against the schema with at least one non-null result field, and signed-in or state-changing calls must match a structural path-and-type hash (with optional local LLM semantic filtering able only to downgrade passes to failures).
 
-\paragraph{Bounded free failures.} To let callers test unfamiliar entries risk-free while bounding dishonest non-payment, a failed line pays nobody and debits nothing from the caller provided the caller's failures over the past 30 epochs satisfy $f_j \le \rho \cdot \max(n_j, N)$, with $\rho = 0.25$ and $N = 20$, where $n_j$ counts settled passed lines (never unsubmitted self-counts) and $f_j$ counts failures. Exceeding the allowance never bans a caller; over-cap failures simply settle at full price until paid passes restore headroom, bounding total avoided fees over any window to $\rho \cdot \max(n_j, N)$ lines.
+\paragraph{Free failures.} To let callers test unfamiliar entries risk-free, a failed line pays nobody and debits nothing from the caller, however many of its lines fail; the contract keeps no failure count. The caller's own client signs pass or fail, so a caller that signs every working fetch failed receives every body unpaid, and no on-chain rule bounds it. The design accepts this cost to keep failures free; a server earns nothing from such a caller and may decline to serve it on its own judgment. The coin limits who gains: a failed line pays no fee and so buys the caller none of the entry's coin, and a wallet that has never paid for a passed call has not checked the entry, so coin it buys on the curve earns nothing and adds nothing to $Q$ (\S\ref{sec:coins}). A caller that wants to hold a route therefore pays for its fetch, and the lie pays only a caller that wants the body and no stake, saving it one fee per entry. An earlier rule charged failures beyond $\rho \cdot \max(n_j, N)$ with $\rho = 0.25$ and $N = 20$; it was removed on 12 November 2026.
 
 \paragraph{Three-way fee split.} Each settled passed line of price $p$ (in $10^{-6}$ USDC units) divides atomically in the immutable contract:
 \begin{equation}
@@ -234,13 +234,13 @@ Notice how a single parameter-free rule handles both ends of an entry's lifecycl
 \section{Collateral-and-market ranking}
 \label{sec:rank}
 
-Because cached calls happen off chain (A2) and within-cap failures pay nothing, clients rank competing entries from three tamper-evident signals: counterparty checks, staked commitments and curve prices.
+Because cached calls happen off chain (A2) and failures pay nothing, clients rank competing entries from three tamper-evident signals: counterparty checks, staked commitments and curve prices.
 
 \begin{definition}[Counted stake]
 A coin enters entry $e$'s counted stake if and only if it is staked, its wallet has checked $e$, and \emph{that wallet's own latest paid call on $e$ passed}. Recording a failed paid call immediately suspends that wallet's stake from the count until a subsequent paid call passes.
 \end{definition}
 
-Self-disqualification requires no third-party accuser: a caller marking its own broken fetch failed to save the fee under its free-failure cap automatically withdraws its own stake from ranking, and false failures by an adversary can disqualify only the adversary's own stake (retaining this clause alongside off-chain caching remains open for pilot evaluation).
+Self-disqualification requires no third-party accuser: a caller marking its own broken fetch failed, which costs it nothing, automatically withdraws its own stake from ranking, and false failures by an adversary can disqualify only the adversary's own stake (retaining this clause alongside off-chain caching remains open for pilot evaluation).
 
 \paragraph{Conservative collateral valuation.} Raw coin counts are meaningless across curves at different prices, so counted stake is valued in \unb{} under three defences: (1) each stake is priced at the \emph{lower} of its 24-hour time-weighted average price and its immediate curve liquidation value, defeating brief spikes; (2) spot liquidation is computed \emph{last-out}, as if all unstaked circulating coins sold back to the curve first, giving unstaked speculative buyers zero collateral credit; and (3) each stake scales from block one by an increasing weight $w(d)$ of the holder's chosen exit delay $d$ (modelled as $d/(d+\tilde{d})$ for median delay $\tilde{d}$; exact curve open). Summing these values yields counted collateral $Q_e$, while $M_e = N \cdot \bar{p}_e$ denotes fixed-supply market cap at the 24-hour time-weighted price $\bar{p}_e$.
 
@@ -330,7 +330,7 @@ Because peers upgrade voluntarily (A4), rules that transfer funds or prevent val
     \toprule
     Mechanism & Boundary & Why peers follow it in mixed-version networks \\
     \midrule
-    65/30/5 split, failure cap, claims, escrow & Contract & Enforces USDC transfers against verified signatures \\
+    65/30/5 split, free failed lines, claims, escrow & Contract & Enforces USDC transfers against verified signatures \\
     Coin clones, curves, snipe tax, staking, checks & Contract & Enforces fixed supply, reserve solvency and verified payouts \\
     Pay-then-buy fetch settlement & Contract & Splits route fees atomically without trusting callers \\
     Bounty limit prices and 5\% release cap & Contract & Protects posted \unb{} from front-running and wash farming \\
@@ -378,9 +378,10 @@ With zero admin keys or upgrade proxies, protocol rules evolve solely by deployi
 
 \paragraph{Deliberate trade-offs.} Eliminating Sybil-fragile identity weights, slashable bonds and subjective courts entails explicit trade-offs confirmed as expected property violations in our model (Table~\ref{tab:expected}):
 \begin{itemize}
-  \item \textbf{Locked capital can buy rank} (Finding F4). Controlling two wallets lets a lister check and stake its own entry without external users; staking $10\times$ an incumbent's collateral outranked it $\sim 6:1$ in simulation. Free failures bound the damage: when that rival route broke, callers paid \$0 within their cap, the whale earned \$0, and redeeming 3{,}000 staked units returned 2{,}986 after fees. Capital buys selection weight, never forced revenue on broken answers.
+  \item \textbf{Locked capital can buy rank} (Finding F4). Controlling two wallets lets a lister check and stake its own entry without external users; staking $10\times$ an incumbent's collateral outranked it $\sim 6:1$ in simulation. Free failures bound the damage: when that rival route broke, callers paid \$0, the whale earned \$0, and redeeming 3{,}000 staked units returned 2{,}986 after fees. Capital buys selection weight, never forced revenue on broken answers.
   \item \textbf{Heavily funded copies can out-earn backing an under-staked original} (Finding F18). Modifying a harmless byte opens a fresh curve at base price. Up to $10\times$ an original lister's 300-unit stake, buying and staking the original coin yielded higher returns, over 16 and over 48 model days (20{,}382 against 18{,}183 at $10\times$ over 48 days); at $30\times$ launching a copy earned 5\% more and left the first lister about a tenth of its income (Table~\ref{tab:f18}), while callers received working answers either way. Because a modified copy and a legitimate post-break fix are identical on chain (a new body hash with its own coin), penalising one would block permissionless replacement, so capitalised forks are accepted as open competition.
   \item \textbf{Dormant holders slow broken-route decay} (Finding F13). Without a forced re-check clock, stakers who neither fail a paid call nor sell retain their slice of $Q_e$ and $M_e$ after a break (keeping 99.7\% of rank in a whale-dominated scenario after two callers failed), relying on zero yield and rising replacements to shift traffic.
+  \item \textbf{False failures are unbounded on chain.} A caller signs its own pass or fail, and failed lines are always free, so a caller that marks working fetches failed keeps their bodies unpaid. Such a caller forgoes the entry's coin and any yield on it, so the gain falls to callers that want no stake; beyond that, only each server's choice to decline it limits the loss.
   \item \textbf{Early insider exit, wash-steered use release and uncapped bounties.} Insiders spotting a site change early can sell ahead of public callers (accelerating downward price discovery); wash calls can steer which entry receives automatic bounty release up to the 5\% burn-matched ceiling; and sponsors who omit a limit price remain exposed to pre-launch front-running (2{,}337 extracted on an uncapped 3{,}000 bounty).
 \end{itemize}
 
@@ -625,7 +626,7 @@ Normative parameters from \texttt{protocol/params.toml} (Table~\ref{tab:params})
     Detail fee split (route / site / burn) & 65\%, 30\%, 5\% & constant & Passed fetch settlement \\
     Server \& platform detail shares & 0\%, 0\% & constant & Passed fetch settlement \\
     Smallest price unit & $10^{-6}$ USDC & constant & Price floor \& counting lines \\
-    Free-failure cap ($\rho$, $N$, window) & 25\%, 20, 30 epochs & constant, proposed & Buyer failure protection \\
+    Free-failure cap ($\rho$, $N$, window) & none (was 25\%, 20, 30 epochs) & removed & Failed fetches always free \\
     Epoch \& escrow wait & 24 hours, 14 epochs & launch, constant & Timing \& domain escrow \\
     Burn batch caller margin & 10\% & proposed & Epoch burn gas incentive \\
     Route coin fixed supply & $10^9$ & proposed & Per-entry ERC-20 clone \\
