@@ -32,7 +32,9 @@
 
 ### 7.3 Dark entries and availability fallback
 
-**R7.11** *(client†)* A fetch attempt that receives no matching bytes from any provider records an `unanswered` failed receipt line. An entry tried during an epoch with zero successful deliveries is marked dark for that epoch, stepping off client rankings {{liveness.detection_lag}} later (exact multi-payer reporting thresholds, {{liveness.reports}}, are open and measured in the pilot under R11.10).
+**R7.11** *(client†)* A fetch attempt that receives no matching bytes from any provider writes a failed line, which costs nothing (`decide.failed-fetch-always-free`), and the node sets the entry aside in its own picks at once; it sends nothing on chain (`decide.failures-reported-off-chain`). An entry tried during an epoch with zero successful deliveries is dark for that epoch (R7.12). Who reports a dark entry to other nodes, and how many reports it takes ({{liveness.reports}}), stays open and is measured in the pilot (R11.10).
+
+*Note:* R7.11 previously recorded an `unanswered` line and took a dark entry off client rankings a set lag later, read from receipts on chain (`liveness.detection_lag`, Annex B).
 
 **R7.12** *(client†)* On its `k`-th dark epoch, an entry steps off client rankings for `min(2^(k−1), P)` epochs up to `P` = {{liveness.penalty_cap}}, returning automatically afterward while callers route to the next-ranked candidate (whether dark counters track per entry or per contributor, and when they reset, are open).
 

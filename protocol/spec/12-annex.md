@@ -52,11 +52,11 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 
 ### B.4 Live parameters whose referencing rules were superseded
 
-The following parameters remain in `params.toml` pending graph cleanup after their governing fraud-court rules retired (`fraud.none`): `rating.canary_share` ({{rating.canary_share}}), `rating.declared_fault` ({{rating.declared_fault}}), `rating.escalation_start` ({{rating.escalation_start}}), and `rating.rebuttal_window` ({{rating.rebuttal_window}}).
+The following parameters remain in `params.toml` pending graph cleanup after their governing fraud-court rules retired (`fraud.none`): `rating.canary_share` ({{rating.canary_share}}), `rating.declared_fault` ({{rating.declared_fault}}), `rating.escalation_start` ({{rating.escalation_start}}), and `rating.rebuttal_window` ({{rating.rebuttal_window}}). `liveness.detection_lag` ({{liveness.detection_lag}}) remains too: it timed the step off the ranking for clients reading dark entries from receipts on chain, and failed lines no longer reach the chain (R7.11, `decide.failures-reported-off-chain`).
 
 ### B.5 Implementation details not yet specified in the graph
 
-- Encoding of site-level `coin.bounty-by-use` matching inside `Line.bounty` (R3.14).
+- What `Line.bounty` carries now that no contract reads it, and whether a later deployment drops it (R3.14).
 - Declaration of state-changing read-back routes and delays following `skills.none` (R5.6).
 - Ongoing canary funding and scope after `fraud.none` (R1.10).
 - Exact challenger reward fraction in overturned HTTP domain bindings (R4.15).

@@ -40,11 +40,13 @@
 
 **R3.13** *(contract)* Payment vouchers are `EIP-712` typed messages signed by an authorised spending key or wallet key (R1.20): `Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }`, where `receiptRoot` commits to a Merkle tree of individual receipt lines and `lines`/`passedLines` expose the payer's aggregate pass rate publicly without writing per-call transactions on chain.
 
-**R3.14** *(contract)* Each voucher leaf is `Line { entry, kind, amount, passed, author, domainHash, server, unanswered, bounty }`, where `kind` is always `detail` (`execute.none`, `skills.none`), `server` identifies the serving peer, and `unanswered` flags timeouts (R7.11). One fetch produces one receipt line.
+**R3.14** *(contract)* Each voucher leaf is `Line { index, entryId, amount, passed, holders, bounty }`. Every line is a detail fee (`execute.none`, `skills.none`), so it carries no kind, and the contract reads the author and the site from the entry's credited listing (R2.18). `holders` names the nodes that served the use; the first is the line's server. No field marks an unanswered try: a failed line is free and its failure is reported off chain (`decide.failed-fetch-always-free`, `decide.failures-reported-off-chain`). `bounty` is carried in the leaf and read by no contract, since bounties release by confirmation and by use (`coin.bounty-confirm`, `coin.bounty-by-use`). One fetch produces one receipt line.
 
-*Note:* Under `coin.bounty-launch`, how the `bounty` struct field encodes site-level `coin.bounty-by-use` matching is an open implementation item (Annex B).
+*Note:* R3.14 previously carried `kind`, `author`, `domainHash`, `server` and `unanswered` in the leaf.
 
-**R3.15** *(contract)* Fetching bytes appends a pending line to the voucher tree, and the immediately following voucher signs whether the resulting HTTP call passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.
+**R3.15** *(contract)* Before a fetch, the payer's node reserves room for its line under the key's cap and the deposit; after the call it writes one line with the outcome, passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.
+
+*Note:* R3.15 previously appended a pending line at fetch time and signed the outcome in the next voucher. The pending line protected a server only while a failure could cost its payer; a failed line is now free whatever the payer signs (`decide.failed-fetch-always-free`).
 
 **R3.16** Reconciling immediate payee claims (which reveal `passed` on chain) with epoch commit-reveal reporting (R5.7) remains open (`open`).
 
