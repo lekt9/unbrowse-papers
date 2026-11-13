@@ -68,7 +68,7 @@
 
 **R3.25** *(contract)* Settlement keeps no on-chain counters of a payer's lines, failures, domains or first active epoch, and none of an entry's serves (`decide.match-plan-answers`): no rule reads them since failed fetches went free (`decide.failed-fetch-always-free`), and each would cost gas on every claim.
 
-**R3.28** *(contract)* Settlement accepts a voucher's lines through {{claims.window}} after the voucher's epoch and refuses them after (`decide.match-plan-answers`). The window stays below the withdrawal delay ({{time.withdrawal_delay}}, R1.27), so every claim lands before a withdrawal requested in the voucher's epoch can complete.
+**R3.28** *(contract)* Settlement accepts the lines of a voucher for epoch `e` through epoch `e + w`, where `w` is {{claims.window}}, and refuses them after (`decide.match-plan-answers`). The window stays below the withdrawal delay ({{time.withdrawal_delay}}, R1.27), so every claim lands before a withdrawal requested in the voucher's epoch can complete.
 
 ### 3.6 Open dollar pricing
 
@@ -80,6 +80,6 @@
 
 **R3.32** *(both)* Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via `setSitePolicy`, honoured by default clients.
 
-**R3.33** *(client†)* The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the {{fees.smallest_unit}} technical minimum rather than quoting fixed call prices. A node whose owner has set no price lists at {{fees.suggested_detail}}, a starting point the owner may change at any time (`decide.match-plan-answers`).
+**R3.33** *(client†)* The protocol sets no route price, so equivalent routes compete prices down freely. Public documentation states who sets prices and the {{fees.smallest_unit}} technical minimum rather than quoting fixed call prices. A node whose owner has set no price lists at {{fees.suggested_detail}}, a starting point the owner may change at any time (`decide.match-plan-answers`).
 
 **R3.34** *(client†)* Searching for listings and executing cached routes against websites are both free (`execute.none`).
