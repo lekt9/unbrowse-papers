@@ -14,7 +14,9 @@
 
 *Note:* Deterministic `argmin` selection in R3.3 was replaced by proportional `rank.pick`.
 
-**R3.4** *(client†)* To overcome cold-start bias so superior new routes can prove themselves, {{ranking.exploration_share}} of picks (`ε`) on every public, read-only intent are allocated to unverified entries (R3.36) weighted by contributor reputation. A failed exploration pick costs the caller nothing (`decide.failed-fetch-always-free`). Exploration picks NEVER fire on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows `rank.pick`.
+**R3.4** *(client†)* To overcome cold-start bias so superior new routes can prove themselves, {{ranking.exploration_share}} of picks (`ε`) on every public, read-only intent are allocated to unverified entries (R3.36), drawn uniformly among them, since selection reads no identity weight (`decide.users-stake-no-weight`). A failed exploration pick costs the caller nothing (`decide.failed-fetch-always-free`). Exploration picks NEVER fire on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows `rank.pick`.
+
+*Note:* R3.4 previously weighted the exploration draw by contributor reputation.
 
 **R3.6** *(client†)* Entries whose credited wallet has exhausted its daily fee capacity (R6.12) are skipped for paid picks until the next epoch.
 
@@ -74,7 +76,7 @@
 
 **R3.30** Each contributor sets the USDC price of its own entry freely, bounded below only by USDC's smallest unit ({{fees.smallest_unit}}).
 
-**R3.31** *(client†)* A listing's price schedule MAY vary transparently based on a caller's public on-chain age and failure rate; clients evaluate candidates using the price applicable to themselves.
+**R3.31** *(client†)* A listing MAY carry a price schedule in place of one price, varying transparently with a caller's public on-chain age; clients evaluate candidates using the price applicable to themselves. No schedule reads a failure rate, since the chain keeps no failure count (`decide.failed-fetch-always-free`).
 
 **R3.32** *(both)* Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via `setSitePolicy`, honoured by default clients.
 

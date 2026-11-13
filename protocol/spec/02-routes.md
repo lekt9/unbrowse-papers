@@ -41,7 +41,7 @@
 
 ### 2.4 Signed listings and zero-gas publication
 
-**R2.14** *(contract)* A listing is an off-chain record signed directly by the contributor's wallet key (never by a delegated spending key, R1.20), committing to `Listing { routeId, contentId, agentId, version, terms, sig }`, where `terms` binds the description, output shape and USDC price schedule. Keeping listing signatures on the root wallet key ensures a compromised spending key can at most spend up to its USDC cap and cannot publish rogue routes.
+**R2.14** *(contract)* A listing is an off-chain record signed directly by the contributor's wallet key (never by a delegated spending key, R1.20), committing to `Listing { routeId, contentId, agentId, version, terms, sig }`, where `terms` binds the description, output shape and USDC price (a price schedule is optional, R3.31). Keeping listing signatures on the root wallet key ensures a compromised spending key can at most spend up to its USDC cap and cannot publish rogue routes.
 
 *Note:* Fraud-evidence attachments (R6.15) and skill listings retired under `fraud.none` and `skills.none`.
 
