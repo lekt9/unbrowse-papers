@@ -891,11 +891,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>ranking.evidence_cap</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-27</td>
-<td>spec A8; graph param.ranking.evidence_cap</td>
-<td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
+<td>removed; never set</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires A8; graph param.ranking.evidence_cap</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 </tr>
 <tr>
 <td><code>ranking.exploration_share</code></td>
@@ -915,43 +915,43 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>ranking.link_recall_min</code></td>
-<td>50%</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec §47.1; graph param.ranking.link_recall_min</td>
-<td>if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks</td>
+<td>removed; was 50%</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1; graph param.ranking.link_recall_min</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks</td>
 </tr>
 <tr>
 <td><code>ranking.prior_a</code></td>
-<td>2</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec A8; graph param.ranking.prior_a</td>
-<td>beta prior a₀ for the weighted pass rate</td>
+<td>removed; was 2</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires A8; graph param.ranking.prior_a</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: beta prior a₀ for the weighted pass rate</td>
 </tr>
 <tr>
 <td><code>ranking.prior_b</code></td>
-<td>2</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec A8; graph param.ranking.prior_b</td>
-<td>beta prior b₀</td>
+<td>removed; was 2</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires A8; graph param.ranking.prior_b</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: beta prior b₀</td>
 </tr>
 <tr>
 <td><code>ranking.switch_confidence</code></td>
-<td>95%</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec §47.1 item 7; graph param.ranking.switch_confidence</td>
-<td>confidence of the one-sided sequential test</td>
+<td>removed; was 95%</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1 item 7; graph param.ranking.switch_confidence</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: confidence of the one-sided sequential test</td>
 </tr>
 <tr>
 <td><code>ranking.switch_margin</code></td>
-<td>0.02</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec §47.1 item 7; graph param.ranking.switch_margin</td>
-<td>δ: pass-rate margin a challenger must show over the default entry</td>
+<td>removed; was 0.02</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1 item 7; graph param.ranking.switch_margin</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: δ: pass-rate margin a challenger must show over the default entry</td>
 </tr>
 <tr>
 <td><code>ranking.unverified_uses</code></td>
@@ -963,11 +963,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.canary_penalty</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-27</td>
-<td>spec §47.1; graph param.rating.canary_penalty</td>
-<td>how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
+<td>removed; never set</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1; graph param.rating.canary_penalty</td>
+<td>retired with shared failure complaints and canaries (R1.33, R5.4, R4.27); a failure is reported off chain: how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
 </tr>
 <tr>
 <td><code>rating.canary_share</code></td>
@@ -979,11 +979,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.complaints_per_day</code></td>
-<td>1</td>
-<td>launch</td>
-<td>2026-10-27</td>
-<td>spec §47.1 item 8; graph param.rating.complaints_per_day</td>
-<td>complaints per verified person per route per day</td>
+<td>removed; was 1</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1 item 8; graph param.rating.complaints_per_day</td>
+<td>retired with shared failure complaints and canaries (R1.33, R5.4, R4.27); a failure is reported off chain: complaints per verified person per route per day</td>
 </tr>
 <tr>
 <td><code>rating.decay</code></td>
@@ -1011,11 +1011,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.local_demotion</code></td>
-<td>2 hours</td>
+<td>removed; was 2 hours</td>
 <td>client</td>
-<td>2026-10-20</td>
-<td>spec §29.1; graph param.rating.local_demotion</td>
-<td>a failure that does not count in shared reputation demotes the entry in the payer's own client this long</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §29.1; graph param.rating.local_demotion</td>
+<td>retired with shared failure complaints and canaries (R1.33, R5.4, R4.27); a failure is reported off chain: a failure that does not count in shared reputation demotes the entry in the payer's own client this long</td>
 </tr>
 <tr>
 <td><code>rating.payer_weight</code></td>
@@ -1179,19 +1179,19 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>capacity.base</code></td>
-<td>$2.00</td>
-<td>proposed</td>
-<td>2026-10-24</td>
-<td>spec §33.2; graph param.capacity.base</td>
-<td>fees a day any listing wallet may earn</td>
+<td>removed; was $2.00</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §33.2; graph param.capacity.base</td>
+<td>retired with the daily fee capacity (R6.12); under route coins the route share pays checked stakers, so the cap had nothing left to bound: fees a day any listing wallet may earn</td>
 </tr>
 <tr>
 <td><code>capacity.clean_share</code></td>
-<td>0.2</td>
-<td>proposed</td>
-<td>2026-10-24</td>
-<td>spec §33.2; graph param.capacity.clean_share</td>
-<td>γ: added capacity per dollar of clean fees</td>
+<td>removed; was 0.2</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §33.2; graph param.capacity.clean_share</td>
+<td>retired with the daily fee capacity (R6.12); under route coins the route share pays checked stakers, so the cap had nothing left to bound: γ: added capacity per dollar of clean fees</td>
 </tr>
 <tr>
 <td><code>claims.count_gas</code></td>
@@ -1400,16 +1400,6 @@ a { color: var(--accent); text-decoration: none; }
 </thead>
 <tbody>
 <tr>
-<td><code>ranking.evidence_cap</code></td>
-<td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
-<td>spec A8; graph param.ranking.evidence_cap</td>
-</tr>
-<tr>
-<td><code>rating.canary_penalty</code></td>
-<td>how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
-<td>spec §47.1; graph param.rating.canary_penalty</td>
-</tr>
-<tr>
 <td><code>rating.decay</code></td>
 <td>δ: decay of a report's weight per epoch; the pilot fits it</td>
 <td>spec A5, Annex B; graph param.rating.decay</td>
@@ -1610,7 +1600,7 @@ a { color: var(--accent); text-decoration: none; }
 <li><code>rank.identity_window</code> (720 hours, proposed): Legacy window parameter for per-identity spending records, unused once <code>rank.score</code> dropped identity weights.</li>
 </ul>
 <h3 id="b4-live-parameters-whose-referencing-rules-were-superseded">B.4 Live parameters whose referencing rules were superseded</h3>
-<p>The following parameters remain in <code>params.toml</code> pending graph cleanup after their governing fraud-court rules retired (<code>fraud.none</code>): <code>rating.canary_share</code> (5%), <code>rating.declared_fault</code> (not set), <code>rating.escalation_start</code> (not set), and <code>rating.rebuttal_window</code> (not set). Retired with their rules by <code>decide.match-plan-answers</code>, their values unchanged until the graph retires their nodes: <code>capacity.base</code> ($2.00) and <code>capacity.clean_share</code> (0.2) with the daily fee capacity (R6.12); <code>ranking.prior_a</code> (2), <code>ranking.prior_b</code> (2), <code>ranking.evidence_cap</code> (not set), <code>ranking.switch_confidence</code> (95%), <code>ranking.switch_margin</code> (0.02) and <code>ranking.link_recall_min</code> (50%) with the pass rate and default switch (R5.16 to R5.18); <code>rating.complaints_per_day</code> (1), <code>rating.local_demotion</code> (2 hours) and <code>rating.canary_penalty</code> (not set) with shared failure complaints and canaries (R1.33, R5.4, R4.27). <code>rating.payer_weight</code> and <code>rating.decay</code> stay, since R5.2 still names them. <code>liveness.detection_lag</code> (1 epoch) remains too: it timed the step off the ranking for clients reading dark entries from receipts on chain, and failed lines no longer reach the chain (R7.11, <code>decide.failures-reported-off-chain</code>).</p>
+<p>The following parameters remain in <code>params.toml</code> pending graph cleanup after their governing fraud-court rules retired (<code>fraud.none</code>): <code>rating.canary_share</code> (5%), <code>rating.declared_fault</code> (not set), <code>rating.escalation_start</code> (not set), and <code>rating.rebuttal_window</code> (not set). Retired with their rules by <code>decide.match-plan-answers</code>, their old values shown: <code>capacity.base</code> (removed; was $2.00) and <code>capacity.clean_share</code> (removed; was 0.2) with the daily fee capacity (R6.12); <code>ranking.prior_a</code> (removed; was 2), <code>ranking.prior_b</code> (removed; was 2), <code>ranking.evidence_cap</code> (removed; never set), <code>ranking.switch_confidence</code> (removed; was 95%), <code>ranking.switch_margin</code> (removed; was 0.02) and <code>ranking.link_recall_min</code> (removed; was 50%) with the pass rate and default switch (R5.16 to R5.18); <code>rating.complaints_per_day</code> (removed; was 1), <code>rating.local_demotion</code> (removed; was 2 hours) and <code>rating.canary_penalty</code> (removed; never set) with shared failure complaints and canaries (R1.33, R5.4, R4.27). <code>rating.payer_weight</code> and <code>rating.decay</code> stay, since R5.2 still names them. <code>liveness.detection_lag</code> (1 epoch) remains too: it timed the step off the ranking for clients reading dark entries from receipts on chain, and failed lines no longer reach the chain (R7.11, <code>decide.failures-reported-off-chain</code>).</p>
 <h3 id="b5-implementation-details-not-yet-specified-in-the-graph">B.5 Implementation details not yet specified in the graph</h3>
 <ul>
 <li>What <code>Line.bounty</code> carries now that no contract reads it, and whether a later deployment drops it (R3.14).</li>
@@ -1643,14 +1633,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>fees.smallest_unit</code></td>
 <td><code>Unb.bounty_dust_line_never_counts</code></td>
-</tr>
-<tr>
-<td><code>ranking.prior_a</code></td>
-<td><code>UnbLaunch.shrunkRate_mono</code></td>
-</tr>
-<tr>
-<td><code>ranking.switch_margin</code></td>
-<td><code>UnbLaunch.passes_never_lose_switch</code></td>
 </tr>
 <tr>
 <td><code>liveness.detection_lag</code></td>
