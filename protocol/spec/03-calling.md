@@ -82,6 +82,6 @@
 
 **R3.32** *(both)* Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via `setSitePolicy`, honoured by default clients.
 
-**R3.33** *(client†)* The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the {{fees.smallest_unit}} technical minimum rather than quoting fixed call prices (what fallback price a node uses if an owner specifies none, {{fees.suggested_detail}}, is open).
+**R3.33** *(client†)* The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the {{fees.smallest_unit}} technical minimum rather than quoting fixed call prices. A node whose owner has set no price lists at {{fees.suggested_detail}}, a starting point the owner may change at any time (`decide.match-plan-answers`).
 
 **R3.34** *(client†)* Searching for listings and executing cached routes against websites are both free (`execute.none`).

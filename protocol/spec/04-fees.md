@@ -38,7 +38,7 @@
 
 **decide.dnssec-only** *(contract)* A domain is bound to a payout wallet only by the DNSSEC proof of R4.14. There are no HTTP witnesses: no drawn committee of nodes fetches a file and votes, and there is no witness pledge, answer deposit, witness fee, re-check or seasoning. A domain without DNSSEC cannot be bound until its owner enables DNSSEC with its DNS provider; its share keeps accruing in escrow meanwhile, and nothing is lost by waiting. The witness path was the last place a committee of nodes decided something about money, and it carried weaknesses the contract could not close (a block proposer could grind the draw, and a pledge split across unlinked wallets bought extra seats). DNSSEC needs no third party: the contract verifies the DNS signature chain itself.
 
-**R4.16** Disposition of long-unclaimed domain escrow ({{escrow.unclaimed}}) is open (`open`).
+**R4.16** *(contract)* Unclaimed domain escrow {{escrow.unclaimed}}: nothing takes it, and a site claims it whenever it proves its domain (R4.14, `decide.match-plan-answers`).
 
 **R4.17** *(both)* Verified domain owners (via R4.14 or R4.15) MAY call `setSitePolicy` on `Domains` to set a minimum USDC fee floor for their routes, delist all routes on their domain, or declare up to {{routes.site_hosts_max:n}} exact lowercase ASCII API hosts/path prefixes (no wildcards) for R2.27(b). Default clients refresh site policies for active domains once per epoch and enforce floors, delistings and host bindings automatically.
 
