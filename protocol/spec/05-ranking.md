@@ -26,7 +26,7 @@
 
 ### 5.2 Proportional pick
 
-**rank.pick** *(client)* Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to `S` (`rank.score`).
+**rank.pick** *(client)* Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to `S` (`rank.score`). Among entries with no coin rank, a client tries first the one with the most counted paid lines (R4.33), and the newer listing first on a tie (`decide.unranked-by-paid-use`).
 *Why a peer follows it:* Proportional selection concentrates calls on the strongest verified entries while letting a rising replacement gain traffic smoothly as its rank climbs; older clients still picking by pass rate remain safe and affect only their own owner.
 
 *Note (`decide.match-plan-answers`):* There is no daily fee capacity. It capped what a wallet's entries could earn while the route share paid the lister; under route coins the share pays checked stakers (`coin.fetch-pays`), so the cap had nothing left to bound. R3.6, R5.22, R6.12 and R6.13 are removed, with the capacity part of `rank.pick`; their parameters are listed in Annex B.
