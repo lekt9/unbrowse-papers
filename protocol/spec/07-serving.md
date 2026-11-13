@@ -56,7 +56,7 @@
 
 **R7.26** *(client†)* Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an `agentId` whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for one epoch). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.
 
-**R7.27** *(client†)* Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an optional index node (R3.7) and then to local browser relearning (R7.17).
+**R7.27** *(client†)* Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an index node if one runs (R1.6, R3.7), and otherwise to local browser relearning (R7.17).
 
 **R7.28** *(client†)* Contributors delisting or repricing an entry SHOULD broadcast a signed advisory notice on gossipsub topic `/unbrowse/site/<registrable domain>/changes`; subscribed peers treat gossip strictly as a wakeup to re-verify on-chain state or check a signed withdrawal against the listing's wallet key, scoring peers via gossipsub rules.
 
