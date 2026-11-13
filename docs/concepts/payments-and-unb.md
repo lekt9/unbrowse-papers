@@ -96,7 +96,7 @@ Unbrowse's founder posts bounties from its own UNB under these exact rules, disc
 | Allocation | Share | Unlock schedule |
 | --- | --- | --- |
 | **Public launch pool** | **67%** (`670M UNB`, proposed) | Open market from genesis in UNB's public pool |
-| **Rewards reserve** | **10%** (`100M UNB`) | Utility contract; posts hourly listing roots only, never bounties or yield |
+| **Rewards reserve** | **10%** (`100M UNB`) | Utility contract; will only repay listing-root gas, never bounties or yield |
 | **Treasury** | **15%** (`50M` + `100M UNB`) | `5%` cliff-locked 3 months · `10%` cliff-locked 6 months |
 | **Team (incl. investors)** | **8%** (`80M UNB`) | Cliff-locked 3 months |
 | **Airdrop** | **0%** | None |
