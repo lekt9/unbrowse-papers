@@ -22,11 +22,11 @@
 
 ### 4.2 Epoch-batched buy-and-burn
 
-**R4.6** *(contract)* At claim time, each line's burn share `b(p)` accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke `burnBatch`, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at {{fees.burn_batch_max_share}} of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for gas plus a {{fees.batch_margin}} incentive margin, and the swap pays the pool's standard {{pool.fee}} fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.
+**R4.6** *(contract)* At claim time, each line's burn share `b(p)` accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke `burnBatch`, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at {{fees.burn_batch_max_share}} of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for a fixed {{fees.batch_gas:n}} gas at the base fee plus a {{fees.batch_margin}} incentive margin, so no caller can raise its repayment by spending more, and the swap pays the pool's standard {{pool.fee}} fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.
 
 **R4.7** The burn is a deterministic fee-funded buyback and MUST be disclosed plainly as one rather than as a price floor.
 
-**R4.8** Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims (whether `burnBatch` also enforces a minimum slippage parameter remains open).
+**R4.8** Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims. Settlement also refuses a swap whose own size would cost it more than {{fees.max_impact}} against the pool's steady price, which it reads from the pool itself (`decide.match-plan-answers`).
 
 ### 4.3 Permissionless website escrow and domain verification
 

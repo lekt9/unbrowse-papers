@@ -70,7 +70,7 @@
 
 **R3.25** *(contract)* Every settled claim increments on-chain counters for the payer's total lines, failed lines, distinct domains and first active epoch, alongside the entry's served and unanswered tallies (R7.11).
 
-**R3.28** *(client†)* Payees SHOULD submit claims within {{time.withdrawal_delay}} of voucher signing so lines settle ahead of any pending payer deposit withdrawal (R1.27).
+**R3.28** *(contract)* Settlement accepts a voucher's lines through {{claims.window}} after the voucher's epoch and refuses them after (`decide.match-plan-answers`). The window stays below the withdrawal delay ({{time.withdrawal_delay}}, R1.27), so every claim lands before a withdrawal requested in the voucher's epoch can complete.
 
 ### 3.6 Open dollar pricing
 
