@@ -23,7 +23,7 @@ Each entry corresponds to an `open.*` graph node and names its decision owner.
 | `open.coin-miss-bounty` | Lewis | Should a node offer or post a bounty automatically when its agent misses on an unmapped site? |
 | `open.coin-switch-test` | Lewis | What diagnostic or UI role do R5.16–R5.19 retain now that `rank.pick` drives traffic selection? |
 | `open.coin-unb-capture` | Lewis | Should an additional fraction of route fees accrue to UNB beyond the {{fees.burn}} burn? (Token parameter.) |
-| `open.coin-wash-calls` | Lewis | Should self-paid calls by an existing coin holder on its own entry be excluded from paying stakers? |
+| `open.coin-wash-calls` | Lewis | Should self-paid calls by an existing coin holder on its own entry be excluded from paying stakers? Answered by `decide.match-plan-answers` (item 7): a passed line buys the coin even when it does not count; the graph node is still open. |
 | `open.coins-evidence` | Lewis | Earlier whole-web Monte Carlo runs predating the 10 November 2026 rules showed slightly lower tail coverage under route coins; what simulation or pilot benchmark settles whole-web comparison? |
 | `open.concentration-fork` | Lewis | Retain linear `Q` (`rank.score`), or revisit a concave per-identity term? |
 | `open.core-expiry` | Core | Remove legacy coin-expiry functions (`GRADUATION_DEADLINE`, `expire`, `redeem`) from core contracts per `coin.no-expiry`. |
