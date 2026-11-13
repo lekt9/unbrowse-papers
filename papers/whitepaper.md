@@ -92,7 +92,7 @@ Because coins follow byte hashes, Unbrowse needs no fault courts, repair pools o
 
 Nodes find and serve routes over a Kademlia hash table with no server on the call path. Because agents usually know their target domain, providers advertise signed listings under the registrable domain key; seekers pull listings from at least {{dht.listing_sources:n}} distinct identities, verify them against on-chain roots, and rank locally. Leading {{dht.position_bits:n}} routing bits match a hash of each identity's paid registration and block hash, stopping free peer-ID eclipse attacks.
 
-Any node that paid for a recipe seeds it by default while cached, keeping routes live when their lister is offline. Because clients check every served byte against the signed listing's hash, seeders cannot alter content, need no bond, and take no serving fee, earning through any stake they hold. Entries whose providers all go dark drop off rankings on a doubling schedule up to {{liveness.penalty_cap}} without forfeiting stake.
+Nodes seed recipes they paid for while cached, once their owner opts in, keeping routes live when the lister is offline. Because clients check every served byte against the signed listing's hash, seeders cannot alter content, need no bond, and take no serving fee, earning through any stake they hold. Entries whose providers all go dark drop off rankings on a doubling schedule up to {{liveness.penalty_cap}} without forfeiting stake.
 
 ## 10. Bounties as limit orders
 

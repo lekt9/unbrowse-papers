@@ -18,7 +18,7 @@
 
 **R1.6** *(client†)* Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. The network needs none to work. An index node that runs builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.
 
-**R1.11** A node in light mode searches, pays for, executes and learns routes locally while serving nothing to peers. It uses the same wallet, identity and voucher mechanics as a full node.
+**R1.11** A node in light mode searches, pays for, executes and learns routes locally, and serves peers only its own listed entries (R1.4), never a route it fetched (`decide.match-plan-answers`). It uses the same wallet, identity and voucher mechanics as a full node.
 
 ### 1.2 Unbrowse's own wallets and roles
 
@@ -50,11 +50,11 @@
 
 *Note:* R1.14's historical reputation-reset rule on identity transfer (R6.21) is superseded because `rank.score` applies no per-identity weight.
 
-**arc.erc8004** *(contract)* Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one `agentId` (R1.14), against which route-coin verification checks and counted stakes are recorded.
+**arc.erc8004** *(contract)* Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one `agentId` (R1.14). Deposits, route-coin checks and stakes are keyed by the wallet's address, not by the `agentId` (`decide.match-plan-answers`): with one identity per wallet the two name the same party, and an address cannot be redirected by editing an identity record.
 
 **R1.15** *(client†)* A wallet publishes its nodes' libp2p peer IDs, network multiaddresses and protocol versions in its ERC-8004 on-chain metadata (`setMetadata` keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`), with service endpoints and `supportedTrust: ["reputation", "crypto-economic"]` in its registration document. Peers discover contributors' nodes directly from this on-chain registry without relying on hardcoded bootstrap servers (R7.24, R7.26).
 
-**R1.16** *(contract)* Payer USDC deposits live in the Settlement contract indexed by `agentId`, and payouts resolve to `getAgentWallet(agentId)`. The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.
+**R1.16** *(contract)* Payer USDC deposits live in the Settlement contract keyed by the payer's wallet address, and payouts go to addresses; no payout reads `getAgentWallet`, so whoever controls an identity record cannot redirect one (`decide.match-plan-answers`). The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.
 
 **R1.18** *(client†)* A wallet signs a cryptographic certificate binding each of its nodes' libp2p peer keys to its `agentId`. Nodes belonging to the same owner trust one another for encrypted vault or session sync solely on presentation of a valid sibling certificate; vault data is never published.
 
@@ -111,4 +111,4 @@
 
 **R1.31** *(client†)* The node pays route fetch fees in USDC silently without confirmation prompts whenever the price falls within the spending key's epoch budget (R1.22) and per-fetch ceiling ({{agent.max_fetch}} default, configurable in CLI, SDK or app). User prompts for high-stakes actions belong to the calling agent layer.
 
-**R1.36** *(client†)* Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and prompt only when a charge exceeds the owner's preset limit for that card and site (or on every charge if no limit is set).
+**R1.36** *(client†)* Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and the node asks on every card fill: a saved limit authorises nothing, since the node cannot bind an amount to what a page charges (`decide.match-plan-answers`).

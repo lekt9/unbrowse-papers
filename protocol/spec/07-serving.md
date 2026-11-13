@@ -14,7 +14,7 @@
 
 **R7.22** *(client†)* Network peers are individual node processes rather than wallets. A single on-chain identity MAY register up to {{dht.nodes_per_identity:n}} distinct nodes in its metadata (R1.15), each with its own peer ID, routing position and connections, sharing the identity's payouts and coin holdings.
 
-**R7.34** Full nodes that fetched and retain a working route SHOULD serve its signed listing and advertise a domain provider record by default while the listing remains live and cached on disk, keeping popular routes discoverable even when their original lister goes offline. Light nodes advertise nothing (R1.11).
+**R7.34** A full node that fetched and keeps a working route serves its signed listing and advertises a domain provider record only when its owner turns that on. By default it serves and announces only its own listings (R1.4), since a provider record tells the network which routes its owner's agents use (`decide.match-plan-answers`). Seeding stays natural for owners who opt in (`decide.seeding-natural`). Light nodes advertise nothing they fetched (R1.11).
 
 ### 7.2 Releasing and verifying bytes
 
@@ -56,7 +56,7 @@
 
 **R7.25** *(client†)* Each node's Kademlia coordinate is `SHA-256(peer ID)`, constrained so its leading {{dht.position_bits:n}} bits equal `H(agentId ‖ registrationBlockHash ‖ i)` for node index `i <` {{dht.nodes_per_identity:n}}. Nodes mine a compliant peer key once at setup; targeting a specific domain's neighbourhood to eclipse its listings therefore requires roughly `2^16` paid on-chain identity registrations.
 
-**R7.26** *(client†)* Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an `agentId` whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for one epoch). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.
+**R7.26** *(client†)* Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an `agentId` whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for at most one epoch, `decide.match-plan-answers`). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.
 
 **R7.27** *(client†)* Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an index node if one runs (R1.6, R3.7), and otherwise to local browser relearning (R7.17).
 

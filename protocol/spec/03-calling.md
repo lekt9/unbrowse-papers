@@ -68,7 +68,7 @@
 
 **R3.24** *(contract)* Settled claims are final and non-reversible.
 
-**R3.25** *(contract)* Every settled claim increments on-chain counters for the payer's total lines, failed lines, distinct domains and first active epoch, alongside the entry's served and unanswered tallies (R7.11).
+**R3.25** *(contract)* Settlement keeps no on-chain counters of a payer's lines, failures, domains or first active epoch, and none of an entry's serves (`decide.match-plan-answers`): no rule reads them since failed fetches went free (`decide.failed-fetch-always-free`), and each would cost gas on every claim.
 
 **R3.28** *(contract)* Settlement accepts a voucher's lines through {{claims.window}} after the voucher's epoch and refuses them after (`decide.match-plan-answers`). The window stays below the withdrawal delay ({{time.withdrawal_delay}}, R1.27), so every claim lands before a withdrawal requested in the voucher's epoch can complete.
 
