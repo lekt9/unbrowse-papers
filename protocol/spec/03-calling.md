@@ -18,8 +18,6 @@
 
 *Note:* R3.4 previously weighted the exploration draw by contributor reputation.
 
-**R3.6** *(client†)* Entries whose credited wallet has exhausted its daily fee capacity (R6.12) are skipped for paid picks until the next epoch.
-
 **R3.7** *(client†)* Clients treat both index nodes and domain DHT providers (R7.21) as untrusted transport: every returned candidate MUST carry its contributor signature and Merkle root inclusion proof, and the client recomputes rankings locally. Querying multiple providers or inspecting root leaf lists exposes censorship omissions.
 
 **R3.36** *(client†)* Clients expose all live entries for a route rather than hiding alternatives. Entries with fewer than {{ranking.unverified_uses:n}} counted uses (R5.18) carry an *unverified* tag; dark entries in backoff (R7.12) appear as unavailable; and domain-delisted routes (R4.17) are excluded completely.
@@ -48,7 +46,7 @@
 
 *Note:* R3.15 previously appended a pending line at fetch time and signed the outcome in the next voucher. The pending line protected a server only while a failure could cost its payer; a failed line is now free whatever the payer signs (`decide.failed-fetch-always-free`).
 
-**R3.16** Reconciling immediate payee claims (which reveal `passed` on chain) with epoch commit-reveal reporting (R5.7) remains open (`open`).
+**R3.16** Payee claims reveal `passed` on chain at once; no report commitments wait to be reconciled with them, since report commitments (R5.7) are retired (`decide.match-plan-answers`).
 
 ### 3.4 Mechanical call verification
 

@@ -40,8 +40,6 @@
 
 **R7.13** *(client†)* Because network unreachability cannot be cryptographically distinguished from caller censorship, going dark never forfeits stake; it costs only lost picks, missed fees, and declining rank as callers fail or migrate (`rank.counted-stake`).
 
-**R7.16** *(client†)* Under diagnostic default tracking (R5.16, R5.17), unanswered tries count as non-passes and eventually hand default status to working challengers.
-
 **R7.17** *(client†)* Availability relies on competing entries, peer seeding, and automatic browser relearning: whenever all network entries for an intent fail or go dark, the caller's node walks the site in its own browser, completes the task, and lists the newly learned entry (R2.15).
 
 **R7.9** *(client†)* Clients resolve domain listings via the hash table (R7.21), resolve body providers via contributor metadata and hash-table provider records (R7.18), query the lowest-latency peers first, step through ranked fallbacks on failure (R3.19), and fall back to browser relearning when none answers (R7.17).

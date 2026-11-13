@@ -1,4 +1,4 @@
-## 5. Ranking, selection and diagnostic reports
+## 5. Ranking, selection and reports
 
 *Informative:* Because local caching hides repeat calls and cheap wallets make Sybil identities trivial, Unbrowse ranks competing entries using signals an attacker must commit real capital to move and that real users automatically withdraw when a route breaks: verified staked collateral (`Q`) and time-weighted market cap (`M`).
 
@@ -24,45 +24,29 @@
 
 *Informative:* Because any modified recipe hashes to a new entry with a fresh curve (`coin.per-entry`), a challenger deploying far more capital than an incumbent lister can launch a working copy and out-earn backing the original; this is accepted as open competition (`decide.capital-copy-accepted`), since a copy and a legitimate post-break replacement are indistinguishable on chain.
 
-### 5.2 Proportional pick and per-wallet capacity
+### 5.2 Proportional pick
 
-**rank.pick** *(client)* Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to `S` (`rank.score`), subject to daily wallet capacity (R5.22). Diagnostic pass rates (R5.16) remain visible to users and agents without driving selection.
+**rank.pick** *(client)* Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to `S` (`rank.score`).
 *Why a peer follows it:* Proportional selection concentrates calls on the strongest verified entries while letting a rising replacement gain traffic smoothly as its rank climbs; older clients still picking by pass rate remain safe and affect only their own owner.
 
-**R5.22** *(client†)* Entries belonging to a wallet that has reached its daily fee cap (R6.12) are skipped for paid picks until the next epoch.
+*Note (`decide.match-plan-answers`):* There is no daily fee capacity. It capped what a wallet's entries could earn while the route share paid the lister; under route coins the share pays checked stakers (`coin.fetch-pays`), so the cap had nothing left to bound. R3.6, R5.22, R6.12 and R6.13 are removed, with the capacity part of `rank.pick`; their parameters are listed in Annex B.
 
-**R6.12** *(client†)* Across all its listed entries, a wallet accepts paid detail fees up to `K_a = K_0 + γ · V_a` per epoch, with base allowance `K_0` = {{capacity.base}} and growth factor `γ` = {{capacity.clean_share}}, where `V_a` sums cumulative route shares `c(p)` claimed from unlinked callers on passed lines. Exceeding `K_a` pauses paid picks until the next epoch without delisting the wallet's entries.
+### 5.3 Counted uses and versioning
 
-*Note:* R6.12's historical references to claim vesting (R6.14), fraud forfeits (R6.16) and route pools (R6.25) are superseded.
+*Note (`decide.match-plan-answers`):* The diagnostic pass rate, the default entry and its switch test are retired, since the rank reads no pass rate (`decide.rank-collateral`). R5.16, R5.17 and R5.19 are removed, with R5.18's fallback to exploration picks when link recall is low; R5.18's count of uses for exploration stays.
 
-**R6.13** Daily capacity `K_a` depends strictly on clean earned fees, never on token price or staked UNB, so neither whale capital nor Sybil wallet splitting expands initial capacity. Link-audit criteria, on-chain enforcement, and whether `K_a` remains necessary alongside route coins are open (`open`).
+**R5.18** *(client†)* A use counts toward an entry's counted uses (R3.36) only from a caller more than {{ranking.link_hops:n}} hops away from the entry's lister in the payment graph.
 
-### 5.3 Diagnostic pass rate and legacy default switch
-
-*Informative:* Under `rank.pick`, the Bayesian pass rate and sequential switch test below no longer govern automatic traffic selection; their ongoing diagnostic or UI role is tracked under `open.coin-switch-test`.
-
-**R5.16** *(client†)* Each entry's diagnostic weighted pass rate is `θ̂_r = (a₀ + P_r) / (a₀ + b₀ + P_r + F_r)` under a `Beta(a₀, b₀)` prior (`a₀` = {{ranking.prior_a}}, `b₀` = {{ranking.prior_b}}) over decayed, payer-weighted passes `P_r` and failures `F_r` (whether total evidence is capped at {{ranking.evidence_cap}} is open).
-
-**R5.17** *(client†)* For diagnostic default labelling, an incumbent `i` retains default status until a challenger `c` satisfies a one-sided sequential test `P(θ_c − θ_i > δ) ≥` {{ranking.switch_confidence}} with margin `δ` = {{ranking.switch_margin}} (ties preserve the earlier-rooted entry).
-
-**R5.18** *(client†)* Switch evidence (`P_c`, `F_c`) counts only from callers more than {{ranking.link_hops:n}} hops away from the challenger's lister in the payment graph (falling back to exploration picks alone if pilot self-payer link recall measures below {{ranking.link_recall_min}}).
-
-**R5.19** *(client†)* No artificial hysteresis is added to `θ̂_r` or R5.17.
-
-**R5.20** *(client†)* Both `rank.score` and R5.16–R5.19 are versioned together so compliant nodes rank deterministically.
+**R5.20** *(client†)* `rank.score` is versioned so compliant nodes rank deterministically.
 
 ### 5.4 Shared reputation reports
 
-**R5.2** *(client†)* Entry reputation across revealed epoch reports `K_r` (each bound to a settled receipt line) is `ρ_r = Σ_k w(j_k) · δ^(t−t_k) · o_k / Σ_k w(j_k) · δ^(t−t_k)`, with `o_k ∈ {0, 1}`, caller weight `w(j) = g(age_j, spend_j, spread_j)` ({{rating.payer_weight}}, open), and per-epoch decay `δ` ({{rating.decay}}, open). Entries with empty `K_r` qualify as unverified for exploration (R3.4, R3.36).
+**R5.2** *(client†)* Entry reputation across epoch reports `K_r` (each bound to a settled receipt line) is `ρ_r = Σ_k w(j_k) · δ^(t−t_k) · o_k / Σ_k w(j_k) · δ^(t−t_k)`, with `o_k ∈ {0, 1}`, caller weight `w(j) = g(age_j, spend_j, spread_j)` ({{rating.payer_weight}}, open), and per-epoch decay `δ` ({{rating.decay}}, open). Entries with empty `K_r` qualify as unverified for exploration (R3.4, R3.36).
 
 **R5.3** *(client†)* Passed lines contribute to shared reputation from any caller weighted by `w(j)`.
 
-**R5.4** *(client†)* Failed lines enter shared reputation (`F_r`) only from callers holding optional proof of personhood (R1.33), capped at {{rating.complaints_per_day:n}} complaint per person per route per day; unverified failures demote the entry locally in that caller's own client for {{rating.local_demotion}}.
-
-*Note:* Voiding reports via fraud rulings (R5.12) retired with `fraud.none`.
+*Note:* Voiding reports via fraud rulings (R5.12) retired with `fraud.none`. Shared failure complaints (R5.4) and report commitments (R5.7) are retired too (`decide.match-plan-answers`): a failure is reported off chain (`decide.failures-reported-off-chain`).
 
 **R5.5** *(client†)* Contributor reputation carrying across domains counts only uses by established callers on domains claimed by independent website owners (R4.19).
 
 **R5.6** *(client†)* State-changing routes trigger a delayed read-back check in the caller's client without altering settled line payouts (how read-back routes are linked now that `skills.none` retired skills, and whether read-back gates `passed`, are open in Annex B).
-
-**R5.7** *(client†)* Shared reputation reports commit by hash during their active epoch and reveal after epoch close so servers cannot retaliate mid-epoch (storage of commitments and interaction with mid-epoch claims under R3.16 remain open).

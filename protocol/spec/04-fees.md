@@ -64,7 +64,7 @@
 
 **R4.26** *(client†)* A serving peer MAY estimate a payer's false-failure rate from the lines it served that payer and the receipts it holds itself. The chain records no failures for it to read.
 
-**R4.27** *(client†)* Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds `τ` = {{refund.false_fail_gate}} ({{refund.false_fail_gate:status}}) or who misreported a canary within `rating.canary_penalty` ({{rating.canary_penalty}}, open). Each server sets its own policy; declining is not a network rule.
+**R4.27** *(client†)* Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds `τ` = {{refund.false_fail_gate}} ({{refund.false_fail_gate:status}}). Each server sets its own policy; declining is not a network rule.
 
 **R4.29** *(contract)* Settlement enforces nothing about failures: it charges no failed line and keeps no failure count. The false-failure gate of R4.27 is only a client filter: whatever a server estimates, it can decline a payer but never charge it for a failed line (`UnbLaunch.fail_gate_never_charges`).
 

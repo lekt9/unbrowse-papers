@@ -60,7 +60,7 @@
 
 **R1.19** *(client†)* Web dashboard sign-in uses standard Sign-In with Ethereum (`EIP-4361`) signed by the wallet.
 
-**R1.33** *(client†)* Proof of personhood is entirely optional. Only one rule consults it: shared-reputation failure complaints count solely from verified human wallets, capped at {{rating.complaints_per_day:n}} complaint per route per day (R5.4).
+*Note (`decide.match-plan-answers`):* R1.33, which let proof of personhood count shared failure complaints, is removed with those complaints (R5.4); no rule consults personhood now.
 
 **R1.34** Which proof-of-personhood providers qualify (such as Gitcoin Passport or World ID) and how attestations bind to wallets remain open (`open`).
 
