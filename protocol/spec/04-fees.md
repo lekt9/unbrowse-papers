@@ -22,11 +22,11 @@
 
 ### 4.2 Epoch-batched buy-and-burn
 
-**R4.6** *(contract)* At claim time, each line's burn share `b(p)` accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke `burnBatch`, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at {{fees.burn_batch_max_share}} of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for gas plus a {{fees.batch_margin}} incentive margin, and the swap pays the pool's standard {{pool.fee}} fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.
+**R4.6** *(contract)* At claim time, each line's burn share `b(p)` accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke `burnBatch`, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at {{fees.burn_batch_max_share}} of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for a fixed {{fees.batch_gas:n}} gas at the base fee plus a {{fees.batch_margin}} incentive margin, so no caller can raise its repayment by spending more, and the swap pays the pool's standard {{pool.fee}} fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.
 
 **R4.7** The burn is a deterministic fee-funded buyback and MUST be disclosed plainly as one rather than as a price floor.
 
-**R4.8** Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims (whether `burnBatch` also enforces a minimum slippage parameter remains open).
+**R4.8** Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims. Settlement also refuses a swap whose own size would cost it more than {{fees.max_impact}} against the pool's steady price, which it reads from the pool itself (`decide.match-plan-answers`).
 
 ### 4.3 Permissionless website escrow and domain verification
 
@@ -38,7 +38,7 @@
 
 **decide.dnssec-only** *(contract)* A domain is bound to a payout wallet only by the DNSSEC proof of R4.14. There are no HTTP witnesses: no drawn committee of nodes fetches a file and votes, and there is no witness pledge, answer deposit, witness fee, re-check or seasoning. A domain without DNSSEC cannot be bound until its owner enables DNSSEC with its DNS provider; its share keeps accruing in escrow meanwhile, and nothing is lost by waiting. The witness path was the last place a committee of nodes decided something about money, and it carried weaknesses the contract could not close (a block proposer could grind the draw, and a pledge split across unlinked wallets bought extra seats). DNSSEC needs no third party: the contract verifies the DNS signature chain itself.
 
-**R4.16** Disposition of long-unclaimed domain escrow ({{escrow.unclaimed}}) is open (`open`).
+**R4.16** *(contract)* Unclaimed domain escrow {{escrow.unclaimed}}: nothing takes it, and a site claims it whenever it proves its domain (R4.14, `decide.match-plan-answers`).
 
 **R4.17** *(both)* Verified domain owners (via R4.14 or R4.15) MAY call `setSitePolicy` on `Domains` to set a minimum USDC fee floor for their routes, delist all routes on their domain, or declare up to {{routes.site_hosts_max:n}} exact lowercase ASCII API hosts/path prefixes (no wildcards) for R2.27(b). Default clients refresh site policies for active domains once per epoch and enforce floors, delistings and host bindings automatically.
 
@@ -64,12 +64,12 @@
 
 **R4.26** *(client†)* A serving peer MAY estimate a payer's false-failure rate from the lines it served that payer and the receipts it holds itself. The chain records no failures for it to read.
 
-**R4.27** *(client†)* Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds `τ` = {{refund.false_fail_gate}} ({{refund.false_fail_gate:status}}) or who misreported a canary within `rating.canary_penalty` ({{rating.canary_penalty}}, open). Each server sets its own policy; declining is not a network rule.
+**R4.27** *(client†)* Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds `τ` = {{refund.false_fail_gate}} ({{refund.false_fail_gate:status}}). Each server sets its own policy; declining is not a network rule.
 
 **R4.29** *(contract)* Settlement enforces nothing about failures: it charges no failed line and keeps no failure count. The false-failure gate of R4.27 is only a client filter: whatever a server estimates, it can decline a payer but never charge it for a failed line (`UnbLaunch.fail_gate_never_charges`).
 
 ### 4.5 Counting lines
 
-**R4.33** *(contract)* A settled passed line **counts** for protocol state transitions only if it paid at least the entry's listed price for that caller (R2.14, R3.11) and at least {{fees.smallest_unit}}, preventing zero-price or discounted dust lines from gaming state. Sub-price lines still transfer their stated USDC and do nothing else: they record no verification check (`coin.check`), unlock no bounty (`coin.bounty-confirm`, `coin.bounty-by-use`), and maintain no counted stake (`rank.counted-stake`).
+**R4.33** *(contract)* A settled passed line **counts** for protocol state transitions only if it paid at least the entry's listed price for that caller (R2.14, R3.11) and at least {{fees.smallest_unit}}, preventing zero-price or discounted dust lines from gaming state. Sub-price lines still transfer their stated USDC, and their route share still buys the coin for the caller (`coin.fetch-buys`), but they do nothing else: they record no verification check (`coin.check`), unlock no bounty (`coin.bounty-confirm`, `coin.bounty-by-use`), and maintain no counted stake (`rank.counted-stake`). A line paid by the entry contributor's own party (`decide.own-use-earns-no-bounty`) counts for nothing either, since a check needs another identity (`coin.check`).
 
 *Note:* R4.33's references to retired bounty stakes (R8.26), jurors (R6.34) and route pools (R6.27) are replaced by the route-coin rules above.

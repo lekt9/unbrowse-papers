@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | **Calling websites** | Your node calls the target website's API directly from your IP/session. | No middleman sees your queries, responses, or cookies. |
 | **Finding routes** | Kademlia DHT keyed by domain name; nodes query at least 2 distinct `ERC-8004` identities. | No central registry to shut down, censor, or charge rent. |
-| **Serving recipes** | Content-addressed seeding by recipe hash (`cid`); any node that paid for a recipe can seed it, and by default it seeds what it keeps. | Popular routes stay findable while their lister is offline. |
+| **Serving recipes** | Content-addressed seeding by recipe hash (`cid`); any node that paid for a recipe can seed it if its owner opts in. | Popular routes stay findable while their lister is offline. |
 | **Settling money** | Immutable contracts on Arc; no owner, no admin key, no pause button, no upgrade proxy. | Neither Unbrowse nor a governance vote can change the fee split or seize balances. |
 
 ---

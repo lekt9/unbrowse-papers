@@ -16,15 +16,15 @@
 
 **R1.5** *(contract)* A website is the relying party: the controller of the domain whose backend API a route calls. A website posts no bond, needs no integration for its routes to function, and accrues its escrow share automatically whether or not its operator has heard of Unbrowse (R4.13).
 
-**R1.6** *(client†)* Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. An index node builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.
+**R1.6** *(client†)* Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. The network needs none to work. An index node that runs builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.
 
-**R1.11** A node in light mode searches, pays for, executes and learns routes locally while serving nothing to peers. It uses the same wallet, identity and voucher mechanics as a full node.
+**R1.11** A node in light mode searches, pays for, executes and learns routes locally, and serves peers only its own listed entries (R1.4), never a route it fetched (`decide.match-plan-answers`). It uses the same wallet, identity and voucher mechanics as a full node.
 
 ### 1.2 Unbrowse's own wallets and roles
 
 **R1.8** The founder's wallet belongs to Unbrowse. Unbrowse holds the team allocation ({{allocation.team}} of supply) and treasury tranches ({{allocation.treasury_1}} and {{allocation.treasury_2}}), moving at most what has passed its time cliff (R9.12), together with any disclosed open-market launch purchases (R9.4a). Unbrowse posts bounties strictly as an ordinary sponsor from its own UNB on standard contract terms (R8.12), with no privileged contract path and no role in judging completions. On the peer network it lists, serves and pays under the exact same rules as every other wallet.
 
-**R1.9** The rewards reserve holds {{allocation.reserve}} of total supply in the utility contract. Its sole active outflow is posting one listing Merkle root every {{listing.reserve_root_interval}} (R2.20). It pays no bounties, never matches contributor or website earnings, and never stakes or funds another wallet's stake (R9.14). Its remaining long-term role, or eventual retirement, is open (R9.14).
+**R1.9** The rewards reserve holds {{allocation.reserve}} of total supply in the utility contract. Its sole outflow repays the gas of posting listing roots (R2.20), through a small ownerless contract, capped at its balance, that is built after the route-coin deployment (`decide.match-plan-answers`). It pays no bounties, never matches contributor or website earnings, and never stakes or funds another wallet's stake (R9.14). Its eventual retirement is open (R9.14).
 
 **R1.10** *(contract)* The platform maintains the open-source client, node and smart contracts. It receives its disclosed share of route detail fees ({{fees.platform}}, R4.1) and route-coin curve trade fees (`coin.curve`). It holds zero privileged settlement powers: no contract function is restricted to the platform, and claims settle normally even if every platform-operated node goes offline. At launch the platform operates disclosed canary checks and off-path release and telemetry services, none of which sit on the API call path or can move funds or alter routes (R11.13).
 
@@ -50,17 +50,17 @@
 
 *Note:* R1.14's historical reputation-reset rule on identity transfer (R6.21) is superseded because `rank.score` applies no per-identity weight.
 
-**arc.erc8004** *(contract)* Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one `agentId` (R1.14), against which route-coin verification checks and counted stakes are recorded.
+**arc.erc8004** *(contract)* Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one `agentId` (R1.14). Deposits, route-coin checks and stakes are keyed by the wallet's address, not by the `agentId` (`decide.match-plan-answers`): with one identity per wallet the two name the same party, and an address cannot be redirected by editing an identity record.
 
 **R1.15** *(client†)* A wallet publishes its nodes' libp2p peer IDs, network multiaddresses and protocol versions in its ERC-8004 on-chain metadata (`setMetadata` keys `unbrowse.peerId`, `unbrowse.addrs`, `unbrowse.version`), with service endpoints and `supportedTrust: ["reputation", "crypto-economic"]` in its registration document. Peers discover contributors' nodes directly from this on-chain registry without relying on hardcoded bootstrap servers (R7.24, R7.26).
 
-**R1.16** *(contract)* Payer USDC deposits live in the Settlement contract indexed by `agentId`, and payouts resolve to `getAgentWallet(agentId)`. The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.
+**R1.16** *(contract)* Payer USDC deposits live in the Settlement contract keyed by the payer's wallet address, and payouts go to addresses; no payout reads `getAgentWallet`, so whoever controls an identity record cannot redirect one (`decide.match-plan-answers`). The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.
 
 **R1.18** *(client†)* A wallet signs a cryptographic certificate binding each of its nodes' libp2p peer keys to its `agentId`. Nodes belonging to the same owner trust one another for encrypted vault or session sync solely on presentation of a valid sibling certificate; vault data is never published.
 
 **R1.19** *(client†)* Web dashboard sign-in uses standard Sign-In with Ethereum (`EIP-4361`) signed by the wallet.
 
-**R1.33** *(client†)* Proof of personhood is entirely optional. Only one rule consults it: shared-reputation failure complaints count solely from verified human wallets, capped at {{rating.complaints_per_day:n}} complaint per route per day (R5.4).
+*Note (`decide.match-plan-answers`):* R1.33, which let proof of personhood count shared failure complaints, is removed with those complaints (R5.4); no rule consults personhood now.
 
 **R1.34** Which proof-of-personhood providers qualify (such as Gitcoin Passport or World ID) and how attestations bind to wallets remain open (`open`).
 
@@ -111,4 +111,4 @@
 
 **R1.31** *(client†)* The node pays route fetch fees in USDC silently without confirmation prompts whenever the price falls within the spending key's epoch budget (R1.22) and per-fetch ceiling ({{agent.max_fetch}} default, configurable in CLI, SDK or app). User prompts for high-stakes actions belong to the calling agent layer.
 
-**R1.36** *(client†)* Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and prompt only when a charge exceeds the owner's preset limit for that card and site (or on every charge if no limit is set).
+**R1.36** *(client†)* Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and the node asks on every card fill: a saved limit authorises nothing, since the node cannot bind an amount to what a page charges (`decide.match-plan-answers`).

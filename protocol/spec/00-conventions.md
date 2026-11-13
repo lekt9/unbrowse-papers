@@ -35,4 +35,4 @@ Because peers upgrade software voluntarily, old and modified clients coexist alo
 
 **R0.6** Monetary amounts (route prices, deposits, voucher caps, claims and Arc gas) are denominated in USDC and counted in its smallest integer unit ({{fees.smallest_unit}}). Bounties, burns and route-coin bonding curves are denominated in UNB. No contract rule reads an external price oracle.
 
-**R0.7** Protocol time is measured in epochs of {{time.epoch}}, counted strictly in Arc block numbers rather than block timestamps.
+**R0.7** An epoch lasts {{time.epoch}} and is counted in Arc block numbers, never in block timestamps (R1.28). Durations that are not epochs, such as the snipe window (`coin.snipe-tax`), exit delays (`rank.exit-delay`), price windows (`rank.twap-cap`) and bounty deadlines, are measured in seconds of block time.

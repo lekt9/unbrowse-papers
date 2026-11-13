@@ -18,7 +18,7 @@
 
 **R10.7** *(contract)* Team and treasury allocations unlock strictly by elapsed time cliffs ({{vesting.lock_short}} and {{vesting.lock_long}}), never by call volume or market price.
 
-**R10.9** *(contract)* The rewards reserve never matches earnings and pays zero bounties.
+**R10.9** *(contract)* The rewards reserve never matches earnings and pays zero bounties; it only repays the gas of posting listing roots, from its own balance (R9.14, `decide.match-plan-answers`).
 
 ### 10.2 Immutable parameters and exit-based governance
 

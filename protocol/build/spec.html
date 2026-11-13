@@ -39,7 +39,7 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="04-parameters-currency-units-and-time">0.4 Parameters, currency units and time</h3>
 <p><strong>R0.3</strong> Every protocol number is referenced symbolically by parameter key (for example <code>route_coin.supply</code>) and resolved from <code>protocol/params.toml</code>. Annex A tabulates every parameter with its value, status, date and source. Parameter status is one of: <em>constant</em> (compiled into immutable contracts; changeable only via a new deployment), <em>launch</em> (set for launch and tunable during the pilot), <em>proposed</em> (candidate value to be finalised before deployment), <em>open</em> (unset pending founder decision), or <em>client</em> (off-chain client default). Token supply, allocation, fee-split and tax numbers change only on explicit written decision recorded in the design graph first.</p>
 <p><strong>R0.6</strong> Monetary amounts (route prices, deposits, voucher caps, claims and Arc gas) are denominated in USDC and counted in its smallest integer unit ($0.000001). Bounties, burns and route-coin bonding curves are denominated in UNB. No contract rule reads an external price oracle.</p>
-<p><strong>R0.7</strong> Protocol time is measured in epochs of 24 hours, counted strictly in Arc block numbers rather than block timestamps.</p>
+<p><strong>R0.7</strong> An epoch lasts 24 hours and is counted in Arc block numbers, never in block timestamps (R1.28). Durations that are not epochs, such as the snipe window (<code>coin.snipe-tax</code>), exit delays (<code>rank.exit-delay</code>), price windows (<code>rank.twap-cap</code>) and bounty deadlines, are measured in seconds of block time.</p>
 <h2 id="1-accounts-wallets-and-identity">1. Accounts, wallets and identity</h2>
 <p><em>Informative:</em> Unbrowse avoids separate node classes, central user accounts and upfront token barriers. Every participant runs the same open-source node software under a single wallet and on-chain identity, starting locally at zero cost and using capped spending keys so an agent can pay for routes automatically without risking its owner's wallet.</p>
 <h3 id="11-roles">1.1 Roles</h3>
@@ -49,11 +49,11 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Note:</em> Upfront and withheld entry bonds (formerly R6.8) were retired (<code>bond.none</code>).</p>
 <p><strong>R1.4</strong> <em>(client†)</em> A contributor serves its own entries or designates hosts to serve them (R7.1, R7.3); routes are never centrally assigned, and nobody buys a serving slot. The protocol serving fee share is 0% (R4.3): peers that serve routes they care about earn through their own staked coins on those routes (<code>decide.one-part-to-stake</code>).</p>
 <p><strong>R1.5</strong> <em>(contract)</em> A website is the relying party: the controller of the domain whose backend API a route calls. A website posts no bond, needs no integration for its routes to function, and accrues its escrow share automatically whether or not its operator has heard of Unbrowse (R4.13).</p>
-<p><strong>R1.6</strong> <em>(client†)</em> Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. An index node builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.</p>
-<p><strong>R1.11</strong> A node in light mode searches, pays for, executes and learns routes locally while serving nothing to peers. It uses the same wallet, identity and voucher mechanics as a full node.</p>
+<p><strong>R1.6</strong> <em>(client†)</em> Index nodes are optional discovery helpers for broad natural-language queries that name no domain; the protocol sets no fee for running one. The network needs none to work. An index node that runs builds its search index strictly from signed listings verified against on-chain Merkle roots, computes embeddings with the pinned open model, and SHOULD NOT retain query intents after responding. Clients MUST treat index nodes as untrusted (R3.7). Ordinary domain-scoped lookups use the peer-to-peer hash table directly (R7.21) without requiring an index node.</p>
+<p><strong>R1.11</strong> A node in light mode searches, pays for, executes and learns routes locally, and serves peers only its own listed entries (R1.4), never a route it fetched (<code>decide.match-plan-answers</code>). It uses the same wallet, identity and voucher mechanics as a full node.</p>
 <h3 id="12-unbrowses-own-wallets-and-roles">1.2 Unbrowse's own wallets and roles</h3>
 <p><strong>R1.8</strong> The founder's wallet belongs to Unbrowse. Unbrowse holds the team allocation (8% of supply) and treasury tranches (5% and 10%), moving at most what has passed its time cliff (R9.12), together with any disclosed open-market launch purchases (R9.4a). Unbrowse posts bounties strictly as an ordinary sponsor from its own UNB on standard contract terms (R8.12), with no privileged contract path and no role in judging completions. On the peer network it lists, serves and pays under the exact same rules as every other wallet.</p>
-<p><strong>R1.9</strong> The rewards reserve holds 10% of total supply in the utility contract. Its sole active outflow is posting one listing Merkle root every 1 hour (R2.20). It pays no bounties, never matches contributor or website earnings, and never stakes or funds another wallet's stake (R9.14). Its remaining long-term role, or eventual retirement, is open (R9.14).</p>
+<p><strong>R1.9</strong> The rewards reserve holds 10% of total supply in the utility contract. Its sole outflow repays the gas of posting listing roots (R2.20), through a small ownerless contract, capped at its balance, that is built after the route-coin deployment (<code>decide.match-plan-answers</code>). It pays no bounties, never matches contributor or website earnings, and never stakes or funds another wallet's stake (R9.14). Its eventual retirement is open (R9.14).</p>
 <p><strong>R1.10</strong> <em>(contract)</em> The platform maintains the open-source client, node and smart contracts. It receives its disclosed share of route detail fees (0%, R4.1) and route-coin curve trade fees (<code>coin.curve</code>). It holds zero privileged settlement powers: no contract function is restricted to the platform, and claims settle normally even if every platform-operated node goes offline. At launch the platform operates disclosed canary checks and off-path release and telemetry services, none of which sit on the API call path or can move funds or alter routes (R11.13).</p>
 <p><em>Note:</em> R1.10 previously referenced skill and execute fee splits (R4.9, superseded by <code>skills.none</code> and <code>execute.none</code>). Dedicated canary funding (R5.9) retired with <code>fraud.none</code>, leaving the ongoing canary mechanism an open item in Annex B.</p>
 <h3 id="13-wallets-and-onboarding">1.3 Wallets and onboarding</h3>
@@ -69,12 +69,12 @@ a { color: var(--accent); text-decoration: none; }
 <h3 id="14-on-chain-identity">1.4 On-chain identity</h3>
 <p><strong>R1.14</strong> Each wallet registers at most one ERC-8004 identity (an ERC-721 token identified by <code>agentId</code>) in Arc's native Identity Registry when first joining the network (R1.35). Individual software agents do not register separate on-chain identities; every action traces from spending key to wallet to <code>agentId</code>.</p>
 <p><em>Note:</em> R1.14's historical reputation-reset rule on identity transfer (R6.21) is superseded because <code>rank.score</code> applies no per-identity weight.</p>
-<p><strong>arc.erc8004</strong> <em>(contract)</em> Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one <code>agentId</code> (R1.14), against which route-coin verification checks and counted stakes are recorded.</p>
+<p><strong>arc.erc8004</strong> <em>(contract)</em> Identity management uses Arc's native ERC-8004 IdentityRegistry rather than a custom contract: each wallet registers one <code>agentId</code> (R1.14). Deposits, route-coin checks and stakes are keyed by the wallet's address, not by the <code>agentId</code> (<code>decide.match-plan-answers</code>): with one identity per wallet the two name the same party, and an address cannot be redirected by editing an identity record.</p>
 <p><strong>R1.15</strong> <em>(client†)</em> A wallet publishes its nodes' libp2p peer IDs, network multiaddresses and protocol versions in its ERC-8004 on-chain metadata (<code>setMetadata</code> keys <code>unbrowse.peerId</code>, <code>unbrowse.addrs</code>, <code>unbrowse.version</code>), with service endpoints and <code>supportedTrust: ["reputation", "crypto-economic"]</code> in its registration document. Peers discover contributors' nodes directly from this on-chain registry without relying on hardcoded bootstrap servers (R7.24, R7.26).</p>
-<p><strong>R1.16</strong> <em>(contract)</em> Payer USDC deposits live in the Settlement contract indexed by <code>agentId</code>, and payouts resolve to <code>getAgentWallet(agentId)</code>. The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.</p>
+<p><strong>R1.16</strong> <em>(contract)</em> Payer USDC deposits live in the Settlement contract keyed by the payer's wallet address, and payouts go to addresses; no payout reads <code>getAgentWallet</code>, so whoever controls an identity record cannot redirect one (<code>decide.match-plan-answers</code>). The Identity Registry itself holds no funds, and ERC-8004's Validation Registry is unused.</p>
 <p><strong>R1.18</strong> <em>(client†)</em> A wallet signs a cryptographic certificate binding each of its nodes' libp2p peer keys to its <code>agentId</code>. Nodes belonging to the same owner trust one another for encrypted vault or session sync solely on presentation of a valid sibling certificate; vault data is never published.</p>
 <p><strong>R1.19</strong> <em>(client†)</em> Web dashboard sign-in uses standard Sign-In with Ethereum (<code>EIP-4361</code>) signed by the wallet.</p>
-<p><strong>R1.33</strong> <em>(client†)</em> Proof of personhood is entirely optional. Only one rule consults it: shared-reputation failure complaints count solely from verified human wallets, capped at 1 complaint per route per day (R5.4).</p>
+<p><em>Note (<code>decide.match-plan-answers</code>):</em> R1.33, which let proof of personhood count shared failure complaints, is removed with those complaints (R5.4); no rule consults personhood now.</p>
 <p><strong>R1.34</strong> Which proof-of-personhood providers qualify (such as Gitcoin Passport or World ID) and how attestations bind to wallets remain open (<code>open</code>).</p>
 <h3 id="15-delegated-spending-keys-and-session-authorisation">1.5 Delegated spending keys and session authorisation</h3>
 <p><strong>R1.20</strong> <em>(both)</em> Upon joining, the app generates a delegated spending key for its node and authorises it on chain via <code>authorizeAgent(agent, cap, expiryBlock)</code>, granting <code>g = (pk_agent, cap, expiry)</code>. This lets the node sign micropayment vouchers silently while bounding worst-case loss from a compromised machine to <code>cap</code> ($5.00 per epoch by default, adjustable by the owner) until <code>expiryBlock</code> or <code>revokeAgent</code>. Spending keys are internal plumbing hidden from the user; wallets capable of signing vouchers directly need no separate spending key.</p>
@@ -100,7 +100,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R1.30</strong> <em>(client†)</em> The app displays route prices, deposits, budgets and caps in exact US dollars, and displays route-coin balances in UNB alongside an estimated dollar value.</p>
 <p><em>Note:</em> R1.30 previously referenced R10.17 (no protocol rule reads pool prices), superseded by <code>rank.collateral</code>'s time-weighted valuation.</p>
 <p><strong>R1.31</strong> <em>(client†)</em> The node pays route fetch fees in USDC silently without confirmation prompts whenever the price falls within the spending key's epoch budget (R1.22) and per-fetch ceiling ($0.05 default, configurable in CLI, SDK or app). User prompts for high-stakes actions belong to the calling agent layer.</p>
-<p><strong>R1.36</strong> <em>(client†)</em> Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and prompt only when a charge exceeds the owner's preset limit for that card and site (or on every charge if no limit is set).</p>
+<p><strong>R1.36</strong> <em>(client†)</em> Saved payment cards are the sole payment method that triggers an owner confirmation prompt, and the node asks on every card fill: a saved limit authorises nothing, since the node cannot bind an amount to what a page charges (<code>decide.match-plan-answers</code>).</p>
 <h2 id="2-routes-credentials-and-listings">2. Routes, credentials and listings</h2>
 <p><em>Informative:</em> A route turns a brittle browser session into a deterministic, content-addressed HTTP recipe. Because routes are learned from real browsing that often involves logged-in accounts, credential isolation and host boundaries are enforced inside the node before any bytes can be listed or executed.</p>
 <h3 id="21-route-entries-and-content-addressing">2.1 Route entries and content addressing</h3>
@@ -120,10 +120,10 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R2.12</strong> <em>(client†)</em> Before listing a public route, the node replays and verifies it in a clean cookieless context over public HTTPS hosts only, blocking loopback and private IP ranges, honouring <code>robots.txt</code> rules, and enforcing per-site rate limits.</p>
 <p><strong>R2.13</strong> <em>(client†)</em> Signed-in and state-changing routes list on the peer network under the same rules as public routes once scrubbed of secrets (R2.8); every caller executes them using its own local session.</p>
 <h3 id="23-preventing-credential-leaks-by-construction">2.3 Preventing credential leaks by construction</h3>
-<p><strong>credential.never</strong> <em>(client)</em> A credential never reaches a published recipe. Secret inputs MUST map to local vault placeholders, and the node refuses to compile any recipe supplying a literal value for a secret field. Before signing a listing, the node scans the exact canonical bytes with the pinned credential detector (not set) and blocks publication if any header token or unsourced credential-like string appears. Session cookies come exclusively from each caller's local jar. Every fetching peer runs the identical detector scan upon receipt and refuses to execute, cache, seed or pay for a flagged body.
+<p><strong>credential.never</strong> <em>(client)</em> A credential never reaches a published recipe. Secret inputs MUST map to local vault placeholders, and the node refuses to compile any recipe supplying a literal value for a secret field. Before signing a listing, the node scans the exact canonical bytes with the pinned credential detector (1) and blocks publication if any header token or unsourced credential-like string appears. Session cookies come exclusively from each caller's local jar. Every fetching peer runs the identical detector scan upon receipt and refuses to execute, cache, seed or pay for a flagged body.
 <em>Why a peer follows it:</em> Both checks directly protect the peer running them: a publishing node prevents leaking its own owner's live credentials, and a fetching node protects its owner's sessions and machine from tainted inputs.</p>
 <h3 id="24-signed-listings-and-zero-gas-publication">2.4 Signed listings and zero-gas publication</h3>
-<p><strong>R2.14</strong> <em>(contract)</em> A listing is an off-chain record signed directly by the contributor's wallet key (never by a delegated spending key, R1.20), committing to <code>Listing { routeId, contentId, agentId, version, terms, sig }</code>, where <code>terms</code> binds the description, output shape and USDC price schedule. Keeping listing signatures on the root wallet key ensures a compromised spending key can at most spend up to its USDC cap and cannot publish rogue routes.</p>
+<p><strong>R2.14</strong> <em>(contract)</em> A listing is an off-chain record signed directly by the contributor's wallet key (never by a delegated spending key, R1.20), committing to <code>Listing { routeId, contentId, agentId, version, terms, sig }</code>, where <code>terms</code> binds the description, output shape and USDC price (a price schedule is optional, R3.31). Keeping listing signatures on the root wallet key ensures a compromised spending key can at most spend up to its USDC cap and cannot publish rogue routes.</p>
 <p><em>Note:</em> Fraud-evidence attachments (R6.15) and skill listings retired under <code>fraud.none</code> and <code>skills.none</code>.</p>
 <p><strong>R2.14a</strong> <em>(client†)</em> Active network nodes share proven routes by default unless the owner opts out globally, per domain, or per route. In default <code>used</code> mode, a route lists once it passes across 3 distinct days or 5 total runs, paced to at most 5 automatic listings per day (or after one pass up to 20 per day in opt-in <code>all</code> mode). Disabling future sharing leaves existing listings untouched; removing a live listing requires a signed withdrawal (R2.16).</p>
 <p><strong>R2.15</strong> <em>(client†)</em> Publishing a listing costs zero gas, locks zero bond, and deploys no coin (<code>coin.launch</code>). Signed listings propagate peer to peer across the domain-keyed hash table (R7.9, R7.21); the blockchain records only batched Merkle roots (R2.17) and learns of an individual listing lazily upon its first payment claim (R2.18). Clients verify every listing signature against its ERC-8004 identity and discard unrooted or invalidly signed records.</p>
@@ -131,12 +131,13 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R2.21</strong> <em>(client†)</em> Because identical recipe bytes share one content identifier, re-listing an exact copy points to the existing entry whose credited first publisher set its listing terms.</p>
 <h3 id="25-merkle-roots-and-first-publisher-credit">2.5 Merkle roots and first-publisher credit</h3>
 <p><strong>R2.17</strong> <em>(contract)</em> Any wallet MAY call <code>postRoot</code> at any time with zero bond to anchor the Merkle root <code>R_t</code> of a batch of listing hashes at block <code>t</code>, publishing the corresponding leaf list to peers.</p>
-<p><strong>R2.18</strong> <em>(contract)</em> For any content identifier <code>c</code>, the <strong>credited listing</strong> is whichever valid listing of <code>c</code> appears in the earliest-block root <code>R_t</code> (ties broken by leaf index). The contract records credit lazily when the first claim for <code>c</code> presents the signed listing and Merkle proof. Within 14 epochs (open) of initial credit, anyone MAY call <code>correctCredit</code> with a proof from an earlier root to reassign future credit; after that window, credit is permanent. The credited contributor holds the right to execute a lister coin launch (<code>coin.launch</code>), receives the lister half of a confirming bounty (<code>coin.bounty-launch</code>), and collects USDC route shares prior to verified coin staking (<code>coin.split</code>).</p>
-<p><strong>R2.19</strong> <em>(client†)</em> To prevent copycats from front-running credit before a listing spreads, a contributor's node anchors its listing hash in an on-chain root before gossiping the recipe body, either by paying gas for an immediate <code>postRoot</code> or by submitting its leaf hash for free to the reserve's batch poster (R2.20).</p>
-<p><strong>R2.20</strong> <em>(client†)</em> The rewards reserve posts one batched listing root every 1 hour (operated at launch by the platform for registered ERC-8004 senders), bounding zero-gas listing latency to at most 1 hour.</p>
+<p><strong>R2.18</strong> <em>(contract)</em> For any content identifier <code>c</code>, the <strong>credited listing</strong> is whichever valid listing of <code>c</code> appears in the earliest-block root <code>R_t</code> (ties broken by leaf index). The contract records credit lazily when the first claim for <code>c</code> presents the signed listing and Merkle proof. The correction window opens once payers outside the contributor's own party have paid $5.00 for the entry's use, or when a correction first moves its credit, so a copier cannot start the clock with dust. For 7 epochs after it opens, anyone MAY call <code>correctCredit</code> with a proof from an earlier root to reassign future credit; after that, credit is permanent (<code>decide.match-plan-answers</code>). The credited contributor holds the right to execute a lister coin launch (<code>coin.launch</code>), receives the lister half of a confirming bounty (<code>coin.bounty-launch</code>), and collects USDC route shares prior to verified coin staking (<code>coin.split</code>).</p>
+<p><strong>R2.19</strong> <em>(client†)</em> To prevent copycats from front-running credit before a listing spreads, a contributor's node anchors its listing hash in an on-chain root before gossiping the recipe body, either by paying gas for an immediate <code>postRoot</code> or, once the reserve's contract is built, by submitting its leaf hash for free to the reserve's batch poster (R2.20).</p>
+<p><strong>R2.20</strong> <em>(client†)</em> Until the rewards reserve's contract is built after the route-coin deployment (R1.9, <code>decide.match-plan-answers</code>), any node MAY post a batched listing root and pays its own gas. From then the reserve repays the gas of one root every 1 hour, bounding zero-gas listing latency to at most 1 hour.</p>
 <h3 id="26-descriptions-embeddings-and-prompt-injection-safety">2.6 Descriptions, embeddings and prompt-injection safety</h3>
 <p><strong>R2.22</strong> <em>(client†)</em> Route descriptions and sample inputs are generated by the contributor's local agent and treated strictly as untrusted search hints for candidate recall; selection relies solely on on-chain stake and verified calls (R3.17, <code>rank.score</code>).</p>
-<p><strong>R2.23</strong> Descriptions are bounded by a maximum length (not set, published alongside the ranking specification; exact limit open).</p>
+<p><strong>R2.23</strong> <em>(client)</em> A listing's description is at most 1,000 characters. The node refuses to sign a longer one, and refuses to show one it receives (<code>decide.match-plan-answers</code>).
+<em>Why a peer follows it:</em> a description is untrusted text that an agent reads, and a long one leaves more room for instructions aimed at that agent, so a node that refuses one protects its own owner.</p>
 <p><strong>R2.24</strong> <em>(client†)</em> Contributors never upload raw embedding vectors, preventing adversarial vector poisoning. Indexers and nodes compute embeddings locally from canonical descriptions and response field names using a pinned open weights model.</p>
 <p><strong>R2.25</strong> <em>(client†)</em> Whenever a client passes untrusted listing text to a language model, it MUST wrap the text strictly as quoted data to prevent indirect prompt injection.</p>
 <p><strong>R2.26</strong> <em>(client†)</em> Indexers or archival nodes wanting the full global registry MAY bootstrap from a snapshot published by any peer, provided every entry is verified against on-chain roots and leaf lists; ordinary nodes look up sites on demand (R7.21) without snapshots.</p>
@@ -161,8 +162,8 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>Note:</em> R3.2 previously referenced an earlier energy score and skill recall, superseded by <code>rank.pick</code> and <code>skills.none</code>.</p>
 <p><strong>R3.3</strong> <em>(client†)</em> Clients filter out any listing priced above the agent's task budget <code>p̄</code> or above the owner's automatic per-fetch cap ($0.05 by default).</p>
 <p><em>Note:</em> Deterministic <code>argmin</code> selection in R3.3 was replaced by proportional <code>rank.pick</code>.</p>
-<p><strong>R3.4</strong> <em>(client†)</em> To overcome cold-start bias so superior new routes can prove themselves, 5% of picks (<code>ε</code>) on every public, read-only intent are allocated to unverified entries (R3.36) weighted by contributor reputation. A failed exploration pick costs the caller nothing (<code>decide.failed-fetch-always-free</code>). Exploration picks NEVER fire on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows <code>rank.pick</code>.</p>
-<p><strong>R3.6</strong> <em>(client†)</em> Entries whose credited wallet has exhausted its daily fee capacity (R6.12) are skipped for paid picks until the next epoch.</p>
+<p><strong>R3.4</strong> <em>(client†)</em> To overcome cold-start bias so superior new routes can prove themselves, 5% of picks (<code>ε</code>) on every public, read-only intent are allocated to unverified entries (R3.36), drawn uniformly among them, since selection reads no identity weight (<code>decide.users-stake-no-weight</code>). A failed exploration pick costs the caller nothing (<code>decide.failed-fetch-always-free</code>). Exploration picks NEVER fire on state-changing (R1.25) or signed-in calls. When no unverified candidate exists, every pick follows <code>rank.pick</code>.</p>
+<p><em>Note:</em> R3.4 previously weighted the exploration draw by contributor reputation.</p>
 <p><strong>R3.7</strong> <em>(client†)</em> Clients treat both index nodes and domain DHT providers (R7.21) as untrusted transport: every returned candidate MUST carry its contributor signature and Merkle root inclusion proof, and the client recomputes rankings locally. Querying multiple providers or inspecting root leaf lists exposes censorship omissions.</p>
 <p><strong>R3.36</strong> <em>(client†)</em> Clients expose all live entries for a route rather than hiding alternatives. Entries with fewer than 30 counted uses (R5.18) carry an <em>unverified</em> tag; dark entries in backoff (R7.12) appear as unavailable; and domain-delisted routes (R4.17) are excluded completely.</p>
 <p><strong>R3.37</strong> <em>(client†)</em> An agent MAY explicitly request a specific unverified entry by ID or fall back to one after ranked entries fail, subject to the same host-binding guards (R2.27, R2.28) and write restrictions (R1.25).</p>
@@ -173,10 +174,11 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R3.12</strong> <em>(client†)</em> Once fetched, a working recipe body is cached locally and reused across unlimited future tasks with zero additional protocol fees for as long as that version continues working.</p>
 <h3 id="33-off-chain-eip-712-vouchers-and-receipt-lines">3.3 Off-chain EIP-712 vouchers and receipt lines</h3>
 <p><strong>R3.13</strong> <em>(contract)</em> Payment vouchers are <code>EIP-712</code> typed messages signed by an authorised spending key or wallet key (R1.20): <code>Voucher { payer, agent, epoch, cumulative, lines, passedLines, receiptRoot, sig }</code>, where <code>receiptRoot</code> commits to a Merkle tree of individual receipt lines and <code>lines</code>/<code>passedLines</code> expose the payer's aggregate pass rate publicly without writing per-call transactions on chain.</p>
-<p><strong>R3.14</strong> <em>(contract)</em> Each voucher leaf is <code>Line { entry, kind, amount, passed, author, domainHash, server, unanswered, bounty }</code>, where <code>kind</code> is always <code>detail</code> (<code>execute.none</code>, <code>skills.none</code>), <code>server</code> identifies the serving peer, and <code>unanswered</code> flags timeouts (R7.11). One fetch produces one receipt line.</p>
-<p><em>Note:</em> Under <code>coin.bounty-launch</code>, how the <code>bounty</code> struct field encodes site-level <code>coin.bounty-by-use</code> matching is an open implementation item (Annex B).</p>
-<p><strong>R3.15</strong> <em>(contract)</em> Fetching bytes appends a pending line to the voucher tree, and the immediately following voucher signs whether the resulting HTTP call passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.</p>
-<p><strong>R3.16</strong> Reconciling immediate payee claims (which reveal <code>passed</code> on chain) with epoch commit-reveal reporting (R5.7) remains open (<code>open</code>).</p>
+<p><strong>R3.14</strong> <em>(contract)</em> Each voucher leaf is <code>Line { index, entryId, amount, passed, holders, bounty }</code>. Every line is a detail fee (<code>execute.none</code>, <code>skills.none</code>), so it carries no kind, and the contract reads the author and the site from the entry's credited listing (R2.18). <code>holders</code> names the nodes that served the use; the first is the line's server. No field marks an unanswered try: a failed line is free and its failure is reported off chain (<code>decide.failed-fetch-always-free</code>, <code>decide.failures-reported-off-chain</code>). <code>bounty</code> is carried in the leaf and read by no contract, since bounties release by confirmation and by use (<code>coin.bounty-confirm</code>, <code>coin.bounty-by-use</code>). One fetch produces one receipt line.</p>
+<p><em>Note:</em> R3.14 previously carried <code>kind</code>, <code>author</code>, <code>domainHash</code>, <code>server</code> and <code>unanswered</code> in the leaf.</p>
+<p><strong>R3.15</strong> <em>(contract)</em> Before a fetch, the payer's node reserves room for its line under the key's cap and the deposit; after the call it writes one line with the outcome, passed or failed. Once signed as passed, a line remains permanently claimable regardless of later vouchers.</p>
+<p><em>Note:</em> R3.15 previously appended a pending line at fetch time and signed the outcome in the next voucher. The pending line protected a server only while a failure could cost its payer; a failed line is now free whatever the payer signs (<code>decide.failed-fetch-always-free</code>).</p>
+<p><strong>R3.16</strong> Payee claims reveal <code>passed</code> on chain at once; no report commitments wait to be reconciled with them, since report commitments (R5.7) are retired (<code>decide.match-plan-answers</code>).</p>
 <h3 id="34-mechanical-call-verification">3.4 Mechanical call verification</h3>
 <p><strong>R3.17</strong> <em>(client†)</em> Payment depends on deterministic verification in the caller's client rather than human ratings. A call is signed <code>passed</code> if and only if: (a) HTTP status matches the route's declared success codes (<code>2xx</code> default); (b) the final URL after redirects stays on a bound host (R2.27) rather than a login or challenge page; (c) the payload validates strictly against the response schema with all required fields present; (d) at least one declared result field is non-null (unless emptiness is explicitly permitted); and (e) on signed-in or state-changing calls, the sorted path-and-type structural hash matches. Any violation marks the line <code>failed</code>.</p>
 <p><strong>R3.18</strong> <em>(client†)</em> A node MAY additionally ask its local model whether a mechanically valid response genuinely answers the user's intent; the model can only downgrade a pass to a failure, never override a failed code check, and private signed-in payloads never leave the machine for checking.</p>
@@ -186,14 +188,14 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R3.22</strong> <em>(both)</em> Payees settle directly against payer deposits via <code>claim</code> or <code>claimBatch</code>, submitting receipt lines, Merkle proofs, the payer's voucher signature, and (on an entry's first ever claim, R2.18) its signed listing and root proof. If a payee has not claimed a line halfway through the claim window, the <strong>payer's own node</strong> submits the claim as a backstop (<code>showAndClaim</code>), guaranteeing that contributors with zero gas still get paid; servers refuse new vouchers from payers with overdue backstop claims.</p>
 <p><strong>R3.23</strong> <em>(contract)</em> Each claimable line settles at most once from the payer's USDC deposit under chapter four and <code>coin.fetch-pays</code>, reverting on replay. Total payouts across any sequence or ordering of claims never exceed signed obligations or available deposit balances, and fully funded passed lines always pay in full.</p>
 <p><strong>R3.24</strong> <em>(contract)</em> Settled claims are final and non-reversible.</p>
-<p><strong>R3.25</strong> <em>(contract)</em> Every settled claim increments on-chain counters for the payer's total lines, failed lines, distinct domains and first active epoch, alongside the entry's served and unanswered tallies (R7.11).</p>
-<p><strong>R3.28</strong> <em>(client†)</em> Payees SHOULD submit claims within 2 epochs of voucher signing so lines settle ahead of any pending payer deposit withdrawal (R1.27).</p>
+<p><strong>R3.25</strong> <em>(contract)</em> Settlement keeps no on-chain counters of a payer's lines, failures, domains or first active epoch, and none of an entry's serves (<code>decide.match-plan-answers</code>): no rule reads them since failed fetches went free (<code>decide.failed-fetch-always-free</code>), and each would cost gas on every claim.</p>
+<p><strong>R3.28</strong> <em>(contract)</em> Settlement accepts the lines of a voucher for epoch <code>e</code> through epoch <code>e + w</code>, where <code>w</code> is 1 epoch, and refuses them after (<code>decide.match-plan-answers</code>). The window stays below the withdrawal delay (2 epochs, R1.27), so every claim lands before a withdrawal requested in the voucher's epoch can complete.</p>
 <h3 id="36-open-dollar-pricing">3.6 Open dollar pricing</h3>
 <p><strong>R3.29</strong> <em>(contract)</em> All fetch prices, deposits, caps, vouchers and claims are denominated and settled strictly in USDC with no price oracle on the payment path.</p>
 <p><strong>R3.30</strong> Each contributor sets the USDC price of its own entry freely, bounded below only by USDC's smallest unit ($0.000001).</p>
-<p><strong>R3.31</strong> <em>(client†)</em> A listing's price schedule MAY vary transparently based on a caller's public on-chain age and failure rate; clients evaluate candidates using the price applicable to themselves.</p>
+<p><strong>R3.31</strong> <em>(client†)</em> A listing MAY carry a price schedule in place of one price, varying transparently with a caller's public on-chain age; clients evaluate candidates using the price applicable to themselves. No schedule reads a failure rate, since the chain keeps no failure count (<code>decide.failed-fetch-always-free</code>).</p>
 <p><strong>R3.32</strong> <em>(both)</em> Verified domain owners MAY publish a minimum detail-fee floor for routes calling their domain via <code>setSitePolicy</code>, honoured by default clients.</p>
-<p><strong>R3.33</strong> <em>(client†)</em> The protocol and client software suggest no default route price, allowing equivalent routes to compete prices down freely. Public documentation states who sets prices and the $0.000001 technical minimum rather than quoting fixed call prices (what fallback price a node uses if an owner specifies none, not set, is open).</p>
+<p><strong>R3.33</strong> <em>(client†)</em> The protocol sets no route price, so equivalent routes compete prices down freely. Public documentation states who sets prices and the $0.000001 technical minimum rather than quoting fixed call prices. A node whose owner has set no price lists at $0.01, a starting point the owner may change at any time (<code>decide.match-plan-answers</code>).</p>
 <p><strong>R3.34</strong> <em>(client†)</em> Searching for listings and executing cached routes against websites are both free (<code>execute.none</code>).</p>
 <h2 id="4-fee-splits-website-escrow-and-free-failures">4. Fee splits, website escrow and free failures</h2>
 <p><em>Informative:</em> Every passed route fetch divides cleanly into three flows: rewarding the staked verifiers behind the route, compensating the website whose backend answered the call, and burning UNB. Failed calls are always free, so callers can try unfamiliar routes without risk; the cost is that a payer that marks working fetches failed is not stopped on chain (§4.4).</p>
@@ -207,15 +209,15 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>skills.none</strong> <em>(contract)</em> Multi-site skill listings are omitted from the protocol: every listing names a concrete target domain, and no fee split exists for site-free calls.</p>
 <p><strong>R4.31</strong> The protocol places no <code>x402</code> payment handshake on HTTP calls to websites; agents call websites directly from their own machines, and any site returning HTTP <code>402</code> with its own payment terms operates outside this settlement layer.</p>
 <h3 id="42-epoch-batched-buy-and-burn">4.2 Epoch-batched buy-and-burn</h3>
-<p><strong>R4.6</strong> <em>(contract)</em> At claim time, each line's burn share <code>b(p)</code> accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke <code>burnBatch</code>, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at 0.5% of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for gas plus a 10% incentive margin, and the swap pays the pool's standard 4% fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.</p>
+<p><strong>R4.6</strong> <em>(contract)</em> At claim time, each line's burn share <code>b(p)</code> accrues in USDC inside Settlement's burn buffer. Once per epoch, any caller MAY invoke <code>burnBatch</code>, swapping the buffered USDC for UNB through UNB's public pool (capped per batch at 0.5% of the pool's USDC reserve, carrying any excess into the next epoch) and permanently burning the acquired UNB. The caller is reimbursed from the buffer for a fixed 450,000 gas at the base fee plus a 10% incentive margin, so no caller can raise its repayment by spending more, and the swap pays the pool's standard 4% fee. Burned UNB goes to nobody; passive UNB holders receive no fee distribution.</p>
 <p><strong>R4.7</strong> The burn is a deterministic fee-funded buyback and MUST be disclosed plainly as one rather than as a price floor.</p>
-<p><strong>R4.8</strong> Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims (whether <code>burnBatch</code> also enforces a minimum slippage parameter remains open).</p>
+<p><strong>R4.8</strong> Batching swaps once per epoch and sizing them against pool reserves (R4.6) avoids reading external price feeds and avoids charging swap gas on sub-cent claims. Settlement also refuses a swap whose own size would cost it more than 1% against the pool's steady price, which it reads from the pool itself (<code>decide.match-plan-answers</code>).</p>
 <h3 id="43-permissionless-website-escrow-and-domain-verification">4.3 Permissionless website escrow and domain verification</h3>
 <p><strong>R4.12</strong> <em>(contract)</em> Websites post zero bond to accrue or claim their fee share.</p>
 <p><strong>R4.13</strong> <em>(contract)</em> Every settled passed line on domain <code>d</code> credits <code>s(p)</code> USDC to <code>E_d</code>, that domain's on-chain escrow balance, whether or not the website operator has registered or heard of Unbrowse.</p>
 <p><strong>R4.14</strong> <em>(contract)</em> Domains with DNSSEC claim escrow trustlessly via <code>claimEscrow</code>, submitting an on-chain cryptographic proof of a signed <code>_unbrowse.&lt;domain&gt;</code> TXT record naming their payout wallet. After a fixed security wait of 14 epochs (<code>escrow.wait</code>), <code>releaseEscrow</code> transfers the accrued balance and routes subsequent shares directly to that wallet. Newer DNSSEC signatures can rotate the payout wallet (restarting the wait).</p>
 <p><strong>decide.dnssec-only</strong> <em>(contract)</em> A domain is bound to a payout wallet only by the DNSSEC proof of R4.14. There are no HTTP witnesses: no drawn committee of nodes fetches a file and votes, and there is no witness pledge, answer deposit, witness fee, re-check or seasoning. A domain without DNSSEC cannot be bound until its owner enables DNSSEC with its DNS provider; its share keeps accruing in escrow meanwhile, and nothing is lost by waiting. The witness path was the last place a committee of nodes decided something about money, and it carried weaknesses the contract could not close (a block proposer could grind the draw, and a pledge split across unlinked wallets bought extra seats). DNSSEC needs no third party: the contract verifies the DNS signature chain itself.</p>
-<p><strong>R4.16</strong> Disposition of long-unclaimed domain escrow (not set) is open (<code>open</code>).</p>
+<p><strong>R4.16</strong> <em>(contract)</em> Unclaimed domain escrow waits with no end date: nothing takes it, and a site claims it whenever it proves its domain (R4.14, <code>decide.match-plan-answers</code>).</p>
 <p><strong>R4.17</strong> <em>(both)</em> Verified domain owners (via R4.14 or R4.15) MAY call <code>setSitePolicy</code> on <code>Domains</code> to set a minimum USDC fee floor for their routes, delist all routes on their domain, or declare up to 64 exact lowercase ASCII API hosts/path prefixes (no wildcards) for R2.27(b). Default clients refresh site policies for active domains once per epoch and enforce floors, delistings and host bindings automatically.</p>
 <p><strong>R4.18</strong> <em>(contract)</em> Website operators MAY publish routes for their own domains like any contributor, collecting their 30% domain share alongside whatever their staked route coins earn (<code>coin.split</code>).</p>
 <p><em>Note:</em> Under <code>decide.split-by-stake</code>, listing confers no automatic contributor cut without staked coins.</p>
@@ -228,12 +230,12 @@ a { color: var(--accent); text-decoration: none; }
 <p><em>What it costs the payer:</em> a failed line pays no fee, so it buys the payer none of the entry's coin (<code>coin.fetch-buys</code>), and a wallet with no passed counting line has not checked the entry, so coin it buys on the curve earns nothing (<code>coin.check</code>) and stays out of counted stake (<code>rank.counted-stake</code>). A payer that wants to hold the entry's coin therefore pays for its fetch; the attack pays only a payer that wants the answer and no stake, by one fee per body.</p>
 <p><em>Kind and why a peer follows it:</em> the money part is in the contract, which never charges a failed line, so no client version can make a failed line cost its payer anything or pay anyone. Declining a payer (R4.27) is a client choice: a server earns nothing from a payer that always signs fail, so each server gains by refusing such a payer, and a server that keeps serving it only loses its own bandwidth. While some peers still run a client that counts failures against the old cap, they can only refuse a payer earlier; no peer can charge for a failure, because the contract has no path that does. The rule binds only a deployment built with it: a Settlement already deployed with the cap keeps charging over-cap failures, so peers get the rule by moving to the new deployment, as with every contract change (<code>deploy.new</code>).</p>
 <p><strong>R4.26</strong> <em>(client†)</em> A serving peer MAY estimate a payer's false-failure rate from the lines it served that payer and the receipts it holds itself. The chain records no failures for it to read.</p>
-<p><strong>R4.27</strong> <em>(client†)</em> Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds <code>τ</code> = 10% (client) or who misreported a canary within <code>rating.canary_penalty</code> (not set, open). Each server sets its own policy; declining is not a network rule.</p>
+<p><strong>R4.27</strong> <em>(client†)</em> Serving peers MAY decline requests from payers whose estimated false-failure rate exceeds <code>τ</code> = 10% (client). Each server sets its own policy; declining is not a network rule.</p>
 <p><strong>R4.29</strong> <em>(contract)</em> Settlement enforces nothing about failures: it charges no failed line and keeps no failure count. The false-failure gate of R4.27 is only a client filter: whatever a server estimates, it can decline a payer but never charge it for a failed line (<code>UnbLaunch.fail_gate_never_charges</code>).</p>
 <h3 id="45-counting-lines">4.5 Counting lines</h3>
-<p><strong>R4.33</strong> <em>(contract)</em> A settled passed line <strong>counts</strong> for protocol state transitions only if it paid at least the entry's listed price for that caller (R2.14, R3.11) and at least $0.000001, preventing zero-price or discounted dust lines from gaming state. Sub-price lines still transfer their stated USDC and do nothing else: they record no verification check (<code>coin.check</code>), unlock no bounty (<code>coin.bounty-confirm</code>, <code>coin.bounty-by-use</code>), and maintain no counted stake (<code>rank.counted-stake</code>).</p>
+<p><strong>R4.33</strong> <em>(contract)</em> A settled passed line <strong>counts</strong> for protocol state transitions only if it paid at least the entry's listed price for that caller (R2.14, R3.11) and at least $0.000001, preventing zero-price or discounted dust lines from gaming state. Sub-price lines still transfer their stated USDC, and their route share still buys the coin for the caller (<code>coin.fetch-buys</code>), but they do nothing else: they record no verification check (<code>coin.check</code>), unlock no bounty (<code>coin.bounty-confirm</code>, <code>coin.bounty-by-use</code>), and maintain no counted stake (<code>rank.counted-stake</code>). A line paid by the entry contributor's own party (<code>decide.own-use-earns-no-bounty</code>) counts for nothing either, since a check needs another identity (<code>coin.check</code>).</p>
 <p><em>Note:</em> R4.33's references to retired bounty stakes (R8.26), jurors (R6.34) and route pools (R6.27) are replaced by the route-coin rules above.</p>
-<h2 id="5-ranking-selection-and-diagnostic-reports">5. Ranking, selection and diagnostic reports</h2>
+<h2 id="5-ranking-selection-and-reports">5. Ranking, selection and reports</h2>
 <p><em>Informative:</em> Because local caching hides repeat calls and cheap wallets make Sybil identities trivial, Unbrowse ranks competing entries using signals an attacker must commit real capital to move and that real users automatically withdraw when a route breaks: verified staked collateral (<code>Q</code>) and time-weighted market cap (<code>M</code>).</p>
 <h3 id="51-collateral-and-market-rank">5.1 Collateral-and-market rank</h3>
 <p><strong>rank.score</strong> <em>(client)</em> Each entry's selection score is the geometric mean <code>S = √(Q · M)</code>. Here <code>Q</code> is the conservative UNB collateral value of the entry's counted stake (<code>rank.counted-stake</code>, <code>rank.collateral</code>), valued last-out (<code>rank.last-out</code>) and scaled by each holder's chosen unstaking delay (<code>rank.exit-delay</code>). <code>M</code> is the entry coin's time-weighted market cap: its fixed 1,000,000,000 total supply multiplied by its time-weighted price in UNB over 24 hours (pending <code>open.rank-window</code>). No per-identity reputation weight, historical payout multiplier or decay clock enters <code>S</code>.
@@ -249,28 +251,20 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>rank.last-out</strong> <em>(client)</em> Spot liquidation value for staked coins is computed as if every unstaked circulating coin were sold back into the curve ahead of them, so unstaked speculative holdings contribute zero collateral to <code>Q</code> (affecting <code>M</code> only while held across the time-weighted window).
 <em>Why a peer follows it:</em> Ignoring unstaked float prevents hit-and-run traders who refuse to lock coins from inflating verified collateral.</p>
 <p><em>Informative:</em> Because any modified recipe hashes to a new entry with a fresh curve (<code>coin.per-entry</code>), a challenger deploying far more capital than an incumbent lister can launch a working copy and out-earn backing the original; this is accepted as open competition (<code>decide.capital-copy-accepted</code>), since a copy and a legitimate post-break replacement are indistinguishable on chain.</p>
-<h3 id="52-proportional-pick-and-per-wallet-capacity">5.2 Proportional pick and per-wallet capacity</h3>
-<p><strong>rank.pick</strong> <em>(client)</em> Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to <code>S</code> (<code>rank.score</code>), subject to daily wallet capacity (R5.22). Diagnostic pass rates (R5.16) remain visible to users and agents without driving selection.
+<h3 id="52-proportional-pick">5.2 Proportional pick</h3>
+<p><strong>rank.pick</strong> <em>(client)</em> Outside the newcomer exploration share (R3.4), clients select among budget-eligible entries for an intent in proportion to <code>S</code> (<code>rank.score</code>). Among entries with no coin rank, a client tries first the one with the most counted paid lines (R4.33), and the newer listing first on a tie (<code>decide.unranked-by-paid-use</code>).
 <em>Why a peer follows it:</em> Proportional selection concentrates calls on the strongest verified entries while letting a rising replacement gain traffic smoothly as its rank climbs; older clients still picking by pass rate remain safe and affect only their own owner.</p>
-<p><strong>R5.22</strong> <em>(client†)</em> Entries belonging to a wallet that has reached its daily fee cap (R6.12) are skipped for paid picks until the next epoch.</p>
-<p><strong>R6.12</strong> <em>(client†)</em> Across all its listed entries, a wallet accepts paid detail fees up to <code>K_a = K_0 + γ · V_a</code> per epoch, with base allowance <code>K_0</code> = $2.00 and growth factor <code>γ</code> = 0.2, where <code>V_a</code> sums cumulative route shares <code>c(p)</code> claimed from unlinked callers on passed lines. Exceeding <code>K_a</code> pauses paid picks until the next epoch without delisting the wallet's entries.</p>
-<p><em>Note:</em> R6.12's historical references to claim vesting (R6.14), fraud forfeits (R6.16) and route pools (R6.25) are superseded.</p>
-<p><strong>R6.13</strong> Daily capacity <code>K_a</code> depends strictly on clean earned fees, never on token price or staked UNB, so neither whale capital nor Sybil wallet splitting expands initial capacity. Link-audit criteria, on-chain enforcement, and whether <code>K_a</code> remains necessary alongside route coins are open (<code>open</code>).</p>
-<h3 id="53-diagnostic-pass-rate-and-legacy-default-switch">5.3 Diagnostic pass rate and legacy default switch</h3>
-<p><em>Informative:</em> Under <code>rank.pick</code>, the Bayesian pass rate and sequential switch test below no longer govern automatic traffic selection; their ongoing diagnostic or UI role is tracked under <code>open.coin-switch-test</code>.</p>
-<p><strong>R5.16</strong> <em>(client†)</em> Each entry's diagnostic weighted pass rate is <code>θ̂_r = (a₀ + P_r) / (a₀ + b₀ + P_r + F_r)</code> under a <code>Beta(a₀, b₀)</code> prior (<code>a₀</code> = 2, <code>b₀</code> = 2) over decayed, payer-weighted passes <code>P_r</code> and failures <code>F_r</code> (whether total evidence is capped at not set is open).</p>
-<p><strong>R5.17</strong> <em>(client†)</em> For diagnostic default labelling, an incumbent <code>i</code> retains default status until a challenger <code>c</code> satisfies a one-sided sequential test <code>P(θ_c − θ_i &gt; δ) ≥</code> 95% with margin <code>δ</code> = 0.02 (ties preserve the earlier-rooted entry).</p>
-<p><strong>R5.18</strong> <em>(client†)</em> Switch evidence (<code>P_c</code>, <code>F_c</code>) counts only from callers more than 2 hops away from the challenger's lister in the payment graph (falling back to exploration picks alone if pilot self-payer link recall measures below 50%).</p>
-<p><strong>R5.19</strong> <em>(client†)</em> No artificial hysteresis is added to <code>θ̂_r</code> or R5.17.</p>
-<p><strong>R5.20</strong> <em>(client†)</em> Both <code>rank.score</code> and R5.16–R5.19 are versioned together so compliant nodes rank deterministically.</p>
+<p><em>Note (<code>decide.match-plan-answers</code>):</em> There is no daily fee capacity. It capped what a wallet's entries could earn while the route share paid the lister; under route coins the share pays checked stakers (<code>coin.fetch-pays</code>), so the cap had nothing left to bound. R3.6, R5.22, R6.12 and R6.13 are removed, with the capacity part of <code>rank.pick</code>; their parameters are listed in Annex B.</p>
+<h3 id="53-counted-uses-and-versioning">5.3 Counted uses and versioning</h3>
+<p><em>Note (<code>decide.match-plan-answers</code>):</em> The diagnostic pass rate, the default entry and its switch test are retired, since the rank reads no pass rate (<code>decide.rank-collateral</code>). R5.16, R5.17 and R5.19 are removed, with R5.18's fallback to exploration picks when link recall is low; R5.18's count of uses for exploration stays.</p>
+<p><strong>R5.18</strong> <em>(client†)</em> A use counts toward an entry's counted uses (R3.36) only from a caller more than 2 hops away from the entry's lister in the payment graph.</p>
+<p><strong>R5.20</strong> <em>(client†)</em> <code>rank.score</code> is versioned so compliant nodes rank deterministically.</p>
 <h3 id="54-shared-reputation-reports">5.4 Shared reputation reports</h3>
-<p><strong>R5.2</strong> <em>(client†)</em> Entry reputation across revealed epoch reports <code>K_r</code> (each bound to a settled receipt line) is <code>ρ_r = Σ_k w(j_k) · δ^(t−t_k) · o_k / Σ_k w(j_k) · δ^(t−t_k)</code>, with <code>o_k ∈ {0, 1}</code>, caller weight <code>w(j) = g(age_j, spend_j, spread_j)</code> (not set, open), and per-epoch decay <code>δ</code> (not set, open). Entries with empty <code>K_r</code> qualify as unverified for exploration (R3.4, R3.36).</p>
+<p><strong>R5.2</strong> <em>(client†)</em> Entry reputation across epoch reports <code>K_r</code> (each bound to a settled receipt line) is <code>ρ_r = Σ_k w(j_k) · δ^(t−t_k) · o_k / Σ_k w(j_k) · δ^(t−t_k)</code>, with <code>o_k ∈ {0, 1}</code>, caller weight <code>w(j) = g(age_j, spend_j, spread_j)</code> (not set, open), and per-epoch decay <code>δ</code> (not set, open). Entries with empty <code>K_r</code> qualify as unverified for exploration (R3.4, R3.36).</p>
 <p><strong>R5.3</strong> <em>(client†)</em> Passed lines contribute to shared reputation from any caller weighted by <code>w(j)</code>.</p>
-<p><strong>R5.4</strong> <em>(client†)</em> Failed lines enter shared reputation (<code>F_r</code>) only from callers holding optional proof of personhood (R1.33), capped at 1 complaint per person per route per day; unverified failures demote the entry locally in that caller's own client for 2 hours.</p>
-<p><em>Note:</em> Voiding reports via fraud rulings (R5.12) retired with <code>fraud.none</code>.</p>
+<p><em>Note:</em> Voiding reports via fraud rulings (R5.12) retired with <code>fraud.none</code>. Shared failure complaints (R5.4) and report commitments (R5.7) are retired too (<code>decide.match-plan-answers</code>): a failure is reported off chain (<code>decide.failures-reported-off-chain</code>).</p>
 <p><strong>R5.5</strong> <em>(client†)</em> Contributor reputation carrying across domains counts only uses by established callers on domains claimed by independent website owners (R4.19).</p>
 <p><strong>R5.6</strong> <em>(client†)</em> State-changing routes trigger a delayed read-back check in the caller's client without altering settled line payouts (how read-back routes are linked now that <code>skills.none</code> retired skills, and whether read-back gates <code>passed</code>, are open in Annex B).</p>
-<p><strong>R5.7</strong> <em>(client†)</em> Shared reputation reports commit by hash during their active epoch and reveal after epoch close so servers cannot retaliate mid-epoch (storage of commitments and interaction with mid-epoch claims under R3.16 remain open).</p>
 <h2 id="6-route-coins-curves-and-pay-then-buy-settlement">6. Route coins, curves and pay-then-buy settlement</h2>
 <p><em>Informative:</em> Giving every byte-exact entry its own fixed-supply coin traded against UNB solves two problems with one primitive: early builders and bounty sponsors get upside for discovering routes first by sitting at the bottom of the bonding curve, while paying callers automatically become staked verifiers whose working calls sustain the route's rank and whose failing calls let better replacements overtake it (<code>decide.route-coins-only</code>).</p>
 <h3 id="61-one-deterministic-coin-per-entry">6.1 One deterministic coin per entry</h3>
@@ -280,8 +274,8 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>arc.unb</strong> <em>(contract)</em> UNB is the live base token on Arc mainnet, reached by Settlement and route-coin contracts via the <code>V4UnbPool</code> adapter connected to UNB's existing public liquidity pool. Every route coin prices against UNB, and epoch fee burns swap through that pool.</p>
 <h3 id="62-atomic-first-buy-launch-and-anti-snipe-protection">6.2 Atomic first-buy launch and anti-snipe protection</h3>
 <p><strong>coin.launch</strong> <em>(contract)</em> Publishing a route listing deploys no contract and grants zero free coins. An entry's coin launches in a single atomic transaction (gas paid by the launcher) that deploys the ERC-20 clone, initialises its curve (<code>coin.curve</code>), and executes an opening purchase funded either by a releasing bounty (<code>coin.bounty-launch</code>) or by the entry's credited contributor (R2.18).</p>
-<p><strong>decide.dev-buy-default-on</strong> <em>(client)</em> A lister's node launches its entry's coin with a first buy by default, sized at 1% of the wallet's UNB at listing; a wallet holding no UNB lists without launching. The owner can change the share or turn the buy off. A peer follows it because a lister that buys first sits at the bottom of its own curve and has stake behind its route from the first fetch; a client that skips it harms nobody but its owner.</p>
-<p><strong>coin.snipe-tax</strong> <em>(contract)</em> To prevent automated bots from capturing the bottom of a freshly opened curve in its opening blocks, buys executed within 5 minutes of launch pay an extra surcharge on top of the curve fee, decaying linearly from 50% at launch block to zero at window end and routed entirely to the UNB burn buffer (R4.6). The atomic opening purchase inside <code>coin.launch</code> is exempt.</p>
+<p><strong>decide.dev-buy-default-on</strong> <em>(client)</em> A lister's node launches its entry's coin with a first buy by default, once the entry is first credited on chain (its first claim, R2.18), since only a credited contributor can launch (<code>coin.launch</code>). The buy is sized at 1% of the wallet's UNB at that moment; a wallet holding no UNB then launches nothing. The owner can change the share or turn the buy off. A peer follows it because a lister that buys first sits at the bottom of its own curve and has stake behind its route from the first fetch; a client that skips it harms nobody but its owner.</p>
+<p><strong>coin.snipe-tax</strong> <em>(contract)</em> To prevent automated bots from capturing the bottom of a freshly opened curve in its opening blocks, buys executed within 5 minutes of launch pay an extra surcharge on top of the curve fee, decaying linearly from 50% at launch to zero at window end, and burned at once as UNB with no swap (R9.29), since the burn buffer of R4.6 holds USDC. The atomic opening purchase inside <code>coin.launch</code> is exempt.</p>
 <h3 id="63-constant-product-curve-and-non-expiry">6.3 Constant-product curve and non-expiry</h3>
 <p><strong>coin.curve</strong> <em>(contract)</em> Each launched coin trades against UNB on an ownerless constant-product bonding curve with virtual reserves (<code>build.clank</code>): 100% of the fixed supply is offered on the curve, with nothing held back, anchored by a virtual reserve of 30,000,000 UNB. Every buy and sell specifies an execution deadline and minimum output, and pays 1% of its UNB notional to the platform. Price rises monotonically with cumulative net purchases, rewarding earliest backers, while redemptions never exceed actual UNB reserves held by the curve.</p>
 <p><strong>decide.no-graduation</strong> <em>(contract)</em> A route coin does not graduate: its curve is the permanent market. No supply is held back, there is no coin pool and no pool fee, and a buy can never exhaust the curve, since the price rises without bound toward the last coin. Graduation came with the launcher design the coins were modelled on; its reason was to settle money stuck in a curve that never filled, which no longer applies with no expiry and no refunds (<code>coin.no-expiry</code>). The model holds without it: every invariant and scenario passes, and a replacement still overtakes a broken route on its sixth fetch.</p>
@@ -289,16 +283,16 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>coin.no-expiry</strong> <em>(contract)</em> Route coins have no expiration date or forced-redemption deadline: curves remain open indefinitely, holders exit whenever they wish by selling into the curve, and no party can drain curve reserves.</p>
 <h3 id="64-staking-counterparty-verification-and-zero-forfeiture">6.4 Staking, counterparty verification and zero forfeiture</h3>
 <p><strong>coin.stake</strong> <em>(contract)</em> Unstaked coins earn zero fees. Holders lock coins in the entry's staking contract to earn USDC starting from the next epoch close, specifying their chosen unstaking cooldown (<code>rank.exit-delay</code>, 24 hours client default), during which unstaked coins earn nothing before returning. Outside automatic stakes created by passed fetches (<code>coin.fetch-buys</code>, <code>coin.fetch-stakes</code>), nodes buy, stake or sell coins only on explicit owner instruction.</p>
-<p><strong>coin.check</strong> <em>(contract)</em> Staked coins earn USDC yield only after their wallet has <strong>checked</strong> (verified) the entry via a counting line (R4.33): either paying at least the listed price for a passed fetch served by a distinct identity, or serving a claimed passed fetch paid by a distinct identity through its own live listing. Verification is recorded once per <code>(wallet, entry)</code> pair and never expires (<code>decide.coins-keep-91</code>).</p>
+<p><strong>coin.check</strong> <em>(contract)</em> Staked coins earn USDC yield only after their wallet has <strong>checked</strong> (verified) the entry via a counting line (R4.33): either paying at least the listed price for a passed fetch served by a distinct identity, or serving a claimed passed fetch paid by a distinct identity through its own live listing. Verification is recorded once per <code>(wallet, entry)</code> pair and never expires (<code>decide.coins-keep-91</code>). A claim gives the staking contract 1,400,000 gas per line to record its checks and the caller's latest call.</p>
 <p><strong>bond.none</strong> <em>(contract)</em> There is no upfront listing bond and no payout withholding: USDC claims pay out whole, listing is free, and staked route coins (<code>coin.stake</code>) are the protocol's sole form of stake.</p>
 <p><strong>fraud.none</strong> <em>(contract)</em> There are no on-chain fraud proofs, dispute courts, juror votes, backer slashes or stake forfeitures; a holder's sole financial exposure is market price and call volume on the entry's coin (<code>open.coin-fraud</code> tracks whether cryptographic equivocation should delist an entry without slashing).</p>
-<p><em>Note (<code>decide.no-bond-no-slash-11nov</code>):</em> The absence of a bond and of slashing was tested against the model before the contracts were built. The only fault the chain can prove is a lister signing two bodies under one version, and that lister already earns nothing. A lister bond does not reach the harm users suffer (a lister that sells before a break commits no provable act) and rations listing by wealth; slashing on failure reports lets a rival take an honest route's bond or its stakers' coins for free; slashing staked coins takes from users whose fetch bought and staked the coin for them. So no function takes coins, UNB or USDC from a wallet except at that wallet's own call, a failure report changes only the reporter's own counted-stake flag, and no report or proof pays a reward. Each stake lot unlocks after its own exit delay, and coins staked for a wallet by someone else go in their own lot, so nobody can lengthen another wallet's exit.</p>
+<p><em>Note (<code>decide.no-bond-no-slash-11nov</code>):</em> The absence of a bond and of slashing was tested against the model before the contracts were built. The only fault the chain can prove is a lister signing two bodies under one version, and that lister already earns nothing. A lister bond does not reach the harm users suffer (a lister that sells before a break commits no provable act) and rations listing by wealth; slashing on failure reports lets a rival take an honest route's bond or its stakers' coins for free; slashing staked coins takes from users whose fetch bought and staked the coin for them. So no function takes coins, UNB or USDC from a wallet except at that wallet's own call, a failure report changes only the reporter's own counted-stake flag, and no report or proof pays a reward. Lots are kept per exit delay, each unlocking after its own, and a stake made for a wallet never moves the unlock time of coins it already asked back, so nobody can lengthen another wallet's exit.</p>
 <h3 id="65-pay-then-buy-settlement-on-every-passed-fetch">6.5 Pay-then-buy settlement on every passed fetch</h3>
 <p><strong>coin.fetch-pays</strong> <em>(contract)</em> One symmetric rule governs how a passed detail line's 65% route share divides between cash yield and curve purchases, eliminating any special lister royalty: every coin in the entry's fixed 1,000,000,000 supply holds an equal <code>1 / supply</code> claim on the route share. Coins staked <em>prior to the current epoch</em> by verified wallets (<code>coin.check</code>) receive their proportional share directly in USDC; the share attributable to every remaining coin (unsold on the curve, held unstaked, or staked during the current epoch) buys the entry's coin for the caller (<code>coin.fetch-buys</code>) and stakes it (<code>coin.fetch-stakes</code>). Because newly staked coins earn starting next epoch, a caller never pays itself on its own fetch, and the lister earns purely through its own staked coins.</p>
-<p><strong>coin.fetch-buys</strong> <em>(contract)</em> Inside the claim transaction for a passed counting line, the portion of the route share not paid out in USDC to prior verified stakers (<code>coin.fetch-pays</code>) swaps atomically from USDC to UNB through UNB's public pool and buys the entry's coin on its curve on the caller's behalf, without the caller ever holding UNB. Entries without a launched coin (or sub-unit dust remainders) credit directly to the credited contributor under <code>coin.split</code>.</p>
-<p><strong>coin.fetch-stakes</strong> <em>(both)</em> Coins purchased by <code>coin.fetch-buys</code> lock immediately in the entry's staking contract for the caller under its client-specified exit delay (24 hours default). Because the caller just passed a counterparty fetch (<code>coin.check</code>), those coins enter counted collateral <code>Q</code> immediately and drop out of <code>Q</code> if a later paid call by that caller fails (<code>rank.counted-stake</code>).
+<p><strong>coin.fetch-buys</strong> <em>(contract)</em> Inside the claim transaction for a passed line, whether or not it counts (R4.33; a line from the contributor's own party or under the listed price still buys, <code>decide.match-plan-answers</code>), the portion of the route share not paid out in USDC to prior verified stakers (<code>coin.fetch-pays</code>) swaps from USDC to UNB through UNB's public pool and buys the entry's coin on its curve on the caller's behalf, without the caller ever holding UNB. The buy runs only at a steady price: the coin within 1% of its mean over at least 15 minutes and of its settled price, and the pool's quote steady too. A buy that cannot run then parks its USDC for the caller, and anyone may complete it later, the caller alone at a price above the settled one. The buy gets 1,500,000 gas inside the claim, which keeps 30,000 more so a failed buy still parks and the line still settles. Entries without a launched coin, or a share too small to buy a coin, credit the credited contributor in USDC under <code>coin.split</code>.</p>
+<p><strong>coin.fetch-stakes</strong> <em>(both)</em> Coins purchased by <code>coin.fetch-buys</code> lock immediately in the entry's staking contract for the caller under its client-specified exit delay (24 hours default). When the line counts, the caller has just checked the entry (<code>coin.check</code>), so those coins enter counted collateral <code>Q</code> immediately and drop out of <code>Q</code> if a later paid call by that caller fails (<code>rank.counted-stake</code>); coins bought by a line that does not count (R4.33) enter <code>Q</code> only once their holder has checked the entry. If the caller already holds 8 lots in the coin, none of them at its exit delay, the coins are sent to it unstaked and count in no rank until it stakes them.
 <em>Why a peer follows it:</em> Auto-staking fetched coins boosts the ranking stability of a route the caller's own agent uses and earns future USDC fees, while remaining withdrawable after the caller's chosen cooldown.</p>
-<p><strong>coin.split</strong> <em>(contract)</em> The entire 65% route share of a settled detail line belongs to the entry's coin economy (<code>the holders' part</code>), with zero deduction for listing credit (R2.18) and zero platform cut (0%). Prior verified stakers accrue USDC via <code>coin.holders-share</code> and the complement buys staked coins for the caller via <code>coin.fetch-buys</code> (falling back to paying the credited lister in USDC only when no coin exists yet or the buy slice rounds to zero, preventing stranded funds). Website (30%) and burn (5%) shares settle per R4.1.</p>
+<p><strong>coin.split</strong> <em>(contract)</em> The entire 65% route share of a settled detail line belongs to the entry's coin economy (<code>the holders' part</code>), with zero deduction for listing credit (R2.18) and zero platform cut (0%). Prior verified stakers accrue USDC via <code>coin.holders-share</code> and the complement buys staked coins for the caller via <code>coin.fetch-buys</code> (falling back to paying the credited lister in USDC only when no coin exists yet or the buy slice rounds to zero, preventing stranded funds). Website (30%) and burn (5%) shares settle per R4.1. A passed line paid by the contributor's own party is paid and split the same way, and counts for nothing (R4.33, <code>decide.own-calls-pay-stakers</code>).</p>
 <p><strong>coin.holders-share</strong> <em>(contract)</em> Each coin staked before the current epoch by a verified wallet accrues <code>1 / supply</code> of the route share in USDC via a single <code>O(1)</code> global accumulator (<code>coin.fetch-pays</code>), ensuring a tiny dust stake earns strictly its tiny fraction of total supply rather than capturing the whole pot when few coins are staked.</p>
 <p><strong>coin.claims</strong> <em>(contract)</em> Accrued staker USDC balances settle via wallet-initiated claims against a running sum kept per coin, whenever the holder chooses, so the contract never loops over holders. Nothing vests: a claim pays what is owed at once (<code>decide.no-claims-vest</code>), since the hold existed so a fraud forfeit could reach claims and there is no forfeit and no bond.</p>
 <h2 id="7-peer-to-peer-serving-liveness-and-the-hash-table">7. Peer-to-peer serving, liveness and the hash table</h2>
@@ -309,7 +303,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R7.6</strong> The protocol serving share of a passed detail fee is 0% (R4.3), with zero payment on every failed line (<code>decide.failed-fetch-always-free</code>) and no protocol subsidy or cost floor. Peers seed routes they use and earn through any staked coins they hold on those routes; an entry with zero online providers simply goes dark, steps off client rankings (R7.12), and yields traffic to competing entries or browser relearning.</p>
 <p><strong>R7.18</strong> <em>(client†)</em> Any full node that has paid for and cached an entry's body MAY seed it by publishing a signed provider record (<code>contentId</code>, <code>agentId</code>, signature) in the distributed hash table, valid for 1 hour and refreshed every 20 minutes (publishing a signed withdrawal on clean shutdown). Lookups return at most 20 providers, rate-limited per peer, ignoring unregistered senders. Nodes seed cached entries naturally regardless of whether they hold the entry's coin (<code>decide.seeding-natural</code>); light-mode nodes do not seed.</p>
 <p><strong>R7.22</strong> <em>(client†)</em> Network peers are individual node processes rather than wallets. A single on-chain identity MAY register up to 16 distinct nodes in its metadata (R1.15), each with its own peer ID, routing position and connections, sharing the identity's payouts and coin holdings.</p>
-<p><strong>R7.34</strong> Full nodes that fetched and retain a working route SHOULD serve its signed listing and advertise a domain provider record by default while the listing remains live and cached on disk, keeping popular routes discoverable even when their original lister goes offline. Light nodes advertise nothing (R1.11).</p>
+<p><strong>R7.34</strong> A full node that fetched and keeps a working route serves its signed listing and advertises a domain provider record only when its owner turns that on. By default it serves and announces only its own listings (R1.4), since a provider record tells the network which routes its owner's agents use (<code>decide.match-plan-answers</code>). Seeding stays natural for owners who opt in (<code>decide.seeding-natural</code>). Light nodes advertise nothing they fetched (R1.11).</p>
 <h3 id="72-releasing-and-verifying-bytes">7.2 Releasing and verifying bytes</h3>
 <p><strong>R7.5</strong> <em>(client†)</em> Serving peers release recipe bytes strictly against a valid voucher covering the applicable fee, after verifying on chain that the caller holds a funded deposit without a draining withdrawal, and an active spending key within cap. No free-failure headroom is checked: a failed line is always free (<code>decide.failed-fetch-always-free</code>).</p>
 <p><strong>R7.19</strong> <em>(client†)</em> Clients MUST hash every received body and verify that it matches the content identifier inside the contributor-signed listing (R2.4, R2.14). Any mismatch counts as a failed attempt against that provider, is never paid, and is discarded unexecuted.</p>
@@ -318,10 +312,10 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R7.4</strong> <em>(client†)</em> Direct peer fetches reveal to the serving node which content identifier a caller requested; optional relay or indexer-proxied fetches (<code>privacy.relay</code>: not set) remain open.</p>
 <p><strong>R7.15</strong> Recipe bytes are public commercial goods rather than DRM-encrypted secrets: once paid for, bytes are readable by the buyer. Exact copies map to the same entry and credit (R2.4), while modified copies launch separate curves and compete openly on rank (<code>decide.capital-copy-accepted</code>).</p>
 <h3 id="73-dark-entries-and-availability-fallback">7.3 Dark entries and availability fallback</h3>
-<p><strong>R7.11</strong> <em>(client†)</em> A fetch attempt that receives no matching bytes from any provider records an <code>unanswered</code> failed receipt line. An entry tried during an epoch with zero successful deliveries is marked dark for that epoch, stepping off client rankings 1 epoch later (exact multi-payer reporting thresholds, not set, are open and measured in the pilot under R11.10).</p>
+<p><strong>R7.11</strong> <em>(client†)</em> A fetch attempt that receives no matching bytes from any provider writes a failed line, which costs nothing (<code>decide.failed-fetch-always-free</code>), and the node sets the entry aside in its own picks at once; it sends nothing on chain (<code>decide.failures-reported-off-chain</code>). An entry tried during an epoch with zero successful deliveries is dark for that epoch (R7.12). Who reports a dark entry to other nodes, and how many reports it takes (not set), stays open and is measured in the pilot (R11.10).</p>
+<p><em>Note:</em> R7.11 previously recorded an <code>unanswered</code> line and took a dark entry off client rankings a set lag later, read from receipts on chain (<code>liveness.detection_lag</code>, Annex B).</p>
 <p><strong>R7.12</strong> <em>(client†)</em> On its <code>k</code>-th dark epoch, an entry steps off client rankings for <code>min(2^(k−1), P)</code> epochs up to <code>P</code> = 32 epochs, returning automatically afterward while callers route to the next-ranked candidate (whether dark counters track per entry or per contributor, and when they reset, are open).</p>
 <p><strong>R7.13</strong> <em>(client†)</em> Because network unreachability cannot be cryptographically distinguished from caller censorship, going dark never forfeits stake; it costs only lost picks, missed fees, and declining rank as callers fail or migrate (<code>rank.counted-stake</code>).</p>
-<p><strong>R7.16</strong> <em>(client†)</em> Under diagnostic default tracking (R5.16, R5.17), unanswered tries count as non-passes and eventually hand default status to working challengers.</p>
 <p><strong>R7.17</strong> <em>(client†)</em> Availability relies on competing entries, peer seeding, and automatic browser relearning: whenever all network entries for an intent fail or go dark, the caller's node walks the site in its own browser, completes the task, and lists the newly learned entry (R2.15).</p>
 <p><strong>R7.9</strong> <em>(client†)</em> Clients resolve domain listings via the hash table (R7.21), resolve body providers via contributor metadata and hash-table provider records (R7.18), query the lowest-latency peers first, step through ranked fallbacks on failure (R3.19), and fall back to browser relearning when none answers (R7.17).</p>
 <h3 id="74-domain-keyed-kademlia-hash-table-and-eclipse-defence">7.4 Domain-keyed Kademlia hash table and eclipse defence</h3>
@@ -329,8 +323,8 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R7.23</strong> <em>(client†)</em> Peer routing uses Kademlia (<code>/unbrowse/kad/1.0.0</code>) with bucket size and replication factor 20, 3 concurrent queries per lookup across disjoint paths, client-only mode for light or NAT-unreachable nodes, and libp2p circuit relays plus hole punching for home networks.</p>
 <p><strong>R7.24</strong> <em>(client†)</em> Returning nodes bootstrap from previously cached peers, falling back to dialling registered multiaddresses read directly from on-chain ERC-8004 metadata (R1.15) with zero reliance on central bootstrap servers.</p>
 <p><strong>R7.25</strong> <em>(client†)</em> Each node's Kademlia coordinate is <code>SHA-256(peer ID)</code>, constrained so its leading 16 bits equal <code>H(agentId ‖ registrationBlockHash ‖ i)</code> for node index <code>i &lt;</code> 16. Nodes mine a compliant peer key once at setup; targeting a specific domain's neighbourhood to eclipse its listings therefore requires roughly <code>2^16</code> paid on-chain identity registrations.</p>
-<p><strong>R7.26</strong> <em>(client†)</em> Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an <code>agentId</code> whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for one epoch). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.</p>
-<p><strong>R7.27</strong> <em>(client†)</em> Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an optional index node (R3.7) and then to local browser relearning (R7.17).</p>
+<p><strong>R7.26</strong> <em>(client†)</em> Routing tables admit a peer and store its provider records only after its handshake proves possession of its peer key, cites an <code>agentId</code> whose on-chain metadata lists that peer ID (R1.15), and satisfies R7.25's coordinate prefix (cached for at most one epoch, <code>decide.match-plan-answers</code>). Unadmitted peers may still issue rate-limited lookups without entering routing buckets.</p>
+<p><strong>R7.27</strong> <em>(client†)</em> Hash-table lookups are untrusted hints: if no verified listing is returned, the client falls back to an index node if one runs (R1.6, R3.7), and otherwise to local browser relearning (R7.17).</p>
 <p><strong>R7.28</strong> <em>(client†)</em> Contributors delisting or repricing an entry SHOULD broadcast a signed advisory notice on gossipsub topic <code>/unbrowse/site/&lt;registrable domain&gt;/changes</code>; subscribed peers treat gossip strictly as a wakeup to re-verify on-chain state or check a signed withdrawal against the listing's wallet key, scoring peers via gossipsub rules.</p>
 <p><strong>R7.29</strong> <em>(client†)</em> Every node enforces strict per-peer resource bounds: token buckets cap listing queries (burst 32, then 1 a second, <code>serving.listings_rate</code>), body fetches (burst 20, then 1 a second, <code>serving.body_rate</code>), and DHT streams (burst 512, then 32 a second, <code>dht.query_rate</code>), with unadmitted strangers sharing an aggregate pool (listings and bodies: burst 64, then 4 a second; hash table: burst 1,024, then 64 a second, <code>serving.strangers_rate</code>) and excess requests rejected immediately rather than left hanging. Concurrent serving uses fixed worker slots (16, one kept for a newcomer; 4 per peer, <code>serving.slots</code>) with a maximum queue wait of 2 seconds (<code>serving.slot_wait</code>), prioritising peers that paid for the most bodies in the past hour while reserving a dedicated slot for newcomers.</p>
 <h3 id="75-contract-deployment-verification-and-unbrowse-links">7.5 Contract deployment verification and <code>unbrowse://</code> links</h3>
@@ -342,11 +336,11 @@ a { color: var(--accent); text-decoration: none; }
 <h2 id="8-bounties-as-judge-free-limit-orders">8. Bounties as judge-free limit orders</h2>
 <p><em>Informative:</em> Per-fetch fees reward routes once traffic arrives, whereas bounties fund discovery on sites nobody has mapped yet (<code>decide.miss-pledges</code>). Structuring bounties as price-capped limit orders in UNB eliminates subjective grant committees, protects sponsors from launch front-running, and gives independent builders initial route stake with zero upfront capital.</p>
 <h3 id="81-posting-limit-pricing-and-dual-release">8.1 Posting, limit pricing and dual release</h3>
-<p><strong>coin.bounty-launch</strong> <em>(contract)</em> Any wallet MAY lock UNB in the bounty contract for an unmapped site or intent (<code>open.coin-bounty-site</code> tracks exact domain-matching rules). Once a candidate entry is listed and the sponsor's own paid fetch on that entry passes and settles (<code>coin.bounty-confirm</code>), confirming the bounty either launches the entry's coin with the bounty as its opening purchase or buys on its existing curve up to the sponsor's limit price (<code>coin.bounty-limit</code>). Purchased coins split 50% to the entry's credited contributor (R2.18) and the remainder to the sponsor, both locked in the staking contract and marked verified (<code>coin.check</code>). Unreleased bounties return to the sponsor after their deadline.</p>
-<p><strong>coin.bounty-confirm</strong> <em>(contract)</em> Bounties unlock without third-party judges through two complementary paths: explicit sponsor confirmation after the sponsor's own counting passed call (R4.33, <code>coin.bounty-launch</code>), and automatic proportional release driven by organic site usage (<code>coin.bounty-by-use</code>), ensuring sponsors reclaim only what went unused.</p>
-<p><strong>coin.bounty-by-use</strong> <em>(contract)</em> Every counting paid line (R4.33) settled on an entry for the bounty's site after the bounty was posted (from any caller wallet prior to the deadline) automatically releases a slice of the bounty to buy and stake that entry's coin, capped at 5% of the USDC paid on that line (<code>decide.bounty-cap-five</code>). Matching that ceiling to the irreversible 5% burn share guarantees that even a wash caller controlling both the website and all staked coins cannot extract more value from a stranger's bounty than it permanently burns in fees. Unspent balances return to the sponsor.</p>
-<p><strong>coin.bounty-limit</strong> <em>(contract)</em> When posting a bounty, the sponsor specifies the maximum UNB price per coin (inclusive of curve fees and any snipe tax) it will accept. Releases fill only up to that ceiling and leave any unfilled UNB with the sponsor, defeating attackers who pre-launch and pump a curve ahead of a public bounty (omitting a limit executes at market).</p>
-<p><strong>coin.bounty-no-slicing</strong> <em>(contract)</em> When releasing into an entry whose coin already trades, the bounty executes a single immediate market buy up to its limit price rather than twap-slicing across epochs.</p>
+<p><strong>coin.bounty-launch</strong> <em>(contract)</em> Any wallet MAY lock UNB in the bounty contract for an unmapped site or intent (<code>open.coin-bounty-site</code> tracks exact domain-matching rules). Once a candidate entry is listed and the sponsor's own paid fetch on that entry passes and settles (<code>coin.bounty-confirm</code>), confirming the bounty either launches the entry's coin with the bounty as its opening purchase or buys on its existing curve up to the sponsor's limit price (<code>coin.bounty-limit</code>). Purchased coins split 50% to the entry's credited contributor (R2.18) and the remainder to the sponsor, both locked in the staking contract. Only a claimed line records a check (<code>coin.check</code>): the sponsor is checked by its own approving line, and the contributor by the first counting line its own listing serves. After the deadline the sponsor takes back what neither a confirmation nor use earned (<code>coin.bounty-by-use</code>).</p>
+<p><strong>coin.bounty-confirm</strong> <em>(contract)</em> Bounties unlock without third-party judges through two complementary paths: explicit sponsor confirmation after the sponsor's own counting passed call (R4.33, <code>coin.bounty-launch</code>), and automatic proportional release driven by organic site usage (<code>coin.bounty-by-use</code>), ensuring sponsors reclaim only what went unused. The two paths exclude each other: a confirmation spends the bounty on one entry and closes it to release by use, and after the deadline a bounty can no longer be confirmed, only settled by use (<code>decide.match-plan-answers</code>).</p>
+<p><strong>coin.bounty-by-use</strong> <em>(contract)</em> Every counting paid line (R4.33) settled on an entry of the bounty's site after the bounty was posted, from any wallet outside the contributor's own party (<code>decide.own-use-earns-no-bounty</code>), releases a share of the bounty to buy and stake that entry's coin, in proportion to the USDC such lines paid by the deadline and never more than 5% of that USDC (<code>decide.bounty-cap-five</code>). Matching that ceiling to the irreversible 5% burn share guarantees that even a wash caller controlling both the website and all staked coins cannot extract more value from a stranger's bounty than it permanently burns in fees. What nobody used returns to the sponsor. A share that use earned stays the entry's until it fills, and returns only if the entry has left the site, lost its contributor or can no longer launch a coin (<code>decide.by-use-share-stays-the-entrys</code>). A claim gives the bounty contract 300,000 gas to count each entry and payer's counting line, and a settlement gives each of the pool's quotes 2,000,000 gas; a quote that needs more reads as a pool that cannot answer.</p>
+<p><strong>coin.bounty-limit</strong> <em>(contract)</em> When posting a bounty, the sponsor specifies the maximum UNB price per coin (inclusive of curve fees and any snipe tax) it will accept. Releases fill only up to that ceiling, defeating attackers who pre-launch and pump a curve ahead of a public bounty (omitting a limit executes at market). What a confirmation leaves unfilled is refundable to the sponsor; what a release by use leaves unfilled stays the entry's (<code>decide.by-use-share-stays-the-entrys</code>).</p>
+<p><strong>coin.bounty-no-slicing</strong> <em>(contract)</em> When releasing into an entry whose coin already trades, each release call executes one immediate market buy up to its limit price rather than twap-slicing across epochs. A later call fills what a share use earned still holds, at a steady price (<code>decide.by-use-share-stays-the-entrys</code>); that is a new order, not a slice of the first.</p>
 <h3 id="82-parity-for-founder-bounties">8.2 Parity for founder bounties</h3>
 <p><strong>R8.12</strong> Unbrowse's founder posts bounties strictly as an ordinary token holder from its own UNB under these exact contract rules, with zero reserve bounty pool and zero privileged contract path. Any route coins acquired by the founder's wallet as the sponsor half of released bounties are publicly disclosed (R11.13; whether founder bounties may draw from unlocked team tokens is tracked under <code>open.team-line-bounties</code>).</p>
 <h2 id="9-token-supply-genesis-allocation-and-burns">9. Token supply, genesis allocation and burns</h2>
@@ -401,7 +395,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R9.4a</strong> The team intends to purchase up to 7% of supply on the open market at launch from publicly disclosed wallets (R11.6); those tokens are classified strictly as insider holdings, never reported as external market demand.</p>
 <p><strong>R9.12</strong> <em>(contract)</em> Team and treasury allocations unlock strictly by elapsed time cliffs (<code>L</code> months from genesis, releasing zero prior to month <code>L</code> and unlocking in full at month <code>L</code>): 3 months for team (8%) and first treasury tranche (5%), and 6 months for second treasury tranche (10%). Paid call volume, token price and network usage never accelerate unlocks, and any investor tokens come out of the team line on identical locks.</p>
 <h3 id="93-rewards-reserve-constraints">9.3 Rewards reserve constraints</h3>
-<p><strong>R9.14</strong> <em>(contract)</em> The rewards reserve disburses UNB exclusively to fund the hourly listing roots it posts on chain (R2.20). It MUST NOT fund bounties (<code>coin.bounty-launch</code>), match contributor or website fees, stake on routes, subsidise third-party stakes, or distribute liquid airdrops; its remaining scope or eventual burn is open.</p>
+<p><strong>R9.14</strong> <em>(contract)</em> The rewards reserve, a small ownerless contract built after the route-coin deployment (R1.9, <code>decide.match-plan-answers</code>), disburses UNB only to repay the gas of posting listing roots (R2.20), never more than its balance. It MUST NOT fund bounties (<code>coin.bounty-launch</code>), match contributor or website fees, stake on routes, subsidise third-party stakes, or distribute liquid airdrops. Whether what it never spends is eventually burned is open.</p>
 <p><strong>R9.15</strong> <em>(contract)</em> Cumulative reserve outflows across all operations can never exceed its 10% genesis allocation (<code>UnbLaunch.reserve_outflow_le_allocation</code>).</p>
 <p><strong>R9.16</strong> The reserve carries no expiration schedule, pays zero onboarding grants, and never distributes free UNB during or after the pilot (R11.4).</p>
 <h3 id="94-public-unb-pool-and-swap-fee">9.4 Public UNB pool and swap fee</h3>
@@ -423,7 +417,7 @@ a { color: var(--accent); text-decoration: none; }
 <p><strong>R10.4</strong> <em>(contract)</em> A failed call charges the caller nothing and pays nobody, whatever share of its calls fail; there is no free-failure cap (<code>decide.failed-fetch-always-free</code>, <code>UnbLaunch.free_failure_costs_nothing</code>).</p>
 <p><strong>R10.5</strong> <em>(contract)</em> Every passed detail fee reserves 30% in on-chain escrow for the domain owner whose backend API the route calls.</p>
 <p><strong>R10.7</strong> <em>(contract)</em> Team and treasury allocations unlock strictly by elapsed time cliffs (3 months and 6 months), never by call volume or market price.</p>
-<p><strong>R10.9</strong> <em>(contract)</em> The rewards reserve never matches earnings and pays zero bounties.</p>
+<p><strong>R10.9</strong> <em>(contract)</em> The rewards reserve never matches earnings and pays zero bounties; it only repays the gas of posting listing roots, from its own balance (R9.14, <code>decide.match-plan-answers</code>).</p>
 <h3 id="102-immutable-parameters-and-exit-based-governance">10.2 Immutable parameters and exit-based governance</h3>
 <p><strong>R10.11</strong> <em>(contract)</em> The following parameters are compiled as immutable constants of each deployment and can change only in a new deployment adopted voluntarily by users: detail fee shares (<code>fees.contributor</code>, <code>fees.website</code>, <code>fees.server</code>, <code>fees.platform</code>, <code>fees.burn</code>), deposit withdrawal delay (<code>time.withdrawal_delay</code>), website escrow wait (<code>escrow.wait</code>), and the <code>burnBatch</code> caller margin (<code>fees.batch_margin</code>).</p>
 <p><em>Note:</em> Earlier immutable constants for entry bonds, withholding, route-pool splits, fraud courts and stake-bounty timers are superseded; whether <code>route_coin.*</code> curve parameters are likewise compiled as immutable factory constants is noted in Annex B.</p>
@@ -521,11 +515,19 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>listing.credit_final</code></td>
-<td>14 epochs</td>
-<td>open</td>
-<td>2026-11-03</td>
-<td>spec §84; graph param.listing.credit_final</td>
-<td>epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts</td>
+<td>7 epochs</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec §84; decide.match-plan-answers (Lewis, 13 Nov 2026), item 3; Listings.CREDIT_FINAL_EPOCHS; graph param.listing.credit_final</td>
+<td>epochs, after an entry's correction window opens, during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final (contract)</td>
+</tr>
+<tr>
+<td><code>listing.credit_open</code></td>
+<td>$5.00</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), items 3 and 16; Listings.CREDIT_OPEN_USDC</td>
+<td>paid use of an entry, by payers outside its contributor's own party, that opens its correction window (R2.18); a copier cannot start the clock with dust (contract)</td>
 </tr>
 <tr>
 <td><code>listing.reserve_root_interval</code></td>
@@ -545,11 +547,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>routes.description_max</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-19</td>
-<td>spec §25.3; graph param.routes.description_max</td>
-<td>description length limit, published with the ranking function</td>
+<td>1,000</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec §25.3; decide.match-plan-answers (Lewis, 13 Nov 2026), item 12; graph param.routes.description_max</td>
+<td>the most characters a listing's description may have; the node refuses to sign a longer one and refuses to show one (R2.23, client)</td>
 </tr>
 <tr>
 <td><code>routes.optout_recheck</code></td>
@@ -600,6 +602,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>or passed runs, whichever comes first (used mode)</td>
 </tr>
 <tr>
+<td><code>fees.batch_gas</code></td>
+<td>450,000</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; LeanSettlement.BATCH_GAS</td>
+<td>the gas a burnBatch caller is repaid for, whatever it used, priced at the base fee (R4.6, contract)</td>
+</tr>
+<tr>
 <td><code>fees.batch_margin</code></td>
 <td>10%</td>
 <td>proposed</td>
@@ -632,6 +642,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>detail fee: the route's contributor</td>
 </tr>
 <tr>
+<td><code>fees.max_impact</code></td>
+<td>1%</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; LeanSettlement.MAX_IMPACT_BPS, 100 bps</td>
+<td>the most a swap's own size may cost it against the pool's steady price; read from the pool, no price feed (R4.8, contract)</td>
+</tr>
+<tr>
 <td><code>fees.platform</code></td>
 <td>0%</td>
 <td>constant</td>
@@ -657,11 +675,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>fees.suggested_detail</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-11-01</td>
-<td>spec §41, §77; graph param.fees.suggested_detail</td>
-<td>the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides</td>
+<td>$0.01</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec §41, §77; decide.match-plan-answers (Lewis, 13 Nov 2026), item 13; graph param.fees.suggested_detail</td>
+<td>the price a node lists an entry at when its owner has set none (R3.33, client)</td>
 </tr>
 <tr>
 <td><code>fees.website</code></td>
@@ -713,11 +731,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>escrow.unclaimed</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-20</td>
-<td>spec Annex B; graph param.escrow.unclaimed</td>
-<td>what happens to site escrow that is never claimed</td>
+<td>waits with no end date</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec Annex B; decide.match-plan-answers (Lewis, 13 Nov 2026), item 15; graph param.escrow.unclaimed</td>
+<td>what happens to site escrow that is never claimed: nothing takes it, and the site claims it whenever it proves its domain (R4.16, contract)</td>
 </tr>
 <tr>
 <td><code>escrow.wait</code></td>
@@ -736,6 +754,14 @@ a { color: var(--accent); text-decoration: none; }
 <td>share of the coins a launching bounty buys that go to the entry's credited contributor; the rest to the poster (R6.3)</td>
 </tr>
 <tr>
+<td><code>route_coin.bounty_quote_gas</code></td>
+<td>2,000,000</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; CoinBounties.QUOTE_GAS</td>
+<td>gas each of the pool's quotes gets when a bounty settles by use; a quote that needs more reads as a pool that cannot answer (coin.bounty-by-use, contract)</td>
+</tr>
+<tr>
 <td><code>route_coin.bounty_use_cap</code></td>
 <td>5%</td>
 <td>constant</td>
@@ -750,6 +776,46 @@ a { color: var(--accent); text-decoration: none; }
 <td>2026-11-11</td>
 <td>spec decide.no-graduation (Lewis, 11 Nov 2026); was 0.78 (fork §101 item 3); graph param.route_coin.curve_share</td>
 <td>share of supply sold on the curve: all of it, since a coin does not graduate and nothing is held back</td>
+</tr>
+<tr>
+<td><code>route_coin.fetch_gas</code></td>
+<td>1,500,000</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; CoinFetch.FETCH_GAS, in DeployCoins</td>
+<td>gas a claim gives the fetch's swap and buy (coin.fetch-buys, contract)</td>
+</tr>
+<tr>
+<td><code>route_coin.fetch_max_drift</code></td>
+<td>1%</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; CoinFetch.MAX_DRIFT_BPS, 100 bps in DeployCoins</td>
+<td>how far the coin's price may sit from its window mean and its settled price for a fetch to buy at once; further, the buy parks (coin.fetch-buys, contract)</td>
+</tr>
+<tr>
+<td><code>route_coin.fetch_window</code></td>
+<td>15 minutes</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; CoinFetch.WINDOW, 900 seconds in DeployCoins</td>
+<td>the price window a fetch's buy is held to: the coin's mean over at least this long (coin.fetch-buys, contract)</td>
+</tr>
+<tr>
+<td><code>route_coin.max_lots</code></td>
+<td>8</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; CoinStakes.MAX_LOTS</td>
+<td>the most lots a wallet holds in one coin: the most distinct exit delays it can choose at once (coin.fetch-stakes, contract)</td>
+</tr>
+<tr>
+<td><code>route_coin.park_gas</code></td>
+<td>30,000</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; CoinFetch.PARK_GAS</td>
+<td>gas a claim keeps beyond the buy's, so a buy that failed can still park and the line still settle (coin.fetch-buys, contract)</td>
 </tr>
 <tr>
 <td><code>route_coin.snipe_start</code></td>
@@ -825,11 +891,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>ranking.evidence_cap</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-27</td>
-<td>spec A8; graph param.ranking.evidence_cap</td>
-<td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
+<td>removed; never set</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires A8; graph param.ranking.evidence_cap</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
 </tr>
 <tr>
 <td><code>ranking.exploration_share</code></td>
@@ -849,43 +915,43 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>ranking.link_recall_min</code></td>
-<td>50%</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec §47.1; graph param.ranking.link_recall_min</td>
-<td>if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks</td>
+<td>removed; was 50%</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1; graph param.ranking.link_recall_min</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: if the pilot measures self-payer link recall below this, switch evidence counts only from exploration picks</td>
 </tr>
 <tr>
 <td><code>ranking.prior_a</code></td>
-<td>2</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec A8; graph param.ranking.prior_a</td>
-<td>beta prior a₀ for the weighted pass rate</td>
+<td>removed; was 2</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires A8; graph param.ranking.prior_a</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: beta prior a₀ for the weighted pass rate</td>
 </tr>
 <tr>
 <td><code>ranking.prior_b</code></td>
-<td>2</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec A8; graph param.ranking.prior_b</td>
-<td>beta prior b₀</td>
+<td>removed; was 2</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires A8; graph param.ranking.prior_b</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: beta prior b₀</td>
 </tr>
 <tr>
 <td><code>ranking.switch_confidence</code></td>
-<td>95%</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec §47.1 item 7; graph param.ranking.switch_confidence</td>
-<td>confidence of the one-sided sequential test</td>
+<td>removed; was 95%</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1 item 7; graph param.ranking.switch_confidence</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: confidence of the one-sided sequential test</td>
 </tr>
 <tr>
 <td><code>ranking.switch_margin</code></td>
-<td>0.02</td>
-<td>proposed</td>
-<td>2026-10-27</td>
-<td>spec §47.1 item 7; graph param.ranking.switch_margin</td>
-<td>δ: pass-rate margin a challenger must show over the default entry</td>
+<td>removed; was 0.02</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1 item 7; graph param.ranking.switch_margin</td>
+<td>retired with the diagnostic pass rate and the default switch (R5.16 to R5.19, and R5.18's fallback); the rank reads no pass rate: δ: pass-rate margin a challenger must show over the default entry</td>
 </tr>
 <tr>
 <td><code>ranking.unverified_uses</code></td>
@@ -897,11 +963,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.canary_penalty</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-27</td>
-<td>spec §47.1; graph param.rating.canary_penalty</td>
-<td>how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
+<td>removed; never set</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1; graph param.rating.canary_penalty</td>
+<td>retired with shared failure complaints and canaries (R1.33, R5.4, R4.27); a failure is reported off chain: how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
 </tr>
 <tr>
 <td><code>rating.canary_share</code></td>
@@ -913,11 +979,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.complaints_per_day</code></td>
-<td>1</td>
-<td>launch</td>
-<td>2026-10-27</td>
-<td>spec §47.1 item 8; graph param.rating.complaints_per_day</td>
-<td>complaints per verified person per route per day</td>
+<td>removed; was 1</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §47.1 item 8; graph param.rating.complaints_per_day</td>
+<td>retired with shared failure complaints and canaries (R1.33, R5.4, R4.27); a failure is reported off chain: complaints per verified person per route per day</td>
 </tr>
 <tr>
 <td><code>rating.decay</code></td>
@@ -945,11 +1011,11 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>rating.local_demotion</code></td>
-<td>2 hours</td>
+<td>removed; was 2 hours</td>
 <td>client</td>
-<td>2026-10-20</td>
-<td>spec §29.1; graph param.rating.local_demotion</td>
-<td>a failure that does not count in shared reputation demotes the entry in the payer's own client this long</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §29.1; graph param.rating.local_demotion</td>
+<td>retired with shared failure complaints and canaries (R1.33, R5.4, R4.27); a failure is reported off chain: a failure that does not count in shared reputation demotes the entry in the payer's own client this long</td>
 </tr>
 <tr>
 <td><code>rating.payer_weight</code></td>
@@ -1113,27 +1179,51 @@ a { color: var(--accent); text-decoration: none; }
 </tr>
 <tr>
 <td><code>capacity.base</code></td>
-<td>$2.00</td>
-<td>proposed</td>
-<td>2026-10-24</td>
-<td>spec §33.2; graph param.capacity.base</td>
-<td>fees a day any listing wallet may earn</td>
+<td>removed; was $2.00</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §33.2; graph param.capacity.base</td>
+<td>retired with the daily fee capacity (R6.12); under route coins the route share pays checked stakers, so the cap had nothing left to bound: fees a day any listing wallet may earn</td>
 </tr>
 <tr>
 <td><code>capacity.clean_share</code></td>
-<td>0.2</td>
-<td>proposed</td>
-<td>2026-10-24</td>
-<td>spec §33.2; graph param.capacity.clean_share</td>
-<td>γ: added capacity per dollar of clean fees</td>
+<td>removed; was 0.2</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026); retires §33.2; graph param.capacity.clean_share</td>
+<td>retired with the daily fee capacity (R6.12); under route coins the route share pays checked stakers, so the cap had nothing left to bound: γ: added capacity per dollar of clean fees</td>
+</tr>
+<tr>
+<td><code>claims.count_gas</code></td>
+<td>300,000</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; LeanSettlement.COUNT_GAS</td>
+<td>gas a claim gives the bounty contract to count one entry and payer's counting line for release by use (coin.bounty-by-use, contract)</td>
+</tr>
+<tr>
+<td><code>claims.note_gas</code></td>
+<td>1,400,000</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), item 16; LeanSettlement.NOTE_GAS</td>
+<td>gas a claim gives the staking contract to record one line's checks and latest call (coin.check, contract)</td>
+</tr>
+<tr>
+<td><code>claims.window</code></td>
+<td>1 epoch</td>
+<td>constant</td>
+<td>2026-11-13</td>
+<td>spec decide.match-plan-answers (Lewis, 13 Nov 2026), items 4 and 16; LeanSettlement.CLAIM_WINDOW</td>
+<td>a voucher for epoch e is claimable through epoch e plus this, kept below time.withdrawal_delay so claims never race a payer's exit (R3.28, contract)</td>
 </tr>
 <tr>
 <td><code>fraud.detector</code></td>
-<td>not set</td>
-<td>open</td>
-<td>2026-10-31</td>
-<td>spec §73.7 item 3; graph param.fraud.detector</td>
-<td>the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36)</td>
+<td>1</td>
+<td>client</td>
+<td>2026-11-13</td>
+<td>spec §73.7 item 3; decide.match-plan-answers (Lewis, 13 Nov 2026), item 14; graph param.fraud.detector</td>
+<td>the pinned credential detector version: open patterns for known key formats plus a randomness threshold (credential.never, client)</td>
 </tr>
 <tr>
 <td><code>supply.decimals</code></td>
@@ -1310,36 +1400,6 @@ a { color: var(--accent); text-decoration: none; }
 </thead>
 <tbody>
 <tr>
-<td><code>listing.credit_final</code></td>
-<td>epochs after an entry is first credited during which anyone may move its credit with correctCredit to an earlier root (R2.18); after them the credit is final. Candidate: the claim vesting period (claims.vest), so a correction can still reach every unvested claim. Audit D-3, 2 Nov 2026; the value waits for the owner and the contracts (candidate: 14 epochs)</td>
-<td>spec §84; graph param.listing.credit_final</td>
-</tr>
-<tr>
-<td><code>routes.description_max</code></td>
-<td>description length limit, published with the ranking function</td>
-<td>spec §25.3; graph param.routes.description_max</td>
-</tr>
-<tr>
-<td><code>fees.suggested_detail</code></td>
-<td>the price a node lists an entry at when its owner has set none; the client suggests no price (R3.33); old value 0.01 USDC (§41), which core uses until the owner decides</td>
-<td>spec §41, §77; graph param.fees.suggested_detail</td>
-</tr>
-<tr>
-<td><code>escrow.unclaimed</code></td>
-<td>what happens to site escrow that is never claimed</td>
-<td>spec Annex B; graph param.escrow.unclaimed</td>
-</tr>
-<tr>
-<td><code>ranking.evidence_cap</code></td>
-<td>cap on an entry's weighted uses in its pass rate (the simulation used 10)</td>
-<td>spec A8; graph param.ranking.evidence_cap</td>
-</tr>
-<tr>
-<td><code>rating.canary_penalty</code></td>
-<td>how long a payer that misreports a canary has its payer weight cut and MAY be declined by servers applying the gate</td>
-<td>spec §47.1; graph param.rating.canary_penalty</td>
-</tr>
-<tr>
 <td><code>rating.decay</code></td>
 <td>δ: decay of a report's weight per epoch; the pilot fits it</td>
 <td>spec A5, Annex B; graph param.rating.decay</td>
@@ -1373,11 +1433,6 @@ a { color: var(--accent); text-decoration: none; }
 <td><code>privacy.relay</code></td>
 <td>how a payer fetches a body without the server seeing what it fetches (relays or index nodes standing in between)</td>
 <td>spec §51.3; graph param.privacy.relay</td>
-</tr>
-<tr>
-<td><code>fraud.detector</code></td>
-<td>the pinned credential detector version: open patterns for known key formats plus a randomness threshold, each with a measured false-positive rate; a new version applies to listings after it (R6.15(b), R6.36)</td>
-<td>spec §73.7 item 3; graph param.fraud.detector</td>
 </tr>
 <tr>
 <td><code>pool.own_lp</code></td>
@@ -1425,17 +1480,12 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>open.coin-switch-test</code></td>
 <td>Lewis</td>
-<td>What diagnostic or UI role do R5.16–R5.19 retain now that <code>rank.pick</code> drives traffic selection?</td>
+<td>What diagnostic or UI role do R5.16–R5.19 retain now that <code>rank.pick</code> drives traffic selection? Answered by <code>decide.match-plan-answers</code> (item 2): none, they are retired; the graph node is still open.</td>
 </tr>
 <tr>
 <td><code>open.coin-unb-capture</code></td>
 <td>Lewis</td>
 <td>Should an additional fraction of route fees accrue to UNB beyond the 5% burn? (Token parameter.)</td>
-</tr>
-<tr>
-<td><code>open.coin-wash-calls</code></td>
-<td>Lewis</td>
-<td>Should self-paid calls by an existing coin holder on its own entry be excluded from paying stakers?</td>
 </tr>
 <tr>
 <td><code>open.coins-evidence</code></td>
@@ -1545,10 +1595,10 @@ a { color: var(--accent); text-decoration: none; }
 <li><code>rank.identity_window</code> (720 hours, proposed): Legacy window parameter for per-identity spending records, unused once <code>rank.score</code> dropped identity weights.</li>
 </ul>
 <h3 id="b4-live-parameters-whose-referencing-rules-were-superseded">B.4 Live parameters whose referencing rules were superseded</h3>
-<p>The following parameters remain in <code>params.toml</code> pending graph cleanup after their governing fraud-court rules retired (<code>fraud.none</code>): <code>rating.canary_share</code> (5%), <code>rating.declared_fault</code> (not set), <code>rating.escalation_start</code> (not set), and <code>rating.rebuttal_window</code> (not set).</p>
+<p>The following parameters remain in <code>params.toml</code> pending graph cleanup after their governing fraud-court rules retired (<code>fraud.none</code>): <code>rating.canary_share</code> (5%), <code>rating.declared_fault</code> (not set), <code>rating.escalation_start</code> (not set), and <code>rating.rebuttal_window</code> (not set). Retired with their rules by <code>decide.match-plan-answers</code>, their old values shown: <code>capacity.base</code> (removed; was $2.00) and <code>capacity.clean_share</code> (removed; was 0.2) with the daily fee capacity (R6.12); <code>ranking.prior_a</code> (removed; was 2), <code>ranking.prior_b</code> (removed; was 2), <code>ranking.evidence_cap</code> (removed; never set), <code>ranking.switch_confidence</code> (removed; was 95%), <code>ranking.switch_margin</code> (removed; was 0.02) and <code>ranking.link_recall_min</code> (removed; was 50%) with the pass rate and default switch (R5.16 to R5.18); <code>rating.complaints_per_day</code> (removed; was 1), <code>rating.local_demotion</code> (removed; was 2 hours) and <code>rating.canary_penalty</code> (removed; never set) with shared failure complaints and canaries (R1.33, R5.4, R4.27). <code>rating.payer_weight</code> and <code>rating.decay</code> stay, since R5.2 still names them. <code>liveness.detection_lag</code> (1 epoch) remains too: it timed the step off the ranking for clients reading dark entries from receipts on chain, and failed lines no longer reach the chain (R7.11, <code>decide.failures-reported-off-chain</code>).</p>
 <h3 id="b5-implementation-details-not-yet-specified-in-the-graph">B.5 Implementation details not yet specified in the graph</h3>
 <ul>
-<li>Encoding of site-level <code>coin.bounty-by-use</code> matching inside <code>Line.bounty</code> (R3.14).</li>
+<li>What <code>Line.bounty</code> carries now that no contract reads it, and whether a later deployment drops it (R3.14).</li>
 <li>Declaration of state-changing read-back routes and delays following <code>skills.none</code> (R5.6).</li>
 <li>Ongoing canary funding and scope after <code>fraud.none</code> (R1.10).</li>
 <li>Exact challenger reward fraction in overturned HTTP domain bindings (R4.15).</li>
@@ -1578,14 +1628,6 @@ a { color: var(--accent); text-decoration: none; }
 <tr>
 <td><code>fees.smallest_unit</code></td>
 <td><code>Unb.bounty_dust_line_never_counts</code></td>
-</tr>
-<tr>
-<td><code>ranking.prior_a</code></td>
-<td><code>UnbLaunch.shrunkRate_mono</code></td>
-</tr>
-<tr>
-<td><code>ranking.switch_margin</code></td>
-<td><code>UnbLaunch.passes_never_lose_switch</code></td>
 </tr>
 <tr>
 <td><code>liveness.detection_lag</code></td>
@@ -1626,7 +1668,7 @@ a { color: var(--accent); text-decoration: none; }
 </tbody>
 </table>
 <h2 id="annex-d-decision-provenance-for-chosen-rules">Annex D. Decision provenance for chosen rules</h2>
-<p><em>Informative.</em> Chosen route-coin, ranking and simplification rules trace to the following decision nodes in <code>unbrowse-graph</code>: <code>decide.route-coins</code>, <code>decide.route-coins-only</code>, <code>decide.route-coins-direction</code>, <code>decide.build-on-arc-native</code>, <code>decide.fetch-buys</code>, <code>decide.users-stake-no-weight</code>, <code>decide.one-part-to-stake</code>, <code>decide.split-by-stake</code>, <code>decide.rank-cap-no-clock</code>, <code>decide.rank-collateral</code>, <code>decide.capital-copy-accepted</code>, <code>decide.quint-round-2</code>, <code>decide.quint-round-3</code>, <code>decide.quint-fixes-10nov</code>, <code>decide.bounty-cap-five</code>, <code>decide.bounty-confirm</code>, <code>decide.miss-pledges</code>, <code>decide.coins-keep-91</code>, <code>decide.coins-never-expire</code>, <code>decide.early-cheaper</code>, <code>decide.stake-earns</code>, <code>decide.no-bond</code>, <code>decide.no-fraud</code>, <code>decide.no-execute</code>, <code>decide.execute-to-site</code>, <code>decide.no-repairs</code>, <code>decide.no-server-bond</code>, <code>decide.no-credential-leak</code>, <code>decide.seeding-natural</code>, <code>decide.delist-not-a-power</code>.</p>
+<p><em>Informative.</em> Chosen route-coin, ranking and simplification rules trace to the following decision nodes in <code>unbrowse-graph</code>: <code>decide.route-coins</code>, <code>decide.route-coins-only</code>, <code>decide.route-coins-direction</code>, <code>decide.build-on-arc-native</code>, <code>decide.fetch-buys</code>, <code>decide.users-stake-no-weight</code>, <code>decide.one-part-to-stake</code>, <code>decide.split-by-stake</code>, <code>decide.rank-cap-no-clock</code>, <code>decide.rank-collateral</code>, <code>decide.capital-copy-accepted</code>, <code>decide.quint-round-2</code>, <code>decide.quint-round-3</code>, <code>decide.quint-fixes-10nov</code>, <code>decide.bounty-cap-five</code>, <code>decide.bounty-confirm</code>, <code>decide.miss-pledges</code>, <code>decide.coins-keep-91</code>, <code>decide.coins-never-expire</code>, <code>decide.early-cheaper</code>, <code>decide.stake-earns</code>, <code>decide.no-bond</code>, <code>decide.no-fraud</code>, <code>decide.no-execute</code>, <code>decide.execute-to-site</code>, <code>decide.no-repairs</code>, <code>decide.no-server-bond</code>, <code>decide.no-credential-leak</code>, <code>decide.seeding-natural</code>, <code>decide.delist-not-a-power</code>, <code>decide.by-use-share-stays-the-entrys</code>, <code>decide.own-use-earns-no-bounty</code>, <code>decide.failures-reported-off-chain</code>, <code>decide.match-plan-answers</code>, <code>decide.own-calls-pay-stakers</code>, <code>decide.unranked-by-paid-use</code>.</p>
 <h2 id="annex-e-adopted-nodes-awaiting-graph-metadata-fields">Annex E. Adopted nodes awaiting graph metadata fields</h2>
-<p><em>Informative.</em> Adopted client/both rules whose graph node does not yet populate <code>why_follow</code> (marked <em>(client†)</em> in text): R1.4, R1.6, R1.13, R1.15, R1.18, R1.19, R1.20, R1.22, R1.23, R1.24, R1.25, R1.29, R1.30, R1.31, R1.33, R1.35, R1.36, R1.37, R2.2, R2.5, R2.7, R2.8, R2.9, R2.10, R2.11, R2.12, R2.13, R2.14a, R2.15, R2.16, R2.19, R2.20, R2.21, R2.22, R2.24, R2.25, R2.26, R2.27, R2.28, R2.29, R3.1, R3.2, R3.3, R3.4, R3.6, R3.7, R3.9, R3.10, R3.11, R3.12, R3.17, R3.18, R3.19, R3.21, R3.22, R3.28, R3.31, R3.32, R3.33, R3.34, R3.36, R3.37, R4.15, R4.17, R4.19, R4.21, R4.26, R4.27, R4.32, R5.2, R5.3, R5.4, R5.5, R5.6, R5.7, R5.16, R5.17, R5.18, R5.19, R5.20, R5.22, R6.12, R7.1, R7.3, R7.4, R7.5, R7.9, R7.11, R7.12, R7.13, R7.16, R7.17, R7.18, R7.19, R7.20, R7.21, R7.22, R7.23, R7.24, R7.25, R7.26, R7.27, R7.28, R7.29, R10.1, R11.10.</p>
-<p>Adopted rules whose graph node does not populate <code>where</code> (definitions and launch/governance commitments): R0.1, R0.2, R0.3, R0.4, R0.5, R0.6, R0.7, R1.1, R1.2, R1.3, R1.8, R1.9, R1.11, R1.12, R1.14, R1.34, R2.1, R2.3, R2.4, R2.6, R2.23, R3.16, R3.30, R4.7, R4.8, R4.16, R4.31, R6.13, R7.6, R7.15, R7.30, R7.31, R7.32, R7.33, R7.34, R8.12, R9.2, R9.4, R9.4a, R9.16, R9.28, R9.28a, R9.30, R10.12, R10.13, R10.14, R10.15, R11.1, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.11, R11.12, R11.13, R11.14.</p></main></body></html>
+<p><em>Informative.</em> Adopted client/both rules whose graph node does not yet populate <code>why_follow</code> (marked <em>(client†)</em> in text): R1.4, R1.6, R1.13, R1.15, R1.18, R1.19, R1.20, R1.22, R1.23, R1.24, R1.25, R1.29, R1.30, R1.31, R1.35, R1.36, R1.37, R2.2, R2.5, R2.7, R2.8, R2.9, R2.10, R2.11, R2.12, R2.13, R2.14a, R2.15, R2.16, R2.19, R2.20, R2.21, R2.22, R2.24, R2.25, R2.26, R2.27, R2.28, R2.29, R3.1, R3.2, R3.3, R3.4, R3.7, R3.9, R3.10, R3.11, R3.12, R3.17, R3.18, R3.19, R3.21, R3.22, R3.31, R3.32, R3.33, R3.34, R3.36, R3.37, R4.15, R4.17, R4.19, R4.21, R4.26, R4.27, R4.32, R5.2, R5.3, R5.5, R5.6, R5.18, R5.20, R7.1, R7.3, R7.4, R7.5, R7.9, R7.11, R7.12, R7.13, R7.17, R7.18, R7.19, R7.20, R7.21, R7.22, R7.23, R7.24, R7.25, R7.26, R7.27, R7.28, R7.29, R10.1, R11.10.</p>
+<p>Adopted rules whose graph node does not populate <code>where</code> (definitions and launch/governance commitments): R0.1, R0.2, R0.3, R0.4, R0.5, R0.6, R0.7, R1.1, R1.2, R1.3, R1.8, R1.9, R1.11, R1.12, R1.14, R1.34, R2.1, R2.3, R2.4, R2.6, R3.16, R3.30, R4.7, R4.8, R4.31, R7.6, R7.15, R7.30, R7.31, R7.32, R7.33, R7.34, R8.12, R9.2, R9.4, R9.4a, R9.16, R9.28, R9.28a, R9.30, R10.12, R10.13, R10.14, R10.15, R11.1, R11.3, R11.4, R11.5, R11.6, R11.7, R11.8, R11.9, R11.11, R11.12, R11.13, R11.14.</p></main></body></html>

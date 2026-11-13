@@ -152,7 +152,7 @@ A route entry is a tuple $e = (d, m, u, \theta, a, v, h, j)$ specifying domain $
 
 \paragraph{Credential safety by construction.} Because many valuable routes operate behind user logins, credential protection cannot rely on post-hoc slashing; a leaked secret causes harm the instant it is published. Secrets live in the owner's OS Keychain and enter recipes solely as typed vault placeholders filled locally at execution time, and the compiler rejects any recipe supplying a literal value for a secret input. Prior to signing a listing, a pinned detector scans the canonical bytes and blocks publication if any header token or unsourced credential-like value appears; every fetching peer runs the identical scan upon receipt and refuses to run, cache, seed or pay for flagged bytes. Both checks are self-enforcing because publishing leaks the lister's own session while running tainted bytes risks the fetcher's.
 
-\paragraph{Zero-gas listing and open pricing.} A listing is a wallet-signed message binding the route ID, content hash, version and terms (description, output shape and USDC price schedule). Listing writes no per-item chain state, requires zero bond, and deploys no coin. Batched listing hashes anchor on chain via permissionless Merkle roots~\citep{merkle1987} (posted hourly for free by the rewards reserve or immediately at the lister's gas cost), crediting whichever listing of a content hash appears in the earliest block's root. Nodes share proven routes by default once they pass across three days or five runs, unless marked private. Each lister sets its own USDC price down to $10^{-6}$ USDC with no protocol floor or suggested default, letting equivalent entries compete fees toward marginal cost. Once published, a lister holds no lock-in power: withdrawing a listing removes only that wallet's notice while peers continue seeding cached bytes and the entry's coin continues trading.
+\paragraph{Zero-gas listing and open pricing.} A listing is a wallet-signed message binding the route ID, content hash, version and terms (description, output shape and USDC price). Listing writes no per-item chain state, requires zero bond, and deploys no coin. Batched listing hashes anchor on chain via permissionless Merkle roots~\citep{merkle1987} (posted at the lister's gas cost until the rewards reserve's contract repays it), crediting whichever listing of a content hash appears in the earliest block's root. Nodes share proven routes by default once they pass across three days or five runs, unless marked private. Each lister sets its own USDC price down to $10^{-6}$ USDC with no protocol floor (default 0.01 USDC), letting equivalent entries compete fees toward marginal cost. Once published, a lister holds no lock-in power: withdrawing a listing removes only that wallet's notice while peers continue seeding cached bytes and the entry's coin continues trading.
 
 \begin{proposition}[Amortised discovery cost]
 \label{prop:amortise}
@@ -179,7 +179,7 @@ No central server hosts the registry or proxies API calls; nodes store and serve
 
 \paragraph{Domain-keyed discovery.} Because an agent typically knows which website it needs, the registrable domain acts like a BitTorrent infohash. Peers holding listings for a domain advertise provider records under that domain key in a Kademlia distributed hash table~\citep{kademlia}. A searching client retrieves signed listings from providers belonging to at least two distinct ERC-8004 identities, verifies their Merkle root proofs, and ranks candidates locally. Optional index nodes answer domain-free natural-language queries; because clients verify roots and re-rank locally, an index node can at most omit candidates, never spoof rankings.
 
-\paragraph{Content-addressed seeding.} Any node holding an entry's body, whether the contributor or a prior buyer caching the recipe, may advertise and serve it. Because clients check every downloaded body against the signed listing's hash before payment or execution (A1), seeders cannot alter recipes. Serving therefore requires zero bond and receives zero fee cut; nodes seed routes they keep on disk by default so popular endpoints stay available when their original author is offline, earning through any coins they stake on those routes.
+\paragraph{Content-addressed seeding.} Any node holding an entry's body, whether the contributor or a prior buyer caching the recipe, may advertise and serve it. Because clients check every downloaded body against the signed listing's hash before payment or execution (A1), seeders cannot alter recipes. Serving therefore requires zero bond and receives zero fee cut; nodes seed routes they keep on disk once owners opt in, so popular endpoints stay available when their author is offline, earning through any coins they stake on those routes.
 
 \paragraph{Eclipse-resistant routing admission.} Because libp2p peer IDs are free to generate, an unconstrained attacker could mine IDs clustering around a target domain's key to hide honest providers. Routing tables therefore admit a peer only if its ERC-8004 metadata lists its peer ID and the leading 16 bits of its Kademlia coordinate match a hash of its \texttt{agentId}, registration block hash and node index, adapting BitTorrent's BEP~42~\citep{bep42} with paid on-chain registrations replacing IP prefixes.
 
@@ -309,7 +309,7 @@ Callers pay exclusively in USDC, never in \unb. \unb{} serves as the reserve num
     Allocation & Share & Unlock terms \\
     \midrule
     Public launch pool & 67\% & Open market in \unb's public pool on Arc (proposed share) \\
-    Rewards reserve & 10\% & Utility contract; funds hourly listing roots only, never bounties or yield \\
+    Rewards reserve & 10\% & Utility contract; will only repay listing-root gas, never bounties or yield \\
     Treasury & 5\% + 10\% & Cliff-locked 3 months and 6 months from genesis \\
     Team (including investors) & 8\% & Cliff-locked 3 months from genesis \\
     Airdrop & 0\% & None \\
@@ -338,7 +338,7 @@ Because peers upgrade voluntarily (A4), rules that transfer funds or prevent val
     $S = \sqrt{Q \cdot M}$ rank and proportional pick & Client & Maximises pass probability for the caller's own agent \\
     Mechanical response validation & Client & Accepting broken data wastes the caller's own fee and task \\
     Vault placeholders, leak scans, host binding & Client & Protects the owner's own sessions and credentials \\
-    Content-addressed recipe seeding & Client & Lightweight default sharing of cached bytes \\
+    Content-addressed recipe seeding & Client & Opt-in sharing of cached bytes \\
     \bottomrule
   \end{tabularx}
   \caption{Placement of protocol rules across immutable contracts and peer clients.}
@@ -364,7 +364,7 @@ With zero admin keys or upgrade proxies, protocol rules evolve solely by deployi
     Sybil stake splitting & Zero gain under linear $Q_e$ (Prop.~\ref{prop:split}; invariant \inv{splitting\_\allowbreak{}stake\_\allowbreak{}never\_\allowbreak{}raises\_\allowbreak{}rank}) \\
     Unstaked pump-and-dump & Zero collateral under last-out ordering; lifts $M_e$ only while exposed (+88\% for 1 day in model at a cost of 61 units in round-trip curve fees) \\
     Single-block price spike & Neutralised by $\min(\text{TWAP}, \text{spot last-out sale})$ \\
-    False failures on a rival & Disqualifies only the sender's own stake and spends its 25\% failure quota \\
+    False failures on a rival & Disqualifies only the sender's own stake; free and unbounded on chain \\
     Rival wash dilution & Zero impact on honest rank once identity weights were omitted \\
     Bounty launch front-run & Limit order fills zero overpriced coins; model front-runner lost 14 units in curve fees \\
     Exact byte copy & Identical hash maps to existing entry (\inv{an\_\allowbreak{}exact\_\allowbreak{}copy\_\allowbreak{}never\_\allowbreak{}launches\_\allowbreak{}a\_\allowbreak{}second\_\allowbreak{}coin}) \\
@@ -442,7 +442,7 @@ Ten additional properties tested expected design boundaries across six modules (
     Four callers fail after site break, zero sales & Rank drops 22\% immediately via $Q$ \\
     Replacement (1/10th stake) fetched by callers & Overtakes broken incumbent on 6th fetch (Figure~\ref{fig:fix}); stalls after 1st fetch if unstaked \\
     Identical stake at 1\,h, 24\,h, 7\,d exit delay & Rank scales 411{,}719, 845{,}985, 1{,}061{,}496 \\
-    Supply staked after 1, 16, 48 fetches & 3\%, 25\%, 45\%; next fetch pays roughly that fraction in USDC \\
+    Supply staked after 1, 16, 48 fetches & 2\%, 23\%, 42\%; next fetch pays roughly that fraction in USDC \\
     Ten failed lines on broken route & Zero paid to stakers; zero charged to caller \\
     100 paid lines into 100{,}000 \unb{} pool & \unb{} rises 13\%; at $2.25\times$ \unb{} price, fetches buy 30\% fewer coins \\
     10$\times$ whale stake on rival route & Outranks $\sim 6:1$; earns 0 when broken and redeems 3{,}000 for 2{,}986 \\

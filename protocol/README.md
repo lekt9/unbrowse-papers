@@ -16,7 +16,7 @@ The normative rules and parameters of the Unbrowse network in one place. Derived
 | `02-routes.md` | Entries, learning a route, credentials, listings, roots and credit, descriptions, hosts bound to a site, replacement |
 | `03-calling.md` | Finding an entry, fetching a body, vouchers and lines, the call check, claims, prices |
 | `04-fees.md` | The split of a detail fee, the burn, site escrow and domain proofs, failed lines, counting lines |
-| `05-ranking.md` | The rank `S = √(Q · M)`, the pick, capacity, the reported pass rate, reports and reputation |
+| `05-ranking.md` | The rank `S = √(Q · M)`, the pick, counted uses, reports and reputation |
 | `06-route-coins.md` | One coin per entry, launch, the curve and graduation, staking and checks, what a fetch pays and buys |
 | `07-serving.md` | Who serves, releasing and checking a body, dark entries, the hash table, the deployment and links |
 | `08-bounties.md` | Posting and release of bounties as limit orders, the founder's bounties |
@@ -69,9 +69,9 @@ Only `R<chapter>.<n>` ids are rule nodes of this graph: `tools/protocol.py` does
 Each node's hash covers its own text and the hashes of what it relies on, as in a Merkle tree, so a change re-hashes everything downstream. Nodes that rely on each other form cycles; each cycle is hashed as one unit, so a change to any member flags them all. `graph.lock` records each node's dependency hashes as last reviewed, and a node whose dependencies' hashes moved is stale. Staleness asks for a review, a proof run (`sh formal/run_mc.sh`) or a calc rerun (`python3 -I calc ask V1`). It never edits text or recomputes a value: a value derived from a changed token number is marked open, by hand, with its old value shown.
 
 ```
-python3 -I tools/protocol.py graph dependents R6.12    # what a change to R6.12 touches
+python3 -I tools/protocol.py graph dependents R5.18    # what a change to R5.18 touches
 python3 -I tools/protocol.py graph stale               # after an edit: each node to review, and the edit upstream that moved it
-python3 -I tools/protocol.py graph review R6.12 'R7.*' # after reading them: record them as reviewed
+python3 -I tools/protocol.py graph review R5.18 'R7.*' # after reading them: record them as reviewed
 python3 -I tools/protocol.py graph md                  # rebuild protocol/build/graph.md
 ```
 
