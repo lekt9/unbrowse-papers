@@ -59,9 +59,9 @@
 
 **R2.18** *(contract)* For any content identifier `c`, the **credited listing** is whichever valid listing of `c` appears in the earliest-block root `R_t` (ties broken by leaf index). The contract records credit lazily when the first claim for `c` presents the signed listing and Merkle proof. The correction window opens once payers outside the contributor's own party have paid {{listing.credit_open}} for the entry's use, or when a correction first moves its credit, so a copier cannot start the clock with dust. For {{listing.credit_final}} after it opens, anyone MAY call `correctCredit` with a proof from an earlier root to reassign future credit; after that, credit is permanent (`decide.match-plan-answers`). The credited contributor holds the right to execute a lister coin launch (`coin.launch`), receives the lister half of a confirming bounty (`coin.bounty-launch`), and collects USDC route shares prior to verified coin staking (`coin.split`).
 
-**R2.19** *(client†)* To prevent copycats from front-running credit before a listing spreads, a contributor's node anchors its listing hash in an on-chain root before gossiping the recipe body, either by paying gas for an immediate `postRoot` or by submitting its leaf hash for free to the reserve's batch poster (R2.20).
+**R2.19** *(client†)* To prevent copycats from front-running credit before a listing spreads, a contributor's node anchors its listing hash in an on-chain root before gossiping the recipe body, either by paying gas for an immediate `postRoot` or, once the reserve's contract is built, by submitting its leaf hash for free to the reserve's batch poster (R2.20).
 
-**R2.20** *(client†)* The rewards reserve posts one batched listing root every {{listing.reserve_root_interval}} (operated at launch by the platform for registered ERC-8004 senders), bounding zero-gas listing latency to at most {{listing.reserve_root_interval}}.
+**R2.20** *(client†)* Until the rewards reserve's contract is built after the route-coin deployment (R1.9, `decide.match-plan-answers`), any node MAY post a batched listing root and pays its own gas. From then the reserve repays the gas of one root every {{listing.reserve_root_interval}}, bounding zero-gas listing latency to at most {{listing.reserve_root_interval}}.
 
 ### 2.6 Descriptions, embeddings and prompt-injection safety
 
