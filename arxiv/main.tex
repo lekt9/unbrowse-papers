@@ -237,7 +237,7 @@ Notice how a single parameter-free rule handles both ends of an entry's lifecycl
 Because cached calls happen off chain (A2) and failures pay nothing, clients rank competing entries from three tamper-evident signals: counterparty checks, staked commitments and curve prices.
 
 \begin{definition}[Counted stake]
-A coin enters entry $e$'s counted stake if and only if it is staked, its wallet has checked $e$, and \emph{that wallet's own latest paid call on $e$ passed}. Recording a failed paid call immediately suspends that wallet's stake from the count until a subsequent paid call passes.
+A coin enters entry $e$'s counted stake if and only if it is staked and its wallet has checked $e$, weighted by its staker's exit delay. Failed lines never reach the chain, so a failure leaves the count only through the wallet's own exit: on a failed call its client asks to unstake, which removes the coins at once.
 \end{definition}
 
 Self-disqualification requires no third-party accuser: a caller marking its own broken fetch failed, which costs it nothing, automatically withdraws its own stake from ranking, and false failures by an adversary can disqualify only the adversary's own stake (retaining this clause alongside off-chain caching remains open for pilot evaluation).
@@ -270,7 +270,7 @@ Proposition~\ref{prop:split} motivates omitting identity weights: in simulations
 
 Unbrowse has no in-place route repair. When a website alters its backend, callers encountering broken responses trigger failed paid fetches (first tries by newcomers or refetches after local caches fail), immediately stripping their stake from the broken entry's $Q_e$ before a single coin is sold, while zero USDC yield motivates holders to unstake and sell, depressing $M_e$. Meanwhile, the first node whose fallbacks miss walks the updated page in its browser, learns the new request (42 of 100 fresh sites replayed without custom code in our benchmark), and lists the new hash with a fresh coin. Every caller fetching that working fix buys and stakes its coin, adding 100\% passing stake to its $Q$.
 
-Figure~\ref{fig:fix} plots this turnover in our Quint model. When an entry backed by 300 lister \unb{} units and four callers breaks, those four callers' failing fetches drop its rank 22\% (1{,}117{,}598 to 868{,}191) with zero sales. A working replacement launched at 30 units (one-tenth of the incumbent's lister stake) overtakes the broken route on its sixth fetch as those callers migrate. Disabling automatic staking of fetched coins causes the replacement to stall after its first fetch (215{,}480 vs 789{,}654), confirming that automatic user staking drives natural selection.
+Figure~\ref{fig:fix} plots this turnover in our Quint model. When an entry backed by 300 lister \unb{} units and four callers breaks, those four callers' clients leave on their failed fetches and drop its rank 27.7\% (1{,}117{,}598 to 808{,}001) with zero sales. A working replacement launched at 30 units (one-tenth of the incumbent's lister stake) overtakes the broken route on its fifth fetch as those callers migrate. Disabling automatic staking of fetched coins causes the replacement to stall after its first fetch (215{,}480 vs 789{,}654), confirming that automatic user staking drives natural selection.
 
 \begin{figure}[t]
   \centering
@@ -279,14 +279,14 @@ Figure~\ref{fig:fix} plots this turnover in our Quint model. When an entry backe
     \foreach \y in {50,100,150,200} { \draw[cInk!15] (0,\y) -- (16,\y); \node[anchor=east, text=cInk] at (-0.15,\y) {\y\%}; }
     \node[anchor=east, text=cInk] at (-0.15,0) {0\%};
     \foreach \x in {0,2,4,6,8,10,12,14,16} { \draw[cInk!50] (\x,0) -- (\x,-4); \node[anchor=north, text=cInk] at (\x,-5) {\x}; }
-    \draw[cSite, line width=1.4pt, dash pattern=on 5pt off 2pt] (0,100) -- (16,100) node[anchor=north east, text=cSite] {broken route (868{,}191)};
-    \draw[cContrib, line width=1.6pt] (0,0) -- (1,44.4) -- (2,59.1) -- (3,71.9) -- (4,83.6) -- (5,94.7) -- (6,105.4) -- (7,115.9) -- (8,126.1) -- (16,205.8);
-    \foreach \x/\y in {0/0,1/44.4,2/59.1,3/71.9,4/83.6,5/94.7,6/105.4,7/115.9,8/126.1,16/205.8} { \fill[cContrib] (\x,\y) circle (2.2pt); }
-    \node[anchor=south east, text=cContrib] at (15.6,212) {working replacement fetched by callers};
-    \draw[cInk, ->] (6,135) -- (6,108); \node[anchor=south, text=cInk] at (6,135) {overtakes at 6th fetch};
+    \draw[cSite, line width=1.4pt, dash pattern=on 5pt off 2pt] (0,100) -- (16,100) node[anchor=north east, text=cSite] {broken route (808{,}001)};
+    \draw[cContrib, line width=1.6pt] (0,0) -- (1,47.7) -- (2,63.5) -- (3,77.2) -- (4,89.8) -- (5,101.7) -- (6,113.3) -- (7,124.5) -- (8,135.5) -- (16,221.1);
+    \foreach \x/\y in {0/0,1/47.7,2/63.5,3/77.2,4/89.8,5/101.7,6/113.3,7/124.5,8/135.5,16/221.1} { \fill[cContrib] (\x,\y) circle (2.2pt); }
+    \node[anchor=south east, text=cContrib] at (15.6,228) {working replacement fetched by callers};
+    \draw[cInk, ->] (5,131) -- (5,104); \node[anchor=south, text=cInk] at (5,131) {overtakes at 5th fetch};
     \node[text=cInk] at (8,-30) {cumulative fetches of replacement};
   \end{tikzpicture}
-  \caption{Natural selection after a site break (\texttt{coins\_\allowbreak{}current}, scenario \inv{n\_\allowbreak{}the\_\allowbreak{}fix\_\allowbreak{}overtakes\_\allowbreak{}the\_\allowbreak{}broken\_\allowbreak{}route}). Replacement rank plotted as a percentage of the broken route's residual rank (868{,}191 thousandths of a \unb{} unit after four callers' failed fetches, with zero holder sales). Coarse integer scale illustrates directional mechanics rather than exact fetch counts.}
+  \caption{Natural selection after a site break (\texttt{coins\_\allowbreak{}current}, scenario \inv{n\_\allowbreak{}the\_\allowbreak{}fix\_\allowbreak{}overtakes\_\allowbreak{}the\_\allowbreak{}broken\_\allowbreak{}route}). Replacement rank plotted as a percentage of the broken route's residual rank (808{,}001 thousandths of a \unb{} unit after four callers' clients leave on their failed fetches, with zero holder sales; \texttt{leave\_\allowbreak{}report}). Coarse integer scale illustrates directional mechanics rather than exact fetch counts.}
   \label{fig:fix}
 \end{figure}
 
@@ -439,7 +439,7 @@ Ten additional properties tested expected design boundaries across six modules (
     \midrule
     Three additional wallets fetch working route & Rank rises 9--11\% per fetch (845{,}985 to 1{,}117{,}598); lister coin value rises 303 to 337 \\
     Quiet working route across window & Rank unchanged (zero artificial time decay) \\
-    Four callers fail after site break, zero sales & Rank drops 22\% immediately via $Q$ \\
+    Four callers leave after site break, zero sales & Rank drops 27.7\% immediately via $Q$ \\
     Replacement (1/10th stake) fetched by callers & Overtakes broken incumbent on 6th fetch (Figure~\ref{fig:fix}); stalls after 1st fetch if unstaked \\
     Identical stake at 1\,h, 24\,h, 7\,d exit delay & Rank scales 411{,}719, 845{,}985, 1{,}061{,}496 \\
     Supply staked after 1, 16, 48 fetches & 2\%, 23\%, 42\%; next fetch pays roughly that fraction in USDC \\
@@ -470,7 +470,7 @@ Ten additional properties tested expected design boundaries across six modules (
 
 \paragraph{Model granularity and whole-web coverage.} Bounded Quint traces do not prove contract absence of bugs, model strategic equilibria, or measure real user behaviour, and earlier pre-10-November whole-web Monte Carlo runs showed slightly lower tail coverage under route coins than non-coin alternatives. Re-evaluating whole-web coverage and running the closed pilot remain essential.
 
-\paragraph{Accepted trade-offs and open parameters.} Locked capital buying rank (F4), well-funded copies out-earning under-staked originals (F18), dormant stakers slowing decay (F13), early insider exits, and open parameters (latest-call disqualification under local caching, exit-delay scaling, rank window length, curve depth, wash-call payouts, and signed-in route checks) remain bounded design trade-offs or pre-launch calibration items.
+\paragraph{Accepted trade-offs and open parameters.} Locked capital buying rank (F4), well-funded copies out-earning under-staked originals (F18), dormant stakers slowing decay (F13), early insider exits, free copies, early holders selling into callers' fetch buys, and open parameters (exit-delay scaling, rank window length, curve depth, wash-call payouts, and signed-in route checks) remain bounded design trade-offs or pre-launch calibration items.
 
 \paragraph{Privacy, legal review and initial concentration.} Settled claims link wallets to target domains on chain and direct fetches reveal requested hashes to seeders until relays are designed. \unb{} minted prior to the security audit and legal opinion gating public opening; securities treatment of staked route-coin payouts rests with counsel; automated access interacts with varying jurisdictional site terms despite local execution, \texttt{robots.txt} compliance and 30\% publisher escrow; and the founder remains the main operational trust point until community listings overtake seed coverage.
 
@@ -593,7 +593,7 @@ Source: \texttt{coins.qnt} (Quint~0.33.1), module \texttt{coins\_\allowbreak{}cu
   \label{tab:fetchpays}
 \end{table}
 
-\paragraph{Turnover and capitalised copies (F18).} In \texttt{selection\_\allowbreak{}report}, an incumbent (300 lister + 4 callers, rank 1{,}117{,}598) drops to 868{,}191 when its four callers fail; a 30-unit fix climbs 0, 385{,}748, 513{,}435, 624{,}034, 725{,}730, 822{,}101, 915{,}074 across fetches 0--6, overtaking on fetch 6 (1{,}786{,}413 by fetch 16). Table~\ref{tab:f18} compares launching a working copy with capital $x$ against backing an incumbent (300 staked) over 160 lines in 16 days (\texttt{pick\_\allowbreak{}report}, net of 1{,}335 passive \unb{} pool appreciation).
+\paragraph{Turnover and capitalised copies (F18).} In \texttt{leave\_\allowbreak{}report}, an incumbent (300 lister + 4 callers, rank 1{,}117{,}598) drops to 808{,}001 when its four callers' clients leave on their failed fetches; a 30-unit fix climbs 0, 385{,}748, 513{,}435, 624{,}034, 725{,}730, 822{,}101, 915{,}074 across fetches 0--6, overtaking on fetch 5 (1{,}786{,}413 by fetch 16). Table~\ref{tab:f18} compares launching a working copy with capital $x$ against backing an incumbent (300 staked) over 160 lines in 16 days (\texttt{pick\_\allowbreak{}report}, net of 1{,}335 passive \unb{} pool appreciation).
 
 \begin{table}[htbp]
   \centering\small
