@@ -54,7 +54,7 @@ Five designs, each run as bounded random simulation with an attacker holding thr
 
 - No function takes coins, UNB or USDC from a wallet except at that wallet's own call.
 - There are no failure reports: a failed fetch pays nobody, so no failed line reaches the chain. No proof pays a reward.
-- A broken route loses rank as its users' nodes leave on their failed calls and its holders sell (`coin.exit-on-fail`, `decide.papers-issues-14nov`, 14 November).
+- A broken route loses rank as its users' nodes unstake on their failed calls and its holders sell (`coin.unstake-on-fail`, `decide.papers-issues-14nov`, 14 November).
 - Each stake lot unlocks after its own exit delay, and coins staked for a wallet by someone else go in their own lot.
   The model found that without this, a dust bounty could lengthen a lister's exit.
 
