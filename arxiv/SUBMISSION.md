@@ -52,7 +52,7 @@ Graph node ids and spec rule ids, as in `protocol/spec/` of 10 November 2026.
 - The evidence is a coarse Quint model under random simulation: no proof, no exhaustive check, no live measurement; the coin contracts are unaudited and unproved; earlier runs found coins covering fewer calls than other designs, not rerun (`open.coins-evidence`).
 - The model departs from the spec in three places: no swap fee on its UNB pool (the spec's pool charges 4%), a burn buffer it never swaps, and an exit-delay scaling of d/(d + median) where `open.exit-delay-scale` is open.
 - Accepted costs: rank bought by locked capital (F4), a far larger copy out-earning backing (F18), a silent holder keeping a broken route ranked (F13), insider exit, wash calls steering release by use, unlimited bounties front-run.
-- Open rules: `open.latest-call-rule`, `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.coin-unb-capture`, `open.coin-wash-calls`, `open.coin-bounty-site`, `open.signed-in-route`, `open.fail-keep-body`; the constitution change awaits review (`open.steefpls-review`).
+- Open rules: `open.exit-delay-scale`, `open.rank-window`, `open.curve-depth`, `open.coin-unb-capture`, `open.coin-wash-calls`, `open.coin-bounty-site`, `open.signed-in-route`, `open.fail-keep-body`; the constitution change awaits review (`open.steefpls-review`).
 - Privacy of receipts and fetches; the founder as the main trust point (R11.12, R11.13); securities exposure of staking income on a traded coin (`open.counsel`); the token's launch before the audit and legal opinion that gate opening (R11.8); site terms; immutability.
 
 ## Before submitting (needs Lewis)

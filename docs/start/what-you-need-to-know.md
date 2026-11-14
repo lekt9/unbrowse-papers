@@ -58,7 +58,7 @@ Neither the peer serving the bytes nor the platform takes a cut.
 | Withdraw unused USDC deposit | **2 epochs (48 hours)** after request, once prior signed vouchers settle |
 | Unstake a route coin | **Your chosen exit delay** (`24 hours` default), earning $0 during cooldown |
 | New stake begins earning USDC | **Next epoch close** after staking |
-| Stake counts toward route rank | **Immediately** once your wallet has checked the route and while your latest paid call passed |
+| Stake counts toward route rank | **Immediately** once your wallet has checked the route, until it asks to unstake (your node does so on its own failed call) |
 
 ---
 
